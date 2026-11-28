@@ -161,6 +161,14 @@ label.check input { margin-top: .3em; }
 .chap-item .n { font-size: .85rem; opacity: .8; font-weight: 700; }
 .chap-item .ct { font: 600 1.05rem/1.35 var(--font-book); }
 .chap-item .cm { font-size: .78rem; opacity: .85; white-space: nowrap; text-align: end; line-height: 1.4; }
+.chap-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
+.chap-filter::-webkit-scrollbar { display: none; }
+.fchip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: .35em .75em; border: 1.5px solid var(--line); border-radius: 99px; background: var(--paper); font-size: .85rem; color: var(--ink); min-height: 34px; }
+.fchip i { width: .75em; height: .75em; border-radius: 3px; display: inline-block; }
+.fchip .c { color: var(--muted); font-variant-numeric: tabular-nums; }
+.fchip.on { border-color: var(--ink); background: var(--accent-soft); font-weight: 700; }
+.fchip[disabled] { opacity: .4; }
+.chap-empty { padding: 24px 16px; text-align: center; color: var(--muted); }
 .chap-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); padding: 0 max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px)); }
 .chap-legend i { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; }
 @media (min-width: 761px) { #chapSheet { align-items: center; justify-content: center; } #chapSheet .sheet { max-width: 620px; border-radius: 14px; max-height: 80%; } }
@@ -553,7 +561,7 @@ label.check input { margin-top: .3em; }
     <div class="sheet-head"><div><div class="sheet-title">פרקים</div><div class="muted num" id="chProgress"></div></div><button class="btn small" data-chap-close>סגירה</button></div>
     <div class="chap-pct"><div class="pct-main"><span class="pct-big num" id="pctTouched">0%</span><span>מהספר עבר עריכה</span></div><div class="pct-side num" id="pctFinal"></div></div>
     <div class="progress chap-progress"><div id="chBarF"></div><div id="chBar"></div><div id="chBarR"></div><div id="chBarS"></div><div id="chBarU"></div></div>
-    <div class="chap-legend"><span><i style="background:var(--accent)"></i>עוד לא נבדק</span><span><i style="background:var(--refine)"></i>לדייק</span><span><i style="background:var(--ins)"></i>נבדק</span><span><i style="background:var(--final)"></i>עבר מבחן הקראה</span><span><i style="background:var(--scatter)"></i>לפזר בספר</span><span><i style="background:var(--unsure)"></i>לא בטוח אם להוסיף</span><span><i style="background:var(--arch)"></i>גנוז</span></div>
+    <div class="chap-filter" id="chFilter" role="group" aria-label="סינון לפי מצב"></div>
     <div id="chList" class="menu-list"></div>
   </div>
 </div>
@@ -1308,7 +1316,7 @@ function openChapters() {
     let w = 0; for (let i = c.start; i < c.end; i++) w += countWords(pText(full[i]));   // progress is weighted by words
     if (st !== "archived") { wAll += w; if (st) wTouched += w; if (st === "final") wFin += w; if (st === "done") wDone += w; if (st === "refine") wRef += w; if (st === "unsure") wUns += w; if (st === "scatter") wSca += w; }
     const icon = { done: "✓", refine: "✎", final: "★", archived: "⊘", unsure: "?", scatter: "✱" }[st] || (k + 1);
-    return `<button class="chap-item${st ? " is-" + st : ""}${k === S.ci ? " cur" : ""}" data-k="${k}"><span class="n num">${icon}</span><span class="ct">${esc(c.title)}</span><span class="cm num">${k === S.ci ? "פתוח עכשיו<br>" : ""}${edited ? "נערך · " : ""}עמ׳ ${full[c.start].pg || "—"}</span></button>`;
+    return `<button data-st="${st || "none"}" class="chap-item${st ? " is-" + st : ""}${k === S.ci ? " cur" : ""}" data-k="${k}"><span class="n num">${icon}</span><span class="ct">${esc(c.title)}</span><span class="cm num">${k === S.ci ? "פתוח עכשיו<br>" : ""}${edited ? "נערך · " : ""}עמ׳ ${full[c.start].pg || "—"}</span></button>`;
   }).join("");
   const live = Math.max(1, n - arch);
   $("#chProgress").textContent = `${fin === 1 ? "אחד עבר הקראה" : fin + " עברו הקראה"} · ${done === 1 ? "אחד נבדק" : done + " נבדקו"} · ${refine} לדייק · ${n - arch - fin - done - refine - uns - sca} עוד לא נבדקו` + (sca ? ` · ${sca} לפזר` : "") + (uns ? ` · ${uns} בספק` : "") + (arch ? ` · ${arch === 1 ? "גנוז אחד" : arch + " גנוזים"}` : "");
@@ -1321,6 +1329,7 @@ function openChapters() {
   $("#chBarU").style.width = (wUns / W * 100) + "%";
   $("#chBarS").style.width = (wSca / W * 100) + "%";
   $$("[data-k]", list).forEach(b => b.onclick = () => goChapter(+b.dataset.k));
+  paintFilter();
   $("#chapSheet").hidden = false;
   const cur = $(".chap-item.cur", list); if (cur) cur.scrollIntoView({ block: "center" });
 }
@@ -1332,6 +1341,35 @@ function bookPercent() {
     all += w; if (st) touched += w;
   }
   return Math.round(touched / Math.max(1, all) * 100);
+}
+/* filter the chapter list by state (several states can be chosen together); remembered on this device */
+const FILTERS = [
+  ["none", "עוד לא נבדק", "var(--accent)"], ["refine", "לדייק", "var(--refine)"], ["done", "נבדק", "var(--ins)"],
+  ["final", "עבר מבחן הקראה", "var(--final)"], ["scatter", "לפזר בספר", "var(--scatter)"], ["unsure", "לא בטוח אם להוסיף", "var(--unsure)"], ["archived", "גנוז", "var(--arch)"]
+];
+let chapFilter = new Set();
+try { chapFilter = new Set(JSON.parse(localStorage.getItem("magiha.filter") || "[]")); } catch (e) {}
+function paintFilter() {
+  const items = $$(".chap-item", $("#chList")), count = {};
+  for (const b of items) count[b.dataset.st] = (count[b.dataset.st] || 0) + 1;
+  chapFilter = new Set([...chapFilter].filter(k => count[k]));   // a state with no chapters left cannot stay selected
+  const box = $("#chFilter");
+  box.innerHTML = `<button class="fchip${chapFilter.size ? "" : " on"}" data-f="all">הכל <span class="c">${items.length}</span></button>` +
+    FILTERS.map(([k, label, color]) => `<button class="fchip${chapFilter.has(k) ? " on" : ""}" data-f="${k}"${count[k] ? "" : " disabled"}><i style="background:${color}"></i>${label} <span class="c">${count[k] || 0}</span></button>`).join("");
+  $$(".fchip", box).forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    if (f === "all") chapFilter = new Set();
+    else chapFilter = chapFilter.has(f) ? new Set([...chapFilter].filter(x => x !== f)) : new Set([...chapFilter, f]);
+    try { localStorage.setItem("magiha.filter", JSON.stringify([...chapFilter])); } catch (e) {}
+    paintFilter();
+  });
+  let shown = 0;
+  for (const b of items) { const ok = !chapFilter.size || chapFilter.has(b.dataset.st); b.hidden = !ok; if (ok) shown++; }
+  let empty = $("#chEmpty");
+  if (!empty) { empty = document.createElement("div"); empty.id = "chEmpty"; empty.className = "chap-empty"; $("#chList").appendChild(empty); }
+  empty.hidden = shown > 0; empty.textContent = "אין פרקים במצב שנבחר.";
+  const cur = $(".chap-item.cur:not([hidden])", $("#chList"));
+  if (cur) cur.scrollIntoView({ block: "center" }); else $("#chList").scrollTop = 0;
 }
 function closeChapters() { $("#chapSheet").hidden = true; }
 $("#chTitle").onclick = openChapters;
