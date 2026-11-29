@@ -118,6 +118,9 @@ label.check input { margin-top: .3em; }
 /* the chapter window keeps its summary in view; only the list scrolls */
 .chap-sheet { display: flex; flex-direction: column; overflow: hidden; }
 .chap-sheet > #chList { overflow-y: auto; min-height: 0; flex: 1 1 auto; }
+.chap-sheet > :not(#chList) { flex-shrink: 0; }   /* summary, progress and filter never get squeezed; only the list scrolls */
+#chProgress { display: none; }                   /* the filter chips already show these counts */
+.chap-sheet .sheet-head { padding-block: 8px 8px; }
 .chap-pct { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
 .pct-main { display: flex; align-items: baseline; gap: 8px; font-weight: 600; }
 .pct-big { font: 700 2.2rem/1 var(--font-ui); color: var(--ins); }
