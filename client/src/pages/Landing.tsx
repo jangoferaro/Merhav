@@ -3,6 +3,7 @@ import { Bot, Brain, LayoutGrid, MessageCircle, Globe, Zap } from "lucide-react"
 import { Logo } from "../components/Logo";
 import { LanguageSelect } from "../components/LanguageSelect";
 import { useI18n } from "../lib/i18n";
+import LandingIt from "./LandingIt";
 
 const FEATURES = [
   { icon: LayoutGrid, key: "f1" },
@@ -14,7 +15,9 @@ const FEATURES = [
 ] as const;
 
 export default function Landing() {
-  const { t, brand } = useI18n();
+  const { t, brand, locale } = useI18n();
+  // The Italian market (AIUTO.it) has its own page, written for B&B and agriturismo owners.
+  if (locale === "it") return <LandingIt />;
   return (
     <div className="min-h-full bg-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
