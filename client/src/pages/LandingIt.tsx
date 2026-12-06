@@ -52,7 +52,7 @@ export default function LandingIt() {
   return (
     <div className="min-h-full bg-[#fefaf3] text-nero">
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Logo className="text-2xl" />
+        <Logo className="text-3xl" />
         <nav className="flex items-center gap-2">
           <Link href="/login" className="rounded-full px-4 py-2 font-medium text-nero/80 hover:bg-nero/5">Accedi</Link>
           <Link href="/register" className="rounded-full bg-nero px-5 py-2 font-semibold text-crema hover:bg-nero/90">Prova gratis</Link>

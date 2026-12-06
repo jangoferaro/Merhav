@@ -1,15 +1,11 @@
 import { useI18n } from "../lib/i18n";
+import { AiutoLogo } from "./AiutoLogo";
 
 export function Logo({ className = "" }: { className?: string }) {
   const { brand } = useI18n();
   if (brand.key === "aiuto") {
-    // Typographic wordmark until the final vector logo exists (design guide: the current logo is a placeholder).
-    return (
-      <span dir="ltr" className={`inline-flex items-baseline font-extrabold tracking-tight ${className}`} style={{ fontFamily: "Manrope, Inter, system-ui, sans-serif" }}>
-        <span className="text-nero">AIUTO</span>
-        <span className="text-brand-600">.it</span>
-      </span>
-    );
+    // Height follows the font size the caller sets (text-xl, text-2xl...), like the Hebrew wordmark.
+    return <AiutoLogo className={`inline-block h-[1.15em] w-auto text-nero ${className}`} />;
   }
   return (
     <span className={`inline-flex items-center gap-2 font-extrabold ${className}`}>
