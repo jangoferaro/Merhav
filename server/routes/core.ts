@@ -225,6 +225,36 @@ core.put(
   })
 );
 
+/** The morning brief: today's, the on/off setting, and "send it now". */
+core.get(
+  "/brief",
+  requireAuth,
+  h(async (req, res) => {
+    const { todaysBrief } = await import("../modules/brief");
+    const w = db().prepare("SELECT morning_brief FROM workspaces WHERE id = ?").get(ws(req)) as { morning_brief: number };
+    res.json({ enabled: !!w.morning_brief, today: todaysBrief(ws(req)) });
+  })
+);
+core.put(
+  "/brief",
+  requireAuth,
+  h((req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    db().prepare("UPDATE workspaces SET morning_brief = ? WHERE id = ?").run(enabled ? 1 : 0, ws(req));
+    res.json({ enabled });
+  })
+);
+core.post(
+  "/brief/now",
+  requireAuth,
+  h(async (req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { sendBrief } = await import("../modules/brief");
+    res.json(await sendBrief(ws(req)));
+  })
+);
+
 core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
 
 core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req)))));

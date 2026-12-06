@@ -231,7 +231,9 @@ export async function runToolLoop(opts: {
     if (text) finalText = text;
     const isLast =
       message.stop_reason === "end_turn" || message.stop_reason === "max_tokens" || message.stop_reason === "refusal" || !message.content.some((b) => b.type === "tool_use");
-    if (opts.finalTextOnly && isLast && text) opts.onEvent?.({ type: "text", delta: text });
+    // The answer is usually in the last message; when the model answered first and then used a tool
+    // (e.g. to record the request), the answer is the latest text it wrote.
+    if (opts.finalTextOnly && isLast && finalText) opts.onEvent?.({ type: "text", delta: finalText });
 
     if (message.stop_reason === "refusal") {
       push({ role: "assistant", content: message.content });

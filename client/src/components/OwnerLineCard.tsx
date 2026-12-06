@@ -11,7 +11,9 @@ export function OwnerLineCard() {
   const [connected, setConnected] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [brief, setBrief] = useState(true);
   useEffect(() => {
+    api<{ enabled: boolean }>("/api/brief").then((d) => setBrief(d.enabled));
     api<{ phones: string[]; whatsapp: boolean }>("/api/owner-line").then((d) => {
       setPhone(d.phones[0] ?? "");
       setConnected(d.whatsapp);
@@ -39,6 +41,18 @@ export function OwnerLineCard() {
           <Button onClick={save}>{t("common.save")}</Button>
         </div>
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="size-4 accent-brand-600"
+          checked={brief}
+          onChange={async (e) => {
+            setBrief(e.target.checked);
+            await api("/api/brief", { method: "PUT", body: { enabled: e.target.checked } });
+          }}
+        />
+        {t("brief.toggle")}
+      </label>
       {!connected && <p className="text-xs text-slate-500">{t("ownerLine.notConnected")}</p>}
       <ErrorText error={error} />
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}

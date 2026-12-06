@@ -941,4 +941,17 @@ export const it: Record<MessageKey, string> = {
   "ownerLine.phone": "Il tuo numero",
   "ownerLine.saved": "Salvato. Scrivi al numero WhatsApp dell'attività e il team ti risponde.",
   "ownerLine.notConnected": "WhatsApp non è ancora collegato (Twilio). Il numero resta salvato e funzionerà appena il collegamento sarà attivo.",
+  // Content studio
+  "brief.title": "Buongiorno! Il punto del mattino:",
+  "brief.conversations": "• {n} nuove conversazioni con clienti da ieri",
+  "brief.newRecords": "• {n} nuove richieste registrate dal team",
+  "brief.waitingForYou": "• {n} conversazioni ti aspettano",
+  "brief.toApprove": "• {n} messaggi aspettano la tua approvazione",
+  "brief.bookings": "• Appuntamenti di oggi: {list}",
+  "brief.noBookings": "• Nessun appuntamento nelle prossime 24 ore",
+  "brief.idea": "Idea per il post di oggi: {topic} ({why}). Lo prepariamo? Rispondi \"sì\".",
+  "brief.trigger": "(punto del mattino)",
+  "brief.cardTitle": "Il punto del mattino",
+  "brief.toggle": "Punto del mattino ogni giorno alle 8:00 (in dashboard, e su WhatsApp se hai impostato il numero)",
+  "activity.briefSent": "Inviato il punto del mattino",
 };

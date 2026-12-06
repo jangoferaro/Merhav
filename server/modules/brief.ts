@@ -1,0 +1,122 @@
+import { z } from "zod";
+import { db, now, logActivity } from "../db";
+import { generateStructured } from "../llm";
+import { workspaceLocale, wsText } from "../locale";
+import { languageName, localeInfo } from "../../shared/locale";
+import { parseProfile } from "../../shared/profile";
+import { appendMessages, findOrCreateConversation } from "./agents";
+import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
+
+/**
+ * The morning brief: one short message a day instead of many pings. What happened since yesterday,
+ * what is waiting for the owner, today's bookings, and (with the full team) one content idea the
+ * owner can approve with a word. Shown on the dashboard and sent on the owner's WhatsApp line.
+ */
+const DAY = 864e5;
+
+function localParts(workspaceId: string, t = now()) {
+  const tz = localeInfo(workspaceLocale(workspaceId)).timeZone;
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false });
+  const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24, tz };
+}
+
+export function briefNumbers(workspaceId: string) {
+  const since = now() - DAY;
+  const n = (sql: string, ...args: number[]) => (db().prepare(sql).get(workspaceId, ...args) as { n: number }).n;
+  const { tz } = localParts(workspaceId);
+  const todayBookings = (
+    db().prepare("SELECT starts_at, customer_name, service FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ? ORDER BY starts_at").all(workspaceId, now(), now() + DAY) as {
+      starts_at: number;
+      customer_name: string;
+      service: string;
+    }[]
+  ).map((b) => `${new Date(b.starts_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz })} ${b.customer_name}${b.service ? ` (${b.service})` : ""}`);
+  return {
+    conversations: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email') AND created_at > ?", since),
+    waitingForYou: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
+    newRecords: n("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND created_at > ? AND created_by != 'user'", since),
+    toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),
+    todayBookings,
+  };
+}
+
+const Idea = z.object({
+  topic: z.string().describe("one concrete idea for today's post, specific to this business and this week (season, holiday, a service worth showing); one short sentence"),
+  why: z.string().describe("why it fits now, in a few words"),
+});
+
+async function contentIdea(workspaceId: string) {
+  const locale = workspaceLocale(workspaceId);
+  const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
+  const recent = (db().prepare("SELECT title FROM media WHERE workspace_id = ? AND kind IN ('image','video') ORDER BY created_at DESC LIMIT 8").all(workspaceId) as { title: string }[]).map((r) => r.title);
+  return generateStructured({
+    workspaceId,
+    feature: "brief",
+    schema: Idea,
+    system: `You are the head of marketing of a small business. Suggest one idea for today's social post. Write in ${languageName(locale)}, briefly. Do not repeat recent topics. Never invent offers or prices.`,
+    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${parseProfile(w.profile).services.map((s) => s.name).join(", ")}\nToday: ${localParts(workspaceId).date}\nRecent posts: ${recent.join(" | ") || "none"}`,
+  });
+}
+
+export async function composeBrief(workspaceId: string) {
+  const x = briefNumbers(workspaceId);
+  const lines = [wsText(workspaceId, "brief.title")];
+  lines.push(wsText(workspaceId, "brief.conversations", { n: x.conversations }));
+  if (x.newRecords) lines.push(wsText(workspaceId, "brief.newRecords", { n: x.newRecords }));
+  if (x.waitingForYou) lines.push(wsText(workspaceId, "brief.waitingForYou", { n: x.waitingForYou }));
+  if (x.toApprove) lines.push(wsText(workspaceId, "brief.toApprove", { n: x.toApprove }));
+  lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
+  let idea: { topic: string; why: string } | null = null;
+  const lead = teamLead(workspaceId);
+  if (lead?.department === "ceo") {
+    try {
+      idea = await contentIdea(workspaceId);
+      lines.push("", wsText(workspaceId, "brief.idea", { topic: idea.topic, why: idea.why }));
+    } catch {
+      idea = null;
+    }
+  }
+  return { text: lines.join("\n"), idea, numbers: x };
+}
+
+/** Today's brief for the dashboard, if one was made. */
+export function todaysBrief(workspaceId: string) {
+  return (db().prepare("SELECT text, created_at FROM briefs WHERE workspace_id = ? AND day = ?").get(workspaceId, localParts(workspaceId).date) as { text: string; created_at: number } | undefined) ?? null;
+}
+
+export async function sendBrief(workspaceId: string) {
+  const day = localParts(workspaceId).date;
+  const b = await composeBrief(workspaceId);
+  db().prepare("INSERT OR REPLACE INTO briefs (workspace_id, day, text, created_at) VALUES (?,?,?,?)").run(workspaceId, day, b.text, now());
+  // In the owner's conversation with the team, so a reply ("yes, make it") has the context.
+  const lead = teamLead(workspaceId);
+  const phones = ownerPhones(workspaceId);
+  if (lead && phones.length) {
+    const conv = findOrCreateConversation(workspaceId, lead.id, "agent", "owner_whatsapp", `whatsapp:${phones[0]}`, wsText(workspaceId, "brief.title"));
+    appendMessages(conv, [
+      { role: "user", content: wsText(workspaceId, "brief.trigger") },
+      { role: "assistant", content: [{ type: "text", text: b.text }] },
+    ]);
+  }
+  await notifyOwner(workspaceId, b.text);
+  logActivity(workspaceId, "brief", wsText(workspaceId, "activity.briefSent"), {});
+  return b;
+}
+
+/** Called by the scheduler: from 8:00 local time, once a day, for businesses that want it. */
+export async function dueBriefs(limit = 5) {
+  const rows = db().prepare("SELECT id FROM workspaces WHERE morning_brief = 1").all() as { id: string }[];
+  let sent = 0;
+  for (const { id } of rows) {
+    if (sent >= limit) break;
+    const { date, hour } = localParts(id);
+    if (hour < 8) continue;
+    if (db().prepare("SELECT 1 FROM briefs WHERE workspace_id = ? AND day = ?").get(id, date)) continue;
+    // Only businesses that are actually using the platform: some agent and some activity this week.
+    const active = db().prepare("SELECT 1 FROM activity WHERE workspace_id = ? AND created_at > ? LIMIT 1").get(id, now() - 7 * DAY);
+    if (!active || !teamLead(id)) continue;
+    await sendBrief(id).catch((e) => console.error("brief failed:", (e as Error).message));
+    sent++;
+  }
+}

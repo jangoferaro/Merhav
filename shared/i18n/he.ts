@@ -942,6 +942,19 @@ export const he = {
   "ownerLine.phone": "המספר שלכם",
   "ownerLine.saved": "נשמר. כתבו למספר הוואטסאפ של העסק, והצוות יענה לכם.",
   "ownerLine.notConnected": "וואטסאפ עוד לא מחובר במערכת (Twilio). המספר יישמר ויתחיל לעבוד ברגע שהחיבור יופעל.",
+  // Content studio
+  "brief.title": "בוקר טוב! תדריך הבוקר:",
+  "brief.conversations": "• {n} שיחות חדשות עם לקוחות מאתמול",
+  "brief.newRecords": "• {n} פניות ורשומות חדשות שהצוות רשם",
+  "brief.waitingForYou": "• {n} שיחות מחכות לכם",
+  "brief.toApprove": "• {n} הודעות מחכות לאישור שלכם",
+  "brief.bookings": "• תורים להיום: {list}",
+  "brief.noBookings": "• אין תורים ב-24 השעות הקרובות",
+  "brief.idea": "רעיון לפוסט היום: {topic} ({why}). להכין? ענו \"כן\".",
+  "brief.trigger": "(תדריך בוקר)",
+  "brief.cardTitle": "תדריך הבוקר",
+  "brief.toggle": "תדריך בוקר כל יום ב-8:00 (בלוח הבקרה, ובוואטסאפ אם הגדרתם מספר)",
+  "activity.briefSent": "נשלח תדריך הבוקר",
 } as const;
 
 export type MessageKey = keyof typeof he;

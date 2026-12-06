@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb, setDb, db } from "./db";
 import { isOwner, ownerPhones, setOwnerPhones, teamLead } from "./modules/ownerline";
-import { saveAgent } from "./modules/agents";
+import { AgentInput, saveAgent } from "./modules/agents";
 import { buildTools } from "./modules/tools";
 
 setDb(openDb(":memory:"));
@@ -17,9 +17,9 @@ describe("owner's WhatsApp line", () => {
   });
 
   it("goes to the CEO when the full team exists, otherwise to the main agent", () => {
-    const main = saveAgent("o", { name: "קבלה", role: "manager", tools: [] });
+    const main = saveAgent("o", AgentInput.parse({ name: "קבלה", role: "manager" }));
     expect(teamLead("o")?.id).toBe(main.id);
-    const ceo = saveAgent("o", { name: "רונה · מנכ\"לית", role: "manager", tools: [], department: "ceo" });
+    const ceo = saveAgent("o", AgentInput.parse({ name: "רונה · מנכ\"לית", role: "manager", department: "ceo" }));
     expect(teamLead("o")?.id).toBe(ceo.id);
   });
 

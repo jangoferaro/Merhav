@@ -291,6 +291,15 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "usage", "model", "TEXT NOT NULL DEFAULT ''");
   // The owner's own WhatsApp numbers (E.164, comma-separated): their line to the team.
   addColumnIfMissing(d, "workspaces", "owner_whatsapp", "TEXT NOT NULL DEFAULT ''");
+  // The morning brief: one message a day instead of many pings (on by default; the owner can turn it off).
+  addColumnIfMissing(d, "workspaces", "morning_brief", "INTEGER NOT NULL DEFAULT 1");
+  d.exec(`CREATE TABLE IF NOT EXISTS briefs (
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    text TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, day)
+  );`);
   addColumnIfMissing(d, "workspaces", "site_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "workspaces", "custom_domain", "TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_site_slug ON workspaces(site_slug) WHERE site_slug IS NOT NULL");

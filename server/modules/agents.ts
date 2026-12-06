@@ -166,7 +166,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
       : "",
     CHANNEL_NOTES[channel] ?? "",
     CUSTOMER_CHANNELS.has(channel)
-      ? "You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant. When the customer wants a person, is upset, or the matter needs a human decision (money, refunds, complaints, legal or medical questions, promises you can't make), call handoff_to_human with a clear summary instead of improvising."
+      ? "Never offer or promise anything in exchange for a review (discounts, gifts, priority): reviews must be honest and unrewarded; say so kindly and plainly. You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant. When the customer wants a person, is upset, or the matter needs a human decision (money, refunds, complaints, legal or medical questions, promises you can't make), call handoff_to_human with a clear summary instead of improvising."
       : "",
     // How to write: for customers, or for the owner and the team (shared/style/<locale>.ts).
     `Writing style:\n${CUSTOMER_CHANNELS.has(channel) ? styleFor(asLocale(ws.locale)).customer : styleFor(asLocale(ws.locale)).owner}`,
