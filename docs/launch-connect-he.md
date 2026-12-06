@@ -1,0 +1,60 @@
+# חיבורים לסוף השבוע: דומיינים, מייל ו-WhatsApp
+
+המדריך עובר על חיבור הדומיינים, המייל (Resend) וה-WhatsApp (Twilio) לשני האתרים.
+
+| | ישראל | איטליה |
+|---|---|---|
+| פרויקט ב-Railway | `business-ai-il` | `aiuto-it` |
+| שירות | `web` | `web` |
+| דומיין | `beesness.ai` | `aiuto.it` |
+
+לא מדביקים מפתחות בצ'אט, רק ב-Railway ← השירות `web` ← Variables. אחרי כל שינוי לוחצים Deploy.
+
+## 1. דומיין (כ-10 דקות לכל אתר, ועד שעה להתעדכנות)
+
+1. **Railway:** הפרויקט ← השירות `web` ← Settings ← Networking ← Custom Domain. מוסיפים את הדומיין (`beesness.ai`), ומוסיפים גם את `www.beesness.ai`.
+2. Railway מציג רשומת DNS (CNAME, או ALIAS לדומיין הראשי). מעתיקים אותה לרשם הדומיין, למשל Cloudflare, GoDaddy או Namecheap.
+3. **משתנה:** ב-Variables מעדכנים את `PUBLIC_URL` ל-`https://beesness.ai`, בלי לוכסן בסוף. הכתובת הזו נכנסת לקישורים במיילים, לצ'אט שמוטמע באתרים של עסקים, ולכתובות ה-Webhook.
+4. **בדיקה:** פותחים את `https://beesness.ai/api/healthz` ואמורים לקבל `"ok":true`.
+
+באיטליה עושים אותו דבר עם `aiuto.it`.
+
+## 2. מייל: Resend (כ-15 דקות)
+
+1. נרשמים ב-resend.com ← Domains ← Add Domain. כדאי להשתמש בתת-דומיין למשלוח, למשל `mail.beesness.ai`.
+2. מוסיפים אצל רשם הדומיין את רשומות ה-DNS ש-Resend מציג: SPF, DKIM, ורצוי גם DMARC. מחכים ל-Verified.
+3. API Keys ← Create, עם הרשאת Sending בלבד.
+4. **ב-Railway, Variables:**
+   - `RESEND_API_KEY`: המפתח.
+   - `MAIL_FROM`: `BEESNESS.ai <hello@mail.beesness.ai>`
+5. **בדיקה:** במסך הכניסה לוחצים "שכחתי סיסמה" ומוודאים שהמייל הגיע.
+
+באיטליה: `MAIL_FROM` = `AIUTO.it <ciao@mail.aiuto.it>`.
+
+## 3. WhatsApp: Twilio (פתיחת החשבון כ-20 דקות, אישור מטא בין ימים לשבועות)
+
+1. נרשמים ב-twilio.com ← Messaging ← WhatsApp senders.
+2. **לבדיקה מיידית:** WhatsApp Sandbox, עם מספר משותף של Twilio.
+3. **להפעלה אמיתית:** רושמים מספר עסקי. מטא מבקשת אימות עסק דרך Meta Business Manager, וזה לוקח בין כמה ימים לכמה שבועות. כדאי להתחיל מיד.
+4. **ב-Railway, Variables:**
+   - `TWILIO_ACCOUNT_SID`
+   - `TWILIO_AUTH_TOKEN`
+   - `TWILIO_WHATSAPP_FROM`: מספר השולח בפורמט בינלאומי, למשל `+972...`
+5. **הודעות נכנסות:** ב-Twilio, בהגדרות המספר, תחת "When a message comes in", מגדירים:
+   `https://beesness.ai/hooks/whatsapp/<הטוקן הציבורי של הסוכן>`
+   את הטוקן אפשר לראות בעמוד הסוכן, בלשונית הערוצים.
+6. **בדיקה:** שולחים הודעה למספר, ואמורה לחזור תשובה מהסוכן.
+
+## 4. התראה כשהאתר נופל (5 דקות)
+
+אם השרת נופל, Railway כבר מפעיל אותו מחדש לבד. כדי לקבל גם התראה במייל, נרשמים בחינם ל-UptimeRobot ומוסיפים שני מוניטורים מסוג HTTP, כל 5 דקות:
+- `https://beesness.ai/api/healthz`
+- `https://aiuto.it/api/healthz`
+
+## 5. סליקה (אחרי שתבחר חברה)
+
+- **ישראל:** Cardcom או Grow. החיבור ייבנה אחרי פתיחת חשבון: צריך מסוף ומפתחות בדיקה.
+- **איטליה:** Stripe כבר בנוי. ממלאים את המשתנים הבאים, ומוסיפים Webhook לכתובת `https://aiuto.it/hooks/stripe`:
+  - `STRIPE_SECRET_KEY`
+  - `STRIPE_WEBHOOK_SECRET`
+  - `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_BUSINESS`
