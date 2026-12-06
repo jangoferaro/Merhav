@@ -4,6 +4,7 @@ import { Bot, Crown, Plus, Sparkles } from "lucide-react";
 import { api } from "../lib/api";
 import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } from "../components/ui";
 import { useI18n } from "../lib/i18n";
+import { TemplateButton } from "../components/TemplatePicker";
 
 export type Agent = {
   id: string;
@@ -26,8 +27,9 @@ export default function Agents() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [, nav] = useLocation();
+  const load = () => api<Agent[]>("/api/agents").then(setAgents);
   useEffect(() => {
-    api<Agent[]>("/api/agents").then(setAgents);
+    load();
   }, []);
   if (!agents) return <Spinner />;
 
@@ -41,7 +43,7 @@ export default function Agents() {
 
   return (
     <div className="mx-auto max-w-6xl p-6">
-      <PageHeader title={t("agents.title")} subtitle={t("agents.subtitle")} actions={<Button variant="secondary" onClick={createBlank}><Plus className="size-4" /> {t("agents.blank")}</Button>} />
+      <PageHeader title={t("agents.title")} subtitle={t("agents.subtitle")} actions={<div className="flex gap-2"><TemplateButton onInstalled={load} /><Button variant="secondary" onClick={createBlank}><Plus className="size-4" /> {t("agents.blank")}</Button></div>} />
       <Card className="mb-8 p-5">
         <div className="mb-2 flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-brand-600" /> {t("agents.fromDescription")}</div>
         <Textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={t("agents.placeholder")} />

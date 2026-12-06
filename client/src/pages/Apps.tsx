@@ -5,6 +5,7 @@ import type { AppSpec } from "@shared/appSpec";
 import { api, fmtDate } from "../lib/api";
 import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } from "../components/ui";
 import { useI18n } from "../lib/i18n";
+import { TemplateButton } from "../components/TemplatePicker";
 
 type AppItem = { id: string; name: string; slug: string; published: boolean; updated_at: number; spec: AppSpec; recordCount: number };
 
@@ -17,8 +18,9 @@ export default function Apps() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [, nav] = useLocation();
+  const load = () => api<AppItem[]>("/api/apps").then(setApps);
   useEffect(() => {
-    api<AppItem[]>("/api/apps").then(setApps);
+    load();
   }, []);
 
   const build = async () => {
@@ -36,7 +38,7 @@ export default function Apps() {
   if (!apps) return <Spinner />;
   return (
     <div className="mx-auto max-w-6xl p-6">
-      <PageHeader title={t("apps.title")} subtitle={t("apps.subtitle")} />
+      <PageHeader title={t("apps.title")} subtitle={t("apps.subtitle")} actions={<TemplateButton onInstalled={load} />} />
       <Card className="mb-8 p-5">
         <div className="mb-2 flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-brand-600" /> {t("apps.new")}</div>
         <Textarea rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={t("apps.placeholder")} />

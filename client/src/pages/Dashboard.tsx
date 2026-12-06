@@ -5,6 +5,7 @@ import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { Card, PageHeader, Spinner } from "../components/ui";
+import { TemplateCard } from "../components/TemplatePicker";
 
 type Overview = {
   counts: Record<"apps" | "records" | "agents" | "docs" | "conversations" | "outbox", number>;
@@ -16,9 +17,12 @@ export default function Dashboard() {
   const { me } = useAuth();
   const { t, num } = useI18n();
   const [data, setData] = useState<Overview | null>(null);
+  const load = () => api<Overview>("/api/overview").then(setData);
   useEffect(() => {
-    api<Overview>("/api/overview").then(setData);
+    load();
   }, []);
+  // Set when the first-run card installed a template: keep it on screen with the "fill in" list.
+  const [installed, setInstalled] = useState(false);
   if (!data) return <Spinner />;
   const tiles = [
     { label: t("dashboard.tile.apps"), value: data.counts.apps, icon: LayoutGrid, href: "/apps" },
@@ -32,6 +36,7 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("dashboard.hello", { name: me?.user?.name ?? "" })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
+      {(isNew || installed) && <TemplateCard onInstalled={() => { setInstalled(true); load(); }} />}
       {isNew && (
         <Card className="mb-6 p-6">
           <h2 className="text-lg font-bold">{t("dashboard.start.title")}</h2>
