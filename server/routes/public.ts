@@ -6,7 +6,7 @@ import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
 import { appendMessages, findOrCreateConversation, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
 import { friendlyError } from "../llm";
 import { BRAND, brandFor } from "../../shared/brand";
-import { workspaceLocale, wsText } from "../locale";
+import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 
 /** Everything here is reachable without logging in. */
@@ -17,7 +17,7 @@ pub.get(
   "/api/public/apps/:slug",
   h((req, res) => {
     const app = getAppBySlug(req.params.slug);
-    if (!app || !app.published) return res.status(404).json({ error: "לא נמצא" });
+    if (!app || !app.published) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json({
       locale: workspaceLocale(app.workspace_id),
       name: app.spec.name,
@@ -45,7 +45,7 @@ pub.post(
     const board = entity.fields.find((f) => f.key === entity.boardField);
     if (board) data[board.key] = board.options[0];
     const rec = createRecord(app.workspace_id, app.id, entity, data, "public_form");
-    logActivity(app.workspace_id, "form", `התקבל ${entity.singular} חדש מהטופס הציבורי של ${app.name}`, { appId: app.id, id: rec.id });
+    logActivity(app.workspace_id, "form", wsText(app.workspace_id, "activity.formReceived", { singular: entity.singular, app: app.name }), { appId: app.id, id: rec.id });
     res.json({ ok: true });
   })
 );
@@ -54,7 +54,7 @@ pub.get(
   "/api/public/agents/:token",
   h((req, res) => {
     const a = getAgentByToken(req.params.token);
-    if (!a || !a.widget_enabled) return res.status(404).json({ error: "לא נמצא" });
+    if (!a || !a.widget_enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
     const w = db().prepare("SELECT name, locale FROM workspaces WHERE id = ?").get(a.workspace_id) as { name: string; locale: string };
     res.json({
       name: a.name,
@@ -85,7 +85,7 @@ pub.post(
   h(async (req, res) => {
     const { message, visitor } = z.object({ message: z.string().min(1).max(2000), visitor: z.string().min(8).max(64) }).parse(req.body);
     const agent = getAgentByToken(req.params.token);
-    if (!agent || !agent.widget_enabled) return res.status(404).json({ error: "לא נמצא" });
+    if (!agent || !agent.widget_enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (!rateLimit(`widget:${req.ip}`, 40, 3600e3)) return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "widget", visitor, message);
     const out = sse(res);

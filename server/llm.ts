@@ -3,6 +3,10 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
 import { ENV } from "./env";
 import { db, now } from "./db";
+import { UserError } from "./errors";
+import { wsText } from "./locale";
+import { translate, type MessageKey, type Vars } from "../shared/i18n";
+import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 
 let client: Anthropic | null = null;
 export function llm(): Anthropic {
@@ -23,14 +27,15 @@ export function recordUsage(workspaceId: string, feature: string, usage: { input
 }
 
 /** Turns SDK errors into a short message that is safe to show to end users. */
-export function friendlyError(err: unknown): string {
-  if (err instanceof Anthropic.AuthenticationError) return "מפתח ה-API של Claude לא הוגדר או שגוי (ANTHROPIC_API_KEY).";
-  if (err instanceof Anthropic.RateLimitError) return "יותר מדי בקשות כרגע. נסו שוב בעוד רגע.";
-  if (err instanceof Anthropic.BadRequestError) return `הבקשה נדחתה: ${err.message}`;
-  if (err instanceof Anthropic.APIError) return `שגיאה מול שירות ה-AI (${err.status ?? "?"}).`;
-  if (err instanceof Error && /credentials|apiKey|authToken/i.test(err.message))
-    return "מפתח ה-API של Claude לא הוגדר (ANTHROPIC_API_KEY).";
-  return err instanceof Error ? err.message : "שגיאה לא צפויה";
+export function friendlyError(err: unknown, locale: Locale = DEFAULT_LOCALE): string {
+  const t = (key: MessageKey, vars?: Vars) => translate(locale, key, vars);
+  if (err instanceof UserError) return t(err.key, err.vars);
+  if (err instanceof Anthropic.AuthenticationError) return t("err.aiKey");
+  if (err instanceof Anthropic.RateLimitError) return t("err.aiRateLimit");
+  if (err instanceof Anthropic.BadRequestError) return t("err.aiRejected", { detail: err.message });
+  if (err instanceof Anthropic.APIError) return t("err.aiService", { status: err.status ?? "?" });
+  if (err instanceof Error && /credentials|apiKey|authToken/i.test(err.message)) return t("err.aiKey");
+  return err instanceof Error ? err.message : t("err.unexpected");
 }
 
 /** One structured-output call: returns an object that matches the zod schema. */
@@ -49,8 +54,8 @@ export async function generateStructured<T extends z.ZodType>(opts: {
     output_config: { format: zodOutputFormat(opts.schema), effort: "high" },
   });
   recordUsage(opts.workspaceId, opts.feature, res.usage);
-  if (res.stop_reason === "refusal") throw new Error("ה-AI סירב לבקשה הזו.");
-  if (!res.parsed_output) throw new Error("ה-AI החזיר תשובה לא תקינה. נסו לנסח מחדש.");
+  if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);
+  if (!res.parsed_output) throw new UserError("err.aiInvalid", undefined, 502);
   return res.parsed_output as z.infer<T>;
 }
 
@@ -156,7 +161,7 @@ export async function runToolLoop(opts: {
 
     if (message.stop_reason === "refusal") {
       push({ role: "assistant", content: message.content });
-      const note = "\n\n(לא אוכל לעזור בבקשה הזו.)";
+      const note = `\n\n${wsText(opts.workspaceId, "ai.refusalNote")}`;
       opts.onEvent?.({ type: "text", delta: note });
       finalText += note;
       break;

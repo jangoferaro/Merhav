@@ -185,6 +185,53 @@ describe("workspace locale over HTTP", () => {
   });
 });
 
+describe("server messages follow the language", () => {
+  let server: Server;
+  let base: string;
+  const post = async (p: string, body: unknown, headers: Record<string, string> = {}) => {
+    const res = await fetch(base + p, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+    return { status: res.status, json: await res.json(), cookie: res.headers.get("set-cookie")?.split(";")[0] ?? "" };
+  };
+  beforeAll(async () => {
+    server = createApp().listen(0);
+    await new Promise((r) => server.once("listening", r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => server.close());
+
+  it("translates login errors by browser language, or by the instance market", async () => {
+    const he = await post("/api/auth/login", { email: "nobody@x.it", password: "wrongpass" });
+    expect(he.json.error).toBe("מייל או סיסמה שגויים");
+    const it = await post("/api/auth/login", { email: "nobody@x.it", password: "wrongpass" }, { "accept-language": "it-IT,it;q=0.9" });
+    expect(it.json.error).toBe("Email o password errate");
+    ENV.market = "it";
+    try {
+      expect((await post("/api/auth/login", { email: "nobody@x.it", password: "wrongpass" })).json.error).toBe("Email o password errate");
+      // A schema message that is a key becomes the translated error.
+      const short = await post("/api/auth/register", { name: "A", email: "a@x.it", password: "short", workspaceName: "A" });
+      expect(short.status).toBe(400);
+      expect(short.json.error).toBe("La password deve avere almeno 8 caratteri");
+    } finally {
+      ENV.market = null;
+    }
+  });
+
+  it("an Italian workspace gets Italian errors and an Italian activity log", async () => {
+    const reg = await post("/api/auth/register", { name: "Anna", email: "anna@x.it", password: "password1", workspaceName: "Agriturismo Le Querce", locale: "it" });
+    const get = async (p: string) => {
+      const res = await fetch(base + p, { headers: { cookie: reg.cookie } });
+      return { status: res.status, json: await res.json() };
+    };
+    const missing = await get("/api/apps/does-not-exist");
+    expect(missing.status).toBe(404);
+    expect(missing.json.error).toBe("Non trovato");
+    const wsId = (await get("/api/me")).json.workspace.id;
+    saveAgent(wsId, { name: "Giulia", role: "manager", parent_id: null, description: "", instructions: "", rules: "", tools: [], widget_enabled: false, greeting: "" });
+    const activity = (await get("/api/activity")).json as { summary: string }[];
+    expect(activity[0].summary).toBe("Nuovo agente creato: Giulia");
+  });
+});
+
 describe("market html", () => {
   const html = '<!doctype html>\n<html lang="he" dir="rtl">\n<head><title>מבנה</title></head></html>';
   it("rewrites language, direction and title for a market, and leaves it alone otherwise", () => {

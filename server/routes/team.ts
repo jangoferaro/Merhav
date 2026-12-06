@@ -7,7 +7,7 @@ import { createUserWithMembership, hashPassword, rateLimit, requireAdmin, requir
 import { linkBase, mailConfigured, sendMail } from "../mailer";
 import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
-import { workspaceLocale } from "../locale";
+import {reqLocale, tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 
 export const team = Router();
@@ -27,7 +27,7 @@ team.post(
   "/auth/forgot",
   h(async (req, res) => {
     const { email } = z.object({ email: z.string().email() }).parse(req.body);
-    if (!rateLimit(`forgot:${req.ip}`, 5, 3600e3)) return res.status(429).json({ error: "יותר מדי ניסיונות" });
+    if (!rateLimit(`forgot:${req.ip}`, 5, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const user = db().prepare("SELECT id, name FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string; name: string } | undefined;
     if (user) {
       const link = createResetLink(req, user.id);
@@ -47,11 +47,11 @@ team.post(
 team.post(
   "/auth/reset",
   h((req, res) => {
-    const { token, password } = z.object({ token: z.string().min(10), password: z.string().min(8, "סיסמה של 8 תווים לפחות") }).parse(req.body);
+    const { token, password } = z.object({ token: z.string().min(10), password: z.string().min(8, "err.passwordShort") }).parse(req.body);
     const row = db().prepare("SELECT user_id, expires_at, used_at FROM password_resets WHERE token_hash = ?").get(sha256(token)) as
       | { user_id: string; expires_at: number; used_at: number | null }
       | undefined;
-    if (!row || row.used_at || row.expires_at < now()) return res.status(400).json({ error: "הקישור לא תקף או שפג תוקפו. בקשו קישור חדש." });
+    if (!row || row.used_at || row.expires_at < now()) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
     db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), row.user_id);
     db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
     // Log out every existing session of this user, then start a fresh one.
@@ -69,7 +69,7 @@ team.post(
   h((req, res) => {
     const { email } = z.object({ email: z.string().email() }).parse(req.body);
     const user = db().prepare("SELECT id FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string } | undefined;
-    if (!user) return res.status(404).json({ error: "משתמש לא נמצא" });
+    if (!user) return res.status(404).json({ error: tr(req, "err.userNotFound") });
     res.json({ link: createResetLink(req, user.id) });
   })
 );
@@ -95,9 +95,9 @@ team.post(
   h((req, res) => {
     const { id } = z.object({ id: z.string() }).parse(req.body);
     const user = req.auth!.user;
-    if (!user) return res.status(403).json({ error: "רק מהממשק" });
+    if (!user) return res.status(403).json({ error: tr(req, "err.uiOnly") });
     const m = db().prepare("SELECT 1 FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, id);
-    if (!m) return res.status(404).json({ error: "לא נמצא" });
+    if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
     startSession(res, user.id, id);
     res.json({ ok: true });
   })
@@ -130,7 +130,7 @@ team.post(
   "/team/invites",
   requireAuth,
   h(async (req, res) => {
-    if (roleOf(req) !== "owner") return res.status(403).json({ error: "רק בעלי העסק יכולים להזמין" });
+    if (roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.ownerOnlyInvite") });
     const { email, role } = z.object({ email: z.string().email().or(z.literal("")).default(""), role: z.enum(["owner", "member"]).default("member") }).parse(req.body);
     const token = newToken();
     db()
@@ -155,7 +155,7 @@ team.delete(
   "/team/invites/:id",
   requireAuth,
   h((req, res) => {
-    if (roleOf(req) !== "owner") return res.status(403).json({ error: "אין הרשאה" });
+    if (roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     db().prepare("DELETE FROM invites WHERE workspace_id = ? AND substr(token_hash, 1, 12) = ?").run(ws(req), req.params.id);
     res.json({ ok: true });
   })
@@ -167,11 +167,11 @@ team.delete(
   h((req, res) => {
     const me = req.auth!.user!;
     const leaving = req.params.userId === me.id;
-    if (!leaving && roleOf(req) !== "owner") return res.status(403).json({ error: "אין הרשאה" });
+    if (!leaving && roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     const owners = (db().prepare("SELECT count(*) AS n FROM members WHERE workspace_id = ? AND role = 'owner'").get(ws(req)) as { n: number }).n;
     const target = db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.params.userId) as { role: string } | undefined;
-    if (!target) return res.status(404).json({ error: "לא נמצא" });
-    if (target.role === "owner" && owners <= 1) return res.status(400).json({ error: "חייב להישאר לפחות בעלים אחד" });
+    if (!target) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (target.role === "owner" && owners <= 1) return res.status(400).json({ error: tr(req, "err.lastOwner") });
     db().prepare("DELETE FROM members WHERE workspace_id = ? AND user_id = ?").run(ws(req), req.params.userId);
     db().prepare("DELETE FROM sessions WHERE user_id = ? AND workspace_id = ?").run(req.params.userId, ws(req));
     res.json({ ok: true });
@@ -191,7 +191,7 @@ team.get(
   "/invites/:token",
   h((req, res) => {
     const inv = findInvite(req.params.token);
-    if (!inv) return res.status(404).json({ error: "ההזמנה לא תקפה או שפג תוקפה" });
+    if (!inv) return res.status(404).json({ error: tr(req, "err.inviteInvalid") });
     res.json({ workspace: inv.workspace, email: inv.email, loggedIn: !!resolveAuth(req)?.user });
   })
 );
@@ -201,15 +201,15 @@ team.post(
   "/invites/:token/accept",
   h((req, res) => {
     const inv = findInvite(req.params.token);
-    if (!inv) return res.status(404).json({ error: "ההזמנה לא תקפה או שפג תוקפה" });
+    if (!inv) return res.status(404).json({ error: tr(req, "err.inviteInvalid") });
     let userId = resolveAuth(req)?.user?.id;
     if (!userId) {
       const input = z
-        .object({ name: z.string().min(1).max(80), email: z.string().email(), password: z.string().min(8, "סיסמה של 8 תווים לפחות") })
+        .object({ name: z.string().min(1).max(80), email: z.string().email(), password: z.string().min(8, "err.passwordShort") })
         .parse(req.body);
-      if (inv.email && inv.email !== input.email.toLowerCase().trim()) return res.status(400).json({ error: `ההזמנה נשלחה ל-${inv.email}` });
+      if (inv.email && inv.email !== input.email.toLowerCase().trim()) return res.status(400).json({ error: tr(req, "err.inviteOtherEmail", { email: inv.email }) });
       if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim()))
-        return res.status(409).json({ error: "המייל כבר רשום. התחברו ואז פתחו את הקישור שוב." });
+        return res.status(409).json({ error: tr(req, "err.inviteEmailTaken") });
       userId = createUserWithMembership(input.email, input.name, input.password, inv.workspace_id, inv.role);
     } else {
       db().prepare("INSERT OR IGNORE INTO members (workspace_id, user_id, role) VALUES (?,?,?)").run(inv.workspace_id, userId, inv.role);

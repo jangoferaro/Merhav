@@ -33,7 +33,7 @@ Each session updates its own line when it starts or finishes a piece of work.
 | Session | Working on | Status |
 |---|---|---|
 | Lead | Done: password reset, team invites, workspace switcher, deploy files, merged i18n. Next: real API run (blocked on key), deploy (blocked on user OK), then WhatsApp sending, follow-ups, bookings, reviews | in progress |
-| Italy | A, B done. Italy = separate deployment (own domain/server/DB) via `MARKET=it`. Next: server strings to keys (now needed: the Italian instance must be Italian end to end), then C market settings | in progress |
+| Italy | A, B done; `MARKET=it` single-market deployments; server strings moved to keys (errors, AI errors, activity log, record authors). Next: C market settings (+39, privacy/consent text for forms and widget), then D B&B/agriturismo templates | in progress |
 
 ## Proposals
 (Write proposed core changes here: what, why, which files.)
@@ -55,11 +55,9 @@ PATCH /workspace force the market locale, `/me` returns `market`, index.html is 
 of the market (shared/marketHtml.ts, used by server/vite.ts in dev and prod), the client hides language pickers.
 Empty MARKET = today's behaviour. This makes the remaining Hebrew server strings visible to Italian owners.
 
-### Italy: still Hebrew on the server (for the lead to decide)
-Owner-facing only, not translated yet: error messages in `server/routes/*.ts` ("לא נמצא", login/register errors,
-"קלט לא תקין" in `routes/util.ts`), `friendlyError` and refusal texts in `server/llm.ts`, activity-log summaries
-(`logActivity` in modules/scheduler/public), tool labels in `server/modules/tools.ts` (the client already shows
-them translated by key), and the fallback labels "שם"/"אחר" in `normalizeSpec`. Suggestion: routes return `{ error, code }`, the client
-translates `code`. Activity summaries: store a key + vars instead of text.
-(Done, approved item 4: `validateRecord(entity, data, { locale })` translates its errors, reads Italian amounts
-1.500,50 and "sì".)
+### Italy: server strings (done, approved by lead)
+Route errors go through `tr(req, key)` (server/locale.ts: workspace locale, else MARKET, else Accept-Language, else he);
+thrown `UserError(key, vars, status)` (server/errors.ts) is translated once in routes/util.ts `h()`; zod messages
+may be keys (e.g. `"err.passwordShort"`). `friendlyError(err, locale)`. Activity log, record authors and routine titles
+are written in the workspace language with `wsText()`. Tool catalog labels are English (prompt-facing); the UI shows
+them from `tool.*` keys. Response shapes unchanged. New server text: add a key in he.ts (next to its group) + it.ts.

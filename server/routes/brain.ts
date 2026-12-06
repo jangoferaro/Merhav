@@ -9,6 +9,7 @@ import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
 import { h, serial, sse, ws } from "./util";
+import { reqLocale, tr } from "../locale";
 
 export const brain = Router();
 brain.use(requireAuth);
@@ -19,7 +20,7 @@ brain.get(
   "/docs/:id",
   h((req, res) => {
     const doc = db().prepare("SELECT id, title, source, content, created_at FROM docs WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
-    if (!doc) return res.status(404).json({ error: "לא נמצא" });
+    if (!doc) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(doc);
   })
 );
@@ -43,8 +44,8 @@ brain.post(
     else if (["txt", "md", "csv", "json", "tsv", "html", "htm", "xml"].includes(ext)) {
       content = Buffer.from(base64, "base64").toString("utf8");
       if (ext === "html" || ext === "htm") content = content.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ");
-    } else return res.status(400).json({ error: "סוג קובץ לא נתמך. אפשר: PDF, TXT, MD, CSV, JSON, HTML" });
-    if (!content.trim()) return res.status(400).json({ error: "הקובץ ריק" });
+    } else return res.status(400).json({ error: tr(req, "err.fileType") });
+    if (!content.trim()) return res.status(400).json({ error: tr(req, "err.fileEmpty") });
     res.json(addDocument(ws(req), filename, content, ext));
   })
 );
@@ -72,7 +73,7 @@ brain.get(
   "/conversations/:id",
   h((req, res) => {
     const c = db().prepare("SELECT id FROM conversations WHERE id = ? AND workspace_id = ? AND kind = 'brain'").get(req.params.id, ws(req));
-    if (!c) return res.status(404).json({ error: "לא נמצא" });
+    if (!c) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json({ messages: toChatView(loadHistory(req.params.id)) });
   })
 );
@@ -98,7 +99,7 @@ brain.post(
     let convId = conversationId;
     if (convId) {
       const ok = db().prepare("SELECT 1 FROM conversations WHERE id = ? AND workspace_id = ? AND kind = 'brain'").get(convId, w);
-      if (!ok) return res.status(404).json({ error: "שיחה לא נמצאה" });
+      if (!ok) return res.status(404).json({ error: tr(req, "err.conversationNotFound") });
     } else convId = findOrCreateConversation(w, null, "brain", "web", "", message);
 
     const out = sse(res);
@@ -112,14 +113,14 @@ brain.post(
           feature: "brain",
           system: brainSystem(w),
           history: [...history, userMsg],
-          tools: buildTools(w, ["knowledge", "read_data"], "המוח העסקי"),
+          tools: buildTools(w, ["knowledge", "read_data"], tr(req, "actor.brain")),
           onEvent: (e) => out.send(e),
         });
         appendMessages(convId!, [userMsg, ...result.appended]);
       });
       out.send({ type: "done" });
     } catch (e) {
-      out.send({ type: "error", error: friendlyError(e) });
+      out.send({ type: "error", error: friendlyError(e, reqLocale(req)) });
     }
     out.end();
   })

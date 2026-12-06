@@ -15,6 +15,7 @@ import {
 } from "../auth";
 import { h, ws } from "./util";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
+import { reqLocale, tr } from "../locale";
 
 const LocaleInput = z.enum(LOCALE_CODES);
 
@@ -23,7 +24,7 @@ export const core = Router();
 const RegisterInput = z.object({
   name: z.string().min(1).max(80),
   email: z.string().email(),
-  password: z.string().min(8, "סיסמה של 8 תווים לפחות"),
+  password: z.string().min(8, "err.passwordShort"),
   workspaceName: z.string().min(1).max(80),
   locale: LocaleInput.default(DEFAULT_LOCALE),
 });
@@ -31,11 +32,11 @@ const RegisterInput = z.object({
 core.post(
   "/auth/register",
   h((req, res) => {
-    if (!ENV.allowSignup) return res.status(403).json({ error: "ההרשמה סגורה" });
-    if (!rateLimit(`reg:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: "יותר מדי ניסיונות" });
+    if (!ENV.allowSignup) return res.status(403).json({ error: tr(req, "err.signupClosed") });
+    if (!rateLimit(`reg:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const input = RegisterInput.parse(req.body);
     const exists = db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim());
-    if (exists) return res.status(409).json({ error: "המייל הזה כבר רשום" });
+    if (exists) return res.status(409).json({ error: tr(req, "err.emailTaken") });
     const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, ENV.market ?? input.locale);
     startSession(res, userId, workspaceId);
     res.json({ ok: true });
@@ -45,12 +46,12 @@ core.post(
 core.post(
   "/auth/login",
   h((req, res) => {
-    if (!rateLimit(`login:${req.ip}`, 20, 900e3)) return res.status(429).json({ error: "יותר מדי ניסיונות. נסו שוב מאוחר יותר" });
+    if (!rateLimit(`login:${req.ip}`, 20, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { email, password } = z.object({ email: z.string(), password: z.string() }).parse(req.body);
     const user = db().prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email.toLowerCase().trim()) as
       | { id: string; password_hash: string }
       | undefined;
-    if (!user || !verifyPassword(password, user.password_hash)) return res.status(401).json({ error: "מייל או סיסמה שגויים" });
+    if (!user || !verifyPassword(password, user.password_hash)) return res.status(401).json({ error: tr(req, "err.badLogin") });
     const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string };
     startSession(res, user.id, m.workspace_id);
     res.json({ ok: true });
@@ -151,7 +152,7 @@ core.post(
   "/keys",
   requireAuth,
   h((req, res) => {
-    if (req.auth!.via !== "session") return res.status(403).json({ error: "רק מהממשק" });
+    if (req.auth!.via !== "session") return res.status(403).json({ error: tr(req, "err.uiOnly") });
     const { name } = z.object({ name: z.string().min(1).max(60) }).parse(req.body);
     res.json(createApiKey(ws(req), name));
   })

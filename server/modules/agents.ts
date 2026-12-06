@@ -5,6 +5,7 @@ import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from ".
 import { buildTools } from "./tools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
+import { wsText } from "../locale";
 
 export type AgentRow = {
   id: string;
@@ -84,7 +85,7 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
       a.greeting,
       now()
     );
-  logActivity(workspaceId, "agent", `נוצר סוכן חדש: ${a.name}`, {}, newAgentId);
+  logActivity(workspaceId, "agent", wsText(workspaceId, "activity.agentCreated", { name: a.name }), {}, newAgentId);
   return getAgent(workspaceId, newAgentId)!;
 }
 
@@ -149,7 +150,7 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
     run: async (input: { specialist: string; task: string }) => {
       const s = specialists.find((x) => x.name === input.specialist);
       if (!s) throw new Error(`Unknown specialist. Choose one of: ${names.join(", ")}`);
-      logActivity(agent.workspace_id, "delegation", `${agent.name} העביר משימה ל-${s.name}`, { task: input.task }, agent.id);
+      logActivity(agent.workspace_id, "delegation", wsText(agent.workspace_id, "activity.delegated", { from: agent.name, to: s.name }), { task: input.task }, agent.id);
       const res = await runAgentTurn({
         agent: s,
         channel: "web",
@@ -174,7 +175,7 @@ export async function runAgentTurn(opts: {
 }) {
   const depth = opts.depth ?? 0;
   const specialists = opts.agent.role === "manager" && depth === 0 ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
-  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, `סוכן ${opts.agent.name}`);
+  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }));
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
   const userMsg: MessageParam = { role: "user", content: opts.userText };
   const res = await runToolLoop({

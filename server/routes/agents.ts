@@ -19,6 +19,7 @@ import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
 import { languageName } from "../../shared/locale";
 import { h, serial, sse, ws } from "./util";
+import { reqLocale, tr } from "../locale";
 
 export const agents = Router();
 agents.use(requireAuth);
@@ -30,7 +31,7 @@ agents.get(
   "/agents/:id",
   h((req, res) => {
     const a = getAgent(ws(req), req.params.id);
-    if (!a) return res.status(404).json({ error: "לא נמצא" });
+    if (!a) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(a);
   })
 );
@@ -40,7 +41,7 @@ agents.post("/agents", h((req, res) => res.json(saveAgent(ws(req), AgentInput.pa
 agents.put(
   "/agents/:id",
   h((req, res) => {
-    if (!getAgent(ws(req), req.params.id)) return res.status(404).json({ error: "לא נמצא" });
+    if (!getAgent(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(saveAgent(ws(req), AgentInput.parse(req.body), req.params.id));
   })
 );
@@ -110,7 +111,7 @@ agents.get(
   "/conversations/:id",
   h((req, res) => {
     const c = db().prepare("SELECT id, channel, title FROM conversations WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
-    if (!c) return res.status(404).json({ error: "לא נמצא" });
+    if (!c) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json({ ...c, messages: toChatView(loadHistory(req.params.id)) });
   })
 );
@@ -120,11 +121,11 @@ agents.post(
   h(async (req, res) => {
     const { message, conversationId } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional() }).parse(req.body);
     const agent = getAgent(ws(req), req.params.id);
-    if (!agent) return res.status(404).json({ error: "לא נמצא" });
+    if (!agent) return res.status(404).json({ error: tr(req, "err.notFound") });
     let convId = conversationId;
     if (convId) {
       const ok = db().prepare("SELECT 1 FROM conversations WHERE id = ? AND workspace_id = ? AND agent_id = ?").get(convId, ws(req), agent.id);
-      if (!ok) return res.status(404).json({ error: "שיחה לא נמצאה" });
+      if (!ok) return res.status(404).json({ error: tr(req, "err.conversationNotFound") });
     } else convId = findOrCreateConversation(ws(req), agent.id, "agent", "web", "", message);
 
     const out = sse(res);
@@ -136,7 +137,7 @@ agents.post(
       });
       out.send({ type: "done" });
     } catch (e) {
-      out.send({ type: "error", error: friendlyError(e) });
+      out.send({ type: "error", error: friendlyError(e, reqLocale(req)) });
     }
     out.end();
   })
@@ -155,7 +156,7 @@ agents.post(
     const input = z
       .object({ agent_id: z.string(), name: z.string().min(1).max(100), prompt: z.string().min(3).max(5000), every_minutes: z.number().int().min(15).max(60 * 24 * 31) })
       .parse(req.body);
-    if (!getAgent(ws(req), input.agent_id)) return res.status(400).json({ error: "סוכן לא קיים" });
+    if (!getAgent(ws(req), input.agent_id)) return res.status(400).json({ error: tr(req, "err.agentNotFound") });
     const id = newId();
     db()
       .prepare("INSERT INTO routines (id, workspace_id, agent_id, name, prompt, every_minutes, enabled, next_run_at, created_at) VALUES (?,?,?,?,?,?,1,?,?)")
@@ -182,7 +183,7 @@ agents.post(
   "/routines/:id/run",
   h(async (req, res) => {
     const r = db().prepare("SELECT id FROM routines WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
-    if (!r) return res.status(404).json({ error: "לא נמצא" });
+    if (!r) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json({ result: await runRoutine(req.params.id) });
   })
 );

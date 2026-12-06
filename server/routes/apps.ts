@@ -17,6 +17,7 @@ import {
   ValidationError,
 } from "../modules/apps";
 import { h, ws } from "./util";
+import { reqLocale, tr } from "../locale";
 
 export const apps = Router();
 apps.use(requireAuth);
@@ -38,7 +39,7 @@ apps.get(
   "/apps/:id",
   h((req, res) => {
     const app = getApp(ws(req), req.params.id);
-    if (!app) return res.status(404).json({ error: "לא נמצא" });
+    if (!app) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(app);
   })
 );
@@ -54,7 +55,7 @@ apps.post(
 apps.put(
   "/apps/:id/spec",
   h((req, res) => {
-    if (!getApp(ws(req), req.params.id)) return res.status(404).json({ error: "לא נמצא" });
+    if (!getApp(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(saveSpec(ws(req), req.params.id, AppSpecSchema.parse(req.body)));
   })
 );
@@ -62,7 +63,7 @@ apps.put(
 apps.get(
   "/apps/:id/versions",
   h((req, res) => {
-    if (!getApp(ws(req), req.params.id)) return res.status(404).json({ error: "לא נמצא" });
+    if (!getApp(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(db().prepare("SELECT id, prompt, created_at FROM app_versions WHERE app_id = ? ORDER BY id DESC LIMIT 50").all(req.params.id));
   })
 );
@@ -70,12 +71,12 @@ apps.get(
 apps.post(
   "/apps/:id/versions/:vid/restore",
   h((req, res) => {
-    if (!getApp(ws(req), req.params.id)) return res.status(404).json({ error: "לא נמצא" });
+    if (!getApp(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
     const v = db().prepare("SELECT spec FROM app_versions WHERE id = ? AND app_id = ?").get(Number(req.params.vid), req.params.id) as
       | { spec: string }
       | undefined;
-    if (!v) return res.status(404).json({ error: "גרסה לא נמצאה" });
-    res.json(saveSpec(ws(req), req.params.id, JSON.parse(v.spec), `שחזור גרסה ${req.params.vid}`));
+    if (!v) return res.status(404).json({ error: tr(req, "err.versionNotFound") });
+    res.json(saveSpec(ws(req), req.params.id, JSON.parse(v.spec), tr(req, "activity.versionRestored", { n: req.params.vid })));
   })
 );
 
@@ -100,9 +101,9 @@ apps.get(
   "/apps/:id/records",
   h((req, res) => {
     const app = getApp(ws(req), req.params.id);
-    if (!app) return res.status(404).json({ error: "לא נמצא" });
+    if (!app) return res.status(404).json({ error: tr(req, "err.notFound") });
     const entity = findEntity(app.spec, String(req.query.entity ?? ""));
-    if (!entity) return res.status(400).json({ error: "entity לא קיים" });
+    if (!entity) return res.status(400).json({ error: tr(req, "err.entityNotFound") });
     res.json(listRecords(app.id, entity.key, { search: req.query.search ? String(req.query.search) : undefined }));
   })
 );
@@ -112,9 +113,9 @@ apps.post(
   h((req, res) => {
     const { entity, data } = z.object({ entity: z.string(), data: z.record(z.string(), z.unknown()) }).parse(req.body);
     const app = getApp(ws(req), req.params.id);
-    if (!app) return res.status(404).json({ error: "לא נמצא" });
+    if (!app) return res.status(404).json({ error: tr(req, "err.notFound") });
     const e = findEntity(app.spec, entity);
-    if (!e) return res.status(400).json({ error: "entity לא קיים" });
+    if (!e) return res.status(400).json({ error: tr(req, "err.entityNotFound") });
     res.json(createRecord(ws(req), app.id, e, data, req.auth!.via === "api_key" ? "api" : "user"));
   })
 );
@@ -125,9 +126,9 @@ apps.post(
   h((req, res) => {
     const { entity, rows } = z.object({ entity: z.string(), rows: z.array(z.record(z.string(), z.unknown())).max(5000) }).parse(req.body);
     const app = getApp(ws(req), req.params.id);
-    if (!app) return res.status(404).json({ error: "לא נמצא" });
+    if (!app) return res.status(404).json({ error: tr(req, "err.notFound") });
     const e = findEntity(app.spec, entity);
-    if (!e) return res.status(400).json({ error: "entity לא קיים" });
+    if (!e) return res.status(400).json({ error: tr(req, "err.entityNotFound") });
     let created = 0;
     const errors: { row: number; errors: string[] }[] = [];
     rows.forEach((row, i) => {

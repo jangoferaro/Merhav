@@ -3,14 +3,15 @@ import type { ToolImpl } from "../llm";
 import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
+import { wsText } from "../locale";
 
 /** Tool keys an agent can be given in its settings. */
 export const TOOL_CATALOG = [
-  { key: "knowledge", label: "חיפוש במוח העסקי", description: "קורא מסמכים ומידע שהעליתם" },
-  { key: "read_data", label: "קריאת נתוני אפליקציות", description: "רואה רשומות באפליקציות שבניתם" },
-  { key: "write_data", label: "יצירה ועדכון רשומות", description: "מוסיף ומעדכן לידים, הזמנות, משימות וכו'" },
-  { key: "messaging", label: "שליחת הודעות", description: "מכין מיילים / וואטסאפ ללקוחות (תיבת דואר יוצא)" },
-  { key: "web_search", label: "חיפוש באינטרנט", description: "מחפש מידע עדכני ברשת" },
+  { key: "knowledge", label: "Business brain search", description: "reads the documents and information the business uploaded" },
+  { key: "read_data", label: "Read app data", description: "sees the records in the business apps" },
+  { key: "write_data", label: "Create and update records", description: "adds and updates leads, bookings, tasks, etc." },
+  { key: "messaging", label: "Messages", description: "prepares e-mails / WhatsApp messages to customers (outbox, owner approves)" },
+  { key: "web_search", label: "Web search", description: "looks up current information on the web" },
 ] as const;
 export type ToolKey = (typeof TOOL_CATALOG)[number]["key"];
 
@@ -135,7 +136,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
           db()
             .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
             .run(workspaceId, null, channel, to, subject ?? "", body, now());
-          logActivity(workspaceId, "outbox", `הודעה חדשה ממתינה לשליחה אל ${to} (${actor})`);
+          logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
           return "Queued in the outbox for review.";
         },
       })

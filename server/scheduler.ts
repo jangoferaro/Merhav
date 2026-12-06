@@ -1,6 +1,7 @@
 import { db, now, logActivity } from "./db";
 import { appendMessages, findOrCreateConversation, getAgent, runAgentTurn } from "./modules/agents";
 import { friendlyError } from "./llm";
+import { workspaceLocale, wsText } from "./locale";
 
 type RoutineRow = { id: string; workspace_id: string; agent_id: string; name: string; prompt: string; every_minutes: number };
 
@@ -11,14 +12,14 @@ export async function runRoutine(id: string): Promise<string> {
   const agent = getAgent(r.workspace_id, r.agent_id);
   if (!agent) return "agent missing";
   try {
-    const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", `שגרה: ${r.name}`);
+    const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", wsText(r.workspace_id, "activity.routineTitle", { name: r.name }));
     const res = await runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt });
     appendMessages(convId, res.appended);
-    logActivity(r.workspace_id, "routine", `השגרה "${r.name}" רצה: ${res.text.slice(0, 200)}`, { routineId: id, conversationId: convId }, agent.id);
+    logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineRan", { name: r.name, text: res.text.slice(0, 200) }), { routineId: id, conversationId: convId }, agent.id);
     return res.text;
   } catch (e) {
-    const msg = friendlyError(e);
-    logActivity(r.workspace_id, "routine", `השגרה "${r.name}" נכשלה: ${msg}`, { routineId: id }, agent.id);
+    const msg = friendlyError(e, workspaceLocale(r.workspace_id));
+    logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineFailed", { name: r.name, error: msg }), { routineId: id }, agent.id);
     return msg;
   }
 }

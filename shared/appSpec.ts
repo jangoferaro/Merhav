@@ -27,8 +27,8 @@ export const FieldSchema = z.object({
 
 export const EntitySchema = z.object({
   key: z.string().describe("snake_case english identifier, e.g. customers"),
-  name: z.string().describe("plural display name, e.g. לקוחות"),
-  singular: z.string().describe("singular display name, e.g. לקוח"),
+  name: z.string().describe("plural display name in the business language, e.g. Customers"),
+  singular: z.string().describe("singular display name in the business language, e.g. Customer"),
   icon: z.string().describe("one lucide icon name, e.g. users, calendar, package, file-text"),
   fields: z.array(FieldSchema),
   boardField: z
@@ -57,7 +57,7 @@ export type AppSpec = z.infer<typeof AppSpecSchema>;
 const KEY_RE = /^[a-z][a-z0-9_]{0,40}$/;
 
 /** Repairs the small mistakes a generated spec can contain, so the UI can trust it. */
-export function normalizeSpec(spec: AppSpec): AppSpec {
+export function normalizeSpec(spec: AppSpec, locale: string = DEFAULT_LOCALE): AppSpec {
   const usedEntities = new Set<string>();
   const entities = spec.entities.map((e, i) => {
     let key = KEY_RE.test(e.key) ? e.key : `entity_${i + 1}`;
@@ -73,11 +73,11 @@ export function normalizeSpec(spec: AppSpec): AppSpec {
         ...f,
         key: fkey,
         type,
-        options: type === "select" ? (f.options?.length ? f.options : ["אחר"]) : [],
+        options: type === "select" ? (f.options?.length ? f.options : [translate(locale, "spec.defaultOption")]) : [],
       } as Field;
     });
     if (fields.length === 0) {
-      fields.push({ key: "name", label: "שם", type: "text", required: true, options: [], showInList: true });
+      fields.push({ key: "name", label: translate(locale, "spec.defaultName"), type: "text", required: true, options: [], showInList: true });
     }
     if (!fields.some((f) => f.showInList)) fields.slice(0, 3).forEach((f) => (f.showInList = true));
     const board = fields.find((f) => f.key === e.boardField && f.type === "select");

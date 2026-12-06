@@ -1,4 +1,5 @@
 import { db, newId, now, tx, logActivity } from "../db";
+import { wsText } from "../locale";
 
 /** Splits text into ~900-character chunks on paragraph / sentence boundaries. */
 export function chunkText(text: string, size = 900): string[] {
@@ -51,7 +52,7 @@ export function addDocument(workspaceId: string, title: string, content: string,
       fts.run(`${title}\n${c}`, Number(r.lastInsertRowid), workspaceId);
     });
   });
-  logActivity(workspaceId, "brain", `נוסף מסמך למוח העסקי: ${title}`, { docId: id, chunks: chunks.length });
+  logActivity(workspaceId, "brain", wsText(workspaceId, "activity.docAdded", { title }), { docId: id, chunks: chunks.length });
   return { id, chunks: chunks.length };
 }
 

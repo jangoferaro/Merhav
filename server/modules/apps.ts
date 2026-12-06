@@ -3,7 +3,9 @@ import { db, newId, now, logActivity } from "../db";
 import { generateStructured } from "../llm";
 import { brandFor } from "../../shared/brand";
 import { languageName, localeInfo } from "../../shared/locale";
-import { workspaceLocale } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
+import { UserError } from "../errors";
+import type { MessageKey } from "../../shared/i18n";
 
 export type AppRow = {
   id: string;
@@ -43,20 +45,20 @@ export async function generateApp(workspaceId: string, prompt: string, businessC
     system: builderSystem(workspaceLocale(workspaceId)),
     prompt: `${businessContext ? `About the business: ${businessContext}\n\n` : ""}Build this application:\n${prompt}`,
   });
-  const spec = normalizeSpec(raw);
+  const spec = normalizeSpec(raw, workspaceLocale(workspaceId));
   const id = newId();
   const t = now();
   db()
     .prepare("INSERT INTO apps (id, workspace_id, slug, name, spec, published, created_at, updated_at) VALUES (?,?,?,?,?,0,?,?)")
     .run(id, workspaceId, slugify(spec.name), spec.name, JSON.stringify(spec), t, t);
   db().prepare("INSERT INTO app_versions (app_id, spec, prompt, created_at) VALUES (?,?,?,?)").run(id, JSON.stringify(spec), prompt, t);
-  logActivity(workspaceId, "app", `נבנתה אפליקציה חדשה: ${spec.name}`, { appId: id });
+  logActivity(workspaceId, "app", wsText(workspaceId, "activity.appBuilt", { name: spec.name }), { appId: id });
   return getApp(workspaceId, id)!;
 }
 
 export async function reviseApp(workspaceId: string, appId: string, instruction: string) {
   const app = getApp(workspaceId, appId);
-  if (!app) throw new NotFoundError("האפליקציה לא נמצאה");
+  if (!app) throw new NotFoundError("err.appNotFound");
   const raw = await generateStructured({
     workspaceId,
     feature: "app_builder",
@@ -65,17 +67,17 @@ export async function reviseApp(workspaceId: string, appId: string, instruction:
 You are now changing an existing app. Return the complete updated spec. Keep every existing entity key and field key that the change does not touch, so stored data stays attached.`,
     prompt: `Current spec:\n${JSON.stringify(app.spec, null, 2)}\n\nRequested change:\n${instruction}`,
   });
-  return saveSpec(workspaceId, appId, normalizeSpec(raw), instruction);
+  return saveSpec(workspaceId, appId, normalizeSpec(raw, workspaceLocale(workspaceId)), instruction);
 }
 
 export function saveSpec(workspaceId: string, appId: string, spec: AppSpec, note = "manual edit") {
-  const clean = normalizeSpec(AppSpecSchema.parse(spec));
+  const clean = normalizeSpec(AppSpecSchema.parse(spec), workspaceLocale(workspaceId));
   const t = now();
   db()
     .prepare("UPDATE apps SET spec = ?, name = ?, updated_at = ? WHERE id = ? AND workspace_id = ?")
     .run(JSON.stringify(clean), clean.name, t, appId, workspaceId);
   db().prepare("INSERT INTO app_versions (app_id, spec, prompt, created_at) VALUES (?,?,?,?)").run(appId, JSON.stringify(clean), note, t);
-  logActivity(workspaceId, "app", `האפליקציה "${clean.name}" עודכנה`, { appId, note });
+  logActivity(workspaceId, "app", wsText(workspaceId, "activity.appUpdated", { name: clean.name }), { appId, note });
   return getApp(workspaceId, appId)!;
 }
 
@@ -141,7 +143,7 @@ export function createRecord(
   db()
     .prepare("INSERT INTO records (id, app_id, workspace_id, entity, data, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)")
     .run(id, appId, workspaceId, entity.key, JSON.stringify(v.data), createdBy, t, t);
-  if (createdBy !== "user") logActivity(workspaceId, "record", `${entity.singular} חדש נוצר (${createdBy})`, { appId, id });
+  if (createdBy !== "user") logActivity(workspaceId, "record", wsText(workspaceId, "activity.recordCreated", { singular: entity.singular, by: createdBy }), { appId, id });
   return { id, entity: entity.key, data: v.data, created_by: createdBy, created_at: t, updated_at: t };
 }
 
@@ -149,15 +151,15 @@ export function updateRecord(workspaceId: string, recordId: string, input: Recor
   const row = db().prepare("SELECT * FROM records WHERE id = ? AND workspace_id = ?").get(recordId, workspaceId) as
     | { app_id: string; entity: string; data: string }
     | undefined;
-  if (!row) throw new NotFoundError("הרשומה לא נמצאה");
+  if (!row) throw new NotFoundError("err.recordNotFound");
   const app = getApp(workspaceId, row.app_id)!;
   const entity = findEntity(app.spec, row.entity);
-  if (!entity) throw new Error("סוג הרשומה כבר לא קיים באפליקציה");
+  if (!entity) throw new UserError("err.entityGone");
   const v = validateRecord(entity, input, { partial: true, locale: workspaceLocale(workspaceId) });
   if (!v.ok) throw new ValidationError(v.errors);
   const merged = { ...JSON.parse(row.data), ...v.data };
   db().prepare("UPDATE records SET data = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(merged), now(), recordId);
-  if (by !== "user") logActivity(workspaceId, "record", `${entity.singular} עודכן (${by})`, { recordId });
+  if (by !== "user") logActivity(workspaceId, "record", wsText(workspaceId, "activity.recordUpdated", { singular: entity.singular, by }), { recordId });
   return { id: recordId, entity: row.entity, data: merged };
 }
 
@@ -191,4 +193,9 @@ export function describeApps(workspaceId: string): string {
     .join("\n");
 }
 
-export class NotFoundError extends Error {}
+/** 404 with a translated message (default: "not found"). */
+export class NotFoundError extends UserError {
+  constructor(key: MessageKey = "err.notFound") {
+    super(key, undefined, 404);
+  }
+}

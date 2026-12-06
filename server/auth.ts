@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 import { db, newId, now, tx } from "./db";
 import { ENV } from "./env";
+import { tr } from "./locale";
 
 const SESSION_DAYS = 30;
 const COOKIE = "sid";
@@ -129,14 +130,14 @@ export function resolveAuth(req: Request): AuthContext | null {
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const auth = resolveAuth(req);
-  if (!auth) return res.status(401).json({ error: "נדרשת התחברות" });
+  if (!auth) return res.status(401).json({ error: tr(req, "err.loginRequired") });
   req.auth = auth;
   next();
 }
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const auth = resolveAuth(req);
-  if (!auth?.user?.isAdmin) return res.status(403).json({ error: "אין הרשאה" });
+  if (!auth?.user?.isAdmin) return res.status(403).json({ error: tr(req, "err.forbidden") });
   req.auth = auth;
   next();
 }

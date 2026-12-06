@@ -1,7 +1,10 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { ZodError } from "zod";
-import { NotFoundError, ValidationError } from "../modules/apps";
+import { ValidationError } from "../modules/apps";
 import { friendlyError } from "../llm";
+import { UserError } from "../errors";
+import { reqLocale, tr } from "../locale";
+import { hasKey } from "../../shared/i18n";
 
 /** Wraps an async handler so thrown errors become JSON responses. */
 export const h =
@@ -12,10 +15,14 @@ export const h =
     } catch (e) {
       if (res.headersSent) return;
       if (e instanceof ValidationError) return res.status(400).json({ error: e.message, errors: e.errors });
-      if (e instanceof NotFoundError) return res.status(404).json({ error: e.message });
-      if (e instanceof ZodError) return res.status(400).json({ error: "קלט לא תקין", issues: e.issues });
+      if (e instanceof UserError) return res.status(e.status).json({ error: tr(req, e.key, e.vars) });
+      if (e instanceof ZodError) {
+        // A schema message can be a translation key (e.g. err.passwordShort): show it as the error.
+        const key = e.issues.find((i) => hasKey(i.message))?.message;
+        return res.status(400).json({ error: key && hasKey(key) ? tr(req, key) : tr(req, "err.invalidInput"), issues: e.issues });
+      }
       console.error(e);
-      res.status(500).json({ error: friendlyError(e) });
+      res.status(500).json({ error: friendlyError(e, reqLocale(req)) });
     }
   };
 
