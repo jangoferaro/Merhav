@@ -51,41 +51,43 @@ export default function LandingIt() {
   const { brand } = useI18n();
   return (
     <div className="min-h-full bg-[#fefaf3] text-nero">
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Logo className="text-3xl" />
-        <nav className="flex items-center gap-2">
-          <Link href="/login" className="rounded-full px-4 py-2 font-medium text-nero/80 hover:bg-nero/5">Accedi</Link>
-          <Link href="/register" className="rounded-full bg-nero px-5 py-2 font-semibold text-crema hover:bg-nero/90">Prova gratis</Link>
-        </nav>
-      </header>
-
-      {/* Hero: the organic colour field of the design guide behind dark text (readable on every part of it). */}
-      <section className="relative -mt-20 overflow-hidden px-6 pb-20 pt-36">
+      {/* Header and hero share one colour field, so its top never depends on how tall the header is. */}
+      <div className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-32 top-0 size-[34rem] rounded-full bg-mandarino/55 blur-3xl" />
-          <div className="absolute right-[-8rem] top-10 size-[28rem] rounded-full bg-sole/60 blur-3xl" />
-          <div className="absolute bottom-[-10rem] left-1/3 size-[26rem] rounded-full bg-salvia/35 blur-3xl" />
+          <div className="absolute -left-40 -top-10 size-[22rem] rounded-full bg-mandarino/40 blur-3xl md:-left-32 md:size-[34rem] md:bg-mandarino/55" />
+          <div className="absolute -right-40 top-24 size-[20rem] rounded-full bg-sole/45 blur-3xl md:right-[-8rem] md:top-10 md:size-[28rem] md:bg-sole/60" />
+          <div className="absolute -bottom-40 left-1/4 size-[20rem] rounded-full bg-salvia/30 blur-3xl md:left-1/3 md:size-[26rem] md:bg-salvia/35" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#fefaf3]" />
         </div>
-        <div className="relative mx-auto max-w-4xl text-center">
-          <p className="mb-5 inline-block rounded-full bg-[#fefaf3]/85 px-4 py-1 text-sm font-semibold text-nero">Per B&B e agriturismi</p>
-          <h1 className="text-5xl font-extrabold leading-[1.05] text-nero md:text-7xl">
-            Più clienti.
-            <br />
-            Più vendite.
-          </h1>
-          <p className="mt-5 text-xl font-semibold text-nero md:text-2xl">Il tuo team commerciale digitale.</p>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-nero/85">
-            {brand.name} risponde ai tuoi ospiti 24 ore su 24, raccoglie le richieste dal sito e da WhatsApp e ti prepara conferme, promemoria e richieste di recensione. Tu controlli e approvi con un clic.
-          </p>
-          <div className="mt-9 flex flex-col items-center gap-3">
-            <Link href="/register" className="rounded-full bg-nero px-8 py-4 text-lg font-semibold text-crema shadow-lg shadow-nero/20 hover:bg-nero/90">
-              Inizia a crescere
-            </Link>
-            <p className="text-sm text-nero/75">Pronto in 10 minuti · Senza carta di credito</p>
+        <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 md:px-6 md:py-5">
+          <Logo className="text-2xl md:text-3xl" />
+          <nav className="flex shrink-0 items-center gap-1 md:gap-2">
+            <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:px-4 md:text-base">Accedi</Link>
+            <Link href="/register" className="whitespace-nowrap rounded-full bg-nero px-4 py-2 text-sm font-semibold text-crema hover:bg-nero/90 md:px-5 md:text-base">Prova gratis</Link>
+          </nav>
+        </header>
+
+        <section className="relative px-5 pb-16 pt-12 md:px-6 md:pb-20 md:pt-16">
+          <div className="relative mx-auto max-w-4xl text-center">
+            <p className="mb-5 inline-block rounded-full bg-[#fefaf3]/85 px-4 py-1 text-sm font-semibold text-nero">Per B&B e agriturismi</p>
+            <h1 className="text-[2.75rem] font-extrabold leading-[1.05] text-nero md:text-7xl">
+              Più clienti.
+              <br />
+              Più vendite.
+            </h1>
+            <p className="mt-5 text-xl font-semibold text-nero md:text-2xl">Il tuo team commerciale digitale.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-base text-nero/85 md:text-lg">
+              {brand.name} risponde ai tuoi ospiti 24 ore su 24, raccoglie le richieste dal sito e da WhatsApp e ti prepara conferme, promemoria e richieste di recensione. Tu controlli e approvi con un clic.
+            </p>
+            <div className="mt-9 flex flex-col items-center gap-3">
+              <Link href="/register" className="rounded-full bg-nero px-8 py-4 text-lg font-semibold text-crema shadow-lg shadow-nero/20 hover:bg-nero/90">
+                Inizia a crescere
+              </Link>
+              <p className="text-sm text-nero/75">Pronto in 10 minuti · Senza carta di credito</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <section className="py-16">
         <h2 className="mx-auto max-w-4xl px-6 text-center text-3xl font-extrabold md:text-4xl">Più prenotazioni dirette. Meno no-show. Più recensioni.</h2>
