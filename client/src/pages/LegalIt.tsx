@@ -159,7 +159,7 @@ export function PrivacyIt() {
         <li>Anthropic PBC (Stati Uniti): elaborazione con intelligenza artificiale di conversazioni e contenuti.</li>
         <li>OpenAI (Stati Uniti): creazione di immagini. Riceve solo la descrizione testuale dell'immagine, senza dati dei clienti.</li>
         <li>Railway (server nell'Unione europea, Paesi Bassi): hosting del server e dei dati, con backup.</li>
-        <li>Quando vengono attivati: il servizio di invio email, il fornitore WhatsApp e il fornitore dei pagamenti.</li>
+        <li>Quando vengono attivati: il servizio di invio email, il fornitore WhatsApp e del servizio telefonico e vocale (risposte e trascrizione della voce) e il fornitore dei pagamenti.</li>
       </ul>
       <p>
         I trasferimenti verso gli Stati Uniti avvengono sulla base del Data Privacy Framework UE-USA, se il fornitore vi aderisce, o delle Clausole contrattuali standard approvate dalla Commissione europea (art. 46 GDPR).

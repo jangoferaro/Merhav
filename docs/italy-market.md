@@ -141,6 +141,24 @@
 
 הסוכן יכול להסביר את כל אלה לאורח, אבל **לא** לאסוף צילום תעודת זהות בצ'אט. זה מידע רגיש, ונשאיר אותו למערכת ה-PMS של בעל המקום.
 
+## 3b. Phone receptionist and voice replies: legal checklist (to review with the lawyer)
+
+The phone receptionist (Twilio Voice, it-IT) and WhatsApp voice replies, before turning them on in Italy:
+
+- [ ] **AI disclosure at the very start of the call**, before any question: "Buongiorno, risponde l'assistente virtuale di [attività], un sistema di intelligenza artificiale." AI Act art. 50(1) requires that a person knows they are talking to an AI. The same disclosure goes at the start of a voice reply on WhatsApp when the conversation opens.
+- [ ] **Short privacy notice in the call** (GDPR art. 13, layered as the Garante allows): who the controller is (the business), the purpose (answering and taking requests), and where the full notice is ("l'informativa completa è su [sito]/privacy"). The full notice adds the phone and speech providers.
+- [ ] **No recording by default.** Keep a text transcript or summary of the request, not the audio. If audio is kept (for quality or disputes): announce it before it starts ("questa chiamata può essere registrata per…"), state the purpose and how long it is kept, and give a way to continue without recording (for example "premi 1" or transfer to a person). Delete the audio after transcription unless the business has a stated reason to keep it.
+- [ ] **Legal basis:** answering an incoming call and booking is pre-contractual or contractual (art. 6.1.b). Marketing use of the number needs separate consent (art. 130 Codice Privacy). Never reuse call data for marketing without it.
+- [ ] **Inbound only.** Outbound automated calls without a human operator need the person's prior opt-in consent (art. 130 c.1 Codice Privacy). Any marketing call must also check the Registro Pubblico delle Opposizioni and follow the Codice di condotta per il telemarketing (Garante, 2023). For now the receptionist does not place calls, and reminders stay as WhatsApp/SMS/email drafts.
+- [ ] **A person on request:** the caller can always ask for a person. The assistant takes a callback request and hands off with a summary. It never pretends to be human.
+- [ ] **No special-category data** (health, art. 9): for injuries, allergies or medical questions it says to talk to the professional or a doctor, and doesn't store details beyond what is needed for the booking.
+- [ ] **No voice biometrics:** never use the voice to identify the caller (no voiceprint). Identification is by name and number only.
+- [ ] **Emergencies:** for gas, fire, flooding or health emergencies, the first sentence tells the caller to call 112.
+- [ ] **Caller ID:** calls and voice messages always come from the business's own number. No spoofing.
+- [ ] **Providers as sub-processors:** Twilio (US) and the speech/TTS provider. Sign a DPA, rely on SCC or DPF, and list both in /privacy-policy (LegalIt.tsx already has a "fornitore WhatsApp" line, so add "telefonia e voce").
+- [ ] **Retention:** transcripts follow the account's retention rules. Audio, if any, at most 30 days, or as decided with the lawyer.
+- [ ] **Test sentences for the Italian voice:** docs/eval/tts-it.json (10 sentences covering prices, times, an address, a phone number, an email, names, a percentage and the formal register).
+
 ## 4. תשלומים ותמחור
 
 **אמצעי תשלום מקומיים:**
