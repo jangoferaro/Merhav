@@ -117,7 +117,7 @@ describe("installing the team", () => {
     expect((await call("it", "/api/aiteam/install", { method: "POST", body: {} })).status).toBe(200);
     const chart = (await call("it", "/api/aiteam")).json;
     expect(chart.agents).toHaveLength(31);
-    expect(chart.agents.find((x: { id: string }) => x.id === chart.ceo).name).toBe("Il direttore");
+    expect(chart.agents.find((x: { id: string }) => x.id === chart.ceo).name).toBe("Marco · Direttore");
     const reception = chart.agents.find((x: { name: string }) => x.name === "Reception");
     expect(reception).toMatchObject({ department: "service", widget_enabled: true });
     expect(chart.agents.filter((x: { widget_enabled: boolean }) => x.widget_enabled)).toHaveLength(1);
@@ -139,5 +139,13 @@ describe("team names", () => {
     const names = TEAM_HE.members.map((m) => m.person);
     expect(names.every(Boolean)).toBe(true);
     expect(new Set(names).size).toBe(30);
+  });
+
+  it("every Italian member has an Italian first name and a role label, all different", () => {
+    const names = TEAM_IT.members.map((m) => m.person);
+    expect(names.every((n) => n && /^[A-Z][a-zàèéìòù]+$/.test(n))).toBe(true);
+    expect(new Set(names).size).toBe(30);
+    expect(TEAM_IT.members.every((m) => m.roleShort && m.roleShort.length <= 32)).toBe(true);
+    expect(TEAM_IT.members.find((m) => m.key === "ceo")?.roleShort).toBe("Direttore");
   });
 });
