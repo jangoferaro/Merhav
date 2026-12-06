@@ -1,6 +1,7 @@
 /**
  * Creates a demo account with an app, records, documents and an agent team,
  * without calling the AI. Login: demo@example.com / demo12345
+ * With MARKET=it (or the argument "it") it creates the Italian demo instead: see seedDemoIt.ts.
  */
 import { db } from "./db";
 import { createUserWithWorkspace } from "./auth";
@@ -9,6 +10,14 @@ import { addDocument } from "./modules/brain";
 import { saveAgent } from "./modules/agents";
 import { createRecord, findEntity, saveSpec } from "./modules/apps";
 import { newId, now } from "./db";
+import { ENV } from "./env";
+import { seedItalianDemo } from "./seedDemoIt";
+
+// The demo follows the market: `MARKET=it npm run seed:demo` or `npm run seed:demo -- it`.
+if ((process.argv[2] ?? ENV.market) === "it") {
+  seedItalianDemo();
+  process.exit(0);
+}
 
 const email = "demo@example.com";
 if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(email)) {
