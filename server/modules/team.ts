@@ -47,7 +47,7 @@ export function installTeam(workspaceId: string) {
       widget_enabled: !!m.frontDesk,
       greeting: m.greeting ?? "",
       department: m.department,
-      avatar: m.bee ? String(m.bee).padStart(2, "0") : "",
+      avatar: m.avatar ?? "",
     });
     ids.set(m.key, a.id);
   }
