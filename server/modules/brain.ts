@@ -1,4 +1,5 @@
 import { db, newId, now, tx, logActivity } from "../db";
+import { assertRoom } from "../plans";
 import { wsText } from "../locale";
 
 /** Splits text into ~900-character chunks on paragraph / sentence boundaries. */
@@ -33,6 +34,7 @@ export function chunkText(text: string, size = 900): string[] {
 }
 
 export function addDocument(workspaceId: string, title: string, content: string, source = "text") {
+  assertRoom(workspaceId, "docs");
   const d = db();
   const id = newId();
   const chunks = chunkText(content);

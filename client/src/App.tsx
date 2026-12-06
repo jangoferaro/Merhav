@@ -19,6 +19,7 @@ import Business from "./pages/Business";
 import CalendarPage from "./pages/Calendar";
 import BookingPage from "./pages/BookingPage";
 import SitePage from "./pages/SitePage";
+import Plan from "./pages/Plan";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
@@ -69,6 +70,7 @@ function Routes() {
       <Route path="/inbox"><Private><Inbox /></Private></Route>
       <Route path="/inbox/:id">{(p) => <Private><Inbox id={p.id} /></Private>}</Route>
       <Route path="/settings"><Private><Settings /></Private></Route>
+      <Route path="/plan"><Private><Plan /></Private></Route>
       <Route path="/admin"><Private><Admin /></Private></Route>
       <Route>
         <div className="flex h-full flex-col items-center justify-center gap-2">

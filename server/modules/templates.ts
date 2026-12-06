@@ -6,6 +6,7 @@ import { UserError } from "../errors";
 import { insertApp } from "./apps";
 import { saveAgent } from "./agents";
 import { addDocument } from "./brain";
+import { assertRoom } from "../plans";
 
 /** What the picker shows: no full specs, just enough to choose. */
 export function listTemplates(workspaceId: string) {
@@ -27,6 +28,10 @@ export function installTemplate(workspaceId: string, key: string) {
   const locale = workspaceLocale(workspaceId);
   if (!t || t.locale !== locale) throw new UserError("err.templateNotFound", undefined, 404);
 
+  // All or nothing: check the plan has room before creating anything.
+  assertRoom(workspaceId, "apps", t.apps.length);
+  assertRoom(workspaceId, "agents", t.agents.length);
+  assertRoom(workspaceId, "docs", t.docs.length);
   const ws = db().prepare("SELECT business_description FROM workspaces WHERE id = ?").get(workspaceId) as { business_description: string };
   if (!ws.business_description.trim()) {
     db().prepare("UPDATE workspaces SET business_description = ? WHERE id = ?").run(t.businessDescription, workspaceId);

@@ -8,7 +8,7 @@ import { isLocale } from "@shared/locale";
 /** The page shown inside the website widget iframe (/w/:token). */
 export default function WidgetChat({ token }: { token: string }) {
   const { t, brand, setLocale } = useI18n();
-  const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string; ai_disclosure?: string; privacy_url?: string } | null>(null);
+  const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string; ai_disclosure?: string; privacy_url?: string; branding?: boolean } | null>(null);
   const [initial, setInitial] = useState<ChatMessage[] | null>(null);
   const [mode, setMode] = useState<"ai" | "human" | "closed">("ai");
   const loadHistory = () =>
@@ -70,7 +70,7 @@ export default function WidgetChat({ token }: { token: string }) {
         />
       </div>
       <div className="pb-1 text-center text-[10px] text-slate-400">
-        {t("common.poweredBy", { brand: brand.name })}
+        {info.branding !== false && t("common.poweredBy", { brand: brand.name })}
         {info.privacy_url && (
           <>
             {" · "}

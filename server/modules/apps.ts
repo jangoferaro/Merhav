@@ -1,6 +1,7 @@
 import { AppSpecSchema, normalizeSpec, validateRecord, type AppSpec, type Entity } from "../../shared/appSpec";
 import { db, newId, now, logActivity } from "../db";
 import { generateStructured } from "../llm";
+import { assertRoom } from "../plans";
 import { brandFor } from "../../shared/brand";
 import { languageName, localeInfo } from "../../shared/locale";
 import { workspaceLocale, wsText } from "../locale";
@@ -38,6 +39,7 @@ export function slugify(name: string): string {
 }
 
 export async function generateApp(workspaceId: string, prompt: string, businessContext: string) {
+  assertRoom(workspaceId, "apps"); // before spending an AI call
   const raw = await generateStructured({
     workspaceId,
     feature: "app_builder",
@@ -50,6 +52,7 @@ export async function generateApp(workspaceId: string, prompt: string, businessC
 
 /** Stores a new app (from the AI builder or a template) with its first version. */
 export function insertApp(workspaceId: string, spec: AppSpec, note: string) {
+  assertRoom(workspaceId, "apps");
   const id = newId();
   const t = now();
   db()

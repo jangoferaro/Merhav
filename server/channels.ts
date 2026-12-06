@@ -5,6 +5,7 @@ import { mailConfigured, sendMail } from "./mailer";
 import { normalizePhone } from "../shared/phone";
 import { workspaceLocale, wsText } from "./locale";
 import { UserError } from "./errors";
+import { assertFeature } from "./plans";
 
 /** Swappable for tests. */
 let fetchImpl: typeof fetch = (...args) => fetch(...args);
@@ -49,11 +50,13 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
   try {
     let providerId = "";
     if (item.channel === "whatsapp") {
+      assertFeature(workspaceId, "whatsapp");
       if (!whatsappConfigured()) throw new UserError("err.whatsappNotConfigured");
       const to = normalizePhone(item.recipient.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId));
       if (!to.startsWith("+")) throw new UserError("err.phoneNotInternational", { phone: item.recipient });
       providerId = await sendWhatsApp(to, body);
     } else {
+      assertFeature(workspaceId, "email");
       if (!mailConfigured()) throw new UserError("err.emailNotConfigured");
       const ws = db().prepare("SELECT name, privacy_email FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; privacy_email: string };
       const ok = await sendMail({ to: item.recipient, subject: item.subject, text: body, fromName: ws.name, replyTo: ws.privacy_email || undefined });

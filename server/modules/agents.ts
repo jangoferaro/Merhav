@@ -6,6 +6,8 @@ import { buildTools } from "./tools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
 import { parseProfile, profilePrompt } from "../../shared/profile";
+import { canUseAi, countAiReply, assertRoom } from "../plans";
+import { UserError } from "../errors";
 import { wsText } from "../locale";
 
 export type AgentRow = {
@@ -65,6 +67,7 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
       .run(a.name, a.role, parentId, a.description, a.instructions, JSON.stringify(a.tools), a.rules, a.widget_enabled ? 1 : 0, a.greeting, id, workspaceId);
     return getAgent(workspaceId, id)!;
   }
+  assertRoom(workspaceId, "agents");
   const newAgentId = newId();
   db()
     .prepare(
@@ -179,6 +182,18 @@ export async function runAgentTurn(opts: {
   onEvent?: (e: LoopEvent) => void;
 }) {
   const depth = opts.depth ?? 0;
+  const ws = opts.agent.workspace_id;
+  if (depth === 0 && !canUseAi(ws)) {
+    // The monthly AI allowance is used up. Customers are never left without an answer:
+    // the conversation goes to the team, and the customer gets a short holding reply.
+    if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
+      const { handOff } = await import("./handoff");
+      await handOff(ws, opts.conversationId, opts.userText.slice(0, 500), wsText(ws, "err.planAiLimit"), opts.agent.name);
+      const text = wsText(ws, "server.limitReached");
+      return { appended: [{ role: "user", content: opts.userText } as MessageParam, { role: "assistant", content: [{ type: "text", text }] } as MessageParam], text };
+    }
+    throw new UserError("err.planAiLimit", undefined, 402);
+  }
   const specialists = opts.agent.role === "manager" && depth === 0 ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }));
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
@@ -200,6 +215,7 @@ export async function runAgentTurn(opts: {
     webSearch: opts.agent.tools.includes("web_search"),
     onEvent: opts.onEvent,
   });
+  if (depth === 0) countAiReply(ws, `agent:${opts.channel}`);
   return { appended: [userMsg, ...res.appended], text: res.text };
 }
 

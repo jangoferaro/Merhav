@@ -15,6 +15,7 @@ import {
 } from "../modules/agents";
 import { TOOL_CATALOG } from "../modules/tools";
 import { installTemplate, listTemplates } from "../modules/templates";
+import { assertRoom } from "../plans";
 import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
@@ -76,6 +77,7 @@ agents.post(
       business_description: string;
       locale: string;
     };
+    assertRoom(w, "agents", 2); // at least a manager and one specialist
     const team = await generateStructured({
       workspaceId: w,
       feature: "team_builder",

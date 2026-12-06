@@ -8,7 +8,7 @@ import { saveAgent } from "./modules/agents";
 import { createApp } from "./index";
 
 setDb(openDb(":memory:"));
-db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('w','סטודיו','he',0)").run();
+db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו','he','pro',0)").run();
 const addItem = (channel: string, recipient: string) =>
   Number(
     db()
@@ -49,6 +49,13 @@ describe("sending from the outbox", () => {
     const id = addItem("whatsapp", "+972501234567");
     await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.sendFailed", status: 502 });
     expect(row(id)).toMatchObject({ status: "failed", error: "Outside the 24h window" });
+  });
+
+  it("needs a plan that includes WhatsApp", async () => {
+    db().prepare("UPDATE workspaces SET plan = 'free' WHERE id = 'w'").run();
+    const id = addItem("whatsapp", "+972501234567");
+    await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.planFeature" });
+    db().prepare("UPDATE workspaces SET plan = 'pro' WHERE id = 'w'").run();
   });
 
   it("won't send to a number it can't make international", async () => {

@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
 import { ENV } from "./env";
+import { assertAi, countAiReply } from "./plans";
 import { db, now } from "./db";
 import { UserError } from "./errors";
 import { wsText } from "./locale";
@@ -46,6 +47,7 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   system: string;
   prompt: string;
 }): Promise<z.infer<T>> {
+  assertAi(opts.workspaceId);
   const res = await llm().messages.parse({
     model: ENV.model,
     max_tokens: 16000,
@@ -56,6 +58,7 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   recordUsage(opts.workspaceId, opts.feature, res.usage);
   if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);
   if (!res.parsed_output) throw new UserError("err.aiInvalid", undefined, 502);
+  countAiReply(opts.workspaceId, opts.feature);
   return res.parsed_output as z.infer<T>;
 }
 

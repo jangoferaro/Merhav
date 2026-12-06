@@ -12,6 +12,7 @@ import { ENV } from "../env";
 import { validTwilioRequest } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
+import { workspacePlan } from "../plans";
 import { marketingConsentText, privacyNotice, publicPrivacy, recordConsent, workspacePrivacy } from "../privacy";
 
 /** Everything here is reachable without logging in. */
@@ -82,6 +83,7 @@ pub.get(
       business: w.name,
       greeting: a.greeting,
       brand: brandFor(w.locale).name,
+      branding: !workspacePlan(a.workspace_id).limits.removeBranding,
       locale: workspaceLocale(a.workspace_id),
       ai_disclosure: aiDisclosure(a),
       privacy_url: publicPrivacy(a.workspace_id, `/privacy/w/${a.public_token}`).url,

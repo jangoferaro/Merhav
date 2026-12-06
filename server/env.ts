@@ -27,6 +27,9 @@ export const ENV = {
   /** Transactional e-mail through Resend (resend.com). Without it, links are logged and shown to admins. */
   resendApiKey: process.env.RESEND_API_KEY || "",
   /** WhatsApp sending and webhook signature checks through Twilio. */
+  /** Subscriptions through Stripe Checkout. Prices per plan: STRIPE_PRICE_STARTER / _PRO / _BUSINESS. */
+  stripeKey: process.env.STRIPE_SECRET_KEY || "",
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
   twilioSid: process.env.TWILIO_ACCOUNT_SID || "",
   twilioToken: process.env.TWILIO_AUTH_TOKEN || "",
   /** The WhatsApp sender, e.g. +14155238886 (Twilio sandbox) or the business's approved number. */
