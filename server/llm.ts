@@ -175,6 +175,11 @@ export async function runToolLoop(opts: {
   maxIterations?: number;
   /** Override the main model (e.g. a cheaper one for customer replies). */
   model?: string;
+  /**
+   * Send only the final answer's text, not what the model writes between tool calls ("let me check..."),
+   * which a customer should never see. The text arrives as one delta when the turn ends.
+   */
+  finalTextOnly?: boolean;
   onEvent?: (e: LoopEvent) => void;
 }): Promise<{ appended: MessageParam[]; text: string }> {
   const messages = [...opts.history];
@@ -206,7 +211,7 @@ export async function runToolLoop(opts: {
       cache_control: { type: "ephemeral" },
       ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     });
-    stream.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
+    if (!opts.finalTextOnly) stream.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
     // finalMessage() below rejects with the same error; this listener only stops an unhandled 'error' event.
     stream.on("error", () => {});
 
@@ -224,6 +229,9 @@ export async function runToolLoop(opts: {
 
     const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
     if (text) finalText = text;
+    const isLast =
+      message.stop_reason === "end_turn" || message.stop_reason === "max_tokens" || message.stop_reason === "refusal" || !message.content.some((b) => b.type === "tool_use");
+    if (opts.finalTextOnly && isLast && text) opts.onEvent?.({ type: "text", delta: text });
 
     if (message.stop_reason === "refusal") {
       push({ role: "assistant", content: message.content });

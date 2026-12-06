@@ -5,7 +5,8 @@ import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
 import { buildTools } from "./tools";
 import { brandFor } from "../../shared/brand";
-import { answerLanguageRule } from "../../shared/locale";
+import { answerLanguageRule, asLocale } from "../../shared/locale";
+import { styleFor } from "../../shared/style";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { canUseAi, countAiReply, assertRoom } from "../plans";
 import { UserError } from "../errors";
@@ -165,6 +166,8 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     CUSTOMER_CHANNELS.has(channel)
       ? "You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant. When the customer wants a person, is upset, or the matter needs a human decision (money, refunds, complaints, legal or medical questions, promises you can't make), call handoff_to_human with a clear summary instead of improvising."
       : "",
+    // How to write: for customers, or for the owner and the team (shared/style/<locale>.ts).
+    `Writing style:\n${CUSTOMER_CHANNELS.has(channel) ? styleFor(asLocale(ws.locale)).customer : styleFor(asLocale(ws.locale)).owner}`,
     `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm. Today is ${today}.`,
   ]
     .filter(Boolean)
@@ -256,6 +259,7 @@ export async function runAgentTurn(opts: {
     webSearch: opts.agent.tools.includes("web_search"),
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
     model: CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,
+    finalTextOnly: CUSTOMER_CHANNELS.has(opts.channel),
     onEvent: opts.onEvent,
   });
   // Work done inside the team costs like any other reply, so it counts too.

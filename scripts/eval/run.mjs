@@ -62,7 +62,7 @@ for (const sc of scenarios) {
   const visitor = `eval-${label}-${sc.id}-${Date.now()}`;
   const lines = [];
   for (const turn of sc.turns) {
-    const r = await b.widget(b.token, visitor, turn);
+    const r = await b.s.widget(b.token, visitor, turn);
     lines.push(`Customer: ${turn}`, `Assistant: ${r.reply}${r.handoff ? " [handed off to a person]" : ""}`);
     if (r.handoff) break;
   }

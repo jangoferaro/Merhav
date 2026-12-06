@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
 import { UserError } from "../errors";
-import { generateStructured } from "../llm";
+import { writeContent } from "../writing";
 import { workspaceLocale, wsText } from "../locale";
 import { languageName } from "../../shared/locale";
 import { parseProfile } from "../../shared/profile";
@@ -75,10 +75,12 @@ export async function writePost(workspaceId: string, topic: string) {
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
-  const a = await generateStructured({
+  const a = await writeContent({
     workspaceId,
     feature: "blog",
     schema: Written,
+    maxEmoji: 0,
+    textOf: (x) => [x.title, x.excerpt, x.body].join("\n"),
     system: `You write helpful articles for a small local business's website, to bring customers from Google and build trust. Write in ${languageName(locale)}, natural and warm, in the business's tone. Give real, practical value. Never invent facts about the business, prices, results, studies, statistics or testimonials; general professional knowledge is fine. No medical, legal or financial promises.`,
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nTone: ${p.tone} ${p.toneNotes}\nArticle topic: ${topic}`,
   });
