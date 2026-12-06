@@ -1,7 +1,6 @@
 import { Link } from "wouter";
 import { BellRing, CalendarCheck, CheckCircle2, Globe2, MessageCircle, ShieldCheck, Star, ThumbsUp } from "lucide-react";
 import { Logo } from "../components/Logo";
-import { LanguageSelect } from "../components/LanguageSelect";
 import { useI18n } from "../lib/i18n";
 
 /*
@@ -55,7 +54,6 @@ export default function LandingIt() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo className="text-2xl" />
         <nav className="flex items-center gap-2">
-          <LanguageSelect className="me-2" />
           <Link href="/login" className="rounded-lg px-4 py-2 font-medium text-slate-600 hover:bg-slate-100">Accedi</Link>
           <Link href="/register" className="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700">Prova gratis</Link>
         </nav>
