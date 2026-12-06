@@ -6,6 +6,7 @@ import { brain } from "./routes/brain";
 import { apps } from "./routes/apps";
 import { agents } from "./routes/agents";
 import { pub } from "./routes/public";
+import { team } from "./routes/team";
 import { setupClient } from "./vite";
 import { startScheduler } from "./scheduler";
 
@@ -16,6 +17,7 @@ export function createApp() {
   app.use(pub);
   app.use("/api", express.json({ limit: "30mb" }));
   app.use("/api", core);
+  app.use("/api", team);
   app.use("/api/brain", brain);
   app.use("/api", apps);
   app.use("/api", agents);

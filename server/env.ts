@@ -17,4 +17,7 @@ export const ENV = {
   /** Public base URL, used in embed snippets and webhooks. */
   publicUrl: (process.env.PUBLIC_URL || "").replace(/\/$/, ""),
   allowSignup: process.env.ALLOW_SIGNUP !== "false",
+  /** Transactional e-mail through Resend (resend.com). Without it, links are logged and shown to admins. */
+  resendApiKey: process.env.RESEND_API_KEY || "",
+  mailFrom: process.env.MAIL_FROM || "",
 };

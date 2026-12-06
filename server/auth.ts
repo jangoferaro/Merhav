@@ -52,6 +52,23 @@ export function createUserWithWorkspace(email: string, name: string, password: s
   return { userId, workspaceId: wsId };
 }
 
+/** A new user who joins an existing workspace (through an invite). */
+export function createUserWithMembership(email: string, name: string, password: string, workspaceId: string, role: string) {
+  const d = db();
+  const userId = newId();
+  tx(d, () => {
+    d.prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?,?,?,?,?)").run(
+      userId,
+      email.toLowerCase().trim(),
+      name.trim(),
+      hashPassword(password),
+      now()
+    );
+    d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?,?)").run(workspaceId, userId, role);
+  });
+  return userId;
+}
+
 export function startSession(res: Response, userId: string, workspaceId: string) {
   const token = crypto.randomBytes(32).toString("base64url");
   db()

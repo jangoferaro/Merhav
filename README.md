@@ -41,11 +41,16 @@ npm start
 | `CHAT_EFFORT` | עומק החשיבה בשיחות: `low` / `medium` / `high` (ברירת מחדל `medium`) |
 | `PUBLIC_URL` | הכתובת הציבורית של האתר, לקוד הווידג'ט ול-webhooks |
 | `ADMIN_EMAILS` | המייל שלך, כדי לראות את דף ניהול הפלטפורמה |
-| `ALLOW_SIGNUP` | `false` כדי לסגור הרשמה עצמית |
+| `ALLOW_SIGNUP` | `false` כדי לסגור הרשמה עצמית (הזמנות לצוות ממשיכות לעבוד) |
+| `RESEND_API_KEY`, `MAIL_FROM` | שליחת מיילים (איפוס סיסמה, הזמנות) דרך resend.com. בלי זה, הקישורים נכתבים ללוג של השרת |
 
 ## מיתוג מחדש
 
 השם, הסלוגן והצבע נמצאים ב-`shared/brand.ts`. גוון הממשק נקבע ב-`client/src/index.css` (`--color-brand-*`), והלוגו ב-`client/src/components/Logo.tsx`. "מבנה" הוא שם זמני.
+
+## פריסה
+
+יש `Dockerfile` ו-`railway.json` (בדיקת תקינות ב-`/api/healthz`). חובה לחבר volume קבוע ב-`/data`, שם נשמר בסיס הנתונים. השירות רץ במופע אחד, כי השגרות המתוזמנות רצות בתוך התהליך.
 
 ## מבנה הקוד
 
