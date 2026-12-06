@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
-import { createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
+import { createImageFromScratch, createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
 import { mediaThisMonth, workspacePlan } from "../plans";
+import { imageGenReady } from "../modules/studio/imagegen";
 import { h, ws } from "./util";
 import { tr } from "../locale";
 
@@ -11,7 +12,7 @@ studio.use("/studio", requireAuth);
 
 studio.get(
   "/studio",
-  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media }))
+  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady() }))
 );
 
 studio.post(
@@ -24,6 +25,15 @@ studio.post(
 );
 
 const Format = z.enum(["post", "story", "reel"]);
+
+studio.post(
+  "/studio/generate",
+  h(async (req, res) => {
+    const { prompt, aspect } = z.object({ prompt: z.string().min(3).max(2000), aspect: z.enum(["square", "portrait", "landscape"]) }).parse(req.body);
+    const { file: _f, workspace_id: _w, ...m } = await createImageFromScratch(ws(req), prompt, aspect);
+    res.json({ ...m, meta: JSON.parse(m.meta) });
+  })
+);
 
 studio.post(
   "/studio/copy",

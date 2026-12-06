@@ -36,6 +36,63 @@ describe("content studio", () => {
   });
   afterAll(() => server.close());
 
+  it("draws a photo from a description through the image model, counted in the plan", async () => {
+    const off = await call("a", "/api/studio/generate", { body: { prompt: "pilates studio at sunrise", aspect: "square" } });
+    expect(off.status).toBe(400);
+    let seen: { model?: string; size?: string; prompt?: string } = {};
+    const fake = (await import("node:http")).createServer((req, res) => {
+      let body = "";
+      req.on("data", (d) => (body += d));
+      req.on("end", () => {
+        seen = JSON.parse(body);
+        expect(req.headers.authorization).toBe("Bearer test-key");
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ data: [{ b64_json: PNG }] }));
+      });
+    });
+    fake.listen(0);
+    await new Promise((r) => fake.once("listening", r));
+    process.env.OPENAI_API_KEY = "test-key";
+    process.env.OPENAI_BASE_URL = `http://127.0.0.1:${(fake.address() as AddressInfo).port}/v1`;
+    try {
+      const before = (await call("a", "/api/studio")).json;
+      expect(before.imageGen).toBe(true);
+      const g = await call("a", "/api/studio/generate", { body: { prompt: "pilates studio at sunrise", aspect: "portrait" } });
+      expect(g.status).toBe(200);
+      expect(g.json.kind).toBe("upload");
+      expect(g.json.meta.generated).toBe(true);
+      expect(seen.size).toBe("1024x1536");
+      expect(seen.prompt).toContain("No text");
+      expect((await call("a", "/api/studio")).json.used).toBe(before.used + 1);
+      db().prepare("DELETE FROM media WHERE id = ?").run(g.json.id);
+    } finally {
+      delete process.env.OPENAI_API_KEY;
+      delete process.env.OPENAI_BASE_URL;
+      fake.close();
+    }
+  });
+
+  it("the landing page shows only the business's own chosen pictures", async () => {
+    const mine = (await call("a", "/api/studio/uploads", { body: { filename: "hero.png", base64: PNG } })).json.id;
+    const other = (await call("b", "/api/studio/uploads", { body: { filename: "x.png", base64: PNG } })).json.id;
+    const unused = (await call("a", "/api/studio/uploads", { body: { filename: "private.png", base64: PNG } })).json.id;
+    const saved = await call("a", "/api/site/content", {
+      method: "PUT",
+      body: { headline: "פילאטיס שמרגישים", heroId: other, gallery: [mine, other], benefits: [{ icon: "nope", title: "קבוצות קטנות", text: "עד 6" }], color: "#0f766e" },
+    });
+    expect(saved.json.content.heroId).toBe("");
+    expect(saved.json.content.gallery).toEqual([mine]);
+    expect(saved.json.content.benefits[0].icon).toBe("sparkles");
+    const s = await call("a", "/api/site");
+    await call("a", "/api/site", { method: "PUT", body: { ...s.json, enabled: true } });
+    const page = await call("anon", `/api/public/site/${s.json.slug}`);
+    expect(page.json.content.headline).toBe("פילאטיס שמרגישים");
+    expect(page.json.content.galleryUrls).toEqual([`/api/public/site/${s.json.slug}/media/${mine}`]);
+    expect((await call("anon", page.json.content.galleryUrls[0])).type).toBe("image/png");
+    expect((await call("anon", `/api/public/site/${s.json.slug}/media/${unused}`)).status).toBe(404);
+    expect((await call("anon", `/api/public/site/${s.json.slug}/media/${other}`)).status).toBe(404);
+  });
+
   it("accepts real images only, and keeps each business's files private", async () => {
     const bad = await call("a", "/api/studio/uploads", { body: { filename: "x.png", base64: Buffer.from("<svg onload=alert(1)>").toString("base64") } });
     expect(bad.status).toBe(400);
@@ -47,7 +104,7 @@ describe("content studio", () => {
     expect(own.type).toBe("image/png");
     expect((await call("b", `/api/studio/media/${up.json.id}/file`)).status).toBe(404);
     const list = await call("b", "/api/studio");
-    expect(list.json.media).toHaveLength(0);
+    expect(list.json.media.map((m: { id: string }) => m.id)).not.toContain(up.json.id);
   });
 
   it("needs a headline and respects the plan's monthly limit", async () => {

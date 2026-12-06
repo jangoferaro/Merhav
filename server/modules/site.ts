@@ -7,6 +7,14 @@ import { workspaceLocale } from "../locale";
 import { getBookingSettings } from "./booking";
 import { parseDuration } from "../../shared/booking";
 import { publicPrivacy } from "../privacy";
+import { z } from "zod";
+import { generateStructured } from "../llm";
+import { languageName } from "../../shared/locale";
+import { SITE_ICONS, SiteContentSchema, parseSiteContent, type SiteContent } from "../../shared/site";
+import { logActivity } from "../db";
+import { wsText } from "../locale";
+import { createImageFromScratch, getMedia } from "./studio";
+import { imageGenReady } from "./studio/imagegen";
 
 type SiteRow = { id: string; name: string; site_slug: string | null; site_enabled: number; custom_domain: string | null };
 
@@ -76,7 +84,11 @@ export function publicSite(workspaceId: string) {
   const forms = db().prepare("SELECT slug FROM apps WHERE workspace_id = ? AND published = 1 ORDER BY updated_at DESC LIMIT 1").get(workspaceId) as
     | { slug: string }
     | undefined;
+  const content = getSiteContent(workspaceId);
+  const slug = getSiteSettings(workspaceId).slug;
+  const img = (id: string) => `/api/public/site/${slug}/media/${id}`;
   return {
+    content: { ...content, heroUrl: content.heroId ? img(content.heroId) : null, galleryUrls: content.gallery.map(img) },
     business: w.name,
     locale: workspaceLocale(workspaceId),
     about: w.business_description.replace(/\[[^\]]*\]/g, "").trim(),
@@ -97,4 +109,74 @@ export function publicSite(workspaceId: string) {
     branding: !workspacePlan(workspaceId).limits.removeBranding,
     privacy: publicPrivacy(workspaceId, widget ? `/privacy/w/${widget.public_token}` : forms ? `/privacy/a/${forms.slug}` : `/privacy/b/${booking.publicToken}`),
   };
+}
+
+// ---- The landing page's words and pictures ----------------------------------------------
+
+export function getSiteContent(workspaceId: string): SiteContent {
+  const w = db().prepare("SELECT site_content FROM workspaces WHERE id = ?").get(workspaceId) as { site_content: string };
+  return parseSiteContent(w.site_content);
+}
+
+/** Only the business's own images can appear on its page. */
+const isImage = (workspaceId: string, id: string) => {
+  const m = id ? getMedia(workspaceId, id) : null;
+  return !!m && m.mime.startsWith("image/");
+};
+
+export function saveSiteContent(workspaceId: string, input: unknown) {
+  const c = SiteContentSchema.parse(input);
+  if (c.heroId && !isImage(workspaceId, c.heroId)) c.heroId = "";
+  c.gallery = [...new Set(c.gallery)].filter((id) => isImage(workspaceId, id));
+  db().prepare("UPDATE workspaces SET site_content = ? WHERE id = ?").run(JSON.stringify(c), workspaceId);
+  return c;
+}
+
+const WrittenPage = z.object({
+  headline: z.string().describe("hero headline: the main promise to the customer, 3-8 words, specific to this business, not its name"),
+  sub: z.string().describe("one or two sentences under the headline: who it is for and what they get"),
+  ctaLabel: z.string().describe("main button text, 2-3 words (e.g. book a visit)"),
+  benefits: z
+    .array(z.object({ icon: z.enum(SITE_ICONS), title: z.string(), text: z.string() }))
+    .describe("3 or 4 reasons to choose this business, each a short title and one sentence; only from the information given"),
+  storyTitle: z.string().describe("title of a short 'about us' section"),
+  story: z.string().describe("2-4 sentences in the first person plural, warm and human, only from the information given"),
+  steps: z.array(z.object({ title: z.string(), text: z.string() })).describe("3 simple steps from first contact to the result (e.g. book, arrive, enjoy)"),
+  closingTitle: z.string().describe("closing call to action title"),
+  closingText: z.string().describe("one sentence that removes doubt before booking or contacting"),
+  heroPrompt: z.string().describe("in English: a description of one wide, realistic hero photo for the top of the page: scene, people, place, light, mood, fitting the business and its country. No text."),
+  galleryPrompts: z.array(z.string()).describe("in English: 3 descriptions of different realistic photos for a gallery (the place, the service in action, a detail). No text."),
+});
+
+/**
+ * Writes the landing page from the business profile and, when an image model is connected,
+ * draws the hero photo and three gallery photos from nothing. Photos the owner already chose stay.
+ */
+export async function generateSiteContent(workspaceId: string, opts: { images: boolean }) {
+  const locale = workspaceLocale(workspaceId);
+  const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
+  const p = parseProfile(w.profile);
+  const page = await generateStructured({
+    workspaceId,
+    feature: "site",
+    schema: WrittenPage,
+    system: `You are a senior conversion copywriter writing the landing page of a small local business. Write in ${languageName(locale)}, natural and native, in the business's tone. Be concrete and specific to this business. Never invent facts, numbers, awards, years of experience, reviews or testimonials that are not in the information. No clichés ("best in town", "quality and professionalism").`,
+    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price} ${s.notes}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nNever promise: ${p.neverPromise}\nTone: ${p.tone} ${p.toneNotes}`,
+  });
+  const cur = getSiteContent(workspaceId);
+  const next: SiteContent = { ...cur, ...page };
+  if (opts.images && imageGenReady()) {
+    const jobs: Promise<unknown>[] = [];
+    if (!cur.heroId) jobs.push(createImageFromScratch(workspaceId, page.heroPrompt, "landscape").then((m) => (next.heroId = m.id)));
+    if (cur.gallery.length === 0)
+      jobs.push(
+        Promise.allSettled(page.galleryPrompts.slice(0, 3).map((g) => createImageFromScratch(workspaceId, g, "square"))).then((r) => {
+          next.gallery = r.flatMap((x) => (x.status === "fulfilled" ? [x.value.id] : []));
+        })
+      );
+    await Promise.allSettled(jobs);
+  }
+  const saved = saveSiteContent(workspaceId, next);
+  logActivity(workspaceId, "site", wsText(workspaceId, "activity.siteWritten"), {});
+  return saved;
 }

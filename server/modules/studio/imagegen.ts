@@ -1,0 +1,42 @@
+/**
+ * Images made from nothing, from a written description, through OpenAI's image API.
+ * Claude writes the description (from the business profile and the topic); the image model draws.
+ * Configured with OPENAI_API_KEY; OPENAI_IMAGE_MODEL and OPENAI_IMAGE_QUALITY are optional.
+ * Read at call time so a key added on the server works without a code change.
+ */
+import { UserError } from "../../errors";
+
+export type Aspect = "square" | "portrait" | "landscape";
+const SIZE: Record<Aspect, string> = { square: "1024x1024", portrait: "1024x1536", landscape: "1536x1024" };
+
+export const imageGenReady = () => Boolean(process.env.OPENAI_API_KEY);
+
+/** House style added to every description: real-looking, no text (text is set by our templates). */
+const STYLE =
+  "Professional, authentic photograph for a small local business's social media and website. Natural light, warm and inviting, realistic people and places, shallow depth of field, high detail. No text, no letters, no logos, no watermarks, no frames.";
+
+export async function generateImage(description: string, aspect: Aspect): Promise<Buffer> {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new UserError("err.imageGenNotConfigured");
+  const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  const res = await fetch(`${base}/images/generations`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2",
+      prompt: `${description.trim()}\n\n${STYLE}`,
+      size: SIZE[aspect],
+      quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
+      n: 1,
+    }),
+    signal: AbortSignal.timeout(180_000),
+  }).catch((e) => {
+    throw new UserError("err.imageGenFailed", { reason: (e as Error).message }, 502);
+  });
+  const data = (await res.json().catch(() => ({}))) as { data?: { b64_json?: string }[]; error?: { message?: string; code?: string } };
+  if (!res.ok || !data.data?.[0]?.b64_json) {
+    if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new UserError("err.imageGenBlocked", undefined, 400);
+    throw new UserError("err.imageGenFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
+  }
+  return Buffer.from(data.data[0].b64_json, "base64");
+}

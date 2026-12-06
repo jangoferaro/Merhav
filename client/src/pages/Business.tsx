@@ -5,6 +5,7 @@ import { TONES, type Profile } from "@shared/profile";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { SiteCard } from "../components/SiteCard";
+import { SiteEditor } from "../components/SiteEditor";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
 
 type Placeholder = { token: string; places: { kind: "doc" | "agent" | "about"; id: string; title: string }[] };
@@ -87,6 +88,7 @@ export default function Business() {
       {data.placeholders.length > 0 && <Placeholders items={data.placeholders} onDone={apply} />}
 
       <SiteCard />
+      <SiteEditor />
 
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("profile.section.about")}</h2>

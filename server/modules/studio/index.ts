@@ -13,6 +13,7 @@ import { assertMedia } from "../../plans";
 import { renderPng } from "./render";
 import { imageHtml, type Copy, type Look } from "./templates";
 import { renderReel } from "./video";
+import { generateImage, type Aspect } from "./imagegen";
 
 export type MediaRow = { id: string; workspace_id: string; kind: "upload" | "image" | "video"; file: string; mime: string; size: number; title: string; caption: string; meta: string; created_at: number };
 
@@ -27,7 +28,7 @@ export const mediaPath = (m: MediaRow) => path.join(mediaDir(m.workspace_id), m.
 const ALLOWED = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
 /** Stores a photo the business uploaded (JPEG / PNG / WebP, up to 12 MB). */
-export function saveUpload(workspaceId: string, filename: string, base64: string) {
+export function saveUpload(workspaceId: string, filename: string, base64: string, meta: Record<string, unknown> = {}) {
   const buf = Buffer.from(base64, "base64");
   const mime = sniffImage(buf);
   if (!mime) throw new UserError("err.imageType");
@@ -36,9 +37,18 @@ export function saveUpload(workspaceId: string, filename: string, base64: string
   const file = `${id}.${ALLOWED.get(mime)}`;
   fs.writeFileSync(path.join(mediaDir(workspaceId), file), buf);
   db()
-    .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, created_at) VALUES (?,?,?,?,?,?,?,?)")
-    .run(id, workspaceId, "upload", file, mime, buf.length, filename.slice(0, 120), now());
+    .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?)")
+    .run(id, workspaceId, "upload", file, mime, buf.length, filename.slice(0, 120), JSON.stringify(meta), now());
   return getMedia(workspaceId, id)!;
+}
+
+/** A new photo drawn from a description: kept with the business's photos, ready for posts, videos and the page. */
+export async function createImageFromScratch(workspaceId: string, description: string, aspect: Aspect) {
+  assertMedia(workspaceId);
+  const png = await generateImage(description, aspect);
+  const m = saveUpload(workspaceId, description.replace(/\s+/g, " ").slice(0, 80), png.toString("base64"), { generated: true, aspect, prompt: description.slice(0, 2000) });
+  logActivity(workspaceId, "studio", wsText(workspaceId, "activity.photoGenerated", { title: m.title.slice(0, 60) }), { id: m.id });
+  return m;
 }
 
 /** Trust the bytes, not the file name. */
@@ -85,6 +95,9 @@ export const CopySchema = z.object({
   scenes: z
     .array(z.object({ headline: z.string(), sub: z.string() }))
     .describe("for a video: 3-4 scenes telling a mini story (hook, value, proof or detail, offer); short text each"),
+  imagePrompt: z
+    .string()
+    .describe("in English: a description of ONE realistic photo that fits this post, for an image generator. Concrete scene, people, place, light, mood, matching the business and its country. No text in the image."),
 });
 export type StudioCopy = z.infer<typeof CopySchema>;
 

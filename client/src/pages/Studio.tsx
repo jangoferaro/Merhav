@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Film, ImagePlus, Plus, Smartphone, Sparkles, Square, Trash2, X } from "lucide-react";
+import { Check, Copy, Download, Film, ImagePlus, Plus, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { ApiError, api, fileToBase64 } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -7,8 +7,8 @@ import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, Textarea, c
 
 type Format = "post" | "story" | "reel";
 type Layout = "photo" | "split" | "bold";
-type Media = { id: string; kind: "upload" | "image" | "video"; mime: string; size: number; title: string; caption: string; meta: { format?: Format }; created_at: number };
-type Data = { media: Media[]; used: number; limit: number };
+type Media = { id: string; kind: "upload" | "image" | "video"; mime: string; size: number; title: string; caption: string; meta: { format?: Format; generated?: boolean }; created_at: number };
+type Data = { media: Media[]; used: number; limit: number; imageGen: boolean };
 type Scene = { headline: string; sub: string };
 type CopyState = { headline: string; sub: string; cta: string; caption: string; hashtags: string; scenes: Scene[] };
 
@@ -25,7 +25,8 @@ export default function Studio() {
   const [accent, setAccent] = useState(brand.key === "aiuto" ? "#F5C65D" : "#facc15");
   const [photos, setPhotos] = useState<string[]>([]);
   const [copy, setCopy] = useState<CopyState>(EMPTY);
-  const [busy, setBusy] = useState<"" | "copy" | "upload" | "create">("");
+  const [busy, setBusy] = useState<"" | "copy" | "upload" | "create" | "generate">("");
+  const [genPrompt, setGenPrompt] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -66,13 +67,21 @@ export default function Studio() {
       setPhotos((p) => (maxPhotos === 1 ? added.slice(0, 1) : [...p, ...added].slice(0, maxPhotos)));
     });
 
+  const generate = () =>
+    run("generate", async () => {
+      const m = await api<Media>("/api/studio/generate", { method: "POST", body: { prompt: (genPrompt.trim() || topic.trim()), aspect: format === "post" ? "square" : "portrait" } });
+      await load();
+      setPhotos((p) => (maxPhotos === 1 ? [m.id] : [...p, m.id].slice(0, maxPhotos)));
+    });
+
   const writeCopy = () =>
     run("copy", async () => {
-      const c = await api<{ headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: Scene[] }>("/api/studio/copy", {
+      const c = await api<{ headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: Scene[]; imagePrompt: string }>("/api/studio/copy", {
         method: "POST",
         body: { topic, format },
       });
-      setCopy({ ...c, hashtags: c.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") });
+      setCopy({ headline: c.headline, sub: c.sub, cta: c.cta, caption: c.caption, scenes: c.scenes, hashtags: c.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") });
+      if (c.imagePrompt) setGenPrompt(c.imagePrompt);
     });
 
   const create = () =>
@@ -165,6 +174,22 @@ export default function Studio() {
               </Button>
               <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
             </div>
+            <div className="rounded-lg border border-dashed border-brand-200 bg-brand-50/40 p-3">
+              <p className="mb-2 flex items-center gap-2 text-sm font-medium text-brand-700"><Wand2 className="size-4" /> {t("studio.generate")}</p>
+              {data.imageGen ? (
+                <>
+                  <Textarea rows={2} value={genPrompt} onChange={(e) => setGenPrompt(e.target.value)} placeholder={t("studio.generatePh")} />
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <Button onClick={generate} loading={busy === "generate"} disabled={!!busy || full || (genPrompt.trim() || topic.trim()).length < 3}>
+                      <Wand2 className="size-4" /> {busy === "generate" ? t("studio.generating") : t("studio.generate")}
+                    </Button>
+                    <span className="text-xs text-slate-500">{t("studio.generateHint")}</span>
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs text-slate-500">{t("studio.generateOff")}</p>
+              )}
+            </div>
             {uploads.length === 0 ? (
               <p className="text-sm text-slate-500">{t("studio.noPhotos")}</p>
             ) : (
@@ -176,6 +201,7 @@ export default function Studio() {
                       <button type="button" onClick={() => togglePhoto(m.id)} className={cn("block aspect-square w-full overflow-hidden rounded-lg border-2", i >= 0 ? "border-brand-600" : "border-transparent")}>
                         <img src={fileUrl(m.id)} alt={m.title} className="size-full object-cover" loading="lazy" />
                       </button>
+                      {m.meta.generated && <span className="absolute bottom-1 start-1 rounded bg-black/60 px-1 text-[10px] text-white"><Wand2 className="inline size-3" /></span>}
                       {i >= 0 && <span className="absolute start-1 top-1 grid size-5 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{maxPhotos === 1 ? <Check className="size-3" /> : i + 1}</span>}
                       <button type="button" onClick={() => remove(m)} aria-label={t("common.delete")} className="absolute end-1 top-1 hidden rounded-full bg-white/90 p-0.5 text-red-600 group-hover:block">
                         <X className="size-3.5" />

@@ -17,7 +17,9 @@ import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
 import { h, ws } from "./util";
 import { workspacePlan } from "../plans";
-import { getSiteSettings, publicSite, saveSiteSettings, workspaceBySite } from "../modules/site";
+import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
+import { getMedia, mediaPath } from "../modules/studio";
+import { imageGenReady } from "../modules/studio/imagegen";
 
 export const calendar = Router();
 
@@ -133,6 +135,30 @@ calendar.put(
   h((req, res) => {
     const input = z.object({ enabled: z.boolean(), slug: z.string().max(60).optional(), customDomain: z.string().max(253).optional() }).parse(req.body);
     res.json(saveSiteSettings(ws(req), input));
+  })
+);
+calendar.get("/site/content", requireAuth, h((req, res) => res.json({ content: getSiteContent(ws(req)), imageGen: imageGenReady() })));
+calendar.put("/site/content", requireAuth, h((req, res) => res.json({ content: saveSiteContent(ws(req), req.body), imageGen: imageGenReady() })));
+calendar.post(
+  "/site/content/generate",
+  requireAuth,
+  h(async (req, res) => {
+    const { images } = z.object({ images: z.boolean().default(false) }).parse(req.body ?? {});
+    res.json({ content: await generateSiteContent(ws(req), { images }), imageGen: imageGenReady() });
+  })
+);
+/** Pictures on a public page: only the ones the business put on it. */
+calendar.get(
+  "/public/site/:slug/media/:id",
+  h((req, res) => {
+    const w = workspaceBySite(req.params.slug);
+    const c = w ? getSiteContent(w) : null;
+    const m = w && c && (c.heroId === req.params.id || c.gallery.includes(req.params.id)) ? getMedia(w, req.params.id) : null;
+    if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.setHeader("Content-Type", m.mime);
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.sendFile(mediaPath(m));
   })
 );
 calendar.get(
