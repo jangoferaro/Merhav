@@ -6,7 +6,7 @@ import { PLAN_KEYS } from "@shared/plans";
 import type { MessageKey } from "@shared/i18n";
 import { Button, Card, ErrorText, Input, PageHeader, Select } from "../components/ui";
 
-type W = { id: string; name: string; plan: string; locale?: string; created_at: number; emails: string; apps: number; agents: number; tokens: number };
+type W = { id: string; name: string; plan: string; locale?: string; whatsapp_from?: string; trial_ends_at?: number | null; created_at: number; emails: string; apps: number; agents: number; tokens: number };
 
 export default function Admin() {
   const { me } = useAuth();
@@ -24,7 +24,7 @@ export default function Admin() {
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-slate-500">
-            <tr>{(["business", "users", "apps", "agents", "tokens", "plan", "language", "created"] as const).map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{t(`admin.col.${h}` as MessageKey)}</th>)}</tr>
+            <tr>{(["business", "users", "apps", "agents", "tokens", "plan", "trial", "whatsapp", "language", "created"] as const).map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{t(`admin.col.${h}` as MessageKey)}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {list.map((w) => (
@@ -38,6 +38,33 @@ export default function Admin() {
                   <Select className="w-28 py-1" value={w.plan} onChange={async (e) => { await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { plan: e.target.value } }); load(); }}>
                     {PLAN_KEYS.map((p) => <option key={p}>{p}</option>)}
                   </Select>
+                </td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-xs">
+                  {w.trial_ends_at && w.trial_ends_at > Date.now() ? fmtDate(w.trial_ends_at) : "—"}
+                  <button
+                    className="ms-2 text-brand-600 underline"
+                    onClick={async () => {
+                      const days = Number(prompt(t("admin.trialDays"), "60"));
+                      if (!Number.isFinite(days) || days < 0) return;
+                      await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { trial_days: days } });
+                      load();
+                    }}
+                  >
+                    {t("admin.setTrial")}
+                  </button>
+                </td>
+                <td className="px-4 py-2.5">
+                  <input
+                    dir="ltr"
+                    defaultValue={w.whatsapp_from ?? ""}
+                    placeholder="+9725..."
+                    className="w-36 rounded border border-slate-200 px-2 py-1 text-xs"
+                    onBlur={async (e) => {
+                      if (e.target.value === (w.whatsapp_from ?? "")) return;
+                      await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { whatsapp_from: e.target.value.replace(/[\s-]/g, "") } }).catch((err) => alert(err.message));
+                      load();
+                    }}
+                  />
                 </td>
                 <td className="px-4 py-2.5">{w.locale ?? "he"}</td>
                 <td className="px-4 py-2.5 text-slate-400">{fmtDate(w.created_at)}</td>

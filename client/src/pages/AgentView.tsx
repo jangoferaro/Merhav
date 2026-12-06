@@ -238,6 +238,9 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
         <h2 className="font-semibold">{t("agent.whatsapp.title")}</h2>
         <p className="text-sm text-slate-500">{t("agent.whatsapp.text")}</p>
         <CopyBox label="Webhook" value={`${base}/hooks/whatsapp/${agent.public_token}`} />
+        <p className="text-sm text-slate-600">
+          {me?.workspace?.whatsapp_from ? t("agent.whatsappOwn", { number: me.workspace.whatsapp_from }) : t("agent.whatsappShared")}
+        </p>
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("agent.email.title")}</h2>

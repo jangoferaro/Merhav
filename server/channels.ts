@@ -19,8 +19,17 @@ export const channelsStatus = () => ({ whatsapp: whatsappConfigured(), email: ma
 const asWhatsapp = (n: string) => (n.startsWith("whatsapp:") ? n : `whatsapp:${n}`);
 
 /** Sends a WhatsApp message through Twilio. Returns the Twilio message id. */
-export async function sendWhatsApp(to: string, body: string): Promise<string> {
-  const form = new URLSearchParams({ From: asWhatsapp(ENV.twilioWhatsappFrom), To: asWhatsapp(to), Body: body });
+/** The sender a business's messages go out from: its own number when it has one, else the platform's. */
+export function whatsappSender(workspaceId?: string) {
+  if (workspaceId) {
+    const w = db().prepare("SELECT whatsapp_from FROM workspaces WHERE id = ?").get(workspaceId) as { whatsapp_from: string } | undefined;
+    if (w?.whatsapp_from) return w.whatsapp_from;
+  }
+  return ENV.twilioWhatsappFrom;
+}
+
+export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom): Promise<string> {
+  const form = new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body });
   const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Messages.json`, {
     method: "POST",
     headers: {
@@ -54,7 +63,7 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
       if (!whatsappConfigured()) throw new UserError("err.whatsappNotConfigured");
       const to = normalizePhone(item.recipient.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId));
       if (!to.startsWith("+")) throw new UserError("err.phoneNotInternational", { phone: item.recipient });
-      providerId = await sendWhatsApp(to, body);
+      providerId = await sendWhatsApp(to, body, whatsappSender(workspaceId));
     } else {
       assertFeature(workspaceId, "email");
       if (!mailConfigured()) throw new UserError("err.emailNotConfigured");

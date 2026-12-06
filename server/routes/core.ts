@@ -75,7 +75,7 @@ core.get(
     const auth = resolveAuth(req);
     const site = siteForHost(req.get("host") ?? "");
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
-    const workspace = db().prepare("SELECT id, name, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent FROM workspaces WHERE id = ?").get(auth.workspaceId);
+    const workspace = db().prepare("SELECT id, name, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
     res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });
   })
 );
@@ -227,7 +227,7 @@ core.get(
     res.json(
       db()
         .prepare(
-          `SELECT w.id, w.name, w.plan, w.locale, w.created_at,
+          `SELECT w.id, w.name, w.plan, w.locale, w.whatsapp_from, w.trial_ends_at, w.created_at,
             (SELECT group_concat(u.email) FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = w.id) AS emails,
             (SELECT count(*) FROM apps a WHERE a.workspace_id = w.id) AS apps,
             (SELECT count(*) FROM agents g WHERE g.workspace_id = w.id) AS agents,
@@ -242,8 +242,13 @@ core.patch(
   "/admin/workspaces/:id",
   requireAdmin,
   h((req, res) => {
-    const { plan } = z.object({ plan: z.enum(PLAN_KEYS) }).parse(req.body);
-    db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(plan, req.params.id);
+    const input = z
+      .object({ plan: z.enum(PLAN_KEYS).optional(), whatsapp_from: z.string().regex(/^(\+\d{7,15})?$/).optional(), trial_days: z.number().int().min(0).max(365).optional() })
+      .parse(req.body);
+    if (input.plan) db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(input.plan, req.params.id);
+    if (input.whatsapp_from !== undefined) db().prepare("UPDATE workspaces SET whatsapp_from = ? WHERE id = ?").run(input.whatsapp_from, req.params.id);
+    // Pilot businesses get a longer trial: set its end N days from now.
+    if (input.trial_days !== undefined) db().prepare("UPDATE workspaces SET trial_ends_at = ? WHERE id = ?").run(now() + input.trial_days * 864e5, req.params.id);
     res.json({ ok: true });
   })
 );

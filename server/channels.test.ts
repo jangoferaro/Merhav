@@ -44,6 +44,19 @@ describe("sending from the outbox", () => {
     await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.alreadySent", status: 409 });
   });
 
+  it("sends from the business's own number when it has one", async () => {
+    const froms: string[] = [];
+    setFetch((async (_u: string, init: RequestInit) => {
+      froms.push(new URLSearchParams(String(init.body)).get("From")!);
+      return new Response(JSON.stringify({ sid: "SM2" }), { status: 201 });
+    }) as typeof fetch);
+    db().prepare("UPDATE workspaces SET whatsapp_from = '+972531234567' WHERE id = 'w'").run();
+    await sendOutboxItem("w", addItem("whatsapp", "050-1111111"));
+    db().prepare("UPDATE workspaces SET whatsapp_from = '' WHERE id = 'w'").run();
+    await sendOutboxItem("w", addItem("whatsapp", "050-1111111"));
+    expect(froms).toEqual(["whatsapp:+972531234567", "whatsapp:+14155238886"]);
+  });
+
   it("marks a Twilio refusal as failed with Twilio's reason", async () => {
     setFetch((async () => new Response(JSON.stringify({ message: "Outside the 24h window", code: 63016 }), { status: 400 })) as typeof fetch);
     const id = addItem("whatsapp", "+972501234567");

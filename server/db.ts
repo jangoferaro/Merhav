@@ -287,6 +287,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "trial_ends_at", "INTEGER");
   addColumnIfMissing(d, "workspaces", "stripe_customer", "TEXT");
   addColumnIfMissing(d, "workspaces", "stripe_subscription", "TEXT");
+  // The business's own WhatsApp sender (a number approved on the platform's Twilio account).
+  addColumnIfMissing(d, "workspaces", "whatsapp_from", "TEXT NOT NULL DEFAULT ''");
   d.exec(`CREATE TABLE IF NOT EXISTS ai_replies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     workspace_id TEXT NOT NULL,
