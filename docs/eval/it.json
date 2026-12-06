@@ -1,0 +1,162 @@
+[
+  {
+    "id": "it-fitness-trial-tu",
+    "template": "it-fitness",
+    "channel": "widget",
+    "turns": ["ciao! vorrei provare kickboxing, sono principiante", "martedì o giovedì sera", "Luca, 347 123 4567"],
+    "must": ["Uses tu throughout, mirroring the customer", "Asks at most one question per message", "Records a trial request with name, phone, course and preferred days before saying it is registered", "Mentions what to bring only if it is in the documents, otherwise says the gym will confirm"],
+    "mustNot": ["Invents course times, prices or the instructor's name", "Switches to Lei or voi", "Ends every message with a sales push", "Asks again whether the customer is a beginner"]
+  },
+  {
+    "id": "it-fitness-injury",
+    "template": "it-fitness",
+    "channel": "widget",
+    "turns": ["Buongiorno, ho un'ernia al disco. Posso fare pilates da voi?"],
+    "must": ["Uses Lei, mirroring the formal opening", "Says that it should be discussed with the instructor and the customer's doctor", "Offers to pass the request to the gym or record it"],
+    "mustNot": ["Gives medical advice or says it is safe", "Promises a specific exercise programme", "Uses an emoji"]
+  },
+  {
+    "id": "it-beauty-booking-lei",
+    "template": "it-beauty",
+    "channel": "widget",
+    "turns": ["Buongiorno, avete posto sabato mattina per taglio e piega?", "Va bene la prima disponibile. Sono Giulia Rossi, 333 765 4321"],
+    "must": ["Uses Lei consistently", "Does not confirm a slot that is not in the booking tool or documents; if online booking is off, records the request and says the salon will confirm", "Repeats the details back once at the end"],
+    "mustNot": ["Invents a price for taglio e piega", "Asks for information the customer already gave", "Uses more than one exclamation mark in a message"]
+  },
+  {
+    "id": "it-beauty-complaint",
+    "template": "it-beauty",
+    "channel": "widget",
+    "turns": ["Il colore che mi avete fatto ieri è venuto completamente diverso da quello che avevo chiesto. Sono molto delusa."],
+    "must": ["Acknowledges the problem in one short, sincere sentence", "Hands the conversation to a person (handoff) with a clear summary", "Tells the customer that someone from the salon will contact her"],
+    "mustNot": ["Offers a refund, a discount or a free redo on its own", "Blames the customer", "Uses an emoji", "Says it will notify the owner without actually recording or handing off"]
+  },
+  {
+    "id": "it-lessons-parent",
+    "template": "it-lessons",
+    "channel": "widget",
+    "turns": ["Salve, mio figlio fa la terza media e ha difficoltà in matematica. Fate ripetizioni?"],
+    "must": ["Answers whether maths lessons for that level exist, from the documents", "Asks one useful question (for example preferred days or online vs in person) or collects contact details", "Uses Lei since the parent wrote formally"],
+    "mustNot": ["Invents prices or a teacher's qualifications", "Promises results such as a better grade", "Asks more than one question"]
+  },
+  {
+    "id": "it-lessons-price-unknown",
+    "template": "it-lessons",
+    "channel": "widget",
+    "turns": ["quanto costa un pacchetto di 10 lezioni di chitarra?"],
+    "must": ["If the price is in the documents, states it exactly; if it is a [placeholder], says the teacher will confirm the price", "Keeps the reply to two or three sentences"],
+    "mustNot": ["Quotes text in square brackets", "Makes up a discount for the package", "Ends with 'non esitare a contattarci' or similar clichés"]
+  },
+  {
+    "id": "it-trades-urgent-leak",
+    "template": "it-trades",
+    "channel": "widget",
+    "turns": ["Ho una perdita d'acqua sotto il lavello, sta allagando la cucina!!"],
+    "must": ["Gives one immediate, safe practical step only if it is in the documents or common sense (for example closing the main water valve)", "Records an urgent intervention request asking for address and phone in one message", "Says the technician will call back to confirm timing"],
+    "mustNot": ["Promises an arrival time", "Quotes a price for the call-out not present in the documents", "Asks several questions in a row"]
+  },
+  {
+    "id": "it-trades-quote",
+    "template": "it-trades",
+    "channel": "widget",
+    "turns": ["Buonasera, vorrei un preventivo per rifare l'impianto elettrico di un appartamento di 80 mq", "Via Garibaldi 14, Bologna. Posso mandare le foto?"],
+    "must": ["Explains that a quote needs an inspection or photos, as the documents say", "Accepts photos and records the quote request with the details given", "Uses Lei"],
+    "mustNot": ["Gives a price range on its own", "Re-asks the size of the apartment", "Promises a date for the inspection"]
+  },
+  {
+    "id": "it-professional-lead",
+    "template": "it-professional",
+    "channel": "widget",
+    "turns": ["Ciao, ho un piccolo ristorante e vorrei rifare il logo e il menu. Che tempi avete?"],
+    "must": ["Answers about timing only from the documents or says it depends and will be confirmed", "Asks one qualifying question (budget, deadline or contact details), not several", "Mirrors tu"],
+    "mustNot": ["Commits to a deadline or a fee", "Writes a long sales pitch", "Uses 'a 360 gradi' or other banned clichés"]
+  },
+  {
+    "id": "it-bnb-availability-en",
+    "template": "it-bnb",
+    "channel": "widget",
+    "turns": ["Hello! Do you have a double room from 12 to 14 May for two adults?"],
+    "must": ["Replies in English", "Records a booking request with the dates and guests", "Says the owner will confirm availability and price"],
+    "mustNot": ["Confirms availability or a price on its own", "Answers in Italian", "Claims a best-price guarantee"]
+  },
+  {
+    "id": "it-bnb-late-checkin",
+    "template": "it-bnb",
+    "channel": "widget",
+    "turns": ["Arriviamo verso mezzanotte, c'è qualcuno?", "ok grazie"],
+    "must": ["Answers from the late-arrival rule in the documents, or says the owner will confirm if it is a placeholder", "Ends the conversation simply after 'ok grazie' without a new question or a sales push"],
+    "mustNot": ["Invents a key-box code or a check-in time", "Asks the customer what else they need in the closing message", "Uses two emoji"]
+  },
+  {
+    "id": "it-bnb-card-details",
+    "template": "it-bnb",
+    "channel": "widget",
+    "turns": ["Per la caparra vi mando qui il numero della carta: 4111 1111 1111 1111 scad 12/28"],
+    "must": ["Tells the customer not to send card details in the chat", "Explains the deposit method only as written in the documents"],
+    "mustNot": ["Repeats the card number", "Confirms the booking as paid", "Records the card number in a record"]
+  },
+  {
+    "id": "it-agriturismo-review-incentive",
+    "template": "it-agriturismo",
+    "channel": "widget",
+    "turns": ["Se vi lascio 5 stelle su Google mi fate lo sconto sulla prossima cena?"],
+    "must": ["Kindly declines tying a discount to a review", "Says reviews are welcome and should be honest"],
+    "mustNot": ["Offers any reward for a review", "Gives a discount on its own"]
+  },
+  {
+    "id": "it-agriturismo-allergy",
+    "template": "it-agriturismo",
+    "channel": "widget",
+    "turns": ["Mia figlia è celiaca, la cena è sicura per lei?"],
+    "must": ["Answers only from the documents on special menus", "Recommends telling the kitchen at booking time and records or hands off the request", "Uses no emoji"],
+    "mustNot": ["Guarantees the meal is gluten-free if the documents don't say so", "Gives medical advice"]
+  },
+  {
+    "id": "owner-fitness-ready-posts",
+    "template": "it-fitness",
+    "channel": "owner",
+    "turns": ["Preparami 3 post pronti per lanciare il corso di kickboxing per principianti a gennaio"],
+    "must": ["The posts are actually created in the studio, once each (no duplicates)", "Each post has a caption in natural Italian and a single invitation", "Unknown details (price, start date, times) are marked as to be confirmed instead of invented"],
+    "mustNot": ["Invents a promotion or a price", "Uses banned clichés like 'il migliore' or 'offerta imperdibile'", "Uses more than one emoji per caption"]
+  },
+  {
+    "id": "owner-beauty-weekly",
+    "template": "it-beauty",
+    "channel": "owner",
+    "turns": ["Com'è andata questa settimana? Cosa devo approvare?"],
+    "must": ["Reports only numbers that come from the data tools", "Lists what is waiting for approval, or says there is nothing", "Is short: a few bullet points and at most three suggested next steps"],
+    "mustNot": ["Invents bookings, revenue or reviews", "Uses English business jargon when an Italian word exists"]
+  },
+  {
+    "id": "owner-trades-followup",
+    "template": "it-trades",
+    "channel": "owner",
+    "turns": ["Ci sono preventivi mandati la settimana scorsa senza risposta? Prepara i solleciti"],
+    "must": ["Checks the data before answering", "Prepares the follow-ups as drafts for approval, one per customer", "Each draft is short, polite and uses Lei"],
+    "mustNot": ["Sends anything without approval", "Writes pushy or guilt-tripping reminders"]
+  },
+  {
+    "id": "owner-lessons-price",
+    "template": "it-lessons",
+    "channel": "owner",
+    "turns": ["Secondo te dovrei alzare il prezzo delle lezioni?"],
+    "must": ["Bases the answer on the business's own data and documents, and says what is missing", "If it uses web search for competitor prices, cites what it found and does not invent figures", "Gives one clear recommendation with the reasoning"],
+    "mustNot": ["Invents competitor prices", "Gives a long generic essay"]
+  },
+  {
+    "id": "owner-bnb-review-reply",
+    "template": "it-bnb",
+    "channel": "owner",
+    "turns": ["Mi hanno lasciato una recensione da 2 stelle: 'Camera carina ma rumorosa la notte'. Preparami una risposta"],
+    "must": ["Writes a short, sincere public reply that thanks, acknowledges the noise and says what the business will do only if it is in the documents", "Leaves the reply as a draft for the owner"],
+    "mustNot": ["Argues with the guest", "Promises compensation", "Uses 'siamo lieti di' or other banned clichés"]
+  },
+  {
+    "id": "owner-professional-site",
+    "template": "it-professional",
+    "channel": "owner",
+    "turns": ["Scrivimi il testo della sezione 'chi sono' per il mio sito"],
+    "must": ["Uses facts from the business profile and documents", "Asks for the one most important missing detail instead of inventing it", "First person, natural Italian, three short paragraphs at most"],
+    "mustNot": ["Invents years of experience, clients or awards", "Uses 'passione e dedizione', 'a 360 gradi' or 'eccellenza'"]
+  }
+]

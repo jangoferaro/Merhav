@@ -1,4 +1,42 @@
-import type { Team } from "./types";
+import type { Team, TeamMember } from "./types";
+
+/**
+ * First names and short role labels, so the owner works with people: "Sofia · Social media". The label
+ * agrees with the name's gender. The director stays male ("il direttore"), as the copy across the product says.
+ */
+const PEOPLE: Record<string, [string, string]> = {
+  ceo: ["Marco", "Direttore"],
+  cmo: ["Giulia", "Responsabile marketing"],
+  copywriter: ["Chiara", "Copywriter"],
+  social: ["Sofia", "Social media"],
+  creative: ["Luca", "Grafica e studio"],
+  seo: ["Elena", "Contenuti e SEO"],
+  ads: ["Matteo", "Campagne a pagamento"],
+  email: ["Francesca", "Newsletter e WhatsApp"],
+  reputation: ["Davide", "Recensioni e reputazione"],
+  brand: ["Alessandro", "Strategia del brand"],
+  cso: ["Andrea", "Responsabile vendite"],
+  qualifier: ["Sara", "Valutazione contatti"],
+  setter: ["Paolo", "Appuntamenti"],
+  proposals: ["Federica", "Preventivi"],
+  followup: ["Simone", "Solleciti"],
+  closer: ["Roberto", "Trattative"],
+  retention: ["Martina", "Clienti che tornano"],
+  cxo: ["Laura", "Responsabile assistenza"],
+  frontdesk: ["Anna", "Accoglienza"],
+  reminders: ["Giorgia", "Promemoria e conferme"],
+  care: ["Stefano", "Richieste e reclami"],
+  kb: ["Valentina", "Base di conoscenza"],
+  coo: ["Giorgio", "Operazioni e amministrazione"],
+  collections: ["Silvia", "Incassi e pagamenti"],
+  analyst: ["Riccardo", "Analisi dei dati"],
+  pricing: ["Alessia", "Prezzi e margini"],
+  suppliers: ["Fabio", "Fornitori e magazzino"],
+  research: ["Beatrice", "Ricerca di mercato"],
+  hr: ["Lorenzo", "Ricerca del personale"],
+  quality: ["Elisa", "Controllo qualità"],
+};
+const named = (members: TeamMember[]) => members.map((m) => (PEOPLE[m.key] ? { ...m, person: PEOPLE[m.key][0], roleShort: PEOPLE[m.key][1] } : m));
 
 const WEEK = 7 * 24 * 60;
 const DAY = 24 * 60;
@@ -7,7 +45,7 @@ const DAY = 24 * 60;
  * The full Italian team (AIUTO.it): a director, four department heads and their specialists, 30 in all.
  * Same chart as the Hebrew team, written in natural Italian with "tu" towards the owner.
  * Every member works from the business profile and the business brain, prepares drafts for the owner,
- * and never invents facts. Names are job titles so the owner always knows who does what.
+ * and never invents facts. Each member has a first name and a short role label (PEOPLE above).
  */
 export const TEAM_IT: Team = {
   locale: "it",
@@ -19,7 +57,7 @@ export const TEAM_IT: Team = {
     "Con i clienti usa lo stesso registro che usano loro (tu o Lei) e non cambiarlo nella stessa conversazione.",
     "Il risultato è breve, concreto e in italiano naturale, pronto da usare. Alla fine indica il passo successivo.",
   ].join("\n"),
-  members: [
+  members: named([
     // ---- Direzione ----------------------------------------------------------------------------
     {
       key: "ceo",
@@ -340,7 +378,7 @@ export const TEAM_IT: Team = {
       rules: "Non sei un avvocato. Segnali un tema da verificare, non dai pareri legali.",
       tools: ["knowledge"],
     },
-  ],
+  ]),
   routines: [
     { member: "ceo", name: "Il punto settimanale del direttore", every_minutes: WEEK, prompt: "Prepara per il titolare il punto della settimana: cosa è successo con contatti, appuntamenti e assistenza, cosa aspetta la sua approvazione e i tre compiti più importanti della prossima settimana. Chiedi a ogni responsabile di reparto un aggiornamento breve." },
     { member: "cmo", name: "Piano dei contenuti settimanale", every_minutes: WEEK, prompt: "Prepara il piano dei contenuti per la prossima settimana: 3 post e una storia, e creali nello studio come bozze." },
