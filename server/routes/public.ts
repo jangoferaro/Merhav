@@ -253,7 +253,7 @@ pub.post(
           return "";
         }
         const history = loadHistory(convId);
-        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body, images, conversationId: convId });
+        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body, images, conversationId: convId, customerContact: from });
         appendMessages(convId, r.appended);
         // AI disclosure (EU AI Act art. 50): the first reply of every conversation says it's an AI.
         return history.length === 0 ? `${aiDisclosure(agent)}\n\n${r.text}` : r.text;
@@ -286,7 +286,7 @@ pub.post(
         return "";
       }
       const history = loadHistory(convId);
-      const r = await runAgentTurn({ agent, channel: "email", history, userText: `Subject: ${subject}\n\n${text}`, conversationId: convId });
+      const r = await runAgentTurn({ agent, channel: "email", history, userText: `Subject: ${subject}\n\n${text}`, conversationId: convId, customerContact: from });
       appendMessages(convId, r.appended);
       return history.length === 0 ? `${r.text}\n\n—\n${aiDisclosure(agent)}` : r.text;
     });

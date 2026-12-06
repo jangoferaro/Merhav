@@ -293,6 +293,19 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "owner_whatsapp", "TEXT NOT NULL DEFAULT ''");
   // The morning brief: one message a day instead of many pings (on by default; the owner can turn it off).
   addColumnIfMissing(d, "workspaces", "morning_brief", "INTEGER NOT NULL DEFAULT 1");
+  d.exec(`CREATE TABLE IF NOT EXISTS memories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );`);
+  d.exec(`CREATE TABLE IF NOT EXISTS alerts (
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, day, kind)
+  );`);
   d.exec(`CREATE TABLE IF NOT EXISTS briefs (
     workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
     day TEXT NOT NULL,

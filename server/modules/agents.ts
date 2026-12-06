@@ -7,6 +7,7 @@ import { buildTools } from "./tools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
+import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from "./memory";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { canUseAi, countAiReply, assertRoom } from "../plans";
 import { UserError } from "../errors";
@@ -221,6 +222,8 @@ export async function runAgentTurn(opts: {
   channel: string;
   history: MessageParam[];
   userText: string;
+  /** The customer's phone or e-mail, to recall what the business already knows about them. */
+  customerContact?: string;
   /** Photos the person sent with the message (customer chat, WhatsApp), shown to the model. */
   images?: { mime: string; base64: string }[];
   depth?: number;
@@ -245,6 +248,9 @@ export async function runAgentTurn(opts: {
   const specialists = depth < MAX_DEPTH ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }));
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
+  // The agent the owner talks to directly can save and forget the owner's standing preferences.
+  const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp") && !opts.agent.parent_id;
+  if (ownerFacing) tools.push(...memoryTools(ws));
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
     tools.push(...bookingTools(opts.agent.workspace_id, opts.conversationId));
@@ -265,7 +271,14 @@ export async function runAgentTurn(opts: {
   const res = await runToolLoop({
     workspaceId: opts.agent.workspace_id,
     feature: `agent:${opts.agent.id}`,
-    system: buildSystemPrompt(opts.agent, opts.channel, specialists),
+    system: [
+      buildSystemPrompt(opts.agent, opts.channel, specialists),
+      memoriesPrompt(ws),
+      ownerFacing ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "",
+      opts.customerContact && CUSTOMER_CHANNELS.has(opts.channel) ? customerContext(ws, opts.customerContact) : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
     history: [...opts.history, userMsg],
     tools,
     webSearch: opts.agent.tools.includes("web_search"),

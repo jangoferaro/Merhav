@@ -7,6 +7,7 @@ import { LOCALE_OPTIONS, asLocale, useI18n } from "../lib/i18n";
 import type { Locale } from "@shared/locale";
 import { TeamSection } from "../components/TeamSection";
 import { OwnerLineCard } from "../components/OwnerLineCard";
+import { MemoriesCard } from "../components/MemoriesCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
 import { PrivacySection } from "../components/PrivacySection";
 
@@ -66,6 +67,7 @@ export default function Settings() {
       </Card>
 
       <OwnerLineCard />
+      <MemoriesCard />
       <ApprovalsCard />
       <TeamSection />
 
