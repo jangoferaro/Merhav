@@ -71,7 +71,7 @@
 
 ### 20–25 דק': להדליק ערוצים
 
-0. **דף העסק (בלי אתר, או בנוסף לאתר):** Impostazioni, ואז "Pagina dell'attività", ואז "Pagina attiva". בוחרים כתובת קצרה, ושמים את הקישור בכרטיס Google ובאינסטגרם. דומיין משלו מחברים רק אחרי הפיילוט.
+0. **דף העסק (בלי אתר, או בנוסף לאתר):** "Profilo attività", ואז הכרטיס "Pagina dell'attività" בראש הדף (מיד אחרי "Dettagli ancora mancanti"), ואז "Pagina attiva". בוחרים כתובת קצרה, ושמים את הקישור בכרטיס Google ובאינסטגרם. דומיין משלו מחברים רק אחרי הפיילוט.
 1. **טופס בקשת הזמנה:** App, ואז "Prenotazioni e ospiti", ואז "Pubblica il modulo". מעתיקים את הקישור (/a/...) ושמים אותו:
    - בכרטיס Google Business Profile, בשדה "Link per prenotazioni" או "Sito web" אם אין אתר;
    - בביו של אינסטגרם;
