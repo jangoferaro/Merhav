@@ -1013,4 +1013,7 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "channel.phone": "Telefono",
   "results.channel.phone": "Telefono",
+  // Content studio
+  "agent.phone.title": "Risposta telefonica",
+  "agent.phone.text": "L'agente risponde alle telefonate a voce: capisce il parlato, risponde alle domande, prende appuntamenti e ti passa la chiamata quando serve (al numero impostato nelle impostazioni). Nelle impostazioni del numero Twilio, in \"A call comes in\", incolla questo indirizzo.",
 };

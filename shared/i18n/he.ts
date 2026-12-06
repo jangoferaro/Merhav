@@ -1014,6 +1014,9 @@ export const he = {
   // Content studio
   "channel.phone": "טלפון",
   "results.channel.phone": "טלפון",
+  // Content studio
+  "agent.phone.title": "מענה טלפוני",
+  "agent.phone.text": "הסוכן עונה לשיחות טלפון בקול: מבין דיבור, עונה על שאלות, קובע תורים, ומעביר אליכם כשצריך (למספר שהגדרתם בהגדרות). בהגדרות מספר הטלפון ב-Twilio, תחת \"A call comes in\", הדביקו את הכתובת הזו.",
 } as const;
 
 export type MessageKey = keyof typeof he;

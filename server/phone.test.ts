@@ -18,7 +18,7 @@ describe("phone receptionist", () => {
   beforeAll(async () => {
     Object.assign(ENV, { twilioToken: "", publicUrl: "" });
     delete process.env.OPENAI_API_KEY;
-    const a = { name: "נוי", role: "manager", tools: [], description: "", instructions: "", rules: "", widget_enabled: false, greeting: "" };
+    const a = { name: "נוי", role: "manager" as const, tools: [] as string[], description: "", instructions: "", rules: "", widget_enabled: false, greeting: "" };
     token = saveAgent("p", a).public_token;
     freeToken = saveAgent("f", a).public_token;
     server = createApp().listen(0);
