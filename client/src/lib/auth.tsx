@@ -3,6 +3,8 @@ import { api } from "./api";
 
 export type Me = {
   user: { id: string; email: string; name: string; isAdmin: boolean } | null;
+  /** Set when this host is a business's own domain: show that business's page. */
+  site?: string | null;
   workspace?: {
     id: string;
     name: string;

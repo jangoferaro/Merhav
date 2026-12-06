@@ -28,6 +28,9 @@ export const ProfileSchema = z.object({
   bookingLink: z.string().max(300).default(""),
   reviewLink: z.string().max(300).default(""),
   paymentMethods: z.string().max(300).default(""),
+  /** A payment page of the business's own provider (Bit, PayBox, Cardcom, Grow, Stripe, Satispay...). */
+  paymentLink: z.string().max(500).default(""),
+  depositPolicy: z.string().max(1000).default(""),
   cancellationPolicy: z.string().max(1500).default(""),
   otherPolicies: z.string().max(3000).default(""),
   tone: z.enum(TONES).default("warm"),
@@ -106,6 +109,8 @@ export function profilePrompt(p: Profile): string {
   add("Booking link (share it when someone wants to book)", p.bookingLink);
   add("Review link (only in review requests)", p.reviewLink);
   add("Payment methods", p.paymentMethods);
+  add("Payment link (share it when the customer wants to pay or a deposit is due; never ask for card details in the chat)", p.paymentLink);
+  add("Deposit", p.depositPolicy);
   add("Cancellation policy", p.cancellationPolicy);
   add("Other policies", p.otherPolicies);
   if (p.languages.length) add("Languages the business serves customers in", p.languages.join(", "));

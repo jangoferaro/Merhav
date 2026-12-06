@@ -18,6 +18,7 @@ import Inbox from "./pages/Inbox";
 import Business from "./pages/Business";
 import CalendarPage from "./pages/Calendar";
 import BookingPage from "./pages/BookingPage";
+import SitePage from "./pages/SitePage";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
@@ -53,7 +54,8 @@ function Routes() {
       <Route path="/reset/:token">{(p) => <ResetPage token={p.token} />}</Route>
       <Route path="/invite/:token">{(p) => <InvitePage token={p.token} />}</Route>
       <Route path="/register">{me?.user ? <Redirect to="/dashboard" /> : <AuthPage mode="register" />}</Route>
-      <Route path="/">{me === null ? <Spinner /> : me.user ? <Redirect to="/dashboard" /> : <Landing />}</Route>
+      <Route path="/">{me === null ? <Spinner /> : me.site ? <SitePage slug={me.site} /> : me.user ? <Redirect to="/dashboard" /> : <Landing />}</Route>
+      <Route path="/p/:slug">{(p) => <SitePage slug={p.slug} />}</Route>
       <Route path="/dashboard"><Private><Dashboard /></Private></Route>
       <Route path="/brain"><Private><Brain /></Private></Route>
       <Route path="/apps"><Private><Apps /></Private></Route>

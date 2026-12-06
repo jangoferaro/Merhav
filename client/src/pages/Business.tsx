@@ -4,6 +4,7 @@ import type { MessageKey } from "@shared/i18n";
 import { TONES, type Profile } from "@shared/profile";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { SiteCard } from "../components/SiteCard";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
 
 type Placeholder = { token: string; places: { kind: "doc" | "agent" | "about"; id: string; title: string }[] };
@@ -85,6 +86,8 @@ export default function Business() {
 
       {data.placeholders.length > 0 && <Placeholders items={data.placeholders} onDone={apply} />}
 
+      <SiteCard />
+
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("profile.section.about")}</h2>
         <Textarea rows={4} value={about} onChange={(e) => setAbout(e.target.value)} placeholder={t("profile.aboutHint")} />
@@ -124,6 +127,8 @@ export default function Business() {
         {field("bookingLink", "profile.bookingLink", { ltr: true })}
         {field("reviewLink", "profile.reviewLink", { ltr: true })}
         <div className="md:col-span-2">{field("paymentMethods", "profile.paymentMethods")}</div>
+        {field("paymentLink", "profile.paymentLink", { ltr: true, placeholder: "profile.paymentLinkPlaceholder" })}
+        {field("depositPolicy", "profile.depositPolicy", { placeholder: "profile.depositPolicyPlaceholder" })}
       </Card>
 
       <Card className="space-y-4 p-5">

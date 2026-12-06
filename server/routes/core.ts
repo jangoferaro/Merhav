@@ -18,6 +18,7 @@ import {
 import { h, ws } from "./util";
 import { channelsStatus, sendOutboxItem } from "../channels";
 import { getApprovals, saveApprovals } from "../approvals";
+import { siteForHost } from "../modules/site";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
 import { reqLocale, tr } from "../locale";
 
@@ -71,7 +72,8 @@ core.get(
   "/me",
   h((req, res) => {
     const auth = resolveAuth(req);
-    if (!auth) return res.json({ user: null, market: ENV.market });
+    const site = siteForHost(req.get("host") ?? "");
+    if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
     const workspace = db().prepare("SELECT id, name, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent FROM workspaces WHERE id = ?").get(auth.workspaceId);
     res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });
   })

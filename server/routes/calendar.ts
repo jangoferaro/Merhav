@@ -16,6 +16,7 @@ import {
 import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
 import { h, ws } from "./util";
+import { getSiteSettings, publicSite, saveSiteSettings, workspaceBySite } from "../modules/site";
 
 export const calendar = Router();
 
@@ -118,5 +119,25 @@ calendar.post(
     if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
     const booking = createBooking(w, { ...b, source: "public" });
     res.json({ ok: true, id: booking.id, pending: booking.status === "pending" });
+  })
+);
+
+// ---- The business's public page ---------------------------------------------
+
+calendar.get("/site", requireAuth, h((req, res) => res.json(getSiteSettings(ws(req)))));
+calendar.put(
+  "/site",
+  requireAuth,
+  h((req, res) => {
+    const input = z.object({ enabled: z.boolean(), slug: z.string().max(60).optional(), customDomain: z.string().max(253).optional() }).parse(req.body);
+    res.json(saveSiteSettings(ws(req), input));
+  })
+);
+calendar.get(
+  "/public/site/:slug",
+  h((req, res) => {
+    const w = workspaceBySite(req.params.slug);
+    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.json(publicSite(w));
   })
 );
