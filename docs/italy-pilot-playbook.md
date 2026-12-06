@@ -45,7 +45,7 @@
 
 ### 5–10 דק': חשבון ותבנית
 
-- הבעלים נרשמים ב-aiuto.it/register עם השם של המבנה. ההרשמה בלי כרטיס אשראי.
+- הבעלים נרשמים ב-aiuto.it/register עם השם של המבנה. ההרשמה בלי כרטיס אשראי, ונותנת 30 יום ניסיון עם המגבלות של Pro. **מבנה פיילוט מקבל 60 יום:** מנהל הפלטפורמה מעביר אותו ידנית בדף Admin לתוכנית "pro", או מאריך את `trial_ends_at` ב-30 יום.
 - במסך הראשי: "Inizia da un modello", ואז **B&B e affittacamere** או **Agriturismo**, ואז "Usa questo modello".
 - מתקבלים: אפליקציית "Prenotazioni e ospiti", שלושה סוכנים (Concierge, Prenotazioni, Recensioni), 8 מסמכים לדוגמה, ו-3 משימות אוטומטיות **מושהות**.
 
