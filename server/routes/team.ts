@@ -1,0 +1,222 @@
+import { Router, type Request } from "express";
+import crypto from "node:crypto";
+import { z } from "zod";
+import { db, now } from "../db";
+import { ENV } from "../env";
+import { createUserWithMembership, hashPassword, rateLimit, requireAdmin, requireAuth, resolveAuth, sha256, startSession } from "../auth";
+import { linkBase, mailConfigured, sendMail } from "../mailer";
+import { BRAND } from "../../shared/brand";
+import { h, ws } from "./util";
+
+export const team = Router();
+
+const origin = (req: Request) => linkBase(`${req.protocol}://${req.get("host")}`);
+const newToken = () => crypto.randomBytes(32).toString("base64url");
+
+function createResetLink(req: Request, userId: string) {
+  const token = newToken();
+  db().prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(token), userId, now() + 3600e3);
+  return `${origin(req)}/reset/${token}`;
+}
+
+// ---- Password reset -------------------------------------------------------
+
+team.post(
+  "/auth/forgot",
+  h(async (req, res) => {
+    const { email } = z.object({ email: z.string().email() }).parse(req.body);
+    if (!rateLimit(`forgot:${req.ip}`, 5, 3600e3)) return res.status(429).json({ error: "יותר מדי ניסיונות" });
+    const user = db().prepare("SELECT id, name FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string; name: string } | undefined;
+    if (user) {
+      const link = createResetLink(req, user.id);
+      await sendMail({
+        to: email,
+        subject: `איפוס סיסמה ב${BRAND.name}`,
+        text: `שלום ${user.name},\n\nלאיפוס הסיסמה היכנסו לקישור (תקף לשעה):\n${link}\n\nאם לא ביקשתם איפוס, אפשר להתעלם מההודעה.`,
+      });
+    }
+    // Same answer either way, so the form doesn't reveal which e-mails are registered.
+    res.json({ ok: true, mailConfigured: mailConfigured() });
+  })
+);
+
+team.post(
+  "/auth/reset",
+  h((req, res) => {
+    const { token, password } = z.object({ token: z.string().min(10), password: z.string().min(8, "סיסמה של 8 תווים לפחות") }).parse(req.body);
+    const row = db().prepare("SELECT user_id, expires_at, used_at FROM password_resets WHERE token_hash = ?").get(sha256(token)) as
+      | { user_id: string; expires_at: number; used_at: number | null }
+      | undefined;
+    if (!row || row.used_at || row.expires_at < now()) return res.status(400).json({ error: "הקישור לא תקף או שפג תוקפו. בקשו קישור חדש." });
+    db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), row.user_id);
+    db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
+    // Log out every existing session of this user, then start a fresh one.
+    db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);
+    const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(row.user_id) as { workspace_id: string };
+    startSession(res, row.user_id, m.workspace_id);
+    res.json({ ok: true });
+  })
+);
+
+/** For the platform admin, when e-mail isn't configured: a reset link to hand to a client. */
+team.post(
+  "/admin/users/reset-link",
+  requireAdmin,
+  h((req, res) => {
+    const { email } = z.object({ email: z.string().email() }).parse(req.body);
+    const user = db().prepare("SELECT id FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string } | undefined;
+    if (!user) return res.status(404).json({ error: "משתמש לא נמצא" });
+    res.json({ link: createResetLink(req, user.id) });
+  })
+);
+
+// ---- Workspaces a user belongs to -----------------------------------------
+
+team.get(
+  "/workspaces",
+  requireAuth,
+  h((req, res) => {
+    if (!req.auth!.user) return res.json([]);
+    res.json(
+      db()
+        .prepare("SELECT w.id, w.name, m.role FROM members m JOIN workspaces w ON w.id = m.workspace_id WHERE m.user_id = ? ORDER BY w.name")
+        .all(req.auth!.user.id)
+    );
+  })
+);
+
+team.post(
+  "/workspaces/switch",
+  requireAuth,
+  h((req, res) => {
+    const { id } = z.object({ id: z.string() }).parse(req.body);
+    const user = req.auth!.user;
+    if (!user) return res.status(403).json({ error: "רק מהממשק" });
+    const m = db().prepare("SELECT 1 FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, id);
+    if (!m) return res.status(404).json({ error: "לא נמצא" });
+    startSession(res, user.id, id);
+    res.json({ ok: true });
+  })
+);
+
+// ---- Team members & invites -------------------------------------------------
+
+const roleOf = (req: Request) =>
+  req.auth!.user
+    ? ((db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(req.auth!.user.id, ws(req)) as { role: string } | undefined)?.role ?? null)
+    : null;
+
+team.get(
+  "/team",
+  requireAuth,
+  h((req, res) => {
+    res.json({
+      myRole: roleOf(req),
+      members: db()
+        .prepare("SELECT u.id, u.name, u.email, m.role FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? ORDER BY m.role DESC, u.name")
+        .all(ws(req)),
+      invites: db()
+        .prepare("SELECT substr(token_hash, 1, 12) AS id, email, role, expires_at, created_at FROM invites WHERE workspace_id = ? AND accepted_at IS NULL AND expires_at > ? ORDER BY created_at DESC")
+        .all(ws(req), now()),
+    });
+  })
+);
+
+team.post(
+  "/team/invites",
+  requireAuth,
+  h(async (req, res) => {
+    if (roleOf(req) !== "owner") return res.status(403).json({ error: "רק בעלי העסק יכולים להזמין" });
+    const { email, role } = z.object({ email: z.string().email().or(z.literal("")).default(""), role: z.enum(["owner", "member"]).default("member") }).parse(req.body);
+    const token = newToken();
+    db()
+      .prepare("INSERT INTO invites (token_hash, workspace_id, email, role, created_by, expires_at, created_at) VALUES (?,?,?,?,?,?,?)")
+      .run(sha256(token), ws(req), email.toLowerCase(), role, req.auth!.user!.id, now() + 7 * 864e5, now());
+    const link = `${origin(req)}/invite/${token}`;
+    let mailed = false;
+    if (email) {
+      const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
+      mailed = await sendMail({
+        to: email,
+        subject: `הוזמנת להצטרף ל${w.name} ב${BRAND.name}`,
+        text: `${req.auth!.user!.name} הזמין/ה אותך להצטרף לצוות של ${w.name}.\n\nלהצטרפות (תקף לשבוע):\n${link}`,
+      });
+    }
+    res.json({ link, mailed });
+  })
+);
+
+team.delete(
+  "/team/invites/:id",
+  requireAuth,
+  h((req, res) => {
+    if (roleOf(req) !== "owner") return res.status(403).json({ error: "אין הרשאה" });
+    db().prepare("DELETE FROM invites WHERE workspace_id = ? AND substr(token_hash, 1, 12) = ?").run(ws(req), req.params.id);
+    res.json({ ok: true });
+  })
+);
+
+team.delete(
+  "/team/members/:userId",
+  requireAuth,
+  h((req, res) => {
+    const me = req.auth!.user!;
+    const leaving = req.params.userId === me.id;
+    if (!leaving && roleOf(req) !== "owner") return res.status(403).json({ error: "אין הרשאה" });
+    const owners = (db().prepare("SELECT count(*) AS n FROM members WHERE workspace_id = ? AND role = 'owner'").get(ws(req)) as { n: number }).n;
+    const target = db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.params.userId) as { role: string } | undefined;
+    if (!target) return res.status(404).json({ error: "לא נמצא" });
+    if (target.role === "owner" && owners <= 1) return res.status(400).json({ error: "חייב להישאר לפחות בעלים אחד" });
+    db().prepare("DELETE FROM members WHERE workspace_id = ? AND user_id = ?").run(ws(req), req.params.userId);
+    db().prepare("DELETE FROM sessions WHERE user_id = ? AND workspace_id = ?").run(req.params.userId, ws(req));
+    res.json({ ok: true });
+  })
+);
+
+function findInvite(token: string) {
+  return db()
+    .prepare(
+      `SELECT i.token_hash, i.workspace_id, i.email, i.role, w.name AS workspace FROM invites i JOIN workspaces w ON w.id = i.workspace_id
+       WHERE i.token_hash = ? AND i.accepted_at IS NULL AND i.expires_at > ?`
+    )
+    .get(sha256(token), now()) as { token_hash: string; workspace_id: string; email: string; role: string; workspace: string } | undefined;
+}
+
+team.get(
+  "/invites/:token",
+  h((req, res) => {
+    const inv = findInvite(req.params.token);
+    if (!inv) return res.status(404).json({ error: "ההזמנה לא תקפה או שפג תוקפה" });
+    res.json({ workspace: inv.workspace, email: inv.email, loggedIn: !!resolveAuth(req)?.user });
+  })
+);
+
+/** Accepts an invite: as the logged-in user, or by creating a new account (works even when sign-up is closed). */
+team.post(
+  "/invites/:token/accept",
+  h((req, res) => {
+    const inv = findInvite(req.params.token);
+    if (!inv) return res.status(404).json({ error: "ההזמנה לא תקפה או שפג תוקפה" });
+    let userId = resolveAuth(req)?.user?.id;
+    if (!userId) {
+      const input = z
+        .object({ name: z.string().min(1).max(80), email: z.string().email(), password: z.string().min(8, "סיסמה של 8 תווים לפחות") })
+        .parse(req.body);
+      if (inv.email && inv.email !== input.email.toLowerCase().trim()) return res.status(400).json({ error: `ההזמנה נשלחה ל-${inv.email}` });
+      if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim()))
+        return res.status(409).json({ error: "המייל כבר רשום. התחברו ואז פתחו את הקישור שוב." });
+      userId = createUserWithMembership(input.email, input.name, input.password, inv.workspace_id, inv.role);
+    } else {
+      db().prepare("INSERT OR IGNORE INTO members (workspace_id, user_id, role) VALUES (?,?,?)").run(inv.workspace_id, userId, inv.role);
+    }
+    db().prepare("UPDATE invites SET accepted_at = ? WHERE token_hash = ?").run(now(), inv.token_hash);
+    startSession(res, userId, inv.workspace_id);
+    res.json({ ok: true });
+  })
+);
+
+/** Health check for the hosting platform. */
+team.get("/healthz", (_req, res) => {
+  db().prepare("SELECT 1").get();
+  res.json({ ok: true, ai: Boolean(process.env.ANTHROPIC_API_KEY), mail: mailConfigured(), signup: ENV.allowSignup });
+});
