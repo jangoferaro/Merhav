@@ -33,7 +33,7 @@ Each session updates its own line when it starts or finishes a piece of work.
 | Session | Working on | Status |
 |---|---|---|
 | Lead | Phase 0: real API run, deploy, password reset, team invites; then WhatsApp sending, follow-ups, bookings, reviews | in progress |
-| Italy | A: i18n (he RTL / it LTR) + workspace locale + AIUTO.it brand, ready for review on `claude/italy-market`. Next: B market research (docs/italy-market.md) | A done, B in progress |
+| Italy | A i18n + validation: ready to merge. B market research done (`docs/italy-market.md`, recommends B&B/agriturismo first). Next: C Italy market settings (AI disclosure, privacy/consent text, +39, €) | A, B done; C next |
 
 ## Proposals
 (Write proposed core changes here: what, why, which files.)
