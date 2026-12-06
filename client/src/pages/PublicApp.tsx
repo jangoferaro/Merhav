@@ -7,7 +7,8 @@ import { Card, Spinner } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { isLocale } from "@shared/locale";
 
-type PublicAppData = { locale?: string; name: string; description: string; color: string; intro: string; forms: { key: string; name: string; singular: string; fields: Field[] }[] };
+type Privacy = { controller: string; url: string; marketing_consent: string | null };
+type PublicAppData = { locale?: string; privacy?: Privacy; name: string; description: string; color: string; intro: string; forms: { key: string; name: string; singular: string; fields: Field[] }[] };
 
 export default function PublicApp({ slug }: { slug: string }) {
   const { t, brand, setLocale } = useI18n();
@@ -15,6 +16,7 @@ export default function PublicApp({ slug }: { slug: string }) {
   const [missing, setMissing] = useState(false);
   const [active, setActive] = useState(0);
   const [done, setDone] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   useEffect(() => {
     api<PublicAppData>(`/api/public/apps/${slug}`).then((d) => {
       // The form speaks the language of the business that owns it.
@@ -53,8 +55,11 @@ export default function PublicApp({ slug }: { slug: string }) {
               entity={{ ...form, icon: "", boardField: "", publicForm: true, fields: form.fields }}
               accent={data.color}
               submitLabel={t("common.send")}
+              footer={data.privacy && <PrivacyLine privacy={data.privacy} marketing={marketing} setMarketing={setMarketing} />}
               onSubmit={async (d) => {
-                await api(`/api/public/apps/${slug}/${form.key}`, { body: d });
+                const body = data.privacy?.marketing_consent ? { ...d, _consent: { marketing } } : d;
+                await api(`/api/public/apps/${slug}/${form.key}`, { body });
+                setMarketing(false);
                 setDone(true);
               }}
             />
@@ -64,6 +69,25 @@ export default function PublicApp({ slug }: { slug: string }) {
         </Card>
         <p className="mt-8 text-center text-xs text-slate-400">{t("common.builtWith", { brand: brand.name })}</p>
       </div>
+    </div>
+  );
+}
+
+/** Who handles the data, a link to the notice and, if the owner turned it on, an optional unticked marketing box. */
+function PrivacyLine({ privacy, marketing, setMarketing }: { privacy: Privacy; marketing: boolean; setMarketing: (v: boolean) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="space-y-3 text-xs text-slate-500">
+      {privacy.marketing_consent && (
+        <label className="flex items-start gap-2 text-sm text-slate-600">
+          <input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+          <span>{privacy.marketing_consent}</span>
+        </label>
+      )}
+      <p>
+        {t("privacy.formNotice", { business: privacy.controller })}{" "}
+        <a href={privacy.url} target="_blank" rel="noopener" className="underline">{t("privacy.readNotice")}</a>
+      </p>
     </div>
   );
 }

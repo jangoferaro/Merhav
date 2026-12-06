@@ -220,6 +220,26 @@ export function openDb(file?: string): DB {
  */
 function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "locale", "TEXT NOT NULL DEFAULT 'he'");
+  // Privacy details of the business (the data controller), shown on public forms and the widget.
+  for (const col of ["legal_name", "vat_id", "address", "privacy_email", "privacy_url"]) addColumnIfMissing(d, "workspaces", col, "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "workspaces", "marketing_consent", "INTEGER NOT NULL DEFAULT 0");
+  // Proof of consent (GDPR art. 7(1)): what the person was shown and what they chose.
+  // Never the raw IP: a salted hash is enough to tell submissions apart.
+  d.exec(`CREATE TABLE IF NOT EXISTS consents (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    app_id TEXT,
+    record_id TEXT,
+    purpose TEXT NOT NULL,
+    granted INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    locale TEXT NOT NULL,
+    ip_hash TEXT NOT NULL DEFAULT '',
+    user_agent TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    withdrawn_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS consents_record ON consents(workspace_id, record_id);`);
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

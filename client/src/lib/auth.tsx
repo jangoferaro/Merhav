@@ -3,7 +3,19 @@ import { api } from "./api";
 
 export type Me = {
   user: { id: string; email: string; name: string; isAdmin: boolean } | null;
-  workspace?: { id: string; name: string; business_description: string; plan: string; locale?: string };
+  workspace?: {
+    id: string;
+    name: string;
+    business_description: string;
+    plan: string;
+    locale?: string;
+    legal_name?: string;
+    vat_id?: string;
+    address?: string;
+    privacy_email?: string;
+    privacy_url?: string;
+    marketing_consent?: number;
+  };
   publicUrl?: string;
   /** Set on a single-market instance (e.g. "it" on AIUTO.it): the whole site uses this language. */
   market?: string | null;

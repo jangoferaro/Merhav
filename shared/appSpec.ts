@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_LOCALE } from "./locale";
 import { translate } from "./i18n";
+import { normalizePhone } from "./phone";
 
 export const FIELD_TYPES = [
   "text",
@@ -145,6 +146,9 @@ export function validateRecord(
         else data[f.key] = s;
         break;
       }
+      case "phone":
+        data[f.key] = normalizePhone(String(raw).slice(0, 200), locale);
+        break;
       default:
         data[f.key] = String(raw).slice(0, 20000);
     }

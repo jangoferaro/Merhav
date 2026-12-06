@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Entity, Field } from "@shared/appSpec";
 import { fmtDay, fmtMoney, fmtNumber, fmtShortDateTime } from "@shared/i18n";
 import { Button, ErrorText, Input, Label, Select, Textarea } from "./ui";
-import { getLocale, useI18n } from "../lib/i18n";
+import { getLocale, t as tr, useI18n } from "../lib/i18n";
 
 export function FieldInput({ field, value, onChange }: { field: Field; value: unknown; onChange: (v: unknown) => void }) {
   const v = value == null ? "" : String(value);
@@ -28,7 +28,7 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: un
     case "email":
       return <Input type="email" dir="ltr" value={v} onChange={(e) => onChange(e.target.value)} required={field.required} />;
     case "phone":
-      return <Input type="tel" dir="ltr" value={v} onChange={(e) => onChange(e.target.value)} required={field.required} />;
+      return <Input type="tel" dir="ltr" placeholder={tr("public.phonePlaceholder")} value={v} onChange={(e) => onChange(e.target.value)} required={field.required} />;
     case "url":
       return <Input type="url" dir="ltr" value={v} onChange={(e) => onChange(e.target.value)} required={field.required} />;
     default:
@@ -42,12 +42,15 @@ export function RecordForm({
   onSubmit,
   submitLabel,
   accent,
+  footer,
 }: {
   entity: Entity;
   initial?: Record<string, unknown>;
   onSubmit: (data: Record<string, unknown>) => Promise<void>;
   submitLabel?: string;
   accent?: string;
+  /** Shown between the fields and the submit button (e.g. the privacy line of a public form). */
+  footer?: React.ReactNode;
 }) {
   const { t } = useI18n();
   const [data, setData] = useState<Record<string, unknown>>(initial);
@@ -76,6 +79,7 @@ export function RecordForm({
         </div>
       ))}
       <ErrorText error={error} />
+      {footer}
       <Button type="submit" loading={busy} style={accent ? { background: accent } : undefined}>{submitLabel ?? t("common.save")}</Button>
     </form>
   );

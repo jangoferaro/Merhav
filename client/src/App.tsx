@@ -4,6 +4,7 @@ import { I18nProvider, useI18n } from "./lib/i18n";
 import { Shell } from "./components/Shell";
 import { Spinner } from "./components/ui";
 import Landing from "./pages/Landing";
+import PrivacyPage from "./pages/PrivacyPage";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import Brain from "./pages/Brain";
@@ -38,6 +39,8 @@ function Routes() {
     <Switch>
       <Route path="/a/:slug">{(p) => <PublicApp slug={p.slug} />}</Route>
       <Route path="/w/:token">{(p) => <WidgetChat token={p.token} />}</Route>
+      <Route path="/privacy/a/:id">{(p) => <PrivacyPage kind="app" id={p.id} />}</Route>
+      <Route path="/privacy/w/:id">{(p) => <PrivacyPage kind="agent" id={p.id} />}</Route>
       <Route path="/login">{me?.user ? <Redirect to={afterLogin()} /> : <AuthPage mode="login" />}</Route>
       <Route path="/forgot"><ForgotPage /></Route>
       <Route path="/reset/:token">{(p) => <ResetPage token={p.token} />}</Route>

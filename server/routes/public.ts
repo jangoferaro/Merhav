@@ -8,6 +8,7 @@ import { friendlyError } from "../llm";
 import { BRAND, brandFor } from "../../shared/brand";
 import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
+import { marketingConsentText, privacyNotice, publicPrivacy, recordConsent, workspacePrivacy } from "../privacy";
 
 /** Everything here is reachable without logging in. */
 export const pub = Router();
@@ -24,6 +25,7 @@ pub.get(
       description: app.spec.description,
       color: app.spec.color,
       intro: app.spec.publicIntro,
+      privacy: publicPrivacy(app.workspace_id, `/privacy/a/${app.slug}`),
       // The board/status field is internal: visitors don't see it.
       forms: app.spec.entities
         .filter((e) => e.publicForm)
@@ -41,10 +43,25 @@ pub.post(
     const entity = findEntity(app.spec, req.params.entity);
     if (!entity?.publicForm) return res.status(404).json({ error: wsText(app.workspace_id, "server.formUnavailable") });
     const data = z.record(z.string(), z.unknown()).parse(req.body);
+    // The optional marketing box travels next to the fields, never into the record.
+    const consent = z.object({ marketing: z.boolean().optional() }).catch({}).parse(data._consent ?? {});
+    delete data._consent;
     // Visitors can't set the internal status: new submissions start at its first stage.
     const board = entity.fields.find((f) => f.key === entity.boardField);
     if (board) data[board.key] = board.options[0];
     const rec = createRecord(app.workspace_id, app.id, entity, data, "public_form");
+    // Proof of consent, only when the box was actually shown (it is off unless the owner turned it on).
+    if (workspacePrivacy(app.workspace_id).marketing_consent)
+      recordConsent({
+        workspaceId: app.workspace_id,
+        appId: app.id,
+        recordId: rec.id,
+        purpose: "marketing",
+        granted: consent.marketing === true,
+        text: marketingConsentText(app.workspace_id),
+        ip: req.ip,
+        userAgent: req.get("user-agent"),
+      });
     logActivity(app.workspace_id, "form", wsText(app.workspace_id, "activity.formReceived", { singular: entity.singular, app: app.name }), { appId: app.id, id: rec.id });
     res.json({ ok: true });
   })
@@ -63,6 +80,7 @@ pub.get(
       brand: brandFor(w.locale).name,
       locale: workspaceLocale(a.workspace_id),
       ai_disclosure: aiDisclosure(a),
+      privacy_url: publicPrivacy(a.workspace_id, `/privacy/w/${a.public_token}`).url,
     });
   })
 );
@@ -100,6 +118,23 @@ pub.post(
       out.send({ type: "error", error: wsText(agent.workspace_id, "server.somethingWrong") });
     }
     out.end();
+  })
+);
+
+/** Privacy notice of the business behind a public form or a chat widget. */
+pub.get(
+  "/api/public/privacy/:kind(app|agent)/:id",
+  h((req, res) => {
+    let workspaceId: string | undefined;
+    if (req.params.kind === "app") {
+      const app = getAppBySlug(req.params.id);
+      if (app?.published) workspaceId = app.workspace_id;
+    } else {
+      const a = getAgentByToken(req.params.id);
+      if (a?.widget_enabled) workspaceId = a.workspace_id;
+    }
+    if (!workspaceId) return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.json(privacyNotice(workspaceId));
   })
 );
 

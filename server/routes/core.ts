@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
+import type { Request } from "express";
+import { PRIVACY_FIELDS } from "../privacy";
 import { db, now } from "../db";
 import { ENV } from "../env";
 import {
@@ -68,7 +70,7 @@ core.get(
   h((req, res) => {
     const auth = resolveAuth(req);
     if (!auth) return res.json({ user: null, market: ENV.market });
-    const workspace = db().prepare("SELECT id, name, business_description, plan, locale FROM workspaces WHERE id = ?").get(auth.workspaceId);
+    const workspace = db().prepare("SELECT id, name, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent FROM workspaces WHERE id = ?").get(auth.workspaceId);
     res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });
   })
 );
@@ -77,12 +79,33 @@ core.patch(
   "/workspace",
   requireAuth,
   h((req, res) => {
+    const text = (max: number) => z.string().trim().max(max).optional();
     const input = z
-      .object({ name: z.string().min(1).max(80), business_description: z.string().max(4000), locale: LocaleInput.optional() })
+      .object({
+        name: z.string().min(1).max(80),
+        business_description: z.string().max(4000),
+        locale: LocaleInput.optional(),
+        // Privacy details (the business as data controller): owners only.
+        legal_name: text(160),
+        vat_id: text(40),
+        address: text(300),
+        privacy_email: z.string().trim().email().or(z.literal("")).optional(),
+        privacy_url: z.string().trim().url().max(500).refine((u) => /^https?:/i.test(u)).or(z.literal("")).optional(),
+        marketing_consent: z.boolean().optional(),
+      })
       .parse(req.body);
-    db()
-      .prepare("UPDATE workspaces SET name = ?, business_description = ?, locale = coalesce(?, locale) WHERE id = ?")
-      .run(input.name, input.business_description, ENV.market ?? input.locale ?? null, ws(req));
+    const privacy = PRIVACY_FIELDS.filter((k) => input[k] !== undefined);
+    if ((privacy.length || input.marketing_consent !== undefined) && memberRole(req) !== "owner")
+      return res.status(403).json({ error: tr(req, "settings.privacy.ownerOnly") });
+    const d = db();
+    d.prepare("UPDATE workspaces SET name = ?, business_description = ?, locale = coalesce(?, locale) WHERE id = ?").run(
+      input.name,
+      input.business_description,
+      ENV.market ?? input.locale ?? null,
+      ws(req)
+    );
+    for (const k of privacy) d.prepare(`UPDATE workspaces SET ${k} = ? WHERE id = ?`).run(input[k]!, ws(req));
+    if (input.marketing_consent !== undefined) d.prepare("UPDATE workspaces SET marketing_consent = ? WHERE id = ?").run(input.marketing_consent ? 1 : 0, ws(req));
     res.json({ ok: true });
   })
 );
@@ -194,3 +217,10 @@ core.patch(
     res.json({ ok: true });
   })
 );
+
+/** The caller's role in the current workspace (API keys act as the workspace: no role). */
+function memberRole(req: Request) {
+  const user = req.auth?.user;
+  if (!user) return null;
+  return (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role ?? null;
+}

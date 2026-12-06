@@ -8,7 +8,7 @@ import { isLocale } from "@shared/locale";
 /** The page shown inside the website widget iframe (/w/:token). */
 export default function WidgetChat({ token }: { token: string }) {
   const { t, brand, setLocale } = useI18n();
-  const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string; ai_disclosure?: string } | null>(null);
+  const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string; ai_disclosure?: string; privacy_url?: string } | null>(null);
   const [initial, setInitial] = useState<ChatMessage[] | null>(null);
   const [missing, setMissing] = useState(false);
   const visitor = useMemo(() => {
@@ -49,7 +49,15 @@ export default function WidgetChat({ token }: { token: string }) {
           emptyState={info.greeting ? <div className="max-w-[85%] self-end rounded-2xl ltr:self-start border border-slate-200 bg-white px-4 py-2.5 text-start">{info.greeting}</div> : null}
         />
       </div>
-      <div className="pb-1 text-center text-[10px] text-slate-400">{t("common.poweredBy", { brand: brand.name })}</div>
+      <div className="pb-1 text-center text-[10px] text-slate-400">
+        {t("common.poweredBy", { brand: brand.name })}
+        {info.privacy_url && (
+          <>
+            {" · "}
+            <a href={info.privacy_url} target="_blank" rel="noopener" className="underline">{t("privacy.link")}</a>
+          </>
+        )}
+      </div>
     </div>
   );
 }

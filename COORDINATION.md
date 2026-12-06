@@ -33,7 +33,7 @@ Each session updates its own line when it starts or finishes a piece of work.
 | Session | Working on | Status |
 |---|---|---|
 | Lead | Done: password reset, team invites, workspace switcher, deploy files, merged i18n. Next: real API run (blocked on key), deploy (blocked on user OK), then WhatsApp sending, follow-ups, bookings, reviews | in progress |
-| Italy | A, B done; `MARKET=it` single-market deployments; server strings moved to keys (errors, AI errors, activity log, record authors). Next: C market settings (+39, privacy/consent text for forms and widget), then D B&B/agriturismo templates | in progress |
+| Italy | A, B, C done (privacy/consent for forms + widget, phone normalisation, consents table); D Italian templates merged; E Italian landing merged. Next: template picker UI (both markets) | in progress |
 
 ## Proposals
 (Write proposed core changes here: what, why, which files.)

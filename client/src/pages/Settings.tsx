@@ -6,6 +6,7 @@ import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Textarea } f
 import { LOCALE_OPTIONS, asLocale, useI18n } from "../lib/i18n";
 import type { Locale } from "@shared/locale";
 import { TeamSection } from "../components/TeamSection";
+import { PrivacySection } from "../components/PrivacySection";
 
 type ApiKey = { id: string; name: string; prefix: string; created_at: number };
 
@@ -63,6 +64,8 @@ export default function Settings() {
       </Card>
 
       <TeamSection />
+
+      <PrivacySection />
 
       <Card className="space-y-4 p-5">
         <h2 className="flex items-center gap-2 font-semibold"><Key className="size-4" /> {t("settings.apiKeys")}</h2>
