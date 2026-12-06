@@ -147,3 +147,34 @@ describe("templates (content rules)", () => {
     });
   }
 });
+describe("Italian template install", () => {
+  let server: Server;
+  let base: string;
+  let cookie = "";
+  const call = async (path: string, body?: unknown) => {
+    const res = await fetch(base + path, {
+      method: body ? "POST" : "GET",
+      headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const set = res.headers.get("set-cookie");
+    if (set) cookie = set.split(";")[0];
+    return { status: res.status, json: await res.json().catch(() => null) };
+  };
+  beforeAll(async () => {
+    server = createApp().listen(0);
+    await new Promise((r) => server.once("listening", r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => server.close());
+
+  it("an Italian B&B is set up in one call", async () => {
+    await call("/api/auth/register", { name: "Giulia", email: "giulia@bnb.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "it" });
+    expect((await call("/api/templates")).json.map((t: { key: string }) => t.key)).toEqual(["it-bnb", "it-agriturismo"]);
+    const res = await call("/api/templates/it-bnb/install", {});
+    expect(res.status).toBe(200);
+    expect((await call("/api/agents")).json.map((a: { name: string }) => a.name).sort()).toEqual(["Concierge", "Prenotazioni", "Recensioni"]);
+    expect((await call("/api/brain/docs")).json.length).toBe(8);
+    expect((await call("/api/routines")).json.length).toBe(3);
+  });
+});
