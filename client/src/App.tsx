@@ -23,6 +23,7 @@ import Plan from "./pages/Plan";
 import Studio from "./pages/Studio";
 import Office from "./pages/Office";
 import { AccessibilityHe, PrivacyHe, TermsHe } from "./pages/LegalHe";
+import { AccessibilityIt, PrivacyIt, TermsIt } from "./pages/LegalIt";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
@@ -53,6 +54,9 @@ function Routes() {
       <Route path="/legal/terms"><TermsHe /></Route>
       <Route path="/legal/privacy"><PrivacyHe /></Route>
       <Route path="/legal/accessibility"><AccessibilityHe /></Route>
+      <Route path="/note-legali/termini"><TermsIt /></Route>
+      <Route path="/privacy-policy"><PrivacyIt /></Route>
+      <Route path="/accessibilita"><AccessibilityIt /></Route>
       <Route path="/privacy/a/:id">{(p) => <PrivacyPage kind="app" id={p.id} />}</Route>
       <Route path="/privacy/w/:id">{(p) => <PrivacyPage kind="agent" id={p.id} />}</Route>
       <Route path="/privacy/b/:id">{(p) => <PrivacyPage kind="booking" id={p.id} />}</Route>

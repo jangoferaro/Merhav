@@ -8,6 +8,7 @@ import {
 import { Logo } from "../components/Logo";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/reveal";
+import { LEGAL_IT } from "./LegalIt";
 
 /*
  * Landing page for the Italian market (AIUTO.it), written for every small business owner:
@@ -221,8 +222,15 @@ export default function LandingIt() {
         </div>
       </section>
 
-      <footer className="border-t border-nero/10 py-6 text-center text-sm text-nero/70">
-        © {new Date().getFullYear()} <span dir="ltr">{brand.name}</span>
+      <footer className="border-t border-nero/10 px-6 py-6 text-sm text-nero/75">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+          <span>© {new Date().getFullYear()} <span dir="ltr">{brand.name}</span></span>
+          <nav aria-label="Note legali" className="flex flex-wrap gap-4">
+            {LEGAL_IT.map((l) => (
+              <Link key={l.href} href={l.href} className="underline-offset-2 hover:underline">{l.label}</Link>
+            ))}
+          </nav>
+        </div>
       </footer>
     </div>
   );
