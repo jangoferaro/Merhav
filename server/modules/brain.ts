@@ -56,6 +56,26 @@ export function addDocument(workspaceId: string, title: string, content: string,
   return { id, chunks: chunks.length };
 }
 
+/** Replaces a document's text and re-indexes it (used when the owner fills in [placeholders]). */
+export function replaceDocumentContent(workspaceId: string, docId: string, content: string) {
+  const d = db();
+  const doc = d.prepare("SELECT title FROM docs WHERE id = ? AND workspace_id = ?").get(docId, workspaceId) as { title: string } | undefined;
+  if (!doc) return;
+  tx(d, () => {
+    const ids = d.prepare("SELECT id FROM chunks WHERE doc_id = ?").all(docId) as { id: number }[];
+    const del = d.prepare("DELETE FROM chunks_fts WHERE chunk_id = ?");
+    for (const { id } of ids) del.run(id);
+    d.prepare("DELETE FROM chunks WHERE doc_id = ?").run(docId);
+    d.prepare("UPDATE docs SET content = ? WHERE id = ?").run(content, docId);
+    const ins = d.prepare("INSERT INTO chunks (doc_id, workspace_id, idx, text) VALUES (?,?,?,?)");
+    const fts = d.prepare("INSERT INTO chunks_fts (text, chunk_id, workspace_id) VALUES (?,?,?)");
+    chunkText(content).forEach((c, i) => {
+      const r = ins.run(docId, workspaceId, i, `${doc.title}\n${c}`);
+      fts.run(`${doc.title}\n${c}`, Number(r.lastInsertRowid), workspaceId);
+    });
+  });
+}
+
 export function deleteDocument(workspaceId: string, docId: string) {
   const d = db();
   tx(d, () => {

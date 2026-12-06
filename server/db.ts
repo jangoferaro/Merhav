@@ -250,6 +250,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "conversations", "handoff_at", "INTEGER");
   // Messages a team member wrote (shown as the team, not the AI).
   addColumnIfMissing(d, "messages", "author", "TEXT NOT NULL DEFAULT ''");
+  // The business profile the owner fills in once (shared/profile.ts); every agent receives it.
+  addColumnIfMissing(d, "workspaces", "profile", "TEXT NOT NULL DEFAULT '{}'");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

@@ -36,7 +36,7 @@ export function TemplatePicker({ onInstalled }: { onInstalled?: () => void }) {
         </ul>
         <div className="flex gap-4 text-sm font-medium">
           <Link href="/brain" className="text-brand-600 underline">{t("template.done.brain")}</Link>
-          <Link href="/settings" className="text-brand-600 underline">{t("template.done.settings")}</Link>
+          <Link href="/business" className="text-brand-600 underline">{t("template.done.settings")}</Link>
         </div>
       </div>
     );

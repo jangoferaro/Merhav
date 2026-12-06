@@ -15,6 +15,7 @@ import AgentView from "./pages/AgentView";
 import Outbox from "./pages/Outbox";
 import ResultsPage from "./pages/Results";
 import Inbox from "./pages/Inbox";
+import Business from "./pages/Business";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
@@ -57,6 +58,7 @@ function Routes() {
       <Route path="/agents/:id">{(p) => <Private><AgentView id={p.id} /></Private>}</Route>
       <Route path="/outbox"><Private><Outbox /></Private></Route>
       <Route path="/results"><Private><ResultsPage /></Private></Route>
+      <Route path="/business"><Private><Business /></Private></Route>
       <Route path="/inbox"><Private><Inbox /></Private></Route>
       <Route path="/inbox/:id">{(p) => <Private><Inbox id={p.id} /></Private>}</Route>
       <Route path="/settings"><Private><Settings /></Private></Route>

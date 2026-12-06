@@ -5,6 +5,7 @@ import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from ".
 import { buildTools } from "./tools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
+import { parseProfile, profilePrompt } from "../../shared/profile";
 import { wsText } from "../locale";
 
 export type AgentRow = {
@@ -94,10 +95,11 @@ export function specialistsOf(workspaceId: string, managerId: string): Agent[] {
 }
 
 function workspaceInfo(workspaceId: string) {
-  return db().prepare("SELECT name, business_description, locale FROM workspaces WHERE id = ?").get(workspaceId) as {
+  return db().prepare("SELECT name, business_description, locale, profile FROM workspaces WHERE id = ?").get(workspaceId) as {
     name: string;
     business_description: string;
     locale: string;
+    profile: string;
   };
 }
 
@@ -118,6 +120,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
   return [
     `You are "${agent.name}", an AI agent working for the business "${ws.name}" on the ${brandFor(ws.locale).nameEn} platform.`,
     ws.business_description ? `About the business: ${ws.business_description}` : "",
+    profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
     agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
     agent.rules ? `Rules you must always follow:\n${agent.rules}` : "",
