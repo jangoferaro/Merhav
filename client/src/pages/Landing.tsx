@@ -139,7 +139,7 @@ function TeamFlow() {
           </div>
         );
       })}
-      <p className="mt-3 text-center text-xs text-ink/50">המחשת תהליך</p>
+      <p className="mt-3 text-center text-xs text-ink/75">המחשת תהליך</p>
     </div>
   );
 }
@@ -242,7 +242,7 @@ export default function Landing() {
           <ol className="mt-12 grid gap-10 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} data-reveal style={{ "--d": `${i * 120}ms` } as CSSProperties} className="border-t-4 border-orange pt-6">
-                <span className="text-sm font-bold text-ink/60">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-sm font-bold text-ink/75">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-2 text-2xl font-bold">{s.title}</h3>
                 <p className="mt-3 text-lg leading-relaxed text-ink/75">{s.text}</p>
               </li>
@@ -322,6 +322,11 @@ export default function Landing() {
       <footer className="bg-ink px-6 py-10 text-cream/70">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
           <img src="/brand/beesness/logo-horizontal-reverse.svg" alt="BEESNESS.ai" className="h-8 w-auto" />
+          <nav className="flex flex-wrap gap-4 text-sm" aria-label="מידע משפטי">
+            <Link href="/legal/terms" className="hover:text-cream">תנאי שימוש</Link>
+            <Link href="/legal/privacy" className="hover:text-cream">פרטיות</Link>
+            <Link href="/legal/accessibility" className="hover:text-cream">הצהרת נגישות</Link>
+          </nav>
           <p className="text-sm">
             צוות סוכני <span className="latin">AI</span> לשיווק ולמכירות · <span dir="ltr">© {new Date().getFullYear()} beesness.ai</span>
           </p>

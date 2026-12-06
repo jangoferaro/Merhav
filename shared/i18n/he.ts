@@ -903,6 +903,9 @@ export const he = {
   "office.s1": "תכין לי תוכנית שיווק לחודש הקרוב, כולל 3 פוסטים מוכנים",
   "office.s2": "מה המצב עם הלידים השבוע ומה כדאי לעשות?",
   "office.s3": "תחקור את המתחרים שלי באזור ותציע איך לבלוט",
+  // Content studio
+  "calendar.from": "משעה",
+  "calendar.to": "עד שעה",
 } as const;
 
 export type MessageKey = keyof typeof he;

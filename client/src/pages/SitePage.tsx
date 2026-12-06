@@ -328,6 +328,7 @@ export default function SitePage({ slug }: { slug: string }) {
                 data-reveal
                 style={{ "--d": `${i * 70}ms` } as CSSProperties}
                 onClick={() => setLightbox(url)}
+                aria-label={`${t("site.gallery")} ${i + 1}`}
                 className={cn("group overflow-hidden rounded-3xl", i === 0 && gallery.length > 2 && "row-span-2")}
               >
                 <img src={url} alt="" loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-105" />
@@ -343,7 +344,7 @@ export default function SitePage({ slug }: { slug: string }) {
           <ol className="grid gap-8 md:grid-cols-3">
             {c.steps.map((s, i) => (
               <li key={i} data-reveal style={{ "--d": `${i * 100}ms` } as CSSProperties} className="relative">
-                <span className="block text-7xl font-black leading-none text-brand-600/15">{String(i + 1).padStart(2, "0")}</span>
+                <span aria-hidden className="block text-7xl font-black leading-none text-brand-600/70">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="-mt-6 text-xl font-bold">{s.title}</h3>
                 <p className={cn("mt-2 leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{s.text}</p>
               </li>
@@ -376,7 +377,7 @@ export default function SitePage({ slug }: { slug: string }) {
             <div className="site-blob absolute -end-24 -top-24 size-96 rounded-full bg-white/15 blur-2xl" />
             <div className="site-blob absolute -bottom-32 -start-16 size-96 rounded-full bg-black/15 blur-2xl [animation-delay:-8s]" />
             <h2 className="relative mx-auto max-w-3xl text-3xl font-black leading-tight tracking-tight [text-wrap:balance] md:text-5xl">{c.closingTitle || headline}</h2>
-            {c.closingText && <p className="relative mx-auto mt-4 max-w-2xl text-lg text-white/85">{c.closingText}</p>}
+            {c.closingText && <p className="relative mx-auto mt-4 max-w-2xl text-lg text-white">{c.closingText}</p>}
             <a href={book} className="relative mt-10 inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-lg font-bold text-brand-700 shadow-2xl transition hover:-translate-y-0.5">
               <CalendarCheck className="size-5" /> {bookLabel}
             </a>

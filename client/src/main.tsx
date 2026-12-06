@@ -1,3 +1,4 @@
+import { startA11y } from "./lib/a11y";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 // Fonts are served by us, not by Google: no visitor IP goes to a third party (GDPR).
@@ -19,3 +20,4 @@ import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
 import "./index.css";
 createRoot(document.getElementById("root")!).render(<App />);
+startA11y();

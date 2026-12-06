@@ -38,7 +38,7 @@ export default function Plan() {
           <span>{t(label)}</span>
           <span className="tabular-nums text-slate-500">{num(used)} / {limit(max)}</span>
         </div>
-        <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-label={t(label)} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className={cn("h-2 rounded-full", pct >= 90 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-brand-600")} style={{ width: `${pct}%` }} />
         </div>
       </div>

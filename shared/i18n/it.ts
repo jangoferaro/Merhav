@@ -902,4 +902,7 @@ export const it: Record<MessageKey, string> = {
   "office.s1": "Preparami un piano marketing per il prossimo mese, con 3 post pronti",
   "office.s2": "Come vanno le richieste questa settimana e cosa conviene fare?",
   "office.s3": "Studia i concorrenti nella mia zona e proponi come distinguermi",
+  // Content studio
+  "calendar.from": "dalle",
+  "calendar.to": "alle",
 };

@@ -22,6 +22,7 @@ import SitePage from "./pages/SitePage";
 import Plan from "./pages/Plan";
 import Studio from "./pages/Studio";
 import Office from "./pages/Office";
+import { AccessibilityHe, PrivacyHe, TermsHe } from "./pages/LegalHe";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
@@ -49,6 +50,9 @@ function Routes() {
       <Route path="/a/:slug">{(p) => <PublicApp slug={p.slug} />}</Route>
       <Route path="/b/:token">{(p) => <BookingPage token={p.token} />}</Route>
       <Route path="/w/:token">{(p) => <WidgetChat token={p.token} />}</Route>
+      <Route path="/legal/terms"><TermsHe /></Route>
+      <Route path="/legal/privacy"><PrivacyHe /></Route>
+      <Route path="/legal/accessibility"><AccessibilityHe /></Route>
       <Route path="/privacy/a/:id">{(p) => <PrivacyPage kind="app" id={p.id} />}</Route>
       <Route path="/privacy/w/:id">{(p) => <PrivacyPage kind="agent" id={p.id} />}</Route>
       <Route path="/privacy/b/:id">{(p) => <PrivacyPage kind="booking" id={p.id} />}</Route>

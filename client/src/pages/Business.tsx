@@ -79,7 +79,7 @@ export default function Business() {
           <span className="font-semibold">{t("profile.complete", { percent: data.completeness.percent })}</span>
           <span className="text-slate-400">{data.completeness.done}/{data.completeness.total}</span>
         </div>
-        <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-valuenow={data.completeness.percent} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-label={t("profile.completeHint")} aria-valuenow={data.completeness.percent} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-2 rounded-full bg-brand-600 transition-all" style={{ width: `${data.completeness.percent}%` }} />
         </div>
         <p className="mt-2 text-xs text-slate-500">{t("profile.completeHint")}</p>

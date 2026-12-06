@@ -42,7 +42,8 @@ export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {.
 
 export function Label({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
-    <label className="mb-1 block text-sm font-medium text-slate-700">
+    // data-autolabel: linked to the form field that follows it (see lib/a11y.ts).
+    <label data-autolabel className="mb-1 block text-sm font-medium text-slate-700">
       {children}
       {hint && <span className="ms-2 font-normal text-slate-400">{hint}</span>}
     </label>

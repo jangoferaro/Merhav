@@ -140,9 +140,9 @@ function SettingsCard({ settings, onSaved, servicesCount }: { settings: BookingS
               {ranges.length === 0 && <span className="text-slate-400">{t("calendar.closed")}</span>}
               {ranges.map((r, i) => (
                 <span key={i} className="flex items-center gap-1" dir="ltr">
-                  <input type="time" value={r.start} onChange={(e) => setRange(day, i, "start", e.target.value)} className="rounded border border-slate-200 px-1 py-0.5" />
+                  <input type="time" aria-label={`${t(`calendar.day.${day}` as MessageKey)} ${i + 1}: ${t("calendar.from")}`} value={r.start} onChange={(e) => setRange(day, i, "start", e.target.value)} className="rounded border border-slate-200 px-1 py-0.5" />
                   –
-                  <input type="time" value={r.end} onChange={(e) => setRange(day, i, "end", e.target.value)} className="rounded border border-slate-200 px-1 py-0.5" />
+                  <input type="time" aria-label={`${t(`calendar.day.${day}` as MessageKey)} ${i + 1}: ${t("calendar.to")}`} value={r.end} onChange={(e) => setRange(day, i, "end", e.target.value)} className="rounded border border-slate-200 px-1 py-0.5" />
                   <button aria-label={t("profile.remove")} className="text-slate-400 hover:text-red-600" onClick={() => setS({ ...s, weekly: s.weekly.map((x, d) => (d === day ? x.filter((_, j) => j !== i) : x)) })}><Trash2 className="size-3.5" /></button>
                 </span>
               ))}
