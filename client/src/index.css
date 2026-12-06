@@ -165,7 +165,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 /* Accessibility (WCAG 2.1 AA): hint and caption greys dark enough for 4.5:1 on white and on cream, and
    links inside running text underlined so they never rely on colour alone. */
 :root {
-  --color-slate-400: #6b7689;
+  --color-slate-400: #647083;
   --color-slate-500: #556377;
 }
 :is(p, li, label) > a:not([class*="rounded"]):not([class*="bg-"]) { text-decoration: underline; text-underline-offset: 2px; }

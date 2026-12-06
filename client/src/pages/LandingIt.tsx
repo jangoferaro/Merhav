@@ -327,7 +327,7 @@ function LiveDemo() {
           ))}
         </div>
       </div>
-      <figcaption className="mt-3 text-center text-xs text-nero/60">Illustrazione</figcaption>
+      <figcaption className="mt-3 text-center text-xs text-nero/75">Illustrazione</figcaption>
     </figure>
   );
 }
@@ -403,7 +403,7 @@ function WorkInMotion() {
           <span className="flex size-6 items-center justify-center rounded-full bg-sole/60">
             <c.icon className="size-3.5" />
           </span>
-          <span className="text-nero/60">{c.channel}</span>
+          <span className="text-nero/75">{c.channel}</span>
           <span>{c.text}</span>
         </div>
       ))}
@@ -470,7 +470,7 @@ function TeamFlow() {
           </div>
         ))}
       </div>
-      <figcaption className="mt-5 text-center text-xs text-nero/60">Illustrazione</figcaption>
+      <figcaption className="mt-5 text-center text-xs text-nero/75">Illustrazione</figcaption>
     </figure>
   );
 }

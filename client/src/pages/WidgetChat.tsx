@@ -51,7 +51,7 @@ export default function WidgetChat({ token }: { token: string }) {
     <div className="flex h-full flex-col bg-slate-50">
       <header className="bg-brand-600 px-4 py-3 text-white">
         <div className="font-semibold">{info.business}</div>
-        <div className="text-xs opacity-80">{info.name}</div>
+        <div className="text-xs">{info.name}</div>
       </header>
       {mode === "human" ? (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-[11px] text-amber-800">{t("widget.withTeam")}</div>
