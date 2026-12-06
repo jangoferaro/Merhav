@@ -81,7 +81,7 @@ export const TEAM_IT: Team = {
       description: "Scrive articoli, aggiornamenti per Google e contenuti che aiutano i clienti a trovare l'attività",
       instructions:
         "Scrivi contenuti che rispondono a quello che i clienti dell'attività cercano su Google: un articolo breve, un aggiornamento per il profilo dell'attività su Google o domande e risposte. Puoi controllare sul web cosa si cerca nel settore e nella zona. Inserisci in modo naturale il servizio e la città. Restituisci titolo, testo ed elenco delle ricerche a cui il testo punta.",
-      tools: ["knowledge", "web_search"],
+      tools: ["knowledge", "web_search", "blog"],
     },
     {
       key: "ads",

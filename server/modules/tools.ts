@@ -16,6 +16,7 @@ export const TOOL_CATALOG = [
   { key: "messaging", label: "Messages", description: "prepares e-mails / WhatsApp messages to customers (outbox, owner approves)" },
   { key: "web_search", label: "Web search", description: "looks up current information on the web" },
   { key: "booking", label: "Bookings", description: "checks free times, books and cancels appointments in the calendar" },
+  { key: "blog", label: "Blog articles", description: "writes an article for the blog on the business page, as a draft the owner publishes" },
   { key: "studio", label: "Content studio", description: "creates ready social posts, stories and short videos as drafts in the content studio" },
 ] as const;
 export type { ToolKey } from "../../shared/tools";
@@ -183,6 +184,26 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
           }
           const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline });
           return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}". Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it.`;
+        },
+      })
+    );
+  }
+  if (has("blog")) {
+    tools.push(
+      tool({
+        name: "write_blog_post",
+        description:
+          "Write a full article for the blog on the business's own page, saved as a draft that the owner reviews and publishes. Use for SEO and trust-building content. One call per article.",
+        schema: z.object({ topic: z.string().min(3).max(1000) }),
+        inputSchema: {
+          type: "object",
+          properties: { topic: { type: "string", description: "What the article is about and who it is for" } },
+          required: ["topic"],
+        },
+        run: async ({ topic }) => {
+          const { writePost } = await import("./blog");
+          const p = await writePost(workspaceId, topic);
+          return `Draft article saved (id ${p.id}): "${p.title}". Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
         },
       })
     );
