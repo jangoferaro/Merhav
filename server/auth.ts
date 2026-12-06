@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import crypto from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 import { db, newId, now, tx } from "./db";
@@ -34,7 +35,7 @@ declare global {
   }
 }
 
-export function createUserWithWorkspace(email: string, name: string, password: string, workspaceName: string) {
+export function createUserWithWorkspace(email: string, name: string, password: string, workspaceName: string, locale: Locale = DEFAULT_LOCALE) {
   const d = db();
   const userId = newId();
   const wsId = newId();
@@ -46,7 +47,7 @@ export function createUserWithWorkspace(email: string, name: string, password: s
       hashPassword(password),
       now()
     );
-    d.prepare("INSERT INTO workspaces (id, name, created_at) VALUES (?,?,?)").run(wsId, workspaceName.trim(), now());
+    d.prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES (?,?,?,?)").run(wsId, workspaceName.trim(), locale, now());
     d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
   });
   return { userId, workspaceId: wsId };

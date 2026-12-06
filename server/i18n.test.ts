@@ -1,0 +1,131 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import { openDb, setDb, db } from "./db";
+import { he } from "../shared/i18n/he";
+import { it as itDict } from "../shared/i18n/it";
+import { fmtMoney, fmtNumber, translate } from "../shared/i18n";
+import { answerLanguageRule, asLocale, localeForHost } from "../shared/locale";
+import { brandFor } from "../shared/brand";
+import { buildSystemPrompt, saveAgent } from "./modules/agents";
+import { createApp } from "./index";
+
+setDb(openDb(":memory:"));
+
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+describe("dictionaries", () => {
+  it("Italian has every key, nothing empty, same placeholders as Hebrew", () => {
+    expect(Object.keys(itDict).sort()).toEqual(Object.keys(he).sort());
+    for (const [k, v] of Object.entries(he)) {
+      const itText = itDict[k as keyof typeof he];
+      expect(itText.trim(), k).not.toBe("");
+      expect(placeholders(itText), k).toEqual(placeholders(v));
+    }
+  });
+
+  it("Italian strings contain no Hebrew", () => {
+    for (const [k, v] of Object.entries(itDict)) expect(/[֐-׿]/.test(v), k).toBe(false);
+  });
+
+  it("translates with placeholders and falls back to Hebrew for unknown locales", () => {
+    expect(translate("it", "dashboard.hello", { name: "Giulia" })).toBe("Ciao Giulia");
+    expect(translate("xx", "dashboard.hello", { name: "דנה" })).toBe("שלום דנה");
+  });
+});
+
+describe("market formats", () => {
+  it("formats money and numbers per locale", () => {
+    expect(fmtMoney("it", 15000)).toMatch(/^15\.000\s€$/);
+    expect(fmtMoney("it", 12.5)).toMatch(/^12,50\s€$/);
+    expect(fmtMoney("he", 1500)).toContain("₪");
+    expect(fmtNumber("it", 1234567)).toBe("1.234.567");
+  });
+
+  it("maps hosts and brands to the Italian market", () => {
+    expect(localeForHost("aiuto.it")).toBe("it");
+    expect(localeForHost("WWW.AIUTO.IT:443")).toBe("it");
+    expect(localeForHost("example.com")).toBeUndefined();
+    expect(brandFor("it").name).toBe("AIUTO.it");
+    expect(brandFor("he").name).toBe("מבנה");
+    expect(asLocale("fr")).toBe("he");
+    expect(answerLanguageRule("it")).toContain("Italian");
+  });
+});
+
+describe("migration", () => {
+  it("adds workspaces.locale to an old database, and reopening is safe", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mivne-mig-"));
+    const file = path.join(dir, "old.db");
+    const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof import("node:sqlite");
+    const old = new DatabaseSync(file);
+    old.exec("CREATE TABLE workspaces (id TEXT PRIMARY KEY, name TEXT NOT NULL, business_description TEXT NOT NULL DEFAULT '', plan TEXT NOT NULL DEFAULT 'free', created_at INTEGER NOT NULL)");
+    old.prepare("INSERT INTO workspaces (id, name, created_at) VALUES ('w1', 'Old', 1)").run();
+    old.close();
+
+    openDb(file).close();
+    const again = openDb(file);
+    expect((again.prepare("SELECT locale FROM workspaces WHERE id = 'w1'").get() as { locale: string }).locale).toBe("he");
+    again.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe("workspace locale over HTTP", () => {
+  let server: Server;
+  let base: string;
+  let cookie = "";
+  const call = async (p: string, opts: { method?: string; body?: unknown } = {}) => {
+    const res = await fetch(base + p, {
+      method: opts.method ?? (opts.body ? "POST" : "GET"),
+      headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    const set = res.headers.get("set-cookie");
+    if (set) cookie = set.split(";")[0];
+    return { status: res.status, json: await res.json().catch(() => null) };
+  };
+  beforeAll(async () => {
+    server = createApp().listen(0);
+    await new Promise((r) => server.once("listening", r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => server.close());
+
+  it("chooses the language at signup, changes it in settings, and rejects unknown ones", async () => {
+    const bad = await call("/api/auth/register", { body: { name: "X", email: "x@test.it", password: "password1", workspaceName: "X", locale: "fr" } });
+    expect(bad.status).toBe(400);
+
+    expect((await call("/api/auth/register", { body: { name: "Giulia", email: "g@test.it", password: "password1", workspaceName: "Trattoria Da Giulia", locale: "it" } })).status).toBe(200);
+    const me = await call("/api/me");
+    expect(me.json.workspace.locale).toBe("it");
+    const wsId = me.json.workspace.id;
+
+    // Agents in an Italian workspace default to Italian and the Italian brand.
+    const agent = saveAgent(wsId, { name: "Sofia", role: "manager", parent_id: null, description: "", instructions: "", rules: "", tools: [], widget_enabled: true, greeting: "Ciao!" });
+    const prompt = buildSystemPrompt(agent, "widget", []);
+    expect(prompt).toContain("answer in Italian");
+    expect(prompt).toContain("AIUTO.it");
+    expect(prompt).not.toContain("usually Hebrew");
+
+    // The public widget tells the page which language to use.
+    const pub = await call(`/api/public/agents/${agent.public_token}`);
+    expect(pub.json).toMatchObject({ locale: "it", brand: "AIUTO.it", business: "Trattoria Da Giulia" });
+
+    // Saving settings without a locale keeps it; with one changes it.
+    await call("/api/workspace", { method: "PATCH", body: { name: "Trattoria Da Giulia", business_description: "" } });
+    expect((await call("/api/me")).json.workspace.locale).toBe("it");
+    expect((await call("/api/workspace", { method: "PATCH", body: { name: "T", business_description: "", locale: "xx" } })).status).toBe(400);
+    await call("/api/workspace", { method: "PATCH", body: { name: "T", business_description: "", locale: "he" } });
+    expect((db().prepare("SELECT locale FROM workspaces WHERE id = ?").get(wsId) as { locale: string }).locale).toBe("he");
+
+    // Signing up without a locale keeps today's behaviour (Hebrew).
+    cookie = "";
+    await call("/api/auth/register", { body: { name: "דנה", email: "d@test.co.il", password: "password1", workspaceName: "סטודיו" } });
+    expect((await call("/api/me")).json.workspace.locale).toBe("he");
+  });
+});

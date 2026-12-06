@@ -1,7 +1,9 @@
 import { AppSpecSchema, normalizeSpec, validateRecord, type AppSpec, type Entity } from "../../shared/appSpec";
 import { db, newId, now, logActivity } from "../db";
 import { generateStructured } from "../llm";
-import { BRAND } from "../../shared/brand";
+import { brandFor } from "../../shared/brand";
+import { languageName, localeInfo } from "../../shared/locale";
+import { workspaceLocale } from "../locale";
 
 export type AppRow = {
   id: string;
@@ -14,10 +16,10 @@ export type AppRow = {
   updated_at: number;
 };
 
-const BUILDER_SYSTEM = `You are the app architect of ${BRAND.nameEn}, a platform where small businesses get working business software from a description.
+const builderSystem = (locale: string) => `You are the app architect of ${brandFor(locale).nameEn}, a platform where small businesses get working business software from a description.
 You design the data model of a business application: its entities (tables), their fields, which select field drives a kanban board, and which entities outsiders may submit through a public form.
 Guidelines:
-- Write every user-facing label, name and text in the same language as the user's request (usually Hebrew).
+- Write every user-facing label, name, option and text in the language of the user's request; if that is unclear, in ${languageName(locale)}. Money is in ${localeInfo(locale).currency}.
 - Keys are short snake_case English.
 - Model what the business actually tracks: usually 2-6 entities, each with 4-12 useful fields. Prefer a 'status' select field with realistic stages where work moves through stages, and use it as boardField.
 - Use specific types: email, phone, date, currency, select with sensible options. Mark only truly essential fields as required.
@@ -38,7 +40,7 @@ export async function generateApp(workspaceId: string, prompt: string, businessC
     workspaceId,
     feature: "app_builder",
     schema: AppSpecSchema,
-    system: BUILDER_SYSTEM,
+    system: builderSystem(workspaceLocale(workspaceId)),
     prompt: `${businessContext ? `About the business: ${businessContext}\n\n` : ""}Build this application:\n${prompt}`,
   });
   const spec = normalizeSpec(raw);
@@ -59,7 +61,7 @@ export async function reviseApp(workspaceId: string, appId: string, instruction:
     workspaceId,
     feature: "app_builder",
     schema: AppSpecSchema,
-    system: `${BUILDER_SYSTEM}
+    system: `${builderSystem(workspaceLocale(workspaceId))}
 You are now changing an existing app. Return the complete updated spec. Keep every existing entity key and field key that the change does not touch, so stored data stays attached.`,
     prompt: `Current spec:\n${JSON.stringify(app.spec, null, 2)}\n\nRequested change:\n${instruction}`,
   });

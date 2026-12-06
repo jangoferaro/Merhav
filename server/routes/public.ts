@@ -5,7 +5,8 @@ import { rateLimit } from "../auth";
 import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
 import { appendMessages, findOrCreateConversation, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
 import { friendlyError } from "../llm";
-import { BRAND } from "../../shared/brand";
+import { BRAND, brandFor } from "../../shared/brand";
+import { workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 
 /** Everything here is reachable without logging in. */
@@ -18,6 +19,7 @@ pub.get(
     const app = getAppBySlug(req.params.slug);
     if (!app || !app.published) return res.status(404).json({ error: "לא נמצא" });
     res.json({
+      locale: workspaceLocale(app.workspace_id),
       name: app.spec.name,
       description: app.spec.description,
       color: app.spec.color,
@@ -33,11 +35,11 @@ pub.get(
 pub.post(
   "/api/public/apps/:slug/:entity",
   h((req, res) => {
-    if (!rateLimit(`form:${req.ip}`, 20, 3600e3)) return res.status(429).json({ error: "יותר מדי שליחות. נסו מאוחר יותר" });
     const app = getAppBySlug(req.params.slug);
-    if (!app || !app.published) return res.status(404).json({ error: "לא נמצא" });
+    if (!app || !app.published) return res.status(404).json({ error: "not found" });
+    if (!rateLimit(`form:${req.ip}`, 20, 3600e3)) return res.status(429).json({ error: wsText(app.workspace_id, "server.tooManySubmissions") });
     const entity = findEntity(app.spec, req.params.entity);
-    if (!entity?.publicForm) return res.status(404).json({ error: "הטופס לא זמין" });
+    if (!entity?.publicForm) return res.status(404).json({ error: wsText(app.workspace_id, "server.formUnavailable") });
     const data = z.record(z.string(), z.unknown()).parse(req.body);
     // Visitors can't set the internal status: new submissions start at its first stage.
     const board = entity.fields.find((f) => f.key === entity.boardField);
@@ -53,8 +55,8 @@ pub.get(
   h((req, res) => {
     const a = getAgentByToken(req.params.token);
     if (!a || !a.widget_enabled) return res.status(404).json({ error: "לא נמצא" });
-    const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(a.workspace_id) as { name: string };
-    res.json({ name: a.name, business: w.name, greeting: a.greeting, brand: BRAND.name });
+    const w = db().prepare("SELECT name, locale FROM workspaces WHERE id = ?").get(a.workspace_id) as { name: string; locale: string };
+    res.json({ name: a.name, business: w.name, greeting: a.greeting, brand: brandFor(w.locale).name, locale: workspaceLocale(a.workspace_id) });
   })
 );
 
@@ -77,7 +79,7 @@ pub.post(
     const { message, visitor } = z.object({ message: z.string().min(1).max(2000), visitor: z.string().min(8).max(64) }).parse(req.body);
     const agent = getAgentByToken(req.params.token);
     if (!agent || !agent.widget_enabled) return res.status(404).json({ error: "לא נמצא" });
-    if (!rateLimit(`widget:${req.ip}`, 40, 3600e3)) return res.status(429).json({ error: "יותר מדי הודעות. נסו שוב מאוחר יותר" });
+    if (!rateLimit(`widget:${req.ip}`, 40, 3600e3)) return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "widget", visitor, message);
     const out = sse(res);
     try {
@@ -88,7 +90,7 @@ pub.post(
       out.send({ type: "done" });
     } catch (e) {
       console.error(e);
-      out.send({ type: "error", error: "משהו השתבש. נסו שוב." });
+      out.send({ type: "error", error: wsText(agent.workspace_id, "server.somethingWrong") });
     }
     out.end();
   })
@@ -120,7 +122,7 @@ pub.post(
       });
     } catch (e) {
       console.error(friendlyError(e));
-      reply = "מצטערים, יש תקלה זמנית. נחזור אליכם בהקדם.";
+      reply = wsText(agent.workspace_id, "server.temporaryIssue");
     }
     res.type("text/xml").send(`<Response><Message>${xmlEscape(reply.slice(0, 1500))}</Message></Response>`);
   })
@@ -160,7 +162,7 @@ pub.get("/widget.js", (_req, res) => {
   var side=s.getAttribute('data-side')==='left'?'left':'right';
   var origin=new URL(s.src).origin;
   var btn=document.createElement('button');
-  btn.setAttribute('aria-label','צ׳אט');
+  btn.setAttribute('aria-label','Chat');
   btn.style.cssText='position:fixed;bottom:20px;'+side+':20px;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;z-index:2147483646;box-shadow:0 6px 24px rgba(0,0,0,.2);background:'+color+';color:#fff;font-size:26px';
   btn.innerHTML='&#128172;';
   var frame=document.createElement('iframe');

@@ -14,6 +14,9 @@ import {
   verifyPassword,
 } from "../auth";
 import { h, ws } from "./util";
+import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
+
+const LocaleInput = z.enum(LOCALE_CODES);
 
 export const core = Router();
 
@@ -22,6 +25,7 @@ const RegisterInput = z.object({
   email: z.string().email(),
   password: z.string().min(8, "סיסמה של 8 תווים לפחות"),
   workspaceName: z.string().min(1).max(80),
+  locale: LocaleInput.default(DEFAULT_LOCALE),
 });
 
 core.post(
@@ -32,7 +36,7 @@ core.post(
     const input = RegisterInput.parse(req.body);
     const exists = db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim());
     if (exists) return res.status(409).json({ error: "המייל הזה כבר רשום" });
-    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName);
+    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, input.locale);
     startSession(res, userId, workspaceId);
     res.json({ ok: true });
   })
@@ -63,7 +67,7 @@ core.get(
   h((req, res) => {
     const auth = resolveAuth(req);
     if (!auth) return res.json({ user: null });
-    const workspace = db().prepare("SELECT id, name, business_description, plan FROM workspaces WHERE id = ?").get(auth.workspaceId);
+    const workspace = db().prepare("SELECT id, name, business_description, plan, locale FROM workspaces WHERE id = ?").get(auth.workspaceId);
     res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl });
   })
 );
@@ -72,8 +76,12 @@ core.patch(
   "/workspace",
   requireAuth,
   h((req, res) => {
-    const input = z.object({ name: z.string().min(1).max(80), business_description: z.string().max(4000) }).parse(req.body);
-    db().prepare("UPDATE workspaces SET name = ?, business_description = ? WHERE id = ?").run(input.name, input.business_description, ws(req));
+    const input = z
+      .object({ name: z.string().min(1).max(80), business_description: z.string().max(4000), locale: LocaleInput.optional() })
+      .parse(req.body);
+    db()
+      .prepare("UPDATE workspaces SET name = ?, business_description = ?, locale = coalesce(?, locale) WHERE id = ?")
+      .run(input.name, input.business_description, input.locale ?? null, ws(req));
     res.json({ ok: true });
   })
 );
@@ -165,7 +173,7 @@ core.get(
     res.json(
       db()
         .prepare(
-          `SELECT w.id, w.name, w.plan, w.created_at,
+          `SELECT w.id, w.name, w.plan, w.locale, w.created_at,
             (SELECT group_concat(u.email) FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = w.id) AS emails,
             (SELECT count(*) FROM apps a WHERE a.workspace_id = w.id) AS apps,
             (SELECT count(*) FROM agents g WHERE g.workspace_id = w.id) AS agents,

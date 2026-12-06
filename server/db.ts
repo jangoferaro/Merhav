@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS workspaces (
   name TEXT NOT NULL,
   business_description TEXT NOT NULL DEFAULT '',
   plan TEXT NOT NULL DEFAULT 'free',
+  locale TEXT NOT NULL DEFAULT 'he',
   created_at INTEGER NOT NULL
 );
 
@@ -191,7 +192,21 @@ export function openDb(file?: string): DB {
   if (target !== ":memory:") fs.mkdirSync(path.dirname(target), { recursive: true });
   const db = new DatabaseSync(target);
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/**
+ * CREATE TABLE IF NOT EXISTS never changes a table that already exists, so columns added after
+ * the first release are added here. Every step must be safe to run on every start.
+ */
+function migrate(d: DB) {
+  addColumnIfMissing(d, "workspaces", "locale", "TEXT NOT NULL DEFAULT 'he'");
+}
+
+export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {
+  const cols = d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
 }
 
 let shared: DB | null = null;

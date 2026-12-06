@@ -16,7 +16,8 @@ import {
 import { TOOL_CATALOG } from "../modules/tools";
 import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
-import { BRAND } from "../../shared/brand";
+import { brandFor } from "../../shared/brand";
+import { languageName } from "../../shared/locale";
 import { h, serial, sse, ws } from "./util";
 
 export const agents = Router();
@@ -69,14 +70,17 @@ agents.post(
   h(async (req, res) => {
     const { description } = z.object({ description: z.string().min(3).max(6000) }).parse(req.body);
     const w = ws(req);
-    const biz = (db().prepare("SELECT business_description FROM workspaces WHERE id = ?").get(w) as { business_description: string }).business_description;
+    const { business_description: biz, locale } = db().prepare("SELECT business_description, locale FROM workspaces WHERE id = ?").get(w) as {
+      business_description: string;
+      locale: string;
+    };
     const team = await generateStructured({
       workspaceId: w,
       feature: "team_builder",
       schema: TeamDraft,
-      system: `You design AI agent teams for small businesses on ${BRAND.nameEn}. A team has one manager agent, which talks to people and delegates, and 1-5 specialists with focused jobs.
+      system: `You design AI agent teams for small businesses on ${brandFor(locale).nameEn}. A team has one manager agent, which talks to people and delegates, and 1-5 specialists with focused jobs.
 Available tools (give each agent only what its job needs): ${TOOL_CATALOG.map((t) => `${t.key} = ${t.description}`).join("; ")}.
-Write names, instructions and rules in the language of the request (usually Hebrew). Instructions should be concrete and practical.`,
+Write names, instructions and rules in the language of the request; if that is unclear, in ${languageName(locale)}. The agents will answer customers in that language by default. Instructions should be concrete and practical.`,
       prompt: `${biz ? `About the business: ${biz}\n\n` : ""}Team request:\n${description}`,
     });
     const manager = saveAgent(w, { ...team.manager, role: "manager", widget_enabled: false, parent_id: null });

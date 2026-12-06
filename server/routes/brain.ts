@@ -6,7 +6,8 @@ import { addDocument, deleteDocument, listDocuments } from "../modules/brain";
 import { appendMessages, findOrCreateConversation, loadHistory, toChatView } from "../modules/agents";
 import { buildTools } from "../modules/tools";
 import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm";
-import { BRAND } from "../../shared/brand";
+import { brandFor } from "../../shared/brand";
+import { answerLanguageRule } from "../../shared/locale";
 import { h, serial, sse, ws } from "./util";
 
 export const brain = Router();
@@ -77,15 +78,16 @@ brain.get(
 );
 
 function brainSystem(workspaceId: string) {
-  const w = db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(workspaceId) as {
+  const w = db().prepare("SELECT name, business_description, locale FROM workspaces WHERE id = ?").get(workspaceId) as {
     name: string;
     business_description: string;
+    locale: string;
   };
-  return `You are the business brain of "${w.name}" on ${BRAND.nameEn}: an analyst that answers questions about this business from its own data.
+  return `You are the business brain of "${w.name}" on ${brandFor(w.locale).nameEn}: an analyst that answers questions about this business from its own data.
 ${w.business_description ? `About the business: ${w.business_description}\n` : ""}
 You have two sources: the business's documents (search_knowledge) and the live records in its apps (list_apps, query_records). Look things up before you answer: search with several phrasings, and read records when the question is about numbers, customers, orders, trends or status.
-Ground every claim in what you found. Cite documents as (מקור: <title>) and say which app/entity numbers came from. When the data doesn't answer the question, say exactly what's missing instead of guessing. For decisions, give a clear recommendation with the reasons from the data.
-Answer in the user's language (usually Hebrew), concise, with markdown lists or small tables when helpful. Today is ${new Date().toISOString().slice(0, 10)}.`;
+Ground every claim in what you found. Cite documents as (<the word "source" in the answer language>: <title>) and say which app/entity numbers came from. When the data doesn't answer the question, say exactly what's missing instead of guessing. For decisions, give a clear recommendation with the reasons from the data.
+${answerLanguageRule(w.locale)} Be concise, with markdown lists or small tables when helpful. Today is ${new Date().toISOString().slice(0, 10)}.`;
 }
 
 brain.post(

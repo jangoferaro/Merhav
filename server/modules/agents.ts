@@ -3,7 +3,8 @@ import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
 import { buildTools } from "./tools";
-import { BRAND } from "../../shared/brand";
+import { brandFor } from "../../shared/brand";
+import { answerLanguageRule } from "../../shared/locale";
 
 export type AgentRow = {
   id: string;
@@ -92,9 +93,10 @@ export function specialistsOf(workspaceId: string, managerId: string): Agent[] {
 }
 
 function workspaceInfo(workspaceId: string) {
-  return db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(workspaceId) as {
+  return db().prepare("SELECT name, business_description, locale FROM workspaces WHERE id = ?").get(workspaceId) as {
     name: string;
     business_description: string;
+    locale: string;
   };
 }
 
@@ -110,7 +112,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
   const ws = workspaceInfo(agent.workspace_id);
   const today = new Date().toISOString().slice(0, 10);
   return [
-    `You are "${agent.name}", an AI agent working for the business "${ws.name}" on the ${BRAND.nameEn} platform.`,
+    `You are "${agent.name}", an AI agent working for the business "${ws.name}" on the ${brandFor(ws.locale).nameEn} platform.`,
     ws.business_description ? `About the business: ${ws.business_description}` : "",
     agent.description ? `Your role: ${agent.description}` : "",
     agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
@@ -121,7 +123,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
           .join("\n")}`
       : "",
     CHANNEL_NOTES[channel] ?? "",
-    `Answer in the language the person writes in (usually Hebrew). Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Today is ${today}.`,
+    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Today is ${today}.`,
   ]
     .filter(Boolean)
     .join("\n\n");
