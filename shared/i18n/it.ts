@@ -318,7 +318,7 @@ export const it: Record<MessageKey, string> = {
   "server.formUnavailable": "Il modulo non è disponibile",
   "auth.forgot": "Password dimenticata?",
   "auth.forgotTitle": "Reimposta la password",
-  "auth.forgotText": "Inserisci l'email con cui ti sei registrato: ti invieremo un link per scegliere una nuova password.",
+  "auth.forgotText": "Inserisci l'email del tuo account: ti invieremo un link per scegliere una nuova password.",
   "auth.forgotSend": "Invia link",
   "auth.forgotSent": "Se l'email è registrata, ti abbiamo inviato un link per reimpostare la password. Il link vale un'ora.",
   "auth.forgotNoMail": "L'invio di email non è ancora configurato. Contatta l'amministratore della piattaforma: ti creerà un link di reimpostazione.",
@@ -326,7 +326,7 @@ export const it: Record<MessageKey, string> = {
   "auth.newPassword": "Nuova password",
   "auth.resetSubmit": "Salva e accedi",
   "auth.backToLogin": "Torna all'accesso",
-  "invite.title": "Sei stato invitato a unirti a {workspace}",
+  "invite.title": "Hai ricevuto un invito a unirti a {workspace}",
   "invite.invalid": "L'invito non è valido o è scaduto. Chiedi al titolare un nuovo invito.",
   "invite.joinAsMe": "Unisciti",
   "invite.loggedInText": "Hai già effettuato l'accesso: l'attività verrà aggiunta al tuo account.",
@@ -356,7 +356,7 @@ export const it: Record<MessageKey, string> = {
   "admin.resetLinkResult": "Invia questo link al cliente (valido un'ora):",
   "mail.resetSubject": "Reimposta la password su {brand}",
   "mail.resetBody": "Ciao {name},\n\nper reimpostare la password apri questo link (valido un'ora):\n{link}\n\nSe non hai richiesto la reimpostazione, ignora questo messaggio.",
-  "mail.inviteSubject": "Sei stato invitato a unirti a {workspace} su {brand}",
+  "mail.inviteSubject": "Invito a unirti a {workspace} su {brand}",
   "mail.inviteBody": "{inviter} ti ha invitato a unirti al team di {workspace}.\n\nPer unirti (link valido una settimana):\n{link}",
 
   // Record validation
