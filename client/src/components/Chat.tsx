@@ -4,23 +4,17 @@ import remarkGfm from "remark-gfm";
 import { ArrowUp, Loader2, Wrench } from "lucide-react";
 import { stream, type StreamEvent } from "../lib/api";
 import { cn } from "./ui";
+import { hasKey } from "@shared/i18n";
+import { t, useI18n } from "../lib/i18n";
 
 export type ChatMessage = { role: "user" | "assistant"; text: string; tools: string[] };
 const NO_MESSAGES: ChatMessage[] = [];
 
-const TOOL_LABELS: Record<string, string> = {
-  search_knowledge: "מחפש במסמכים",
-  list_apps: "בודק את האפליקציות",
-  query_records: "קורא נתונים",
-  create_record: "יוצר רשומה",
-  update_record: "מעדכן רשומה",
-  send_message: "מכין הודעה",
-  delegate_task: "מעביר משימה למומחה",
-  web_search: "מחפש באינטרנט",
-};
+/** What the agent is doing, from a tool name ("Specialist › tool" for delegated work). */
 export const toolLabel = (name: string) => {
   const [who, tool] = name.includes(" › ") ? name.split(" › ") : ["", name];
-  return (who ? `${who}: ` : "") + (TOOL_LABELS[tool] ?? tool);
+  const key = `toolUse.${tool}`;
+  return (who ? `${who}: ` : "") + (hasKey(key) ? t(key) : tool);
 };
 
 export function Markdown({ text }: { text: string }) {
@@ -39,7 +33,7 @@ export function Chat({
   conversationId,
   onConversation,
   extraBody = {},
-  placeholder = "כתבו הודעה...",
+  placeholder,
   suggestions = [],
   emptyState,
   accent,
@@ -56,6 +50,7 @@ export function Chat({
   accent?: string;
   showTools?: boolean;
 }) {
+  const { t: tr } = useI18n();
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -122,7 +117,7 @@ export function Chat({
           </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={cn("flex", m.role === "user" ? "justify-start" : "justify-end")}>
+          <div key={i} className={cn("flex", m.role === "user" ? "justify-start ltr:justify-end" : "justify-end ltr:justify-start")}>
             <div
               className={cn(
                 "max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed",
@@ -141,14 +136,14 @@ export function Chat({
               )}
               {m.role === "user" ? <div className="whitespace-pre-wrap">{m.text}</div> : m.text ? <Markdown text={m.text} /> : busy && i === messages.length - 1 ? (
                 <span className="inline-flex items-center gap-2 text-slate-400">
-                  <Loader2 className="size-4 animate-spin" /> {activity ?? "חושב..."}
+                  <Loader2 className="size-4 animate-spin" /> {activity ?? tr("common.thinking")}
                 </span>
               ) : null}
             </div>
           </div>
         ))}
         {busy && activity && messages[messages.length - 1]?.text && (
-          <div className="flex justify-end text-xs text-slate-400">
+          <div className="flex justify-end text-xs text-slate-400 ltr:justify-start">
             <Loader2 className="me-1 size-3 animate-spin" /> {activity}
           </div>
         )}
@@ -172,7 +167,7 @@ export function Chat({
               }
             }}
             rows={1}
-            placeholder={placeholder}
+            placeholder={placeholder ?? tr("common.writeMessage")}
             className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none"
           />
           <button
@@ -180,7 +175,7 @@ export function Chat({
             disabled={busy || !input.trim()}
             className="rounded-lg bg-brand-600 p-2 text-white disabled:opacity-40"
             style={accent ? { background: accent } : undefined}
-            aria-label="שליחה"
+            aria-label={tr("common.send")}
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
           </button>

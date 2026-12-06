@@ -1,25 +1,29 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import type { Field } from "@shared/appSpec";
-import { BRAND } from "@shared/brand";
 import { api } from "../lib/api";
 import { RecordForm } from "../components/RecordForm";
 import { Card, Spinner } from "../components/ui";
+import { useI18n } from "../lib/i18n";
+import { isLocale } from "@shared/locale";
 
-type PublicAppData = { name: string; description: string; color: string; intro: string; forms: { key: string; name: string; singular: string; fields: Field[] }[] };
+type PublicAppData = { locale?: string; name: string; description: string; color: string; intro: string; forms: { key: string; name: string; singular: string; fields: Field[] }[] };
 
 export default function PublicApp({ slug }: { slug: string }) {
+  const { t, brand, setLocale } = useI18n();
   const [data, setData] = useState<PublicAppData | null>(null);
   const [missing, setMissing] = useState(false);
   const [active, setActive] = useState(0);
   const [done, setDone] = useState(false);
   useEffect(() => {
     api<PublicAppData>(`/api/public/apps/${slug}`).then((d) => {
+      // The form speaks the language of the business that owns it.
+      if (isLocale(d.locale)) setLocale(d.locale);
       setData(d);
       document.title = d.name;
     }).catch(() => setMissing(true));
   }, [slug]);
-  if (missing) return <div className="p-10 text-center text-slate-500">הדף לא נמצא</div>;
+  if (missing) return <div className="p-10 text-center text-slate-500">{t("public.notFound")}</div>;
   if (!data) return <Spinner />;
   const form = data.forms[active];
   return (
@@ -40,25 +44,25 @@ export default function PublicApp({ slug }: { slug: string }) {
           {done ? (
             <div className="py-8 text-center">
               <CheckCircle2 className="mx-auto size-12" style={{ color: data.color }} />
-              <h2 className="mt-3 text-xl font-bold">תודה! קיבלנו את הפרטים</h2>
-              <button className="mt-4 text-sm underline" onClick={() => setDone(false)}>שליחה נוספת</button>
+              <h2 className="mt-3 text-xl font-bold">{t("public.thanks")}</h2>
+              <button className="mt-4 text-sm underline" onClick={() => setDone(false)}>{t("public.sendAnother")}</button>
             </div>
           ) : form ? (
             <RecordForm
               key={form.key}
               entity={{ ...form, icon: "", boardField: "", publicForm: true, fields: form.fields }}
               accent={data.color}
-              submitLabel="שליחה"
+              submitLabel={t("common.send")}
               onSubmit={async (d) => {
                 await api(`/api/public/apps/${slug}/${form.key}`, { body: d });
                 setDone(true);
               }}
             />
           ) : (
-            <p className="text-slate-500">אין טפסים זמינים.</p>
+            <p className="text-slate-500">{t("public.noForms")}</p>
           )}
         </Card>
-        <p className="mt-8 text-center text-xs text-slate-400">נבנה עם {BRAND.name}</p>
+        <p className="mt-8 text-center text-xs text-slate-400">{t("common.builtWith", { brand: brand.name })}</p>
       </div>
     </div>
   );

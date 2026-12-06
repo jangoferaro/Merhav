@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Bot, Crown, Plus, Sparkles } from "lucide-react";
 import { api } from "../lib/api";
 import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } from "../components/ui";
+import { useI18n } from "../lib/i18n";
 
 export type Agent = {
   id: string;
@@ -19,6 +20,7 @@ export type Agent = {
 };
 
 export default function Agents() {
+  const { t } = useI18n();
   const [agents, setAgents] = useState<Agent[] | null>(null);
   const [desc, setDesc] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,16 +35,16 @@ export default function Agents() {
   const loose = agents.filter((a) => a.role === "specialist" && !managers.some((m) => m.id === a.parent_id));
 
   const createBlank = async () => {
-    const a = await api<Agent>("/api/agents", { body: { name: "סוכן חדש", role: "manager", tools: ["knowledge", "read_data"] } });
+    const a = await api<Agent>("/api/agents", { body: { name: t("agents.blankName"), role: "manager", tools: ["knowledge", "read_data"] } });
     nav(`/agents/${a.id}`);
   };
 
   return (
     <div className="mx-auto max-w-6xl p-6">
-      <PageHeader title="צוות סוכנים" subtitle="סוכני AI שעובדים בשביל העסק: עונים ללקוחות, מטפלים בנתונים ומכינים הודעות" actions={<Button variant="secondary" onClick={createBlank}><Plus className="size-4" /> סוכן ריק</Button>} />
+      <PageHeader title={t("agents.title")} subtitle={t("agents.subtitle")} actions={<Button variant="secondary" onClick={createBlank}><Plus className="size-4" /> {t("agents.blank")}</Button>} />
       <Card className="mb-8 p-5">
-        <div className="mb-2 flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-brand-600" /> הקמת צוות מתיאור</div>
-        <Textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="למשל: צוות שעונה ללקוחות באתר ובוואטסאפ, קובע תורים, רושם לידים ב-CRM ושולח תזכורות מעקב" />
+        <div className="mb-2 flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-brand-600" /> {t("agents.fromDescription")}</div>
+        <Textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={t("agents.placeholder")} />
         <ErrorText error={error} />
         <div className="mt-3 flex items-center gap-3">
           <Button
@@ -60,13 +62,13 @@ export default function Agents() {
               }
             }}
           >
-            הקימו לי צוות
+            {t("agents.build")}
           </Button>
-          {busy && <span className="text-sm text-slate-500">מגייס את הצוות...</span>}
+          {busy && <span className="text-sm text-slate-500">{t("agents.building")}</span>}
         </div>
       </Card>
       {agents.length === 0 ? (
-        <Empty icon={<Bot className="size-7" />} title="עוד אין סוכנים" text="תארו מה הצוות צריך לעשות, או התחילו מסוכן ריק." />
+        <Empty icon={<Bot className="size-7" />} title={t("agents.emptyTitle")} text={t("agents.emptyText")} />
       ) : (
         <div className="space-y-6">
           {managers.map((m) => (
@@ -93,14 +95,15 @@ export default function Agents() {
 }
 
 function AgentLine({ agent }: { agent: Agent }) {
+  const { t } = useI18n();
   return (
     <Link href={`/agents/${agent.id}`} className="flex items-start gap-3">
       <div className="rounded-xl bg-brand-50 p-2 text-brand-600">{agent.role === "manager" ? <Crown className="size-5" /> : <Bot className="size-5" />}</div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="font-semibold hover:text-brand-700">{agent.name}</span>
-          {agent.role === "manager" ? <Badge color="brand">מנהל</Badge> : <Badge>מומחה</Badge>}
-          {agent.widget_enabled && <Badge color="green">באתר</Badge>}
+          {agent.role === "manager" ? <Badge color="brand">{t("agents.manager")}</Badge> : <Badge>{t("agents.specialist")}</Badge>}
+          {agent.widget_enabled && <Badge color="green">{t("agents.onSite")}</Badge>}
         </div>
         <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{agent.description}</p>
       </div>

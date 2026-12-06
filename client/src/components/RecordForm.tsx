@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Entity, Field } from "@shared/appSpec";
+import { fmtDay, fmtMoney, fmtNumber, fmtShortDateTime } from "@shared/i18n";
 import { Button, ErrorText, Input, Label, Select, Textarea } from "./ui";
+import { getLocale, useI18n } from "../lib/i18n";
 
 export function FieldInput({ field, value, onChange }: { field: Field; value: unknown; onChange: (v: unknown) => void }) {
   const v = value == null ? "" : String(value);
@@ -38,7 +40,7 @@ export function RecordForm({
   entity,
   initial = {},
   onSubmit,
-  submitLabel = "שמירה",
+  submitLabel,
   accent,
 }: {
   entity: Entity;
@@ -47,6 +49,7 @@ export function RecordForm({
   submitLabel?: string;
   accent?: string;
 }) {
+  const { t } = useI18n();
   const [data, setData] = useState<Record<string, unknown>>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,17 +76,18 @@ export function RecordForm({
         </div>
       ))}
       <ErrorText error={error} />
-      <Button type="submit" loading={busy} style={accent ? { background: accent } : undefined}>{submitLabel}</Button>
+      <Button type="submit" loading={busy} style={accent ? { background: accent } : undefined}>{submitLabel ?? t("common.save")}</Button>
     </form>
   );
 }
 
-export function formatValue(field: Field, value: unknown): string {
+/** Display text for a field value, in the workspace locale (€ and it-IT in Italy, ₪ and he-IL in Israel). */
+export function formatValue(field: Field, value: unknown, locale: string = getLocale()): string {
   if (value == null || value === "") return "";
   if (field.type === "boolean") return value ? "✓" : "";
-  if (field.type === "currency") return `₪${Number(value).toLocaleString("he-IL")}`;
-  if (field.type === "number") return Number(value).toLocaleString("he-IL");
-  if (field.type === "date") return new Date(String(value)).toLocaleDateString("he-IL");
-  if (field.type === "datetime") return new Date(String(value)).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" });
+  if (field.type === "currency") return fmtMoney(locale, Number(value));
+  if (field.type === "number") return fmtNumber(locale, Number(value));
+  if (field.type === "date") return fmtDay(locale, String(value));
+  if (field.type === "datetime") return fmtShortDateTime(locale, String(value));
   return String(value);
 }

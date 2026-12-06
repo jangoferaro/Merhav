@@ -1,3 +1,6 @@
+import { fmtDateTime } from "@shared/i18n";
+import { getLocale, t } from "./i18n";
+
 export class ApiError extends Error {
   constructor(message: string, public status: number, public errors?: string[]) {
     super(message);
@@ -12,7 +15,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     credentials: "same-origin",
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error || `שגיאה ${res.status}`, res.status, data.errors);
+  if (!res.ok) throw new ApiError(data.error || t("common.error", { status: res.status }), res.status, data.errors);
   return data as T;
 }
 
@@ -34,7 +37,7 @@ export async function stream(path: string, body: unknown, onEvent: (e: StreamEve
   });
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({}));
-    throw new ApiError(data.error || `שגיאה ${res.status}`, res.status);
+    throw new ApiError(data.error || t("common.error", { status: res.status }), res.status);
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -62,8 +65,8 @@ export function fileToBase64(file: File): Promise<string> {
   });
 }
 
-export const fmtDate = (t: number) =>
-  new Date(t).toLocaleString("he-IL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** Short date and time in the current locale. */
+export const fmtDate = (time: number) => fmtDateTime(getLocale(), time);
 
 /** Minimal CSV parser (quoted fields, commas, newlines). */
 export function parseCsv(text: string): string[][] {

@@ -3,7 +3,7 @@ import { api } from "./api";
 
 export type Me = {
   user: { id: string; email: string; name: string; isAdmin: boolean } | null;
-  workspace?: { id: string; name: string; business_description: string; plan: string };
+  workspace?: { id: string; name: string; business_description: string; plan: string; locale?: string };
   publicUrl?: string;
 };
 

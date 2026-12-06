@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Key, Trash2 } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
-import { Button, Card, ErrorText, Input, Label, PageHeader, Textarea } from "../components/ui";
+import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Textarea } from "../components/ui";
+import { LOCALE_OPTIONS, asLocale, useI18n } from "../lib/i18n";
+import type { Locale } from "@shared/locale";
 
 type ApiKey = { id: string; name: string; prefix: string; created_at: number };
 
@@ -10,6 +12,8 @@ export default function Settings() {
   const { me, refresh } = useAuth();
   const [name, setName] = useState(me?.workspace?.name ?? "");
   const [desc, setDesc] = useState(me?.workspace?.business_description ?? "");
+  const { t } = useI18n();
+  const [locale, setLocale] = useState<Locale>(asLocale(me?.workspace?.locale));
   const [saved, setSaved] = useState(false);
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [newKey, setNewKey] = useState<string | null>(null);
@@ -23,20 +27,26 @@ export default function Settings() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6">
-      <PageHeader title="הגדרות" />
+      <PageHeader title={t("settings.title")} />
       <Card className="space-y-4 p-5">
-        <h2 className="font-semibold">על העסק</h2>
-        <div><Label>שם העסק</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <h2 className="font-semibold">{t("settings.business")}</h2>
+        <div><Label>{t("settings.businessName")}</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div>
-          <Label hint="כל ה-AI בפלטפורמה משתמש בזה">תיאור העסק</Label>
-          <Textarea rows={6} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="מה העסק עושה, מי הלקוחות, שעות פעילות, אזור שירות, סגנון דיבור..." />
+          <Label hint={t("settings.descriptionHint")}>{t("settings.description")}</Label>
+          <Textarea rows={6} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={t("settings.descriptionPlaceholder")} />
+        </div>
+        <div>
+          <Label hint={t("settings.languageHint")}>{t("settings.language")}</Label>
+          <Select className="max-w-xs" value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
+            {LOCALE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </Select>
         </div>
         <ErrorText error={error} />
         <div className="flex items-center gap-3">
           <Button
             onClick={async () => {
               try {
-                await api("/api/workspace", { method: "PATCH", body: { name, business_description: desc } });
+                await api("/api/workspace", { method: "PATCH", body: { name, business_description: desc, locale } });
                 await refresh();
                 setSaved(true);
                 setTimeout(() => setSaved(false), 2000);
@@ -45,21 +55,21 @@ export default function Settings() {
               }
             }}
           >
-            שמירה
+            {t("common.save")}
           </Button>
-          {saved && <span className="text-sm text-emerald-600">נשמר</span>}
+          {saved && <span className="text-sm text-emerald-600">{t("common.saved")}</span>}
         </div>
       </Card>
 
       <Card className="space-y-4 p-5">
-        <h2 className="flex items-center gap-2 font-semibold"><Key className="size-4" /> מפתחות API</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><Key className="size-4" /> {t("settings.apiKeys")}</h2>
         <p className="text-sm text-slate-500">
-          לחיבור מערכות אחרות. שלחו <code dir="ltr">Authorization: Bearer &lt;key&gt;</code> לכל נתיב תחת <code dir="ltr">{base}/api</code>, למשל{" "}
+          {t("settings.apiText1")} <code dir="ltr">Authorization: Bearer &lt;key&gt;</code> {t("settings.apiText2")} <code dir="ltr">{base}/api</code>, {t("settings.apiText3")}{" "}
           <code dir="ltr">GET /api/apps</code>, <code dir="ltr">POST /api/apps/:id/records</code>, <code dir="ltr">POST /api/agents/:id/chat</code>.
         </p>
         {newKey && (
           <div className="rounded-lg bg-amber-50 p-3 text-sm">
-            המפתח החדש (מוצג פעם אחת בלבד):
+            {t("settings.newKey")}
             <code dir="ltr" className="mt-1 block break-all rounded bg-white p-2">{newKey}</code>
           </div>
         )}
@@ -73,8 +83,8 @@ export default function Settings() {
             loadKeys();
           }}
         >
-          <Input value={keyName} onChange={(e) => setKeyName(e.target.value)} placeholder="שם המפתח, למשל Zapier" required />
-          <Button type="submit">יצירה</Button>
+          <Input value={keyName} onChange={(e) => setKeyName(e.target.value)} placeholder={t("settings.keyPlaceholder")} required />
+          <Button type="submit">{t("common.create")}</Button>
         </form>
         <ul className="divide-y divide-slate-100">
           {keys.map((k) => (
@@ -82,7 +92,7 @@ export default function Settings() {
               <span>{k.name} <code dir="ltr" className="text-slate-400">{k.prefix}…</code></span>
               <span className="flex items-center gap-2 text-slate-400">
                 {fmtDate(k.created_at)}
-                <button onClick={async () => { if (confirm("לבטל את המפתח?")) { await api(`/api/keys/${k.id}`, { method: "DELETE" }); loadKeys(); } }} className="hover:text-red-600"><Trash2 className="size-4" /></button>
+                <button onClick={async () => { if (confirm(t("settings.revokeKey"))) { await api(`/api/keys/${k.id}`, { method: "DELETE" }); loadKeys(); } }} className="hover:text-red-600"><Trash2 className="size-4" /></button>
               </span>
             </li>
           ))}

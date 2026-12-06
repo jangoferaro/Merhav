@@ -3,11 +3,13 @@ import { Brain as BrainIcon, FileText, Plus, Trash2, Upload, MessageSquarePlus }
 import { api, fileToBase64, fmtDate } from "../lib/api";
 import { Chat, type ChatMessage } from "../components/Chat";
 import { Button, Card, ErrorText, Input, Label, Modal, Textarea, cn } from "../components/ui";
+import { useI18n } from "../lib/i18n";
 
 type Doc = { id: string; title: string; source: string; created_at: number; size: number; chunks: number };
 type Conv = { id: string; title: string; updated_at: number };
 
 export default function Brain() {
+  const { t } = useI18n();
   const [docs, setDocs] = useState<Doc[]>([]);
   const [convs, setConvs] = useState<Conv[]>([]);
   const [conv, setConv] = useState<string | undefined>();
@@ -36,7 +38,7 @@ export default function Brain() {
     setError(null);
     try {
       for (const f of Array.from(files)) {
-        if (f.size > 20 * 1024 * 1024) throw new Error(`${f.name}: קובץ גדול מדי (עד 20MB)`);
+        if (f.size > 20 * 1024 * 1024) throw new Error(t("brain.tooBig", { name: f.name }));
         await api("/api/brain/upload", { body: { filename: f.name, base64: await fileToBase64(f) } });
       }
       load();
@@ -53,11 +55,11 @@ export default function Brain() {
       <div className="flex min-h-[60vh] min-w-0 flex-1 flex-col lg:min-h-0">
         <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
           <div>
-            <h1 className="text-lg font-bold">המוח העסקי</h1>
-            <p className="text-sm text-slate-500">שאלות על העסק, עם תשובות מתוך המסמכים והנתונים שלכם</p>
+            <h1 className="text-lg font-bold">{t("brain.title")}</h1>
+            <p className="text-sm text-slate-500">{t("brain.subtitle")}</p>
           </div>
           <Button variant="secondary" onClick={() => openConv(undefined)}>
-            <MessageSquarePlus className="size-4" /> שיחה חדשה
+            <MessageSquarePlus className="size-4" /> {t("common.newConversation")}
           </Button>
         </div>
         <div className="min-h-0 flex-1">
@@ -70,12 +72,12 @@ export default function Brain() {
               setConv(id);
               api<Conv[]>("/api/brain/conversations").then(setConvs);
             }}
-            placeholder="למשל: כמה לידים חדשים נכנסו החודש ומה מקור רובם?"
-            suggestions={["תן לי סיכום של מצב העסק", "מה מדיניות הביטולים שלנו?", "אילו לקוחות לא קיבלו מענה?", "מה כדאי לשפר החודש לפי הנתונים?"]}
+            placeholder={t("brain.placeholder")}
+            suggestions={[t("brain.s1"), t("brain.s2"), t("brain.s3"), t("brain.s4")]}
             emptyState={
               <div className="text-slate-500">
                 <BrainIcon className="mx-auto mb-2 size-10 text-brand-500" />
-                שאלו כל דבר על העסק
+                {t("brain.empty")}
               </div>
             }
           />
@@ -84,17 +86,17 @@ export default function Brain() {
       <aside className="w-full shrink-0 space-y-5 overflow-y-auto border-s border-slate-200 bg-white p-4 lg:w-80">
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-semibold">מסמכים ({docs.length})</h2>
+            <h2 className="font-semibold">{t("brain.docs", { n: docs.length })}</h2>
             <div className="flex gap-1">
-              <Button variant="ghost" className="px-2" onClick={() => setAdding(true)} title="הוספת טקסט"><Plus className="size-4" /></Button>
-              <Button variant="ghost" className="px-2" loading={uploading} onClick={() => fileRef.current?.click()} title="העלאת קובץ"><Upload className="size-4" /></Button>
+              <Button variant="ghost" className="px-2" onClick={() => setAdding(true)} title={t("brain.addText")}><Plus className="size-4" /></Button>
+              <Button variant="ghost" className="px-2" loading={uploading} onClick={() => fileRef.current?.click()} title={t("brain.uploadFile")}><Upload className="size-4" /></Button>
               <input ref={fileRef} type="file" multiple hidden accept=".pdf,.txt,.md,.csv,.json,.html,.htm" onChange={(e) => upload(e.target.files)} />
             </div>
           </div>
           <ErrorText error={error} />
           {docs.length === 0 ? (
             <button onClick={() => fileRef.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-200 p-5 text-sm text-slate-500 hover:border-brand-500">
-              העלו מחירון, נהלים, שאלות נפוצות, חוזים... (PDF, TXT, CSV, MD)
+              {t("brain.uploadHint")}
             </button>
           ) : (
             <ul className="space-y-1">
@@ -105,11 +107,11 @@ export default function Brain() {
                   <button
                     className="invisible text-slate-400 hover:text-red-600 group-hover:visible"
                     onClick={async () => {
-                      if (!confirm(`למחוק את "${d.title}"?`)) return;
+                      if (!confirm(t("common.confirmDeleteNamed", { name: d.title }))) return;
                       await api(`/api/brain/docs/${d.id}`, { method: "DELETE" });
                       load();
                     }}
-                    aria-label="מחיקה"
+                    aria-label={t("common.delete")}
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -120,12 +122,12 @@ export default function Brain() {
         </div>
         {convs.length > 0 && (
           <div>
-            <h2 className="mb-2 font-semibold">שיחות קודמות</h2>
+            <h2 className="mb-2 font-semibold">{t("brain.previous")}</h2>
             <ul className="space-y-0.5">
               {convs.map((c) => (
                 <li key={c.id}>
                   <button onClick={() => openConv(c.id)} className={cn("w-full truncate rounded-lg px-2 py-1.5 text-start text-sm hover:bg-slate-50", c.id === conv && "bg-brand-50 text-brand-700")}>
-                    {c.title || "שיחה"} <span className="text-xs text-slate-400">· {fmtDate(c.updated_at)}</span>
+                    {c.title || t("common.conversation")} <span className="text-xs text-slate-400">· {fmtDate(c.updated_at)}</span>
                   </button>
                 </li>
               ))}
@@ -139,12 +141,13 @@ export default function Brain() {
 }
 
 function AddTextModal({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <Modal open={open} onClose={onClose} title="הוספת ידע" wide>
+    <Modal open={open} onClose={onClose} title={t("brain.add.title")} wide>
       <form
         className="space-y-4"
         onSubmit={async (e) => {
@@ -163,10 +166,10 @@ function AddTextModal({ open, onClose, onSaved }: { open: boolean; onClose: () =
           }
         }}
       >
-        <div><Label>כותרת</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="למשל: מדיניות החזרות" required /></div>
-        <div><Label>תוכן</Label><Textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)} required /></div>
+        <div><Label>{t("brain.add.titleLabel")}</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("brain.add.titlePlaceholder")} required /></div>
+        <div><Label>{t("brain.add.content")}</Label><Textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)} required /></div>
         <ErrorText error={error} />
-        <Button type="submit" loading={busy}>שמירה</Button>
+        <Button type="submit" loading={busy}>{t("common.save")}</Button>
       </form>
     </Modal>
   );

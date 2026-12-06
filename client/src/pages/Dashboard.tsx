@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Bot, Brain, LayoutGrid, Send, Database, MessagesSquare } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { useI18n } from "../lib/i18n";
 import { Card, PageHeader, Spinner } from "../components/ui";
 
 type Overview = {
@@ -13,50 +14,51 @@ type Overview = {
 
 export default function Dashboard() {
   const { me } = useAuth();
+  const { t, num } = useI18n();
   const [data, setData] = useState<Overview | null>(null);
   useEffect(() => {
     api<Overview>("/api/overview").then(setData);
   }, []);
   if (!data) return <Spinner />;
   const tiles = [
-    { label: "אפליקציות", value: data.counts.apps, icon: LayoutGrid, href: "/apps" },
-    { label: "רשומות", value: data.counts.records, icon: Database, href: "/apps" },
-    { label: "סוכנים", value: data.counts.agents, icon: Bot, href: "/agents" },
-    { label: "מסמכים במוח", value: data.counts.docs, icon: Brain, href: "/brain" },
-    { label: "שיחות", value: data.counts.conversations, icon: MessagesSquare, href: "/agents" },
-    { label: "ממתינות לשליחה", value: data.counts.outbox, icon: Send, href: "/outbox" },
+    { label: t("dashboard.tile.apps"), value: data.counts.apps, icon: LayoutGrid, href: "/apps" },
+    { label: t("dashboard.tile.records"), value: data.counts.records, icon: Database, href: "/apps" },
+    { label: t("dashboard.tile.agents"), value: data.counts.agents, icon: Bot, href: "/agents" },
+    { label: t("dashboard.tile.docs"), value: data.counts.docs, icon: Brain, href: "/brain" },
+    { label: t("dashboard.tile.conversations"), value: data.counts.conversations, icon: MessagesSquare, href: "/agents" },
+    { label: t("dashboard.tile.outbox"), value: data.counts.outbox, icon: Send, href: "/outbox" },
   ];
   const isNew = data.counts.apps + data.counts.agents + data.counts.docs === 0;
   return (
     <div className="mx-auto max-w-6xl p-6">
-      <PageHeader title={`שלום ${me?.user?.name ?? ""}`} subtitle={`מה קורה ב${me?.workspace?.name ?? "עסק"}`} />
+      <PageHeader title={t("dashboard.hello", { name: me?.user?.name ?? "" })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
       {isNew && (
         <Card className="mb-6 p-6">
-          <h2 className="text-lg font-bold">איך מתחילים?</h2>
+          <h2 className="text-lg font-bold">{t("dashboard.start.title")}</h2>
           <ol className="mt-3 space-y-2 text-slate-600">
-            <li>1. <Link href="/settings" className="text-brand-600">ספרו לנו על העסק</Link> – כל ה-AI ישתמש בזה.</li>
-            <li>2. <Link href="/apps" className="text-brand-600">בנו אפליקציה</Link> מתיאור במילים שלכם.</li>
-            <li>3. <Link href="/brain" className="text-brand-600">העלו מסמכים</Link> למוח העסקי.</li>
-            <li>4. <Link href="/agents" className="text-brand-600">הקימו צוות סוכנים</Link> ופרסמו אותו באתר או בוואטסאפ.</li>
+            <li>1. <Link href="/settings" className="text-brand-600">{t("dashboard.start.1")}</Link> {t("dashboard.start.1b")}</li>
+            <li>2. <Link href="/apps" className="text-brand-600">{t("dashboard.start.2")}</Link> {t("dashboard.start.2b")}</li>
+            <li>3. <Link href="/brain" className="text-brand-600">{t("dashboard.start.3")}</Link> {t("dashboard.start.3b")}</li>
+            <li>4. <Link href="/agents" className="text-brand-600">{t("dashboard.start.4")}</Link> {t("dashboard.start.4b")}</li>
           </ol>
         </Card>
       )}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        {tiles.map((t) => (
-          <Link key={t.label} href={t.href}>
+        {tiles.map((tile) => (
+          <Link key={tile.label} href={tile.href}>
             <Card className="p-4 transition hover:border-brand-500">
-              <t.icon className="size-5 text-brand-600" />
-              <div className="mt-3 text-3xl font-bold tabular-nums">{t.value.toLocaleString("he-IL")}</div>
-              <div className="text-sm text-slate-500">{t.label}</div>
+              <tile.icon className="size-5 text-brand-600" />
+              <div className="mt-3 text-3xl font-bold tabular-nums">{num(tile.value)}</div>
+              <div className="text-sm text-slate-500">{tile.label}</div>
             </Card>
           </Link>
         ))}
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
-          <h2 className="mb-3 font-semibold">פעילות אחרונה</h2>
+          <h2 className="mb-3 font-semibold">{t("dashboard.activity")}</h2>
           {data.activity.length === 0 ? (
-            <p className="text-slate-500">עדיין אין פעילות.</p>
+            <p className="text-slate-500">{t("dashboard.noActivity")}</p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {data.activity.map((a) => (
@@ -69,11 +71,11 @@ export default function Dashboard() {
           )}
         </Card>
         <Card className="p-5">
-          <h2 className="mb-3 font-semibold">שימוש ב-AI (30 יום)</h2>
+          <h2 className="mb-3 font-semibold">{t("dashboard.usage")}</h2>
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-slate-500">קריאות</dt><dd className="font-semibold tabular-nums">{data.usage.calls.toLocaleString("he-IL")}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">טוקנים נכנסים</dt><dd className="font-semibold tabular-nums">{data.usage.input.toLocaleString("he-IL")}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">טוקנים יוצאים</dt><dd className="font-semibold tabular-nums">{data.usage.output.toLocaleString("he-IL")}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">{t("dashboard.usage.calls")}</dt><dd className="font-semibold tabular-nums">{num(data.usage.calls)}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">{t("dashboard.usage.input")}</dt><dd className="font-semibold tabular-nums">{num(data.usage.input)}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">{t("dashboard.usage.output")}</dt><dd className="font-semibold tabular-nums">{num(data.usage.output)}</dd></div>
           </dl>
         </Card>
       </div>

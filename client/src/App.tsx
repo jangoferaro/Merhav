@@ -1,5 +1,6 @@
 import { Route, Switch, Redirect } from "wouter";
 import { AuthProvider, useAuth } from "./lib/auth";
+import { I18nProvider, useI18n } from "./lib/i18n";
 import { Shell } from "./components/Shell";
 import { Spinner } from "./components/ui";
 import Landing from "./pages/Landing";
@@ -25,6 +26,7 @@ function Private({ children }: { children: React.ReactNode }) {
 
 function Routes() {
   const { me } = useAuth();
+  const { t } = useI18n();
   return (
     <Switch>
       <Route path="/a/:slug">{(p) => <PublicApp slug={p.slug} />}</Route>
@@ -44,17 +46,25 @@ function Routes() {
       <Route>
         <div className="flex h-full flex-col items-center justify-center gap-2">
           <h1 className="text-4xl font-bold">404</h1>
-          <a href="/" className="text-brand-600 underline">חזרה לדף הבית</a>
+          <a href="/" className="text-brand-600 underline">{t("common.backHome")}</a>
         </div>
       </Route>
     </Switch>
   );
 }
 
+/** Re-mounts the pages when the language changes, so every formatted value follows it. */
+function LocaleRoutes() {
+  const { locale } = useI18n();
+  return <Routes key={locale} />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <Routes />
+      <I18nProvider>
+        <LocaleRoutes />
+      </I18nProvider>
     </AuthProvider>
   );
 }

@@ -33,7 +33,26 @@ Each session updates its own line when it starts or finishes a piece of work.
 | Session | Working on | Status |
 |---|---|---|
 | Lead | Phase 0: real API run, deploy, password reset, team invites; then WhatsApp sending, follow-ups, bookings, reviews | in progress |
-| Italy | i18n layer + Italian locale + market research | not started |
+| Italy | A: i18n (he RTL / it LTR) + workspace locale + AIUTO.it brand, ready for review on `claude/italy-market`. Next: B market research (docs/italy-market.md) | A done, B in progress |
 
 ## Proposals
 (Write proposed core changes here: what, why, which files.)
+
+### Italy: i18n (approved by lead, implemented on `claude/italy-market`)
+- `workspaces.locale` (`he` | `it`, default `he`) + idempotent `migrate()` / `addColumnIfMissing()` in `server/db.ts`.
+- Register and `PATCH /workspace` accept optional `locale` (z.enum); `/me` and the admin list return it.
+- One place per market: `shared/locale.ts` (language, dir, Intl tag, currency, phone prefix, market hosts,
+  `answerLanguageRule()`), `shared/brand.ts` `brandFor(locale)` (Italy = AIUTO.it), dictionaries in
+  `shared/i18n/{he,it}.ts` (TypeScript forces every locale to have every key).
+- The 4 prompts (agents, brain, app builder, team builder) use the workspace locale as the default answer
+  language and the market brand name.
+- Public app / widget JSON carry `locale`; the widget, WhatsApp fallback and public-form errors that customers
+  see follow the workspace language (`server/locale.ts` `wsText()`).
+
+### Italy: still Hebrew on the server (for the lead to decide)
+Owner-facing only, not translated yet: error messages in `server/routes/*.ts` ("לא נמצא", login/register errors,
+"קלט לא תקין" in `routes/util.ts`), `friendlyError` and refusal texts in `server/llm.ts`, activity-log summaries
+(`logActivity` in modules/scheduler/public), tool labels in `server/modules/tools.ts` (the client already shows
+them translated by key), and `validateRecord` errors in `shared/appSpec.ts`, which a customer *can* see on a public
+form. Suggestion: routes return `{ error, code }`, the client translates `code`; `validateRecord(entity, data, { locale })`
+also accepts "sì" for booleans and strips "€". Activity summaries: store a key + vars instead of text.

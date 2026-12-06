@@ -2,24 +2,27 @@ import { Link, useLocation } from "wouter";
 import { useState, type ReactNode } from "react";
 import { Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { useI18n } from "../lib/i18n";
+import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { Logo } from "./Logo";
 import { cn } from "./ui";
 
-const NAV = [
-  { href: "/dashboard", label: "סקירה", icon: LayoutDashboard },
-  { href: "/apps", label: "אפליקציות", icon: LayoutGrid },
-  { href: "/agents", label: "צוות סוכנים", icon: Bot },
-  { href: "/brain", label: "המוח העסקי", icon: Brain },
-  { href: "/outbox", label: "דואר יוצא", icon: Send },
-  { href: "/settings", label: "הגדרות", icon: Settings },
+const NAV: { href: string; label: MessageKey; icon: typeof Bot }[] = [
+  { href: "/dashboard", label: "nav.dashboard", icon: LayoutDashboard },
+  { href: "/apps", label: "nav.apps", icon: LayoutGrid },
+  { href: "/agents", label: "nav.agents", icon: Bot },
+  { href: "/brain", label: "nav.brain", icon: Brain },
+  { href: "/outbox", label: "nav.outbox", icon: Send },
+  { href: "/settings", label: "nav.settings", icon: Settings },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
   const { me, refresh } = useAuth();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const nav = me?.user?.isAdmin ? [...NAV, { href: "/admin", label: "ניהול פלטפורמה", icon: Shield }] : NAV;
+  const nav = me?.user?.isAdmin ? [...NAV, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : NAV;
 
   const sidebar = (
     <aside className="flex h-full w-64 shrink-0 flex-col border-e border-slate-200 bg-white">
@@ -41,7 +44,7 @@ export function Shell({ children }: { children: ReactNode }) {
               )}
             >
               <n.icon className="size-5" />
-              {n.label}
+              {t(n.label)}
             </Link>
           );
         })}
@@ -55,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
           }}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[15px] text-slate-600 hover:bg-slate-50"
         >
-          <LogOut className="size-5" /> התנתקות
+          <LogOut className="size-5" /> {t("nav.logout")}
         </button>
       </div>
     </aside>
@@ -72,7 +75,7 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-          <button onClick={() => setOpen(true)} aria-label="תפריט">
+          <button onClick={() => setOpen(true)} aria-label={t("common.menu")}>
             <Menu className="size-6" />
           </button>
           <Logo />

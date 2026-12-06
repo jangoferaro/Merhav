@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import { Loader2, X } from "lucide-react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes, SelectHTMLAttributes } from "react";
 import { useEffect } from "react";
+import { useI18n } from "../lib/i18n";
 
 export const cn = clsx;
 
@@ -70,13 +71,14 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
+  const { t } = useI18n();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 pt-[8vh]" onMouseDown={onClose}>
       <div className={cn("w-full rounded-2xl bg-white shadow-xl", wide ? "max-w-3xl" : "max-w-lg")} onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100" aria-label="סגירה">
+          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100" aria-label={t("common.close")}>
             <X className="size-5" />
           </button>
         </div>

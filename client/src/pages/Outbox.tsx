@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Mail, MessageCircle, Send } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
 import { Badge, Button, Card, Empty, PageHeader, Textarea } from "../components/ui";
+import { useI18n } from "../lib/i18n";
 
 type Item = { id: number; channel: string; recipient: string; subject: string; body: string; status: string; created_at: number };
 
 export default function Outbox() {
+  const { t } = useI18n();
   const [items, setItems] = useState<Item[]>([]);
   const [filter, setFilter] = useState<"pending" | "all">("pending");
   const load = () => api<Item[]>("/api/outbox").then(setItems);
@@ -24,17 +26,17 @@ export default function Outbox() {
   return (
     <div className="mx-auto max-w-4xl p-6">
       <PageHeader
-        title="דואר יוצא"
-        subtitle="הודעות שהסוכנים הכינו ללקוחות. בודקים, עורכים ושולחים."
+        title={t("outbox.title")}
+        subtitle={t("outbox.subtitle")}
         actions={
           <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm">
-            <button onClick={() => setFilter("pending")} className={`rounded-md px-3 py-1 ${filter === "pending" ? "bg-slate-100" : ""}`}>ממתינות</button>
-            <button onClick={() => setFilter("all")} className={`rounded-md px-3 py-1 ${filter === "all" ? "bg-slate-100" : ""}`}>הכל</button>
+            <button onClick={() => setFilter("pending")} className={`rounded-md px-3 py-1 ${filter === "pending" ? "bg-slate-100" : ""}`}>{t("outbox.pending")}</button>
+            <button onClick={() => setFilter("all")} className={`rounded-md px-3 py-1 ${filter === "all" ? "bg-slate-100" : ""}`}>{t("outbox.all")}</button>
           </div>
         }
       />
       {shown.length === 0 ? (
-        <Empty icon={<Send className="size-7" />} title="אין הודעות ממתינות" text="כשסוכן עם כלי 'שליחת הודעות' יכין הודעה ללקוח, היא תופיע כאן." />
+        <Empty icon={<Send className="size-7" />} title={t("outbox.emptyTitle")} text={t("outbox.emptyText")} />
       ) : (
         <div className="space-y-4">
           {shown.map((i) => <OutboxItem key={i.id} item={i} onStatus={setStatus} onSend={openSend} />)}
@@ -45,6 +47,7 @@ export default function Outbox() {
 }
 
 function OutboxItem({ item, onStatus, onSend }: { item: Item; onStatus: (i: Item, s: string, b?: string) => void; onSend: (i: Item, b: string) => void }) {
+  const { t } = useI18n();
   const [body, setBody] = useState(item.body);
   return (
     <Card className="p-4">
@@ -53,15 +56,15 @@ function OutboxItem({ item, onStatus, onSend }: { item: Item; onStatus: (i: Item
         <span dir="ltr" className="font-medium">{item.recipient}</span>
         {item.subject && <span className="text-slate-500">· {item.subject}</span>}
         <span className="flex-1" />
-        <Badge color={item.status === "pending" ? "amber" : item.status === "sent" ? "green" : "slate"}>{item.status === "pending" ? "ממתין" : item.status === "sent" ? "נשלח" : "בוטל"}</Badge>
+        <Badge color={item.status === "pending" ? "amber" : item.status === "sent" ? "green" : "slate"}>{item.status === "pending" ? t("outbox.status.pending") : item.status === "sent" ? t("outbox.status.sent") : t("outbox.status.discarded")}</Badge>
         <span className="text-xs text-slate-400">{fmtDate(item.created_at)}</span>
       </div>
       <Textarea rows={Math.min(10, body.split("\n").length + 1)} value={body} onChange={(e) => setBody(e.target.value)} disabled={item.status !== "pending"} />
       {item.status === "pending" && (
         <div className="mt-3 flex gap-2">
-          <Button onClick={() => { onSend(item, body); onStatus(item, "sent", body); }}>{item.channel === "whatsapp" ? "פתיחה בוואטסאפ" : "פתיחה במייל"}</Button>
-          <Button variant="secondary" onClick={() => onStatus(item, "sent", body)}>סימון כנשלח</Button>
-          <Button variant="ghost" onClick={() => onStatus(item, "discarded")}>ביטול</Button>
+          <Button onClick={() => { onSend(item, body); onStatus(item, "sent", body); }}>{item.channel === "whatsapp" ? t("outbox.openWhatsapp") : t("outbox.openEmail")}</Button>
+          <Button variant="secondary" onClick={() => onStatus(item, "sent", body)}>{t("outbox.markSent")}</Button>
+          <Button variant="ghost" onClick={() => onStatus(item, "discarded")}>{t("common.cancel")}</Button>
         </div>
       )}
     </Card>

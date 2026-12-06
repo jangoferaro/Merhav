@@ -6,12 +6,14 @@ import { api, download, fmtDate, parseCsv, toCsv } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
 import { RecordForm, formatValue } from "../components/RecordForm";
 import { Badge, Button, Card, ErrorText, Input, Modal, Spinner, Textarea, cn } from "../components/ui";
+import { useI18n } from "../lib/i18n";
 
 type App = { id: string; slug: string; name: string; published: boolean; spec: AppSpec };
 type Rec = { id: string; data: Record<string, unknown>; created_by: string; created_at: number };
 
 export default function AppView({ id }: { id: string }) {
   const { me } = useAuth();
+  const { t } = useI18n();
   const [app, setApp] = useState<App | null>(null);
   const [entityKey, setEntityKey] = useState<string>("");
   const [records, setRecords] = useState<Rec[]>([]);
@@ -62,7 +64,7 @@ export default function AppView({ id }: { id: string }) {
     const keyOf = (h: string) => entity.fields.find((f) => f.label === h || f.key === h)?.key;
     const objs = rows.slice(1).map((r) => Object.fromEntries(header.flatMap((h, i) => (keyOf(h) ? [[keyOf(h)!, r[i]]] : []))));
     const res = await api<{ created: number; failed: number; errors: { row: number; errors: string[] }[] }>(`/api/apps/${id}/import`, { body: { entity: entity.key, rows: objs } });
-    setImportMsg(`יובאו ${res.created} רשומות${res.failed ? `, ${res.failed} נכשלו (למשל שורה ${res.errors[0]?.row}: ${res.errors[0]?.errors.join(", ")})` : ""}`);
+    setImportMsg(t("app.imported", { created: res.created }) + (res.failed ? t("app.importFailed", { failed: res.failed, row: res.errors[0]?.row ?? "", errors: res.errors[0]?.errors.join(", ") ?? "" }) : ""));
     loadRecords();
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -72,27 +74,27 @@ export default function AppView({ id }: { id: string }) {
       <div className="border-b border-slate-200 bg-white px-6 pt-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href="/apps" className="text-slate-400 hover:text-slate-700"><ArrowRight className="size-5" /></Link>
+            <Link href="/apps" className="text-slate-400 hover:text-slate-700"><ArrowRight className="size-5 ltr:rotate-180" /></Link>
             <span className="size-3 rounded-full" style={{ background: color }} />
             <h1 className="text-xl font-bold">{app.name}</h1>
-            {app.published ? <Badge color="green">פורסם</Badge> : <Badge>טיוטה</Badge>}
+            {app.published ? <Badge color="green">{t("common.published")}</Badge> : <Badge>{t("common.draft")}</Badge>}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => setAiOpen(true)}><Sparkles className="size-4" /> שינוי עם AI</Button>
-            <Button variant="ghost" onClick={() => setVersionsOpen(true)} title="גרסאות"><History className="size-4" /></Button>
-            <Button variant="ghost" onClick={() => setSpecOpen(true)} title="מבנה (JSON)"><Code2 className="size-4" /></Button>
+            <Button variant="secondary" onClick={() => setAiOpen(true)}><Sparkles className="size-4" /> {t("app.reviseAi")}</Button>
+            <Button variant="ghost" onClick={() => setVersionsOpen(true)} title={t("app.versions")}><History className="size-4" /></Button>
+            <Button variant="ghost" onClick={() => setSpecOpen(true)} title={t("app.spec")}><Code2 className="size-4" /></Button>
             {hasPublicForm && (
               <Button
                 variant={app.published ? "secondary" : "primary"}
                 onClick={async () => setApp({ ...app, ...(await api<App>(`/api/apps/${id}`, { method: "PATCH", body: { published: !app.published } })) })}
               >
-                {app.published ? "ביטול פרסום" : "פרסום טופס ציבורי"}
+                {app.published ? t("app.unpublish") : t("app.publish")}
               </Button>
             )}
             <Button
               variant="danger"
               onClick={async () => {
-                if (!confirm("למחוק את האפליקציה וכל הנתונים שלה?")) return;
+                if (!confirm(t("app.confirmDelete"))) return;
                 await api(`/api/apps/${id}`, { method: "DELETE" });
                 nav("/apps");
               }}
@@ -103,7 +105,7 @@ export default function AppView({ id }: { id: string }) {
         </div>
         {app.published && (
           <div className="mt-2 text-sm text-slate-500">
-            קישור ציבורי: <a href={publicUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-600" dir="ltr">{publicUrl} <ExternalLink className="size-3" /></a>
+            {t("app.publicLink")} <a href={publicUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-600" dir="ltr">{publicUrl} <ExternalLink className="size-3" /></a>
           </div>
         )}
         <nav className="mt-3 flex gap-1 overflow-x-auto">
@@ -125,19 +127,19 @@ export default function AppView({ id }: { id: string }) {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <div className="relative w-64">
               <Search className="absolute start-3 top-2.5 size-4 text-slate-400" />
-              <Input className="ps-9" placeholder="חיפוש..." value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input className="ps-9" placeholder={t("common.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             {boardField && (
               <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
-                <button onClick={() => setView("board")} className={cn("rounded-md p-1.5", view === "board" && "bg-slate-100")} title="לוח"><Columns3 className="size-4" /></button>
-                <button onClick={() => setView("table")} className={cn("rounded-md p-1.5", view === "table" && "bg-slate-100")} title="טבלה"><Table2 className="size-4" /></button>
+                <button onClick={() => setView("board")} className={cn("rounded-md p-1.5", view === "board" && "bg-slate-100")} title={t("app.board")}><Columns3 className="size-4" /></button>
+                <button onClick={() => setView("table")} className={cn("rounded-md p-1.5", view === "table" && "bg-slate-100")} title={t("app.table")}><Table2 className="size-4" /></button>
               </div>
             )}
             <div className="flex-1" />
-            <Button variant="ghost" onClick={() => fileRef.current?.click()}><Upload className="size-4" /> ייבוא CSV</Button>
+            <Button variant="ghost" onClick={() => fileRef.current?.click()}><Upload className="size-4" /> {t("app.importCsv")}</Button>
             <input ref={fileRef} type="file" accept=".csv" hidden onChange={(e) => importCsv(e.target.files?.[0])} />
-            <Button variant="ghost" onClick={exportCsv}><Download className="size-4" /> ייצוא</Button>
-            <Button onClick={() => setEditing("new")} style={{ background: color }}><Plus className="size-4" /> {entity.singular} חדש</Button>
+            <Button variant="ghost" onClick={exportCsv}><Download className="size-4" /> {t("app.export")}</Button>
+            <Button onClick={() => setEditing("new")} style={{ background: color }}><Plus className="size-4" /> {t("app.newRecord", { singular: entity.singular })}</Button>
           </div>
           {importMsg && <p className="mb-3 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">{importMsg}</p>}
 
@@ -158,7 +160,7 @@ export default function AppView({ id }: { id: string }) {
                     }}
                   >
                     <div className="mb-2 flex justify-between px-1 text-sm font-semibold text-slate-600">
-                      <span>{opt || "ללא"}</span>
+                      <span>{opt || t("app.noValue")}</span>
                       <span className="text-slate-400">{items.length}</span>
                     </div>
                     <div className="space-y-2">
@@ -181,7 +183,7 @@ export default function AppView({ id }: { id: string }) {
                 <thead className="bg-slate-50 text-slate-500">
                   <tr>
                     {columns.map((f) => <th key={f.key} className="px-4 py-2.5 text-start font-medium">{f.label}</th>)}
-                    <th className="px-4 py-2.5 text-start font-medium">נוצר</th>
+                    <th className="px-4 py-2.5 text-start font-medium">{t("app.created")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -194,20 +196,20 @@ export default function AppView({ id }: { id: string }) {
                       ))}
                       <td className="whitespace-nowrap px-4 py-2.5 text-slate-400">
                         {fmtDate(r.created_at)}
-                        {r.created_by !== "user" && <span className="ms-1 text-xs">({r.created_by === "public_form" ? "טופס" : r.created_by})</span>}
+                        {r.created_by !== "user" && <span className="ms-1 text-xs">({r.created_by === "public_form" ? t("app.fromForm") : r.created_by})</span>}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {filtered.length === 0 && <p className="p-8 text-center text-slate-400">אין רשומות עדיין</p>}
+              {filtered.length === 0 && <p className="p-8 text-center text-slate-400">{t("app.noRecords")}</p>}
             </Card>
           )}
         </div>
       )}
 
       {entity && editing && (
-        <Modal open onClose={() => setEditing(null)} title={editing === "new" ? `${entity.singular} חדש` : `עריכת ${entity.singular}`}>
+        <Modal open onClose={() => setEditing(null)} title={editing === "new" ? t("app.newRecord", { singular: entity.singular }) : t("app.editRecord", { singular: entity.singular })}>
           <RecordForm
             entity={entity}
             accent={color}
@@ -223,13 +225,13 @@ export default function AppView({ id }: { id: string }) {
             <button
               className="mt-4 text-sm text-red-600 hover:underline"
               onClick={async () => {
-                if (!confirm("למחוק?")) return;
+                if (!confirm(t("common.confirmDelete"))) return;
                 await api(`/api/records/${editing.id}`, { method: "DELETE" });
                 setEditing(null);
                 loadRecords();
               }}
             >
-              מחיקת הרשומה
+              {t("app.deleteRecord")}
             </button>
           )}
         </Modal>
@@ -243,12 +245,13 @@ export default function AppView({ id }: { id: string }) {
 }
 
 function ReviseModal({ open, onClose, appId, onDone }: { open: boolean; onClose: () => void; appId: string; onDone: (a: App) => void }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <Modal open={open} onClose={onClose} title="שינוי האפליקציה עם AI">
-      <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder='למשל: "הוסף שדה תקציב ללידים" או "הוסף טבלת ספקים"' />
+    <Modal open={open} onClose={onClose} title={t("app.revise.title")}>
+      <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("app.revise.placeholder")} />
       <ErrorText error={error} />
       <Button
         className="mt-3"
@@ -268,20 +271,21 @@ function ReviseModal({ open, onClose, appId, onDone }: { open: boolean; onClose:
           }
         }}
       >
-        עדכון
+        {t("app.revise.submit")}
       </Button>
-      <p className="mt-2 text-xs text-slate-400">הנתונים הקיימים נשמרים. אפשר תמיד לחזור לגרסה קודמת.</p>
+      <p className="mt-2 text-xs text-slate-400">{t("app.revise.note")}</p>
     </Modal>
   );
 }
 
 function VersionsModal({ open, onClose, appId, onRestore }: { open: boolean; onClose: () => void; appId: string; onRestore: (a: App) => void }) {
+  const { t } = useI18n();
   const [versions, setVersions] = useState<{ id: number; prompt: string; created_at: number }[]>([]);
   useEffect(() => {
     if (open) api(`/api/apps/${appId}/versions`).then(setVersions);
   }, [open, appId]);
   return (
-    <Modal open={open} onClose={onClose} title="היסטוריית גרסאות">
+    <Modal open={open} onClose={onClose} title={t("app.versions.title")}>
       <ul className="divide-y divide-slate-100">
         {versions.map((v, i) => (
           <li key={v.id} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -291,7 +295,7 @@ function VersionsModal({ open, onClose, appId, onRestore }: { open: boolean; onC
             </div>
             {i > 0 && (
               <Button variant="secondary" onClick={async () => { onRestore(await api(`/api/apps/${appId}/versions/${v.id}/restore`, { body: {} })); onClose(); }}>
-                שחזור
+                {t("app.versions.restore")}
               </Button>
             )}
           </li>
@@ -302,14 +306,15 @@ function VersionsModal({ open, onClose, appId, onRestore }: { open: boolean; onC
 }
 
 function SpecModal({ open, onClose, app, onSaved }: { open: boolean; onClose: () => void; app: App; onSaved: (a: App) => void }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (open) setText(JSON.stringify(app.spec, null, 2));
   }, [open]);
   return (
-    <Modal open={open} onClose={onClose} title="מבנה האפליקציה (JSON)" wide>
-      <p className="mb-2 text-sm text-slate-500">ההגדרה המלאה של האפליקציה. שלכם לגמרי: אפשר לערוך, להעתיק ולייצא.</p>
+    <Modal open={open} onClose={onClose} title={t("app.spec.title")} wide>
+      <p className="mb-2 text-sm text-slate-500">{t("app.spec.text")}</p>
       <Textarea dir="ltr" rows={20} className="font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} />
       <ErrorText error={error} />
       <div className="mt-3 flex gap-2">
@@ -323,9 +328,9 @@ function SpecModal({ open, onClose, app, onSaved }: { open: boolean; onClose: ()
             }
           }}
         >
-          שמירה
+          {t("common.save")}
         </Button>
-        <Button variant="secondary" onClick={() => download(`${app.slug}.json`, text, "application/json")}>הורדה</Button>
+        <Button variant="secondary" onClick={() => download(`${app.slug}.json`, text, "application/json")}>{t("app.spec.download")}</Button>
       </div>
     </Modal>
   );

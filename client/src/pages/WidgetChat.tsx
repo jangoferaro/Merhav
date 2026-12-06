@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { BRAND } from "@shared/brand";
 import { api } from "../lib/api";
 import { Chat, type ChatMessage } from "../components/Chat";
 import { Spinner } from "../components/ui";
+import { useI18n } from "../lib/i18n";
+import { isLocale } from "@shared/locale";
 
 /** The page shown inside the website widget iframe (/w/:token). */
 export default function WidgetChat({ token }: { token: string }) {
-  const [info, setInfo] = useState<{ name: string; business: string; greeting: string } | null>(null);
+  const { t, brand, setLocale } = useI18n();
+  const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string } | null>(null);
   const [initial, setInitial] = useState<ChatMessage[] | null>(null);
   const [missing, setMissing] = useState(false);
   const visitor = useMemo(() => {
@@ -19,10 +21,16 @@ export default function WidgetChat({ token }: { token: string }) {
     return v;
   }, [token]);
   useEffect(() => {
-    api(`/api/public/agents/${token}`).then(setInfo).catch(() => setMissing(true));
+    api<{ name: string; business: string; greeting: string; locale?: string }>(`/api/public/agents/${token}`)
+      .then((d) => {
+        // The widget speaks the language of the business that owns it.
+        if (isLocale(d.locale)) setLocale(d.locale);
+        setInfo(d);
+      })
+      .catch(() => setMissing(true));
     api<{ messages: ChatMessage[] }>(`/api/public/agents/${token}/history?visitor=${visitor}`).then((r) => setInitial(r.messages)).catch(() => setInitial([]));
   }, [token, visitor]);
-  if (missing) return <div className="p-6 text-center text-slate-500">הצ'אט לא זמין</div>;
+  if (missing) return <div className="p-6 text-center text-slate-500">{t("widget.unavailable")}</div>;
   if (!info || !initial) return <Spinner />;
   return (
     <div className="flex h-full flex-col bg-slate-50">
@@ -36,11 +44,11 @@ export default function WidgetChat({ token }: { token: string }) {
           extraBody={{ visitor }}
           initial={initial}
           showTools={false}
-          placeholder="כתבו הודעה..."
-          emptyState={info.greeting ? <div className="max-w-[85%] self-end rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-start">{info.greeting}</div> : null}
+          placeholder={t("common.writeMessage")}
+          emptyState={info.greeting ? <div className="max-w-[85%] self-end rounded-2xl ltr:self-start border border-slate-200 bg-white px-4 py-2.5 text-start">{info.greeting}</div> : null}
         />
       </div>
-      <div className="pb-1 text-center text-[10px] text-slate-400">מופעל על ידי {BRAND.name}</div>
+      <div className="pb-1 text-center text-[10px] text-slate-400">{t("common.poweredBy", { brand: brand.name })}</div>
     </div>
   );
 }
