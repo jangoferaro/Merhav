@@ -35,6 +35,18 @@ Each session updates its own line when it starts or finishes a piece of work.
 | Lead | Done: password reset, team invites, workspace switcher, deploy files, merged i18n. Next: real API run (blocked on key), deploy (blocked on user OK), then WhatsApp sending, follow-ups, bookings, reviews | in progress |
 | Italy | A, B, C done (privacy/consent for forms + widget, phone normalisation, consents table); D Italian templates merged; E Italian landing merged. Next: template picker UI (both markets) | in progress |
 
+## Decisions (source of truth: read this before starting work)
+- Templates: types and registry in `shared/templates/{types,index}.ts` (lead owns them). One file per template.
+  Placeholders: `[name]` in text, bare `name` in `placeholders`, none in greetings. Routines use `every_minutes`.
+  Install endpoint and routine behaviour (installed paused) belong to the lead.
+- Stage C (privacy/consent) is approved with the lead's adjustments: phones normalised on write and never rejected,
+  Italian leading 0 kept; privacy fields owner-only; notice marked as a template to review, Anthropic as processor;
+  consents store ip hash (salted), user agent, withdrawn_at.
+- The template picker (Dashboard card, both markets) belongs to the Italy session.
+- Separate deployments per market through the `MARKET` env, one codebase.
+- After the lead merges your branch, reset to the integration branch before new work:
+  `git fetch && git reset --hard origin/claude/stoic-babbage-5od09h`.
+
 ## Proposals
 (Write proposed core changes here: what, why, which files.)
 
