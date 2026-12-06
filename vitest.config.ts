@@ -15,7 +15,7 @@ export default defineConfig({
   test: {
     environment: "node",
     // Tests cover both markets in one process.
-    env: { MARKET: "multi", DATA_DIR: path.join(os.tmpdir(), "mivne-test-data") },
+    env: { MARKET: "multi", DATA_DIR: path.join(os.tmpdir(), "beesness-test-data") },
     include: [
       "server/**/*.test.ts",
       "server/**/*.spec.ts",
