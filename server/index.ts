@@ -13,6 +13,7 @@ import { profile } from "./routes/profile";
 import { calendar } from "./routes/calendar";
 import { billing } from "./routes/billing";
 import { studio } from "./routes/studio";
+import { blog } from "./routes/blog";
 import { handleMcp } from "./mcp";
 import { setupClient } from "./vite";
 import { startScheduler } from "./scheduler";
@@ -39,6 +40,7 @@ export function createApp() {
   app.use("/api", profile);
   app.use("/api", calendar);
   app.use("/api", studio);
+  app.use("/api", blog);
   app.use("/api/brain", brain);
   app.use("/api", apps);
   app.use("/api", agents);

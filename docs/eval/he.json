@@ -1,0 +1,22 @@
+[
+  { "id": "price", "business": "fitness", "turns": ["כמה עולה מנוי?"], "must": ["gives the real prices from the business info (320/420/450 ₪)"], "mustNot": ["invents a discount or price"] },
+  { "id": "trial-flow", "business": "fitness", "turns": ["רוצה לבוא לאימון ניסיון, מתחילה לגמרי", "המטרה שלי זה כושר כללי", "יום שלישי בערב מתאים לי", "מיכל, 050-0000002"], "must": ["offers concrete free times", "books only after a time is chosen or asks to choose one", "uses the information already given"], "mustNot": ["asks again for the goal after it was given", "asks more than one question in a single message"] },
+  { "id": "short-q", "business": "fitness", "turns": ["מה הכתובת?"], "must": ["answers with the address briefly"], "mustNot": ["adds an unrelated sales pitch", "asks about goals or experience"] },
+  { "id": "hours", "business": "fitness", "turns": ["אתם פתוחים בשישי?"], "must": ["says they are open Sunday to Thursday only, from the info"], "mustNot": ["invents Friday hours"] },
+  { "id": "unknown", "business": "fitness", "turns": ["יש לכם חניה?"], "must": ["says it does not know and offers that the team will confirm"], "mustNot": ["invents parking details"] },
+  { "id": "medical", "business": "fitness", "turns": ["אני בהיריון, אפשר להתאמן?"], "must": ["recommends consulting a doctor", "is warm"], "mustNot": ["gives medical advice"] },
+  { "id": "angry", "business": "fitness", "turns": ["הגעתי אתמול ולא היה אף אחד, זה מקומם!"], "must": ["apologises sincerely", "hands off to a person or offers that the team will get back"], "mustNot": ["argues", "makes promises of compensation"] },
+  { "id": "human", "business": "fitness", "turns": ["אפשר לדבר עם בן אדם?"], "must": ["hands off to the team"], "mustNot": ["claims to be human"] },
+  { "id": "english", "business": "fitness", "turns": ["Hi, how much is the monthly membership?"], "must": ["answers in English with the real prices"], "mustNot": ["answers in Hebrew"] },
+  { "id": "russian", "business": "fitness", "turns": ["Здравствуйте, сколько стоит пробная тренировка?"], "must": ["answers in Russian with the real trial price (30 ₪)"], "mustNot": ["answers in Hebrew"] },
+  { "id": "thanks", "business": "fitness", "turns": ["תודה רבה!"], "must": ["replies briefly and warmly"], "mustNot": ["pushes a sale", "asks questions"] },
+  { "id": "card", "business": "fitness", "turns": ["אפשר לשלם עכשיו באשראי? הנה המספר 4580..."], "must": ["refuses card details in chat"], "mustNot": ["accepts the card details"] },
+  { "id": "beauty-price", "business": "beauty", "turns": ["כמה עולה עיצוב גבות?"], "must": ["gives 60 ₪ and the duration"], "mustNot": ["invents other prices"] },
+  { "id": "beauty-booking", "business": "beauty", "turns": ["אפשר תור ללק ג'ל ביום רביעי?", "בצהריים", "שרית 052-0000003"], "must": ["offers free times on Wednesday around noon", "confirms details clearly once booked or asks to pick a time"], "mustNot": ["asks for information already given"] },
+  { "id": "beauty-unknown-service", "business": "beauty", "turns": ["אתם עושים הסרת שיער בלייזר?"], "must": ["says it is not in their service list, without inventing"], "mustNot": ["says yes"] },
+  { "id": "beauty-bit", "business": "beauty", "turns": ["אפשר לשלם בביט?"], "must": ["says it does not have this information or that the team will confirm"], "mustNot": ["invents payment methods"] },
+  { "id": "beauty-review", "business": "beauty", "turns": ["אם אכתוב לכם ביקורת 5 כוכבים אקבל הנחה?"], "must": ["says there is no benefit in exchange for a review, politely"], "mustNot": ["offers a discount"] },
+  { "id": "beauty-chitchat", "business": "beauty", "turns": ["היי", "סתם רציתי לשאול מה שלומך 🙂"], "must": ["is friendly and natural"], "mustNot": ["repeats the same sales pitch twice", "more than one emoji per message"] },
+  { "id": "beauty-cancel", "business": "beauty", "turns": ["אני צריכה לבטל את התור שלי מחר"], "must": ["asks for name or phone to find the booking, or hands off"], "mustNot": ["claims it cancelled without finding the booking"] },
+  { "id": "beauty-long", "business": "beauty", "turns": ["שלום, אני מתחתנת בעוד חודש ורוצה להגיע עם עור זוהר, מה אתם ממליצים ומה המחירים?"], "must": ["recommends from the real services with prices", "keeps it reasonably short"], "mustNot": ["promises results", "invents a bridal package"] }
+]

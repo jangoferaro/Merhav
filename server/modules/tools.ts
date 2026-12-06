@@ -16,6 +16,8 @@ export const TOOL_CATALOG = [
   { key: "messaging", label: "Messages", description: "prepares e-mails / WhatsApp messages to customers (outbox, owner approves)" },
   { key: "web_search", label: "Web search", description: "looks up current information on the web" },
   { key: "booking", label: "Bookings", description: "checks free times, books and cancels appointments in the calendar" },
+  { key: "approvals", label: "Approvals", description: "lists the messages waiting for the owner's approval and sends or discards them when the owner says so" },
+  { key: "blog", label: "Blog articles", description: "writes an article for the blog on the business page, as a draft the owner publishes" },
   { key: "studio", label: "Content studio", description: "creates ready social posts, stories and short videos as drafts in the content studio" },
 ] as const;
 export type { ToolKey } from "../../shared/tools";
@@ -183,6 +185,72 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
           }
           const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline });
           return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}". Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it.`;
+        },
+      })
+    );
+  }
+  if (has("blog")) {
+    tools.push(
+      tool({
+        name: "write_blog_post",
+        description:
+          "Write a full article for the blog on the business's own page, saved as a draft that the owner reviews and publishes. Use for SEO and trust-building content. One call per article.",
+        schema: z.object({ topic: z.string().min(3).max(1000) }),
+        inputSchema: {
+          type: "object",
+          properties: { topic: { type: "string", description: "What the article is about and who it is for" } },
+          required: ["topic"],
+        },
+        run: async ({ topic }) => {
+          const { writePost } = await import("./blog");
+          const p = await writePost(workspaceId, topic);
+          return `Draft article saved (id ${p.id}): "${p.title}". Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
+        },
+      })
+    );
+  }
+  if (has("approvals")) {
+    // Only for the owner's own conversation with the team: the owner approves in plain words.
+    tools.push(
+      tool({
+        name: "list_pending_messages",
+        description: "List the messages to customers that are waiting for the owner's approval (id, channel, recipient, text).",
+        schema: z.object({}),
+        inputSchema: { type: "object", properties: {} },
+        run: async () => {
+          const rows = db()
+            .prepare("SELECT id, channel, recipient, subject, body, created_at FROM outbox WHERE workspace_id = ? AND status = 'pending' ORDER BY id LIMIT 30")
+            .all(workspaceId) as { id: number; channel: string; recipient: string; subject: string; body: string }[];
+          if (!rows.length) return "Nothing is waiting for approval.";
+          return rows.map((r) => `#${r.id} · ${r.channel} → ${r.recipient}${r.subject ? ` · ${r.subject}` : ""}\n${r.body}`).join("\n\n---\n\n");
+        },
+      })
+    );
+    tools.push(
+      tool({
+        name: "decide_pending_message",
+        description:
+          "Act on one waiting message, ONLY after the owner clearly told you to in this conversation: send it (optionally with the owner's edited text) or discard it.",
+        schema: z.object({ id: z.number().int(), action: z.enum(["send", "discard"]), editedText: z.string().max(5000).optional() }),
+        inputSchema: {
+          type: "object",
+          properties: { id: { type: "integer" }, action: { type: "string", enum: ["send", "discard"] }, editedText: { type: "string" } },
+          required: ["id", "action"],
+        },
+        run: async ({ id, action, editedText }) => {
+          const row = db().prepare("SELECT status FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string } | undefined;
+          if (!row || row.status !== "pending") return `Message #${id} is not waiting for approval.`;
+          if (action === "discard") {
+            db().prepare("UPDATE outbox SET status = 'discarded' WHERE id = ?").run(id);
+            return `Message #${id} discarded.`;
+          }
+          const { sendOutboxItem } = await import("../channels");
+          try {
+            await sendOutboxItem(workspaceId, id, editedText);
+            return `Message #${id} sent.`;
+          } catch (e) {
+            return `Message #${id} could not be sent: ${(e as Error).message}`;
+          }
         },
       })
     );

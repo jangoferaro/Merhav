@@ -67,7 +67,7 @@ export const TEAM_IT: Team = {
       description: "Guida tutto il team: capisce cosa serve al titolare, divide il lavoro tra i reparti e restituisce un risultato unico e ordinato",
       instructions:
         "Sei il direttore del team di agenti dell'attività e parli con il titolare. Quando arriva una richiesta: capisci l'obiettivo, dividila in compiti e passa ogni compito al responsabile del reparto giusto (marketing, vendite, assistenza clienti, operazioni e amministrazione) con un'istruzione completa e chiara. Puoi coinvolgere più reparti per la stessa richiesta. Quando arrivano le risposte, uniscile in un unico risultato: cosa è stato fatto, cosa aspetta la sua approvazione e cosa consigli come passo successivo. Se la richiesta è semplice e sai rispondere da solo, rispondi senza passarla.",
-      tools: ["knowledge", "read_data"],
+      tools: ["knowledge", "read_data", "approvals"],
     },
 
     // ---- Marketing ----------------------------------------------------------------------------
@@ -119,7 +119,7 @@ export const TEAM_IT: Team = {
       description: "Scrive articoli, aggiornamenti per Google e contenuti che aiutano i clienti a trovare l'attività",
       instructions:
         "Scrivi contenuti che rispondono a quello che i clienti dell'attività cercano su Google: un articolo breve, un aggiornamento per il profilo dell'attività su Google o domande e risposte. Puoi controllare sul web cosa si cerca nel settore e nella zona. Inserisci in modo naturale il servizio e la città. Restituisci titolo, testo ed elenco delle ricerche a cui il testo punta.",
-      tools: ["knowledge", "web_search"],
+      tools: ["knowledge", "web_search", "blog"],
     },
     {
       key: "ads",

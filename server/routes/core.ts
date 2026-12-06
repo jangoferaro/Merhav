@@ -192,6 +192,69 @@ core.get(
   })
 );
 
+/** Grades a conversation against a rubric (our quality evals; counts against the workspace's AI quota). */
+core.post(
+  "/eval/judge",
+  requireAuth,
+  h(async (req, res) => {
+    const input = z
+      .object({ businessFacts: z.string().max(20000), transcript: z.string().min(1).max(40000), must: z.array(z.string().max(500)).max(20), mustNot: z.array(z.string().max(500)).max(20) })
+      .parse(req.body);
+    const { judge } = await import("../modules/evaljudge");
+    res.json(await judge(ws(req), input));
+  })
+);
+
+/** The owner's WhatsApp line to the team: which of the owner's numbers the team answers as the owner. */
+core.get(
+  "/owner-line",
+  requireAuth,
+  h(async (req, res) => {
+    const { ownerPhones } = await import("../modules/ownerline");
+    res.json({ phones: ownerPhones(ws(req)), whatsapp: channelsStatus().whatsapp });
+  })
+);
+core.put(
+  "/owner-line",
+  requireAuth,
+  h(async (req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { phones } = z.object({ phones: z.array(z.string().max(30)).max(3) }).parse(req.body);
+    const { setOwnerPhones } = await import("../modules/ownerline");
+    res.json({ phones: setOwnerPhones(ws(req), phones) });
+  })
+);
+
+/** The morning brief: today's, the on/off setting, and "send it now". */
+core.get(
+  "/brief",
+  requireAuth,
+  h(async (req, res) => {
+    const { todaysBrief } = await import("../modules/brief");
+    const w = db().prepare("SELECT morning_brief FROM workspaces WHERE id = ?").get(ws(req)) as { morning_brief: number };
+    res.json({ enabled: !!w.morning_brief, today: todaysBrief(ws(req)) });
+  })
+);
+core.put(
+  "/brief",
+  requireAuth,
+  h((req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    db().prepare("UPDATE workspaces SET morning_brief = ? WHERE id = ?").run(enabled ? 1 : 0, ws(req));
+    res.json({ enabled });
+  })
+);
+core.post(
+  "/brief/now",
+  requireAuth,
+  h(async (req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { sendBrief } = await import("../modules/brief");
+    res.json(await sendBrief(ws(req)));
+  })
+);
+
 core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
 
 core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req)))));

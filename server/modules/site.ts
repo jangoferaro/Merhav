@@ -8,7 +8,7 @@ import { getBookingSettings } from "./booking";
 import { parseDuration } from "../../shared/booking";
 import { publicPrivacy } from "../privacy";
 import { z } from "zod";
-import { generateStructured } from "../llm";
+import { writeContent } from "../writing";
 import { languageName } from "../../shared/locale";
 import { SITE_ICONS, SiteContentSchema, parseSiteContent, type SiteContent } from "../../shared/site";
 import { logActivity } from "../db";
@@ -156,10 +156,12 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
-  const page = await generateStructured({
+  const page = await writeContent({
     workspaceId,
     feature: "site",
     schema: WrittenPage,
+    maxEmoji: 0,
+    textOf: (x) => [x.headline, x.sub, x.ctaLabel, x.storyTitle, x.story, x.closingTitle, x.closingText, ...x.benefits.flatMap((b) => [b.title, b.text]), ...x.steps.flatMap((s) => [s.title, s.text])].join("\n"),
     system: `You are a senior conversion copywriter writing the landing page of a small local business. Write in ${languageName(locale)}, natural and native, in the business's tone. Be concrete and specific to this business. Never invent facts, numbers, awards, years of experience, reviews or testimonials that are not in the information. No clichés ("best in town", "quality and professionalism").`,
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price} ${s.notes}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nNever promise: ${p.neverPromise}\nTone: ${p.tone} ${p.toneNotes}`,
   });

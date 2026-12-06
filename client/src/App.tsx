@@ -22,6 +22,8 @@ import SitePage from "./pages/SitePage";
 import Plan from "./pages/Plan";
 import Studio from "./pages/Studio";
 import Office from "./pages/Office";
+import Blog from "./pages/Blog";
+import BlogPostPage from "./pages/BlogPostPage";
 import { AccessibilityHe, PrivacyHe, TermsHe } from "./pages/LegalHe";
 import { AccessibilityIt, PrivacyIt, TermsIt } from "./pages/LegalIt";
 import Settings from "./pages/Settings";
@@ -66,6 +68,8 @@ function Routes() {
       <Route path="/invite/:token">{(p) => <InvitePage token={p.token} />}</Route>
       <Route path="/register">{me?.user ? <Redirect to="/dashboard" /> : <AuthPage mode="register" />}</Route>
       <Route path="/">{me === null ? <Spinner /> : me.site ? <SitePage slug={me.site} /> : me.user ? <Redirect to="/dashboard" /> : <Landing />}</Route>
+      <Route path="/p/:slug/blog/:post">{(p) => <BlogPostPage slug={p.slug} post={p.post} />}</Route>
+      <Route path="/blog/:post">{(p) => (me?.site ? <BlogPostPage slug={me.site} post={p.post} /> : <Redirect to="/" />)}</Route>
       <Route path="/p/:slug">{(p) => <SitePage slug={p.slug} />}</Route>
       <Route path="/dashboard"><Private><Dashboard /></Private></Route>
       <Route path="/brain"><Private><Brain /></Private></Route>
@@ -83,6 +87,7 @@ function Routes() {
       <Route path="/plan"><Private><Plan /></Private></Route>
       <Route path="/studio"><Private><Studio /></Private></Route>
       <Route path="/office"><Private><Office /></Private></Route>
+      <Route path="/blog"><Private><Blog /></Private></Route>
       <Route path="/admin"><Private><Admin /></Private></Route>
       <Route>
         <div className="flex h-full flex-col items-center justify-center gap-2">

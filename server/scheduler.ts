@@ -32,6 +32,8 @@ export function startScheduler() {
     running = true;
     try {
       await prepareReminders();
+      const { dueBriefs } = await import("./modules/brief");
+      await dueBriefs();
       const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
       for (const { id } of due) await runRoutine(id);
     } finally {

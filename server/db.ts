@@ -289,6 +289,17 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "usage", "cache_write_tokens", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "usage", "web_searches", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "usage", "model", "TEXT NOT NULL DEFAULT ''");
+  // The owner's own WhatsApp numbers (E.164, comma-separated): their line to the team.
+  addColumnIfMissing(d, "workspaces", "owner_whatsapp", "TEXT NOT NULL DEFAULT ''");
+  // The morning brief: one message a day instead of many pings (on by default; the owner can turn it off).
+  addColumnIfMissing(d, "workspaces", "morning_brief", "INTEGER NOT NULL DEFAULT 1");
+  d.exec(`CREATE TABLE IF NOT EXISTS briefs (
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    text TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, day)
+  );`);
   addColumnIfMissing(d, "workspaces", "site_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "workspaces", "custom_domain", "TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_site_slug ON workspaces(site_slug) WHERE site_slug IS NOT NULL");
@@ -313,6 +324,20 @@ function migrate(d: DB) {
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS media_ws ON media(workspace_id, kind, created_at);`);
+  // Articles on the business's page (/p/<slug>/blog/<post>).
+  d.exec(`CREATE TABLE IF NOT EXISTS posts (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL,
+    title TEXT NOT NULL,
+    excerpt TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    cover_id TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'draft',
+    created_at INTEGER NOT NULL,
+    published_at INTEGER
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS posts_slug ON posts(workspace_id, slug);`);
   d.exec(`CREATE TABLE IF NOT EXISTS ai_replies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     workspace_id TEXT NOT NULL,

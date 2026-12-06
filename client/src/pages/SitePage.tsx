@@ -106,6 +106,8 @@ function Section({ id, eyebrow, title, children, className }: { id?: string; eye
   );
 }
 
+export type PostCard = { slug: string; title: string; excerpt: string; cover: string | null; published_at: number | null };
+
 /** The business's public landing page (/p/:slug, or its own domain), from its profile and its page content. */
 export default function SitePage({ slug }: { slug: string }) {
   const { t, setLocale, brand, info } = useI18n();
@@ -114,6 +116,7 @@ export default function SitePage({ slug }: { slug: string }) {
   const [chat, setChat] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
+  const [posts, setPosts] = useState<PostCard[]>([]);
   const heroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -126,6 +129,7 @@ export default function SitePage({ slug }: { slug: string }) {
         meta.setAttribute("content", (s.content.sub || s.about).slice(0, 160));
       })
       .catch(() => setMissing(true));
+    api<PostCard[]>(`/api/public/site/${encodeURIComponent(slug)}/blog`).then(setPosts).catch(() => setPosts([]));
   }, [slug]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > (heroRef.current?.offsetHeight ?? 400) - 80);
@@ -139,6 +143,8 @@ export default function SitePage({ slug }: { slug: string }) {
   if (!site) return <Spinner />;
 
   const c = site.content;
+  // On the platform the page lives at /p/<slug>; on the business's own domain, at the root.
+  const base = window.location.pathname.startsWith("/p/") ? `/p/${slug}` : "";
   const dark = c.theme === "dark";
   const book = site.bookingPath ?? site.externalBooking ?? site.contactFormPath;
   const bookLabel = c.ctaLabel || (site.bookingPath || site.externalBooking ? t("site.book") : t("site.contact"));
@@ -350,6 +356,24 @@ export default function SitePage({ slug }: { slug: string }) {
               </li>
             ))}
           </ol>
+        </Section>
+      )}
+
+      {/* From the blog */}
+      {posts.length > 0 && (
+        <Section id="blog" eyebrow={t("site.blog")}>
+          <div className="grid gap-5 md:grid-cols-3">
+            {posts.slice(0, 3).map((p, i) => (
+              <a key={p.slug} href={`${base}/blog/${p.slug}`} data-reveal style={{ "--d": `${i * 90}ms` } as CSSProperties} className={cn("group overflow-hidden rounded-3xl ring-1 transition duration-300 hover:-translate-y-1 hover:shadow-xl", dark ? "ring-white/10" : "ring-slate-200")}>
+                {p.cover && <img src={p.cover} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-105" />}
+                <div className="p-5">
+                  <h3 className="text-lg font-bold leading-snug">{p.title}</h3>
+                  <p className={cn("mt-2 line-clamp-3 text-sm leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{p.excerpt}</p>
+                  <span className="mt-3 inline-block text-sm font-bold text-brand-600">{t("site.readMore")}</span>
+                </div>
+              </a>
+            ))}
+          </div>
         </Section>
       )}
 

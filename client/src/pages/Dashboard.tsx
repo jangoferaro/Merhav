@@ -1,3 +1,4 @@
+import { BriefCard } from "../components/BriefCard";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Bot, Brain, LayoutGrid, Send, Database, MessagesSquare, Headset } from "lucide-react";
@@ -37,6 +38,7 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("dashboard.hello", { name: me?.user?.name ?? "" })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
+      <BriefCard />
       {(isNew || installed) && <TemplateCard onInstalled={() => { setInstalled(true); load(); }} />}
       {isNew && (
         <Card className="mb-6 p-6">
