@@ -78,3 +78,27 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
   .site-blob, .site-hero-img { animation: none; }
 }
 .latin { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+/*
+ * BEESNESS.ai motion: the agents (bees) at work behind the page. Brand book: purposeful motion,
+ * one or two bees per composition, never over the message, and nothing at all for visitors who
+ * ask for reduced motion.
+ */
+@keyframes bee-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes bee-buzz { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes bee-fly { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes bees-fade-up { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
+@keyframes bees-pop { 0% { opacity: 0; transform: translateY(8px) scale(.96); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes bees-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes bees-travel { from { transform: translateY(0); } to { transform: translateY(var(--travel, 0)); } }
+.bee-bob { animation: bee-bob 2.4s ease-in-out infinite; }
+.bee-busy { animation: bee-buzz .35s ease-in-out 3; }
+.bee-flyer { position: absolute; left: 0; top: 0; offset-rotate: auto; animation: bee-fly var(--dur, 16s) linear infinite; animation-delay: var(--delay, 0s); opacity: 0; }
+.bees-in { opacity: 0; animation: bees-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0ms); }
+.bees-underline { transform-origin: right; transform: scaleX(0); animation: bees-draw .6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: .7s; }
+.bees-toast { animation: bees-pop 2.6s ease-in-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .bee-bob, .bee-busy, .bees-toast { animation: none; }
+  .bee-flyer { display: none; }
+  .bees-in, .bees-underline { animation: none; opacity: 1; transform: none; }
+}

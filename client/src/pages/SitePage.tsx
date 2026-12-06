@@ -28,6 +28,7 @@ import { isLocale } from "@shared/locale";
 import { normalizePhone } from "@shared/phone";
 import type { SiteContent, SiteIcon } from "@shared/site";
 import { api } from "../lib/api";
+import { useReveal } from "../lib/reveal";
 import { useI18n } from "../lib/i18n";
 import { Spinner, cn } from "../components/ui";
 
@@ -87,26 +88,6 @@ function palette(color: string): CSSProperties {
     "--color-brand-600": color,
     "--color-brand-700": `color-mix(in oklab, ${color} 78%, black)`,
   } as CSSProperties;
-}
-
-/** Sections fade and rise into view once, as the visitor scrolls. */
-function useReveal(ready: boolean) {
-  useEffect(() => {
-    if (!ready) return;
-    const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("is-visible");
-            io.unobserve(e.target);
-          }
-        }),
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [ready]);
 }
 
 function Section({ id, eyebrow, title, children, className }: { id?: string; eyebrow?: string; title?: string; children: ReactNode; className?: string }) {

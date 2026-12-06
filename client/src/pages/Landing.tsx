@@ -1,6 +1,8 @@
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { BookOpen, CalendarCheck, CheckCircle2, ChevronDown, Globe, Inbox, LayoutGrid, LineChart, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { useI18n } from "../lib/i18n";
+import { useReveal } from "../lib/reveal";
 import LandingIt from "./LandingIt";
 
 /*
@@ -66,17 +68,96 @@ function Bee({ className = "", reverse = false }: { className?: string; reverse?
   return <img src={`/brand/beesness/${reverse ? "bee-reverse" : "bee"}.svg`} alt="" aria-hidden className={className} />;
 }
 
+/** What each agent is doing right now, in the hero illustration (an illustration, not live data). */
+const DOING = ["פוסט חדש מוכן לאישור", "פנייה חדשה: אימון ניסיון", "נקבע תור: מחר ב-10:00"] as const;
+
+/** Bees crossing the hero behind the text: the team at work in the background. */
+function FlyingBees({ reverse = false, paths }: { reverse?: boolean; paths: { d: string; dur: number; delay: number; size: number }[] }) {
+  return (
+    // Paths are drawn on a 1280px-wide frame centred like the content, so they keep to the open space beside the text.
+    <div className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block" aria-hidden>
+      <div className="absolute inset-y-0 left-1/2 w-[1280px] -translate-x-1/2">
+      {paths.map((p, i) => (
+        <img
+          key={i}
+          src={`/brand/beesness/${reverse ? "bee-reverse" : "bee"}.svg`}
+          alt=""
+          className="bee-flyer"
+          style={{ offsetPath: `path("${p.d}")`, width: p.size, "--dur": `${p.dur}s`, "--delay": `${p.delay}s` } as CSSProperties}
+        />
+      ))}
+      </div>
+    </div>
+  );
+}
+
+/** The three agents passing one contact along: marketing, leads, sales. */
+function TeamFlow() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setStep((s) => (s + 1) % AGENTS.length), 2600);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div className="relative mx-auto w-full max-w-sm" aria-label="סוכן שיווק, סוכן לידים, סוכן מכירות">
+      {AGENTS.map((a, i) => {
+        const active = i === step;
+        return (
+          <div key={a.n} className="bees-in" style={{ "--d": `${300 + i * 150}ms` } as CSSProperties}>
+            <div
+              className={`relative flex items-center justify-between gap-4 rounded-2xl bg-cream px-6 py-5 shadow-sm ring-2 transition duration-200 ${active ? "-translate-y-0.5 shadow-lg ring-orange" : "ring-transparent"} ${i === 1 ? "md:translate-x-[-28px]" : ""}`}
+            >
+              <div>
+                <p className="text-xl font-bold">{a.name}</p>
+                <p className="text-sm text-ink/70">{a.role}</p>
+              </div>
+              <span className="bee-bob" style={{ animationDelay: `${i * -0.8}s` }}>
+                <img key={active ? `busy-${step}` : "idle"} src="/brand/beesness/bee.svg" alt="" aria-hidden className={`h-12 w-auto ${active ? "bee-busy" : ""}`} />
+              </span>
+              {active && (
+                <span key={`toast-${step}`} className="bees-toast absolute -top-4 end-4 flex items-center gap-1.5 rounded-full bg-forest px-3 py-1 text-xs font-bold text-cream shadow-md">
+                  <span className="size-1.5 rounded-full bg-orange" /> {DOING[i]}
+                </span>
+              )}
+            </div>
+            {i < AGENTS.length - 1 && (
+              <div className="flex justify-center py-1" aria-hidden>
+                <span className="relative flex h-7 flex-col items-center">
+                  <span className="h-5 w-0.5 bg-orange/40" />
+                  <span className="size-2.5 rounded-full bg-orange/40" />
+                  {step === i && <span key={`dot-${step}`} className="bees-travel absolute top-0 size-2.5 rounded-full bg-orange" style={{ "--travel": "18px", animation: "bees-travel 2.4s ease-in-out forwards" } as CSSProperties} />}
+                </span>
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <p className="mt-3 text-center text-xs text-ink/50">המחשת תהליך</p>
+    </div>
+  );
+}
+
 const cta = "inline-flex items-center justify-center gap-2 rounded-lg bg-orange px-7 py-3.5 text-lg font-bold text-ink transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-orange/30";
 
 export default function Landing() {
   const { locale } = useI18n();
   // The Italian market (AIUTO.it) has its own page, written for B&B and agriturismo owners.
+  useReveal(locale !== "it");
   if (locale === "it") return <LandingIt />;
   return (
     <div className="min-h-full bg-cream text-forest">
       {/* Hero: the brand meets the business. */}
-      <section className="bg-lavender">
-        <header className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
+      <section className="relative isolate bg-lavender">
+        <FlyingBees
+          paths={[
+            // Under the agents, up through the gap between the columns, out above the headline.
+            { d: "M -80 690 C 200 650, 420 720, 600 640 C 700 590, 640 300, 650 200 C 660 120, 900 110, 1400 120", dur: 17, delay: 1.5, size: 30 },
+            // Along the bottom of the hero, under the call to action.
+            { d: "M -80 705 C 300 740, 700 670, 1000 712 S 1250 690, 1400 700", dur: 23, delay: 10, size: 24 },
+          ]}
+        />
+        <header className="relative mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
           <img src="/brand/beesness/logo-stacked.svg" alt="BEESNESS.ai" className="h-14 w-auto md:h-16" />
           <nav className="ms-auto hidden items-center gap-7 font-medium md:flex">
             <a href="#team" className="transition duration-200 hover:text-ink/70">הצוות</a>
@@ -89,50 +170,28 @@ export default function Landing() {
           </div>
         </header>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-20 pt-10 md:grid-cols-[1.15fr_1fr] md:pb-28 md:pt-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-20 pt-10 md:grid-cols-[1.15fr_1fr] md:pb-28 md:pt-16">
           <div>
             <h1 className="text-[3.2rem] font-bold leading-[1.08] md:text-7xl">
-              צוות שלם.
-              <br />
-              מטרה אחת:
-              <br />
-              <span className="relative inline-block">
+              <span className="bees-in block">צוות שלם.</span>
+              <span className="bees-in block" style={{ "--d": "120ms" } as CSSProperties}>מטרה אחת:</span>
+              <span className="bees-in relative inline-block" style={{ "--d": "240ms" } as CSSProperties}>
                 יותר מכירות.
-                <span className="absolute inset-x-0 -bottom-2 h-1.5 rounded-full bg-orange" />
+                <span className="bees-underline absolute inset-x-0 -bottom-2 h-1.5 rounded-full bg-orange" />
               </span>
             </h1>
-            <p className="mt-9 text-xl md:text-2xl">
+            <p className="bees-in mt-9 text-xl md:text-2xl" style={{ "--d": "380ms" } as CSSProperties}>
               צוות סוכני <span className="latin">AI</span> לשיווק ולמכירות.
             </p>
-            <p className="mt-3 max-w-lg text-lg text-ink/75">לעסקים קטנים ולעצמאים בישראל. כל סוכן מקבל תפקיד, מעביר את הקשר ומקדם את הצעד הבא.</p>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <p className="bees-in mt-3 max-w-lg text-lg text-ink/75" style={{ "--d": "460ms" } as CSSProperties}>לעסקים קטנים ולעצמאים בישראל. כל סוכן מקבל תפקיד, מעביר את הקשר ומקדם את הצעד הבא.</p>
+            <div className="bees-in mt-9 flex flex-wrap items-center gap-4" style={{ "--d": "560ms" } as CSSProperties}>
               <Link href="/register" className={cta}>הכירו את הצוות שלכם</Link>
               <span className="text-sm text-ink/70">30 יום ניסיון. בלי כרטיס אשראי.</span>
             </div>
           </div>
 
           {/* The work passes with the contact: marketing, leads, sales. */}
-          <div className="relative mx-auto w-full max-w-sm" aria-label="סוכן שיווק, סוכן לידים, סוכן מכירות">
-            {AGENTS.map((a, i) => (
-              <div key={a.n}>
-                <div className={`flex items-center justify-between gap-4 rounded-2xl bg-cream px-6 py-5 shadow-sm transition duration-200 hover:-translate-y-0.5 ${i === 1 ? "md:translate-x-[-28px]" : ""}`}>
-                  <div>
-                    <p className="text-xl font-bold">{a.name}</p>
-                    <p className="text-sm text-ink/70">{a.role}</p>
-                  </div>
-                  <Bee className="h-12 w-auto" />
-                </div>
-                {i < AGENTS.length - 1 && (
-                  <div className="flex justify-center py-1" aria-hidden>
-                    <span className="flex flex-col items-center">
-                      <span className="h-5 w-0.5 bg-orange" />
-                      <span className="size-2.5 rounded-full bg-orange" />
-                    </span>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <TeamFlow />
         </div>
       </section>
 
@@ -143,11 +202,11 @@ export default function Landing() {
       {/* The team */}
       <section id="team" className="scroll-mt-6 px-6 py-20 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-4xl font-bold md:text-5xl">העבודה עוברת עם הקשר.</h2>
+          <h2 data-reveal className="text-4xl font-bold md:text-5xl">העבודה עוברת עם הקשר.</h2>
           <p className="mt-4 max-w-2xl text-lg text-ink/75">שלושה תפקידים ברורים. כל סוכן יודע מה לעשות, וכל הצוות יודע לאן.</p>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {AGENTS.map((a, i) => (
-              <article key={a.n} className={`flex flex-col rounded-2xl p-7 transition duration-200 hover:-translate-y-1 ${i === 0 ? "bg-lavender" : "bg-white"}`}>
+              <article key={a.n} data-reveal style={{ "--d": `${i * 120}ms` } as CSSProperties} className={`flex flex-col rounded-2xl p-7 transition duration-200 hover:-translate-y-1 ${i === 0 ? "bg-lavender" : "bg-white"}`}>
                 <div className="flex items-start justify-between">
                   <Bee className="h-14 w-auto" />
                   <span className="text-sm font-bold">{a.n}</span>
@@ -166,17 +225,17 @@ export default function Landing() {
               </article>
             ))}
           </div>
-          <div className="mt-6 rounded-2xl bg-forest px-6 py-5 text-center text-xl font-bold text-cream md:text-2xl">מידע רלוונטי + פעולה מוגדרת + צעד הבא</div>
+          <div data-reveal className="mt-6 rounded-2xl bg-forest px-6 py-5 text-center text-xl font-bold text-cream md:text-2xl">מידע רלוונטי + פעולה מוגדרת + צעד הבא</div>
         </div>
       </section>
 
       {/* How it works */}
       <section id="how" className="scroll-mt-6 bg-white px-6 py-20 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-4xl font-bold md:text-5xl">מתחילים היום.</h2>
+          <h2 data-reveal className="text-4xl font-bold md:text-5xl">מתחילים היום.</h2>
           <ol className="mt-12 grid gap-10 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="border-t-4 border-orange pt-6">
+              <li key={s.title} data-reveal style={{ "--d": `${i * 120}ms` } as CSSProperties} className="border-t-4 border-orange pt-6">
                 <span className="text-sm font-bold text-ink/60">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-2 text-2xl font-bold">{s.title}</h3>
                 <p className="mt-3 text-lg leading-relaxed text-ink/75">{s.text}</p>
@@ -189,10 +248,10 @@ export default function Landing() {
       {/* You stay in charge */}
       <section className="bg-lavender px-6 py-20 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <h2 className="max-w-2xl text-4xl font-bold md:text-5xl">הצוות עובד. ההחלטות שלכם.</h2>
+          <h2 data-reveal className="max-w-2xl text-4xl font-bold md:text-5xl">הצוות עובד. ההחלטות שלכם.</h2>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {CONTROL.map((c) => (
-              <div key={c.title} className="rounded-2xl bg-cream p-6">
+            {CONTROL.map((c, i) => (
+              <div key={c.title} data-reveal style={{ "--d": `${i * 90}ms` } as CSSProperties} className="rounded-2xl bg-cream p-6 transition duration-200 hover:-translate-y-1">
                 <c.icon className="size-7" />
                 <h3 className="mt-4 text-xl font-bold">{c.title}</h3>
                 <p className="mt-2 leading-relaxed text-ink/75">{c.text}</p>
@@ -205,10 +264,10 @@ export default function Landing() {
       {/* And around the team */}
       <section className="px-6 py-20 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-4xl font-bold md:text-5xl">וכל מה שמסביב.</h2>
+          <h2 data-reveal className="text-4xl font-bold md:text-5xl">וכל מה שמסביב.</h2>
           <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2">
-            {MORE.map((m) => (
-              <div key={m.title} className="flex gap-5">
+            {MORE.map((m, i) => (
+              <div key={m.title} data-reveal style={{ "--d": `${(i % 2) * 100}ms` } as CSSProperties} className="flex gap-5">
                 <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-forest text-lavender">
                   <m.icon className="size-6" />
                 </span>
@@ -225,7 +284,7 @@ export default function Landing() {
       {/* FAQ */}
       <section id="faq" className="scroll-mt-6 bg-white px-6 py-20 md:py-28">
         <div className="mx-auto max-w-3xl">
-          <h2 className="text-4xl font-bold md:text-5xl">שאלות שעולות.</h2>
+          <h2 data-reveal className="text-4xl font-bold md:text-5xl">שאלות שעולות.</h2>
           <div className="mt-10 space-y-3">
             {FAQ.map((f) => (
               <details key={f.q} className="group rounded-2xl bg-cream px-6 py-5">
@@ -241,10 +300,11 @@ export default function Landing() {
       </section>
 
       {/* Closing */}
-      <section className="relative overflow-hidden bg-forest px-6 py-24 text-cream md:py-32">
+      <section className="relative isolate overflow-hidden bg-forest px-6 py-24 text-cream md:py-32">
+        <FlyingBees reverse paths={[{ d: "M -80 330 C 300 420, 600 300, 900 380 S 1200 300, 1400 340", dur: 22, delay: 2, size: 30 }]} />
         <span className="absolute end-[12%] top-14 size-5 rounded-full bg-orange" aria-hidden />
-        <div className="mx-auto max-w-6xl">
-          <h2 className="max-w-3xl text-4xl font-bold leading-tight text-lavender md:text-6xl">בואו נראה איזה צוות מתאים לעסק שלכם.</h2>
+        <div className="relative mx-auto max-w-6xl">
+          <h2 data-reveal className="relative max-w-3xl text-4xl font-bold leading-tight text-lavender md:text-6xl">בואו נראה איזה צוות מתאים לעסק שלכם.</h2>
           <p className="mt-5 text-xl">הקשר עובר עם ההזדמנות.</p>
           <div className="mt-10 flex flex-wrap items-center gap-6">
             <Link href="/register" className={cta}>הכירו את הצוות שלכם</Link>
