@@ -19,6 +19,7 @@ import { h, ws } from "./util";
 import { channelsStatus, sendOutboxItem } from "../channels";
 import { getApprovals, saveApprovals } from "../approvals";
 import { siteForHost } from "../modules/site";
+import { PLAN_KEYS } from "../../shared/plans";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
 import { reqLocale, tr } from "../locale";
 
@@ -241,7 +242,7 @@ core.patch(
   "/admin/workspaces/:id",
   requireAdmin,
   h((req, res) => {
-    const { plan } = z.object({ plan: z.string().min(1).max(30) }).parse(req.body);
+    const { plan } = z.object({ plan: z.enum(PLAN_KEYS) }).parse(req.body);
     db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(plan, req.params.id);
     res.json({ ok: true });
   })

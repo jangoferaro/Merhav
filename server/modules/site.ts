@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { db } from "../db";
 import { UserError } from "../errors";
+import { assertFeature, workspacePlan } from "../plans";
 import { parseProfile } from "../../shared/profile";
 import { workspaceLocale } from "../locale";
 import { getBookingSettings } from "./booking";
@@ -35,6 +36,7 @@ export function saveSiteSettings(workspaceId: string, input: { enabled: boolean;
   if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(slug)) throw new UserError("err.siteSlug");
   const domain = (input.customDomain ?? cur.customDomain).toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
   if (domain && !DOMAIN_RE.test(domain)) throw new UserError("err.siteDomain");
+  if (domain && domain !== cur.customDomain) assertFeature(workspaceId, "customDomain");
   try {
     db()
       .prepare("UPDATE workspaces SET site_enabled = ?, site_slug = ?, custom_domain = ? WHERE id = ?")
@@ -92,6 +94,7 @@ export function publicSite(workspaceId: string) {
     externalBooking: p.bookingLink || null,
     contactFormPath: forms ? `/a/${forms.slug}` : null,
     widgetToken: widget?.public_token ?? null,
+    branding: !workspacePlan(workspaceId).limits.removeBranding,
     privacy: publicPrivacy(workspaceId, widget ? `/privacy/w/${widget.public_token}` : forms ? `/privacy/a/${forms.slug}` : `/privacy/b/${booking.publicToken}`),
   };
 }

@@ -9,6 +9,7 @@ import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
 import { h, serial, sse, ws } from "./util";
+import { assertAi, assertRoom, countAiReply } from "../plans";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { reqLocale, tr } from "../locale";
 
@@ -105,6 +106,7 @@ brain.post(
       if (!ok) return res.status(404).json({ error: tr(req, "err.conversationNotFound") });
     } else convId = findOrCreateConversation(w, null, "brain", "web", "", message);
 
+    assertAi(w);
     const out = sse(res);
     out.send({ type: "conversation", id: convId });
     try {
@@ -120,6 +122,7 @@ brain.post(
           onEvent: (e) => out.send(e),
         });
         appendMessages(convId!, [userMsg, ...result.appended]);
+        countAiReply(w, "brain");
       });
       out.send({ type: "done" });
     } catch (e) {

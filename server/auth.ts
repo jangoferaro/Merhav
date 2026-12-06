@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 import { db, newId, now, tx } from "./db";
 import { ENV } from "./env";
+import { TRIAL_DAYS } from "../shared/plans";
 import { tr } from "./locale";
 
 const SESSION_DAYS = 30;
@@ -48,7 +49,13 @@ export function createUserWithWorkspace(email: string, name: string, password: s
       hashPassword(password),
       now()
     );
-    d.prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES (?,?,?,?)").run(wsId, workspaceName.trim(), locale, now());
+    d.prepare("INSERT INTO workspaces (id, name, locale, trial_ends_at, created_at) VALUES (?,?,?,?,?)").run(
+      wsId,
+      workspaceName.trim(),
+      locale,
+      now() + TRIAL_DAYS * 864e5,
+      now()
+    );
     d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
   });
   return { userId, workspaceId: wsId };

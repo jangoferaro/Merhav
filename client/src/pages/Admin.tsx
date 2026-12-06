@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
+import { PLAN_KEYS } from "@shared/plans";
 import type { MessageKey } from "@shared/i18n";
 import { Button, Card, ErrorText, Input, PageHeader, Select } from "../components/ui";
 
@@ -35,7 +36,7 @@ export default function Admin() {
                 <td className="px-4 py-2.5 tabular-nums">{num(w.tokens)}</td>
                 <td className="px-4 py-2.5">
                   <Select className="w-28 py-1" value={w.plan} onChange={async (e) => { await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { plan: e.target.value } }); load(); }}>
-                    {["free", "pro", "business"].map((p) => <option key={p}>{p}</option>)}
+                    {PLAN_KEYS.map((p) => <option key={p}>{p}</option>)}
                   </Select>
                 </td>
                 <td className="px-4 py-2.5">{w.locale ?? "he"}</td>

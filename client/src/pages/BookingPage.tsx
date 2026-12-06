@@ -13,6 +13,7 @@ type Info = {
   services: { name: string; price: string; minutes: number }[];
   maxDaysAhead: number;
   privacy: { controller: string; url: string };
+  branding?: boolean;
 };
 
 /** Public booking page (/b/:token): service → day → time → details. Same rules as the agents. */
@@ -131,7 +132,7 @@ export default function BookingPage({ token }: { token: string }) {
             )}
           </Card>
         )}
-        <p className="mt-8 text-center text-xs text-slate-400">{t("common.poweredBy", { brand: brand.name })}</p>
+        {info.branding !== false && <p className="mt-8 text-center text-xs text-slate-400">{t("common.poweredBy", { brand: brand.name })}</p>}
       </div>
     </div>
   );

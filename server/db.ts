@@ -283,6 +283,17 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "custom_domain", "TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_site_slug ON workspaces(site_slug) WHERE site_slug IS NOT NULL");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_custom_domain ON workspaces(custom_domain) WHERE custom_domain IS NOT NULL");
+  // Plans: trial end, and one row per AI reply for the monthly allowance.
+  addColumnIfMissing(d, "workspaces", "trial_ends_at", "INTEGER");
+  addColumnIfMissing(d, "workspaces", "stripe_customer", "TEXT");
+  addColumnIfMissing(d, "workspaces", "stripe_subscription", "TEXT");
+  d.exec(`CREATE TABLE IF NOT EXISTS ai_replies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS ai_replies_ws ON ai_replies(workspace_id, created_at);`);
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

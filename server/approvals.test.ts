@@ -7,7 +7,7 @@ import { buildTools } from "./modules/tools";
 import { createBooking, getBookingSettings, saveBookingSettings, setBookingStatus, availability } from "./modules/booking";
 
 setDb(openDb(":memory:"));
-db().prepare("INSERT INTO workspaces (id, name, locale, profile, created_at) VALUES ('w','סטודיו','he',?,0)").run(
+db().prepare("INSERT INTO workspaces (id, name, locale, profile, plan, created_at) VALUES ('w','סטודיו','he',?,'pro',0)").run(
   JSON.stringify({ services: [{ name: "טיפול", price: "200 ₪", duration: "60 דק'" }] })
 );
 saveBookingSettings("w", { ...getBookingSettings("w").settings, enabled: true, minNoticeHours: 0 });

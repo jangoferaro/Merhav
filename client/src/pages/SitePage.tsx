@@ -23,6 +23,7 @@ type Site = {
   contactFormPath: string | null;
   widgetToken: string | null;
   privacy: { controller: string; url: string };
+  branding?: boolean;
 };
 
 /** The business's public page (/p/:slug, or its own domain), built from the profile. */
@@ -124,7 +125,8 @@ export default function SitePage({ slug }: { slug: string }) {
       </main>
 
       <footer className="border-t border-slate-100 py-6 text-center text-xs text-slate-400">
-        <a href={site.privacy.url} className="underline">{t("privacy.link")}</a> · {t("common.poweredBy", { brand: brand.name })}
+        <a href={site.privacy.url} className="underline">{t("privacy.link")}</a>
+        {site.branding !== false && <> · {t("common.poweredBy", { brand: brand.name })}</>}
       </footer>
 
       {chat && site.widgetToken && (

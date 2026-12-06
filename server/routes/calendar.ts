@@ -16,6 +16,7 @@ import {
 import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
 import { h, ws } from "./util";
+import { workspacePlan } from "../plans";
 import { getSiteSettings, publicSite, saveSiteSettings, workspaceBySite } from "../modules/site";
 
 export const calendar = Router();
@@ -93,6 +94,7 @@ calendar.get(
       enabled: settings.enabled,
       services: bookableServices(w),
       maxDaysAhead: settings.maxDaysAhead,
+      branding: !workspacePlan(w).limits.removeBranding,
       privacy: publicPrivacy(w, `/privacy/b/${req.params.token}`),
     });
   })
