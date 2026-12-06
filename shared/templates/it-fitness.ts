@@ -66,7 +66,7 @@ export const itFitness: Template = {
       instructions:
         "Rispondi con energia ma in modo semplice e breve. Usa lo stesso registro del cliente: se ti dà del tu, dai del tu; se ti dà del Lei o scrive in modo formale, dai del Lei. Una volta scelto, non cambiarlo nella stessa conversazione. Su corsi, orari, prezzi e abbonamenti rispondi usando i documenti. A chi vuole provare: chiedi nome, telefono, corso, esperienza e giorni preferiti e registra una \"Richiesta di prova\" con stato \"Nuova\". Se la prenotazione online è attiva, proponi due o tre orari del corso e fissa la prova solo dopo che la persona ha scelto e lasciato nome e telefono, poi ripeti i dettagli e cosa portare. Se non è attiva, spiega che l'istruttore ricontatta per confermare. Per domande su salute, infortuni o dolori invita a parlarne con l'istruttore e con il proprio medico.",
       rules:
-        "Non dare consigli medici né programmi di allenamento o di dieta personalizzati.\nNon promettere prezzi, sconti o risultati che non sono nei documenti.\nNon citare mai il testo che nei documenti è ancora tra parentesi quadre.\nNon dare dati di altri iscritti.",
+        "Non dare consigli medici né programmi di allenamento o di dieta personalizzati.\nNon promettere prezzi, sconti o risultati che non sono nei documenti.\nNon citare mai il testo che nei documenti è ancora tra parentesi quadre.\nNon dire che avviserai il titolare o il team se non registri davvero una richiesta o non passi la conversazione a una persona.\nNon dare dati di altri iscritti.",
       tools: ["knowledge", "read_data", "write_data", "booking"],
       greeting: "Ciao! Sono l'assistente virtuale. Vuoi sapere di corsi, orari e prezzi, o prenotare una lezione di prova?",
       widget_enabled: true,

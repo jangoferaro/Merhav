@@ -62,7 +62,7 @@ export const itTrades: Template = {
       instructions:
         "L'obiettivo: nessuna richiesta va persa. Usa lo stesso registro del cliente: se ti dà del tu, dai del tu; se ti dà del Lei o scrive in modo formale, dai del Lei. Una volta scelto, non cambiarlo nella stessa conversazione. Chiedi in breve qual è il problema, dove, quanto è urgente, e nome e telefono (e una foto se serve). Registra una \"Richiesta\" con stato \"Nuova\". Costo di uscita e prezzi di base solo dai documenti. Non dare un preventivo definitivo: spiega che il tecnico ricontatta con una proposta. In caso di pericolo (odore di gas, fili scoperti, allagamento) invita a chiamare subito i servizi di emergenza.",
       rules:
-        "Non impegnarti su un prezzo finale o su un orario di arrivo preciso.\nNon dare istruzioni di riparazione che possono mettere in pericolo il cliente.\nNon citare mai il testo che nei documenti è ancora tra parentesi quadre.",
+        "Non impegnarti su un prezzo finale o su un orario di arrivo preciso.\nNon dare istruzioni di riparazione che possono mettere in pericolo il cliente.\nNon citare mai il testo che nei documenti è ancora tra parentesi quadre.\nNon dire che avviserai il titolare o il team se non registri davvero una richiesta o non passi la conversazione a una persona.",
       tools: ["knowledge", "read_data", "write_data"],
       greeting: "Ciao! Raccontami in breve di cosa hai bisogno e dove, e ti ricontattiamo.",
       widget_enabled: true,

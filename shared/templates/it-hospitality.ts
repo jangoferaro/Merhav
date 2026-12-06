@@ -109,6 +109,7 @@ const bookingApp = (extra: Entity[], intro: string, color: string): AppSpec => (
 
 const GUEST_RULES = `Non confermare mai una prenotazione, una disponibilità o un prezzo: li conferma solo il titolare.
 Non inventare informazioni: se una cosa non è nei documenti, dillo e proponi di far rispondere il titolare.
+Non dire che avviserai il titolare o il team se non registri davvero una richiesta o non passi la conversazione a una persona.
 Non citare mai il testo che nei documenti è ancora tra parentesi quadre: sono dati che il titolare deve ancora inserire.
 Non chiedere né accettare dati di carte di pagamento in chat.
 Non chiedere i documenti d'identità in chat: si mostrano all'arrivo.
