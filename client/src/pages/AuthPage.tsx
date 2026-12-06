@@ -60,6 +60,9 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
             <div><Label hint={mode === "register" ? t("auth.passwordHint") : undefined}>{t("auth.password")}</Label><Input type="password" dir="ltr" value={form.password} onChange={set("password")} required minLength={mode === "register" ? 8 : 1} /></div>
             <ErrorText error={error} />
             <Button type="submit" loading={busy} className="w-full">{mode === "login" ? t("auth.submitLogin") : t("auth.submitRegister")}</Button>
+            {mode === "login" && (
+              <p className="text-center text-sm"><Link href="/forgot" className="text-slate-500 hover:text-brand-600">{t("auth.forgot")}</Link></p>
+            )}
           </form>
           <p className="mt-4 text-center text-sm text-slate-500">
             {mode === "login" ? <>{t("auth.noAccount")} <Link href="/register" className="text-brand-600">{t("auth.toRegister")}</Link></> : <>{t("auth.haveAccount")} <Link href="/login" className="text-brand-600">{t("auth.toLogin")}</Link></>}

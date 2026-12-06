@@ -1,0 +1,115 @@
+import { useEffect, useState } from "react";
+import { Users, Trash2 } from "lucide-react";
+import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { useI18n } from "../lib/i18n";
+import { Badge, Button, Card, ErrorText, Input } from "./ui";
+
+type Team = {
+  myRole: "owner" | "member" | null;
+  members: { id: string; name: string; email: string; role: string }[];
+  invites: { id: string; email: string; role: string; expires_at: number }[];
+};
+
+export function TeamSection() {
+  const { t, date } = useI18n();
+  const { me, refresh } = useAuth();
+  const [team, setTeam] = useState<Team | null>(null);
+  const [email, setEmail] = useState("");
+  const [link, setLink] = useState<{ link: string; mailed: boolean } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = () => api<Team>("/api/team").then(setTeam);
+  useEffect(() => {
+    load();
+  }, []);
+  if (!team) return null;
+  const owner = team.myRole === "owner";
+  const soleOwner = (id: string) => team.members.filter((m) => m.role === "owner").length === 1 && team.members.find((m) => m.id === id)?.role === "owner";
+
+  const remove = async (id: string, name: string) => {
+    const self = id === me?.user?.id;
+    if (!confirm(self ? t("team.leaveConfirm") : t("team.removeConfirm", { name }))) return;
+    setError(null);
+    try {
+      await api(`/api/team/members/${id}`, { method: "DELETE" });
+      if (self) await refresh();
+      else load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  return (
+    <Card className="space-y-4 p-5">
+      <div>
+        <h2 className="flex items-center gap-2 font-semibold"><Users className="size-4" /> {t("team.title")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("team.text")}</p>
+      </div>
+      <ul className="divide-y divide-slate-100">
+        {team.members.map((m) => (
+          <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <div className="min-w-0">
+              <span className="font-medium">{m.name}</span> {m.id === me?.user?.id && <span className="text-slate-400">{t("team.you")}</span>}
+              <div dir="ltr" className="truncate text-start text-xs text-slate-400">{m.email}</div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Badge color={m.role === "owner" ? "brand" : "slate"}>{m.role === "owner" ? t("team.owner") : t("team.member")}</Badge>
+              {(owner || m.id === me?.user?.id) && !soleOwner(m.id) && (
+                <button onClick={() => remove(m.id, m.name)} className="text-xs text-slate-400 hover:text-red-600">
+                  {m.id === me?.user?.id ? t("team.leave") : t("team.remove")}
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <ErrorText error={error} />
+      {owner && (
+        <>
+          <form
+            className="flex gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setError(null);
+              try {
+                setLink(await api("/api/team/invites", { body: { email } }));
+                setEmail("");
+                load();
+              } catch (err) {
+                setError((err as Error).message);
+              }
+            }}
+          >
+            <Input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("team.inviteEmailPlaceholder")} />
+            <Button type="submit">{t("team.invite")}</Button>
+          </form>
+          {link && (
+            <div className="rounded-lg bg-brand-50 p-3 text-sm">
+              {t("team.inviteLink")}
+              <code dir="ltr" className="mt-1 block break-all rounded bg-white p-2 text-xs">{link.link}</code>
+              {link.mailed && <div className="mt-1 text-emerald-700">{t("team.inviteMailed")}</div>}
+            </div>
+          )}
+          {team.invites.length > 0 && (
+            <div>
+              <h3 className="mb-1 text-sm font-medium text-slate-600">{t("team.pending")}</h3>
+              <ul className="space-y-1 text-sm">
+                {team.invites.map((i) => (
+                  <li key={i.id} className="flex items-center justify-between">
+                    <span dir={i.email ? "ltr" : undefined}>{i.email || t("team.anyone")}</span>
+                    <span className="flex items-center gap-2 text-xs text-slate-400">
+                      {date(i.expires_at)}
+                      <button onClick={async () => { await api(`/api/team/invites/${i.id}`, { method: "DELETE" }); load(); }} className="hover:text-red-600" aria-label={t("team.cancelInvite")}>
+                        <Trash2 className="size-4" />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}

@@ -32,7 +32,7 @@ Each session updates its own line when it starts or finishes a piece of work.
 
 | Session | Working on | Status |
 |---|---|---|
-| Lead | Phase 0: real API run, deploy, password reset, team invites; then WhatsApp sending, follow-ups, bookings, reviews | in progress |
+| Lead | Done: password reset, team invites, workspace switcher, deploy files, merged i18n. Next: real API run (blocked on key), deploy (blocked on user OK), then WhatsApp sending, follow-ups, bookings, reviews | in progress |
 | Italy | A: i18n (he RTL / it LTR) + workspace locale + AIUTO.it brand, ready for review on `claude/italy-market`. Next: B market research (docs/italy-market.md) | A done, B in progress |
 
 ## Proposals

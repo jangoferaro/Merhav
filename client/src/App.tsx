@@ -16,6 +16,13 @@ import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
 import WidgetChat from "./pages/WidgetChat";
+import { ForgotPage, InvitePage, ResetPage } from "./pages/PasswordPages";
+
+/** Where to go after login: a safe local ?next= path, else the dashboard. */
+const afterLogin = () => {
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+};
 
 function Private({ children }: { children: React.ReactNode }) {
   const { me } = useAuth();
@@ -31,7 +38,10 @@ function Routes() {
     <Switch>
       <Route path="/a/:slug">{(p) => <PublicApp slug={p.slug} />}</Route>
       <Route path="/w/:token">{(p) => <WidgetChat token={p.token} />}</Route>
-      <Route path="/login">{me?.user ? <Redirect to="/dashboard" /> : <AuthPage mode="login" />}</Route>
+      <Route path="/login">{me?.user ? <Redirect to={afterLogin()} /> : <AuthPage mode="login" />}</Route>
+      <Route path="/forgot"><ForgotPage /></Route>
+      <Route path="/reset/:token">{(p) => <ResetPage token={p.token} />}</Route>
+      <Route path="/invite/:token">{(p) => <InvitePage token={p.token} />}</Route>
       <Route path="/register">{me?.user ? <Redirect to="/dashboard" /> : <AuthPage mode="register" />}</Route>
       <Route path="/">{me === null ? <Spinner /> : me.user ? <Redirect to="/dashboard" /> : <Landing />}</Route>
       <Route path="/dashboard"><Private><Dashboard /></Private></Route>
