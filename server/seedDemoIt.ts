@@ -24,20 +24,20 @@ Lingue parlate: italiano, inglese, tedesco.
 Contatti: +39 0577 000000 (demo), info@ilglicine.example. Rispondiamo di solito entro 2 ore.`,
   "Check-in e check-out": `Check-in: dalle 14:00 alle 20:00. Arrivi dopo le 20:00: avvisaci entro le 18:00, lasciamo le chiavi nella cassetta con codice.
 Check-out: entro le 10:30. Deposito bagagli gratuito fino alle 18:00.
-All'arrivo servono i documenti d'identità di tutti gli ospiti: per legge comunichiamo i dati degli alloggiati alla Questura (Alloggiati Web) entro 24 ore.
+All'arrivo servono i documenti d'identità di tutti gli ospiti, per la registrazione degli alloggiati.
 Chiediamo a tutti gli ospiti di comunicarci l'orario di arrivo previsto il giorno prima.`,
   "Prezzi, caparra e cancellazione": `Prezzi indicativi a notte, colazione inclusa: matrimoniale da 95 € (bassa stagione) a 140 € (aprile-ottobre); tripla da 120 € a 170 €; familiare da 150 € a 210 €. I prezzi definitivi li conferma il titolare.
 Soggiorno minimo: 2 notti (in alta stagione e durante il Palio 3 notti).
 Caparra: 30% del totale alla conferma, con bonifico o link di pagamento. Il saldo si paga all'arrivo con contanti, carta o Satispay.
 Cancellazione: gratuita fino a 14 giorni prima dell'arrivo; dopo, la caparra non è rimborsabile.
-Prenotando direttamente: miglior prezzo garantito rispetto ai portali e check-out alle 12:00 se la camera è libera.`,
+Prenotando direttamente: check-out alle 12:00 se la camera è libera.`,
   "Tassa di soggiorno": `Il Comune di Siena applica la tassa di soggiorno (importo demo): 3 € a persona a notte, per massimo 5 notti consecutive.
 Esenzioni: minori di 12 anni.
 Si paga all'arrivo, separatamente dal soggiorno.`,
   "Regole della casa": `Silenzio dalle 23:00 alle 8:00. Vietato fumare nelle camere e in terrazza. Animali piccoli ammessi su richiesta (15 € a soggiorno).
 Ospiti esterni: non ammessi nelle camere. Feste ed eventi: non ammessi.
 In caso di danni o problemi in camera, avvisaci subito al +39 0577 000000.`,
-  "Come arrivare e parcheggio": `In auto: uscita Siena Ovest dal raccordo Firenze-Siena, poi seguire per Porta San Marco. Il centro è ZTL: non entrare con l'auto.
+  "Come arrivare": `In auto: uscita Siena Ovest dal raccordo Firenze-Siena, poi seguire per Porta San Marco. Il centro è ZTL: non entrare con l'auto.
 Parcheggio: convenzionato "Il Duomo" a 300 m, 18 € al giorno per i nostri ospiti.
 In treno: stazione di Siena a 2 km; bus urbano o taxi (circa 12 €).
 Aeroporto più vicino: Firenze Peretola a 80 km; Pisa a 110 km.`,

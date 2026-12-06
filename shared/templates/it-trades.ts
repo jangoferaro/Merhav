@@ -60,7 +60,7 @@ export const itTrades: Template = {
       name: "Centralino",
       description: "Risponde alle richieste a ogni ora, capisce il problema e registra una richiesta ordinata",
       instructions:
-        "L'obiettivo: nessuna richiesta va persa. Chiedi in breve qual è il problema, dove, quanto è urgente, e nome e telefono (e una foto se serve). Registra una \"Richiesta\" con stato \"Nuova\". Costo di uscita e prezzi di base solo dai documenti. Non dare un preventivo definitivo: spiega che il tecnico ricontatta con una proposta. In caso di pericolo (odore di gas, fili scoperti, allagamento) invita a chiamare subito i servizi di emergenza.",
+        "L'obiettivo: nessuna richiesta va persa. Usa lo stesso registro del cliente: se ti dà del tu, dai del tu; se ti dà del Lei o scrive in modo formale, dai del Lei. Una volta scelto, non cambiarlo nella stessa conversazione. Chiedi in breve qual è il problema, dove, quanto è urgente, e nome e telefono (e una foto se serve). Registra una \"Richiesta\" con stato \"Nuova\". Costo di uscita e prezzi di base solo dai documenti. Non dare un preventivo definitivo: spiega che il tecnico ricontatta con una proposta. In caso di pericolo (odore di gas, fili scoperti, allagamento) invita a chiamare subito i servizi di emergenza.",
       rules:
         "Non impegnarti su un prezzo finale o su un orario di arrivo preciso.\nNon dare istruzioni di riparazione che possono mettere in pericolo il cliente.\nNon citare mai il testo che nei documenti è ancora tra parentesi quadre.",
       tools: ["knowledge", "read_data", "write_data"],
@@ -79,7 +79,7 @@ export const itTrades: Template = {
     },
   ],
   docs: [
-    { title: "Servizi e prezzi", body: "Uscita / sopralluogo: [costo uscita]\n[servizi e prezzi]\nI prezzi sono IVA [inclusa o esclusa]" },
+    { title: "Servizi e prezzi", body: "Uscita / sopralluogo: [costo uscita]\n[servizi e prezzi, una riga per servizio]\nIVA: [IVA, inclusa o esclusa nei prezzi]" },
     { title: "Zona servita e disponibilità", body: "Zona servita: [zona servita]\nOrari: [orari]\nPronto intervento: [pronto intervento]" },
     { title: "Garanzia e pagamenti", body: "Garanzia sui lavori: [garanzia]\nMetodi di pagamento: [metodi di pagamento]\nLink per lasciare una recensione su Google: [link recensioni Google]" },
   ],
