@@ -32,3 +32,21 @@ describe("Italian style guide", () => {
     expect(hits(page)).toEqual([]);
   });
 });
+
+describe("Italian eval scenarios", () => {
+  const scenarios = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../docs/eval/it.json"), "utf8")) as {
+    id: string; template: string; channel: string; turns: string[]; must: string[]; mustNot: string[];
+  }[];
+  const itKeys = new Set(TEMPLATES.filter((t) => t.locale === "it").map((t) => t.key));
+
+  it("has 20 well-formed scenarios on real Italian templates", () => {
+    expect(scenarios).toHaveLength(20);
+    expect(new Set(scenarios.map((s) => s.id)).size).toBe(20);
+    for (const s of scenarios) {
+      expect(itKeys.has(s.template), s.id).toBe(true);
+      expect(["widget", "owner"]).toContain(s.channel);
+      expect(s.turns.length * s.must.length * s.mustNot.length, s.id).toBeGreaterThan(0);
+    }
+    expect(scenarios.filter((s) => s.channel === "owner").length).toBeGreaterThanOrEqual(5);
+  });
+});
