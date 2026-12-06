@@ -45,13 +45,17 @@ export async function generateApp(workspaceId: string, prompt: string, businessC
     system: builderSystem(workspaceLocale(workspaceId)),
     prompt: `${businessContext ? `About the business: ${businessContext}\n\n` : ""}Build this application:\n${prompt}`,
   });
-  const spec = normalizeSpec(raw, workspaceLocale(workspaceId));
+  return insertApp(workspaceId, normalizeSpec(raw, workspaceLocale(workspaceId)), prompt);
+}
+
+/** Stores a new app (from the AI builder or a template) with its first version. */
+export function insertApp(workspaceId: string, spec: AppSpec, note: string) {
   const id = newId();
   const t = now();
   db()
     .prepare("INSERT INTO apps (id, workspace_id, slug, name, spec, published, created_at, updated_at) VALUES (?,?,?,?,?,0,?,?)")
     .run(id, workspaceId, slugify(spec.name), spec.name, JSON.stringify(spec), t, t);
-  db().prepare("INSERT INTO app_versions (app_id, spec, prompt, created_at) VALUES (?,?,?,?)").run(id, JSON.stringify(spec), prompt, t);
+  db().prepare("INSERT INTO app_versions (app_id, spec, prompt, created_at) VALUES (?,?,?,?)").run(id, JSON.stringify(spec), note, t);
   logActivity(workspaceId, "app", wsText(workspaceId, "activity.appBuilt", { name: spec.name }), { appId: id });
   return getApp(workspaceId, id)!;
 }

@@ -1,11 +1,14 @@
 import type { Locale } from "../locale";
-import { itAgriturismo, itBnb } from "./it-hospitality";
 import type { Template } from "./types";
+import { heBeauty } from "./he-beauty";
+import { heTrades } from "./he-trades";
+import { heFreelancer } from "./he-freelancer";
+import { itAgriturismo, itBnb } from "./it-hospitality";
 
-export type { Template, TemplateAgent, TemplateDoc, TemplateRoutine, ToolKey } from "./types";
+export type { Template, TemplateAgent, TemplateRoutine } from "./types";
 
-/** Ready starts for new workspaces. Each one is written in its own language. */
-export const TEMPLATES: Template[] = [itBnb, itAgriturismo];
+/** Every template. Market sessions add theirs here (one file per template). */
+export const TEMPLATES: Template[] = [heBeauty, heTrades, heFreelancer, itBnb, itAgriturismo];
 
 export const templatesFor = (locale: Locale) => TEMPLATES.filter((t) => t.locale === locale);
-export const findTemplate = (key: string) => TEMPLATES.find((t) => t.key === key);
+export const getTemplate = (key: string) => TEMPLATES.find((t) => t.key === key) ?? null;

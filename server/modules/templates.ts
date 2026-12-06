@@ -1,0 +1,64 @@
+import { normalizeSpec } from "../../shared/appSpec";
+import { getTemplate, templatesFor, type Template } from "../../shared/templates";
+import { db, newId, now, logActivity } from "../db";
+import { workspaceLocale, wsText } from "../locale";
+import { UserError } from "../errors";
+import { insertApp } from "./apps";
+import { saveAgent } from "./agents";
+import { addDocument } from "./brain";
+
+/** What the picker shows: no full specs, just enough to choose. */
+export function listTemplates(workspaceId: string) {
+  return templatesFor(workspaceLocale(workspaceId)).map((t) => ({
+    key: t.key,
+    name: t.name,
+    description: t.description,
+    icon: t.icon,
+    vertical: t.vertical,
+    apps: t.apps.map((a) => a.name),
+    agents: t.agents.map((a) => a.name),
+    docs: t.docs.length,
+  }));
+}
+
+/** Installs a template into a workspace: apps, agent team, knowledge documents and routines. */
+export function installTemplate(workspaceId: string, key: string) {
+  const t: Template | null = getTemplate(key);
+  const locale = workspaceLocale(workspaceId);
+  if (!t || t.locale !== locale) throw new UserError("err.templateNotFound", undefined, 404);
+
+  const ws = db().prepare("SELECT business_description FROM workspaces WHERE id = ?").get(workspaceId) as { business_description: string };
+  if (!ws.business_description.trim()) {
+    db().prepare("UPDATE workspaces SET business_description = ? WHERE id = ?").run(t.businessDescription, workspaceId);
+  }
+
+  const apps = t.apps.map((spec) => insertApp(workspaceId, normalizeSpec(spec, locale), wsText(workspaceId, "activity.templateNote", { name: t.name })).id);
+
+  const managerDraft = t.agents.find((a) => a.role === "manager");
+  const manager = managerDraft
+    ? saveAgent(workspaceId, { ...managerDraft, role: "manager", parent_id: null, widget_enabled: managerDraft.widget_enabled ?? false })
+    : null;
+  const agentIds = new Map<string, string>();
+  if (manager && managerDraft) agentIds.set(managerDraft.name, manager.id);
+  for (const a of t.agents.filter((x) => x !== managerDraft)) {
+    const saved = saveAgent(workspaceId, { ...a, role: "specialist", parent_id: manager?.id ?? null, widget_enabled: a.widget_enabled ?? false });
+    agentIds.set(a.name, saved.id);
+  }
+
+  const docs = t.docs.map((d) => addDocument(workspaceId, d.title, d.body, "template").id);
+
+  // Routines start paused: they prepare messages, so the owner turns them on after filling in the details.
+  const routines: string[] = [];
+  for (const r of t.routines ?? []) {
+    const agentId = agentIds.get(r.agent);
+    if (!agentId) continue;
+    const id = newId();
+    db()
+      .prepare("INSERT INTO routines (id, workspace_id, agent_id, name, prompt, every_minutes, enabled, next_run_at, created_at) VALUES (?,?,?,?,?,?,0,?,?)")
+      .run(id, workspaceId, agentId, r.name, r.prompt, r.every_minutes, now() + r.every_minutes * 60e3, now());
+    routines.push(id);
+  }
+
+  logActivity(workspaceId, "template", wsText(workspaceId, "activity.templateInstalled", { name: t.name }), { key });
+  return { apps, agents: [...agentIds.values()], docs, routines, placeholders: t.placeholders };
+}

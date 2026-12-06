@@ -14,6 +14,7 @@ import {
   toChatView,
 } from "../modules/agents";
 import { TOOL_CATALOG } from "../modules/tools";
+import { installTemplate, listTemplates } from "../modules/templates";
 import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
@@ -185,5 +186,19 @@ agents.post(
     const r = db().prepare("SELECT id FROM routines WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
     if (!r) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json({ result: await runRoutine(req.params.id) });
+  })
+);
+
+// Ready-made templates for the workspace's market.
+agents.get("/templates", h((req, res) => res.json(listTemplates(ws(req)))));
+agents.post(
+  "/templates/:key/install",
+  h((req, res) => {
+    const user = req.auth!.user;
+    const role = user
+      ? (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role
+      : null;
+    if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(installTemplate(ws(req), req.params.key));
   })
 );

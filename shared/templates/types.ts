@@ -1,46 +1,42 @@
 import type { AppSpec } from "../appSpec";
 import type { Locale } from "../locale";
+import type { ToolKey } from "../tools";
 
-/** Tool keys an agent can get (mirrors TOOL_CATALOG in server/modules/tools.ts; a test keeps them in step). */
-export const TEMPLATE_TOOL_KEYS = ["knowledge", "read_data", "write_data", "messaging", "web_search"] as const;
-export type ToolKey = (typeof TEMPLATE_TOOL_KEYS)[number];
-
-/** Same fields as AgentDraft in server/routes/agents.ts, plus where the agent sits in the team. */
 export type TemplateAgent = {
   name: string;
-  role: "manager" | "specialist";
   description: string;
   instructions: string;
   rules: string;
   tools: ToolKey[];
-  /** First message for customers; empty for agents that don't talk to customers. */
   greeting: string;
+  /** Exactly one "manager" per template; every specialist is placed under it. */
+  role: "manager" | "specialist";
   widget_enabled?: boolean;
 };
 
-export type TemplateDoc = { title: string; body: string };
+export type TemplateRoutine = {
+  name: string;
+  prompt: string;
+  every_minutes: number;
+  /** Name of the template agent that runs it. */
+  agent: string;
+};
 
-/** A recurring job for one agent. The agent only drafts: messages wait in the outbox for the owner. */
-export type TemplateRoutine = { name: string; agent: string; prompt: string; everyMinutes: number };
-
-/**
- * A ready start for one kind of business: apps, an agent team and sample knowledge,
- * all written in the template's language. Text in [square brackets] is for the owner to fill in.
- */
+/** A ready-made starting point for one kind of business, written in the market's language. */
 export type Template = {
   key: string;
   locale: Locale;
-  vertical: "hospitality";
-  /** Shown in the picker, in the template's language. */
+  vertical: string;
+  /** Shown in the picker, in the template language. */
   name: string;
   description: string;
   icon: string;
-  /** Prefills workspaces.business_description. */
+  /** Prefills the workspace description, only when the owner hasn't written one. */
   businessDescription: string;
   apps: AppSpec[];
   agents: TemplateAgent[];
-  docs: TemplateDoc[];
-  routines: TemplateRoutine[];
-  /** The main things the owner fills in after installing; each starts a [bracket] in the docs. */
+  docs: { title: string; body: string }[];
+  routines?: TemplateRoutine[];
+  /** What the owner must fill in after installing, e.g. "{שעות_פעילות}". Listed in the UI after install. */
   placeholders: string[];
 };
