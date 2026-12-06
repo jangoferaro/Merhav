@@ -16,6 +16,8 @@ import Outbox from "./pages/Outbox";
 import ResultsPage from "./pages/Results";
 import Inbox from "./pages/Inbox";
 import Business from "./pages/Business";
+import CalendarPage from "./pages/Calendar";
+import BookingPage from "./pages/BookingPage";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
@@ -41,9 +43,11 @@ function Routes() {
   return (
     <Switch>
       <Route path="/a/:slug">{(p) => <PublicApp slug={p.slug} />}</Route>
+      <Route path="/b/:token">{(p) => <BookingPage token={p.token} />}</Route>
       <Route path="/w/:token">{(p) => <WidgetChat token={p.token} />}</Route>
       <Route path="/privacy/a/:id">{(p) => <PrivacyPage kind="app" id={p.id} />}</Route>
       <Route path="/privacy/w/:id">{(p) => <PrivacyPage kind="agent" id={p.id} />}</Route>
+      <Route path="/privacy/b/:id">{(p) => <PrivacyPage kind="booking" id={p.id} />}</Route>
       <Route path="/login">{me?.user ? <Redirect to={afterLogin()} /> : <AuthPage mode="login" />}</Route>
       <Route path="/forgot"><ForgotPage /></Route>
       <Route path="/reset/:token">{(p) => <ResetPage token={p.token} />}</Route>
@@ -59,6 +63,7 @@ function Routes() {
       <Route path="/outbox"><Private><Outbox /></Private></Route>
       <Route path="/results"><Private><ResultsPage /></Private></Route>
       <Route path="/business"><Private><Business /></Private></Route>
+      <Route path="/calendar"><Private><CalendarPage /></Private></Route>
       <Route path="/inbox"><Private><Inbox /></Private></Route>
       <Route path="/inbox/:id">{(p) => <Private><Inbox id={p.id} /></Private>}</Route>
       <Route path="/settings"><Private><Settings /></Private></Route>

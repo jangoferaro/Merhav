@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Clock, Inbox, Moon, Send, Sparkles, Wallet } from "lucide-react";
+import { CalendarCheck, Clock, Inbox, Moon, Send, Sparkles, Wallet } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -12,6 +12,7 @@ type Stats = {
   formSubmissions: number;
   afterHours: number;
   recordsCreatedAutomatically: number;
+  bookings: number;
   value: number;
   messagesPrepared: number;
   messagesSent: number;
@@ -42,6 +43,7 @@ export default function ResultsPage() {
     ? [
         { icon: Inbox, label: t("results.inquiries"), value: num(c.inquiries), hint: t("results.inquiriesHint"), delta: change("inquiries"), hero: true },
         { icon: Moon, label: t("results.afterHours"), value: num(c.afterHours), hint: t("results.afterHoursHint"), delta: change("afterHours") },
+        ...(c.bookings || data!.previous.bookings ? [{ icon: CalendarCheck, label: t("results.bookings"), value: num(c.bookings), hint: t("results.bookingsHint"), delta: change("bookings") }] : []),
         { icon: Sparkles, label: t("results.records"), value: num(c.recordsCreatedAutomatically), hint: t("results.recordsHint"), delta: change("recordsCreatedAutomatically") },
         // Only businesses whose records carry a price or budget get a value tile.
         ...(c.value || data!.previous.value ? [{ icon: Wallet, label: t("results.value"), value: money(c.value), hint: t("results.valueHint"), delta: change("value") }] : []),

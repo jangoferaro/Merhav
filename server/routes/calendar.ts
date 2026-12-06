@@ -1,0 +1,122 @@
+import { Router } from "express";
+import { z } from "zod";
+import { db, now } from "../db";
+import { requireAuth, rateLimit } from "../auth";
+import {
+  availability,
+  bookableServices,
+  createBooking,
+  getBookingSettings,
+  listBookings,
+  saveBookingSettings,
+  setBookingStatus,
+  SettingsSchema,
+  workspaceByBookingToken,
+} from "../modules/booking";
+import { workspaceLocale, tr, wsText } from "../locale";
+import { publicPrivacy } from "../privacy";
+import { h, ws } from "./util";
+
+export const calendar = Router();
+
+const BookingBody = z.object({
+  service: z.string().max(120).default(""),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  time: z.string().regex(/^\d{2}:\d{2}$/),
+  customer_name: z.string().min(1).max(120),
+  phone: z.string().max(40).default(""),
+  email: z.string().max(120).default(""),
+  notes: z.string().max(1000).default(""),
+});
+
+// ---- The business's side --------------------------------------------------
+
+calendar.get(
+  "/calendar",
+  requireAuth,
+  h((req, res) => {
+    const { settings, publicToken } = getBookingSettings(ws(req));
+    const from = now() - 864e5;
+    res.json({ settings, publicToken, services: bookableServices(ws(req)), bookings: listBookings(ws(req), from, from + 15 * 864e5) });
+  })
+);
+
+calendar.put(
+  "/calendar/settings",
+  requireAuth,
+  h((req, res) => {
+    res.json(saveBookingSettings(ws(req), SettingsSchema.parse(req.body)));
+  })
+);
+
+calendar.get(
+  "/calendar/availability",
+  requireAuth,
+  h((req, res) => {
+    const date = String(req.query.date ?? "");
+    res.json(availability(ws(req), { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined }));
+  })
+);
+
+calendar.post(
+  "/calendar/bookings",
+  requireAuth,
+  h((req, res) => {
+    const b = BookingBody.parse(req.body);
+    // The owner may book outside the online rules (e.g. a late slot), but never on top of another booking.
+    res.json(createBooking(ws(req), { ...b, source: "manual" }, { ignoreRules: true }));
+  })
+);
+
+calendar.patch(
+  "/calendar/bookings/:id",
+  requireAuth,
+  h((req, res) => {
+    const { status } = z.object({ status: z.enum(["confirmed", "cancelled", "completed", "no_show"]) }).parse(req.body);
+    res.json(setBookingStatus(ws(req), req.params.id, status));
+  })
+);
+
+// ---- Public booking page ----------------------------------------------------
+
+calendar.get(
+  "/public/booking/:token",
+  h((req, res) => {
+    const w = workspaceByBookingToken(req.params.token);
+    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
+    const { settings } = getBookingSettings(w);
+    const info = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(w) as { name: string };
+    res.json({
+      business: info.name,
+      locale: workspaceLocale(w),
+      enabled: settings.enabled,
+      services: bookableServices(w),
+      maxDaysAhead: settings.maxDaysAhead,
+      privacy: publicPrivacy(w, `/privacy/b/${req.params.token}`),
+    });
+  })
+);
+
+calendar.get(
+  "/public/booking/:token/slots",
+  h((req, res) => {
+    const w = workspaceByBookingToken(req.params.token);
+    if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
+    const date = String(req.query.date ?? "");
+    const r = availability(w, { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined });
+    res.json({ minutes: r.minutes, slots: r.slots.map((s) => s.time) });
+  })
+);
+
+calendar.post(
+  "/public/booking/:token",
+  h((req, res) => {
+    const w = workspaceByBookingToken(req.params.token);
+    if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (!rateLimit(`book:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    const b = BookingBody.parse(req.body);
+    if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
+    const booking = createBooking(w, { ...b, source: "public" });
+    res.json({ ok: true, id: booking.id });
+  })
+);

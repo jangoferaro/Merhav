@@ -11,6 +11,7 @@ import { h, serial, sse } from "./util";
 import { ENV } from "../env";
 import { validTwilioRequest } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
+import { workspaceByBookingToken } from "../modules/booking";
 import { marketingConsentText, privacyNotice, publicPrivacy, recordConsent, workspacePrivacy } from "../privacy";
 
 /** Everything here is reachable without logging in. */
@@ -140,12 +141,14 @@ pub.post(
 
 /** Privacy notice of the business behind a public form or a chat widget. */
 pub.get(
-  "/api/public/privacy/:kind(app|agent)/:id",
+  "/api/public/privacy/:kind(app|agent|booking)/:id",
   h((req, res) => {
     let workspaceId: string | undefined;
     if (req.params.kind === "app") {
       const app = getAppBySlug(req.params.id);
       if (app?.published) workspaceId = app.workspace_id;
+    } else if (req.params.kind === "booking") {
+      workspaceId = workspaceByBookingToken(req.params.id) ?? undefined;
     } else {
       const a = getAgentByToken(req.params.id);
       if (a?.widget_enabled) workspaceId = a.workspace_id;

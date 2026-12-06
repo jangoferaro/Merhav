@@ -1,0 +1,267 @@
+import crypto from "node:crypto";
+import { z } from "zod";
+import { db, newId, now, logActivity, tx } from "../db";
+import { workspaceLocale, wsText } from "../locale";
+import { UserError } from "../errors";
+import { localeInfo } from "../../shared/locale";
+import { parseProfile } from "../../shared/profile";
+import { normalizePhone } from "../../shared/phone";
+import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
+import type { ToolImpl } from "../llm";
+
+export const SettingsSchema = z.object({
+  enabled: z.boolean(),
+  slotMinutes: z.number().int().min(5).max(600),
+  stepMinutes: z.number().int().min(5).max(240),
+  bufferMinutes: z.number().int().min(0).max(240),
+  minNoticeHours: z.number().min(0).max(24 * 14),
+  maxDaysAhead: z.number().int().min(1).max(365),
+  weekly: z.array(z.array(z.object({ start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/) })).max(4)).length(7),
+  reminders: z.boolean(),
+});
+
+const tz = (workspaceId: string) => localeInfo(workspaceLocale(workspaceId)).timeZone;
+
+export function getBookingSettings(workspaceId: string): { settings: BookingSettings; publicToken: string } {
+  const row = db().prepare("SELECT settings, public_token FROM booking_settings WHERE workspace_id = ?").get(workspaceId) as
+    | { settings: string; public_token: string }
+    | undefined;
+  if (row) return { settings: { ...defaultSettings(workspaceLocale(workspaceId)), ...JSON.parse(row.settings) }, publicToken: row.public_token };
+  const settings = defaultSettings(workspaceLocale(workspaceId));
+  const publicToken = crypto.randomBytes(9).toString("base64url");
+  db().prepare("INSERT INTO booking_settings (workspace_id, settings, public_token) VALUES (?,?,?)").run(workspaceId, JSON.stringify(settings), publicToken);
+  return { settings, publicToken };
+}
+
+export function saveBookingSettings(workspaceId: string, settings: BookingSettings) {
+  getBookingSettings(workspaceId);
+  db().prepare("UPDATE booking_settings SET settings = ? WHERE workspace_id = ?").run(JSON.stringify(SettingsSchema.parse(settings)), workspaceId);
+  return getBookingSettings(workspaceId);
+}
+
+export function workspaceByBookingToken(token: string): string | null {
+  return (db().prepare("SELECT workspace_id FROM booking_settings WHERE public_token = ?").get(token) as { workspace_id: string } | undefined)?.workspace_id ?? null;
+}
+
+/** Bookable services: from the business profile, with their length in minutes. */
+export function bookableServices(workspaceId: string) {
+  const { settings } = getBookingSettings(workspaceId);
+  const w = db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(workspaceId) as { profile: string };
+  return parseProfile(w.profile)
+    .services.filter((s) => s.name.trim())
+    .map((s) => ({ name: s.name, price: s.price, minutes: parseDuration(s.duration, settings.slotMinutes) }));
+}
+
+function minutesFor(workspaceId: string, service?: string) {
+  const { settings } = getBookingSettings(workspaceId);
+  if (!service) return settings.slotMinutes;
+  const s = bookableServices(workspaceId).find((x) => x.name.trim().toLowerCase() === service.trim().toLowerCase());
+  return s?.minutes ?? settings.slotMinutes;
+}
+
+function busyBetween(workspaceId: string, from: number, to: number) {
+  return db()
+    .prepare("SELECT starts_at AS start, ends_at AS end FROM bookings WHERE workspace_id = ? AND status = 'confirmed' AND ends_at > ? AND starts_at < ?")
+    .all(workspaceId, from, to) as { start: number; end: number }[];
+}
+
+export function availability(workspaceId: string, opts: { fromDate?: string; days?: number; service?: string; limit?: number; at?: number }) {
+  const at = opts.at ?? now();
+  const { settings } = getBookingSettings(workspaceId);
+  const zone = tz(workspaceId);
+  const fromDate = opts.fromDate ?? utcToZoned(at, zone).date;
+  const toDate = addDays(fromDate, Math.max(0, (opts.days ?? 7) - 1));
+  const minutes = minutesFor(workspaceId, opts.service);
+  const busy = busyBetween(workspaceId, zonedToUtc(fromDate, "00:00", zone) - 864e5, zonedToUtc(toDate, "23:59", zone) + 864e5);
+  return { minutes, timeZone: zone, slots: freeSlots({ settings, timeZone: zone, fromDate, toDate, minutes, busy, now: at, limit: opts.limit }) };
+}
+
+export type BookingInput = {
+  service: string;
+  date: string;
+  time: string;
+  customer_name: string;
+  phone?: string;
+  email?: string;
+  notes?: string;
+  source: "agent" | "public" | "manual";
+  conversationId?: string | null;
+};
+
+/** Books a slot if it is still free (checked inside a transaction, so two people can't take it). */
+export function createBooking(workspaceId: string, input: BookingInput, opts: { at?: number; ignoreRules?: boolean } = {}) {
+  const zone = tz(workspaceId);
+  const minutes = minutesFor(workspaceId, input.service);
+  const start = zonedToUtc(input.date, input.time, zone);
+  const end = start + minutes * 60000;
+  const phone = input.phone ? normalizePhone(input.phone, workspaceLocale(workspaceId)) : "";
+  const id = newId();
+  tx(db(), () => {
+    if (!opts.ignoreRules) {
+      const free = availability(workspaceId, { fromDate: input.date, days: 1, service: input.service, at: opts.at }).slots.some((s) => s.start === start);
+      if (!free) throw new UserError("err.slotTaken", undefined, 409);
+    } else if (busyBetween(workspaceId, start, end).length) {
+      throw new UserError("err.slotTaken", undefined, 409);
+    }
+    db()
+      .prepare(
+        `INSERT INTO bookings (id, workspace_id, service, customer_name, phone, email, notes, starts_at, ends_at, status, source, conversation_id, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,'confirmed',?,?,?)`
+      )
+      .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, input.source, input.conversationId ?? null, now());
+  });
+  logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCreated", { name: input.customer_name, when: `${input.date} ${input.time}`, service: input.service || "" }), { id, source: input.source });
+  return getBooking(workspaceId, id)!;
+}
+
+export type Booking = {
+  id: string;
+  service: string;
+  customer_name: string;
+  phone: string;
+  email: string;
+  notes: string;
+  starts_at: number;
+  ends_at: number;
+  status: "confirmed" | "cancelled" | "completed" | "no_show";
+  source: string;
+  created_at: number;
+};
+
+export function getBooking(workspaceId: string, id: string) {
+  return (db().prepare("SELECT * FROM bookings WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as Booking | undefined) ?? null;
+}
+
+export function listBookings(workspaceId: string, from: number, to: number) {
+  return db().prepare("SELECT * FROM bookings WHERE workspace_id = ? AND starts_at >= ? AND starts_at < ? ORDER BY starts_at").all(workspaceId, from, to) as Booking[];
+}
+
+export function setBookingStatus(workspaceId: string, id: string, status: Booking["status"]) {
+  const b = getBooking(workspaceId, id);
+  if (!b) throw new UserError("err.notFound", undefined, 404);
+  db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+  if (status === "cancelled") logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCancelled", { name: b.customer_name }), { id });
+  return getBooking(workspaceId, id)!;
+}
+
+/** Upcoming confirmed bookings of a customer, found by phone or e-mail. */
+export function findCustomerBookings(workspaceId: string, contact: string) {
+  const phone = normalizePhone(contact, workspaceLocale(workspaceId));
+  return db()
+    .prepare("SELECT * FROM bookings WHERE workspace_id = ? AND status = 'confirmed' AND starts_at > ? AND (phone = ? OR lower(email) = lower(?)) ORDER BY starts_at")
+    .all(workspaceId, now(), phone, contact.trim()) as Booking[];
+}
+
+/**
+ * Day-before reminders: for confirmed bookings starting in the next 18–30 hours, prepare a
+ * message in the outbox (the owner approves it). Runs from the scheduler.
+ */
+export function prepareReminders(at = now()) {
+  const due = db()
+    .prepare("SELECT b.*, w.name AS business FROM bookings b JOIN workspaces w ON w.id = b.workspace_id WHERE b.status = 'confirmed' AND b.reminder_at IS NULL AND b.starts_at BETWEEN ? AND ?")
+    .all(at + 18 * 3600e3, at + 30 * 3600e3) as (Booking & { workspace_id: string; business: string })[];
+  let made = 0;
+  for (const b of due) {
+    if (!getBookingSettings(b.workspace_id).settings.reminders || !(b.phone || b.email)) continue;
+    const when = utcToZoned(b.starts_at, tz(b.workspace_id));
+    const body = wsText(b.workspace_id, "booking.reminderText", { name: b.customer_name, business: b.business, date: when.date, time: when.time, service: b.service });
+    const channel = b.phone ? "whatsapp" : "email";
+    db()
+      .prepare("INSERT INTO outbox (workspace_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?)")
+      .run(b.workspace_id, channel, b.phone || b.email, channel === "email" ? wsText(b.workspace_id, "booking.reminderSubject", { business: b.business }) : "", body, at);
+    db().prepare("UPDATE bookings SET reminder_at = ? WHERE id = ?").run(at, b.id);
+    made++;
+  }
+  return made;
+}
+
+// ---------------------------------------------------------------------------
+// Agent tools
+// ---------------------------------------------------------------------------
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+export function bookingTools(workspaceId: string, conversationId?: string): ToolImpl[] {
+  const check = z.object({ from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), days: z.number().int().min(1).max(14).optional(), service: z.string().optional() });
+  const book = z.object({
+    service: z.string(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    time: z.string().regex(/^\d{2}:\d{2}$/),
+    customer_name: z.string().min(1),
+    phone: z.string().optional(),
+    email: z.string().optional(),
+    notes: z.string().optional(),
+  });
+  const find = z.object({ contact: z.string().min(3) });
+  const cancel = z.object({ booking_id: z.string(), contact: z.string().min(3) });
+  return [
+    {
+      name: "check_availability",
+      description:
+        "Free appointment times, in the business's local time. Call it before offering times; offer two or three options, never a time that isn't listed. Optional service name (from the profile) sets the length.",
+      schema: check,
+      inputSchema: {
+        type: "object",
+        properties: {
+          from_date: { type: "string", description: "YYYY-MM-DD, local; default today" },
+          days: { type: "integer", description: "how many days to look at, default 7" },
+          service: { type: "string" },
+        },
+      },
+      run: async (i: z.infer<typeof check>) => {
+        const { getBookingSettings: g } = { getBookingSettings };
+        if (!g(workspaceId).settings.enabled) return "Online booking is not enabled for this business. Offer to have the team call back (record a lead if you can, or hand off).";
+        const r = availability(workspaceId, { fromDate: i.from_date, days: i.days, service: i.service, limit: 40 });
+        if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates.`;
+        return `Free times (${r.timeZone}, ${r.minutes} min):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}`).join("\n");
+      },
+    },
+    {
+      name: "book_appointment",
+      description:
+        "Book a free time for a customer. Only after they chose a time from check_availability and gave their name and phone (or e-mail). Repeat the details back to them after booking.",
+      schema: book,
+      inputSchema: {
+        type: "object",
+        properties: {
+          service: { type: "string" },
+          date: { type: "string", description: "YYYY-MM-DD, local" },
+          time: { type: "string", description: "HH:MM, local, exactly as listed by check_availability" },
+          customer_name: { type: "string" },
+          phone: { type: "string" },
+          email: { type: "string" },
+          notes: { type: "string" },
+        },
+        required: ["service", "date", "time", "customer_name"],
+      },
+      run: async (i: z.infer<typeof book>) => {
+        if (!i.phone && !i.email) throw new Error("Ask for a phone number or e-mail before booking.");
+        const b = createBooking(workspaceId, { ...i, source: "agent", conversationId });
+        return `Booked: id ${b.id}, ${i.service}, ${i.date} ${i.time}, ${i.customer_name}.`;
+      },
+    },
+    {
+      name: "find_booking",
+      description: "Find a customer's upcoming appointments by the phone number or e-mail they booked with.",
+      schema: find,
+      inputSchema: { type: "object", properties: { contact: { type: "string" } }, required: ["contact"] },
+      run: async (i: z.infer<typeof find>) => {
+        const list = findCustomerBookings(workspaceId, i.contact);
+        if (!list.length) return "No upcoming appointments for that contact.";
+        const zone = tz(workspaceId);
+        return list.map((b) => { const w = utcToZoned(b.starts_at, zone); return `id ${b.id}: ${b.service} ${w.date} ${w.time} (${b.customer_name})`; }).join("\n");
+      },
+    },
+    {
+      name: "cancel_booking",
+      description: "Cancel an appointment, only when the customer asks. Requires the booking id (from find_booking) and the same contact it was booked with.",
+      schema: cancel,
+      inputSchema: { type: "object", properties: { booking_id: { type: "string" }, contact: { type: "string" } }, required: ["booking_id", "contact"] },
+      run: async (i: z.infer<typeof cancel>) => {
+        if (!findCustomerBookings(workspaceId, i.contact).some((b) => b.id === i.booking_id)) throw new Error("No upcoming booking with that id for this contact.");
+        setBookingStatus(workspaceId, i.booking_id, "cancelled");
+        return "Cancelled. Tell the customer, and offer to book another time.";
+      },
+    },
+  ] as unknown as ToolImpl[];
+}

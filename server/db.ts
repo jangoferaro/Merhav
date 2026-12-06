@@ -252,6 +252,29 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "messages", "author", "TEXT NOT NULL DEFAULT ''");
   // The business profile the owner fills in once (shared/profile.ts); every agent receives it.
   addColumnIfMissing(d, "workspaces", "profile", "TEXT NOT NULL DEFAULT '{}'");
+  // Bookings: opening hours / rules per workspace, and the appointments themselves.
+  d.exec(`CREATE TABLE IF NOT EXISTS booking_settings (
+    workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+    settings TEXT NOT NULL,
+    public_token TEXT NOT NULL UNIQUE
+  );
+  CREATE TABLE IF NOT EXISTS bookings (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    service TEXT NOT NULL DEFAULT '',
+    customer_name TEXT NOT NULL,
+    phone TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    starts_at INTEGER NOT NULL,
+    ends_at INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'confirmed',
+    source TEXT NOT NULL DEFAULT 'manual',
+    conversation_id TEXT,
+    reminder_at INTEGER,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS bookings_ws_time ON bookings(workspace_id, starts_at);`);
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

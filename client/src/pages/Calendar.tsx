@@ -1,0 +1,223 @@
+import { useEffect, useMemo, useState } from "react";
+import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
+import type { MessageKey } from "@shared/i18n";
+import type { BookingSettings } from "@shared/booking";
+import { api } from "../lib/api";
+import { publicBase, useAuth } from "../lib/auth";
+import { useI18n } from "../lib/i18n";
+import { Badge, Button, Card, ErrorText, Input, Label, Modal, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
+
+type Booking = {
+  id: string;
+  service: string;
+  customer_name: string;
+  phone: string;
+  email: string;
+  notes: string;
+  starts_at: number;
+  ends_at: number;
+  status: "confirmed" | "cancelled" | "completed" | "no_show";
+  source: "agent" | "public" | "manual";
+};
+type Data = { settings: BookingSettings; publicToken: string; services: { name: string; price: string; minutes: number }[]; bookings: Booking[] };
+
+export default function CalendarPage() {
+  const { t, info } = useI18n();
+  const { me } = useAuth();
+  const [data, setData] = useState<Data | null>(null);
+  const [newOpen, setNewOpen] = useState(false);
+  const load = () => api<Data>("/api/calendar").then(setData);
+  useEffect(() => {
+    load();
+  }, []);
+  const byDay = useMemo(() => {
+    const m = new Map<string, Booking[]>();
+    for (const b of data?.bookings ?? []) {
+      const key = new Date(b.starts_at).toLocaleDateString(info.intl, { weekday: "long", day: "numeric", month: "long", timeZone: info.timeZone });
+      m.set(key, [...(m.get(key) ?? []), b]);
+    }
+    return [...m.entries()];
+  }, [data, info]);
+  if (!data) return <Spinner />;
+  const link = `${publicBase(me)}/b/${data.publicToken}`;
+  const time = (ms: number) => new Date(ms).toLocaleTimeString(info.intl, { hour: "2-digit", minute: "2-digit", timeZone: info.timeZone });
+  const setStatus = async (b: Booking, status: Booking["status"]) => {
+    if (status === "cancelled" && !confirm(t("calendar.cancelConfirm"))) return;
+    await api(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
+    load();
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl p-6">
+      <PageHeader title={t("calendar.title")} subtitle={t("calendar.subtitle")} actions={<Button onClick={() => setNewOpen(true)}><Plus className="size-4" /> {t("calendar.new")}</Button>} />
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="space-y-4 lg:col-span-3">
+          <Card className="p-5">
+            <h2 className="mb-3 flex items-center gap-2 font-semibold"><CalendarDays className="size-4 text-brand-600" /> {t("calendar.upcoming")}</h2>
+            {byDay.length === 0 ? (
+              <p className="text-sm text-slate-500">{t("calendar.empty")}</p>
+            ) : (
+              byDay.map(([day, list]) => (
+                <div key={day} className="mb-4">
+                  <h3 className="mb-1 text-sm font-medium text-slate-500">{day}</h3>
+                  <ul className="divide-y divide-slate-100 rounded-lg border border-slate-100">
+                    {list.map((b) => (
+                      <li key={b.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2 text-sm", b.status === "cancelled" && "opacity-50")}>
+                        <span className="w-24 shrink-0 font-semibold tabular-nums">{time(b.starts_at)}–{time(b.ends_at)}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="font-medium">{b.customer_name}</span>
+                          {b.service && <span className="text-slate-500"> · {b.service}</span>}
+                          {b.phone && <span dir="ltr" className="ms-2 text-xs text-slate-400">{b.phone}</span>}
+                        </span>
+                        <Badge color={b.status === "confirmed" ? "brand" : b.status === "completed" ? "green" : b.status === "no_show" ? "red" : "slate"}>
+                          {t(`calendar.status.${b.status}` as MessageKey)}
+                        </Badge>
+                        <span className="text-xs text-slate-400">{t(`calendar.source.${b.source}` as MessageKey)}</span>
+                        {b.status === "confirmed" && (
+                          <span className="flex gap-1">
+                            <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setStatus(b, "completed")}>{t("calendar.markCompleted")}</Button>
+                            <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setStatus(b, "no_show")}>{t("calendar.markNoShow")}</Button>
+                            <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={() => setStatus(b, "cancelled")}>{t("calendar.cancel")}</Button>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            )}
+          </Card>
+        </div>
+        <div className="space-y-4 lg:col-span-2">
+          <Card className="space-y-2 p-5">
+            <h2 className="font-semibold">{t("calendar.publicLink")}</h2>
+            <p className="text-xs text-slate-500">{t("calendar.publicLinkHint")}</p>
+            <div className="flex gap-2">
+              <code dir="ltr" className="flex-1 truncate rounded-lg bg-slate-100 px-2 py-1.5 text-xs">{link}</code>
+              <Button variant="secondary" className="px-2" onClick={() => navigator.clipboard.writeText(link)} aria-label={t("common.copied")}><Copy className="size-4" /></Button>
+            </div>
+          </Card>
+          <SettingsCard settings={data.settings} onSaved={load} servicesCount={data.services.length} />
+        </div>
+      </div>
+      {newOpen && <NewBooking services={data.services} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
+    </div>
+  );
+}
+
+function SettingsCard({ settings, onSaved, servicesCount }: { settings: BookingSettings; onSaved: () => void; servicesCount: number }) {
+  const { t } = useI18n();
+  const [s, setS] = useState(settings);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const num = (k: keyof BookingSettings, label: MessageKey) => (
+    <div>
+      <Label>{t(label)}</Label>
+      <Input type="number" dir="ltr" value={String(s[k])} onChange={(e) => setS({ ...s, [k]: Number(e.target.value) })} />
+    </div>
+  );
+  const setRange = (day: number, i: number, key: "start" | "end", v: string) =>
+    setS({ ...s, weekly: s.weekly.map((ranges, d) => (d === day ? ranges.map((r, j) => (j === i ? { ...r, [key]: v } : r)) : ranges)) });
+  return (
+    <Card className="space-y-4 p-5">
+      <h2 className="font-semibold">{t("calendar.settings")}</h2>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" className="mt-1 size-4 accent-brand-600" checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} />
+        <span><span className="font-medium">{t("calendar.enabled")}</span><span className="block text-xs text-slate-500">{t("calendar.enabledHint")}</span></span>
+      </label>
+      <div>
+        <Label>{t("calendar.weekly")}</Label>
+        <div className="space-y-1.5">
+          {s.weekly.map((ranges, day) => (
+            <div key={day} className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="w-16 shrink-0">{t(`calendar.day.${day}` as MessageKey)}</span>
+              {ranges.length === 0 && <span className="text-slate-400">{t("calendar.closed")}</span>}
+              {ranges.map((r, i) => (
+                <span key={i} className="flex items-center gap-1" dir="ltr">
+                  <input type="time" value={r.start} onChange={(e) => setRange(day, i, "start", e.target.value)} className="rounded border border-slate-200 px-1 py-0.5" />
+                  –
+                  <input type="time" value={r.end} onChange={(e) => setRange(day, i, "end", e.target.value)} className="rounded border border-slate-200 px-1 py-0.5" />
+                  <button aria-label={t("profile.remove")} className="text-slate-400 hover:text-red-600" onClick={() => setS({ ...s, weekly: s.weekly.map((x, d) => (d === day ? x.filter((_, j) => j !== i) : x)) })}><Trash2 className="size-3.5" /></button>
+                </span>
+              ))}
+              {ranges.length < 3 && (
+                <button className="text-xs text-brand-600" onClick={() => setS({ ...s, weekly: s.weekly.map((x, d) => (d === day ? [...x, { start: "09:00", end: "17:00" }] : x)) })}>
+                  + {t("calendar.addRange")}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {num("slotMinutes", "calendar.slotMinutes")}
+        {num("stepMinutes", "calendar.stepMinutes")}
+        {num("bufferMinutes", "calendar.bufferMinutes")}
+        {num("minNoticeHours", "calendar.minNoticeHours")}
+        {num("maxDaysAhead", "calendar.maxDaysAhead")}
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" className="size-4 accent-brand-600" checked={s.reminders} onChange={(e) => setS({ ...s, reminders: e.target.checked })} />
+        {t("calendar.reminders")}
+      </label>
+      <p className="text-xs text-slate-500">{t("calendar.servicesHint")} ({servicesCount})</p>
+      <ErrorText error={error} />
+      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+      <Button
+        onClick={async () => {
+          setError(null);
+          try {
+            await api("/api/calendar/settings", { method: "PUT", body: s });
+            setMsg(t("calendar.saved"));
+            onSaved();
+          } catch (e) {
+            setError((e as Error).message);
+          }
+        }}
+      >
+        {t("calendar.save")}
+      </Button>
+    </Card>
+  );
+}
+
+function NewBooking({ services, onClose, onDone }: { services: Data["services"]; onClose: () => void; onDone: () => void }) {
+  const { t } = useI18n();
+  const today = new Date().toISOString().slice(0, 10);
+  const [f, setF] = useState({ service: services[0]?.name ?? "", date: today, time: "10:00", customer_name: "", phone: "", email: "", notes: "" });
+  const [error, setError] = useState<string | null>(null);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  return (
+    <Modal open onClose={onClose} title={t("calendar.new")}>
+      <form
+        className="space-y-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setError(null);
+          try {
+            await api("/api/calendar/bookings", { body: f });
+            onDone();
+          } catch (err) {
+            setError((err as Error).message);
+          }
+        }}
+      >
+        {services.length > 0 && (
+          <div><Label>{t("calendar.form.service")}</Label><Select value={f.service} onChange={set("service")}>{services.map((s) => <option key={s.name}>{s.name}</option>)}</Select></div>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>{t("calendar.form.date")}</Label><Input type="date" value={f.date} onChange={set("date")} required /></div>
+          <div><Label>{t("calendar.form.time")}</Label><Input type="time" value={f.time} onChange={set("time")} required /></div>
+        </div>
+        <div><Label>{t("calendar.form.name")}</Label><Input value={f.customer_name} onChange={set("customer_name")} required /></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>{t("calendar.form.phone")}</Label><Input dir="ltr" type="tel" value={f.phone} onChange={set("phone")} /></div>
+          <div><Label>{t("calendar.form.email")}</Label><Input dir="ltr" type="email" value={f.email} onChange={set("email")} /></div>
+        </div>
+        <div><Label>{t("calendar.form.notes")}</Label><Textarea rows={2} value={f.notes} onChange={set("notes")} /></div>
+        <ErrorText error={error} />
+        <Button type="submit">{t("common.save")}</Button>
+      </form>
+    </Modal>
+  );
+}

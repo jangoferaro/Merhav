@@ -182,6 +182,10 @@ export async function runAgentTurn(opts: {
   const specialists = opts.agent.role === "manager" && depth === 0 ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }));
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
+  if (opts.agent.tools.includes("booking")) {
+    const { bookingTools } = await import("./booking");
+    tools.push(...bookingTools(opts.agent.workspace_id, opts.conversationId));
+  }
   if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
     const { handoffTool } = await import("./handoff");
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));

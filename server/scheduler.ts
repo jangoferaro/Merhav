@@ -1,6 +1,7 @@
 import { db, now, logActivity } from "./db";
 import { appendMessages, findOrCreateConversation, getAgent, runAgentTurn } from "./modules/agents";
 import { friendlyError } from "./llm";
+import { prepareReminders } from "./modules/booking";
 import { workspaceLocale, wsText } from "./locale";
 
 type RoutineRow = { id: string; workspace_id: string; agent_id: string; name: string; prompt: string; every_minutes: number };
@@ -30,6 +31,7 @@ export function startScheduler() {
     if (running) return;
     running = true;
     try {
+      prepareReminders();
       const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
       for (const { id } of due) await runRoutine(id);
     } finally {

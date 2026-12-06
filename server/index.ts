@@ -10,6 +10,7 @@ import { team } from "./routes/team";
 import { results } from "./routes/results";
 import { inbox } from "./routes/inbox";
 import { profile } from "./routes/profile";
+import { calendar } from "./routes/calendar";
 import { setupClient } from "./vite";
 import { startScheduler } from "./scheduler";
 
@@ -24,6 +25,7 @@ export function createApp() {
   app.use("/api", results);
   app.use("/api", inbox);
   app.use("/api", profile);
+  app.use("/api", calendar);
   app.use("/api/brain", brain);
   app.use("/api", apps);
   app.use("/api", agents);

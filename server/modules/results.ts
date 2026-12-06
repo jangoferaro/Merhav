@@ -63,6 +63,12 @@ function periodStats(workspaceId: string, locale: Locale, p: Period) {
   const prepared = outbox.reduce((s, o) => s + o.n, 0);
   const sent = outbox.find((o) => o.status === "sent")?.n ?? 0;
 
+  const bookings = (
+    db()
+      .prepare("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND source IN ('agent','public') AND created_at >= ? AND created_at < ?")
+      .get(workspaceId, p.from, p.to) as { n: number }
+  ).n;
+
   const byChannel = Object.fromEntries(CUSTOMER_CHANNELS.map((ch) => [ch, convs.filter((c) => c.channel === ch).length]));
   const inquiries = convs.length + forms.length;
   const afterHours = convs.filter((c) => isAfterHours(c.created_at, locale)).length + forms.filter((r) => isAfterHours(r.created_at, locale)).length;
@@ -73,6 +79,7 @@ function periodStats(workspaceId: string, locale: Locale, p: Period) {
     formSubmissions: forms.length,
     afterHours,
     recordsCreatedAutomatically: auto.length,
+    bookings,
     value,
     messagesPrepared: prepared,
     messagesSent: sent,

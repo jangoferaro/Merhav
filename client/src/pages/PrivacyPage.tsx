@@ -7,7 +7,7 @@ import { useI18n } from "../lib/i18n";
 type Notice = { locale: string; business: string; title: string; subtitle: string; sections: { title: string; body: string }[]; note: string };
 
 /** Privacy notice of the business behind a public form (/privacy/a/:slug) or chat widget (/privacy/w/:token). */
-export default function PrivacyPage({ kind, id }: { kind: "app" | "agent"; id: string }) {
+export default function PrivacyPage({ kind, id }: { kind: "app" | "agent" | "booking"; id: string }) {
   const { t, brand, setLocale } = useI18n();
   const [n, setN] = useState<Notice | null>(null);
   const [missing, setMissing] = useState(false);

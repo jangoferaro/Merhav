@@ -14,6 +14,7 @@ export const TOOL_CATALOG = [
   { key: "write_data", label: "Create and update records", description: "adds and updates leads, bookings, tasks, etc." },
   { key: "messaging", label: "Messages", description: "prepares e-mails / WhatsApp messages to customers (outbox, owner approves)" },
   { key: "web_search", label: "Web search", description: "looks up current information on the web" },
+  { key: "booking", label: "Bookings", description: "checks free times, books and cancels appointments in the calendar" },
 ] as const;
 export type { ToolKey } from "../../shared/tools";
 // The catalogue and the shared key list must stay identical.
