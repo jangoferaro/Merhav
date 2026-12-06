@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { BedDouble, Briefcase, LayoutTemplate, Sparkles, Wheat, Wrench, CheckCircle2, type LucideIcon } from "lucide-react";
+import { BedDouble, Briefcase, LayoutTemplate, Sparkles, Wheat, Wrench, GraduationCap, Dumbbell, CheckCircle2, type LucideIcon } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -9,7 +9,7 @@ import { Button, Card, ErrorText, Modal } from "./ui";
 type TemplateItem = { key: string; name: string; description: string; icon: string; apps: string[]; agents: string[]; docs: number };
 type Installed = { placeholders: string[] };
 
-const ICONS: Record<string, LucideIcon> = { "bed-double": BedDouble, wheat: Wheat, sparkles: Sparkles, briefcase: Briefcase, wrench: Wrench };
+const ICONS: Record<string, LucideIcon> = { "bed-double": BedDouble, wheat: Wheat, sparkles: Sparkles, briefcase: Briefcase, wrench: Wrench, "graduation-cap": GraduationCap, dumbbell: Dumbbell };
 
 /**
  * Ready starts for the workspace's language (GET /api/templates). Owners only: for anyone else
