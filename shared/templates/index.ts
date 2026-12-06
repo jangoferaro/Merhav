@@ -5,6 +5,7 @@ import { heTrades } from "./he-trades";
 import { heFreelancer } from "./he-freelancer";
 import { heLessons } from "./he-lessons";
 import { heFitness } from "./he-fitness";
+import { heBnb, heFarmstay } from "./he-hospitality";
 import { itAgriturismo, itBnb } from "./it-hospitality";
 import { itLessons } from "./it-lessons";
 import { itFitness } from "./it-fitness";
@@ -16,7 +17,7 @@ export type { Template, TemplateAgent, TemplateDoc, TemplateRoutine } from "./ty
 
 /** Every template. Market sessions add theirs here (one file per template). */
 export const TEMPLATES: Template[] = [
-  heBeauty, heTrades, heFreelancer, heLessons, heFitness,
+  heBeauty, heTrades, heFreelancer, heLessons, heFitness, heBnb, heFarmstay,
   itBnb, itAgriturismo, itLessons, itFitness, itBeauty, itTrades, itProfessional,
 ];
 

@@ -12,7 +12,7 @@ export const heFreelancer: Template = {
   apps: [
     {
       name: "לקוחות ופרויקטים",
-      description: "מליד ראשון ועד חשבונית ששולמה",
+      description: "מליד ראשון ועד תשלום שהתקבל",
       color: "#0891b2",
       publicIntro: "רוצים לשמוע עוד? השאירו פרטים ואחזור אליכם לשיחת היכרות.",
       entities: [
@@ -20,13 +20,12 @@ export const heFreelancer: Template = {
           key: "leads", name: "לידים", singular: "ליד", icon: "users", boardField: "stage", publicForm: true,
           fields: [
             f("full_name", "שם", "text", { required: true, list: true }),
-            f("phone", "טלפון", "phone", { list: true }),
-            f("email", "מייל", "email", { required: true }),
-            f("company", "חברה / עסק", "text", { list: true }),
+            f("phone", "טלפון", "phone", { required: true, list: true }),
+            f("email", "מייל", "email", { list: true }),
+            f("company", "חברה / עסק", "text"),
             f("need", "במה אפשר לעזור?", "longtext", { required: true }),
-            f("budget", "תקציב משוער", "currency"),
+            f("budget", "תקציב משוער", "text"),
             f("stage", "שלב", "select", { options: ["חדש", "שיחת היכרות", "הצעה נשלחה", "נסגר", "לא נסגר"], list: true }),
-            f("next_followup", "מעקב הבא", "date", { list: true }),
           ],
         },
         {
@@ -34,19 +33,20 @@ export const heFreelancer: Template = {
           fields: [
             f("name", "פרויקט", "text", { required: true, list: true }),
             f("client", "לקוח", "text", { required: true, list: true }),
-            f("deadline", "דדליין", "date", { list: true }),
-            f("price", "מחיר", "currency", { list: true }),
-            f("status", "סטטוס", "select", { options: ["לא התחיל", "בעבודה", "ממתין ללקוח", "הסתיים"], list: true }),
+            f("due_date", "דדליין", "date", { list: true }),
+            f("amount", "מחיר", "currency", { list: true }),
+            f("status", "סטטוס", "select", { options: ["לא התחיל", "בעבודה", "בבדיקה", "נמסר"], list: true }),
+            f("notes", "הערות", "longtext"),
           ],
         },
         {
-          key: "invoices", name: "גבייה", singular: "חשבון", icon: "receipt", boardField: "status", publicForm: false,
+          key: "payments", name: "גבייה", singular: "תשלום", icon: "receipt", boardField: "status", publicForm: false,
           fields: [
             f("client", "לקוח", "text", { required: true, list: true }),
+            f("project", "פרויקט", "text", { list: true }),
             f("amount", "סכום", "currency", { required: true, list: true }),
-            f("issued_on", "תאריך הפקה", "date", { list: true }),
-            f("due_on", "לתשלום עד", "date", { list: true }),
-            f("status", "סטטוס", "select", { options: ["לא שולם", "שולם חלקית", "שולם"], list: true }),
+            f("due_date", "לתשלום עד", "date", { list: true }),
+            f("status", "סטטוס", "select", { options: ["להפיק חשבונית", "חשבונית נשלחה", "שולם", "באיחור"], list: true }),
           ],
         },
       ],
@@ -69,9 +69,9 @@ export const heFreelancer: Template = {
       name: "מעקב וגבייה",
       description: "מזכיר על לידים שצריך לחזור אליהם וחשבונות שלא שולמו",
       instructions:
-        "פעם בשבוע: מצאו לידים שתאריך 'מעקב הבא' שלהם עבר ועדיין לא נסגרו, והכינו לכל אחד הודעת מעקב קצרה ואישית. מצאו חשבונות 'לא שולם' שעבר מועד התשלום שלהם והכינו תזכורת תשלום מנומסת. סכמו לבעל העסק מה הוכן.",
+        "פעם בשבוע: מצאו לידים בשלב 'הצעה נשלחה' שלא התקדמו כבר שבוע, והכינו לכל אחד הודעת מעקב קצרה ואישית. מצאו תשלומים בסטטוס 'חשבונית נשלחה' שעבר מועד התשלום שלהם או 'באיחור', והכינו תזכורת תשלום מנומסת. סכמו לבעל העסק מה הוכן.",
       rules: "טון מנומס ולא לוחץ.\nתזכורת תשלום אחת בשבוע לכל חשבון לכל היותר.",
-      tools: ["read_data", "write_data", "messaging"],
+      tools: ["knowledge", "read_data", "write_data", "messaging"],
       greeting: "",
     },
   ],
@@ -80,6 +80,6 @@ export const heFreelancer: Template = {
     { title: "מחירים ותנאים", body: "[מחירים]\nתנאי תשלום: [תנאי_תשלום]\nמה כלול ומה לא: [כלול]" },
     { title: "שאלות נפוצות", body: "כמה זמן לוקח פרויקט? [משך]\nעובדים גם מרחוק? [מרחוק]\nאיך מתחילים? שיחת היכרות קצרה ללא עלות." },
   ],
-  routines: [{ name: "מעקב לידים וגבייה שבועי", agent: "מעקב וגבייה", every_minutes: WEEK, prompt: "הכן הודעות מעקב ללידים שהגיע מועד המעקב שלהם ותזכורות לחשבונות שלא שולמו בזמן, וסכם." }],
+  routines: [{ name: "מעקב לידים וגבייה שבועי", agent: "מעקב וגבייה", every_minutes: WEEK, prompt: "הכן הודעות מעקב ללידים שהצעה נשלחה אליהם ולא התקדמו, ותזכורות לתשלומים שעבר מועדם, וסכם." }],
   placeholders: ["שם_העסק", "מה_אני_עושה", "קהל_יעד", "שעות_פעילות", "רשימת_שירותים", "מחירים", "תנאי_תשלום"],
 };

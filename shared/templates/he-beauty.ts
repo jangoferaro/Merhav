@@ -18,11 +18,11 @@ export const heBeauty: Template = {
       publicIntro: "רוצים לקבוע תור? השאירו פרטים ונחזור אליכם עוד היום.",
       entities: [
         {
-          key: "leads", name: "פניות", singular: "פנייה", icon: "inbox", boardField: "status", publicForm: true,
+          key: "requests", name: "פניות", singular: "פנייה", icon: "inbox", boardField: "status", publicForm: true,
           fields: [
             f("full_name", "שם מלא", "text", { required: true, list: true }),
             f("phone", "טלפון", "phone", { required: true, list: true }),
-            f("treatment", "טיפול מבוקש", "text", { list: true }),
+            f("service", "טיפול מבוקש", "text", { list: true }),
             f("preferred_time", "מועד מועדף", "text"),
             f("source", "איך הגעת אלינו", "select", { options: ["אינסטגרם", "פייסבוק", "גוגל", "המלצה", "אחר"], list: true }),
             f("status", "סטטוס", "select", { options: ["חדש", "נוצר קשר", "נקבע תור", "לא רלוונטי"], list: true }),
@@ -46,7 +46,7 @@ export const heBeauty: Template = {
           fields: [
             f("client_name", "לקוח", "text", { required: true, list: true }),
             f("phone", "טלפון", "phone", { list: true }),
-            f("treatment", "טיפול", "text", { required: true, list: true }),
+            f("service", "טיפול", "text", { required: true, list: true }),
             f("starts_at", "מועד", "datetime", { required: true, list: true }),
             f("price", "מחיר", "currency", { list: true }),
             f("status", "סטטוס", "select", { options: ["נקבע", "אושר", "הגיע", "לא הגיע", "בוטל"], list: true }),

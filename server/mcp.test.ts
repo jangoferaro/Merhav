@@ -43,9 +43,9 @@ describe("MCP server", () => {
     const apps = await client.callTool({ name: "list_apps", arguments: {} });
     expect(JSON.stringify(apps.content)).toContain("ניהול לקוחות ותורים");
 
-    const created = await client.callTool({ name: "create_record", arguments: { app: "ניהול לקוחות ותורים", entity: "leads", data: { full_name: "רונית", phone: "052-1112233" } } });
+    const created = await client.callTool({ name: "create_record", arguments: { app: "ניהול לקוחות ותורים", entity: "requests", data: { full_name: "רונית", phone: "052-1112233" } } });
     expect(created.isError).toBeFalsy();
-    const q = await client.callTool({ name: "query_records", arguments: { app: "ניהול לקוחות ותורים", entity: "leads", search: "רונית" } });
+    const q = await client.callTool({ name: "query_records", arguments: { app: "ניהול לקוחות ותורים", entity: "requests", search: "רונית" } });
     expect(JSON.stringify(q.content)).toContain("+972521112233");
 
     const bad = await client.callTool({ name: "create_record", arguments: { app: "nope", entity: "x", data: {} } });
