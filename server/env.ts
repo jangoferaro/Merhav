@@ -1,5 +1,6 @@
 import "dotenv/config";
 import path from "node:path";
+import { isLocale, type Locale } from "../shared/locale";
 
 export const ENV = {
   port: Number(process.env.PORT || 3000),
@@ -17,6 +18,12 @@ export const ENV = {
   /** Public base URL, used in embed snippets and webhooks. */
   publicUrl: (process.env.PUBLIC_URL || "").replace(/\/$/, ""),
   allowSignup: process.env.ALLOW_SIGNUP !== "false",
+  /**
+   * Single-market instance (e.g. MARKET=it for AIUTO.it on its own server and domain): every
+   * workspace, page and e-mail uses this locale and the language pickers are hidden.
+   * Empty = multi-market, the language is chosen per workspace.
+   */
+  market: (isLocale(process.env.MARKET) ? process.env.MARKET : null) as Locale | null,
   /** Transactional e-mail through Resend (resend.com). Without it, links are logged and shown to admins. */
   resendApiKey: process.env.RESEND_API_KEY || "",
   mailFrom: process.env.MAIL_FROM || "",

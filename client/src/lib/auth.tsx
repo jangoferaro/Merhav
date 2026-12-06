@@ -5,6 +5,8 @@ export type Me = {
   user: { id: string; email: string; name: string; isAdmin: boolean } | null;
   workspace?: { id: string; name: string; business_description: string; plan: string; locale?: string };
   publicUrl?: string;
+  /** Set on a single-market instance (e.g. "it" on AIUTO.it): the whole site uses this language. */
+  market?: string | null;
 };
 
 const Ctx = createContext<{ me: Me | null; refresh: () => Promise<void> }>({ me: null, refresh: async () => {} });

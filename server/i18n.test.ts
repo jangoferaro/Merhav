@@ -14,6 +14,8 @@ import { brandFor } from "../shared/brand";
 import { normalizeSpec, parseAmount, validateRecord } from "../shared/appSpec";
 import { buildSystemPrompt, saveAgent } from "./modules/agents";
 import { createApp } from "./index";
+import { ENV } from "./env";
+import { applyMarketToHtml } from "../shared/marketHtml";
 
 setDb(openDb(":memory:"));
 
@@ -165,5 +167,30 @@ describe("workspace locale over HTTP", () => {
     cookie = "";
     await call("/api/auth/register", { body: { name: "דנה", email: "d@test.co.il", password: "password1", workspaceName: "סטודיו" } });
     expect((await call("/api/me")).json.workspace.locale).toBe("he");
+  });
+
+  it("a single-market instance (MARKET=it) makes every workspace Italian", async () => {
+    ENV.market = "it";
+    try {
+      cookie = "";
+      expect((await call("/api/me")).json.market).toBe("it");
+      await call("/api/auth/register", { body: { name: "Luca", email: "l@aiuto.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "he" } });
+      const me = await call("/api/me");
+      expect(me.json).toMatchObject({ market: "it", workspace: { locale: "it" } });
+      await call("/api/workspace", { method: "PATCH", body: { name: "B&B Il Glicine", business_description: "", locale: "he" } });
+      expect((await call("/api/me")).json.workspace.locale).toBe("it");
+    } finally {
+      ENV.market = null;
+    }
+  });
+});
+
+describe("market html", () => {
+  const html = '<!doctype html>\n<html lang="he" dir="rtl">\n<head><title>מבנה</title></head></html>';
+  it("rewrites language, direction and title for a market, and leaves it alone otherwise", () => {
+    const it = applyMarketToHtml(html, "it");
+    expect(it).toContain('<html lang="it" dir="ltr" data-market="it">');
+    expect(it).toContain("<title>AIUTO.it</title>");
+    expect(applyMarketToHtml(html, null)).toBe(html);
   });
 });

@@ -36,7 +36,7 @@ core.post(
     const input = RegisterInput.parse(req.body);
     const exists = db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim());
     if (exists) return res.status(409).json({ error: "המייל הזה כבר רשום" });
-    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, input.locale);
+    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, ENV.market ?? input.locale);
     startSession(res, userId, workspaceId);
     res.json({ ok: true });
   })
@@ -66,9 +66,9 @@ core.get(
   "/me",
   h((req, res) => {
     const auth = resolveAuth(req);
-    if (!auth) return res.json({ user: null });
+    if (!auth) return res.json({ user: null, market: ENV.market });
     const workspace = db().prepare("SELECT id, name, business_description, plan, locale FROM workspaces WHERE id = ?").get(auth.workspaceId);
-    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl });
+    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });
   })
 );
 
@@ -81,7 +81,7 @@ core.patch(
       .parse(req.body);
     db()
       .prepare("UPDATE workspaces SET name = ?, business_description = ?, locale = coalesce(?, locale) WHERE id = ?")
-      .run(input.name, input.business_description, input.locale ?? null, ws(req));
+      .run(input.name, input.business_description, ENV.market ?? input.locale ?? null, ws(req));
     res.json({ ok: true });
   })
 );

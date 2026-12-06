@@ -33,7 +33,7 @@ Each session updates its own line when it starts or finishes a piece of work.
 | Session | Working on | Status |
 |---|---|---|
 | Lead | Done: password reset, team invites, workspace switcher, deploy files, merged i18n. Next: real API run (blocked on key), deploy (blocked on user OK), then WhatsApp sending, follow-ups, bookings, reviews | in progress |
-| Italy | A (i18n + validation) merged. B market research done (`docs/italy-market.md`, recommends B&B/agriturismo first). Next: C Italy market settings (AI disclosure, privacy/consent text, +39, €) | A, B done; C next |
+| Italy | A, B done. Italy = separate deployment (own domain/server/DB) via `MARKET=it`. Next: server strings to keys (now needed: the Italian instance must be Italian end to end), then C market settings | in progress |
 
 ## Proposals
 (Write proposed core changes here: what, why, which files.)
@@ -48,6 +48,12 @@ Each session updates its own line when it starts or finishes a piece of work.
   language and the market brand name.
 - Public app / widget JSON carry `locale`; the widget, WhatsApp fallback and public-form errors that customers
   see follow the workspace language (`server/locale.ts` `wsText()`).
+
+### Italy: single-market deployments (user decision, 6 Dec)
+AIUTO.it runs as its own deployment from this same codebase: `MARKET=it` env (server/env.ts). Additive: register and
+PATCH /workspace force the market locale, `/me` returns `market`, index.html is served with lang/dir/title/data-market
+of the market (shared/marketHtml.ts, used by server/vite.ts in dev and prod), the client hides language pickers.
+Empty MARKET = today's behaviour. This makes the remaining Hebrew server strings visible to Italian owners.
 
 ### Italy: still Hebrew on the server (for the lead to decide)
 Owner-facing only, not translated yet: error messages in `server/routes/*.ts` ("לא נמצא", login/register errors,

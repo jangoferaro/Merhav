@@ -13,7 +13,7 @@ export default function Settings() {
   const { me, refresh } = useAuth();
   const [name, setName] = useState(me?.workspace?.name ?? "");
   const [desc, setDesc] = useState(me?.workspace?.business_description ?? "");
-  const { t } = useI18n();
+  const { t, locked } = useI18n();
   const [locale, setLocale] = useState<Locale>(asLocale(me?.workspace?.locale));
   const [saved, setSaved] = useState(false);
   const [keys, setKeys] = useState<ApiKey[]>([]);
@@ -36,12 +36,12 @@ export default function Settings() {
           <Label hint={t("settings.descriptionHint")}>{t("settings.description")}</Label>
           <Textarea rows={6} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={t("settings.descriptionPlaceholder")} />
         </div>
-        <div>
+        {!locked && <div>
           <Label hint={t("settings.languageHint")}>{t("settings.language")}</Label>
           <Select className="max-w-xs" value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
             {LOCALE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
-        </div>
+        </div>}
         <ErrorText error={error} />
         <div className="flex items-center gap-3">
           <Button

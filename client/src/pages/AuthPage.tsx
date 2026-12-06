@@ -10,7 +10,7 @@ import type { Locale } from "@shared/locale";
 
 export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   const { refresh } = useAuth();
-  const { t, locale, setLocale } = useI18n();
+  const { t, locale, setLocale, locked } = useI18n();
   const [form, setForm] = useState({ name: "", email: "", password: "", workspaceName: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,12 +48,12 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
               <>
                 <div><Label>{t("auth.yourName")}</Label><Input value={form.name} onChange={set("name")} required /></div>
                 <div><Label>{t("auth.businessName")}</Label><Input value={form.workspaceName} onChange={set("workspaceName")} required /></div>
-                <div>
+                {!locked && <div>
                   <Label hint={t("auth.workspaceLanguageHint")}>{t("auth.workspaceLanguage")}</Label>
                   <Select value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
                     {LOCALE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </Select>
-                </div>
+                </div>}
               </>
             )}
             <div><Label>{t("auth.email")}</Label><Input type="email" dir="ltr" value={form.email} onChange={set("email")} required /></div>
