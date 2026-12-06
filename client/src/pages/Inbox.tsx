@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Globe, Headset, Mail, MessageCircle, ArrowUp } from "lucide-react";
+import { Globe, Headset, Mail, MessageCircle, ArrowUp, Phone } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -19,7 +19,7 @@ type Detail = {
   thread: { from: "customer" | "ai" | "team"; text: string; at: number }[];
 };
 
-const CHANNEL_ICON: Record<string, typeof Globe> = { widget: Globe, whatsapp: MessageCircle, email: Mail };
+const CHANNEL_ICON: Record<string, typeof Globe> = { widget: Globe, whatsapp: MessageCircle, email: Mail, phone: Phone };
 
 export default function Inbox({ id }: { id?: string }) {
   const { t, date } = useI18n();

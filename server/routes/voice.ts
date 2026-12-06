@@ -1,0 +1,172 @@
+import express, { Router, type Request } from "express";
+import { db } from "../db";
+import { ENV } from "../env";
+import { validTwilioRequest } from "../channels";
+import { appendMessages, findOrCreateConversation, getAgentByToken, loadHistory, runAgentTurn } from "../modules/agents";
+import { conversationMode } from "../modules/handoff";
+import { ownerPhones } from "../modules/ownerline";
+import { workspaceLocale, wsText } from "../locale";
+import { workspacePlan } from "../plans";
+import { friendlyError } from "../llm";
+import type { Locale } from "../../shared/locale";
+import { h, serial } from "./util";
+
+/**
+ * The phone receptionist (Twilio Voice). Point a Twilio number's "A call comes in" webhook to
+ * POST {PUBLIC_URL}/hooks/voice/<agent public token>. The caller hears who they are talking to
+ * (an AI assistant, calls are transcribed), speaks, and the front-desk agent answers aloud with the
+ * same tools as in chat (prices, free times, bookings). When the agent hands off to a person, the
+ * call is put through to the owner's number.
+ *
+ * Twilio waits 15 seconds for an answer, so each turn runs in the background: Twilio is redirected
+ * to /wait, which holds up to ~9 seconds for the answer and otherwise asks again.
+ */
+export const voice = Router();
+
+const SPEECH_LANG: Record<Locale, string> = { he: "he-IL", it: "it-IT" } as Record<Locale, string>;
+const SAY_VOICE: Record<Locale, string> = { he: "Google.he-IL-Wavenet-A", it: "Google.it-IT-Wavenet-A" } as Record<Locale, string>;
+const MAX_WAITS = 6;
+
+type Turn = { text: string; transfer: boolean; done: boolean };
+const pending = new Map<string, Promise<Turn>>();
+
+const esc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
+const origin = (req: Request) => ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`;
+const twiml = (inner: string) => `<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`;
+
+/** The business's own voice (OpenAI) when available, else Twilio's built-in voice. */
+async function speech(ws: string, text: string, base: string) {
+  const locale = workspaceLocale(ws);
+  try {
+    const { ttsReady, speak, saveClip } = await import("../modules/tts");
+    if (ttsReady()) {
+      const id = saveClip(ws, await Promise.race([speak(text, locale), new Promise<never>((_, no) => setTimeout(() => no(new Error("tts timeout")), 8000))]));
+      return `<Play>${esc(`${base}/api/public/voice/${id}.mp3`)}</Play>`;
+    }
+  } catch (e) {
+    console.warn("phone tts:", (e as Error).message);
+  }
+  const { speakable } = await import("../modules/tts");
+  return `<Say language="${SPEECH_LANG[locale] ?? "he-IL"}" voice="${SAY_VOICE[locale] ?? SAY_VOICE.he}">${esc(speakable(text))}</Say>`;
+}
+
+function gather(ws: string, path: string, inner = "") {
+  const lang = SPEECH_LANG[workspaceLocale(ws)] ?? "he-IL";
+  return `<Gather input="speech" language="${lang}" speechTimeout="auto" action="${esc(path)}" method="POST">${inner}</Gather>`;
+}
+
+function checked(req: Request) {
+  const agent = getAgentByToken(req.params.token);
+  if (!agent) return null;
+  const url = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
+  if (!validTwilioRequest(url, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return null;
+  return agent;
+}
+
+const form = express.urlencoded({ extended: false });
+
+// A call comes in.
+voice.post(
+  "/hooks/voice/:token",
+  form,
+  h(async (req, res) => {
+    const agent = checked(req);
+    if (!agent) return res.status(403).end();
+    const ws = agent.workspace_id;
+    const base = origin(req);
+    const path = `/hooks/voice/${req.params.token}`;
+    if (!workspacePlan(ws).limits.whatsapp) {
+      return res.type("text/xml").send(twiml(`${await speech(ws, wsText(ws, "phone.unavailable"), base)}<Hangup/>`));
+    }
+    const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string };
+    const hello = [wsText(ws, "phone.disclosure", { business: w.name }), agent.greeting || wsText(ws, "phone.howCanIHelp")].join(" ");
+    res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, await speech(ws, hello, base))}<Redirect method="POST">${esc(`${path}/silence`)}</Redirect>`));
+  })
+);
+
+// The caller said something: start the answer and send Twilio to wait for it.
+voice.post(
+  "/hooks/voice/:token/turn",
+  form,
+  h(async (req, res) => {
+    const agent = checked(req);
+    if (!agent) return res.status(403).end();
+    const ws = agent.workspace_id;
+    const path = `/hooks/voice/${req.params.token}`;
+    const said = String(req.body.SpeechResult ?? "").trim();
+    const call = String(req.body.CallSid ?? "");
+    const caller = String(req.body.From ?? "");
+    if (!said || !call) return res.type("text/xml").send(twiml(`<Redirect method="POST">${esc(`${path}/silence?again=1`)}</Redirect>`));
+    const base = origin(req);
+    const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call, said);
+    pending.set(
+      call,
+      serial(convId, async () => {
+        try {
+          if (conversationMode(convId) !== "ai") return { text: wsText(ws, "phone.transferring"), transfer: true, done: false };
+          const r = await runAgentTurn({ agent, channel: "phone", history: loadHistory(convId), userText: said, conversationId: convId, customerContact: caller });
+          appendMessages(convId, r.appended);
+          const transfer = conversationMode(convId) !== "ai";
+          return { text: r.text, transfer, done: false };
+        } catch (e) {
+          console.error("phone turn:", friendlyError(e));
+          return { text: wsText(ws, "phone.problem"), transfer: true, done: false };
+        }
+      }).then(async (t) => ({ ...t, text: await speech(ws, t.text, base), done: true }))
+    );
+    res.type("text/xml").send(twiml(`<Redirect method="POST">${esc(`${path}/wait?n=0`)}</Redirect>`));
+  })
+);
+
+// Holding for the answer.
+voice.post(
+  "/hooks/voice/:token/wait",
+  form,
+  h(async (req, res) => {
+    const agent = checked(req);
+    if (!agent) return res.status(403).end();
+    const ws = agent.workspace_id;
+    const path = `/hooks/voice/${req.params.token}`;
+    const call = String(req.body.CallSid ?? "");
+    const n = Number(req.query.n ?? 0);
+    const job = pending.get(call);
+    const base = origin(req);
+    if (!job) return res.type("text/xml").send(twiml(gather(ws, `${path}/turn`)));
+    const turn = await Promise.race([job, new Promise<null>((r) => setTimeout(() => r(null), 9000))]);
+    if (!turn) {
+      if (n >= MAX_WAITS) {
+        pending.delete(call);
+        return res.type("text/xml").send(twiml(`${await speech(ws, wsText(ws, "phone.problem"), base)}${transfer(ws, req)}`));
+      }
+      // A short word so the caller knows we're still here, then keep waiting.
+      const filler = n === 0 ? await speech(ws, wsText(ws, "phone.moment"), base) : `<Pause length="1"/>`;
+      return res.type("text/xml").send(twiml(`${filler}<Redirect method="POST">${esc(`${path}/wait?n=${n + 1}`)}</Redirect>`));
+    }
+    pending.delete(call);
+    if (turn.transfer) return res.type("text/xml").send(twiml(`${turn.text}${transfer(ws, req)}`));
+    res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, turn.text)}<Redirect method="POST">${esc(`${path}/silence`)}</Redirect>`));
+  })
+);
+
+// Nothing heard: ask once more, then say goodbye.
+voice.post(
+  "/hooks/voice/:token/silence",
+  form,
+  h(async (req, res) => {
+    const agent = checked(req);
+    if (!agent) return res.status(403).end();
+    const ws = agent.workspace_id;
+    const path = `/hooks/voice/${req.params.token}`;
+    const base = origin(req);
+    if (req.query.again) return res.type("text/xml").send(twiml(`${await speech(ws, wsText(ws, "phone.goodbye"), base)}<Hangup/>`));
+    res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, await speech(ws, wsText(ws, "phone.stillThere"), base))}<Redirect method="POST">${esc(`${path}/silence?again=1`)}</Redirect>`));
+  })
+);
+
+/** Put the call through to the owner, or promise a call back when there is no number to ring. */
+function transfer(ws: string, req: Request) {
+  const owner = ownerPhones(ws)[0];
+  const to = String(req.body.To ?? "");
+  if (!owner) return `<Hangup/>`;
+  return `<Dial timeout="25"${to ? ` callerId="${esc(to)}"` : ""}>${esc(owner)}</Dial>`;
+}

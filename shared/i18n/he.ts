@@ -1002,6 +1002,18 @@ export const he = {
   "google.failed": "החיבור ל-Google לא הושלם. נסו שוב.",
   // Content studio
   "office.voice": "הקראת התשובות בקול",
+  // Content studio
+  "phone.disclosure": "שלום, הגעתם ל{business}. מדברת העוזרת הדיגיטלית של העסק, מבוססת AI. השיחה מתומללת כדי שנוכל לטפל בפנייה. בכל רגע אפשר לבקש לדבר עם אדם.",
+  "phone.howCanIHelp": "במה אפשר לעזור?",
+  "phone.moment": "רגע אחד, אני בודקת.",
+  "phone.transferring": "אני מעבירה אתכם עכשיו.",
+  "phone.problem": "סליחה, יש לי תקלה קטנה. אני מעבירה את השיחה, ואם לא יענו, יחזרו אליכם בהקדם.",
+  "phone.stillThere": "אתם עדיין איתי?",
+  "phone.goodbye": "תודה שהתקשרתם, יום טוב.",
+  "phone.unavailable": "שלום, המענה הטלפוני של העסק לא זמין כרגע. אפשר לשלוח הודעת וואטסאפ. תודה.",
+  // Content studio
+  "channel.phone": "טלפון",
+  "results.channel.phone": "טלפון",
 } as const;
 
 export type MessageKey = keyof typeof he;
