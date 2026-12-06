@@ -358,4 +358,10 @@ export const it: Record<MessageKey, string> = {
   "mail.resetBody": "Ciao {name},\n\nper reimpostare la password apri questo link (valido un'ora):\n{link}\n\nSe non hai richiesto la reimpostazione, ignora questo messaggio.",
   "mail.inviteSubject": "Sei stato invitato a unirti a {workspace} su {brand}",
   "mail.inviteBody": "{inviter} ti ha invitato a unirti al team di {workspace}.\n\nPer unirti (link valido una settimana):\n{link}",
+
+  // Record validation
+  "validate.required": "Il campo \"{label}\" è obbligatorio",
+  "validate.number": "\"{label}\" deve essere un numero",
+  "validate.option": "\"{label}\" deve essere uno tra: {options}",
+  "validate.email": "\"{label}\" non è un indirizzo email valido",
 };

@@ -359,6 +359,12 @@ export const he = {
   "mail.resetBody": "שלום {name},\n\nלאיפוס הסיסמה היכנסו לקישור (תקף לשעה):\n{link}\n\nאם לא ביקשתם איפוס, אפשר להתעלם מההודעה.",
   "mail.inviteSubject": "הוזמנת להצטרף ל{workspace} ב{brand}",
   "mail.inviteBody": "{inviter} הזמין/ה אותך להצטרף לצוות של {workspace}.\n\nלהצטרפות (תקף לשבוע):\n{link}",
+
+  // Record validation (shown in the app and on public forms)
+  "validate.required": "השדה \"{label}\" חובה",
+  "validate.number": "\"{label}\" חייב להיות מספר",
+  "validate.option": "\"{label}\" חייב להיות אחד מ: {options}",
+  "validate.email": "\"{label}\" אינו כתובת מייל תקינה",
 } as const;
 
 export type MessageKey = keyof typeof he;

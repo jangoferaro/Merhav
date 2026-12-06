@@ -11,6 +11,7 @@ import { it as itDict } from "../shared/i18n/it";
 import { fmtMoney, fmtNumber, translate } from "../shared/i18n";
 import { answerLanguageRule, asLocale, localeForHost } from "../shared/locale";
 import { brandFor } from "../shared/brand";
+import { normalizeSpec, parseAmount, validateRecord } from "../shared/appSpec";
 import { buildSystemPrompt, saveAgent } from "./modules/agents";
 import { createApp } from "./index";
 
@@ -54,6 +55,43 @@ describe("market formats", () => {
     expect(brandFor("he").name).toBe("מבנה");
     expect(asLocale("fr")).toBe("he");
     expect(answerLanguageRule("it")).toContain("Italian");
+  });
+});
+
+describe("record validation per locale", () => {
+  const entity = normalizeSpec({
+    name: "Prenotazioni",
+    description: "",
+    color: "#123456",
+    publicIntro: "",
+    entities: [
+      {
+        key: "bookings", name: "Prenotazioni", singular: "Prenotazione", icon: "", boardField: "", publicForm: true,
+        fields: [
+          { key: "name", label: "Nome", type: "text", required: true, options: [], showInList: true },
+          { key: "deposit", label: "Acconto", type: "currency", required: false, options: [], showInList: true },
+          { key: "terrace", label: "Terrazza", type: "boolean", required: false, options: [], showInList: true },
+        ],
+      },
+    ],
+  }).entities[0];
+
+  it("reads Italian amounts and 'sì'", () => {
+    expect(parseAmount("1.500,50 €", "it")).toBe(1500.5);
+    expect(parseAmount("1.500", "it")).toBe(1500);
+    expect(parseAmount("12.5", "it")).toBe(12.5);
+    expect(parseAmount("1,500 ₪", "he")).toBe(1500);
+    expect(Number.isNaN(parseAmount("", "it"))).toBe(true);
+    const v = validateRecord(entity, { name: "Marco", deposit: "€ 1.200,00", terrace: "Sì" }, { locale: "it" });
+    expect(v).toEqual({ ok: true, data: { name: "Marco", deposit: 1200, terrace: true } });
+  });
+
+  it("explains errors in the workspace language", () => {
+    const it = validateRecord(entity, { deposit: "molto" }, { locale: "it" });
+    expect(it.ok).toBe(false);
+    if (!it.ok) expect(it.errors).toEqual(['Il campo "Nome" è obbligatorio', '"Acconto" deve essere un numero']);
+    const he = validateRecord(entity, {});
+    if (!he.ok) expect(he.errors[0]).toBe('השדה "Nome" חובה');
   });
 });
 
