@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+import { Mail, MessageCircle, Send } from "lucide-react";
+import { api, fmtDate } from "../lib/api";
+import { Badge, Button, Card, Empty, PageHeader, Textarea } from "../components/ui";
+
+type Item = { id: number; channel: string; recipient: string; subject: string; body: string; status: string; created_at: number };
+
+export default function Outbox() {
+  const [items, setItems] = useState<Item[]>([]);
+  const [filter, setFilter] = useState<"pending" | "all">("pending");
+  const load = () => api<Item[]>("/api/outbox").then(setItems);
+  useEffect(() => {
+    load();
+  }, []);
+  const shown = filter === "pending" ? items.filter((i) => i.status === "pending") : items;
+  const setStatus = async (i: Item, status: string, body?: string) => {
+    await api(`/api/outbox/${i.id}`, { method: "PATCH", body: { status, body } });
+    load();
+  };
+  const openSend = (i: Item, body: string) => {
+    if (i.channel === "whatsapp") window.open(`https://wa.me/${i.recipient.replace(/\D/g, "")}?text=${encodeURIComponent(body)}`, "_blank");
+    else window.open(`mailto:${i.recipient}?subject=${encodeURIComponent(i.subject)}&body=${encodeURIComponent(body)}`);
+  };
+  return (
+    <div className="mx-auto max-w-4xl p-6">
+      <PageHeader
+        title="דואר יוצא"
+        subtitle="הודעות שהסוכנים הכינו ללקוחות. בודקים, עורכים ושולחים."
+        actions={
+          <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm">
+            <button onClick={() => setFilter("pending")} className={`rounded-md px-3 py-1 ${filter === "pending" ? "bg-slate-100" : ""}`}>ממתינות</button>
+            <button onClick={() => setFilter("all")} className={`rounded-md px-3 py-1 ${filter === "all" ? "bg-slate-100" : ""}`}>הכל</button>
+          </div>
+        }
+      />
+      {shown.length === 0 ? (
+        <Empty icon={<Send className="size-7" />} title="אין הודעות ממתינות" text="כשסוכן עם כלי 'שליחת הודעות' יכין הודעה ללקוח, היא תופיע כאן." />
+      ) : (
+        <div className="space-y-4">
+          {shown.map((i) => <OutboxItem key={i.id} item={i} onStatus={setStatus} onSend={openSend} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function OutboxItem({ item, onStatus, onSend }: { item: Item; onStatus: (i: Item, s: string, b?: string) => void; onSend: (i: Item, b: string) => void }) {
+  const [body, setBody] = useState(item.body);
+  return (
+    <Card className="p-4">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+        {item.channel === "whatsapp" ? <MessageCircle className="size-4 text-emerald-600" /> : <Mail className="size-4 text-brand-600" />}
+        <span dir="ltr" className="font-medium">{item.recipient}</span>
+        {item.subject && <span className="text-slate-500">· {item.subject}</span>}
+        <span className="flex-1" />
+        <Badge color={item.status === "pending" ? "amber" : item.status === "sent" ? "green" : "slate"}>{item.status === "pending" ? "ממתין" : item.status === "sent" ? "נשלח" : "בוטל"}</Badge>
+        <span className="text-xs text-slate-400">{fmtDate(item.created_at)}</span>
+      </div>
+      <Textarea rows={Math.min(10, body.split("\n").length + 1)} value={body} onChange={(e) => setBody(e.target.value)} disabled={item.status !== "pending"} />
+      {item.status === "pending" && (
+        <div className="mt-3 flex gap-2">
+          <Button onClick={() => { onSend(item, body); onStatus(item, "sent", body); }}>{item.channel === "whatsapp" ? "פתיחה בוואטסאפ" : "פתיחה במייל"}</Button>
+          <Button variant="secondary" onClick={() => onStatus(item, "sent", body)}>סימון כנשלח</Button>
+          <Button variant="ghost" onClick={() => onStatus(item, "discarded")}>ביטול</Button>
+        </div>
+      )}
+    </Card>
+  );
+}

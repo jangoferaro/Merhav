@@ -1,0 +1,146 @@
+import crypto from "node:crypto";
+import type { Request, Response, NextFunction } from "express";
+import { db, newId, now, tx } from "./db";
+import { ENV } from "./env";
+
+const SESSION_DAYS = 30;
+const COOKIE = "sid";
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  const [alg, saltHex, hashHex] = stored.split("$");
+  if (alg !== "scrypt" || !saltHex || !hashHex) return false;
+  const expected = Buffer.from(hashHex, "hex");
+  const actual = crypto.scryptSync(password, Buffer.from(saltHex, "hex"), expected.length);
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
+
+export type AuthedUser = { id: string; email: string; name: string; isAdmin: boolean };
+export type AuthContext = { user: AuthedUser | null; workspaceId: string; via: "session" | "api_key" };
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    interface Request {
+      auth?: AuthContext;
+    }
+  }
+}
+
+export function createUserWithWorkspace(email: string, name: string, password: string, workspaceName: string) {
+  const d = db();
+  const userId = newId();
+  const wsId = newId();
+  tx(d, () => {
+    d.prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?,?,?,?,?)").run(
+      userId,
+      email.toLowerCase().trim(),
+      name.trim(),
+      hashPassword(password),
+      now()
+    );
+    d.prepare("INSERT INTO workspaces (id, name, created_at) VALUES (?,?,?)").run(wsId, workspaceName.trim(), now());
+    d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
+  });
+  return { userId, workspaceId: wsId };
+}
+
+export function startSession(res: Response, userId: string, workspaceId: string) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  db()
+    .prepare("INSERT INTO sessions (token_hash, user_id, workspace_id, expires_at) VALUES (?,?,?,?)")
+    .run(sha256(token), userId, workspaceId, now() + SESSION_DAYS * 864e5);
+  res.cookie(COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: ENV.isProd,
+    maxAge: SESSION_DAYS * 864e5,
+    path: "/",
+  });
+}
+
+export function endSession(req: Request, res: Response) {
+  const token = readCookie(req, COOKIE);
+  if (token) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(token));
+  res.clearCookie(COOKIE, { path: "/" });
+}
+
+function readCookie(req: Request, name: string): string | null {
+  const header = req.headers.cookie;
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === name) return decodeURIComponent(v.join("="));
+  }
+  return null;
+}
+
+/** Resolves the caller from the session cookie or an `Authorization: Bearer <api key>` header. */
+export function resolveAuth(req: Request): AuthContext | null {
+  const bearer = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (bearer) {
+    const row = db().prepare("SELECT workspace_id FROM api_keys WHERE key_hash = ?").get(sha256(bearer)) as
+      | { workspace_id: string }
+      | undefined;
+    return row ? { user: null, workspaceId: row.workspace_id, via: "api_key" } : null;
+  }
+  const token = readCookie(req, COOKIE);
+  if (!token) return null;
+  const row = db()
+    .prepare(
+      `SELECT u.id, u.email, u.name, s.workspace_id, s.expires_at FROM sessions s
+       JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
+    )
+    .get(sha256(token)) as
+    | { id: string; email: string; name: string; workspace_id: string; expires_at: number }
+    | undefined;
+  if (!row || row.expires_at < now()) return null;
+  return {
+    user: { id: row.id, email: row.email, name: row.name, isAdmin: ENV.adminEmails.includes(row.email) },
+    workspaceId: row.workspace_id,
+    via: "session",
+  };
+}
+
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const auth = resolveAuth(req);
+  if (!auth) return res.status(401).json({ error: "נדרשת התחברות" });
+  req.auth = auth;
+  next();
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const auth = resolveAuth(req);
+  if (!auth?.user?.isAdmin) return res.status(403).json({ error: "אין הרשאה" });
+  req.auth = auth;
+  next();
+}
+
+export function createApiKey(workspaceId: string, name: string) {
+  const raw = `mv_${crypto.randomBytes(24).toString("base64url")}`;
+  const id = newId();
+  db()
+    .prepare("INSERT INTO api_keys (id, workspace_id, name, key_hash, prefix, created_at) VALUES (?,?,?,?,?,?)")
+    .run(id, workspaceId, name, sha256(raw), raw.slice(0, 7), now());
+  return { id, key: raw };
+}
+
+/** Very small in-memory rate limiter keyed by an arbitrary string. */
+const buckets = new Map<string, { count: number; reset: number }>();
+export function rateLimit(key: string, limit: number, windowMs: number): boolean {
+  const t = now();
+  const b = buckets.get(key);
+  if (!b || b.reset < t) {
+    buckets.set(key, { count: 1, reset: t + windowMs });
+    return true;
+  }
+  b.count += 1;
+  return b.count <= limit;
+}

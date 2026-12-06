@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState } from "react";
+import { Brain as BrainIcon, FileText, Plus, Trash2, Upload, MessageSquarePlus } from "lucide-react";
+import { api, fileToBase64, fmtDate } from "../lib/api";
+import { Chat, type ChatMessage } from "../components/Chat";
+import { Button, Card, ErrorText, Input, Label, Modal, Textarea, cn } from "../components/ui";
+
+type Doc = { id: string; title: string; source: string; created_at: number; size: number; chunks: number };
+type Conv = { id: string; title: string; updated_at: number };
+
+export default function Brain() {
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [convs, setConvs] = useState<Conv[]>([]);
+  const [conv, setConv] = useState<string | undefined>();
+  const [initial, setInitial] = useState<ChatMessage[]>([]);
+  const [chatKey, setChatKey] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const load = () => {
+    api<Doc[]>("/api/brain/docs").then(setDocs);
+    api<Conv[]>("/api/brain/conversations").then(setConvs);
+  };
+  useEffect(load, []);
+
+  const openConv = async (id?: string) => {
+    setConv(id);
+    setInitial(id ? (await api<{ messages: ChatMessage[] }>(`/api/brain/conversations/${id}`)).messages : []);
+    setChatKey((k) => k + 1);
+  };
+
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setUploading(true);
+    setError(null);
+    try {
+      for (const f of Array.from(files)) {
+        if (f.size > 20 * 1024 * 1024) throw new Error(`${f.name}: קובץ גדול מדי (עד 20MB)`);
+        await api("/api/brain/upload", { body: { filename: f.name, base64: await fileToBase64(f) } });
+      }
+      load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="flex h-full flex-col lg:flex-row">
+      <div className="flex min-h-[60vh] min-w-0 flex-1 flex-col lg:min-h-0">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
+          <div>
+            <h1 className="text-lg font-bold">המוח העסקי</h1>
+            <p className="text-sm text-slate-500">שאלות על העסק, עם תשובות מתוך המסמכים והנתונים שלכם</p>
+          </div>
+          <Button variant="secondary" onClick={() => openConv(undefined)}>
+            <MessageSquarePlus className="size-4" /> שיחה חדשה
+          </Button>
+        </div>
+        <div className="min-h-0 flex-1">
+          <Chat
+            key={chatKey}
+            endpoint="/api/brain/ask"
+            initial={initial}
+            conversationId={conv}
+            onConversation={(id) => {
+              setConv(id);
+              api<Conv[]>("/api/brain/conversations").then(setConvs);
+            }}
+            placeholder="למשל: כמה לידים חדשים נכנסו החודש ומה מקור רובם?"
+            suggestions={["תן לי סיכום של מצב העסק", "מה מדיניות הביטולים שלנו?", "אילו לקוחות לא קיבלו מענה?", "מה כדאי לשפר החודש לפי הנתונים?"]}
+            emptyState={
+              <div className="text-slate-500">
+                <BrainIcon className="mx-auto mb-2 size-10 text-brand-500" />
+                שאלו כל דבר על העסק
+              </div>
+            }
+          />
+        </div>
+      </div>
+      <aside className="w-full shrink-0 space-y-5 overflow-y-auto border-s border-slate-200 bg-white p-4 lg:w-80">
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="font-semibold">מסמכים ({docs.length})</h2>
+            <div className="flex gap-1">
+              <Button variant="ghost" className="px-2" onClick={() => setAdding(true)} title="הוספת טקסט"><Plus className="size-4" /></Button>
+              <Button variant="ghost" className="px-2" loading={uploading} onClick={() => fileRef.current?.click()} title="העלאת קובץ"><Upload className="size-4" /></Button>
+              <input ref={fileRef} type="file" multiple hidden accept=".pdf,.txt,.md,.csv,.json,.html,.htm" onChange={(e) => upload(e.target.files)} />
+            </div>
+          </div>
+          <ErrorText error={error} />
+          {docs.length === 0 ? (
+            <button onClick={() => fileRef.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-200 p-5 text-sm text-slate-500 hover:border-brand-500">
+              העלו מחירון, נהלים, שאלות נפוצות, חוזים... (PDF, TXT, CSV, MD)
+            </button>
+          ) : (
+            <ul className="space-y-1">
+              {docs.map((d) => (
+                <li key={d.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50">
+                  <FileText className="size-4 shrink-0 text-slate-400" />
+                  <span className="flex-1 truncate" title={d.title}>{d.title}</span>
+                  <button
+                    className="invisible text-slate-400 hover:text-red-600 group-hover:visible"
+                    onClick={async () => {
+                      if (!confirm(`למחוק את "${d.title}"?`)) return;
+                      await api(`/api/brain/docs/${d.id}`, { method: "DELETE" });
+                      load();
+                    }}
+                    aria-label="מחיקה"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {convs.length > 0 && (
+          <div>
+            <h2 className="mb-2 font-semibold">שיחות קודמות</h2>
+            <ul className="space-y-0.5">
+              {convs.map((c) => (
+                <li key={c.id}>
+                  <button onClick={() => openConv(c.id)} className={cn("w-full truncate rounded-lg px-2 py-1.5 text-start text-sm hover:bg-slate-50", c.id === conv && "bg-brand-50 text-brand-700")}>
+                    {c.title || "שיחה"} <span className="text-xs text-slate-400">· {fmtDate(c.updated_at)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+      <AddTextModal open={adding} onClose={() => setAdding(false)} onSaved={load} />
+    </div>
+  );
+}
+
+function AddTextModal({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Modal open={open} onClose={onClose} title="הוספת ידע" wide>
+      <form
+        className="space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          try {
+            await api("/api/brain/docs", { body: { title, content } });
+            setTitle("");
+            setContent("");
+            onSaved();
+            onClose();
+          } catch (err) {
+            setError((err as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div><Label>כותרת</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="למשל: מדיניות החזרות" required /></div>
+        <div><Label>תוכן</Label><Textarea rows={12} value={content} onChange={(e) => setContent(e.target.value)} required /></div>
+        <ErrorText error={error} />
+        <Button type="submit" loading={busy}>שמירה</Button>
+      </form>
+    </Modal>
+  );
+}

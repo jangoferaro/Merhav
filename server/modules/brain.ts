@@ -1,0 +1,110 @@
+import { db, newId, now, tx, logActivity } from "../db";
+
+/** Splits text into ~900-character chunks on paragraph / sentence boundaries. */
+export function chunkText(text: string, size = 900): string[] {
+  const clean = text.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (!clean) return [];
+  const paras = clean.split(/\n\s*\n/);
+  const chunks: string[] = [];
+  let cur = "";
+  const flush = () => {
+    if (cur.trim()) chunks.push(cur.trim());
+    cur = "";
+  };
+  for (const p of paras) {
+    if (p.length > size) {
+      flush();
+      const sentences = p.split(/(?<=[.!?。\n])\s+/);
+      for (const s of sentences) {
+        if ((cur + " " + s).length > size) flush();
+        if (s.length > size) {
+          for (let i = 0; i < s.length; i += size) chunks.push(s.slice(i, i + size));
+        } else cur += (cur ? " " : "") + s;
+      }
+      flush();
+    } else {
+      if ((cur + "\n\n" + p).length > size) flush();
+      cur += (cur ? "\n\n" : "") + p;
+    }
+  }
+  flush();
+  return chunks;
+}
+
+export function addDocument(workspaceId: string, title: string, content: string, source = "text") {
+  const d = db();
+  const id = newId();
+  const chunks = chunkText(content);
+  tx(d, () => {
+    d.prepare("INSERT INTO docs (id, workspace_id, title, source, content, created_at) VALUES (?,?,?,?,?,?)").run(
+      id,
+      workspaceId,
+      title.slice(0, 200),
+      source,
+      content,
+      now()
+    );
+    const ins = d.prepare("INSERT INTO chunks (doc_id, workspace_id, idx, text) VALUES (?,?,?,?)");
+    const fts = d.prepare("INSERT INTO chunks_fts (text, chunk_id, workspace_id) VALUES (?,?,?)");
+    chunks.forEach((c, i) => {
+      const r = ins.run(id, workspaceId, i, `${title}\n${c}`);
+      fts.run(`${title}\n${c}`, Number(r.lastInsertRowid), workspaceId);
+    });
+  });
+  logActivity(workspaceId, "brain", `נוסף מסמך למוח העסקי: ${title}`, { docId: id, chunks: chunks.length });
+  return { id, chunks: chunks.length };
+}
+
+export function deleteDocument(workspaceId: string, docId: string) {
+  const d = db();
+  tx(d, () => {
+    const ids = d.prepare("SELECT id FROM chunks WHERE doc_id = ? AND workspace_id = ?").all(docId, workspaceId) as {
+      id: number;
+    }[];
+    const del = d.prepare("DELETE FROM chunks_fts WHERE chunk_id = ?");
+    for (const { id } of ids) del.run(id);
+    d.prepare("DELETE FROM docs WHERE id = ? AND workspace_id = ?").run(docId, workspaceId);
+  });
+}
+
+const HEB_PREFIX = /^[והבכלמש]{1,2}(?=[֐-׿]{3,})/;
+
+/** Builds a forgiving FTS5 query: any of the words, Hebrew prefixes stripped, prefix match. */
+export function buildFtsQuery(query: string): string | null {
+  const words = query
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= 2);
+  const terms = new Set<string>();
+  for (const w of words) {
+    terms.add(`"${w}"*`);
+    const stripped = w.replace(HEB_PREFIX, "");
+    if (stripped !== w) terms.add(`"${stripped}"*`);
+  }
+  return terms.size ? [...terms].slice(0, 24).join(" OR ") : null;
+}
+
+export type SearchHit = { chunkId: number; docId: string; title: string; text: string };
+
+export function searchKnowledge(workspaceId: string, query: string, limit = 6): SearchHit[] {
+  const q = buildFtsQuery(query);
+  if (!q) return [];
+  return db()
+    .prepare(
+      `SELECT c.id AS chunkId, c.doc_id AS docId, d.title AS title, c.text AS text
+       FROM chunks_fts f JOIN chunks c ON c.id = f.chunk_id JOIN docs d ON d.id = c.doc_id
+       WHERE chunks_fts MATCH ? AND f.workspace_id = ?
+       ORDER BY bm25(chunks_fts) LIMIT ?`
+    )
+    .all(q, workspaceId, limit) as SearchHit[];
+}
+
+export function listDocuments(workspaceId: string) {
+  return db()
+    .prepare(
+      `SELECT d.id, d.title, d.source, d.created_at, length(d.content) AS size,
+       (SELECT count(*) FROM chunks c WHERE c.doc_id = d.id) AS chunks
+       FROM docs d WHERE d.workspace_id = ? ORDER BY d.created_at DESC`
+    )
+    .all(workspaceId);
+}

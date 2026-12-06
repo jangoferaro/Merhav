@@ -1,0 +1,184 @@
+import { Router } from "express";
+import { z } from "zod";
+import { db, newId, now } from "../db";
+import { requireAuth } from "../auth";
+import {
+  AgentInput,
+  appendMessages,
+  findOrCreateConversation,
+  getAgent,
+  listAgents,
+  loadHistory,
+  runAgentTurn,
+  saveAgent,
+  toChatView,
+} from "../modules/agents";
+import { TOOL_CATALOG } from "../modules/tools";
+import { friendlyError, generateStructured } from "../llm";
+import { runRoutine } from "../scheduler";
+import { BRAND } from "../../shared/brand";
+import { h, serial, sse, ws } from "./util";
+
+export const agents = Router();
+agents.use(requireAuth);
+
+agents.get("/agents/tools", (_req, res) => res.json(TOOL_CATALOG));
+agents.get("/agents", h((req, res) => res.json(listAgents(ws(req)))));
+
+agents.get(
+  "/agents/:id",
+  h((req, res) => {
+    const a = getAgent(ws(req), req.params.id);
+    if (!a) return res.status(404).json({ error: "לא נמצא" });
+    res.json(a);
+  })
+);
+
+agents.post("/agents", h((req, res) => res.json(saveAgent(ws(req), AgentInput.parse(req.body)))));
+
+agents.put(
+  "/agents/:id",
+  h((req, res) => {
+    if (!getAgent(ws(req), req.params.id)) return res.status(404).json({ error: "לא נמצא" });
+    res.json(saveAgent(ws(req), AgentInput.parse(req.body), req.params.id));
+  })
+);
+
+agents.delete(
+  "/agents/:id",
+  h((req, res) => {
+    db().prepare("DELETE FROM agents WHERE id = ? AND workspace_id = ?").run(req.params.id, ws(req));
+    res.json({ ok: true });
+  })
+);
+
+const toolKeys = TOOL_CATALOG.map((t) => t.key) as [string, ...string[]];
+const AgentDraft = z.object({
+  name: z.string(),
+  description: z.string().describe("one sentence: what this agent is responsible for"),
+  instructions: z.string().describe("detailed working instructions, tone, steps, what to do in common situations"),
+  rules: z.string().describe("hard rules / boundaries, one per line"),
+  tools: z.array(z.enum(toolKeys)),
+  greeting: z.string().describe("first message for customers if this agent talks to customers, else empty"),
+});
+const TeamDraft = z.object({ manager: AgentDraft, specialists: z.array(AgentDraft) });
+
+/** Builds a whole agent team (a manager and specialists) from a description. */
+agents.post(
+  "/agents/generate-team",
+  h(async (req, res) => {
+    const { description } = z.object({ description: z.string().min(3).max(6000) }).parse(req.body);
+    const w = ws(req);
+    const biz = (db().prepare("SELECT business_description FROM workspaces WHERE id = ?").get(w) as { business_description: string }).business_description;
+    const team = await generateStructured({
+      workspaceId: w,
+      feature: "team_builder",
+      schema: TeamDraft,
+      system: `You design AI agent teams for small businesses on ${BRAND.nameEn}. A team has one manager agent, which talks to people and delegates, and 1-5 specialists with focused jobs.
+Available tools (give each agent only what its job needs): ${TOOL_CATALOG.map((t) => `${t.key} = ${t.description}`).join("; ")}.
+Write names, instructions and rules in the language of the request (usually Hebrew). Instructions should be concrete and practical.`,
+      prompt: `${biz ? `About the business: ${biz}\n\n` : ""}Team request:\n${description}`,
+    });
+    const manager = saveAgent(w, { ...team.manager, role: "manager", widget_enabled: false, parent_id: null });
+    const specialists = team.specialists.map((s) =>
+      saveAgent(w, { ...s, role: "specialist", parent_id: manager.id, widget_enabled: false })
+    );
+    res.json({ manager, specialists });
+  })
+);
+
+agents.get(
+  "/agents/:id/conversations",
+  h((req, res) => {
+    res.json(
+      db()
+        .prepare(
+          `SELECT c.id, c.channel, c.external_id, c.title, c.updated_at,
+           (SELECT count(*) FROM messages m WHERE m.conversation_id = c.id) AS messages
+           FROM conversations c WHERE c.workspace_id = ? AND c.agent_id = ? ORDER BY c.updated_at DESC LIMIT 100`
+        )
+        .all(ws(req), req.params.id)
+    );
+  })
+);
+
+agents.get(
+  "/conversations/:id",
+  h((req, res) => {
+    const c = db().prepare("SELECT id, channel, title FROM conversations WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
+    if (!c) return res.status(404).json({ error: "לא נמצא" });
+    res.json({ ...c, messages: toChatView(loadHistory(req.params.id)) });
+  })
+);
+
+agents.post(
+  "/agents/:id/chat",
+  h(async (req, res) => {
+    const { message, conversationId } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional() }).parse(req.body);
+    const agent = getAgent(ws(req), req.params.id);
+    if (!agent) return res.status(404).json({ error: "לא נמצא" });
+    let convId = conversationId;
+    if (convId) {
+      const ok = db().prepare("SELECT 1 FROM conversations WHERE id = ? AND workspace_id = ? AND agent_id = ?").get(convId, ws(req), agent.id);
+      if (!ok) return res.status(404).json({ error: "שיחה לא נמצאה" });
+    } else convId = findOrCreateConversation(ws(req), agent.id, "agent", "web", "", message);
+
+    const out = sse(res);
+    out.send({ type: "conversation", id: convId });
+    try {
+      await serial(convId, async () => {
+        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, onEvent: (e) => out.send(e) });
+        appendMessages(convId!, result.appended);
+      });
+      out.send({ type: "done" });
+    } catch (e) {
+      out.send({ type: "error", error: friendlyError(e) });
+    }
+    out.end();
+  })
+);
+
+// Routines: an agent runs a prompt on a schedule.
+agents.get(
+  "/routines",
+  h((req, res) => {
+    res.json(db().prepare("SELECT * FROM routines WHERE workspace_id = ? ORDER BY created_at DESC").all(ws(req)));
+  })
+);
+agents.post(
+  "/routines",
+  h((req, res) => {
+    const input = z
+      .object({ agent_id: z.string(), name: z.string().min(1).max(100), prompt: z.string().min(3).max(5000), every_minutes: z.number().int().min(15).max(60 * 24 * 31) })
+      .parse(req.body);
+    if (!getAgent(ws(req), input.agent_id)) return res.status(400).json({ error: "סוכן לא קיים" });
+    const id = newId();
+    db()
+      .prepare("INSERT INTO routines (id, workspace_id, agent_id, name, prompt, every_minutes, enabled, next_run_at, created_at) VALUES (?,?,?,?,?,?,1,?,?)")
+      .run(id, ws(req), input.agent_id, input.name, input.prompt, input.every_minutes, now() + input.every_minutes * 60e3, now());
+    res.json({ id });
+  })
+);
+agents.patch(
+  "/routines/:id",
+  h((req, res) => {
+    const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
+    db().prepare("UPDATE routines SET enabled = ? WHERE id = ? AND workspace_id = ?").run(enabled ? 1 : 0, req.params.id, ws(req));
+    res.json({ ok: true });
+  })
+);
+agents.delete(
+  "/routines/:id",
+  h((req, res) => {
+    db().prepare("DELETE FROM routines WHERE id = ? AND workspace_id = ?").run(req.params.id, ws(req));
+    res.json({ ok: true });
+  })
+);
+agents.post(
+  "/routines/:id/run",
+  h(async (req, res) => {
+    const r = db().prepare("SELECT id FROM routines WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
+    if (!r) return res.status(404).json({ error: "לא נמצא" });
+    res.json({ result: await runRoutine(req.params.id) });
+  })
+);

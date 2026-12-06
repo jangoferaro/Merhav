@@ -1,0 +1,173 @@
+import express, { Router } from "express";
+import { z } from "zod";
+import { db, now, logActivity } from "../db";
+import { rateLimit } from "../auth";
+import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
+import { appendMessages, findOrCreateConversation, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
+import { friendlyError } from "../llm";
+import { BRAND } from "../../shared/brand";
+import { h, serial, sse } from "./util";
+
+/** Everything here is reachable without logging in. */
+export const pub = Router();
+pub.use("/api/public", express.json({ limit: "1mb" }));
+
+pub.get(
+  "/api/public/apps/:slug",
+  h((req, res) => {
+    const app = getAppBySlug(req.params.slug);
+    if (!app || !app.published) return res.status(404).json({ error: "לא נמצא" });
+    res.json({
+      name: app.spec.name,
+      description: app.spec.description,
+      color: app.spec.color,
+      intro: app.spec.publicIntro,
+      // The board/status field is internal: visitors don't see it.
+      forms: app.spec.entities
+        .filter((e) => e.publicForm)
+        .map((e) => ({ key: e.key, name: e.name, singular: e.singular, fields: e.fields.filter((f) => f.key !== e.boardField) })),
+    });
+  })
+);
+
+pub.post(
+  "/api/public/apps/:slug/:entity",
+  h((req, res) => {
+    if (!rateLimit(`form:${req.ip}`, 20, 3600e3)) return res.status(429).json({ error: "יותר מדי שליחות. נסו מאוחר יותר" });
+    const app = getAppBySlug(req.params.slug);
+    if (!app || !app.published) return res.status(404).json({ error: "לא נמצא" });
+    const entity = findEntity(app.spec, req.params.entity);
+    if (!entity?.publicForm) return res.status(404).json({ error: "הטופס לא זמין" });
+    const data = z.record(z.string(), z.unknown()).parse(req.body);
+    // Visitors can't set the internal status: new submissions start at its first stage.
+    const board = entity.fields.find((f) => f.key === entity.boardField);
+    if (board) data[board.key] = board.options[0];
+    const rec = createRecord(app.workspace_id, app.id, entity, data, "public_form");
+    logActivity(app.workspace_id, "form", `התקבל ${entity.singular} חדש מהטופס הציבורי של ${app.name}`, { appId: app.id, id: rec.id });
+    res.json({ ok: true });
+  })
+);
+
+pub.get(
+  "/api/public/agents/:token",
+  h((req, res) => {
+    const a = getAgentByToken(req.params.token);
+    if (!a || !a.widget_enabled) return res.status(404).json({ error: "לא נמצא" });
+    const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(a.workspace_id) as { name: string };
+    res.json({ name: a.name, business: w.name, greeting: a.greeting, brand: BRAND.name });
+  })
+);
+
+pub.get(
+  "/api/public/agents/:token/history",
+  h((req, res) => {
+    const a = getAgentByToken(req.params.token);
+    const visitor = String(req.query.visitor ?? "");
+    if (!a || !a.widget_enabled || visitor.length < 8) return res.json({ messages: [] });
+    const c = db()
+      .prepare("SELECT id FROM conversations WHERE agent_id = ? AND channel = 'widget' AND external_id = ? AND updated_at > ? ORDER BY updated_at DESC LIMIT 1")
+      .get(a.id, visitor, now() - 864e5) as { id: string } | undefined;
+    res.json({ messages: c ? toChatView(loadHistory(c.id)) : [] });
+  })
+);
+
+pub.post(
+  "/api/public/agents/:token/chat",
+  h(async (req, res) => {
+    const { message, visitor } = z.object({ message: z.string().min(1).max(2000), visitor: z.string().min(8).max(64) }).parse(req.body);
+    const agent = getAgentByToken(req.params.token);
+    if (!agent || !agent.widget_enabled) return res.status(404).json({ error: "לא נמצא" });
+    if (!rateLimit(`widget:${req.ip}`, 40, 3600e3)) return res.status(429).json({ error: "יותר מדי הודעות. נסו שוב מאוחר יותר" });
+    const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "widget", visitor, message);
+    const out = sse(res);
+    try {
+      await serial(convId, async () => {
+        const result = await runAgentTurn({ agent, channel: "widget", history: loadHistory(convId), userText: message, onEvent: (e) => e.type === "text" && out.send(e) });
+        appendMessages(convId, result.appended);
+      });
+      out.send({ type: "done" });
+    } catch (e) {
+      console.error(e);
+      out.send({ type: "error", error: "משהו השתבש. נסו שוב." });
+    }
+    out.end();
+  })
+);
+
+const xmlEscape = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
+
+/**
+ * WhatsApp through Twilio: set the number's "A message comes in" webhook to
+ * POST {PUBLIC_URL}/hooks/whatsapp/<agent public token>.
+ */
+pub.post(
+  "/hooks/whatsapp/:token",
+  express.urlencoded({ extended: false }),
+  h(async (req, res) => {
+    const agent = getAgentByToken(req.params.token);
+    if (!agent) return res.status(404).end();
+    const from = String(req.body.From ?? "");
+    const body = String(req.body.Body ?? "").slice(0, 4000);
+    if (!from || !body) return res.type("text/xml").send("<Response/>");
+    if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
+    const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "whatsapp", from, body);
+    let reply: string;
+    try {
+      reply = await serial(convId, async () => {
+        const r = await runAgentTurn({ agent, channel: "whatsapp", history: loadHistory(convId), userText: body });
+        appendMessages(convId, r.appended);
+        return r.text;
+      });
+    } catch (e) {
+      console.error(friendlyError(e));
+      reply = "מצטערים, יש תקלה זמנית. נחזור אליכם בהקדם.";
+    }
+    res.type("text/xml").send(`<Response><Message>${xmlEscape(reply.slice(0, 1500))}</Message></Response>`);
+  })
+);
+
+/**
+ * Inbound e-mail (from any provider's inbound-parse webhook, or Zapier/Make):
+ * POST JSON {from, subject, text} to {PUBLIC_URL}/hooks/email/<agent public token>.
+ * The drafted reply is returned and also queued in the outbox for review.
+ */
+pub.post(
+  "/hooks/email/:token",
+  express.json({ limit: "2mb" }),
+  h(async (req, res) => {
+    const agent = getAgentByToken(req.params.token);
+    if (!agent) return res.status(404).json({ error: "not found" });
+    const { from, subject, text } = z.object({ from: z.string().min(3), subject: z.string().default(""), text: z.string().min(1).max(50000) }).parse(req.body);
+    if (!rateLimit(`mail:${from}`, 30, 3600e3)) return res.status(429).json({ error: "rate limited" });
+    const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "email", from.toLowerCase(), subject);
+    const reply = await serial(convId, async () => {
+      const r = await runAgentTurn({ agent, channel: "email", history: loadHistory(convId), userText: `Subject: ${subject}\n\n${text}` });
+      appendMessages(convId, r.appended);
+      return r.text;
+    });
+    db()
+      .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
+      .run(agent.workspace_id, agent.id, "email", from, subject.startsWith("Re:") ? subject : `Re: ${subject}`, reply, now());
+    res.json({ reply });
+  })
+);
+
+/** Embeddable chat widget: <script src="{PUBLIC_URL}/widget.js" data-agent="<token>"></script> */
+pub.get("/widget.js", (_req, res) => {
+  res.type("application/javascript").set("Cache-Control", "public, max-age=300").send(`(function(){
+  var s=document.currentScript; if(!s) return;
+  var token=s.getAttribute('data-agent'); var color=s.getAttribute('data-color')||'${BRAND.primary}';
+  var side=s.getAttribute('data-side')==='left'?'left':'right';
+  var origin=new URL(s.src).origin;
+  var btn=document.createElement('button');
+  btn.setAttribute('aria-label','צ׳אט');
+  btn.style.cssText='position:fixed;bottom:20px;'+side+':20px;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;z-index:2147483646;box-shadow:0 6px 24px rgba(0,0,0,.2);background:'+color+';color:#fff;font-size:26px';
+  btn.innerHTML='&#128172;';
+  var frame=document.createElement('iframe');
+  frame.src=origin+'/w/'+encodeURIComponent(token);
+  frame.title='chat';
+  frame.style.cssText='position:fixed;bottom:90px;'+side+':20px;width:min(380px,calc(100vw - 40px));height:min(600px,calc(100vh - 120px));border:0;border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
+  btn.onclick=function(){frame.style.display=frame.style.display==='none'?'block':'none';};
+  document.body.appendChild(frame);document.body.appendChild(btn);
+})();`);
+});

@@ -1,0 +1,128 @@
+import { clsx } from "clsx";
+import { Loader2, X } from "lucide-react";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes, SelectHTMLAttributes } from "react";
+import { useEffect } from "react";
+
+export const cn = clsx;
+
+type Variant = "primary" | "secondary" | "ghost" | "danger";
+export function Button({
+  variant = "primary",
+  loading,
+  className,
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
+  return (
+    <button
+      {...rest}
+      disabled={rest.disabled || loading}
+      className={cn(
+        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed",
+        variant === "primary" && "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+        variant === "secondary" && "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50",
+        variant === "ghost" && "text-slate-600 hover:bg-slate-100",
+        variant === "danger" && "bg-white text-red-600 border border-red-200 hover:bg-red-50",
+        className
+      )}
+    >
+      {loading && <Loader2 className="size-4 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+export const inputCls =
+  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
+
+export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cn(inputCls, p.className)} />;
+export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={cn(inputCls, p.className)} />;
+export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cn(inputCls, p.className)} />;
+
+export function Label({ children, hint }: { children: ReactNode; hint?: string }) {
+  return (
+    <label className="mb-1 block text-sm font-medium text-slate-700">
+      {children}
+      {hint && <span className="ms-2 font-normal text-slate-400">{hint}</span>}
+    </label>
+  );
+}
+
+export function Card({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("rounded-xl border border-slate-200 bg-white shadow-sm", className)}>{children}</div>;
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1 text-slate-500">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 pt-[8vh]" onMouseDown={onClose}>
+      <div className={cn("w-full rounded-2xl bg-white shadow-xl", wide ? "max-w-3xl" : "max-w-lg")} onMouseDown={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100" aria-label="סגירה">
+            <X className="size-5" />
+          </button>
+        </div>
+        <div className="p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Empty({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action?: ReactNode }) {
+  return (
+    <Card className="flex flex-col items-center px-6 py-14 text-center">
+      <div className="mb-3 rounded-2xl bg-brand-50 p-3 text-brand-600">{icon}</div>
+      <h3 className="text-lg font-semibold">{title}</h3>
+      <p className="mt-1 max-w-md text-slate-500">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </Card>
+  );
+}
+
+export function ErrorText({ error }: { error?: string | null }) {
+  if (!error) return null;
+  return <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>;
+}
+
+export function Badge({ children, color = "slate" }: { children: ReactNode; color?: "slate" | "green" | "amber" | "brand" | "red" }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+        color === "slate" && "bg-slate-100 text-slate-700",
+        color === "green" && "bg-emerald-50 text-emerald-700",
+        color === "amber" && "bg-amber-50 text-amber-700",
+        color === "brand" && "bg-brand-50 text-brand-700",
+        color === "red" && "bg-red-50 text-red-700"
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function Spinner() {
+  return (
+    <div className="flex justify-center py-16 text-slate-400">
+      <Loader2 className="size-6 animate-spin" />
+    </div>
+  );
+}

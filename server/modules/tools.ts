@@ -1,0 +1,145 @@
+import { z } from "zod";
+import type { ToolImpl } from "../llm";
+import { searchKnowledge } from "./brain";
+import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
+import { db, now, logActivity } from "../db";
+
+/** Tool keys an agent can be given in its settings. */
+export const TOOL_CATALOG = [
+  { key: "knowledge", label: "חיפוש במוח העסקי", description: "קורא מסמכים ומידע שהעליתם" },
+  { key: "read_data", label: "קריאת נתוני אפליקציות", description: "רואה רשומות באפליקציות שבניתם" },
+  { key: "write_data", label: "יצירה ועדכון רשומות", description: "מוסיף ומעדכן לידים, הזמנות, משימות וכו'" },
+  { key: "messaging", label: "שליחת הודעות", description: "מכין מיילים / וואטסאפ ללקוחות (תיבת דואר יוצא)" },
+  { key: "web_search", label: "חיפוש באינטרנט", description: "מחפש מידע עדכני ברשת" },
+] as const;
+export type ToolKey = (typeof TOOL_CATALOG)[number]["key"];
+
+function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
+  return t as unknown as ToolImpl;
+}
+
+export function buildTools(workspaceId: string, keys: string[], actor: string): ToolImpl[] {
+  const tools: ToolImpl[] = [];
+  const has = (k: ToolKey) => keys.includes(k);
+
+  if (has("knowledge")) {
+    tools.push(
+      tool({
+        name: "search_knowledge",
+        description:
+          "Search the business's own documents (policies, prices, FAQs, procedures, notes). Use short keyword queries; call several times with different words if the first search misses.",
+        schema: z.object({ query: z.string().min(1) }),
+        inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+        run: async ({ query }) => {
+          const hits = searchKnowledge(workspaceId, query, 6);
+          if (!hits.length) return "No matching documents.";
+          return hits.map((h, i) => `[${i + 1}] Source: "${h.title}"\n${h.text}`).join("\n\n---\n\n");
+        },
+      })
+    );
+  }
+
+  if (has("read_data") || has("write_data")) {
+    tools.push(
+      tool({
+        name: "list_apps",
+        description: "List the business's apps, their entities, fields and record counts.",
+        schema: z.object({}),
+        inputSchema: { type: "object", properties: {} },
+        run: async () => describeApps(workspaceId),
+      }),
+      tool({
+        name: "query_records",
+        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON.",
+        schema: z.object({ app: z.string(), entity: z.string(), search: z.string().optional(), limit: z.number().int().optional() }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            app: { type: "string", description: "app id or name" },
+            entity: { type: "string", description: "entity key or name" },
+            search: { type: "string" },
+            limit: { type: "integer", description: "default 50" },
+          },
+          required: ["app", "entity"],
+        },
+        run: async ({ app, entity, search, limit }) => {
+          const a = findApp(workspaceId, app);
+          if (!a) throw new Error(`No app "${app}". Call list_apps.`);
+          const e = findEntity(a.spec, entity);
+          if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
+          const rows = listRecords(a.id, e.key, { search, limit: Math.min(limit ?? 50, 200) });
+          const total = listRecords(a.id, e.key).length;
+          return JSON.stringify({ total, returned: rows.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+        },
+      })
+    );
+  }
+
+  if (has("write_data")) {
+    tools.push(
+      tool({
+        name: "create_record",
+        description: "Create a record in an app entity. `data` keys are field keys (see list_apps). Select fields must use one of the listed options.",
+        schema: z.object({ app: z.string(), entity: z.string(), data: z.record(z.string(), z.unknown()) }),
+        inputSchema: {
+          type: "object",
+          properties: { app: { type: "string" }, entity: { type: "string" }, data: { type: "object", additionalProperties: true } },
+          required: ["app", "entity", "data"],
+        },
+        run: async ({ app, entity, data }) => {
+          const a = findApp(workspaceId, app);
+          if (!a) throw new Error(`No app "${app}". Call list_apps.`);
+          const e = findEntity(a.spec, entity);
+          if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
+          const rec = createRecord(workspaceId, a.id, e, data, actor);
+          return JSON.stringify({ created: rec.id, data: rec.data });
+        },
+      }),
+      tool({
+        name: "update_record",
+        description: "Update fields of an existing record by id. Only the given fields change.",
+        schema: z.object({ record_id: z.string(), data: z.record(z.string(), z.unknown()) }),
+        inputSchema: {
+          type: "object",
+          properties: { record_id: { type: "string" }, data: { type: "object", additionalProperties: true } },
+          required: ["record_id", "data"],
+        },
+        run: async ({ record_id, data }) => JSON.stringify(updateRecord(workspaceId, record_id, data, actor)),
+      })
+    );
+  }
+
+  if (has("messaging")) {
+    tools.push(
+      tool({
+        name: "send_message",
+        description:
+          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text.",
+        schema: z.object({
+          channel: z.enum(["email", "whatsapp"]),
+          to: z.string().min(3),
+          subject: z.string().optional(),
+          body: z.string().min(1),
+        }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            channel: { type: "string", enum: ["email", "whatsapp"] },
+            to: { type: "string", description: "email address or phone number" },
+            subject: { type: "string" },
+            body: { type: "string" },
+          },
+          required: ["channel", "to", "body"],
+        },
+        run: async ({ channel, to, subject, body }) => {
+          db()
+            .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
+            .run(workspaceId, null, channel, to, subject ?? "", body, now());
+          logActivity(workspaceId, "outbox", `הודעה חדשה ממתינה לשליחה אל ${to} (${actor})`);
+          return "Queued in the outbox for review.";
+        },
+      })
+    );
+  }
+  return tools;
+}

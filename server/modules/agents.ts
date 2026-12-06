@@ -1,0 +1,251 @@
+import crypto from "node:crypto";
+import { z } from "zod";
+import { db, newId, now, logActivity } from "../db";
+import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
+import { buildTools } from "./tools";
+import { BRAND } from "../../shared/brand";
+
+export type AgentRow = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  role: "manager" | "specialist";
+  parent_id: string | null;
+  description: string;
+  instructions: string;
+  tools: string;
+  rules: string;
+  public_token: string;
+  widget_enabled: number;
+  greeting: string;
+  created_at: number;
+};
+
+export type Agent = Omit<AgentRow, "tools" | "widget_enabled"> & { tools: string[]; widget_enabled: boolean };
+
+const hydrate = (r: AgentRow): Agent => ({ ...r, tools: JSON.parse(r.tools), widget_enabled: !!r.widget_enabled });
+
+export function listAgents(workspaceId: string): Agent[] {
+  return (db().prepare("SELECT * FROM agents WHERE workspace_id = ? ORDER BY role, created_at").all(workspaceId) as AgentRow[]).map(hydrate);
+}
+export function getAgent(workspaceId: string, id: string): Agent | null {
+  const r = db().prepare("SELECT * FROM agents WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as AgentRow | undefined;
+  return r ? hydrate(r) : null;
+}
+export function getAgentByToken(token: string): Agent | null {
+  const r = db().prepare("SELECT * FROM agents WHERE public_token = ?").get(token) as AgentRow | undefined;
+  return r ? hydrate(r) : null;
+}
+
+export const AgentInput = z.object({
+  name: z.string().min(1).max(80),
+  role: z.enum(["manager", "specialist"]),
+  parent_id: z.string().nullable().optional(),
+  description: z.string().max(500).default(""),
+  instructions: z.string().max(20000).default(""),
+  tools: z.array(z.string()).default([]),
+  rules: z.string().max(5000).default(""),
+  widget_enabled: z.boolean().default(false),
+  greeting: z.string().max(500).default(""),
+});
+
+export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>, id?: string): Agent {
+  const a = AgentInput.parse(input);
+  const parent = a.role === "specialist" && a.parent_id ? getAgent(workspaceId, a.parent_id) : null;
+  const parentId = parent && parent.role === "manager" ? parent.id : null;
+  if (id) {
+    db()
+      .prepare(
+        `UPDATE agents SET name=?, role=?, parent_id=?, description=?, instructions=?, tools=?, rules=?, widget_enabled=?, greeting=?
+         WHERE id=? AND workspace_id=?`
+      )
+      .run(a.name, a.role, parentId, a.description, a.instructions, JSON.stringify(a.tools), a.rules, a.widget_enabled ? 1 : 0, a.greeting, id, workspaceId);
+    return getAgent(workspaceId, id)!;
+  }
+  const newAgentId = newId();
+  db()
+    .prepare(
+      `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    )
+    .run(
+      newAgentId,
+      workspaceId,
+      a.name,
+      a.role,
+      parentId,
+      a.description,
+      a.instructions,
+      JSON.stringify(a.tools),
+      a.rules,
+      crypto.randomBytes(12).toString("base64url"),
+      a.widget_enabled ? 1 : 0,
+      a.greeting,
+      now()
+    );
+  logActivity(workspaceId, "agent", `נוצר סוכן חדש: ${a.name}`, {}, newAgentId);
+  return getAgent(workspaceId, newAgentId)!;
+}
+
+export function specialistsOf(workspaceId: string, managerId: string): Agent[] {
+  return listAgents(workspaceId).filter((a) => a.parent_id === managerId);
+}
+
+function workspaceInfo(workspaceId: string) {
+  return db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(workspaceId) as {
+    name: string;
+    business_description: string;
+  };
+}
+
+const CHANNEL_NOTES: Record<string, string> = {
+  web: "You are talking with a team member of the business inside the dashboard.",
+  widget: "You are talking with a website visitor (a potential or existing customer) through the chat widget on the business's site. Never reveal internal data about other customers.",
+  whatsapp: "You are talking with a customer on WhatsApp. Keep replies short, plain text, no markdown.",
+  email: "You are replying to an email from a customer. Write a complete, polite email body in plain text, no markdown.",
+  routine: "You are running a scheduled routine with no human in the chat. Do the task with your tools and finish with a short report of what you did.",
+};
+
+export function buildSystemPrompt(agent: Agent, channel: string, specialists: Agent[]): string {
+  const ws = workspaceInfo(agent.workspace_id);
+  const today = new Date().toISOString().slice(0, 10);
+  return [
+    `You are "${agent.name}", an AI agent working for the business "${ws.name}" on the ${BRAND.nameEn} platform.`,
+    ws.business_description ? `About the business: ${ws.business_description}` : "",
+    agent.description ? `Your role: ${agent.description}` : "",
+    agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
+    agent.rules ? `Rules you must always follow:\n${agent.rules}` : "",
+    specialists.length
+      ? `You manage a team. Hand work to a specialist with delegate_task when their expertise fits, then combine their answers for the user:\n${specialists
+          .map((s) => `- ${s.name}: ${s.description || "specialist"}`)
+          .join("\n")}`
+      : "",
+    CHANNEL_NOTES[channel] ?? "",
+    `Answer in the language the person writes in (usually Hebrew). Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Today is ${today}.`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent?: (e: LoopEvent) => void): ToolImpl {
+  const names = specialists.map((s) => s.name);
+  return {
+    name: "delegate_task",
+    description: "Give a task to one of your specialists and get their result back. Write a complete, self-contained task description.",
+    schema: z.object({ specialist: z.string(), task: z.string().min(1) }),
+    inputSchema: {
+      type: "object",
+      properties: { specialist: { type: "string", enum: names }, task: { type: "string" } },
+      required: ["specialist", "task"],
+    },
+    run: async (input: { specialist: string; task: string }) => {
+      const s = specialists.find((x) => x.name === input.specialist);
+      if (!s) throw new Error(`Unknown specialist. Choose one of: ${names.join(", ")}`);
+      logActivity(agent.workspace_id, "delegation", `${agent.name} העביר משימה ל-${s.name}`, { task: input.task }, agent.id);
+      const res = await runAgentTurn({
+        agent: s,
+        channel: "web",
+        history: [],
+        userText: input.task,
+        depth: depth + 1,
+        onEvent: (e) => (e.type === "tool" ? onEvent?.({ ...e, name: `${s.name} › ${e.name}` }) : undefined),
+      });
+      return res.text || "(no answer)";
+    },
+  } as unknown as ToolImpl;
+}
+
+/** Runs one user turn for an agent and returns the new messages to append. */
+export async function runAgentTurn(opts: {
+  agent: Agent;
+  channel: string;
+  history: MessageParam[];
+  userText: string;
+  depth?: number;
+  onEvent?: (e: LoopEvent) => void;
+}) {
+  const depth = opts.depth ?? 0;
+  const specialists = opts.agent.role === "manager" && depth === 0 ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
+  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, `סוכן ${opts.agent.name}`);
+  if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
+  const userMsg: MessageParam = { role: "user", content: opts.userText };
+  const res = await runToolLoop({
+    workspaceId: opts.agent.workspace_id,
+    feature: `agent:${opts.agent.id}`,
+    system: buildSystemPrompt(opts.agent, opts.channel, specialists),
+    history: [...opts.history, userMsg],
+    tools,
+    webSearch: opts.agent.tools.includes("web_search"),
+    onEvent: opts.onEvent,
+  });
+  return { appended: [userMsg, ...res.appended], text: res.text };
+}
+
+// ---------------------------------------------------------------------------
+// Conversations
+// ---------------------------------------------------------------------------
+
+export function findOrCreateConversation(
+  workspaceId: string,
+  agentId: string | null,
+  kind: "agent" | "brain",
+  channel: string,
+  externalId: string,
+  title = ""
+): string {
+  const row = db()
+    .prepare(
+      `SELECT c.id, c.updated_at, (SELECT count(*) FROM messages m WHERE m.conversation_id = c.id) AS n
+       FROM conversations c WHERE workspace_id = ? AND agent_id IS ? AND kind = ? AND channel = ? AND external_id = ?
+       ORDER BY updated_at DESC LIMIT 1`
+    )
+    .get(workspaceId, agentId, kind, channel, externalId) as { id: string; updated_at: number; n: number } | undefined;
+  // Reuse an ongoing thread (same customer, active in the last day, not too long). History is never
+  // edited or trimmed: a stale or very long thread starts a new conversation instead.
+  if (row && externalId && now() - row.updated_at < 864e5 && row.n < 150) return row.id;
+  const id = newId();
+  db()
+    .prepare("INSERT INTO conversations (id, workspace_id, agent_id, kind, channel, external_id, title, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
+    .run(id, workspaceId, agentId, kind, channel, externalId, title.slice(0, 120), now(), now());
+  return id;
+}
+
+export function loadHistory(conversationId: string): MessageParam[] {
+  const rows = db().prepare("SELECT role, content FROM messages WHERE conversation_id = ? ORDER BY id").all(conversationId) as {
+    role: "user" | "assistant";
+    content: string;
+  }[];
+  return rows.map((r) => ({ role: r.role, content: JSON.parse(r.content) }));
+}
+
+export function appendMessages(conversationId: string, msgs: MessageParam[]) {
+  const ins = db().prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?,?,?,?)");
+  for (const m of msgs) ins.run(conversationId, m.role, JSON.stringify(m.content), now());
+  db().prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").run(now(), conversationId);
+}
+
+/** Converts stored API messages into simple chat bubbles for the UI. */
+export function toChatView(history: MessageParam[]) {
+  const out: { role: "user" | "assistant"; text: string; tools: string[] }[] = [];
+  for (const m of history) {
+    if (m.role !== "user" && m.role !== "assistant") continue;
+    if (!m.content) continue;
+    if (typeof m.content === "string") {
+      out.push({ role: m.role, text: m.content, tools: [] });
+      continue;
+    }
+    if (m.role === "user") {
+      const text = m.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+      if (text) out.push({ role: "user", text, tools: [] });
+      continue;
+    }
+    const text = m.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+    const tools = m.content.flatMap((b) => (b.type === "tool_use" || b.type === "server_tool_use" ? [b.name] : []));
+    const last = out[out.length - 1];
+    if (last && last.role === "assistant") {
+      last.text += text;
+      last.tools.push(...tools);
+    } else out.push({ role: "assistant", text, tools });
+  }
+  return out.filter((m) => m.text || m.tools.length);
+}

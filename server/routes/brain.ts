@@ -1,0 +1,124 @@
+import { Router } from "express";
+import { z } from "zod";
+import { db } from "../db";
+import { requireAuth } from "../auth";
+import { addDocument, deleteDocument, listDocuments } from "../modules/brain";
+import { appendMessages, findOrCreateConversation, loadHistory, toChatView } from "../modules/agents";
+import { buildTools } from "../modules/tools";
+import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm";
+import { BRAND } from "../../shared/brand";
+import { h, serial, sse, ws } from "./util";
+
+export const brain = Router();
+brain.use(requireAuth);
+
+brain.get("/docs", h((req, res) => res.json(listDocuments(ws(req)))));
+
+brain.get(
+  "/docs/:id",
+  h((req, res) => {
+    const doc = db().prepare("SELECT id, title, source, content, created_at FROM docs WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
+    if (!doc) return res.status(404).json({ error: "לא נמצא" });
+    res.json(doc);
+  })
+);
+
+brain.post(
+  "/docs",
+  h((req, res) => {
+    const { title, content } = z.object({ title: z.string().min(1).max(200), content: z.string().min(1).max(2_000_000) }).parse(req.body);
+    res.json(addDocument(ws(req), title, content));
+  })
+);
+
+/** File upload as JSON {filename, base64}. Text formats are stored as-is, PDFs are transcribed by Claude. */
+brain.post(
+  "/upload",
+  h(async (req, res) => {
+    const { filename, base64 } = z.object({ filename: z.string().min(1), base64: z.string().min(1) }).parse(req.body);
+    const ext = filename.toLowerCase().split(".").pop() ?? "";
+    let content: string;
+    if (ext === "pdf") content = await pdfToText(ws(req), base64);
+    else if (["txt", "md", "csv", "json", "tsv", "html", "htm", "xml"].includes(ext)) {
+      content = Buffer.from(base64, "base64").toString("utf8");
+      if (ext === "html" || ext === "htm") content = content.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ");
+    } else return res.status(400).json({ error: "סוג קובץ לא נתמך. אפשר: PDF, TXT, MD, CSV, JSON, HTML" });
+    if (!content.trim()) return res.status(400).json({ error: "הקובץ ריק" });
+    res.json(addDocument(ws(req), filename, content, ext));
+  })
+);
+
+brain.delete(
+  "/docs/:id",
+  h((req, res) => {
+    deleteDocument(ws(req), req.params.id);
+    res.json({ ok: true });
+  })
+);
+
+brain.get(
+  "/conversations",
+  h((req, res) => {
+    res.json(
+      db()
+        .prepare("SELECT id, title, updated_at FROM conversations WHERE workspace_id = ? AND kind = 'brain' ORDER BY updated_at DESC LIMIT 50")
+        .all(ws(req))
+    );
+  })
+);
+
+brain.get(
+  "/conversations/:id",
+  h((req, res) => {
+    const c = db().prepare("SELECT id FROM conversations WHERE id = ? AND workspace_id = ? AND kind = 'brain'").get(req.params.id, ws(req));
+    if (!c) return res.status(404).json({ error: "לא נמצא" });
+    res.json({ messages: toChatView(loadHistory(req.params.id)) });
+  })
+);
+
+function brainSystem(workspaceId: string) {
+  const w = db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(workspaceId) as {
+    name: string;
+    business_description: string;
+  };
+  return `You are the business brain of "${w.name}" on ${BRAND.nameEn}: an analyst that answers questions about this business from its own data.
+${w.business_description ? `About the business: ${w.business_description}\n` : ""}
+You have two sources: the business's documents (search_knowledge) and the live records in its apps (list_apps, query_records). Look things up before you answer: search with several phrasings, and read records when the question is about numbers, customers, orders, trends or status.
+Ground every claim in what you found. Cite documents as (מקור: <title>) and say which app/entity numbers came from. When the data doesn't answer the question, say exactly what's missing instead of guessing. For decisions, give a clear recommendation with the reasons from the data.
+Answer in the user's language (usually Hebrew), concise, with markdown lists or small tables when helpful. Today is ${new Date().toISOString().slice(0, 10)}.`;
+}
+
+brain.post(
+  "/ask",
+  h(async (req, res) => {
+    const { message, conversationId } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional() }).parse(req.body);
+    const w = ws(req);
+    let convId = conversationId;
+    if (convId) {
+      const ok = db().prepare("SELECT 1 FROM conversations WHERE id = ? AND workspace_id = ? AND kind = 'brain'").get(convId, w);
+      if (!ok) return res.status(404).json({ error: "שיחה לא נמצאה" });
+    } else convId = findOrCreateConversation(w, null, "brain", "web", "", message);
+
+    const out = sse(res);
+    out.send({ type: "conversation", id: convId });
+    try {
+      await serial(convId, async () => {
+        const history = loadHistory(convId!);
+        const userMsg: MessageParam = { role: "user", content: message };
+        const result = await runToolLoop({
+          workspaceId: w,
+          feature: "brain",
+          system: brainSystem(w),
+          history: [...history, userMsg],
+          tools: buildTools(w, ["knowledge", "read_data"], "המוח העסקי"),
+          onEvent: (e) => out.send(e),
+        });
+        appendMessages(convId!, [userMsg, ...result.appended]);
+      });
+      out.send({ type: "done" });
+    } catch (e) {
+      out.send({ type: "error", error: friendlyError(e) });
+    }
+    out.end();
+  })
+);

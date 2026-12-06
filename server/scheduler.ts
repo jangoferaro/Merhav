@@ -1,0 +1,38 @@
+import { db, now, logActivity } from "./db";
+import { appendMessages, findOrCreateConversation, getAgent, runAgentTurn } from "./modules/agents";
+import { friendlyError } from "./llm";
+
+type RoutineRow = { id: string; workspace_id: string; agent_id: string; name: string; prompt: string; every_minutes: number };
+
+export async function runRoutine(id: string): Promise<string> {
+  const r = db().prepare("SELECT * FROM routines WHERE id = ?").get(id) as RoutineRow | undefined;
+  if (!r) throw new Error("routine not found");
+  db().prepare("UPDATE routines SET last_run_at = ?, next_run_at = ? WHERE id = ?").run(now(), now() + r.every_minutes * 60e3, id);
+  const agent = getAgent(r.workspace_id, r.agent_id);
+  if (!agent) return "agent missing";
+  try {
+    const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", `שגרה: ${r.name}`);
+    const res = await runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt });
+    appendMessages(convId, res.appended);
+    logActivity(r.workspace_id, "routine", `השגרה "${r.name}" רצה: ${res.text.slice(0, 200)}`, { routineId: id, conversationId: convId }, agent.id);
+    return res.text;
+  } catch (e) {
+    const msg = friendlyError(e);
+    logActivity(r.workspace_id, "routine", `השגרה "${r.name}" נכשלה: ${msg}`, { routineId: id }, agent.id);
+    return msg;
+  }
+}
+
+let running = false;
+export function startScheduler() {
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
+      for (const { id } of due) await runRoutine(id);
+    } finally {
+      running = false;
+    }
+  }, 60e3).unref();
+}
