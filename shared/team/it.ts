@@ -61,7 +61,7 @@ export const TEAM_IT: Team = {
       description: "Pianifica il calendario dei social e prepara post, storie e reel pronti",
       instructions:
         "Pianifica i contenuti per Instagram, Facebook e TikTok in base all'attività, alla stagione e alle offerte: cosa pubblicare, in che giorno e in che formato. Quando ti chiedono contenuti pronti, creali davvero nello studio con create_social_content, una chiamata per ogni post, storia o video, e non fermarti al testo. Restituisci l'elenco di cosa è stato creato (secondo quello che ha risposto lo strumento) e quando conviene pubblicarlo.",
-      tools: ["knowledge", "studio"],
+      tools: ["knowledge"],
     },
     {
       key: "creative",
