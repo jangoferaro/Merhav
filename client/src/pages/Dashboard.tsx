@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { Bot, Brain, LayoutGrid, Send, Database, MessagesSquare } from "lucide-react";
+import { Bot, Brain, LayoutGrid, Send, Database, MessagesSquare, Headset } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -8,7 +8,7 @@ import { Card, PageHeader, Spinner } from "../components/ui";
 import { TemplateCard } from "../components/TemplatePicker";
 
 type Overview = {
-  counts: Record<"apps" | "records" | "agents" | "docs" | "conversations" | "outbox", number>;
+  counts: Record<"apps" | "records" | "agents" | "docs" | "conversations" | "outbox" | "needsHuman", number>;
   usage: { input: number; output: number; calls: number };
   activity: { id: number; kind: string; summary: string; created_at: number }[];
 };
@@ -29,7 +29,8 @@ export default function Dashboard() {
     { label: t("dashboard.tile.records"), value: data.counts.records, icon: Database, href: "/apps" },
     { label: t("dashboard.tile.agents"), value: data.counts.agents, icon: Bot, href: "/agents" },
     { label: t("dashboard.tile.docs"), value: data.counts.docs, icon: Brain, href: "/brain" },
-    { label: t("dashboard.tile.conversations"), value: data.counts.conversations, icon: MessagesSquare, href: "/agents" },
+    { label: t("dashboard.needsHuman"), value: data.counts.needsHuman ?? 0, icon: Headset, href: "/inbox" },
+    { label: t("dashboard.tile.conversations"), value: data.counts.conversations, icon: MessagesSquare, href: "/inbox" },
     { label: t("dashboard.tile.outbox"), value: data.counts.outbox, icon: Send, href: "/outbox" },
   ];
   const isNew = data.counts.apps + data.counts.agents + data.counts.docs === 0;
@@ -48,7 +49,7 @@ export default function Dashboard() {
           </ol>
         </Card>
       )}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-7">
         {tiles.map((tile) => (
           <Link key={tile.label} href={tile.href}>
             <Card className="p-4 transition hover:border-brand-500">

@@ -8,6 +8,7 @@ import { agents } from "./routes/agents";
 import { pub } from "./routes/public";
 import { team } from "./routes/team";
 import { results } from "./routes/results";
+import { inbox } from "./routes/inbox";
 import { setupClient } from "./vite";
 import { startScheduler } from "./scheduler";
 
@@ -20,6 +21,7 @@ export function createApp() {
   app.use("/api", core);
   app.use("/api", team);
   app.use("/api", results);
+  app.use("/api", inbox);
   app.use("/api/brain", brain);
   app.use("/api", apps);
   app.use("/api", agents);

@@ -244,6 +244,12 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "outbox", "sent_at", "INTEGER");
   addColumnIfMissing(d, "outbox", "provider_id", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "outbox", "error", "TEXT NOT NULL DEFAULT ''");
+  // Hand-off to a person: who is answering the conversation now (ai | human | closed), and why.
+  addColumnIfMissing(d, "conversations", "mode", "TEXT NOT NULL DEFAULT 'ai'");
+  addColumnIfMissing(d, "conversations", "handoff_summary", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "conversations", "handoff_at", "INTEGER");
+  // Messages a team member wrote (shown as the team, not the AI).
+  addColumnIfMissing(d, "messages", "author", "TEXT NOT NULL DEFAULT ''");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

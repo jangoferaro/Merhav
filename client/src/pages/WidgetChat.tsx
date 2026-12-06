@@ -10,6 +10,15 @@ export default function WidgetChat({ token }: { token: string }) {
   const { t, brand, setLocale } = useI18n();
   const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string; ai_disclosure?: string; privacy_url?: string } | null>(null);
   const [initial, setInitial] = useState<ChatMessage[] | null>(null);
+  const [mode, setMode] = useState<"ai" | "human" | "closed">("ai");
+  const loadHistory = () =>
+    api<{ messages: ChatMessage[]; mode?: "ai" | "human" | "closed" }>(`/api/public/agents/${token}/history?visitor=${visitor}`)
+      .then((r) => {
+        setMode(r.mode ?? "ai");
+        // Only replace the thread when something new arrived (a reply from the team).
+        setInitial((cur) => (cur && cur.length === r.messages.length ? cur : r.messages));
+      })
+      .catch(() => setInitial((cur) => cur ?? []));
   const [missing, setMissing] = useState(false);
   const visitor = useMemo(() => {
     const k = `visitor:${token}`;
@@ -28,8 +37,14 @@ export default function WidgetChat({ token }: { token: string }) {
         setInfo(d);
       })
       .catch(() => setMissing(true));
-    api<{ messages: ChatMessage[] }>(`/api/public/agents/${token}/history?visitor=${visitor}`).then((r) => setInitial(r.messages)).catch(() => setInitial([]));
+    loadHistory();
   }, [token, visitor]);
+  // While a person from the team handles the conversation, their replies arrive by polling.
+  useEffect(() => {
+    if (mode !== "human") return;
+    const id = setInterval(loadHistory, 5000);
+    return () => clearInterval(id);
+  }, [mode, token, visitor]);
   if (missing) return <div className="p-6 text-center text-slate-500">{t("widget.unavailable")}</div>;
   if (!info || !initial) return <Spinner />;
   return (
@@ -38,11 +53,16 @@ export default function WidgetChat({ token }: { token: string }) {
         <div className="font-semibold">{info.business}</div>
         <div className="text-xs opacity-80">{info.name}</div>
       </header>
-      {info.ai_disclosure && <div className="border-b border-slate-200 bg-white px-4 py-1.5 text-[11px] text-slate-500">{info.ai_disclosure}</div>}
+      {mode === "human" ? (
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-[11px] text-amber-800">{t("widget.withTeam")}</div>
+      ) : (
+        info.ai_disclosure && <div className="border-b border-slate-200 bg-white px-4 py-1.5 text-[11px] text-slate-500">{info.ai_disclosure}</div>
+      )}
       <div className="min-h-0 flex-1">
         <Chat
           endpoint={`/api/public/agents/${token}/chat`}
           extraBody={{ visitor }}
+          onTurnEnd={loadHistory}
           initial={initial}
           showTools={false}
           placeholder={t("common.writeMessage")}
