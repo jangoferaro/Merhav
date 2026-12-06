@@ -314,6 +314,7 @@ export const he = {
   // Server text the business's customers see (widget, WhatsApp, public forms)
   "server.tooManyMessages": "יותר מדי הודעות. נסו שוב מאוחר יותר",
   "server.somethingWrong": "משהו השתבש. נסו שוב.",
+  "server.aiDisclosure": "זהו עוזר וירטואלי מבוסס AI של {business}. אפשר לבקש בכל שלב לדבר עם נציג.",
   "server.temporaryIssue": "מצטערים, יש תקלה זמנית. נחזור אליכם בהקדם.",
   "server.tooManySubmissions": "יותר מדי שליחות. נסו מאוחר יותר",
   "server.formUnavailable": "הטופס לא זמין",

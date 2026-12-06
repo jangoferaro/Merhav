@@ -8,7 +8,7 @@ import { isLocale } from "@shared/locale";
 /** The page shown inside the website widget iframe (/w/:token). */
 export default function WidgetChat({ token }: { token: string }) {
   const { t, brand, setLocale } = useI18n();
-  const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string } | null>(null);
+  const [info, setInfo] = useState<{ name: string; business: string; greeting: string; locale?: string; ai_disclosure?: string } | null>(null);
   const [initial, setInitial] = useState<ChatMessage[] | null>(null);
   const [missing, setMissing] = useState(false);
   const visitor = useMemo(() => {
@@ -38,6 +38,7 @@ export default function WidgetChat({ token }: { token: string }) {
         <div className="font-semibold">{info.business}</div>
         <div className="text-xs opacity-80">{info.name}</div>
       </header>
+      {info.ai_disclosure && <div className="border-b border-slate-200 bg-white px-4 py-1.5 text-[11px] text-slate-500">{info.ai_disclosure}</div>}
       <div className="min-h-0 flex-1">
         <Chat
           endpoint={`/api/public/agents/${token}/chat`}
