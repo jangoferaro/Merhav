@@ -952,7 +952,7 @@ export const it: Record<MessageKey, string> = {
   "brief.idea": "Idea per il post di oggi: {topic} ({why}). Lo prepariamo? Rispondi \"sì\".",
   "brief.trigger": "(punto del mattino)",
   "brief.cardTitle": "Il punto del mattino",
-  "brief.toggle": "Punto del mattino ogni giorno alle 8:00 (in dashboard, e su WhatsApp se hai impostato il numero)",
+  "brief.toggle": "Punto del mattino ogni giorno alle 8:00 e, durante il giorno, al massimo 2 avvisi solo per ciò che è davvero urgente (un cliente che aspetta, una richiesta non gestita, domani senza appuntamenti). Nella dashboard e su WhatsApp se hai impostato un numero. Mai di notte.",
   "activity.briefSent": "Inviato il punto del mattino",
   // Content studio
   "err.transcribeNotConfigured": "La trascrizione vocale non è ancora attiva. L'amministratore deve aggiungere una chiave OpenAI sul server.",
@@ -981,4 +981,10 @@ export const it: Record<MessageKey, string> = {
   "memory.empty": "Ancora niente. Per esempio: \"niente post la domenica\" o \"ricorda sempre il parcheggio gratuito\".",
   "memory.placeholder": "Per esempio: niente post la domenica",
   "memory.add": "Aggiungi",
+  // Content studio
+  "alert.waiting": "{n} clienti aspettano una tua risposta da più di due ore. Le conversazioni sono in \"Conversazioni\".",
+  "alert.unanswered": "{n} nuove richieste non ancora gestite. Una risposta veloce fa la differenza tra un contatto e un cliente.",
+  "alert.quiet": "Domani non ci sono ancora appuntamenti. Pubblichiamo oggi un post che invita a prenotare? Rispondi \"sì\" e il team lo prepara.",
+  // Content studio
+  "alert.trigger": "(sistema) Controllo di metà giornata: c'è qualcosa che richiede la mia attenzione?",
 };

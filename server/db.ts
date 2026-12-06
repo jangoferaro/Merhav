@@ -299,6 +299,13 @@ function migrate(d: DB) {
     text TEXT NOT NULL,
     created_at INTEGER NOT NULL
   );`);
+  d.exec(`CREATE TABLE IF NOT EXISTS alerts (
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, day, kind)
+  );`);
   d.exec(`CREATE TABLE IF NOT EXISTS briefs (
     workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
     day TEXT NOT NULL,
