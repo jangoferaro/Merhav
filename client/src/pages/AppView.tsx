@@ -5,11 +5,14 @@ import type { AppSpec, Entity } from "@shared/appSpec";
 import { api, download, fmtDate, parseCsv, toCsv } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
 import { RecordForm, formatValue } from "../components/RecordForm";
+import { AppDashboard } from "../components/AppDashboard";
 import { Badge, Button, Card, ErrorText, Input, Modal, Spinner, Textarea, cn } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 
 type App = { id: string; slug: string; name: string; published: boolean; spec: AppSpec };
 type Rec = { id: string; data: Record<string, unknown>; created_by: string; created_at: number };
+
+const DASHBOARD = "__dashboard";
 
 export default function AppView({ id }: { id: string }) {
   const { me } = useAuth();
@@ -30,7 +33,7 @@ export default function AppView({ id }: { id: string }) {
   useEffect(() => {
     api<App>(`/api/apps/${id}`).then((a) => {
       setApp(a);
-      setEntityKey((k) => (a.spec.entities.some((e) => e.key === k) ? k : a.spec.entities[0]?.key ?? ""));
+      setEntityKey((k) => (k === DASHBOARD || a.spec.entities.some((e) => e.key === k) ? k : a.spec.entities[0]?.key ?? ""));
     });
   }, [id]);
 
@@ -109,6 +112,13 @@ export default function AppView({ id }: { id: string }) {
           </div>
         )}
         <nav className="mt-3 flex gap-1 overflow-x-auto">
+          <button
+            onClick={() => setEntityKey(DASHBOARD)}
+            className={cn("whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium", entityKey === DASHBOARD ? "text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800")}
+            style={entityKey === DASHBOARD ? { borderColor: color } : undefined}
+          >
+            {t("appDash.tab")}
+          </button>
           {app.spec.entities.map((e) => (
             <button
               key={e.key}
@@ -121,6 +131,8 @@ export default function AppView({ id }: { id: string }) {
           ))}
         </nav>
       </div>
+
+      {entityKey === DASHBOARD && <div className="min-h-0 flex-1 overflow-auto"><AppDashboard appId={app.id} color={color} /></div>}
 
       {entity && (
         <div className="min-h-0 flex-1 overflow-auto p-6">

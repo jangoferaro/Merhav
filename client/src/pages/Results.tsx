@@ -122,16 +122,18 @@ export default function ResultsPage() {
 }
 
 /** Single-series column chart: thin columns, rounded tops, 2px gaps, hover tooltip. */
-function DailyColumns({
+export function DailyColumns({
   data,
   locale,
   textDir,
   tooltip,
+  color = "#4f46e5",
 }: {
   data: { day: string; inquiries: number }[];
   locale: string;
   textDir: "rtl" | "ltr";
   tooltip: (day: string, n: number) => string;
+  color?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const W = 640;
@@ -166,7 +168,7 @@ function DailyColumns({
               {height > 0 && (
                 <path
                   d={`M${x},${H - pad.bottom} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${H - pad.bottom} Z`}
-                  fill="#4f46e5"
+                  fill={color}
                   opacity={hover === null || hover === i ? 1 : 0.45}
                 />
               )}

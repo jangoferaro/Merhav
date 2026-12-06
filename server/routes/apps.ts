@@ -17,6 +17,7 @@ import {
   ValidationError,
 } from "../modules/apps";
 import { h, ws } from "./util";
+import { appDashboard } from "../modules/dashboard";
 import { reqLocale, tr } from "../locale";
 
 export const apps = Router();
@@ -94,6 +95,15 @@ apps.delete(
   h((req, res) => {
     db().prepare("DELETE FROM apps WHERE id = ? AND workspace_id = ?").run(req.params.id, ws(req));
     res.json({ ok: true });
+  })
+);
+
+apps.get(
+  "/apps/:id/dashboard",
+  h((req, res) => {
+    const app = getApp(ws(req), req.params.id);
+    if (!app) return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.json(appDashboard(app.id, app.spec));
   })
 );
 

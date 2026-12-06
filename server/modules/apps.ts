@@ -150,7 +150,11 @@ export function createRecord(
   db()
     .prepare("INSERT INTO records (id, app_id, workspace_id, entity, data, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)")
     .run(id, appId, workspaceId, entity.key, JSON.stringify(v.data), createdBy, t, t);
-  if (createdBy !== "user") logActivity(workspaceId, "record", wsText(workspaceId, "activity.recordCreated", { singular: entity.singular, by: createdBy }), { appId, id });
+  if (createdBy !== "user") {
+    // System authors get a readable name; agents already arrive as "Agent <name>".
+    const by = ({ public_form: "actor.publicForm", import: "actor.import", api: "actor.api" } as const)[createdBy as "public_form" | "import" | "api"];
+    logActivity(workspaceId, "record", wsText(workspaceId, "activity.recordCreated", { singular: entity.singular, by: by ? wsText(workspaceId, by) : createdBy }), { appId, id });
+  }
   return { id, entity: entity.key, data: v.data, created_by: createdBy, created_at: t, updated_at: t };
 }
 

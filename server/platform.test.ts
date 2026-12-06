@@ -207,3 +207,22 @@ describe("AI disclosure", () => {
     expect(buildSystemPrompt({ ...agent, tools: [] }, "web", [])).not.toContain("Never claim or imply that you are a human");
   });
 });
+
+describe("app dashboard", () => {
+  it("counts records, recent ones, select breakdowns and currency totals", async () => {
+    const { appDashboard } = await import("./modules/dashboard");
+    db().prepare("INSERT OR IGNORE INTO workspaces (id, name, created_at) VALUES ('wdash','x',0)").run();
+    db().prepare("INSERT INTO apps (id, workspace_id, slug, name, spec, created_at, updated_at) VALUES ('adash','wdash','dash','CRM',?,0,0)").run(JSON.stringify(spec));
+    const at = Date.parse("2026-12-07T12:00:00Z");
+    const rec = (data: object, when: number) =>
+      db().prepare("INSERT INTO records (id, app_id, workspace_id, entity, data, created_at, updated_at) VALUES (?,?,?,?,?,?,?)").run(Math.random().toString(36), "adash", "wdash", "leads", JSON.stringify(data), when, when);
+    rec({ name: "a", status: "חדש", budget: 1000 }, at - 864e5);
+    rec({ name: "b", status: "סגור", budget: 500 }, at - 2 * 864e5);
+    rec({ name: "c", status: "חדש" }, at - 60 * 864e5);
+    const [leads] = appDashboard("adash", spec, at);
+    expect(leads).toMatchObject({ total: 3, last30: 2 });
+    expect(leads.breakdowns[0].values).toEqual([{ value: "חדש", n: 2 }, { value: "סגור", n: 1 }]);
+    expect(leads.totals.find((t) => t.field === "budget")).toMatchObject({ sum: 1500, recentSum: 1500, count: 2 });
+    expect(leads.daily.reduce((s, d) => s + d.n, 0)).toBe(2);
+  });
+});
