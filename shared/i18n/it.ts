@@ -983,7 +983,7 @@ export const it: Record<MessageKey, string> = {
   "memory.add": "Aggiungi",
   // Content studio
   "alert.waiting": "{n} clienti aspettano una tua risposta da più di due ore. Le conversazioni sono in \"Conversazioni\".",
-  "alert.unanswered": "{n} nuove richieste non ancora gestite. Una risposta veloce fa la differenza tra un contatto e un cliente.",
+  "alert.unanswered": "{n} nuove richieste non ancora gestite. Rispondere presto spesso trasforma un contatto in un cliente.",
   "alert.quiet": "Domani non ci sono ancora appuntamenti. Pubblichiamo oggi un post che invita a prenotare? Rispondi \"sì\" e il team lo prepara.",
   // Content studio
   "alert.trigger": "(sistema) Controllo di metà giornata: c'è qualcosa che richiede la mia attenzione?",

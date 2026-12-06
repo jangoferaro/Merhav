@@ -30,6 +30,11 @@ describe("Italian style guide", () => {
     expect(hits(TEAM_IT.members.map((m) => `${m.description}\n${m.person} ${m.roleShort}`).join("\n"))).toEqual([]);
   });
 
+  it("the Italian interface texts use none of them", () => {
+    const ui = fs.readFileSync(path.resolve(__dirname, "../shared/i18n/it.ts"), "utf8");
+    expect(hits(ui)).toEqual([]);
+  });
+
   it("the AIUTO landing page uses none of them", () => {
     const page = fs.readFileSync(path.resolve(__dirname, "../client/src/pages/LandingIt.tsx"), "utf8");
     expect(hits(page)).toEqual([]);
