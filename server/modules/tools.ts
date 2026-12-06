@@ -4,6 +4,8 @@ import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { wsText } from "../locale";
+import type { ToolKey as ToolKeyShared } from "../../shared/tools";
+type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
 export const TOOL_CATALOG = [
@@ -13,7 +15,11 @@ export const TOOL_CATALOG = [
   { key: "messaging", label: "Messages", description: "prepares e-mails / WhatsApp messages to customers (outbox, owner approves)" },
   { key: "web_search", label: "Web search", description: "looks up current information on the web" },
 ] as const;
-export type ToolKey = (typeof TOOL_CATALOG)[number]["key"];
+export type { ToolKey } from "../../shared/tools";
+// The catalogue and the shared key list must stay identical.
+type CatalogKey = (typeof TOOL_CATALOG)[number]["key"];
+const _sameKeys: [CatalogKey, ToolKeyShared] extends [ToolKeyShared, CatalogKey] ? true : never = true;
+void _sameKeys;
 
 function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
   return t as unknown as ToolImpl;
