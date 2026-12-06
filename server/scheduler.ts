@@ -36,6 +36,8 @@ export function startScheduler() {
       await dueBriefs();
       const { dueAlerts } = await import("./modules/alerts");
       await dueAlerts();
+      const { dueGoogle } = await import("./modules/google");
+      await dueGoogle();
       const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
       for (const { id } of due) await runRoutine(id);
     } finally {

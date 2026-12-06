@@ -250,7 +250,12 @@ export async function runAgentTurn(opts: {
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp") && !opts.agent.parent_id;
-  if (ownerFacing) tools.push(...memoryTools(ws));
+  if (ownerFacing) {
+    tools.push(...memoryTools(ws));
+    // The owner's Gmail, when they connected it: read and prepare drafts, never send.
+    const { gmailTools } = await import("./google");
+    tools.push(...gmailTools(ws));
+  }
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
     tools.push(...bookingTools(opts.agent.workspace_id, opts.conversationId));

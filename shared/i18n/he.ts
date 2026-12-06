@@ -988,6 +988,18 @@ export const he = {
   "alert.quiet": "מחר עוד אין תורים ביומן. להוציא היום פוסט עם הזמנה לקבוע? ענו \"כן\" והצוות יכין.",
   // Content studio
   "alert.trigger": "(מערכת) בדיקת מצב באמצע היום: יש משהו שדורש את תשומת לבי?",
+  // Content studio
+  "google.title": "Google: יומן ו-Gmail",
+  "google.text": "חברו את יומן Google שלכם: זמנים תפוסים ביומן (פגישות, חופש) לא ייפתחו לקביעת תורים, וכל תור שנקבע יופיע ביומן שלכם. אפשר גם לתת לצוות לקרוא את המיילים, לסכם לכם ולהכין טיוטות תשובה. הצוות אף פעם לא שולח מייל בשמכם: הטיוטות מחכות לכם ב-Gmail.",
+  "google.connectedAs": "מחובר כ-{email}",
+  "google.calendarOn": "יומן מסונכרן",
+  "google.gmailOn": "Gmail: סיכומים וטיוטות",
+  "google.gmailOption": "גם Gmail: הצוות יוכל לקרוא מיילים ולהכין טיוטות (בלי לשלוח)",
+  "google.connect": "חיבור ל-Google",
+  "google.update": "עדכון החיבור",
+  "google.disconnect": "ניתוק",
+  "google.reconnect": "החיבור ל-Google פג או בוטל. לחצו על \"עדכון החיבור\" כדי לחבר מחדש.",
+  "google.failed": "החיבור ל-Google לא הושלם. נסו שוב.",
 } as const;
 
 export type MessageKey = keyof typeof he;

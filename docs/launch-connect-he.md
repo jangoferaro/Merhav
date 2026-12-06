@@ -51,6 +51,18 @@
 - `https://beesness.ai/api/healthz`
 - `https://aiuto.it/api/healthz`
 
+## 4א. Google: יומן ו-Gmail (כ-20 דקות, פעם אחת לשני האתרים)
+
+1. ב-console.cloud.google.com: פרויקט חדש → APIs & Services → להפעיל את Google Calendar API ואת Gmail API.
+2. OAuth consent screen: סוג External, שם המוצר, לוגו, מייל תמיכה, וכתובות הדומיינים (beesness.ai, aiuto.it) תחת Authorized domains.
+3. Credentials → Create OAuth client ID → Web application. תחת Authorized redirect URIs:
+   - `https://beesness.ai/api/google/callback`
+   - `https://aiuto.it/api/google/callback`
+4. ב-Railway, בשני הפרויקטים: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, ו-`GOOGLE_TOKEN_KEY` (מחרוזת אקראית ארוכה, שונה בכל פרויקט; מצפינה את הטוקנים במסד).
+5. בהגדרות של העסק יופיע הכרטיס "Google: יומן ו-Gmail".
+
+חשוב לדעת: הרשאות היומן מאושרות אצל Google בבדיקה קצרה. הרשאות Gmail נחשבות "רגישות במיוחד": עד שהאפליקציה עוברת אימות של Google (כולל בדיקת אבטחה חיצונית, כמה שבועות), החיבור עובד רק ל-100 משתמשי בדיקה שתוסיף ידנית, ולמשתמשים יוצג מסך אזהרה. ההמלצה: להשיק עם היומן, ולהגיש את Gmail לאימות במקביל.
+
 ## 5. סליקה (אחרי שתבחר חברה)
 
 - **ישראל:** Cardcom או Grow. החיבור ייבנה אחרי פתיחת חשבון: צריך מסוף ומפתחות בדיקה.

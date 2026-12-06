@@ -987,4 +987,16 @@ export const it: Record<MessageKey, string> = {
   "alert.quiet": "Domani non ci sono ancora appuntamenti. Pubblichiamo oggi un post che invita a prenotare? Rispondi \"sì\" e il team lo prepara.",
   // Content studio
   "alert.trigger": "(sistema) Controllo di metà giornata: c'è qualcosa che richiede la mia attenzione?",
+  // Content studio
+  "google.title": "Google: Calendar e Gmail",
+  "google.text": "Collega il tuo Google Calendar: gli orari occupati (riunioni, ferie) non saranno offerti per le prenotazioni, e ogni appuntamento preso comparirà nel tuo calendario. Puoi anche lasciare che il team legga le email, te le riassuma e prepari bozze di risposta. Il team non invia mai email a tuo nome: le bozze ti aspettano in Gmail.",
+  "google.connectedAs": "Collegato come {email}",
+  "google.calendarOn": "calendario sincronizzato",
+  "google.gmailOn": "Gmail: riassunti e bozze",
+  "google.gmailOption": "Anche Gmail: il team potrà leggere le email e preparare bozze (senza inviarle)",
+  "google.connect": "Collega Google",
+  "google.update": "Aggiorna il collegamento",
+  "google.disconnect": "Scollega",
+  "google.reconnect": "Il collegamento con Google è scaduto o è stato revocato. Clicca \"Aggiorna il collegamento\" per ricollegarlo.",
+  "google.failed": "Il collegamento con Google non è andato a buon fine. Riprova.",
 };

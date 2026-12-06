@@ -11,6 +11,7 @@ import { results } from "./routes/results";
 import { inbox } from "./routes/inbox";
 import { profile } from "./routes/profile";
 import { calendar } from "./routes/calendar";
+import { google } from "./routes/google";
 import { billing } from "./routes/billing";
 import { studio } from "./routes/studio";
 import { blog } from "./routes/blog";
@@ -39,6 +40,7 @@ export function createApp() {
   app.use("/api", inbox);
   app.use("/api", profile);
   app.use("/api", calendar);
+  app.use("/api", google);
   app.use("/api", studio);
   app.use("/api", blog);
   app.use("/api/brain", brain);

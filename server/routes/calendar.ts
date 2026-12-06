@@ -19,6 +19,7 @@ import { h, ws } from "./util";
 import { workspacePlan } from "../plans";
 import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
 import { getMedia, mediaPath } from "../modules/studio";
+import { freshBusy } from "../modules/google";
 import { imageGenReady } from "../modules/studio/imagegen";
 
 export const calendar = Router();
@@ -56,7 +57,8 @@ calendar.put(
 calendar.get(
   "/calendar/availability",
   requireAuth,
-  h((req, res) => {
+  h(async (req, res) => {
+    await freshBusy(ws(req));
     const date = String(req.query.date ?? "");
     res.json(availability(ws(req), { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined }));
   })
@@ -104,9 +106,10 @@ calendar.get(
 
 calendar.get(
   "/public/booking/:token/slots",
-  h((req, res) => {
+  h(async (req, res) => {
     const w = workspaceByBookingToken(req.params.token);
     if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
+    await freshBusy(w);
     const date = String(req.query.date ?? "");
     const r = availability(w, { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined });
     res.json({ minutes: r.minutes, slots: r.slots.map((s) => s.time) });
