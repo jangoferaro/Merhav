@@ -11,6 +11,10 @@ describe("house style", () => {
     expect(p.join(" ")).toContain("slash");
     expect(p.join(" ")).toContain("exclamation");
   });
+  it("flags Italian slash gender forms too", () => {
+    expect(lintCopy("Benvenuto/a nel nostro studio", styleFor("it"), { maxEmoji: 2 }).join(" ")).toContain("caro/a");
+    expect(lintCopy("Benvenuti nel nostro studio, 24/7", styleFor("it"), { maxEmoji: 2 })).toEqual([]);
+  });
   it("puts the banned list into the content rules, and every market has customer and owner rules", () => {
     expect(contentRules(he)).toContain("\"לא סוד ש\"");
     for (const l of ["he", "it"] as const) {

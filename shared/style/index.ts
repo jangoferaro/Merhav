@@ -35,6 +35,7 @@ export function lintCopy(text: string, s: Style, opts: { maxEmoji: number }): st
   const emojis = text.match(EMOJI)?.length ?? 0;
   if (emojis > opts.maxEmoji) problems.push(`Use at most ${opts.maxEmoji} emoji (now ${emojis}).`);
   if (/[א-ת]+\/[יהת](?![א-ת])/.test(text)) problems.push("Replace slash gender forms (like ספר/י) with plural forms.");
+  if (/\b[a-zà-ù]+\/[aeoi]\b/i.test(text)) problems.push("Replace slash gender forms (like caro/a) with neutral wording.");
   if (/!{2,}/.test(text)) problems.push("No repeated exclamation marks.");
   return problems;
 }

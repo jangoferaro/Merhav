@@ -60,7 +60,8 @@ export const languageName = (l: unknown) => localeInfo(l).languageName;
 export const answerLanguageRule = (l: unknown) =>
   `Answer in the language the person writes in. If that is unclear, answer in ${languageName(l)}.` +
   // Hebrew is gendered: a reply that switches between "אני יכול" and "אני צריכה", or writes "ספר/י", reads as a machine.
-  " When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.";
+  " When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender." +
+  " When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a.";
 
 /** Hostnames that belong to one market, so visitors who are not logged in see the right language. */
 export const MARKET_HOSTS: Record<string, Locale> = {
