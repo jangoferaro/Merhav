@@ -28,8 +28,9 @@ export function whatsappSender(workspaceId?: string) {
   return ENV.twilioWhatsappFrom;
 }
 
-export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom): Promise<string> {
+export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string): Promise<string> {
   const form = new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body });
+  if (mediaUrl) form.set("MediaUrl", mediaUrl);
   const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Messages.json`, {
     method: "POST",
     headers: {

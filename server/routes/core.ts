@@ -266,6 +266,18 @@ core.post(
   })
 );
 
+/** The team reads its answer aloud (live office). */
+core.post(
+  "/tts",
+  requireAuth,
+  h(async (req, res) => {
+    const { text } = z.object({ text: z.string().min(1).max(8000) }).parse(req.body);
+    if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
+    const { speak } = await import("../modules/tts");
+    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req))));
+  })
+);
+
 /** What the team remembers about the owner's preferences. */
 core.get(
   "/memories",

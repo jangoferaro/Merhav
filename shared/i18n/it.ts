@@ -999,4 +999,6 @@ export const it: Record<MessageKey, string> = {
   "google.disconnect": "Scollega",
   "google.reconnect": "Il collegamento con Google è scaduto o è stato revocato. Clicca \"Aggiorna il collegamento\" per ricollegarlo.",
   "google.failed": "Il collegamento con Google non è andato a buon fine. Riprova.",
+  // Content studio
+  "office.voice": "Leggi le risposte ad alta voce",
 };

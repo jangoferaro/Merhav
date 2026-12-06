@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Check, Crown, Users, X } from "lucide-react";
+import { Check, Crown, Users, Volume2, VolumeX, X } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api, type StreamEvent } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -24,6 +24,18 @@ export default function Office() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const logId = useRef(0);
+  // Read the CEO's answer aloud (the owner can talk with the microphone and listen back).
+  const [voice, setVoice] = useState(() => localStorage.getItem("office.voice") === "1");
+  const spoken = useRef("");
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const say = async (text: string) => {
+    if (!text.trim()) return;
+    const res = await fetch("/api/tts", { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+    if (!res.ok) return;
+    audio.current?.pause();
+    audio.current = new Audio(URL.createObjectURL(await res.blob()));
+    audio.current.play().catch(() => {});
+  };
   const load = () => api<Chart>("/api/aiteam").then(setChart);
   useEffect(() => {
     load();
@@ -36,6 +48,8 @@ export default function Office() {
   const onTurnStart = useCallback(() => {
     if (!chart?.ceo) return;
     setStates({ [chart.ceo]: { status: "working", note: t("office.reading") } });
+    spoken.current = "";
+    audio.current?.pause();
   }, [chart, t]);
 
   const onEvent = useCallback(
@@ -43,6 +57,10 @@ export default function Office() {
       const ceo = chart?.ceo;
       if (!ceo) return;
       const name = (id: string) => byId.get(id)?.name ?? "";
+      // Only the final answer is read aloud: text before a tool call was a progress note.
+      if (e.type === "tool" || e.type === "agent_start") spoken.current = "";
+      if (e.type === "text") spoken.current += e.delta;
+      if (e.type === "done" && voice) say(spoken.current);
       if (e.type === "tool" && !e.name.includes(" › ") && e.name !== "delegate_task") set(ceo, { status: "working", note: toolLabel(e.name) });
       else if (e.type === "text") set(ceo, { status: "working", note: t("office.writing") });
       else if (e.type === "agent_start") {
@@ -54,7 +72,7 @@ export default function Office() {
         push(t("office.finished", { name: name(e.agentId) }), e.ok ? "done" : "fail");
       } else if (e.type === "done") set(ceo, { status: "done", note: t("office.done") });
     },
-    [chart, byId, t]
+    [chart, byId, t, voice]
   );
 
   if (!chart) return <Spinner />;
@@ -110,10 +128,24 @@ export default function Office() {
         <Card className="flex min-h-[520px] flex-col overflow-hidden lg:min-h-0">
           <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
             <BeeAvatar agent={ceo} state={states[ceo.id]} big />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="font-bold">{ceo.name}</p>
               <p className="truncate text-xs text-slate-500">{states[ceo.id]?.status === "working" ? states[ceo.id].note : ceo.description}</p>
             </div>
+            <button
+              type="button"
+              aria-pressed={voice}
+              title={t("office.voice")}
+              aria-label={t("office.voice")}
+              onClick={() => {
+                localStorage.setItem("office.voice", voice ? "0" : "1");
+                if (voice) audio.current?.pause();
+                setVoice(!voice);
+              }}
+              className={cn("grid size-9 shrink-0 place-items-center rounded-full", voice ? "bg-orange/15 text-ink" : "text-slate-400 hover:bg-slate-100")}
+            >
+              {voice ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
+            </button>
           </div>
           <div className="min-h-0 flex-1">
             <Chat

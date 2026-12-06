@@ -1000,6 +1000,8 @@ export const he = {
   "google.disconnect": "ניתוק",
   "google.reconnect": "החיבור ל-Google פג או בוטל. לחצו על \"עדכון החיבור\" כדי לחבר מחדש.",
   "google.failed": "החיבור ל-Google לא הושלם. נסו שוב.",
+  // Content studio
+  "office.voice": "הקראת התשובות בקול",
 } as const;
 
 export type MessageKey = keyof typeof he;
