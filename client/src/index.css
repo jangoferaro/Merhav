@@ -102,3 +102,27 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
   .bee-flyer { display: none; }
   .bees-in, .bees-underline { animation: none; opacity: 1; transform: none; }
 }
+
+/*
+ * AIUTO.it motion (LandingIt only). Short and purposeful: the hero enters in steps, the key phrase
+ * gets a Mandarino stroke, and a small illustration shows a message turning into a request.
+ * Nothing moves over text; everything stops under prefers-reduced-motion.
+ */
+@keyframes aiuto-fade-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes aiuto-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes aiuto-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(3%, -2%, 0) scale(1.05); } }
+@keyframes aiuto-dots { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@keyframes aiuto-hide { to { opacity: 0; height: 0; margin: 0; padding: 0; } }
+.aiuto-in { opacity: 0; animation: aiuto-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0ms); }
+.aiuto-underline { transform-origin: left; transform: scaleX(0); animation: aiuto-draw .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, .8s); }
+.aiuto-blob { animation: aiuto-drift 22s ease-in-out infinite; }
+.aiuto-dots span { animation: aiuto-dots 1.2s ease-in-out infinite; }
+.aiuto-dots span:nth-child(2) { animation-delay: .15s; }
+.aiuto-dots span:nth-child(3) { animation-delay: .3s; }
+.aiuto-typing { animation: aiuto-hide .2s ease forwards; animation-delay: var(--until, 0ms); overflow: hidden; }
+@media (max-width: 767px) { .aiuto-blob { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .aiuto-in, .aiuto-underline { animation: none; opacity: 1; transform: none; }
+  .aiuto-blob, .aiuto-dots span { animation: none; }
+  .aiuto-typing { display: none; }
+}

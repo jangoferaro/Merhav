@@ -1,10 +1,12 @@
 import { Link } from "wouter";
+import type { CSSProperties } from "react";
 import {
   BedDouble, BellRing, Briefcase, CheckCircle2, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
   Scissors, ShieldCheck, ShoppingBag, Sparkles, Star, ThumbsUp, UtensilsCrossed, Wrench,
 } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { useI18n } from "../lib/i18n";
+import { useReveal } from "../lib/reveal";
 
 /*
  * Landing page for the Italian market (AIUTO.it), written for every small business owner:
@@ -66,14 +68,15 @@ const FAQ = [
 
 export default function LandingIt() {
   const { brand } = useI18n();
+  useReveal();
   return (
     <div className="min-h-full bg-[#fefaf3] text-nero">
       {/* Header and hero share one colour field, so its top never depends on how tall the header is. */}
       <div className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-40 -top-10 size-[22rem] rounded-full bg-mandarino/40 blur-3xl md:-left-32 md:size-[34rem] md:bg-mandarino/55" />
-          <div className="absolute -right-40 top-24 size-[20rem] rounded-full bg-sole/45 blur-3xl md:right-[-8rem] md:top-10 md:size-[28rem] md:bg-sole/60" />
-          <div className="absolute -bottom-40 left-1/4 size-[20rem] rounded-full bg-salvia/30 blur-3xl md:left-1/3 md:size-[26rem] md:bg-salvia/35" />
+          <div className="aiuto-blob absolute -left-40 -top-10 size-[22rem] rounded-full bg-mandarino/40 blur-3xl md:-left-32 md:size-[34rem] md:bg-mandarino/55" />
+          <div className="aiuto-blob absolute -right-40 top-24 size-[20rem] rounded-full bg-sole/45 blur-3xl md:right-[-8rem] md:top-10 md:size-[28rem] md:bg-sole/60" />
+          <div className="aiuto-blob absolute -bottom-40 left-1/4 size-[20rem] rounded-full bg-salvia/30 blur-3xl md:left-1/3 md:size-[26rem] md:bg-salvia/35" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#fefaf3]" />
         </div>
         <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 md:px-6 md:py-5">
@@ -86,31 +89,36 @@ export default function LandingIt() {
 
         <section className="relative px-5 pb-16 pt-12 md:px-6 md:pb-20 md:pt-16">
           <div className="relative mx-auto max-w-4xl text-center">
-            <p className="mb-5 inline-block rounded-full bg-[#fefaf3]/85 px-4 py-1 text-sm font-semibold text-nero">Per ogni piccola attività</p>
-            <h1 className="text-[2.75rem] font-extrabold leading-[1.05] text-nero md:text-7xl">
+            <p style={d(0)} className="aiuto-in mb-5 inline-block rounded-full bg-[#fefaf3]/85 px-4 py-1 text-sm font-semibold text-nero">Per ogni piccola attività</p>
+            <h1 style={d(120)} className="aiuto-in text-[2.75rem] font-extrabold leading-[1.05] text-nero md:text-7xl">
               Più clienti.
               <br />
-              Più vendite.
+              Più{" "}
+              <span className="relative inline-block">
+                vendite.
+                <span aria-hidden style={d(900)} className="aiuto-underline absolute inset-x-0 -bottom-1 h-2 rounded-full bg-mandarino md:h-3" />
+              </span>
             </h1>
-            <p className="mt-5 text-xl font-semibold text-nero md:text-2xl">Il tuo team commerciale digitale.</p>
-            <p className="mx-auto mt-4 max-w-2xl text-base text-nero/85 md:text-lg">
+            <p style={d(260)} className="aiuto-in mt-5 text-xl font-semibold text-nero md:text-2xl">Il tuo team commerciale digitale.</p>
+            <p style={d(380)} className="aiuto-in mx-auto mt-4 max-w-2xl text-base text-nero/85 md:text-lg">
               {brand.name} risponde ai tuoi clienti 24 ore su 24, raccoglie richieste e prenotazioni dal sito e da WhatsApp, ti prepara conferme, promemoria e richieste di recensione e crea i post per i social. Tu controlli e approvi con un clic.
             </p>
-            <div className="mt-9 flex flex-col items-center gap-3">
+            <div style={d(500)} className="aiuto-in mt-9 flex flex-col items-center gap-3">
               <Link href="/register" className="rounded-full bg-nero px-8 py-4 text-lg font-semibold text-crema shadow-lg shadow-nero/20 hover:bg-nero/90">
                 Inizia a crescere
               </Link>
               <p className="text-sm text-nero/75">Pronto in 10 minuti · Senza carta di credito</p>
             </div>
+            <LiveDemo />
           </div>
         </section>
       </div>
 
       <section className="px-5 pt-4 md:px-6">
-        <h2 className="text-center text-sm font-semibold uppercase tracking-wider text-nero/70">Per chi lavora con i clienti, ogni giorno</h2>
+        <h2 data-reveal className="text-center text-sm font-semibold uppercase tracking-wider text-nero/70">Per chi lavora con i clienti, ogni giorno</h2>
         <ul className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2">
-          {AUDIENCE.map((a) => (
-            <li key={a.label} className="flex items-center gap-2 rounded-full border border-nero/10 bg-white/70 px-4 py-2 text-sm font-medium">
+          {AUDIENCE.map((a, i) => (
+            <li key={a.label} data-reveal style={d(i * 50)} className="flex items-center gap-2 rounded-full border border-nero/10 bg-white/70 px-4 py-2 text-sm font-medium">
               <a.icon className="size-4 text-salvia" /> {a.label}
             </li>
           ))}
@@ -119,10 +127,10 @@ export default function LandingIt() {
       </section>
 
       <section className="py-16">
-        <h2 className="mx-auto max-w-4xl px-6 text-center text-3xl font-extrabold md:text-4xl">Più richieste. Meno appuntamenti mancati. Più recensioni.</h2>
+        <h2 data-reveal className="mx-auto max-w-4xl px-6 text-center text-3xl font-extrabold md:text-4xl">Più richieste. Meno appuntamenti mancati. Più recensioni.</h2>
         <div className="mx-auto mt-10 grid max-w-6xl gap-5 px-6 md:grid-cols-3">
           {RESULTS.map((r, i) => (
-            <div key={r.title} className={`rounded-3xl p-7 ${["bg-[#e3eee6]", "bg-[#fbe3d6]", "bg-[#f8ecc6]"][i]}`}>
+            <div key={r.title} data-reveal style={d(i * 120)} className={`rounded-3xl p-7 ${["bg-[#e3eee6]", "bg-[#fbe3d6]", "bg-[#f8ecc6]"][i]}`}>
               <r.icon className="mb-4 size-8 text-nero" />
               <h3 className="text-xl font-bold">{r.title}</h3>
               <p className="mt-3 leading-relaxed text-nero/80">{r.text}</p>
@@ -132,10 +140,10 @@ export default function LandingIt() {
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-20">
-        <h2 className="text-center text-3xl font-extrabold text-nero">Come funziona</h2>
+        <h2 data-reveal className="text-center text-3xl font-extrabold text-nero">Come funziona</h2>
         <ol className="mt-10 grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="rounded-2xl border border-nero/10 p-6">
+            <li key={s.title} data-reveal style={d(i * 120)} className="rounded-2xl border border-nero/10 p-6">
               <span className="flex size-9 items-center justify-center rounded-full bg-mandarino font-bold text-nero">{i + 1}</span>
               <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
               <p className="mt-2 text-nero/80">{s.text}</p>
@@ -146,8 +154,8 @@ export default function LandingIt() {
 
       <section className="bg-crema/50 py-20">
         <div className="mx-auto grid max-w-5xl gap-x-10 gap-y-8 px-6 md:grid-cols-2">
-          {POINTS.map((p) => (
-            <div key={p.title} className="flex gap-4">
+          {POINTS.map((p, i) => (
+            <div key={p.title} data-reveal style={d((i % 2) * 120)} className="flex gap-4">
               <p.icon className="mt-1 size-6 shrink-0 text-salvia" />
               <div>
                 <h3 className="text-lg font-bold">{p.title}</h3>
@@ -159,7 +167,7 @@ export default function LandingIt() {
       </section>
 
       <section className="mx-auto max-w-3xl px-6 py-20">
-        <h2 className="text-center text-3xl font-extrabold text-nero">Domande frequenti</h2>
+        <h2 data-reveal className="text-center text-3xl font-extrabold text-nero">Domande frequenti</h2>
         <div className="mt-8 divide-y divide-nero/10 border-y border-nero/10">
           {FAQ.map((f) => (
             <details key={f.q} className="group py-4">
@@ -171,7 +179,7 @@ export default function LandingIt() {
       </section>
 
       <section className="px-6 pb-20">
-        <div className="mx-auto max-w-4xl rounded-3xl bg-mandarino px-8 py-12 text-center text-nero">
+        <div data-reveal className="mx-auto max-w-4xl rounded-3xl bg-mandarino px-8 py-12 text-center text-nero">
           <h2 className="text-3xl font-extrabold md:text-4xl">La crescita, semplificata.</h2>
           <ul className="mx-auto mt-6 flex max-w-xl flex-col gap-2 text-start font-medium md:items-center">
             <li className="flex items-center gap-2"><CheckCircle2 className="size-5 shrink-0" /> Risposte ai clienti in pochi secondi, anche di notte</li>
@@ -188,5 +196,46 @@ export default function LandingIt() {
         © {new Date().getFullYear()} <span dir="ltr">{brand.name}</span>
       </footer>
     </div>
+  );
+}
+
+/** Animation delay for staggered entrances. */
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
+/**
+ * Illustration only (labelled as such): a customer message, the assistant's reply and the request
+ * it records, appearing in sequence. Hidden on phones, where it would push the content down.
+ */
+function LiveDemo() {
+  return (
+    <figure aria-label="Illustrazione: un messaggio diventa una richiesta" className="mx-auto mt-14 hidden max-w-md text-start md:block">
+      <div className="space-y-2.5">
+        <div style={d(1300)} className="aiuto-in w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm shadow-sm shadow-nero/5">
+          Ciao! Posso provare una lezione di kickboxing martedì sera?
+        </div>
+        {/* "Typing…" bubble: appears, then gives way to the reply. */}
+        <div aria-hidden style={{ "--until": "3100ms" } as CSSProperties} className="aiuto-typing">
+          <div style={d(2000)} className="aiuto-in ms-auto w-fit rounded-2xl rounded-br-md bg-nero px-4 py-3">
+            <span className="aiuto-dots flex gap-1">
+              <span className="size-1.5 rounded-full bg-crema" />
+              <span className="size-1.5 rounded-full bg-crema" />
+              <span className="size-1.5 rounded-full bg-crema" />
+            </span>
+          </div>
+        </div>
+        <div style={d(3200)} className="aiuto-in ms-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-nero px-4 py-2.5 text-sm text-crema">
+          Certo! Martedì alle 19:00 o alle 20:00? Lasciami nome e telefono e te la fisso.
+        </div>
+        <div style={d(4300)} className="aiuto-in flex items-center gap-3 rounded-2xl border border-nero/10 bg-white/90 px-4 py-3 text-sm shadow-sm shadow-nero/5">
+          <CheckCircle2 className="size-5 shrink-0 text-salvia" />
+          <span className="flex-1">
+            <span className="font-semibold">Nuova richiesta di prova</span>
+            <span className="block text-nero/70">Luca B. · Kickboxing · martedì 19:00</span>
+          </span>
+          <span className="rounded-full bg-sole/40 px-2.5 py-1 text-xs font-semibold">Da approvare</span>
+        </div>
+      </div>
+      <figcaption className="mt-3 text-center text-xs text-nero/60">Illustrazione</figcaption>
+    </figure>
   );
 }

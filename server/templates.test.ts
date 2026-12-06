@@ -142,6 +142,11 @@ describe("templates (content rules)", () => {
         for (const a of t.agents) expect(a.greeting).not.toMatch(/\[/);
       });
 
+      it("every [bracket] in the docs is a field the owner can see (80 characters at most)", () => {
+        const text = [t.businessDescription, ...t.docs.map((d) => d.body)].join("\n");
+        expect(findPlaceholders(text).length, t.key).toBe((text.match(/\[/g) ?? []).length);
+      });
+
       it("is written in its language only", () => {
         if (t.locale !== "he") expect(JSON.stringify(t)).not.toMatch(/[֐-׿]/);
       });

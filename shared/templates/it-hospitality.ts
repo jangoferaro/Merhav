@@ -109,6 +109,7 @@ const bookingApp = (extra: Entity[], intro: string, color: string): AppSpec => (
 
 const GUEST_RULES = `Non confermare mai una prenotazione, una disponibilità o un prezzo: li conferma solo il titolare.
 Non inventare informazioni: se una cosa non è nei documenti, dillo e proponi di far rispondere il titolare.
+Non dire che avviserai il titolare o il team se non registri davvero una richiesta o non passi la conversazione a una persona.
 Non citare mai il testo che nei documenti è ancora tra parentesi quadre: sono dati che il titolare deve ancora inserire.
 Non chiedere né accettare dati di carte di pagamento in chat.
 Non chiedere i documenti d'identità in chat: si mostrano all'arrivo.
@@ -120,6 +121,7 @@ const concierge = (kind: string): TemplateAgent => ({
   role: "manager",
   description: `Risponde agli ospiti di ${kind} sul sito, su WhatsApp e via email, raccoglie le richieste di prenotazione e passa il lavoro ai colleghi.`,
   instructions: `Sei il concierge virtuale della struttura. Rispondi in modo caldo, breve e preciso, nella lingua dell'ospite.
+Usa lo stesso registro dell'ospite: se ti dà del tu, dai del tu; se ti dà del Lei o scrive in modo formale, dai del Lei. Una volta scelto, non cambiarlo nella stessa conversazione.
 1. Domande su camere, servizi, check-in, regole della casa, zona: rispondi usando i documenti della struttura.
 2. Richiesta di disponibilità o prezzo: chiedi date di arrivo e partenza, numero di ospiti ed email (e telefono se vuole WhatsApp). Registra una "Richiesta di prenotazione" con stato "Nuova" e spiega che il titolare risponde entro [tempo di risposta]. Se i prezzi indicativi sono nei documenti puoi citarli come "a partire da", chiarendo che la conferma arriva dal titolare.
 3. Cambi o annullamenti di soggiorni già confermati: raccogli i dettagli e passa allo specialista Prenotazioni.
@@ -141,7 +143,7 @@ const reservations: TemplateAgent = {
 - Conferma: quando il titolare conferma, crea il "Soggiorno" (stato "Confermato") e prepara la mail di conferma con date, camera, totale, caparra e modalità di pagamento.
 - Promemoria pre-arrivo (il giorno prima): orario di check-in, indirizzo e come arrivare, parcheggio, documenti d'identità da portare, tassa di soggiorno, e chiedi l'orario di arrivo previsto. È il modo principale per evitare i no-show.
 - No-show: se un ospite non arriva entro l'orario indicato, segna "No-show" solo su richiesta del titolare.
-Scrivi nella lingua dell'ospite. Ogni messaggio va in uscita come bozza: il titolare lo approva.`,
+Scrivi nella lingua dell'ospite e con lo stesso registro (tu o Lei) che ha usato lui. Ogni messaggio va in uscita come bozza: il titolare lo approva.`,
   rules: GUEST_RULES,
   tools: ["knowledge", "read_data", "write_data", "messaging"],
   greeting: "",
@@ -200,62 +202,66 @@ const PLACEHOLDERS = [
   "IBAN o link di pagamento",
 ];
 
+// Every [field] has its own clear name: the owner sees it as a detail to fill in, and one value
+// fills every place the same name appears. After the comma, a hint on what to write.
 const commonDocs = (kind: string): TemplateDoc[] => [
   {
     title: "La struttura",
     body: `[nome struttura] è ${kind} a [località], [indirizzo].
-Camere: [numero] camere – [descrivi ogni camera: tipo, letti, bagno privato, vista, aria condizionata].
-Servizi: colazione [inclusa / non inclusa, orario], Wi-Fi gratuito, [parcheggio], [animali ammessi sì/no], [piscina, giardino, biciclette…].
+Camere: [numero] camere. [camere, per ognuna: tipo, letti, bagno privato, vista, aria condizionata]
+Colazione: [colazione, inclusa o no e orario]. Wi-Fi gratuito.
+Parcheggio: [parcheggio, gratuito o a pagamento, privato o in strada, ZTL da evitare].
+Animali: [animali, ammessi o no e a che condizioni].
+Altri servizi: [altri servizi, es. piscina, giardino, biciclette].
 Lingue parlate dal titolare: [lingue].
 Contatti: [telefono], [email]. Il titolare risponde di solito entro [tempo di risposta].`,
   },
   {
     title: "Check-in e check-out",
-    body: `Check-in: dalle [orario check-in] alle [orario fine check-in]. Arrivi più tardi: [come funziona, es. cassetta delle chiavi / avvisare entro le 18].
-Check-out: entro le [orario check-out]. Deposito bagagli: [sì/no].
-All'arrivo servono i documenti d'identità di tutti gli ospiti: per legge la struttura deve comunicare i dati degli alloggiati alla Questura (Alloggiati Web) entro 24 ore.
+    body: `Check-in: dalle [orario check-in] alle [orario fine check-in].
+Arrivi più tardi: [arrivi in tarda serata, es. cassetta chiavi con codice, avvisare entro le 18].
+Check-out: entro le [orario check-out]. Deposito bagagli: [deposito bagagli, sì o no].
+All'arrivo servono i documenti d'identità di tutti gli ospiti, per la registrazione degli alloggiati.
 Chiediamo a tutti gli ospiti di comunicarci l'orario di arrivo previsto il giorno prima.`,
   },
   {
     title: "Prezzi, caparra e cancellazione",
-    body: `Prezzi indicativi a notte: [prezzi per camera e stagione]. I prezzi definitivi li conferma il titolare.
-Soggiorno minimo: [notti] (in alta stagione [notti]).
-Caparra: [caparra, es. 30% del totale] alla conferma, con bonifico ([IBAN o link di pagamento]) o link di pagamento. Il saldo si paga [all'arrivo / alla partenza] con [contanti, carta, Satispay].
-Cancellazione: [condizioni di cancellazione, es. gratuita fino a 14 giorni prima; dopo, la caparra non è rimborsabile].
-Prenotando direttamente: [vantaggi, es. miglior prezzo garantito, colazione inclusa, check-out posticipato se disponibile].`,
+    body: `Prezzi indicativi a notte: [prezzi, per camera e stagione]. I prezzi definitivi li conferma il titolare.
+Soggiorno minimo: [soggiorno minimo, anche in alta stagione].
+Caparra: [caparra, es. 30% del totale alla conferma]. Si paga con [IBAN o link di pagamento].
+Saldo: [saldo, quando e come si paga: contanti, carta, Satispay].
+Cancellazione: [condizioni di cancellazione, es. gratuita fino a 14 giorni prima].
+Prenotando direttamente: [vantaggi della prenotazione diretta, es. check-out posticipato].`,
   },
   {
     title: "Tassa di soggiorno",
-    body: `Il Comune di [comune] applica la tassa di soggiorno: [tassa di soggiorno, es. 2 € a persona a notte, per massimo 7 notti].
-Esenzioni: [es. minori di 14 anni, residenti nel Comune].
-Si paga [all'arrivo / alla partenza], separatamente dal soggiorno.`,
+    body: `Tassa di soggiorno: [tassa di soggiorno, € a persona a notte, notti massime, esenzioni].
+Si paga [pagamento tassa di soggiorno, all'arrivo o alla partenza], separatamente dal soggiorno.`,
   },
   {
     title: "Regole della casa",
-    body: `Silenzio dalle [ora] alle [ora]. Vietato fumare nelle camere. Animali: [regola].
-Ospiti esterni: [regola]. Feste ed eventi: non ammessi.
+    body: `Silenzio: [orari del silenzio, es. dalle 23 alle 8]. Vietato fumare nelle camere.
+Ospiti esterni: [ospiti esterni, ammessi o no]. Feste ed eventi: non ammessi.
 In caso di danni o problemi in camera, avvisaci subito al [telefono].`,
   },
   {
-    title: "Come arrivare e parcheggio",
-    body: `In auto: [indicazioni, uscita autostrada, coordinate GPS]. Parcheggio: [parcheggio – gratuito/a pagamento, privato/in strada, ZTL da evitare].
-In treno: stazione di [stazione] a [distanza]; [taxi / navetta su richiesta, costo].
-Aeroporto più vicino: [aeroporto] a [distanza].`,
+    title: "Come arrivare",
+    body: `In auto: [come arrivare in auto, uscita autostrada, coordinate GPS].
+In treno: [come arrivare in treno, stazione più vicina, distanza, taxi o navetta e costo].
+Aeroporto più vicino: [aeroporto più vicino, e distanza].`,
   },
   {
     title: "Consigli sulla zona",
-    body: `Ristoranti che consigliamo: [nome – tipo di cucina – distanza].
-Da vedere: [luoghi, borghi, spiagge, musei] con il tempo di percorrenza.
-Esperienze: [cantine, sentieri, mercati del giorno X].
-Farmacia, supermercato, bancomat più vicini: [indicazioni].`,
+    body: `Ristoranti che consigliamo: [ristoranti consigliati, nome, tipo di cucina, distanza].
+Da vedere: [luoghi da vedere, borghi, spiagge, musei, con il tempo di percorrenza].
+Esperienze: [esperienze in zona, es. cantine, sentieri, mercati].
+Farmacia, supermercato, bancomat: [servizi vicini].`,
   },
   {
     title: "Domande frequenti",
-    body: `C'è l'aria condizionata? [sì/no, in quali camere]
-Si può arrivare dopo le 22? [risposta]
-Accettate animali? [risposta]
-Si può pagare con carta? [risposta]
-C'è un letto per bambini / culla? [risposta, costo]
+    body: `C'è l'aria condizionata? [aria condizionata, in quali camere]
+Si può pagare con carta? [pagamento con carta]
+C'è una culla o un letto per bambini? [culla per bambini, e costo]
 Fate fattura? Sì, chiedi i dati di fatturazione (codice fiscale o partita IVA) prima della partenza.`,
   },
 ];
@@ -305,16 +311,17 @@ export const itAgriturismo: Template = {
     ...commonDocs("un agriturismo"),
     {
       title: "Ristorante e prodotti dell'azienda",
-      body: `Cena: [orari ristorante], solo su prenotazione entro le [ora]. Menu [fisso / alla carta], prezzo [prezzo] a persona, bevande [incluse/escluse].
-Allergie e intolleranze: avvisaci alla prenotazione; [cosa possiamo preparare: vegetariano, senza glutine…].
-Prodotti dell'azienda: [olio, vino, formaggi, miele…]; vendita diretta [orari], spedizione [sì/no].`,
+      body: `Cena: [orari ristorante], solo su prenotazione entro [prenotazione cena, entro che ora].
+Menu e prezzo: [menu e prezzo cena, fisso o alla carta, prezzo a persona, bevande incluse o no].
+Allergie e intolleranze: avvisaci alla prenotazione. [menu speciali, es. vegetariano, senza glutine].
+Prodotti dell'azienda: [prodotti dell'azienda, es. olio, vino, formaggi, miele]. Vendita diretta e spedizioni: [vendita e spedizioni].`,
     },
     {
       title: "Degustazioni ed esperienze",
-      body: `Degustazione: [cosa include], durata [durata], [prezzi degustazioni] a persona, minimo [persone] persone, [giorni e orari].
-Visita all'azienda: [descrizione, prezzo]. Corso di cucina: [descrizione, prezzo].
-Per gli ospiti che soggiornano da noi: [eventuale vantaggio].
-Prenotazione obbligatoria con almeno [anticipo] di anticipo; cancellazione [condizioni].`,
+      body: `Degustazioni: [prezzi degustazioni, cosa include, durata, € a persona, giorni e orari].
+Altre esperienze: [altre esperienze, es. visita all'azienda, corso di cucina, con prezzi].
+Per gli ospiti che soggiornano da noi: [vantaggi per chi soggiorna].
+Prenotazione obbligatoria con almeno [anticipo per le esperienze] di anticipo. Cancellazione: [cancellazione esperienze].`,
     },
   ],
   routines,
