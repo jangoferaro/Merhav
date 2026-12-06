@@ -43,7 +43,7 @@ export const it: Record<MessageKey, string> = {
   "nav.logout": "Esci",
   "appDash.tab": "Panoramica",
   "appDash.last30": "{n} negli ultimi 30 giorni",
-  "appDash.perDay": "Nuovi {name} al giorno",
+  "appDash.perDay": "{name}: nuovi record al giorno",
   "appDash.noRecent": "Nessun nuovo record negli ultimi 30 giorni",
   "appDash.noBreakdown": "Nessun campo a scelta da mostrare",
   "appDash.none": "Nessuno",
@@ -586,7 +586,7 @@ export const it: Record<MessageKey, string> = {
   "admin.col.trial": "Prova fino al",
   "admin.col.whatsapp": "Numero WhatsApp",
   "admin.setTrial": "Imposta",
-  "admin.trialDays": "Quanti giorni di prova da oggi? (es. 60 per il pilota)",
+  "admin.trialDays": "Quanti giorni di prova da oggi? (es. 60 per il progetto pilota)",
   "admin.col.language": "Lingua",
   "admin.col.created": "Creato",
 
