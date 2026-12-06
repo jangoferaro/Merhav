@@ -24,6 +24,7 @@ export type AgentRow = {
   widget_enabled: number;
   greeting: string;
   department: string;
+  avatar: string;
   created_at: number;
 };
 
@@ -54,6 +55,7 @@ export const AgentInput = z.object({
   widget_enabled: z.boolean().default(false),
   greeting: z.string().max(500).default(""),
   department: z.string().max(40).optional(),
+  avatar: z.string().regex(/^[a-z0-9-]{0,20}$/).optional(),
 });
 
 /** The org chart is at most three levels deep: the CEO, department heads, their specialists. */
@@ -79,21 +81,23 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
       if (cur.id === id) parentId = null;
   }
   if (id) {
-    const department = a.department ?? getAgent(workspaceId, id)?.department ?? "";
+    const prev = getAgent(workspaceId, id);
+    const department = a.department ?? prev?.department ?? "";
+    const avatar = a.avatar ?? prev?.avatar ?? "";
     db()
       .prepare(
-        `UPDATE agents SET name=?, role=?, parent_id=?, description=?, instructions=?, tools=?, rules=?, widget_enabled=?, greeting=?, department=?
+        `UPDATE agents SET name=?, role=?, parent_id=?, description=?, instructions=?, tools=?, rules=?, widget_enabled=?, greeting=?, department=?, avatar=?
          WHERE id=? AND workspace_id=?`
       )
-      .run(a.name, a.role, parentId, a.description, a.instructions, JSON.stringify(a.tools), a.rules, a.widget_enabled ? 1 : 0, a.greeting, department, id, workspaceId);
+      .run(a.name, a.role, parentId, a.description, a.instructions, JSON.stringify(a.tools), a.rules, a.widget_enabled ? 1 : 0, a.greeting, department, avatar, id, workspaceId);
     return getAgent(workspaceId, id)!;
   }
   assertRoom(workspaceId, "agents");
   const newAgentId = newId();
   db()
     .prepare(
-      `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, department, created_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+      `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, department, avatar, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     )
     .run(
       newAgentId,
@@ -109,6 +113,7 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
       a.widget_enabled ? 1 : 0,
       a.greeting,
       a.department ?? "",
+      a.avatar ?? "",
       now()
     );
   logActivity(workspaceId, "agent", wsText(workspaceId, "activity.agentCreated", { name: a.name }), {}, newAgentId);

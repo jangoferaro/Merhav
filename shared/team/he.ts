@@ -1,4 +1,4 @@
-import type { Team } from "./types";
+import type { Team, TeamMember } from "./types";
 
 const WEEK = 7 * 24 * 60;
 const DAY = 24 * 60;
@@ -8,6 +8,15 @@ const DAY = 24 * 60;
  * Every member works from the business profile and the business brain, prepares drafts for the owner,
  * and never invents facts. Names are job titles so the owner always knows who does what.
  */
+/** Each member's own bee from the 30 BEESNESS poses, chosen to fit the job. */
+const BEES: Record<string, number> = {
+  ceo: 1, cmo: 6, copywriter: 22, social: 5, creative: 24, seo: 26, ads: 4, email: 30, reputation: 25, brand: 20,
+  cso: 11, qualifier: 27, setter: 13, proposals: 21, followup: 9, closer: 17, retention: 15,
+  cxo: 19, frontdesk: 7, reminders: 12, care: 14, kb: 23,
+  coo: 18, collections: 29, analyst: 8, pricing: 10, suppliers: 28, research: 2, hr: 3, quality: 16,
+};
+const withBees = (members: TeamMember[]) => members.map((m) => ({ ...m, bee: BEES[m.key] }));
+
 export const TEAM_HE: Team = {
   locale: "he",
   sharedRules: [
@@ -16,7 +25,7 @@ export const TEAM_HE: Team = {
     "לא נותנים ייעוץ משפטי, רפואי, פיננסי או מס. מסמנים נושאים כאלה לבדיקה של איש מקצוע.",
     "התוצר קצר, מעשי וכתוב בעברית טבעית, מוכן לשימוש. בסוף מציינים מה הצעד הבא.",
   ].join("\n"),
-  members: [
+  members: withBees([
     // ---- הנהלה --------------------------------------------------------------------------------
     {
       key: "ceo",
@@ -337,7 +346,7 @@ export const TEAM_HE: Team = {
       rules: "אתה לא עורך דין. מסמנים נושא לבדיקה, לא נותנים חוות דעת משפטית.",
       tools: ["knowledge"],
     },
-  ],
+  ]),
   routines: [
     { member: "ceo", name: "תדריך שבועי מהמנכ\"ל", every_minutes: WEEK, prompt: "הכן לבעל העסק תדריך שבועי: מה קרה השבוע בלידים, בתורים ובשירות, מה מחכה לאישור, ושלוש המשימות הכי חשובות לשבוע הבא. בקש מכל ראש מחלקה עדכון קצר." },
     { member: "cmo", name: "תוכנית תוכן שבועית", every_minutes: WEEK, prompt: "הכן תוכנית תוכן לשבוע הבא: 3 פוסטים וסטורי אחד, וצור אותם בסטודיו כטיוטות." },

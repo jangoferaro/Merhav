@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { TemplateButton } from "../components/TemplatePicker";
+import { AgentBee } from "../components/Bee";
 
 export type Agent = {
   id: string;
@@ -18,6 +19,7 @@ export type Agent = {
   public_token: string;
   widget_enabled: boolean;
   greeting: string;
+  avatar?: string;
 };
 
 export default function Agents() {
@@ -107,10 +109,10 @@ export default function Agents() {
 }
 
 function AgentLine({ agent }: { agent: Agent }) {
-  const { t } = useI18n();
+  const { t, brand } = useI18n();
   return (
     <Link href={`/agents/${agent.id}`} className="flex items-start gap-3">
-      <div className="rounded-xl bg-brand-50 p-2 text-brand-600">{agent.role === "manager" ? <Crown className="size-5" /> : <Bot className="size-5" />}</div>
+      <div className="rounded-xl bg-brand-50 p-1.5 text-brand-600">{brand.key === "beesness" ? <AgentBee agent={agent} className="size-7" /> : agent.role === "manager" ? <Crown className="size-5" /> : <Bot className="size-5" />}</div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="font-semibold hover:text-brand-700">{agent.name}</span>

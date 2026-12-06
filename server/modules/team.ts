@@ -46,6 +46,7 @@ export function installTeam(workspaceId: string) {
       widget_enabled: !!m.frontDesk,
       greeting: m.greeting ?? "",
       department: m.department,
+      avatar: m.bee ? String(m.bee).padStart(2, "0") : "",
     });
     ids.set(m.key, a.id);
   }
@@ -78,6 +79,6 @@ export function orgChart(workspaceId: string) {
     available: !!teamFor(workspaceId),
     installed: !!ceo,
     ceo: ceo?.id ?? null,
-    agents: agents.map((a) => ({ id: a.id, name: a.name, role: a.role, parent_id: a.parent_id, department: a.department, description: a.description, tools: a.tools, widget_enabled: a.widget_enabled })),
+    agents: agents.map((a) => ({ id: a.id, name: a.name, role: a.role, parent_id: a.parent_id, department: a.department, avatar: a.avatar, description: a.description, tools: a.tools, widget_enabled: a.widget_enabled })),
   };
 }
