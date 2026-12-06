@@ -99,7 +99,7 @@ describe("templates (content rules)", () => {
 
   it("has unique keys and Italian templates", () => {
     expect(new Set(TEMPLATES.map((t) => t.key)).size).toBe(TEMPLATES.length);
-    expect(templatesFor("it").map((t) => t.key)).toEqual(["it-bnb", "it-agriturismo"]);
+    expect(templatesFor("it").map((t) => t.key)).toEqual(["it-bnb", "it-agriturismo", "it-lessons", "it-fitness", "it-beauty", "it-trades", "it-professional"]);
     expect(templatesFor("he").map((t) => t.key)).toEqual(["he-beauty", "he-trades", "he-freelancer"]);
   });
 
@@ -171,12 +171,28 @@ describe("Italian template install", () => {
 
   it("an Italian B&B is set up in one call", async () => {
     await call("/api/auth/register", { name: "Giulia", email: "giulia@bnb.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "it" });
-    expect((await call("/api/templates")).json.map((t: { key: string }) => t.key)).toEqual(["it-bnb", "it-agriturismo"]);
+    expect((await call("/api/templates")).json.map((t: { key: string }) => t.key)).toEqual(["it-bnb", "it-agriturismo", "it-lessons", "it-fitness", "it-beauty", "it-trades", "it-professional"]);
     const res = await call("/api/templates/it-bnb/install", {});
     expect(res.status).toBe(200);
     expect((await call("/api/agents")).json.map((a: { name: string }) => a.name).sort()).toEqual(["Concierge", "Prenotazioni", "Recensioni"]);
     expect((await call("/api/brain/docs")).json.length).toBe(8);
     expect((await call("/api/routines")).json.length).toBe(3);
+  });
+
+  it("an Italian kickboxing gym is set up in one call, with paused routines", async () => {
+    cookie = "";
+    await call("/api/auth/register", { name: "Marco", email: "marco@fight.it", password: "password1", workspaceName: "Fight Club Prato", locale: "it" });
+    const res = await call("/api/templates/it-fitness/install", {});
+    expect(res.status).toBe(200);
+    expect((await call("/api/agents")).json.map((a: { name: string }) => a.name).sort()).toEqual(["Promemoria e rinnovi", "Reception"]);
+    expect((await call("/api/brain/docs")).json.length).toBe(4);
+    const routines = (await call("/api/routines")).json as { enabled: number }[];
+    expect(routines.length).toBe(2);
+    expect(routines.every((r) => r.enabled === 0)).toBe(true);
+    const app = (await call("/api/apps")).json[0];
+    await fetch(`${base}/api/apps/${app.id}`, { method: "PATCH", headers: { "content-type": "application/json", cookie }, body: JSON.stringify({ published: true }) });
+    const pub = await call(`/api/public/apps/${app.slug}/trials`, { full_name: "Luca Bianchi", phone: "333 123 4567", discipline: "Kickboxing" });
+    expect(pub.status).toBe(200);
   });
 
   it("agent instructions hold only the intended fill-in fields, never bracketed examples", () => {
@@ -187,6 +203,11 @@ describe("Italian template install", () => {
       "he-freelancer": [],
       "it-bnb": ["tempo di risposta", "link recensioni Google"],
       "it-agriturismo": ["tempo di risposta", "link recensioni Google"],
+      "it-lessons": [],
+      "it-fitness": [],
+      "it-beauty": [],
+      "it-trades": [],
+      "it-professional": [],
     };
     for (const t of TEMPLATES) {
       const desc = new Set(findPlaceholders(t.businessDescription));
