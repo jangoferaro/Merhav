@@ -202,7 +202,7 @@ describe("AI disclosure", () => {
   it("is part of the prompt on customer channels only", async () => {
     const { buildSystemPrompt } = await import("./modules/agents");
     db().prepare("INSERT OR IGNORE INTO workspaces (id, name, created_at) VALUES ('wd','סטודיו',0)").run();
-    const agent = { id: "a", workspace_id: "wd", name: "נוי", role: "manager", parent_id: null, description: "", instructions: "", tools: [], rules: "", public_token: "t", widget_enabled: true, greeting: "", created_at: 0 } as const;
+    const agent = { id: "a", workspace_id: "wd", name: "נוי", role: "manager", parent_id: null, description: "", instructions: "", tools: [], rules: "", public_token: "t", widget_enabled: true, greeting: "", department: "", created_at: 0 } as const;
     expect(buildSystemPrompt({ ...agent, tools: [] }, "widget", [])).toContain("Never claim or imply that you are a human");
     expect(buildSystemPrompt({ ...agent, tools: [] }, "web", [])).not.toContain("Never claim or imply that you are a human");
   });

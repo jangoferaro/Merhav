@@ -39,6 +39,8 @@ export function Chat({
   emptyState,
   accent,
   showTools = true,
+  onEvent,
+  onTurnStart,
 }: {
   endpoint: string;
   initial?: ChatMessage[];
@@ -52,6 +54,9 @@ export function Chat({
   emptyState?: React.ReactNode;
   accent?: string;
   showTools?: boolean;
+  /** Every streamed event, for views that show the work as it happens. */
+  onEvent?: (e: StreamEvent) => void;
+  onTurnStart?: (message: string) => void;
 }) {
   const { t: tr } = useI18n();
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
@@ -76,11 +81,13 @@ export function Chat({
     if (!msg || busy) return;
     setInput("");
     setBusy(true);
+    onTurnStart?.(msg);
     setMessages((m) => [...m, { role: "user", text: msg, tools: [] }, { role: "assistant", text: "", tools: [] }]);
     const patchLast = (fn: (m: ChatMessage) => ChatMessage) =>
       setMessages((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
     try {
       await stream(endpoint, { message: msg, conversationId: convRef.current, ...extraBody }, (e: StreamEvent) => {
+        onEvent?.(e);
         if (e.type === "conversation") {
           convRef.current = e.id;
           onConversation?.(e.id);

@@ -4,7 +4,8 @@ import { db, newId, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
 import { UserError } from "../errors";
 import { insertApp } from "./apps";
-import { saveAgent } from "./agents";
+import { getAgent, listAgents, saveAgent } from "./agents";
+import { ceoOf, joinService } from "./team";
 import { addDocument } from "./brain";
 import { assertRoom } from "../plans";
 
@@ -49,6 +50,11 @@ export function installTemplate(workspaceId: string, key: string) {
     const saved = saveAgent(workspaceId, { ...a, role: "specialist", parent_id: manager?.id ?? null, widget_enabled: a.widget_enabled ?? false });
     agentIds.set(a.name, saved.id);
   }
+
+  // With the full team in place, the template's agents join customer service under its head.
+  const ceo = ceoOf(workspaceId);
+  const serviceHead = ceo ? listAgents(workspaceId).find((x) => x.parent_id === ceo.id && x.department === "service") : null;
+  if (serviceHead) for (const id of agentIds.values()) joinService(workspaceId, getAgent(workspaceId, id)!, serviceHead.id);
 
   const docs = t.docs.map((d) => addDocument(workspaceId, d.title, d.body, "template").id);
 

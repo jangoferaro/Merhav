@@ -24,6 +24,9 @@ export type StreamEvent =
   | { type: "text"; delta: string }
   | { type: "tool"; name: string; input: unknown }
   | { type: "tool_result"; name: string; ok: boolean; preview: string }
+  | { type: "agent_start"; agentId: string; parentId: string; name: string; task: string }
+  | { type: "agent_tool"; agentId: string; tool: string }
+  | { type: "agent_done"; agentId: string; ok: boolean; preview: string }
   | { type: "done" }
   | { type: "error"; error: string };
 

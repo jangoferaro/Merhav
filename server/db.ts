@@ -280,6 +280,8 @@ function migrate(d: DB) {
   // The business's public page (built from the profile), and an optional own domain for it.
   addColumnIfMissing(d, "workspaces", "site_slug", "TEXT");
   addColumnIfMissing(d, "workspaces", "site_content", "TEXT NOT NULL DEFAULT '{}'");
+  // Department of an agent in the full team (ceo, marketing, sales, service, operations), '' for others.
+  addColumnIfMissing(d, "agents", "department", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "workspaces", "site_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "workspaces", "custom_domain", "TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_site_slug ON workspaces(site_slug) WHERE site_slug IS NOT NULL");

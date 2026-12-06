@@ -26,9 +26,9 @@ export type PlanLimits = {
 const UNLIMITED = 1_000_000;
 
 export const PLANS: Record<PlanKey, PlanLimits> = {
-  free: { aiReplies: 50, agents: 1, apps: 1, docs: 10, media: 10, whatsapp: false, email: false, customDomain: false, removeBranding: false },
-  starter: { aiReplies: 500, agents: 3, apps: 3, docs: 50, media: 60, whatsapp: false, email: true, customDomain: false, removeBranding: false },
-  pro: { aiReplies: 2000, agents: 10, apps: 10, docs: 300, media: 200, whatsapp: true, email: true, customDomain: true, removeBranding: false },
+  free: { aiReplies: 50, agents: 2, apps: 1, docs: 10, media: 10, whatsapp: false, email: false, customDomain: false, removeBranding: false },
+  starter: { aiReplies: 500, agents: 8, apps: 3, docs: 50, media: 60, whatsapp: false, email: true, customDomain: false, removeBranding: false },
+  pro: { aiReplies: 2000, agents: 40, apps: 10, docs: 300, media: 200, whatsapp: true, email: true, customDomain: true, removeBranding: false },
   business: { aiReplies: 6000, agents: UNLIMITED, apps: UNLIMITED, docs: 2000, media: 600, whatsapp: true, email: true, customDomain: true, removeBranding: true },
 };
 
