@@ -58,6 +58,17 @@ npm start
 
 השוק האיטלקי רץ כהתקנה נפרדת לגמרי מאותו קוד: דומיין, שרת, מסד נתונים, מפתחות ומיילים משלו. בשרת האיטלקי מגדירים `MARKET=it`, `PUBLIC_URL=https://aiuto.it` (או הכתובת שנבחרה) ו-`DATA_DIR` משלו. כך כל עסק, דף ציבורי, ווידג'ט, מייל וסוכן AI יוצאים באיטלקית ובמותג AIUTO.it, והנתונים לא מתערבבים עם השרת הישראלי. עדיף לארח את השרת האיטלקי באיחוד האירופי (GDPR). מחקר השוק: `docs/italy-market.md`.
 
+### מה רץ היום (Railway)
+
+| שוק | פרויקט ב-Railway | כתובת זמנית | אזור |
+|---|---|---|---|
+| ישראל | `business-ai-il` | https://web-production-1819589a.up.railway.app | אירופה (europe-west4) |
+| איטליה (`MARKET=it`) | `aiuto-it` | https://web-production-a5f1c16a.up.railway.app | אירופה (europe-west4) |
+
+שתי ההתקנות נפרסות אוטומטית מהענף `claude/stoic-babbage-5od09h`, ולכל אחת יש volume משלה ב-`/data` ו-`CONSENT_SALT` קבוע.
+חסר בשתיהן: `ANTHROPIC_API_KEY` (בלעדיו יכולות ה-AI מציגות הודעת "מפתח לא הוגדר"), `ADMIN_EMAILS`, ובהמשך Resend ו-Twilio.
+כשיהיו דומיינים: לחבר אותם בהגדרות השירות ולעדכן את `PUBLIC_URL`.
+
 ## מבנה הקוד
 
 ```
