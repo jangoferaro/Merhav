@@ -4,6 +4,7 @@ import type { Server } from "node:http";
 import { openDb, setDb, db } from "./db";
 import { AppSpecSchema, normalizeSpec, validateRecord } from "../shared/appSpec";
 import { TEMPLATES, templatesFor } from "../shared/templates";
+import { findPlaceholders } from "../shared/profile";
 import { TOOL_CATALOG } from "./modules/tools";
 import { TOOL_KEYS } from "../shared/tools";
 import { LOCALE_CODES } from "../shared/locale";
@@ -176,5 +177,21 @@ describe("Italian template install", () => {
     expect((await call("/api/agents")).json.map((a: { name: string }) => a.name).sort()).toEqual(["Concierge", "Prenotazioni", "Recensioni"]);
     expect((await call("/api/brain/docs")).json.length).toBe(8);
     expect((await call("/api/routines")).json.length).toBe(3);
+  });
+
+  it("agent instructions hold only the intended fill-in fields, never bracketed examples", () => {
+    // Anything in [brackets] is shown to the owner as a detail still missing, so it must be a real field.
+    const intended: Record<string, string[]> = {
+      "he-beauty": [],
+      "he-trades": [],
+      "he-freelancer": [],
+      "it-bnb": ["tempo di risposta", "link recensioni Google"],
+      "it-agriturismo": ["tempo di risposta", "link recensioni Google"],
+    };
+    for (const t of TEMPLATES) {
+      const desc = new Set(findPlaceholders(t.businessDescription));
+      const extra = [...new Set(t.agents.flatMap((a) => findPlaceholders(a.instructions)))].filter((x) => !desc.has(x));
+      expect(extra.sort(), t.key).toEqual((intended[t.key] ?? []).sort());
+    }
   });
 });
