@@ -561,6 +561,7 @@ export const he = {
   "settings.apiText1": "לחיבור מערכות אחרות. שלחו",
   "settings.apiText2": "לכל נתיב תחת",
   "settings.apiText3": "למשל",
+  "settings.mcpText": "לחיבור עוזרי בינה מלאכותית (Claude, ChatGPT) וכלי אוטומציה: שרת MCP, עם אותו מפתח, בכתובת",
   "settings.newKey": "המפתח החדש (מוצג פעם אחת בלבד):",
   "settings.keyPlaceholder": "שם המפתח, למשל Zapier",
   "settings.revokeKey": "לבטל את המפתח?",

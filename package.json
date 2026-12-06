@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "clsx": "^2.1.1",
     "dotenv": "^16.6.1",
     "express": "^4.22.3",

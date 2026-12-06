@@ -75,6 +75,9 @@ export default function Settings() {
           {t("settings.apiText1")} <code dir="ltr">Authorization: Bearer &lt;key&gt;</code> {t("settings.apiText2")} <code dir="ltr">{base}/api</code>, {t("settings.apiText3")}{" "}
           <code dir="ltr">GET /api/apps</code>, <code dir="ltr">POST /api/apps/:id/records</code>, <code dir="ltr">POST /api/agents/:id/chat</code>.
         </p>
+        <p className="text-sm text-slate-500">
+          {t("settings.mcpText")} <code dir="ltr">{base}/api/mcp</code>
+        </p>
         {newKey && (
           <div className="rounded-lg bg-amber-50 p-3 text-sm">
             {t("settings.newKey")}

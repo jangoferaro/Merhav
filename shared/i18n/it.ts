@@ -560,6 +560,7 @@ export const it: Record<MessageKey, string> = {
   "settings.apiText1": "Per collegare altri sistemi. Invia",
   "settings.apiText2": "a qualsiasi percorso sotto",
   "settings.apiText3": "per esempio",
+  "settings.mcpText": "Per collegare assistenti IA (Claude, ChatGPT) e strumenti di automazione: server MCP, con la stessa chiave, all'indirizzo",
   "settings.newKey": "La nuova chiave (viene mostrata una sola volta):",
   "settings.keyPlaceholder": "Nome della chiave, per esempio Zapier",
   "settings.revokeKey": "Revocare la chiave?",

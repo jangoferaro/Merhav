@@ -12,6 +12,7 @@ import { inbox } from "./routes/inbox";
 import { profile } from "./routes/profile";
 import { calendar } from "./routes/calendar";
 import { billing } from "./routes/billing";
+import { handleMcp } from "./mcp";
 import { setupClient } from "./vite";
 import { startScheduler } from "./scheduler";
 
@@ -22,6 +23,14 @@ export function createApp() {
   app.use(pub);
   app.use(billing);
   app.use("/api", express.json({ limit: "30mb" }));
+  // MCP endpoint for AI assistants and automation tools (API key auth).
+  app.post("/api/mcp", (req, res) => {
+    handleMcp(req, res).catch((e) => {
+      console.error(e);
+      if (!res.headersSent) res.status(500).json({ jsonrpc: "2.0", error: { code: -32603, message: "Internal error" }, id: null });
+    });
+  });
+  app.all("/api/mcp", (_req, res) => res.status(405).set("Allow", "POST").json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed" }, id: null }));
   app.use("/api", core);
   app.use("/api", team);
   app.use("/api", results);

@@ -94,6 +94,10 @@ curl -H "Authorization: Bearer mv_..." -H "Content-Type: application/json" \
   -d '{"entity":"leads","data":{"full_name":"דני","phone":"050..."}}' https://your-site/api/apps/<id>/records
 ```
 
+## שרת MCP
+
+`POST /api/mcp` (Streamable HTTP) עם `Authorization: Bearer <key>`. הכלים: חיפוש במוח העסקי, אפליקציות ורשומות, הודעות, זמינות ותורים, סוכנים (כולל `ask_agent`), פרופיל העסק, תוצאות ושיחות. כל מפתח עובד רק על העסק שלו.
+
 ## בדיקות
 
 ```bash
