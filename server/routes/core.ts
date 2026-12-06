@@ -1,3 +1,4 @@
+import { usageReport } from "../llm";
 import { Router } from "express";
 import { z } from "zod";
 import type { Request } from "express";
@@ -176,6 +177,18 @@ core.post(
   h(async (req, res) => {
     const { body } = z.object({ body: z.string().min(1).max(5000).optional() }).parse(req.body ?? {});
     res.json(await sendOutboxItem(ws(req), Number(req.params.id), body));
+  })
+);
+
+/** What the AI cost this business (owners only): tokens and an estimate in US dollars, by feature. */
+core.get(
+  "/usage",
+  requireAuth,
+  h((req, res) => {
+    const user = req.auth!.user;
+    const role = user ? (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role : "owner";
+    if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(usageReport(ws(req), Math.min(365, Math.max(1, Number(req.query.days) || 30))));
   })
 );
 

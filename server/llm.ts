@@ -21,10 +21,57 @@ export type MessageParam = Anthropic.Beta.BetaMessageParam;
 /** Models that accept the server-side refusal fallback ("default" routing). */
 const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5"]);
 
-export function recordUsage(workspaceId: string, feature: string, usage: { input_tokens?: number | null; output_tokens?: number | null }) {
+type Usage = {
+  input_tokens?: number | null;
+  output_tokens?: number | null;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+  server_tool_use?: { web_search_requests?: number | null } | null;
+};
+
+export function recordUsage(workspaceId: string, feature: string, usage: Usage) {
   db()
-    .prepare("INSERT INTO usage (workspace_id, feature, input_tokens, output_tokens, created_at) VALUES (?,?,?,?,?)")
-    .run(workspaceId, feature, usage.input_tokens ?? 0, usage.output_tokens ?? 0, now());
+    .prepare(
+      "INSERT INTO usage (workspace_id, feature, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, web_searches, created_at) VALUES (?,?,?,?,?,?,?,?)"
+    )
+    .run(
+      workspaceId,
+      feature,
+      usage.input_tokens ?? 0,
+      usage.output_tokens ?? 0,
+      usage.cache_read_input_tokens ?? 0,
+      usage.cache_creation_input_tokens ?? 0,
+      usage.server_tool_use?.web_search_requests ?? 0,
+      now()
+    );
+}
+
+/**
+ * Approximate list price of the main model in US dollars per million tokens, for the platform's own
+ * cost view (claude-opus-5-5: $4 input, $20 output, $0.20 cache read, cache write 1.25x input;
+ * web search about $10 per 1,000). Change here if the model or prices change.
+ */
+export const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, perSearch: 0.01, perImage: 0.05 };
+
+export const costOf = (u: { input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }) =>
+  (u.input * PRICE.input + u.output * PRICE.output + u.cacheRead * PRICE.cacheRead + u.cacheWrite * PRICE.cacheWrite) / 1e6 + u.searches * PRICE.perSearch;
+
+/** What the AI cost one business, by feature, over the last days. */
+export function usageReport(workspaceId: string, days = 30) {
+  const rows = db()
+    .prepare(
+      `SELECT feature, count(*) AS calls, sum(input_tokens) AS input, sum(output_tokens) AS output,
+              sum(cache_read_tokens) AS cacheRead, sum(cache_write_tokens) AS cacheWrite, sum(web_searches) AS searches
+       FROM usage WHERE workspace_id = ? AND created_at > ? GROUP BY feature ORDER BY feature`
+    )
+    .all(workspaceId, now() - days * 864e5) as { feature: string; calls: number; input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }[];
+  const byFeature = rows.map((r) => ({ ...r, usd: Math.round(costOf(r) * 1000) / 1000 }));
+  // Images drawn from scratch (OpenAI, roughly $0.05 each at medium quality).
+  const images = (
+    db().prepare("SELECT count(*) AS n FROM media WHERE workspace_id = ? AND json_extract(meta, '$.generated') = 1 AND created_at > ?").get(workspaceId, now() - days * 864e5) as { n: number }
+  ).n;
+  const imagesUsd = Math.round(images * PRICE.perImage * 100) / 100;
+  return { days, byFeature, images, imagesUsd, totalUsd: Math.round((byFeature.reduce((s, r) => s + r.usd, 0) + imagesUsd) * 100) / 100 };
 }
 
 /** Turns SDK errors into a short message that is safe to show to end users. */

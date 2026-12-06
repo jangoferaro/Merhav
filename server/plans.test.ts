@@ -100,3 +100,15 @@ describe("limits and billing over HTTP", () => {
     expect(validStripeSignature(event, `t=${t - 1000},v1=${sig}`, "whsec_x")).toBe(false); // too old
   });
 });
+
+describe("AI cost report", () => {
+  it("adds up tokens, cache, web searches and generated images into dollars", async () => {
+    const { recordUsage, usageReport } = await import("./llm");
+    db().prepare("INSERT OR IGNORE INTO workspaces (id, name, created_at) VALUES ('cost','Cost',0)").run();
+    recordUsage("cost", "agent:web", { input_tokens: 1_000_000, output_tokens: 100_000, cache_read_input_tokens: 1_000_000, cache_creation_input_tokens: 0, server_tool_use: { web_search_requests: 3 } });
+    const r = usageReport("cost");
+    // 4 + 2 + 0.2 + 0.03
+    expect(r.totalUsd).toBeCloseTo(6.23, 2);
+    expect(r.byFeature[0]).toMatchObject({ feature: "agent:web", calls: 1, searches: 3 });
+  });
+});
