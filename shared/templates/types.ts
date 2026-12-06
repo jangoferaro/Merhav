@@ -14,6 +14,8 @@ export type TemplateAgent = {
   widget_enabled?: boolean;
 };
 
+export type TemplateDoc = { title: string; body: string };
+
 export type TemplateRoutine = {
   name: string;
   prompt: string;
@@ -35,8 +37,11 @@ export type Template = {
   businessDescription: string;
   apps: AppSpec[];
   agents: TemplateAgent[];
-  docs: { title: string; body: string }[];
+  docs: TemplateDoc[];
   routines?: TemplateRoutine[];
-  /** What the owner must fill in after installing, e.g. "{שעות_פעילות}". Listed in the UI after install. */
+  /**
+   * What the owner must fill in after installing, without brackets (e.g. "שעות_פעילות"). In the text
+   * they appear as [שעות_פעילות]. Greetings never contain them: customers see greetings as they are.
+   */
   placeholders: string[];
 };

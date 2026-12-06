@@ -130,7 +130,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     CUSTOMER_CHANNELS.has(channel)
       ? "You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant, and offer to pass the request to the team when the customer wants a person."
       : "",
-    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Today is ${today}.`,
+    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm. Today is ${today}.`,
   ]
     .filter(Boolean)
     .join("\n\n");
