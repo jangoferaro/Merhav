@@ -5,7 +5,7 @@ import { rateLimit } from "../auth";
 import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
 import { appendMessages, findOrCreateConversation, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
 import { friendlyError } from "../llm";
-import { BRAND, brandFor } from "../../shared/brand";
+import { brandFor } from "../../shared/brand";
 import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 import { ENV } from "../env";
@@ -243,7 +243,7 @@ pub.post(
 pub.get("/widget.js", (_req, res) => {
   res.type("application/javascript").set("Cache-Control", "public, max-age=300").send(`(function(){
   var s=document.currentScript; if(!s) return;
-  var token=s.getAttribute('data-agent'); var color=s.getAttribute('data-color')||'${BRAND.primary}';
+  var token=s.getAttribute('data-agent'); var color=s.getAttribute('data-color')||'${brandFor(ENV.market).primary}';
   var side=s.getAttribute('data-side')==='left'?'left':'right';
   var origin=new URL(s.src).origin;
   var btn=document.createElement('button');

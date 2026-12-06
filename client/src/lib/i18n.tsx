@@ -62,6 +62,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale;
     document.documentElement.dir = info.dir;
     document.title = brandFor(locale).name;
+    document.documentElement.dataset.brand = brandFor(locale).key;
   }, [locale]);
 
   const value = useMemo(

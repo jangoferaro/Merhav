@@ -236,7 +236,7 @@ describe("market html", () => {
   const html = '<!doctype html>\n<html lang="he" dir="rtl">\n<head><title>מבנה</title></head></html>';
   it("rewrites language, direction and title for a market, and leaves it alone otherwise", () => {
     const it = applyMarketToHtml(html, "it");
-    expect(it).toContain('<html lang="it" dir="ltr" data-market="it">');
+    expect(it).toContain('<html lang="it" dir="ltr" data-market="it" data-brand="aiuto">');
     expect(it).toContain("<title>AIUTO.it</title>");
     expect(applyMarketToHtml(html, null)).toBe(html);
   });

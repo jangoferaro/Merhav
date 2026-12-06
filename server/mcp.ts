@@ -4,7 +4,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { resolveAuth } from "./auth";
 import { db, now } from "./db";
-import { BRAND } from "../shared/brand";
+import { brandFor } from "../shared/brand";
+import { ENV } from "./env";
 import { buildTools } from "./modules/tools";
 import { bookingTools, listBookings } from "./modules/booking";
 import { getAgent, listAgents, runAgentTurn } from "./modules/agents";
@@ -19,7 +20,7 @@ import type { ToolImpl } from "./llm";
  * Settings). Every tool acts on that key's workspace only.
  */
 function serverFor(workspaceId: string) {
-  const server = new McpServer({ name: BRAND.nameEn, version: "1.0.0" });
+  const server = new McpServer({ name: brandFor(ENV.market).nameEn, version: "1.0.0" });
   const text = (s: string) => ({ content: [{ type: "text" as const, text: s }] });
   const fail = (e: unknown) => ({ content: [{ type: "text" as const, text: e instanceof Error ? e.message : String(e) }], isError: true });
 

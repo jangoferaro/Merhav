@@ -7,7 +7,30 @@
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
   --color-brand-700: #4338ca;
+  /* AIUTO.it palette (design guide v1.0). */
+  --color-mandarino: #ff6235;
+  --color-salvia: #438f75;
+  --color-sole: #f5c65d;
+  --color-crema: #f8ecd9;
+  --color-nero: #252a24;
 }
+
+/*
+ * AIUTO.it look: <html data-brand="aiuto"> (set by the server for MARKET=it and by the client).
+ * Exact Mandarino (#FF6235) fails WCAG with white or cream text (2.98 / 2.55:1), so the token
+ * buttons use (brand-600) is a deeper Mandarino with 5.0:1 on white; #FF6235 itself is brand-500,
+ * for surfaces and accents with dark text (4.9:1 with Nero).
+ */
+[data-brand="aiuto"] {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-brand-50: #fff1eb;
+  --color-brand-100: #ffe0d2;
+  --color-brand-500: #ff6235;
+  --color-brand-600: #c93f12;
+  --color-brand-700: #a8350f;
+}
+[data-brand="aiuto"] body { background-color: #fefaf3; color: var(--color-nero); }
+[data-brand="aiuto"] :is(h1, h2, h3) { font-family: "Manrope", "Inter", system-ui, sans-serif; letter-spacing: -0.01em; }
 
 html, body, #root { height: 100%; }
 body { @apply bg-slate-50 text-slate-900 antialiased; }
@@ -20,4 +43,4 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .prose-chat th { background: #f8fafc; }
 .prose-chat code { background: #f1f5f9; padding: 0 0.25em; border-radius: 4px; }
 .prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 700; margin: 0.5em 0 0.25em; }
-.prose-chat a { color: #4f46e5; text-decoration: underline; }
+.prose-chat a { color: var(--color-brand-600); text-decoration: underline; }

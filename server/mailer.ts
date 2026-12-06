@@ -1,5 +1,5 @@
 import { ENV } from "./env";
-import { BRAND } from "../shared/brand";
+import { brandFor } from "../shared/brand";
 
 export type Mail = { to: string; subject: string; text: string; replyTo?: string; fromName?: string };
 
@@ -20,7 +20,7 @@ export async function sendMail(mail: Mail): Promise<boolean> {
     method: "POST",
     headers: { Authorization: `Bearer ${ENV.resendApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: `${mail.fromName || BRAND.name} <${ENV.mailFrom}>`,
+      from: `${mail.fromName || brandFor(ENV.market).name} <${ENV.mailFrom}>`,
       to: [mail.to],
       subject: mail.subject,
       text: mail.text,

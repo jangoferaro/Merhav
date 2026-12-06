@@ -6,6 +6,8 @@ import { asLocale, type Locale } from "./locale";
  * Each market can have its own brand name (Italy sells the product as AIUTO.it).
  */
 export type Brand = {
+  /** Stable id, set as <html data-brand> so the stylesheet can apply the brand's look. */
+  key: "mivne" | "aiuto";
   name: string;
   /** Latin-script name, used inside AI prompts. */
   nameEn: string;
@@ -18,6 +20,7 @@ export type Brand = {
 
 const BRANDS: Record<Locale, Brand> = {
   he: {
+    key: "mivne",
     name: "מבנה",
     nameEn: "Mivne",
     tagline: "בונים, מפעילים ומגדילים את העסק שלכם עם AI",
@@ -26,10 +29,12 @@ const BRANDS: Record<Locale, Brand> = {
     supportEmail: "",
   },
   it: {
+    key: "aiuto",
     name: "AIUTO.it",
     nameEn: "AIUTO.it",
     tagline: "Più clienti. Più vendite.",
-    primary: "#4f46e5",
+    // Mandarino, a shade deeper than the guide's #FF6235 so white text on it passes WCAG AA.
+    primary: "#C93F12",
     domain: "aiuto.it",
     supportEmail: "",
   },
