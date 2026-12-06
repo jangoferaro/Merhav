@@ -99,7 +99,7 @@ describe("record validation per locale", () => {
 
 describe("migration", () => {
   it("adds workspaces.locale to an old database, and reopening is safe", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mivne-mig-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "beesness-mig-"));
     const file = path.join(dir, "old.db");
     const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof import("node:sqlite");
     const old = new DatabaseSync(file);
