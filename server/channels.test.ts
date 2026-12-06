@@ -1,0 +1,93 @@
+import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import { openDb, setDb, db } from "./db";
+import { ENV } from "./env";
+import { sendOutboxItem, setFetch, twilioSignature } from "./channels";
+import { saveAgent } from "./modules/agents";
+import { createApp } from "./index";
+
+setDb(openDb(":memory:"));
+db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('w','סטודיו','he',0)").run();
+const addItem = (channel: string, recipient: string) =>
+  Number(
+    db()
+      .prepare("INSERT INTO outbox (workspace_id, channel, recipient, subject, body, created_at) VALUES ('w',?,?,'','שלום!',0)")
+      .run(channel, recipient).lastInsertRowid
+  );
+const row = (id: number) => db().prepare("SELECT status, provider_id, error, sent_at, body FROM outbox WHERE id = ?").get(id) as Record<string, unknown>;
+
+describe("sending from the outbox", () => {
+  it("refuses when WhatsApp is not connected, and records why", async () => {
+    const id = addItem("whatsapp", "050-123-4567");
+    await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.whatsappNotConfigured" });
+    expect(row(id)).toMatchObject({ status: "failed" });
+    expect(String(row(id).error)).toContain("Twilio");
+  });
+
+  it("sends through Twilio with the number in international form", async () => {
+    Object.assign(ENV, { twilioSid: "AC123", twilioToken: "tok", twilioWhatsappFrom: "+14155238886" });
+    const calls: { url: string; init: RequestInit }[] = [];
+    setFetch((async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ sid: "SM999" }), { status: 201 });
+    }) as typeof fetch);
+    const id = addItem("whatsapp", "050-123-4567");
+    await sendOutboxItem("w", id, "שלום, נתראה מחר ב-10:00");
+    expect(calls[0].url).toBe("https://api.twilio.com/2010-04-01/Accounts/AC123/Messages.json");
+    const form = new URLSearchParams(String(calls[0].init.body));
+    expect(form.get("To")).toBe("whatsapp:+972501234567");
+    expect(form.get("From")).toBe("whatsapp:+14155238886");
+    expect(form.get("Body")).toBe("שלום, נתראה מחר ב-10:00");
+    expect((calls[0].init.headers as Record<string, string>).Authorization).toBe(`Basic ${Buffer.from("AC123:tok").toString("base64")}`);
+    expect(row(id)).toMatchObject({ status: "sent", provider_id: "SM999", body: "שלום, נתראה מחר ב-10:00" });
+    await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.alreadySent", status: 409 });
+  });
+
+  it("marks a Twilio refusal as failed with Twilio's reason", async () => {
+    setFetch((async () => new Response(JSON.stringify({ message: "Outside the 24h window", code: 63016 }), { status: 400 })) as typeof fetch);
+    const id = addItem("whatsapp", "+972501234567");
+    await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.sendFailed", status: 502 });
+    expect(row(id)).toMatchObject({ status: "failed", error: "Outside the 24h window" });
+  });
+
+  it("won't send to a number it can't make international", async () => {
+    const id = addItem("whatsapp", "1234");
+    await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.phoneNotInternational" });
+  });
+});
+
+describe("Twilio webhook signature", () => {
+  let server: Server;
+  let base: string;
+  let token = "";
+  beforeAll(async () => {
+    Object.assign(ENV, { twilioToken: "secret-token", publicUrl: "" });
+    token = saveAgent("w", { name: "נוי", role: "manager", tools: [], description: "", instructions: "", rules: "", widget_enabled: false, greeting: "" }).public_token;
+    server = createApp().listen(0);
+    await new Promise((r) => server.once("listening", r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => server.close());
+
+  const post = (params: Record<string, string>, signature?: string) =>
+    fetch(`${base}/hooks/whatsapp/${token}`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", ...(signature ? { "X-Twilio-Signature": signature } : {}) },
+      body: new URLSearchParams(params),
+    });
+
+  it("rejects unsigned and wrongly signed requests", async () => {
+    const params = { From: "whatsapp:+972501234567", Body: "היי" };
+    expect((await post(params)).status).toBe(403);
+    expect((await post(params, "bm90LXJpZ2h0")).status).toBe(403);
+  });
+
+  it("accepts a request signed with the account token", async () => {
+    const params = { From: "whatsapp:+972501234567", Body: "", MessageSid: "SM1" }; // empty body: answered without the AI
+    const sig = twilioSignature("secret-token", `${base}/hooks/whatsapp/${token}`, params);
+    const res = await post(params, sig);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("<Response/>");
+  });
+});

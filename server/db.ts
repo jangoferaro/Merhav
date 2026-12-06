@@ -240,6 +240,10 @@ function migrate(d: DB) {
     withdrawn_at INTEGER
   );
   CREATE INDEX IF NOT EXISTS consents_record ON consents(workspace_id, record_id);`);
+  // Real sending from the outbox: when it went out, the provider's message id, or why it failed.
+  addColumnIfMissing(d, "outbox", "sent_at", "INTEGER");
+  addColumnIfMissing(d, "outbox", "provider_id", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "outbox", "error", "TEXT NOT NULL DEFAULT ''");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

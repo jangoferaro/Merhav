@@ -8,6 +8,8 @@ import { friendlyError } from "../llm";
 import { BRAND, brandFor } from "../../shared/brand";
 import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
+import { ENV } from "../env";
+import { validTwilioRequest } from "../channels";
 import { marketingConsentText, privacyNotice, publicPrivacy, recordConsent, workspacePrivacy } from "../privacy";
 
 /** Everything here is reachable without logging in. */
@@ -156,6 +158,9 @@ pub.post(
   h(async (req, res) => {
     const agent = getAgentByToken(req.params.token);
     if (!agent) return res.status(404).end();
+    // With TWILIO_AUTH_TOKEN set, only requests signed by Twilio are answered.
+    const fullUrl = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
+    if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return res.status(403).end();
     const from = String(req.body.From ?? "");
     const body = String(req.body.Body ?? "").slice(0, 4000);
     if (!from || !body) return res.type("text/xml").send("<Response/>");

@@ -16,6 +16,7 @@ import {
   verifyPassword,
 } from "../auth";
 import { h, ws } from "./util";
+import { channelsStatus, sendOutboxItem } from "../channels";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
 import { reqLocale, tr } from "../locale";
 
@@ -155,13 +156,25 @@ core.patch(
   "/outbox/:id",
   requireAuth,
   h((req, res) => {
-    const input = z.object({ status: z.enum(["pending", "sent", "discarded"]), body: z.string().optional() }).parse(req.body);
+    const input = z.object({ status: z.enum(["pending", "sent", "discarded", "failed"]), body: z.string().optional() }).parse(req.body);
     db()
       .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ?")
       .run(input.status, input.body ?? null, Number(req.params.id), ws(req));
     res.json({ ok: true });
   })
 );
+
+/** Sends an approved outbox message through the connected provider (WhatsApp via Twilio, e-mail via Resend). */
+core.post(
+  "/outbox/:id/send",
+  requireAuth,
+  h(async (req, res) => {
+    const { body } = z.object({ body: z.string().min(1).max(5000).optional() }).parse(req.body ?? {});
+    res.json(await sendOutboxItem(ws(req), Number(req.params.id), body));
+  })
+);
+
+core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
 
 // API keys for the REST API (Authorization: Bearer <key>).
 core.get(
