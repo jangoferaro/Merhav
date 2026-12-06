@@ -14,8 +14,9 @@ describe("after-hours", () => {
     expect(isAfterHours(at("2026-12-11T13:00:00Z"), "he")).toBe(true); // Friday 15:00
     expect(isAfterHours(at("2026-12-12T09:00:00Z"), "he")).toBe(true); // Saturday
     expect(isAfterHours(at("2026-12-13T09:00:00Z"), "he")).toBe(false); // Sunday is a work day in Israel
-    expect(isAfterHours(at("2026-12-13T09:00:00Z"), "it")).toBe(true); // Sunday in Italy
-    expect(isAfterHours(at("2026-12-07T06:30:00Z"), "it")).toBe(true); // 07:30 in Rome
+    expect(isAfterHours(at("2026-12-13T09:00:00Z"), "it")).toBe(false); // Sunday 10:00 in Rome: hospitality is open
+    expect(isAfterHours(at("2026-12-07T07:30:00Z"), "it")).toBe(true); // 08:30 in Rome
+    expect(isAfterHours(at("2026-12-07T19:30:00Z"), "it")).toBe(true); // 20:30 in Rome
   });
 });
 
