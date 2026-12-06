@@ -43,7 +43,7 @@ Each session updates its own line when it starts or finishes a piece of work.
   Italian leading 0 kept; privacy fields owner-only; notice marked as a template to review, Anthropic as processor;
   consents store ip hash (salted), user agent, withdrawn_at.
 - The template picker (Dashboard card, both markets) belongs to the Italy session.
-- Separate deployments per market through the `MARKET` env, one codebase.
+- Israel and Italy are two separate products: separate sites, domains, servers, databases and audiences. One codebase; `MARKET` (he default, it) picks the product. No language picker, ever. Code must not assume a server serves both.
 - After the lead merges your branch, reset to the integration branch before new work:
   `git fetch && git reset --hard origin/claude/stoic-babbage-5od09h`.
 

@@ -13,6 +13,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Tests cover both markets in one process.
+    env: { MARKET: "multi" },
     include: [
       "server/**/*.test.ts",
       "server/**/*.spec.ts",

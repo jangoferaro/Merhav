@@ -42,7 +42,7 @@ npm start
 | `PUBLIC_URL` | הכתובת הציבורית של האתר, לקוד הווידג'ט ול-webhooks |
 | `ADMIN_EMAILS` | המייל שלך, כדי לראות את דף ניהול הפלטפורמה |
 | `ALLOW_SIGNUP` | `false` כדי לסגור הרשמה עצמית (הזמנות לצוות ממשיכות לעבוד) |
-| `MARKET` | `it` לשרת של AIUTO.it: כל האתר באיטלקית, בלי בחירת שפה. ריק = כל עסק בוחר שפה |
+| `MARKET` | איזה מוצר השרת הזה: `he` לישראל (ברירת מחדל), `it` ל-AIUTO.it. כל שוק הוא אתר נפרד, עם קהל ונתונים משלו, בלי בחירת שפה |
 | `RESEND_API_KEY`, `MAIL_FROM` | שליחת מיילים (איפוס סיסמה, הזמנות) דרך resend.com. בלי זה, הקישורים נכתבים ללוג של השרת |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER/PRO/BUSINESS` | תשלום על מסלולים דרך Stripe. בלי זה, מנהל הפלטפורמה מחליף מסלול ידנית בדף הניהול |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | שליחת וואטסאפ מהדואר היוצא, ואימות שהודעות נכנסות באמת הגיעו מ-Twilio. בלי זה, הכפתור פותח את ההודעה בוואטסאפ של בעל העסק |
@@ -63,7 +63,7 @@ npm start
 
 | שוק | פרויקט ב-Railway | כתובת זמנית | אזור |
 |---|---|---|---|
-| ישראל | `business-ai-il` | https://web-production-1819589a.up.railway.app | אירופה (europe-west4) |
+| ישראל (`MARKET=he`) | `business-ai-il` | https://web-production-1819589a.up.railway.app | אירופה (europe-west4) |
 | איטליה (`MARKET=it`) | `aiuto-it` | https://web-production-a5f1c16a.up.railway.app | אירופה (europe-west4) |
 
 שתי ההתקנות נפרסות אוטומטית מהענף `claude/stoic-babbage-5od09h`, ולכל אחת יש volume משלה ב-`/data` ו-`CONSENT_SALT` קבוע.

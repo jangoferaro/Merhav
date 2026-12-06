@@ -19,11 +19,11 @@ export const ENV = {
   publicUrl: (process.env.PUBLIC_URL || "").replace(/\/$/, ""),
   allowSignup: process.env.ALLOW_SIGNUP !== "false",
   /**
-   * Single-market instance (e.g. MARKET=it for AIUTO.it on its own server and domain): every
-   * workspace, page and e-mail uses this locale and the language pickers are hidden.
-   * Empty = multi-market, the language is chosen per workspace.
+   * Every deployment is ONE market, a separate product with its own site, audience and data:
+   * Israel (MARKET=he, the default) or Italy (MARKET=it, AIUTO.it). Everything uses that language
+   * and there are no language pickers. MARKET=multi is only for development and tests.
    */
-  market: (isLocale(process.env.MARKET) ? process.env.MARKET : null) as Locale | null,
+  market: (process.env.MARKET === "multi" ? null : isLocale(process.env.MARKET) ? process.env.MARKET : "he") as Locale | null,
   /** Transactional e-mail through Resend (resend.com). Without it, links are logged and shown to admins. */
   resendApiKey: process.env.RESEND_API_KEY || "",
   /** WhatsApp sending and webhook signature checks through Twilio. */
