@@ -79,7 +79,7 @@ describe("template install", () => {
     // A public form from the template works straight away once published.
     const app = (await call("/api/apps")).json[0];
     await call(`/api/apps/${app.id}`, { method: "PATCH", body: { published: true } });
-    const pub = await call(`/api/public/apps/${app.slug}/leads`, { body: { full_name: "דנה", phone: "050-1234567" } });
+    const pub = await call(`/api/public/apps/${app.slug}/requests`, { body: { full_name: "דנה", phone: "050-1234567" } });
     expect(pub.status).toBe(200);
   });
 
@@ -100,7 +100,7 @@ describe("templates (content rules)", () => {
   it("has unique keys and Italian templates", () => {
     expect(new Set(TEMPLATES.map((t) => t.key)).size).toBe(TEMPLATES.length);
     expect(templatesFor("it").map((t) => t.key)).toEqual(["it-bnb", "it-agriturismo", "it-lessons", "it-fitness", "it-beauty", "it-trades", "it-professional"]);
-    expect(templatesFor("he").map((t) => t.key)).toEqual(["he-beauty", "he-trades", "he-freelancer", "he-lessons", "he-fitness"]);
+    expect(templatesFor("he").map((t) => t.key)).toEqual(["he-beauty", "he-trades", "he-freelancer", "he-lessons", "he-fitness", "he-bnb", "he-farmstay"]);
   });
 
   for (const t of TEMPLATES) {
@@ -214,6 +214,8 @@ describe("Italian template install", () => {
       "he-freelancer": [],
       "he-lessons": [],
       "he-fitness": [],
+      "he-bnb": ["זמן מענה", "קישור לביקורות בגוגל"],
+      "he-farmstay": ["זמן מענה", "קישור לביקורות בגוגל"],
       "it-bnb": ["tempo di risposta", "link recensioni Google"],
       "it-agriturismo": ["tempo di risposta", "link recensioni Google"],
       "it-lessons": [],
@@ -227,5 +229,25 @@ describe("Italian template install", () => {
       const extra = [...new Set(t.agents.flatMap((a) => findPlaceholders(a.instructions)))].filter((x) => !desc.has(x));
       expect(extra.sort(), t.key).toEqual((intended[t.key] ?? []).sort());
     }
+  });
+});
+
+describe("template parity between the markets", () => {
+  // Same product in Israel and Italy: every template exists in both, with the same apps, fields and team shape.
+  const SAME: Record<string, string> = { "he-freelancer": "it-professional", "he-farmstay": "it-agriturismo" };
+  const shape = (t: (typeof TEMPLATES)[number]) => ({
+    apps: t.apps.map((a) => a.entities.map((e) => ({ key: e.key, publicForm: e.publicForm, fields: e.fields.map((f) => `${f.key}:${f.type}`) }))),
+    agents: t.agents.map((a) => `${a.role}:${[...a.tools].sort().join(",")}`),
+    routines: (t.routines ?? []).length,
+  });
+  const he = templatesFor("he");
+  const itT = templatesFor("it");
+  it("every Hebrew template has an Italian twin and the other way round", () => {
+    const twin = (k: string) => SAME[k] ?? k.replace(/^he-/, "it-");
+    expect(he.map((t) => twin(t.key)).sort()).toEqual(itT.map((t) => t.key).sort());
+  });
+  it.each(he.map((t) => [t.key, t] as const))("%s has the same apps, fields, team and routines as its Italian twin", (key, t) => {
+    const twin = itT.find((x) => x.key === (SAME[key] ?? key.replace(/^he-/, "it-")))!;
+    expect(shape(t)).toEqual(shape(twin));
   });
 });
