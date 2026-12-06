@@ -100,7 +100,7 @@ describe("templates (content rules)", () => {
   it("has unique keys and Italian templates", () => {
     expect(new Set(TEMPLATES.map((t) => t.key)).size).toBe(TEMPLATES.length);
     expect(templatesFor("it").map((t) => t.key)).toEqual(["it-bnb", "it-agriturismo", "it-lessons", "it-fitness", "it-beauty", "it-trades", "it-professional"]);
-    expect(templatesFor("he").map((t) => t.key)).toEqual(["he-beauty", "he-trades", "he-freelancer"]);
+    expect(templatesFor("he").map((t) => t.key)).toEqual(["he-beauty", "he-trades", "he-freelancer", "he-lessons", "he-fitness"]);
   });
 
   for (const t of TEMPLATES) {
@@ -201,6 +201,8 @@ describe("Italian template install", () => {
       "he-beauty": [],
       "he-trades": [],
       "he-freelancer": [],
+      "he-lessons": [],
+      "he-fitness": [],
       "it-bnb": ["tempo di risposta", "link recensioni Google"],
       "it-agriturismo": ["tempo di risposta", "link recensioni Google"],
       "it-lessons": [],
