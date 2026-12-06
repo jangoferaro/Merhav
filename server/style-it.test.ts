@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { STYLE_IT } from "../shared/style/it";
+import { STYLE_HE } from "../shared/style/he";
+import { styleFor } from "../shared/style";
 import { TEMPLATES } from "../shared/templates";
 import { TEAM_IT } from "../shared/team/it";
 
@@ -10,8 +12,9 @@ const hits = (text: string) => STYLE_IT.banned.filter((b) => text.toLowerCase().
 
 describe("Italian style guide", () => {
   it("has rules and a banned list without duplicates", () => {
-    expect(STYLE_IT.rules.length).toBeGreaterThan(500);
-    expect(STYLE_IT.rules).toMatch(/one question/);
+    expect(STYLE_IT.customer).toMatch(/at most one question/i);
+    expect(STYLE_IT.content).toContain("{banned}");
+    expect(styleFor("it")).toBe(STYLE_IT);
     const lower = STYLE_IT.banned.map((b) => b.toLowerCase());
     expect(new Set(lower).size).toBe(lower.length);
   });
@@ -30,6 +33,19 @@ describe("Italian style guide", () => {
   it("the AIUTO landing page uses none of them", () => {
     const page = fs.readFileSync(path.resolve(__dirname, "../client/src/pages/LandingIt.tsx"), "utf8");
     expect(hits(page)).toEqual([]);
+  });
+});
+
+describe("Italian and Hebrew stay aligned", () => {
+  it("the two style guides have the same parts and the same number of customer rules, give or take the language-only ones", () => {
+    expect(Object.keys(STYLE_IT).sort()).toEqual(Object.keys(STYLE_HE).sort());
+    expect(STYLE_IT.owner.split("\n").length).toBe(STYLE_HE.owner.split("\n").length);
+    expect(STYLE_IT.content.split("\n").length).toBe(STYLE_HE.content.split("\n").length);
+  });
+
+  it("both markets have the same number of eval scenarios", () => {
+    const n = (f: string) => (JSON.parse(fs.readFileSync(path.resolve(__dirname, `../docs/eval/${f}`), "utf8")) as unknown[]).length;
+    expect(n("it.json")).toBe(n("he.json"));
   });
 });
 

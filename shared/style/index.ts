@@ -1,11 +1,12 @@
 import type { Locale } from "../locale";
 import type { Style } from "./types";
 import { STYLE_HE } from "./he";
+import { STYLE_IT } from "./it";
 
 export type { Style } from "./types";
 
 /** Each market's writing rules; a market without its own gets only the language-neutral basics. */
-const STYLES: Partial<Record<Locale, Style>> = { he: STYLE_HE };
+const STYLES: Partial<Record<Locale, Style>> = { he: STYLE_HE, it: STYLE_IT };
 
 const BASIC: Style = {
   customer:
