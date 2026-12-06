@@ -28,7 +28,7 @@ export default function BookingPage({ token }: { token: string }) {
   const [form, setForm] = useState({ customer_name: "", phone: "", email: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<false | "confirmed" | "pending">(false);
 
   useEffect(() => {
     api<Info>(`/api/public/booking/${token}`)
@@ -62,8 +62,8 @@ export default function BookingPage({ token }: { token: string }) {
         ) : done ? (
           <Card className="mt-6 p-8 text-center">
             <CheckCircle2 className="mx-auto size-12 text-emerald-600" />
-            <h2 className="mt-3 text-xl font-bold">{t("booking.done")}</h2>
-            <p className="mt-1 text-slate-600">{t("booking.doneText", { service, date: dayLabel(date), time })}</p>
+            <h2 className="mt-3 text-xl font-bold">{done === "pending" ? t("booking.pending") : t("booking.done")}</h2>
+            <p className="mt-1 text-slate-600">{t(done === "pending" ? "booking.pendingText" : "booking.doneText", { service, date: dayLabel(date), time })}</p>
           </Card>
         ) : (
           <Card className="mt-6 space-y-5 p-6">
@@ -107,8 +107,8 @@ export default function BookingPage({ token }: { token: string }) {
                   setBusy(true);
                   setError(null);
                   try {
-                    await api(`/api/public/booking/${token}`, { body: { service, date, time, ...form } });
-                    setDone(true);
+                    const r = await api<{ pending?: boolean }>(`/api/public/booking/${token}`, { body: { service, date, time, ...form } });
+                    setDone(r.pending ? "pending" : "confirmed");
                   } catch (err) {
                     setError((err as Error).message);
                     setBusy(false);

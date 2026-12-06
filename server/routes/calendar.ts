@@ -71,9 +71,9 @@ calendar.post(
 calendar.patch(
   "/calendar/bookings/:id",
   requireAuth,
-  h((req, res) => {
+  h(async (req, res) => {
     const { status } = z.object({ status: z.enum(["confirmed", "cancelled", "completed", "no_show"]) }).parse(req.body);
-    res.json(setBookingStatus(ws(req), req.params.id, status));
+    res.json(await setBookingStatus(ws(req), req.params.id, status));
   })
 );
 
@@ -117,6 +117,6 @@ calendar.post(
     const b = BookingBody.parse(req.body);
     if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
     const booking = createBooking(w, { ...b, source: "public" });
-    res.json({ ok: true, id: booking.id });
+    res.json({ ok: true, id: booking.id, pending: booking.status === "pending" });
   })
 );

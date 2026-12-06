@@ -78,11 +78,11 @@ describe("bookings", () => {
     expect(await cancel.run({ booking_id: id, contact: "050-1234567" } as never)).toContain("Cancelled");
   });
 
-  it("prepares one reminder the day before, in the outbox", () => {
+  it("prepares one reminder the day before, in the outbox", async () => {
     const b = createBooking("w", { service: "לק ג'ל", date: "2026-12-09", time: "10:00", customer_name: "מאיה", phone: "054-1112223", source: "public" }, { at });
     const dayBefore = b.starts_at - 24 * 3600e3;
-    expect(prepareReminders(dayBefore)).toBeGreaterThanOrEqual(1);
-    expect(prepareReminders(dayBefore)).toBe(0);
+    expect(await prepareReminders(dayBefore)).toBeGreaterThanOrEqual(1);
+    expect(await prepareReminders(dayBefore)).toBe(0);
     const msg = db().prepare("SELECT channel, recipient, body FROM outbox WHERE recipient = '+972541112223'").get() as { channel: string; body: string };
     expect(msg.channel).toBe("whatsapp");
     expect(msg.body).toContain("מאיה");

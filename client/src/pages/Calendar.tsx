@@ -16,7 +16,7 @@ type Booking = {
   notes: string;
   starts_at: number;
   ends_at: number;
-  status: "confirmed" | "cancelled" | "completed" | "no_show";
+  status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show";
   source: "agent" | "public" | "manual";
 };
 type Data = { settings: BookingSettings; publicToken: string; services: { name: string; price: string; minutes: number }[]; bookings: Booking[] };
@@ -69,10 +69,16 @@ export default function CalendarPage() {
                           {b.service && <span className="text-slate-500"> · {b.service}</span>}
                           {b.phone && <span dir="ltr" className="ms-2 text-xs text-slate-400">{b.phone}</span>}
                         </span>
-                        <Badge color={b.status === "confirmed" ? "brand" : b.status === "completed" ? "green" : b.status === "no_show" ? "red" : "slate"}>
+                        <Badge color={b.status === "pending" ? "amber" : b.status === "confirmed" ? "brand" : b.status === "completed" ? "green" : b.status === "no_show" ? "red" : "slate"}>
                           {t(`calendar.status.${b.status}` as MessageKey)}
                         </Badge>
                         <span className="text-xs text-slate-400">{t(`calendar.source.${b.source}` as MessageKey)}</span>
+                        {b.status === "pending" && (
+                          <span className="flex gap-1">
+                            <Button className="px-2 py-1 text-xs" onClick={() => setStatus(b, "confirmed")}>{t("calendar.confirm")}</Button>
+                            <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={() => setStatus(b, "cancelled")}>{t("calendar.cancel")}</Button>
+                          </span>
+                        )}
                         {b.status === "confirmed" && (
                           <span className="flex gap-1">
                             <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setStatus(b, "completed")}>{t("calendar.markCompleted")}</Button>

@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { openDb, setDb, db } from "./db";
+import { ENV } from "./env";
+import { setFetch } from "./channels";
+import { getApprovals, saveApprovals } from "./approvals";
+import { buildTools } from "./modules/tools";
+import { createBooking, getBookingSettings, saveBookingSettings, setBookingStatus, availability } from "./modules/booking";
+
+setDb(openDb(":memory:"));
+db().prepare("INSERT INTO workspaces (id, name, locale, profile, created_at) VALUES ('w','סטודיו','he',?,0)").run(
+  JSON.stringify({ services: [{ name: "טיפול", price: "200 ₪", duration: "60 דק'" }] })
+);
+saveBookingSettings("w", { ...getBookingSettings("w").settings, enabled: true, minNoticeHours: 0 });
+const outbox = () => db().prepare("SELECT channel, recipient, status, body FROM outbox ORDER BY id").all() as { channel: string; recipient: string; status: string; body: string }[];
+
+/** A weekday a few days ahead (Israel works Mon–Thu). */
+function day() {
+  const d = new Date(Date.now() + 4 * 864e5);
+  while (![1, 2, 3, 4].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+describe("approval rules", () => {
+  it("defaults to the careful settings", () => {
+    expect(getApprovals("w")).toEqual({ messages: "approve", bookings: "auto", reminders: "approve" });
+  });
+
+  it("messages wait in the outbox, or go out at once when allowed and connected", async () => {
+    const send = buildTools("w", ["messaging"], "סוכן").find((t) => t.name === "send_message")!;
+    expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "היי" })).toContain("Queued");
+    expect(outbox().at(-1)!.status).toBe("pending");
+
+    saveApprovals("w", { messages: "auto", bookings: "auto", reminders: "approve" });
+    // Allowed, but WhatsApp isn't connected: still waits.
+    expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "היי שוב" })).toContain("Queued");
+
+    Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+14155238886" });
+    setFetch((async () => new Response(JSON.stringify({ sid: "SM1" }), { status: 201 })) as typeof fetch);
+    expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "נשלח מיד" })).toBe("Sent.");
+    expect(outbox().at(-1)).toMatchObject({ status: "sent", body: "נשלח מיד" });
+  });
+
+  it("bookings can wait for the owner: the slot is held, and confirming tells the customer", async () => {
+    saveApprovals("w", { messages: "approve", bookings: "approve", reminders: "approve" });
+    const date = day();
+    const b = createBooking("w", { service: "טיפול", date, time: "10:00", customer_name: "רונית", phone: "052-1112233", source: "public" });
+    expect(b.status).toBe("pending");
+    expect(availability("w", { fromDate: date, days: 1, service: "טיפול" }).slots.map((s) => s.time)).not.toContain("10:00");
+    // The owner's own bookings are never pending.
+    expect(createBooking("w", { service: "טיפול", date, time: "12:00", customer_name: "ידני", source: "manual" }, { ignoreRules: true }).status).toBe("confirmed");
+
+    const before = outbox().length;
+    expect((await setBookingStatus("w", b.id, "confirmed")).status).toBe("confirmed");
+    const msg = outbox().at(-1)!;
+    expect(outbox().length).toBe(before + 1);
+    expect(msg).toMatchObject({ channel: "whatsapp", recipient: "+972521112233", status: "pending" });
+    expect(msg.body).toContain("אושר");
+  });
+});

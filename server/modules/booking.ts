@@ -8,6 +8,7 @@ import { parseProfile } from "../../shared/profile";
 import { normalizePhone } from "../../shared/phone";
 import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
 import type { ToolImpl } from "../llm";
+import { getApprovals, queueMessage } from "../approvals";
 
 export const SettingsSchema = z.object({
   enabled: z.boolean(),
@@ -61,7 +62,7 @@ function minutesFor(workspaceId: string, service?: string) {
 
 function busyBetween(workspaceId: string, from: number, to: number) {
   return db()
-    .prepare("SELECT starts_at AS start, ends_at AS end FROM bookings WHERE workspace_id = ? AND status = 'confirmed' AND ends_at > ? AND starts_at < ?")
+    .prepare("SELECT starts_at AS start, ends_at AS end FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND ends_at > ? AND starts_at < ?")
     .all(workspaceId, from, to) as { start: number; end: number }[];
 }
 
@@ -96,6 +97,8 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
   const end = start + minutes * 60000;
   const phone = input.phone ? normalizePhone(input.phone, workspaceLocale(workspaceId)) : "";
   const id = newId();
+  // The owner may want to confirm bookings made without them (agents, booking page).
+  const status = input.source !== "manual" && getApprovals(workspaceId).bookings === "approve" ? "pending" : "confirmed";
   tx(db(), () => {
     if (!opts.ignoreRules) {
       const free = availability(workspaceId, { fromDate: input.date, days: 1, service: input.service, at: opts.at }).slots.some((s) => s.start === start);
@@ -106,9 +109,9 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
     db()
       .prepare(
         `INSERT INTO bookings (id, workspace_id, service, customer_name, phone, email, notes, starts_at, ends_at, status, source, conversation_id, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?,'confirmed',?,?,?)`
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
       )
-      .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, input.source, input.conversationId ?? null, now());
+      .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, status, input.source, input.conversationId ?? null, now());
   });
   logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCreated", { name: input.customer_name, when: `${input.date} ${input.time}`, service: input.service || "" }), { id, source: input.source });
   return getBooking(workspaceId, id)!;
@@ -123,7 +126,7 @@ export type Booking = {
   notes: string;
   starts_at: number;
   ends_at: number;
-  status: "confirmed" | "cancelled" | "completed" | "no_show";
+  status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show";
   source: string;
   created_at: number;
 };
@@ -136,10 +139,21 @@ export function listBookings(workspaceId: string, from: number, to: number) {
   return db().prepare("SELECT * FROM bookings WHERE workspace_id = ? AND starts_at >= ? AND starts_at < ? ORDER BY starts_at").all(workspaceId, from, to) as Booking[];
 }
 
-export function setBookingStatus(workspaceId: string, id: string, status: Booking["status"]) {
+export async function setBookingStatus(workspaceId: string, id: string, status: Booking["status"]) {
   const b = getBooking(workspaceId, id);
   if (!b) throw new UserError("err.notFound", undefined, 404);
   db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+  // A request the owner just confirmed: tell the customer (through the message rule).
+  if (b.status === "pending" && status === "confirmed" && (b.phone || b.email)) {
+    const w = utcToZoned(b.starts_at, tz(workspaceId));
+    const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
+    await queueMessage(workspaceId, "messages", {
+      channel: b.phone ? "whatsapp" : "email",
+      recipient: b.phone || b.email,
+      subject: b.phone ? "" : wsText(workspaceId, "booking.confirmedSubject", { business }),
+      body: wsText(workspaceId, "booking.confirmedText", { name: b.customer_name, business, date: w.date, time: w.time, service: b.service }),
+    });
+  }
   if (status === "cancelled") logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCancelled", { name: b.customer_name }), { id });
   return getBooking(workspaceId, id)!;
 }
@@ -148,7 +162,7 @@ export function setBookingStatus(workspaceId: string, id: string, status: Bookin
 export function findCustomerBookings(workspaceId: string, contact: string) {
   const phone = normalizePhone(contact, workspaceLocale(workspaceId));
   return db()
-    .prepare("SELECT * FROM bookings WHERE workspace_id = ? AND status = 'confirmed' AND starts_at > ? AND (phone = ? OR lower(email) = lower(?)) ORDER BY starts_at")
+    .prepare("SELECT * FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at > ? AND (phone = ? OR lower(email) = lower(?)) ORDER BY starts_at")
     .all(workspaceId, now(), phone, contact.trim()) as Booking[];
 }
 
@@ -156,7 +170,7 @@ export function findCustomerBookings(workspaceId: string, contact: string) {
  * Day-before reminders: for confirmed bookings starting in the next 18–30 hours, prepare a
  * message in the outbox (the owner approves it). Runs from the scheduler.
  */
-export function prepareReminders(at = now()) {
+export async function prepareReminders(at = now()) {
   const due = db()
     .prepare("SELECT b.*, w.name AS business FROM bookings b JOIN workspaces w ON w.id = b.workspace_id WHERE b.status = 'confirmed' AND b.reminder_at IS NULL AND b.starts_at BETWEEN ? AND ?")
     .all(at + 18 * 3600e3, at + 30 * 3600e3) as (Booking & { workspace_id: string; business: string })[];
@@ -166,10 +180,14 @@ export function prepareReminders(at = now()) {
     const when = utcToZoned(b.starts_at, tz(b.workspace_id));
     const body = wsText(b.workspace_id, "booking.reminderText", { name: b.customer_name, business: b.business, date: when.date, time: when.time, service: b.service });
     const channel = b.phone ? "whatsapp" : "email";
-    db()
-      .prepare("INSERT INTO outbox (workspace_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?)")
-      .run(b.workspace_id, channel, b.phone || b.email, channel === "email" ? wsText(b.workspace_id, "booking.reminderSubject", { business: b.business }) : "", body, at);
+    // Mark first, so a slow send never produces a second reminder.
     db().prepare("UPDATE bookings SET reminder_at = ? WHERE id = ?").run(at, b.id);
+    await queueMessage(b.workspace_id, "reminders", {
+      channel,
+      recipient: b.phone || b.email,
+      subject: channel === "email" ? wsText(b.workspace_id, "booking.reminderSubject", { business: b.business }) : "",
+      body,
+    });
     made++;
   }
   return made;
@@ -237,7 +255,9 @@ export function bookingTools(workspaceId: string, conversationId?: string): Tool
       run: async (i: z.infer<typeof book>) => {
         if (!i.phone && !i.email) throw new Error("Ask for a phone number or e-mail before booking.");
         const b = createBooking(workspaceId, { ...i, source: "agent", conversationId });
-        return `Booked: id ${b.id}, ${i.service}, ${i.date} ${i.time}, ${i.customer_name}.`;
+        return b.status === "pending"
+          ? `Request recorded (id ${b.id}), ${i.service}, ${i.date} ${i.time}. The time is held, but the team confirms it: tell the customer they will get a confirmation shortly.`
+          : `Booked: id ${b.id}, ${i.service}, ${i.date} ${i.time}, ${i.customer_name}.`;
       },
     },
     {
@@ -259,7 +279,7 @@ export function bookingTools(workspaceId: string, conversationId?: string): Tool
       inputSchema: { type: "object", properties: { booking_id: { type: "string" }, contact: { type: "string" } }, required: ["booking_id", "contact"] },
       run: async (i: z.infer<typeof cancel>) => {
         if (!findCustomerBookings(workspaceId, i.contact).some((b) => b.id === i.booking_id)) throw new Error("No upcoming booking with that id for this contact.");
-        setBookingStatus(workspaceId, i.booking_id, "cancelled");
+        await setBookingStatus(workspaceId, i.booking_id, "cancelled");
         return "Cancelled. Tell the customer, and offer to book another time.";
       },
     },

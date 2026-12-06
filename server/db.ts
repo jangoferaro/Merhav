@@ -275,6 +275,8 @@ function migrate(d: DB) {
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS bookings_ws_time ON bookings(workspace_id, starts_at);`);
+  // What agents may do alone (shared/approvals.ts).
+  addColumnIfMissing(d, "workspaces", "approvals", "TEXT NOT NULL DEFAULT '{}'");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

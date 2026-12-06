@@ -4,6 +4,7 @@ import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { wsText } from "../locale";
+import { queueMessage } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 type ToolKey = ToolKeyShared;
 
@@ -140,11 +141,13 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
           required: ["channel", "to", "body"],
         },
         run: async ({ channel, to, subject, body }) => {
-          db()
-            .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
-            .run(workspaceId, null, channel, to, subject ?? "", body, now());
+          const result = await queueMessage(workspaceId, "messages", { channel, recipient: to, subject, body });
           logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
-          return "Queued in the outbox for review.";
+          return result === "sent"
+            ? "Sent."
+            : result === "failed"
+              ? "Could not be sent automatically; it is waiting in the outbox for the owner."
+              : "Queued in the outbox; the owner reviews and sends it.";
         },
       })
     );

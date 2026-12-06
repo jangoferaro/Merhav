@@ -17,6 +17,7 @@ import {
 } from "../auth";
 import { h, ws } from "./util";
 import { channelsStatus, sendOutboxItem } from "../channels";
+import { getApprovals, saveApprovals } from "../approvals";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
 import { reqLocale, tr } from "../locale";
 
@@ -176,6 +177,18 @@ core.post(
 );
 
 core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
+
+core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req)))));
+core.put(
+  "/approvals",
+  requireAuth,
+  h((req, res) => {
+    const rules = z
+      .object({ messages: z.enum(["approve", "auto"]), bookings: z.enum(["auto", "approve"]), reminders: z.enum(["approve", "auto"]) })
+      .parse(req.body);
+    res.json(saveApprovals(ws(req), rules));
+  })
+);
 
 // API keys for the REST API (Authorization: Bearer <key>).
 core.get(
