@@ -1,8 +1,9 @@
 import { Link } from "wouter";
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
-  BedDouble, BellRing, Briefcase, CheckCircle2, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
+  BedDouble, BellRing, Briefcase, CheckCircle2, ClipboardList, Crown, Globe, HeartHandshake, Mail, Megaphone, TrendingUp, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
   Scissors, ShieldCheck, ShoppingBag, Sparkles, Star, ThumbsUp, UtensilsCrossed, Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { useI18n } from "../lib/i18n";
@@ -87,55 +88,81 @@ export default function LandingIt() {
           </nav>
         </header>
 
-        <section className="relative px-5 pb-16 pt-12 md:px-6 md:pb-20 md:pt-16">
-          <div className="relative mx-auto max-w-4xl text-center">
-            <p style={d(0)} className="aiuto-in mb-5 inline-block rounded-full bg-[#fefaf3]/85 px-4 py-1 text-sm font-semibold text-nero">Per ogni piccola attività</p>
-            <h1 style={d(120)} className="aiuto-in text-[2.75rem] font-extrabold leading-[1.05] text-nero md:text-7xl">
-              Più clienti.
-              <br />
-              Più{" "}
-              <span className="relative inline-block">
-                vendite.
-                <span aria-hidden style={d(900)} className="aiuto-underline absolute inset-x-0 -bottom-1 h-2 rounded-full bg-mandarino md:h-3" />
-              </span>
-            </h1>
-            <p style={d(260)} className="aiuto-in mt-5 text-xl font-semibold text-nero md:text-2xl">Il tuo team commerciale digitale.</p>
-            <p style={d(380)} className="aiuto-in mx-auto mt-4 max-w-2xl text-base text-nero/85 md:text-lg">
-              {brand.name} risponde ai tuoi clienti 24 ore su 24, raccoglie richieste e prenotazioni dal sito e da WhatsApp, ti prepara conferme, promemoria e richieste di recensione e crea i post per i social. Tu controlli e approvi con un clic.
-            </p>
-            <div style={d(500)} className="aiuto-in mt-9 flex flex-col items-center gap-3">
-              <Link href="/register" className="rounded-full bg-nero px-8 py-4 text-lg font-semibold text-crema shadow-lg shadow-nero/20 hover:bg-nero/90">
-                Inizia a crescere
-              </Link>
-              <p className="text-sm text-nero/75">Pronto in 10 minuti · Senza carta di credito</p>
+        <section className="relative px-5 pb-16 pt-10 md:px-6 md:pb-20 md:pt-12">
+          <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-8 lg:gap-14">
+            <div className="text-center md:text-start">
+              <p style={d(0)} className="aiuto-in mb-5 inline-block rounded-full bg-[#fefaf3]/85 px-4 py-1 text-sm font-semibold text-nero">Per ogni piccola attività</p>
+              <h1 style={d(120)} className="aiuto-in text-[2.75rem] font-extrabold leading-[1.05] text-nero md:text-6xl lg:text-7xl">
+                Più clienti.
+                <br />
+                Più{" "}
+                <span className="relative inline-block">
+                  vendite.
+                  <span aria-hidden style={d(900)} className="aiuto-underline absolute inset-x-0 -bottom-1 h-2 rounded-full bg-mandarino md:h-3" />
+                </span>
+              </h1>
+              <p style={d(260)} className="aiuto-in mt-5 text-xl font-semibold text-nero md:text-2xl">Il tuo team commerciale digitale.</p>
+              <p style={d(380)} className="aiuto-in mx-auto mt-4 max-w-2xl text-base text-nero/85 md:mx-0 md:text-lg">
+                {brand.name} risponde ai tuoi clienti 24 ore su 24, raccoglie richieste e prenotazioni dal sito e da WhatsApp, ti prepara conferme, promemoria e richieste di recensione e crea i post per i social. Tu controlli e approvi con un clic.
+              </p>
+              <div style={d(500)} className="aiuto-in mt-9 flex flex-col items-center gap-3 md:items-start">
+                <Link href="/register" className="aiuto-pulse rounded-full bg-nero px-8 py-4 text-lg font-semibold text-crema shadow-lg shadow-nero/20 hover:bg-nero/90">
+                  Inizia a crescere
+                </Link>
+                <p className="text-sm text-nero/75">Pronto in 10 minuti · Senza carta di credito</p>
+              </div>
             </div>
-            <LiveDemo />
+            {/* The demo column: request cards glide in from the right edge, above and below the demo, never over the text. */}
+            <div style={d(700)} className="aiuto-in relative md:pb-24 md:pt-16">
+              <WorkInMotion />
+              <LiveDemo />
+            </div>
           </div>
         </section>
       </div>
 
-      <section className="px-5 pt-4 md:px-6">
-        <h2 data-reveal className="text-center text-sm font-semibold uppercase tracking-wider text-nero/70">Per chi lavora con i clienti, ogni giorno</h2>
-        <ul className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2">
-          {AUDIENCE.map((a, i) => (
-            <li key={a.label} data-reveal style={d(i * 50)} className="flex items-center gap-2 rounded-full border border-nero/10 bg-white/70 px-4 py-2 text-sm font-medium">
-              <a.icon className="size-4 text-salvia" /> {a.label}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-center text-sm text-nero/70">Non vedi la tua? Va bene lo stesso: descrivi cosa fai e AIUTO.it si adatta.</p>
+      <section className="pt-4">
+        <h2 data-reveal className="px-5 text-center text-sm font-semibold uppercase tracking-wider text-nero/70">Per chi lavora con i clienti, ogni giorno</h2>
+        <div data-reveal className="aiuto-marquee mt-5 overflow-hidden">
+          <div className="aiuto-track flex w-max">
+            {[0, 1].map((copy) => (
+              <ul key={copy} aria-hidden={copy === 1 || undefined} data-dup={copy === 1 || undefined} className="flex shrink-0 gap-2 pe-2">
+                {AUDIENCE.map((a) => (
+                  <li key={a.label} className="flex items-center gap-2 whitespace-nowrap rounded-full border border-nero/10 bg-white/70 px-4 py-2 text-sm font-medium">
+                    <a.icon className="size-4 text-salvia" /> {a.label}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <p className="mt-4 px-5 text-center text-sm text-nero/70">Non vedi la tua? Va bene lo stesso: descrivi cosa fai e AIUTO.it si adatta.</p>
       </section>
 
       <section className="py-16">
         <h2 data-reveal className="mx-auto max-w-4xl px-6 text-center text-3xl font-extrabold md:text-4xl">Più richieste. Meno appuntamenti mancati. Più recensioni.</h2>
         <div className="mx-auto mt-10 grid max-w-6xl gap-5 px-6 md:grid-cols-3">
           {RESULTS.map((r, i) => (
-            <div key={r.title} data-reveal style={d(i * 120)} className={`rounded-3xl p-7 ${["bg-[#e3eee6]", "bg-[#fbe3d6]", "bg-[#f8ecc6]"][i]}`}>
-              <r.icon className="mb-4 size-8 text-nero" />
-              <h3 className="text-xl font-bold">{r.title}</h3>
-              <p className="mt-3 leading-relaxed text-nero/80">{r.text}</p>
+            <div key={r.title} data-reveal style={d(i * 120)}>
+              <div className={`aiuto-lift h-full rounded-3xl p-7 ${["bg-[#e3eee6]", "bg-[#fbe3d6]", "bg-[#f8ecc6]"][i]}`}>
+                <r.icon className="mb-4 size-8 text-nero" />
+                <h3 className="text-xl font-bold">{r.title}</h3>
+                <p className="mt-3 leading-relaxed text-nero/80">{r.text}</p>
+              </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="bg-crema/50 py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">Un team intero, al lavoro per te</h2>
+          <p data-reveal className="mx-auto mt-4 max-w-2xl text-center text-nero/80">
+            Un direttore e 4 reparti: 30 assistenti AI, ognuno con il suo compito. Tu parli con il direttore, lui distribuisce il lavoro, e nell'ufficio virtuale vedi chi sta facendo cosa. Tutto quello che va ai clienti aspetta il tuo ok.
+          </p>
+          <div data-reveal className="mt-12">
+            <TeamFlow />
+          </div>
         </div>
       </section>
 
@@ -143,16 +170,18 @@ export default function LandingIt() {
         <h2 data-reveal className="text-center text-3xl font-extrabold text-nero">Come funziona</h2>
         <ol className="mt-10 grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} data-reveal style={d(i * 120)} className="rounded-2xl border border-nero/10 p-6">
-              <span className="flex size-9 items-center justify-center rounded-full bg-mandarino font-bold text-nero">{i + 1}</span>
-              <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
-              <p className="mt-2 text-nero/80">{s.text}</p>
+            <li key={s.title} data-reveal style={d(i * 120)}>
+              <div className="aiuto-lift h-full rounded-2xl border border-nero/10 bg-[#fefaf3] p-6">
+                <span className="flex size-9 items-center justify-center rounded-full bg-mandarino font-bold text-nero">{i + 1}</span>
+                <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
+                <p className="mt-2 text-nero/80">{s.text}</p>
+              </div>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="bg-crema/50 py-20">
+      <section className="py-20">
         <div className="mx-auto grid max-w-5xl gap-x-10 gap-y-8 px-6 md:grid-cols-2">
           {POINTS.map((p, i) => (
             <div key={p.title} data-reveal style={d((i % 2) * 120)} className="flex gap-4">
@@ -202,40 +231,238 @@ export default function LandingIt() {
 /** Animation delay for staggered entrances. */
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
+/** True when the visitor asked the system for less motion: every loop below then stays still. */
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const on = () => setReduced(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return reduced;
+}
+
+type Channel = "WhatsApp" | "Sito" | "Email";
+const CHANNEL_ICON: Record<Channel, LucideIcon> = { WhatsApp: MessageCircle, Sito: Globe, Email: Mail };
+
+/** Illustrative conversations, one per kind of business. Names, dates and times are made up and shown as an illustration. */
+const SCENES: { icon: LucideIcon; business: string; channel: Channel; ask: string; reply: string; card: string; detail: string }[] = [
+  {
+    icon: Dumbbell,
+    business: "Palestra di kickboxing",
+    channel: "WhatsApp",
+    ask: "Ciao! Posso provare una lezione di kickboxing martedì sera?",
+    reply: "Certo! Martedì alle 19:00 o alle 20:00? Lasciami nome e telefono e te la fisso.",
+    card: "Nuova richiesta di prova",
+    detail: "Luca B. · Kickboxing · martedì 19:00",
+  },
+  {
+    icon: Scissors,
+    business: "Parrucchiere",
+    channel: "Sito",
+    ask: "Buongiorno, avete posto sabato mattina per taglio e piega?",
+    reply: "Buongiorno! Sabato alle 9:30 o alle 11:00: quale preferisce? Mi lasci nome e telefono.",
+    card: "Nuova prenotazione",
+    detail: "Giulia R. · Taglio e piega · sabato 9:30",
+  },
+  {
+    icon: BedDouble,
+    business: "B&B",
+    channel: "Email",
+    ask: "Hello! Is a double room free from 12 to 14 May?",
+    reply: "Thank you! I've passed your request for 12–14 May to the owner, who will confirm availability and price.",
+    card: "Richiesta di disponibilità",
+    detail: "Emma S. · Camera doppia · 12–14 maggio",
+  },
+  {
+    icon: Wrench,
+    business: "Idraulico",
+    channel: "WhatsApp",
+    ask: "Buongiorno, ho una perdita sotto il lavello. Potete passare?",
+    reply: "Mi dispiace! Mi lasci indirizzo e una foto della perdita: il tecnico la richiama per fissare l'intervento.",
+    card: "Nuova richiesta di intervento",
+    detail: "Marco T. · Perdita lavello · da fissare",
+  },
+];
+
+/* Phase timeline of one scene, in ms: message, typing, reply, request card, approved, fade out, next. */
+const AT = [300, 1200, 2500, 3700, 5300, 7000];
+const LOOP = 7600;
+
 /**
- * Illustration only (labelled as such): a customer message, the assistant's reply and the request
- * it records, appearing in sequence. Hidden on phones, where it would push the content down.
+ * Illustration only (labelled as such): a customer writes, the assistant replies, the request waits for the
+ * owner, the owner approves. It loops through four kinds of business. All scenes share one grid cell, so the
+ * box keeps the height of the longest and nothing on the page jumps.
  */
 function LiveDemo() {
+  const reduced = useReducedMotion();
+  const [scene, setScene] = useState(0);
+  const [phase, setPhase] = useState(-1);
+  useEffect(() => {
+    if (reduced) {
+      setPhase(4);
+      return;
+    }
+    setPhase(-1);
+    const timers = AT.map((ms, i) => window.setTimeout(() => setPhase(i), ms));
+    timers.push(window.setTimeout(() => setScene((s) => (s + 1) % SCENES.length), LOOP));
+    return () => timers.forEach(clearTimeout);
+  }, [scene, reduced]);
+
   return (
-    <figure aria-label="Illustrazione: un messaggio diventa una richiesta" className="mx-auto mt-14 hidden max-w-md text-start md:block">
-      <div className="space-y-2.5">
-        <div style={d(1300)} className="aiuto-in w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm shadow-sm shadow-nero/5">
-          Ciao! Posso provare una lezione di kickboxing martedì sera?
+    <figure aria-label="Illustrazione: un messaggio di un cliente diventa una richiesta da approvare" className="aiuto-demo relative z-10 mx-auto w-full max-w-sm text-start md:max-w-md">
+      <div className="overflow-hidden rounded-3xl border border-nero/10 bg-[#fefaf3]/90 shadow-xl shadow-nero/10 backdrop-blur">
+        <div className="grid grid-cols-[minmax(0,1fr)]">
+          {SCENES.map((sc, i) => (
+            <DemoScene key={sc.business} scene={sc} phase={i === scene ? phase : -1} />
+          ))}
         </div>
-        {/* "Typing…" bubble: appears, then gives way to the reply. */}
-        <div aria-hidden style={{ "--until": "3100ms" } as CSSProperties} className="aiuto-typing">
-          <div style={d(2000)} className="aiuto-in ms-auto w-fit rounded-2xl rounded-br-md bg-nero px-4 py-3">
+      </div>
+      <figcaption className="mt-3 text-center text-xs text-nero/60">Illustrazione</figcaption>
+    </figure>
+  );
+}
+
+function DemoScene({ scene, phase }: { scene: (typeof SCENES)[number]; phase: number }) {
+  const on = (from: number, until = 5) => (phase >= from && phase < until ? "opacity-100 translate-y-0" : "pointer-events-none opacity-0 translate-y-2");
+  const t = "transition duration-500 ease-out";
+  const Ch = CHANNEL_ICON[scene.channel];
+  const active = phase >= 0 && phase < 5;
+  return (
+    <div aria-hidden={!active} className={`[grid-area:1/1] ${t} ${active ? "opacity-100" : "opacity-0"}`}>
+      <div className="flex items-center gap-2 border-b border-nero/10 bg-white/70 px-4 py-2.5 text-xs font-semibold md:text-sm">
+        <span className="flex size-7 items-center justify-center rounded-full bg-mandarino/90 text-nero">
+          <scene.icon className="size-4" />
+        </span>
+        <span className="flex-1 truncate">{scene.business}</span>
+        <span className="flex items-center gap-1 rounded-full bg-nero/5 px-2 py-0.5 font-medium text-nero/75">
+          <Ch className="size-3.5" /> <span className="hidden sm:inline">{scene.channel}</span>
+        </span>
+      </div>
+      <div className="space-y-2.5 p-4 text-[13px] md:text-sm">
+        <div className={`w-fit max-w-[88%] rounded-2xl rounded-bl-md bg-white px-3.5 py-2 shadow-sm shadow-nero/5 ${t} ${on(0)}`}>{scene.ask}</div>
+        {/* Typing dots and the reply share a cell: the dots give way to the text. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] justify-items-end">
+          <div className={`[grid-area:1/1] self-start rounded-2xl rounded-br-md bg-nero px-4 py-3 ${t} ${on(1, 2)}`}>
             <span className="aiuto-dots flex gap-1">
               <span className="size-1.5 rounded-full bg-crema" />
               <span className="size-1.5 rounded-full bg-crema" />
               <span className="size-1.5 rounded-full bg-crema" />
             </span>
           </div>
+          <div className={`[grid-area:1/1] w-fit max-w-[88%] rounded-2xl rounded-br-md bg-nero px-3.5 py-2 text-crema ${t} ${on(2)}`}>{scene.reply}</div>
         </div>
-        <div style={d(3200)} className="aiuto-in ms-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-nero px-4 py-2.5 text-sm text-crema">
-          Certo! Martedì alle 19:00 o alle 20:00? Lasciami nome e telefono e te la fisso.
-        </div>
-        <div style={d(4300)} className="aiuto-in flex items-center gap-3 rounded-2xl border border-nero/10 bg-white/90 px-4 py-3 text-sm shadow-sm shadow-nero/5">
-          <CheckCircle2 className="size-5 shrink-0 text-salvia" />
-          <span className="flex-1">
-            <span className="font-semibold">Nuova richiesta di prova</span>
-            <span className="block text-nero/70">Luca B. · Kickboxing · martedì 19:00</span>
+        <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-nero/10 bg-white px-3.5 py-3 shadow-sm shadow-nero/5 ${t} ${on(3)}`}>
+          <ClipboardList className="size-5 shrink-0 text-salvia" />
+          <span className="min-w-[11rem] flex-1">
+            <span className="block font-semibold">{scene.card}</span>
+            <span className="block text-xs text-nero/70">{scene.detail}</span>
           </span>
-          <span className="rounded-full bg-sole/40 px-2.5 py-1 text-xs font-semibold">Da approvare</span>
+          <span className="relative ms-auto shrink-0">
+            {phase >= 4 ? (
+              <span key="ok" className="aiuto-pop flex items-center gap-1 rounded-full bg-salvia/15 px-2.5 py-1 text-xs font-semibold text-nero">
+                <CheckCircle2 className="size-3.5 text-salvia" /> Approvato
+              </span>
+            ) : (
+              <span className="block rounded-full bg-sole/50 px-2.5 py-1 text-xs font-semibold">Da approvare</span>
+            )}
+            {phase === 4 && <span key="tap" aria-hidden className="aiuto-tap absolute inset-0 rounded-full bg-mandarino/40" />}
+          </span>
         </div>
       </div>
-      <figcaption className="mt-3 text-center text-xs text-nero/60">Illustrazione</figcaption>
+    </div>
+  );
+}
+
+/** Requests that keep arriving: small cards glide in from the right edge, above and below the demo, then fade. md+ only. */
+const DRIFT: { icon: LucideIcon; channel: Channel; text: string; lane: "top" | "bottom" }[] = [
+  { icon: MessageCircle, channel: "WhatsApp", text: "Nuova richiesta di prova", lane: "top" },
+  { icon: Globe, channel: "Sito", text: "Prenotazione per sabato", lane: "bottom" },
+  { icon: Mail, channel: "Email", text: "Richiesta di recensione pronta", lane: "top" },
+  { icon: MessageCircle, channel: "WhatsApp", text: "Promemoria pronto per domani", lane: "bottom" },
+];
+
+function WorkInMotion() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block">
+      {DRIFT.map((c, i) => (
+        <div
+          key={c.text}
+          style={{ "--d": `${1500 + i * 3000}ms`, "--dy": c.lane === "top" ? "-10px" : "10px" } as CSSProperties}
+          className={`aiuto-glide absolute end-0 flex items-center gap-2 rounded-full border border-nero/10 bg-white/90 py-1.5 pe-3.5 ps-1.5 text-xs font-semibold shadow-md shadow-nero/10 ${c.lane === "top" ? "top-2" : "bottom-3"}`}
+        >
+          <span className="flex size-6 items-center justify-center rounded-full bg-sole/60">
+            <c.icon className="size-3.5" />
+          </span>
+          <span className="text-nero/60">{c.channel}</span>
+          <span>{c.text}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Illustration of the AI team: the director and the four departments light up in turn, with what each just did. */
+const TEAM: { icon: LucideIcon; name: string; role: string; doing: string }[] = [
+  { icon: Crown, name: "Il direttore", role: "Riceve le tue richieste e divide il lavoro", doing: "Compiti assegnati" },
+  { icon: Megaphone, name: "Marketing", role: "Post, storie, campagne e recensioni", doing: "Post pronto da approvare" },
+  { icon: TrendingUp, name: "Vendite", role: "Richieste, preventivi e follow-up", doing: "Richiesta registrata" },
+  { icon: HeartHandshake, name: "Assistenza", role: "Risposte, promemoria e conferme", doing: "Risposta pronta da approvare" },
+  { icon: ClipboardList, name: "Amministrazione", role: "Appuntamenti, scadenze e riepiloghi", doing: "Riepilogo della settimana pronto" },
+];
+
+function TeamFlow() {
+  const reduced = useReducedMotion();
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const id = window.setInterval(() => setStep((s) => (s + 1) % TEAM.length), 2500);
+    return () => window.clearInterval(id);
+  }, [reduced]);
+
+  const card = (i: number) => {
+    const m = TEAM[i];
+    const active = i === step;
+    return (
+      <div
+        className={`relative h-full rounded-2xl bg-white px-5 pb-5 pt-6 ring-2 transition duration-300 ${active ? "-translate-y-1 shadow-lg shadow-mandarino/20 ring-mandarino" : "shadow-sm ring-transparent"}`}
+      >
+        {active && (
+          <span key={`pill-${step}`} className="aiuto-pop absolute -top-3.5 end-3 flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-nero px-3 py-1 text-xs font-bold text-crema shadow-md">
+            <span className="size-1.5 shrink-0 rounded-full bg-mandarino" /> <span className="truncate">{m.doing}</span>
+          </span>
+        )}
+        <span className={`flex size-10 items-center justify-center rounded-full transition-colors duration-300 ${active ? "bg-mandarino" : "bg-crema"}`}>
+          <m.icon className="size-5 text-nero" />
+        </span>
+        <p className="mt-3 font-bold">{m.name}</p>
+        <p className="mt-1 text-sm text-nero/70">{m.role}</p>
+      </div>
+    );
+  };
+  /** A short vertical line; when it is its turn, a dot runs down it. */
+  const stub = (lit: boolean, k: string) => (
+    <span aria-hidden className="relative mx-auto block h-8 w-0.5 bg-mandarino/30">
+      {lit && <span key={k} className="aiuto-travel absolute -start-1 top-0 size-2.5 rounded-full bg-mandarino" />}
+    </span>
+  );
+
+  return (
+    <figure aria-label="Illustrazione: il direttore e i quattro reparti al lavoro" className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-xs">{card(0)}</div>
+      {stub(step === 0, `d-${step}`)}
+      {/* The bus that links the director to the four departments (md+). */}
+      <div aria-hidden className="mx-[calc(12.5%-6px)] hidden h-0.5 bg-mandarino/30 md:block" />
+      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 md:grid-cols-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex flex-col">
+            <div className="hidden md:block">{stub(step === i, `s-${step}`)}</div>
+            <div className="flex-1">{card(i)}</div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-5 text-center text-xs text-nero/60">Illustrazione</figcaption>
     </figure>
   );
 }
