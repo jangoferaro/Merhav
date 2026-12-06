@@ -29,14 +29,15 @@ type Usage = {
   server_tool_use?: { web_search_requests?: number | null } | null;
 };
 
-export function recordUsage(workspaceId: string, feature: string, usage: Usage) {
+export function recordUsage(workspaceId: string, feature: string, usage: Usage, model: string = ENV.model) {
   db()
     .prepare(
-      "INSERT INTO usage (workspace_id, feature, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, web_searches, created_at) VALUES (?,?,?,?,?,?,?,?)"
+      "INSERT INTO usage (workspace_id, feature, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, web_searches, created_at) VALUES (?,?,?,?,?,?,?,?,?)"
     )
     .run(
       workspaceId,
       feature,
+      model,
       usage.input_tokens ?? 0,
       usage.output_tokens ?? 0,
       usage.cache_read_input_tokens ?? 0,
@@ -52,19 +53,27 @@ export function recordUsage(workspaceId: string, feature: string, usage: Usage) 
  * web search about $10 per 1,000). Change here if the model or prices change.
  */
 export const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, perSearch: 0.01, perImage: 0.05 };
+/** List prices per million tokens of the models we may run (cache write about 1.25x input). */
+const MODEL_PRICES: Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }> = {
+  "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+};
 
-export const costOf = (u: { input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }) =>
-  (u.input * PRICE.input + u.output * PRICE.output + u.cacheRead * PRICE.cacheRead + u.cacheWrite * PRICE.cacheWrite) / 1e6 + u.searches * PRICE.perSearch;
+export const costOf = (u: { model?: string | null; input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }) => {
+  const p = MODEL_PRICES[u.model ?? ""] ?? PRICE;
+  return (u.input * p.input + u.output * p.output + u.cacheRead * p.cacheRead + u.cacheWrite * p.cacheWrite) / 1e6 + u.searches * PRICE.perSearch;
+};
 
 /** What the AI cost one business, by feature, over the last days. */
 export function usageReport(workspaceId: string, days = 30) {
   const rows = db()
     .prepare(
-      `SELECT feature, count(*) AS calls, sum(input_tokens) AS input, sum(output_tokens) AS output,
+      `SELECT feature, model, count(*) AS calls, sum(input_tokens) AS input, sum(output_tokens) AS output,
               sum(cache_read_tokens) AS cacheRead, sum(cache_write_tokens) AS cacheWrite, sum(web_searches) AS searches
-       FROM usage WHERE workspace_id = ? AND created_at > ? GROUP BY feature ORDER BY feature`
+       FROM usage WHERE workspace_id = ? AND created_at > ? GROUP BY feature, model ORDER BY feature`
     )
-    .all(workspaceId, now() - days * 864e5) as { feature: string; calls: number; input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }[];
+    .all(workspaceId, now() - days * 864e5) as { feature: string; model: string; calls: number; input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }[];
   const byFeature = rows.map((r) => ({ ...r, usd: Math.round(costOf(r) * 1000) / 1000 }));
   // Images drawn from scratch (OpenAI, roughly $0.05 each at medium quality).
   const images = (
@@ -164,6 +173,8 @@ export async function runToolLoop(opts: {
   tools: ToolImpl[];
   webSearch?: boolean;
   maxIterations?: number;
+  /** Override the main model (e.g. a cheaper one for customer replies). */
+  model?: string;
   onEvent?: (e: LoopEvent) => void;
 }): Promise<{ appended: MessageParam[]; text: string }> {
   const messages = [...opts.history];
@@ -184,15 +195,16 @@ export async function runToolLoop(opts: {
   let retries = 0;
   const max = opts.maxIterations ?? 12;
   for (let i = 0; i < max; i++) {
+    const model = opts.model ?? ENV.model;
     const stream = llm().beta.messages.stream({
-      model: ENV.model,
+      model,
       max_tokens: 32000,
       system: opts.system,
       messages,
       tools: toolDefs.length ? toolDefs : undefined,
       output_config: { effort: ENV.chatEffort },
       cache_control: { type: "ephemeral" },
-      ...(FALLBACK_MODELS.has(ENV.model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+      ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     });
     stream.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
     // finalMessage() below rejects with the same error; this listener only stops an unhandled 'error' event.
@@ -208,7 +220,7 @@ export async function runToolLoop(opts: {
       i--;
       continue;
     }
-    recordUsage(opts.workspaceId, opts.feature, message.usage);
+    recordUsage(opts.workspaceId, opts.feature, message.usage, model);
 
     const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
     if (text) finalText = text;

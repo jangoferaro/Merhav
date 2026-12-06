@@ -8,6 +8,8 @@ export const ENV = {
   dataDir: path.resolve(process.env.DATA_DIR || "data"),
   /** Main model for agents, the business brain and the app builder. */
   model: process.env.CLAUDE_MODEL || "claude-opus-5-5",
+  /** Model for replies to customers (site chat, WhatsApp, e-mail); the team and the owner's chats keep the main model. */
+  customerModel: process.env.CUSTOMER_MODEL || process.env.CLAUDE_MODEL || "claude-opus-5-5",
   /** Thinking effort for chat-style replies: low | medium | high | xhigh | max. */
   chatEffort: (process.env.CHAT_EFFORT || "medium") as "low" | "medium" | "high" | "xhigh" | "max",
   /** Comma-separated e-mails that see the platform admin page. */

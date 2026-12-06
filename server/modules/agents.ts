@@ -1,3 +1,4 @@
+import { ENV } from "../env";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
@@ -253,6 +254,8 @@ export async function runAgentTurn(opts: {
     history: [...opts.history, userMsg],
     tools,
     webSearch: opts.agent.tools.includes("web_search"),
+    // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
+    model: CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,
     onEvent: opts.onEvent,
   });
   // Work done inside the team costs like any other reply, so it counts too.
