@@ -169,7 +169,7 @@ const routines: TemplateRoutine[] = [
     name: "Promemoria per gli arrivi di domani",
     agent: "Prenotazioni",
     every_minutes: DAY,
-    prompt: `Guarda i "Soggiorni" con check-in domani e stato "Confermato". Per ognuno prepara in uscita il promemoria pre-arrivo, nella lingua dell'ospite, per email (o WhatsApp se c'è solo il telefono). Non prepararlo due volte per lo stesso soggiorno.`,
+    prompt: `Guarda i "Soggiorni" con check-in domani e stato "Confermato". Per ognuno prepara in uscita il promemoria pre-arrivo, nella lingua dell'ospite, per email. Se c'è solo il telefono, preparalo per WhatsApp e scrivi al titolare che va inviato dal suo telefono: fuori dalle 24 ore dall'ultimo messaggio dell'ospite WhatsApp accetta solo modelli approvati. Non prepararlo due volte per lo stesso soggiorno.`,
   },
   {
     name: "Richieste di recensione",
