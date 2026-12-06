@@ -17,8 +17,8 @@ export type TeamMember = {
   /** The member who answers customers in the site chat. Left out when the business already has one. */
   frontDesk?: boolean;
   greeting?: string;
-  /** Which of the brand's 30 bee poses stands for this member (1-30), when the brand has bees. */
-  bee?: number;
+  /** The member's own character picture (client/public/brand/<brand>/agents/<avatar>.svg), when the brand has one. */
+  avatar?: string;
 };
 
 export type TeamRoutine = { member: string; name: string; prompt: string; every_minutes: number };
