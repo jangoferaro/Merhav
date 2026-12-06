@@ -128,8 +128,16 @@ describe("installing the team", () => {
 
   it("never nests deeper than CEO, head, specialist", async () => {
     const chart = (await call("a", "/api/aiteam")).json;
-    const specialist = chart.agents.find((x: { name: string }) => x.name === "קופירייטר");
+    const specialist = chart.agents.find((x: { name: string }) => x.name === "עדי · קופירייטינג");
     const r = await call("a", "/api/agents", { body: { name: "עוזר לקופירייטר", role: "specialist", parent_id: specialist.id } });
     expect(r.json.parent_id).toBeNull();
+  });
+});
+
+describe("team names", () => {
+  it("every Hebrew member has a first name and a role label, all different", () => {
+    const names = TEAM_HE.members.map((m) => m.person);
+    expect(names.every(Boolean)).toBe(true);
+    expect(new Set(names).size).toBe(30);
   });
 });

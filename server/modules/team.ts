@@ -37,7 +37,7 @@ export function installTeam(workspaceId: string) {
   for (const m of members) {
     const parentId = m.reportsTo ? ids.get(m.reportsTo) ?? null : null;
     const a = saveAgent(workspaceId, {
-      name: m.name,
+      name: m.person ? `${m.person} · ${m.roleShort ?? m.name}` : m.name,
       role: m.reportsTo ? "specialist" : "manager",
       parent_id: parentId,
       description: m.description,

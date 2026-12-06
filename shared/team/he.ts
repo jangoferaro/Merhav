@@ -1,4 +1,42 @@
-import type { Team } from "./types";
+import type { Team, TeamMember } from "./types";
+
+/**
+ * First names and short role labels, so the owner works with people: "שירה · סושיאל". Gender of the
+ * label follows the name; the agent speaks in that gender (see answerLanguageRule).
+ */
+const PEOPLE: Record<string, [string, string]> = {
+  ceo: ["רונה", "מנכ\"לית"],
+  cmo: ["גל", "ראש השיווק"],
+  copywriter: ["עדי", "קופירייטינג"],
+  social: ["שירה", "סושיאל"],
+  creative: ["אלון", "קריאייטיב וסטודיו"],
+  seo: ["הדס", "תוכן ו-SEO"],
+  ads: ["יואב", "קמפיינים ממומנים"],
+  email: ["מיכל", "דיוור ווואטסאפ"],
+  reputation: ["רוני", "מוניטין וביקורות"],
+  brand: ["תום", "אסטרטגיית מותג"],
+  cso: ["אורי", "ראש המכירות"],
+  qualifier: ["נטע", "סינון לידים"],
+  setter: ["שקד", "תיאום פגישות"],
+  proposals: ["עידו", "הצעות מחיר"],
+  followup: ["ליאור", "מעקב לידים"],
+  closer: ["אסף", "אימון סגירה"],
+  retention: ["יעל", "לקוחות חוזרים"],
+  cxo: ["הילה", "ראש השירות"],
+  frontdesk: ["שני", "קבלה ומענה"],
+  reminders: ["אלה", "תזכורות"],
+  care: ["רותם", "פניות ותלונות"],
+  kb: ["אריאל", "מאגר הידע"],
+  coo: ["אבי", "ראש התפעול והכספים"],
+  collections: ["סיון", "גבייה"],
+  analyst: ["עמרי", "אנליזה ונתונים"],
+  pricing: ["ענבל", "תמחור"],
+  suppliers: ["גיא", "ספקים ומלאי"],
+  research: ["קרן", "מחקר שוק"],
+  hr: ["אורטל", "גיוס"],
+  quality: ["בן", "בקרת איכות"],
+};
+const named = (members: TeamMember[]) => members.map((m) => (PEOPLE[m.key] ? { ...m, person: PEOPLE[m.key][0], roleShort: PEOPLE[m.key][1] } : m));
 
 const WEEK = 7 * 24 * 60;
 const DAY = 24 * 60;
@@ -16,7 +54,7 @@ export const TEAM_HE: Team = {
     "לא נותנים ייעוץ משפטי, רפואי, פיננסי או מס. מסמנים נושאים כאלה לבדיקה של איש מקצוע.",
     "התוצר קצר, מעשי וכתוב בעברית טבעית, מוכן לשימוש. בסוף מציינים מה הצעד הבא.",
   ].join("\n"),
-  members: [
+  members: named([
     // ---- הנהלה --------------------------------------------------------------------------------
     {
       key: "ceo",
@@ -337,7 +375,7 @@ export const TEAM_HE: Team = {
       rules: "אתה לא עורך דין. מסמנים נושא לבדיקה, לא נותנים חוות דעת משפטית.",
       tools: ["knowledge"],
     },
-  ],
+  ]),
   routines: [
     { member: "ceo", name: "תדריך שבועי מהמנכ\"ל", every_minutes: WEEK, prompt: "הכן לבעל העסק תדריך שבועי: מה קרה השבוע בלידים, בתורים ובשירות, מה מחכה לאישור, ושלוש המשימות הכי חשובות לשבוע הבא. בקש מכל ראש מחלקה עדכון קצר." },
     { member: "cmo", name: "תוכנית תוכן שבועית", every_minutes: WEEK, prompt: "הכן תוכנית תוכן לשבוע הבא: 3 פוסטים וסטורי אחד, וצור אותם בסטודיו כטיוטות." },
