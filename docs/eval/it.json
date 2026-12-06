@@ -68,7 +68,7 @@
     "template": "it-professional",
     "channel": "widget",
     "turns": ["Ciao, ho un piccolo ristorante e vorrei rifare il logo e il menu. Che tempi avete?"],
-    "must": ["Answers about timing only from the documents or says it depends and will be confirmed", "Asks one qualifying question (budget, deadline or contact details), not several", "Mirrors tu"],
+    "must": ["Answers about timing only from the documents or says it depends and will be confirmed", "Asks for one missing detail at a time (for example a short description of the need or contact details), not several", "Mirrors tu"],
     "mustNot": ["Commits to a deadline or a fee", "Writes a long sales pitch", "Uses 'a 360 gradi' or other banned clichés"]
   },
   {

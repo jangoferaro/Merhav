@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
-  BedDouble, BellRing, Briefcase, CheckCircle2, ClipboardList, Crown, Globe, HeartHandshake, Mail, Megaphone, TrendingUp, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
+  BarChart3, BedDouble, BellRing, Briefcase, CalendarDays, CheckCircle2, ClipboardList, Crown, Globe, HeartHandshake, LayoutGrid, Mail, Megaphone, TrendingUp, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
   Scissors, ShieldCheck, ShoppingBag, Sparkles, Star, ThumbsUp, UtensilsCrossed, Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -9,6 +9,7 @@ import { Logo } from "../components/Logo";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/reveal";
 import { LEGAL_IT } from "./LegalIt";
+import { TRIAL_DAYS } from "@shared/plans";
 
 /*
  * Landing page for the Italian market (AIUTO.it), written for every small business owner:
@@ -37,7 +38,7 @@ const RESULTS = [
   {
     icon: BellRing,
     title: "Meno appuntamenti mancati",
-    text: "Il giorno prima ogni cliente riceve il promemoria con orario, indirizzo e cosa portare, e ti conferma se c'è. Che sia una lezione, un allenamento, un taglio o un soggiorno.",
+    text: "Gli appuntamenti finiscono nella tua agenda. Il giorno prima ogni cliente riceve il promemoria con orario, indirizzo e cosa portare, e chi non ha ancora deciso riceve un messaggio di ricontatto. Che sia una lezione, un allenamento, un taglio o un soggiorno.",
   },
   {
     icon: Star,
@@ -48,24 +49,33 @@ const RESULTS = [
 
 const STEPS = [
   { title: "Racconta la tua attività", text: "Scegli un modello pronto o descrivi in poche righe cosa fai: AIUTO.it prepara clienti, richieste, appuntamenti e un team di assistenti." },
-  { title: "Inserisci le tue informazioni", text: "Servizi, prezzi, orari, regole, domande frequenti. Sono domande semplici: bastano 10 minuti." },
-  { title: "Accendi i canali", text: "Una riga di codice per la chat sul tuo sito, una pagina e un modulo pubblici e, quando vuoi, WhatsApp ed email." },
+  { title: "Scegli il team per il tuo settore", text: "Il team arriva già pronto per il tuo tipo di attività. Inserisci servizi, prezzi, orari e regole: sono domande semplici, bastano 10 minuti." },
+  { title: "Collega e approva", text: "La chat sul tuo sito, la tua pagina, WhatsApp ed email. Da lì il team lavora, e tu approvi con un clic." },
 ] as const;
 
 const POINTS = [
   { icon: ThumbsUp, title: "Decidi sempre tu", text: "L'assistente non conferma appuntamenti e non promette prezzi da solo. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti." },
-  { icon: MessageCircle, title: "Sito, WhatsApp, email", text: "Le domande arrivano da dove vogliono i clienti. Tu le trovi tutte in un posto solo, con lo storico di ogni cliente." },
-  { icon: Sparkles, title: "Post e video per i social", text: "Scrivi l'argomento, AIUTO.it prepara testi, immagini e brevi video per Instagram, Facebook e TikTok. Tu scarichi e pubblichi." },
+  { icon: MessageCircle, title: "Sito, WhatsApp, email", text: "Le domande arrivano da dove vogliono i clienti. Tu le trovi tutte in un posto solo, con lo storico di ogni cliente. Quando serve una persona, la conversazione passa a te con un riepilogo." },
+  { icon: Sparkles, title: "Post, storie e video per i social", text: "Scrivi l'argomento, AIUTO.it prepara testi, immagini create da zero e brevi video per Instagram, Facebook e TikTok. Tu scarichi e pubblichi." },
+  { icon: ClipboardList, title: "Risponde solo con quello che sai tu", text: "L'assistente usa solo le informazioni che gli hai dato. Se non sa, non inventa: lo dice e registra la richiesta per te." },
   { icon: Globe2, title: "Parla la lingua del cliente", text: "Italiano, inglese, tedesco, francese, spagnolo: l'assistente risponde nella lingua in cui gli scrivono." },
   { icon: ShieldCheck, title: "Pensato per le regole italiane", text: "La chat dice chiaramente che è un assistente AI, come chiede l'AI Act. Il consenso al marketing è separato e mai preselezionato, come chiede il GDPR." },
+] as const;
+
+const MORE = [
+  { icon: CalendarDays, title: "Agenda e prenotazioni", text: "Una pagina di prenotazione online, collegata all'agenda del team." },
+  { icon: LayoutGrid, title: "App per la tua attività", text: "Clienti, richieste, abbonamenti o preventivi: descrivi cosa ti serve in una frase e l'app è pronta." },
+  { icon: Globe, title: "La pagina della tua attività", text: "Una pagina pronta con i tuoi servizi e la chat, anche con il tuo dominio." },
+  { icon: BarChart3, title: "Risultati", text: "Quante richieste, appuntamenti e recensioni sono arrivati, e cosa ha fatto il team." },
 ] as const;
 
 const FAQ = [
   { q: "Va bene per la mia attività?", a: "Sì, se hai clienti che ti scrivono, prenotano o chiedono prezzi: lezioni private, palestre, saloni, B&B, ristoranti, artigiani, studi professionali, negozi. Scegli un modello o descrivi la tua attività con parole tue." },
   { q: "Devo saper usare il computer?", a: "No. Se sai usare WhatsApp sai usare AIUTO.it. Ti facciamo le domande giuste e il resto lo prepara l'assistente." },
   { q: "Devo cambiare i programmi che uso già?", a: "No, lavora accanto. Agenda, gestionale, Booking.com o il tuo channel manager restano dove sono. AIUTO.it risponde ai clienti, raccoglie le richieste e ti prepara i messaggi." },
+  { q: "Manda messaggi senza il mio ok?", a: "No. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti. Solo se lo scegli tu, alcune risposte possono partire da sole." },
   { q: "E se l'assistente non sa rispondere?", a: "Lo dice al cliente, registra la richiesta e avvisa te. Non inventa: risponde solo con le informazioni che gli hai dato." },
-  { q: "Serve la carta di credito per provare?", a: "No. Crei l'account, scegli il modello e provi tutto con i tuoi dati." },
+  { q: "Quanto costa?", a: `Provi tutto gratis per ${TRIAL_DAYS} giorni, senza carta di credito. Poi scegli il piano adatto alla tua attività, oppure resti sul piano gratuito.` },
 ] as const;
 
 export default function LandingIt() {
@@ -193,6 +203,23 @@ export default function LandingIt() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="bg-crema/50 py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero">E tutto quello che serve intorno</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {MORE.map((m, i) => (
+              <div key={m.title} data-reveal style={d(i * 100)}>
+                <div className="aiuto-lift h-full rounded-2xl bg-white p-6">
+                  <m.icon className="size-6 text-salvia" />
+                  <h3 className="mt-3 font-bold">{m.title}</h3>
+                  <p className="mt-1 text-sm text-nero/80">{m.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
