@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { BookOpen, CalendarCheck, CheckCircle2, ChevronDown, Globe, Inbox, LayoutGrid, LineChart, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/reveal";
+import { FlappingBee } from "../components/Bee";
 import LandingIt from "./LandingIt";
 
 /*
@@ -77,19 +78,24 @@ function FlyingBees({ reverse = false, paths }: { reverse?: boolean; paths: { d:
     // Paths are drawn on a 1280px-wide frame centred like the content, so they keep to the open space beside the text.
     <div className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block" aria-hidden>
       <div className="absolute inset-y-0 left-1/2 w-[1280px] -translate-x-1/2">
-      {paths.map((p, i) => (
-        <img
-          key={i}
-          src={`/brand/beesness/${reverse ? "bee-reverse" : "bee"}.svg`}
-          alt=""
-          className="bee-flyer"
-          style={{ offsetPath: `path("${p.d}")`, width: p.size, "--dur": `${p.dur}s`, "--delay": `${p.delay}s` } as CSSProperties}
-        />
-      ))}
+      {paths.map((p, i) => {
+        const style = { offsetPath: `path("${p.d}")`, width: p.size, height: p.size, "--dur": `${p.dur}s`, "--delay": `${p.delay}s` } as CSSProperties;
+        // On a dark band the light bee; on light surfaces the bee beats its wings as it flies.
+        return reverse ? (
+          <img key={i} src="/brand/beesness/bee-reverse.svg" alt="" className="bee-flyer" style={style} />
+        ) : (
+          <span key={i} className="bee-flyer" style={style}>
+            <FlappingBee className="size-full" />
+          </span>
+        );
+      })}
       </div>
     </div>
   );
 }
+
+/** Each agent's own bee pose: marketing on the wing, leads probing, sales pushing off. */
+const POSE = ["05", "27", "11"] as const;
 
 /** The three agents passing one contact along: marketing, leads, sales. */
 function TeamFlow() {
@@ -113,7 +119,7 @@ function TeamFlow() {
                 <p className="text-sm text-ink/70">{a.role}</p>
               </div>
               <span className="bee-bob" style={{ animationDelay: `${i * -0.8}s` }}>
-                <img key={active ? `busy-${step}` : "idle"} src="/brand/beesness/bee.svg" alt="" aria-hidden className={`h-12 w-auto ${active ? "bee-busy" : ""}`} />
+                {active ? <FlappingBee className="block size-14" /> : <img src={`/brand/beesness/bees/${POSE[i]}.svg`} alt="" aria-hidden className="size-14" />}
               </span>
               {active && (
                 <span key={`toast-${step}`} className="bees-toast absolute -top-4 end-4 flex items-center gap-1.5 rounded-full bg-forest px-3 py-1 text-xs font-bold text-cream shadow-md">
@@ -208,7 +214,7 @@ export default function Landing() {
             {AGENTS.map((a, i) => (
               <article key={a.n} data-reveal style={{ "--d": `${i * 120}ms` } as CSSProperties} className={`flex flex-col rounded-2xl p-7 transition duration-200 hover:-translate-y-1 ${i === 0 ? "bg-lavender" : "bg-white"}`}>
                 <div className="flex items-start justify-between">
-                  <Bee className="h-14 w-auto" />
+                  <img src={`/brand/beesness/bees/${POSE[i]}.svg`} alt="" aria-hidden className="size-16" />
                   <span className="text-sm font-bold">{a.n}</span>
                 </div>
                 <h3 className="mt-6 text-2xl font-bold">{a.name}</h3>

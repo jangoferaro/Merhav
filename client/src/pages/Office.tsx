@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Bot, Check, Crown, Users, X } from "lucide-react";
+import { Check, Crown, Users, X } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api, type StreamEvent } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Chat, toolLabel } from "../components/Chat";
+import { AgentBee } from "../components/Bee";
 import { Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
 
-type Member = { id: string; name: string; role: string; parent_id: string | null; department: string; description: string; widget_enabled: boolean };
+type Member = { id: string; name: string; role: string; parent_id: string | null; department: string; avatar: string; description: string; widget_enabled: boolean };
 type Chart = { available: boolean; installed: boolean; ceo: string | null; agents: Member[] };
 type State = { status: "idle" | "working" | "done" | "failed"; note: string };
 type LogLine = { id: number; text: string; kind: "start" | "done" | "fail" };
@@ -108,7 +109,7 @@ export default function Office() {
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(340px,2fr)_3fr]">
         <Card className="flex min-h-[520px] flex-col overflow-hidden lg:min-h-0">
           <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
-            <BeeAvatar state={states[ceo.id]} big />
+            <BeeAvatar agent={ceo} state={states[ceo.id]} big />
             <div className="min-w-0">
               <p className="font-bold">{ceo.name}</p>
               <p className="truncate text-xs text-slate-500">{states[ceo.id]?.status === "working" ? states[ceo.id].note : ceo.description}</p>
@@ -180,17 +181,11 @@ export default function Office() {
   );
 }
 
-/** An agent's avatar: the BEESNESS bee in Israel, a plain assistant icon in the other markets' brands. */
-function BeeAvatar({ state, big }: { state?: State; big?: boolean }) {
-  const { brand } = useI18n();
+function BeeAvatar({ agent, state, big }: { agent: Member; state?: State; big?: boolean }) {
   const working = state?.status === "working";
   return (
-    <span className={cn("relative grid shrink-0 place-items-center rounded-full", brand.key === "beesness" ? "bg-lavender" : "bg-brand-50 text-brand-600", big ? "size-11" : "size-8", working && "ring-2 ring-orange")}>
-      {brand.key === "beesness" ? (
-        <img src="/brand/beesness/bee.svg" alt="" aria-hidden className={cn(big ? "h-7" : "h-5", "w-auto", working && "bee-bob")} />
-      ) : (
-        <Bot className={cn(big ? "size-6" : "size-4", working && "bee-bob")} />
-      )}
+    <span className={cn("relative grid shrink-0 place-items-center rounded-full bg-brand-50", big ? "size-12" : "size-9", working && "ring-2 ring-orange")}>
+      <AgentBee agent={agent} working={working} className={big ? "size-10" : "size-7"} />
       {state?.status === "done" && <Check className="absolute -bottom-0.5 -end-0.5 size-3.5 rounded-full bg-emerald-500 p-0.5 text-white" />}
       {state?.status === "failed" && <X className="absolute -bottom-0.5 -end-0.5 size-3.5 rounded-full bg-red-500 p-0.5 text-white" />}
     </span>
@@ -210,7 +205,7 @@ function AgentChip({ agent, state, head }: { agent: Member; state?: State; head?
         working && "bg-orange/10 ring-1 ring-orange"
       )}
     >
-      <BeeAvatar state={state} />
+      <BeeAvatar agent={agent} state={state} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 text-sm font-bold">
           {head && <Crown className="size-3 shrink-0 text-orange" />}
