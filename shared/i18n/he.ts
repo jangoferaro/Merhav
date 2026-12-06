@@ -955,6 +955,27 @@ export const he = {
   "brief.cardTitle": "תדריך הבוקר",
   "brief.toggle": "תדריך בוקר כל יום ב-8:00 (בלוח הבקרה, ובוואטסאפ אם הגדרתם מספר)",
   "activity.briefSent": "נשלח תדריך הבוקר",
+  // Content studio
+  "err.transcribeNotConfigured": "תמלול קול עוד לא מחובר. מנהל הפלטפורמה צריך להוסיף מפתח OpenAI בשרת.",
+  "err.audioTooBig": "ההקלטה ארוכה מדי (עד 25MB, בערך שעה ב-MP3)",
+  "err.audioType": "סוג קובץ שמע לא נתמך. אפשר: MP3, M4A, WAV, OGG, WEBM",
+  "err.transcribeFailed": "התמלול נכשל: {reason}",
+  "chat.record": "הקלטה קולית",
+  "chat.stopRecording": "לסיים הקלטה",
+  "chat.transcribing": "מתמלל...",
+  "chat.attachPhoto": "צירוף תמונה",
+  "recording.title": "מסמך מהקלטה",
+  "recording.text": "העלו הקלטה של פגישה או שיחה עם לקוח, והצוות יכתוב ממנה מסמך מסודר: סיכום, דרישות, החלטות וצעדים הבאים. המסמך נשמר במוח העסקי.",
+  "recording.kind": "איזה מסמך?",
+  "recording.kind.spec": "מסמך אפיון",
+  "recording.kind.summary": "סיכום פגישה",
+  "recording.kind.proposal": "בסיס להצעת מחיר",
+  "recording.upload": "העלאת הקלטה",
+  "recording.working": "מתמלל וכותב... (כמה דקות להקלטה ארוכה)",
+  "recording.done": "המסמך מוכן ונשמר במוח העסקי",
+  "activity.recordingDoc": "נכתב מסמך מהקלטה: {title}",
+  "server.voiceNote": "[הודעה קולית] {text}",
+  "server.photoNote": "[הלקוח שלח תמונה]",
 } as const;
 
 export type MessageKey = keyof typeof he;

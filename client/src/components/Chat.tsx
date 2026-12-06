@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp, Loader2, Wrench } from "lucide-react";
-import { stream, type StreamEvent } from "../lib/api";
+import { ArrowUp, Camera, Loader2, Mic, Square, Wrench, X } from "lucide-react";
+import { api, stream, type StreamEvent } from "../lib/api";
 import { cn } from "./ui";
 import { hasKey } from "@shared/i18n";
 import { t, useI18n } from "../lib/i18n";
@@ -41,6 +41,8 @@ export function Chat({
   showTools = true,
   onEvent,
   onTurnStart,
+  allowPhoto = false,
+  allowVoice = false,
 }: {
   endpoint: string;
   initial?: ChatMessage[];
@@ -57,12 +59,20 @@ export function Chat({
   /** Every streamed event, for views that show the work as it happens. */
   onEvent?: (e: StreamEvent) => void;
   onTurnStart?: (message: string) => void;
+  /** Customers can attach a photo (resized in the browser, sent with the message). */
+  allowPhoto?: boolean;
+  /** Speak instead of typing: the recording is transcribed into the input box (signed-in users). */
+  allowVoice?: boolean;
 }) {
   const { t: tr } = useI18n();
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [activity, setActivity] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<{ base64: string; preview: string } | null>(null);
+  const [recording, setRecording] = useState<MediaRecorder | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const convRef = useRef(conversationId);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -76,9 +86,47 @@ export function Chat({
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, activity]);
 
+  const pickPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhoto(await resizePhoto(file));
+  };
+  const toggleRecording = async () => {
+    if (recording) {
+      recording.stop();
+      return;
+    }
+    try {
+      const media = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(media);
+      const chunks: Blob[] = [];
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = async () => {
+        media.getTracks().forEach((t) => t.stop());
+        setRecording(null);
+        setTranscribing(true);
+        try {
+          const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          const base64 = await blobToBase64(blob);
+          const r = await api<{ text: string }>("/api/transcribe", { body: { base64, mime: blob.type } });
+          setInput((cur) => (cur ? `${cur} ${r.text}` : r.text));
+        } catch (err) {
+          setMessages((m) => [...m, { role: "assistant", text: `⚠️ ${(err as Error).message}`, tools: [] }]);
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      rec.start();
+      setRecording(rec);
+    } catch {
+      /* microphone refused: nothing to do */
+    }
+  };
+
   const send = async (text: string) => {
-    const msg = text.trim();
+    const msg = text.trim() || (photo ? "📷" : "");
     if (!msg || busy) return;
+    const image = photo ? { base64: photo.base64 } : undefined;
+    setPhoto(null);
     setInput("");
     setBusy(true);
     onTurnStart?.(msg);
@@ -86,7 +134,7 @@ export function Chat({
     const patchLast = (fn: (m: ChatMessage) => ChatMessage) =>
       setMessages((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
     try {
-      await stream(endpoint, { message: msg, conversationId: convRef.current, ...extraBody }, (e: StreamEvent) => {
+      await stream(endpoint, { message: msg, conversationId: convRef.current, ...extraBody, ...(image ? { image } : {}) }, (e: StreamEvent) => {
         onEvent?.(e);
         if (e.type === "conversation") {
           convRef.current = e.id;
@@ -167,7 +215,31 @@ export function Chat({
           send(input);
         }}
       >
+        {photo && (
+          <div className="mb-2 flex items-center gap-2">
+            <img src={photo.preview} alt="" className="size-14 rounded-lg object-cover" />
+            <button type="button" onClick={() => setPhoto(null)} className="rounded-full p-1 text-slate-500 hover:bg-slate-100" aria-label={tr("common.delete")}><X className="size-4" /></button>
+          </div>
+        )}
         <div className="flex items-end gap-2 rounded-xl border border-slate-200 bg-white p-1.5 focus-within:border-brand-500">
+          {allowPhoto && (
+            <>
+              <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={tr("chat.attachPhoto")}><Camera className="size-4" /></button>
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+            </>
+          )}
+          {allowVoice && typeof MediaRecorder !== "undefined" && (
+            <button
+              type="button"
+              onClick={toggleRecording}
+              disabled={transcribing}
+              className={cn("rounded-lg p-2 hover:bg-slate-100", recording ? "animate-pulse text-red-600" : "text-slate-500")}
+              aria-label={recording ? tr("chat.stopRecording") : tr("chat.record")}
+              title={transcribing ? tr("chat.transcribing") : undefined}
+            >
+              {transcribing ? <Loader2 className="size-4 animate-spin" /> : recording ? <Square className="size-4" /> : <Mic className="size-4" />}
+            </button>
+          )}
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -183,7 +255,7 @@ export function Chat({
           />
           <button
             type="submit"
-            disabled={busy || !input.trim()}
+            disabled={busy || (!input.trim() && !photo)}
             className="rounded-lg bg-brand-600 p-2 text-white disabled:opacity-40"
             style={accent ? { background: accent } : undefined}
             aria-label={tr("common.send")}
@@ -194,4 +266,35 @@ export function Chat({
       </form>
     </div>
   );
+}
+
+/** A photo scaled down to at most 1280 px and re-encoded as JPEG, so it travels small. */
+async function resizePhoto(file: File): Promise<{ base64: string; preview: string }> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const preview = canvas.toDataURL("image/jpeg", 0.82);
+    return { base64: preview.split(",")[1], preview };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
 }

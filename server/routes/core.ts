@@ -22,7 +22,7 @@ import { getApprovals, saveApprovals } from "../approvals";
 import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
-import { reqLocale, tr } from "../locale";
+import { reqLocale, tr, workspaceLocale } from "../locale";
 
 const LocaleInput = z.enum(LOCALE_CODES);
 
@@ -252,6 +252,17 @@ core.post(
     if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { sendBrief } = await import("../modules/brief");
     res.json(await sendBrief(ws(req)));
+  })
+);
+
+/** Speech to text for the microphone in the dashboard chats. */
+core.post(
+  "/transcribe",
+  requireAuth,
+  h(async (req, res) => {
+    const { base64, mime } = z.object({ base64: z.string().min(1), mime: z.string().max(100) }).parse(req.body);
+    const { transcribe } = await import("../modules/transcribe");
+    res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req))) });
   })
 );
 

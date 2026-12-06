@@ -62,6 +62,7 @@ export default function WidgetChat({ token }: { token: string }) {
         <Chat
           endpoint={`/api/public/agents/${token}/chat`}
           extraBody={{ visitor }}
+          allowPhoto
           onTurnEnd={loadHistory}
           initial={initial}
           showTools={false}

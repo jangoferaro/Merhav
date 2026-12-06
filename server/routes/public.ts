@@ -1,3 +1,4 @@
+import { sniffImage } from "../modules/studio";
 import { isOwner, teamLead } from "../modules/ownerline";
 import express, { Router } from "express";
 import { z } from "zod";
@@ -108,7 +109,13 @@ pub.get(
 pub.post(
   "/api/public/agents/:token/chat",
   h(async (req, res) => {
-    const { message, visitor } = z.object({ message: z.string().min(1).max(2000), visitor: z.string().min(8).max(64) }).parse(req.body);
+    const { message, visitor, image } = z
+      .object({ message: z.string().min(1).max(2000), visitor: z.string().min(8).max(64), image: z.object({ base64: z.string().max(1_000_000) }).optional() })
+      .parse(req.body);
+    // A photo from the customer (resized in the browser): only real JPEG/PNG/WebP bytes are accepted.
+    const photo = image ? Buffer.from(image.base64, "base64") : null;
+    const photoMime = photo ? sniffImage(photo) : null;
+    const images = photo && photoMime ? [{ mime: photoMime, base64: image!.base64 }] : undefined;
     const agent = getAgentByToken(req.params.token);
     if (!agent || !agent.widget_enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (!rateLimit(`widget:${req.ip}`, 40, 3600e3)) return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
@@ -127,6 +134,7 @@ pub.post(
           channel: "widget",
           history: loadHistory(convId),
           userText: message,
+          images,
           conversationId: convId,
           onEvent: (e) => e.type === "text" && out.send(e),
         });
@@ -169,6 +177,23 @@ function aiDisclosure(agent: { workspace_id: string }) {
 
 const xmlEscape = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 
+/** The first photo or voice note of an incoming WhatsApp message, downloaded from Twilio (max 15 MB). */
+async function whatsappMedia(params: Record<string, string>): Promise<{ kind: "audio" | "image"; mime: string; data: Buffer } | null> {
+  if (!Number(params.NumMedia) || !params.MediaUrl0) return null;
+  const mime = String(params.MediaContentType0 ?? "").toLowerCase();
+  const kind = mime.startsWith("audio/") ? "audio" : /^image\/(jpeg|png|webp|gif)$/.test(mime) ? "image" : null;
+  if (!kind || !/^https:\/\/api\.twilio\.com\//.test(params.MediaUrl0)) return null;
+  try {
+    const auth = Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64");
+    const r = await fetch(params.MediaUrl0, { headers: { authorization: `Basic ${auth}` }, signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) return null;
+    const data = Buffer.from(await r.arrayBuffer());
+    return data.length <= 15 * 1024 * 1024 ? { kind, mime, data } : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * WhatsApp through Twilio: set the number's "A message comes in" webhook to
  * POST {PUBLIC_URL}/hooks/whatsapp/<agent public token>.
@@ -183,7 +208,22 @@ pub.post(
     const fullUrl = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
     if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return res.status(403).end();
     const from = String(req.body.From ?? "");
-    const body = String(req.body.Body ?? "").slice(0, 4000);
+    let body = String(req.body.Body ?? "").slice(0, 4000);
+    // Voice notes are transcribed; photos go to the model as images.
+    const images: { mime: string; base64: string }[] = [];
+    const media = await whatsappMedia(req.body as Record<string, string>);
+    if (media?.kind === "audio") {
+      try {
+        const { transcribe } = await import("../modules/transcribe");
+        const heard = await transcribe(media.data, media.mime, workspaceLocale(agent.workspace_id));
+        body = [body, wsText(agent.workspace_id, "server.voiceNote", { text: heard })].filter(Boolean).join("\n");
+      } catch (e) {
+        console.error("voice note:", (e as Error).message);
+      }
+    } else if (media?.kind === "image") {
+      images.push({ mime: media.mime, base64: media.data.toString("base64") });
+      if (!body) body = wsText(agent.workspace_id, "server.photoNote");
+    }
     if (!from || !body) return res.type("text/xml").send("<Response/>");
     if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
     // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
@@ -194,7 +234,7 @@ pub.post(
         let answer = "";
         try {
           answer = await serial(ownerConv, async () => {
-            const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body });
+            const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images });
             appendMessages(ownerConv, r.appended);
             return r.text;
           });
@@ -213,7 +253,7 @@ pub.post(
           return "";
         }
         const history = loadHistory(convId);
-        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body, conversationId: convId });
+        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body, images, conversationId: convId });
         appendMessages(convId, r.appended);
         // AI disclosure (EU AI Act art. 50): the first reply of every conversation says it's an AI.
         return history.length === 0 ? `${aiDisclosure(agent)}\n\n${r.text}` : r.text;

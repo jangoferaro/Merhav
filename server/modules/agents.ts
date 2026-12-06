@@ -221,6 +221,8 @@ export async function runAgentTurn(opts: {
   channel: string;
   history: MessageParam[];
   userText: string;
+  /** Photos the person sent with the message (customer chat, WhatsApp), shown to the model. */
+  images?: { mime: string; base64: string }[];
   depth?: number;
   /** The stored conversation, so a customer-facing agent can hand it to a person. */
   conversationId?: string;
@@ -251,7 +253,15 @@ export async function runAgentTurn(opts: {
     const { handoffTool } = await import("./handoff");
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
   }
-  const userMsg: MessageParam = { role: "user", content: opts.userText };
+  const userMsg: MessageParam = opts.images?.length
+    ? {
+        role: "user",
+        content: [
+          ...opts.images.map((im) => ({ type: "image" as const, source: { type: "base64" as const, media_type: im.mime as "image/jpeg", data: im.base64 } })),
+          { type: "text" as const, text: opts.userText },
+        ],
+      }
+    : { role: "user", content: opts.userText };
   const res = await runToolLoop({
     workspaceId: opts.agent.workspace_id,
     feature: `agent:${opts.agent.id}`,

@@ -52,6 +52,18 @@ brain.post(
   })
 );
 
+/** A meeting or call recording, written up as a document (spec, minutes, proposal basis). */
+brain.post(
+  "/recording",
+  h(async (req, res) => {
+    const { filename, base64, mime, kind } = z
+      .object({ filename: z.string().min(1).max(300), base64: z.string().min(1), mime: z.string().max(100), kind: z.enum(["spec", "summary", "proposal"]) })
+      .parse(req.body);
+    const { documentFromRecording } = await import("../modules/recording");
+    res.json(await documentFromRecording(ws(req), Buffer.from(base64, "base64"), mime, kind, filename));
+  })
+);
+
 brain.delete(
   "/docs/:id",
   h((req, res) => {

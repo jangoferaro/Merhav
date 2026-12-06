@@ -123,6 +123,7 @@ export default function Office() {
               suggestions={[t("office.s1"), t("office.s2"), t("office.s3")]}
               onEvent={onEvent}
               onTurnStart={onTurnStart}
+              allowVoice
               showTools={false}
             />
           </div>
