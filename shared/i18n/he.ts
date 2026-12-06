@@ -935,6 +935,13 @@ export const he = {
   "site.blog": "מהבלוג",
   "site.readMore": "להמשך קריאה",
   "site.backToSite": "חזרה לדף העסק",
+  // Content studio
+  "owner.handoffNote": "לקוח מחכה לכם בשיחה: {reason}\n{link}",
+  "ownerLine.title": "וואטסאפ עם הצוות",
+  "ownerLine.text": "כתבו למנכ\"ל מהוואטסאפ שלכם, כמו לעובד. הודעות מהמספר הזה מגיעות לצוות כהוראות ממכם, ולא כפנייה של לקוח. שם גם תקבלו התראה כשלקוח מחכה לכם, ותוכלו לאשר הודעות במילים (\"תשלח את ההודעה לדנה\").",
+  "ownerLine.phone": "המספר שלכם",
+  "ownerLine.saved": "נשמר. כתבו למספר הוואטסאפ של העסק, והצוות יענה לכם.",
+  "ownerLine.notConnected": "וואטסאפ עוד לא מחובר במערכת (Twilio). המספר יישמר ויתחיל לעבוד ברגע שהחיבור יופעל.",
 } as const;
 
 export type MessageKey = keyof typeof he;

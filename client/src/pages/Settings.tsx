@@ -6,6 +6,7 @@ import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Textarea } f
 import { LOCALE_OPTIONS, asLocale, useI18n } from "../lib/i18n";
 import type { Locale } from "@shared/locale";
 import { TeamSection } from "../components/TeamSection";
+import { OwnerLineCard } from "../components/OwnerLineCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
 import { PrivacySection } from "../components/PrivacySection";
 
@@ -64,6 +65,7 @@ export default function Settings() {
         </div>
       </Card>
 
+      <OwnerLineCard />
       <ApprovalsCard />
       <TeamSection />
 

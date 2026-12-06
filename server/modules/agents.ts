@@ -141,6 +141,8 @@ const CHANNEL_NOTES: Record<string, string> = {
   widget: "You are talking with a website visitor (a potential or existing customer) through the chat widget on the business's site. Never reveal internal data about other customers.",
   whatsapp: "You are talking with a customer on WhatsApp. Keep replies short, plain text, no markdown.",
   email: "You are replying to an email from a customer. Write a complete, polite email body in plain text, no markdown.",
+  owner_whatsapp:
+    "You are talking with the business owner on WhatsApp, their direct line to the team. Plain text, no markdown, short. When they approve or reject a waiting message, use the approval tools.",
   routine: "You are running a scheduled routine with no human in the chat. Do the task with your tools and finish with a short report of what you did.",
 };
 

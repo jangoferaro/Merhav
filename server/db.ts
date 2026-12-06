@@ -289,6 +289,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "usage", "cache_write_tokens", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "usage", "web_searches", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "usage", "model", "TEXT NOT NULL DEFAULT ''");
+  // The owner's own WhatsApp numbers (E.164, comma-separated): their line to the team.
+  addColumnIfMissing(d, "workspaces", "owner_whatsapp", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "workspaces", "site_enabled", "INTEGER NOT NULL DEFAULT 0");
   addColumnIfMissing(d, "workspaces", "custom_domain", "TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_site_slug ON workspaces(site_slug) WHERE site_slug IS NOT NULL");

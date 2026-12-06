@@ -1,3 +1,4 @@
+import { isOwner, teamLead } from "../modules/ownerline";
 import express, { Router } from "express";
 import { z } from "zod";
 import { db, now, logActivity } from "../db";
@@ -185,6 +186,24 @@ pub.post(
     const body = String(req.body.Body ?? "").slice(0, 4000);
     if (!from || !body) return res.type("text/xml").send("<Response/>");
     if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
+    // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
+    if (isOwner(agent.workspace_id, from)) {
+      const lead = teamLead(agent.workspace_id);
+      if (lead) {
+        const ownerConv = findOrCreateConversation(agent.workspace_id, lead.id, "agent", "owner_whatsapp", from, body);
+        let answer = "";
+        try {
+          answer = await serial(ownerConv, async () => {
+            const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body });
+            appendMessages(ownerConv, r.appended);
+            return r.text;
+          });
+        } catch (e) {
+          answer = friendlyError(e, workspaceLocale(agent.workspace_id));
+        }
+        return res.type("text/xml").send(answer ? `<Response><Message>${xmlEscape(answer.slice(0, 1500))}</Message></Response>` : "<Response/>");
+      }
+    }
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "whatsapp", from, body);
     let reply: string;
     try {

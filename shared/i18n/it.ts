@@ -934,4 +934,11 @@ export const it: Record<MessageKey, string> = {
   "site.blog": "Dal blog",
   "site.readMore": "Continua a leggere",
   "site.backToSite": "Torna alla pagina",
+  // Content studio
+  "owner.handoffNote": "Un cliente ti aspetta in chat: {reason}\n{link}",
+  "ownerLine.title": "WhatsApp con il team",
+  "ownerLine.text": "Scrivi al direttore dal tuo WhatsApp, come a un collaboratore. I messaggi da questo numero arrivano al team come tue istruzioni, non come richieste di un cliente. Lì ricevi anche un avviso quando un cliente ti aspetta, e puoi approvare i messaggi a parole (\"manda il messaggio a Giulia\").",
+  "ownerLine.phone": "Il tuo numero",
+  "ownerLine.saved": "Salvato. Scrivi al numero WhatsApp dell'attività e il team ti risponde.",
+  "ownerLine.notConnected": "WhatsApp non è ancora collegato (Twilio). Il numero resta salvato e funzionerà appena il collegamento sarà attivo.",
 };

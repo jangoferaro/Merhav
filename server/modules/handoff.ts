@@ -50,6 +50,9 @@ export async function handOff(workspaceId: string, conversationId: string, summa
       }).catch(() => false);
     }
   }
+  // And on the owner's WhatsApp line, when they set one up: a short note with the link.
+  const { notifyOwner } = await import("./ownerline");
+  await notifyOwner(workspaceId, wsText(workspaceId, "owner.handoffNote", { reason: reason.slice(0, 200), link: `${linkBase("")}/inbox/${conversationId}` }));
 }
 
 /** The tool customer-facing agents get: pass the conversation to a person, with a summary. */

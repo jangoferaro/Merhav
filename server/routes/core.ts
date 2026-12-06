@@ -205,6 +205,26 @@ core.post(
   })
 );
 
+/** The owner's WhatsApp line to the team: which of the owner's numbers the team answers as the owner. */
+core.get(
+  "/owner-line",
+  requireAuth,
+  h(async (req, res) => {
+    const { ownerPhones } = await import("../modules/ownerline");
+    res.json({ phones: ownerPhones(ws(req)), whatsapp: channelsStatus().whatsapp });
+  })
+);
+core.put(
+  "/owner-line",
+  requireAuth,
+  h(async (req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { phones } = z.object({ phones: z.array(z.string().max(30)).max(3) }).parse(req.body);
+    const { setOwnerPhones } = await import("../modules/ownerline");
+    res.json({ phones: setOwnerPhones(ws(req), phones) });
+  })
+);
+
 core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
 
 core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req)))));
