@@ -15,6 +15,7 @@ import {
 } from "../modules/agents";
 import { TOOL_CATALOG } from "../modules/tools";
 import { installTemplate, listTemplates } from "../modules/templates";
+import { installTeam, orgChart } from "../modules/team";
 import { assertRoom } from "../plans";
 import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
@@ -192,6 +193,17 @@ agents.post(
 );
 
 // Ready-made templates for the workspace's market.
+// The full team: the org chart, and setting it up in one step.
+agents.get("/aiteam", h((req, res) => res.json(orgChart(ws(req)))));
+agents.post(
+  "/aiteam/install",
+  h((req, res) => {
+    const role = db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.auth!.user?.id ?? "") as { role: string } | undefined;
+    if (req.auth!.user && role?.role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(installTeam(ws(req)));
+  })
+);
+
 agents.get("/templates", h((req, res) => res.json(listTemplates(ws(req)))));
 agents.post(
   "/templates/:key/install",

@@ -16,6 +16,7 @@ export const TOOL_CATALOG = [
   { key: "messaging", label: "Messages", description: "prepares e-mails / WhatsApp messages to customers (outbox, owner approves)" },
   { key: "web_search", label: "Web search", description: "looks up current information on the web" },
   { key: "booking", label: "Bookings", description: "checks free times, books and cancels appointments in the calendar" },
+  { key: "studio", label: "Content studio", description: "creates ready social posts, stories and short videos as drafts in the content studio" },
 ] as const;
 export type { ToolKey } from "../../shared/tools";
 // The catalogue and the shared key list must stay identical.
@@ -148,6 +149,40 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
             : result === "failed"
               ? "Could not be sent automatically; it is waiting in the outbox for the owner."
               : "Queued in the outbox; the owner reviews and sends it.";
+        },
+      })
+    );
+  }
+  if (has("studio")) {
+    tools.push(
+      tool({
+        name: "create_social_content",
+        description:
+          "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Use one call per piece of content.",
+        schema: z.object({ topic: z.string().min(3).max(1000), format: z.enum(["post", "story", "reel"]) }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            topic: { type: "string", description: "What the content promotes or says, concrete: the offer, service, event or tip" },
+            format: { type: "string", enum: ["post", "story", "reel"] },
+          },
+          required: ["topic", "format"],
+        },
+        run: async ({ topic, format }) => {
+          const studio = await import("./studio");
+          const { imageGenReady } = await import("./studio/imagegen");
+          const copy = await studio.writeCopy(workspaceId, topic, format);
+          // A photo drawn for this content when an image model is connected; otherwise the brand colour layout.
+          let photoIds: string[] = [];
+          if (imageGenReady() && copy.imagePrompt) {
+            try {
+              photoIds = [(await studio.createImageFromScratch(workspaceId, copy.imagePrompt, format === "post" ? "square" : "portrait")).id];
+            } catch {
+              photoIds = [];
+            }
+          }
+          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline });
+          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}". Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it.`;
         },
       })
     );

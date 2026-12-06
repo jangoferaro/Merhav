@@ -21,6 +21,7 @@ import BookingPage from "./pages/BookingPage";
 import SitePage from "./pages/SitePage";
 import Plan from "./pages/Plan";
 import Studio from "./pages/Studio";
+import Office from "./pages/Office";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
@@ -73,6 +74,7 @@ function Routes() {
       <Route path="/settings"><Private><Settings /></Private></Route>
       <Route path="/plan"><Private><Plan /></Private></Route>
       <Route path="/studio"><Private><Studio /></Private></Route>
+      <Route path="/office"><Private><Office /></Private></Route>
       <Route path="/admin"><Private><Admin /></Private></Route>
       <Route>
         <div className="flex h-full flex-col items-center justify-center gap-2">

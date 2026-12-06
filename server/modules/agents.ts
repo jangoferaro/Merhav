@@ -23,6 +23,7 @@ export type AgentRow = {
   public_token: string;
   widget_enabled: number;
   greeting: string;
+  department: string;
   created_at: number;
 };
 
@@ -52,27 +53,47 @@ export const AgentInput = z.object({
   rules: z.string().max(5000).default(""),
   widget_enabled: z.boolean().default(false),
   greeting: z.string().max(500).default(""),
+  department: z.string().max(40).optional(),
 });
+
+/** The org chart is at most three levels deep: the CEO, department heads, their specialists. */
+export const MAX_DEPTH = 2;
+function levelOf(workspaceId: string, id: string): number {
+  let level = 0;
+  let cur = getAgent(workspaceId, id);
+  while (cur?.parent_id && level < 5) {
+    cur = getAgent(workspaceId, cur.parent_id);
+    level++;
+  }
+  return level;
+}
 
 export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>, id?: string): Agent {
   const a = AgentInput.parse(input);
-  const parent = a.role === "specialist" && a.parent_id ? getAgent(workspaceId, a.parent_id) : null;
-  const parentId = parent && parent.role === "manager" ? parent.id : null;
+  // A specialist reports to the manager or to a department head; never to itself, one of its own
+  // reports, or someone already at the bottom of the chart.
+  const parent = a.role === "specialist" && a.parent_id && a.parent_id !== id ? getAgent(workspaceId, a.parent_id) : null;
+  let parentId = parent && levelOf(workspaceId, parent.id) < MAX_DEPTH ? parent.id : null;
+  if (parentId && id) {
+    for (let cur: Agent | null = getAgent(workspaceId, parentId); cur; cur = cur.parent_id ? getAgent(workspaceId, cur.parent_id) : null)
+      if (cur.id === id) parentId = null;
+  }
   if (id) {
+    const department = a.department ?? getAgent(workspaceId, id)?.department ?? "";
     db()
       .prepare(
-        `UPDATE agents SET name=?, role=?, parent_id=?, description=?, instructions=?, tools=?, rules=?, widget_enabled=?, greeting=?
+        `UPDATE agents SET name=?, role=?, parent_id=?, description=?, instructions=?, tools=?, rules=?, widget_enabled=?, greeting=?, department=?
          WHERE id=? AND workspace_id=?`
       )
-      .run(a.name, a.role, parentId, a.description, a.instructions, JSON.stringify(a.tools), a.rules, a.widget_enabled ? 1 : 0, a.greeting, id, workspaceId);
+      .run(a.name, a.role, parentId, a.description, a.instructions, JSON.stringify(a.tools), a.rules, a.widget_enabled ? 1 : 0, a.greeting, department, id, workspaceId);
     return getAgent(workspaceId, id)!;
   }
   assertRoom(workspaceId, "agents");
   const newAgentId = newId();
   db()
     .prepare(
-      `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, created_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+      `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, department, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     )
     .run(
       newAgentId,
@@ -87,12 +108,14 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
       crypto.randomBytes(12).toString("base64url"),
       a.widget_enabled ? 1 : 0,
       a.greeting,
+      a.department ?? "",
       now()
     );
   logActivity(workspaceId, "agent", wsText(workspaceId, "activity.agentCreated", { name: a.name }), {}, newAgentId);
   return getAgent(workspaceId, newAgentId)!;
 }
 
+/** The agents who report directly to this one. */
 export function specialistsOf(workspaceId: string, managerId: string): Agent[] {
   return listAgents(workspaceId).filter((a) => a.parent_id === managerId);
 }
@@ -128,7 +151,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
     agent.rules ? `Rules you must always follow:\n${agent.rules}` : "",
     specialists.length
-      ? `You manage a team. Hand work to a specialist with delegate_task when their expertise fits, then combine their answers for the user:\n${specialists
+      ? `You manage a team. Hand work to the right person with delegate_task when their expertise fits (a department head passes it on inside their department), then combine the answers into one clear result for the user. Do quick things yourself; delegate real work:\n${specialists
           .map((s) => `- ${s.name}: ${s.description || "specialist"}`)
           .join("\n")}`
       : "",
@@ -157,15 +180,26 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
       const s = specialists.find((x) => x.name === input.specialist);
       if (!s) throw new Error(`Unknown specialist. Choose one of: ${names.join(", ")}`);
       logActivity(agent.workspace_id, "delegation", wsText(agent.workspace_id, "activity.delegated", { from: agent.name, to: s.name }), { task: input.task }, agent.id);
-      const res = await runAgentTurn({
-        agent: s,
-        channel: "web",
-        history: [],
-        userText: input.task,
-        depth: depth + 1,
-        onEvent: (e) => (e.type === "tool" ? onEvent?.({ ...e, name: `${s.name} › ${e.name}` }) : undefined),
-      });
-      return res.text || "(no answer)";
+      onEvent?.({ type: "agent_start", agentId: s.id, parentId: agent.id, name: s.name, task: input.task.slice(0, 400) });
+      try {
+        const res = await runAgentTurn({
+          agent: s,
+          channel: "web",
+          history: [],
+          userText: input.task,
+          depth: depth + 1,
+          onEvent: (e) => {
+            if (e.type === "tool" && e.name !== "delegate_task") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
+            // Deeper delegations pass straight up, so the live view sees the whole chain.
+            if (e.type === "agent_start" || e.type === "agent_tool" || e.type === "agent_done") onEvent?.(e);
+          },
+        });
+        onEvent?.({ type: "agent_done", agentId: s.id, ok: true, preview: res.text.slice(0, 300) });
+        return res.text || "(no answer)";
+      } catch (err) {
+        onEvent?.({ type: "agent_done", agentId: s.id, ok: false, preview: (err as Error).message.slice(0, 200) });
+        throw err;
+      }
     },
   } as unknown as ToolImpl;
 }
@@ -194,7 +228,8 @@ export async function runAgentTurn(opts: {
     }
     throw new UserError("err.planAiLimit", undefined, 402);
   }
-  const specialists = opts.agent.role === "manager" && depth === 0 ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
+  // Anyone with reports can delegate: the CEO to department heads, a head to their specialists.
+  const specialists = depth < MAX_DEPTH ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }));
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
   if (opts.agent.tools.includes("booking")) {
@@ -215,7 +250,8 @@ export async function runAgentTurn(opts: {
     webSearch: opts.agent.tools.includes("web_search"),
     onEvent: opts.onEvent,
   });
-  if (depth === 0) countAiReply(ws, `agent:${opts.channel}`);
+  // Work done inside the team costs like any other reply, so it counts too.
+  countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
   return { appended: [userMsg, ...res.appended], text: res.text };
 }
 

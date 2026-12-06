@@ -64,7 +64,8 @@ describe("limits and billing over HTTP", () => {
     const w = (await call("/api/me")).json.workspace.id;
     db().prepare("UPDATE workspaces SET trial_ends_at = 0 WHERE id = ?").run(w); // trial over → free
     expect((await call("/api/agents", { body: { name: "1", role: "manager" } })).status).toBe(200);
-    const second = await call("/api/agents", { body: { name: "2", role: "manager" } });
+    expect((await call("/api/agents", { body: { name: "2", role: "manager" } })).status).toBe(200);
+    const second = await call("/api/agents", { body: { name: "3", role: "manager" } });
     expect(second.status).toBe(402);
     expect(second.json.error).toContain("מסלול");
     expect((await call("/api/templates/he-beauty/install", { body: {} })).status).toBe(402);

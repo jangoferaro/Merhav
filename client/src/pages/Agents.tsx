@@ -34,7 +34,8 @@ export default function Agents() {
   if (!agents) return <Spinner />;
 
   const managers = agents.filter((a) => a.role === "manager");
-  const loose = agents.filter((a) => a.role === "specialist" && !managers.some((m) => m.id === a.parent_id));
+  const loose = agents.filter((a) => a.role === "specialist" && !agents.some((m) => m.id === a.parent_id));
+  const reportsOf = (id: string) => agents.filter((a) => a.parent_id === id);
 
   const createBlank = async () => {
     const a = await api<Agent>("/api/agents", { body: { name: t("agents.blankName"), role: "manager", tools: ["knowledge", "read_data"] } });
@@ -78,8 +79,17 @@ export default function Agents() {
               <AgentLine agent={m} />
               {agents.filter((a) => a.parent_id === m.id).length > 0 && (
                 <div className="mt-4 grid gap-3 border-s-2 border-brand-100 ps-4 md:grid-cols-2 lg:grid-cols-3">
-                  {agents.filter((a) => a.parent_id === m.id).map((s) => (
-                    <Card key={s.id} className="p-4"><AgentLine agent={s} /></Card>
+                  {reportsOf(m.id).map((s) => (
+                    <Card key={s.id} className="p-4">
+                      <AgentLine agent={s} />
+                      {reportsOf(s.id).length > 0 && (
+                        <ul className="mt-3 space-y-1 border-s-2 border-brand-100 ps-3 text-sm">
+                          {reportsOf(s.id).map((x) => (
+                            <li key={x.id}><Link href={`/agents/${x.id}`} className="text-slate-700 hover:text-brand-700">{x.name}</Link></li>
+                          ))}
+                        </ul>
+                      )}
+                    </Card>
                   ))}
                 </div>
               )}
