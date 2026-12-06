@@ -3,15 +3,16 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { openDb, setDb, db } from "./db";
 import { TEAM_HE } from "../shared/team/he";
+import { TEAM_IT } from "../shared/team/it";
 import { DEPARTMENTS } from "../shared/team/types";
 import { TOOL_KEYS } from "../shared/tools";
 import { createApp } from "./index";
 
 setDb(openDb(":memory:"));
 
-describe("team data", () => {
+describe.each([TEAM_HE, TEAM_IT].map((t) => [t.locale, t] as const))("team data (%s)", (_locale, team) => {
   it("is one company: a CEO, department heads under it, specialists under the heads, 30 in all", () => {
-    const m = TEAM_HE.members;
+    const m = team.members;
     expect(m).toHaveLength(30);
     expect(new Set(m.map((x) => x.key)).size).toBe(30);
     expect(m.filter((x) => x.reportsTo === null).map((x) => x.key)).toEqual(["ceo"]);
@@ -28,8 +29,18 @@ describe("team data", () => {
       expect(x.instructions).not.toMatch(/\[[^\]]+\]/);
     }
     expect(m.filter((x) => x.frontDesk)).toHaveLength(1);
-    for (const r of TEAM_HE.routines) expect(m.map((x) => x.key)).toContain(r.member);
+    for (const r of team.routines) expect(m.map((x) => x.key)).toContain(r.member);
   });
+
+  it("is written in its own language only", () => {
+    if (team.locale !== "he") expect(JSON.stringify(team)).not.toMatch(/[\u0590-\u05FF]/);
+  });
+});
+
+it("the Italian team mirrors the Hebrew chart: same keys, departments, managers and tools", () => {
+  const shape = (t: typeof TEAM_HE) => t.members.map((x) => [x.key, x.department, x.reportsTo, x.tools.join(","), !!x.frontDesk]);
+  expect(shape(TEAM_IT)).toEqual(shape(TEAM_HE));
+  expect(TEAM_IT.routines.map((r) => [r.member, r.every_minutes])).toEqual(TEAM_HE.routines.map((r) => [r.member, r.every_minutes]));
 });
 
 describe("installing the team", () => {
@@ -98,6 +109,21 @@ describe("installing the team", () => {
     db().prepare("UPDATE workspaces SET plan = 'starter', trial_ends_at = 0 WHERE id = ?").run(await wsOf("c"));
     expect((await call("c", "/api/aiteam/install", { method: "POST", body: {} })).status).toBe(402);
     expect((await call("c", "/api/aiteam")).json.installed).toBe(false);
+  });
+
+  it("an Italian business gets the Italian team, and its template receptionist keeps the site chat", async () => {
+    await call("it", "/api/auth/register", { body: { name: "Marco", email: "marco@team.test", password: "password1", workspaceName: "Fight Club", locale: "it" } });
+    await call("it", "/api/templates/it-fitness/install", { method: "POST", body: {} });
+    expect((await call("it", "/api/aiteam/install", { method: "POST", body: {} })).status).toBe(200);
+    const chart = (await call("it", "/api/aiteam")).json;
+    expect(chart.agents).toHaveLength(31);
+    expect(chart.agents.find((x: { id: string }) => x.id === chart.ceo).name).toBe("Il direttore");
+    const reception = chart.agents.find((x: { name: string }) => x.name === "Reception");
+    expect(reception).toMatchObject({ department: "service", widget_enabled: true });
+    expect(chart.agents.filter((x: { widget_enabled: boolean }) => x.widget_enabled)).toHaveLength(1);
+    const routines = (await call("it", "/api/routines")).json as { name: string; enabled: number }[];
+    expect(routines.some((r) => r.name === "Il punto settimanale del direttore")).toBe(true);
+    expect(routines.every((r) => !r.enabled)).toBe(true);
   });
 
   it("never nests deeper than CEO, head, specialist", async () => {

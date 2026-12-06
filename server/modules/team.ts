@@ -4,12 +4,13 @@ import { assertRoom } from "../plans";
 import { workspaceLocale, wsText } from "../locale";
 import { listAgents, saveAgent, type Agent } from "./agents";
 import { TEAM_HE } from "../../shared/team/he";
+import { TEAM_IT } from "../../shared/team/it";
 import type { Team } from "../../shared/team/types";
 
 /** The full team of each market. A market without one cannot install it. */
-const TEAMS: Partial<Record<string, Team>> = { he: TEAM_HE };
+const TEAMS: Partial<Record<string, Team>> = { he: TEAM_HE, it: TEAM_IT };
 
-/** Markets may register their team (the Italian session adds TEAM_IT here). */
+/** Markets may register their team at run time as well. */
 export function registerTeam(team: Team) {
   TEAMS[team.locale] = team;
 }

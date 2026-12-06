@@ -874,7 +874,7 @@ export const it: Record<MessageKey, string> = {
   "dept.operations": "Operazioni e amministrazione",
   "dept.other": "Altri agenti",
   "aiteam.title": "Il team completo",
-  "aiteam.text": "Un direttore e 5 reparti: marketing, vendite, assistenza, operazioni e amministrazione. 30 agenti che lavorano per la tua attività. Parli con il direttore e lui distribuisce il lavoro.",
+  "aiteam.text": "Un direttore e 4 reparti: marketing, vendite, assistenza clienti, operazioni e amministrazione. 30 agenti che lavorano per la tua attività. Tu parli con il direttore e lui distribuisce il lavoro.",
   "aiteam.install": "Attiva il team completo",
   "aiteam.installing": "Sto creando il team...",
   "aiteam.installed": "Il team è pronto. Parla con il direttore per iniziare.",

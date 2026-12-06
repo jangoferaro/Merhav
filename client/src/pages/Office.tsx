@@ -16,7 +16,7 @@ const DEPTS = ["marketing", "sales", "service", "operations"] as const;
 
 /** The owner talks to the CEO on one side and watches the whole team work on the other. */
 export default function Office() {
-  const { t } = useI18n();
+  const { t, brand } = useI18n();
   const [chart, setChart] = useState<Chart | null>(null);
   const [states, setStates] = useState<Record<string, State>>({});
   const [log, setLog] = useState<LogLine[]>([]);
@@ -140,7 +140,13 @@ export default function Office() {
                     <span className="text-xs text-slate-400">{t("aiteam.members", { n: members.length + 1 })}</span>
                   </div>
                   <AgentChip agent={head} state={states[head.id]} head />
-                  <div className="mt-2 grid grid-cols-1 gap-1.5 xl:grid-cols-2">
+                  <div
+                    className={cn(
+                      "mt-2 grid gap-1.5",
+                      // Italian job titles are longer: two columns only where each desk is wide enough.
+                      brand.key === "aiuto" ? "grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]" : "grid-cols-1 xl:grid-cols-2"
+                    )}
+                  >
                     {members.map((m) => <AgentChip key={m.id} agent={m} state={states[m.id]} />)}
                   </div>
                 </Card>
@@ -207,8 +213,9 @@ function AgentChip({ agent, state, head }: { agent: Member; state?: State; head?
       <BeeAvatar state={state} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 text-sm font-bold">
-          {head && <Crown className="size-3 text-orange" />}
-          <span className="truncate">{agent.name}</span>
+          {head && <Crown className="size-3 shrink-0 text-orange" />}
+          {/* Up to two lines: job titles are longer in some languages (Italian "Valutazione contatti"). */}
+          <span className="line-clamp-2 leading-tight">{agent.name}</span>
         </span>
         <span className={cn("block truncate text-xs", working ? "font-medium text-ink" : "text-slate-400")}>
           {state ? (state.status === "done" ? t("office.done") : state.status === "failed" ? t("office.failed") : state.note) : t("office.idle")}
