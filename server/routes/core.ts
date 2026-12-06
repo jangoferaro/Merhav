@@ -266,6 +266,35 @@ core.post(
   })
 );
 
+/** What the team remembers about the owner's preferences. */
+core.get(
+  "/memories",
+  requireAuth,
+  h(async (req, res) => {
+    const { listMemories } = await import("../modules/memory");
+    res.json(listMemories(ws(req)));
+  })
+);
+core.post(
+  "/memories",
+  requireAuth,
+  h(async (req, res) => {
+    const { text } = z.object({ text: z.string().min(3).max(300) }).parse(req.body);
+    const { addMemory, listMemories } = await import("../modules/memory");
+    addMemory(ws(req), text);
+    res.json(listMemories(ws(req)));
+  })
+);
+core.delete(
+  "/memories/:id",
+  requireAuth,
+  h(async (req, res) => {
+    const { deleteMemory, listMemories } = await import("../modules/memory");
+    deleteMemory(ws(req), Number(req.params.id));
+    res.json(listMemories(ws(req)));
+  })
+);
+
 core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
 
 core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req)))));

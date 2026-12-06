@@ -975,4 +975,10 @@ export const it: Record<MessageKey, string> = {
   "activity.recordingDoc": "Documento scritto da una registrazione: {title}",
   "server.voiceNote": "[messaggio vocale] {text}",
   "server.photoNote": "[il cliente ha inviato una foto]",
+  // Content studio
+  "memory.title": "Cosa ricorda il team",
+  "memory.text": "Preferenze fisse che tutti gli agenti rispettano. Puoi aggiungerle qui, o dirlo al direttore: \"ricordati che...\".",
+  "memory.empty": "Ancora niente. Per esempio: \"niente post la domenica\" o \"ricorda sempre il parcheggio gratuito\".",
+  "memory.placeholder": "Per esempio: niente post la domenica",
+  "memory.add": "Aggiungi",
 };

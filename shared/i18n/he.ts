@@ -976,6 +976,12 @@ export const he = {
   "activity.recordingDoc": "נכתב מסמך מהקלטה: {title}",
   "server.voiceNote": "[הודעה קולית] {text}",
   "server.photoNote": "[הלקוח שלח תמונה]",
+  // Content studio
+  "memory.title": "מה הצוות זוכר",
+  "memory.text": "העדפות קבועות שכל הסוכנים מכבדים. אפשר להוסיף כאן, או פשוט לומר למנכ\"ל \"תזכרי ש...\".",
+  "memory.empty": "עוד אין. למשל: \"לא מפרסמים בשבת\" או \"תמיד להזכיר שיש חניה חינם\".",
+  "memory.placeholder": "לדוגמה: לא מפרסמים בשבת",
+  "memory.add": "הוספה",
 } as const;
 
 export type MessageKey = keyof typeof he;
