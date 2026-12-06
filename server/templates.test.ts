@@ -147,6 +147,12 @@ describe("templates (content rules)", () => {
         expect(findPlaceholders(text).length, t.key).toBe((text.match(/\[/g) ?? []).length);
       });
 
+      it("examples live only inside [brackets], so they can't be read as facts", () => {
+        const text = [t.businessDescription, ...t.docs.map((d) => d.body)].join("\n");
+        const outside = text.replace(/\[[^[\]\n]*\]/g, "");
+        expect(outside, t.key).not.toMatch(/\b(esempio|es\.|ad es|example|e\.g\.)|לדוגמה|למשל/i);
+      });
+
       it("is written in its language only", () => {
         if (t.locale !== "he") expect(JSON.stringify(t)).not.toMatch(/[֐-׿]/);
       });

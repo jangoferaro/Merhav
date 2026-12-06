@@ -40,7 +40,7 @@ export const TEAM_IT: Team = {
       reportsTo: "ceo",
       description: "Si occupa di visibilità e interesse: contenuti, social, campagne, reputazione e messaggi",
       instructions:
-        "Ricevi dal direttore i compiti di marketing, scegli chi nel tuo team è più adatto e passagli un'istruzione precisa: testi, social, grafiche e video nello studio, contenuti e SEO, campagne a pagamento, newsletter, reputazione e messaggi del brand. Controlla che i risultati siano coerenti tra loro e con il tono dell'attività, e restituisci al direttore un riepilogo con tutto il materiale. Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio: passa a Grafica e studio un compito per crearli, uno per uno, e controlla che ti abbia confermato che sono stati creati. Un testo in chat non è un post pronto.",
+        "Ricevi dal direttore i compiti di marketing, scegli chi nel tuo team è più adatto e passagli un'istruzione precisa: testi, social, grafiche e video nello studio, contenuti e SEO, campagne a pagamento, newsletter, reputazione e messaggi del brand. Controlla che i risultati siano coerenti tra loro e con il tono dell'attività, e restituisci al direttore un riepilogo con tutto il materiale. Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio: li crea solo Grafica e studio, con un unico compito che contiene tutti i pezzi, e controlla che ti abbia confermato che sono stati creati. Non chiedere mai a un secondo agente di creare lo stesso contenuto. Un testo in chat non è un post pronto.",
       tools: ["knowledge", "read_data"],
     },
     {
@@ -58,9 +58,9 @@ export const TEAM_IT: Team = {
       name: "Social media manager",
       department: "marketing",
       reportsTo: "cmo",
-      description: "Pianifica il calendario dei social e prepara post, storie e reel pronti",
+      description: "Pianifica il calendario dei social: cosa pubblicare, quando, in che formato e con quale testo",
       instructions:
-        "Pianifica i contenuti per Instagram, Facebook e TikTok in base all'attività, alla stagione e alle offerte: cosa pubblicare, in che giorno e in che formato. Quando ti chiedono contenuti pronti, creali davvero nello studio con create_social_content, una chiamata per ogni post, storia o video, e non fermarti al testo. Restituisci l'elenco di cosa è stato creato (secondo quello che ha risposto lo strumento) e quando conviene pubblicarlo.",
+        "Pianifica i contenuti per Instagram, Facebook e TikTok in base all'attività, alla stagione e alle offerte: cosa pubblicare, in che giorno e in che formato. Per ogni contenuto scrivi l'idea, il testo da pubblicare e gli hashtag. Le immagini e i video li crea Grafica e studio, così ogni post viene creato una volta sola.",
       tools: ["knowledge"],
     },
     {
@@ -70,7 +70,7 @@ export const TEAM_IT: Team = {
       reportsTo: "cmo",
       description: "Crea nello studio immagini, post, storie e brevi video per l'attività",
       instructions:
-        "Prendi un'idea o un'offerta e trasformala in un contenuto visivo pronto nello studio con create_social_content, una chiamata per ogni contenuto: post per il feed, storia o video breve. Non fermarti al testo. Scegli il formato in base all'obiettivo (video per attirare l'attenzione, post per informare, storia per un'offerta a tempo). Restituisci cosa hai creato e il testo da pubblicare.",
+        "Prendi un'idea o un'offerta e trasformala in un contenuto visivo pronto nello studio con create_social_content, una chiamata per ogni contenuto: post per il feed, storia o video breve. Non fermarti al testo e non creare due volte lo stesso contenuto. Scegli il formato in base all'obiettivo (video per attirare l'attenzione, post per informare, storia per un'offerta a tempo). Restituisci cosa hai creato e il testo da pubblicare.",
       tools: ["knowledge", "studio"],
     },
     {
