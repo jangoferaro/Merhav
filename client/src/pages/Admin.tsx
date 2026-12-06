@@ -3,7 +3,7 @@ import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import type { MessageKey } from "@shared/i18n";
-import { Card, PageHeader, Select } from "../components/ui";
+import { Button, Card, ErrorText, Input, PageHeader, Select } from "../components/ui";
 
 type W = { id: string; name: string; plan: string; locale?: string; created_at: number; emails: string; apps: number; agents: number; tokens: number };
 
@@ -19,6 +19,7 @@ export default function Admin() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("nav.admin")} subtitle={t("admin.customers", { n: list.length })} />
+      <ResetLinkCard />
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-slate-500">
@@ -45,5 +46,41 @@ export default function Admin() {
         </table>
       </Card>
     </div>
+  );
+}
+
+/** Creates a password-reset link for a client, for when e-mail sending isn't configured. */
+function ResetLinkCard() {
+  const { t } = useI18n();
+  const [email, setEmail] = useState("");
+  const [link, setLink] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Card className="mb-6 p-5">
+      <h2 className="mb-3 font-semibold">{t("admin.resetLinkTitle")}</h2>
+      <form
+        className="flex gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setError(null);
+          setLink(null);
+          try {
+            setLink((await api<{ link: string }>("/api/admin/users/reset-link", { body: { email } })).link);
+          } catch (err) {
+            setError((err as Error).message);
+          }
+        }}
+      >
+        <Input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("admin.resetLinkPlaceholder")} required />
+        <Button type="submit">{t("admin.resetLinkCreate")}</Button>
+      </form>
+      <ErrorText error={error} />
+      {link && (
+        <p className="mt-3 text-sm">
+          {t("admin.resetLinkResult")}
+          <code dir="ltr" className="mt-1 block break-all rounded bg-slate-100 p-2 text-xs">{link}</code>
+        </p>
+      )}
+    </Card>
   );
 }

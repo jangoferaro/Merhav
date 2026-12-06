@@ -6,6 +6,7 @@ import { useI18n } from "../lib/i18n";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { Logo } from "./Logo";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { cn } from "./ui";
 
 const NAV: { href: string; label: MessageKey; icon: typeof Bot }[] = [
@@ -28,7 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <aside className="flex h-full w-64 shrink-0 flex-col border-e border-slate-200 bg-white">
       <div className="px-5 py-5">
         <Logo className="text-xl" />
-        <div className="mt-1 truncate text-sm text-slate-500">{me?.workspace?.name}</div>
+        <WorkspaceSwitcher />
       </div>
       <nav className="flex-1 space-y-1 px-3">
         {nav.map((n) => {

@@ -5,7 +5,9 @@ import { db, now } from "../db";
 import { ENV } from "../env";
 import { createUserWithMembership, hashPassword, rateLimit, requireAdmin, requireAuth, resolveAuth, sha256, startSession } from "../auth";
 import { linkBase, mailConfigured, sendMail } from "../mailer";
-import { BRAND } from "../../shared/brand";
+import { brandFor } from "../../shared/brand";
+import { translate } from "../../shared/i18n";
+import { workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 
 export const team = Router();
@@ -29,10 +31,12 @@ team.post(
     const user = db().prepare("SELECT id, name FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string; name: string } | undefined;
     if (user) {
       const link = createResetLink(req, user.id);
+      const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
+      const loc = m ? workspaceLocale(m.workspace_id) : "he";
       await sendMail({
         to: email,
-        subject: `איפוס סיסמה ב${BRAND.name}`,
-        text: `שלום ${user.name},\n\nלאיפוס הסיסמה היכנסו לקישור (תקף לשעה):\n${link}\n\nאם לא ביקשתם איפוס, אפשר להתעלם מההודעה.`,
+        subject: translate(loc, "mail.resetSubject", { brand: brandFor(loc).name }),
+        text: translate(loc, "mail.resetBody", { name: user.name, link }),
       });
     }
     // Same answer either way, so the form doesn't reveal which e-mails are registered.
@@ -136,10 +140,11 @@ team.post(
     let mailed = false;
     if (email) {
       const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
+      const loc = workspaceLocale(ws(req));
       mailed = await sendMail({
         to: email,
-        subject: `הוזמנת להצטרף ל${w.name} ב${BRAND.name}`,
-        text: `${req.auth!.user!.name} הזמין/ה אותך להצטרף לצוות של ${w.name}.\n\nלהצטרפות (תקף לשבוע):\n${link}`,
+        subject: translate(loc, "mail.inviteSubject", { workspace: w.name, brand: brandFor(loc).name }),
+        text: translate(loc, "mail.inviteBody", { inviter: req.auth!.user!.name, workspace: w.name, link }),
       });
     }
     res.json({ link, mailed });
