@@ -237,6 +237,7 @@ describe("market html", () => {
   it("rewrites language, direction and title for a market, and leaves it alone otherwise", () => {
     const it = applyMarketToHtml(html, "it");
     expect(it).toContain('<html lang="it" dir="ltr" data-market="it" data-brand="aiuto">');
+    expect(it).toContain('href="/brand/aiuto/favicon.svg"');
     expect(it).toContain("<title>AIUTO.it</title>");
     expect(applyMarketToHtml(html, null)).toBe(html);
   });
