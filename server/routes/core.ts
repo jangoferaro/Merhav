@@ -192,6 +192,19 @@ core.get(
   })
 );
 
+/** Grades a conversation against a rubric (our quality evals; counts against the workspace's AI quota). */
+core.post(
+  "/eval/judge",
+  requireAuth,
+  h(async (req, res) => {
+    const input = z
+      .object({ businessFacts: z.string().max(20000), transcript: z.string().min(1).max(40000), must: z.array(z.string().max(500)).max(20), mustNot: z.array(z.string().max(500)).max(20) })
+      .parse(req.body);
+    const { judge } = await import("../modules/evaljudge");
+    res.json(await judge(ws(req), input));
+  })
+);
+
 core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
 
 core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req)))));
