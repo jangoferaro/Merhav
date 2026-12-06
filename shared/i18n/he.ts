@@ -317,6 +317,12 @@ export const he = {
   "server.temporaryIssue": "מצטערים, יש תקלה זמנית. נחזור אליכם בהקדם.",
   "server.tooManySubmissions": "יותר מדי שליחות. נסו מאוחר יותר",
   "server.formUnavailable": "הטופס לא זמין",
+
+  // Record validation (shown in the app and on public forms)
+  "validate.required": "השדה \"{label}\" חובה",
+  "validate.number": "\"{label}\" חייב להיות מספר",
+  "validate.option": "\"{label}\" חייב להיות אחד מ: {options}",
+  "validate.email": "\"{label}\" אינו כתובת מייל תקינה",
 } as const;
 
 export type MessageKey = keyof typeof he;

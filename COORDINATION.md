@@ -53,6 +53,7 @@ Each session updates its own line when it starts or finishes a piece of work.
 Owner-facing only, not translated yet: error messages in `server/routes/*.ts` ("לא נמצא", login/register errors,
 "קלט לא תקין" in `routes/util.ts`), `friendlyError` and refusal texts in `server/llm.ts`, activity-log summaries
 (`logActivity` in modules/scheduler/public), tool labels in `server/modules/tools.ts` (the client already shows
-them translated by key), and `validateRecord` errors in `shared/appSpec.ts`, which a customer *can* see on a public
-form. Suggestion: routes return `{ error, code }`, the client translates `code`; `validateRecord(entity, data, { locale })`
-also accepts "sì" for booleans and strips "€". Activity summaries: store a key + vars instead of text.
+them translated by key), and the fallback labels "שם"/"אחר" in `normalizeSpec`. Suggestion: routes return `{ error, code }`, the client
+translates `code`. Activity summaries: store a key + vars instead of text.
+(Done, approved item 4: `validateRecord(entity, data, { locale })` translates its errors, reads Italian amounts
+1.500,50 and "sì".)

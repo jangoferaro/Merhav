@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { DEFAULT_LOCALE } from "./locale";
+import { translate } from "./i18n";
 
 export const FIELD_TYPES = [
   "text",
@@ -89,10 +91,26 @@ export function normalizeSpec(spec: AppSpec): AppSpec {
 }
 
 /** Checks a submitted record against an entity and returns cleaned data or errors. */
+/** "Yes" in the market languages, for booleans typed as text (CSV import, agents). */
+const YES = new Set(["true", "1", "on", "yes", "כן", "sì", "si", "vero"]);
+
+/**
+ * Parses an amount typed by a person. Italian writes 1.500,50 (dot for thousands, comma for
+ * decimals); Hebrew and English write 1,500.50.
+ */
+export function parseAmount(raw: string, locale: string = DEFAULT_LOCALE): number {
+  let s = raw.replace(/[\s₪$€\u00a0]/g, "");
+  if (locale === "it") {
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  } else s = s.replace(/,/g, "");
+  return s === "" ? NaN : Number(s);
+}
+
 export function validateRecord(
   entity: Entity,
   input: Record<string, unknown>,
-  { partial = false } = {}
+  { partial = false, locale = DEFAULT_LOCALE as string } = {}
 ): { ok: true; data: Record<string, unknown> } | { ok: false; errors: string[] } {
   const data: Record<string, unknown> = {};
   const errors: string[] = [];
@@ -100,30 +118,30 @@ export function validateRecord(
     const raw = input[f.key];
     const empty = raw === undefined || raw === null || raw === "";
     if (empty) {
-      if (f.required && !partial) errors.push(`השדה "${f.label}" חובה`);
+      if (f.required && !partial) errors.push(translate(locale, "validate.required", { label: f.label }));
       if (raw !== undefined) data[f.key] = null;
       continue;
     }
     switch (f.type) {
       case "number":
       case "currency": {
-        const n = typeof raw === "number" ? raw : Number(String(raw).replace(/[,₪$\s]/g, ""));
-        if (Number.isNaN(n)) errors.push(`"${f.label}" חייב להיות מספר`);
+        const n = typeof raw === "number" ? raw : parseAmount(String(raw), locale);
+        if (Number.isNaN(n)) errors.push(translate(locale, "validate.number", { label: f.label }));
         else data[f.key] = n;
         break;
       }
       case "boolean":
-        data[f.key] = raw === true || raw === "true" || raw === "1" || raw === 1 || raw === "on" || raw === "כן";
+        data[f.key] = raw === true || raw === 1 || YES.has(String(raw).trim().toLowerCase());
         break;
       case "select": {
         const s = String(raw);
-        if (!f.options.includes(s)) errors.push(`"${f.label}" חייב להיות אחד מ: ${f.options.join(", ")}`);
+        if (!f.options.includes(s)) errors.push(translate(locale, "validate.option", { label: f.label, options: f.options.join(", ") }));
         else data[f.key] = s;
         break;
       }
       case "email": {
         const s = String(raw).trim();
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) errors.push(`"${f.label}" אינו כתובת מייל תקינה`);
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) errors.push(translate(locale, "validate.email", { label: f.label }));
         else data[f.key] = s;
         break;
       }

@@ -134,7 +134,7 @@ export function createRecord(
   input: Record<string, unknown>,
   createdBy = "user"
 ) {
-  const v = validateRecord(entity, input);
+  const v = validateRecord(entity, input, { locale: workspaceLocale(workspaceId) });
   if (!v.ok) throw new ValidationError(v.errors);
   const id = newId();
   const t = now();
@@ -153,7 +153,7 @@ export function updateRecord(workspaceId: string, recordId: string, input: Recor
   const app = getApp(workspaceId, row.app_id)!;
   const entity = findEntity(app.spec, row.entity);
   if (!entity) throw new Error("סוג הרשומה כבר לא קיים באפליקציה");
-  const v = validateRecord(entity, input, { partial: true });
+  const v = validateRecord(entity, input, { partial: true, locale: workspaceLocale(workspaceId) });
   if (!v.ok) throw new ValidationError(v.errors);
   const merged = { ...JSON.parse(row.data), ...v.data };
   db().prepare("UPDATE records SET data = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(merged), now(), recordId);

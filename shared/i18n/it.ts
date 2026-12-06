@@ -316,4 +316,10 @@ export const it: Record<MessageKey, string> = {
   "server.temporaryIssue": "Ci scusiamo, c'è un problema temporaneo. Ti risponderemo al più presto.",
   "server.tooManySubmissions": "Troppi invii. Riprova più tardi",
   "server.formUnavailable": "Il modulo non è disponibile",
+
+  // Record validation
+  "validate.required": "Il campo \"{label}\" è obbligatorio",
+  "validate.number": "\"{label}\" deve essere un numero",
+  "validate.option": "\"{label}\" deve essere uno tra: {options}",
+  "validate.email": "\"{label}\" non è un indirizzo email valido",
 };
