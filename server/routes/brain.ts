@@ -9,6 +9,7 @@ import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
 import { h, serial, sse, ws } from "./util";
+import { parseProfile, profilePrompt } from "../../shared/profile";
 import { reqLocale, tr } from "../locale";
 
 export const brain = Router();
@@ -79,13 +80,15 @@ brain.get(
 );
 
 function brainSystem(workspaceId: string) {
-  const w = db().prepare("SELECT name, business_description, locale FROM workspaces WHERE id = ?").get(workspaceId) as {
+  const w = db().prepare("SELECT name, business_description, locale, profile FROM workspaces WHERE id = ?").get(workspaceId) as {
     name: string;
     business_description: string;
     locale: string;
+    profile: string;
   };
   return `You are the business brain of "${w.name}" on ${brandFor(w.locale).nameEn}: an analyst that answers questions about this business from its own data.
-${w.business_description ? `About the business: ${w.business_description}\n` : ""}
+${w.business_description ? `About the business: ${w.business_description}\n` : ""}${profilePrompt(parseProfile(w.profile))}
+
 You have two sources: the business's documents (search_knowledge) and the live records in its apps (list_apps, query_records). Look things up before you answer: search with several phrasings, and read records when the question is about numbers, customers, orders, trends or status.
 Ground every claim in what you found. Cite documents as (<the word "source" in the answer language>: <title>) and say which app/entity numbers came from. When the data doesn't answer the question, say exactly what's missing instead of guessing. For decisions, give a clear recommendation with the reasons from the data.
 ${answerLanguageRule(w.locale)} Be concise, with markdown lists or small tables when helpful. Today is ${new Date().toISOString().slice(0, 10)}.`;

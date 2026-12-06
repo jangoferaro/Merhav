@@ -143,6 +143,7 @@ function Settings({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
           ))}
         </div>
       </Card>
+      <PromptPreview agentId={agent.id} />
       <ErrorText error={error} />
       <div className="flex items-center gap-3">
         <Button
@@ -351,5 +352,20 @@ function Conversations({ agent }: { agent: Agent }) {
         <div className="h-[60vh]">{open && <Chat endpoint={`/api/agents/${agent.id}/chat`} initial={open.messages} conversationId={open.id} />}</div>
       </Modal>
     </div>
+  );
+}
+
+/** The exact instructions the agent receives, so the owner can check what it knows. */
+function PromptPreview({ agentId }: { agentId: string }) {
+  const { t } = useI18n();
+  const [prompt, setPrompt] = useState<string | null>(null);
+  return (
+    <Card className="p-5">
+      <details onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && !prompt && api<{ prompt: string }>(`/api/agents/${agentId}/prompt`).then((r) => setPrompt(r.prompt))}>
+        <summary className="cursor-pointer font-semibold">{t("agent.prompt.title")}</summary>
+        <p className="mt-1 text-sm text-slate-500">{t("agent.prompt.hint")}</p>
+        {prompt && <pre dir="auto" className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{prompt}</pre>}
+      </details>
+    </Card>
   );
 }

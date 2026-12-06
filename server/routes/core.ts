@@ -129,6 +129,7 @@ core.get(
         docs: count("SELECT count(*) AS n FROM docs WHERE workspace_id = ?"),
         conversations: count("SELECT count(*) AS n FROM conversations WHERE workspace_id = ?"),
         outbox: count("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),
+        needsHuman: count("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
       },
       usage,
       activity: db().prepare("SELECT id, kind, summary, created_at FROM activity WHERE workspace_id = ? ORDER BY id DESC LIMIT 15").all(w),

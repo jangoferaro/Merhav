@@ -10,6 +10,7 @@ import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 import { ENV } from "../env";
 import { validTwilioRequest } from "../channels";
+import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { marketingConsentText, privacyNotice, publicPrivacy, recordConsent, workspacePrivacy } from "../privacy";
 
 /** Everything here is reachable without logging in. */
@@ -92,11 +93,11 @@ pub.get(
   h((req, res) => {
     const a = getAgentByToken(req.params.token);
     const visitor = String(req.query.visitor ?? "");
-    if (!a || !a.widget_enabled || visitor.length < 8) return res.json({ messages: [] });
+    if (!a || !a.widget_enabled || visitor.length < 8) return res.json({ messages: [], mode: "ai" });
     const c = db()
       .prepare("SELECT id FROM conversations WHERE agent_id = ? AND channel = 'widget' AND external_id = ? AND updated_at > ? ORDER BY updated_at DESC LIMIT 1")
       .get(a.id, visitor, now() - 864e5) as { id: string } | undefined;
-    res.json({ messages: c ? toChatView(loadHistory(c.id)) : [] });
+    res.json({ messages: c ? toChatView(loadHistory(c.id)) : [], mode: c ? conversationMode(c.id) : "ai" });
   })
 );
 
@@ -111,8 +112,22 @@ pub.post(
     const out = sse(res);
     try {
       await serial(convId, async () => {
-        const result = await runAgentTurn({ agent, channel: "widget", history: loadHistory(convId), userText: message, onEvent: (e) => e.type === "text" && out.send(e) });
+        // A person is handling this conversation: keep the message for them, no AI reply.
+        if (conversationMode(convId) !== "ai") {
+          storeWhileHuman(agent.workspace_id, convId, message);
+          out.send({ type: "handoff" });
+          return;
+        }
+        const result = await runAgentTurn({
+          agent,
+          channel: "widget",
+          history: loadHistory(convId),
+          userText: message,
+          conversationId: convId,
+          onEvent: (e) => e.type === "text" && out.send(e),
+        });
         appendMessages(convId, result.appended);
+        if (conversationMode(convId) !== "ai") out.send({ type: "handoff" });
       });
       out.send({ type: "done" });
     } catch (e) {
@@ -169,8 +184,12 @@ pub.post(
     let reply: string;
     try {
       reply = await serial(convId, async () => {
+        if (conversationMode(convId) !== "ai") {
+          storeWhileHuman(agent.workspace_id, convId, body);
+          return "";
+        }
         const history = loadHistory(convId);
-        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body });
+        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body, conversationId: convId });
         appendMessages(convId, r.appended);
         // AI disclosure (EU AI Act art. 50): the first reply of every conversation says it's an AI.
         return history.length === 0 ? `${aiDisclosure(agent)}\n\n${r.text}` : r.text;
@@ -179,7 +198,7 @@ pub.post(
       console.error(friendlyError(e));
       reply = wsText(agent.workspace_id, "server.temporaryIssue");
     }
-    res.type("text/xml").send(`<Response><Message>${xmlEscape(reply.slice(0, 1500))}</Message></Response>`);
+    res.type("text/xml").send(reply ? `<Response><Message>${xmlEscape(reply.slice(0, 1500))}</Message></Response>` : "<Response/>");
   })
 );
 
@@ -198,11 +217,16 @@ pub.post(
     if (!rateLimit(`mail:${from}`, 30, 3600e3)) return res.status(429).json({ error: "rate limited" });
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "email", from.toLowerCase(), subject);
     const reply = await serial(convId, async () => {
+      if (conversationMode(convId) !== "ai") {
+        storeWhileHuman(agent.workspace_id, convId, `Subject: ${subject}\n\n${text}`);
+        return "";
+      }
       const history = loadHistory(convId);
-      const r = await runAgentTurn({ agent, channel: "email", history, userText: `Subject: ${subject}\n\n${text}` });
+      const r = await runAgentTurn({ agent, channel: "email", history, userText: `Subject: ${subject}\n\n${text}`, conversationId: convId });
       appendMessages(convId, r.appended);
       return history.length === 0 ? `${r.text}\n\n—\n${aiDisclosure(agent)}` : r.text;
     });
+    if (!reply) return res.json({ reply: null, handedOff: true });
     db()
       .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
       .run(agent.workspace_id, agent.id, "email", from, subject.startsWith("Re:") ? subject : `Re: ${subject}`, reply, now());

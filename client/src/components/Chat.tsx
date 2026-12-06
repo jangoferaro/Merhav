@@ -32,6 +32,7 @@ export function Chat({
   initial = NO_MESSAGES,
   conversationId,
   onConversation,
+  onTurnEnd,
   extraBody = {},
   placeholder,
   suggestions = [],
@@ -43,6 +44,8 @@ export function Chat({
   initial?: ChatMessage[];
   conversationId?: string;
   onConversation?: (id: string) => void;
+  /** Called after every turn (the reply finished or failed). */
+  onTurnEnd?: () => void;
   extraBody?: Record<string, unknown>;
   placeholder?: string;
   suggestions?: string[];
@@ -96,6 +99,7 @@ export function Chat({
     } finally {
       setBusy(false);
       setActivity(null);
+      onTurnEnd?.();
     }
   };
 

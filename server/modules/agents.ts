@@ -5,6 +5,7 @@ import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from ".
 import { buildTools } from "./tools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
+import { parseProfile, profilePrompt } from "../../shared/profile";
 import { wsText } from "../locale";
 
 export type AgentRow = {
@@ -94,10 +95,11 @@ export function specialistsOf(workspaceId: string, managerId: string): Agent[] {
 }
 
 function workspaceInfo(workspaceId: string) {
-  return db().prepare("SELECT name, business_description, locale FROM workspaces WHERE id = ?").get(workspaceId) as {
+  return db().prepare("SELECT name, business_description, locale, profile FROM workspaces WHERE id = ?").get(workspaceId) as {
     name: string;
     business_description: string;
     locale: string;
+    profile: string;
   };
 }
 
@@ -118,6 +120,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
   return [
     `You are "${agent.name}", an AI agent working for the business "${ws.name}" on the ${brandFor(ws.locale).nameEn} platform.`,
     ws.business_description ? `About the business: ${ws.business_description}` : "",
+    profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
     agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
     agent.rules ? `Rules you must always follow:\n${agent.rules}` : "",
@@ -128,7 +131,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
       : "",
     CHANNEL_NOTES[channel] ?? "",
     CUSTOMER_CHANNELS.has(channel)
-      ? "You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant, and offer to pass the request to the team when the customer wants a person."
+      ? "You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant. When the customer wants a person, is upset, or the matter needs a human decision (money, refunds, complaints, legal or medical questions, promises you can't make), call handoff_to_human with a clear summary instead of improvising."
       : "",
     `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm. Today is ${today}.`,
   ]
@@ -171,12 +174,18 @@ export async function runAgentTurn(opts: {
   history: MessageParam[];
   userText: string;
   depth?: number;
+  /** The stored conversation, so a customer-facing agent can hand it to a person. */
+  conversationId?: string;
   onEvent?: (e: LoopEvent) => void;
 }) {
   const depth = opts.depth ?? 0;
   const specialists = opts.agent.role === "manager" && depth === 0 ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }));
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
+  if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
+    const { handoffTool } = await import("./handoff");
+    tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
+  }
   const userMsg: MessageParam = { role: "user", content: opts.userText };
   const res = await runToolLoop({
     workspaceId: opts.agent.workspace_id,
