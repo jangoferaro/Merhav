@@ -26,5 +26,10 @@ export const ENV = {
   market: (isLocale(process.env.MARKET) ? process.env.MARKET : null) as Locale | null,
   /** Transactional e-mail through Resend (resend.com). Without it, links are logged and shown to admins. */
   resendApiKey: process.env.RESEND_API_KEY || "",
+  /** WhatsApp sending and webhook signature checks through Twilio. */
+  twilioSid: process.env.TWILIO_ACCOUNT_SID || "",
+  twilioToken: process.env.TWILIO_AUTH_TOKEN || "",
+  /** The WhatsApp sender, e.g. +14155238886 (Twilio sandbox) or the business's approved number. */
+  twilioWhatsappFrom: process.env.TWILIO_WHATSAPP_FROM || "",
   mailFrom: process.env.MAIL_FROM || "",
 };

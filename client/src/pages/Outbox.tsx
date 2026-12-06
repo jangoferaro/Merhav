@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import { Mail, MessageCircle, Send } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
-import { Badge, Button, Card, Empty, PageHeader, Textarea } from "../components/ui";
+import { Badge, Button, Card, Empty, ErrorText, PageHeader, Textarea } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 
-type Item = { id: number; channel: string; recipient: string; subject: string; body: string; status: string; created_at: number };
+type Item = { id: number; channel: string; recipient: string; subject: string; body: string; status: string; error?: string; created_at: number };
+type Channels = { whatsapp: boolean; email: boolean };
 
 export default function Outbox() {
   const { t } = useI18n();
   const [items, setItems] = useState<Item[]>([]);
   const [filter, setFilter] = useState<"pending" | "all">("pending");
+  const [channels, setChannels] = useState<Channels>({ whatsapp: false, email: false });
   const load = () => api<Item[]>("/api/outbox").then(setItems);
   useEffect(() => {
     load();
+    api<Channels>("/api/channels").then(setChannels).catch(() => {});
   }, []);
-  const shown = filter === "pending" ? items.filter((i) => i.status === "pending") : items;
+  const shown = filter === "pending" ? items.filter((i) => i.status === "pending" || i.status === "failed") : items;
   const setStatus = async (i: Item, status: string, body?: string) => {
     await api(`/api/outbox/${i.id}`, { method: "PATCH", body: { status, body } });
     load();
@@ -39,16 +42,47 @@ export default function Outbox() {
         <Empty icon={<Send className="size-7" />} title={t("outbox.emptyTitle")} text={t("outbox.emptyText")} />
       ) : (
         <div className="space-y-4">
-          {shown.map((i) => <OutboxItem key={i.id} item={i} onStatus={setStatus} onSend={openSend} />)}
+          {shown.map((i) => (
+            <OutboxItem key={i.id} item={i} connected={i.channel === "whatsapp" ? channels.whatsapp : channels.email} onStatus={setStatus} onOpen={openSend} onSent={load} />
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-function OutboxItem({ item, onStatus, onSend }: { item: Item; onStatus: (i: Item, s: string, b?: string) => void; onSend: (i: Item, b: string) => void }) {
+function OutboxItem({
+  item,
+  connected,
+  onStatus,
+  onOpen,
+  onSent,
+}: {
+  item: Item;
+  connected: boolean;
+  onStatus: (i: Item, s: string, b?: string) => void;
+  onOpen: (i: Item, b: string) => void;
+  onSent: () => void;
+}) {
   const { t } = useI18n();
   const [body, setBody] = useState(item.body);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(item.status === "failed" ? item.error || null : null);
+  const open = item.status === "pending" || item.status === "failed";
+  const statusLabel =
+    item.status === "pending" ? t("outbox.status.pending") : item.status === "sent" ? t("outbox.status.sent") : item.status === "failed" ? t("outbox.status.failed") : t("outbox.status.discarded");
+  const send = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/api/outbox/${item.id}/send`, { body: { body } });
+      onSent();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Card className="p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
@@ -56,13 +90,22 @@ function OutboxItem({ item, onStatus, onSend }: { item: Item; onStatus: (i: Item
         <span dir="ltr" className="font-medium">{item.recipient}</span>
         {item.subject && <span className="text-slate-500">· {item.subject}</span>}
         <span className="flex-1" />
-        <Badge color={item.status === "pending" ? "amber" : item.status === "sent" ? "green" : "slate"}>{item.status === "pending" ? t("outbox.status.pending") : item.status === "sent" ? t("outbox.status.sent") : t("outbox.status.discarded")}</Badge>
+        <Badge color={item.status === "pending" ? "amber" : item.status === "sent" ? "green" : item.status === "failed" ? "red" : "slate"}>{statusLabel}</Badge>
         <span className="text-xs text-slate-400">{fmtDate(item.created_at)}</span>
       </div>
-      <Textarea rows={Math.min(10, body.split("\n").length + 1)} value={body} onChange={(e) => setBody(e.target.value)} disabled={item.status !== "pending"} />
-      {item.status === "pending" && (
-        <div className="mt-3 flex gap-2">
-          <Button onClick={() => { onSend(item, body); onStatus(item, "sent", body); }}>{item.channel === "whatsapp" ? t("outbox.openWhatsapp") : t("outbox.openEmail")}</Button>
+      <Textarea rows={Math.min(10, body.split("\n").length + 1)} value={body} onChange={(e) => setBody(e.target.value)} disabled={!open} />
+      <ErrorText error={error} />
+      {open && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {connected ? (
+            <Button loading={busy} onClick={send}>
+              {item.status === "failed" ? t("outbox.retry") : item.channel === "whatsapp" ? t("outbox.sendWhatsapp") : t("outbox.sendEmail")}
+            </Button>
+          ) : (
+            <Button title={t("outbox.notConnected")} onClick={() => { onOpen(item, body); onStatus(item, "sent", body); }}>
+              {item.channel === "whatsapp" ? t("outbox.openWhatsapp") : t("outbox.openEmail")}
+            </Button>
+          )}
           <Button variant="secondary" onClick={() => onStatus(item, "sent", body)}>{t("outbox.markSent")}</Button>
           <Button variant="ghost" onClick={() => onStatus(item, "discarded")}>{t("common.cancel")}</Button>
         </div>

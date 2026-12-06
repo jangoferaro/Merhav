@@ -11,7 +11,8 @@ const MANUAL_AUTHORS = new Set(["user", "import", "api"]);
 /** Business hours per market, used to count inquiries that came in while the business was closed. */
 const HOURS: Record<Locale, { open: number; close: number; closedDays: number[]; shortDay?: { day: number; close: number } }> = {
   he: { open: 8, close: 19, closedDays: [6], shortDay: { day: 5, close: 14 } }, // Saturday closed, Friday until 14:00
-  it: { open: 8, close: 19, closedDays: [0] }, // Sunday closed
+  // Italian pilot is hospitality: guests write every day, so "after hours" means evening and night.
+  it: { open: 9, close: 20, closedDays: [] },
 };
 
 /** Whether a moment falls outside the market's usual business hours (in the market's time zone). */

@@ -1,7 +1,7 @@
 import { ENV } from "./env";
 import { BRAND } from "../shared/brand";
 
-export type Mail = { to: string; subject: string; text: string };
+export type Mail = { to: string; subject: string; text: string; replyTo?: string; fromName?: string };
 
 /** Last messages, for tests and for running without an e-mail provider. */
 export const sentMail: Mail[] = [];
@@ -19,7 +19,13 @@ export async function sendMail(mail: Mail): Promise<boolean> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${ENV.resendApiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: `${BRAND.name} <${ENV.mailFrom}>`, to: [mail.to], subject: mail.subject, text: mail.text }),
+    body: JSON.stringify({
+      from: `${mail.fromName || BRAND.name} <${ENV.mailFrom}>`,
+      to: [mail.to],
+      subject: mail.subject,
+      text: mail.text,
+      ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+    }),
   });
   if (!res.ok) {
     console.error("mail failed", res.status, await res.text().catch(() => ""));
