@@ -37,9 +37,17 @@ const COUNTS = {
   docs: "SELECT count(*) AS n FROM docs WHERE workspace_id = ?",
 } as const;
 
+export function mediaThisMonth(workspaceId: string) {
+  return (db().prepare("SELECT count(*) AS n FROM media WHERE workspace_id = ? AND kind IN ('image','video') AND created_at >= ?").get(workspaceId, monthStart()) as { n: number }).n;
+}
+
+export function assertMedia(workspaceId: string) {
+  if (mediaThisMonth(workspaceId) >= workspacePlan(workspaceId).limits.media) throw new UserError("err.planLimit", { limit: workspacePlan(workspaceId).limits.media }, 402);
+}
+
 export function usageCounts(workspaceId: string) {
   const c = (sql: string) => (db().prepare(sql).get(workspaceId) as { n: number }).n;
-  return { aiReplies: aiRepliesThisMonth(workspaceId), agents: c(COUNTS.agents), apps: c(COUNTS.apps), docs: c(COUNTS.docs) };
+  return { aiReplies: aiRepliesThisMonth(workspaceId), agents: c(COUNTS.agents), apps: c(COUNTS.apps), docs: c(COUNTS.docs), media: mediaThisMonth(workspaceId) };
 }
 
 /** Before creating one more agent, app or document: is there room in the plan? */

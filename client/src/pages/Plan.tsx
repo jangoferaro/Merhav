@@ -11,7 +11,7 @@ type Data = {
   trial: boolean;
   trialEndsAt: number | null;
   limits: PlanLimits;
-  usage: { aiReplies: number; agents: number; apps: number; docs: number };
+  usage: { aiReplies: number; agents: number; apps: number; docs: number; media: number };
   plans: { key: PlanKey; price: string; limits: PlanLimits }[];
   onlinePayment: boolean;
 };
@@ -72,6 +72,7 @@ export default function Plan() {
           {bar("plan.agents", d.usage.agents, d.limits.agents)}
           {bar("plan.apps", d.usage.apps, d.limits.apps)}
           {bar("plan.docs", d.usage.docs, d.limits.docs)}
+          {bar("plan.media", d.usage.media, d.limits.media)}
         </div>
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
       </Card>

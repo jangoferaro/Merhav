@@ -289,6 +289,20 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "stripe_subscription", "TEXT");
   // The business's own WhatsApp sender (a number approved on the platform's Twilio account).
   addColumnIfMissing(d, "workspaces", "whatsapp_from", "TEXT NOT NULL DEFAULT ''");
+  // Content studio: photos the business uploads, and the images / videos made from them.
+  d.exec(`CREATE TABLE IF NOT EXISTS media (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    file TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    caption TEXT NOT NULL DEFAULT '',
+    meta TEXT NOT NULL DEFAULT '{}',
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS media_ws ON media(workspace_id, kind, created_at);`);
   d.exec(`CREATE TABLE IF NOT EXISTS ai_replies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     workspace_id TEXT NOT NULL,
