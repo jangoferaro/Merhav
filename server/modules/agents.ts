@@ -108,6 +108,9 @@ const CHANNEL_NOTES: Record<string, string> = {
   routine: "You are running a scheduled routine with no human in the chat. Do the task with your tools and finish with a short report of what you did.",
 };
 
+/** Channels where the person on the other side is a customer, not the business's own team. */
+export const CUSTOMER_CHANNELS = new Set(["widget", "whatsapp", "email"]);
+
 export function buildSystemPrompt(agent: Agent, channel: string, specialists: Agent[]): string {
   const ws = workspaceInfo(agent.workspace_id);
   const today = new Date().toISOString().slice(0, 10);
@@ -123,6 +126,9 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
           .join("\n")}`
       : "",
     CHANNEL_NOTES[channel] ?? "",
+    CUSTOMER_CHANNELS.has(channel)
+      ? "You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant, and offer to pass the request to the team when the customer wants a person."
+      : "",
     `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Today is ${today}.`,
   ]
     .filter(Boolean)

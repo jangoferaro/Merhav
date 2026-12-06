@@ -56,7 +56,14 @@ pub.get(
     const a = getAgentByToken(req.params.token);
     if (!a || !a.widget_enabled) return res.status(404).json({ error: "לא נמצא" });
     const w = db().prepare("SELECT name, locale FROM workspaces WHERE id = ?").get(a.workspace_id) as { name: string; locale: string };
-    res.json({ name: a.name, business: w.name, greeting: a.greeting, brand: brandFor(w.locale).name, locale: workspaceLocale(a.workspace_id) });
+    res.json({
+      name: a.name,
+      business: w.name,
+      greeting: a.greeting,
+      brand: brandFor(w.locale).name,
+      locale: workspaceLocale(a.workspace_id),
+      ai_disclosure: aiDisclosure(a),
+    });
   })
 );
 
@@ -96,6 +103,12 @@ pub.post(
   })
 );
 
+/** The sentence that tells a customer they are talking with an AI assistant, in the business language. */
+function aiDisclosure(agent: { workspace_id: string }) {
+  const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(agent.workspace_id) as { name: string };
+  return wsText(agent.workspace_id, "server.aiDisclosure", { business: w.name });
+}
+
 const xmlEscape = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 
 /**
@@ -116,9 +129,11 @@ pub.post(
     let reply: string;
     try {
       reply = await serial(convId, async () => {
-        const r = await runAgentTurn({ agent, channel: "whatsapp", history: loadHistory(convId), userText: body });
+        const history = loadHistory(convId);
+        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body });
         appendMessages(convId, r.appended);
-        return r.text;
+        // AI disclosure (EU AI Act art. 50): the first reply of every conversation says it's an AI.
+        return history.length === 0 ? `${aiDisclosure(agent)}\n\n${r.text}` : r.text;
       });
     } catch (e) {
       console.error(friendlyError(e));
@@ -143,9 +158,10 @@ pub.post(
     if (!rateLimit(`mail:${from}`, 30, 3600e3)) return res.status(429).json({ error: "rate limited" });
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "email", from.toLowerCase(), subject);
     const reply = await serial(convId, async () => {
-      const r = await runAgentTurn({ agent, channel: "email", history: loadHistory(convId), userText: `Subject: ${subject}\n\n${text}` });
+      const history = loadHistory(convId);
+      const r = await runAgentTurn({ agent, channel: "email", history, userText: `Subject: ${subject}\n\n${text}` });
       appendMessages(convId, r.appended);
-      return r.text;
+      return history.length === 0 ? `${r.text}\n\n—\n${aiDisclosure(agent)}` : r.text;
     });
     db()
       .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")

@@ -313,6 +313,7 @@ export const it: Record<MessageKey, string> = {
   // Server text the business's customers see
   "server.tooManyMessages": "Troppi messaggi. Riprova più tardi",
   "server.somethingWrong": "Qualcosa è andato storto. Riprova.",
+  "server.aiDisclosure": "Questo è l'assistente virtuale basato su IA di {business}. Puoi chiedere in qualsiasi momento di parlare con una persona.",
   "server.temporaryIssue": "Ci scusiamo, c'è un problema temporaneo. Ti risponderemo al più presto.",
   "server.tooManySubmissions": "Troppi invii. Riprova più tardi",
   "server.formUnavailable": "Il modulo non è disponibile",
