@@ -1,54 +1,266 @@
 import { Link } from "wouter";
-import { Bot, Brain, LayoutGrid, MessageCircle, Globe, Zap } from "lucide-react";
-import { Logo } from "../components/Logo";
-import { LanguageSelect } from "../components/LanguageSelect";
+import { BookOpen, CalendarCheck, CheckCircle2, ChevronDown, Globe, Inbox, LayoutGrid, LineChart, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import LandingIt from "./LandingIt";
 
-const FEATURES = [
-  { icon: LayoutGrid, key: "f1" },
-  { icon: Bot, key: "f2" },
-  { icon: Brain, key: "f3" },
-  { icon: MessageCircle, key: "f4" },
-  { icon: Zap, key: "f5" },
-  { icon: Globe, key: "f6" },
+/*
+ * Landing page of the Israeli market (BEESNESS.ai), built on the brand book v1.0:
+ * Lavender identity surfaces, Forest for logo and headings, one Orange call to action with Ink text,
+ * Rubik 400/700, 8px buttons, 16px cards, short motion (150-250ms).
+ * The copy lives here, not in the dictionaries: this page exists only in Hebrew.
+ * Voice: direct, confident, human. Every claim describes what the product does; no invented numbers.
+ */
+
+const AGENTS = [
+  {
+    n: "01",
+    name: "סוכן שיווק",
+    role: "יוצר עניין",
+    short: "מסר וקמפיין מותאמים לקהל.",
+    does: ["פוסטים, סטוריז וסרטונים קצרים לרשתות", "תמונות שנוצרות מאפס לפי העסק שלכם", "דף נחיתה לעסק, כתוב מהפרופיל"],
+  },
+  {
+    n: "02",
+    name: "סוכן לידים",
+    role: "מזהה התאמה",
+    short: "פנייה עם מידע להמשך טיפול.",
+    does: ["עונה לכל פנייה באתר, בוואטסאפ ובמייל", "אוסף שם, טלפון ומה הלקוח צריך", "מעביר אליכם שיחה ברגע שצריך אדם"],
+  },
+  {
+    n: "03",
+    name: "סוכן מכירות",
+    role: "מקדם את השיחה",
+    short: "הצעד הבא בדרך לעסקה.",
+    does: ["קובע תורים ביומן לפי השעות שלכם", "שולח תזכורת יום לפני ומעקב אחרי", "מבקש ביקורת בגוגל מלקוחות מרוצים"],
+  },
 ] as const;
 
+const STEPS = [
+  { title: "מספרים על העסק", text: "שירותים, מחירים, שעות, איך אתם מדברים עם לקוחות. כעשר דקות, פעם אחת." },
+  { title: "בוחרים צוות לתחום", text: "קוסמטיקה וטיפוח, בעלי מקצוע, פרילנסרים ונותני שירות. הצוות מגיע מוכן לעבודה." },
+  { title: "מחברים ומאשרים", text: "צ'אט באתר, וואטסאפ ומייל. כל הודעה ללקוח מחכה לאישור שלכם, עד שתחליטו אחרת." },
+] as const;
+
+const CONTROL = [
+  { icon: UserRoundCheck, title: "אתם מאשרים", text: "אתם קובעים מה יוצא לבד ומה מחכה לכם: הודעות, תורים ותזכורות." },
+  { icon: ShieldCheck, title: "שקוף ללקוחות", text: "הסוכן מציג את עצמו כעוזר AI, ולא מבטיח מחירים או הנחות שלא נתתם." },
+  { icon: BookOpen, title: "יודע רק מה שנתתם", text: "התשובות מגיעות מהפרופיל ומהמסמכים של העסק. כשאין תשובה, השיחה עוברת אליכם." },
+  { icon: Inbox, title: "הכל במקום אחד", text: "כל השיחות, הלידים, התורים והתוצאות במסך אחד, עם היסטוריה לכל לקוח." },
+] as const;
+
+const MORE = [
+  { icon: CalendarCheck, title: "יומן ותורים", text: "דף קביעת תור לעסק, אישור או שיבוץ אוטומטי, ותזכורות." },
+  { icon: LayoutGrid, title: "אפליקציות לעסק", text: "כותבים במילים מה צריך, ומקבלים מערכת לקוחות, הזמנות או מלאי." },
+  { icon: Globe, title: "דף עסק ודומיין", text: "דף נחיתה עם שירותים, מחירים, צ'אט ומפה. אפשר עם דומיין משלכם." },
+  { icon: LineChart, title: "תוצאות", text: "כמה פניות, כמה תורים, כמה ביקורות: יום אחרי יום, בלי לנחש." },
+] as const;
+
+const FAQ = [
+  { q: "צריך ידע טכני?", a: "לא. ממלאים פרטים על העסק, בוחרים צוות ומחברים ערוץ. את הצ'אט לאתר מדביקים בשורה אחת, או משתמשים בדף העסק שלנו." },
+  { q: "הסוכן שולח הודעות בלי שאני יודע?", a: "רק אם תבחרו בזה. בהתחלה כל הודעה ללקוח, כל תור וכל תזכורת מחכים לאישור שלכם. אפשר לשחרר כל סוג בנפרד." },
+  { q: "מה קורה כשהסוכן לא יודע לענות?", a: "הוא לא ממציא. הוא מעביר את השיחה אליכם עם סיכום קצר, ואתם ממשיכים מאותה נקודה." },
+  { q: "כמה זה עולה?", a: "30 יום ניסיון עם כל היכולות, בלי כרטיס אשראי. אחר כך בוחרים מסלול, ויש גם מסלול חינמי." },
+] as const;
+
+function Bee({ className = "", reverse = false }: { className?: string; reverse?: boolean }) {
+  return <img src={`/brand/beesness/${reverse ? "bee-reverse" : "bee"}.svg`} alt="" aria-hidden className={className} />;
+}
+
+const cta = "inline-flex items-center justify-center gap-2 rounded-lg bg-orange px-7 py-3.5 text-lg font-bold text-ink transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-orange/30";
+
 export default function Landing() {
-  const { t, brand, locale } = useI18n();
+  const { locale } = useI18n();
   // The Italian market (AIUTO.it) has its own page, written for B&B and agriturismo owners.
   if (locale === "it") return <LandingIt />;
   return (
-    <div className="min-h-full bg-white">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Logo className="text-2xl" />
-        <div className="flex items-center gap-2">
-          <LanguageSelect className="me-2" />
-          <Link href="/login" className="rounded-lg px-4 py-2 font-medium text-slate-600 hover:bg-slate-100">{t("landing.login")}</Link>
-          <Link href="/register" className="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700">{t("landing.startFree")}</Link>
-        </div>
-      </header>
-      <section className="mx-auto max-w-4xl px-6 pb-16 pt-14 text-center">
-        <h1 className="text-4xl font-extrabold leading-tight text-slate-900 md:text-6xl">{brand.tagline}</h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600">
-          {t("landing.subtitle")}
-        </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Link href="/register" className="rounded-xl bg-brand-600 px-6 py-3 text-lg font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700">
-            {t("landing.cta")}
-          </Link>
-        </div>
-      </section>
-      <section className="mx-auto grid max-w-6xl gap-5 px-6 pb-24 md:grid-cols-3">
-        {FEATURES.map((f) => (
-          <div key={f.key} className="rounded-2xl border border-slate-200 p-6">
-            <f.icon className="mb-3 size-7 text-brand-600" />
-            <h3 className="text-lg font-bold">{t(`landing.${f.key}.title`)}</h3>
-            <p className="mt-2 text-slate-600">{t(`landing.${f.key}.text`)}</p>
+    <div className="min-h-full bg-cream text-forest">
+      {/* Hero: the brand meets the business. */}
+      <section className="bg-lavender">
+        <header className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
+          <img src="/brand/beesness/logo-stacked.svg" alt="BEESNESS.ai" className="h-14 w-auto md:h-16" />
+          <nav className="ms-auto hidden items-center gap-7 font-medium md:flex">
+            <a href="#team" className="transition duration-200 hover:text-ink/70">הצוות</a>
+            <a href="#how" className="transition duration-200 hover:text-ink/70">איך זה עובד</a>
+            <a href="#faq" className="transition duration-200 hover:text-ink/70">שאלות</a>
+          </nav>
+          <div className="ms-auto flex items-center gap-2 md:ms-0">
+            <Link href="/login" className="rounded-lg px-4 py-2 font-bold transition duration-200 hover:bg-white/40">כניסה</Link>
+            <Link href="/register" className="rounded-lg bg-forest px-4 py-2 font-bold text-cream transition duration-200 hover:bg-ink">בואו נתחיל</Link>
           </div>
-        ))}
+        </header>
+
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-20 pt-10 md:grid-cols-[1.15fr_1fr] md:pb-28 md:pt-16">
+          <div>
+            <h1 className="text-[3.2rem] font-bold leading-[1.08] md:text-7xl">
+              צוות שלם.
+              <br />
+              מטרה אחת:
+              <br />
+              <span className="relative inline-block">
+                יותר מכירות.
+                <span className="absolute inset-x-0 -bottom-2 h-1.5 rounded-full bg-orange" />
+              </span>
+            </h1>
+            <p className="mt-9 text-xl md:text-2xl">
+              צוות סוכני <span className="latin">AI</span> לשיווק ולמכירות.
+            </p>
+            <p className="mt-3 max-w-lg text-lg text-ink/75">לעסקים קטנים ולעצמאים בישראל. כל סוכן מקבל תפקיד, מעביר את הקשר ומקדם את הצעד הבא.</p>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <Link href="/register" className={cta}>הכירו את הצוות שלכם</Link>
+              <span className="text-sm text-ink/70">30 יום ניסיון. בלי כרטיס אשראי.</span>
+            </div>
+          </div>
+
+          {/* The work passes with the contact: marketing, leads, sales. */}
+          <div className="relative mx-auto w-full max-w-sm" aria-label="סוכן שיווק, סוכן לידים, סוכן מכירות">
+            {AGENTS.map((a, i) => (
+              <div key={a.n}>
+                <div className={`flex items-center justify-between gap-4 rounded-2xl bg-cream px-6 py-5 shadow-sm transition duration-200 hover:-translate-y-0.5 ${i === 1 ? "md:translate-x-[-28px]" : ""}`}>
+                  <div>
+                    <p className="text-xl font-bold">{a.name}</p>
+                    <p className="text-sm text-ink/70">{a.role}</p>
+                  </div>
+                  <Bee className="h-12 w-auto" />
+                </div>
+                {i < AGENTS.length - 1 && (
+                  <div className="flex justify-center py-1" aria-hidden>
+                    <span className="flex flex-col items-center">
+                      <span className="h-5 w-0.5 bg-orange" />
+                      <span className="size-2.5 rounded-full bg-orange" />
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
-      <footer className="border-t border-slate-100 py-6 text-center text-sm text-slate-400">© {new Date().getFullYear()} <span dir="ltr">{brand.name}</span></footer>
+
+      <div className="bg-forest py-6 text-center text-xl font-bold text-lavender md:text-2xl">
+        שיווק <span className="mx-3 text-orange">•</span> לידים <span className="mx-3 text-orange">•</span> מכירות
+      </div>
+
+      {/* The team */}
+      <section id="team" className="scroll-mt-6 px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-4xl font-bold md:text-5xl">העבודה עוברת עם הקשר.</h2>
+          <p className="mt-4 max-w-2xl text-lg text-ink/75">שלושה תפקידים ברורים. כל סוכן יודע מה לעשות, וכל הצוות יודע לאן.</p>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {AGENTS.map((a, i) => (
+              <article key={a.n} className={`flex flex-col rounded-2xl p-7 transition duration-200 hover:-translate-y-1 ${i === 0 ? "bg-lavender" : "bg-white"}`}>
+                <div className="flex items-start justify-between">
+                  <Bee className="h-14 w-auto" />
+                  <span className="text-sm font-bold">{a.n}</span>
+                </div>
+                <h3 className="mt-6 text-2xl font-bold">{a.name}</h3>
+                <p className="mt-1 text-lg font-bold">{a.role}</p>
+                <p className="mt-2 text-ink/75">{a.short}</p>
+                <ul className="mt-6 space-y-2.5 border-t border-forest/15 pt-5">
+                  {a.does.map((d) => (
+                    <li key={d} className="flex gap-2.5">
+                      <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-orange" />
+                      <span>{d}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <div className="mt-6 rounded-2xl bg-forest px-6 py-5 text-center text-xl font-bold text-cream md:text-2xl">מידע רלוונטי + פעולה מוגדרת + צעד הבא</div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="scroll-mt-6 bg-white px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-4xl font-bold md:text-5xl">מתחילים היום.</h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="border-t-4 border-orange pt-6">
+                <span className="text-sm font-bold text-ink/60">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-2 text-2xl font-bold">{s.title}</h3>
+                <p className="mt-3 text-lg leading-relaxed text-ink/75">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* You stay in charge */}
+      <section className="bg-lavender px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="max-w-2xl text-4xl font-bold md:text-5xl">הצוות עובד. ההחלטות שלכם.</h2>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {CONTROL.map((c) => (
+              <div key={c.title} className="rounded-2xl bg-cream p-6">
+                <c.icon className="size-7" />
+                <h3 className="mt-4 text-xl font-bold">{c.title}</h3>
+                <p className="mt-2 leading-relaxed text-ink/75">{c.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* And around the team */}
+      <section className="px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-4xl font-bold md:text-5xl">וכל מה שמסביב.</h2>
+          <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2">
+            {MORE.map((m) => (
+              <div key={m.title} className="flex gap-5">
+                <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-forest text-lavender">
+                  <m.icon className="size-6" />
+                </span>
+                <div>
+                  <h3 className="text-xl font-bold">{m.title}</h3>
+                  <p className="mt-1.5 text-lg leading-relaxed text-ink/75">{m.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-6 bg-white px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="text-4xl font-bold md:text-5xl">שאלות שעולות.</h2>
+          <div className="mt-10 space-y-3">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group rounded-2xl bg-cream px-6 py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-bold">
+                  {f.q}
+                  <ChevronDown className="size-5 shrink-0 transition duration-200 group-open:rotate-180" />
+                </summary>
+                <p className="mt-3 text-lg leading-relaxed text-ink/75">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing */}
+      <section className="relative overflow-hidden bg-forest px-6 py-24 text-cream md:py-32">
+        <span className="absolute end-[12%] top-14 size-5 rounded-full bg-orange" aria-hidden />
+        <div className="mx-auto max-w-6xl">
+          <h2 className="max-w-3xl text-4xl font-bold leading-tight text-lavender md:text-6xl">בואו נראה איזה צוות מתאים לעסק שלכם.</h2>
+          <p className="mt-5 text-xl">הקשר עובר עם ההזדמנות.</p>
+          <div className="mt-10 flex flex-wrap items-center gap-6">
+            <Link href="/register" className={cta}>הכירו את הצוות שלכם</Link>
+            <Bee reverse className="hidden h-14 w-auto md:block" />
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-ink px-6 py-10 text-cream/70">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
+          <img src="/brand/beesness/logo-horizontal-reverse.svg" alt="BEESNESS.ai" className="h-8 w-auto" />
+          <p className="text-sm">
+            צוות סוכני <span className="latin">AI</span> לשיווק ולמכירות · <span dir="ltr">© {new Date().getFullYear()} beesness.ai</span>
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

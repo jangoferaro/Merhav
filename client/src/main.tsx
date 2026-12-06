@@ -1,6 +1,10 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 // Fonts are served by us, not by Google: no visitor IP goes to a third party (GDPR).
+import "@fontsource/rubik/hebrew-400.css";
+import "@fontsource/rubik/hebrew-700.css";
+import "@fontsource/rubik/400.css";
+import "@fontsource/rubik/700.css";
 import "@fontsource/heebo/400.css";
 import "@fontsource/heebo/500.css";
 import "@fontsource/heebo/600.css";

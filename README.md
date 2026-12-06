@@ -1,4 +1,4 @@
-# מבנה (Mivne): פלטפורמת AI לעסקים
+# BEESNESS.ai: צוות סוכני AI לשיווק ולמכירות
 
 פלטפורמה שבה כל לקוח שלך (עסק) מקבל שלושה דברים:
 
@@ -49,7 +49,7 @@ npm start
 
 ## מיתוג מחדש
 
-השם, הסלוגן והצבע נמצאים ב-`shared/brand.ts`. גוון הממשק נקבע ב-`client/src/index.css` (`--color-brand-*`), והלוגו ב-`client/src/components/Logo.tsx`. "מבנה" הוא שם זמני.
+המותג בישראל הוא **BEESNESS.ai** (ספר מותג 1.0). השם, הסלוגן והצבע נמצאים ב-`shared/brand.ts`, הצבעים והגופן (Rubik) ב-`client/src/index.css` (`[data-brand="beesness"]`), והלוגואים, הדבורה והאייקונים ב-`client/public/brand/beesness/`. את הלוגו לא מקלידים מחדש: משתמשים בקובצי ה-SVG.
 
 ## פריסה
 

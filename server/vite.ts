@@ -15,11 +15,9 @@ export async function setupClient(app: Express, isProd: boolean) {
   const brandKey = brandFor(ENV.market).key;
   app.use("/brand/:key", (req, res, next) => (req.params.key === brandKey ? next() : res.status(404).end()));
   // Browsers also ask for /favicon.ico on their own; answer with this deployment's brand icon.
-  if (brandKey === "aiuto") {
-    // In production Vite has copied client/public into dist/client.
-    const ico = path.join(root, ...(isProd ? ["dist", "client"] : ["client", "public"]), "brand", "aiuto", "favicon.ico");
-    app.get("/favicon.ico", (_req, res) => res.set("Cache-Control", "public, max-age=86400").sendFile(ico));
-  }
+  // In production Vite has copied client/public into dist/client.
+  const ico = path.join(root, ...(isProd ? ["dist", "client"] : ["client", "public"]), "brand", brandKey, "favicon.ico");
+  if (fs.existsSync(ico)) app.get("/favicon.ico", (_req, res) => res.set("Cache-Control", "public, max-age=86400").sendFile(ico));
   if (!isProd) {
     const { createServer } = await import("vite");
     const vite = await createServer({

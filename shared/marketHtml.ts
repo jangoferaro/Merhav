@@ -1,8 +1,15 @@
 import { brandFor } from "./brand";
 import { localeInfo, type Locale } from "./locale";
 
-/** Tab and home-screen icons per brand (files in client/public/brand/<key>/). The Hebrew brand has none yet. */
+/** Tab and home-screen icons per brand (files in client/public/brand/<key>/). */
 const ICONS: Partial<Record<string, string>> = {
+  beesness: [
+    '<link rel="icon" href="/brand/beesness/favicon.ico" sizes="32x32" />',
+    '<link rel="icon" href="/brand/beesness/favicon.svg" type="image/svg+xml" />',
+    '<link rel="apple-touch-icon" href="/brand/beesness/apple-touch-icon.png" />',
+    '<link rel="manifest" href="/brand/beesness/site.webmanifest" />',
+    '<meta name="theme-color" content="#F7F4EE" />',
+  ].join("\n    "),
   aiuto: [
     '<link rel="icon" href="/brand/aiuto/favicon.ico" sizes="32x32" />',
     '<link rel="icon" href="/brand/aiuto/favicon.svg" type="image/svg+xml" />',

@@ -13,7 +13,28 @@
   --color-sole: #f5c65d;
   --color-crema: #f8ecd9;
   --color-nero: #252a24;
+  /* BEESNESS.ai palette (brand book v1.0). */
+  --color-forest: #193d33;
+  --color-lavender: #d8c9ee;
+  --color-orange: #ff693b;
+  --color-cream: #f7f4ee;
+  --color-ink: #0f261f;
 }
+
+/*
+ * BEESNESS.ai look (brand book v1.0): Rubik 400/700, Forest #193D33 for logo, headings and
+ * the main buttons (10.9:1 with Cream), Lavender #D8C9EE surfaces, Orange #FF693B for the one
+ * call to action with Ink #0F261F text (5.6:1), Cream #F7F4EE background.
+ */
+[data-brand="beesness"] {
+  --font-sans: "Rubik", system-ui, sans-serif;
+  --color-brand-50: #f1ebf9;
+  --color-brand-100: #d8c9ee;
+  --color-brand-500: #2f6a59;
+  --color-brand-600: #193d33;
+  --color-brand-700: #0f261f;
+}
+[data-brand="beesness"] body { background-color: #f7f4ee; color: #0f261f; }
 
 /*
  * AIUTO.it look: <html data-brand="aiuto"> (set by the server for MARKET=it and by the client).
@@ -56,3 +77,4 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
   .site-blob, .site-hero-img { animation: none; }
 }
+.latin { direction: ltr; unicode-bidi: isolate; display: inline-block; }

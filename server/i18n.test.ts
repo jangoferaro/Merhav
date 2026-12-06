@@ -54,7 +54,7 @@ describe("market formats", () => {
     expect(localeForHost("WWW.AIUTO.IT:443")).toBe("it");
     expect(localeForHost("example.com")).toBeUndefined();
     expect(brandFor("it").name).toBe("AIUTO.it");
-    expect(brandFor("he").name).toBe("מבנה");
+    expect(brandFor("he").name).toBe("BEESNESS.ai");
     expect(asLocale("fr")).toBe("he");
     expect(answerLanguageRule("it")).toContain("Italian");
   });
@@ -239,6 +239,11 @@ describe("market html", () => {
     expect(it).toContain('<html lang="it" dir="ltr" data-market="it" data-brand="aiuto">');
     expect(it).toContain('href="/brand/aiuto/favicon.svg"');
     expect(it).toContain("<title>AIUTO.it</title>");
+    const he = applyMarketToHtml(html, "he");
+    expect(he).toContain('<html lang="he" dir="rtl" data-market="he" data-brand="beesness">');
+    expect(he).toContain('href="/brand/beesness/favicon.svg"');
+    expect(he).toContain("<title>BEESNESS.ai</title>");
+    expect(he).not.toContain("aiuto");
     expect(applyMarketToHtml(html, null)).toBe(html);
   });
 });

@@ -3,11 +3,11 @@ import { asLocale, type Locale } from "./locale";
 /**
  * Brand settings: change these to rename the whole platform.
  * They are used by the UI, the public pages, the widget and the AI prompts.
- * Each market can have its own brand name (Italy sells the product as AIUTO.it).
+ * Each market is its own product: BEESNESS.ai in Israel, AIUTO.it in Italy.
  */
 export type Brand = {
   /** Stable id, set as <html data-brand> so the stylesheet can apply the brand's look. */
-  key: "mivne" | "aiuto";
+  key: "beesness" | "aiuto";
   name: string;
   /** Latin-script name, used inside AI prompts. */
   nameEn: string;
@@ -20,12 +20,13 @@ export type Brand = {
 
 const BRANDS: Record<Locale, Brand> = {
   he: {
-    key: "mivne",
-    name: "מבנה",
-    nameEn: "Mivne",
-    tagline: "בונים, מפעילים ומגדילים את העסק שלכם עם AI",
-    primary: "#4f46e5",
-    domain: "",
+    // BEESNESS.ai brand book v1.0: Forest for logo and headings, Lavender surfaces, Orange for action.
+    key: "beesness",
+    name: "BEESNESS.ai",
+    nameEn: "BEESNESS.ai",
+    tagline: "צוות שלם. מטרה אחת: יותר מכירות.",
+    primary: "#193D33",
+    domain: "beesness.ai",
     supportEmail: "",
   },
   it: {
