@@ -93,4 +93,29 @@ saveAgent(workspaceId, {
   widget_enabled: false,
   greeting: "",
 });
+// Demo activity over the last 30 days (sample data, so the results page has something to show).
+{
+  const d = db();
+  const day = 864e5;
+  const t0 = Date.now();
+  const insConv = d.prepare("INSERT INTO conversations (id, workspace_id, agent_id, kind, channel, external_id, title, created_at, updated_at) VALUES (?,?,?,'agent',?,?,?,?,?)");
+  const insMsg = d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?,?,?,?)");
+  const questions = ["כמה עולה שיעור ניסיון?", "יש שיעור למתחילות ביום רביעי?", "אפשר להקפיא מנוי?", "איפה אפשר לחנות?", "מה ההבדל בין מזרן למכשירים?"];
+  for (let i = 0; i < 46; i++) {
+    const when = t0 - Math.floor(Math.random() * 30 * day);
+    const channel = i % 3 === 0 ? "whatsapp" : "widget";
+    const id = newId();
+    const q = questions[i % questions.length];
+    insConv.run(id, workspaceId, manager.id, channel, `demo-${i}`, q, when, when);
+    insMsg.run(id, "user", JSON.stringify(q), when);
+    insMsg.run(id, "assistant", JSON.stringify([{ type: "text", text: "(תשובת דמו)" }]), when + 4000);
+  }
+  for (let i = 0; i < 12; i++) {
+    const when = t0 - Math.floor(Math.random() * 30 * day);
+    const r = createRecord(workspaceId, appId, leads, { full_name: `ליד מהאתר ${i + 1}`, phone: "050-0000000", source: "אתר" }, "public_form");
+    d.prepare("UPDATE records SET created_at = ?, updated_at = ? WHERE id = ?").run(when, when, r.id);
+  }
+  const insOut = d.prepare("INSERT INTO outbox (workspace_id, channel, recipient, body, status, created_at) VALUES (?,?,?,?,?,?)");
+  for (let i = 0; i < 9; i++) insOut.run(workspaceId, "whatsapp", "050-0000000", "היי! רצינו לבדוק אם תרצי לקבוע שיעור ניסיון 🙂", i < 6 ? "sent" : "pending", t0 - Math.floor(Math.random() * 30 * day));
+}
 console.log("Demo account created:", email, "/ demo12345");
