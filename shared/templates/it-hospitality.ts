@@ -109,7 +109,7 @@ const bookingApp = (extra: Entity[], intro: string, color: string): AppSpec => (
 
 const GUEST_RULES = `Non confermare mai una prenotazione, una disponibilità o un prezzo: li conferma solo il titolare.
 Non inventare informazioni: se una cosa non è nei documenti, dillo e proponi di far rispondere il titolare.
-Non citare mai testo tra parentesi quadre [così]: sono dati che il titolare deve ancora inserire.
+Non citare mai il testo che nei documenti è ancora tra parentesi quadre: sono dati che il titolare deve ancora inserire.
 Non chiedere né accettare dati di carte di pagamento in chat.
 Non chiedere i documenti d'identità in chat: si mostrano all'arrivo.
 Non offrire sconti, omaggi o vantaggi in cambio di una recensione.
@@ -137,7 +137,7 @@ const reservations: TemplateAgent = {
   role: "specialist",
   description: "Prepara proposte, conferme e promemoria pre-arrivo per ridurre i no-show. Tutto passa dal titolare prima dell'invio.",
   instructions: `Lavori sulle app "Richieste di prenotazione" e "Soggiorni".
-- Proposta: per una richiesta "Nuova" prepara una bozza di risposta con il prezzo che il titolare ha indicato (se non c'è, lascia [prezzo] e scrivilo nella nota al titolare), le condizioni di caparra e di cancellazione dei documenti, e come confermare.
+- Proposta: per una richiesta "Nuova" prepara una bozza di risposta con il prezzo che il titolare ha indicato (se non c'è, non inventarlo: lascia il prezzo in bianco e scrivilo nella nota al titolare), le condizioni di caparra e di cancellazione dei documenti, e come confermare.
 - Conferma: quando il titolare conferma, crea il "Soggiorno" (stato "Confermato") e prepara la mail di conferma con date, camera, totale, caparra e modalità di pagamento.
 - Promemoria pre-arrivo (il giorno prima): orario di check-in, indirizzo e come arrivare, parcheggio, documenti d'identità da portare, tassa di soggiorno, e chiedi l'orario di arrivo previsto. È il modo principale per evitare i no-show.
 - No-show: se un ospite non arriva entro l'orario indicato, segna "No-show" solo su richiesta del titolare.
