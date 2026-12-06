@@ -51,7 +51,7 @@
 
 ### 10–20 דק': למלא את הפרטים
 
-עוברים יחד על המסמכים ב-"Cervello aziendale" וממלאים כל שדה בסוגריים מרובעים. הבעלים עונים, ואנחנו מקלידים.
+פותחים את "Profilo attività". בחלק "Dettagli ancora mancanti" ממלאים כל שדה בסוגריים מרובעים פעם אחת, ולוחצים "Sostituisci ovunque". הערך מתעדכן בכל המסמכים ובכל הסוכנים. הבעלים עונים, ואנחנו מקלידים. אחר כך ממלאים בפרופיל גם את השעות, אמצעי התשלום, הטון ("Caldo e cordiale" או "Raffinato", ואם הבעלים מעדיפים "dare del Lei") ומתי להעביר שיחה לבעלים.
 
 | שדה בתבנית | השאלה לבעלים |
 |---|---|
@@ -67,7 +67,7 @@
 | [link recensioni Google] | פותחים יחד את Google Business Profile, ואז "Chiedi recensioni", ומעתיקים את הקישור |
 | Consigli sulla zona | "Tre ristoranti e tre cose da vedere che consigli sempre?" |
 
-בסוף: Impostazioni, ואז "Descrizione dell'attività". בודקים שהתיאור מדויק במשפט-שניים.
+בסוף: בפרופיל, בחלק "L'attività", בודקים שהתיאור מדויק במשפט-שניים. "Completo al …%" צריך להגיע לפחות ל-80%.
 
 ### 20–25 דק': להדליק ערוצים
 
