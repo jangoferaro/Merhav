@@ -49,6 +49,8 @@ export type VoiceChoice = {
   /** For Hebrew niqqud: whose usage it is, and the conversation so far (whom we address). */
   workspaceId?: string;
   context?: string;
+  /** Hebrew niqqud before speaking (default on; HEBREW_NIQQUD=off turns it off everywhere). */
+  niqqud?: boolean;
 };
 export const OPENAI_VOICES = ["alloy", "ash", "ballad", "cedar", "coral", "echo", "fable", "marin", "nova", "onyx", "sage", "shimmer", "verse"] as const;
 
@@ -64,7 +66,7 @@ const LANG: Record<string, string> = { he: "Hebrew (Israel)", it: "Italian (Ital
 export async function speak(text: string, locale: Locale, choice: VoiceChoice = {}): Promise<Buffer> {
   let input = speakable(text, locale);
   if (!input) throw new UserError("err.invalidInput");
-  if (locale === "he") {
+  if (locale === "he" && choice.niqqud !== false) {
     const { addNiqqud } = await import("./niqqud");
     input = await addNiqqud(input, { workspaceId: choice.workspaceId, context: choice.context });
   }
