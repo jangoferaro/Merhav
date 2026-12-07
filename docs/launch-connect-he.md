@@ -73,6 +73,24 @@
 
 חשוב לדעת: הרשאות היומן מאושרות אצל Google בבדיקה קצרה. הרשאות Gmail נחשבות "רגישות במיוחד": עד שהאפליקציה עוברת אימות של Google (כולל בדיקת אבטחה חיצונית, כמה שבועות), החיבור עובד רק ל-100 משתמשי בדיקה שתוסיף ידנית, ולמשתמשים יוצג מסך אזהרה. ההמלצה: להשיק עם היומן, ולהגיש את Gmail לאימות במקביל.
 
+## 4ב. פייסבוק ואינסטגרם: פרסום ישר מהסטודיו (כ-30 דקות, ואישור של Meta בין ימים לשבועות)
+
+1. ב-developers.facebook.com: **My Apps** ← **Create App** ← סוג **Business**. שם: BEESNESS.ai.
+2. מוסיפים את המוצר **Facebook Login for Business**. תחת **Valid OAuth Redirect URIs** כותבים:
+   `https://beesness.ai/api/meta/callback`
+3. ב-**App settings → Basic**: Privacy Policy URL ‏`https://beesness.ai/legal/privacy`, ו-Terms ‏`https://beesness.ai/legal/terms`. שומרים.
+4. ב-Railway (הפרויקט הישראלי): `META_APP_ID` ו-`META_APP_SECRET` (מ-App settings → Basic), ואז **Deploy**.
+5. כל עוד האפליקציה במצב Development, רק מי שמוגדר בה כמנהל, מפתח או בודק יכול להתחבר. זה מספיק כדי לבדוק עם הדף שלך ועם הנסיינית: מוסיפים אותה ב-**App roles**.
+6. כדי שכל עסק יוכל להתחבר: **App Review**, ומבקשים את ההרשאות `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`, `business_management`. Meta מבקשים אימות עסק (מסמכי החברה) וסרטון קצר שמראה איך משתמשים בהן. אני אכין את הטקסטים ואת התסריט לסרטון.
+7. בצד העסק: צריך דף פייסבוק עסקי, וחשבון אינסטגרם **עסקי או יוצר** שמקושר לדף (באפליקציית אינסטגרם: הגדרות ← סוג חשבון).
+
+## 4ג. פרופיל העסק בגוגל: פוסטים וביקורות (כ-10 דקות, ואישור של גוגל בין ימים לשבועות)
+
+1. ב-Google Cloud, באותו פרויקט: מפעילים את ה-APIs: **My Business Account Management API**, ‏**My Business Business Information API**, ו-**Google My Business API**.
+2. גוגל נותנים גישה ל-APIs האלה רק אחרי בקשה: ממלאים את הטופס "Business Profile APIs access request" (מופיע בתיעוד של Business Profile APIs), עם מספר הפרויקט ושם החברה.
+3. בעמוד ה-OAuth (Data Access) מוסיפים את ההרשאה `https://www.googleapis.com/auth/business.manage`.
+4. אחרי האישור: בהגדרות העסק, בכרטיס Google, מסמנים "גם פרופיל העסק בגוגל" ומתחברים מחדש. בעמוד "פרסום ברשתות" בוחרים את פרופיל העסק, ומשם רואים ביקורות ומפרסמים.
+
 ## 5. סליקה (אחרי שתבחר חברה)
 
 - **ישראל:** Cardcom או Grow. החיבור ייבנה אחרי פתיחת חשבון: צריך מסוף ומפתחות בדיקה.
