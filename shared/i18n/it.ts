@@ -1029,4 +1029,7 @@ export const it: Record<MessageKey, string> = {
   "auth.google": "Continua con Google",
   "auth.or": "oppure",
   "auth.googleFailed": "L'accesso con Google non è riuscito. Riprova, oppure entra con email e password.",
+  // Content studio
+  "motion.stop": "Ferma le animazioni",
+  "motion.start": "Riattiva le animazioni",
 };

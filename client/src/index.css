@@ -73,7 +73,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 @keyframes site-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
 .site-blob { animation: site-drift 18s ease-in-out infinite; }
 .site-hero-img { animation: site-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion="off"] {
   [data-reveal] { opacity: 1; transform: none; transition: none; }
   .site-blob, .site-hero-img { animation: none; }
 }
@@ -97,7 +97,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .bees-in { opacity: 0; animation: bees-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0ms); }
 .bees-underline { transform-origin: right; transform: scaleX(0); animation: bees-draw .6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: .7s; }
 .bees-toast { animation: bees-pop 2.6s ease-in-out forwards; }
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion="off"] {
   .bee-bob, .bee-busy, .bees-toast { animation: none; }
   .bee-flyer { display: none; }
   .bees-in, .bees-underline { animation: none; opacity: 1; transform: none; }
@@ -106,7 +106,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 /*
  * AIUTO.it motion (LandingIt only). Short and purposeful: the hero enters in steps, the key phrase
  * gets a Mandarino stroke, and a small illustration shows a message turning into a request.
- * Nothing moves over text; everything stops under prefers-reduced-motion.
+ * Nothing moves over text; everything stops when the visitor presses the motion toggle (html[data-motion="off"]).
  */
 @keyframes aiuto-fade-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
 @keyframes aiuto-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -148,7 +148,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
   25%, 100% { opacity: 0; transform: translate3d(-40px, 0, 0); }
 }
 .aiuto-glide-phone { opacity: 0; animation: aiuto-glide-phone 12s cubic-bezier(.3, .6, .3, 1) infinite; animation-delay: var(--d, 0ms); }
-@media (prefers-reduced-motion: reduce) {
+:root[data-motion="off"] {
   .aiuto-in, .aiuto-underline { animation: none; opacity: 1; transform: none; }
   .aiuto-blob, .aiuto-dots span { animation: none; }
   .aiuto-typing { display: none; }
@@ -166,7 +166,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 @keyframes bee-flap-b { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
 .bee-flap-a { animation: bee-flap-a .18s steps(1) infinite; }
 .bee-flap-b { animation: bee-flap-b .18s steps(1) infinite; }
-@media (prefers-reduced-motion: reduce) { .bee-flap-a { animation: none; opacity: 0; } .bee-flap-b { animation: none; opacity: 1; } }
+:root[data-motion="off"] { .bee-flap-a { animation: none; opacity: 0; } .bee-flap-b { animation: none; opacity: 1; } }
 
 /* Accessibility (WCAG 2.1 AA): hint and caption greys dark enough for 4.5:1 on white and on cream, and
    links inside running text underlined so they never rely on colour alone. */
