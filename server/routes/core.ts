@@ -321,6 +321,22 @@ core.post(
   })
 );
 
+/** Owners: delete the business and all its data. The business name must be typed to confirm. */
+core.post(
+  "/account/delete",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { confirm } = z.object({ confirm: z.string().max(200) }).parse(req.body);
+    const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
+    if (confirm.trim() !== w.name.trim()) return res.status(400).json({ error: tr(req, "account.deleteMismatch") });
+    const { deleteWorkspace } = await import("../modules/deleteAccount");
+    deleteWorkspace(ws(req), req.auth!.user!.id);
+    endSession(req, res);
+    res.json({ ok: true });
+  })
+);
+
 /** What the team remembers about the owner's preferences. */
 core.get(
   "/memories",

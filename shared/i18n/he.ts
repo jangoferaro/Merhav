@@ -1037,6 +1037,13 @@ export const he = {
   "agent.phone.try": "לדבר עם המענה הטלפוני עכשיו (בדפדפן)",
   // Content studio
   "phone.opener": "שלום, הגעת ל{business}. מדברת העוזרת הדיגיטלית, מבוססת AI. במה אפשר לעזור?",
+  // Content studio
+  "account.deleteTitle": "מחיקת העסק והחשבון",
+  "account.deleteText": "מוחק לצמיתות את העסק וכל מה שבו: סוכנים, שיחות, לקוחות, תורים, מסמכים, תמונות וההגדרות. אם אין לכם עסק נוסף במערכת, גם החשבון שלכם נמחק. אי אפשר לבטל.",
+  "account.deleteStart": "מחיקת העסק",
+  "account.deleteConfirm": "לאישור, כתבו את שם העסק: {name}",
+  "account.deleteFinal": "למחוק לצמיתות",
+  "account.deleteMismatch": "שם העסק לא תואם. כלום לא נמחק.",
 } as const;
 
 export type MessageKey = keyof typeof he;

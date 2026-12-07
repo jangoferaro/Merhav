@@ -11,6 +11,7 @@ import { GoogleCard } from "../components/GoogleCard";
 import { MemoriesCard } from "../components/MemoriesCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
 import { PrivacySection } from "../components/PrivacySection";
+import { DeleteAccountCard } from "../components/DeleteAccountCard";
 
 type ApiKey = { id: string; name: string; prefix: string; created_at: number };
 
@@ -74,6 +75,7 @@ export default function Settings() {
       <TeamSection />
 
       <PrivacySection />
+      <DeleteAccountCard />
 
       <Card className="space-y-4 p-5">
         <h2 className="flex items-center gap-2 font-semibold"><Key className="size-4" /> {t("settings.apiKeys")}</h2>

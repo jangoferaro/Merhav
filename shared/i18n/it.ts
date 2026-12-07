@@ -1036,4 +1036,11 @@ export const it: Record<MessageKey, string> = {
   "agent.phone.try": "Parla ora con la risposta telefonica (nel browser)",
   // Content studio
   "phone.opener": "Buongiorno, {business}. Sono l'assistente virtuale, un'intelligenza artificiale. Come posso aiutarla?",
+  // Content studio
+  "account.deleteTitle": "Elimina l'attività e l'account",
+  "account.deleteText": "Elimina per sempre l'attività e tutto ciò che contiene: agenti, conversazioni, clienti, appuntamenti, documenti, immagini e impostazioni. Se non hai altre attività nella piattaforma, viene eliminato anche il tuo account. Non si può annullare.",
+  "account.deleteStart": "Elimina l'attività",
+  "account.deleteConfirm": "Per confermare, scrivi il nome dell'attività: {name}",
+  "account.deleteFinal": "Elimina per sempre",
+  "account.deleteMismatch": "Il nome non corrisponde. Non è stato eliminato nulla.",
 };
