@@ -4,10 +4,10 @@ import { localeInfo, type Locale } from "./locale";
 /** Tab and home-screen icons per brand (files in client/public/brand/<key>/). */
 const ICONS: Partial<Record<string, string>> = {
   beesness: [
-    '<link rel="icon" href="/brand/beesness/favicon.ico" sizes="32x32" />',
-    '<link rel="icon" href="/brand/beesness/favicon.svg" type="image/svg+xml" />',
-    '<link rel="apple-touch-icon" href="/brand/beesness/apple-touch-icon.png" />',
-    '<link rel="manifest" href="/brand/beesness/site.webmanifest" />',
+    '<link rel="icon" href="/brand/beesness/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64" />',
+    '<link rel="icon" type="image/png" sizes="32x32" href="/brand/beesness/favicon-32.png?v=2" />',
+    '<link rel="apple-touch-icon" sizes="180x180" href="/brand/beesness/apple-touch-icon.png?v=2" />',
+    '<link rel="manifest" href="/brand/beesness/site.webmanifest?v=2" />',
     '<meta name="theme-color" content="#F7F4EE" />',
   ].join("\n    "),
   aiuto: [
