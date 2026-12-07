@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db, now } from "../db";
 import { gapi, hasGoogleScope } from "./google";
-import { generateStructured } from "../llm";
+import { writeContent } from "../writing";
 import { workspaceLocale } from "../locale";
 import { languageName } from "../../shared/locale";
 
@@ -85,10 +85,13 @@ export async function gbpReply(ws: string, reviewId: string, comment: string) {
 /** A warm, short public reply in the owner's voice; promises only what the business information supports. */
 export async function draftReviewReply(ws: string, review: { author: string; stars: number; comment: string }) {
   const w = db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string };
-  const r = await generateStructured({
+  // Same house style and editor pass as every other public text (clichés, emoji, slash forms).
+  const r = await writeContent({
     workspaceId: ws,
     feature: "gbp:reply",
     schema: z.object({ reply: z.string() }),
+    maxEmoji: 1,
+    textOf: (d) => d.reply,
     system: `You write public replies to Google reviews for a small business, in ${languageName(workspaceLocale(ws))}, in the owner's own voice: warm, short (2-4 sentences), personal, mentioning one concrete detail from the review. For a negative review: calm, no arguing, no excuses, invite them to talk privately; promise nothing that is not in the business information. Never reveal private details about the customer.`,
     prompt: `Business: ${w.name}\n${w.business_description}\n\nReview by ${review.author || "a customer"} (${review.stars}/5):\n${review.comment || "(no text)"}`,
   });
