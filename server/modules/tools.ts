@@ -156,11 +156,13 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
     );
   }
   if (has("studio")) {
+    // Each piece costs an image from the monthly allowance: no extra variants in one turn.
+    let made = 0;
     tools.push(
       tool({
         name: "create_social_content",
         description:
-          "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Use one call per piece of content.",
+          "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Create exactly the pieces you were asked for, one call per piece: never extra variants, a second format (story, reel) or a retry of a piece that was already created.",
         schema: z.object({ topic: z.string().min(3).max(1000), format: z.enum(["post", "story", "reel"]) }),
         inputSchema: {
           type: "object",
@@ -171,6 +173,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
           required: ["topic", "format"],
         },
         run: async ({ topic, format }) => {
+          if (++made > 3) return "Not created: three pieces were already made in this task. Report what was created instead of making more.";
           const studio = await import("./studio");
           const { imageGenReady } = await import("./studio/imagegen");
           const copy = await studio.writeCopy(workspaceId, topic, format);
@@ -184,7 +187,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
             }
           }
           const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline });
-          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}". Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it.`;
+          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}". Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
         },
       })
     );
