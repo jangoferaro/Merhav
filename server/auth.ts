@@ -121,15 +121,15 @@ export function resolveAuth(req: Request): AuthContext | null {
   if (!token) return null;
   const row = db()
     .prepare(
-      `SELECT u.id, u.email, u.name, s.workspace_id, s.expires_at FROM sessions s
+      `SELECT u.id, u.email, u.name, u.email_verified, s.workspace_id, s.expires_at FROM sessions s
        JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
     )
     .get(sha256(token)) as
-    | { id: string; email: string; name: string; workspace_id: string; expires_at: number }
+    | { id: string; email: string; name: string; email_verified: number; workspace_id: string; expires_at: number }
     | undefined;
   if (!row || row.expires_at < now()) return null;
   return {
-    user: { id: row.id, email: row.email, name: row.name, isAdmin: ENV.adminEmails.includes(row.email) },
+    user: { id: row.id, email: row.email, name: row.name, isAdmin: Boolean(row.email_verified) && ENV.adminEmails.includes(row.email) },
     workspaceId: row.workspace_id,
     via: "session",
   };

@@ -4,6 +4,7 @@ import { db, newId, now } from "../db";
 import { requireAuth } from "../auth";
 import {
   AgentInput,
+  emailHookKey,
   appendMessages,
   findOrCreateConversation,
   getAgent,
@@ -35,7 +36,7 @@ agents.get(
   h((req, res) => {
     const a = getAgent(ws(req), req.params.id);
     if (!a) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json(a);
+    res.json({ ...a, email_key: emailHookKey(a.id) });
   })
 );
 

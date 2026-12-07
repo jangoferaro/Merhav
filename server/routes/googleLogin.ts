@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { Router, type Request } from "express";
 import { db } from "../db";
 import { ENV } from "../env";
-import { createUserWithWorkspace, rateLimit, readCookie, startSession } from "../auth";
+import { createUserWithWorkspace, hashPassword, rateLimit, readCookie, startSession } from "../auth";
 import { DEFAULT_LOCALE } from "../../shared/locale";
 import { tr } from "../locale";
 import { h } from "./util";
@@ -57,8 +57,14 @@ googleLogin.get(
     const claims = JSON.parse(Buffer.from(t.id_token.split(".")[1], "base64url").toString()) as { aud?: string; email?: string; email_verified?: boolean; name?: string; given_name?: string; exp?: number };
     if (claims.aud !== process.env.GOOGLE_CLIENT_ID || !claims.email || !claims.email_verified || (claims.exp ?? 0) * 1000 < Date.now()) return res.redirect("/login?google=failed");
     const email = claims.email.toLowerCase();
-    const user = db().prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: string } | undefined;
+    const user = db().prepare("SELECT id, email_verified FROM users WHERE email = ?").get(email) as { id: string; email_verified: number } | undefined;
     if (user) {
+      // Someone may have registered this address with a password before its real owner arrived. Google
+      // has just proved who owns it: the unproven password and every other session stop working.
+      if (!user.email_verified) {
+        db().prepare("UPDATE users SET email_verified = 1, password_hash = ? WHERE id = ?").run(hashPassword(crypto.randomBytes(24).toString("base64url")), user.id);
+        db().prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+      }
       const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string };
       startSession(res, user.id, m.workspace_id);
       return res.redirect("/dashboard");
@@ -69,6 +75,7 @@ googleLogin.get(
     const business = locale === "it" ? `L'attività di ${claims.given_name || name}` : `העסק של ${claims.given_name || name}`;
     // A random password: they sign in with Google, and can set one later with "forgot password".
     const { userId, workspaceId } = createUserWithWorkspace(email, name, crypto.randomBytes(24).toString("base64url"), business, locale);
+    db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
     startSession(res, userId, workspaceId);
     res.redirect("/business?welcome=1");
   })

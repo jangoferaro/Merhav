@@ -30,6 +30,7 @@ import type { SiteContent, SiteIcon } from "@shared/site";
 import { api } from "../lib/api";
 import { useReveal } from "../lib/reveal";
 import { useI18n } from "../lib/i18n";
+import { safeLink } from "@shared/profile";
 import { Spinner, cn } from "../components/ui";
 
 type Site = {
@@ -146,7 +147,7 @@ export default function SitePage({ slug }: { slug: string }) {
   // On the platform the page lives at /p/<slug>; on the business's own domain, at the root.
   const base = window.location.pathname.startsWith("/p/") ? `/p/${slug}` : "";
   const dark = c.theme === "dark";
-  const book = site.bookingPath ?? site.externalBooking ?? site.contactFormPath;
+  const book = site.bookingPath ?? (safeLink(site.externalBooking) || null) ?? site.contactFormPath;
   const bookLabel = c.ctaLabel || (site.bookingPath || site.externalBooking ? t("site.book") : t("site.contact"));
   const wa = site.phone ? whatsappLink(site.phone, site.locale) : null;
   const Arrow = info.dir === "rtl" ? ArrowLeft : ArrowRight;
@@ -231,8 +232,8 @@ export default function SitePage({ slug }: { slug: string }) {
                 </a>
               )}
             </div>
-            {site.reviewLink && (
-              <a data-reveal style={{ "--d": "320ms" } as CSSProperties} href={site.reviewLink} target="_blank" rel="noopener" className="mt-8 inline-flex items-center gap-2 text-sm text-white/80 hover:text-white">
+            {safeLink(site.reviewLink) && (
+              <a data-reveal style={{ "--d": "320ms" } as CSSProperties} href={safeLink(site.reviewLink)} target="_blank" rel="noopener" className="mt-8 inline-flex items-center gap-2 text-sm text-white/80 hover:text-white">
                 <span className="flex text-amber-300">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-4 fill-current" />)}</span> {t("site.reviews")}
               </a>
             )}

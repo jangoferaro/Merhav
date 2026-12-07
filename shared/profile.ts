@@ -1,6 +1,19 @@
 import { z } from "zod";
 
 /**
+ * A link a business typed that is shown to the public: only http(s), or a link that stays on the
+ * page. Anything else ("javascript:", "data:") would run code in the visitor's browser.
+ */
+export function safeLink(url: string | null | undefined): string {
+  const u = (url ?? "").trim();
+  if (!u) return "";
+  if (/^https?:\/\//i.test(u) || (u.startsWith("/") && !u.startsWith("//")) || u.startsWith("#")) return u;
+  // "www.example.com" → https://www.example.com; any other scheme is dropped.
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)) return `https://${u}`;
+  return "";
+}
+
+/**
  * The business profile: what the owner fills in once, in their own words. Every agent and the
  * business brain receive it on every turn, so answers about prices, hours or policies always
  * follow the latest version. The free-text "about" lives in workspaces.business_description.

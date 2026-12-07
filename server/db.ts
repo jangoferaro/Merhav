@@ -275,6 +275,14 @@ function migrate(d: DB) {
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS bookings_ws_time ON bookings(workspace_id, starts_at);`);
+  // Whether the user proved the e-mail is theirs (Google sign-in or a reset link). Accounts that existed
+  // before this column are trusted as they are.
+  if (!(d.prepare("PRAGMA table_info(users)").all() as { name: string }[]).some((c) => c.name === "email_verified")) {
+    d.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
+    d.exec("UPDATE users SET email_verified = 1");
+  }
+  // Records a customer conversation created, so its agent may update those and nothing else.
+  d.exec(`CREATE TABLE IF NOT EXISTS conversation_records (conversation_id TEXT NOT NULL, record_id TEXT NOT NULL, PRIMARY KEY (conversation_id, record_id))`);
   // What agents may do alone (shared/approvals.ts).
   addColumnIfMissing(d, "workspaces", "approvals", "TEXT NOT NULL DEFAULT '{}'");
   // The business's public page (built from the profile), and an optional own domain for it.

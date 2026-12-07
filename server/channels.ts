@@ -94,7 +94,9 @@ export function twilioSignature(token: string, url: string, params: Record<strin
 }
 
 export function validTwilioRequest(url: string, params: Record<string, string>, signature: string | undefined): boolean {
-  if (!ENV.twilioToken) return true; // not configured: the secret token in the URL is the only check
+  // Without the auth token nothing can be verified, and the URL token is public (it is the widget's):
+  // refuse, or anyone could post as a customer or as the owner's own WhatsApp number.
+  if (!ENV.twilioToken) return false;
   if (!signature) return false;
   const expected = Buffer.from(twilioSignature(ENV.twilioToken, url, params));
   const given = Buffer.from(signature);

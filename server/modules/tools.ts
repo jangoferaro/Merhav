@@ -30,9 +30,22 @@ function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
   return t as unknown as ToolImpl;
 }
 
-export function buildTools(workspaceId: string, keys: string[], actor: string): ToolImpl[] {
+/**
+ * Tools a CUSTOMER conversation (website chat, WhatsApp, e-mail, phone) may use. The person on the other
+ * side is a stranger who can try to talk the agent into anything, so this is enforced here, in code:
+ * they can search the business's documents and leave their own request, never read other customers'
+ * records, send messages to third parties, approve the outbox or write content.
+ */
+const CUSTOMER_SAFE = new Set<string>(["knowledge", "write_data", "web_search", "booking"]);
+
+/** Records a customer conversation created; it may update only these. */
+function ownRecord(conversationId: string, recordId: string) {
+  return Boolean(db().prepare("SELECT 1 FROM conversation_records WHERE conversation_id = ? AND record_id = ?").get(conversationId, recordId));
+}
+
+export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }): ToolImpl[] {
   const tools: ToolImpl[] = [];
-  const has = (k: ToolKey) => keys.includes(k);
+  const has = (k: ToolKey) => keys.includes(k) && (!customer || CUSTOMER_SAFE.has(k));
 
   if (has("knowledge")) {
     tools.push(
@@ -59,7 +72,11 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
         schema: z.object({}),
         inputSchema: { type: "object", properties: {} },
         run: async () => describeApps(workspaceId),
-      }),
+      })
+    );
+  }
+  if (!customer && (has("read_data") || has("write_data"))) {
+    tools.push(
       tool({
         name: "query_records",
         description: "Read records of one entity in an app. Optional free-text filter. Returns JSON.",
@@ -104,19 +121,25 @@ export function buildTools(workspaceId: string, keys: string[], actor: string): 
           const e = findEntity(a.spec, entity);
           if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
           const rec = createRecord(workspaceId, a.id, e, data, actor);
+          if (customer?.conversationId) db().prepare("INSERT OR IGNORE INTO conversation_records (conversation_id, record_id) VALUES (?,?)").run(customer.conversationId, rec.id);
           return JSON.stringify({ created: rec.id, data: rec.data });
         },
       }),
       tool({
         name: "update_record",
-        description: "Update fields of an existing record by id. Only the given fields change.",
+        description: customer
+          ? "Update fields of a record YOU created in this conversation (by its id). Only the given fields change."
+          : "Update fields of an existing record by id. Only the given fields change.",
         schema: z.object({ record_id: z.string(), data: z.record(z.string(), z.unknown()) }),
         inputSchema: {
           type: "object",
           properties: { record_id: { type: "string" }, data: { type: "object", additionalProperties: true } },
           required: ["record_id", "data"],
         },
-        run: async ({ record_id, data }) => JSON.stringify(updateRecord(workspaceId, record_id, data, actor)),
+        run: async ({ record_id, data }) => {
+          if (customer && !(customer.conversationId && ownRecord(customer.conversationId, record_id))) throw new Error("You can only update a record created in this conversation.");
+          return JSON.stringify(updateRecord(workspaceId, record_id, data, actor));
+        },
       })
     );
   }

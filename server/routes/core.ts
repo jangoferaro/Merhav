@@ -286,14 +286,17 @@ core.post(
       .parse(req.body);
     if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
     const { speak } = await import("../modules/tts");
-    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { engine, voice, context, niqqud, stability, speed, model, tag, workspaceId: ws(req) }));
+    // The voice account is shared by every business: choosing engine, voice or model is for the
+    // platform's own voice lab (admins); everyone else hears the default voice.
+    const lab = req.auth!.user?.isAdmin ? { engine, voice, context, niqqud, stability, speed, model, tag } : {};
+    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { ...lab, workspaceId: ws(req) }));
   })
 );
 
 /** Voices to choose from (ElevenLabs library and cloned voices, when connected). */
 core.get(
   "/tts/voices",
-  requireAuth,
+  requireAdmin,
   h(async (_req, res) => {
     const { elevenlabsVoices, OPENAI_VOICES } = await import("../modules/tts");
     res.json({ openai: OPENAI_VOICES, elevenlabs: await elevenlabsVoices() });
@@ -305,7 +308,7 @@ core.get(
   "/tts/library",
   requireAuth,
   h(async (req, res) => {
-    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    if (!req.auth!.user?.isAdmin) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { elevenlabsLibrary } = await import("../modules/tts");
     res.json(await elevenlabsLibrary(String(req.query.language ?? workspaceLocale(ws(req))).slice(0, 5), req.query.gender ? String(req.query.gender).slice(0, 10) : undefined));
   })
@@ -314,7 +317,7 @@ core.post(
   "/tts/library/add",
   requireAuth,
   h(async (req, res) => {
-    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    if (!req.auth!.user?.isAdmin) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { ownerId, voiceId, name } = z.object({ ownerId: z.string().max(100), voiceId: z.string().max(100), name: z.string().max(80) }).parse(req.body);
     const { elevenlabsAdd } = await import("../modules/tts");
     res.json({ id: await elevenlabsAdd(ownerId, voiceId, name) });
@@ -393,6 +396,9 @@ core.post(
   requireAuth,
   h((req, res) => {
     if (req.auth!.via !== "session") return res.status(403).json({ error: tr(req, "err.uiOnly") });
+    // A key outlives a member's removal, so only an owner makes them.
+    const role = (db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.auth!.user!.id) as { role: string } | undefined)?.role;
+    if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { name } = z.object({ name: z.string().min(1).max(60) }).parse(req.body);
     res.json(createApiKey(ws(req), name));
   })

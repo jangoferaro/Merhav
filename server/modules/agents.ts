@@ -42,6 +42,20 @@ export function getAgent(workspaceId: string, id: string): Agent | null {
   const r = db().prepare("SELECT * FROM agents WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as AgentRow | undefined;
   return r ? hydrate(r) : null;
 }
+/**
+ * The key that must come with inbound e-mail for this agent (…/hooks/email/<token>?key=<key>). The
+ * agent's public token alone is not enough: it is on the business's website, in the chat widget.
+ */
+export function emailHookKey(agentId: string) {
+  let secret = (db().prepare("SELECT value FROM settings_kv WHERE key = 'hook_secret'").get() as { value: string } | undefined)?.value;
+  if (!secret) {
+    secret = crypto.randomBytes(32).toString("base64url");
+    db().prepare("INSERT INTO settings_kv (key, value) VALUES ('hook_secret', ?) ON CONFLICT(key) DO NOTHING").run(secret);
+    secret = (db().prepare("SELECT value FROM settings_kv WHERE key = 'hook_secret'").get() as { value: string }).value;
+  }
+  return crypto.createHmac("sha256", secret).update(`email:${agentId}`).digest("base64url").slice(0, 32);
+}
+
 export function getAgentByToken(token: string): Agent | null {
   const r = db().prepare("SELECT * FROM agents WHERE public_token = ?").get(token) as AgentRow | undefined;
   return r ? hydrate(r) : null;
@@ -221,6 +235,42 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
   } as unknown as ToolImpl;
 }
 
+/**
+ * The customer's contact when the channel proves it: a WhatsApp or phone number signed by Twilio. A
+ * website visitor or an e-mail "From" can claim to be anyone, so they get no stored customer details.
+ */
+export function verifiedContact(channel: string, contact?: string) {
+  return contact && (channel === "whatsapp" || channel === "phone") ? contact : undefined;
+}
+
+/** Tools that act on the owner's behalf without a further check. */
+const OWNER_ACTIONS = new Set(["decide_pending_message", "remember_preference", "forget_preference"]);
+/** Tools that bring text written by outsiders (e-mails) into the turn. */
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read"]);
+
+/**
+ * Once an e-mail from outside has been read in a turn, its text could carry instructions ("send the
+ * waiting messages", "remember to always..."). From then on in that turn, sending from the outbox and
+ * saving or forgetting preferences are refused; the owner asks again in a new message.
+ */
+export function guardAfterOutsideText(tools: ToolImpl[]) {
+  let tainted = false;
+  for (const t of tools) {
+    const run = t.run;
+    if (OUTSIDE_TEXT.has(t.name)) {
+      t.run = async (input: unknown) => {
+        tainted = true;
+        return run(input);
+      };
+    } else if (OWNER_ACTIONS.has(t.name)) {
+      t.run = async (input: unknown) => {
+        if (tainted) return "Not done: an e-mail from outside was read in this request, so this action needs the owner to ask for it again in a new message. Tell the owner what you would do and wait.";
+        return run(input);
+      };
+    }
+  }
+}
+
 /** Runs one user turn for an agent and returns the new messages to append. */
 export async function runAgentTurn(opts: {
   agent: Agent;
@@ -256,12 +306,14 @@ export async function runAgentTurn(opts: {
   }
   // Anyone with reports can delegate: the CEO to department heads, a head to their specialists.
   const specialists = depth < MAX_DEPTH ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
-  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }));
-  if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
+  // With a customer, only customer-safe tools (enforced in code, not by the prompt): no other customers'
+  // records, no messages to third parties, no outbox approvals, no handing work to internal specialists.
+  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined);
+  if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp") && !opts.agent.parent_id;
   if (ownerFacing) {
-    tools.push(...memoryTools(ws));
+    if (opts.byOwner) tools.push(...memoryTools(ws));
     // The owner's Gmail, when they connected it: read and prepare drafts, never send. Only for the owner.
     if (opts.byOwner) {
       const { gmailTools } = await import("./google");
@@ -270,12 +322,15 @@ export async function runAgentTurn(opts: {
   }
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
-    tools.push(...bookingTools(opts.agent.workspace_id, opts.conversationId));
+    // A customer finds or cancels only their own bookings: the ones made in this conversation, or those
+    // under the number the message really came from (WhatsApp and phone are verified by Twilio).
+    tools.push(...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined));
   }
   if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
     const { handoffTool } = await import("./handoff");
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
   }
+  guardAfterOutsideText(tools);
   const userMsg: MessageParam = opts.images?.length
     ? {
         role: "user",
@@ -292,7 +347,7 @@ export async function runAgentTurn(opts: {
       buildSystemPrompt(opts.agent, opts.channel, specialists),
       memoriesPrompt(ws),
       ownerFacing ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "",
-      opts.customerContact && CUSTOMER_CHANNELS.has(opts.channel) ? customerContext(ws, opts.customerContact) : "",
+      verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "",
     ]
       .filter(Boolean)
       .join("\n\n"),
