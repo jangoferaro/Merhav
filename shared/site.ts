@@ -35,6 +35,11 @@ export const SiteContentSchema = z.object({
   ownerRole: s(80),
   /** What customers said, in their words: entered by the owner, never written by the AI. */
   testimonials: z.array(z.object({ quote: s(600), name: s(80), detail: s(80) })).max(6).default([]),
+  /**
+   * The owner's own answers, in their words, so the page sounds like them and not like any business of
+   * the kind: how it started, what customers keep saying, what they do differently, a detail only they have.
+   */
+  brief: z.object({ story: s(1000), praise: s(600), different: s(600), detail: s(600) }).default({ story: "", praise: "", different: "", detail: "" }),
 });
 export type SiteContent = z.infer<typeof SiteContentSchema>;
 

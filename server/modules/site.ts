@@ -10,6 +10,7 @@ import { parseDuration } from "../../shared/booking";
 import { publicPrivacy } from "../privacy";
 import { z } from "zod";
 import { writeContent } from "../writing";
+import { generateStructured } from "../llm";
 import { languageName } from "../../shared/locale";
 import { SITE_ICONS, SiteContentSchema, parseSiteContent, type SiteContent } from "../../shared/site";
 import { logActivity } from "../db";
@@ -151,22 +152,42 @@ export function saveSiteContent(workspaceId: string, input: unknown) {
 }
 
 const WrittenPage = z.object({
-  headline: z.string().describe("hero headline: the main promise to the customer, 3-8 words, specific to this business, not its name"),
-  sub: z.string().describe("one or two sentences under the headline: who it is for and what they get"),
-  ctaLabel: z.string().describe("main button text, 2-3 words (e.g. book a visit)"),
+  headline: z.string().describe("hero headline, 3-8 words: a specific promise or observation that only THIS business could make, drawn from the owner's answers or facts. Never 'service + city', never the business name"),
+  sub: z.string().describe("one or two sentences under the headline, concrete: who comes here and what exactly happens / what they get, with at least one real detail (a time, a price, a place, a habit of the owner)"),
+  ctaLabel: z.string().describe("main button text, 2-3 words, specific to what the customer does here (e.g. 'לאימון ניסיון', 'לקבוע טיפול')"),
   benefits: z
     .array(z.object({ icon: z.enum(SITE_ICONS), title: z.string(), text: z.string() }))
-    .describe("3 or 4 reasons to choose this business, each a short title and one sentence; only from the information given"),
-  storyTitle: z.string().describe("title of a short 'about us' section"),
-  story: z.string().describe("2-4 sentences in the first person plural, warm and human, only from the information given"),
-  steps: z.array(z.object({ title: z.string(), text: z.string() })).describe("3 simple steps from first contact to the result (e.g. book, arrive, enjoy)"),
-  closingTitle: z.string().describe("closing call to action title"),
-  closingText: z.string().describe("one sentence that removes doubt before booking or contacting"),
+    .describe("2 to 4 reasons to choose this business, ONLY ones the information supports with a concrete fact; fewer is better than padding. Title 2-5 words, text one sentence with the fact"),
+  storyTitle: z.string().describe("title of the 'about' section: a phrase from the owner's story, not 'about us' / 'נעים להכיר'"),
+  story: z.string().describe("3-5 sentences, the owner's own voice (first person singular when one person runs it), built from their answers: how it started, how they work, a detail. Plain, warm, specific"),
+  steps: z.array(z.object({ title: z.string(), text: z.string() })).describe("3 short steps of what actually happens, 2-4 words each (e.g. 'שולחים הודעה', 'מגיעים עם בגדי ספורט', 'אימון ראשון ב-30 ₪')"),
+  closingTitle: z.string().describe("closing line, 3-8 words, an invitation in the owner's voice that refers to something specific (not 'come try us')"),
+  closingText: z.string().describe("one sentence that removes the real doubt a first-timer has here, with a fact"),
   style: z
     .enum(["editorial", "bold", "warm"])
     .describe('the page design that suits this business: "editorial" quiet and elegant (clinics, therapists, cosmetics, lawyers, accountants, coaches), "bold" energetic, huge type (fitness, martial arts, dance, trades, garages, barbers), "warm" natural and homely (B&Bs, cafés, bakeries, hair and beauty salons, food, crafts)'),
   heroPrompt: z.string().describe("in English: one wide photo for the top of the page, written like a brief to a documentary photographer: a real, candid moment in this place (not posed, not glossy, no perfect models), natural available light, real textures and small imperfections, muted true-to-life colours, shot on a 35mm camera, fitting the business and its country. No text, no logos."),
   galleryPrompts: z.array(z.string()).describe("in English: 3 briefs for different documentary-style photos (the place itself, hands doing the work up close, a quiet detail or still life), candid and unposed, natural light, real textures, muted true-to-life colours. No text, no logos."),
+});
+
+/** Phrases that make a page read like every other page (Hebrew and Italian). */
+const GENERIC = {
+  he: ["במקום אחד", "אנרגיה טובה", "לכל מי ש", "מקצועיות", "יחס אישי", "חוויה", "הכי טוב", "באווירה", "ברמה הגבוהה", "צוות מקצועי", "בואו ל", "נעים להכיר", "שירות אדיב", "תודה שבחרתם", "המקום שלך", "לא תתאכזבו", "בדיוק בשבילך", "מגוון רחב", "פתרון מושלם"],
+  it: ["a 360 gradi", "professionalità", "passione", "esperienza unica", "qualità e", "il meglio", "non te ne pentirai", "su misura per te", "ampia gamma", "soluzione perfetta", "staff qualificato", "vieni a trovarci", "chi siamo"],
+};
+
+const COPY_RULES = (locale: string) => `How this page must read:
+- Like the owner talking to a neighbour, not like marketing. Short sentences. Everyday words.
+- Every sentence carries something only this business could say: a fact, a number, a habit, a place, a name, a phrase a customer said. If a sentence would fit any competitor in the same town, delete it or replace it with a specific one.
+- Use the owner's answers below as the main source, and keep their wording where it is good.
+- When the information is thin, write LESS (fewer benefits, a shorter story), never padding.
+- Never invent facts, numbers, years, awards, reviews or quotes.
+- Never use these phrases or their spirit: ${(GENERIC[locale === "it" ? "it" : "he"]).map((x) => `"${x}"`).join(", ")}.`;
+
+const Critique = z.object({
+  generic: z
+    .array(z.object({ field: z.string(), text: z.string(), why: z.string() }))
+    .describe("every line that is generic (could fit any business of this kind in this town), vague, padded or sounds like AI marketing copy; empty if none"),
 });
 
 /**
@@ -177,15 +198,54 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
+  const brief = getSiteContent(workspaceId).brief;
+  const facts = [
+    `Business: ${w.name}`,
+    w.business_description,
+    `Services and prices: ${p.services.map((s) => `${s.name} ${s.price} ${s.duration} ${s.notes}`.trim()).join("; ")}`,
+    p.hours ? `Hours: ${p.hours}` : "",
+    `Where: ${p.address || p.serviceArea}`,
+    p.languages.length ? `Languages: ${p.languages.join(", ")}` : "",
+    p.faq.length ? `FAQ: ${p.faq.map((f) => `${f.q} ${f.a}`).join(" | ")}` : "",
+    p.neverPromise ? `Never promise: ${p.neverPromise}` : "",
+    `Tone: ${p.tone} ${p.toneNotes}`,
+    "",
+    "The owner's own answers (the best material, use their words):",
+    `How it started / who I am: ${brief.story || "(not answered)"}`,
+    `What customers keep saying: ${brief.praise || "(not answered)"}`,
+    `What I do differently: ${brief.different || "(not answered)"}`,
+    `A detail only we have: ${brief.detail || "(not answered)"}`,
+  ]
+    .join("\n");
   const page = await writeContent({
     workspaceId,
     feature: "site",
     schema: WrittenPage,
     maxEmoji: 0,
     textOf: (x) => [x.headline, x.sub, x.ctaLabel, x.storyTitle, x.story, x.closingTitle, x.closingText, ...x.benefits.flatMap((b) => [b.title, b.text]), ...x.steps.flatMap((s) => [s.title, s.text])].join("\n"),
-    system: `You are a senior conversion copywriter writing the landing page of a small local business. Write in ${languageName(locale)}, natural and native, in the business's tone. Be concrete and specific to this business. Never invent facts, numbers, awards, years of experience, reviews or testimonials that are not in the information. No clichés ("best in town", "quality and professionalism").`,
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price} ${s.notes}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nNever promise: ${p.neverPromise}\nTone: ${p.tone} ${p.toneNotes}`,
+    system: `You are a senior copywriter who writes the websites of small independent businesses so they sound like the owner, never like a template or like AI. Write in ${languageName(locale)}, natural and native.\n\n${COPY_RULES(locale)}`,
+    prompt: facts,
   });
+  // A second reader marks every generic line; the writer rewrites just those, with the facts at hand.
+  const critique = await generateStructured({
+    workspaceId,
+    feature: "site:critic",
+    schema: Critique,
+    system: `You are a demanding editor of small-business websites. Mark every line that is generic, vague, padded, or sounds like AI marketing copy: anything that could appear on the page of another business of the same kind in the same town, any cliché, any empty adjective. Be strict. Language: ${languageName(locale)}.`,
+    prompt: `${facts}\n\nThe page:\n${JSON.stringify({ headline: page.headline, sub: page.sub, ctaLabel: page.ctaLabel, benefits: page.benefits, storyTitle: page.storyTitle, story: page.story, steps: page.steps, closingTitle: page.closingTitle, closingText: page.closingText })}`,
+  });
+  if (critique.generic.length) {
+    const fixed = await writeContent({
+      workspaceId,
+      feature: "site:rewrite",
+      schema: WrittenPage,
+      maxEmoji: 0,
+      textOf: (x) => [x.headline, x.sub, x.story, x.closingTitle, x.closingText, ...x.benefits.flatMap((b) => [b.title, b.text])].join("\n"),
+      system: `You are a senior copywriter who writes the websites of small independent businesses so they sound like the owner. Write in ${languageName(locale)}.\n\n${COPY_RULES(locale)}\n\nReturn the whole page. Rewrite ONLY the lines the editor marked (make each one specific from the facts, or remove a benefit that has no fact behind it); keep everything else exactly as it is.`,
+      prompt: `${facts}\n\nDraft:\n${JSON.stringify(page)}\n\nThe editor marked:\n${critique.generic.map((g) => `- [${g.field}] "${g.text}": ${g.why}`).join("\n")}`,
+    });
+    Object.assign(page, fixed);
+  }
   const cur = getSiteContent(workspaceId);
   // A design the owner chose stays; otherwise the one that fits the business.
   const next: SiteContent = { ...cur, ...page, style: cur.style || page.style };
