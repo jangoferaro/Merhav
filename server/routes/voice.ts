@@ -11,7 +11,8 @@ import { canUsePhone } from "../plans";
 import { friendlyError } from "../llm";
 import type { Locale } from "../../shared/locale";
 import { soundsLikeEmergency } from "../../shared/emergency";
-import { h, serial } from "./util";
+import { h, isOwnerUser, serial } from "./util";
+import { requireAuth } from "../auth";
 
 /**
  * The phone receptionist (Twilio Voice). Point a Twilio number's "A call comes in" webhook to
@@ -290,5 +291,22 @@ voice.post(
       const to = (db().prepare("SELECT to_number FROM phone_calls WHERE call_sid = ?").get(call.sid) as { to_number: string } | undefined)?.to_number ?? "";
       setTimeout(() => transferToOwner(call.sid, owner, to).catch((e) => console.error("transfer:", (e as Error).message)), Math.min(12000, 2500 + text.length * 60));
     }
+  })
+);
+
+/** Owners: create (or update) the real-time phone agent now and get a link to talk to it in the browser. */
+voice.post(
+  "/api/voice/realtime/prepare",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: "owner only" });
+    const { realtimeReady, ensureVoiceAgent } = await import("../modules/realtime");
+    if (!realtimeReady()) return res.status(400).json({ error: "realtime voice not configured" });
+    const front = db().prepare("SELECT public_token FROM agents WHERE workspace_id = ? AND widget_enabled = 1 ORDER BY created_at LIMIT 1").get(req.auth!.workspaceId) as { public_token: string } | undefined;
+    const agent = front ? getAgentByToken(front.public_token) : null;
+    if (!agent) return res.status(404).json({ error: "no front-desk agent" });
+    const id = await ensureVoiceAgent(agent);
+    res.json({ agentId: id, url: `https://elevenlabs.io/app/talk-to?agent_id=${encodeURIComponent(id)}` });
   })
 );

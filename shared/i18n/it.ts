@@ -1032,4 +1032,6 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "motion.stop": "Ferma le animazioni",
   "motion.start": "Riattiva le animazioni",
+  // Content studio
+  "agent.phone.try": "Parla ora con la risposta telefonica (nel browser)",
 };

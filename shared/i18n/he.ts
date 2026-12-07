@@ -1033,6 +1033,8 @@ export const he = {
   // Content studio
   "motion.stop": "עצירת תנועה",
   "motion.start": "הפעלת תנועה",
+  // Content studio
+  "agent.phone.try": "לדבר עם המענה הטלפוני עכשיו (בדפדפן)",
 } as const;
 
 export type MessageKey = keyof typeof he;

@@ -246,6 +246,19 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
         <h2 className="font-semibold">{t("agent.phone.title")}</h2>
         <p className="text-sm text-slate-500">{t("agent.phone.text")}</p>
         <CopyBox label="Voice webhook" value={`${base}/hooks/voice/${agent.public_token}`} />
+        <Button
+          variant="secondary"
+          onClick={async () => {
+            try {
+              const r = await api<{ url: string }>("/api/voice/realtime/prepare", { body: {} });
+              window.open(r.url, "_blank", "noopener");
+            } catch (e) {
+              alert((e as Error).message);
+            }
+          }}
+        >
+          {t("agent.phone.try")}
+        </Button>
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("agent.email.title")}</h2>
