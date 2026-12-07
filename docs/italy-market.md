@@ -155,7 +155,7 @@ The phone receptionist (Twilio Voice, it-IT) and WhatsApp voice replies, before 
 - [ ] **No voice biometrics:** never use the voice to identify the caller (no voiceprint). Identification is by name and number only.
 - [ ] **Emergencies:** for gas, fire, flooding or health emergencies, the first sentence tells the caller to call 112.
 - [ ] **Caller ID:** calls and voice messages always come from the business's own number. No spoofing.
-- [ ] **Providers as sub-processors:** Twilio (US), OpenAI (transcription) and ElevenLabs (voice, Ginevra). Sign a DPA, rely on SCC or DPF, and list both in /privacy-policy (LegalIt.tsx already has a "fornitore WhatsApp" line, so add "telefonia e voce").
+- [ ] **Providers as sub-processors:** Twilio (US), OpenAI (transcription) and ElevenLabs (voice, Rossana). Sign a DPA, rely on SCC or DPF, and list both in /privacy-policy (LegalIt.tsx already has a "fornitore WhatsApp" line, so add "telefonia e voce").
 - [ ] **Retention:** transcripts follow the account's retention rules. Audio, if any, at most 30 days, or as decided with the lawyer.
 - [ ] **Test sentences for the Italian voice:** docs/eval/tts-it.json (10 sentences covering prices, times, an address, a phone number, an email, names, a percentage and the formal register).
 

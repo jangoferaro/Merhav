@@ -60,9 +60,11 @@
    - כתובת באיטליה, ולמספר מקומי כתובת באותו אזור חיוג.
    - בלי כתובת איטלקית מתאימה לא יהיה מספר ‎+39. זה קשור לנושא החברה האירופית שבשלב 0.
 2. תחת "A call comes in", בוחרים Webhook (POST) לכתובת `https://aiuto.it/hooks/voice/<הטוקן הציבורי של סוכן הקבלה>`.
-3. הקול של איטליה: Ginevra מהספרייה של ElevenLabs, שנבחר בהאזנה עיוורת. כבר מוגדר ב-Railway:
+3. הקול של איטליה: Rossana מהספרייה של ElevenLabs ("Warm Italian Conversational"), במודל eleven_v3, עם יותר חיות. כבר מוגדר ב-Railway:
    - `VOICE_ENGINE=elevenlabs`
-   - `ELEVENLABS_VOICE_ID=QITiGyM4owEZrBEf0QV8`
+   - `ELEVENLABS_VOICE_ID=MuTiG4dbrEGYEy3XP4iP`
+   - `ELEVENLABS_STABILITY=0.5`
+   - `ELEVENLABS_TAG=[cheerful]`
    - `ELEVENLABS_API_KEY`
    - בישראל: ElevenLabs עם הקול Dalit. ההבדל בין המדינות הוא רק במשתנים, לא בקוד.
    - ElevenLabs מקבל רק את הטקסט ואת השפה. הנחיית הסגנון (`ACCENT.it`) משמשת רק את המנועים של OpenAI, שנשארים כגיבוי.
