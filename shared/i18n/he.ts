@@ -1026,6 +1026,10 @@ export const he = {
   "alert.waitingOne": "לקוח אחד מחכה לתשובה מכם כבר יותר משעתיים. השיחה בעמוד \"שיחות\".",
   "alert.unansweredOne": "פנייה חדשה אחת עוד לא טופלה. מענה מהיר הוא ההבדל בין ליד ללקוח.",
   "phone.emergency": "אם יש סכנה לחיים או לרכוש, נתקו והתקשרו מיד: מד\"א 101, כיבוי אש 102, משטרה 100. אם אין סכנה מיידית, אני כאן ואשמח לעזור.",
+  // Content studio
+  "auth.google": "המשך עם Google",
+  "auth.or": "או",
+  "auth.googleFailed": "ההתחברות עם Google לא הצליחה. נסו שוב, או היכנסו עם מייל וסיסמה.",
 } as const;
 
 export type MessageKey = keyof typeof he;

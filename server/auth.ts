@@ -98,7 +98,7 @@ export function endSession(req: Request, res: Response) {
   res.clearCookie(COOKIE, { path: "/" });
 }
 
-function readCookie(req: Request, name: string): string | null {
+export function readCookie(req: Request, name: string): string | null {
   const header = req.headers.cookie;
   if (!header) return null;
   for (const part of header.split(";")) {

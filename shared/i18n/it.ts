@@ -1025,4 +1025,8 @@ export const it: Record<MessageKey, string> = {
   "alert.waitingOne": "Un cliente aspetta una tua risposta da più di due ore. La conversazione è in \"Conversazioni\".",
   "alert.unansweredOne": "Una nuova richiesta non è ancora stata gestita. Rispondere presto spesso trasforma un contatto in un cliente.",
   "phone.emergency": "Se c'è un pericolo per persone o cose, chiuda la chiamata e chiami subito il 112. Se non c'è un pericolo immediato, sono qui per aiutarla.",
+  // Content studio
+  "auth.google": "Continua con Google",
+  "auth.or": "oppure",
+  "auth.googleFailed": "L'accesso con Google non è riuscito. Riprova, oppure entra con email e password.",
 };
