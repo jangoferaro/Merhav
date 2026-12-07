@@ -1,6 +1,6 @@
 import { db, now } from "./db";
 import { UserError } from "./errors";
-import { effectivePlan, PLANS, isUnlimited, type PlanKey, type PlanLimits } from "../shared/plans";
+import { effectivePlan, FREE_KINDS, PLANS, TEAM_TASK_KINDS, isUnlimited, type PlanKey, type PlanLimits } from "../shared/plans";
 
 export function workspacePlan(workspaceId: string): { plan: PlanKey; trial: boolean; trialEndsAt: number | null; limits: PlanLimits } {
   const w = db().prepare("SELECT plan, trial_ends_at FROM workspaces WHERE id = ?").get(workspaceId) as { plan: string; trial_ends_at: number | null } | undefined;
@@ -13,13 +13,37 @@ const monthStart = (at = now()) => {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
 };
 
+const notIn = (kinds: readonly string[]) => `kind NOT IN (${kinds.map(() => "?").join(",")})`;
+const isIn = (kinds: readonly string[]) => `kind IN (${kinds.map(() => "?").join(",")})`;
+
 export function aiRepliesThisMonth(workspaceId: string) {
-  return (db().prepare("SELECT count(*) AS n FROM ai_replies WHERE workspace_id = ? AND created_at >= ?").get(workspaceId, monthStart()) as { n: number }).n;
+  const skip = [...TEAM_TASK_KINDS, ...FREE_KINDS];
+  return (db().prepare(`SELECT count(*) AS n FROM ai_replies WHERE workspace_id = ? AND created_at >= ? AND ${notIn(skip)}`).get(workspaceId, monthStart(), ...skip) as { n: number }).n;
+}
+
+export function teamTasksThisMonth(workspaceId: string) {
+  return (db().prepare(`SELECT count(*) AS n FROM ai_replies WHERE workspace_id = ? AND created_at >= ? AND ${isIn(TEAM_TASK_KINDS)}`).get(workspaceId, monthStart(), ...TEAM_TASK_KINDS) as { n: number }).n;
 }
 
 /** True when the workspace may get another AI reply this month. */
 export function canUseAi(workspaceId: string) {
   return aiRepliesThisMonth(workspaceId) < workspacePlan(workspaceId).limits.aiReplies;
+}
+
+/** True when the owner may give the team another request this month. */
+export function canUseTeam(workspaceId: string) {
+  return teamTasksThisMonth(workspaceId) < workspacePlan(workspaceId).limits.teamTasks;
+}
+
+/** Phone receptionist minutes this month, from the calls' first and last moments. */
+export function phoneMinutesThisMonth(workspaceId: string) {
+  return (
+    db().prepare("SELECT coalesce(sum((last_at - started_at + 59999) / 60000), 0) AS n FROM phone_calls WHERE workspace_id = ? AND started_at >= ?").get(workspaceId, monthStart()) as { n: number }
+  ).n;
+}
+
+export function canUsePhone(workspaceId: string) {
+  return phoneMinutesThisMonth(workspaceId) < workspacePlan(workspaceId).limits.phoneMinutes;
 }
 
 /** Throws a clear error for the owner when the monthly AI allowance is used up. */
@@ -47,7 +71,15 @@ export function assertMedia(workspaceId: string) {
 
 export function usageCounts(workspaceId: string) {
   const c = (sql: string) => (db().prepare(sql).get(workspaceId) as { n: number }).n;
-  return { aiReplies: aiRepliesThisMonth(workspaceId), agents: c(COUNTS.agents), apps: c(COUNTS.apps), docs: c(COUNTS.docs), media: mediaThisMonth(workspaceId) };
+  return {
+    aiReplies: aiRepliesThisMonth(workspaceId),
+    teamTasks: teamTasksThisMonth(workspaceId),
+    phoneMinutes: phoneMinutesThisMonth(workspaceId),
+    agents: c(COUNTS.agents),
+    apps: c(COUNTS.apps),
+    docs: c(COUNTS.docs),
+    media: mediaThisMonth(workspaceId),
+  };
 }
 
 /** Before creating one more agent, app or document: is there room in the plan? */

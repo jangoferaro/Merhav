@@ -6,7 +6,7 @@ import { appendMessages, findOrCreateConversation, getAgentByToken, loadHistory,
 import { conversationMode } from "../modules/handoff";
 import { ownerPhones } from "../modules/ownerline";
 import { workspaceLocale, wsText } from "../locale";
-import { workspacePlan } from "../plans";
+import { canUsePhone } from "../plans";
 import { friendlyError } from "../llm";
 import type { Locale } from "../../shared/locale";
 import { h, serial } from "./util";
@@ -60,6 +60,13 @@ function checked(req: Request) {
   if (!agent) return null;
   const url = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
   if (!validTwilioRequest(url, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return null;
+  // Minutes for the plan: from the call's first webhook to its latest one.
+  const call = String(req.body.CallSid ?? "");
+  if (call) {
+    db()
+      .prepare("INSERT INTO phone_calls (call_sid, workspace_id, started_at, last_at) VALUES (?,?,?,?) ON CONFLICT(call_sid) DO UPDATE SET last_at = excluded.last_at")
+      .run(call, agent.workspace_id, Date.now(), Date.now());
+  }
   return agent;
 }
 
@@ -75,7 +82,7 @@ voice.post(
     const ws = agent.workspace_id;
     const base = origin(req);
     const path = `/hooks/voice/${req.params.token}`;
-    if (!workspacePlan(ws).limits.whatsapp) {
+    if (!canUsePhone(ws)) {
       return res.type("text/xml").send(twiml(`${await speech(ws, wsText(ws, "phone.unavailable"), base)}<Hangup/>`));
     }
     const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string };

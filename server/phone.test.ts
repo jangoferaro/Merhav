@@ -53,8 +53,11 @@ describe("phone receptionist", () => {
     expect(conv).toEqual({ channel: "phone", external_id: "CA9" });
   });
 
-  it("is part of the plans with WhatsApp", async () => {
+  it("only in plans with phone minutes, and stops when they run out", async () => {
     expect(await post(`/hooks/voice/${freeToken}`, { CallSid: "CA2" })).toContain("<Hangup/>");
+    db().prepare("INSERT INTO phone_calls (call_sid, workspace_id, started_at, last_at) VALUES ('old','p',?,?)").run(Date.now() - 3600e3, Date.now());
+    expect(await post(`/hooks/voice/${token}`, { CallSid: "CA4" })).toContain("<Hangup/>");
+    db().prepare("DELETE FROM phone_calls WHERE call_sid = 'old'").run();
   });
 
   it("rejects calls not signed by Twilio when the token is set", async () => {

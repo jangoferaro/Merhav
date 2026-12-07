@@ -11,7 +11,7 @@ type Data = {
   trial: boolean;
   trialEndsAt: number | null;
   limits: PlanLimits;
-  usage: { aiReplies: number; agents: number; apps: number; docs: number; media: number };
+  usage: { aiReplies: number; teamTasks: number; phoneMinutes: number; agents: number; apps: number; docs: number; media: number };
   plans: { key: PlanKey; price: string; limits: PlanLimits }[];
   onlinePayment: boolean;
 };
@@ -69,6 +69,8 @@ export default function Plan() {
         <h3 className="text-sm font-medium text-slate-500">{t("plan.usage")}</h3>
         <div className="grid gap-4 md:grid-cols-2">
           {bar("plan.aiReplies", d.usage.aiReplies, d.limits.aiReplies)}
+          {bar("plan.teamTasks", d.usage.teamTasks, d.limits.teamTasks)}
+          {d.limits.phoneMinutes > 0 && bar("plan.phoneMinutes", d.usage.phoneMinutes, d.limits.phoneMinutes)}
           {bar("plan.agents", d.usage.agents, d.limits.agents)}
           {bar("plan.apps", d.usage.apps, d.limits.apps)}
           {bar("plan.docs", d.usage.docs, d.limits.docs)}
@@ -86,6 +88,9 @@ export default function Plan() {
               <div className="mt-1"><span className="text-3xl font-extrabold">{p.price}</span> <span className="text-xs text-slate-500">{t("plan.perMonth")}</span></div>
               <ul className="mt-4 flex-1 space-y-1.5 text-sm">
                 <li>{limit(p.limits.aiReplies)} {t("plan.aiReplies")}</li>
+                <li>{limit(p.limits.teamTasks)} {t("plan.teamTasks")}</li>
+                <li className={cn(!p.limits.phoneMinutes && "text-slate-400")}>{p.limits.phoneMinutes ? `${limit(p.limits.phoneMinutes)} ${t("plan.phoneMinutes")}` : t("plan.noPhone")}</li>
+                <li>{limit(p.limits.media)} {t("plan.media")}</li>
                 <li>{limit(p.limits.agents)} {t("plan.agents")}</li>
                 <li>{limit(p.limits.apps)} {t("plan.apps")}</li>
                 <li>{limit(p.limits.docs)} {t("plan.docs")}</li>

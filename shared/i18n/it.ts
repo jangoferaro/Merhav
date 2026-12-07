@@ -70,7 +70,7 @@ export const it: Record<MessageKey, string> = {
   "plan.name.starter": "Starter",
   "plan.name.pro": "Pro",
   "plan.name.business": "Business",
-  "plan.aiNote": "Risposta IA = una risposta di un assistente a un cliente o a te, una risposta del cervello aziendale, o una creazione con l'IA. Se le risposte del mese finiscono, le richieste dei clienti non si perdono: passano a te nella pagina \"Conversazioni\".",
+  "plan.aiNote": "Risposta = una risposta di un agente a un cliente (sito, WhatsApp, email, telefono), una risposta del cervello aziendale o una costruzione con l'IA. Richiesta al team = una tua richiesta al Direttore o a un agente, dall'ufficio, da WhatsApp o da una routine, compreso tutto il lavoro che il team si divide. Quando le risposte del mese finiscono, le richieste dei clienti non vanno perse: passano a te nella pagina \"Conversazioni\".",
   "site.notFound": "Pagina non trovata",
   "site.book": "Prenota",
   "site.chat": "Scrivici",
@@ -1016,4 +1016,9 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "agent.phone.title": "Risposta telefonica",
   "agent.phone.text": "L'agente risponde alle telefonate a voce: capisce il parlato, risponde alle domande, prende appuntamenti e ti passa la chiamata quando serve (al numero impostato nelle impostazioni). Nelle impostazioni del numero Twilio, in \"A call comes in\", incolla questo indirizzo.",
+  // Content studio
+  "plan.teamTasks": "richieste al team al mese",
+  "plan.phoneMinutes": "minuti di risposta telefonica",
+  "plan.noPhone": "senza risposta telefonica",
+  "err.planTeamLimit": "Hai esaurito le richieste al team del mese incluse nel tuo piano. Il team continua a rispondere ai clienti come sempre. Puoi passare a un piano superiore nella pagina \"Piano\".",
 };
