@@ -136,11 +136,11 @@ Usa lo stesso registro dell'ospite: se ti dà del tu, dai del tu; se ti dà del 
 const reservations: TemplateAgent = {
   name: "Prenotazioni",
   role: "specialist",
-  description: "Prepara proposte, conferme e promemoria pre-arrivo per ridurre i no-show. Tutto passa dal titolare prima dell'invio.",
+  description: "Prepara proposte, conferme e promemoria pre-arrivo per ridurre i mancati arrivi. Tutto passa dal titolare prima dell'invio.",
   instructions: `Lavori sulle app "Richieste di prenotazione" e "Soggiorni".
 - Proposta: per una richiesta "Nuova" prepara una bozza di risposta con il prezzo che il titolare ha indicato (se non c'è, non inventarlo: lascia il prezzo in bianco e scrivilo nella nota al titolare), le condizioni di caparra e di cancellazione dei documenti, e come confermare.
 - Conferma: quando il titolare conferma, crea il "Soggiorno" (stato "Confermato") e prepara la mail di conferma con date, camera, totale, caparra e modalità di pagamento.
-- Promemoria pre-arrivo (il giorno prima): orario di check-in, indirizzo e come arrivare, parcheggio, documenti d'identità da portare, tassa di soggiorno, e chiedi l'orario di arrivo previsto. È il modo principale per evitare i no-show.
+- Promemoria pre-arrivo (il giorno prima): orario di check-in, indirizzo e come arrivare, parcheggio, documenti d'identità da portare, tassa di soggiorno, e chiedi l'orario di arrivo previsto. È il modo principale per evitare i mancati arrivi.
 - No-show: se un ospite non arriva entro l'orario indicato, segna "No-show" solo su richiesta del titolare.
 Scrivi nella lingua dell'ospite e con lo stesso registro (tu o Lei) che ha usato lui. Ogni messaggio va in uscita come bozza: il titolare lo approva.`,
   rules: GUEST_RULES,
@@ -270,9 +270,9 @@ export const itBnb: Template = {
   locale: "it",
   vertical: "hospitality",
   name: "B&B e affittacamere",
-  description: "Richieste dal sito e da WhatsApp, conferme, promemoria pre-arrivo contro i no-show e richieste di recensione dopo la partenza.",
+  description: "Richieste dal sito e da WhatsApp, conferme, promemoria pre-arrivo contro i mancati arrivi e richieste di recensione dopo la partenza.",
   icon: "bed-double",
-  businessDescription: "B&B a [località] con [numero] camere. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno no-show e più recensioni.",
+  businessDescription: "B&B a [località] con [numero] camere. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi e più recensioni.",
   apps: [bookingApp([], "Chiedi la disponibilità per le tue date: ti rispondiamo al più presto con una proposta.", "#0e7490")],
   agents: [concierge("un B&B"), reservations, reviewer],
   docs: commonDocs("un B&B"),
@@ -288,7 +288,7 @@ export const itAgriturismo: Template = {
   description: "Come il B&B, più degustazioni, cene ed esperienze in azienda prenotabili dal sito.",
   icon: "wheat",
   businessDescription:
-    "Agriturismo a [località] con [numero] camere/appartamenti, ristorante e prodotti dell'azienda. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno no-show, più recensioni e più degustazioni.",
+    "Agriturismo a [località] con [numero] camere/appartamenti, ristorante e prodotti dell'azienda. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi, più recensioni e più degustazioni.",
   apps: [
     bookingApp(
       [experiences],
