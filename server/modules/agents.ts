@@ -9,7 +9,7 @@ import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
 import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from "./memory";
 import { parseProfile, profilePrompt } from "../../shared/profile";
-import { canUseAi, countAiReply, assertRoom } from "../plans";
+import { canUseAi, canUseTeam, countAiReply, assertRoom } from "../plans";
 import { UserError } from "../errors";
 import { wsText } from "../locale";
 
@@ -234,7 +234,10 @@ export async function runAgentTurn(opts: {
 }) {
   const depth = opts.depth ?? 0;
   const ws = opts.agent.workspace_id;
-  if (depth === 0 && !canUseAi(ws)) {
+  const customer = CUSTOMER_CHANNELS.has(opts.channel);
+  // A request to the team counts against the team allowance, not against customer replies.
+  if (depth === 0 && !customer && !canUseTeam(ws)) throw new UserError("err.planTeamLimit", undefined, 402);
+  if (depth === 0 && customer && !canUseAi(ws)) {
     // The monthly AI allowance is used up. Customers are never left without an answer:
     // the conversation goes to the team, and the customer gets a short holding reply.
     if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {

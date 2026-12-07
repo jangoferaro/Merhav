@@ -17,6 +17,10 @@ export type PlanLimits = {
   docs: number;
   /** Images and videos made in the content studio, per calendar month. */
   media: number;
+  /** Requests the owner gives the team per calendar month (dashboard, WhatsApp line, routines). The team's internal hand-offs are free. */
+  teamTasks: number;
+  /** Minutes of the phone receptionist per calendar month. */
+  phoneMinutes: number;
   whatsapp: boolean;
   email: boolean;
   customDomain: boolean;
@@ -26,16 +30,21 @@ export type PlanLimits = {
 const UNLIMITED = 1_000_000;
 
 export const PLANS: Record<PlanKey, PlanLimits> = {
-  free: { aiReplies: 50, agents: 2, apps: 1, docs: 10, media: 10, whatsapp: false, email: false, customDomain: false, removeBranding: false },
-  starter: { aiReplies: 500, agents: 8, apps: 3, docs: 50, media: 60, whatsapp: false, email: true, customDomain: false, removeBranding: false },
-  pro: { aiReplies: 2000, agents: 40, apps: 10, docs: 300, media: 200, whatsapp: true, email: true, customDomain: true, removeBranding: false },
-  business: { aiReplies: 6000, agents: UNLIMITED, apps: UNLIMITED, docs: 2000, media: 600, whatsapp: true, email: true, customDomain: true, removeBranding: true },
+  free: { aiReplies: 50, agents: 2, apps: 1, docs: 10, media: 10, teamTasks: 5, phoneMinutes: 0, whatsapp: false, email: false, customDomain: false, removeBranding: false },
+  starter: { aiReplies: 600, agents: 8, apps: 3, docs: 50, media: 60, teamTasks: 30, phoneMinutes: 0, whatsapp: true, email: true, customDomain: false, removeBranding: false },
+  pro: { aiReplies: 2000, agents: 40, apps: 10, docs: 300, media: 150, teamTasks: 100, phoneMinutes: 60, whatsapp: true, email: true, customDomain: true, removeBranding: false },
+  business: { aiReplies: 4000, agents: UNLIMITED, apps: UNLIMITED, docs: 2000, media: 400, teamTasks: 200, phoneMinutes: 200, whatsapp: true, email: true, customDomain: true, removeBranding: true },
 };
+
+/** A request to the team, as opposed to a reply to a customer (see teamTasks). */
+export const TEAM_TASK_KINDS = ["agent:web", "agent:owner_whatsapp", "agent:routine"] as const;
+/** The team's internal hand-offs: recorded for cost reports, counted in no allowance. */
+export const FREE_KINDS = ["agent:team"] as const;
 
 /** Monthly price per market, before VAT. */
 export const PRICES: Record<Locale, Record<PlanKey, string>> = {
-  he: { free: "₪0", starter: "₪99", pro: "₪249", business: "₪499" },
-  it: { free: "€0", starter: "€29", pro: "€79", business: "€149" },
+  he: { free: "₪0", starter: "₪149", pro: "₪349", business: "₪799" },
+  it: { free: "€0", starter: "€39", pro: "€89", business: "€199" },
 };
 
 export const isPlanKey = (v: unknown): v is PlanKey => typeof v === "string" && (PLAN_KEYS as readonly string[]).includes(v);

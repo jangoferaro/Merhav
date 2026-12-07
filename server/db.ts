@@ -315,6 +315,8 @@ function migrate(d: DB) {
   CREATE TABLE IF NOT EXISTS google_busy (workspace_id TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS google_busy_ws ON google_busy(workspace_id, start);`);
   addColumnIfMissing(d, "bookings", "google_event_id", "TEXT");
+  d.exec(`CREATE TABLE IF NOT EXISTS phone_calls (call_sid TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, started_at INTEGER NOT NULL, last_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS phone_calls_ws ON phone_calls(workspace_id, started_at);`);
   d.exec(`CREATE TABLE IF NOT EXISTS voice_clips (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   d.exec(`CREATE TABLE IF NOT EXISTS alerts (
     workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,

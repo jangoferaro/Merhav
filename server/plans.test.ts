@@ -5,7 +5,7 @@ import type { Server } from "node:http";
 import { openDb, setDb, db } from "./db";
 import { ENV } from "./env";
 import { effectivePlan } from "../shared/plans";
-import { canUseAi, countAiReply, workspacePlan } from "./plans";
+import { canUseAi, canUseTeam, countAiReply, usageCounts, workspacePlan } from "./plans";
 import { findOrCreateConversation, runAgentTurn, saveAgent } from "./modules/agents";
 import { setBillingFetch, validStripeSignature } from "./routes/billing";
 import { createApp } from "./index";
@@ -29,8 +29,13 @@ describe("plans", () => {
     const r = await runAgentTurn({ agent, channel: "widget", history: [], userText: "אפשר לקבוע תור?", conversationId: conv });
     expect(r.text).toContain("נציג");
     expect((db().prepare("SELECT mode FROM conversations WHERE id = ?").get(conv) as { mode: string }).mode).toBe("human");
-    // In the dashboard the owner gets a clear error instead.
-    await expect(runAgentTurn({ agent, channel: "web", history: [], userText: "היי" })).rejects.toMatchObject({ key: "err.planAiLimit" });
+    // Requests to the team have their own allowance: customer replies running out doesn't block them…
+    expect(canUseTeam("f")).toBe(true);
+    // …and when the team allowance runs out, the owner gets a clear error.
+    for (let i = 0; i < 5; i++) countAiReply("f", "agent:web");
+    countAiReply("f", "agent:team"); // internal hand-offs are free
+    expect(usageCounts("f")).toMatchObject({ aiReplies: 50, teamTasks: 5 });
+    await expect(runAgentTurn({ agent, channel: "web", history: [], userText: "היי" })).rejects.toMatchObject({ key: "err.planTeamLimit" });
   });
 });
 
@@ -59,7 +64,7 @@ describe("limits and billing over HTTP", () => {
     await call("/api/auth/register", { body: { name: "א", email: "a@t.com", password: "password1", workspaceName: "עסק", locale: "he" } });
     const plan = (await call("/api/plan")).json;
     expect(plan).toMatchObject({ plan: "pro", trial: true, onlinePayment: false });
-    expect(plan.plans.map((p: { key: string; price: string }) => `${p.key}:${p.price}`)).toEqual(["free:₪0", "starter:₪99", "pro:₪249", "business:₪499"]);
+    expect(plan.plans.map((p: { key: string; price: string }) => `${p.key}:${p.price}`)).toEqual(["free:₪0", "starter:₪149", "pro:₪349", "business:₪799"]);
 
     const w = (await call("/api/me")).json.workspace.id;
     db().prepare("UPDATE workspaces SET trial_ends_at = 0 WHERE id = ?").run(w); // trial over → free
