@@ -168,3 +168,41 @@ export function clipPath(id: string) {
   const p = path.join(dir(), `${id}.mp3`);
   return fs.existsSync(p) ? p : null;
 }
+
+/** The ElevenLabs public voice library, filtered by language and gender (to find native voices). */
+export async function elevenlabsLibrary(language: string, gender?: string) {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return [];
+  const q = new URLSearchParams({ language, page_size: "40", sort: "usage_character_count_1y" });
+  if (gender) q.set("gender", gender);
+  const r = await fetch(`https://api.elevenlabs.io/v1/shared-voices?${q}`, { headers: { "xi-api-key": key } });
+  const j = (await r.json().catch(() => ({}))) as {
+    voices?: { public_owner_id: string; voice_id: string; name: string; accent?: string; gender?: string; age?: string; use_case?: string; descriptive?: string; preview_url?: string; language?: string; category?: string }[];
+  };
+  return (j.voices ?? []).map((v) => ({
+    ownerId: v.public_owner_id,
+    id: v.voice_id,
+    name: v.name,
+    accent: v.accent ?? "",
+    gender: v.gender ?? "",
+    age: v.age ?? "",
+    useCase: v.use_case ?? "",
+    descriptive: v.descriptive ?? "",
+    category: v.category ?? "",
+    preview: v.preview_url ?? "",
+  }));
+}
+
+/** Adds a library voice to the account so it can be used for speech. Returns its id in the account. */
+export async function elevenlabsAdd(ownerId: string, voiceId: string, name: string) {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) throw new UserError("err.transcribeNotConfigured");
+  const r = await fetch(`https://api.elevenlabs.io/v1/voices/add/${encodeURIComponent(ownerId)}/${encodeURIComponent(voiceId)}`, {
+    method: "POST",
+    headers: { "xi-api-key": key, "content-type": "application/json" },
+    body: JSON.stringify({ new_name: name.slice(0, 60) }),
+  });
+  const j = (await r.json().catch(() => ({}))) as { voice_id?: string; detail?: unknown };
+  if (!r.ok || !j.voice_id) throw new UserError("err.transcribeFailed", { reason: `ElevenLabs add ${r.status} ${JSON.stringify(j.detail ?? "").slice(0, 120)}` }, 502);
+  return j.voice_id;
+}

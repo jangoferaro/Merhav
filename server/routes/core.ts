@@ -16,7 +16,7 @@ import {
   startSession,
   verifyPassword,
 } from "../auth";
-import { h, ws } from "./util";
+import { h, isOwnerUser, ws } from "./util";
 import { channelsStatus, sendOutboxItem } from "../channels";
 import { getApprovals, saveApprovals } from "../approvals";
 import { siteForHost } from "../modules/site";
@@ -292,6 +292,27 @@ core.get(
   h(async (_req, res) => {
     const { elevenlabsVoices, OPENAI_VOICES } = await import("../modules/tts");
     res.json({ openai: OPENAI_VOICES, elevenlabs: await elevenlabsVoices() });
+  })
+);
+
+/** The ElevenLabs public library (owners only): find native voices and add one to the account. */
+core.get(
+  "/tts/library",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { elevenlabsLibrary } = await import("../modules/tts");
+    res.json(await elevenlabsLibrary(String(req.query.language ?? workspaceLocale(ws(req))).slice(0, 5), req.query.gender ? String(req.query.gender).slice(0, 10) : undefined));
+  })
+);
+core.post(
+  "/tts/library/add",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { ownerId, voiceId, name } = z.object({ ownerId: z.string().max(100), voiceId: z.string().max(100), name: z.string().max(80) }).parse(req.body);
+    const { elevenlabsAdd } = await import("../modules/tts");
+    res.json({ id: await elevenlabsAdd(ownerId, voiceId, name) });
   })
 );
 
