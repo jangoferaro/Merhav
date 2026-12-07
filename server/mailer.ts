@@ -25,6 +25,8 @@ export async function sendMail(mail: Mail): Promise<boolean> {
       to: [mail.to],
       subject: mail.subject,
       text: mail.text,
+      // A plain HTML twin of the text: mail providers trust a message with both more than text alone.
+      html: htmlOf(mail.text),
       ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
     }),
   });
@@ -33,6 +35,17 @@ export async function sendMail(mail: Mail): Promise<boolean> {
     return false;
   }
   return true;
+}
+
+/** The text as simple HTML: paragraphs, line breaks and clickable links, right-to-left for Hebrew. */
+export function htmlOf(text: string) {
+  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const rtl = /[\u0590-\u05FF]/.test(text);
+  const body = text
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:#1d4d3c">${u}</a>`).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+  return `<!doctype html><html dir="${rtl ? "rtl" : "ltr"}"><body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1c1a17;text-align:${rtl ? "right" : "left"}">${body}</body></html>`;
 }
 
 /** Base URL for links in e-mails: PUBLIC_URL, else the request's own origin. */
