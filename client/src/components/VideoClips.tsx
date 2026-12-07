@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Clapperboard, Film, Trash2, Upload } from "lucide-react";
+import { Camera, Clapperboard, Film, Trash2, Upload } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, cn } from "./ui";
@@ -89,9 +89,12 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
           <h2 className="flex items-center gap-2 font-semibold"><Clapperboard className="size-4 text-brand-600" /> {t("video.title")}</h2>
           <p className="mt-1 text-sm text-slate-600">{t("video.subtitle")}</p>
         </div>
-        <Button onClick={() => input.current?.click()} disabled={pct !== null}>
+        <div className="flex flex-wrap gap-2">
+        <a href="/studio/record" className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white"><Camera className="size-4" /> {t("rec.open")}</a>
+        <Button variant="secondary" onClick={() => input.current?.click()} disabled={pct !== null}>
           <Upload className="size-4" /> {pct !== null ? t("video.uploading", { pct }) : t("video.upload")}
         </Button>
+        </div>
         <input ref={input} type="file" accept="video/*" className="hidden" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
 
@@ -123,7 +126,8 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
               {v.highlights.length === 0 && <p className="text-sm text-slate-500">{t("video.none")}</p>}
               <div className="grid gap-2 sm:grid-cols-2">
                 {[...v.highlights, null].map((h, i) => {
-                  const clip = v.clips.find((c) => (h ? c.title === h.title : !c.title));
+                  // The "whole video" card also shows a take turned into a Reel by itself (titled from its script).
+                  const clip = v.clips.find((c) => (h ? c.title === h.title : !v.highlights.some((x) => x.title === c.title)));
                   return (
                     <div key={i} className={cn("flex flex-col justify-between gap-2 rounded-lg p-3", h ? "bg-brand-50" : "bg-slate-50")}>
                       <div>

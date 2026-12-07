@@ -21,6 +21,7 @@ import BookingPage from "./pages/BookingPage";
 import SitePage from "./pages/SitePage";
 import Plan from "./pages/Plan";
 import Studio from "./pages/Studio";
+import Record from "./pages/Record";
 import Launch from "./pages/Launch";
 import SocialPage from "./pages/Social";
 import Office from "./pages/Office";
@@ -87,6 +88,7 @@ function Routes() {
       <Route path="/inbox/:id">{(p) => <Private><Inbox id={p.id} /></Private>}</Route>
       <Route path="/settings"><Private><Settings /></Private></Route>
       <Route path="/plan"><Private><Plan /></Private></Route>
+      <Route path="/studio/record"><Private><Record /></Private></Route>
       <Route path="/studio"><Private><Studio /></Private></Route>
       <Route path="/launch"><Private><Launch /></Private></Route>
       <Route path="/social"><Private><SocialPage /></Private></Route>

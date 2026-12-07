@@ -114,7 +114,9 @@ studio.post(
     if (!/^video\//.test(String(req.headers["content-type"] ?? ""))) return res.status(400).json({ error: tr(req, "video.unreadable") });
     if (Number(req.headers["content-length"] ?? 0) > c.MAX_BYTES) return res.status(413).json({ error: tr(req, "video.tooBig") });
     const name = decodeURIComponent(String(req.headers["x-file-name"] ?? "video")).slice(0, 120);
-    res.json(await c.saveVideo(ws(req), name, req));
+    // A take from the teleprompter becomes a Reel by itself, titled from the script.
+    const auto = req.headers["x-auto-clip"] !== undefined ? decodeURIComponent(String(req.headers["x-auto-clip"])).slice(0, 80) : undefined;
+    res.json(await c.saveVideo(ws(req), name, req, { autoClip: auto }));
   })
 );
 
@@ -143,5 +145,14 @@ studio.delete(
     const c = await import("../modules/studio/clips");
     c.deleteVideo(ws(req), req.params.id);
     res.json({ ok: true });
+  })
+);
+
+studio.post(
+  "/studio/scripts",
+  h(async (req, res) => {
+    const { topic, seconds } = z.object({ topic: z.string().min(2).max(500), seconds: z.union([z.literal(30), z.literal(45), z.literal(60)]).default(45) }).parse(req.body);
+    const c = await import("../modules/studio/clips");
+    res.json(await c.writeScript(ws(req), topic, seconds));
   })
 );
