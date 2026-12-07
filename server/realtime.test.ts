@@ -81,7 +81,7 @@ describe("real-time phone (ElevenLabs)", () => {
       const r = await ask("יש ריח של גז בבית");
       expect(r.headers.get("content-type")).toContain("text/event-stream");
       const body = await r.text();
-      expect(body).toContain("101");
+      expect(body).toContain("מאה ואחת"); // 101, said as a word
       expect(body).toContain('"finish_reason":"stop"');
       expect(body.trim().endsWith("data: [DONE]")).toBe(true);
     });

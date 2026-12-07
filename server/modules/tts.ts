@@ -11,6 +11,7 @@ import { db, now } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
 import type { Locale } from "../../shared/locale";
+import { speakHebrewNumbers } from "../../shared/heNumbers";
 
 export const ttsReady = () => Boolean(process.env.OPENAI_API_KEY);
 
@@ -31,7 +32,8 @@ function sayAddresses(text: string, locale: string) {
 }
 
 export function speakable(text: string, locale = "he") {
-  return sayAddresses(text, locale)
+  const said = sayAddresses(text, locale);
+  return (locale === "he" ? speakHebrewNumbers(said) : said)
     .replace(/```[\s\S]*?```/g, "")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[*_#>`|]/g, "")

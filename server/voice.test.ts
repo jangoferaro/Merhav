@@ -14,7 +14,7 @@ db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('v',
 
 describe("voice answers", () => {
   it("reads only words: no markdown, links or emoji", () => {
-    expect(speakable("**שלום** 😊\n- תור ב-10:00\n[לקביעה](https://x.co/b)")).toBe("שלום \nתור ב-10:00\nלקביעה");
+    expect(speakable("**שלום** 😊\n- תור ב-10:00\n[לקביעה](https://x.co/b)")).toBe("שלום \nתור בעשר בבוקר\nלקביעה");
   });
   it("says emails and web addresses the way people do", () => {
     expect(speakable("Scrivici a info@studiorossi.it o visita aiuto.it", "it")).toBe("Scrivici a info chiocciola studiorossi punto it o visita aiuto punto it");
@@ -38,7 +38,7 @@ describe("voice answers", () => {
     process.env.OPENAI_BASE_URL = `http://127.0.0.1:${(fake.address() as AddressInfo).port}/v1`;
     try {
       const audio = await speak("**מחר** ב-10:00 יש מקום", "he");
-      expect(seen).toMatchObject({ input: "מחר ב-10:00 יש מקום", response_format: "mp3" });
+      expect(seen).toMatchObject({ input: "מחר בעשר בבוקר יש מקום", response_format: "mp3" });
       expect(seen.instructions).toContain("Hebrew");
       const id = saveClip("v", audio);
       expect(clipPath(id)).toBeTruthy();

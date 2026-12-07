@@ -45,14 +45,14 @@ describe("phone receptionist", () => {
 
   it("says the emergency numbers first, by a fixed rule, then keeps listening", async () => {
     const x = await post(`/hooks/voice/${token}/turn`, { CallSid: "CA7", SpeechResult: "יש פה ריח של גז במטבח", From: "+972501111111" });
-    expect(x).toContain("101");
+    expect(x).toContain("מאה ואחת"); // 101, said as a word
     expect(x).toContain("<Gather");
     expect(x).not.toContain("/wait");
   });
 
   it("says the emergency numbers first, by a fixed rule, then keeps listening", async () => {
     const x = await post(`/hooks/voice/${token}/turn`, { CallSid: "CA7", SpeechResult: "יש פה ריח של גז במטבח", From: "+972501111111" });
-    expect(x).toContain("101");
+    expect(x).toContain("מאה ואחת"); // 101, said as a word
     expect(x).toContain("<Gather");
     expect(x).not.toContain("/wait");
   });

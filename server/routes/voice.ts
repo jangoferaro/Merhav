@@ -11,6 +11,7 @@ import { canUsePhone } from "../plans";
 import { friendlyError } from "../llm";
 import type { Locale } from "../../shared/locale";
 import { soundsLikeEmergency } from "../../shared/emergency";
+import { speakHebrewNumbers } from "../../shared/heNumbers";
 import { h, isOwnerUser, serial } from "./util";
 import { requireAuth } from "../auth";
 
@@ -241,9 +242,22 @@ voice.post(
     res.setHeader("content-type", "text/event-stream");
     res.setHeader("cache-control", "no-cache");
     const id = `chatcmpl-${Date.now()}`;
+    // Hebrew digits are rewritten as spoken words; text is held back to the last space so a number
+    // or time is never split between two pieces.
+    const he = workspaceLocale(ws) === "he";
+    let pending = "";
+    const say = (delta: string, flush = false) => {
+      pending += delta;
+      const cut = flush ? pending.length : pending.search(/\s(?=\S*$)/) + 1;
+      if (cut <= 0) return;
+      const out = pending.slice(0, cut);
+      pending = pending.slice(cut);
+      chunk(he ? speakHebrewNumbers(out) : out);
+    };
     const chunk = (content: string, finish: string | null = null) =>
       res.write(`data: ${JSON.stringify({ id, object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: "beesness", choices: [{ index: 0, delta: content ? { content } : {}, finish_reason: finish }] })}\n\n`);
     const finish = () => {
+      if (pending) say("", true);
       chunk("", "stop");
       res.write("data: [DONE]\n\n");
       res.end();
@@ -253,7 +267,7 @@ voice.post(
     if (call) db().prepare("UPDATE phone_calls SET last_at = ? WHERE call_sid = ?").run(Date.now(), call.sid);
     // Danger to life or property: the emergency numbers first, by a fixed rule.
     if (soundsLikeEmergency(said, workspaceLocale(ws))) {
-      chunk(wsText(ws, "phone.emergency"));
+      say(wsText(ws, "phone.emergency"), true);
       return finish();
     }
     const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.conversation ?? `el-${Date.now()}`, said);
@@ -279,7 +293,7 @@ voice.post(
             if (e.type === "text" && e.delta) {
               answered = true;
               streamed = true;
-              chunk(e.delta);
+              say(e.delta);
             }
           },
         });
@@ -294,7 +308,7 @@ voice.post(
     } finally {
       answered = true;
     }
-    if (!streamed) chunk(text);
+    if (!streamed) say(text, true);
     finish();
     // Put the caller through to the owner once the line above has been spoken.
     const owner = ownerPhones(ws)[0];
