@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, LayoutTemplate, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Camera, ExternalLink, LayoutTemplate, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { type SiteContent } from "@shared/site";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -15,7 +15,7 @@ export function SiteEditor() {
   const [imageGen, setImageGen] = useState(false);
   const [withImages, setWithImages] = useState(true);
   const [media, setMedia] = useState<Media[]>([]);
-  const [busy, setBusy] = useState<"" | "gen" | "save">("");
+  const [busy, setBusy] = useState<"" | "gen" | "save" | "upload">("");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [slug, setSlug] = useState<string>("");
@@ -48,7 +48,36 @@ export function SiteEditor() {
     }
   };
   const save = () => run("save", () => api<Res>("/api/site/content", { method: "PUT", body: c }));
-  const generate = () => run("gen", () => api<Res>("/api/site/content/generate", { method: "POST", body: { images: imageGen && withImages } }));
+  // The owner's answers are saved first: the page is written from them.
+  const generate = () =>
+    run("gen", async () => {
+      await api<Res>("/api/site/content", { method: "PUT", body: c });
+      return api<Res>("/api/site/content/generate", { method: "POST", body: { images: imageGen && withImages } });
+    });
+  /** Real photos from the phone: made lighter, uploaded, and put on the page (first one on top if empty). */
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy("upload");
+    setError(null);
+    try {
+      const ids: string[] = [];
+      for (const f of [...files].slice(0, 12)) {
+        const base64 = await shrink(f);
+        const m = await api<{ id: string }>("/api/studio/uploads", { method: "POST", body: { filename: f.name.replace(/\.[^.]+$/, "") + ".jpg", base64 } });
+        ids.push(m.id);
+      }
+      const heroId = c.heroId || ids[0];
+      const rest = ids.filter((id) => id !== heroId);
+      const next = { ...c, heroId, gallery: [...rest, ...c.gallery.filter((g) => !rest.includes(g))].slice(0, 12) };
+      const r = await api<Res>("/api/site/content", { method: "PUT", body: next });
+      setC(r.content);
+      await loadMedia();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy("");
+    }
+  };
   const set = (patch: Partial<SiteContent>) => setC({ ...c, ...patch });
   const img = (id: string) => `/api/studio/media/${id}/file`;
   const toggleGallery = (id: string) => set({ gallery: c.gallery.includes(id) ? c.gallery.filter((g) => g !== id) : [...c.gallery, id].slice(0, 12) });
@@ -67,6 +96,16 @@ export function SiteEditor() {
         )}
       </div>
 
+      <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+        <Label hint={t("siteEditor.briefHint")}>{t("siteEditor.brief")}</Label>
+        {(["story", "praise", "different", "detail"] as const).map((k) => (
+          <div key={k}>
+            <p className="mb-1 text-sm text-slate-700">{t(`siteEditor.brief.${k}`)}</p>
+            <Textarea rows={2} value={c.brief[k]} maxLength={k === "story" ? 1000 : 600} onChange={(e) => set({ brief: { ...c.brief, [k]: e.target.value } })} />
+          </div>
+        ))}
+      </div>
+
       <div className="flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 p-3">
         <Button onClick={generate} loading={busy === "gen"} disabled={!!busy}>
           <Sparkles className="size-4" /> {t("siteEditor.generate")}
@@ -77,6 +116,22 @@ export function SiteEditor() {
           </label>
         )}
         {busy === "gen" && <span className="text-sm text-slate-600">{t("siteEditor.generating")}</span>}
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-dashed border-slate-300 p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className={cn("inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white", busy && "pointer-events-none opacity-60")}>
+            <Upload className="size-4" /> {busy === "upload" ? t("siteEditor.uploading") : t("siteEditor.upload")}
+            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+          </label>
+          <p className="text-sm text-slate-600">{t("siteEditor.realFirst")}</p>
+        </div>
+        <div className="text-sm text-slate-600">
+          <p className="mb-1 flex items-center gap-1.5 font-medium text-slate-700"><Camera className="size-4" /> {t("siteEditor.shots")}</p>
+          <ol className="list-inside list-decimal space-y-0.5">
+            {([1, 2, 3, 4, 5] as const).map((n) => <li key={n}>{t(`siteEditor.shot${n}`)}</li>)}
+          </ol>
+        </div>
       </div>
 
       <div>
@@ -230,4 +285,23 @@ export function SiteEditor() {
       </div>
     </Card>
   );
+}
+
+/** A phone photo, resized to at most 2000 px and saved as JPEG (base64 without the data: prefix). */
+function shrink(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 2000 / Math.max(im.width, im.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(im.width * k);
+      cv.height = Math.round(im.height * k);
+      cv.getContext("2d")!.drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL("image/jpeg", 0.86).split(",")[1]);
+    };
+    im.onerror = () => reject(new Error(file.name));
+    im.src = url;
+  });
 }

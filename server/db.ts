@@ -281,6 +281,8 @@ function migrate(d: DB) {
     d.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
     d.exec("UPDATE users SET email_verified = 1");
   }
+  // When the team opened the page interview with the owner (once per business).
+  d.exec(`CREATE TABLE IF NOT EXISTS site_interviews (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, invited_at INTEGER NOT NULL)`);
   // Records a customer conversation created, so its agent may update those and nothing else.
   d.exec(`CREATE TABLE IF NOT EXISTS conversation_records (conversation_id TEXT NOT NULL, record_id TEXT NOT NULL, PRIMARY KEY (conversation_id, record_id))`);
   // What agents may do alone (shared/approvals.ts).
