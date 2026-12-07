@@ -1095,7 +1095,7 @@ export const it: Record<MessageKey, string> = {
   "video.tooBig": "Il video supera i 500 MB. Accorcialo sul telefono e ricaricalo.",
   "video.tooLong": "Il video dura più di 30 minuti. Accorcialo e ricaricalo.",
   "video.notReady": "Il video è ancora in elaborazione. Un attimo.",
-  "video.clipTooLong": "Un clip può durare al massimo 3 minuti.",
+  "video.clipTooLong": "Una clip può durare al massimo 3 minuti.",
   "video.clipDone": "Video pronto: {title}",
   "video.title": "Dal video al Reel",
   "video.subtitle": "Carichi un video dal telefono: lo trascriviamo, scegliamo i momenti più forti, tagliamo pause ed \"ehm\", lo mettiamo in verticale e aggiungiamo i sottotitoli.",
