@@ -12,7 +12,7 @@ const OPERATOR = {
   brand: "BEESNESS.ai",
   name: "I.T. PRACTICE LTD.", // the legal entity that operates the service
   companyNo: "513585513",
-  email: "", // contact e-mail on the beesness.ai domain
+  email: "support@beesness.ai",
   accessibilityContact: "", // name and contact of the accessibility coordinator
   updated: "7 בדצמבר 2026",
 };
