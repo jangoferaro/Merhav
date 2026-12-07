@@ -12,6 +12,7 @@ const OPERATOR = {
   brand: "BEESNESS.ai",
   name: "I.T. PRACTICE LTD.", // the legal entity that operates the service
   companyNo: "513585513",
+  address: "נתיב הזית 8, גשר הזיו 2281500",
   email: "support@beesness.ai",
   accessibilityContact: "", // name and contact of the accessibility coordinator
   updated: "7 בדצמבר 2026",
@@ -47,7 +48,7 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
 export function TermsHe() {
   return (
     <Page title="תנאי שימוש">
-      <p>ברוכים הבאים ל-{OPERATOR.brand} ("השירות"), שמופעל על ידי {OPERATOR.name}, ח.פ. {OPERATOR.companyNo} ("החברה"): פלטפורמה שמעמידה לרשות עסקים צוות סוכני בינה מלאכותית לשיווק, מכירות ושירות לקוחות. השימוש בשירות כפוף לתנאים אלה.</p>
+      <p>ברוכים הבאים ל-{OPERATOR.brand} ("השירות"), שמופעל על ידי {OPERATOR.name}, ח.פ. {OPERATOR.companyNo}, {OPERATOR.address} ("החברה"): פלטפורמה שמעמידה לרשות עסקים צוות סוכני בינה מלאכותית לשיווק, מכירות ושירות לקוחות. השימוש בשירות כפוף לתנאים אלה.</p>
       <h2>1. מי יכול להשתמש</h2>
       <p>השירות מיועד לעסקים ולעצמאים. מי שנרשם מצהיר שהוא בן 18 ומעלה ומוסמך לפעול בשם העסק.</p>
       <h2>2. מה השירות עושה, ומה לא</h2>
@@ -83,7 +84,7 @@ export function TermsHe() {
 export function PrivacyHe() {
   return (
     <Page title="מדיניות פרטיות">
-      <p>מדיניות זו מסבירה איזה מידע {OPERATOR.name}, ח.פ. {OPERATOR.companyNo}, המפעילה את {OPERATOR.brand}, אוספת ומעבדת, למה, ומה הזכויות שלכם, בהתאם לחוק הגנת הפרטיות, התשמ"א-1981 ותקנותיו.</p>
+      <p>מדיניות זו מסבירה איזה מידע {OPERATOR.name}, ח.פ. {OPERATOR.companyNo}, {OPERATOR.address}, המפעילה את {OPERATOR.brand}, אוספת ומעבדת, למה, ומה הזכויות שלכם, בהתאם לחוק הגנת הפרטיות, התשמ"א-1981 ותקנותיו.</p>
       <h2>1. שני תפקידים</h2>
       <ul>
         <li><strong>לגבי בעלי העסקים והמשתמשים בחשבון</strong>, {OPERATOR.name} היא בעלת המאגר.</li>
