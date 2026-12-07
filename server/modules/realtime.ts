@@ -16,6 +16,7 @@ import { db, now } from "../db";
 import { ENV } from "../env";
 import { workspaceLocale, wsText } from "../locale";
 import type { Agent } from "./agents";
+import { bookableServices } from "./booking";
 
 const API = "https://api.elevenlabs.io/v1";
 
@@ -91,7 +92,8 @@ function agentConfig(agent: Agent, business: string, secret: string, web = false
         agent_output_audio_format: web ? "pcm_16000" : "ulaw_8000",
         ...(Number.isNaN(stability) ? {} : { stability }),
       },
-      asr: { user_input_audio_format: web ? "pcm_16000" : "ulaw_8000" },
+      // Better Hebrew/Italian recognition: high quality, and the business's own words as keywords.
+      asr: { user_input_audio_format: web ? "pcm_16000" : "ulaw_8000", quality: "high", keywords: keywordsFor(agent.workspace_id, business) },
       // client_events must be listed whenever "conversation" is set: without "interruption" the caller
       // can't cut the agent off.
       conversation: {
@@ -101,6 +103,11 @@ function agentConfig(agent: Agent, business: string, secret: string, web = false
       turn: { silence_end_call_timeout: 25 },
     },
   };
+}
+
+function keywordsFor(ws: string, business: string) {
+  const services = bookableServices(ws).map((x) => x.name);
+  return [...new Set([business, ...services].map((x) => x.trim()).filter((x) => x && x.length <= 40))].slice(0, 30);
 }
 
 /** One ElevenLabs agent per front desk; created on the first call, updated when its voice or greeting changes. */

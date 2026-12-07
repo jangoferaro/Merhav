@@ -257,11 +257,7 @@ voice.post(
       return finish();
     }
     const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.conversation ?? `el-${Date.now()}`, said);
-    // A short spoken bridge if the answer takes a moment (ElevenLabs keeps the flow on a trailing "... ").
     let answered = false;
-    const bridge = setTimeout(() => {
-      if (!answered) chunk(`${wsText(ws, "phone.moment").replace(/[.!]+$/, "")}... `);
-    }, 1800);
     let text = "";
     let streamed = false;
     let transfer = false;
@@ -297,7 +293,6 @@ voice.post(
       transfer = true;
     } finally {
       answered = true;
-      clearTimeout(bridge);
     }
     if (!streamed) chunk(text);
     finish();
