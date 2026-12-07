@@ -313,7 +313,12 @@ export async function runAgentTurn(opts: {
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp") && !opts.agent.parent_id;
   if (ownerFacing) {
-    if (opts.byOwner) tools.push(...memoryTools(ws));
+    if (opts.byOwner) {
+      tools.push(...memoryTools(ws));
+      // The page interview: the owner's own words for the business page.
+      const { interviewTools } = await import("./interview");
+      tools.push(...interviewTools(ws));
+    }
     // The owner's Gmail, when they connected it: read and prepare drafts, never send. Only for the owner.
     if (opts.byOwner) {
       const { gmailTools } = await import("./google");
@@ -347,6 +352,7 @@ export async function runAgentTurn(opts: {
       buildSystemPrompt(opts.agent, opts.channel, specialists),
       memoriesPrompt(ws),
       ownerFacing ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "",
+      ownerFacing && opts.byOwner ? (await import("./interview")).interviewPrompt(ws) : "",
       verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "",
     ]
       .filter(Boolean)

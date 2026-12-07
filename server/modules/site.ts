@@ -182,6 +182,7 @@ const COPY_RULES = (locale: string) => `How this page must read:
 - Use the owner's answers below as the main source, and keep their wording where it is good.
 - When the information is thin, write LESS (fewer benefits, a shorter story), never padding.
 - Never invent facts, numbers, years, awards, reviews or quotes.
+- Correct native spelling and grammar (Hebrew verb forms especially: "התחרתי", not "התחריתי"); read every sentence once more before returning.
 - Never use these phrases or their spirit: ${(GENERIC[locale === "it" ? "it" : "he"]).map((x) => `"${x}"`).join(", ")}.`;
 
 const Critique = z.object({

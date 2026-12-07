@@ -1021,6 +1021,8 @@ export const it: Record<MessageKey, string> = {
   "alert.unanswered": "{n} nuove richieste non ancora gestite. Rispondere presto spesso trasforma un contatto in un cliente.",
   "alert.quiet": "Domani non ci sono ancora appuntamenti. Pubblichiamo oggi un post che invita a prenotare? Rispondi \"sì\" e il team lo prepara.",
   // Content studio
+  "interview.trigger": "(sistema) Avviare la chiacchierata sulla pagina dell'attività: 4 domande veloci al titolare.",
+  "interview.start": "Ciao {name}, sono {agent} del team. Perché la pagina della tua attività suoni come te e non come chiunque altro, ho 4 domande veloci. Puoi rispondere con parole tue, anche con un vocale.\n\nPrima domanda: come hai iniziato? Qual è la storia dietro l'attività?",
   "alert.trigger": "(sistema) Controllo di metà giornata: c'è qualcosa che richiede la mia attenzione?",
   // Content studio
   "google.title": "Google: Calendar e Gmail",
