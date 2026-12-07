@@ -1,3 +1,4 @@
+import { freshBusy, googleBusyBetween, syncBookingSoon } from "./google";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity, tx } from "../db";
@@ -61,9 +62,11 @@ function minutesFor(workspaceId: string, service?: string) {
 }
 
 function busyBetween(workspaceId: string, from: number, to: number) {
-  return db()
+  const own = db()
     .prepare("SELECT starts_at AS start, ends_at AS end FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND ends_at > ? AND starts_at < ?")
     .all(workspaceId, from, to) as { start: number; end: number }[];
+  // The owner's own Google Calendar (private meetings, days off), when connected.
+  return [...own, ...googleBusyBetween(workspaceId, from, to)];
 }
 
 export function availability(workspaceId: string, opts: { fromDate?: string; days?: number; service?: string; limit?: number; at?: number }) {
@@ -113,6 +116,7 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
       )
       .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, status, input.source, input.conversationId ?? null, now());
   });
+  if (status === "confirmed") syncBookingSoon(workspaceId, id);
   logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCreated", { name: input.customer_name, when: `${input.date} ${input.time}`, service: input.service || "" }), { id, source: input.source });
   return getBooking(workspaceId, id)!;
 }
@@ -154,6 +158,7 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
       body: wsText(workspaceId, "booking.confirmedText", { name: b.customer_name, business, date: w.date, time: w.time, service: b.service }),
     });
   }
+  if (status === "confirmed" || status === "cancelled") syncBookingSoon(workspaceId, id);
   if (status === "cancelled") logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCancelled", { name: b.customer_name }), { id });
   return getBooking(workspaceId, id)!;
 }
@@ -229,6 +234,7 @@ export function bookingTools(workspaceId: string, conversationId?: string): Tool
       run: async (i: z.infer<typeof check>) => {
         const { getBookingSettings: g } = { getBookingSettings };
         if (!g(workspaceId).settings.enabled) return "Online booking is not enabled for this business. Offer to have the team call back (record a lead if you can, or hand off).";
+        await freshBusy(workspaceId);
         const r = availability(workspaceId, { fromDate: i.from_date, days: i.days, service: i.service, limit: 40 });
         if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates.`;
         return `Free times (${r.timeZone}, ${r.minutes} min):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}`).join("\n");

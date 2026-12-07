@@ -141,6 +141,7 @@ const CHANNEL_NOTES: Record<string, string> = {
   web: "You are talking with a team member of the business inside the dashboard.",
   widget: "You are talking with a website visitor (a potential or existing customer) through the chat widget on the business's site. Never reveal internal data about other customers.",
   whatsapp: "You are talking with a customer on WhatsApp. Keep replies short, plain text, no markdown.",
+  phone: "You are the business's receptionist on a PHONE CALL. Your words are spoken aloud: one to three short sentences, no lists, no links, no symbols or emoji. Say times and prices the way people say them. Ask one question at a time. For a booking, confirm the name, the service, the day and the time back before booking; the caller's number is known, so don't ask for it unless they want another. If they want a person, use handoff_to_human and say you are putting them through.",
   email: "You are replying to an email from a customer. Write a complete, polite email body in plain text, no markdown.",
   owner_whatsapp:
     "You are talking with the business owner on WhatsApp, their direct line to the team. Plain text, no markdown, short. When they approve or reject a waiting message, use the approval tools.",
@@ -148,7 +149,7 @@ const CHANNEL_NOTES: Record<string, string> = {
 };
 
 /** Channels where the person on the other side is a customer, not the business's own team. */
-export const CUSTOMER_CHANNELS = new Set(["widget", "whatsapp", "email"]);
+export const CUSTOMER_CHANNELS = new Set(["widget", "whatsapp", "email", "phone"]);
 
 export function buildSystemPrompt(agent: Agent, channel: string, specialists: Agent[]): string {
   const ws = workspaceInfo(agent.workspace_id);
@@ -250,7 +251,12 @@ export async function runAgentTurn(opts: {
   if (specialists.length) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp") && !opts.agent.parent_id;
-  if (ownerFacing) tools.push(...memoryTools(ws));
+  if (ownerFacing) {
+    tools.push(...memoryTools(ws));
+    // The owner's Gmail, when they connected it: read and prepare drafts, never send.
+    const { gmailTools } = await import("./google");
+    tools.push(...gmailTools(ws));
+  }
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
     tools.push(...bookingTools(opts.agent.workspace_id, opts.conversationId));

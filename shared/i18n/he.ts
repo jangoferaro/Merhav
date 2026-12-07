@@ -988,6 +988,35 @@ export const he = {
   "alert.quiet": "מחר עוד אין תורים ביומן. להוציא היום פוסט עם הזמנה לקבוע? ענו \"כן\" והצוות יכין.",
   // Content studio
   "alert.trigger": "(מערכת) בדיקת מצב באמצע היום: יש משהו שדורש את תשומת לבי?",
+  // Content studio
+  "google.title": "Google: יומן ו-Gmail",
+  "google.text": "חברו את יומן Google שלכם: זמנים תפוסים ביומן (פגישות, חופש) לא ייפתחו לקביעת תורים, וכל תור שנקבע יופיע ביומן שלכם. אפשר גם לתת לצוות לקרוא את המיילים, לסכם לכם ולהכין טיוטות תשובה. הצוות אף פעם לא שולח מייל בשמכם: הטיוטות מחכות לכם ב-Gmail.",
+  "google.connectedAs": "מחובר כ-{email}",
+  "google.calendarOn": "יומן מסונכרן",
+  "google.gmailOn": "Gmail: סיכומים וטיוטות",
+  "google.gmailOption": "גם Gmail: הצוות יוכל לקרוא מיילים ולהכין טיוטות (בלי לשלוח)",
+  "google.connect": "חיבור ל-Google",
+  "google.update": "עדכון החיבור",
+  "google.disconnect": "ניתוק",
+  "google.reconnect": "החיבור ל-Google פג או בוטל. לחצו על \"עדכון החיבור\" כדי לחבר מחדש.",
+  "google.failed": "החיבור ל-Google לא הושלם. נסו שוב.",
+  // Content studio
+  "office.voice": "הקראת התשובות בקול",
+  // Content studio
+  "phone.disclosure": "שלום, הגעתם ל{business}. מדברת העוזרת הדיגיטלית של העסק, מבוססת AI. השיחה מתומללת כדי שנוכל לטפל בפנייה. בכל רגע אפשר לבקש לדבר עם אדם.",
+  "phone.howCanIHelp": "במה אפשר לעזור?",
+  "phone.moment": "רגע אחד, אני בודקת.",
+  "phone.transferring": "אני מעבירה אתכם עכשיו.",
+  "phone.problem": "סליחה, יש לי תקלה קטנה. אני מעבירה את השיחה, ואם לא יענו, יחזרו אליכם בהקדם.",
+  "phone.stillThere": "אתם עדיין איתי?",
+  "phone.goodbye": "תודה שהתקשרתם, יום טוב.",
+  "phone.unavailable": "שלום, המענה הטלפוני של העסק לא זמין כרגע. אפשר לשלוח הודעת וואטסאפ. תודה.",
+  // Content studio
+  "channel.phone": "טלפון",
+  "results.channel.phone": "טלפון",
+  // Content studio
+  "agent.phone.title": "מענה טלפוני",
+  "agent.phone.text": "הסוכן עונה לשיחות טלפון בקול: מבין דיבור, עונה על שאלות, קובע תורים, ומעביר אליכם כשצריך (למספר שהגדרתם בהגדרות). בהגדרות מספר הטלפון ב-Twilio, תחת \"A call comes in\", הדביקו את הכתובת הזו.",
 } as const;
 
 export type MessageKey = keyof typeof he;

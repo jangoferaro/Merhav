@@ -33,7 +33,7 @@ export function briefNumbers(workspaceId: string) {
     }[]
   ).map((b) => `${new Date(b.starts_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz })} ${b.customer_name}${b.service ? ` (${b.service})` : ""}`);
   return {
-    conversations: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email') AND created_at > ?", since),
+    conversations: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email','phone') AND created_at > ?", since),
     waitingForYou: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
     newRecords: n("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND created_at > ? AND created_by != 'user'", since),
     toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),

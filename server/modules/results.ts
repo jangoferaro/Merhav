@@ -4,7 +4,7 @@ import { localeInfo, type Locale } from "../../shared/locale";
 import type { AppSpec } from "../../shared/appSpec";
 
 const DAY_MS = 864e5;
-const CUSTOMER_CHANNELS = ["widget", "whatsapp", "email"];
+const CUSTOMER_CHANNELS = ["widget", "whatsapp", "email", "phone"];
 /** Record authors that are a person working in the dashboard; everything else came in by itself. */
 const MANUAL_AUTHORS = new Set(["user", "import", "api"]);
 

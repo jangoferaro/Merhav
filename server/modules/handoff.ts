@@ -151,7 +151,7 @@ export function listInbox(workspaceId: string, filter: "human" | "all") {
     .prepare(
       `SELECT c.id, c.channel, c.external_id, c.title, c.mode, c.handoff_summary, c.handoff_at, c.updated_at, a.name AS agent_name
        FROM conversations c LEFT JOIN agents a ON a.id = c.agent_id
-       WHERE c.workspace_id = ? AND c.kind = 'agent' AND c.channel IN ('widget','whatsapp','email')
+       WHERE c.workspace_id = ? AND c.kind = 'agent' AND c.channel IN ('widget','whatsapp','email','phone')
        ${filter === "human" ? "AND c.mode = 'human'" : ""}
        ORDER BY (c.mode = 'human') DESC, c.updated_at DESC LIMIT 200`
     )

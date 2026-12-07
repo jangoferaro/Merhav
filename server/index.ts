@@ -11,6 +11,8 @@ import { results } from "./routes/results";
 import { inbox } from "./routes/inbox";
 import { profile } from "./routes/profile";
 import { calendar } from "./routes/calendar";
+import { google } from "./routes/google";
+import { voice } from "./routes/voice";
 import { billing } from "./routes/billing";
 import { studio } from "./routes/studio";
 import { blog } from "./routes/blog";
@@ -23,6 +25,7 @@ export function createApp() {
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use(pub);
+  app.use(voice);
   app.use(billing);
   app.use("/api", express.json({ limit: "30mb" }));
   // MCP endpoint for AI assistants and automation tools (API key auth).
@@ -39,6 +42,7 @@ export function createApp() {
   app.use("/api", inbox);
   app.use("/api", profile);
   app.use("/api", calendar);
+  app.use("/api", google);
   app.use("/api", studio);
   app.use("/api", blog);
   app.use("/api/brain", brain);

@@ -243,6 +243,11 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
         </p>
       </Card>
       <Card className="space-y-3 p-5">
+        <h2 className="font-semibold">{t("agent.phone.title")}</h2>
+        <p className="text-sm text-slate-500">{t("agent.phone.text")}</p>
+        <CopyBox label="Voice webhook" value={`${base}/hooks/voice/${agent.public_token}`} />
+      </Card>
+      <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("agent.email.title")}</h2>
         <p className="text-sm text-slate-500">
           {t("agent.email.text")}

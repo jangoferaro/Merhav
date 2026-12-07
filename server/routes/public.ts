@@ -11,7 +11,7 @@ import { brandFor } from "../../shared/brand";
 import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 import { ENV } from "../env";
-import { validTwilioRequest } from "../channels";
+import { sendWhatsApp, validTwilioRequest } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
 import { workspacePlan } from "../plans";
@@ -175,7 +175,6 @@ function aiDisclosure(agent: { workspace_id: string }) {
   return wsText(agent.workspace_id, "server.aiDisclosure", { business: w.name });
 }
 
-const xmlEscape = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 
 /** The first photo or voice note of an incoming WhatsApp message, downloaded from Twilio (max 15 MB). */
 async function whatsappMedia(params: Record<string, string>): Promise<{ kind: "audio" | "image"; mime: string; data: Buffer } | null> {
@@ -208,63 +207,100 @@ pub.post(
     const fullUrl = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
     if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return res.status(403).end();
     const from = String(req.body.From ?? "");
-    let body = String(req.body.Body ?? "").slice(0, 4000);
-    // Voice notes are transcribed; photos go to the model as images.
-    const images: { mime: string; base64: string }[] = [];
-    const media = await whatsappMedia(req.body as Record<string, string>);
-    if (media?.kind === "audio") {
-      try {
-        const { transcribe } = await import("../modules/transcribe");
-        const heard = await transcribe(media.data, media.mime, workspaceLocale(agent.workspace_id));
-        body = [body, wsText(agent.workspace_id, "server.voiceNote", { text: heard })].filter(Boolean).join("\n");
-      } catch (e) {
-        console.error("voice note:", (e as Error).message);
-      }
-    } else if (media?.kind === "image") {
-      images.push({ mime: media.mime, base64: media.data.toString("base64") });
-      if (!body) body = wsText(agent.workspace_id, "server.photoNote");
-    }
-    if (!from || !body) return res.type("text/xml").send("<Response/>");
+    const to = String(req.body.To ?? "") || undefined;
+    const params = { ...(req.body as Record<string, string>) };
+    if (!from || (!params.Body && !Number(params.NumMedia))) return res.type("text/xml").send("<Response/>");
     if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
-    // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
-    if (isOwner(agent.workspace_id, from)) {
-      const lead = teamLead(agent.workspace_id);
-      if (lead) {
-        const ownerConv = findOrCreateConversation(agent.workspace_id, lead.id, "agent", "owner_whatsapp", from, body);
-        let answer = "";
-        try {
-          answer = await serial(ownerConv, async () => {
-            const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images });
-            appendMessages(ownerConv, r.appended);
-            return r.text;
-          });
-        } catch (e) {
-          answer = friendlyError(e, workspaceLocale(agent.workspace_id));
-        }
-        return res.type("text/xml").send(answer ? `<Response><Message>${xmlEscape(answer.slice(0, 1500))}</Message></Response>` : "<Response/>");
-      }
-    }
-    const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "whatsapp", from, body);
-    let reply: string;
-    try {
-      reply = await serial(convId, async () => {
-        if (conversationMode(convId) !== "ai") {
-          storeWhileHuman(agent.workspace_id, convId, body);
-          return "";
-        }
-        const history = loadHistory(convId);
-        const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body, images, conversationId: convId, customerContact: from });
-        appendMessages(convId, r.appended);
-        // AI disclosure (EU AI Act art. 50): the first reply of every conversation says it's an AI.
-        return history.length === 0 ? `${aiDisclosure(agent)}\n\n${r.text}` : r.text;
-      });
-    } catch (e) {
-      console.error(friendlyError(e));
-      reply = wsText(agent.workspace_id, "server.temporaryIssue");
-    }
-    res.type("text/xml").send(reply ? `<Response><Message>${xmlEscape(reply.slice(0, 1500))}</Message></Response>` : "<Response/>");
+    // Twilio waits 15 seconds at most, and a team answer can take longer: acknowledge now,
+    // answer through the API when ready.
+    res.type("text/xml").send("<Response/>");
+    const origin = ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`;
+    answerWhatsApp(agent, from, to, params, origin).catch((e) => console.error("whatsapp:", (e as Error).message));
   })
 );
+
+async function answerWhatsApp(agent: NonNullable<ReturnType<typeof getAgentByToken>>, from: string, to: string | undefined, params: Record<string, string>, origin: string) {
+  const ws = agent.workspace_id;
+  let body = String(params.Body ?? "").slice(0, 4000);
+  // Voice notes are transcribed (and answered by voice too); photos go to the model as images.
+  const images: { mime: string; base64: string }[] = [];
+  let spoke = false;
+  const media = await whatsappMedia(params);
+  if (media?.kind === "audio") {
+    try {
+      const { transcribe } = await import("../modules/transcribe");
+      const heard = await transcribe(media.data, media.mime, workspaceLocale(ws));
+      body = [body, wsText(ws, "server.voiceNote", { text: heard })].filter(Boolean).join("\n");
+      spoke = true;
+    } catch (e) {
+      console.error("voice note:", (e as Error).message);
+    }
+  } else if (media?.kind === "image") {
+    images.push({ mime: media.mime, base64: media.data.toString("base64") });
+    if (!body) body = wsText(ws, "server.photoNote");
+  }
+  if (!body) return;
+  const reply = async (text: string) => {
+    if (!text) return;
+    await sendWhatsApp(from, text.slice(0, 1500), to);
+    if (!spoke) return;
+    // They spoke, so they also get an answer they can listen to.
+    try {
+      const { speak, saveClip, ttsReady } = await import("../modules/tts");
+      if (!ttsReady()) return;
+      const id = saveClip(ws, await speak(text, workspaceLocale(ws)));
+      await sendWhatsApp(from, "", to, `${origin}/api/public/voice/${id}.mp3`);
+    } catch (e) {
+      console.error("voice reply:", (e as Error).message);
+    }
+  };
+  // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
+  if (isOwner(ws, from)) {
+    const lead = teamLead(ws);
+    if (lead) {
+      const ownerConv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", from, body);
+      let answer = "";
+      try {
+        answer = await serial(ownerConv, async () => {
+          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images });
+          appendMessages(ownerConv, r.appended);
+          return r.text;
+        });
+      } catch (e) {
+        answer = friendlyError(e, workspaceLocale(ws));
+      }
+      return reply(answer);
+    }
+  }
+  const convId = findOrCreateConversation(ws, agent.id, "agent", "whatsapp", from, body);
+  let text: string;
+  try {
+    text = await serial(convId, async () => {
+      if (conversationMode(convId) !== "ai") {
+        storeWhileHuman(ws, convId, body);
+        return "";
+      }
+      const history = loadHistory(convId);
+      const r = await runAgentTurn({ agent, channel: "whatsapp", history, userText: body, images, conversationId: convId, customerContact: from });
+      appendMessages(convId, r.appended);
+      // AI disclosure (EU AI Act art. 50): the first reply of every conversation says it's an AI.
+      return history.length === 0 ? `${aiDisclosure(agent)}\n\n${r.text}` : r.text;
+    });
+  } catch (e) {
+    console.error(friendlyError(e));
+    text = wsText(ws, "server.temporaryIssue");
+  }
+  await reply(text);
+}
+
+// Voice answers for WhatsApp: Twilio fetches the clip by its unguessable id.
+pub.get("/api/public/voice/:id.mp3", (req, res) => {
+  void import("../modules/tts").then(({ clipPath }) => {
+    const p = clipPath(req.params.id);
+    if (!p) return res.status(404).end();
+    res.type("audio/mpeg").sendFile(p);
+  });
+});
 
 /**
  * Inbound e-mail (from any provider's inbound-parse webhook, or Zapier/Make):

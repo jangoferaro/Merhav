@@ -1,0 +1,59 @@
+import { useEffect, useState } from "react";
+import { CalendarCheck } from "lucide-react";
+import { api } from "../lib/api";
+import { useI18n } from "../lib/i18n";
+import { Button, Card, ErrorText } from "./ui";
+
+type Status = { available: boolean; connected: boolean; email: string; calendar: boolean; gmail: boolean; error: string };
+
+/** Google Calendar (busy times + bookings) and, optionally, Gmail (summaries and drafts). */
+export function GoogleCard() {
+  const { t } = useI18n();
+  const [s, setS] = useState<Status | null>(null);
+  const [gmail, setGmail] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const result = new URLSearchParams(location.search).get("google");
+  useEffect(() => {
+    api<Status>("/api/google").then((d) => {
+      setS(d);
+      setGmail(d.gmail);
+    });
+  }, []);
+  if (!s || !s.available) return null;
+  const connect = async () => {
+    setError(null);
+    try {
+      const { url } = await api<{ url: string }>("/api/google/connect", { body: { gmail } });
+      location.href = url;
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <Card className="space-y-3 p-5">
+      <h2 className="flex items-center gap-2 font-semibold"><CalendarCheck className="size-4 text-brand-600" /> {t("google.title")}</h2>
+      <p className="text-sm text-slate-600">{t("google.text")}</p>
+      {s.connected && (
+        <p className="text-sm">
+          {t("google.connectedAs", { email: s.email })} · {t("google.calendarOn")}
+          {s.gmail && ` · ${t("google.gmailOn")}`}
+        </p>
+      )}
+      {s.error && <p className="text-sm text-amber-800">{t("google.reconnect")}</p>}
+      {result === "failed" && <p className="text-sm text-red-700">{t("google.failed")}</p>}
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={gmail} onChange={(e) => setGmail(e.target.checked)} />
+        {t("google.gmailOption")}
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={connect}>{s.connected ? t("google.update") : t("google.connect")}</Button>
+        {s.connected && (
+          <Button variant="secondary" onClick={async () => setS(await api<Status>("/api/google", { method: "DELETE" }))}>
+            {t("google.disconnect")}
+          </Button>
+        )}
+      </div>
+      <ErrorText error={error} />
+    </Card>
+  );
+}

@@ -107,7 +107,7 @@ export default function ResultsPage() {
                 <h2 className="mb-3 font-semibold">{t("results.byChannel")}</h2>
                 <ChannelBars
                   rows={[
-                    ...(["widget", "whatsapp", "email"] as const).map((ch) => ({ label: t(`results.channel.${ch}` as MessageKey), n: c.byChannel[ch] ?? 0 })),
+                    ...(["widget", "whatsapp", "email", "phone"] as const).map((ch) => ({ label: t(`results.channel.${ch}` as MessageKey), n: c.byChannel[ch] ?? 0 })),
                     { label: t("results.channel.forms"), n: c.formSubmissions },
                   ]}
                   format={num}

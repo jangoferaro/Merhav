@@ -987,4 +987,33 @@ export const it: Record<MessageKey, string> = {
   "alert.quiet": "Domani non ci sono ancora appuntamenti. Pubblichiamo oggi un post che invita a prenotare? Rispondi \"sì\" e il team lo prepara.",
   // Content studio
   "alert.trigger": "(sistema) Controllo di metà giornata: c'è qualcosa che richiede la mia attenzione?",
+  // Content studio
+  "google.title": "Google: Calendar e Gmail",
+  "google.text": "Collega il tuo Google Calendar: gli orari occupati (riunioni, ferie) non saranno offerti per le prenotazioni, e ogni appuntamento preso comparirà nel tuo calendario. Puoi anche lasciare che il team legga le email, te le riassuma e prepari bozze di risposta. Il team non invia mai email a tuo nome: le bozze ti aspettano in Gmail.",
+  "google.connectedAs": "Collegato come {email}",
+  "google.calendarOn": "calendario sincronizzato",
+  "google.gmailOn": "Gmail: riassunti e bozze",
+  "google.gmailOption": "Anche Gmail: il team potrà leggere le email e preparare bozze (senza inviarle)",
+  "google.connect": "Collega Google",
+  "google.update": "Aggiorna il collegamento",
+  "google.disconnect": "Scollega",
+  "google.reconnect": "Il collegamento con Google è scaduto o è stato revocato. Clicca \"Aggiorna il collegamento\" per ricollegarlo.",
+  "google.failed": "Il collegamento con Google non è andato a buon fine. Riprova.",
+  // Content studio
+  "office.voice": "Leggi le risposte ad alta voce",
+  // Content studio
+  "phone.disclosure": "Buongiorno, ha chiamato {business}. Risponde l'assistente digitale dell'attività, basata su intelligenza artificiale. La chiamata viene trascritta per gestire la richiesta. In qualsiasi momento può chiedere di parlare con una persona.",
+  "phone.howCanIHelp": "Come posso aiutarla?",
+  "phone.moment": "Un attimo, controllo.",
+  "phone.transferring": "La metto in contatto adesso.",
+  "phone.problem": "Mi scusi, ho un piccolo problema. Le passo la chiamata, e se nessuno risponde la richiameremo al più presto.",
+  "phone.stillThere": "È ancora in linea?",
+  "phone.goodbye": "Grazie per la chiamata, buona giornata.",
+  "phone.unavailable": "Buongiorno, la risposta telefonica dell'attività al momento non è disponibile. Può scrivere su WhatsApp. Grazie.",
+  // Content studio
+  "channel.phone": "Telefono",
+  "results.channel.phone": "Telefono",
+  // Content studio
+  "agent.phone.title": "Risposta telefonica",
+  "agent.phone.text": "L'agente risponde alle telefonate a voce: capisce il parlato, risponde alle domande, prende appuntamenti e ti passa la chiamata quando serve (al numero impostato nelle impostazioni). Nelle impostazioni del numero Twilio, in \"A call comes in\", incolla questo indirizzo.",
 };
