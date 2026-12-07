@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import express, { Router, type Request } from "express";
 import { db } from "../db";
 import { ENV } from "../env";
@@ -90,6 +91,17 @@ voice.post(
     const path = `/hooks/voice/${req.params.token}`;
     if (!canUsePhone(ws)) {
       return res.type("text/xml").send(twiml(`${await speech(ws, wsText(ws, "phone.unavailable"), base, true)}<Hangup/>`));
+    }
+    // Real-time conversation (ElevenLabs) when it is set up; the turn-by-turn flow below otherwise.
+    const { realtimeReady, registerCall } = await import("../modules/realtime");
+    if (realtimeReady()) {
+      try {
+        const call = { sid: String(req.body.CallSid ?? ""), from: String(req.body.From ?? ""), to: String(req.body.To ?? "") };
+        db().prepare("UPDATE phone_calls SET to_number = ? WHERE call_sid = ?").run(call.to, call.sid);
+        return res.type("text/xml").send(await registerCall(agent, call));
+      } catch (e) {
+        console.error("realtime call:", (e as Error).message);
+      }
     }
     const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string };
     const hello = [wsText(ws, "phone.disclosure", { business: w.name }), agent.greeting || wsText(ws, "phone.howCanIHelp")].join(" ");
@@ -205,3 +217,78 @@ function transfer(ws: string, req: Request) {
   if (!owner) return `<Hangup/>`;
   return `<Dial timeout="25"${to ? ` callerId="${esc(to)}"` : ""}>${esc(owner)}</Dial>`;
 }
+
+/**
+ * The "custom LLM" ElevenLabs calls for each reply in a real-time call (OpenAI Chat Completions, SSE).
+ * ElevenLabs may append /chat/completions to the URL we gave it, so any sub-path is accepted.
+ */
+voice.post(
+  /^\/api\/voice-llm\/([^/]+)(?:\/.*)?$/,
+  express.json({ limit: "2mb" }),
+  h(async (req, res) => {
+    const { llmSecret, callFromMessages, lastUserText, transferToOwner } = await import("../modules/realtime");
+    const given = (req.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const secret = llmSecret();
+    if (!given || given.length !== secret.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret))) return res.status(401).end();
+    const agent = getAgentByToken((req.params as Record<string, string>)[0]);
+    if (!agent) return res.status(404).end();
+    const ws = agent.workspace_id;
+    const messages = (req.body?.messages ?? []) as { role: string; content?: unknown }[];
+    const call = callFromMessages(messages);
+    const said = lastUserText(messages).trim();
+
+    res.setHeader("content-type", "text/event-stream");
+    res.setHeader("cache-control", "no-cache");
+    const id = `chatcmpl-${Date.now()}`;
+    const chunk = (content: string, finish: string | null = null) =>
+      res.write(`data: ${JSON.stringify({ id, object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: "beesness", choices: [{ index: 0, delta: content ? { content } : {}, finish_reason: finish }] })}\n\n`);
+    const finish = () => {
+      chunk("", "stop");
+      res.write("data: [DONE]\n\n");
+      res.end();
+    };
+    if (!said) return finish();
+
+    if (call) db().prepare("UPDATE phone_calls SET last_at = ? WHERE call_sid = ?").run(Date.now(), call.sid);
+    // Danger to life or property: the emergency numbers first, by a fixed rule.
+    if (soundsLikeEmergency(said, workspaceLocale(ws))) {
+      chunk(wsText(ws, "phone.emergency"));
+      return finish();
+    }
+    const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.sid ?? `el-${Date.now()}`, said);
+    // A short spoken bridge if the answer takes a moment (ElevenLabs keeps the flow on a trailing "... ").
+    let answered = false;
+    const bridge = setTimeout(() => {
+      if (!answered) chunk(`${wsText(ws, "phone.moment").replace(/[.!]+$/, "")}... `);
+    }, 1800);
+    let text = "";
+    let transfer = false;
+    try {
+      text = await serial(convId, async () => {
+        if (conversationMode(convId) !== "ai") {
+          transfer = true;
+          return wsText(ws, "phone.transferring");
+        }
+        const r = await runAgentTurn({ agent, channel: "phone", history: loadHistory(convId), userText: said, conversationId: convId, customerContact: call?.caller });
+        appendMessages(convId, r.appended);
+        transfer = conversationMode(convId) !== "ai";
+        return r.text;
+      });
+    } catch (e) {
+      console.error("voice llm:", friendlyError(e));
+      text = wsText(ws, "phone.problem");
+      transfer = true;
+    } finally {
+      answered = true;
+      clearTimeout(bridge);
+    }
+    chunk(text);
+    finish();
+    // Put the caller through to the owner once the line above has been spoken.
+    const owner = ownerPhones(ws)[0];
+    if (transfer && owner && call) {
+      const to = (db().prepare("SELECT to_number FROM phone_calls WHERE call_sid = ?").get(call.sid) as { to_number: string } | undefined)?.to_number ?? "";
+      setTimeout(() => transferToOwner(call.sid, owner, to).catch((e) => console.error("transfer:", (e as Error).message)), Math.min(12000, 2500 + text.length * 60));
+    }
+  })
+);

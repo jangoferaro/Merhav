@@ -1,0 +1,162 @@
+/**
+ * Real-time phone calls: ElevenLabs Agents handle the live voice (listening, turn-taking, being
+ * interrupted, speaking in the business's voice) and call back into OUR server for every reply, as an
+ * OpenAI-compatible "custom LLM". That reply comes from the same front-desk agent as everywhere else
+ * (Claude, the business's knowledge, booking tools, handoff), so a phone call behaves like the chat.
+ *
+ * Flow: Twilio "A call comes in" → /hooks/voice/<token> → registerCall() returns TwiML that streams the
+ * call to ElevenLabs → each turn ElevenLabs POSTs to /api/voice-llm/<token> → we answer as SSE.
+ * Transfers to the owner go through Twilio's API (the register-call path can't transfer).
+ *
+ * Needs ELEVENLABS_API_KEY and a voice (ELEVENLABS_VOICE_ID). VOICE_REALTIME=off keeps the older
+ * turn-by-turn phone flow.
+ */
+import crypto from "node:crypto";
+import { db, now } from "../db";
+import { ENV } from "../env";
+import { workspaceLocale, wsText } from "../locale";
+import type { Agent } from "./agents";
+
+const API = "https://api.elevenlabs.io/v1";
+
+export const realtimeReady = () => Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID && process.env.VOICE_REALTIME !== "off" && ENV.publicUrl);
+
+async function el<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${API}${path}`, {
+    ...init,
+    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY!, "content-type": "application/json", ...(init.headers ?? {}) },
+    signal: AbortSignal.timeout(20_000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`ElevenLabs ${path} ${res.status}: ${text.slice(0, 300)}`);
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return text as unknown as T;
+  }
+}
+
+function setting(key: string): string | null {
+  return (db().prepare("SELECT value FROM settings_kv WHERE key = ?").get(key) as { value: string } | undefined)?.value ?? null;
+}
+function setSetting(key: string, value: string) {
+  db().prepare("INSERT INTO settings_kv (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, value);
+}
+
+/** The shared secret ElevenLabs sends to our LLM endpoint (stored there as a workspace secret). */
+export function llmSecret() {
+  let s = setting("voice_llm_secret");
+  if (!s) {
+    s = crypto.randomBytes(32).toString("base64url");
+    setSetting("voice_llm_secret", s);
+  }
+  return s;
+}
+
+async function secretId() {
+  const cached = setting("voice_llm_secret_id");
+  if (cached) return cached;
+  const r = await el<{ secret_id: string }>("/convai/secrets", { method: "POST", body: JSON.stringify({ type: "new", name: `beesness-voice-llm-${crypto.randomBytes(3).toString("hex")}`, value: llmSecret() }) });
+  setSetting("voice_llm_secret_id", r.secret_id);
+  return r.secret_id;
+}
+
+/** What the phone agent is told about the call: the call id lets our LLM endpoint find the conversation. */
+const CALL_PROMPT = "Phone call {{call_sid}} from {{caller}}.";
+
+function agentConfig(agent: Agent, business: string, secret: string) {
+  const ws = agent.workspace_id;
+  const locale = workspaceLocale(ws);
+  const first = [wsText(ws, "phone.disclosure", { business }), agent.greeting || wsText(ws, "phone.howCanIHelp")].join(" ");
+  const stability = Number(process.env.ELEVENLABS_STABILITY ?? "0.5");
+  return {
+    name: `${business} · ${agent.name}`.slice(0, 80),
+    conversation_config: {
+      agent: {
+        first_message: first,
+        language: locale,
+        // The AI disclosure is heard in full.
+        disable_first_message_interruptions: true,
+        prompt: {
+          prompt: CALL_PROMPT,
+          llm: "custom-llm",
+          custom_llm: { url: `${ENV.publicUrl}/api/voice-llm/${agent.public_token}`, api_key: { secret_id: secret } },
+        },
+        dynamic_variables: { dynamic_variable_placeholders: { call_sid: "test", caller: "unknown" } },
+      },
+      tts: {
+        model_id: process.env.ELEVENLABS_AGENT_MODEL || "eleven_v3_conversational",
+        voice_id: process.env.ELEVENLABS_VOICE_ID,
+        agent_output_audio_format: "ulaw_8000",
+        ...(Number.isNaN(stability) ? {} : { stability }),
+      },
+      asr: { user_input_audio_format: "ulaw_8000" },
+      conversation: { max_duration_seconds: 900 },
+      turn: { silence_end_call_timeout: 25 },
+    },
+  };
+}
+
+/** One ElevenLabs agent per front desk; created on the first call, updated when its voice or greeting changes. */
+export async function ensureVoiceAgent(agent: Agent) {
+  const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(agent.workspace_id) as { name: string };
+  const config = agentConfig(agent, w.name, await secretId());
+  const hash = crypto.createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
+  const row = db().prepare("SELECT el_agent_id, config_hash FROM voice_agents WHERE agent_id = ?").get(agent.id) as { el_agent_id: string; config_hash: string } | undefined;
+  if (row && row.config_hash === hash) return row.el_agent_id;
+  if (row) {
+    await el(`/convai/agents/${encodeURIComponent(row.el_agent_id)}`, { method: "PATCH", body: JSON.stringify(config) });
+    db().prepare("UPDATE voice_agents SET config_hash = ?, updated_at = ? WHERE agent_id = ?").run(hash, now(), agent.id);
+    return row.el_agent_id;
+  }
+  const created = await el<{ agent_id: string }>("/convai/agents/create", { method: "POST", body: JSON.stringify(config) });
+  db()
+    .prepare("INSERT INTO voice_agents (agent_id, workspace_id, el_agent_id, config_hash, updated_at) VALUES (?,?,?,?,?)")
+    .run(agent.id, agent.workspace_id, created.agent_id, hash, now());
+  return created.agent_id;
+}
+
+/** Hands a Twilio call to the ElevenLabs agent; returns the TwiML to answer Twilio with. */
+export async function registerCall(agent: Agent, call: { sid: string; from: string; to: string }) {
+  const agentId = await ensureVoiceAgent(agent);
+  return el<string>("/convai/twilio/register-call", {
+    method: "POST",
+    body: JSON.stringify({
+      agent_id: agentId,
+      from_number: call.from,
+      to_number: call.to,
+      direction: "inbound",
+      conversation_initiation_client_data: { dynamic_variables: { call_sid: call.sid, caller: call.from } },
+    }),
+  });
+}
+
+/** Reads the call id and caller back out of the system message ElevenLabs sends us. */
+export function callFromMessages(messages: { role: string; content?: unknown }[]) {
+  const system = messages.filter((m) => m.role === "system").map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content))).join("\n");
+  const m = system.match(/Phone call (\S+) from (\S+)\./);
+  return m ? { sid: m[1], caller: m[2] } : null;
+}
+
+/** The latest thing the caller said. */
+export function lastUserText(messages: { role: string; content?: unknown }[]) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m.role !== "user") continue;
+    if (typeof m.content === "string") return m.content;
+    if (Array.isArray(m.content)) return m.content.map((p: { text?: string }) => p.text ?? "").join(" ");
+  }
+  return "";
+}
+
+/** Puts a live call through to the owner (Twilio API), after the goodbye line has been spoken. */
+export async function transferToOwner(callSid: string, owner: string, callerId: string) {
+  if (!ENV.twilioSid || !ENV.twilioToken) return false;
+  const twiml = `<Response><Dial timeout="25"${callerId ? ` callerId="${callerId.replace(/[^+\d]/g, "")}"` : ""}>${owner.replace(/[^+\d]/g, "")}</Dial></Response>`;
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Calls/${encodeURIComponent(callSid)}.json`, {
+    method: "POST",
+    headers: { authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ Twiml: twiml }),
+  });
+  return res.ok;
+}
