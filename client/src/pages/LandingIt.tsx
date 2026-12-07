@@ -1,8 +1,8 @@
 import { Link } from "wouter";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
-  BarChart3, BedDouble, BellRing, Briefcase, CalendarDays, CheckCircle2, ClipboardList, Crown, Globe, HeartHandshake, LayoutGrid, Mail, Megaphone, TrendingUp, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
-  Scissors, ShieldCheck, ShoppingBag, Sparkles, Star, ThumbsUp, UtensilsCrossed, Wrench,
+  BarChart3, BedDouble, BellRing, Brain, Briefcase, CalendarDays, CheckCircle2, ClipboardList, Crown, FileText, Globe, HeartHandshake, LayoutGrid, Mic, Mail, Megaphone, Phone, TrendingUp, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
+  Scissors, ShieldCheck, ShoppingBag, Sparkles, Star, Sunrise, ThumbsUp, UtensilsCrossed, Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "../components/Logo";
@@ -63,10 +63,23 @@ const POINTS = [
 ] as const;
 
 const MORE = [
-  { icon: CalendarDays, title: "Agenda e prenotazioni", text: "Una pagina di prenotazione online, collegata all'agenda del team." },
+  { icon: MessageCircle, title: "WhatsApp con il team", text: "Scrivi o manda un vocale al direttore dal tuo WhatsApp, come a un collaboratore. Lì ricevi anche gli avvisi e approvi a parole." },
+  { icon: Phone, title: "Risposta al telefono", text: "Quando non puoi rispondere, risponde l'assistente: dice che è un'AI, spiega prezzi e orari, fissa l'appuntamento o ti passa la chiamata." },
+  { icon: CalendarDays, title: "Agenda e Google Calendar", text: "Prenotazioni online collegate all'agenda. Con Google Calendar gli orari in cui sei occupato non vengono offerti ai clienti, e ogni appuntamento compare nel tuo calendario." },
+  { icon: Sparkles, title: "Studio contenuti", text: "Post, storie, brevi video e immagini create da zero, con il testo pronto da copiare." },
+  { icon: Globe, title: "Pagina, blog e Google", text: "La pagina della tua attività con la chat, anche con il tuo dominio, e articoli per il blog che ti fanno trovare su Google." },
+  { icon: Brain, title: "Memoria", text: "Il team ricorda le tue preferenze e i clienti che tornano: niente domande ripetute, risposte più personali." },
   { icon: LayoutGrid, title: "App per la tua attività", text: "Clienti, richieste, abbonamenti o preventivi: descrivi cosa ti serve in una frase e l'app è pronta." },
-  { icon: Globe, title: "La pagina della tua attività", text: "Una pagina pronta con i tuoi servizi e la chat, anche con il tuo dominio." },
   { icon: BarChart3, title: "Risultati", text: "Quante richieste, appuntamenti e recensioni sono arrivati, e cosa ha fatto il team." },
+] as const;
+
+/** A working day with the team: an illustration of features that exist, with no invented numbers. */
+const DAY = [
+  { time: "08:00", icon: Sunrise, title: "Il punto del mattino su WhatsApp", text: "Cosa è arrivato da ieri, cosa aspetta il tuo ok e un'idea per il post di oggi. Rispondi \"sì\" e il post è pronto." },
+  { time: "10:30", icon: Mic, title: "Una cliente manda un vocale", text: "Vuole prenotare per sabato. L'assistente capisce, propone gli orari liberi, fissa l'appuntamento e risponde per iscritto e a voce." },
+  { time: "13:00", icon: Phone, title: "Squilla il telefono mentre lavori", text: "Risponde l'assistente: spiega prezzi e orari, prende l'appuntamento e lo trovi nel tuo Google Calendar." },
+  { time: "16:00", icon: BellRing, title: "Un avviso, solo quando serve", text: "Un cliente aspetta una tua risposta da due ore. Al massimo due avvisi al giorno, mai di sera tardi o di notte." },
+  { time: "20:00", icon: FileText, title: "Un articolo per il blog", text: "Il team l'ha scritto sulle domande che ti fanno i clienti. Lo leggi, lo approvi ed è online." },
 ] as const;
 
 const FAQ = [
@@ -75,6 +88,8 @@ const FAQ = [
   { q: "Devo cambiare i programmi che uso già?", a: "No, lavora accanto. Agenda, gestionale, Booking.com o il tuo channel manager restano dove sono. AIUTO.it risponde ai clienti, raccoglie le richieste e ti prepara i messaggi." },
   { q: "Manda messaggi senza il mio ok?", a: "No. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti. Solo se lo scegli tu, alcune risposte possono partire da sole." },
   { q: "E se l'assistente non sa rispondere?", a: "Lo dice al cliente, registra la richiesta e avvisa te. Non inventa: risponde solo con le informazioni che gli hai dato." },
+  { q: "Posso parlare con il team a voce?", a: "Sì. Mandi un vocale su WhatsApp al direttore, o parli nell'ufficio dal vivo: il team ti capisce e ti risponde, anche a voce." },
+  { q: "Si collega alla mia agenda e alla mia email?", a: "Sì, con Google. L'agenda: gli orari occupati non vengono offerti ai clienti e ogni appuntamento finisce nel tuo calendario. Gmail, se vuoi: il team legge, riassume e prepara bozze di risposta, ma non invia mai email al posto tuo." },
   { q: "Quanto costa?", a: `Provi tutto gratis per ${TRIAL_DAYS} giorni, senza carta di credito. Poi scegli il piano adatto alla tua attività, oppure resti sul piano gratuito.` },
 ] as const;
 
@@ -99,11 +114,11 @@ export default function LandingIt() {
           </nav>
         </header>
 
-        <section className="relative px-5 pb-16 pt-10 md:px-6 md:pb-20 md:pt-12">
+        <section aria-labelledby="aiuto-hero-title" className="relative px-5 pb-16 pt-10 md:px-6 md:pb-20 md:pt-12">
           <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-8 lg:gap-14">
             <div className="text-center md:text-start">
               <p style={d(0)} className="aiuto-in mb-5 inline-block rounded-full bg-[#fefaf3]/85 px-4 py-1 text-sm font-semibold text-nero">Per ogni piccola attività</p>
-              <h1 style={d(120)} className="aiuto-in text-[2.75rem] font-extrabold leading-[1.05] text-nero md:text-6xl lg:text-7xl">
+              <h1 id="aiuto-hero-title" style={d(120)} className="aiuto-in text-[2.75rem] font-extrabold leading-[1.05] text-nero md:text-6xl lg:text-7xl">
                 Più clienti.
                 <br />
                 Più{" "}
@@ -132,6 +147,7 @@ export default function LandingIt() {
         </section>
       </div>
 
+      <main>
       <section className="pt-4">
         <h2 data-reveal className="px-5 text-center text-sm font-semibold uppercase tracking-wider text-nero/70">Per chi lavora con i clienti, ogni giorno</h2>
         <div data-reveal className="aiuto-marquee mt-5 overflow-hidden">
@@ -167,14 +183,30 @@ export default function LandingIt() {
 
       <section className="bg-crema/50 py-20">
         <div className="mx-auto max-w-5xl px-6">
-          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">Un team intero, al lavoro per te</h2>
+          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">30 assistenti, un direttore. E tu li vedi lavorare.</h2>
           <p data-reveal className="mx-auto mt-4 max-w-2xl text-center text-nero/80">
-            Un direttore e 4 reparti: 30 assistenti AI, ognuno con il suo compito. Tu parli con il direttore, lui distribuisce il lavoro, e nell'ufficio virtuale vedi chi sta facendo cosa. Tutto quello che va ai clienti aspetta il tuo ok.
+            Marco, il direttore, guida 4 reparti: marketing, vendite, assistenza e amministrazione, ognuno con i suoi specialisti. Tu parli con Marco, lui distribuisce il lavoro, e nell'ufficio dal vivo vedi chi sta facendo cosa. Tutto quello che va ai clienti aspetta il tuo ok.
           </p>
           <div data-reveal className="mt-12">
             <TeamFlow />
           </div>
         </div>
+      </section>
+
+      <section id="giornata" className="mx-auto max-w-3xl px-6 py-20">
+        <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">Una giornata di lavoro con il team</h2>
+        <ol className="relative mt-12 space-y-6 before:absolute before:inset-y-2 before:start-[2.1rem] before:w-0.5 before:bg-mandarino/30">
+          {DAY.map((x, i) => (
+            <li key={x.time} data-reveal style={d(i * 90)} className="relative flex gap-4">
+              <span className="relative z-10 flex h-9 w-[4.25rem] shrink-0 items-center justify-center rounded-full bg-mandarino text-sm font-bold text-nero">{x.time}</span>
+              <div className="aiuto-lift flex-1 rounded-2xl border border-nero/10 bg-white p-5">
+                <h3 className="flex items-center gap-2 font-bold"><x.icon className="size-5 shrink-0 text-salvia" /> {x.title}</h3>
+                <p className="mt-1.5 text-nero/80">{x.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 text-center text-xs text-nero/75">Illustrazione. Il telefono e WhatsApp si attivano quando colleghi il tuo numero.</p>
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-20">
@@ -248,6 +280,7 @@ export default function LandingIt() {
           </Link>
         </div>
       </section>
+      </main>
 
       <footer className="border-t border-nero/10 px-6 py-6 text-sm text-nero/75">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
@@ -440,7 +473,7 @@ function WorkInMotion() {
 
 /** Illustration of the AI team: the director and the four departments light up in turn, with what each just did. */
 const TEAM: { icon: LucideIcon; name: string; role: string; doing: string }[] = [
-  { icon: Crown, name: "Il direttore", role: "Riceve le tue richieste e divide il lavoro", doing: "Compiti assegnati" },
+  { icon: Crown, name: "Marco · Direttore", role: "Riceve le tue richieste e divide il lavoro", doing: "Compiti assegnati" },
   { icon: Megaphone, name: "Marketing", role: "Post, storie, campagne e recensioni", doing: "Post pronto da approvare" },
   { icon: TrendingUp, name: "Vendite", role: "Richieste, preventivi e follow-up", doing: "Richiesta registrata" },
   { icon: HeartHandshake, name: "Assistenza", role: "Risposte, promemoria e conferme", doing: "Risposta pronta da approvare" },
