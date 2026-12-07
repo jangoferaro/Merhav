@@ -32,7 +32,7 @@ export function interviewPrompt(workspaceId: string) {
   return [
     "The business page is written from the owner's own words, and some answers are still missing:",
     ...missing.map((q) => `- ${q}: ${ABOUT[q]}`),
-    "When it fits the conversation (never in the middle of a task the owner asked for), ask ONE missing question, warmly and briefly, in your own words; a voice message is fine. Save every answer the owner gives with save_page_answer, keeping their words. Accept short answers; if an answer is vague, ask once for one concrete example. When all four are in, offer to rewrite the page from them and only after a yes call rewrite_site_page.",
+    "At the end of your reply (after whatever the owner asked for), ask ONE missing question, warmly and briefly, in your own words; a voice message is fine as an answer. Save every answer the owner gives with save_page_answer, keeping their words, and in the same reply ask the next missing question (one at a time, never all at once). Accept short answers; if an answer is vague, ask once for one concrete example. If the owner says not now, drop it until they bring it up. When all four are in, offer to rewrite the page from them and only after a yes call rewrite_site_page.",
   ].join("\n");
 }
 
