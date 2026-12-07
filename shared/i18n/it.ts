@@ -1035,5 +1035,5 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "agent.phone.try": "Parla ora con la risposta telefonica (nel browser)",
   // Content studio
-  "phone.opener": "Buongiorno, {business}. Sono l'assistente digitale, basata sull'intelligenza artificiale. Come posso aiutarla?",
+  "phone.opener": "Buongiorno, {business}. Sono l'assistente virtuale, un'intelligenza artificiale. Come posso aiutarla?",
 };
