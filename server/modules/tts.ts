@@ -20,11 +20,20 @@ const ACCENT: Record<Locale, string> = {
 } as Record<Locale, string>;
 
 /** Markdown, links and emoji read badly aloud. */
-export function speakable(text: string) {
+/** Emails and web addresses read aloud the way people say them (TTS tends to skip or mumble them). */
+const AT: Record<string, [string, string]> = { he: [" שטרודל ", " נקודה "], it: [" chiocciola ", " punto "] };
+function sayAddresses(text: string, locale: string) {
+  const [at, dot] = AT[locale] ?? AT.he;
   return text
+    .replace(/https?:\/\/(www\.)?/g, "")
+    .replace(/\b([\w.+-]+)@([\w-]+(?:\.[\w-]+)+)\b/g, (_, u: string, d: string) => `${u.replace(/\./g, dot)}${at}${d.replace(/\./g, dot)}`)
+    .replace(/\b([\w-]+(?:\.[\w-]+)*\.(?:co\.il|org\.il|it|com|ai|net|org|eu|io))(\/[^\s]*)?/g, (_, d: string) => d.replace(/\./g, dot));
+}
+
+export function speakable(text: string, locale = "he") {
+  return sayAddresses(text, locale)
     .replace(/```[\s\S]*?```/g, "")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/https?:\/\/\S+/g, "")
     .replace(/[*_#>`|]/g, "")
     .replace(/^\s*[-•]\s+/gm, "")
     .replace(/\p{Extended_Pictographic}️?/gu, "")
@@ -36,7 +45,7 @@ export function speakable(text: string) {
 export async function speak(text: string, locale: Locale): Promise<Buffer> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.transcribeNotConfigured");
-  const input = speakable(text);
+  const input = speakable(text, locale);
   if (!input) throw new UserError("err.invalidInput");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const res = await fetch(`${base}/audio/speech`, {

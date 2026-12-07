@@ -14,7 +14,11 @@ db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('v',
 
 describe("voice answers", () => {
   it("reads only words: no markdown, links or emoji", () => {
-    expect(speakable("**שלום** 😊\n- תור ב-10:00\n[לקביעה](https://x.co/b) https://x.co")).toBe("שלום \nתור ב-10:00\nלקביעה");
+    expect(speakable("**שלום** 😊\n- תור ב-10:00\n[לקביעה](https://x.co/b)")).toBe("שלום \nתור ב-10:00\nלקביעה");
+  });
+  it("says emails and web addresses the way people do", () => {
+    expect(speakable("Scrivici a info@studiorossi.it o visita aiuto.it", "it")).toBe("Scrivici a info chiocciola studiorossi punto it o visita aiuto punto it");
+    expect(speakable("כתבו ל-dana@salon.co.il או היכנסו ל-https://www.salon.co.il/book", "he")).toBe("כתבו ל-dana שטרודל salon נקודה co נקודה il או היכנסו ל-salon נקודה co נקודה il");
   });
 
   it("asks for natural speech in the business's language and keeps the clip for WhatsApp", async () => {

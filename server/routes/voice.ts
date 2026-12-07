@@ -53,7 +53,7 @@ async function speech(ws: string, text: string, base: string, fixed = false, tim
     console.warn("phone tts:", (e as Error).message);
   }
   const { speakable } = await import("../modules/tts");
-  return `<Say language="${SPEECH_LANG[locale] ?? "he-IL"}" voice="${SAY_VOICE[locale] ?? SAY_VOICE.he}">${esc(speakable(text))}</Say>`;
+  return `<Say language="${SPEECH_LANG[locale] ?? "he-IL"}" voice="${SAY_VOICE[locale] ?? SAY_VOICE.he}">${esc(speakable(text, locale))}</Say>`;
 }
 
 function gather(ws: string, path: string, inner = "") {
