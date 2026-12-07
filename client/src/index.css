@@ -106,7 +106,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 /*
  * AIUTO.it motion (LandingIt only). Short and purposeful: the hero enters in steps, the key phrase
  * gets a Mandarino stroke, and a small illustration shows a message turning into a request.
- * Nothing moves over text; everything stops under prefers-reduced-motion.
+ * Nothing moves over text; everything stops when the visitor presses the motion toggle (html[data-motion="off"]).
  */
 @keyframes aiuto-fade-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
 @keyframes aiuto-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }

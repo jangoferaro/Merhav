@@ -8,6 +8,8 @@ import {
 import { Logo } from "../components/Logo";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/reveal";
+import { motionOff } from "../lib/motion";
+import { MotionToggle } from "../components/MotionToggle";
 import { LEGAL_IT } from "./LegalIt";
 import { TRIAL_DAYS } from "@shared/plans";
 
@@ -283,7 +285,9 @@ export default function LandingIt() {
       </section>
       </main>
 
-      <footer className="border-t border-nero/10 px-6 py-6 text-sm text-nero/75">
+      <MotionToggle />
+
+      <footer className="border-t border-nero/10 px-6 pb-20 pt-6 text-sm text-nero/75">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <span>© {new Date().getFullYear()} <span dir="ltr">{brand.name}</span></span>
           <nav aria-label="Note legali" className="flex flex-wrap gap-4">
@@ -300,16 +304,15 @@ export default function LandingIt() {
 /** Animation delay for staggered entrances. */
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-/** True when the visitor asked the system for less motion: every loop below then stays still. */
+/** True once the visitor pressed "Ferma le animazioni" (html[data-motion="off"]); every loop below then stays still. */
 function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [off, setOff] = useState(motionOff);
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
+    const mo = new MutationObserver(() => setOff(motionOff()));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+    return () => mo.disconnect();
   }, []);
-  return reduced;
+  return off;
 }
 
 type Channel = "WhatsApp" | "Sito" | "Email";
