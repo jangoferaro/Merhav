@@ -41,7 +41,10 @@ export async function addNiqqud(text: string, opts: { workspaceId?: string; cont
     if (opts.workspaceId) recordUsage(opts.workspaceId, "niqqud", res.usage, model);
     const out = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
     // Safety: the letters must be exactly the ones we sent.
-    if (letters(out) !== letters(text)) return text;
+    if (letters(out) !== letters(text)) {
+      console.warn(`niqqud rejected: letters changed (${text.length} chars), speaking plain text`);
+      return text;
+    }
     cache.set(key, out);
     if (cache.size > 3000) cache.clear();
     return out;
