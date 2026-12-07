@@ -161,7 +161,8 @@ export function PrivacyIt() {
         <li>Railway (server nell'Unione europea, Paesi Bassi): hosting del server e dei dati, con backup.</li>
         <li>Google (Stati Uniti), se scegli di entrare con Google: verifica della tua identità (nome ed email).</li>
         <li>Google (Stati Uniti), solo se l'attività collega il proprio Google Calendar o Gmail: sincronizzazione degli appuntamenti e, se scelto, lettura delle email e preparazione di bozze. Le email non vengono mai inviate dal Servizio.</li>
-        <li>Quando vengono attivati: il servizio di invio email, il fornitore di WhatsApp, telefonia e voce (risposte vocali e trascrizione) e il fornitore dei pagamenti.</li>
+        <li>Per le risposte vocali e le telefonate, quando vengono attivate: OpenAI (Stati Uniti) per la trascrizione dei messaggi vocali e delle chiamate, ElevenLabs (Stati Uniti) per la sintesi vocale delle risposte, Twilio (Stati Uniti) per la telefonia e WhatsApp. Di norma l'audio delle chiamate non viene registrato né conservato.</li>
+        <li>Quando vengono attivati: il servizio di invio email e il fornitore dei pagamenti.</li>
       </ul>
       <p>
         I trasferimenti verso gli Stati Uniti avvengono sulla base del Data Privacy Framework UE-USA, se il fornitore vi aderisce, o delle Clausole contrattuali standard approvate dalla Commissione europea (art. 46 GDPR).

@@ -60,7 +60,13 @@
    - כתובת באיטליה, ולמספר מקומי כתובת באותו אזור חיוג.
    - בלי כתובת איטלקית מתאימה לא יהיה מספר ‎+39. זה קשור לנושא החברה האירופית שבשלב 0.
 2. תחת "A call comes in", בוחרים Webhook (POST) לכתובת `https://aiuto.it/hooks/voice/<הטוקן הציבורי של סוכן הקבלה>`.
-3. הקול של איטליה (נבחר בהאזנה עיוורת, it-H): `VOICE_ENGINE=openai-tts`, `OPENAI_TTS_VOICE=marin`. כבר מוגדר ב-Railway. בישראל נשאר `openai-audio` עם `shimmer`. ההבדל הוא רק במשתנים, לא בקוד.
+3. הקול של איטליה: Ginevra מהספרייה של ElevenLabs, שנבחר בהאזנה עיוורת. כבר מוגדר ב-Railway:
+   - `VOICE_ENGINE=elevenlabs`
+   - `ELEVENLABS_VOICE_ID=QITiGyM4owEZrBEf0QV8`
+   - `ELEVENLABS_API_KEY`
+   - בישראל: ElevenLabs עם הקול Dalit. ההבדל בין המדינות הוא רק במשתנים, לא בקוד.
+   - ElevenLabs מקבל רק את הטקסט ואת השפה. הנחיית הסגנון (`ACCENT.it`) משמשת רק את המנועים של OpenAI, שנשארים כגיבוי.
+   - **לפני שמפעילים:** להוסיף את ElevenLabs כספק בעמוד הפרטיות (כבר נעשה), ולחתום על ה-DPA שלהם.
    - ההעברה לבעל העסק מחייגת למספר שהוגדר ב-"WhatsApp con il team".
    - המענה הטלפוני פעיל רק במסלולים שכוללים WhatsApp.
 4. **לפני שמפעילים:** עוברים על הצ'קליסט המשפטי ב-`italy-market.md`, סעיף 3b:
