@@ -36,5 +36,7 @@ export const ENV = {
   twilioToken: process.env.TWILIO_AUTH_TOKEN || "",
   /** The WhatsApp sender, e.g. +14155238886 (Twilio sandbox) or the business's approved number. */
   twilioWhatsappFrom: process.env.TWILIO_WHATSAPP_FROM || "",
+  /** The approved WhatsApp template (Twilio Content SID, HX…) that opens a conversation outside the 24-hour window. */
+  twilioTemplateSid: process.env.TWILIO_TEMPLATE_SID || "",
   mailFrom: process.env.MAIL_FROM || "",
 };

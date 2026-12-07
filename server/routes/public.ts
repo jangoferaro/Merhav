@@ -12,7 +12,7 @@ import { brandFor } from "../../shared/brand";
 import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 import { ENV } from "../env";
-import { sendWhatsApp, validTwilioRequest } from "../channels";
+import { deliverPending, noteInbound, sendWhatsApp, validTwilioRequest } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
 import { workspacePlan } from "../plans";
@@ -239,6 +239,13 @@ async function answerWhatsApp(
 ) {
   const ws = agent.workspace_id;
   let body = String(params.Body ?? "").slice(0, 4000);
+  // The person wrote: the 24-hour window is open again, and whatever waited for them goes out first.
+  // A short "ok" that only fetched those messages needs no answer of its own.
+  if (to) {
+    noteInbound(from, to);
+    const delivered = await deliverPending(from, to).catch((e) => (console.error("whatsapp pending:", (e as Error).message), 0));
+    if (delivered && !Number(params.NumMedia) && body.trim().length <= 12) return;
+  }
   // Voice notes are transcribed (and answered by voice too); photos go to the model as images.
   const images: { mime: string; base64: string }[] = [];
   let spoke = false;

@@ -1023,6 +1023,7 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "interview.trigger": "(sistema) Avviare la chiacchierata sulla pagina dell'attività: 4 domande veloci al titolare.",
   "interview.start": "Ciao {name}, sono {agent} del team. Perché la pagina della tua attività suoni come te e non come chiunque altro, ho 4 domande veloci. Puoi rispondere con parole tue, anche con un vocale.\n\nPrima domanda: come hai iniziato? Qual è la storia dietro l'attività?",
+  "wa.fromTeam": "il tuo team di AIUTO",
   "alert.trigger": "(sistema) Controllo di metà giornata: c'è qualcosa che richiede la mia attenzione?",
   // Content studio
   "google.title": "Google: Calendar e Gmail",

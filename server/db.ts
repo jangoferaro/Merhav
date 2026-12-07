@@ -281,6 +281,10 @@ function migrate(d: DB) {
     d.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
     d.exec("UPDATE users SET email_verified = 1");
   }
+  // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
+  d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
+  CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS wa_pending_contact ON wa_pending(contact, line);`);
   // When the team opened the page interview with the owner (once per business).
   d.exec(`CREATE TABLE IF NOT EXISTS site_interviews (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, invited_at INTEGER NOT NULL)`);
   // Records a customer conversation created, so its agent may update those and nothing else.

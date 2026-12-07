@@ -18,7 +18,6 @@ export const channelsStatus = () => ({ whatsapp: whatsappConfigured(), email: ma
 
 const asWhatsapp = (n: string) => (n.startsWith("whatsapp:") ? n : `whatsapp:${n}`);
 
-/** Sends a WhatsApp message through Twilio. Returns the Twilio message id. */
 /** The sender a business's messages go out from: its own number when it has one, else the platform's. */
 export function whatsappSender(workspaceId?: string) {
   if (workspaceId) {
@@ -28,8 +27,48 @@ export function whatsappSender(workspaceId?: string) {
   return ENV.twilioWhatsappFrom;
 }
 
-export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string): Promise<string> {
-  const form = new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body });
+// ---- The 24-hour window ---------------------------------------------------------------------
+// WhatsApp lets a business write freely only within 24 hours of the person's last message. Outside
+// it, one approved template goes out ("you have a new message from …, reply to get it"), the full
+// message waits, and it is delivered the moment the person replies.
+
+const bare = (n: string) => n.replace(/^whatsapp:/, "").trim();
+const WINDOW = 23.5 * 3600e3;
+
+/** Every inbound WhatsApp message opens (or renews) the window between that person and that line. */
+export function noteInbound(contact: string, line: string) {
+  db().prepare("INSERT INTO wa_inbound (contact, line, at) VALUES (?,?,?) ON CONFLICT(contact, line) DO UPDATE SET at = excluded.at").run(bare(contact), bare(line), now());
+}
+
+export function windowOpen(contact: string, line: string) {
+  const r = db().prepare("SELECT at FROM wa_inbound WHERE contact = ? AND line = ?").get(bare(contact), bare(line)) as { at: number } | undefined;
+  return !!r && r.at > now() - WINDOW;
+}
+
+/** Sends what waited for the person's reply (up to a week old). Returns how many went out. */
+export async function deliverPending(contact: string, line: string) {
+  const rows = db()
+    .prepare("SELECT id, body, media FROM wa_pending WHERE contact = ? AND line = ? AND created_at > ? ORDER BY id")
+    .all(bare(contact), bare(line), now() - 7 * 864e5) as { id: number; body: string; media: string }[];
+  db().prepare("DELETE FROM wa_pending WHERE contact = ? AND line = ?").run(bare(contact), bare(line));
+  for (const r of rows) await sendWhatsApp(contact, r.body, line, r.media || undefined);
+  return rows.length;
+}
+
+/**
+ * Sends a WhatsApp message through Twilio and returns the Twilio message id. Outside the 24-hour
+ * window (with a template configured and `who` given), sends the template naming who the message is
+ * from, and keeps the message until the person replies.
+ */
+export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string): Promise<string> {
+  if (ENV.twilioTemplateSid && who && !windowOpen(to, from)) {
+    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), body, mediaUrl ?? "", now());
+    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioTemplateSid, ContentVariables: JSON.stringify({ 1: who.slice(0, 60) }) }));
+  }
+  return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body }), mediaUrl);
+}
+
+async function twilioMessage(form: URLSearchParams, mediaUrl?: string): Promise<string> {
   if (mediaUrl) form.set("MediaUrl", mediaUrl);
   const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Messages.json`, {
     method: "POST",
@@ -64,7 +103,8 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
       if (!whatsappConfigured()) throw new UserError("err.whatsappNotConfigured");
       const to = normalizePhone(item.recipient.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId));
       if (!to.startsWith("+")) throw new UserError("err.phoneNotInternational", { phone: item.recipient });
-      providerId = await sendWhatsApp(to, body, whatsappSender(workspaceId));
+      const biz = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
+      providerId = await sendWhatsApp(to, body, whatsappSender(workspaceId), undefined, biz);
     } else {
       assertFeature(workspaceId, "email");
       if (!mailConfigured()) throw new UserError("err.emailNotConfigured");
