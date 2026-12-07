@@ -241,7 +241,7 @@ describe("market html", () => {
     expect(it).toContain("<title>AIUTO.it</title>");
     const he = applyMarketToHtml(html, "he");
     expect(he).toContain('<html lang="he" dir="rtl" data-market="he" data-brand="beesness">');
-    expect(he).toContain('href="/brand/beesness/favicon.svg"');
+    expect(he).toContain('href="/brand/beesness/favicon.ico?v=2"');
     expect(he).toContain("<title>BEESNESS.ai</title>");
     expect(he).not.toContain("aiuto");
     expect(applyMarketToHtml(html, null)).toBe(html);
