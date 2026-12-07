@@ -118,7 +118,7 @@ describe("installing the team", () => {
     const chart = (await call("it", "/api/aiteam")).json;
     expect(chart.agents).toHaveLength(31);
     expect(chart.agents.find((x: { id: string }) => x.id === chart.ceo).name).toBe("Marco · Direttore");
-    const reception = chart.agents.find((x: { name: string }) => x.name === "Reception");
+    const reception = chart.agents.find((x: { name: string }) => x.name === "Accoglienza");
     expect(reception).toMatchObject({ department: "service", widget_enabled: true });
     expect(chart.agents.filter((x: { widget_enabled: boolean }) => x.widget_enabled)).toHaveLength(1);
     const routines = (await call("it", "/api/routines")).json as { name: string; enabled: number }[];
