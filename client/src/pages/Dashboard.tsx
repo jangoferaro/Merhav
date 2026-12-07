@@ -1,7 +1,7 @@
 import { BriefCard } from "../components/BriefCard";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { Bot, Brain, LayoutGrid, Send, Database, MessagesSquare, Headset } from "lucide-react";
+import { Bot, Brain, LayoutGrid, Send, Database, MessagesSquare, Headset, Rocket, ChevronLeft } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -45,6 +45,16 @@ export default function Dashboard() {
       <PageHeader title={t("dashboard.hello", { name: me?.user?.name ?? "" })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
       <BriefCard />
       {(isNew || installed) && <TemplateCard onInstalled={() => { setInstalled(true); load(); }} />}
+      {!isNew && data.counts.conversations === 0 && (
+        <Link href="/launch" className="mb-6 flex items-center gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-5 transition hover:shadow-md">
+          <Rocket className="size-8 shrink-0 text-brand-600" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t("dashboard.launch.title")}</span>
+            <span className="block text-sm text-slate-600">{t("dashboard.launch.text")}</span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-brand-700">{t("dashboard.launch.cta")} <ChevronLeft className="inline size-4 ltr:rotate-180" /></span>
+        </Link>
+      )}
       {isNew && (
         <Card className="mb-6 p-6">
           <h2 className="text-lg font-bold">{t("dashboard.start.title")}</h2>
