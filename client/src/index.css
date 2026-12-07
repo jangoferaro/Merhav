@@ -141,12 +141,18 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .aiuto-tap { animation: aiuto-tap .7s ease-out forwards; }
 .aiuto-lift { transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s; }
 .aiuto-lift:hover { transform: translate3d(0, -4px, 0); box-shadow: 0 14px 30px -12px rgb(37 42 36 / .25); }
-@media (max-width: 767px) { .aiuto-blob { animation: none; } }
+@keyframes aiuto-glide-phone {
+  0% { opacity: 0; transform: translate3d(70px, 0, 0); }
+  4% { opacity: 1; }
+  20% { opacity: 1; transform: translate3d(0, 0, 0); }
+  25%, 100% { opacity: 0; transform: translate3d(-40px, 0, 0); }
+}
+.aiuto-glide-phone { opacity: 0; animation: aiuto-glide-phone 12s cubic-bezier(.3, .6, .3, 1) infinite; animation-delay: var(--d, 0ms); }
 @media (prefers-reduced-motion: reduce) {
   .aiuto-in, .aiuto-underline { animation: none; opacity: 1; transform: none; }
   .aiuto-blob, .aiuto-dots span { animation: none; }
   .aiuto-typing { display: none; }
-  .aiuto-glide { display: none; }
+  .aiuto-glide, .aiuto-glide-phone { display: none; }
   .aiuto-track { animation: none; width: auto !important; justify-content: center; }
   .aiuto-track [data-dup] { display: none; }
   .aiuto-track ul { flex-wrap: wrap; flex-shrink: 1; min-width: 0; justify-content: center; padding-inline: 1.25rem; }
