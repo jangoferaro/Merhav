@@ -139,9 +139,10 @@ export default function LandingIt() {
               </div>
             </div>
             {/* The demo column: request cards glide in from the right edge, above and below the demo, never over the text. */}
-            <div style={d(700)} className="aiuto-in relative md:pb-24 md:pt-16">
+            <div style={d(700)} className="aiuto-in relative pb-6 md:pb-24 md:pt-16">
               <WorkInMotion />
               <LiveDemo />
+              <WorkInMotionPhone />
             </div>
           </div>
         </section>
@@ -443,7 +444,7 @@ function DemoScene({ scene, phase }: { scene: (typeof SCENES)[number]; phase: nu
   );
 }
 
-/** Requests that keep arriving: small cards glide in from the right edge, above and below the demo, then fade. md+ only. */
+/** Requests that keep arriving: small cards glide in from the right edge, above and below the demo, then fade. md+; phones get WorkInMotionPhone. */
 const DRIFT: { icon: LucideIcon; channel: Channel; text: string; lane: "top" | "bottom" }[] = [
   { icon: MessageCircle, channel: "WhatsApp", text: "Nuova richiesta di prova", lane: "top" },
   { icon: Globe, channel: "Sito", text: "Prenotazione per sabato", lane: "bottom" },
@@ -465,6 +466,27 @@ function WorkInMotion() {
           </span>
           <span className="text-nero/75">{c.channel}</span>
           <span>{c.text}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Phones: the same requests, one at a time, gliding through a strip under the demo (never over it). */
+function WorkInMotionPhone() {
+  return (
+    <div aria-hidden className="pointer-events-none relative mt-3 h-12 overflow-hidden md:hidden">
+      {DRIFT.map((c, i) => (
+        <div
+          key={c.text}
+          style={{ "--d": `${800 + i * 3000}ms` } as CSSProperties}
+          className="aiuto-glide-phone absolute inset-x-0 top-1.5 mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border border-nero/10 bg-white/90 py-1.5 pe-3.5 ps-1.5 text-xs font-semibold shadow-md shadow-nero/10"
+        >
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-sole/60">
+            <c.icon className="size-3.5" />
+          </span>
+          <span className="text-nero/75">{c.channel}</span>
+          <span className="truncate">{c.text}</span>
         </div>
       ))}
     </div>
@@ -522,10 +544,10 @@ function TeamFlow() {
       {stub(step === 0, `d-${step}`)}
       {/* The bus that links the director to the four departments (md+). */}
       <div aria-hidden className="mx-[calc(12.5%-6px)] hidden h-0.5 bg-mandarino/30 md:block" />
-      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2 md:grid-cols-4">
+      <div className="grid gap-x-4 gap-y-0 sm:grid-cols-2 sm:gap-y-6 md:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="flex flex-col">
-            <div className="hidden md:block">{stub(step === i, `s-${step}`)}</div>
+            <div className="sm:hidden md:block">{stub(step === i, `s-${step}`)}</div>
             <div className="flex-1">{card(i)}</div>
           </div>
         ))}
