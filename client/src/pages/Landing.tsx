@@ -237,7 +237,7 @@ export default function Landing() {
           ]}
           mobile={[
             // Across the gap between the header and the headline.
-            { d: "M 480 112 C 360 92, 260 140, 160 108 S 20 96, -60 120", dur: 9, delay: 0.8, size: 24 },
+            { d: "M -60 120 C 60 96, 200 140, 300 108 S 420 92, 480 112", dur: 9, delay: 0.8, size: 24 },
           ]}
         />
         <header className="relative mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
@@ -321,8 +321,8 @@ export default function Landing() {
       <section id="office" className="relative isolate scroll-mt-6 overflow-hidden bg-forest px-6 py-20 text-cream md:py-28">
         <FlyingBees
           reverse
-          paths={[{ d: "M 1400 40 C 1000 70, 700 10, 400 50 S 100 30, -80 60", dur: 20, delay: 3, size: 26 }]}
-          mobile={[{ d: "M 480 36 C 320 56, 200 16, -60 44", dur: 9, delay: 2, size: 22 }]}
+          paths={[{ d: "M -80 60 C 100 30, 400 50, 700 10 S 1000 70, 1400 40", dur: 20, delay: 3, size: 26 }]}
+          mobile={[{ d: "M -60 44 C 200 16, 320 56, 480 36", dur: 9, delay: 2, size: 22 }]}
         />
         <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1fr_1.1fr]">
           <div>
