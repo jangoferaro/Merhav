@@ -13,7 +13,7 @@ describe("proactive alerts", () => {
     db().prepare("INSERT INTO conversations (id, workspace_id, channel, created_at, updated_at, mode, handoff_at) VALUES ('c2','a','widget',?,?, 'human', ?)").run(t, t, t - 600e3);
     const a = findAlerts("a", 12);
     expect(a.map((x) => x.kind)).toEqual(["waiting"]);
-    expect(a[0].text).toContain("1 לקוחות מחכים");
+    expect(a[0].text).toContain("לקוח אחד מחכה");
   });
   it("sends nothing to a business without an owner line", async () => {
     await dueAlerts();

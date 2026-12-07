@@ -16,7 +16,7 @@ export const ttsReady = () => Boolean(process.env.OPENAI_API_KEY);
 
 const ACCENT: Record<Locale, string> = {
   he: "Speak natural, warm, native Israeli Hebrew at a relaxed conversational pace, like a friendly person at a small business. Read numbers, times and prices the way Israelis say them.",
-  it: "Parla in italiano naturale e cordiale, con pronuncia madrelingua e ritmo colloquiale, come una persona gentile in una piccola attività. Leggi numeri, orari e prezzi come si dicono in Italia.",
+  it: "Parla in italiano naturale e cordiale, con pronuncia madrelingua dell'Italia centrale e ritmo colloquiale, come una persona gentile in una piccola attività. Leggi prezzi, orari, date e numeri come si dicono in Italia: 12,50 € = dodici euro e cinquanta; 19:30 = diciannove e trenta; i numeri di telefono a gruppi di cifre; @ = chiocciola; i numeri romani nelle vie come parole (Via XX Settembre = via venti settembre).",
 } as Record<Locale, string>;
 
 /** Markdown, links and emoji read badly aloud. */
@@ -56,6 +56,18 @@ export async function speak(text: string, locale: Locale): Promise<Buffer> {
 }
 
 const dir = () => path.join(ENV.dataDir, "voice");
+
+/** Fixed phrases (greeting, "one moment", goodbye) are spoken once and reused for a day. */
+const phrases = new Map<string, { id: string; at: number }>();
+export async function cachedClip(workspaceId: string, text: string, locale: Locale) {
+  const key = `${workspaceId}|${locale}|${text}`;
+  const hit = phrases.get(key);
+  if (hit && hit.at > now() - 864e5 && clipPath(hit.id)) return hit.id;
+  const id = saveClip(workspaceId, await speak(text, locale));
+  if (phrases.size > 2000) phrases.clear();
+  phrases.set(key, { id, at: now() });
+  return id;
+}
 
 /** Keeps a clip for a week under an unguessable id, so WhatsApp (Twilio) can fetch it. */
 export function saveClip(workspaceId: string, audio: Buffer) {

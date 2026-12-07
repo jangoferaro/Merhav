@@ -62,8 +62,9 @@ describe("google connector", () => {
       })
     );
     const b = createBooking("g", { service: "", date: DAY, time: "12:00", customer_name: "דנה", phone: "0501234567", source: "manual" });
-    await syncBookingToGoogle("g", b.id);
-    expect((db().prepare("SELECT google_event_id FROM bookings WHERE id = ?").get(b.id) as { google_event_id: string }).google_event_id).toBe("ev1");
+    await syncBookingToGoogle("g", b.id); // a second sync while the first is running adds nothing
+    await vi.waitFor(() => expect((db().prepare("SELECT google_event_id FROM bookings WHERE id = ?").get(b.id) as { google_event_id: string }).google_event_id).toBe("ev1"));
+    expect(calls.filter((c) => c.method === "POST").length).toBe(1);
     db().prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(b.id);
     await syncBookingToGoogle("g", b.id);
     expect(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/events/ev1"))).toBe(true);

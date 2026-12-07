@@ -30,16 +30,23 @@ export function startScheduler() {
   setInterval(async () => {
     if (running) return;
     running = true;
+    // Each step on its own: one failing must not stop the others, or crash the process.
+    const step = async (name: string, fn: () => Promise<unknown>) => {
+      try {
+        await fn();
+      } catch (e) {
+        console.error(`scheduler ${name}:`, (e as Error).message);
+      }
+    };
     try {
-      await prepareReminders();
-      const { dueBriefs } = await import("./modules/brief");
-      await dueBriefs();
-      const { dueAlerts } = await import("./modules/alerts");
-      await dueAlerts();
-      const { dueGoogle } = await import("./modules/google");
-      await dueGoogle();
-      const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
-      for (const { id } of due) await runRoutine(id);
+      await step("reminders", prepareReminders);
+      await step("briefs", async () => (await import("./modules/brief")).dueBriefs());
+      await step("alerts", async () => (await import("./modules/alerts")).dueAlerts());
+      await step("google", async () => (await import("./modules/google")).dueGoogle());
+      await step("routines", async () => {
+        const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
+        for (const { id } of due) await runRoutine(id);
+      });
     } finally {
       running = false;
     }

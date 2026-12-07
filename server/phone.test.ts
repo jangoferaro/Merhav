@@ -43,6 +43,20 @@ describe("phone receptionist", () => {
     expect(bye).toContain("<Hangup/>");
   });
 
+  it("says the emergency numbers first, by a fixed rule, then keeps listening", async () => {
+    const x = await post(`/hooks/voice/${token}/turn`, { CallSid: "CA7", SpeechResult: "יש פה ריח של גז במטבח", From: "+972501111111" });
+    expect(x).toContain("101");
+    expect(x).toContain("<Gather");
+    expect(x).not.toContain("/wait");
+  });
+
+  it("says the emergency numbers first, by a fixed rule, then keeps listening", async () => {
+    const x = await post(`/hooks/voice/${token}/turn`, { CallSid: "CA7", SpeechResult: "יש פה ריח של גז במטבח", From: "+972501111111" });
+    expect(x).toContain("101");
+    expect(x).toContain("<Gather");
+    expect(x).not.toContain("/wait");
+  });
+
   it("when the answer fails, apologises and puts the call through to the owner", async () => {
     db().prepare("UPDATE workspaces SET owner_whatsapp = '+972521234567' WHERE id = 'p'").run();
     const t = await post(`/hooks/voice/${token}/turn`, { CallSid: "CA9", SpeechResult: "אפשר לקבוע תספורת למחר?", From: "+972501111111", To: "+97230000000" });
@@ -65,5 +79,15 @@ describe("phone receptionist", () => {
     const r = await fetch(`${base}/hooks/voice/${token}`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "CallSid=CA3" });
     expect(r.status).toBe(403);
     ENV.twilioToken = "";
+  });
+});
+
+import { soundsLikeEmergency } from "../shared/emergency";
+describe("emergency words", () => {
+  it("catches danger in Hebrew and Italian, not everyday words", () => {
+    expect(soundsLikeEmergency("מישהו התעלף פה", "he")).toBe(true);
+    expect(soundsLikeEmergency("C'è odore di gas in cucina", "it")).toBe(true);
+    expect(soundsLikeEmergency("אפשר לקבוע תור למחר?", "he")).toBe(false);
+    expect(soundsLikeEmergency("Avete una camera per sabato?", "it")).toBe(false);
   });
 });

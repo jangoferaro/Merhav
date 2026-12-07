@@ -211,15 +211,31 @@ pub.post(
     const params = { ...(req.body as Record<string, string>) };
     if (!from || (!params.Body && !Number(params.NumMedia))) return res.type("text/xml").send("<Response/>");
     if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
+    const origin = ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`;
+    if (!(ENV.twilioSid && ENV.twilioToken)) {
+      // Without API credentials the answer can only go back in this response (text only).
+      const texts: string[] = [];
+      await answerWhatsApp(agent, from, to, params, origin, async (text) => void (text && texts.push(text))).catch((e) => console.error("whatsapp:", (e as Error).message));
+      const body = texts.map((t) => `<Message>${xmlEsc(t.slice(0, 1500))}</Message>`).join("");
+      return res.type("text/xml").send(`<Response>${body}</Response>`);
+    }
     // Twilio waits 15 seconds at most, and a team answer can take longer: acknowledge now,
     // answer through the API when ready.
     res.type("text/xml").send("<Response/>");
-    const origin = ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`;
     answerWhatsApp(agent, from, to, params, origin).catch((e) => console.error("whatsapp:", (e as Error).message));
   })
 );
 
-async function answerWhatsApp(agent: NonNullable<ReturnType<typeof getAgentByToken>>, from: string, to: string | undefined, params: Record<string, string>, origin: string) {
+const xmlEsc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
+
+async function answerWhatsApp(
+  agent: NonNullable<ReturnType<typeof getAgentByToken>>,
+  from: string,
+  to: string | undefined,
+  params: Record<string, string>,
+  origin: string,
+  send: (text: string, mediaUrl?: string) => Promise<unknown> = (text, mediaUrl) => sendWhatsApp(from, text, to, mediaUrl)
+) {
   const ws = agent.workspace_id;
   let body = String(params.Body ?? "").slice(0, 4000);
   // Voice notes are transcribed (and answered by voice too); photos go to the model as images.
@@ -242,14 +258,14 @@ async function answerWhatsApp(agent: NonNullable<ReturnType<typeof getAgentByTok
   if (!body) return;
   const reply = async (text: string) => {
     if (!text) return;
-    await sendWhatsApp(from, text.slice(0, 1500), to);
+    await send(text.slice(0, 1500));
     if (!spoke) return;
     // They spoke, so they also get an answer they can listen to.
     try {
       const { speak, saveClip, ttsReady } = await import("../modules/tts");
       if (!ttsReady()) return;
       const id = saveClip(ws, await speak(text, workspaceLocale(ws)));
-      await sendWhatsApp(from, "", to, `${origin}/api/public/voice/${id}.mp3`);
+      await send("", `${origin}/api/public/voice/${id}.mp3`);
     } catch (e) {
       console.error("voice reply:", (e as Error).message);
     }
@@ -262,7 +278,7 @@ async function answerWhatsApp(agent: NonNullable<ReturnType<typeof getAgentByTok
       let answer = "";
       try {
         answer = await serial(ownerConv, async () => {
-          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images });
+          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images, byOwner: true });
           appendMessages(ownerConv, r.appended);
           return r.text;
         });

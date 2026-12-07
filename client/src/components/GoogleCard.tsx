@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText } from "./ui";
 
-type Status = { available: boolean; connected: boolean; email: string; calendar: boolean; gmail: boolean; error: string };
+type Status = { available: boolean; connected: boolean; email: string; calendar: boolean; gmail: boolean; error: string; owner?: boolean };
 
 /** Google Calendar (busy times + bookings) and, optionally, Gmail (summaries and drafts). */
 export function GoogleCard() {
@@ -19,7 +19,7 @@ export function GoogleCard() {
       setGmail(d.gmail);
     });
   }, []);
-  if (!s || !s.available) return null;
+  if (!s || !s.available || s.owner === false) return null;
   const connect = async () => {
     setError(null);
     try {
@@ -48,7 +48,7 @@ export function GoogleCard() {
       <div className="flex flex-wrap gap-2">
         <Button onClick={connect}>{s.connected ? t("google.update") : t("google.connect")}</Button>
         {s.connected && (
-          <Button variant="secondary" onClick={async () => setS(await api<Status>("/api/google", { method: "DELETE" }))}>
+          <Button variant="secondary" onClick={async () => setS({ ...(await api<Status>("/api/google", { method: "DELETE" })), owner: true })}>
             {t("google.disconnect")}
           </Button>
         )}

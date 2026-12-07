@@ -100,7 +100,11 @@ export function disconnectGoogle(ws: string) {
   const a = account(ws);
   db().prepare("DELETE FROM google_accounts WHERE workspace_id = ?").run(ws);
   db().prepare("DELETE FROM google_busy WHERE workspace_id = ?").run(ws);
-  if (a) fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(unseal(a.refresh_token))}`, { method: "POST" }).catch(() => {});
+  try {
+    if (a) fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(unseal(a.refresh_token))}`, { method: "POST" }).catch(() => {});
+  } catch {
+    // The key changed since it was sealed: the token can't be revoked from here, the owner can in Google.
+  }
 }
 
 async function accessToken(ws: string) {
@@ -133,6 +137,11 @@ async function gapi<T>(ws: string, url: string, init: RequestInit = {}): Promise
 export async function refreshGoogleBusy(ws: string, force = false) {
   const a = account(ws);
   if (!a || !hasScope(a, SCOPES.calendar) || (!force && a.busy_at > now() - BUSY_TTL)) return;
+  // Consent revoked: don't retry on every visit, and don't keep blocking slots with stale times.
+  if (a.error && !force) {
+    db().prepare("DELETE FROM google_busy WHERE workspace_id = ?").run(ws);
+    return;
+  }
   const from = now() - 864e5, to = now() + 62 * 864e5;
   const r = await gapi<{ calendars: Record<string, { busy: { start: string; end: string }[] }> }>(ws, `${CAL}/freeBusy`, {
     method: "POST",
@@ -165,6 +174,8 @@ export async function syncBookingToGoogle(ws: string, bookingId: string) {
   if (!b) return;
   const cal = `${CAL}/calendars/${encodeURIComponent(a.calendar_id)}/events`;
   if (b.status === "confirmed" && !b.google_event_id) {
+    // Claim it first, so two quick syncs don't both create an event.
+    if (!db().prepare("UPDATE bookings SET google_event_id = 'pending' WHERE id = ? AND google_event_id IS NULL").run(b.id).changes) return;
     const ev = await gapi<{ id: string }>(ws, cal, {
       method: "POST",
       body: JSON.stringify({
@@ -173,9 +184,12 @@ export async function syncBookingToGoogle(ws: string, bookingId: string) {
         start: { dateTime: new Date(b.starts_at).toISOString() },
         end: { dateTime: new Date(b.ends_at).toISOString() },
       }),
+    }).catch((e) => {
+      db().prepare("UPDATE bookings SET google_event_id = NULL WHERE id = ?").run(b.id);
+      throw e;
     });
     db().prepare("UPDATE bookings SET google_event_id = ? WHERE id = ?").run(ev.id, b.id);
-  } else if ((b.status === "cancelled" || b.status === "no_show") && b.google_event_id && b.status === "cancelled") {
+  } else if (b.status === "cancelled" && b.google_event_id && b.google_event_id !== "pending") {
     await gapi(ws, `${cal}/${encodeURIComponent(b.google_event_id)}`, { method: "DELETE" }).catch(() => {});
     db().prepare("UPDATE bookings SET google_event_id = NULL WHERE id = ?").run(b.id);
   }
