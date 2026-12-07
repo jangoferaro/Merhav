@@ -1021,4 +1021,8 @@ export const it: Record<MessageKey, string> = {
   "plan.phoneMinutes": "minuti di risposta telefonica",
   "plan.noPhone": "senza risposta telefonica",
   "err.planTeamLimit": "Hai esaurito le richieste al team del mese incluse nel tuo piano. Il team continua a rispondere ai clienti come sempre. Puoi passare a un piano superiore nella pagina \"Piano\".",
+  // Content studio
+  "alert.waitingOne": "Un cliente aspetta una tua risposta da più di due ore. La conversazione è in \"Conversazioni\".",
+  "alert.unansweredOne": "Una nuova richiesta non è ancora stata gestita. Rispondere presto spesso trasforma un contatto in un cliente.",
+  "phone.emergency": "Se c'è un pericolo per persone o cose, riattacchi e chiami subito il 112. Se non c'è un pericolo immediato, sono qui e la aiuto volentieri.",
 };

@@ -8,14 +8,14 @@ import { Button, Card, ErrorText, Input, Label, Spinner } from "../components/ui
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full items-center justify-center p-6">
+    <main className="flex min-h-full items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <Link href="/"><Logo className="text-3xl" /></Link>
         </div>
         <Card className="p-6">{children}</Card>
       </div>
-    </div>
+    </main>
   );
 }
 

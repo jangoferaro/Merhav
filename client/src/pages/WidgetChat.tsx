@@ -48,9 +48,9 @@ export default function WidgetChat({ token }: { token: string }) {
   if (missing) return <div className="p-6 text-center text-slate-500">{t("widget.unavailable")}</div>;
   if (!info || !initial) return <Spinner />;
   return (
-    <div className="flex h-full flex-col bg-slate-50">
+    <main className="flex h-full flex-col bg-slate-50">
       <header className="bg-brand-600 px-4 py-3 text-white">
-        <div className="font-semibold">{info.business}</div>
+        <h1 className="text-base font-semibold">{info.business}</h1>
         <div className="text-xs">{info.name}</div>
       </header>
       {mode === "human" ? (
@@ -79,6 +79,6 @@ export default function WidgetChat({ token }: { token: string }) {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 }

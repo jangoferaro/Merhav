@@ -1,3 +1,4 @@
+import { db } from "../db";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { ZodError } from "zod";
 import { ValidationError } from "../modules/apps";
@@ -55,4 +56,12 @@ export function serial<T>(key: string, fn: () => Promise<T>): Promise<T> {
     .catch(() => {}); // the caller handles the error; this branch only cleans up
 
   return next;
+}
+
+/** Signed in (not an API key) as the business owner. */
+export function isOwnerUser(req: Request) {
+  const user = req.auth?.user;
+  if (!user || req.auth?.via !== "session") return false;
+  const m = db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, req.auth!.workspaceId) as { role: string } | undefined;
+  return m?.role === "owner";
 }

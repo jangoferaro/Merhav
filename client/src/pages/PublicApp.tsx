@@ -29,7 +29,7 @@ export default function PublicApp({ slug }: { slug: string }) {
   if (!data) return <Spinner />;
   const form = data.forms[active];
   return (
-    <div className="min-h-full" style={{ background: `linear-gradient(180deg, ${data.color}14, transparent 320px)` }}>
+    <main className="min-h-full" style={{ background: `linear-gradient(180deg, ${data.color}14, transparent 320px)` }}>
       <div className="mx-auto max-w-xl px-5 py-12">
         <h1 className="text-3xl font-extrabold" style={{ color: data.color }}>{data.name}</h1>
         {data.intro && <p className="mt-3 text-slate-600">{data.intro}</p>}
@@ -69,7 +69,7 @@ export default function PublicApp({ slug }: { slug: string }) {
         </Card>
         <p className="mt-8 text-center text-xs text-slate-400">{t("common.builtWith", { brand: brand.name })}</p>
       </div>
-    </div>
+    </main>
   );
 }
 

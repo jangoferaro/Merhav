@@ -177,7 +177,7 @@ export default function SitePage({ slug }: { slug: string }) {
     ) : null;
 
   return (
-    <div style={palette(c.color || brand.primary)} className={cn("min-h-full pb-20 md:pb-0", dark ? "bg-slate-950 text-slate-100" : "bg-white text-slate-900")}>
+    <main style={palette(c.color || brand.primary)} className={cn("min-h-full pb-20 md:pb-0", dark ? "bg-slate-950 text-slate-100" : "bg-white text-slate-900")}>
       {/* Top bar: clear over the photo, solid once the visitor scrolls past it. */}
       <header className={cn("fixed inset-x-0 top-0 z-40 transition-all duration-300", scrolled ? (dark ? "bg-slate-950/90 shadow-lg backdrop-blur" : "bg-white/90 shadow-sm backdrop-blur") : "bg-transparent")}>
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3">
@@ -517,6 +517,6 @@ export default function SitePage({ slug }: { slug: string }) {
           <img src={lightbox} alt="" className="max-h-full max-w-full rounded-2xl" />
         </button>
       )}
-    </div>
+    </main>
   );
 }

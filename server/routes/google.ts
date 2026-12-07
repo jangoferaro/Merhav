@@ -1,17 +1,21 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
-import { h, ws } from "./util";
+import { h, isOwnerUser, ws } from "./util";
+import type { Request, Response, NextFunction } from "express";
 import { authUrl, disconnectGoogle, finishAuth, googleReady, googleStatus, redirectUri, refreshGoogleBusy } from "../modules/google";
 
 export const google = Router();
+/** Only the owner connects or disconnects the business's Google account. */
+const ownerOnly = (req: Request, res: Response, next: NextFunction) => (isOwnerUser(req) ? next() : res.status(403).json({ error: "owner only" }));
 const uri = (req: import("express").Request) => redirectUri(req.get("host") ?? "", (req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]);
 
-google.get("/google", requireAuth, h((req, res) => res.json(googleStatus(ws(req)))));
+google.get("/google", requireAuth, h((req, res) => res.json({ ...googleStatus(ws(req)), owner: isOwnerUser(req) })));
 
 google.post(
   "/google/connect",
   requireAuth,
+  ownerOnly,
   h((req, res) => {
     if (!googleReady() || !req.auth!.user) return res.status(400).json({ error: "google not configured" });
     const { gmail } = z.object({ gmail: z.boolean().default(false) }).parse(req.body ?? {});
@@ -23,6 +27,7 @@ google.post(
 google.get(
   "/google/callback",
   requireAuth,
+  ownerOnly,
   h(async (req, res) => {
     const { code, state, error } = req.query as Record<string, string>;
     if (error || !code || !state) return res.redirect("/settings?google=cancelled");
@@ -40,6 +45,7 @@ google.get(
 google.delete(
   "/google",
   requireAuth,
+  ownerOnly,
   h((req, res) => {
     disconnectGoogle(ws(req));
     res.json(googleStatus(ws(req)));

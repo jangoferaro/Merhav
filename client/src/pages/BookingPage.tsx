@@ -54,7 +54,7 @@ export default function BookingPage({ token }: { token: string }) {
   const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc.intl, { weekday: "short", day: "numeric", month: "short" });
 
   return (
-    <div className="min-h-full bg-gradient-to-b from-brand-50 to-transparent">
+    <main className="min-h-full bg-gradient-to-b from-brand-50 to-transparent">
       <div className="mx-auto max-w-xl px-5 py-10">
         <h1 className="text-2xl font-extrabold">{t("booking.title")}</h1>
         <p className="text-slate-600">{info.business}</p>
@@ -134,6 +134,6 @@ export default function BookingPage({ token }: { token: string }) {
         )}
         {info.branding !== false && <p className="mt-8 text-center text-xs text-slate-400">{t("common.poweredBy", { brand: brand.name })}</p>}
       </div>
-    </div>
+    </main>
   );
 }

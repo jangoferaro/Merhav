@@ -21,7 +21,7 @@ import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
 import { languageName } from "../../shared/locale";
-import { h, serial, sse, ws } from "./util";
+import { h, isOwnerUser, serial, sse, ws } from "./util";
 import { reqLocale, tr } from "../locale";
 
 export const agents = Router();
@@ -136,7 +136,7 @@ agents.post(
     out.send({ type: "conversation", id: convId });
     try {
       await serial(convId, async () => {
-        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, onEvent: (e) => out.send(e) });
+        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, byOwner: isOwnerUser(req), onEvent: (e) => out.send(e) });
         appendMessages(convId!, result.appended);
       });
       out.send({ type: "done" });

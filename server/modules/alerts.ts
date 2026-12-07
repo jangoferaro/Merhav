@@ -29,13 +29,13 @@ function findAlerts(workspaceId: string, hour: number): { kind: Kind; text: stri
   const waiting = (
     db().prepare("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human' AND handoff_at < ?").get(workspaceId, now() - 2 * HOUR) as { n: number }
   ).n;
-  if (waiting) out.push({ kind: "waiting", text: wsText(workspaceId, "alert.waiting", { n: waiting }) });
+  if (waiting) out.push({ kind: "waiting", text: wsText(workspaceId, waiting === 1 ? "alert.waitingOne" : "alert.waiting", { n: waiting }) });
   const unanswered = (
     db()
       .prepare("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND created_by != 'user' AND created_at BETWEEN ? AND ? AND updated_at = created_at")
       .get(workspaceId, now() - 24 * HOUR, now() - 3 * HOUR) as { n: number }
   ).n;
-  if (unanswered) out.push({ kind: "unanswered", text: wsText(workspaceId, "alert.unanswered", { n: unanswered }) });
+  if (unanswered) out.push({ kind: "unanswered", text: wsText(workspaceId, unanswered === 1 ? "alert.unansweredOne" : "alert.unanswered", { n: unanswered }) });
   if (hour >= 16 && getBookingSettings(workspaceId).settings.enabled) {
     const tomorrow = (
       db().prepare("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ?").get(workspaceId, now() + 8 * HOUR, now() + 32 * HOUR) as { n: number }

@@ -230,6 +230,8 @@ export async function runAgentTurn(opts: {
   depth?: number;
   /** The stored conversation, so a customer-facing agent can hand it to a person. */
   conversationId?: string;
+  /** The business owner themselves is asking (signed in as owner, or from their own WhatsApp number): their mailbox may be used. */
+  byOwner?: boolean;
   onEvent?: (e: LoopEvent) => void;
 }) {
   const depth = opts.depth ?? 0;
@@ -256,9 +258,11 @@ export async function runAgentTurn(opts: {
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp") && !opts.agent.parent_id;
   if (ownerFacing) {
     tools.push(...memoryTools(ws));
-    // The owner's Gmail, when they connected it: read and prepare drafts, never send.
-    const { gmailTools } = await import("./google");
-    tools.push(...gmailTools(ws));
+    // The owner's Gmail, when they connected it: read and prepare drafts, never send. Only for the owner.
+    if (opts.byOwner) {
+      const { gmailTools } = await import("./google");
+      tools.push(...gmailTools(ws));
+    }
   }
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
