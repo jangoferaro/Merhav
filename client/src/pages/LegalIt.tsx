@@ -99,7 +99,7 @@ export function TermsIt() {
       </p>
       <h2>6. Limiti mensili</h2>
       <p>
-        Ogni piano comprende un numero mensile di risposte AI, immagini e video. Quando il limite è raggiunto, le richieste dei clienti non vanno perse: passano all'attività, che le gestisce direttamente.
+        Ogni piano comprende ogni mese un numero di risposte ai clienti, di richieste al team, di immagini e video e, dove previsto, di minuti di risposta telefonica, come indicato nella pagina del piano. Quando un limite è raggiunto, le richieste dei clienti non vanno perse: passano all'attività, che le gestisce direttamente, e al telefono l'assistente invita a scrivere su WhatsApp.
       </p>
       <h2>7. Dati personali</h2>
       <p>
