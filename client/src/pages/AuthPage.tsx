@@ -31,7 +31,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   };
 
   return (
-    <div className="flex min-h-full items-center justify-center p-6">
+    <main className="flex min-h-full items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <Link href="/"><Logo className="text-3xl" /></Link>
@@ -69,6 +69,6 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           </p>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }
