@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { UserError } from "../errors";
-import { workspaceLocale } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
 import { normalizePhone } from "../../shared/phone";
 import { sendWhatsApp, whatsappConfigured, whatsappSender } from "../channels";
 import { listAgents, type Agent } from "./agents";
@@ -41,7 +41,7 @@ export async function notifyOwner(workspaceId: string, text: string) {
   let sent = false;
   for (const p of phones) {
     try {
-      await sendWhatsApp(p, text.slice(0, 1500), whatsappSender(workspaceId));
+      await sendWhatsApp(p, text.slice(0, 1500), whatsappSender(workspaceId), undefined, wsText(workspaceId, "wa.fromTeam"));
       sent = true;
     } catch (e) {
       console.error("owner WhatsApp failed:", (e as Error).message);

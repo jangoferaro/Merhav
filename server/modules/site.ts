@@ -11,7 +11,8 @@ import { publicPrivacy } from "../privacy";
 import { z } from "zod";
 import { writeContent } from "../writing";
 import { generateStructured } from "../llm";
-import { languageName } from "../../shared/locale";
+import { asLocale, languageName } from "../../shared/locale";
+import { styleFor } from "../../shared/style";
 import { SITE_ICONS, SiteContentSchema, parseSiteContent, type SiteContent } from "../../shared/site";
 import { logActivity } from "../db";
 import { wsText } from "../locale";
@@ -183,7 +184,7 @@ const COPY_RULES = (locale: string) => `How this page must read:
 - When the information is thin, write LESS (fewer benefits, a shorter story), never padding.
 - Never invent facts, numbers, years, awards, reviews or quotes.
 - Correct native spelling and grammar (Hebrew verb forms especially: "התחרתי", not "התחריתי"); read every sentence once more before returning.
-- Never use these phrases or their spirit: ${(GENERIC[locale === "it" ? "it" : "he"]).map((x) => `"${x}"`).join(", ")}.`;
+- Never use these phrases or their spirit: ${[...new Set([...GENERIC[locale === "it" ? "it" : "he"], ...styleFor(asLocale(locale)).banned])].map((x) => `"${x}"`).join(", ")}.`;
 
 const Critique = z.object({
   generic: z
