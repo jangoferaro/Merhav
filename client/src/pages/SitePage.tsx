@@ -58,11 +58,14 @@ function whatsappLink(phone: string, locale: string) {
   return /^\+(9725\d{8}|393\d{8,9})$/.test(e164) ? `https://wa.me/${e164.slice(1)}` : null;
 }
 
+/** Keeps "30 ₪", "€ 39" and "ב-30 ₪" on one line. */
+const nb = (x: string) => x.replace(/(\d)\s+(₪|€)/g, "$1\u00a0$2").replace(/(€)\s+(\d)/g, "$1\u00a0$2");
+
 /** Each word rises from behind its own mask, one after the other. */
 function Words({ text, className, style, delay = 0, as: Tag = "h2" }: { text: string; className?: string; style?: CSSProperties; delay?: number; as?: "h1" | "h2" | "p" }) {
   return (
     <Tag className={cn("sx-words", className)} style={{ ...style, "--d": `${delay}ms` } as CSSProperties}>
-      {text.split(/\s+/).map((w, i) => (
+      {nb(text).split(/[ \t\n]+/).map((w, i) => (
         <span key={i} className="w" style={{ "--i": i } as CSSProperties}>
           <span>{w}</span>
           {" "}
@@ -190,7 +193,7 @@ export default function SitePage({ slug }: { slug: string }) {
   const wa = site.phone ? whatsappLink(site.phone, site.locale) : null;
   const Arrow = info.dir === "rtl" ? ArrowLeft : ArrowRight;
   const headline = c.headline || site.business;
-  const sub = c.sub || site.about;
+  const sub = nb(c.sub || site.about);
   const place = (site.address || site.serviceArea).split("\n")[0];
   const firstHours = site.hours.split("\n")[0];
   const storyImage = c.galleryUrls[0] ?? null;
@@ -588,7 +591,7 @@ export default function SitePage({ slug }: { slug: string }) {
         <button
           onClick={() => setChat(true)}
           aria-label={t("site.chat")}
-          className="fixed bottom-20 end-5 z-40 grid size-14 place-items-center rounded-full shadow-lg transition hover:scale-105 md:bottom-6"
+          className={cn("fixed bottom-20 end-5 z-40 size-14 place-items-center rounded-full shadow-lg transition hover:scale-105 md:bottom-6 md:grid", scrolled ? "grid" : "hidden")}
           style={{ background: ink, color: paper }}
         >
           <MessageCircle className="size-6" />
