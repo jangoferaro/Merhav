@@ -1024,5 +1024,5 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "alert.waitingOne": "Un cliente aspetta una tua risposta da più di due ore. La conversazione è in \"Conversazioni\".",
   "alert.unansweredOne": "Una nuova richiesta non è ancora stata gestita. Rispondere presto spesso trasforma un contatto in un cliente.",
-  "phone.emergency": "Se c'è un pericolo per persone o cose, riattacchi e chiami subito il 112. Se non c'è un pericolo immediato, sono qui e la aiuto volentieri.",
+  "phone.emergency": "Se c'è un pericolo per persone o cose, chiuda la chiamata e chiami subito il 112. Se non c'è un pericolo immediato, sono qui per aiutarla.",
 };

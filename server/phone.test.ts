@@ -89,5 +89,9 @@ describe("emergency words", () => {
     expect(soundsLikeEmergency("C'è odore di gas in cucina", "it")).toBe(true);
     expect(soundsLikeEmergency("אפשר לקבוע תור למחר?", "he")).toBe(false);
     expect(soundsLikeEmergency("Avete una camera per sabato?", "it")).toBe(false);
+    for (const t of ["Esce del fumo dal quadro elettrico", "Mio padre è svenuto", "La cantina è allagata", "Ho preso la scossa dalla presa", "Sta perdendo molto sangue, sanguina tanto", "La caldaia ha preso fuoco"])
+      expect(soundsLikeEmergency(t, "it"), t).toBe(true);
+    for (const t of ["Mi serve un servizio fotografico, sapete mettere a fuoco bene i ritratti?", "Si può fumare in terrazza?", "Devo fare le analisi del sangue prima del corso?", "Per emergenze avete un numero?"])
+      expect(soundsLikeEmergency(t, "it"), t).toBe(false);
   });
 });
