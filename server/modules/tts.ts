@@ -15,7 +15,7 @@ import type { Locale } from "../../shared/locale";
 export const ttsReady = () => Boolean(process.env.OPENAI_API_KEY);
 
 const ACCENT: Record<Locale, string> = {
-  he: "Speak natural, warm, native Israeli Hebrew at a relaxed conversational pace, like a friendly person at a small business. Read numbers, times and prices the way Israelis say them.",
+  he: "You are a young Israeli woman talking on the phone, not reading. Native Tel Aviv Hebrew, quick natural tempo like real Israeli speech, sentences flowing into each other with no gaps, light and friendly, casual intonation that drops at the end of statements, small natural emphasis on the key word. Never slow, never over-articulated, never announcer-like. Say numbers, times and prices the way Israelis say them.",
   it: "Parla in italiano naturale e cordiale, con pronuncia madrelingua dell'Italia centrale e ritmo colloquiale, come una persona gentile in una piccola attività. Leggi prezzi, orari, date e numeri come si dicono in Italia: 12,50 € = dodici euro e cinquanta; 19:30 = diciannove e trenta; i numeri di telefono a gruppi di cifre; @ = chiocciola; i numeri romani nelle vie come parole (Via XX Settembre = via venti settembre).",
 } as Record<Locale, string>;
 
@@ -85,7 +85,7 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
         messages: [
           {
             role: "system",
-            content: `You are a voice actor. Read the user's text aloud exactly as written, word for word, in natural native ${LANG[locale] ?? LANG.he}, like a warm local receptionist on the phone. Do not add, drop or change any word, and do not answer it. ${ACCENT[locale] ?? ""}`,
+            content: `You are a voice actor. Read the user's text aloud exactly as written, word for word, in natural native ${LANG[locale] ?? LANG.he}, as if you are saying it yourself to a customer on the phone right now (talking, not reading). Do not add, drop or change any word, and do not answer it. ${ACCENT[locale] ?? ""}`,
           },
           { role: "user", content: input },
         ],
