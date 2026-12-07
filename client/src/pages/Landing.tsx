@@ -449,7 +449,7 @@ export default function Landing() {
 
       </main>
 
-      <footer className="bg-ink px-6 py-10 text-cream/70">
+      <footer className="bg-ink px-6 pb-20 pt-10 text-cream/70 md:pb-10">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
           <img src="/brand/beesness/logo-horizontal-reverse.svg" alt="BEESNESS.ai" className="h-8 w-auto" />
           <nav className="flex flex-wrap gap-4 text-sm" aria-label="מידע משפטי">
