@@ -1030,6 +1030,9 @@ export const he = {
   "auth.google": "המשך עם Google",
   "auth.or": "או",
   "auth.googleFailed": "ההתחברות עם Google לא הצליחה. נסו שוב, או היכנסו עם מייל וסיסמה.",
+  // Content studio
+  "motion.stop": "עצירת תנועה",
+  "motion.start": "הפעלת תנועה",
 } as const;
 
 export type MessageKey = keyof typeof he;

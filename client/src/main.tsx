@@ -1,6 +1,8 @@
 import { startA11y } from "./lib/a11y";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { initMotion } from "./lib/motion";
+initMotion();
 // Fonts are served by us, not by Google: no visitor IP goes to a third party (GDPR).
 import "@fontsource/rubik/hebrew-400.css";
 import "@fontsource/rubik/hebrew-700.css";

@@ -3,6 +3,8 @@ import { Link } from "wouter";
 import { BookOpen, Brain, CalendarCheck, CheckCircle2, ChevronDown, Clapperboard, Globe, Inbox, LayoutGrid, LineChart, MessageCircle, Newspaper, Phone, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/reveal";
+import { motionOff } from "../lib/motion";
+import { MotionToggle } from "../components/MotionToggle";
 import { FlappingBee } from "../components/Bee";
 import LandingIt from "./LandingIt";
 
@@ -117,8 +119,8 @@ const POSE = ["05", "27", "11"] as const;
 function TeamFlow() {
   const [step, setStep] = useState(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setStep((s) => (s + 1) % AGENTS.length), 2600);
+    if (motionOff()) return;
+    const id = setInterval(() => !motionOff() && setStep((s) => (s + 1) % AGENTS.length), 2600);
     return () => clearInterval(id);
   }, []);
   return (
@@ -179,8 +181,8 @@ const DEPTS = [
 function OfficeDemo() {
   const [step, setStep] = useState(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setStep((s) => (s + 1) % DEPTS.length), 2200);
+    if (motionOff()) return;
+    const id = setInterval(() => !motionOff() && setStep((s) => (s + 1) % DEPTS.length), 2200);
     return () => clearInterval(id);
   }, []);
   return (
@@ -222,6 +224,7 @@ export default function Landing() {
   if (locale === "it") return <LandingIt />;
   return (
     <div className="min-h-full bg-cream text-forest">
+      <MotionToggle />
       <main>
       {/* Hero: the brand meets the business. */}
       <section className="relative isolate bg-lavender">
