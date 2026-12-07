@@ -12,7 +12,7 @@ const BASIC: Style = {
   customer:
     "Answer first, briefly, in natural language. At most one question per message and only when needed. Never re-ask what the customer already said. If the owner's instructions say to find something out, ask once at a natural moment, never in reply to a simple question or a thank-you. No sales pitch on every reply. At most one emoji.",
   owner: "Lead with the bottom line. Do routine work without asking. Gather decisions into one short list at the end.",
-  content: "Concrete and specific to this business. No clichés or empty superlatives ({banned}). At most two emojis in a caption, none in an article.",
+  content: "Concrete and specific to this business. No clichés or empty superlatives ({banned}). At most one emoji in a caption, none in an article.",
   banned: [],
 };
 

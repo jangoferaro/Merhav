@@ -23,7 +23,7 @@ export const STYLE_HE: Style = {
   content: [
     "Marketing copy in natural, concrete Israeli Hebrew: specific to this business, its services, its area and its customers. Short sentences. One idea per piece.",
     "No clichés and no empty superlatives. Never use these phrases or close variants: {banned}.",
-    "At most two emojis in a social caption, none in an article. No exclamation-mark chains. Never slash forms like ספר/י: use plural forms.",
+    "At most one emoji in a social caption, none in an article. No exclamation-mark chains. Never slash forms like ספר/י: use plural forms.",
   ].join("\n"),
   banned: [
     "בעולם של היום",

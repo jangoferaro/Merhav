@@ -109,7 +109,7 @@ export async function writeCopy(workspaceId: string, topic: string, format: "pos
     workspaceId,
     feature: "studio",
     schema: CopySchema,
-    maxEmoji: 2,
+    maxEmoji: 1,
     textOf: (c) => [c.headline, c.sub, c.cta, c.caption, ...c.scenes.flatMap((x) => [x.headline, x.sub])].join("\n"),
     system: `You write social media content for a small business: Instagram / Facebook / TikTok posts, stories and short videos. Write in ${languageName(locale)}, in the business's tone, concrete and local, no clichés, no false claims, no prices or offers that are not in the business information. Text on images must be very short.`,
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nTone: ${p.tone} ${p.toneNotes}\nFormat: ${format}\nWhat to promote: ${topic}`,
