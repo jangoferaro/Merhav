@@ -358,7 +358,7 @@ export const he = {
   "dashboard.start.4b": "ופרסמו אותו באתר או בוואטסאפ.",
   "dashboard.activity": "פעילות אחרונה",
   "dashboard.noActivity": "עדיין אין פעילות.",
-  "dashboard.usage": "שימוש ב-AI (30 יום)",
+  "dashboard.usage": "השימוש החודש",
   "dashboard.usage.calls": "קריאות",
   "dashboard.usage.input": "טוקנים נכנסים",
   "dashboard.usage.output": "טוקנים יוצאים",
@@ -1044,6 +1044,13 @@ export const he = {
   "account.deleteConfirm": "לאישור, כתבו את שם העסק: {name}",
   "account.deleteFinal": "למחוק לצמיתות",
   "account.deleteMismatch": "שם העסק לא תואם. כלום לא נמחק.",
+  // Content studio
+  "auth.agreeBefore": "בהרשמה אתם מסכימים ל",
+  "auth.terms": "תנאי השימוש",
+  "auth.agreeAnd": "ומאשרים שקראתם את",
+  "auth.privacy": "מדיניות הפרטיות",
+  "auth.agreeAfter": ".",
+  "dashboard.usage.more": "פירוט ומסלולים",
 } as const;
 
 export type MessageKey = keyof typeof he;
