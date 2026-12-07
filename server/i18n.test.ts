@@ -228,7 +228,7 @@ describe("server messages follow the language", () => {
     const wsId = (await get("/api/me")).json.workspace.id;
     saveAgent(wsId, { name: "Giulia", role: "manager", parent_id: null, description: "", instructions: "", rules: "", tools: [], widget_enabled: false, greeting: "" });
     const activity = (await get("/api/activity")).json as { summary: string }[];
-    expect(activity[0].summary).toBe("Nuovo agente creato: Giulia");
+    expect(activity[0].summary).toBe("Nuovo assistente creato: Giulia");
   });
 });
 
