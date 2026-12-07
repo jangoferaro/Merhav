@@ -15,11 +15,11 @@ afterEach(() => vi.unstubAllGlobals());
 describe("real-time phone (ElevenLabs)", () => {
   it("reads the call id and the caller's last words from what ElevenLabs sends", () => {
     const msgs = [
-      { role: "system", content: "Phone call CA123 from +972501234567." },
+      { role: "system", content: "Phone call conv_9 twilio CA123 from +972501234567." },
       { role: "assistant", content: "שלום" },
       { role: "user", content: "אפשר לקבוע תור?" },
     ];
-    expect(callFromMessages(msgs)).toEqual({ sid: "CA123", caller: "+972501234567" });
+    expect(callFromMessages(msgs)).toEqual({ conversation: "conv_9", sid: "CA123", caller: "+972501234567" });
     expect(lastUserText(msgs)).toBe("אפשר לקבוע תור?");
   });
 

@@ -256,7 +256,7 @@ voice.post(
       chunk(wsText(ws, "phone.emergency"));
       return finish();
     }
-    const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.sid ?? `el-${Date.now()}`, said);
+    const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.conversation ?? `el-${Date.now()}`, said);
     // A short spoken bridge if the answer takes a moment (ElevenLabs keeps the flow on a trailing "... ").
     let answered = false;
     const bridge = setTimeout(() => {
@@ -303,7 +303,7 @@ voice.post(
     finish();
     // Put the caller through to the owner once the line above has been spoken.
     const owner = ownerPhones(ws)[0];
-    if (transfer && owner && call) {
+    if (transfer && owner && call && call.sid.startsWith("CA")) {
       const to = (db().prepare("SELECT to_number FROM phone_calls WHERE call_sid = ?").get(call.sid) as { to_number: string } | undefined)?.to_number ?? "";
       setTimeout(() => transferToOwner(call.sid, owner, to).catch((e) => console.error("transfer:", (e as Error).message)), Math.min(12000, 2500 + text.length * 60));
     }

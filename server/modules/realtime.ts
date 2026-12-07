@@ -62,7 +62,7 @@ async function secretId() {
 }
 
 /** What the phone agent is told about the call: the call id lets our LLM endpoint find the conversation. */
-const CALL_PROMPT = "Phone call {{call_sid}} from {{caller}}.";
+const CALL_PROMPT = "Phone call {{system__conversation_id}} twilio {{call_sid}} from {{caller}}.";
 
 function agentConfig(agent: Agent, business: string, secret: string, web = false) {
   const ws = agent.workspace_id;
@@ -92,7 +92,12 @@ function agentConfig(agent: Agent, business: string, secret: string, web = false
         ...(Number.isNaN(stability) ? {} : { stability }),
       },
       asr: { user_input_audio_format: web ? "pcm_16000" : "ulaw_8000" },
-      conversation: { max_duration_seconds: 900 },
+      // client_events must be listed whenever "conversation" is set: without "interruption" the caller
+      // can't cut the agent off.
+      conversation: {
+        max_duration_seconds: 900,
+        client_events: ["conversation_initiation_metadata", "audio", "interruption", "user_transcript", "agent_response", "agent_response_correction", "ping"],
+      },
       turn: { silence_end_call_timeout: 25 },
     },
   };
@@ -136,8 +141,11 @@ export async function registerCall(agent: Agent, call: { sid: string; from: stri
 /** Reads the call id and caller back out of the system message ElevenLabs sends us. */
 export function callFromMessages(messages: { role: string; content?: unknown }[]) {
   const system = messages.filter((m) => m.role === "system").map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content))).join("\n");
-  const m = system.match(/Phone call (\S+) from (\S+)\./);
-  return m ? { sid: m[1], caller: m[2] } : null;
+  // Each conversation is its own (ElevenLabs' id); the Twilio call sid is only for transferring a real call.
+  const m = system.match(/Phone call (\S+) twilio (\S+) from (\S+)\./);
+  if (m) return { conversation: m[1], sid: m[2], caller: m[3] };
+  const old = system.match(/Phone call (\S+) from (\S+)\./);
+  return old ? { conversation: old[1], sid: old[1], caller: old[2] } : null;
 }
 
 /** The latest thing the caller said. */
