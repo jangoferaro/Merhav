@@ -24,6 +24,8 @@ describe("video clips", () => {
     const lines = captionLines(words);
     expect(lines.every((l) => l.length <= 4)).toBe(true);
     expect(lines[lines.length - 1].map((x) => x.text)).toEqual(["כל", "אימון"]);
+    // A new sentence starts a new line.
+    expect(lines[0].map((x) => x.text)).toEqual(["היי", "כאן", "רון."]);
   });
   it("sentences and word-snapped ranges for the highlight picker", () => {
     expect(sentences(words)[0].text).toBe("היי כאן רון.");

@@ -311,14 +311,15 @@ export function remapWords(words: Word[], segs: { start: number; end: number }[]
   return { words: out, duration: offset };
 }
 
-/** Caption lines: up to 4 words / ~22 characters, broken at pauses. */
+/** Caption lines: up to 4 words / ~22 characters, broken at pauses and at the end of a sentence. */
 export function captionLines(words: Word[]) {
   const lines: Word[][] = [];
   let cur: Word[] = [];
   for (const w of words) {
     const len = cur.reduce((n, x) => n + x.text.length + 1, 0);
     const gap = cur.length ? w.start - cur[cur.length - 1].end : 0;
-    if (cur.length && (cur.length >= 4 || len + w.text.length > 22 || gap > 0.6)) {
+    const endOfSentence = cur.length > 0 && /[.!?…]$/.test(cur[cur.length - 1].text);
+    if (cur.length && (cur.length >= 4 || len + w.text.length > 22 || gap > 0.6 || endOfSentence)) {
       lines.push(cur);
       cur = [];
     }
