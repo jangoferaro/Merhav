@@ -51,6 +51,12 @@ export type VoiceChoice = {
   context?: string;
   /** Hebrew niqqud before speaking (default on; HEBREW_NIQQUD=off turns it off everywhere). */
   niqqud?: boolean;
+  /** ElevenLabs delivery: stability 0 (most expressive) to 1 (steadiest), speed 0.7–1.2, model, and an
+   *  audio tag in front of the text (v3, e.g. "[cheerful]"). Defaults: ELEVENLABS_STABILITY/SPEED/MODEL/TAG. */
+  stability?: number;
+  speed?: number;
+  model?: string;
+  tag?: string;
 };
 export const OPENAI_VOICES = ["alloy", "ash", "ballad", "cedar", "coral", "echo", "fable", "marin", "nova", "onyx", "sage", "shimmer", "verse"] as const;
 
@@ -73,7 +79,7 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
     const { addNiqqud } = await import("./niqqud");
     input = await addNiqqud(input, { workspaceId: choice.workspaceId, context: choice.context });
   }
-  if (engine === "elevenlabs") return elevenlabs(input, locale, choice.voice);
+  if (engine === "elevenlabs") return elevenlabs(input, locale, choice);
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.transcribeNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
@@ -117,14 +123,27 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
   return Buffer.from(await res.arrayBuffer());
 }
 
-async function elevenlabs(input: string, locale: Locale, voice?: string) {
+async function elevenlabs(input: string, locale: Locale, choice: VoiceChoice) {
   const key = process.env.ELEVENLABS_API_KEY;
-  const id = voice || process.env.ELEVENLABS_VOICE_ID;
+  const id = choice.voice || process.env.ELEVENLABS_VOICE_ID;
+  const model = choice.model || process.env.ELEVENLABS_MODEL || "eleven_v3";
+  const num = (v: number | undefined, env: string | undefined) => (v ?? (env ? Number(env) : undefined));
+  const stability = num(choice.stability, process.env.ELEVENLABS_STABILITY);
+  const speed = num(choice.speed, process.env.ELEVENLABS_SPEED);
+  const tag = choice.tag ?? process.env.ELEVENLABS_TAG ?? "";
+  const voice_settings: Record<string, number> = {};
+  if (stability !== undefined && !Number.isNaN(stability)) voice_settings.stability = stability;
+  if (speed !== undefined && !Number.isNaN(speed)) voice_settings.speed = speed;
   if (!key || !id) throw new UserError("err.transcribeNotConfigured");
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(id)}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": key, "content-type": "application/json" },
-    body: JSON.stringify({ text: input, model_id: process.env.ELEVENLABS_MODEL || "eleven_v3", language_code: locale }),
+    body: JSON.stringify({
+      text: tag && model === "eleven_v3" ? `${tag} ${input}` : input,
+      model_id: model,
+      language_code: locale,
+      ...(Object.keys(voice_settings).length ? { voice_settings } : {}),
+    }),
     signal: AbortSignal.timeout(60_000),
   });
   if (!res.ok) throw new UserError("err.transcribeFailed", { reason: `ElevenLabs ${res.status} ${(await res.text()).slice(0, 120)}` }, 502);

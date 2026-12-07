@@ -271,18 +271,22 @@ core.post(
   "/tts",
   requireAuth,
   h(async (req, res) => {
-    const { text, engine, voice, context, niqqud } = z
+    const { text, engine, voice, context, niqqud, stability, speed, model, tag } = z
       .object({
         text: z.string().min(1).max(8000),
         engine: z.enum(["openai-tts", "openai-audio", "elevenlabs"]).optional(),
         voice: z.string().max(64).optional(),
         context: z.string().max(2000).optional(),
         niqqud: z.boolean().optional(),
+        stability: z.number().min(0).max(1).optional(),
+        speed: z.number().min(0.7).max(1.2).optional(),
+        model: z.enum(["eleven_v3", "eleven_multilingual_v2", "eleven_flash_v2_5", "eleven_turbo_v2_5"]).optional(),
+        tag: z.string().max(60).optional(),
       })
       .parse(req.body);
     if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
     const { speak } = await import("../modules/tts");
-    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { engine, voice, context, niqqud, workspaceId: ws(req) }));
+    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { engine, voice, context, niqqud, stability, speed, model, tag, workspaceId: ws(req) }));
   })
 );
 
