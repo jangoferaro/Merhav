@@ -57,3 +57,10 @@ describe("voice answers", () => {
     }
   });
 });
+
+import { stripNiqqud } from "./modules/niqqud";
+describe("hebrew niqqud", () => {
+  it("compares letters without the vowel points", () => {
+    expect(stripNiqqud("שָׁלוֹם, מָה שְׁלוֹמֵךְ?")).toBe("שלום, מה שלומך?");
+  });
+});

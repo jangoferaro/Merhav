@@ -276,7 +276,7 @@ core.post(
       .parse(req.body);
     if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
     const { speak } = await import("../modules/tts");
-    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { engine, voice }));
+    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { engine, voice, workspaceId: ws(req) }));
   })
 );
 

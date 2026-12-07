@@ -40,12 +40,12 @@ const origin = (req: Request) => ENV.publicUrl || `${(req.get("x-forwarded-proto
 const twiml = (inner: string) => `<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`;
 
 /** The business's own voice (OpenAI) when available, else Twilio's built-in voice. */
-async function speech(ws: string, text: string, base: string, fixed = false, timeoutMs = 8000) {
+async function speech(ws: string, text: string, base: string, fixed = false, timeoutMs = 8000, context?: string) {
   const locale = workspaceLocale(ws);
   try {
     const { ttsReady, speak, saveClip, cachedClip } = await import("../modules/tts");
     if (ttsReady()) {
-      const make = fixed ? cachedClip(ws, text, locale) : speak(text, locale).then((a) => saveClip(ws, a));
+      const make = fixed ? cachedClip(ws, text, locale) : speak(text, locale, { workspaceId: ws, context }).then((a) => saveClip(ws, a));
       const id = await Promise.race([make, new Promise<never>((_, no) => setTimeout(() => no(new Error("tts timeout")), timeoutMs))]);
       return `<Play>${esc(`${base}/api/public/voice/${id}.mp3`)}</Play>`;
     }
@@ -138,7 +138,7 @@ voice.post(
           console.error("phone turn:", friendlyError(e));
           return { text: wsText(ws, "phone.problem"), transfer: true, done: false };
         }
-      }).then(async (t) => ({ ...t, text: await speech(ws, t.text, base), done: true })),
+      }).then(async (t) => ({ ...t, text: await speech(ws, t.text, base, false, 15000, customerLines(convId)), done: true })),
     });
     res.type("text/xml").send(twiml(`<Redirect method="POST">${esc(`${path}/wait?n=0`)}</Redirect>`));
   })
@@ -188,6 +188,15 @@ voice.post(
     res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, await speech(ws, wsText(ws, "phone.stillThere"), base, true))}<Redirect method="POST">${esc(`${path}/silence?again=1`)}</Redirect>`));
   })
 );
+
+/** What the caller said so far, so Hebrew niqqud knows whether we are speaking to a man or a woman. */
+function customerLines(convId: string) {
+  return loadHistory(convId)
+    .filter((m) => m.role === "user" && typeof m.content === "string")
+    .slice(-6)
+    .map((m) => `Customer: ${m.content as string}`)
+    .join("\n");
+}
 
 /** Put the call through to the owner, or promise a call back when there is no number to ring. */
 function transfer(ws: string, req: Request) {
