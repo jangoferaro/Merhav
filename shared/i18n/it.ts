@@ -1043,4 +1043,11 @@ export const it: Record<MessageKey, string> = {
   "account.deleteConfirm": "Per confermare, scrivi il nome dell'attività: {name}",
   "account.deleteFinal": "Elimina per sempre",
   "account.deleteMismatch": "Il nome non corrisponde. Non è stato eliminato nulla.",
+  // Content studio
+  "auth.agreeBefore": "Creando l'account accetti i",
+  "auth.terms": "Termini di servizio",
+  "auth.agreeAnd": "e confermi di aver letto l'",
+  "auth.privacy": "Informativa privacy",
+  "auth.agreeAfter": ".",
+  "dashboard.usage.more": "Dettagli e piani",
 };

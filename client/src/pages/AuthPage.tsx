@@ -10,7 +10,7 @@ import type { Locale } from "@shared/locale";
 
 export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   const { refresh } = useAuth();
-  const { t, locale, setLocale, locked } = useI18n();
+  const { t, locale, setLocale, locked, brand } = useI18n();
   const [form, setForm] = useState({ name: "", email: "", password: "", workspaceName: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -85,6 +85,16 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
             <div><Label hint={mode === "register" ? t("auth.passwordHint") : undefined}>{t("auth.password")}</Label><Input type="password" dir="ltr" value={form.password} onChange={set("password")} required minLength={mode === "register" ? 8 : 1} /></div>
             <ErrorText error={error} />
             <Button type="submit" loading={busy} className="w-full">{mode === "login" ? t("auth.submitLogin") : t("auth.submitRegister")}</Button>
+            {mode === "register" && (
+              // The terms and the privacy notice, available when the details are collected (GDPR art. 13; Israeli privacy law).
+              <p className="text-center text-xs text-slate-500">
+                {t("auth.agreeBefore")}{" "}
+                <a href={brand.key === "aiuto" ? "/note-legali/termini" : "/legal/terms"} target="_blank" rel="noreferrer" className="underline">{t("auth.terms")}</a>{" "}
+                {t("auth.agreeAnd")}{" "}
+                <a href={brand.key === "aiuto" ? "/privacy-policy" : "/legal/privacy"} target="_blank" rel="noreferrer" className="underline">{t("auth.privacy")}</a>
+                {t("auth.agreeAfter")}
+              </p>
+            )}
             {mode === "login" && (
               <p className="text-center text-sm"><Link href="/forgot" className="text-slate-500 hover:text-brand-600">{t("auth.forgot")}</Link></p>
             )}
