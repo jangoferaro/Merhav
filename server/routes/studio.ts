@@ -94,3 +94,54 @@ studio.delete(
     res.json({ ok: true });
   })
 );
+
+// ---- From a phone video to Reels (modules/studio/clips.ts) ----------------------------------
+
+studio.get(
+  "/studio/videos",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    res.json({ ready: c.clipsReady(), videos: c.listVideos(ws(req)) });
+  })
+);
+
+/** The raw video file as the request body (Content-Type video/*), the name in X-File-Name. */
+studio.post(
+  "/studio/videos",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    if (!c.clipsReady()) return res.status(503).json({ error: tr(req, "video.failed") });
+    if (!/^video\//.test(String(req.headers["content-type"] ?? ""))) return res.status(400).json({ error: tr(req, "video.unreadable") });
+    if (Number(req.headers["content-length"] ?? 0) > c.MAX_BYTES) return res.status(413).json({ error: tr(req, "video.tooBig") });
+    const name = decodeURIComponent(String(req.headers["x-file-name"] ?? "video")).slice(0, 120);
+    res.json(await c.saveVideo(ws(req), name, req));
+  })
+);
+
+studio.get(
+  "/studio/videos/:id",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    const v = c.getVideo(ws(req), req.params.id);
+    if (!v) return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.json(c.videoView(v));
+  })
+);
+
+studio.post(
+  "/studio/videos/:id/clips",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    const id = c.startClip(ws(req), req.params.id, c.ClipInput.parse(req.body));
+    res.json({ id });
+  })
+);
+
+studio.delete(
+  "/studio/videos/:id",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    c.deleteVideo(ws(req), req.params.id);
+    res.json({ ok: true });
+  })
+);

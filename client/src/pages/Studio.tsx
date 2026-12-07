@@ -4,6 +4,7 @@ import { PublishModal } from "../components/PublishModal";
 import type { MessageKey } from "@shared/i18n";
 import { ApiError, api, fileToBase64 } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { VideoClips } from "../components/VideoClips";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, Textarea, cn } from "../components/ui";
 
 type Format = "post" | "story" | "reel";
@@ -131,6 +132,7 @@ export default function Studio() {
     <div className="mx-auto max-w-6xl p-6">
       <PublishModal media={publishing} onClose={() => setPublishing(null)} />
       <PageHeader title={t("studio.title")} subtitle={t("studio.subtitle")} actions={<span className={cn("text-sm", full ? "text-red-600" : "text-slate-500")}>{t("studio.usage", { used: num(data.used), limit: num(data.limit) })}</span>} />
+      <div className="mb-6"><VideoClips onClipDone={load} /></div>
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
           <Card className="space-y-4 p-5">
