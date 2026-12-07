@@ -1,0 +1,477 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { z } from "zod";
+import { db, newId, now, logActivity } from "../../db";
+import { ENV } from "../../env";
+import { UserError } from "../../errors";
+import { workspaceLocale, wsText } from "../../locale";
+import { languageName } from "../../../shared/locale";
+import { assertMedia } from "../../plans";
+import { generateStructured } from "../../llm";
+import { renderPng, fontCss } from "./render";
+
+/**
+ * From a phone video to ready Reels, the "small CapCut" of the studio:
+ *  1. the owner uploads a video (up to 500 MB, 30 minutes);
+ *  2. it is transcribed with a time for every word (ElevenLabs Scribe, or OpenAI Whisper);
+ *  3. the AI picks the 1-3 moments that stand on their own as short videos, each with a hook title;
+ *  4. one click renders a clip: silences and filler words cut, vertical 9:16 (or square), Hebrew or
+ *     Italian captions with the spoken word highlighted, the hook title over the first seconds.
+ * The finished clip is a studio video like any other: download it or publish it from the studio.
+ */
+
+const require = createRequire(import.meta.url);
+const ffmpegPath = (): string => process.env.FFMPEG_PATH || (require("ffmpeg-static") as string);
+
+export const MAX_BYTES = 500 * 1024 * 1024;
+const MAX_SECONDS = 30 * 60;
+
+function ffmpeg(args: string[], opts: { capture?: boolean } = {}) {
+  return new Promise<string>((resolve, reject) => {
+    const p = spawn(ffmpegPath(), args, { stdio: ["ignore", "ignore", "pipe"] });
+    let err = "";
+    p.stderr.on("data", (d) => (err = opts.capture ? err + d : (err + d).slice(-6000)));
+    p.on("error", reject);
+    p.on("close", (code) => (code === 0 || opts.capture ? resolve(err) : reject(new Error(`ffmpeg failed (${code}): ${err.split("\n").slice(-6).join(" ")}`))));
+  });
+}
+
+/** Duration and display size (after the phone's rotation flag) from ffmpeg's own report. */
+export async function probe(file: string) {
+  const out = await ffmpeg(["-hide_banner", "-i", file], { capture: true });
+  const d = out.match(/Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/);
+  const v = out.match(/Video: [^\n]*?(\d{2,5})x(\d{2,5})/);
+  if (!d || !v) throw new UserError("video.unreadable");
+  const duration = Number(d[1]) * 3600 + Number(d[2]) * 60 + Number(d[3]);
+  let [w, h] = [Number(v[1]), Number(v[2])];
+  if (/rotation of -?90|rotate\s*:\s*-?(90|270)/.test(out)) [w, h] = [h, w];
+  return { duration, width: w, height: h, audio: /Audio: /.test(out) };
+}
+
+// ---- Storage ---------------------------------------------------------------------------------
+
+export type Word = { text: string; start: number; end: number };
+export type Highlight = { start: number; end: number; title: string; why: string };
+type VideoRow = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  file: string;
+  size: number;
+  duration: number;
+  width: number;
+  height: number;
+  status: "uploaded" | "transcribing" | "ready" | "failed";
+  words: string;
+  highlights: string;
+  error: string;
+  created_at: number;
+};
+
+const dir = (ws: string) => {
+  const d = path.join(ENV.dataDir, "media", ws);
+  fs.mkdirSync(d, { recursive: true });
+  return d;
+};
+
+export function getVideo(ws: string, id: string) {
+  return db().prepare("SELECT * FROM videos WHERE id = ? AND workspace_id = ?").get(id, ws) as VideoRow | undefined;
+}
+
+export function videoView(v: VideoRow) {
+  const clips = db().prepare("SELECT id, title, status, media_id, error, created_at FROM video_clips WHERE video_id = ? ORDER BY created_at DESC").all(v.id);
+  return { id: v.id, name: v.name, duration: v.duration, width: v.width, height: v.height, status: v.status, error: v.error, highlights: JSON.parse(v.highlights || "[]") as Highlight[], created_at: v.created_at, clips };
+}
+
+export function listVideos(ws: string) {
+  return (db().prepare("SELECT * FROM videos WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as VideoRow[]).map(videoView);
+}
+
+/** Saves an uploaded video stream to disk; probes it; starts the analysis in the background. */
+export async function saveVideo(ws: string, name: string, stream: NodeJS.ReadableStream) {
+  const id = newId();
+  const file = `src-${id}.mp4`;
+  const full = path.join(dir(ws), file);
+  let size = 0;
+  await new Promise<void>((resolve, reject) => {
+    const out = fs.createWriteStream(full);
+    stream.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BYTES) {
+        stream.removeAllListeners("data");
+        out.destroy();
+        reject(new UserError("video.tooBig", undefined, 413));
+      }
+    });
+    stream.on("error", reject);
+    out.on("error", reject);
+    out.on("finish", resolve);
+    stream.pipe(out);
+  }).catch((e) => {
+    fs.rmSync(full, { force: true });
+    throw e;
+  });
+  const info = await probe(full).catch((e) => {
+    fs.rmSync(full, { force: true });
+    throw e;
+  });
+  if (info.duration > MAX_SECONDS) {
+    fs.rmSync(full, { force: true });
+    throw new UserError("video.tooLong", undefined, 413);
+  }
+  db()
+    .prepare("INSERT INTO videos (id, workspace_id, name, file, size, duration, width, height, status, words, highlights, error, created_at) VALUES (?,?,?,?,?,?,?,?,'uploaded','[]','[]','',?)")
+    .run(id, ws, name.slice(0, 120), file, size, info.duration, info.width, info.height, now());
+  void queue(() => analyze(ws, id));
+  return videoView(getVideo(ws, id)!);
+}
+
+export function deleteVideo(ws: string, id: string) {
+  const v = getVideo(ws, id);
+  if (!v) return;
+  fs.rmSync(path.join(dir(ws), v.file), { force: true });
+  db().prepare("DELETE FROM video_clips WHERE video_id = ?").run(id);
+  db().prepare("DELETE FROM videos WHERE id = ?").run(id);
+}
+
+/** Heavy work (transcription, ffmpeg) runs one job at a time, so the server stays responsive. */
+let chain: Promise<unknown> = Promise.resolve();
+function queue<T>(job: () => Promise<T>) {
+  const next = chain.then(job, job);
+  chain = next.catch(() => {});
+  return next;
+}
+
+// ---- Transcription ---------------------------------------------------------------------------
+
+async function scribe(audio: Buffer, locale: string): Promise<Word[]> {
+  const form = new FormData();
+  form.append("file", new Blob([new Uint8Array(audio)], { type: "audio/mpeg" }), "audio.mp3");
+  form.append("model_id", process.env.ELEVENLABS_STT_MODEL || "scribe_v1");
+  form.append("language_code", locale === "it" ? "ita" : "heb");
+  form.append("timestamps_granularity", "word");
+  form.append("tag_audio_events", "false");
+  const res = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY! }, body: form, signal: AbortSignal.timeout(600_000) });
+  const data = (await res.json().catch(() => ({}))) as { words?: { text: string; start: number; end: number; type?: string }[]; detail?: unknown };
+  if (!res.ok || !data.words) throw new Error(`ElevenLabs STT ${res.status}: ${JSON.stringify(data.detail ?? "").slice(0, 200)}`);
+  return data.words.filter((w) => (w.type ?? "word") === "word" && w.text.trim()).map((w) => ({ text: w.text.trim(), start: w.start, end: w.end }));
+}
+
+async function whisper(audio: Buffer, locale: string): Promise<Word[]> {
+  const form = new FormData();
+  form.append("file", new Blob([new Uint8Array(audio)], { type: "audio/mpeg" }), "audio.mp3");
+  form.append("model", "whisper-1");
+  form.append("language", locale);
+  form.append("response_format", "verbose_json");
+  form.append("timestamp_granularities[]", "word");
+  const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  const res = await fetch(`${base}/audio/transcriptions`, { method: "POST", headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form, signal: AbortSignal.timeout(600_000) });
+  const data = (await res.json().catch(() => ({}))) as { words?: { word: string; start: number; end: number }[]; error?: { message?: string } };
+  if (!res.ok || !data.words) throw new Error(`Whisper ${res.status}: ${data.error?.message ?? ""}`);
+  return data.words.map((w) => ({ text: w.word.trim(), start: w.start, end: w.end })).filter((w) => w.text);
+}
+
+export const clipsReady = () => Boolean(process.env.ELEVENLABS_API_KEY || process.env.OPENAI_API_KEY);
+
+async function transcribeWords(file: string, locale: string): Promise<Word[]> {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stt-"));
+  try {
+    const mp3 = path.join(tmp, "a.mp3");
+    await ffmpeg(["-y", "-i", file, "-vn", "-ac", "1", "-ar", "16000", "-b:a", "48k", mp3]);
+    const audio = fs.readFileSync(mp3);
+    if (process.env.ELEVENLABS_API_KEY) {
+      try {
+        return await scribe(audio, locale);
+      } catch (e) {
+        if (!process.env.OPENAI_API_KEY) throw e;
+        console.error("scribe failed, trying whisper:", (e as Error).message);
+      }
+    }
+    if (audio.length > 25 * 1024 * 1024) throw new UserError("video.tooLong", undefined, 413);
+    return await whisper(audio, locale);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// ---- Highlights ------------------------------------------------------------------------------
+
+/** The transcript in sentences with their times, as the model reads it. */
+export function sentences(words: Word[]) {
+  const out: { start: number; end: number; text: string }[] = [];
+  let cur: Word[] = [];
+  const flush = () => {
+    if (cur.length) out.push({ start: cur[0].start, end: cur[cur.length - 1].end, text: cur.map((w) => w.text).join(" ") });
+    cur = [];
+  };
+  words.forEach((w, i) => {
+    const gap = i > 0 ? w.start - words[i - 1].end : 0;
+    if (cur.length && (gap > 0.8 || cur.length >= 28)) flush();
+    cur.push(w);
+    if (/[.!?…]$/.test(w.text)) flush();
+  });
+  flush();
+  return out;
+}
+
+const Picks = z.object({
+  clips: z
+    .array(z.object({ start: z.number(), end: z.number(), title: z.string(), why: z.string() }))
+    .describe("1 to 3 moments, best first"),
+});
+
+const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+
+/** Snaps a range to whole words: from the first word that starts in it to the last that ends in it. */
+export function snap(words: Word[], start: number, end: number) {
+  const inside = words.filter((w) => w.start >= start - 0.3 && w.end <= end + 0.3);
+  if (!inside.length) return null;
+  return { start: inside[0].start, end: inside[inside.length - 1].end };
+}
+
+async function pickHighlights(ws: string, words: Word[], duration: number): Promise<Highlight[]> {
+  const locale = workspaceLocale(ws);
+  const lines = sentences(words).map((s) => `[${fmt(s.start)}-${fmt(s.end)}] ${s.text}`);
+  if (!lines.length) return [];
+  const short = duration <= 75;
+  const r = await generateStructured({
+    workspaceId: ws,
+    feature: "studio:highlights",
+    schema: Picks,
+    system: `You are a short-form video editor for a small local business. From the transcript of the owner's video, choose the moments that work on their own as a Reel / TikTok / Short: a clear start (a hook in the first seconds), one idea, a natural end. Prefer concrete, surprising, useful or emotional moments; skip greetings, "so…" warm-ups and trailing endings. Each clip 15-60 seconds (shorter is better when it still makes sense). ${short ? "The whole video is short: one clip may be most of it." : "Choose 1 to 3 clips that do not overlap."} Times are in seconds from the transcript's [m:ss] marks. For each clip write "title": a hook of 2-6 words in ${languageName(locale)} for the top of the video (no emoji, no hashtags, not clickbait), and "why": one short sentence in ${languageName(locale)} on why it works.`,
+    prompt: lines.join("\n"),
+  });
+  const out: Highlight[] = [];
+  for (const c of r.clips.slice(0, 3)) {
+    const s = snap(words, Math.max(0, c.start), Math.min(duration, c.end));
+    if (!s || s.end - s.start < 5 || s.end - s.start > 120) continue;
+    if (out.some((o) => s.start < o.end && s.end > o.start)) continue;
+    out.push({ start: s.start, end: s.end, title: c.title.trim().slice(0, 80), why: c.why.trim().slice(0, 240) });
+  }
+  return out;
+}
+
+async function analyze(ws: string, id: string) {
+  const v = getVideo(ws, id);
+  if (!v) return;
+  db().prepare("UPDATE videos SET status = 'transcribing', error = '' WHERE id = ?").run(id);
+  try {
+    const words = await transcribeWords(path.join(dir(ws), v.file), workspaceLocale(ws));
+    db().prepare("UPDATE videos SET words = ? WHERE id = ?").run(JSON.stringify(words), id);
+    const highlights = words.length ? await pickHighlights(ws, words, v.duration) : [];
+    db().prepare("UPDATE videos SET status = 'ready', highlights = ? WHERE id = ?").run(JSON.stringify(highlights), id);
+  } catch (e) {
+    console.error("video analysis:", (e as Error).message);
+    db().prepare("UPDATE videos SET status = 'failed', error = ? WHERE id = ?").run((e as Error).message.slice(0, 300), id);
+  }
+}
+
+// ---- Editing ---------------------------------------------------------------------------------
+
+/** Pure filler sounds, cut when "clean up" is on (never real words). */
+const FILLERS: Record<string, Set<string>> = {
+  he: new Set(["אה", "אהה", "אההה", "אמ", "אממ", "אמממ", "המ", "הממ", "אֶה", "eh", "uh", "um", "umm", "hmm"]),
+  it: new Set(["eh", "ehm", "ehmm", "uhm", "mmm", "mh", "ehh", "uh", "um", "hmm"]),
+};
+const bareWord = (t: string) => t.toLowerCase().replace(/[.,!?…:;"'״׳-]/g, "");
+
+/**
+ * The parts of [start, end] to keep: every spoken word (minus fillers), with silences longer than
+ * a natural pause cut out. Returns segments in source time.
+ */
+export function keepSegments(words: Word[], start: number, end: number, locale: string, cleanup: boolean) {
+  const inRange = words.filter((w) => w.start >= start - 0.05 && w.end <= end + 0.05);
+  if (!cleanup || !inRange.length) return [{ start, end }];
+  const fill = FILLERS[locale] ?? FILLERS.he;
+  const spoken = inRange.filter((w) => !fill.has(bareWord(w.text)));
+  const segs: { start: number; end: number }[] = [];
+  for (const w of spoken) {
+    const a = Math.max(start, w.start - 0.06);
+    const b = Math.min(end, w.end + 0.12);
+    const last = segs[segs.length - 1];
+    if (last && a - last.end <= 0.35) last.end = Math.max(last.end, b);
+    else segs.push({ start: a, end: b });
+  }
+  return segs.length ? segs : [{ start, end }];
+}
+
+/** Where each kept word lands in the edited clip's own time. */
+export function remapWords(words: Word[], segs: { start: number; end: number }[]) {
+  const out: Word[] = [];
+  let offset = 0;
+  for (const s of segs) {
+    for (const w of words) {
+      if (w.start >= s.start - 0.001 && w.end <= s.end + 0.001) out.push({ text: w.text, start: w.start - s.start + offset, end: w.end - s.start + offset });
+    }
+    offset += s.end - s.start;
+  }
+  return { words: out, duration: offset };
+}
+
+/** Caption lines: up to 4 words / ~22 characters, broken at pauses and at the end of a sentence. */
+export function captionLines(words: Word[]) {
+  const lines: Word[][] = [];
+  let cur: Word[] = [];
+  for (const w of words) {
+    const len = cur.reduce((n, x) => n + x.text.length + 1, 0);
+    const gap = cur.length ? w.start - cur[cur.length - 1].end : 0;
+    const endOfSentence = cur.length > 0 && /[.!?…]$/.test(cur[cur.length - 1].text);
+    if (cur.length && (cur.length >= 4 || len + w.text.length > 22 || gap > 0.6 || endOfSentence)) {
+      lines.push(cur);
+      cur = [];
+    }
+    cur.push(w);
+  }
+  if (cur.length) lines.push(cur);
+  return lines;
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+function captionHtml(market: "he" | "it", line: Word[], active: number, accent: string, w: number, h: number) {
+  const dir = market === "he" ? "rtl" : "ltr";
+  const words = line.map((x, i) => `<span class="w${i === active ? " on" : ""}">${esc(x.text)}</span>`).join(" ");
+  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><style>${fontCss(market)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:${w}px;height:${h}px;background:transparent;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;font-family:"Display","Body",sans-serif;font-weight:800}
+p{max-width:${w - 120}px;text-align:center;font-size:${Math.round(w * 0.088)}px;line-height:1.15;color:#fff;
+  -webkit-text-stroke:${Math.round(w * 0.006)}px #000;paint-order:stroke fill;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+.w{display:inline-block;padding:0 .12em;border-radius:.18em}
+.on{background:${accent};-webkit-text-stroke:0;color:#fff;text-shadow:none}
+</style></head><body><p>${words}</p></body></html>`;
+}
+
+function titleHtml(market: "he" | "it", title: string, w: number, h: number) {
+  const dir = market === "he" ? "rtl" : "ltr";
+  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><style>${fontCss(market)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:${w}px;height:${h}px;background:transparent;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;font-family:"Display","Body",sans-serif;font-weight:800}
+p{max-width:${w - 140}px;text-align:center;font-size:${Math.round(w * 0.072)}px;line-height:1.12;color:#111;background:#fff;
+  padding:.35em .6em;border-radius:.3em;box-shadow:0 10px 40px rgba(0,0,0,.25);text-wrap:balance}
+</style></head><body><p>${esc(title)}</p></body></html>`;
+}
+
+const SIZES = { vertical: [1080, 1920], square: [1080, 1080], original: [0, 0] } as const;
+export type ClipFormat = keyof typeof SIZES;
+
+/** Renders one clip and saves it as a studio video. */
+async function renderClip(ws: string, clipId: string) {
+  const c = db().prepare("SELECT * FROM video_clips WHERE id = ?").get(clipId) as { id: string; video_id: string; title: string; opts: string };
+  const v = getVideo(ws, c.video_id)!;
+  const opts = JSON.parse(c.opts) as { start: number; end: number; captions: boolean; cleanup: boolean; format: ClipFormat };
+  const market = workspaceLocale(ws) === "it" ? "it" : "he";
+  const words = JSON.parse(v.words || "[]") as Word[];
+  const segs = keepSegments(words, opts.start, opts.end, market, opts.cleanup);
+  const mapped = remapWords(words.filter((w) => !(FILLERS[market] ?? FILLERS.he).has(bareWord(w.text)) || !opts.cleanup), segs);
+  // Output size: even numbers; "original" keeps the source shape at up to 1920 on the long side.
+  let [W, H] = SIZES[opts.format];
+  if (!W) {
+    const k = Math.min(1, 1920 / Math.max(v.width, v.height));
+    W = Math.round((v.width * k) / 2) * 2;
+    H = Math.round((v.height * k) / 2) * 2;
+  }
+  const accent = (db().prepare("SELECT site_content FROM workspaces WHERE id = ?").get(ws) as { site_content: string }).site_content.match(/"color":"(#[0-9a-fA-F]{6})"/)?.[1] ?? "#E8551F";
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "clip-"));
+  try {
+    const src = path.join(dir(ws), v.file);
+    const { audio } = await probe(src);
+    // A video without sound gets a silent track, so every clip has audio for the social apps.
+    const inputs = ["-i", src, ...(audio ? [] : ["-f", "lavfi", "-t", String(Math.ceil(opts.end) + 1), "-i", "anullsrc=r=44100:cl=stereo"])];
+    const aIn = audio ? "0:a" : "1:a";
+    const parts: string[] = [];
+    segs.forEach((s, i) => {
+      parts.push(`[0:v]trim=start=${s.start.toFixed(3)}:end=${s.end.toFixed(3)},setpts=PTS-STARTPTS[v${i}]`);
+      parts.push(`[${aIn}]atrim=start=${s.start.toFixed(3)}:end=${s.end.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`);
+    });
+    parts.push(`${segs.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${segs.length}:v=1:a=1[cv][ca]`);
+    parts.push(`[cv]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=30[base]`);
+    let last = "base";
+    let n = audio ? 1 : 2;
+    // Captions: one image per moment (the line, with the spoken word highlighted), played in time.
+    if (opts.captions && mapped.words.length) {
+      const capH = Math.round(H * 0.24);
+      const list: string[] = [];
+      const blank = path.join(tmp, "blank.png");
+      fs.writeFileSync(blank, await renderPng(`<html><body style="background:transparent"></body></html>`, W, capH, { transparent: true }));
+      let t = 0;
+      let k = 0;
+      for (const line of captionLines(mapped.words)) {
+        if (line[0].start > t + 0.01) {
+          list.push(`file '${blank}'`, `duration ${(line[0].start - t).toFixed(3)}`);
+          t = line[0].start;
+        }
+        for (let i = 0; i < line.length; i++) {
+          const until = i < line.length - 1 ? line[i + 1].start : line[i].end + 0.25;
+          const png = path.join(tmp, `c${k++}.png`);
+          fs.writeFileSync(png, await renderPng(captionHtml(market, line, i, accent, W, capH), W, capH, { transparent: true }));
+          list.push(`file '${png}'`, `duration ${Math.max(0.04, until - t).toFixed(3)}`);
+          t = until;
+        }
+      }
+      list.push(`file '${blank}'`, `duration ${Math.max(0.1, mapped.duration - t + 0.5).toFixed(3)}`, `file '${blank}'`);
+      const listFile = path.join(tmp, "captions.txt");
+      fs.writeFileSync(listFile, list.join("\n"));
+      inputs.push("-f", "concat", "-safe", "0", "-i", listFile);
+      parts.push(`[${n}:v]fps=30,format=rgba[cap]`, `[${last}][cap]overlay=0:${Math.round(H * 0.62)}:format=auto:eof_action=pass[wc]`);
+      last = "wc";
+      n++;
+    }
+    // The hook title over the first seconds.
+    if (c.title) {
+      const tH = Math.round(H * 0.2);
+      const png = path.join(tmp, "title.png");
+      fs.writeFileSync(png, await renderPng(titleHtml(market, c.title, W, tH), W, tH, { transparent: true }));
+      inputs.push("-loop", "1", "-t", "3.2", "-i", png);
+      parts.push(`[${n}:v]fps=30,format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=2.8:d=0.4:alpha=1[ttl]`, `[${last}][ttl]overlay=0:${Math.round(H * 0.1)}:format=auto:eof_action=pass[wt]`);
+      last = "wt";
+      n++;
+    }
+    parts.push(`[${last}]format=yuv420p[outv]`);
+    const out = path.join(tmp, "out.mp4");
+    await ffmpeg(["-y", ...inputs, "-filter_complex", parts.join(";"), "-map", "[outv]", "-map", "[ca]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-shortest", out]);
+    // Into the studio as a video like any other.
+    const mediaId = newId();
+    const file = `${mediaId}.mp4`;
+    fs.copyFileSync(out, path.join(dir(ws), file));
+    const size = fs.statSync(out).size;
+    db()
+      .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(mediaId, ws, "video", file, "video/mp4", size, c.title || v.name, "", JSON.stringify({ fromVideo: v.id, seconds: Math.round(mapped.duration), format: opts.format }), now());
+    db().prepare("UPDATE video_clips SET status = 'done', media_id = ? WHERE id = ?").run(mediaId, clipId);
+    logActivity(ws, "studio", wsText(ws, "video.clipDone", { title: c.title || v.name }), { mediaId });
+  } catch (e) {
+    console.error("clip render:", (e as Error).message);
+    db().prepare("UPDATE video_clips SET status = 'failed', error = ? WHERE id = ?").run((e as Error).message.slice(0, 300), clipId);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+export const ClipInput = z.object({
+  start: z.number().min(0),
+  end: z.number().positive(),
+  title: z.string().max(80).default(""),
+  captions: z.boolean().default(true),
+  cleanup: z.boolean().default(true),
+  format: z.enum(["vertical", "square", "original"]).default("vertical"),
+});
+
+/** Queues a clip; it counts as one studio video of the month. */
+export function startClip(ws: string, videoId: string, input: z.infer<typeof ClipInput>) {
+  const v = getVideo(ws, videoId);
+  if (!v) throw new UserError("err.notFound", undefined, 404);
+  if (v.status !== "ready") throw new UserError("video.notReady", undefined, 409);
+  assertMedia(ws);
+  const start = Math.max(0, Math.min(input.start, v.duration));
+  const end = Math.min(v.duration, Math.max(input.end, start + 1));
+  if (end - start > 180) throw new UserError("video.clipTooLong", undefined, 400);
+  const id = newId();
+  db()
+    .prepare("INSERT INTO video_clips (id, video_id, workspace_id, title, status, media_id, error, opts, created_at) VALUES (?,?,?,?,'working','','',?,?)")
+    .run(id, videoId, ws, input.title.trim(), JSON.stringify({ ...input, start, end }), now());
+  void queue(() => renderClip(ws, id));
+  return id;
+}

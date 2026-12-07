@@ -89,6 +89,10 @@ voice.post(
     const agent = checked(req);
     if (!agent) return res.status(403).end();
     const ws = agent.workspace_id;
+    // Whether the carrier tells us which line forwarded the call: if it does, one shared number could
+    // serve many businesses. Logged (last digits only) to find out on real calls.
+    const fwd = String(req.body.ForwardedFrom ?? "");
+    console.log(`voice call: forwarded=${fwd ? `…${fwd.slice(-4)}` : "none"} caller=${String(req.body.From ?? "").slice(-4)}`);
     const base = origin(req);
     const path = `/hooks/voice/${req.params.token}`;
     if (!canUsePhone(ws)) {
