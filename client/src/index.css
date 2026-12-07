@@ -77,6 +77,36 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
   .site-blob, .site-hero-img { animation: none; }
 }
+/*
+ * Business page motion (editorial sites, not template fades): headline words rise from a mask, images
+ * uncover from the edge, hairlines draw in, photos drift slowly on scroll, a strip of services slides by.
+ * Everything starts when its block gets .is-visible (useReveal) and stops with html[data-motion="off"].
+ */
+.sx-words .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.sx-words .w > span { display: inline-block; transform: translateY(105%); transition: transform 1.1s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 70ms + var(--d, 0ms)); }
+.sx-words.is-visible .w > span { transform: none; }
+/* The observed box is never clipped (a fully clipped box never "intersects"); its inner layer is. */
+.sx-unveil .sx-clip { clip-path: inset(0 0 100% 0); transition: clip-path 1.4s cubic-bezier(.77,0,.18,1); transition-delay: var(--d, 0ms); }
+.sx-unveil .sx-zoom { transform: scale(1.18); transition: transform 2.2s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0ms); }
+.sx-unveil.is-visible .sx-clip { clip-path: inset(0 0 0 0); }
+.sx-unveil.is-visible .sx-zoom { transform: scale(1); }
+.sx-line { transform: scaleX(0); transform-origin: var(--origin, right); transition: transform 1.2s cubic-bezier(.77,0,.18,1); transition-delay: var(--d, 0ms); }
+[dir="ltr"] .sx-line { --origin: left; }
+.sx-line.is-visible { transform: scaleX(1); }
+.sx-fade { opacity: 0; transform: translateY(18px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0ms); }
+.sx-fade.is-visible { opacity: 1; transform: none; }
+@keyframes sx-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.sx-marquee-track { display: flex; width: max-content; animation: sx-marquee var(--speed, 40s) linear infinite; }
+.sx-parallax { will-change: transform; }
+.sx-row { transition: padding .5s cubic-bezier(.16,1,.3,1), color .3s; }
+.sx-row:hover { padding-inline-start: 1rem; }
+@keyframes sx-hero-in { from { transform: scale(1.12); } to { transform: scale(1); } }
+.sx-hero-img { animation: sx-hero-in 2.8s cubic-bezier(.16,1,.3,1) both; }
+:root[data-motion="off"] {
+  .sx-words .w > span, .sx-unveil .sx-clip, .sx-unveil .sx-zoom, .sx-line, .sx-fade { transform: none; clip-path: none; opacity: 1; transition: none; }
+  .sx-marquee-track, .sx-hero-img { animation: none; }
+  .sx-parallax { transform: none !important; }
+}
 .latin { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
 /*

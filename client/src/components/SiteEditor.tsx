@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, LayoutTemplate, Plus, Sparkles, Trash2 } from "lucide-react";
-import { SITE_ICONS, type SiteContent } from "@shared/site";
+import { type SiteContent } from "@shared/site";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label, Select, Textarea, cn } from "./ui";
@@ -134,6 +134,15 @@ export function SiteEditor() {
               <option value="dark">{t("siteEditor.theme.dark")}</option>
             </Select>
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            {t("siteEditor.style")}
+            <Select value={c.style} onChange={(e) => set({ style: e.target.value as SiteContent["style"] })} className="w-auto">
+              <option value="">{t("siteEditor.style.auto")}</option>
+              <option value="editorial">{t("siteEditor.style.editorial")}</option>
+              <option value="bold">{t("siteEditor.style.bold")}</option>
+              <option value="warm">{t("siteEditor.style.warm")}</option>
+            </Select>
+          </label>
         </div>
       </div>
 
@@ -141,9 +150,6 @@ export function SiteEditor() {
         <Label>{t("siteEditor.benefits")}</Label>
         {c.benefits.map((b, i) => (
           <div key={i} className="flex flex-wrap items-start gap-2 sm:flex-nowrap">
-            <Select value={b.icon} onChange={(e) => set({ benefits: c.benefits.map((x, j) => (j === i ? { ...x, icon: e.target.value as typeof b.icon } : x)) })} className="w-28">
-              {SITE_ICONS.map((ic) => <option key={ic} value={ic}>{ic}</option>)}
-            </Select>
             <Input className="sm:w-48" value={b.title} placeholder={t("siteEditor.benefitTitle")} onChange={(e) => set({ benefits: c.benefits.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)) })} />
             <Input value={b.text} placeholder={t("siteEditor.benefitText")} onChange={(e) => set({ benefits: c.benefits.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} />
             <Button variant="ghost" className="px-2" aria-label={t("common.delete")} onClick={() => set({ benefits: c.benefits.filter((_, j) => j !== i) })}><Trash2 className="size-4" /></Button>
@@ -163,6 +169,32 @@ export function SiteEditor() {
           <Label>{t("siteEditor.story")}</Label>
           <Textarea rows={4} value={c.story} maxLength={1500} onChange={(e) => set({ story: e.target.value })} />
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label>{t("siteEditor.owner")}</Label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Input value={c.ownerName} maxLength={80} placeholder={t("siteEditor.ownerName")} onChange={(e) => set({ ownerName: e.target.value })} />
+          <Input value={c.ownerRole} maxLength={80} placeholder={t("siteEditor.ownerRole")} onChange={(e) => set({ ownerRole: e.target.value })} />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label>{t("siteEditor.testimonials")}</Label>
+        <p className="text-xs text-slate-500">{t("siteEditor.testimonialsHint")}</p>
+        {c.testimonials.map((q, i) => (
+          <div key={i} className="grid gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_auto]">
+            <Textarea rows={2} value={q.quote} maxLength={600} placeholder={t("siteEditor.quote")} onChange={(e) => set({ testimonials: c.testimonials.map((x, j) => (j === i ? { ...x, quote: e.target.value } : x)) })} />
+            <Button variant="ghost" className="px-2" aria-label={t("common.delete")} onClick={() => set({ testimonials: c.testimonials.filter((_, j) => j !== i) })}><Trash2 className="size-4" /></Button>
+            <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+              <Input value={q.name} maxLength={80} placeholder={t("siteEditor.quoteName")} onChange={(e) => set({ testimonials: c.testimonials.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
+              <Input value={q.detail} maxLength={80} placeholder={t("siteEditor.quoteDetail")} onChange={(e) => set({ testimonials: c.testimonials.map((x, j) => (j === i ? { ...x, detail: e.target.value } : x)) })} />
+            </div>
+          </div>
+        ))}
+        {c.testimonials.length < 6 && (
+          <Button variant="ghost" className="text-sm" onClick={() => set({ testimonials: [...c.testimonials, { quote: "", name: "", detail: "" }] })}><Plus className="size-4" /> {t("siteEditor.add")}</Button>
+        )}
       </div>
 
       <div className="space-y-2">

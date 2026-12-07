@@ -162,8 +162,11 @@ const WrittenPage = z.object({
   steps: z.array(z.object({ title: z.string(), text: z.string() })).describe("3 simple steps from first contact to the result (e.g. book, arrive, enjoy)"),
   closingTitle: z.string().describe("closing call to action title"),
   closingText: z.string().describe("one sentence that removes doubt before booking or contacting"),
-  heroPrompt: z.string().describe("in English: a description of one wide, realistic hero photo for the top of the page: scene, people, place, light, mood, fitting the business and its country. No text."),
-  galleryPrompts: z.array(z.string()).describe("in English: 3 descriptions of different realistic photos for a gallery (the place, the service in action, a detail). No text."),
+  style: z
+    .enum(["editorial", "bold", "warm"])
+    .describe('the page design that suits this business: "editorial" quiet and elegant (clinics, therapists, cosmetics, lawyers, accountants, coaches), "bold" energetic, huge type (fitness, martial arts, dance, trades, garages, barbers), "warm" natural and homely (B&Bs, cafés, bakeries, hair and beauty salons, food, crafts)'),
+  heroPrompt: z.string().describe("in English: one wide photo for the top of the page, written like a brief to a documentary photographer: a real, candid moment in this place (not posed, not glossy, no perfect models), natural available light, real textures and small imperfections, muted true-to-life colours, shot on a 35mm camera, fitting the business and its country. No text, no logos."),
+  galleryPrompts: z.array(z.string()).describe("in English: 3 briefs for different documentary-style photos (the place itself, hands doing the work up close, a quiet detail or still life), candid and unposed, natural light, real textures, muted true-to-life colours. No text, no logos."),
 });
 
 /**
@@ -184,7 +187,8 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price} ${s.notes}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nNever promise: ${p.neverPromise}\nTone: ${p.tone} ${p.toneNotes}`,
   });
   const cur = getSiteContent(workspaceId);
-  const next: SiteContent = { ...cur, ...page };
+  // A design the owner chose stays; otherwise the one that fits the business.
+  const next: SiteContent = { ...cur, ...page, style: cur.style || page.style };
   if (opts.images && imageGenReady()) {
     const jobs: Promise<unknown>[] = [];
     if (!cur.heroId) jobs.push(createImageFromScratch(workspaceId, page.heroPrompt, "landscape").then((m) => (next.heroId = m.id)));

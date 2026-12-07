@@ -1,36 +1,21 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Award,
-  CalendarCheck,
-  Camera,
-  ChevronDown,
-  Clock,
-  Coffee,
-  Heart,
-  Home,
-  Leaf,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  ShieldCheck,
-  Smile,
-  Sparkles,
-  Star,
-  Users,
-  Wrench,
-  X,
-  Zap,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, Minus, Phone, Plus, Star, X } from "lucide-react";
+import "@fontsource/frank-ruhl-libre/400.css";
+import "@fontsource/frank-ruhl-libre/500.css";
+import "@fontsource/karantina/400.css";
+import "@fontsource/karantina/700.css";
+import "@fontsource/bellefair/400.css";
+import "@fontsource/fraunces/400.css";
+import "@fontsource/anton/400.css";
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/500.css";
 import { isLocale } from "@shared/locale";
 import { normalizePhone } from "@shared/phone";
-import type { SiteContent, SiteIcon } from "@shared/site";
+import type { SiteContent, SiteStyle } from "@shared/site";
+import { safeLink } from "@shared/profile";
 import { api } from "../lib/api";
 import { useReveal } from "../lib/reveal";
 import { useI18n } from "../lib/i18n";
-import { safeLink } from "@shared/profile";
 import { Spinner, cn } from "../components/ui";
 
 type Site = {
@@ -55,23 +40,16 @@ type Site = {
   branding?: boolean;
 };
 
-const ICONS: Record<SiteIcon, typeof Star> = {
-  sparkles: Sparkles,
-  heart: Heart,
-  star: Star,
-  clock: Clock,
-  shield: ShieldCheck,
-  users: Users,
-  leaf: Leaf,
-  award: Award,
-  smile: Smile,
-  zap: Zap,
-  map: MapPin,
-  phone: Phone,
-  home: Home,
-  wrench: Wrench,
-  camera: Camera,
-  coffee: Coffee,
+export type PostCard = { slug: string; title: string; excerpt: string; cover: string | null; published_at: number | null };
+
+/**
+ * Three designs, each with its own type, paper and rhythm, so two businesses never get the same page.
+ * Display faces carry the character; body text stays quiet. The business colour is only an accent.
+ */
+const LOOKS: Record<SiteStyle, { paper: string; ink: string; alt: string; display: { he: string; it: string }; weight: number; tracking: string; upper?: boolean; scale: string }> = {
+  editorial: { paper: "#F4EFE7", ink: "#1C1A17", alt: "#ECE5D9", display: { he: '"Frank Ruhl Libre", serif', it: '"Fraunces", serif' }, weight: 400, tracking: "-0.025em", scale: "clamp(3rem, 7.4vw, 7.2rem)" },
+  bold: { paper: "#F1F0EC", ink: "#0E0E0D", alt: "#0E0E0D", display: { he: '"Karantina", sans-serif', it: '"Anton", sans-serif' }, weight: 700, tracking: "-0.01em", upper: true, scale: "clamp(4.6rem, 14vw, 13.5rem)" },
+  warm: { paper: "#EFE6D8", ink: "#2A2017", alt: "#E6D9C5", display: { he: '"Bellefair", serif', it: '"Cormorant Garamond", serif' }, weight: 400, tracking: "-0.015em", scale: "clamp(3.2rem, 7vw, 7rem)" },
 };
 
 /** A WhatsApp link only for a mobile number (Israel +9725…, Italy +393…). */
@@ -80,34 +58,87 @@ function whatsappLink(phone: string, locale: string) {
   return /^\+(9725\d{8}|393\d{8,9})$/.test(e164) ? `https://wa.me/${e164.slice(1)}` : null;
 }
 
-/** The business's color drives the whole page: every brand-* class follows it. */
-function palette(color: string): CSSProperties {
-  return {
-    "--color-brand-50": `color-mix(in oklab, ${color} 7%, white)`,
-    "--color-brand-100": `color-mix(in oklab, ${color} 16%, white)`,
-    "--color-brand-500": `color-mix(in oklab, ${color} 82%, white)`,
-    "--color-brand-600": color,
-    "--color-brand-700": `color-mix(in oklab, ${color} 78%, black)`,
-  } as CSSProperties;
+/** Keeps "30 ₪", "€ 39" and "ב-30 ₪" on one line. */
+const nb = (x: string) => x.replace(/(\d)\s+(₪|€)/g, "$1\u00a0$2").replace(/(€)\s+(\d)/g, "$1\u00a0$2");
+
+/** Each word rises from behind its own mask, one after the other. */
+function Words({ text, className, style, delay = 0, as: Tag = "h2" }: { text: string; className?: string; style?: CSSProperties; delay?: number; as?: "h1" | "h2" | "p" }) {
+  return (
+    <Tag className={cn("sx-words", className)} style={{ ...style, "--d": `${delay}ms` } as CSSProperties}>
+      {nb(text).split(/[ \t\n]+/).map((w, i) => (
+        <span key={i} className="w" style={{ "--i": i } as CSSProperties}>
+          <span>{w}</span>
+          {" "}
+        </span>
+      ))}
+    </Tag>
+  );
 }
 
-function Section({ id, eyebrow, title, children, className }: { id?: string; eyebrow?: string; title?: string; children: ReactNode; className?: string }) {
+/** A photo that uncovers from the edge, then drifts slowly with the scroll. */
+function Photo({ src, className, ratio, delay = 0, drift = 0.06, onClick }: { src: string; className?: string; ratio?: string; delay?: number; drift?: number; onClick?: () => void }) {
+  const inner = (
+    <div className={cn("sx-unveil relative", ratio)} style={{ "--d": `${delay}ms` } as CSSProperties}>
+      <div className={cn("sx-clip absolute inset-0 overflow-hidden", className)}>
+        <div className="sx-zoom absolute inset-0">
+          <img src={src} alt="" loading="lazy" data-drift={drift} className="sx-parallax absolute inset-0 h-[112%] w-full -translate-y-[6%] object-cover" />
+        </div>
+      </div>
+    </div>
+  );
+  return onClick ? (
+    <button onClick={onClick} className="block w-full text-start" aria-label="">
+      {inner}
+    </button>
+  ) : (
+    inner
+  );
+}
+
+/** Slow parallax for every [data-drift] image, from one scroll listener. */
+function useDrift(ready: boolean) {
+  useEffect(() => {
+    if (!ready) return;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      document.querySelectorAll<HTMLElement>("[data-drift]").forEach((el) => {
+        const box = el.parentElement!.getBoundingClientRect();
+        if (box.bottom < -100 || box.top > vh + 100) return;
+        const k = Number(el.dataset.drift) || 0;
+        const p = (box.top + box.height / 2 - vh / 2) / vh;
+        el.style.transform = `translate3d(0, ${(-6 - p * k * 100).toFixed(2)}%, 0)`;
+      });
+    };
+    const on = () => (raf ||= requestAnimationFrame(tick));
+    tick();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      cancelAnimationFrame(raf);
+    };
+  }, [ready]);
+}
+
+/** A section with its label in a narrow side column, like a magazine spread. */
+function Block({ id, label, children, className, tone }: { id?: string; label?: string; children: ReactNode; className?: string; tone?: CSSProperties }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 px-6 py-20 md:py-28", className)}>
-      <div className="mx-auto max-w-6xl">
-        {(eyebrow || title) && (
-          <div className="mb-12 max-w-2xl" data-reveal>
-            {eyebrow && <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-600">{eyebrow}</p>}
-            {title && <h2 className="text-3xl font-black leading-tight tracking-tight md:text-5xl">{title}</h2>}
+    <section id={id} className={cn("scroll-mt-20 px-6 py-24 md:px-10 md:py-36", className)} style={tone}>
+      <div className="mx-auto grid max-w-[1320px] gap-10 md:grid-cols-12">
+        {label && (
+          <div className="md:col-span-3">
+            <div className="sx-line mb-4 h-px w-full bg-current opacity-30" />
+            <p className="sx-fade text-[13px] font-medium uppercase tracking-[0.22em] opacity-60">{label}</p>
           </div>
         )}
-        {children}
+        <div className={label ? "md:col-span-9" : "md:col-span-12"}>{children}</div>
       </div>
     </section>
   );
 }
-
-export type PostCard = { slug: string; title: string; excerpt: string; cover: string | null; published_at: number | null };
 
 /** The business's public landing page (/p/:slug, or its own domain), from its profile and its page content. */
 export default function SitePage({ slug }: { slug: string }) {
@@ -118,6 +149,7 @@ export default function SitePage({ slug }: { slug: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [posts, setPosts] = useState<PostCard[]>([]);
+  const [open, setOpen] = useState<number | null>(0);
   const heroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -133,363 +165,423 @@ export default function SitePage({ slug }: { slug: string }) {
     api<PostCard[]>(`/api/public/site/${encodeURIComponent(slug)}/blog`).then(setPosts).catch(() => setPosts([]));
   }, [slug]);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > (heroRef.current?.offsetHeight ?? 400) - 80);
+    const on = () => setScrolled(window.scrollY > (heroRef.current?.offsetHeight ?? 400) - 90);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [site]);
   useReveal(!!site);
+  useDrift(!!site);
 
   if (missing) return <div className="p-10 text-center text-slate-500">{t("site.notFound")}</div>;
   if (!site) return <Spinner />;
 
   const c = site.content;
-  // On the platform the page lives at /p/<slug>; on the business's own domain, at the root.
-  const base = window.location.pathname.startsWith("/p/") ? `/p/${slug}` : "";
+  const style: SiteStyle = c.style || "editorial";
+  const look = LOOKS[style];
+  const he = site.locale !== "it";
   const dark = c.theme === "dark";
+  const accent = c.color || brand.primary;
+  const paper = dark ? "#141311" : look.paper;
+  const ink = dark ? "#EDE7DC" : look.ink;
+  const alt = dark ? "#1C1B18" : look.alt;
+  const display: CSSProperties = { fontFamily: he ? look.display.he : look.display.it, fontWeight: look.weight, letterSpacing: look.tracking, textTransform: look.upper && !he ? "uppercase" : undefined };
+
+  const base = window.location.pathname.startsWith("/p/") ? `/p/${slug}` : "";
   const book = site.bookingPath ?? (safeLink(site.externalBooking) || null) ?? site.contactFormPath;
   const bookLabel = c.ctaLabel || (site.bookingPath || site.externalBooking ? t("site.book") : t("site.contact"));
   const wa = site.phone ? whatsappLink(site.phone, site.locale) : null;
   const Arrow = info.dir === "rtl" ? ArrowLeft : ArrowRight;
   const headline = c.headline || site.business;
-  const sub = c.sub || site.about;
-  const mapQuery = site.address || site.serviceArea;
+  const sub = nb(c.sub || site.about);
+  const place = (site.address || site.serviceArea).split("\n")[0];
+  const firstHours = site.hours.split("\n")[0];
   const storyImage = c.galleryUrls[0] ?? null;
-  const gallery = c.galleryUrls.slice(storyImage && c.story ? 1 : 0);
+  const gallery = c.galleryUrls.slice(storyImage && (c.story || site.about) ? 1 : 0);
+  const reviews = safeLink(site.reviewLink);
   const nav = [
-    site.services.length > 0 && { href: "#services", label: t("site.services") },
-    (c.story || site.about) && { href: "#about", label: c.storyTitle || t("site.why") },
+    site.services.length > 0 && { href: "#menu", label: t("site.menu") },
+    (c.story || site.about) && { href: "#about", label: t("site.aboutLabel") },
     site.faq.length > 0 && { href: "#faq", label: t("site.faq") },
-    { href: "#contact", label: t("site.contactUs") },
+    { href: "#visit", label: t("site.visit") },
   ].filter(Boolean) as { href: string; label: string }[];
+  const meta = [place, firstHours].filter(Boolean);
 
-  const primaryBtn = (big = false) =>
+  // Buttons: a solid ink (or accent) block and a quiet text link. No pills with shadows.
+  const solid = (big = false, onDark = false) =>
     book ? (
       <a
         href={book}
-        className={cn(
-          "group inline-flex items-center gap-2 rounded-full bg-brand-600 font-bold text-white shadow-xl shadow-brand-600/30 transition hover:-translate-y-0.5 hover:bg-brand-700",
-          big ? "px-8 py-4 text-lg" : "px-5 py-2.5 text-sm"
-        )}
+        className={cn("group inline-flex items-center gap-3 font-medium transition-colors duration-300", big ? "px-8 py-4 text-base md:text-lg" : "px-5 py-2.5 text-sm", style === "editorial" ? "rounded-full" : style === "warm" ? "rounded-[3px]" : "rounded-none")}
+        style={{ background: style === "bold" ? accent : onDark ? paper : ink, color: style === "bold" ? "#fff" : onDark ? ink : paper }}
       >
-        <CalendarCheck className={big ? "size-5" : "size-4"} /> {bookLabel}
-        {big && <Arrow className="size-5 transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />}
+        {bookLabel}
+        <Arrow className="size-4 transition-transform duration-500 group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
+      </a>
+    ) : null;
+  const quiet = (onDark = false) =>
+    site.widgetToken ? (
+      <button onClick={() => setChat(true)} className={cn("inline-flex items-center gap-2 border-b pb-1 text-base transition-opacity hover:opacity-70", onDark ? "border-white/50" : "border-current")}>
+        {t("site.chat")}
+      </button>
+    ) : wa ? (
+      <a href={wa} target="_blank" rel="noopener" className={cn("inline-flex items-center gap-2 border-b pb-1 text-base transition-opacity hover:opacity-70", onDark ? "border-white/50" : "border-current")}>
+        {t("site.whatsapp")}
       </a>
     ) : null;
 
+  const metaRow = (onDark = false) =>
+    meta.length > 0 && (
+      <p className={cn("sx-fade flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] uppercase tracking-[0.2em]", onDark ? "text-white/75" : "opacity-60")}>
+        {meta.map((m, i) => (
+          <span key={i} className="inline-flex items-center gap-4">
+            {i > 0 && <span aria-hidden className="inline-block h-px w-6 bg-current opacity-60" />}
+            {m}
+          </span>
+        ))}
+      </p>
+    );
+
+  const marqueeItems = (site.services.length ? site.services.map((s) => s.name) : c.benefits.map((b) => b.title)).filter(Boolean);
+
   return (
-    <main style={palette(c.color || brand.primary)} className={cn("min-h-full pb-20 md:pb-0", dark ? "bg-slate-950 text-slate-100" : "bg-white text-slate-900")}>
-      {/* Top bar: clear over the photo, solid once the visitor scrolls past it. */}
-      <header className={cn("fixed inset-x-0 top-0 z-40 transition-all duration-300", scrolled ? (dark ? "bg-slate-950/90 shadow-lg backdrop-blur" : "bg-white/90 shadow-sm backdrop-blur") : "bg-transparent")}>
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3">
-          <a href="#top" className={cn("text-lg font-black tracking-tight", !scrolled && "text-white drop-shadow")}>{site.business}</a>
-          <nav className="ms-auto hidden items-center gap-6 text-sm font-medium md:flex">
+    <main dir={info.dir} className="min-h-full pb-16 md:pb-0" style={{ background: paper, color: ink, "--color-brand-600": accent } as CSSProperties}>
+      {/* Top bar: a wordmark, a few quiet links, one action. Clear over the opening, paper once scrolled. */}
+      <header
+        className={cn("fixed inset-x-0 top-0 z-40 transition-all duration-500", scrolled ? "border-b backdrop-blur-md" : "border-b border-transparent")}
+        style={scrolled ? { background: `${paper}e6`, borderColor: `${ink}1f` } : undefined}
+      >
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-8 px-6 md:px-10">
+          <a href="#top" className={cn("text-[1.6rem] leading-none transition-colors", !scrolled && style === "bold" && c.heroUrl && "text-white")} style={display}>
+            {site.business}
+          </a>
+          <nav className={cn("ms-auto hidden items-center gap-8 text-[14px] md:flex", !scrolled && style === "bold" && c.heroUrl && "text-white/85")}>
             {nav.map((n) => (
-              <a key={n.href} href={n.href} className={cn("transition hover:opacity-70", !scrolled && "text-white/90")}>{n.label}</a>
+              <a key={n.href} href={n.href} className="transition-opacity hover:opacity-60">
+                {n.label}
+              </a>
             ))}
           </nav>
-          <div className="ms-auto md:ms-0">{primaryBtn()}</div>
+          {book && (
+            <a href={book} className={cn("ms-auto inline-flex items-center gap-2 border-b pb-0.5 text-[14px] font-medium md:ms-0", !scrolled && style === "bold" && c.heroUrl ? "border-white/60 text-white" : "border-current")}>
+              {bookLabel} <Arrow className="size-3.5" />
+            </a>
+          )}
         </div>
       </header>
 
-      {/* Hero */}
-      <section id="top" ref={heroRef} className="relative isolate flex min-h-[92vh] items-end overflow-hidden bg-slate-950 text-white">
-        {c.heroUrl ? (
-          <img src={c.heroUrl} alt="" className="site-hero-img absolute inset-0 -z-10 size-full object-cover" />
-        ) : (
-          <div className="absolute inset-0 -z-10 bg-brand-700">
-            <div className="site-blob absolute -start-1/4 -top-1/4 size-[70vmax] rounded-full bg-brand-500 opacity-60 blur-3xl" />
-            <div className="site-blob absolute -bottom-1/3 -end-1/4 size-[60vmax] rounded-full bg-amber-300 opacity-25 blur-3xl [animation-delay:-6s]" />
-            <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
-          </div>
-        )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/40 to-black/10" />
-        <div className="mx-auto w-full max-w-6xl px-6 pb-20 pt-32 md:pb-28">
-          <div className="max-w-3xl">
-            {mapQuery && (
-              <p data-reveal className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm backdrop-blur">
-                <MapPin className="size-4" /> {mapQuery.split("\n")[0]}
-              </p>
-            )}
-            <h1 data-reveal style={{ "--d": "80ms" } as CSSProperties} className="text-[2.6rem] font-black leading-[1.05] tracking-tight [text-wrap:balance] sm:text-5xl md:text-7xl">
-              {headline}
-            </h1>
-            {sub && (
-              <p data-reveal style={{ "--d": "160ms" } as CSSProperties} className="mt-6 max-w-2xl whitespace-pre-line text-lg leading-relaxed text-white/85 md:text-xl">
-                {sub}
-              </p>
-            )}
-            <div data-reveal style={{ "--d": "240ms" } as CSSProperties} className="mt-10 flex flex-wrap items-center gap-3">
-              {primaryBtn(true)}
-              {site.widgetToken && (
-                <button onClick={() => setChat(true)} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-7 py-4 text-lg font-semibold backdrop-blur transition hover:bg-white/20">
-                  <MessageCircle className="size-5" /> {t("site.chat")}
-                </button>
-              )}
-              {!site.widgetToken && wa && (
-                <a href={wa} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-7 py-4 text-lg font-semibold backdrop-blur transition hover:bg-white/20">
-                  <MessageCircle className="size-5" /> {t("site.whatsapp")}
-                </a>
-              )}
-            </div>
-            {safeLink(site.reviewLink) && (
-              <a data-reveal style={{ "--d": "320ms" } as CSSProperties} href={safeLink(site.reviewLink)} target="_blank" rel="noopener" className="mt-8 inline-flex items-center gap-2 text-sm text-white/80 hover:text-white">
-                <span className="flex text-amber-300">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-4 fill-current" />)}</span> {t("site.reviews")}
-              </a>
-            )}
-          </div>
-        </div>
-        <a href={nav[0]?.href ?? "#contact"} aria-label="↓" className="absolute bottom-6 start-1/2 hidden -translate-x-1/2 animate-bounce text-white/70 md:block rtl:translate-x-1/2">
-          <ChevronDown className="size-7" />
-        </a>
-      </section>
-
-      {/* Why us */}
-      {c.benefits.length > 0 && (
-        <Section eyebrow={t("site.why")} className={dark ? "" : "bg-white"}>
-          <div className={cn("grid gap-5", c.benefits.length === 4 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3")}>
-            {c.benefits.map((b, i) => {
-              const Icon = ICONS[b.icon] ?? Sparkles;
-              return (
-                <div
-                  key={i}
-                  data-reveal
-                  style={{ "--d": `${i * 90}ms` } as CSSProperties}
-                  className={cn("group rounded-3xl p-7 transition duration-300 hover:-translate-y-1", dark ? "bg-white/5 ring-1 ring-white/10 hover:bg-white/10" : "bg-brand-50 hover:shadow-xl hover:shadow-brand-600/10")}
-                >
-                  <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 transition group-hover:rotate-6">
-                    <Icon className="size-6" />
-                  </span>
-                  <h3 className="text-lg font-bold">{b.title}</h3>
-                  <p className={cn("mt-2 leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{b.text}</p>
-                </div>
-              );
-            })}
-          </div>
-        </Section>
-      )}
-
-      {/* Services and prices */}
-      {site.services.length > 0 && (
-        <Section id="services" eyebrow={t("site.services")} className={dark ? "bg-slate-900" : "bg-slate-50"}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {site.services.map((s, i) => (
-              <div
-                key={s.name}
-                data-reveal
-                style={{ "--d": `${(i % 3) * 80}ms` } as CSSProperties}
-                className={cn("flex flex-col rounded-3xl p-6 ring-1 transition duration-300 hover:-translate-y-1 hover:shadow-2xl", dark ? "bg-slate-950 ring-white/10" : "bg-white ring-slate-200 hover:shadow-slate-900/10")}
-              >
-                <h3 className="text-lg font-bold">{s.name}</h3>
-                {s.minutes > 0 && (
-                  <p className={cn("mt-1 flex items-center gap-1 text-sm", dark ? "text-slate-400" : "text-slate-500")}>
-                    <Clock className="size-3.5" /> {t("site.minutes", { n: s.minutes })}
-                  </p>
-                )}
-                <div className="mt-6 flex items-end justify-between gap-3 pt-2">
-                  {s.price ? <span className="text-3xl font-black tabular-nums text-brand-600">{s.price}</span> : <span />}
-                  {book && (
-                    <a href={book} className="inline-flex items-center gap-1 rounded-full bg-brand-600/10 px-4 py-2 text-sm font-bold text-brand-600 transition hover:bg-brand-600 hover:text-white">
-                      {t("site.book")} <Arrow className="size-4" />
-                    </a>
-                  )}
-                </div>
+      {/* ---------- Opening ---------- */}
+      {style === "bold" ? (
+        <section id="top" ref={heroRef} className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden" style={{ background: look.ink, color: "#fff" }}>
+          {c.heroUrl && (
+            <>
+              <img src={c.heroUrl} alt="" className="sx-hero-img absolute inset-0 -z-10 size-full object-cover" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/45 to-black/20" />
+            </>
+          )}
+          <div className="mx-auto w-full max-w-[1320px] px-6 pb-10 pt-28 md:px-10 md:pb-14">
+            {metaRow(true)}
+            <Words as="h1" text={headline} className="mt-6 leading-[0.86] [text-wrap:balance]" style={{ ...display, fontSize: look.scale }} />
+            <div className="sx-line mt-10 h-px w-full bg-white/40" style={{ "--d": "500ms" } as CSSProperties} />
+            <div className="mt-8 grid items-end gap-8 md:grid-cols-12">
+              {sub && <p className="sx-fade whitespace-pre-line text-lg leading-relaxed text-white/85 md:col-span-6 md:text-xl" style={{ "--d": "600ms" } as CSSProperties}>{sub}</p>}
+              <div className="sx-fade flex flex-wrap items-center gap-6 md:col-span-6 md:justify-end" style={{ "--d": "750ms" } as CSSProperties}>
+                {solid(true)}
+                {quiet(true)}
               </div>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {/* Our story */}
-      {c.story && (
-        <Section id="about">
-          <div className={cn("grid items-center gap-12", storyImage && "md:grid-cols-2")}>
-            {storyImage && (
-              <div data-reveal className="relative">
-                <div className="absolute -inset-3 -z-0 rotate-2 rounded-[2rem] bg-brand-100" />
-                <img src={storyImage} alt="" loading="lazy" className="relative aspect-[4/5] w-full rounded-[2rem] object-cover shadow-2xl" />
-              </div>
-            )}
-            <div data-reveal style={{ "--d": "120ms" } as CSSProperties}>
-              <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-brand-600">{site.business}</p>
-              <h2 className="text-3xl font-black leading-tight tracking-tight md:text-5xl">{c.storyTitle}</h2>
-              <p className={cn("mt-6 whitespace-pre-line text-lg leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{c.story}</p>
-              {book && <div className="mt-8">{primaryBtn()}</div>}
             </div>
           </div>
-        </Section>
-      )}
-      {!c.story && site.about && c.headline && (
-        <Section id="about">
-          <p data-reveal className={cn("max-w-3xl whitespace-pre-line text-2xl leading-relaxed md:text-3xl", dark ? "text-slate-200" : "text-slate-700")}>{site.about}</p>
-        </Section>
-      )}
-
-      {/* Gallery */}
-      {gallery.length > 0 && (
-        <Section eyebrow={t("site.gallery")} className={dark ? "bg-slate-900" : "bg-slate-50"}>
-          <div className="grid auto-rows-[200px] grid-cols-2 gap-3 md:auto-rows-[260px] md:grid-cols-3">
-            {gallery.map((url, i) => (
-              <button
-                key={url}
-                data-reveal
-                style={{ "--d": `${i * 70}ms` } as CSSProperties}
-                onClick={() => setLightbox(url)}
-                aria-label={`${t("site.gallery")} ${i + 1}`}
-                className={cn("group overflow-hidden rounded-3xl", i === 0 && gallery.length > 2 && "row-span-2")}
-              >
-                <img src={url} alt="" loading="lazy" className="size-full object-cover transition duration-700 group-hover:scale-105" />
-              </button>
-            ))}
+        </section>
+      ) : style === "warm" ? (
+        <section id="top" ref={heroRef} className="px-6 pb-10 pt-32 md:px-10 md:pt-40">
+          <div className="mx-auto max-w-[1320px] text-center">
+            <div className="flex justify-center">{metaRow()}</div>
+            <Words as="h1" text={headline} className="mx-auto mt-8 max-w-5xl leading-[1.02] [text-wrap:balance]" style={{ ...display, fontSize: look.scale }} />
+            {sub && <p className="sx-fade mx-auto mt-8 max-w-xl whitespace-pre-line text-lg leading-relaxed opacity-75 md:text-xl" style={{ "--d": "500ms" } as CSSProperties}>{sub}</p>}
+            <div className="sx-fade mt-10 flex flex-wrap items-center justify-center gap-6" style={{ "--d": "650ms" } as CSSProperties}>
+              {solid(true)}
+              {quiet()}
+            </div>
           </div>
-        </Section>
-      )}
-
-      {/* How it works */}
-      {c.steps.length > 0 && (
-        <Section eyebrow={t("site.how")}>
-          <ol className="grid gap-8 md:grid-cols-3">
-            {c.steps.map((s, i) => (
-              <li key={i} data-reveal style={{ "--d": `${i * 100}ms` } as CSSProperties} className="relative">
-                <span aria-hidden className="block text-7xl font-black leading-none text-brand-600/70">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="-mt-6 text-xl font-bold">{s.title}</h3>
-                <p className={cn("mt-2 leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      )}
-
-      {/* From the blog */}
-      {posts.length > 0 && (
-        <Section id="blog" eyebrow={t("site.blog")}>
-          <div className="grid gap-5 md:grid-cols-3">
-            {posts.slice(0, 3).map((p, i) => (
-              <a key={p.slug} href={`${base}/blog/${p.slug}`} data-reveal style={{ "--d": `${i * 90}ms` } as CSSProperties} className={cn("group overflow-hidden rounded-3xl ring-1 transition duration-300 hover:-translate-y-1 hover:shadow-xl", dark ? "ring-white/10" : "ring-slate-200")}>
-                {p.cover && <img src={p.cover} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-105" />}
-                <div className="p-5">
-                  <h3 className="text-lg font-bold leading-snug">{p.title}</h3>
-                  <p className={cn("mt-2 line-clamp-3 text-sm leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{p.excerpt}</p>
-                  <span className="mt-3 inline-block text-sm font-bold text-brand-600">{t("site.readMore")}</span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {/* FAQ */}
-      {site.faq.length > 0 && (
-        <Section id="faq" eyebrow={t("site.faq")} className={dark ? "bg-slate-900" : "bg-slate-50"}>
-          <div className="mx-auto max-w-3xl space-y-3">
-            {site.faq.map((f, i) => (
-              <details key={f.q} data-reveal style={{ "--d": `${i * 50}ms` } as CSSProperties} className={cn("group rounded-2xl px-6 py-5 ring-1", dark ? "bg-slate-950 ring-white/10" : "bg-white ring-slate-200")}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
-                  {f.q}
-                  <ChevronDown className="size-5 shrink-0 text-brand-600 transition group-open:rotate-180" />
-                </summary>
-                <p className={cn("mt-3 whitespace-pre-line leading-relaxed", dark ? "text-slate-300" : "text-slate-600")}>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {/* Closing call to action */}
-      {book && (
-        <section className="px-6 py-10">
-          <div data-reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-brand-600 px-8 py-16 text-center text-white md:py-24">
-            <div className="site-blob absolute -end-24 -top-24 size-96 rounded-full bg-white/15 blur-2xl" />
-            <div className="site-blob absolute -bottom-32 -start-16 size-96 rounded-full bg-black/15 blur-2xl [animation-delay:-8s]" />
-            <h2 className="relative mx-auto max-w-3xl text-3xl font-black leading-tight tracking-tight [text-wrap:balance] md:text-5xl">{c.closingTitle || headline}</h2>
-            {c.closingText && <p className="relative mx-auto mt-4 max-w-2xl text-lg text-white">{c.closingText}</p>}
-            <a href={book} className="relative mt-10 inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-lg font-bold text-brand-700 shadow-2xl transition hover:-translate-y-0.5">
-              <CalendarCheck className="size-5" /> {bookLabel}
-            </a>
+          {c.heroUrl && (
+            <div className="mx-auto mt-16 max-w-[1320px] md:mt-24">
+              <Photo src={c.heroUrl} ratio="aspect-[4/5] md:aspect-[21/9]" className="rounded-[3px]" delay={300} drift={0.08} />
+              {place && <p className="sx-fade mt-3 text-[13px] opacity-55">{site.business} · {place}</p>}
+            </div>
+          )}
+        </section>
+      ) : (
+        <section id="top" ref={heroRef} className="px-6 pt-24 md:px-10 md:pt-28">
+          <div className="mx-auto grid max-w-[1320px] items-end gap-12 md:min-h-[calc(100svh-7rem)] md:grid-cols-12">
+            <div className={cn("pb-6 md:pb-16", c.heroUrl ? "md:col-span-7" : "md:col-span-12")}>
+              {metaRow()}
+              <Words as="h1" text={headline} className="mt-8 leading-[0.98] [text-wrap:balance]" style={{ ...display, fontSize: look.scale }} />
+              {sub && <p className="sx-fade mt-8 max-w-lg whitespace-pre-line text-lg leading-relaxed opacity-70 md:text-xl" style={{ "--d": "500ms" } as CSSProperties}>{sub}</p>}
+              <div className="sx-fade mt-10 flex flex-wrap items-center gap-6" style={{ "--d": "650ms" } as CSSProperties}>
+                {solid(true)}
+                {quiet()}
+              </div>
+            </div>
+            {c.heroUrl && (
+              <div className="md:col-span-5 md:-me-10">
+                <Photo src={c.heroUrl} ratio="aspect-[4/5]" delay={250} drift={0.08} />
+                {place && <p className="sx-fade mt-3 text-[13px] opacity-55">{place}</p>}
+              </div>
+            )}
           </div>
         </section>
       )}
 
-      {/* Contact and how to get here */}
-      <Section id="contact" eyebrow={t("site.contactUs")}>
-        <div className={cn("grid gap-6", mapQuery && site.address && "lg:grid-cols-2")}>
-          <div data-reveal className="grid content-start gap-4 sm:grid-cols-2">
-            {site.phone && (
-              <a href={`tel:${site.phone}`} className={cn("rounded-3xl p-6 ring-1 transition hover:-translate-y-0.5", dark ? "ring-white/10 hover:bg-white/5" : "ring-slate-200 hover:shadow-lg")}>
-                <Phone className="mb-3 size-6 text-brand-600" />
-                <p className="text-sm opacity-60">{t("site.call")}</p>
-                <p dir="ltr" className="text-lg font-bold rtl:text-end">{site.phone}</p>
-              </a>
-            )}
-            {wa && (
-              <a href={wa} target="_blank" rel="noopener" className={cn("rounded-3xl p-6 ring-1 transition hover:-translate-y-0.5", dark ? "ring-white/10 hover:bg-white/5" : "ring-slate-200 hover:shadow-lg")}>
-                <MessageCircle className="mb-3 size-6 text-emerald-500" />
-                <p className="text-sm opacity-60">{t("site.whatsapp")}</p>
-                <p dir="ltr" className="text-lg font-bold rtl:text-end">{site.phone}</p>
-              </a>
-            )}
-            {site.email && (
-              <a href={`mailto:${site.email}`} className={cn("rounded-3xl p-6 ring-1 transition hover:-translate-y-0.5", dark ? "ring-white/10 hover:bg-white/5" : "ring-slate-200 hover:shadow-lg")}>
-                <Mail className="mb-3 size-6 text-brand-600" />
-                <p className="text-sm opacity-60">Email</p>
-                <p dir="ltr" className="break-all text-lg font-bold rtl:text-end">{site.email}</p>
-              </a>
-            )}
-            {site.hours && (
-              <div className={cn("rounded-3xl p-6 ring-1", dark ? "ring-white/10" : "ring-slate-200")}>
-                <Clock className="mb-3 size-6 text-brand-600" />
-                <p className="text-sm opacity-60">{t("site.hours")}</p>
-                <p className="whitespace-pre-line font-semibold leading-relaxed">{site.hours}</p>
+      {/* A slow strip of what the place does (bold and warm). */}
+      {style !== "editorial" && marqueeItems.length >= 2 && (
+        <div dir="ltr" className="overflow-hidden border-y py-5" style={{ borderColor: `${ink}1f`, background: style === "bold" ? accent : "transparent", color: style === "bold" ? "#fff" : ink }}>
+          <div className="sx-marquee-track" style={{ "--speed": `${Math.max(24, marqueeItems.length * 7)}s` } as CSSProperties}>
+            {[0, 1].map((k) => (
+              <div key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
+                {[...marqueeItems, ...marqueeItems].map((m, i) => (
+                  <span key={i} className="flex items-center whitespace-nowrap text-3xl md:text-5xl" style={display}>
+                    <span className="px-8">{m}</span>
+                    <span aria-hidden className="inline-block size-2 rounded-full bg-current opacity-60" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ---------- The price list, set like a menu ---------- */}
+      {site.services.length > 0 && (
+        <Block id="menu" label={t("site.menu")}>
+          <ul>
+            {site.services.map((s, i) => (
+              <li key={s.name} className="sx-fade" style={{ "--d": `${Math.min(i, 8) * 60}ms` } as CSSProperties}>
+                <a href={book ?? "#visit"} className="sx-row group flex items-baseline gap-4 border-b py-6 no-underline md:py-7" style={{ borderColor: `${ink}26` }}>
+                  <span className="text-2xl leading-tight md:text-[2.4rem]" style={display}>{s.name}</span>
+                  {s.minutes > 0 && <span className="hidden text-[13px] uppercase tracking-[0.18em] opacity-50 sm:inline">{t("site.minutes", { n: s.minutes })}</span>}
+                  <span aria-hidden className="mx-2 hidden flex-1 border-b border-dotted opacity-30 md:block" style={{ borderColor: ink }} />
+                  <span className="ms-auto whitespace-nowrap text-xl tabular-nums md:ms-0 md:text-2xl" style={{ ...display, color: style === "bold" ? accent : undefined }}>{s.price}</span>
+                  <Arrow className="size-5 shrink-0 opacity-0 transition-opacity duration-300 group-hover:opacity-60" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+
+      {/* ---------- The story, with the person behind it ---------- */}
+      {(c.story || site.about) && (
+        <Block id="about" label={t("site.aboutLabel")} tone={{ background: alt, color: style === "bold" && !dark ? "#fff" : ink }}>
+          <div className={cn("grid items-start gap-12", storyImage && "lg:grid-cols-9")}>
+            <div className={storyImage ? "lg:col-span-5" : ""}>
+              {c.storyTitle && <Words text={c.storyTitle} className="text-4xl leading-[1.05] md:text-6xl" style={display} />}
+              <p className="sx-fade mt-8 max-w-2xl whitespace-pre-line text-lg leading-[1.75] opacity-80 md:text-xl" style={{ "--d": "200ms" } as CSSProperties}>
+                {c.story || site.about}
+              </p>
+              {(c.ownerName || c.ownerRole) && (
+                <div className="sx-fade mt-10 flex items-center gap-4" style={{ "--d": "300ms" } as CSSProperties}>
+                  <span aria-hidden className="inline-block h-px w-10 bg-current opacity-50" />
+                  <p>
+                    <span className="text-2xl" style={display}>{c.ownerName}</span>
+                    {c.ownerRole && <span className="ms-3 text-[13px] uppercase tracking-[0.18em] opacity-60">{c.ownerRole}</span>}
+                  </p>
+                </div>
+              )}
+            </div>
+            {storyImage && (
+              <div className="lg:col-span-4 lg:mt-24">
+                <Photo src={storyImage} ratio="aspect-[3/4]" className={style === "warm" ? "rounded-[3px]" : ""} drift={0.1} onClick={() => setLightbox(storyImage)} />
               </div>
             )}
-            {mapQuery && (
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
-                target="_blank"
-                rel="noopener"
-                className={cn("rounded-3xl p-6 ring-1 transition hover:-translate-y-0.5 sm:col-span-2", dark ? "ring-white/10 hover:bg-white/5" : "ring-slate-200 hover:shadow-lg")}
-              >
-                <MapPin className="mb-3 size-6 text-brand-600" />
-                <p className="text-sm opacity-60">{t("site.findUs")}</p>
-                <p className="text-lg font-bold">{mapQuery}</p>
+          </div>
+        </Block>
+      )}
+
+      {/* ---------- Why here: a numbered list, not cards ---------- */}
+      {c.benefits.length > 0 && (
+        <Block label={t("site.why")}>
+          <ol>
+            {c.benefits.map((b, i) => (
+              <li key={i} className="grid gap-3 border-b py-10 md:grid-cols-9 md:gap-10" style={{ borderColor: `${ink}26` }}>
+                <span className="sx-fade text-[13px] tabular-nums opacity-50 md:col-span-1" style={{ "--d": `${i * 80}ms` } as CSSProperties}>({String(i + 1).padStart(2, "0")})</span>
+                <Words text={b.title} className="text-3xl leading-[1.05] md:col-span-4 md:text-[2.6rem]" style={display} delay={i * 80} />
+                <p className="sx-fade text-lg leading-relaxed opacity-70 md:col-span-4" style={{ "--d": `${i * 80 + 150}ms` } as CSSProperties}>{b.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Block>
+      )}
+
+      {/* ---------- Pictures, set like a magazine page ---------- */}
+      {gallery.length > 0 && (
+        <section className="px-6 pb-24 md:px-10 md:pb-36">
+          <div className="mx-auto grid max-w-[1320px] gap-4 md:grid-cols-12 md:gap-6">
+            {gallery.slice(0, 5).map((url, i) => {
+              const spans = ["md:col-span-7", "md:col-span-5 md:mt-32", "md:col-span-4 md:col-start-2", "md:col-span-6 md:mt-20", "md:col-span-5 md:col-start-4"];
+              const ratios = ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]", "aspect-[4/3]"];
+              return (
+                <div key={url} className={spans[i]}>
+                  <Photo src={url} ratio={ratios[i]} className={style === "warm" ? "rounded-[3px]" : ""} delay={i * 120} drift={0.05 + (i % 2) * 0.05} onClick={() => setLightbox(url)} />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ---------- What customers said (the owner's real quotes only) ---------- */}
+      {(c.testimonials ?? []).length > 0 && (
+        <Block label={t("site.words")} tone={{ background: style === "bold" ? look.ink : alt, color: style === "bold" ? "#fff" : ink }}>
+          <div className="space-y-16">
+            {c.testimonials.map((q, i) => (
+              <figure key={i}>
+                <Words as="p" text={`“${q.quote}”`} className="text-3xl leading-[1.2] md:text-5xl" style={display} />
+                <figcaption className="sx-fade mt-6 text-[13px] uppercase tracking-[0.18em] opacity-60" style={{ "--d": "300ms" } as CSSProperties}>
+                  {q.name}
+                  {q.detail && ` · ${q.detail}`}
+                </figcaption>
+              </figure>
+            ))}
+            {reviews && (
+              <a href={reviews} target="_blank" rel="noopener" className="sx-fade inline-flex items-center gap-2 border-b border-current pb-1 text-sm">
+                <span className="flex">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-3.5 fill-current" />)}</span> {t("site.reviews")}
               </a>
             )}
           </div>
+        </Block>
+      )}
+
+      {/* ---------- Questions ---------- */}
+      {site.faq.length > 0 && (
+        <Block id="faq" label={t("site.faq")}>
+          <div className="border-t" style={{ borderColor: `${ink}26` }}>
+            {site.faq.map((f, i) => (
+              <div key={f.q} className="sx-fade border-b" style={{ borderColor: `${ink}26`, "--d": `${Math.min(i, 6) * 50}ms` } as CSSProperties}>
+                <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-6 py-6 text-start text-xl md:text-2xl" style={display}>
+                  {f.q}
+                  {open === i ? <Minus className="size-5 shrink-0 opacity-60" /> : <Plus className="size-5 shrink-0 opacity-60" />}
+                </button>
+                <div className={cn("grid transition-all duration-500 ease-out", open === i ? "grid-rows-[1fr] pb-7 opacity-100" : "grid-rows-[0fr] opacity-0")}>
+                  <p className="max-w-2xl overflow-hidden whitespace-pre-line text-lg leading-relaxed opacity-75">{f.a}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Block>
+      )}
+
+      {/* ---------- Closing: one big line and the way in ---------- */}
+      {book && (
+        <section className="overflow-hidden px-6 py-28 md:px-10 md:py-40" style={{ background: style === "bold" ? accent : ink, color: style === "bold" ? "#fff" : paper }}>
+          <div className="mx-auto max-w-[1320px]">
+            <Words text={c.closingTitle || headline} className="max-w-5xl leading-[0.98] [text-wrap:balance]" style={{ ...display, fontSize: style === "bold" ? "clamp(3.6rem, 10vw, 9rem)" : "clamp(2.8rem, 6vw, 5.6rem)" }} />
+            {c.closingText && <p className="sx-fade mt-8 max-w-xl text-lg leading-relaxed opacity-80 md:text-xl" style={{ "--d": "300ms" } as CSSProperties}>{c.closingText}</p>}
+            {c.steps.length > 0 && (
+              <ol className="sx-fade mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] uppercase tracking-[0.18em] opacity-70" style={{ "--d": "400ms" } as CSSProperties}>
+                {c.steps.map((s, i) => (
+                  <li key={i} className="flex items-center gap-5">
+                    {i > 0 && <Arrow aria-hidden className="size-3.5" />}
+                    {s.title}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <div className="sx-fade mt-12" style={{ "--d": "500ms" } as CSSProperties}>
+              {style === "bold" ? (
+                <a href={book} className="group inline-flex items-center gap-3 bg-white px-8 py-4 text-lg font-medium" style={{ color: look.ink }}>
+                  {bookLabel} <Arrow className="size-5 transition-transform duration-500 group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
+                </a>
+              ) : (
+                solid(true, true)
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ---------- From the blog: a reading list ---------- */}
+      {posts.length > 0 && (
+        <Block id="blog" label={t("site.blog")}>
+          <ul className="border-t" style={{ borderColor: `${ink}26` }}>
+            {posts.slice(0, 4).map((p, i) => (
+              <li key={p.slug} className="sx-fade" style={{ "--d": `${i * 70}ms` } as CSSProperties}>
+                <a href={`${base}/blog/${p.slug}`} className="sx-row group flex items-center gap-6 border-b py-7 no-underline" style={{ borderColor: `${ink}26` }}>
+                  {p.cover && <img src={p.cover} alt="" loading="lazy" className="hidden size-20 shrink-0 object-cover grayscale transition duration-500 group-hover:grayscale-0 sm:block" />}
+                  <span className="flex-1">
+                    <span className="block text-2xl leading-tight md:text-3xl" style={display}>{p.title}</span>
+                    <span className="mt-2 line-clamp-1 block opacity-60">{p.excerpt}</span>
+                  </span>
+                  <Arrow className="size-5 shrink-0 opacity-40 transition-opacity group-hover:opacity-100" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+
+      {/* ---------- Visit: an information table and the map ---------- */}
+      <Block id="visit" label={t("site.visit")}>
+        <div className={cn("grid gap-12", site.address && "lg:grid-cols-9")}>
+          <dl className={cn("border-t", site.address && "lg:col-span-4")} style={{ borderColor: `${ink}26` }}>
+            {[
+              place && { k: t("site.addressLabel"), v: <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address || site.serviceArea)}`} target="_blank" rel="noopener" className="hover:opacity-70">{site.address || site.serviceArea}</a> },
+              site.hours && { k: t("site.hours"), v: <span className="whitespace-pre-line">{site.hours}</span> },
+              site.phone && { k: t("site.phoneLabel"), v: <a href={`tel:${site.phone}`} dir="ltr" className="hover:opacity-70">{site.phone}</a> },
+              wa && { k: t("site.whatsapp"), v: <a href={wa} target="_blank" rel="noopener" className="hover:opacity-70">{t("site.whatsapp")} <Arrow className="inline size-4" /></a> },
+              site.email && { k: t("site.emailLabel"), v: <a href={`mailto:${site.email}`} dir="ltr" className="break-all hover:opacity-70">{site.email}</a> },
+            ]
+              .filter(Boolean)
+              .map((row, i) => {
+                const r = row as { k: string; v: ReactNode };
+                return (
+                  <div key={i} className="sx-fade grid grid-cols-3 gap-4 border-b py-5" style={{ borderColor: `${ink}26`, "--d": `${i * 60}ms` } as CSSProperties}>
+                    <dt className="text-[13px] uppercase tracking-[0.18em] opacity-55">{r.k}</dt>
+                    <dd className="col-span-2 text-lg leading-relaxed">{r.v}</dd>
+                  </div>
+                );
+              })}
+          </dl>
           {site.address && (
-            <div data-reveal style={{ "--d": "120ms" } as CSSProperties} className="min-h-80 overflow-hidden rounded-3xl ring-1 ring-slate-200">
+            <div className="sx-unveil min-h-[22rem] overflow-hidden lg:col-span-5">
               <iframe
                 title={t("site.findUs")}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(site.address)}&z=15&output=embed`}
-                className={cn("size-full min-h-80 border-0", dark && "invert-[.9] hue-rotate-180")}
+                className={cn("size-full min-h-[22rem] border-0 grayscale", dark && "invert-[.9] hue-rotate-180")}
               />
             </div>
           )}
         </div>
-      </Section>
+      </Block>
 
-      <footer className={cn("border-t px-6 py-8 text-center text-xs", dark ? "border-white/10 text-slate-500" : "border-slate-100 text-slate-400")}>
-        <p className="mb-2 font-semibold">{site.business}</p>
-        <a href={site.privacy.url} className="underline">{t("privacy.link")}</a>
-        {site.branding !== false && <> · {t("common.poweredBy", { brand: brand.name })}</>}
+      {/* ---------- Footer: the name, very large ---------- */}
+      <footer className="overflow-hidden px-6 pb-8 pt-16 md:px-10" style={{ borderTop: `1px solid ${ink}1f` }}>
+        <div className="mx-auto max-w-[1320px]">
+          <Words as="p" text={site.business} className="leading-[0.9]" style={{ ...display, fontSize: "clamp(3rem, 11vw, 11rem)" }} />
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] opacity-55">
+            <span>© {new Date().getFullYear()} {site.business}</span>
+            <a href={site.privacy.url} className="underline-offset-4 hover:underline">{t("privacy.link")}</a>
+            {site.branding !== false && <span>{t("common.poweredBy", { brand: brand.name })}</span>}
+          </div>
+        </div>
       </footer>
 
-      {/* Phone: the three actions always at hand. */}
-      <div className={cn("fixed inset-x-0 bottom-0 z-40 grid gap-px border-t md:hidden", dark ? "border-white/10 bg-slate-950/95" : "border-slate-200 bg-white/95", "backdrop-blur")} style={{ gridTemplateColumns: `repeat(${[site.phone, wa, book].filter(Boolean).length || 1}, minmax(0,1fr))` }}>
+      {/* Phone: the actions always at hand, in the page's own ink. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex md:hidden" style={{ background: ink, color: paper }}>
         {site.phone && (
-          <a href={`tel:${site.phone}`} className="flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold">
-            <Phone className="size-5 text-brand-600" /> {t("site.call")}
+          <a href={`tel:${site.phone}`} className="flex flex-1 items-center justify-center gap-2 py-4 text-sm" aria-label={t("site.call")}>
+            <Phone className="size-4" /> {t("site.call")}
           </a>
         )}
         {wa && (
-          <a href={wa} target="_blank" rel="noopener" className="flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold">
-            <MessageCircle className="size-5 text-emerald-500" /> {t("site.whatsapp")}
+          <a href={wa} target="_blank" rel="noopener" className="flex flex-1 items-center justify-center gap-2 border-s py-4 text-sm" style={{ borderColor: `${paper}33` }}>
+            <MessageCircle className="size-4" /> {t("site.whatsapp")}
           </a>
         )}
         {book && (
-          <a href={book} className="m-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl bg-brand-600 py-1.5 text-xs font-bold text-white">
-            <CalendarCheck className="size-5" /> {bookLabel}
+          <a href={book} className="flex flex-[1.3] items-center justify-center gap-2 py-4 text-sm font-medium" style={{ background: accent, color: "#fff" }}>
+            {bookLabel} <Arrow className="size-4" />
           </a>
         )}
       </div>
@@ -499,7 +591,8 @@ export default function SitePage({ slug }: { slug: string }) {
         <button
           onClick={() => setChat(true)}
           aria-label={t("site.chat")}
-          className="fixed bottom-20 end-5 z-40 grid size-14 place-items-center rounded-full bg-brand-600 text-white shadow-2xl shadow-brand-600/40 transition hover:scale-105 md:bottom-6"
+          className={cn("fixed bottom-20 end-5 z-40 size-14 place-items-center rounded-full shadow-lg transition hover:scale-105 md:bottom-6 md:grid", scrolled ? "grid" : "hidden")}
+          style={{ background: ink, color: paper }}
         >
           <MessageCircle className="size-6" />
         </button>
@@ -515,7 +608,7 @@ export default function SitePage({ slug }: { slug: string }) {
 
       {lightbox && (
         <button onClick={() => setLightbox(null)} className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-6" aria-label={t("common.close")}>
-          <img src={lightbox} alt="" className="max-h-full max-w-full rounded-2xl" />
+          <img src={lightbox} alt="" className="max-h-full max-w-full" />
         </button>
       )}
     </main>
