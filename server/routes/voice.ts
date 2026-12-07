@@ -106,7 +106,7 @@ voice.post(
       }
     }
     const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string };
-    const hello = [wsText(ws, "phone.disclosure", { business: w.name }), agent.greeting || wsText(ws, "phone.howCanIHelp")].join(" ");
+    const hello = wsText(ws, "phone.opener", { business: w.name });
     res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, await speech(ws, hello, base, true))}<Redirect method="POST">${esc(`${path}/silence`)}</Redirect>`));
   })
 );

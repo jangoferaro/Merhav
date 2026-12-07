@@ -1034,4 +1034,6 @@ export const it: Record<MessageKey, string> = {
   "motion.start": "Riattiva le animazioni",
   // Content studio
   "agent.phone.try": "Parla ora con la risposta telefonica (nel browser)",
+  // Content studio
+  "phone.opener": "Buongiorno, {business}. Sono l'assistente digitale, basata sull'intelligenza artificiale. Come posso aiutarla?",
 };

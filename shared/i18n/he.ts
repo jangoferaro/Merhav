@@ -1035,6 +1035,8 @@ export const he = {
   "motion.start": "הפעלת תנועה",
   // Content studio
   "agent.phone.try": "לדבר עם המענה הטלפוני עכשיו (בדפדפן)",
+  // Content studio
+  "phone.opener": "שלום, הגעת ל{business}. מדברת העוזרת הדיגיטלית, מבוססת AI. במה אפשר לעזור?",
 } as const;
 
 export type MessageKey = keyof typeof he;

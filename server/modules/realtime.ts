@@ -68,7 +68,8 @@ const CALL_PROMPT = "Phone call {{system__conversation_id}} twilio {{call_sid}} 
 function agentConfig(agent: Agent, business: string, secret: string, web = false) {
   const ws = agent.workspace_id;
   const locale = workspaceLocale(ws);
-  const first = [wsText(ws, "phone.disclosure", { business }), agent.greeting || wsText(ws, "phone.howCanIHelp")].join(" ");
+  // One short sentence that still says it's an AI assistant.
+  const first = wsText(ws, "phone.opener", { business });
   const stability = Number(process.env.ELEVENLABS_STABILITY ?? "0.5");
   return {
     name: `${business} · ${agent.name}${web ? " (browser)" : ""}`.slice(0, 80),
