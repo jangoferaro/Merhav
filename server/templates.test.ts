@@ -195,7 +195,7 @@ describe("Italian template install", () => {
     await call("/api/auth/register", { name: "Marco", email: "marco@fight.it", password: "password1", workspaceName: "Fight Club Prato", locale: "it" });
     const res = await call("/api/templates/it-fitness/install", {});
     expect(res.status).toBe(200);
-    expect((await call("/api/agents")).json.map((a: { name: string }) => a.name).sort()).toEqual(["Promemoria e rinnovi", "Reception"]);
+    expect((await call("/api/agents")).json.map((a: { name: string }) => a.name).sort()).toEqual(["Accoglienza", "Promemoria e rinnovi"]);
     expect((await call("/api/brain/docs")).json.length).toBe(4);
     const routines = (await call("/api/routines")).json as { enabled: number }[];
     expect(routines.length).toBe(2);

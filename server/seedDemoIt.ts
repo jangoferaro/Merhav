@@ -125,7 +125,7 @@ export function seedItalianDemo() {
     [-28, 2, "Camera matrimoniale", "Partito", 260, true],
     [-24, 3, "Camera doppia", "Partito", 345, true],
     [-20, 2, "Camera familiare", "Partito", 380, true],
-    [-15, 2, "Camera matrimoniale", "No-show", 250, false],
+    [-15, 2, "Camera matrimoniale", "Non arrivato", 250, false],
     [-12, 4, "Camera tripla", "Partito", 600, true],
     [-6, 2, "Camera doppia", "Partito", 230, true],
     [-1, 3, "Camera matrimoniale", "In casa", 390, true],

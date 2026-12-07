@@ -57,7 +57,7 @@ const stays: Entity = {
     { key: "arrival_time", label: "Orario di arrivo previsto", type: "text", required: false, options: [], showInList: false },
     { key: "review_requested", label: "Richiesta di recensione inviata", type: "boolean", required: false, options: [], showInList: false },
     { key: "notes", label: "Note", type: "longtext", required: false, options: [], showInList: false },
-    { key: "status", label: "Stato", type: "select", required: true, options: ["Confermato", "In casa", "Partito", "No-show", "Annullato"], showInList: true },
+    { key: "status", label: "Stato", type: "select", required: true, options: ["Confermato", "In casa", "Partito", "Non arrivato", "Annullato"], showInList: true },
   ],
 };
 
@@ -141,7 +141,7 @@ const reservations: TemplateAgent = {
 - Proposta: per una richiesta "Nuova" prepara una bozza di risposta con il prezzo che il titolare ha indicato (se non c'è, non inventarlo: lascia il prezzo in bianco e scrivilo nella nota al titolare), le condizioni di caparra e di cancellazione dei documenti, e come confermare.
 - Conferma: quando il titolare conferma, crea il "Soggiorno" (stato "Confermato") e prepara la mail di conferma con date, camera, totale, caparra e modalità di pagamento.
 - Promemoria pre-arrivo (il giorno prima): orario di check-in, indirizzo e come arrivare, parcheggio, documenti d'identità da portare, tassa di soggiorno, e chiedi l'orario di arrivo previsto. È il modo principale per evitare i mancati arrivi.
-- No-show: se un ospite non arriva entro l'orario indicato, segna "No-show" solo su richiesta del titolare.
+- Ospite non arrivato: se un ospite non arriva entro l'orario indicato, segna "Non arrivato" solo su richiesta del titolare.
 Scrivi nella lingua dell'ospite e con lo stesso registro (tu o Lei) che ha usato lui. Ogni messaggio va in uscita come bozza: il titolare lo approva.`,
   rules: GUEST_RULES,
   tools: ["knowledge", "read_data", "write_data", "messaging"],
@@ -301,7 +301,7 @@ export const itAgriturismo: Template = {
       ...concierge("un agriturismo"),
       instructions:
         concierge("un agriturismo").instructions +
-        `\nDegustazioni, cene ed esperienze: raccogli esperienza, data, numero di persone, allergie ed email, e registra una "Prenotazione esperienza" con stato "Nuova". Il titolare la conferma.`,
+        `\nDegustazioni, cene ed esperienze: raccogli esperienza, data, numero di persone, allergie ed email, e registra una "Prenotazione esperienza" con stato "Nuova". Per la cena ricorda sempre il termine di prenotazione dei documenti; per allergie e intolleranze rispondi solo con quello che dicono i documenti, chiedi di segnalarle alla prenotazione e registra la richiesta. Il titolare la conferma.`,
     },
     reservations,
     reviewer,
