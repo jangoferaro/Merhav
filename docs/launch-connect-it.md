@@ -79,7 +79,12 @@
 פרויקט ה-Google Cloud ומזהה ה-OAuth משותפים לשני האתרים. ההגדרה המלאה נמצאת ב-`launch-connect-he.md`, סעיף 4א. לאתר האיטלקי:
 
 1. ב-OAuth consent screen, תחת Authorized domains: `aiuto.it`.
-2. תחת Authorized redirect URIs: `https://aiuto.it/api/google/callback`.
+2. תחת Authorized redirect URIs מוסיפים שתי כתובות:
+   - `https://aiuto.it/api/google/callback`, לחיבור יומן ו-Gmail.
+   - `https://aiuto.it/api/auth/google/callback`, לכפתור "Continua con Google" בכניסה ובהרשמה.
+   - עד שהדומיין מחובר, מוסיפים את אותן שתי כתובות גם עם כתובת ה-Railway.
+   - הכניסה עם Google מבקשת רק שם, מייל וזהות (openid email profile), ולכן לא צריך אימות מיוחד של Google. הכפתור מופיע רק כש-`GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET` מוגדרים.
+   - **בדיקה:** ב-`/register` לוחצים "Continua con Google". נוצר עסק בשם "L'attività di …" עם תקופת הניסיון, והמשתמש מגיע לעמוד העסק.
 3. ב-Railway, בפרויקט `aiuto-it`:
    - `GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET`, אותם ערכים כמו בישראל.
    - `GOOGLE_TOKEN_KEY`: מחרוזת אקראית ארוכה, **שונה** מזו של ישראל.

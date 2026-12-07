@@ -141,7 +141,7 @@ export function PrivacyIt() {
       </ul>
       <h2>3. Quali dati</h2>
       <ul>
-        <li>Dati dell'account: nome, email, password cifrata, dati dell'attività.</li>
+        <li>Dati dell'account: nome, email, password cifrata, dati dell'attività. Chi entra con Google: nome, email e identificativo dell'account Google, che ci invia Google con il tuo consenso. Non riceviamo la tua password Google.</li>
         <li>Contenuti inseriti dall'attività: profilo, documenti, immagini, schede.</li>
         <li>Conversazioni, richieste e prenotazioni dei clienti dell'attività.</li>
         <li>Dati tecnici: indirizzo IP, tipo di browser, registri degli errori.</li>
@@ -159,6 +159,7 @@ export function PrivacyIt() {
         <li>Anthropic PBC (Stati Uniti): elaborazione con intelligenza artificiale di conversazioni e contenuti.</li>
         <li>OpenAI (Stati Uniti): creazione di immagini. Riceve solo la descrizione testuale dell'immagine, senza dati dei clienti.</li>
         <li>Railway (server nell'Unione europea, Paesi Bassi): hosting del server e dei dati, con backup.</li>
+        <li>Google (Stati Uniti), se scegli di entrare con Google: verifica della tua identità (nome ed email).</li>
         <li>Google (Stati Uniti), solo se l'attività collega il proprio Google Calendar o Gmail: sincronizzazione degli appuntamenti e, se scelto, lettura delle email e preparazione di bozze. Le email non vengono mai inviate dal Servizio.</li>
         <li>Quando vengono attivati: il servizio di invio email, il fornitore di WhatsApp, telefonia e voce (risposte vocali e trascrizione) e il fornitore dei pagamenti.</li>
       </ul>
@@ -172,7 +173,7 @@ export function PrivacyIt() {
       <h2>7. Sicurezza</h2>
       <p>I dati sono conservati su un server protetto, con backup giornalieri. Le password sono cifrate e le connessioni avvengono in HTTPS.</p>
       <h2>8. Cookie</h2>
-      <p>Usiamo solo un cookie tecnico di sessione, necessario per restare collegati. Non usiamo cookie di profilazione né strumenti di analisi di terze parti. I caratteri del sito sono ospitati sui nostri server.</p>
+      <p>Usiamo solo cookie tecnici: quello di sessione, necessario per restare collegati, e, se entri con Google, uno di sicurezza che dura 10 minuti. Non usiamo cookie di profilazione né strumenti di analisi di terze parti. I caratteri del sito sono ospitati sui nostri server.</p>
       <h2>9. I tuoi diritti</h2>
       <p>
         Puoi chiedere l'accesso, la rettifica, la cancellazione, la limitazione e la portabilità dei tuoi dati e opporti al trattamento (artt. 15–22 GDPR), scrivendo a {privacyContact}. Se sei cliente di un'attività, scrivi prima all'attività: la aiuteremo a rispondere. Hai anche il diritto di proporre reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).
