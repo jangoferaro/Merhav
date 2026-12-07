@@ -159,6 +159,7 @@ export function PrivacyIt() {
         <li>Anthropic PBC (Stati Uniti): elaborazione con intelligenza artificiale di conversazioni e contenuti.</li>
         <li>OpenAI (Stati Uniti): creazione di immagini. Riceve solo la descrizione testuale dell'immagine, senza dati dei clienti.</li>
         <li>Railway (server nell'Unione europea, Paesi Bassi): hosting del server e dei dati, con backup.</li>
+        <li>Google (Stati Uniti), solo se l'attività collega il proprio Google Calendar o Gmail: sincronizzazione degli appuntamenti e, se scelto, lettura delle email e preparazione di bozze. Le email non vengono mai inviate dal Servizio.</li>
         <li>Quando vengono attivati: il servizio di invio email, il fornitore di WhatsApp, telefonia e voce (risposte vocali e trascrizione) e il fornitore dei pagamenti.</li>
       </ul>
       <p>

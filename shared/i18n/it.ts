@@ -1002,14 +1002,14 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "office.voice": "Leggi le risposte ad alta voce",
   // Content studio
-  "phone.disclosure": "Buongiorno, ha chiamato {business}. Risponde l'assistente digitale dell'attività, basata su intelligenza artificiale. La chiamata viene trascritta per gestire la richiesta. In qualsiasi momento può chiedere di parlare con una persona.",
+  "phone.disclosure": "Buongiorno, ha chiamato {business}. Le risponde un assistente virtuale basato sull'intelligenza artificiale. La chiamata viene trascritta per gestire la sua richiesta, e l'informativa privacy è sul sito dell'attività. Può chiedere in qualsiasi momento di parlare con una persona.",
   "phone.howCanIHelp": "Come posso aiutarla?",
   "phone.moment": "Un attimo, controllo.",
-  "phone.transferring": "La metto in contatto adesso.",
+  "phone.transferring": "La metto subito in contatto con una persona.",
   "phone.problem": "Mi scusi, ho un piccolo problema. Le passo la chiamata, e se nessuno risponde la richiameremo al più presto.",
   "phone.stillThere": "È ancora in linea?",
   "phone.goodbye": "Grazie per la chiamata, buona giornata.",
-  "phone.unavailable": "Buongiorno, la risposta telefonica dell'attività al momento non è disponibile. Può scrivere su WhatsApp. Grazie.",
+  "phone.unavailable": "Buongiorno, al momento l'assistente telefonico non è disponibile. Può scriverci su WhatsApp. Grazie.",
   // Content studio
   "channel.phone": "Telefono",
   "results.channel.phone": "Telefono",
