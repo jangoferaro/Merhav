@@ -24,6 +24,17 @@ export const SiteContentSchema = z.object({
   gallery: z.array(z.string().max(64)).max(12).default([]),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).or(z.literal("")).default(""),
   theme: z.enum(["light", "dark"]).catch("light").default("light"),
+  /**
+   * The page's design: "editorial" (quiet, serif, airy: clinics, therapists, cosmetics, professionals),
+   * "bold" (huge condensed type, high contrast: fitness, studios, trades), "warm" (natural tones, big
+   * photos, a story: B&Bs, cafés, salons, food). "" lets the page pick from the business.
+   */
+  style: z.enum(["editorial", "bold", "warm", ""]).catch("").default(""),
+  /** Who runs the place, shown next to the story. */
+  ownerName: s(80),
+  ownerRole: s(80),
+  /** What customers said, in their words: entered by the owner, never written by the AI. */
+  testimonials: z.array(z.object({ quote: s(600), name: s(80), detail: s(80) })).max(6).default([]),
 });
 export type SiteContent = z.infer<typeof SiteContentSchema>;
 
@@ -34,3 +45,6 @@ export function parseSiteContent(raw: string | null | undefined): SiteContent {
     return SiteContentSchema.parse({});
   }
 }
+
+export const SITE_STYLES = ["editorial", "bold", "warm"] as const;
+export type SiteStyle = (typeof SITE_STYLES)[number];

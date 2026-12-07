@@ -4,7 +4,7 @@ import { useEffect } from "react";
 export function useReveal(ready = true) {
   useEffect(() => {
     if (!ready) return;
-    const els = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)");
+    const els = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible), .sx-words:not(.is-visible), .sx-unveil:not(.is-visible), .sx-line:not(.is-visible), .sx-fade:not(.is-visible)");
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
