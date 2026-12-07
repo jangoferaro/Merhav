@@ -3,7 +3,7 @@ import type { Locale } from "./locale";
 /**
  * Plans and what each includes. Prices per market are shown to owners; limits are enforced on
  * the server. A new workspace starts with a trial (Pro limits) for TRIAL_DAYS, then Free until
- * it upgrades. Israeli prices are a proposal, to be confirmed.
+ * it upgrades. Prices approved by the owner (both markets).
  */
 export const PLAN_KEYS = ["free", "starter", "pro", "business"] as const;
 export type PlanKey = (typeof PLAN_KEYS)[number];
