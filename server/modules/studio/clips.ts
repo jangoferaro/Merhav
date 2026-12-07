@@ -44,8 +44,16 @@ export async function probe(file: string) {
   const out = await ffmpeg(["-hide_banner", "-i", file], { capture: true });
   const d = out.match(/Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/);
   const v = out.match(/Video: [^\n]*?(\d{2,5})x(\d{2,5})/);
-  if (!d || !v) throw new UserError("video.unreadable");
-  const duration = Number(d[1]) * 3600 + Number(d[2]) * 60 + Number(d[3]);
+  if (!v) throw new UserError("video.unreadable");
+  let duration = d ? Number(d[1]) * 3600 + Number(d[2]) * 60 + Number(d[3]) : 0;
+  // Videos recorded in the browser (WebM) often carry no duration: read it by decoding once.
+  if (!duration) {
+    const full = await ffmpeg(["-hide_banner", "-i", file, "-f", "null", "-"], { capture: true });
+    const times = [...full.matchAll(/time=(\d+):(\d+):(\d+(?:\.\d+)?)/g)];
+    const t = times[times.length - 1];
+    if (t) duration = Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3]);
+  }
+  if (!duration) throw new UserError("video.unreadable");
   let [w, h] = [Number(v[1]), Number(v[2])];
   if (/rotation of -?90|rotate\s*:\s*-?(90|270)/.test(out)) [w, h] = [h, w];
   return { duration, width: w, height: h, audio: /Audio: /.test(out) };
@@ -91,7 +99,7 @@ export function listVideos(ws: string) {
 }
 
 /** Saves an uploaded video stream to disk; probes it; starts the analysis in the background. */
-export async function saveVideo(ws: string, name: string, stream: NodeJS.ReadableStream) {
+export async function saveVideo(ws: string, name: string, stream: NodeJS.ReadableStream, opts: { autoClip?: string } = {}) {
   const id = newId();
   const file = `src-${id}.mp4`;
   const full = path.join(dir(ws), file);
@@ -125,7 +133,7 @@ export async function saveVideo(ws: string, name: string, stream: NodeJS.Readabl
   db()
     .prepare("INSERT INTO videos (id, workspace_id, name, file, size, duration, width, height, status, words, highlights, error, created_at) VALUES (?,?,?,?,?,?,?,?,'uploaded','[]','[]','',?)")
     .run(id, ws, name.slice(0, 120), file, size, info.duration, info.width, info.height, now());
-  void queue(() => analyze(ws, id));
+  void queue(() => analyze(ws, id, opts.autoClip));
   return videoView(getVideo(ws, id)!);
 }
 
@@ -254,7 +262,8 @@ async function pickHighlights(ws: string, words: Word[], duration: number): Prom
   return out;
 }
 
-async function analyze(ws: string, id: string) {
+/** `autoClip`: a take recorded from a script becomes a Reel right away (the whole take, the script's title). */
+async function analyze(ws: string, id: string, autoClip?: string) {
   const v = getVideo(ws, id);
   if (!v) return;
   db().prepare("UPDATE videos SET status = 'transcribing', error = '' WHERE id = ?").run(id);
@@ -263,6 +272,13 @@ async function analyze(ws: string, id: string) {
     db().prepare("UPDATE videos SET words = ? WHERE id = ?").run(JSON.stringify(words), id);
     const highlights = words.length ? await pickHighlights(ws, words, v.duration) : [];
     db().prepare("UPDATE videos SET status = 'ready', highlights = ? WHERE id = ?").run(JSON.stringify(highlights), id);
+    if (autoClip !== undefined) {
+      try {
+        startClip(ws, id, { start: 0, end: v.duration, title: autoClip, captions: true, cleanup: true, format: "vertical" });
+      } catch (e) {
+        console.error("auto clip:", (e as Error).message);
+      }
+    }
   } catch (e) {
     console.error("video analysis:", (e as Error).message);
     db().prepare("UPDATE videos SET status = 'failed', error = ? WHERE id = ?").run((e as Error).message.slice(0, 300), id);
@@ -474,4 +490,35 @@ export function startClip(ws: string, videoId: string, input: z.infer<typeof Cli
     .run(id, videoId, ws, input.title.trim(), JSON.stringify({ ...input, start, end }), now());
   void queue(() => renderClip(ws, id));
   return id;
+}
+
+// ---- Scripts for the teleprompter ------------------------------------------------------------
+
+const Script = z.object({
+  title: z.string().describe("hook title for the top of the video, 2-6 words"),
+  lines: z.array(z.string()).describe("the script as short spoken lines (one breath each, 4-12 words), in order"),
+});
+
+/**
+ * A short video script in the owner's own voice, to read from the teleprompter: a hook in the first
+ * line, one idea, a concrete detail, a simple invitation at the end. Spoken language, not writing.
+ */
+export async function writeScript(ws: string, topic: string, seconds: 30 | 45 | 60) {
+  const locale = workspaceLocale(ws);
+  const w = db().prepare("SELECT name, business_description, site_content FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; site_content: string };
+  let brief = "";
+  try {
+    const b = (JSON.parse(w.site_content || "{}") as { brief?: Record<string, string> }).brief ?? {};
+    brief = Object.entries(b).filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`).join("\n");
+  } catch {
+    brief = "";
+  }
+  const words = Math.round(seconds * 2.3);
+  return generateStructured({
+    workspaceId: ws,
+    feature: "studio:script",
+    schema: Script,
+    system: `You write short vertical-video scripts (Reels/TikTok) for the owner of a small local business to read aloud from a teleprompter, in ${languageName(locale)}. Write exactly how this owner would SAY it to a friend: everyday spoken language, short sentences, first person, no marketing words, no emoji, no hashtags, no stage directions. The first line is a hook that makes a stranger stop scrolling (a surprising fact, a mistake people make, a question). One idea only, with one concrete detail from the business information. End with a simple, low-pressure invitation. About ${words} words in total (${seconds} seconds). Never invent facts, prices or promises that are not in the information.${locale === "he" ? " Hebrew: speak in the owner's own gender if the information shows it; address the viewer in the plural." : ""}`,
+    prompt: `Business: ${w.name}\n${w.business_description}\n${brief ? `The owner's own words:\n${brief}\n` : ""}\nTopic for this video: ${topic}`,
+  });
 }
