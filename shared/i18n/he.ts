@@ -1080,7 +1080,7 @@ export const he = {
   "phone.card.activating": "מקצה מספר...",
   "phone.card.yourNumber": "המספר של המזכירה",
   "phone.card.forwardTitle": "שלב אחרון: הפניית שיחות מהנייד שלכם",
-  "phone.card.forwardText": "מחייגים מהנייד את הקוד, ושיחות שלא תענו להן יעברו למזכירה. ההגדרה נעשית פעם אחת.",
+  "phone.card.forwardText": "מחייגים מהנייד את הקוד, ושיחות שלא תענו להן יעברו למזכירה. ההגדרה נעשית פעם אחת. ייתכן חיוב על הפניית שיחות, לפי חבילת הסלולר שלכם.",
   "phone.card.whenNoAnswer": "כשלא עונים, עסוקים או שהנייד כבוי",
   "phone.card.always": "תמיד (כל השיחות למזכירה)",
   "phone.card.cancel": "ביטול ההפניה",
