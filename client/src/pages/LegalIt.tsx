@@ -169,7 +169,7 @@ export function PrivacyIt() {
       </p>
       <h2>6. Per quanto tempo</h2>
       <p>
-        I dati dell'account e dell'attività restano finché l'account è attivo e sono cancellati su richiesta o entro 90 giorni dalla chiusura, salvo gli obblighi di legge (per esempio i documenti fiscali, conservati 10 anni). I backup si rinnovano automaticamente.
+        I dati dell'account e dell'attività restano finché l'account è attivo e sono cancellati su richiesta o entro 90 giorni dalla chiusura, salvo gli obblighi di legge (per esempio i documenti fiscali, conservati 10 anni). Se elimini l'attività da Impostazioni, i suoi dati vengono cancellati subito; le copie di backup giornaliere si rinnovano e spariscono entro 7 giorni.
       </p>
       <h2>7. Sicurezza</h2>
       <p>I dati sono conservati su un server protetto, con backup giornalieri. Le password sono cifrate e le connessioni avvengono in HTTPS.</p>
@@ -177,7 +177,7 @@ export function PrivacyIt() {
       <p>Usiamo solo cookie tecnici: quello di sessione, necessario per restare collegati, e, se entri con Google, uno di sicurezza che dura 10 minuti. Non usiamo cookie di profilazione né strumenti di analisi di terze parti. I caratteri del sito sono ospitati sui nostri server.</p>
       <h2>9. I tuoi diritti</h2>
       <p>
-        Puoi chiedere l'accesso, la rettifica, la cancellazione, la limitazione e la portabilità dei tuoi dati e opporti al trattamento (artt. 15–22 GDPR), scrivendo a {privacyContact}. Se sei cliente di un'attività, scrivi prima all'attività: la aiuteremo a rispondere. Hai anche il diritto di proporre reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).
+        Puoi chiedere l'accesso, la rettifica, la cancellazione, la limitazione e la portabilità dei tuoi dati e opporti al trattamento (artt. 15–22 GDPR), scrivendo a {privacyContact}. Il titolare di un'attività può anche cancellare da solo l'attività e l'account, in Impostazioni → "Elimina l'attività e l'account". Se sei cliente di un'attività, scrivi prima all'attività: la aiuteremo a rispondere. Hai anche il diritto di proporre reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).
       </p>
     </Page>
   );
