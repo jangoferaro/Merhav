@@ -141,6 +141,15 @@
 
 הסוכן יכול להסביר את כל אלה לאורח, אבל **לא** לאסוף צילום תעודת זהות בצ'אט. זה מידע רגיש, ונשאיר אותו למערכת ה-PMS של בעל המקום.
 
+## 3a. Operator: I.T. PRACTICE LTD. (Israel), questions for the lawyer and the accountant
+
+The legal entity behind AIUTO.it is I.T. PRACTICE LTD., company no. 513585513, Israel. LegalIt.tsx now names it. Its address, contact email and VAT identifier are still placeholders.
+
+- [ ] **GDPR art. 27, EU representative:** a controller outside the EU that offers services in the EU must appoint a representative in the EU (exception only for occasional, low-risk processing, which does not fit us). It's a paid service in Italy or another EU country. The privacy page shows the placeholder "rappresentante UE".
+- [ ] **Transfers to Israel:** Israel has an EU adequacy decision (2011/61/EU, confirmed in the Commission's 2024 review). So data reaching the company in Israel needs no SCCs. The sub-processors in the US still need DPF or SCCs.
+- [ ] **Applicable law and court:** the Terms say "legge italiana" and leave the court as a placeholder. With an Israeli company and Italian business customers (B2B), the lawyer should pick both. For consumers, if any, Italian consumer law applies anyway.
+- [ ] **IVA (for the accountant):** a non-EU company selling to Italian businesses that have a Partita IVA: in principle reverse charge, so the customer self-accounts IVA. Sales to individuals without a Partita IVA: the EU non-Union OSS scheme. Invoices to Italian businesses: check whether SdI e-invoicing applies to a foreign seller. Stripe Tax can calculate it, but the registration decisions belong to the accountant.
+
 ## 3b. Phone receptionist and voice replies: legal checklist (to review with the lawyer)
 
 The phone receptionist (Twilio Voice, it-IT) and WhatsApp voice replies, before turning them on in Italy:

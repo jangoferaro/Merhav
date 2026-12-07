@@ -12,14 +12,17 @@ import { TRIAL_DAYS } from "@shared/plans";
  */
 
 const OPERATOR = {
-  name: "AIUTO.it", // ragione sociale, once registered
-  vat: "", // Partita IVA
+  brand: "AIUTO.it", // the service
+  name: "I.T. PRACTICE LTD.", // the legal entity that operates the service (Israel)
+  regNo: "513585513", // Israeli company number
+  vat: "", // EU/Italian VAT identifier, if and when registered
+  euRep: "", // GDPR art. 27 representative in the EU (to decide with the lawyer)
   address: "", // sede legale
   email: "", // contact e-mail on the aiuto.it domain
   privacyEmail: "", // e-mail for privacy requests
   accessibilityContact: "", // who handles accessibility reports
   court: "", // foro competente: the court of the operator's registered office
-  updated: "6 dicembre 2026",
+  updated: "7 dicembre 2026",
 };
 const contact = OPERATOR.email || "l'indirizzo email sarà pubblicato qui all'attivazione del dominio";
 const privacyContact = OPERATOR.privacyEmail || contact;
@@ -61,7 +64,7 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
 function Operator() {
   return (
     <p>
-      {OPERATOR.name}, {pending(OPERATOR.address, "sede legale")}, P. IVA {pending(OPERATOR.vat, "partita IVA")}. Contatti: {contact}.
+      {OPERATOR.brand} è un servizio di {OPERATOR.name}, società di diritto israeliano (n. di registrazione {OPERATOR.regNo}), {pending(OPERATOR.address, "sede legale")}. Identificativo IVA: {pending(OPERATOR.vat, "identificativo IVA")}. Contatti: {contact}.
     </p>
   );
 }
@@ -70,7 +73,7 @@ export function TermsIt() {
   return (
     <Page title="Termini di servizio">
       <p>
-        Questi termini regolano l'uso di {OPERATOR.name} (il "Servizio"): una piattaforma che mette a disposizione delle attività un team di assistenti di intelligenza artificiale per rispondere ai clienti, raccogliere richieste e prenotazioni, preparare messaggi e creare contenuti per i social.
+        Questi termini regolano l'uso di {OPERATOR.brand} (il "Servizio"): una piattaforma che mette a disposizione delle attività un team di assistenti di intelligenza artificiale per rispondere ai clienti, raccogliere richieste e prenotazioni, preparare messaggi e creare contenuti per i social.
       </p>
       <h2>1. Chi fornisce il Servizio</h2>
       <Operator />
@@ -116,7 +119,7 @@ export function TermsIt() {
       <h2>10. Modifiche</h2>
       <p>Eventuali modifiche a questi termini sono comunicate via email con almeno 30 giorni di anticipo. Chi non le accetta può disdire prima che entrino in vigore.</p>
       <h2>11. Legge applicabile e foro</h2>
-      <p>Si applica la legge italiana. Per ogni controversia è competente in via esclusiva il Foro di {pending(OPERATOR.court, "città della sede legale")}.</p>
+      <p>Si applica la legge italiana. Per ogni controversia è competente in via esclusiva il Foro di {pending(OPERATOR.court, "foro competente, da definire con l'avvocato")}.</p>
       <h2>12. Contatti</h2>
       <p>{contact}</p>
     </Page>
@@ -131,6 +134,9 @@ export function PrivacyIt() {
       </p>
       <h2>1. Titolare del trattamento</h2>
       <Operator />
+      <p>
+        {OPERATOR.name} ha sede in Israele, Paese che la Commissione europea riconosce come adeguato per la protezione dei dati personali (decisione 2011/61/UE). Rappresentante nell'Unione europea (art. 27 GDPR): {pending(OPERATOR.euRep, "rappresentante UE")}.
+      </p>
       <p>Per le richieste sulla privacy: {privacyContact}.</p>
       <h2>2. Due ruoli diversi</h2>
       <ul>

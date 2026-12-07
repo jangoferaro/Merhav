@@ -289,7 +289,7 @@ export default function LandingIt() {
 
       <footer className="border-t border-nero/10 px-6 pb-20 pt-6 text-sm text-nero/75">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-          <span>© {new Date().getFullYear()} <span dir="ltr">{brand.name}</span></span>
+          <span><span dir="ltr">{brand.name}</span> è un servizio di I.T. PRACTICE LTD. · © {new Date().getFullYear()}</span>
           <nav aria-label="Note legali" className="flex flex-wrap gap-4">
             {LEGAL_IT.map((l) => (
               <Link key={l.href} href={l.href} className="underline-offset-2 hover:underline">{l.label}</Link>
