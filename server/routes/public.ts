@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { sniffImage } from "../modules/studio";
 import { isOwner, teamLead } from "../modules/ownerline";
 import express, { Router } from "express";
@@ -5,7 +6,7 @@ import { z } from "zod";
 import { db, now, logActivity } from "../db";
 import { rateLimit } from "../auth";
 import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
-import { appendMessages, findOrCreateConversation, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
+import { appendMessages, findOrCreateConversation, emailHookKey, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
 import { friendlyError } from "../llm";
 import { brandFor } from "../../shared/brand";
 import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
@@ -329,6 +330,9 @@ pub.post(
   h(async (req, res) => {
     const agent = getAgentByToken(req.params.token);
     if (!agent) return res.status(404).json({ error: "not found" });
+    const key = String(req.query.key ?? req.get("x-hook-key") ?? "");
+    const expected = emailHookKey(agent.id);
+    if (key.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(key), Buffer.from(expected))) return res.status(403).json({ error: "forbidden" });
     const { from, subject, text } = z.object({ from: z.string().min(3), subject: z.string().default(""), text: z.string().min(1).max(50000) }).parse(req.body);
     if (!rateLimit(`mail:${from}`, 30, 3600e3)) return res.status(429).json({ error: "rate limited" });
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "email", from.toLowerCase(), subject);

@@ -204,7 +204,22 @@ export async function prepareReminders(at = now()) {
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export function bookingTools(workspaceId: string, conversationId?: string): ToolImpl[] {
+/** A customer's own upcoming bookings: made in this conversation, or under their verified number. */
+function ownBookings(workspaceId: string, conversationId: string | undefined, verified: string | undefined) {
+  const mine = conversationId
+    ? (db().prepare("SELECT * FROM bookings WHERE workspace_id = ? AND conversation_id = ? AND status IN ('confirmed','pending') AND starts_at > ? ORDER BY starts_at").all(workspaceId, conversationId, now()) as Booking[])
+    : [];
+  const byContact = verified ? findCustomerBookings(workspaceId, verified) : [];
+  const seen = new Set<string>();
+  return [...mine, ...byContact].filter((b) => !seen.has(b.id) && seen.add(b.id));
+}
+
+/**
+ * `customer` set: the other side is a customer, who may only see and cancel their own bookings (the
+ * contact the model passes is ignored, so a stranger can't look someone up by their phone number).
+ */
+export function bookingTools(workspaceId: string, conversationId?: string, customer?: { verifiedContact?: string }): ToolImpl[] {
+  const lookup = (contact: string) => (customer ? ownBookings(workspaceId, conversationId, customer.verifiedContact) : findCustomerBookings(workspaceId, contact));
   const check = z.object({ from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), days: z.number().int().min(1).max(14).optional(), service: z.string().optional() });
   const book = z.object({
     service: z.string(),
@@ -272,7 +287,7 @@ export function bookingTools(workspaceId: string, conversationId?: string): Tool
       schema: find,
       inputSchema: { type: "object", properties: { contact: { type: "string" } }, required: ["contact"] },
       run: async (i: z.infer<typeof find>) => {
-        const list = findCustomerBookings(workspaceId, i.contact);
+        const list = lookup(i.contact);
         if (!list.length) return "No upcoming appointments for that contact.";
         const zone = tz(workspaceId);
         return list.map((b) => { const w = utcToZoned(b.starts_at, zone); return `id ${b.id}: ${b.service} ${w.date} ${w.time} (${b.customer_name})`; }).join("\n");
@@ -284,7 +299,7 @@ export function bookingTools(workspaceId: string, conversationId?: string): Tool
       schema: cancel,
       inputSchema: { type: "object", properties: { booking_id: { type: "string" }, contact: { type: "string" } }, required: ["booking_id", "contact"] },
       run: async (i: z.infer<typeof cancel>) => {
-        if (!findCustomerBookings(workspaceId, i.contact).some((b) => b.id === i.booking_id)) throw new Error("No upcoming booking with that id for this contact.");
+        if (!lookup(i.contact).some((b) => b.id === i.booking_id)) throw new Error("No upcoming booking with that id for this contact.");
         await setBookingStatus(workspaceId, i.booking_id, "cancelled");
         return "Cancelled. Tell the customer, and offer to book another time.";
       },

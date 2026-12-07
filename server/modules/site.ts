@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import { db } from "../db";
+import { ENV } from "../env";
 import { UserError } from "../errors";
 import { assertFeature, workspacePlan } from "../plans";
-import { parseProfile } from "../../shared/profile";
+import { parseProfile, safeLink } from "../../shared/profile";
 import { workspaceLocale } from "../locale";
 import { getBookingSettings } from "./booking";
 import { parseDuration } from "../../shared/booking";
@@ -38,12 +39,28 @@ export function getSiteSettings(workspaceId: string) {
 
 const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
 
+/**
+ * The platform's own addresses can never be a business's "own domain": claiming one would put that
+ * business's page in front of every user of the platform.
+ */
+export function isPlatformHost(host: string) {
+  const h = host.toLowerCase().replace(/:\d+$/, "").replace(/^www\./, "");
+  let own = "";
+  try {
+    own = ENV.publicUrl ? new URL(ENV.publicUrl).hostname.toLowerCase().replace(/^www\./, "") : "";
+  } catch {
+    own = "";
+  }
+  const platform = ["beesness.ai", "aiuto.it", own].filter(Boolean);
+  return platform.some((p) => h === p || h.endsWith(`.${p}`)) || /(^|\.)(railway\.app|localhost)$/.test(h);
+}
+
 export function saveSiteSettings(workspaceId: string, input: { enabled: boolean; slug?: string; customDomain?: string }) {
   const cur = getSiteSettings(workspaceId);
   const slug = (input.slug ?? cur.slug).toLowerCase().trim();
   if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(slug)) throw new UserError("err.siteSlug");
   const domain = (input.customDomain ?? cur.customDomain).toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
-  if (domain && !DOMAIN_RE.test(domain)) throw new UserError("err.siteDomain");
+  if (domain && (!DOMAIN_RE.test(domain) || isPlatformHost(domain))) throw new UserError("err.siteDomain");
   if (domain && domain !== cur.customDomain) assertFeature(workspaceId, "customDomain");
   try {
     db()
@@ -63,6 +80,7 @@ export function workspaceBySite(slug: string): string | null {
 /** The business whose own domain this host is (www. or not). */
 export function siteForHost(host: string): string | null {
   const h = host.toLowerCase().replace(/:\d+$/, "");
+  if (isPlatformHost(h)) return null;
   const w = db()
     .prepare("SELECT site_slug FROM workspaces WHERE site_enabled = 1 AND (custom_domain = ? OR 'www.' || custom_domain = ?)")
     .get(h, h) as { site_slug: string } | undefined;
@@ -99,11 +117,11 @@ export function publicSite(workspaceId: string) {
     serviceArea: p.serviceArea,
     phone: p.phone,
     email: p.email,
-    website: p.website,
-    reviewLink: p.reviewLink,
+    website: safeLink(p.website),
+    reviewLink: safeLink(p.reviewLink),
     faq: p.faq.filter((f) => f.q.trim() && f.a.trim()),
     bookingPath: booking.settings.enabled ? `/b/${booking.publicToken}` : null,
-    externalBooking: p.bookingLink || null,
+    externalBooking: safeLink(p.bookingLink) || null,
     contactFormPath: forms ? `/a/${forms.slug}` : null,
     widgetToken: widget?.public_token ?? null,
     branding: !workspacePlan(workspaceId).limits.removeBranding,

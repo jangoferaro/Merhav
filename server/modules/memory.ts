@@ -74,11 +74,14 @@ export function customerContext(workspaceId: string, contact: string): string {
        ORDER BY starts_at DESC LIMIT 5`
     )
     .all(workspaceId, ...(isMail ? [raw] : [phone, local])) as { customer_name: string; service: string; starts_at: number; status: string }[];
-  const needles = isMail ? [raw.toLowerCase()] : [phone, local].filter((x) => x.length >= 7);
+  // An e-mail must match a whole field value ("x@y.com" in the record's JSON), a phone at least 7
+  // characters; LIKE wildcards in the contact are escaped, so "%@%" matches nothing.
+  const like = (x: string) => x.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const needles = isMail ? (/^[^\s@"%]+@[^\s@"%]+\.[^\s@"%]+$/.test(raw) ? [`%"${like(raw.toLowerCase())}"%`] : []) : [phone, local].filter((x) => x.length >= 7).map((x) => `%${like(x.toLowerCase())}%`);
   const records = needles.length
     ? (db()
-        .prepare(`SELECT r.entity, r.data, r.created_at FROM records r WHERE r.workspace_id = ? AND (${needles.map(() => "lower(r.data) LIKE ?").join(" OR ")}) ORDER BY r.created_at DESC LIMIT 5`)
-        .all(workspaceId, ...needles.map((n) => `%${n.toLowerCase()}%`)) as { entity: string; data: string; created_at: number }[])
+        .prepare(`SELECT r.entity, r.data, r.created_at FROM records r WHERE r.workspace_id = ? AND (${needles.map(() => "lower(r.data) LIKE ? ESCAPE '\\'").join(" OR ")}) ORDER BY r.created_at DESC LIMIT 5`)
+        .all(workspaceId, ...needles) as { entity: string; data: string; created_at: number }[])
     : [];
   if (!bookings.length && !records.length) return "";
   const lines: string[] = [];

@@ -5,6 +5,7 @@ import { openDb, setDb, db } from "./db";
 import { ENV } from "./env";
 import { saveAgent } from "./modules/agents";
 import { createApp } from "./index";
+import { twilioSignature } from "./channels";
 
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, created_at, plan) VALUES ('p','מספרה','he',0,'pro')").run();
@@ -16,7 +17,7 @@ describe("phone receptionist", () => {
   let token = "";
   let freeToken = "";
   beforeAll(async () => {
-    Object.assign(ENV, { twilioToken: "", publicUrl: "" });
+    Object.assign(ENV, { twilioToken: "secret", publicUrl: "" });
     delete process.env.OPENAI_API_KEY;
     const a = { name: "נוי", role: "manager" as const, tools: [] as string[], description: "", instructions: "", rules: "", widget_enabled: false, greeting: "" };
     token = saveAgent("p", a).public_token;
@@ -26,8 +27,13 @@ describe("phone receptionist", () => {
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
   afterAll(() => server.close());
+  // Signed like Twilio does (the hooks refuse anything unsigned).
   const post = (path: string, params: Record<string, string>) =>
-    fetch(base + path, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params) }).then((r) => r.text());
+    fetch(base + path, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", "x-twilio-signature": twilioSignature("secret", base + path, params) },
+      body: new URLSearchParams(params),
+    }).then((r) => r.text());
 
   it("answers with the AI disclosure and listens in Hebrew", async () => {
     const x = await post(`/hooks/voice/${token}`, { CallSid: "CA1", From: "+972501111111", To: "+97230000000" });
@@ -74,11 +80,9 @@ describe("phone receptionist", () => {
     db().prepare("DELETE FROM phone_calls WHERE call_sid = 'old'").run();
   });
 
-  it("rejects calls not signed by Twilio when the token is set", async () => {
-    ENV.twilioToken = "secret";
+  it("rejects calls not signed by Twilio", async () => {
     const r = await fetch(`${base}/hooks/voice/${token}`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "CallSid=CA3" });
     expect(r.status).toBe(403);
-    ENV.twilioToken = "";
   });
 });
 

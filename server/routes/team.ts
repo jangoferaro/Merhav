@@ -52,7 +52,8 @@ team.post(
       | { user_id: string; expires_at: number; used_at: number | null }
       | undefined;
     if (!row || row.used_at || row.expires_at < now()) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
-    db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), row.user_id);
+    // The link reached their inbox, so the e-mail is theirs.
+    db().prepare("UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?").run(hashPassword(password), row.user_id);
     db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
     // Log out every existing session of this user, then start a fresh one.
     db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);
@@ -202,7 +203,10 @@ team.post(
   h((req, res) => {
     const inv = findInvite(req.params.token);
     if (!inv) return res.status(404).json({ error: tr(req, "err.inviteInvalid") });
-    let userId = resolveAuth(req)?.user?.id;
+    const signedIn = resolveAuth(req)?.user;
+    // An invite addressed to someone is for them only, also when another account opens the link.
+    if (signedIn && inv.email && inv.email !== signedIn.email.toLowerCase().trim()) return res.status(400).json({ error: tr(req, "err.inviteOtherEmail", { email: inv.email }) });
+    let userId = signedIn?.id;
     if (!userId) {
       const input = z
         .object({ name: z.string().min(1).max(80), email: z.string().email(), password: z.string().min(8, "err.passwordShort") })

@@ -5,6 +5,7 @@ import { db, newId, now } from "./db";
 import { ENV } from "./env";
 import { workspaceLocale } from "./locale";
 import { brandFor } from "../shared/brand";
+import { safeLink } from "../shared/profile";
 import { translate, type MessageKey } from "../shared/i18n";
 
 export const PRIVACY_FIELDS = ["legal_name", "vat_id", "address", "privacy_email", "privacy_url"] as const;
@@ -28,7 +29,7 @@ export function publicPrivacy(workspaceId: string, noticePath: string) {
   const p = workspacePrivacy(workspaceId);
   return {
     controller: p.controller,
-    url: p.privacy_url || noticePath,
+    url: safeLink(p.privacy_url) || noticePath,
     marketing_consent: p.marketing_consent ? marketingConsentText(workspaceId) : null,
   };
 }
