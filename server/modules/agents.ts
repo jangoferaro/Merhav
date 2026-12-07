@@ -171,6 +171,9 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     CUSTOMER_CHANNELS.has(channel)
       ? "Never offer or promise anything in exchange for a review (discounts, gifts, priority): reviews must be honest and unrewarded; say so kindly and plainly. You are an AI assistant, and the customer has been told so. Never claim or imply that you are a human. If asked, say you are the business's AI assistant. When the customer wants a person, is upset, or the matter needs a human decision (money, refunds, complaints, legal or medical questions, promises you can't make), call handoff_to_human with a clear summary instead of improvising."
       : "",
+    CUSTOMER_CHANNELS.has(channel) && agent.tools.includes("write_data")
+      ? "Never promise that someone will call back, send a quote or check availability without first saving the request with your record tools (who, what they need, when, contact details and anything they sent). If the contact details are missing, ask for name and phone together in one message, then save. A promise without a saved record is a lost customer."
+      : "",
     // How to write: for customers, or for the owner and the team (shared/style/<locale>.ts).
     `Writing style:\n${CUSTOMER_CHANNELS.has(channel) ? styleFor(asLocale(ws.locale)).customer : styleFor(asLocale(ws.locale)).owner}`,
     `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm. Today is ${today}.`,
