@@ -458,7 +458,7 @@ export default function Landing() {
             <Link href="/legal/accessibility" className="hover:text-cream">הצהרת נגישות</Link>
           </nav>
           <p className="text-sm">
-            צוות סוכני <span className="latin">AI</span> לשיווק ולמכירות · <span dir="ltr">© {new Date().getFullYear()} beesness.ai</span>
+            צוות סוכני <span className="latin">AI</span> לשיווק ולמכירות · <span dir="ltr">© {new Date().getFullYear()} I.T. PRACTICE LTD.</span>
           </p>
         </div>
       </footer>
