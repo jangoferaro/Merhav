@@ -16,7 +16,7 @@ export const ttsReady = () => Boolean(process.env.OPENAI_API_KEY);
 
 const ACCENT: Record<Locale, string> = {
   he: "You are a young Israeli woman talking on the phone, not reading. Native Tel Aviv Hebrew, quick natural tempo like real Israeli speech, sentences flowing into each other with no gaps, light and friendly, casual intonation that drops at the end of statements, small natural emphasis on the key word. Never slow, never over-articulated, never announcer-like. Say numbers, times and prices the way Israelis say them.",
-  it: "Parla in italiano naturale e cordiale, con pronuncia madrelingua dell'Italia centrale e ritmo colloquiale, come una persona gentile in una piccola attività. Leggi prezzi, orari, date e numeri come si dicono in Italia: 12,50 € = dodici euro e cinquanta; 19:30 = diciannove e trenta; i numeri di telefono a gruppi di cifre; @ = chiocciola; i numeri romani nelle vie come parole (Via XX Settembre = via venti settembre).",
+  it: "You are a young Italian woman talking on the phone, not reading. Native standard Italian with a neutral central-Italian accent, quick natural tempo like real Italian speech, sentences flowing into each other with no gaps, warm and friendly, intonation that falls at the end of statements and rises on questions, small natural emphasis on the key word. Never slow, never over-articulated, never announcer-like or dubbing-like. Say prices, times, dates and numbers the way Italians say them: 12,50 € = \"dodici euro e cinquanta\"; 19:30 = \"diciannove e trenta\"; phone numbers in small groups of digits; @ = \"chiocciola\"; Roman numerals in street names as words (Via XX Settembre = \"via venti settembre\").",
 } as Record<Locale, string>;
 
 /** Markdown, links and emoji read badly aloud. */
