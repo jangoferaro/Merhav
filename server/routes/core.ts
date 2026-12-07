@@ -271,10 +271,22 @@ core.post(
   "/tts",
   requireAuth,
   h(async (req, res) => {
-    const { text } = z.object({ text: z.string().min(1).max(8000) }).parse(req.body);
+    const { text, engine, voice } = z
+      .object({ text: z.string().min(1).max(8000), engine: z.enum(["openai-tts", "openai-audio", "elevenlabs"]).optional(), voice: z.string().max(64).optional() })
+      .parse(req.body);
     if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
     const { speak } = await import("../modules/tts");
-    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req))));
+    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { engine, voice }));
+  })
+);
+
+/** Voices to choose from (ElevenLabs library and cloned voices, when connected). */
+core.get(
+  "/tts/voices",
+  requireAuth,
+  h(async (_req, res) => {
+    const { elevenlabsVoices, OPENAI_VOICES } = await import("../modules/tts");
+    res.json({ openai: OPENAI_VOICES, elevenlabs: await elevenlabsVoices() });
   })
 );
 

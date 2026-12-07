@@ -42,18 +42,57 @@ export function speakable(text: string, locale = "he") {
     .slice(0, 3800);
 }
 
-export async function speak(text: string, locale: Locale): Promise<Buffer> {
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) throw new UserError("err.transcribeNotConfigured");
+export type VoiceEngine = "openai-tts" | "openai-audio" | "elevenlabs";
+export type VoiceChoice = { engine?: VoiceEngine; voice?: string };
+export const OPENAI_VOICES = ["alloy", "ash", "ballad", "cedar", "coral", "echo", "fable", "marin", "nova", "onyx", "sage", "shimmer", "verse"] as const;
+
+const LANG: Record<string, string> = { he: "Hebrew (Israel)", it: "Italian (Italy)" };
+
+/**
+ * Speech in one of three engines:
+ *  - openai-tts (default): the speech endpoint with style instructions;
+ *  - openai-audio: OpenAI's conversational audio model reading the text (more natural prosody, a bit slower);
+ *  - elevenlabs: ElevenLabs (ELEVENLABS_API_KEY), a library or cloned voice id.
+ * Defaults come from VOICE_ENGINE / OPENAI_TTS_VOICE / ELEVENLABS_VOICE_ID.
+ */
+export async function speak(text: string, locale: Locale, choice: VoiceChoice = {}): Promise<Buffer> {
   const input = speakable(text, locale);
   if (!input) throw new UserError("err.invalidInput");
+  const engine = choice.engine ?? ((process.env.VOICE_ENGINE as VoiceEngine) || "openai-tts");
+  if (engine === "elevenlabs") return elevenlabs(input, locale, choice.voice);
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new UserError("err.transcribeNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  const voice = choice.voice && (OPENAI_VOICES as readonly string[]).includes(choice.voice) ? choice.voice : process.env.OPENAI_TTS_VOICE || "coral";
+  if (engine === "openai-audio") {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: process.env.OPENAI_AUDIO_MODEL || "gpt-audio",
+        modalities: ["text", "audio"],
+        audio: { voice, format: "mp3" },
+        messages: [
+          {
+            role: "system",
+            content: `You are a voice actor. Read the user's text aloud exactly as written, word for word, in natural native ${LANG[locale] ?? LANG.he}, like a warm local receptionist on the phone. Do not add, drop or change any word, and do not answer it. ${ACCENT[locale] ?? ""}`,
+          },
+          { role: "user", content: input },
+        ],
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const j = (await res.json().catch(() => ({}))) as { choices?: { message?: { audio?: { data?: string } } }[]; error?: { message?: string } };
+    const data = j.choices?.[0]?.message?.audio?.data;
+    if (!res.ok || !data) throw new UserError("err.transcribeFailed", { reason: `audio ${res.status} ${j.error?.message ?? ""}`.trim() }, 502);
+    return Buffer.from(data, "base64");
+  }
   const res = await fetch(`${base}/audio/speech`, {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
       model: process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts",
-      voice: process.env.OPENAI_TTS_VOICE || "coral",
+      voice,
       input,
       instructions: ACCENT[locale] ?? ACCENT.he,
       response_format: "mp3",
@@ -62,6 +101,29 @@ export async function speak(text: string, locale: Locale): Promise<Buffer> {
   });
   if (!res.ok) throw new UserError("err.transcribeFailed", { reason: `TTS HTTP ${res.status}` }, 502);
   return Buffer.from(await res.arrayBuffer());
+}
+
+async function elevenlabs(input: string, locale: Locale, voice?: string) {
+  const key = process.env.ELEVENLABS_API_KEY;
+  const id = voice || process.env.ELEVENLABS_VOICE_ID;
+  if (!key || !id) throw new UserError("err.transcribeNotConfigured");
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(id)}?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": key, "content-type": "application/json" },
+    body: JSON.stringify({ text: input, model_id: process.env.ELEVENLABS_MODEL || "eleven_v3", language_code: locale }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) throw new UserError("err.transcribeFailed", { reason: `ElevenLabs ${res.status} ${(await res.text()).slice(0, 120)}` }, 502);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/** ElevenLabs voices this account can use (library and cloned), for picking one. */
+export async function elevenlabsVoices() {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return [];
+  const r = await fetch("https://api.elevenlabs.io/v1/voices", { headers: { "xi-api-key": key } });
+  const j = (await r.json().catch(() => ({}))) as { voices?: { voice_id: string; name: string; labels?: Record<string, string>; category?: string }[] };
+  return (j.voices ?? []).map((v) => ({ id: v.voice_id, name: v.name, category: v.category ?? "", labels: v.labels ?? {} }));
 }
 
 const dir = () => path.join(ENV.dataDir, "voice");
