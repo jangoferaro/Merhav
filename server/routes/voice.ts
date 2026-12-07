@@ -272,6 +272,8 @@ voice.post(
     }
     const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.conversation ?? `el-${Date.now()}`, said);
     let answered = false;
+    const t0 = Date.now();
+    let firstAt = 0;
     let text = "";
     let streamed = false;
     let transfer = false;
@@ -293,6 +295,7 @@ voice.post(
             if (e.type === "text" && e.delta) {
               answered = true;
               streamed = true;
+              if (!firstAt) firstAt = Date.now();
               say(e.delta);
             }
           },
@@ -310,6 +313,7 @@ voice.post(
     }
     if (!streamed) say(text, true);
     finish();
+    console.log(`voice-llm ${call?.conversation ?? "-"} first ${firstAt ? firstAt - t0 : -1}ms total ${Date.now() - t0}ms model ${process.env.PHONE_MODEL || ENV.customerModel}`);
     // Put the caller through to the owner once the line above has been spoken.
     const owner = ownerPhones(ws)[0];
     if (transfer && owner && call && call.sid.startsWith("CA")) {
