@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Film, ImagePlus, Plus, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
+import { Check, Copy, Download, Film, ImagePlus, Plus, Send, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
+import { PublishModal } from "../components/PublishModal";
 import type { MessageKey } from "@shared/i18n";
 import { ApiError, api, fileToBase64 } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -20,6 +21,7 @@ export default function Studio() {
   const [data, setData] = useState<Data | null>(null);
   const [format, setFormat] = useState<Format>("post");
   const [topic, setTopic] = useState("");
+  const [publishing, setPublishing] = useState<Media | null>(null);
   const [layout, setLayout] = useState<Layout>("photo");
   const [color, setColor] = useState(brand.primary);
   const [accent, setAccent] = useState(brand.key === "aiuto" ? "#F5C65D" : "#facc15");
@@ -127,6 +129,7 @@ export default function Studio() {
 
   return (
     <div className="mx-auto max-w-6xl p-6">
+      <PublishModal media={publishing} onClose={() => setPublishing(null)} />
       <PageHeader title={t("studio.title")} subtitle={t("studio.subtitle")} actions={<span className={cn("text-sm", full ? "text-red-600" : "text-slate-500")}>{t("studio.usage", { used: num(data.used), limit: num(data.limit) })}</span>} />
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
@@ -312,6 +315,11 @@ export default function Studio() {
                         {m.caption && (
                           <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => copyText(m)}>
                             {copied === m.id ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied === m.id ? t("common.copied") : t("studio.copyCaption")}
+                          </Button>
+                        )}
+                        {m.kind !== "upload" && (
+                          <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => setPublishing(m)}>
+                            <Send className="size-3.5" /> {t("publish.button")}
                           </Button>
                         )}
                         <Button variant="ghost" className="px-2 py-1.5 text-xs text-red-600" onClick={() => remove(m)} aria-label={t("common.delete")}>

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useState, type ReactNode } from "react";
-import { Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket } from "lucide-react";
+import { Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import type { MessageKey } from "@shared/i18n";
@@ -17,6 +17,7 @@ const NAV: { href: string; label: MessageKey; icon: typeof Bot }[] = [
   { href: "/inbox", label: "nav.inbox", icon: Headset },
   { href: "/calendar", label: "nav.calendar", icon: CalendarDays },
   { href: "/studio", label: "nav.studio", icon: Clapperboard },
+  { href: "/social", label: "nav.social", icon: Megaphone },
   { href: "/blog", label: "nav.blog", icon: Newspaper },
   { href: "/results", label: "nav.results", icon: TrendingUp },
   { href: "/apps", label: "nav.apps", icon: LayoutGrid },

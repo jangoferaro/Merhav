@@ -8,6 +8,7 @@ import type { Locale } from "@shared/locale";
 import { TeamSection } from "../components/TeamSection";
 import { OwnerLineCard } from "../components/OwnerLineCard";
 import { GoogleCard } from "../components/GoogleCard";
+import { SocialCard } from "../components/SocialCard";
 import { MemoriesCard } from "../components/MemoriesCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
 import { PrivacySection } from "../components/PrivacySection";
@@ -70,6 +71,7 @@ export default function Settings() {
 
       <OwnerLineCard />
       <GoogleCard />
+      <SocialCard />
       <MemoriesCard />
       <ApprovalsCard />
       <TeamSection />

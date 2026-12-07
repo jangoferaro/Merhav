@@ -315,6 +315,11 @@ function migrate(d: DB) {
   CREATE TABLE IF NOT EXISTS google_busy (workspace_id TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS google_busy_ws ON google_busy(workspace_id, start);`);
   addColumnIfMissing(d, "bookings", "google_event_id", "TEXT");
+  d.exec(`CREATE TABLE IF NOT EXISTS meta_accounts (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, page_id TEXT NOT NULL, page_name TEXT NOT NULL DEFAULT '', page_token TEXT NOT NULL, ig_id TEXT NOT NULL DEFAULT '', ig_username TEXT NOT NULL DEFAULT '', pages TEXT NOT NULL, error TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS social_posts (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, media_id TEXT NOT NULL, caption TEXT NOT NULL, targets TEXT NOT NULL, status TEXT NOT NULL, publish_at INTEGER NOT NULL, results TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS social_posts_due ON social_posts(status, publish_at);
+  CREATE TABLE IF NOT EXISTS public_media (token TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, file TEXT NOT NULL, mime TEXT NOT NULL, expires_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS gbp_location (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, account TEXT NOT NULL, location TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL);`);
   d.exec(`CREATE TABLE IF NOT EXISTS launch_plans (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, plan TEXT NOT NULL, done TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL);`);
   d.exec(`CREATE TABLE IF NOT EXISTS settings_kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS voice_agents (agent_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, el_agent_id TEXT NOT NULL, config_hash TEXT NOT NULL, updated_at INTEGER NOT NULL);`);

@@ -18,8 +18,11 @@ google.post(
   ownerOnly,
   h((req, res) => {
     if (!googleReady() || !req.auth!.user) return res.status(400).json({ error: "google not configured" });
-    const { gmail } = z.object({ gmail: z.boolean().default(false) }).parse(req.body ?? {});
-    res.json({ url: authUrl(ws(req), req.auth!.user.id, uri(req), gmail ? ["calendar", "gmail"] : ["calendar"]) });
+    const { gmail, business } = z.object({ gmail: z.boolean().default(false), business: z.boolean().default(false) }).parse(req.body ?? {});
+    const want: ("calendar" | "gmail" | "business")[] = ["calendar"];
+    if (gmail) want.push("gmail");
+    if (business) want.push("business");
+    res.json({ url: authUrl(ws(req), req.auth!.user.id, uri(req), want) });
   })
 );
 

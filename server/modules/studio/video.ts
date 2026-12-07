@@ -86,3 +86,8 @@ export async function renderReel(scenes: Scene[], look: Look, end: { cta: string
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
+
+/** A JPEG copy of an image (Instagram accepts JPEG only). */
+export async function toJpeg(inFile: string, outFile: string) {
+  await run(["-y", "-i", inFile, "-q:v", "2", outFile]);
+}

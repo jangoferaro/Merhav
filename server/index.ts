@@ -12,7 +12,7 @@ import { inbox } from "./routes/inbox";
 import { profile } from "./routes/profile";
 import { calendar } from "./routes/calendar";
 import { google } from "./routes/google";
-import { growth } from "./routes/growth";
+import { growth, shareRoute } from "./routes/growth";
 import { googleLogin } from "./routes/googleLogin";
 import { voice } from "./routes/voice";
 import { billing } from "./routes/billing";
@@ -27,6 +27,7 @@ export function createApp() {
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use(pub);
+  app.use(shareRoute);
   app.use(voice);
   app.use(billing);
   app.use("/api", express.json({ limit: "30mb" }));

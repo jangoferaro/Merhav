@@ -43,6 +43,7 @@ export function startScheduler() {
       await step("briefs", async () => (await import("./modules/brief")).dueBriefs());
       await step("alerts", async () => (await import("./modules/alerts")).dueAlerts());
       await step("google", async () => (await import("./modules/google")).dueGoogle());
+      await step("social", async () => (await import("./modules/social")).dueSocial());
       await step("routines", async () => {
         const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
         for (const { id } of due) await runRoutine(id);

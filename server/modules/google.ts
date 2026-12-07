@@ -18,6 +18,7 @@ const GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me";
 export const SCOPES = {
   calendar: ["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar.freebusy"],
   gmail: ["https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/gmail.compose"],
+  business: ["https://www.googleapis.com/auth/business.manage"],
 };
 const BUSY_TTL = 5 * 60e3;
 
@@ -45,11 +46,11 @@ const hasScope = (a: Account | undefined, s: string[]) => !!a && s.every((x) => 
 
 export function googleStatus(ws: string) {
   const a = account(ws);
-  return { available: googleReady(), connected: !!a, email: a?.email ?? "", calendar: hasScope(a, SCOPES.calendar), gmail: hasScope(a, SCOPES.gmail), error: a?.error ?? "" };
+  return { available: googleReady(), connected: !!a, email: a?.email ?? "", calendar: hasScope(a, SCOPES.calendar), gmail: hasScope(a, SCOPES.gmail), business: hasScope(a, SCOPES.business), error: a?.error ?? "" };
 }
 
 /** Start of the consent flow: a one-time state bound to the business and the user. */
-export function authUrl(ws: string, userId: string, redirectUri: string, want: ("calendar" | "gmail")[]) {
+export function authUrl(ws: string, userId: string, redirectUri: string, want: ("calendar" | "gmail" | "business")[]) {
   const state = crypto.randomBytes(18).toString("base64url");
   db().prepare("DELETE FROM google_oauth_state WHERE created_at < ?").run(now() - 15 * 60e3);
   db().prepare("INSERT INTO google_oauth_state (state, workspace_id, user_id, created_at) VALUES (?,?,?,?)").run(state, ws, userId, now());
@@ -122,7 +123,9 @@ async function accessToken(ws: string) {
   }
 }
 
-async function gapi<T>(ws: string, url: string, init: RequestInit = {}): Promise<T> {
+export const hasGoogleScope = (ws: string, s: keyof typeof SCOPES) => hasScope(account(ws), SCOPES[s]);
+
+export async function gapi<T>(ws: string, url: string, init: RequestInit = {}): Promise<T> {
   const token = await accessToken(ws);
   const res = await fetch(url, { ...init, headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers ?? {}) } });
   if (res.status === 204) return undefined as T;

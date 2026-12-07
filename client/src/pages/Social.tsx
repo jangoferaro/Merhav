@@ -1,0 +1,119 @@
+import { useEffect, useState } from "react";
+import { Link } from "wouter";
+import { Star } from "lucide-react";
+import { api } from "../lib/api";
+import { useI18n } from "../lib/i18n";
+import { Badge, Button, Card, ErrorText, PageHeader, Select, Spinner, Textarea } from "../components/ui";
+
+type Post = { id: string; media_id: string; caption: string; targets: string[]; status: string; publish_at: number; results: Record<string, { ok: boolean; error?: string }> };
+type Social = { meta: { connected: boolean; igUsername: string; pageName: string }; google: { connected: boolean; location: { account: string; location: string; title: string } | null }; posts: Post[] };
+type Review = { id: string; author: string; stars: number; comment: string; createdAt: string; reply: string };
+type Loc = { account: string; location: string; title: string };
+
+/** What was published and what is scheduled, and the Google reviews with replies drafted by the team. */
+export default function SocialPage() {
+  const { t, date: dateTime } = useI18n();
+  const [data, setData] = useState<Social | null>(null);
+  const [locs, setLocs] = useState<Loc[] | null>(null);
+  const [reviews, setReviews] = useState<Review[] | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const load = () => api<Social>("/api/social").then(setData);
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    if (!data?.google.connected) return;
+    if (!data.google.location) api<Loc[]>("/api/gbp/locations").then(setLocs).catch((e) => setError((e as Error).message));
+    else api<Review[]>("/api/gbp/reviews").then(setReviews).catch((e) => setError((e as Error).message));
+  }, [data?.google.connected, data?.google.location?.location]);
+  if (!data) return <Spinner />;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 p-6">
+      <PageHeader title={t("social.page")} subtitle={t("social.pageSub")} />
+      {!data.meta.connected && !data.google.connected && (
+        <Card className="p-5 text-sm text-slate-600">
+          {t("social.nothingConnected")} <Link href="/settings" className="underline">{t("nav.settings")}</Link>
+        </Card>
+      )}
+      <ErrorText error={error} />
+
+      <Card className="p-5">
+        <h2 className="mb-3 font-semibold">{t("social.posts")}</h2>
+        {data.posts.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("social.noPosts")} <Link href="/studio" className="underline">{t("nav.studio")}</Link></p>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {data.posts.map((p) => (
+              <li key={p.id} className="flex items-start gap-3 py-3">
+                <img src={`/api/studio/media/${p.media_id}/file`} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-sm">{p.caption}</p>
+                  <p className="text-xs text-slate-500">{dateTime(p.publish_at)} · {p.targets.join(", ")}</p>
+                  {Object.entries(p.results).filter(([, r]) => !r.ok).map(([k, r]) => <p key={k} className="text-xs text-red-700">{k}: {r.error}</p>)}
+                </div>
+                <Badge color={p.status === "published" ? "green" : p.status === "failed" ? "red" : "amber"}>{t(`social.status.${p.status}` as never)}</Badge>
+                {p.status === "scheduled" && (
+                  <Button variant="ghost" className="text-xs" onClick={async () => { await api(`/api/social/posts/${p.id}`, { method: "DELETE" }); load(); }}>{t("common.cancel")}</Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      {data.google.connected && !data.google.location && (
+        <Card className="space-y-2 p-5">
+          <h2 className="font-semibold">{t("gbp.chooseTitle")}</h2>
+          {!locs ? <Spinner /> : locs.length === 0 ? (
+            <p className="text-sm text-slate-600">{t("gbp.noLocations")}</p>
+          ) : (
+            <Select defaultValue="" onChange={async (e) => { const l = locs[Number(e.target.value)]; if (l) { await api("/api/gbp/location", { method: "PUT", body: l }); load(); } }} aria-label={t("gbp.chooseTitle")}>
+              <option value="" disabled>{t("gbp.choose")}</option>
+              {locs.map((l, i) => <option key={l.location} value={i}>{l.title}</option>)}
+            </Select>
+          )}
+        </Card>
+      )}
+
+      {data.google.location && (
+        <Card className="p-5">
+          <h2 className="mb-3 font-semibold">{t("gbp.reviews", { place: data.google.location.title })}</h2>
+          {!reviews ? <Spinner /> : reviews.length === 0 ? <p className="text-sm text-slate-500">{t("gbp.noReviews")}</p> : (
+            <ul className="space-y-4">
+              {reviews.map((r) => (
+                <li key={r.id} className="rounded-xl border border-slate-200 p-4">
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="font-medium">{r.author}</span>
+                    <span className="flex" aria-label={`${r.stars}/5`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} className={`size-3.5 ${i < r.stars ? "fill-amber-400 text-amber-400" : "text-slate-300"}`} />)}</span>
+                  </div>
+                  {r.comment && <p className="mt-1 text-sm text-slate-700">{r.comment}</p>}
+                  {r.reply ? (
+                    <p className="mt-2 rounded-lg bg-slate-50 p-2 text-sm text-slate-600">{t("gbp.yourReply")}: {r.reply}</p>
+                  ) : (
+                    <div className="mt-2 space-y-2">
+                      {drafts[r.id] !== undefined && <Textarea rows={3} value={drafts[r.id]} onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })} />}
+                      <div className="flex gap-2">
+                        {drafts[r.id] === undefined ? (
+                          <Button variant="secondary" loading={busy === r.id} onClick={async () => { setBusy(r.id); try { const d = await api<{ reply: string }>("/api/gbp/reviews/draft", { body: { author: r.author, stars: r.stars, comment: r.comment } }); setDrafts({ ...drafts, [r.id]: d.reply }); } finally { setBusy(""); } }}>
+                            {t("gbp.draft")}
+                          </Button>
+                        ) : (
+                          <Button loading={busy === r.id} onClick={async () => { setBusy(r.id); try { await api(`/api/gbp/reviews/${r.id}/reply`, { method: "PUT", body: { comment: drafts[r.id] } }); setReviews(reviews.map((x) => (x.id === r.id ? { ...x, reply: drafts[r.id] } : x))); } catch (e) { setError((e as Error).message); } finally { setBusy(""); } }}>
+                            {t("gbp.send")}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}
