@@ -20,7 +20,8 @@ export async function sendMail(mail: Mail): Promise<boolean> {
     method: "POST",
     headers: { Authorization: `Bearer ${ENV.resendApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: `${mail.fromName || brandFor(ENV.market).name} <${ENV.mailFrom}>`,
+      // MAIL_FROM may be a bare address or "Name <address>": only the address is used here.
+      from: `${mail.fromName || brandFor(ENV.market).name} <${ENV.mailFrom.match(/<([^>]+)>/)?.[1] ?? ENV.mailFrom.trim()}>`,
       to: [mail.to],
       subject: mail.subject,
       text: mail.text,
