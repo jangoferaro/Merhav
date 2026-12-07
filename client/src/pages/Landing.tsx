@@ -80,24 +80,33 @@ function Bee({ className = "", reverse = false }: { className?: string; reverse?
 const DOING = ["פוסט חדש מוכן לאישור", "פנייה חדשה: אימון ניסיון", "נקבע תור: מחר ב-10:00"] as const;
 
 /** Bees crossing the hero behind the text: the team at work in the background. */
-function FlyingBees({ reverse = false, paths }: { reverse?: boolean; paths: { d: string; dur: number; delay: number; size: number }[] }) {
+type BeePath = { d: string; dur: number; delay: number; size: number };
+
+function FlyingBees({ reverse = false, paths, mobile = [] }: { reverse?: boolean; paths: BeePath[]; mobile?: BeePath[] }) {
+  const bee = (p: BeePath, i: number) => {
+    const style = { offsetPath: `path("${p.d}")`, width: p.size, height: p.size, "--dur": `${p.dur}s`, "--delay": `${p.delay}s` } as CSSProperties;
+    // On a dark band the light bee; on light surfaces the bee beats its wings as it flies.
+    return reverse ? (
+      <img key={i} src="/brand/beesness/bee-reverse.svg" alt="" className="bee-flyer" style={style} />
+    ) : (
+      <span key={i} className="bee-flyer" style={style}>
+        <FlappingBee className="size-full" />
+      </span>
+    );
+  };
   return (
-    // Paths are drawn on a 1280px-wide frame centred like the content, so they keep to the open space beside the text.
-    <div className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block" aria-hidden>
-      <div className="absolute inset-y-0 left-1/2 w-[1280px] -translate-x-1/2">
-      {paths.map((p, i) => {
-        const style = { offsetPath: `path("${p.d}")`, width: p.size, height: p.size, "--dur": `${p.dur}s`, "--delay": `${p.delay}s` } as CSSProperties;
-        // On a dark band the light bee; on light surfaces the bee beats its wings as it flies.
-        return reverse ? (
-          <img key={i} src="/brand/beesness/bee-reverse.svg" alt="" className="bee-flyer" style={style} />
-        ) : (
-          <span key={i} className="bee-flyer" style={style}>
-            <FlappingBee className="size-full" />
-          </span>
-        );
-      })}
+    <>
+      {/* Wide screens: paths on a 1280px frame centred like the content, in the open space beside the text. */}
+      <div className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block" aria-hidden>
+        <div className="absolute inset-y-0 left-1/2 w-[1280px] -translate-x-1/2">{paths.map(bee)}</div>
       </div>
-    </div>
+      {/* Phones: short crossings through the margins (above the heading, under the buttons), on a 420px frame. */}
+      {mobile.length > 0 && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden md:hidden" aria-hidden>
+          <div className="absolute inset-y-0 left-1/2 w-[420px] -translate-x-1/2">{mobile.map(bee)}</div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -223,6 +232,10 @@ export default function Landing() {
             // Along the bottom of the hero, under the call to action.
             { d: "M -80 705 C 300 740, 700 670, 1000 712 S 1250 690, 1400 700", dur: 23, delay: 10, size: 24 },
           ]}
+          mobile={[
+            // Across the gap between the header and the headline.
+            { d: "M 480 112 C 360 92, 260 140, 160 108 S 20 96, -60 120", dur: 9, delay: 0.8, size: 24 },
+          ]}
         />
         <header className="relative mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
           <img src="/brand/beesness/logo-stacked.svg" alt="BEESNESS.ai" className="h-14 w-auto md:h-16" />
@@ -261,6 +274,10 @@ export default function Landing() {
           {/* The work passes with the contact: marketing, leads, sales. */}
           <TeamFlow />
         </div>
+        {/* Phones: a second bee low across the bottom of the hero, under the team illustration. */}
+        <div className="absolute inset-x-0 bottom-0 h-14 md:hidden" aria-hidden>
+          <FlyingBees paths={[]} mobile={[{ d: "M -60 34 C 120 14, 260 44, 480 22", dur: 11, delay: 4, size: 20 }]} />
+        </div>
       </section>
 
       <div className="bg-forest py-6 text-center text-xl font-bold text-lavender md:text-2xl">
@@ -298,7 +315,12 @@ export default function Landing() {
       </section>
 
       {/* The live office */}
-      <section id="office" className="scroll-mt-6 bg-forest px-6 py-20 text-cream md:py-28">
+      <section id="office" className="relative isolate scroll-mt-6 overflow-hidden bg-forest px-6 py-20 text-cream md:py-28">
+        <FlyingBees
+          reverse
+          paths={[{ d: "M 1400 40 C 1000 70, 700 10, 400 50 S 100 30, -80 60", dur: 20, delay: 3, size: 26 }]}
+          mobile={[{ d: "M 480 36 C 320 56, 200 16, -60 44", dur: 9, delay: 2, size: 22 }]}
+        />
         <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1fr_1.1fr]">
           <div>
             <h2 data-reveal className="text-4xl font-bold text-lavender md:text-5xl">30 סוכנים. מנכ"לית אחת. ואתם רואים אותם עובדים.</h2>
@@ -406,7 +428,11 @@ export default function Landing() {
 
       {/* Closing */}
       <section className="relative isolate overflow-hidden bg-forest px-6 py-24 text-cream md:py-32">
-        <FlyingBees reverse paths={[{ d: "M -80 330 C 300 420, 600 300, 900 380 S 1200 300, 1400 340", dur: 22, delay: 2, size: 30 }]} />
+        <FlyingBees
+          reverse
+          paths={[{ d: "M -80 330 C 300 420, 600 300, 900 380 S 1200 300, 1400 340", dur: 22, delay: 2, size: 30 }]}
+          mobile={[{ d: "M -60 40 C 100 20, 260 60, 480 30", dur: 10, delay: 1, size: 24 }]}
+        />
         <span className="absolute end-[12%] top-14 size-5 rounded-full bg-orange" aria-hidden />
         <div className="relative mx-auto max-w-6xl">
           <h2 data-reveal className="relative max-w-3xl text-4xl font-bold leading-tight text-lavender md:text-6xl">בואו נראה איזה צוות מתאים לעסק שלכם.</h2>
