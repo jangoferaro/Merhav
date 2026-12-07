@@ -264,7 +264,7 @@ async function answerWhatsApp(
     try {
       const { speak, saveClip, ttsReady } = await import("../modules/tts");
       if (!ttsReady()) return;
-      const id = saveClip(ws, await speak(text, workspaceLocale(ws)));
+      const id = saveClip(ws, await speak(text, workspaceLocale(ws), { workspaceId: ws, context: `Customer: ${body}` }));
       await send("", `${origin}/api/public/voice/${id}.mp3`);
     } catch (e) {
       console.error("voice reply:", (e as Error).message);

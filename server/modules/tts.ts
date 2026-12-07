@@ -43,7 +43,13 @@ export function speakable(text: string, locale = "he") {
 }
 
 export type VoiceEngine = "openai-tts" | "openai-audio" | "elevenlabs";
-export type VoiceChoice = { engine?: VoiceEngine; voice?: string };
+export type VoiceChoice = {
+  engine?: VoiceEngine;
+  voice?: string;
+  /** For Hebrew niqqud: whose usage it is, and the conversation so far (whom we address). */
+  workspaceId?: string;
+  context?: string;
+};
 export const OPENAI_VOICES = ["alloy", "ash", "ballad", "cedar", "coral", "echo", "fable", "marin", "nova", "onyx", "sage", "shimmer", "verse"] as const;
 
 const LANG: Record<string, string> = { he: "Hebrew (Israel)", it: "Italian (Italy)" };
@@ -56,8 +62,12 @@ const LANG: Record<string, string> = { he: "Hebrew (Israel)", it: "Italian (Ital
  * Defaults come from VOICE_ENGINE / OPENAI_TTS_VOICE / ELEVENLABS_VOICE_ID.
  */
 export async function speak(text: string, locale: Locale, choice: VoiceChoice = {}): Promise<Buffer> {
-  const input = speakable(text, locale);
+  let input = speakable(text, locale);
   if (!input) throw new UserError("err.invalidInput");
+  if (locale === "he") {
+    const { addNiqqud } = await import("./niqqud");
+    input = await addNiqqud(input, { workspaceId: choice.workspaceId, context: choice.context });
+  }
   const engine = choice.engine ?? ((process.env.VOICE_ENGINE as VoiceEngine) || "openai-tts");
   if (engine === "elevenlabs") return elevenlabs(input, locale, choice.voice);
   const key = process.env.OPENAI_API_KEY;
@@ -134,7 +144,7 @@ export async function cachedClip(workspaceId: string, text: string, locale: Loca
   const key = `${workspaceId}|${locale}|${text}`;
   const hit = phrases.get(key);
   if (hit && hit.at > now() - 864e5 && clipPath(hit.id)) return hit.id;
-  const id = saveClip(workspaceId, await speak(text, locale));
+  const id = saveClip(workspaceId, await speak(text, locale, { workspaceId }));
   if (phrases.size > 2000) phrases.clear();
   phrases.set(key, { id, at: now() });
   return id;
