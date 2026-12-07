@@ -7,6 +7,7 @@ import { LOCALE_OPTIONS, asLocale, useI18n } from "../lib/i18n";
 import type { Locale } from "@shared/locale";
 import { TeamSection } from "../components/TeamSection";
 import { OwnerLineCard } from "../components/OwnerLineCard";
+import { PhoneCard } from "../components/PhoneCard";
 import { GoogleCard } from "../components/GoogleCard";
 import { SocialCard } from "../components/SocialCard";
 import { MemoriesCard } from "../components/MemoriesCard";
@@ -70,6 +71,7 @@ export default function Settings() {
       </Card>
 
       <OwnerLineCard />
+      <PhoneCard />
       <GoogleCard />
       <SocialCard />
       <MemoriesCard />

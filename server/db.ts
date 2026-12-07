@@ -281,6 +281,8 @@ function migrate(d: DB) {
     d.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
     d.exec("UPDATE users SET email_verified = 1");
   }
+  // The business's own phone number for the receptionist (bought in Twilio by the platform).
+  d.exec(`CREATE TABLE IF NOT EXISTS phone_numbers (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, number TEXT NOT NULL, sid TEXT NOT NULL, agent_id TEXT NOT NULL, created_at INTEGER NOT NULL)`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);

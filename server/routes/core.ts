@@ -324,6 +324,33 @@ core.post(
   })
 );
 
+/** Phone answering: the business's own number, bought and connected in one click (owners). */
+core.get(
+  "/phone",
+  requireAuth,
+  h(async (req, res) => res.json((await import("../modules/phoneNumbers")).phoneStatus(ws(req))))
+);
+core.post(
+  "/phone/activate",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const m = await import("../modules/phoneNumbers");
+    await m.activatePhone(ws(req));
+    res.json(m.phoneStatus(ws(req)));
+  })
+);
+core.delete(
+  "/phone",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const m = await import("../modules/phoneNumbers");
+    await m.deactivatePhone(ws(req));
+    res.json(m.phoneStatus(ws(req)));
+  })
+);
+
 /** Owners: delete the business and all its data. The business name must be typed to confirm. */
 core.post(
   "/account/delete",
@@ -334,6 +361,8 @@ core.post(
     const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
     if (confirm.trim() !== w.name.trim()) return res.status(400).json({ error: tr(req, "account.deleteMismatch") });
     const { deleteWorkspace } = await import("../modules/deleteAccount");
+    // The phone number is released first, so it stops costing money.
+    await (await import("../modules/phoneNumbers")).deactivatePhone(ws(req)).catch((e) => console.error("release number:", (e as Error).message));
     deleteWorkspace(ws(req), req.auth!.user!.id);
     endSession(req, res);
     res.json({ ok: true });
