@@ -48,7 +48,7 @@
    - להפעלה אמיתית: מספר עסקי, ואימות עסק ב-Meta Business Manager (ימים עד שבועות).
 2. ב-Variables:
    - `TWILIO_ACCOUNT_SID`
-   - `TWILIO_AUTH_TOKEN`
+   - `TWILIO_AUTH_TOKEN`: חובה. בלעדיו השרת דוחה כל הודעה שמגיעה מ-WhatsApp ומהטלפון, כי הוא לא יכול לוודא שהיא באמת מ-Twilio.
    - `TWILIO_WHATSAPP_FROM`: מספר בפורמט `+39...`, או המספר שאושר.
 3. בהגדרות המספר, תחת "When a message comes in": `https://aiuto.it/hooks/whatsapp/<הטוקן הציבורי של הסוכן>`.
 4. **בדיקה:** שולחים הודעה באיטלקית, ומקבלים תשובה באיטלקית. כששולחים הודעה קולית, חוזרות תשובה כתובה וגם הודעה קולית.
