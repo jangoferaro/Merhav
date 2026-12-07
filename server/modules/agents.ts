@@ -301,7 +301,10 @@ export async function runAgentTurn(opts: {
     webSearch: opts.agent.tools.includes("web_search"),
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
     model: CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,
-    finalTextOnly: CUSTOMER_CHANNELS.has(opts.channel),
+    // A live phone call speaks as the words arrive (a short "let me check" before a tool is fine aloud);
+    // written customer channels only get the final answer.
+    finalTextOnly: CUSTOMER_CHANNELS.has(opts.channel) && opts.channel !== "phone",
+    effort: opts.channel === "phone" ? "low" : undefined,
     onEvent: opts.onEvent,
   });
   // Work done inside the team costs like any other reply, so it counts too.

@@ -64,13 +64,13 @@ async function secretId() {
 /** What the phone agent is told about the call: the call id lets our LLM endpoint find the conversation. */
 const CALL_PROMPT = "Phone call {{call_sid}} from {{caller}}.";
 
-function agentConfig(agent: Agent, business: string, secret: string) {
+function agentConfig(agent: Agent, business: string, secret: string, web = false) {
   const ws = agent.workspace_id;
   const locale = workspaceLocale(ws);
   const first = [wsText(ws, "phone.disclosure", { business }), agent.greeting || wsText(ws, "phone.howCanIHelp")].join(" ");
   const stability = Number(process.env.ELEVENLABS_STABILITY ?? "0.5");
   return {
-    name: `${business} · ${agent.name}`.slice(0, 80),
+    name: `${business} · ${agent.name}${web ? " (browser)" : ""}`.slice(0, 80),
     conversation_config: {
       agent: {
         first_message: first,
@@ -87,10 +87,11 @@ function agentConfig(agent: Agent, business: string, secret: string) {
       tts: {
         model_id: process.env.ELEVENLABS_AGENT_MODEL || "eleven_v3_conversational",
         voice_id: process.env.ELEVENLABS_VOICE_ID,
-        agent_output_audio_format: "ulaw_8000",
+        // Phone calls arrive as 8 kHz μ-law (Twilio); the browser preview gets full quality.
+        agent_output_audio_format: web ? "pcm_16000" : "ulaw_8000",
         ...(Number.isNaN(stability) ? {} : { stability }),
       },
-      asr: { user_input_audio_format: "ulaw_8000" },
+      asr: { user_input_audio_format: web ? "pcm_16000" : "ulaw_8000" },
       conversation: { max_duration_seconds: 900 },
       turn: { silence_end_call_timeout: 25 },
     },
@@ -98,21 +99,22 @@ function agentConfig(agent: Agent, business: string, secret: string) {
 }
 
 /** One ElevenLabs agent per front desk; created on the first call, updated when its voice or greeting changes. */
-export async function ensureVoiceAgent(agent: Agent) {
+export async function ensureVoiceAgent(agent: Agent, web = false) {
   const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(agent.workspace_id) as { name: string };
-  const config = agentConfig(agent, w.name, await secretId());
+  const config = agentConfig(agent, w.name, await secretId(), web);
+  const key = web ? `${agent.id}:web` : agent.id;
   const hash = crypto.createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
-  const row = db().prepare("SELECT el_agent_id, config_hash FROM voice_agents WHERE agent_id = ?").get(agent.id) as { el_agent_id: string; config_hash: string } | undefined;
+  const row = db().prepare("SELECT el_agent_id, config_hash FROM voice_agents WHERE agent_id = ?").get(key) as { el_agent_id: string; config_hash: string } | undefined;
   if (row && row.config_hash === hash) return row.el_agent_id;
   if (row) {
     await el(`/convai/agents/${encodeURIComponent(row.el_agent_id)}`, { method: "PATCH", body: JSON.stringify(config) });
-    db().prepare("UPDATE voice_agents SET config_hash = ?, updated_at = ? WHERE agent_id = ?").run(hash, now(), agent.id);
+    db().prepare("UPDATE voice_agents SET config_hash = ?, updated_at = ? WHERE agent_id = ?").run(hash, now(), key);
     return row.el_agent_id;
   }
   const created = await el<{ agent_id: string }>("/convai/agents/create", { method: "POST", body: JSON.stringify(config) });
   db()
     .prepare("INSERT INTO voice_agents (agent_id, workspace_id, el_agent_id, config_hash, updated_at) VALUES (?,?,?,?,?)")
-    .run(agent.id, agent.workspace_id, created.agent_id, hash, now());
+    .run(key, agent.workspace_id, created.agent_id, hash, now());
   return created.agent_id;
 }
 

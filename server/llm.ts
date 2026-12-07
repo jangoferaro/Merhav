@@ -180,6 +180,8 @@ export async function runToolLoop(opts: {
    * which a customer should never see. The text arrives as one delta when the turn ends.
    */
   finalTextOnly?: boolean;
+  /** Thinking effort for this loop (default ENV.chatEffort); live phone calls use "low" for speed. */
+  effort?: "low" | "medium" | "high" | "xhigh" | "max";
   onEvent?: (e: LoopEvent) => void;
 }): Promise<{ appended: MessageParam[]; text: string }> {
   const messages = [...opts.history];
@@ -207,7 +209,7 @@ export async function runToolLoop(opts: {
       system: opts.system,
       messages,
       tools: toolDefs.length ? toolDefs : undefined,
-      output_config: { effort: ENV.chatEffort },
+      output_config: { effort: opts.effort ?? ENV.chatEffort },
       cache_control: { type: "ephemeral" },
       ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     });

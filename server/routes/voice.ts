@@ -263,6 +263,7 @@ voice.post(
       if (!answered) chunk(`${wsText(ws, "phone.moment").replace(/[.!]+$/, "")}... `);
     }, 1800);
     let text = "";
+    let streamed = false;
     let transfer = false;
     try {
       text = await serial(convId, async () => {
@@ -270,7 +271,22 @@ voice.post(
           transfer = true;
           return wsText(ws, "phone.transferring");
         }
-        const r = await runAgentTurn({ agent, channel: "phone", history: loadHistory(convId), userText: said, conversationId: convId, customerContact: call?.caller });
+        const r = await runAgentTurn({
+          agent,
+          channel: "phone",
+          history: loadHistory(convId),
+          userText: said,
+          conversationId: convId,
+          customerContact: call?.caller,
+          // Stream each piece of the answer to ElevenLabs as it is written.
+          onEvent: (e) => {
+            if (e.type === "text" && e.delta) {
+              answered = true;
+              streamed = true;
+              chunk(e.delta);
+            }
+          },
+        });
         appendMessages(convId, r.appended);
         transfer = conversationMode(convId) !== "ai";
         return r.text;
@@ -283,7 +299,7 @@ voice.post(
       answered = true;
       clearTimeout(bridge);
     }
-    chunk(text);
+    if (!streamed) chunk(text);
     finish();
     // Put the caller through to the owner once the line above has been spoken.
     const owner = ownerPhones(ws)[0];
@@ -306,7 +322,7 @@ voice.post(
     const front = db().prepare("SELECT public_token FROM agents WHERE workspace_id = ? AND widget_enabled = 1 ORDER BY created_at LIMIT 1").get(req.auth!.workspaceId) as { public_token: string } | undefined;
     const agent = front ? getAgentByToken(front.public_token) : null;
     if (!agent) return res.status(404).json({ error: "no front-desk agent" });
-    const id = await ensureVoiceAgent(agent);
+    const id = await ensureVoiceAgent(agent, true);
     res.json({ agentId: id, url: `https://elevenlabs.io/app/talk-to?agent_id=${encodeURIComponent(id)}` });
   })
 );
