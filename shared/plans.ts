@@ -41,9 +41,10 @@ export const TEAM_TASK_KINDS = ["agent:web", "agent:owner_whatsapp", "agent:rout
 /** The team's internal hand-offs: recorded for cost reports, counted in no allowance. */
 export const FREE_KINDS = ["agent:team"] as const;
 
-/** Monthly price per market, before VAT. */
+/** Monthly price per market, as shown to the owner. */
 export const PRICES: Record<Locale, Record<PlanKey, string>> = {
-  he: { free: "₪0", starter: "₪149", pro: "₪349", business: "₪799" },
+  // Israel: final prices, VAT included (what the owner pays). Italy: before VAT (IVA esclusa).
+  he: { free: "₪0", starter: "₪169", pro: "₪399", business: "₪949" },
   it: { free: "€0", starter: "€39", pro: "€89", business: "€199" },
 };
 

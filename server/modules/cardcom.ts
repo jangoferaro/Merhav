@@ -16,7 +16,7 @@ import { sendMail } from "../mailer";
  *     again with an invoice. A declined card is retried after a day, three times; then the business
  *     goes back to the free plan and the owner is told how to update the card.
  *  4. Cancelling keeps the plan until the end of the paid month.
- * Prices in shared/plans.ts are before VAT; the charge adds VAT (VAT_RATE, default 18%).
+ * Israeli prices in shared/plans.ts are final, VAT included: the charge is exactly the price shown.
  */
 
 const API = "https://secure.cardcom.solutions/api/v11";
@@ -37,9 +37,8 @@ async function call<T extends { ResponseCode?: number; Description?: string }>(p
   return data;
 }
 
-const vat = () => Number(process.env.VAT_RATE ?? "0.18");
-/** The monthly charge with VAT, in shekels and agorot. */
-export const chargeAmount = (plan: PlanKey) => Math.round(Number(PRICES.he[plan].replace(/[^\d.]/g, "")) * (1 + vat()) * 100) / 100;
+/** The monthly charge in shekels: the price shown, VAT included. */
+export const chargeAmount = (plan: PlanKey) => Number(PRICES.he[plan].replace(/[^\d.]/g, ""));
 
 const PLAN_NAME: Record<PlanKey, string> = { free: "Free", starter: "Starter", pro: "Pro", business: "Business" };
 

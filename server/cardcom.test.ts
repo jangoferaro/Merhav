@@ -22,16 +22,16 @@ setCardcomFetch((async (url: string, init: RequestInit) => {
 }) as typeof fetch);
 
 describe("Cardcom subscriptions", () => {
-  it("charges the plan with VAT on a Cardcom page that keeps a token and issues an invoice", async () => {
-    expect(chargeAmount("pro")).toBe(411.82);
+  it("charges the plan's final price (VAT included) on a Cardcom page that keeps a token and issues an invoice", async () => {
+    expect(chargeAmount("pro")).toBe(399);
     reply = () => ({ ResponseCode: 0, LowProfileId: "lp-1", Url: "https://secure.cardcom.solutions/pay/lp-1" });
     expect(await checkout("w", "pro")).toBe("https://secure.cardcom.solutions/pay/lp-1");
     const b = calls[0].body;
     expect(calls[0].path).toBe("/LowProfile/Create");
-    expect(b).toMatchObject({ TerminalNumber: 1000, ApiName: "test", Operation: "ChargeAndCreateToken", Amount: 411.82, ISOCoinId: 1, WebHookUrl: "https://beesness.ai/hooks/cardcom" });
+    expect(b).toMatchObject({ TerminalNumber: 1000, ApiName: "test", Operation: "ChargeAndCreateToken", Amount: 399, ISOCoinId: 1, WebHookUrl: "https://beesness.ai/hooks/cardcom" });
     expect(b.ReturnValue).toMatch(/^w:pro:/);
     expect(b.Document).toMatchObject({ Name: 'רון בע"מ', Email: "ron@example.com", IsSendByEmail: true });
-    expect(b.Document.Products[0]).toMatchObject({ UnitCost: 411.82, Quantity: 1 });
+    expect(b.Document.Products[0]).toMatchObject({ UnitCost: 399, Quantity: 1 });
   });
 
   it("switches the plan on only after Cardcom confirms the deal, once", async () => {
@@ -42,7 +42,7 @@ describe("Cardcom subscriptions", () => {
     reply = () => ({ ResponseCode: 0, ReturnValue: "w:pro:abc", TranzactionInfo: { ResponseCode: 0, Amount: 1, TranzactionId: 9 } });
     expect(await confirm("lp-1")).toBe(false);
     expect(workspacePlan("w").plan).not.toBe("pro");
-    reply = () => ({ ResponseCode: 0, ReturnValue: "w:pro:abc", TokenInfo: { Token: "tok-1", CardYear: 2029, CardMonth: 7 }, TranzactionInfo: { ResponseCode: 0, Amount: 411.82, TranzactionId: 10, Last4CardDigitsString: "4242" } });
+    reply = () => ({ ResponseCode: 0, ReturnValue: "w:pro:abc", TokenInfo: { Token: "tok-1", CardYear: 2029, CardMonth: 7 }, TranzactionInfo: { ResponseCode: 0, Amount: 399, TranzactionId: 10, Last4CardDigitsString: "4242" } });
     expect(await confirm("lp-1")).toBe(true);
     expect(calls.at(-1)).toMatchObject({ path: "/LowProfile/GetLpResult", body: { LowProfileId: "lp-1" } });
     expect(workspacePlan("w").plan).toBe("pro");
@@ -57,7 +57,7 @@ describe("Cardcom subscriptions", () => {
     reply = (c) => (c.path === "/Transactions/Transaction" ? { ResponseCode: 0, TranzactionId: 11 } : {});
     expect(await dueBilling(end + 1000)).toBe(1);
     const tx = calls.at(-1)!;
-    expect(tx.body).toMatchObject({ Token: "tok-1", CardExpirationMMYY: "0729", Amount: 411.82 });
+    expect(tx.body).toMatchObject({ Token: "tok-1", CardExpirationMMYY: "0729", Amount: 399 });
     expect(tx.body.ExternalUniqTranId).toBe(`w-${end}-0`);
     expect(subscription("w")!.period_end).toBeGreaterThan(end + 27 * 864e5);
     // Declined three days in a row.
