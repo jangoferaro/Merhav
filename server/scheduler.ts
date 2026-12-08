@@ -43,6 +43,7 @@ export function startScheduler() {
       await step("briefs", async () => (await import("./modules/brief")).dueBriefs());
       await step("alerts", async () => (await import("./modules/alerts")).dueAlerts());
       await step("interviews", async () => (await import("./modules/interview")).dueInterviews());
+      await step("billing", async () => (await import("./modules/cardcom")).dueBilling());
       await step("google", async () => (await import("./modules/google")).dueGoogle());
       await step("social", async () => (await import("./modules/social")).dueSocial());
       await step("routines", async () => {
