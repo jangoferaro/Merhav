@@ -14,6 +14,7 @@ type Data = {
   usage: { aiReplies: number; teamTasks: number; phoneMinutes: number; agents: number; apps: number; docs: number; media: number };
   plans: { key: PlanKey; price: string; limits: PlanLimits }[];
   onlinePayment: boolean;
+  subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number } | null;
 };
 
 const UNLIMITED = 1_000_000;
@@ -23,8 +24,11 @@ export default function Plan() {
   const [d, setD] = useState<Data | null>(null);
   const [busy, setBusy] = useState<PlanKey | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const load = () => api<Data>("/api/plan").then(setD);
   useEffect(() => {
-    api<Data>("/api/plan").then(setD);
+    // Back from the payment page: confirm the payment with the provider first, then show the plan.
+    if (new URLSearchParams(window.location.search).get("paid") === "1") api("/api/billing/sync", { method: "POST", body: {} }).catch(() => {}).finally(load);
+    else load();
   }, []);
   if (!d) return <Spinner />;
   const name = (k: PlanKey) => t(`plan.name.${k}` as MessageKey);
@@ -66,6 +70,29 @@ export default function Plan() {
           <h2 className="font-semibold">{t("plan.current", { plan: name(d.plan) })}</h2>
           {d.trial && d.trialEndsAt && <Badge color="amber">{t("plan.trial", { date: day(d.trialEndsAt) })}</Badge>}
         </div>
+        {d.subscription && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm">
+            <p>
+              {d.subscription.status === "active"
+                ? t("plan.sub.active", { date: day(d.subscription.periodEnd), amount: num(d.subscription.amount), last4: d.subscription.last4 })
+                : d.subscription.status === "canceled"
+                  ? t("plan.sub.canceled", { date: day(d.subscription.periodEnd) })
+                  : t("plan.sub.pastDue")}
+            </p>
+            {d.subscription.status === "active" && (
+              <button
+                className="text-slate-500 underline"
+                onClick={async () => {
+                  if (!window.confirm(t("plan.sub.cancelConfirm"))) return;
+                  await api("/api/billing/cancel", { method: "POST", body: {} });
+                  load();
+                }}
+              >
+                {t("plan.sub.cancel")}
+              </button>
+            )}
+          </div>
+        )}
         <h3 className="text-sm font-medium text-slate-500">{t("plan.usage")}</h3>
         <div className="grid gap-4 md:grid-cols-2">
           {bar("plan.aiReplies", d.usage.aiReplies, d.limits.aiReplies)}
@@ -79,6 +106,7 @@ export default function Plan() {
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
       </Card>
       <ErrorText error={error} />
+      <p className="mb-2 text-xs text-slate-500">{t("plan.vatNote")}</p>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {d.plans.map((p) => {
           const mine = p.key === d.plan && !d.trial;

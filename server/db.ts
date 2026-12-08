@@ -281,6 +281,9 @@ function migrate(d: DB) {
     d.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
     d.exec("UPDATE users SET email_verified = 1");
   }
+  // Cardcom subscriptions: each payment page opened, and the active subscription with its card token.
+  d.exec(`CREATE TABLE IF NOT EXISTS billing_checkouts (lp_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, plan TEXT NOT NULL, amount REAL NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS subscriptions (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, plan TEXT NOT NULL, token TEXT NOT NULL, card_month INTEGER NOT NULL, card_year INTEGER NOT NULL, last4 TEXT NOT NULL, amount REAL NOT NULL, status TEXT NOT NULL, period_end INTEGER NOT NULL, failures INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);`);
   // Phone videos turned into clips (studio): the source with its word timings and highlights, and the clips made from it.
   d.exec(`CREATE TABLE IF NOT EXISTS videos (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, name TEXT NOT NULL, file TEXT NOT NULL, size INTEGER NOT NULL, duration REAL NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, status TEXT NOT NULL, words TEXT NOT NULL, highlights TEXT NOT NULL, error TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS video_clips (id TEXT PRIMARY KEY, video_id TEXT NOT NULL, workspace_id TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL, media_id TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', opts TEXT NOT NULL, created_at INTEGER NOT NULL);`);

@@ -8,7 +8,14 @@ import { workspacePlan, usageCounts } from "../plans";
 import { PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
 import { workspaceLocale, tr, wsText } from "../locale";
 import { linkBase } from "../mailer";
-import { h, ws } from "./util";
+import { h, isOwnerUser, ws } from "./util";
+import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
+
+/** What the plan page shows about the paid subscription (never the token). */
+function subscriptionView(w: string) {
+  const s = subscription(w);
+  return s ? { plan: s.plan, status: s.status, periodEnd: s.period_end, last4: s.last4, amount: s.amount } : null;
+}
 
 export const billing = Router();
 
@@ -28,7 +35,8 @@ billing.get(
       ...workspacePlan(w),
       usage: usageCounts(w),
       plans: PLAN_KEYS.map((k) => ({ key: k, price: PRICES[workspaceLocale(w)][k], limits: PLANS[k] })),
-      onlinePayment: stripeReady(),
+      onlinePayment: stripeReady() || cardcomReady(),
+      subscription: subscriptionView(w),
     });
   })
 );
@@ -40,6 +48,11 @@ billing.post(
   requireAuth,
   h(async (req, res) => {
     const { plan } = z.object({ plan: z.enum(["starter", "pro", "business"]) }).parse(req.body);
+    // Israel: Cardcom (shekels, invoices). Stripe stays for markets that use it.
+    if (cardcomReady()) {
+      if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+      return res.json({ url: await cardcomCheckout(ws(req), plan) });
+    }
     if (!stripeReady()) return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
     const w = ws(req);
     const base = linkBase(`${req.protocol}://${req.get("host")}`);
@@ -114,5 +127,42 @@ billing.post(
       if (w) setPlan(w, "free", { subscription: null });
     }
     res.json({ received: true });
+  })
+);
+
+/**
+ * Cardcom calls this when a payment page finishes. Its body is only a hint: the deal is read back
+ * from Cardcom (GetLpResult) before anything changes.
+ */
+billing.post(
+  "/hooks/cardcom",
+  express.json({ limit: "1mb" }),
+  express.urlencoded({ extended: false, limit: "1mb" }),
+  h(async (req, res) => {
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    const lp = String(b.LowProfileId ?? b.lowprofilecode ?? req.query.lowprofilecode ?? "");
+    if (/^[\w-]{8,64}$/.test(lp)) await cardcomConfirm(lp).catch((e) => console.error("cardcom webhook:", (e as Error).message));
+    res.json({ ok: true });
+  })
+);
+
+/** After the redirect back from the payment page: confirm this business's open payment pages now. */
+billing.post(
+  "/api/billing/sync",
+  requireAuth,
+  h(async (req, res) => {
+    const open = db().prepare("SELECT lp_id FROM billing_checkouts WHERE workspace_id = ? AND status = 'pending' AND created_at > ?").all(ws(req), Date.now() - 3 * 3600e3) as { lp_id: string }[];
+    for (const o of open) await cardcomConfirm(o.lp_id).catch((e) => console.error("cardcom sync:", (e as Error).message));
+    res.json({ ...workspacePlan(ws(req)), subscription: subscriptionView(ws(req)) });
+  })
+);
+
+billing.post(
+  "/api/billing/cancel",
+  requireAuth,
+  h((req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    cardcomCancel(ws(req));
+    res.json({ subscription: subscriptionView(ws(req)) });
   })
 );
