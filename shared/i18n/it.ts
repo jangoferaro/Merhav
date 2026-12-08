@@ -1291,8 +1291,8 @@ export const it: Record<MessageKey, string> = {
   "welcome.waSent": "Il team ti ha già scritto su WhatsApp.",
   "welcome.waTap": "Un tocco e il primo messaggio è pronto. Basta inviarlo.",
   "welcome.waText": "Ciao",
-  "welcome.nameQ": "Ciao! 👋 Come ti chiami?",
-  "welcome.nameQTeam": "Ciao! 👋 Come ti chiami?",
-  "welcome.nameHint": "Così ti chiameremo in tutti i messaggi. Puoi correggerlo.",
-  "welcome.nameOk": "Piacere, andiamo avanti",
+  "welcome.nameQ": "Ciao! 👋 Come vuoi che ti chiamiamo?",
+  "welcome.nameQTeam": "Ciao! 👋 Come vuoi che ti chiamiamo?",
+  "welcome.nameHint": "Useremo questo nome in tutti i messaggi. Puoi cambiarlo.",
+  "welcome.nameOk": "Va bene, andiamo avanti",
 };
