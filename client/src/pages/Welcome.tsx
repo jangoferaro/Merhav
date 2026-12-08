@@ -39,6 +39,7 @@ export default function Welcome() {
   // Asked first: Google often gives "Tal", and a Hebrew owner wants to read "טל".
   const [first, setFirst] = useState("");
   const [nameReady, setNameReady] = useState(false);
+  const [editName, setEditName] = useState(false);
   useEffect(() => {
     api<{ guess: string }>("/api/onboarding/name")
       .then((r) => setFirst(r.guess))
@@ -131,18 +132,34 @@ export default function Welcome() {
     return shell(
       <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
         <Bubble>
-          <p className="text-xl font-bold">{t(isNoa ? "welcome.nameQ" : "welcome.nameQTeam")}</p>
-          <p className="mt-1 text-base text-slate-500">{t("welcome.nameHint")}</p>
+          {!nameReady ? (
+            <Loader2 className="size-6 animate-spin text-[#213E32]" />
+          ) : first && !editName ? (
+            <>
+              <p className="text-xl font-bold">{t(isNoa ? "welcome.nameHello" : "welcome.nameHelloTeam")}</p>
+              <p className="mt-2 text-xl">{t("welcome.nameCheck", { name: first })}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-xl font-bold">{t(isNoa ? "welcome.nameQ" : "welcome.nameQTeam")}</p>
+              <p className="mt-1 text-base text-slate-500">{t("welcome.nameHint")}</p>
+            </>
+          )}
         </Bubble>
-        {nameReady ? (
-          <input ref={input} value={first} onChange={(e) => setFirst(e.target.value)} autoFocus
-            className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-3xl font-bold outline-none focus:border-[#213E32]" />
-        ) : (
-          <Loader2 className="mx-auto size-8 animate-spin text-[#213E32]" />
-        )}
-        <button type="submit" disabled={!nameReady || !first.trim()} className="w-full rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white shadow-lg disabled:opacity-40">
-          {t("welcome.nameOk")}
-        </button>
+        {nameReady && first && !editName ? (
+          <div className="flex gap-3">
+            <button type="submit" className="flex-1 rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white shadow-lg">{t("welcome.nameYes")}</button>
+            <button type="button" onClick={() => { setEditName(true); setFirst(""); }} className="rounded-2xl border-2 border-[#213E32]/20 bg-white px-6 py-4 text-lg font-semibold text-[#213E32]">{t("welcome.nameNo")}</button>
+          </div>
+        ) : nameReady ? (
+          <>
+            <input ref={input} value={first} onChange={(e) => setFirst(e.target.value)} autoFocus
+              className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-3xl font-bold outline-none focus:border-[#213E32]" />
+            <button type="submit" disabled={!first.trim()} className="w-full rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white shadow-lg disabled:opacity-40">
+              {t("welcome.nameOk")}
+            </button>
+          </>
+        ) : null}
       </form>
     );
 

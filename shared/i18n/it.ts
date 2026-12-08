@@ -1295,4 +1295,9 @@ export const it: Record<MessageKey, string> = {
   "welcome.nameQTeam": "Ciao! 👋 Come vuoi che ti chiamiamo?",
   "welcome.nameHint": "Useremo questo nome in tutti i messaggi. Puoi cambiarlo.",
   "welcome.nameOk": "Va bene, andiamo avanti",
+  "welcome.nameHello": "Ciao 👋 Siamo il tuo nuovo team.",
+  "welcome.nameHelloTeam": "Ciao 👋 Siamo il tuo nuovo team.",
+  "welcome.nameCheck": "Prima di iniziare, solo una conferma: {name}, giusto?",
+  "welcome.nameYes": "Giusto!",
+  "welcome.nameNo": "Non proprio",
 };

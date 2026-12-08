@@ -1238,7 +1238,7 @@ export const he = {
   "gbp.send": "לפרסם תגובה",
   "welcome.later": "אחר כך",
   "welcome.hi": "{name}, איזה כיף שהגעת 👋",
-  "welcome.iam": "אני נועה, המנכ\"לית של הצוות החדש שלכם. מהיום יש לכם צוות שעובד בשבילכם, גם כשאתם ישנים.",
+  "welcome.iam": "מהיום יש לכם צוות שעובד בשבילכם, גם כשאתם ישנים.",
   "welcome.iamTeam": "מהיום יש לכם צוות שעובד בשבילכם, גם כשאתם ישנים.",
   "welcome.change": "מהיום העסק שלכם עובד אחרת. ולטובה.",
   "welcome.will.1": "הצוות עונה ללקוחות בוואטסאפ ובאתר, 24 שעות ביממה.",
@@ -1292,10 +1292,15 @@ export const he = {
   "welcome.waSent": "נועה כבר שלחה לכם הודעה בוואטסאפ.",
   "welcome.waTap": "לחיצה אחת, וההודעה הראשונה מוכנה. רק לשלוח.",
   "welcome.waText": "היי נועה",
-  "welcome.nameQ": "היי! 👋 אני נועה. איך לקרוא לך?",
-  "welcome.nameQTeam": "היי! 👋 איך לקרוא לך?",
+  "welcome.nameQ": "אז איך לקרוא לך?",
+  "welcome.nameQTeam": "אז איך לקרוא לך?",
   "welcome.nameHint": "ככה אפנה אליך בכל ההודעות. אפשר לתקן.",
   "welcome.nameOk": "נעים מאוד, ממשיכים",
+  "welcome.nameHello": "היי, אני נועה 👋 המנכ\"לית של הצוות החדש שלך.",
+  "welcome.nameHelloTeam": "היי 👋 כאן הצוות החדש שלך.",
+  "welcome.nameCheck": "לפני שמתחילים, רק מוודאת: {name}, נכון?",
+  "welcome.nameYes": "נכון!",
+  "welcome.nameNo": "לא בדיוק",
 } as const;
 
 export type MessageKey = keyof typeof he;
