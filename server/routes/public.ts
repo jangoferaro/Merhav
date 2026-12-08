@@ -12,6 +12,7 @@ import { brandFor } from "../../shared/brand";
 import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 import { ENV } from "../env";
+import { translate } from "../../shared/i18n";
 import { deliverPending, noteInbound, sendWhatsApp, validTwilioRequest } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
@@ -224,6 +225,36 @@ pub.post(
     // answer through the API when ready.
     res.type("text/xml").send("<Response/>");
     answerWhatsApp(agent, from, to, params, origin).catch((e) => console.error("whatsapp:", (e as Error).message));
+  })
+);
+
+/**
+ * The platform's own WhatsApp number (the team line every owner writes to): set its "A message comes
+ * in" webhook to POST {PUBLIC_URL}/hooks/whatsapp. The sender's number finds the business (the owner's
+ * WhatsApp in Settings); anyone else gets a short note on how to connect.
+ */
+pub.post(
+  "/hooks/whatsapp",
+  express.urlencoded({ extended: false }),
+  h(async (req, res) => {
+    const fullUrl = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
+    if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return res.status(403).end();
+    const from = String(req.body.From ?? "");
+    const to = String(req.body.To ?? "") || undefined;
+    const params = { ...(req.body as Record<string, string>) };
+    if (!from || (!params.Body && !Number(params.NumMedia))) return res.type("text/xml").send("<Response/>");
+    if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
+    const { teamLead, workspaceByOwnerPhone } = await import("../modules/ownerline");
+    const ws = workspaceByOwnerPhone(from);
+    const lead = ws ? teamLead(ws) : null;
+    if (!lead) {
+      // Not a known owner number: a short note, in the platform's language.
+      const note = translate(ENV.market ?? "he", "wa.unknownOwner", { url: ENV.publicUrl || "" });
+      return res.type("text/xml").send(`<Response><Message>${xmlEsc(note)}</Message></Response>`);
+    }
+    res.type("text/xml").send("<Response/>");
+    const origin = ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`;
+    answerWhatsApp(lead, from, to, params, origin).catch((e) => console.error("whatsapp:", (e as Error).message));
   })
 );
 

@@ -14,13 +14,8 @@ import { growCancel, growCheckout, growConfirm, growReady, growWebhook } from ".
 
 /** The owner's mobile from their WhatsApp line, to prefill the payment page. */
 function ownerPhone(w: string) {
-  try {
-    const raw = (db().prepare("SELECT owner_whatsapp FROM workspaces WHERE id = ?").get(w) as { owner_whatsapp: string }).owner_whatsapp;
-    const first = (JSON.parse(raw || "[]") as string[])[0] ?? "";
-    return first.replace(/^\+972/, "0");
-  } catch {
-    return "";
-  }
+  const raw = (db().prepare("SELECT owner_whatsapp FROM workspaces WHERE id = ?").get(w) as { owner_whatsapp: string } | undefined)?.owner_whatsapp ?? "";
+  return (raw.split(",")[0] ?? "").replace(/^\+972/, "0");
 }
 
 /** What the plan page shows about the paid subscription (never the token). */

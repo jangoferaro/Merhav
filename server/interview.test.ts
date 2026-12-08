@@ -7,7 +7,7 @@ import { getSiteContent } from "./modules/site";
 
 setDb(openDb(":memory:"));
 const old = Date.now() - 3 * 3600e3;
-db().prepare("INSERT INTO workspaces (id, name, locale, created_at, owner_whatsapp) VALUES ('i','סטודיו','he',?, '[\"+972501234567\"]')").run(old);
+db().prepare("INSERT INTO workspaces (id, name, locale, created_at, owner_whatsapp) VALUES ('i','סטודיו','he',?, '+972501234567')").run(old);
 db().prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u','g@example.com','גלית כהן','x',0)").run();
 db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('i','u','owner')").run();
 
@@ -24,7 +24,7 @@ describe("page interview", () => {
   });
 
   it("opens once on the owner's WhatsApp, by first name, at a decent hour", async () => {
-    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, owner_whatsapp) VALUES ('j','מספרה','he',?, '[\"+972501234568\"]')").run(old);
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, owner_whatsapp) VALUES ('j','מספרה','he',?, '+972501234568')").run(old);
     db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('j','u','owner')").run();
     saveAgent("j", { name: "נועה", role: "manager" as const, tools: [], description: "", instructions: "", rules: "", widget_enabled: false, greeting: "" });
     Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+14155238886" });

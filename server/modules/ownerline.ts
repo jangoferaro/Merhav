@@ -49,3 +49,16 @@ export async function notifyOwner(workspaceId: string, text: string) {
   }
   return sent;
 }
+
+/**
+ * The business whose owner writes from this number, for the platform's shared WhatsApp line (every
+ * owner writes to the same BEESNESS number). With several businesses, the most recently active one.
+ */
+export function workspaceByOwnerPhone(from: string): string | null {
+  const n = from.replace(/^whatsapp:/, "");
+  if (!/^\+\d{7,15}$/.test(n)) return null;
+  const rows = db()
+    .prepare("SELECT id, owner_whatsapp FROM workspaces WHERE ',' || owner_whatsapp || ',' LIKE ? ORDER BY created_at DESC")
+    .all(`%,${n},%`) as { id: string; owner_whatsapp: string }[];
+  return rows.find((r) => r.owner_whatsapp.split(",").includes(n))?.id ?? null;
+}
