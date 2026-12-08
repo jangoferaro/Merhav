@@ -53,7 +53,7 @@ export function isPlatformHost(host: string) {
   } catch {
     own = "";
   }
-  const platform = ["beesness.ai", "aiuto.it", own].filter(Boolean);
+  const platform = ["beesness.ai", "aigenti.it", own].filter(Boolean);
   return platform.some((p) => h === p || h.endsWith(`.${p}`)) || /(^|\.)(railway\.app|localhost)$/.test(h);
 }
 

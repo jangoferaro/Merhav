@@ -20,7 +20,7 @@ const OPERATOR = {
 const contact = OPERATOR.email || "כתובת המייל תפורסם כאן עם עליית הדומיין";
 
 function Page({ title, children }: { title: string; children: ReactNode }) {
-  // These are BEESNESS's pages; AIUTO.it has its own legal texts.
+  // These are BEESNESS's pages; AIGENTI.it has its own legal texts.
   const { brand } = useI18n();
   if (brand.key !== "beesness") return <Redirect to="/" />;
   return (

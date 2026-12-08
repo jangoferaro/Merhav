@@ -50,10 +50,10 @@ describe("market formats", () => {
   });
 
   it("maps hosts and brands to the Italian market", () => {
-    expect(localeForHost("aiuto.it")).toBe("it");
-    expect(localeForHost("WWW.AIUTO.IT:443")).toBe("it");
+    expect(localeForHost("aigenti.it")).toBe("it");
+    expect(localeForHost("WWW.AIGENTI.IT:443")).toBe("it");
     expect(localeForHost("example.com")).toBeUndefined();
-    expect(brandFor("it").name).toBe("AIUTO.it");
+    expect(brandFor("it").name).toBe("AIGENTI.it");
     expect(brandFor("he").name).toBe("BEESNESS.ai");
     expect(asLocale("fr")).toBe("he");
     expect(answerLanguageRule("it")).toContain("Italian");
@@ -149,12 +149,12 @@ describe("workspace locale over HTTP", () => {
     const agent = saveAgent(wsId, { name: "Sofia", role: "manager", parent_id: null, description: "", instructions: "", rules: "", tools: [], widget_enabled: true, greeting: "Ciao!" });
     const prompt = buildSystemPrompt(agent, "widget", []);
     expect(prompt).toContain("answer in Italian");
-    expect(prompt).toContain("AIUTO.it");
+    expect(prompt).toContain("AIGENTI.it");
     expect(prompt).not.toContain("usually Hebrew");
 
     // The public widget tells the page which language to use.
     const pub = await call(`/api/public/agents/${agent.public_token}`);
-    expect(pub.json).toMatchObject({ locale: "it", brand: "AIUTO.it", business: "Trattoria Da Giulia" });
+    expect(pub.json).toMatchObject({ locale: "it", brand: "AIGENTI.it", business: "Trattoria Da Giulia" });
 
     // Saving settings without a locale keeps it; with one changes it.
     await call("/api/workspace", { method: "PATCH", body: { name: "Trattoria Da Giulia", business_description: "" } });
@@ -174,7 +174,7 @@ describe("workspace locale over HTTP", () => {
     try {
       cookie = "";
       expect((await call("/api/me")).json.market).toBe("it");
-      await call("/api/auth/register", { body: { name: "Luca", email: "l@aiuto.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "he" } });
+      await call("/api/auth/register", { body: { name: "Luca", email: "l@aigenti.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "he" } });
       const me = await call("/api/me");
       expect(me.json).toMatchObject({ market: "it", workspace: { locale: "it" } });
       await call("/api/workspace", { method: "PATCH", body: { name: "B&B Il Glicine", business_description: "", locale: "he" } });
@@ -237,8 +237,8 @@ describe("market html", () => {
   it("rewrites language, direction and title for a market, and leaves it alone otherwise", () => {
     const it = applyMarketToHtml(html, "it");
     expect(it).toContain('<html lang="it" dir="ltr" data-market="it" data-brand="aiuto">');
-    expect(it).toContain('href="/brand/aiuto/favicon.svg"');
-    expect(it).toContain("<title>AIUTO.it</title>");
+    expect(it).toContain('href="/brand/aiuto/favicon.svg?v=2"');
+    expect(it).toContain("<title>AIGENTI.it</title>");
     const he = applyMarketToHtml(html, "he");
     expect(he).toContain('<html lang="he" dir="rtl" data-market="he" data-brand="beesness">');
     expect(he).toContain('href="/brand/beesness/favicon.ico?v=2"');

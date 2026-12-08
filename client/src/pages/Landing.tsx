@@ -219,7 +219,7 @@ const cta = "inline-flex items-center justify-center gap-2 rounded-lg bg-orange 
 
 export default function Landing() {
   const { locale } = useI18n();
-  // The Italian market (AIUTO.it) has its own page, written for B&B and agriturismo owners.
+  // The Italian market (AIGENTI.it) has its own page, written for B&B and agriturismo owners.
   useReveal(locale !== "it");
   if (locale === "it") return <LandingIt />;
   return (

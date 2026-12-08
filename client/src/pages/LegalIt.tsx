@@ -5,20 +5,20 @@ import { Logo } from "../components/Logo";
 import { TRIAL_DAYS } from "@shared/plans";
 
 /*
- * Termini di servizio, informativa privacy e dichiarazione di accessibilità di AIUTO.it (the Italian product).
+ * Termini di servizio, informativa privacy e dichiarazione di accessibilità di AIGENTI.it (the Italian product).
  * DRAFTS for an Italian lawyer before launch ("bozza per l'avvocato"): the operator's legal details fill in
  * from OPERATOR below once the company exists. The copy lives here because these pages exist only in Italian.
  * On BEESNESS they redirect home: it has its own texts at /legal/*.
  */
 
 const OPERATOR = {
-  brand: "AIUTO.it", // the service
+  brand: "AIGENTI.it", // the service
   name: "I.T. PRACTICE LTD.", // the legal entity that operates the service (Israel)
   regNo: "513585513", // Israeli company number
   vat: "", // EU/Italian VAT identifier, if and when registered
   euRep: "", // GDPR art. 27 representative in the EU (to decide with the lawyer)
   address: "", // sede legale
-  email: "", // contact e-mail on the aiuto.it domain
+  email: "", // contact e-mail on the aigenti.it domain
   privacyEmail: "", // e-mail for privacy requests
   accessibilityContact: "", // who handles accessibility reports
   court: "", // foro competente: the court of the operator's registered office
@@ -41,7 +41,7 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
     <div className="min-h-full bg-[#fefaf3] text-nero">
       <header className="border-b border-nero/10">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <Link href="/" aria-label="AIUTO.it, pagina iniziale">
+          <Link href="/" aria-label="AIGENTI.it, pagina iniziale">
             <Logo className="text-2xl" />
           </Link>
           <nav aria-label="Note legali" className="flex flex-wrap gap-4 text-sm font-medium">

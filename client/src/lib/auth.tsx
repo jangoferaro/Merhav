@@ -20,7 +20,7 @@ export type Me = {
     whatsapp_from?: string;
   };
   publicUrl?: string;
-  /** Set on a single-market instance (e.g. "it" on AIUTO.it): the whole site uses this language. */
+  /** Set on a single-market instance (e.g. "it" on AIGENTI.it): the whole site uses this language. */
   market?: string | null;
 };
 

@@ -7,7 +7,7 @@
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
   --color-brand-700: #4338ca;
-  /* AIUTO.it palette (design guide v1.0). */
+  /* AIGENTI.it palette (design guide v1.0). */
   --color-mandarino: #ff6235;
   --color-salvia: #438f75;
   --color-sole: #f5c65d;
@@ -37,7 +37,7 @@
 [data-brand="beesness"] body { background-color: #f7f4ee; color: #0f261f; }
 
 /*
- * AIUTO.it look: <html data-brand="aiuto"> (set by the server for MARKET=it and by the client).
+ * AIGENTI.it look: <html data-brand="aiuto"> (set by the server for MARKET=it and by the client).
  * Exact Mandarino (#FF6235) fails WCAG with white or cream text (2.98 / 2.55:1), so the token
  * buttons use (brand-600) is a deeper Mandarino with 5.0:1 on white; #FF6235 itself is brand-500,
  * for surfaces and accents with dark text (4.9:1 with Nero).
@@ -134,7 +134,7 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 }
 
 /*
- * AIUTO.it motion (LandingIt only). Short and purposeful: the hero enters in steps, the key phrase
+ * AIGENTI.it motion (LandingIt only). Short and purposeful: the hero enters in steps, the key phrase
  * gets a Mandarino stroke, and a small illustration shows a message turning into a request.
  * Nothing moves over text; everything stops when the visitor presses the motion toggle (html[data-motion="off"]).
  */

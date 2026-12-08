@@ -11,7 +11,7 @@ const root = path.resolve(import.meta.dirname, "..");
 let indexHtml: string | undefined;
 
 export async function setupClient(app: Express, isProd: boolean) {
-  // Each deployment serves only its own brand's files: the Hebrew site never answers with AIUTO.it icons.
+  // Each deployment serves only its own brand's files: the Hebrew site never answers with AIGENTI.it icons.
   const brandKey = brandFor(ENV.market).key;
   app.use("/brand/:key", (req, res, next) => (req.params.key === brandKey ? next() : res.status(404).end()));
   // Browsers also ask for /favicon.ico on their own; answer with this deployment's brand icon.

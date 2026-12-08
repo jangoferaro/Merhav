@@ -1,7 +1,7 @@
 import type { Style } from "./types";
 
 /**
- * How AIUTO.it agents write Italian. Written in English for the model; the output is Italian.
+ * How AIGENTI.it agents write Italian. Written in English for the model; the output is Italian.
  * Same structure and the same principles as STYLE_HE: replies a customer would expect from a sharp,
  * warm person at the front desk, not a bot. Only the language-specific points differ.
  */

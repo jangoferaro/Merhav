@@ -22,7 +22,7 @@ export const ENV = {
   allowSignup: process.env.ALLOW_SIGNUP !== "false",
   /**
    * Every deployment is ONE market, a separate product with its own site, audience and data:
-   * Israel (MARKET=he, the default) or Italy (MARKET=it, AIUTO.it). Everything uses that language
+   * Israel (MARKET=he, the default) or Italy (MARKET=it, AIGENTI.it). Everything uses that language
    * and there are no language pickers. MARKET=multi is only for development and tests.
    */
   market: (process.env.MARKET === "multi" ? null : isLocale(process.env.MARKET) ? process.env.MARKET : "he") as Locale | null,

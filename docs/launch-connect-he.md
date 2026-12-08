@@ -6,7 +6,7 @@
 |---|---|---|
 | פרויקט ב-Railway | `business-ai-il` | `aiuto-it` |
 | שירות | `web` | `web` |
-| דומיין | `beesness.ai` | `aiuto.it` |
+| דומיין | `beesness.ai` | `aigenti.it` |
 
 לא מדביקים מפתחות בצ'אט, רק ב-Railway ← השירות `web` ← Variables. אחרי כל שינוי לוחצים Deploy.
 
@@ -17,7 +17,7 @@
 3. **משתנה:** ב-Variables מעדכנים את `PUBLIC_URL` ל-`https://beesness.ai`, בלי לוכסן בסוף. הכתובת הזו נכנסת לקישורים במיילים, לצ'אט שמוטמע באתרים של עסקים, ולכתובות ה-Webhook.
 4. **בדיקה:** פותחים את `https://beesness.ai/api/healthz` ואמורים לקבל `"ok":true`.
 
-באיטליה עושים אותו דבר עם `aiuto.it`.
+באיטליה עושים אותו דבר עם `aigenti.it`.
 
 ## 2. מייל: Resend (כ-15 דקות)
 
@@ -29,7 +29,7 @@
    - `MAIL_FROM`: `BEESNESS.ai <hello@mail.beesness.ai>`
 5. **בדיקה:** במסך הכניסה לוחצים "שכחתי סיסמה" ומוודאים שהמייל הגיע.
 
-באיטליה: `MAIL_FROM` = `AIUTO.it <ciao@mail.aiuto.it>`.
+באיטליה: `MAIL_FROM` = `AIGENTI.it <ciao@mail.aigenti.it>`.
 
 ## 3. WhatsApp: Twilio (פתיחת החשבון כ-20 דקות, אישור מטא בין ימים לשבועות)
 
@@ -69,15 +69,15 @@
 
 אם השרת נופל, Railway כבר מפעיל אותו מחדש לבד. כדי לקבל גם התראה במייל, נרשמים בחינם ל-UptimeRobot ומוסיפים שני מוניטורים מסוג HTTP, כל 5 דקות:
 - `https://beesness.ai/api/healthz`
-- `https://aiuto.it/api/healthz`
+- `https://aigenti.it/api/healthz`
 
 ## 4א. Google: יומן ו-Gmail (כ-20 דקות, פעם אחת לשני האתרים)
 
 1. ב-console.cloud.google.com: פרויקט חדש → APIs & Services → להפעיל את Google Calendar API ואת Gmail API.
-2. OAuth consent screen: סוג External, שם המוצר, לוגו, מייל תמיכה, וכתובות הדומיינים (beesness.ai, aiuto.it) תחת Authorized domains.
+2. OAuth consent screen: סוג External, שם המוצר, לוגו, מייל תמיכה, וכתובות הדומיינים (beesness.ai, aigenti.it) תחת Authorized domains.
 3. Credentials → Create OAuth client ID → Web application. תחת Authorized redirect URIs:
    - `https://beesness.ai/api/google/callback`
-   - `https://aiuto.it/api/google/callback`
+   - `https://aigenti.it/api/google/callback`
 4. ב-Railway, בשני הפרויקטים: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, ו-`GOOGLE_TOKEN_KEY` (מחרוזת אקראית ארוכה, שונה בכל פרויקט; מצפינה את הטוקנים במסד).
 5. בהגדרות של העסק יופיע הכרטיס "Google: יומן ו-Gmail".
 
@@ -104,7 +104,7 @@
 ## 5. סליקה (אחרי שתבחר חברה)
 
 - **ישראל:** Cardcom או Grow. החיבור ייבנה אחרי פתיחת חשבון: צריך מסוף ומפתחות בדיקה.
-- **איטליה:** Stripe כבר בנוי. ממלאים את המשתנים הבאים, ומוסיפים Webhook לכתובת `https://aiuto.it/hooks/stripe`:
+- **איטליה:** Stripe כבר בנוי. ממלאים את המשתנים הבאים, ומוסיפים Webhook לכתובת `https://aigenti.it/hooks/stripe`:
   - `STRIPE_SECRET_KEY`
   - `STRIPE_WEBHOOK_SECRET`
   - `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_BUSINESS`

@@ -85,7 +85,7 @@ describe("links and domains", () => {
   });
   it("no business can claim the platform's own domain", () => {
     expect(isPlatformHost("beesness.ai")).toBe(true);
-    expect(isPlatformHost("www.aiuto.it")).toBe(true);
+    expect(isPlatformHost("www.aigenti.it")).toBe(true);
     expect(isPlatformHost("web-production-1.up.railway.app")).toBe(true);
     expect(isPlatformHost("mybusiness.co.il")).toBe(false);
     expect(() => saveSiteSettings("s", { enabled: true, slug: "studio", customDomain: "beesness.ai" })).toThrow();

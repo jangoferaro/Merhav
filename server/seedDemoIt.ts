@@ -1,5 +1,5 @@
 /**
- * Italian demo (AIUTO.it): "B&B Il Glicine" in Siena, built from the it-bnb template with its
+ * Italian demo (AIGENTI.it): "B&B Il Glicine" in Siena, built from the it-bnb template with its
  * documents filled in, sample stays, requests, reviews, conversations and outbox drafts.
  * No AI calls, no real people: names, numbers and links are invented.
  * Login: demo@example.it / demo12345

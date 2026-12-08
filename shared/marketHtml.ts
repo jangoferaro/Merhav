@@ -11,17 +11,18 @@ const ICONS: Partial<Record<string, string>> = {
     '<meta name="theme-color" content="#F7F4EE" />',
   ].join("\n    "),
   aiuto: [
-    '<link rel="icon" href="/brand/aiuto/favicon.ico" sizes="32x32" />',
-    '<link rel="icon" href="/brand/aiuto/favicon.svg" type="image/svg+xml" />',
-    '<link rel="apple-touch-icon" href="/brand/aiuto/apple-touch-icon.png" />',
-    '<link rel="manifest" href="/brand/aiuto/site.webmanifest" />',
-    '<meta name="theme-color" content="#fefaf3" />',
+    // AIGENTI.it icons (brand pack in /brand/aiuto/aigenti/). ?v=2 so browsers drop the cached AIUTO icon.
+    '<link rel="icon" href="/brand/aiuto/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64" />',
+    '<link rel="icon" href="/brand/aiuto/favicon.svg?v=2" type="image/svg+xml" />',
+    '<link rel="apple-touch-icon" sizes="180x180" href="/brand/aiuto/apple-touch-icon.png?v=2" />',
+    '<link rel="manifest" href="/brand/aiuto/site.webmanifest?v=2" />',
+    '<meta name="theme-color" content="#213E32" />',
   ].join("\n    "),
 };
 
 /**
  * Puts the market's language, direction and brand into index.html before it reaches the browser,
- * so a single-market instance (AIUTO.it) never flashes the Hebrew right-to-left shell.
+ * so a single-market instance (AIGENTI.it) never flashes the Hebrew right-to-left shell.
  */
 export function applyMarketToHtml(html: string, market: Locale | null): string {
   if (!market) return html;

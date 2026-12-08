@@ -5,7 +5,7 @@
   { "id": "date", "text": "La prova è fissata per martedì 12 maggio alle 19:00.", "listenFor": "'martedì dodici maggio alle diciannove'; stress on martedì" },
   { "id": "address", "text": "Ci trovi in Via XX Settembre 14/B, a Bologna, vicino a Piazza Maggiore.", "listenFor": "'via venti settembre quattordici b' (Roman numeral and slash handled); no 'ics ics'" },
   { "id": "phone", "text": "Per urgenze chiamaci al +39 347 123 4567.", "listenFor": "'più trentanove, tre quattro sette, uno due tre, quattro cinque sei sette' in natural groups, not 'trecentoquarantasette milioni…'" },
-  { "id": "email-web", "text": "Puoi scriverci a info@studiorossi.it o visitare aiuto.it.", "listenFor": "'info chiocciola studiorossi punto it', 'aiuto punto it'" },
+  { "id": "email-web", "text": "Puoi scriverci a info@studiorossi.it o visitare aigenti.it.", "listenFor": "'info chiocciola studiorossi punto it', 'aigenti punto it'" },
   { "id": "accents-names", "text": "Ciao Niccolò! Domani alle 18 c'è il corso di kickboxing con Andrea, porta l'asciugamano.", "listenFor": "Niccolò with final stress; 'kickboxing' in English pronunciation; Andrea as an Italian (male) name" },
   { "id": "percent-ordinal", "text": "Caparra del 30% alla conferma, cancellazione gratuita fino al 14° giorno prima dell'arrivo.", "listenFor": "'trenta per cento', 'quattordicesimo giorno'" },
   { "id": "lei-formal", "text": "Buongiorno, la richiamiamo entro un'ora per confermare l'intervento. Le serve altro?", "listenFor": "calm, polite intonation; question intonation on 'Le serve altro?'; 'un'ora' with elision" }

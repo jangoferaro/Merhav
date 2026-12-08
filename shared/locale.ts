@@ -65,7 +65,7 @@ export const answerLanguageRule = (l: unknown) =>
 
 /** Hostnames that belong to one market, so visitors who are not logged in see the right language. */
 export const MARKET_HOSTS: Record<string, Locale> = {
-  "aiuto.it": "it",
-  "www.aiuto.it": "it",
+  "aigenti.it": "it",
+  "www.aigenti.it": "it",
 };
 export const localeForHost = (host: string): Locale | undefined => MARKET_HOSTS[host.toLowerCase().replace(/:\d+$/, "")];

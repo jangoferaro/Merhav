@@ -14,7 +14,7 @@ import { LEGAL_IT } from "./LegalIt";
 import { TRIAL_DAYS } from "@shared/plans";
 
 /*
- * Landing page for the Italian market (AIUTO.it), written for every small business owner:
+ * Landing page for the Italian market (AIGENTI.it), written for every small business owner:
  * from the private tutor to the kickboxing instructor to the agriturismo.
  * The copy lives here, not in the dictionaries: this page exists only in Italian.
  * No invented numbers or testimonials: every claim describes what the product does.
@@ -50,7 +50,7 @@ const RESULTS = [
 ] as const;
 
 const STEPS = [
-  { title: "Racconta la tua attività", text: "Scegli un modello pronto o descrivi in poche righe cosa fai: AIUTO.it prepara clienti, richieste, appuntamenti e un team di assistenti." },
+  { title: "Racconta la tua attività", text: "Scegli un modello pronto o descrivi in poche righe cosa fai: AIGENTI.it prepara clienti, richieste, appuntamenti e un team di assistenti." },
   { title: "Scegli il team per il tuo settore", text: "Il team arriva già pronto per il tuo tipo di attività. Inserisci servizi, prezzi, orari e regole: sono domande semplici, bastano 10 minuti." },
   { title: "Collega e approva", text: "La chat sul tuo sito, la tua pagina, WhatsApp ed email. Da lì il team lavora, e tu approvi con un clic." },
 ] as const;
@@ -58,7 +58,7 @@ const STEPS = [
 const POINTS = [
   { icon: ThumbsUp, title: "Decidi sempre tu", text: "L'assistente non conferma appuntamenti e non promette prezzi da solo. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti." },
   { icon: MessageCircle, title: "Sito, WhatsApp, email", text: "Le domande arrivano da dove vogliono i clienti. Tu le trovi tutte in un posto solo, con lo storico di ogni cliente. Quando serve una persona, la conversazione passa a te con un riepilogo." },
-  { icon: Sparkles, title: "Post, storie e video per i social", text: "Scrivi l'argomento, AIUTO.it prepara testi, immagini create da zero e brevi video per Instagram, Facebook e TikTok. Tu scarichi e pubblichi." },
+  { icon: Sparkles, title: "Post, storie e video per i social", text: "Scrivi l'argomento, AIGENTI.it prepara testi, immagini create da zero e brevi video per Instagram, Facebook e TikTok. Tu scarichi e pubblichi." },
   { icon: ClipboardList, title: "Risponde solo con quello che sai tu", text: "L'assistente usa solo le informazioni che gli hai dato. Se non sa, non inventa: lo dice e registra la richiesta per te." },
   { icon: Globe2, title: "Parla la lingua del cliente", text: "Italiano, inglese, tedesco, francese, spagnolo: l'assistente risponde nella lingua in cui gli scrivono." },
   { icon: ShieldCheck, title: "Pensato per le regole italiane", text: "La chat dice chiaramente che è un assistente AI, come chiede l'AI Act. Il consenso al marketing è separato e mai preselezionato, come chiede il GDPR." },
@@ -86,8 +86,8 @@ const DAY = [
 
 const FAQ = [
   { q: "Va bene per la mia attività?", a: "Sì, se hai clienti che ti scrivono, prenotano o chiedono prezzi: lezioni private, palestre, saloni, B&B, ristoranti, artigiani, studi professionali, negozi. Scegli un modello o descrivi la tua attività con parole tue." },
-  { q: "Devo saper usare il computer?", a: "No. Se sai usare WhatsApp sai usare AIUTO.it. Ti facciamo le domande giuste e il resto lo prepara l'assistente." },
-  { q: "Devo cambiare i programmi che uso già?", a: "No, lavora accanto. Agenda, gestionale, Booking.com o il tuo channel manager restano dove sono. AIUTO.it risponde ai clienti, raccoglie le richieste e ti prepara i messaggi." },
+  { q: "Devo saper usare il computer?", a: "No. Se sai usare WhatsApp sai usare AIGENTI.it. Ti facciamo le domande giuste e il resto lo prepara l'assistente." },
+  { q: "Devo cambiare i programmi che uso già?", a: "No, lavora accanto. Agenda, gestionale, Booking.com o il tuo channel manager restano dove sono. AIGENTI.it risponde ai clienti, raccoglie le richieste e ti prepara i messaggi." },
   { q: "Manda messaggi senza il mio ok?", a: "No. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti. Solo se lo scegli tu, alcune risposte possono partire da sole." },
   { q: "E se l'assistente non sa rispondere?", a: "Lo dice al cliente, registra la richiesta e avvisa te. Non inventa: risponde solo con le informazioni che gli hai dato." },
   { q: "Posso parlare con il team a voce?", a: "Sì. Mandi un vocale su WhatsApp al direttore, o parli nell'ufficio dal vivo: il team ti capisce e ti risponde, anche a voce." },
@@ -166,7 +166,7 @@ export default function LandingIt() {
             ))}
           </div>
         </div>
-        <p className="mt-4 px-5 text-center text-sm text-nero/70">Non vedi la tua? Va bene lo stesso: descrivi cosa fai e AIUTO.it si adatta.</p>
+        <p className="mt-4 px-5 text-center text-sm text-nero/70">Non vedi la tua? Va bene lo stesso: descrivi cosa fai e AIGENTI.it si adatta.</p>
       </section>
 
       <section className="py-16">

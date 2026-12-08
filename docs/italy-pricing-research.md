@@ -1,4 +1,4 @@
-# AIUTO.it: what Italian SMBs pay today (input for pricing)
+# AIGENTI.it: what Italian SMBs pay today (input for pricing)
 
 Checked 2026-12-06 by web search. Vendor pages were not reachable from the session (network allowlist), so figures come from search snippets of vendor pages or from third-party reviews (marked). USD prices are not converted. Per month, ex-VAT unless noted. **Re-check vendor pages before quoting any number publicly.**
 

@@ -1,4 +1,4 @@
-# פלייבוק פיילוט: B&B בטוסקנה ב-30 דקות (AIUTO.it)
+# פלייבוק פיילוט: B&B בטוסקנה ב-30 דקות (AIGENTI.it)
 
 עודכן: 6 בדצמבר 2026. למי שמצרף מבנה לפיילוט: איש מכירות או הצלחת לקוח, בשיחת וידאו עם הבעלים.
 החלקים שאומרים לבעלים כתובים באיטלקית. פונים ב-"tu", אלא אם הבעלים פונה ב-"Lei".
@@ -14,7 +14,7 @@
 - לא מבטיחים תוצאה במספרים. מראים את המדידה.
 - בקשות ביקורת: לכל האורחים, בלי תמריץ, ובתוך 30 יום מהעזיבה (חוק 34/2026). התבנית כבר בנויה כך, ולא משנים את זה לבקשת הבעלים.
 - **WhatsApp, מה אפשר ומה עוד לא:**
-  - שליחה ישירה מהמערכת דורשת חשבון Twilio ומספר שולח מאושר. בפיילוט זה מספר אחד של AIUTO.it לכל המבנים.
+  - שליחה ישירה מהמערכת דורשת חשבון Twilio ומספר שולח מאושר. בפיילוט זה מספר אחד של AIGENTI.it לכל המבנים.
   - הודעה חופשית נשלחת רק בתוך 24 שעות מההודעה האחרונה של האורח. תזכורת לפני הגעה ובקשת ביקורת יוצאות בדרך כלל מחוץ לחלון הזה, ולכן צריכות תבנית ש-Meta אישרה. עד שיהיו כאלה **לא מבטיחים תזכורות אוטומטיות בוואטסאפ**: הן נשלחות במייל, או שהבעלים פותחים את ההודעה המוכנה ב-"Apri in WhatsApp" ושולחים מהטלפון שלהם.
   - בפיילוט מחברים WhatsApp רק אם הבעלים רוצים, אחרי שבוע עם האתר והטופס.
 
@@ -45,7 +45,7 @@
 
 ### 5–10 דק': חשבון ותבנית
 
-- הבעלים נרשמים ב-aiuto.it/register עם השם של המבנה. ההרשמה בלי כרטיס אשראי, ונותנת 30 יום ניסיון עם המגבלות של Pro. **מבנה פיילוט מקבל 60 יום:** מנהל הפלטפורמה נכנס ל-Admin, ובשורה של המבנה לוחץ בעמודה "Prova fino al" על "Imposta" ומזין 60.
+- הבעלים נרשמים ב-aigenti.it/register עם השם של המבנה. ההרשמה בלי כרטיס אשראי, ונותנת 30 יום ניסיון עם המגבלות של Pro. **מבנה פיילוט מקבל 60 יום:** מנהל הפלטפורמה נכנס ל-Admin, ובשורה של המבנה לוחץ בעמודה "Prova fino al" על "Imposta" ומזין 60.
 - במסך הראשי: "Inizia da un modello", ואז **B&B e affittacamere** או **Agriturismo**, ואז "Usa questo modello".
 - מתקבלים: אפליקציית "Prenotazioni e ospiti", שלושה סוכנים (Concierge, Prenotazioni, Recensioni), 8 מסמכים לדוגמה, ו-3 משימות אוטומטיות **מושהות**.
 
@@ -88,7 +88,7 @@
 - **בדיקה כאורח:** הבעלים פותחים את האתר בטלפון ושואלים את הצ'אט שאלה באנגלית ("Is breakfast included?"), ואחר כך שולחים בקשה דרך הטופס. רואים אותה מופיעה ב-"Richieste di prenotazione".
 - **מדליקים את המשימות האוטומטיות** (בכל סוכן, בלשונית "Attività automatiche"): "Promemoria per gli arrivi di domani", "Richieste di recensione" ו-"Richieste senza risposta". ההודעות לא נשלחות לבד: הן מחכות לאישור ב-"Posta in uscita".
 - **ציפיות:**
-  > "Ogni mattina apri AIUTO.it, guardi le richieste nuove e approvi i messaggi pronti: cinque minuti. Ci sentiamo tra una settimana."
+  > "Ogni mattina apri AIGENTI.it, guardi le richieste nuove e approvi i messaggi pronti: cinque minuti. Ci sentiamo tra una settimana."
 
 ---
 
@@ -144,13 +144,13 @@
 
 ## One-pager per i proprietari (italiano)
 
-**AIUTO.it – l'assistente per B&B e agriturismi**
+**AIGENTI.it – l'assistente per B&B e agriturismi**
 *Più prenotazioni dirette. Meno no-show. Più recensioni.*
 
 **Quanto ti costa oggi una prenotazione?**
 Su una prenotazione da 300 €, Booking.com o Airbnb trattengono 45–60 € di commissione. Ogni ospite che prenota direttamente da te è una commissione risparmiata.
 
-**Cosa fa AIUTO.it per te**
+**Cosa fa AIGENTI.it per te**
 - **Risponde subito, anche di notte**, in italiano, inglese, tedesco e francese, con le informazioni della tua struttura: camere, prezzi indicativi, check-in, parcheggio, zona.
 - **Raccoglie le richieste** dal tuo sito, da Google e da WhatsApp in un unico posto, con date, ospiti e contatti.
 - **Prepara i messaggi giusti al momento giusto**: conferma, promemoria il giorno prima dell'arrivo (meno no-show), grazie e richiesta di recensione dopo la partenza.
@@ -160,7 +160,7 @@ Su una prenotazione da 300 €, Booking.com o Airbnb trattengono 45–60 € di 
 
 | | |
 |---|---|
-| Prenotazioni dirette arrivate da AIUTO.it | __ |
+| Prenotazioni dirette arrivate da AIGENTI.it | __ |
 | × valore medio della prenotazione | __ € |
 | × commissione del portale | __ % |
 | **= commissione risparmiata** | **__ €** |

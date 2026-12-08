@@ -54,7 +54,7 @@ Each session updates its own line when it starts or finishes a piece of work.
 - `workspaces.locale` (`he` | `it`, default `he`) + idempotent `migrate()` / `addColumnIfMissing()` in `server/db.ts`.
 - Register and `PATCH /workspace` accept optional `locale` (z.enum); `/me` and the admin list return it.
 - One place per market: `shared/locale.ts` (language, dir, Intl tag, currency, phone prefix, market hosts,
-  `answerLanguageRule()`), `shared/brand.ts` `brandFor(locale)` (Italy = AIUTO.it), dictionaries in
+  `answerLanguageRule()`), `shared/brand.ts` `brandFor(locale)` (Italy = AIGENTI.it), dictionaries in
   `shared/i18n/{he,it}.ts` (TypeScript forces every locale to have every key).
 - The 4 prompts (agents, brain, app builder, team builder) use the workspace locale as the default answer
   language and the market brand name.
@@ -62,7 +62,7 @@ Each session updates its own line when it starts or finishes a piece of work.
   see follow the workspace language (`server/locale.ts` `wsText()`).
 
 ### Italy: single-market deployments (user decision, 6 Dec)
-AIUTO.it runs as its own deployment from this same codebase: `MARKET=it` env (server/env.ts). Additive: register and
+AIGENTI.it runs as its own deployment from this same codebase: `MARKET=it` env (server/env.ts). Additive: register and
 PATCH /workspace force the market locale, `/me` returns `market`, index.html is served with lang/dir/title/data-market
 of the market (shared/marketHtml.ts, used by server/vite.ts in dev and prod), the client hides language pickers.
 Empty MARKET = today's behaviour. This makes the remaining Hebrew server strings visible to Italian owners.

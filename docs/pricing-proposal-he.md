@@ -1,4 +1,4 @@
-# הצעת תמחור: BEESNESS.ai ו-AIUTO.it
+# הצעת תמחור: BEESNESS.ai ו-AIGENTI.it
 
 **אושר על ידי הבעלים:** המחירים כפי שמופיעים כאן, ו-Sonnet לתשובות ללקוחות (`CUSTOMER_MODEL`).
 

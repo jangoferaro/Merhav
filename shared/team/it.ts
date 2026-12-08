@@ -42,7 +42,7 @@ const WEEK = 7 * 24 * 60;
 const DAY = 24 * 60;
 
 /**
- * The full Italian team (AIUTO.it): a director, four department heads and their specialists, 30 in all.
+ * The full Italian team (AIGENTI.it): a director, four department heads and their specialists, 30 in all.
  * Same chart as the Hebrew team, written in natural Italian with "tu" towards the owner.
  * Every member works from the business profile and the business brain, prepares drafts for the owner,
  * and never invents facts. Each member has a first name and a short role label (PEOPLE above).

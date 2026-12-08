@@ -35,7 +35,7 @@ describe("Italian style guide", () => {
     expect(hits(ui)).toEqual([]);
   });
 
-  it("the AIUTO landing page uses none of them", () => {
+  it("the AIGENTI landing page uses none of them", () => {
     const page = fs.readFileSync(path.resolve(__dirname, "../client/src/pages/LandingIt.tsx"), "utf8");
     expect(hits(page)).toEqual([]);
   });

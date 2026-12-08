@@ -3,7 +3,7 @@ import { asLocale, type Locale } from "./locale";
 /**
  * Brand settings: change these to rename the whole platform.
  * They are used by the UI, the public pages, the widget and the AI prompts.
- * Each market is its own product: BEESNESS.ai in Israel, AIUTO.it in Italy.
+ * Each market is its own product: BEESNESS.ai in Israel, AIGENTI.it in Italy.
  */
 export type Brand = {
   /** Stable id, set as <html data-brand> so the stylesheet can apply the brand's look. */
@@ -31,12 +31,12 @@ const BRANDS: Record<Locale, Brand> = {
   },
   it: {
     key: "aiuto",
-    name: "AIUTO.it",
-    nameEn: "AIUTO.it",
-    tagline: "Più clienti. Più vendite.",
+    name: "AIGENTI.it",
+    nameEn: "AIGENTI.it",
+    tagline: "Più contatti. Più vendite.", // from the AIGENTI brand pack
     // Mandarino, a shade deeper than the guide's #FF6235 so white text on it passes WCAG AA.
     primary: "#C93F12",
-    domain: "aiuto.it",
+    domain: "aigenti.it",
     supportEmail: "",
   },
 };

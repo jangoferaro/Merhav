@@ -17,7 +17,7 @@ describe("voice answers", () => {
     expect(speakable("**שלום** 😊\n- תור ב-10:00\n[לקביעה](https://x.co/b)")).toBe("שלום \nתור בעשר בבוקר\nלקביעה");
   });
   it("says emails and web addresses the way people do", () => {
-    expect(speakable("Scrivici a info@studiorossi.it o visita aiuto.it", "it")).toBe("Scrivici a info chiocciola studiorossi punto it o visita aiuto punto it");
+    expect(speakable("Scrivici a info@studiorossi.it o visita aigenti.it", "it")).toBe("Scrivici a info chiocciola studiorossi punto it o visita aigenti punto it");
     expect(speakable("כתבו ל-dana@salon.co.il או היכנסו ל-https://www.salon.co.il/book", "he")).toBe("כתבו ל-dana שטרודל salon נקודה co נקודה il או היכנסו ל-salon נקודה co נקודה il");
   });
 

@@ -1,12 +1,12 @@
 {
-  "name": "AIUTO.it",
-  "short_name": "AIUTO",
+  "name": "AIGENTI.it",
+  "short_name": "AIGENTI",
   "icons": [
     { "src": "/brand/aiuto/favicon-192x192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/brand/aiuto/favicon-512x512.png", "sizes": "512x512", "type": "image/png" }
   ],
-  "theme_color": "#fefaf3",
-  "background_color": "#fefaf3",
+  "theme_color": "#213E32",
+  "background_color": "#FDECD6",
   "display": "standalone",
   "start_url": "/"
 }

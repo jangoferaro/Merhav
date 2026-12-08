@@ -1,12 +1,12 @@
-# חיבורים לאתר האיטלקי (AIUTO.it): דומיין, מייל, WhatsApp, טלפון ו-Google
+# חיבורים לאתר האיטלקי (AIGENTI.it): דומיין, מייל, WhatsApp, טלפון ו-Google
 
-זו הגרסה האיטלקית של `launch-connect-he.md`, אותם שלבים לאתר `aiuto.it` בלבד, עם מה שונה באיטליה.
+זו הגרסה האיטלקית של `launch-connect-he.md`, אותם שלבים לאתר `aigenti.it` בלבד, עם מה שונה באיטליה.
 
 | | |
 |---|---|
-| פרויקט ב-Railway | `aiuto-it` (אזור EU, europe-west4) |
+| פרויקט ב-Railway | `aiuto-it` (אזור EU, europe-west4; השם הפנימי נשאר מהמותג הקודם) |
 | שירות | `web` |
-| דומיין | `aiuto.it` |
+| דומיין | `aigenti.it` |
 
 מפתחות לא מדביקים בצ'אט, רק ב-Railway ← השירות `web` ← Variables. אחרי כל שינוי לוחצים Deploy.
 
@@ -19,26 +19,26 @@
   1. לרשום על שם אזרח אירופי, למשל דרכון אירופי, אם יש לך.
   2. לרשום על שם חברה אירופית או איטלקית, אם תיפתח.
   3. להשתמש בשירות "נאמן" (trustee) של הרשם, למשל GoDaddy. הנאמן רשום כבעלים, ולכן ההחזקה בדומיין פחות בטוחה. לבדוק עם עורך הדין.
-- **לבדוק קודם שהדומיין פנוי.** "aiuto" היא מילה נפוצה, ייתכן שהדומיין תפוס. לא הצלחתי לבדוק את זה מכאן.
+- **הדומיין:** aiuto.it לא היה פנוי, ולכן המותג שונה ל-AIGENTI.it. הזמנת `aigenti.it` נמצאת בטיפול אצל Register.Domains, על שם בעל העסק כאדם פרטי עם אזרחות רומנית.
 - הפרטים של בעל הדומיין חייבים להיות מלאים ונכונים (דרישת NIS2): קוד פיסקלי או מספר מע"מ. אם הפרטים לא מלאים, הרשם מסמן את הדומיין.
 
 ## 1. דומיין (כ-10 דקות, ועד שעה להתעדכנות)
 
-1. **Railway:** `aiuto-it` ← `web` ← Settings ← Networking ← Custom Domain. מוסיפים את `aiuto.it` ואת `www.aiuto.it`.
+1. **Railway:** `aiuto-it` ← `web` ← Settings ← Networking ← Custom Domain. מוסיפים את `aigenti.it` ואת `www.aigenti.it`.
 2. מעתיקים לרשם הדומיין את רשומות ה-DNS ש-Railway מציג (CNAME, או ALIAS לדומיין הראשי).
-3. ב-Variables מעדכנים את `PUBLIC_URL` ל-`https://aiuto.it`, בלי לוכסן בסוף.
+3. ב-Variables מעדכנים את `PUBLIC_URL` ל-`https://aigenti.it`, בלי לוכסן בסוף.
 4. **בדיקה:**
-   - `https://aiuto.it/api/healthz` מחזיר `"ok":true`.
-   - הדף נפתח באיטלקית, בלי בורר שפה, והכותרת היא AIUTO.it.
+   - `https://aigenti.it/api/healthz` מחזיר `"ok":true`.
+   - הדף נפתח באיטלקית, בלי בורר שפה, והכותרת היא AIGENTI.it.
 
 ## 2. מייל: Resend (כ-15 דקות)
 
-1. ב-resend.com ← Domains ← Add Domain, מוסיפים את `mail.aiuto.it`. כדאי לבחור אזור אירופי (EU region), אם Resend מציע.
+1. ב-resend.com ← Domains ← Add Domain, מוסיפים את `mail.aigenti.it`. כדאי לבחור אזור אירופי (EU region), אם Resend מציע.
 2. אצל רשם הדומיין מוסיפים את רשומות SPF ו-DKIM ש-Resend מציג, ורצוי גם DMARC. מחכים ל-Verified.
 3. API Keys ← Create, עם הרשאת Sending בלבד.
 4. ב-Variables:
    - `RESEND_API_KEY`
-   - `MAIL_FROM` = `AIUTO.it <ciao@mail.aiuto.it>`
+   - `MAIL_FROM` = `AIGENTI.it <ciao@mail.aigenti.it>`
 5. **בדיקה:** "Password dimenticata?" במסך הכניסה, ולוודא שהמייל הגיע באיטלקית.
 
 ## 3. WhatsApp: Twilio
@@ -50,7 +50,7 @@
    - `TWILIO_ACCOUNT_SID`
    - `TWILIO_AUTH_TOKEN`: חובה. בלעדיו השרת דוחה כל הודעה שמגיעה מ-WhatsApp ומהטלפון, כי הוא לא יכול לוודא שהיא באמת מ-Twilio.
    - `TWILIO_WHATSAPP_FROM`: מספר בפורמט `+39...`, או המספר שאושר.
-3. בהגדרות המספר, תחת "When a message comes in": `https://aiuto.it/hooks/whatsapp/<הטוקן הציבורי של הסוכן>`.
+3. בהגדרות המספר, תחת "When a message comes in": `https://aigenti.it/hooks/whatsapp/<הטוקן הציבורי של הסוכן>`.
 4. **תבנית להודעות מחוץ ל-24 השעות:** WhatsApp מרשה לשלוח טקסט חופשי רק עד 24 שעות מההודעה האחרונה של הלקוח. אחרי זה אפשר לשלוח רק תבנית מאושרת. מגישים ב-Twilio ← Content Template Builder תבנית בקטגוריה Utility, בשפה איטלקית:
    - "Ciao, hai un nuovo messaggio da {{1}}. Rispondi qui per riceverlo."
    - אחרי שהיא מאושרת, ב-Variables: `TWILIO_TEMPLATE_SID` (מתחיל ב-HX).
@@ -63,7 +63,7 @@
    - מסמך מזהה.
    - כתובת באיטליה, ולמספר מקומי כתובת באותו אזור חיוג.
    - בלי כתובת איטלקית מתאימה לא יהיה מספר ‎+39. זה קשור לנושא החברה האירופית שבשלב 0.
-2. תחת "A call comes in", בוחרים Webhook (POST) לכתובת `https://aiuto.it/hooks/voice/<הטוקן הציבורי של סוכן הקבלה>`.
+2. תחת "A call comes in", בוחרים Webhook (POST) לכתובת `https://aigenti.it/hooks/voice/<הטוקן הציבורי של סוכן הקבלה>`.
 3. הקול של איטליה: Rossana מהספרייה של ElevenLabs ("Warm Italian Conversational"), במודל eleven_v3, עם יותר חיות. כבר מוגדר ב-Railway:
    - `VOICE_ENGINE=elevenlabs`
    - `ELEVENLABS_VOICE_ID=MuTiG4dbrEGYEy3XP4iP`
@@ -84,23 +84,23 @@
 
 ## 4. התראה כשהאתר נופל
 
-ב-UptimeRobot מוסיפים מוניטור HTTP כל 5 דקות לכתובת `https://aiuto.it/api/healthz`.
+ב-UptimeRobot מוסיפים מוניטור HTTP כל 5 דקות לכתובת `https://aigenti.it/api/healthz`.
 
 ## 4א. Google: יומן ו-Gmail
 
 פרויקט ה-Google Cloud ומזהה ה-OAuth משותפים לשני האתרים. ההגדרה המלאה נמצאת ב-`launch-connect-he.md`, סעיף 4א. לאתר האיטלקי:
 
-1. ב-OAuth consent screen, תחת Authorized domains: `aiuto.it`.
+1. ב-OAuth consent screen, תחת Authorized domains: `aigenti.it`.
 2. תחת Authorized redirect URIs מוסיפים שתי כתובות:
-   - `https://aiuto.it/api/google/callback`, לחיבור יומן ו-Gmail.
-   - `https://aiuto.it/api/auth/google/callback`, לכפתור "Continua con Google" בכניסה ובהרשמה.
+   - `https://aigenti.it/api/google/callback`, לחיבור יומן ו-Gmail.
+   - `https://aigenti.it/api/auth/google/callback`, לכפתור "Continua con Google" בכניסה ובהרשמה.
    - עד שהדומיין מחובר, מוסיפים את אותן שתי כתובות גם עם כתובת ה-Railway.
    - הכניסה עם Google מבקשת רק שם, מייל וזהות (openid email profile), ולכן לא צריך אימות מיוחד של Google. הכפתור מופיע רק כש-`GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET` מוגדרים.
    - **בדיקה:** ב-`/register` לוחצים "Continua con Google". נוצר עסק בשם "L'attività di …" עם תקופת הניסיון, והמשתמש מגיע לעמוד העסק.
 3. ב-Railway, בפרויקט `aiuto-it`:
    - `GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET`, אותם ערכים כמו בישראל.
    - `GOOGLE_TOKEN_KEY`: מחרוזת אקראית ארוכה, **שונה** מזו של ישראל.
-4. מסך ההסכמה של Google מוצג למשתמשים בשפת הדפדפן שלהם. את שם המוצר ואת קישור מדיניות הפרטיות מגדירים פעם אחת. לאיטליה כדאי לקשר ל-`https://aiuto.it/privacy-policy`.
+4. מסך ההסכמה של Google מוצג למשתמשים בשפת הדפדפן שלהם. את שם המוצר ואת קישור מדיניות הפרטיות מגדירים פעם אחת. לאיטליה כדאי לקשר ל-`https://aigenti.it/privacy-policy`.
 5. Gmail:
    - כמו בישראל, להשיק קודם עם היומן, ולהגיש את Gmail לאימות של Google במקביל.
    - לפני שמפעילים, להוסיף את Google כספק (sub-processor) בעמוד הפרטיות. זה רלוונטי רק אם בעל העסק מחבר את החשבון שלו.
@@ -112,5 +112,5 @@
    - `STRIPE_SECRET_KEY`
    - `STRIPE_WEBHOOK_SECRET`
    - `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_BUSINESS`
-3. מגדירים Webhook לכתובת `https://aiuto.it/hooks/stripe`.
+3. מגדירים Webhook לכתובת `https://aigenti.it/hooks/stripe`.
 4. חשבוניות לעסקים באיטליה עוברות דרך מערכת החשבוניות האלקטרוניות SdI (Sistema di Interscambio). לבדוק עם רואה חשבון איטלקי אם Stripe Invoicing מספיק, או שצריך ספק חשבוניות אלקטרוניות.

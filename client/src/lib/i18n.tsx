@@ -8,7 +8,7 @@ const STORAGE_KEY = "locale";
 
 /**
  * Locale for visitors who are not logged in: ?lang= wins, then the market domain
- * (aiuto.it is Italian), then the visitor's last choice, then the browser language.
+ * (aigenti.it is Italian), then the visitor's last choice, then the browser language.
  */
 export function guessLocale(): Locale {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
