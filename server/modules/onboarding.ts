@@ -15,7 +15,7 @@ import { setOwnerPhones } from "./ownerline";
  * become the business profile, the agent team and the template that fits the business, with no choices to make.
  */
 
-const lang = (ws: string) => (workspaceLocale(ws) === "it" ? "Italian" : "Hebrew (plural address, never gendered singular)");
+const lang = (ws: string) => (workspaceLocale(ws) === "it" ? "Italian (address the owner as tu, never voi or Lei; say \"assistenti\", not \"agenti\")" : "Hebrew (plural address, never gendered singular)");
 
 const Check = z.object({
   clear: z.boolean().describe("true when the answer is enough to act on"),
