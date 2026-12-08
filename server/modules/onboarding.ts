@@ -24,6 +24,35 @@ const Check = z.object({
   followup: z.string().describe("when not clear: one short, simple follow-up question, else empty"),
 });
 
+/**
+ * How to call the owner. Google gives the name as written there, often in Latin letters ("Tal Itzhaik");
+ * a Hebrew owner should be greeted "טל". The first name, written the way the market writes it, is a guess
+ * the owner confirms or corrects on the first screen.
+ */
+export async function guessFirstName(ws: string, fullName: string) {
+  const first = fullName.trim().split(/\s+/)[0] ?? "";
+  if (workspaceLocale(ws) !== "he" || !/[A-Za-z]/.test(first)) return first;
+  try {
+    const r = await generateStructured({
+      workspaceId: ws,
+      feature: "onboarding",
+      schema: z.object({ name: z.string() }),
+      system: "Write this Israeli first name in Hebrew letters, the way its owner would write it. Only the name.",
+      prompt: first,
+    });
+    return r.name.trim().slice(0, 40) || first;
+  } catch {
+    return first;
+  }
+}
+
+/** The name the owner chose: every screen and every message from the team calls them by it. */
+export function saveOwnerName(userId: string, name: string) {
+  const clean = name.trim().replace(/\s+/g, " ").slice(0, 60);
+  if (clean) db().prepare("UPDATE users SET name = ? WHERE id = ?").run(clean, userId);
+  return clean;
+}
+
 /** Is this answer enough? If not, one simple follow-up question. */
 export async function checkAnswer(ws: string, question: string, answer: string, before: { q: string; a: string }[]) {
   if (answer.trim().length < 2) return { clear: false, followup: "" };

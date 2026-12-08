@@ -7,7 +7,7 @@ import { buildSystemPrompt, getAgent, specialistsOf } from "../modules/agents";
 import { h, ws } from "./util";
 import { tr } from "../locale";
 import { db } from "../db";
-import { checkAnswer, finishOnboarding, skipOnboarding } from "../modules/onboarding";
+import { checkAnswer, finishOnboarding, guessFirstName, saveOwnerName, skipOnboarding } from "../modules/onboarding";
 
 export const profile = Router();
 profile.use(["/profile", "/agents/:id/prompt", "/onboarding"], requireAuth);
@@ -16,6 +16,18 @@ profile.use(["/profile", "/agents/:id/prompt", "/onboarding"], requireAuth);
 const ownerOnly = (req: import("express").Request) =>
   !req.auth?.user || (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(req.auth.user.id, ws(req)) as { role: string } | undefined)?.role === "owner";
 const QA = z.object({ q: z.string().max(300), a: z.string().max(2000) });
+profile.get(
+  "/onboarding/name",
+  h(async (req, res) => res.json({ guess: await guessFirstName(ws(req), req.auth?.user?.name ?? "") }))
+);
+profile.post(
+  "/onboarding/name",
+  h((req, res) => {
+    if (!req.auth?.user) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { name } = z.object({ name: z.string().min(1).max(60) }).parse(req.body);
+    res.json({ name: saveOwnerName(req.auth.user.id, name) });
+  })
+);
 profile.post(
   "/onboarding/check",
   h(async (req, res) => {

@@ -27,7 +27,7 @@ export default function Welcome() {
   const { t, brand } = useI18n();
   const { me } = useAuth();
   const [, go] = useLocation();
-  const [step, setStep] = useState(-1); // -1: hello; 0..n-1: questions; n: building / done
+  const [step, setStep] = useState(-2); // -2: your name; -1: hello; 0..n-1: questions; n: building / done
   const [answers, setAnswers] = useState<{ q: string; a: string }[]>([]);
   const [text, setText] = useState("");
   const [followup, setFollowup] = useState("");
@@ -36,7 +36,20 @@ export default function Welcome() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const input = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
-  const first = (me?.user?.name ?? "").split(" ")[0];
+  // Asked first: Google often gives "Tal", and a Hebrew owner wants to read "טל".
+  const [first, setFirst] = useState("");
+  const [nameReady, setNameReady] = useState(false);
+  useEffect(() => {
+    api<{ guess: string }>("/api/onboarding/name")
+      .then((r) => setFirst(r.guess))
+      .catch(() => setFirst((me?.user?.name ?? "").split(" ")[0]))
+      .finally(() => setNameReady(true));
+  }, []);
+  const saveName = async () => {
+    if (!first.trim()) return;
+    await api("/api/onboarding/name", { body: { name: first.trim() } }).catch(() => {});
+    setStep(-1);
+  };
   const isNoa = brand.key !== "aiuto";
   const noa = isNoa ? "/brand/beesness/bees/07.svg" : "/brand/aiuto/favicon.svg";
 
@@ -113,6 +126,25 @@ export default function Welcome() {
       <div className="rounded-2xl rounded-ss-sm bg-white px-5 py-4 text-lg leading-relaxed shadow-sm">{children}</div>
     </div>
   );
+
+  if (step === -2)
+    return shell(
+      <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
+        <Bubble>
+          <p className="text-xl font-bold">{t(isNoa ? "welcome.nameQ" : "welcome.nameQTeam")}</p>
+          <p className="mt-1 text-base text-slate-500">{t("welcome.nameHint")}</p>
+        </Bubble>
+        {nameReady ? (
+          <input ref={input} value={first} onChange={(e) => setFirst(e.target.value)} autoFocus
+            className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-3xl font-bold outline-none focus:border-[#213E32]" />
+        ) : (
+          <Loader2 className="mx-auto size-8 animate-spin text-[#213E32]" />
+        )}
+        <button type="submit" disabled={!nameReady || !first.trim()} className="w-full rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white shadow-lg disabled:opacity-40">
+          {t("welcome.nameOk")}
+        </button>
+      </form>
+    );
 
   if (step === -1)
     return shell(
