@@ -6,9 +6,40 @@ import { compileAgentBriefs, fillPlaceholders, getProfile, listPlaceholders, sav
 import { buildSystemPrompt, getAgent, specialistsOf } from "../modules/agents";
 import { h, ws } from "./util";
 import { tr } from "../locale";
+import { db } from "../db";
+import { checkAnswer, finishOnboarding, skipOnboarding } from "../modules/onboarding";
 
 export const profile = Router();
-profile.use(["/profile", "/agents/:id/prompt"], requireAuth);
+profile.use(["/profile", "/agents/:id/prompt", "/onboarding"], requireAuth);
+
+/** The first questions: is an answer enough (else one follow-up), and building the business from them. */
+const ownerOnly = (req: import("express").Request) =>
+  !req.auth?.user || (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(req.auth.user.id, ws(req)) as { role: string } | undefined)?.role === "owner";
+const QA = z.object({ q: z.string().max(300), a: z.string().max(2000) });
+profile.post(
+  "/onboarding/check",
+  h(async (req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const b = z.object({ question: z.string().max(300), answer: z.string().max(2000), before: z.array(QA).max(12).default([]) }).parse(req.body);
+    res.json(await checkAnswer(ws(req), b.question, b.answer, b.before));
+  })
+);
+profile.post(
+  "/onboarding/finish",
+  h(async (req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default("") }).parse(req.body);
+    res.json(await finishOnboarding(ws(req), b.answers, b.phone));
+  })
+);
+profile.post(
+  "/onboarding/skip",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    skipOnboarding(ws(req));
+    res.json({ ok: true });
+  })
+);
 
 profile.get("/profile", h((req, res) => res.json({ ...getProfile(ws(req)), placeholders: listPlaceholders(ws(req)) })));
 

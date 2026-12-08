@@ -77,6 +77,6 @@ googleLogin.get(
     const { userId, workspaceId } = createUserWithWorkspace(email, name, crypto.randomBytes(24).toString("base64url"), business, locale);
     db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
     startSession(res, userId, workspaceId);
-    res.redirect("/business?welcome=1");
+    res.redirect("/welcome");
   })
 );

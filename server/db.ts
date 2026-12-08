@@ -371,6 +371,8 @@ function migrate(d: DB) {
     PRIMARY KEY (workspace_id, day)
   );`);
   addColumnIfMissing(d, "workspaces", "site_enabled", "INTEGER NOT NULL DEFAULT 0");
+  // When the owner went through the first questions (or skipped them); null sends a new owner to /welcome.
+  addColumnIfMissing(d, "workspaces", "onboarded_at", "INTEGER");
   addColumnIfMissing(d, "workspaces", "custom_domain", "TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_site_slug ON workspaces(site_slug) WHERE site_slug IS NOT NULL");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_custom_domain ON workspaces(custom_domain) WHERE custom_domain IS NOT NULL");

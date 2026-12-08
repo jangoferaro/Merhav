@@ -1,4 +1,5 @@
-import { Route, Switch, Redirect } from "wouter";
+import { Route, Switch, Redirect, useLocation } from "wouter";
+import { useEffect } from "react";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { I18nProvider, useI18n } from "./lib/i18n";
 import { Shell } from "./components/Shell";
@@ -7,6 +8,7 @@ import Landing from "./pages/Landing";
 import PrivacyPage from "./pages/PrivacyPage";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
+import Welcome from "./pages/Welcome";
 import Brain from "./pages/Brain";
 import Apps from "./pages/Apps";
 import AppView from "./pages/AppView";
@@ -45,7 +47,26 @@ function Private({ children }: { children: React.ReactNode }) {
   const { me } = useAuth();
   if (!me) return <Spinner />;
   if (!me.user) return <Redirect to="/login" />;
-  return <Shell>{children}</Shell>;
+  return <Shell><HashScroll />{children}</Shell>;
+}
+
+/** Links like /settings#whatsapp: the page loads its data first, so wait for the section, then scroll to it. */
+function HashScroll() {
+  const [loc] = useLocation();
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      const el = document.getElementById(id);
+      if (el || ++tries > 30) {
+        clearInterval(timer);
+        el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 100);
+    return () => clearInterval(timer);
+  }, [loc]);
+  return null;
 }
 
 function Routes() {
@@ -69,11 +90,12 @@ function Routes() {
       <Route path="/forgot"><ForgotPage /></Route>
       <Route path="/reset/:token">{(p) => <ResetPage token={p.token} />}</Route>
       <Route path="/invite/:token">{(p) => <InvitePage token={p.token} />}</Route>
-      <Route path="/register">{me?.user ? <Redirect to="/dashboard" /> : <AuthPage mode="register" />}</Route>
+      <Route path="/register">{me?.user ? <Redirect to="/welcome" /> : <AuthPage mode="register" />}</Route>
       <Route path="/">{me === null ? <Spinner /> : me.site ? <SitePage slug={me.site} /> : me.user ? <Redirect to="/dashboard" /> : <Landing />}</Route>
       <Route path="/p/:slug/blog/:post">{(p) => <BlogPostPage slug={p.slug} post={p.post} />}</Route>
       <Route path="/blog/:post">{(p) => (me?.site ? <BlogPostPage slug={me.site} post={p.post} /> : <Redirect to="/" />)}</Route>
       <Route path="/p/:slug">{(p) => <SitePage slug={p.slug} />}</Route>
+      <Route path="/welcome">{me === null ? <Spinner /> : me.user ? <Welcome /> : <Redirect to="/login" />}</Route>
       <Route path="/dashboard"><Private><Dashboard /></Private></Route>
       <Route path="/brain"><Private><Brain /></Private></Route>
       <Route path="/apps"><Private><Apps /></Private></Route>

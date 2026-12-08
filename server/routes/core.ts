@@ -3,6 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Request } from "express";
 import { PRIVACY_FIELDS } from "../privacy";
+import { completeness, parseProfile } from "../../shared/profile";
 import { db, now } from "../db";
 import { ENV } from "../env";
 import {
@@ -116,6 +117,24 @@ core.patch(
   })
 );
 
+/** The first steps a new business takes, each done or not, for the dashboard's checklist. */
+function onboarding(w: string) {
+  const row = db().prepare("SELECT business_description, profile, owner_whatsapp, site_enabled, onboarded_at FROM workspaces WHERE id = ?").get(w) as
+    | { business_description: string; profile: string; owner_whatsapp: string; site_enabled: number; onboarded_at: number | null }
+    | undefined;
+  if (!row) return null;
+  const has = (sql: string) => !!db().prepare(sql).get(w);
+  return {
+    welcomed: row.onboarded_at !== null,
+    profile: completeness(parseProfile(row.profile), row.business_description).percent >= 50,
+    whatsapp: row.owner_whatsapp !== "",
+    team: has("SELECT 1 FROM agents WHERE workspace_id = ? LIMIT 1"),
+    site: row.site_enabled === 1,
+    google: has("SELECT 1 FROM google_accounts WHERE workspace_id = ? LIMIT 1"),
+    customers: has("SELECT 1 FROM conversations WHERE workspace_id = ? AND channel != 'owner_whatsapp' LIMIT 1"),
+  };
+}
+
 core.get(
   "/overview",
   requireAuth,
@@ -137,6 +156,7 @@ core.get(
         needsHuman: count("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
       },
       usage,
+      onboarding: onboarding(w),
       activity: db().prepare("SELECT id, kind, summary, created_at FROM activity WHERE workspace_id = ? ORDER BY id DESC LIMIT 15").all(w),
     });
   })

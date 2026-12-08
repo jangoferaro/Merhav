@@ -87,11 +87,13 @@ export default function Business() {
 
       {data.placeholders.length > 0 && <Placeholders items={data.placeholders} onDone={apply} />}
 
-      <SiteCard />
-      <SiteEditor />
+      <div id="site" className="scroll-mt-20 space-y-5">
+        <SiteCard />
+        <SiteEditor />
+      </div>
 
-      <Card className="space-y-3 p-5">
-        <h2 className="font-semibold">{t("profile.section.about")}</h2>
+      <Card className="scroll-mt-20 space-y-3 p-5">
+        <h2 id="profile" className="scroll-mt-20 font-semibold">{t("profile.section.about")}</h2>
         <Textarea rows={4} value={about} onChange={(e) => setAbout(e.target.value)} placeholder={t("profile.aboutHint")} />
       </Card>
 

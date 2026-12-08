@@ -1,0 +1,208 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
+import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import type { MessageKey } from "@shared/i18n";
+import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
+import { useI18n } from "../lib/i18n";
+import { Logo } from "../components/Logo";
+import { cn } from "../components/ui";
+
+/**
+ * The first minutes of a new owner: Noa says hello and tells what is about to change, then asks a few plain
+ * questions, one per screen. Each answer is read; a vague one gets one simple follow-up. At the end the system
+ * builds the profile, the team and the right template by itself: the owner never picks from a list.
+ */
+const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean }[] = [
+  { q: "welcome.q.what", hint: "welcome.hint.what" },
+  { q: "welcome.q.who", hint: "welcome.hint.who" },
+  { q: "welcome.q.where", hint: "welcome.hint.where", optional: true },
+  { q: "welcome.q.price", hint: "welcome.hint.price", optional: true },
+  { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
+];
+
+type Result = { name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean };
+
+export default function Welcome() {
+  const { t, brand } = useI18n();
+  const { me } = useAuth();
+  const [, go] = useLocation();
+  const [step, setStep] = useState(-1); // -1: hello; 0..n-1: questions; n: building / done
+  const [answers, setAnswers] = useState<{ q: string; a: string }[]>([]);
+  const [text, setText] = useState("");
+  const [followup, setFollowup] = useState("");
+  const [asked, setAsked] = useState(""); // the first answer when a follow-up is open
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const input = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
+  const first = (me?.user?.name ?? "").split(" ")[0];
+  const isNoa = brand.key !== "aiuto";
+  const noa = isNoa ? "/brand/beesness/bees/07.svg" : "/brand/aiuto/favicon.svg";
+
+  useEffect(() => input.current?.focus(), [step, followup]);
+
+  const finish = async (all: { q: string; a: string }[], phone: string) => {
+    setStep(QUESTIONS.length);
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await api<Result>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone } }));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const next = async (skip = false) => {
+    const cur = QUESTIONS[step];
+    const q = t(cur.q);
+    const a = skip ? "" : text.trim();
+    if (!skip && !a) return;
+    setError(null);
+    // The phone is not a text to analyze: it goes straight to the owner's WhatsApp line.
+    if (cur.phone) return finish(answers, a);
+    let full = a;
+    if (!skip && !followup) {
+      setBusy(true);
+      try {
+        const r = await api<{ clear: boolean; followup: string }>("/api/onboarding/check", { body: { question: q, answer: a, before: answers } });
+        if (!r.clear && r.followup) {
+          setAsked(a);
+          setFollowup(r.followup);
+          setText("");
+          return;
+        }
+      } catch {
+        /* the check is a help, never a wall */
+      } finally {
+        setBusy(false);
+      }
+    } else if (followup) {
+      full = [asked, a].filter(Boolean).join(". ");
+    }
+    const all = [...answers, { q, a: full }];
+    setAnswers(all);
+    setFollowup("");
+    setAsked("");
+    setText("");
+    setStep(step + 1);
+  };
+
+  const skipAll = async () => {
+    await api("/api/onboarding/skip", { body: {} }).catch(() => {});
+    go("/dashboard");
+  };
+
+  const shell = (children: React.ReactNode) => (
+    <main className="flex min-h-dvh flex-col bg-[#F7F3EA] text-slate-900">
+      <header className="flex items-center justify-between px-5 py-4">
+        <Logo className="text-2xl" />
+        {step < QUESTIONS.length && (
+          <button type="button" onClick={skipAll} className="text-sm text-slate-500 underline-offset-4 hover:underline">{t("welcome.later")}</button>
+        )}
+      </header>
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 pb-10">{children}</div>
+    </main>
+  );
+
+  const Bubble = ({ children }: { children: React.ReactNode }) => (
+    <div className="flex items-start gap-3">
+      <img src={noa} alt="" aria-hidden className="size-14 shrink-0 rounded-full bg-white p-1.5 shadow-sm" />
+      <div className="rounded-2xl rounded-ss-sm bg-white px-5 py-4 text-lg leading-relaxed shadow-sm">{children}</div>
+    </div>
+  );
+
+  if (step === -1)
+    return shell(
+      <div className="space-y-6">
+        <Bubble>
+          <p className="font-semibold">{t("welcome.hi", { name: first })}</p>
+          <p className="mt-2">{t(isNoa ? "welcome.iam" : "welcome.iamTeam")}</p>
+        </Bubble>
+        <div className="rounded-2xl bg-[#213E32] p-6 text-white">
+          <h1 className="text-2xl font-bold leading-snug md:text-3xl">{t("welcome.change")}</h1>
+          <ul className="mt-5 space-y-3 text-[17px] leading-relaxed text-white/90">
+            {(["welcome.will.1", "welcome.will.2", "welcome.will.3", "welcome.will.4"] as MessageKey[]).map((k) => (
+              <li key={k} className="flex gap-3"><Check className="mt-1 size-5 shrink-0 text-[#F2B84B]" /> {t(k)}</li>
+            ))}
+          </ul>
+        </div>
+        <p className="text-center text-slate-600">{t("welcome.howLong")}</p>
+        <button type="button" onClick={() => setStep(0)} className="w-full rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white shadow-lg transition hover:bg-[#2c5243]">
+          {t("welcome.start")}
+        </button>
+      </div>
+    );
+
+  if (step >= QUESTIONS.length)
+    return shell(
+      busy ? (
+        <div className="space-y-6 text-center">
+          <Loader2 className="mx-auto size-12 animate-spin text-[#213E32]" />
+          <p className="text-2xl font-bold">{t("welcome.building")}</p>
+          <p className="text-slate-600">{t("welcome.buildingText")}</p>
+        </div>
+      ) : error ? (
+        <div className="space-y-5 text-center">
+          <p className="text-lg text-red-700">{error}</p>
+          <button type="button" onClick={() => finish(answers, "")} className="rounded-2xl bg-[#213E32] px-8 py-3 font-bold text-white">{t("welcome.retry")}</button>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <Bubble>
+            <p className="font-semibold">{t("welcome.ready", { name: result?.name ?? "" })}</p>
+            <ul className="mt-3 space-y-2 text-base">
+              {result?.services.length ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.services", { list: result.services.slice(0, 4).join(", ") })}</li> : null}
+              {result?.agents ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.team", { n: result.agents })}</li> : null}
+              {result?.template ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.template", { name: result.template })}</li> : null}
+              {result?.phone ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.phone")}</li> : null}
+            </ul>
+          </Bubble>
+          <div className="rounded-2xl border border-[#213E32]/15 bg-white p-5">
+            <p className="font-semibold">{t("welcome.nextTitle")}</p>
+            <p className="mt-1 text-slate-600">{t("welcome.nextText")}</p>
+          </div>
+          <button type="button" onClick={() => go("/dashboard")} className="w-full rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white shadow-lg">
+            {t("welcome.toDashboard")}
+          </button>
+        </div>
+      )
+    );
+
+  const cur = QUESTIONS[step];
+  return shell(
+    <form
+      className="space-y-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        next();
+      }}
+    >
+      <div className="flex gap-1.5" aria-label={t("welcome.progress", { n: step + 1, of: QUESTIONS.length })}>
+        {QUESTIONS.map((_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-[#213E32]" : "bg-[#213E32]/15")} />)}
+      </div>
+      <Bubble>
+        <p className="text-xl font-bold">{followup || t(cur.q)}</p>
+        {!followup && <p className="mt-1 text-base text-slate-500">{t(cur.hint)}</p>}
+      </Bubble>
+      {cur.phone ? (
+        <input ref={input} type="tel" dir="ltr" inputMode="tel" value={text} onChange={(e) => setText(e.target.value)} placeholder="050-1234567"
+          className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-2xl tracking-wide outline-none focus:border-[#213E32]" />
+      ) : (
+        <textarea ref={input} rows={3} value={text} onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); next(); } }}
+          className="w-full resize-none rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-lg outline-none focus:border-[#213E32]" />
+      )}
+      <div className="flex items-center gap-3">
+        <button type="submit" disabled={busy || !text.trim()} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white disabled:opacity-40">
+          {busy ? <Loader2 className="size-6 animate-spin" /> : <>{t("welcome.next")} <ArrowLeft className="size-5 ltr:rotate-180" /></>}
+        </button>
+        {cur.optional && (
+          <button type="button" onClick={() => next(true)} disabled={busy} className="rounded-2xl px-5 py-4 text-slate-500 hover:bg-white">{t("welcome.skip")}</button>
+        )}
+      </div>
+    </form>
+  );
+}

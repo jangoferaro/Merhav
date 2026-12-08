@@ -70,9 +70,9 @@ export default function Settings() {
         </div>
       </Card>
 
-      <OwnerLineCard />
+      <div id="whatsapp" className="scroll-mt-20"><OwnerLineCard /></div>
       <PhoneCard />
-      <GoogleCard />
+      <div id="google" className="scroll-mt-20"><GoogleCard /></div>
       <SocialCard />
       <MemoriesCard />
       <ApprovalsCard />
