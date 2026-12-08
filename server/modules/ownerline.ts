@@ -41,7 +41,7 @@ export async function notifyOwner(workspaceId: string, text: string) {
   let sent = false;
   for (const p of phones) {
     try {
-      await sendWhatsApp(p, text.slice(0, 1500), whatsappSender(workspaceId), undefined, wsText(workspaceId, "wa.fromTeam"));
+      await sendWhatsApp(p, text.slice(0, 1500), whatsappSender(workspaceId), undefined, wsText(workspaceId, "wa.fromTeam"), true);
       sent = true;
     } catch (e) {
       console.error("owner WhatsApp failed:", (e as Error).message);

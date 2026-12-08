@@ -38,5 +38,7 @@ export const ENV = {
   twilioWhatsappFrom: process.env.TWILIO_WHATSAPP_FROM || "",
   /** The approved WhatsApp template (Twilio Content SID, HX…) that opens a conversation outside the 24-hour window. */
   twilioTemplateSid: process.env.TWILIO_TEMPLATE_SID || "",
+  /** The CEO's own template: her whole message inside it, so the owner reads it at once (one variable). */
+  twilioOwnerTemplateSid: process.env.TWILIO_OWNER_TEMPLATE_SID || "",
   mailFrom: process.env.MAIL_FROM || "",
 };

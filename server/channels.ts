@@ -60,7 +60,22 @@ export async function deliverPending(contact: string, line: string) {
  * window (with a template configured and `who` given), sends the template naming who the message is
  * from, and keeps the message until the person replies.
  */
-export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string): Promise<string> {
+export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false): Promise<string> {
+  // To the owner, outside the window: the CEO's template carries her message itself, not "you have a message".
+  // WhatsApp allows no line breaks inside a variable and about 1,000 characters; what does not fit waits.
+  if (toOwner && ENV.twilioOwnerTemplateSid && !windowOpen(to, from)) {
+    const flat = body.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
+    let head = flat;
+    if (flat.length > 900) {
+      const space = flat.lastIndexOf(" ", 880);
+      const cut = space > 600 ? space : 880;
+      head = flat.slice(0, cut) + "…";
+      db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "…" + flat.slice(cut).trim(), mediaUrl ?? "", now());
+    } else if (mediaUrl) {
+      db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "", mediaUrl, now());
+    }
+    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioOwnerTemplateSid, ContentVariables: JSON.stringify({ 1: head }) }));
+  }
   if (ENV.twilioTemplateSid && who && !windowOpen(to, from)) {
     db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), body, mediaUrl ?? "", now());
     return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioTemplateSid, ContentVariables: JSON.stringify({ 1: who.slice(0, 60) }) }));

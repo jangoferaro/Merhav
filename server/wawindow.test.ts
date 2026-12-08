@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb, setDb, db } from "./db";
 import { ENV } from "./env";
-import { deliverPending, noteInbound, sendOutboxItem, setFetch, windowOpen } from "./channels";
+import { deliverPending, noteInbound, sendOutboxItem, sendWhatsApp, setFetch, windowOpen } from "./channels";
 
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו רון','he','pro',0)").run();
@@ -31,5 +31,21 @@ describe("WhatsApp 24-hour window", () => {
     await sendOutboxItem("w", id2);
     expect(forms[2].get("Body")).toBe("נתראה!");
     ENV.twilioTemplateSid = "";
+  });
+});
+
+describe("the CEO's own template", () => {
+  it("carries her whole message to the owner outside the window, on one line", async () => {
+    Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+97233333333", twilioOwnerTemplateSid: "HXNOA" });
+    const forms: URLSearchParams[] = [];
+    setFetch((async (_url: string, init: RequestInit) => {
+      forms.push(new URLSearchParams(String(init.body)));
+      return new Response(JSON.stringify({ sid: "SM9" }), { status: 201 });
+    }) as typeof fetch);
+    await sendWhatsApp("+972509999999", "בוקר טוב טל\nשלוש פניות חדשות", "+97233333333", undefined, "x", true);
+    const form = forms[0];
+    expect(form.get("ContentSid")).toBe("HXNOA");
+    expect(JSON.parse(form.get("ContentVariables")!)).toEqual({ 1: "בוקר טוב טל · שלוש פניות חדשות" });
+    ENV.twilioOwnerTemplateSid = "";
   });
 });
