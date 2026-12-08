@@ -21,7 +21,7 @@ const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: 
   { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
 ];
 
-type Result = { name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean };
+type Result = { name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string };
 
 export default function Welcome() {
   const { t, brand } = useI18n();
@@ -160,6 +160,13 @@ export default function Welcome() {
               {result?.phone ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.phone")}</li> : null}
             </ul>
           </Bubble>
+          {result?.line && (
+            <a href={`https://wa.me/${result.line}?text=${encodeURIComponent(t("welcome.waText"))}`} target="_blank" rel="noreferrer"
+              className="flex w-full flex-col items-center gap-1 rounded-2xl bg-[#25D366] px-5 py-4 text-center text-white shadow-lg">
+              <span className="text-xl font-bold">{t("welcome.waButton")}</span>
+              <span className="text-sm text-white/90">{t(result.greeted ? "welcome.waSent" : "welcome.waTap")}</span>
+            </a>
+          )}
           <div className="rounded-2xl border border-[#213E32]/15 bg-white p-5">
             <p className="font-semibold">{t("welcome.nextTitle")}</p>
             <p className="mt-1 text-slate-600">{t("welcome.nextText")}</p>

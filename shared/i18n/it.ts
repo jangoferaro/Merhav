@@ -1286,4 +1286,9 @@ export const it: Record<MessageKey, string> = {
   "steps.customers.text": "Un piano per il primo mese, con post e messaggi pronti.",
   "steps.go": "Inizia",
   "steps.restart": "Rispondi di nuovo alle domande",
+  "welcome.waHello": "Ciao {name}, qui il tuo team 👋 L'attività è pronta e stiamo già lavorando. Da ora puoi scriverci qui qualsiasi cosa: com'è la giornata, un post, spostare un appuntamento. Domattina ti mandiamo un breve riepilogo.",
+  "welcome.waButton": "Apri WhatsApp con il team",
+  "welcome.waSent": "Il team ti ha già scritto su WhatsApp.",
+  "welcome.waTap": "Un tocco e il primo messaggio è pronto. Basta inviarlo.",
+  "welcome.waText": "Ciao",
 };

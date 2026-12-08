@@ -1287,6 +1287,11 @@ export const he = {
   "steps.customers.text": "תוכנית לחודש הראשון, עם פוסטים והודעות מוכנים.",
   "steps.go": "לעשות",
   "steps.restart": "לענות על השאלות מההתחלה",
+  "welcome.waHello": "היי {name}, כאן נועה 👋 העסק מוכן והצוות כבר עובד. מעכשיו אפשר לכתוב לי פה כל דבר: מה קורה היום, לבקש פוסט, להזיז תור. מחר בבוקר אשלח סיכום קצר.",
+  "welcome.waButton": "לפתוח וואטסאפ עם נועה",
+  "welcome.waSent": "נועה כבר שלחה לכם הודעה בוואטסאפ.",
+  "welcome.waTap": "לחיצה אחת, וההודעה הראשונה מוכנה. רק לשלוח.",
+  "welcome.waText": "היי נועה",
 } as const;
 
 export type MessageKey = keyof typeof he;

@@ -7,7 +7,9 @@ import { saveProfile } from "./profile";
 import { installTemplate, listTemplates } from "./templates";
 import { ceoOf } from "./team";
 import { installTeam } from "./team";
-import { setOwnerPhones } from "./ownerline";
+import { notifyOwner, setOwnerPhones } from "./ownerline";
+import { whatsappSender } from "../channels";
+import { wsText } from "../locale";
 
 /**
  * The first conversation with a new owner: a few plain questions, one at a time. Each answer is read by the
@@ -106,9 +108,17 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
     }
   }
   db().prepare("UPDATE workspaces SET onboarded_at = ? WHERE id = ?").run(now(), ws);
+  // Noa writes first: the owner never has to start the conversation. Outside WhatsApp's 24-hour window
+  // this goes as the approved template once there is one; the button on the last screen covers the rest.
+  let greeted = false;
+  if (done.phone) {
+    const first = ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0];
+    greeted = await notifyOwner(ws, wsText(ws, "welcome.waHello", { name: first })).catch(() => false);
+  }
+  const line = whatsappSender(ws).replace(/\D/g, "");
   logActivity(ws, "profile", plan.businessName);
   const agents = (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ?").get(ws) as { n: number }).n;
-  return { name: plan.businessName, about: plan.about, services: plan.services.map((s) => s.name), agents, ...done };
+  return { name: plan.businessName, about: plan.about, services: plan.services.map((s) => s.name), agents, ...done, greeted, line };
 }
 
 /** Marks the questions as seen without answering (the owner chose to skip). */
