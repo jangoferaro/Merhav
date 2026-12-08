@@ -309,6 +309,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "site_content", "TEXT NOT NULL DEFAULT '{}'");
   // Department of an agent in the full team (ceo, marketing, sales, service, operations), '' for others.
   addColumnIfMissing(d, "agents", "department", "TEXT NOT NULL DEFAULT ''");
+  // The CEO in Hebrew is Noa (the name owners meet on WhatsApp); teams made before keep their CEO, renamed.
+  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('נועה · מנכ"לית', 'רונה · מנכ"לית');
   // The agent's picture in the brand's set (e.g. "07" for the BEESNESS bee poses), '' for none.
   addColumnIfMissing(d, "agents", "avatar", "TEXT NOT NULL DEFAULT ''");
   // Full token accounting for cost: prompt-cache reads and writes, and web searches.

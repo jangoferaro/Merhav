@@ -190,7 +190,7 @@ function OfficeDemo() {
       <div className="mx-auto flex w-fit items-center gap-3 rounded-2xl bg-lavender px-5 py-3 text-forest">
         <FlappingBee className="size-10" />
         <div>
-          <p className="font-bold">רונה · מנכ"לית</p>
+          <p className="font-bold">נועה · מנכ"לית</p>
           <p className="text-sm text-ink/75">מחלקת: {DEPTS[step].name}</p>
         </div>
       </div>

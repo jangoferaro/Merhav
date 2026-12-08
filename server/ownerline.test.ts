@@ -19,7 +19,7 @@ describe("owner's WhatsApp line", () => {
   it("goes to the CEO when the full team exists, otherwise to the main agent", () => {
     const main = saveAgent("o", AgentInput.parse({ name: "קבלה", role: "manager" }));
     expect(teamLead("o")?.id).toBe(main.id);
-    const ceo = saveAgent("o", AgentInput.parse({ name: "רונה · מנכ\"לית", role: "manager", department: "ceo" }));
+    const ceo = saveAgent("o", AgentInput.parse({ name: "נועה · מנכ\"לית", role: "manager", department: "ceo" }));
     expect(teamLead("o")?.id).toBe(ceo.id);
   });
 
