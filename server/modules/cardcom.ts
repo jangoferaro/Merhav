@@ -59,7 +59,7 @@ function invoice(ws: string, plan: PlanKey, amount: number) {
   };
 }
 
-type Sub = { workspace_id: string; plan: PlanKey; token: string; card_month: number; card_year: number; last4: string; amount: number; status: "active" | "canceled" | "past_due"; period_end: number; failures: number; next_try: number };
+type Sub = { workspace_id: string; provider: string; plan: PlanKey; token: string; card_month: number; card_year: number; last4: string; amount: number; status: "active" | "canceled" | "past_due"; period_end: number; failures: number; next_try: number };
 
 export function subscription(ws: string) {
   return (db().prepare("SELECT * FROM subscriptions WHERE workspace_id = ?").get(ws) as Sub | undefined) ?? null;
@@ -150,7 +150,7 @@ function endSubscription(ws: string) {
 /** Scheduler: monthly renewals, retries, and the end of cancelled subscriptions. */
 export async function dueBilling(at = now()) {
   if (!cardcomReady()) return 0;
-  const due = db().prepare("SELECT * FROM subscriptions WHERE period_end <= ? AND next_try <= ?").all(at, at) as Sub[];
+  const due = db().prepare("SELECT * FROM subscriptions WHERE provider = 'cardcom' AND period_end <= ? AND next_try <= ?").all(at, at) as Sub[];
   let charged = 0;
   for (const s of due) {
     if (s.status === "canceled") {

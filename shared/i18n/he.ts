@@ -1150,6 +1150,11 @@ export const he = {
   "plan.sub.cancel": "ביטול המנוי",
   "plan.sub.cancelConfirm": "לבטל את המנוי? המסלול יישאר פעיל עד סוף החודש ששולם, ואחר כך העסק יעבור למסלול החינמי.",
   "plan.vatNote": "המחירים כוללים מע\"מ.",
+  "billing.payerDetails": "לתשלום צריך שם מלא (פרטי ומשפחה) ומספר נייד ישראלי.",
+  "plan.payer.title": "פרטים לחשבונית",
+  "plan.payer.name": "שם מלא",
+  "plan.payer.phone": "נייד",
+  "plan.payer.go": "לתשלום",
   "phone.opener": "שלום, הגעת ל{business}. מדברת העוזרת הדיגיטלית, מבוססת AI. במה אפשר לעזור?",
   // Content studio
   "account.deleteTitle": "מחיקת העסק והחשבון",

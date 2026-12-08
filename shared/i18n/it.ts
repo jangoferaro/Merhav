@@ -1149,6 +1149,11 @@ export const it: Record<MessageKey, string> = {
   "plan.sub.cancel": "Annulla l'abbonamento",
   "plan.sub.cancelConfirm": "Annullare l'abbonamento? Il piano resta attivo fino alla fine del mese pagato, poi l'attività passa al piano gratuito.",
   "plan.vatNote": "Prezzi IVA esclusa.",
+  "billing.payerDetails": "Per il pagamento servono nome e cognome e un numero di cellulare israeliano.",
+  "plan.payer.title": "Dati per la fattura",
+  "plan.payer.name": "Nome e cognome",
+  "plan.payer.phone": "Cellulare",
+  "plan.payer.go": "Vai al pagamento",
   "phone.opener": "Buongiorno, {business}. Sono l'assistente virtuale, un'intelligenza artificiale. Come posso aiutarla?",
   // Content studio
   "account.deleteTitle": "Elimina l'attività e l'account",

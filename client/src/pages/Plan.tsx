@@ -14,6 +14,7 @@ type Data = {
   usage: { aiReplies: number; teamTasks: number; phoneMinutes: number; agents: number; apps: number; docs: number; media: number };
   plans: { key: PlanKey; price: string; limits: PlanLimits }[];
   onlinePayment: boolean;
+  payer: { fullName: string; phone: string; email: string } | null;
   subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number } | null;
 };
 
@@ -24,6 +25,9 @@ export default function Plan() {
   const [d, setD] = useState<Data | null>(null);
   const [busy, setBusy] = useState<PlanKey | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Grow needs the payer's full name and mobile: asked once, before the payment page.
+  const [asking, setAsking] = useState<PlanKey | null>(null);
+  const [payer, setPayer] = useState({ fullName: "", phone: "" });
   const load = () => api<Data>("/api/plan").then(setD);
   useEffect(() => {
     // Back from the payment page: confirm the payment with the provider first, then show the plan.
@@ -49,11 +53,16 @@ export default function Plan() {
     );
   };
 
-  const choose = async (k: PlanKey) => {
+  const choose = async (k: PlanKey, details?: { fullName: string; phone: string }) => {
+    if (d.payer && !details) {
+      setPayer({ fullName: d.payer.fullName, phone: d.payer.phone });
+      setAsking(k);
+      return;
+    }
     setBusy(k);
     setError(null);
     try {
-      const r = await api<{ url: string }>("/api/billing/checkout", { body: { plan: k } });
+      const r = await api<{ url: string }>("/api/billing/checkout", { body: { plan: k, ...(details ?? {}) } });
       window.location.assign(r.url);
     } catch (e) {
       setError((e as Error).message);
@@ -106,6 +115,19 @@ export default function Plan() {
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
       </Card>
       <ErrorText error={error} />
+      {asking && (
+        <Card className="mb-4 space-y-3 p-5">
+          <h3 className="font-semibold">{t("plan.payer.title")} · {name(asking)}</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">{t("plan.payer.name")}<input className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" value={payer.fullName} onChange={(e) => setPayer({ ...payer, fullName: e.target.value })} /></label>
+            <label className="text-sm">{t("plan.payer.phone")}<input dir="ltr" type="tel" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="050-0000000" value={payer.phone} onChange={(e) => setPayer({ ...payer, phone: e.target.value })} /></label>
+          </div>
+          <div className="flex gap-2">
+            <Button loading={busy === asking} onClick={() => choose(asking, payer)}>{t("plan.payer.go")}</Button>
+            <Button variant="ghost" onClick={() => setAsking(null)}>{t("common.cancel")}</Button>
+          </div>
+        </Card>
+      )}
       <p className="mb-2 text-xs text-slate-500">{t("plan.vatNote")}</p>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {d.plans.map((p) => {

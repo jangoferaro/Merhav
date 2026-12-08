@@ -10,6 +10,18 @@ import { workspaceLocale, tr, wsText } from "../locale";
 import { linkBase } from "../mailer";
 import { h, isOwnerUser, ws } from "./util";
 import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
+import { growCancel, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
+
+/** The owner's mobile from their WhatsApp line, to prefill the payment page. */
+function ownerPhone(w: string) {
+  try {
+    const raw = (db().prepare("SELECT owner_whatsapp FROM workspaces WHERE id = ?").get(w) as { owner_whatsapp: string }).owner_whatsapp;
+    const first = (JSON.parse(raw || "[]") as string[])[0] ?? "";
+    return first.replace(/^\+972/, "0");
+  } catch {
+    return "";
+  }
+}
 
 /** What the plan page shows about the paid subscription (never the token). */
 function subscriptionView(w: string) {
@@ -35,7 +47,9 @@ billing.get(
       ...workspacePlan(w),
       usage: usageCounts(w),
       plans: PLAN_KEYS.map((k) => ({ key: k, price: PRICES[workspaceLocale(w)][k], limits: PLANS[k] })),
-      onlinePayment: stripeReady() || cardcomReady(),
+      onlinePayment: stripeReady() || cardcomReady() || growReady(),
+      // Grow needs the payer's full name and Israeli mobile on the payment page.
+      payer: growReady() ? { fullName: req.auth!.user?.name ?? "", phone: ownerPhone(w), email: req.auth!.user?.email ?? "" } : null,
       subscription: subscriptionView(w),
     });
   })
@@ -47,8 +61,12 @@ billing.post(
   express.json(),
   requireAuth,
   h(async (req, res) => {
-    const { plan } = z.object({ plan: z.enum(["starter", "pro", "business"]) }).parse(req.body);
-    // Israel: Cardcom (shekels, invoices). Stripe stays for markets that use it.
+    const { plan, fullName, phone } = z.object({ plan: z.enum(["starter", "pro", "business"]), fullName: z.string().max(80).optional(), phone: z.string().max(20).optional() }).parse(req.body);
+    // Israel: Grow (direct debit run by Grow, invoices included), else Cardcom. Stripe for other markets.
+    if (growReady()) {
+      if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+      return res.json({ url: await growCheckout(ws(req), plan, { fullName: fullName ?? req.auth!.user?.name ?? "", phone: phone ?? ownerPhone(ws(req)), email: req.auth!.user?.email ?? "" }) });
+    }
     if (cardcomReady()) {
       if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
       return res.json({ url: await cardcomCheckout(ws(req), plan) });
@@ -151,8 +169,8 @@ billing.post(
   "/api/billing/sync",
   requireAuth,
   h(async (req, res) => {
-    const open = db().prepare("SELECT lp_id FROM billing_checkouts WHERE workspace_id = ? AND status = 'pending' AND created_at > ?").all(ws(req), Date.now() - 3 * 3600e3) as { lp_id: string }[];
-    for (const o of open) await cardcomConfirm(o.lp_id).catch((e) => console.error("cardcom sync:", (e as Error).message));
+    const open = db().prepare("SELECT lp_id, provider FROM billing_checkouts WHERE workspace_id = ? AND status = 'pending' AND created_at > ?").all(ws(req), Date.now() - 3 * 3600e3) as { lp_id: string; provider: string }[];
+    for (const o of open) await (o.provider === "grow" ? growConfirm(o.lp_id) : cardcomConfirm(o.lp_id)).catch((e) => console.error("billing sync:", (e as Error).message));
     res.json({ ...workspacePlan(ws(req)), subscription: subscriptionView(ws(req)) });
   })
 );
@@ -160,9 +178,35 @@ billing.post(
 billing.post(
   "/api/billing/cancel",
   requireAuth,
-  h((req, res) => {
+  h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-    cardcomCancel(ws(req));
+    if (subscription(ws(req))?.provider === "grow") await growCancel(ws(req));
+    else cardcomCancel(ws(req));
     res.json({ subscription: subscriptionView(ws(req)) });
+  })
+);
+
+/** Grow: the first charge of a direct debit (form-encoded, nested data[...]). Verified with Grow before use. */
+billing.post(
+  "/hooks/grow/notify",
+  express.urlencoded({ extended: true, limit: "1mb" }),
+  express.json({ limit: "1mb" }),
+  h(async (req, res) => {
+    const b = (req.body ?? {}) as { data?: Record<string, string>; processId?: string };
+    const data = (b.data && typeof b.data === "object" ? b.data : (b as Record<string, string>)) ?? {};
+    const processId = String(data.processId ?? b.processId ?? "").replace(/\D/g, "");
+    if (processId) await growConfirm(processId, data).catch((e) => console.error("grow notify:", (e as Error).message));
+    res.status(200).json({ ok: true });
+  })
+);
+
+/** Grow account webhooks: monthly charges and failed charges (checked against GROW_WEBHOOK_KEY). */
+billing.post(
+  "/hooks/grow/webhook",
+  express.json({ limit: "1mb" }),
+  express.urlencoded({ extended: true, limit: "1mb" }),
+  h(async (req, res) => {
+    await growWebhook((req.body ?? {}) as Record<string, unknown>).catch((e) => console.error("grow webhook:", (e as Error).message));
+    res.status(200).json({ ok: true });
   })
 );
