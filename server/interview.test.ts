@@ -6,7 +6,8 @@ import { dueInterviews, interviewPrompt, interviewTools, missingAnswers } from "
 import { getSiteContent } from "./modules/site";
 
 setDb(openDb(":memory:"));
-const old = Date.now() - 3 * 3600e3;
+// Three hours before the faked "now" of the WhatsApp test (11:00 in Israel), whatever the real clock says.
+const old = Date.parse("2026-12-08T09:00:00Z") - 3 * 3600e3;
 db().prepare("INSERT INTO workspaces (id, name, locale, created_at, owner_whatsapp) VALUES ('i','סטודיו','he',?, '+972501234567')").run(old);
 db().prepare("INSERT INTO users (id, email, name, password_hash, created_at) VALUES ('u','g@example.com','גלית כהן','x',0)").run();
 db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('i','u','owner')").run();
