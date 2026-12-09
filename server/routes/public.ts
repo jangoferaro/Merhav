@@ -278,6 +278,11 @@ async function answerWhatsApp(
     // A tap on the template's button ("לקרוא את ההודעה") only fetches the waiting message.
     if (delivered && !Number(params.NumMedia) && (body.trim().length <= 12 || params.ButtonPayload)) return;
   }
+  // "הסרה" / "STOP" after a broadcast: off the list at once, with a short confirmation.
+  if (body && !Number(params.NumMedia)) {
+    const { handleOptOut } = await import("../modules/broadcast");
+    if (handleOptOut(ws, from, body)) return send(wsText(ws, "broadcast.optedOut"));
+  }
   // Voice notes are transcribed (and answered by voice too); photos go to the model as images.
   const images: { mime: string; base64: string }[] = [];
   let spoke = false;

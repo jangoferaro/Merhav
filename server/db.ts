@@ -315,6 +315,12 @@ function migrate(d: DB) {
     source TEXT NOT NULL DEFAULT 'site', status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, due_at INTEGER NOT NULL, call_sid TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS lead_callbacks_due ON lead_callbacks(status, due_at);
   CREATE INDEX IF NOT EXISTS lead_callbacks_ws ON lead_callbacks(workspace_id, phone, created_at);`);
+  // WhatsApp broadcasts (the "broadcast" add-on): who agreed to receive them, each broadcast, each message sent.
+  d.exec(`CREATE TABLE IF NOT EXISTS broadcast_contacts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, phone TEXT NOT NULL, name TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL, consent_at INTEGER NOT NULL, consent_text TEXT NOT NULL DEFAULT '', opted_out_at INTEGER, PRIMARY KEY (workspace_id, phone));
+  CREATE TABLE IF NOT EXISTS broadcasts (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, body TEXT NOT NULL, status TEXT NOT NULL,
+    content_sid TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', total INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, checked_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS broadcast_sends (broadcast_id TEXT NOT NULL REFERENCES broadcasts(id) ON DELETE CASCADE, phone TEXT NOT NULL, sid TEXT NOT NULL DEFAULT '', sent_at INTEGER NOT NULL, PRIMARY KEY (broadcast_id, phone));`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);

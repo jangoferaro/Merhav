@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Star } from "lucide-react";
 import { api } from "../lib/api";
+import { BroadcastCard } from "../components/BroadcastCard";
 import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, PageHeader, Select, Spinner, Textarea } from "../components/ui";
 
@@ -39,6 +40,8 @@ export default function SocialPage() {
         </Card>
       )}
       <ErrorText error={error} />
+
+      <BroadcastCard />
 
       <Card className="p-5">
         <h2 className="mb-3 font-semibold">{t("social.posts")}</h2>

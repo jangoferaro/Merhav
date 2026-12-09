@@ -51,6 +51,7 @@ export function startScheduler() {
       await step("review-requests", async () => (await import("./modules/reviews")).dueReviewRequests());
       await step("site-translations", async () => (await import("./modules/siteLanguages")).dueTranslations());
       await step("lead-callbacks", async () => (await import("./modules/leadCallback")).dueCallbacks());
+      await step("broadcasts", async () => (await import("./modules/broadcast")).dueBroadcasts());
       await step("review-replies", async () => (await import("./modules/reviews")).dueReviewReplies());
       await step("routines", async () => {
         const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
