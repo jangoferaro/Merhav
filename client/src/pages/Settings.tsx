@@ -94,7 +94,11 @@ export default function Settings() {
       <SignOutEverywhereCard />
       <DeleteAccountCard />
 
-      <Card className="space-y-4 p-5">
+      {/* For a developer only: collapsed, so an owner never has to deal with it. */}
+      <details className="rounded-2xl border border-slate-200 bg-white p-5">
+        <summary className="cursor-pointer text-sm font-medium text-slate-600">{t("agent.tech.title")}</summary>
+        <div className="mt-4">
+      <div className="space-y-4 p-5">
         <h2 className="flex items-center gap-2 font-semibold"><Key className="size-4" /> {t("settings.apiKeys")}</h2>
         <p className="text-sm text-slate-500">
           {t("settings.apiText1")} <code dir="ltr">Authorization: Bearer &lt;key&gt;</code> {t("settings.apiText2")} <code dir="ltr">{base}/api</code>, {t("settings.apiText3")}{" "}
@@ -133,7 +137,9 @@ export default function Settings() {
             </li>
           ))}
         </ul>
-      </Card>
+      </div>
+        </div>
+      </details>
     </div>
   );
 }

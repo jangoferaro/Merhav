@@ -22,7 +22,7 @@ describe("sending from the outbox", () => {
     const id = addItem("whatsapp", "050-123-4567");
     await expect(sendOutboxItem("w", id)).rejects.toMatchObject({ key: "err.whatsappNotConfigured" });
     expect(row(id)).toMatchObject({ status: "failed" });
-    expect(String(row(id).error)).toContain("Twilio");
+    expect(String(row(id).error)).toContain("וואטסאפ");
   });
 
   it("sends through Twilio with the number in international form", async () => {
