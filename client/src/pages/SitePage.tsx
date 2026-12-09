@@ -38,6 +38,7 @@ type Site = {
   widgetToken: string | null;
   privacy: { controller: string; url: string };
   branding?: boolean;
+  callback?: boolean;
   languages: { code: string; label: string }[];
   lang: string;
   dir: "rtl" | "ltr" | null;
@@ -619,6 +620,7 @@ export default function SitePage({ slug }: { slug: string }) {
             </div>
           )}
         </div>
+        {site.callback && <CallbackForm slug={slug} t={t} ink={ink} accent={accent} privacyUrl={site.privacy.url} />}
       </Block>
 
       {/* ---------- Footer: the name, very large ---------- */}
@@ -678,5 +680,45 @@ export default function SitePage({ slug }: { slug: string }) {
         </button>
       )}
     </main>
+  );
+}
+
+/** "Call me back": a name and a number; the business's assistant calls within minutes (the "leadCallback" add-on). */
+function CallbackForm({ slug, t, ink, accent, privacyUrl }: { slug: string; t: ReturnType<typeof useI18n>["t"]; ink: string; accent: string; privacyUrl: string }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "now" | "later">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState("sending");
+    setError(null);
+    try {
+      const r = await api<{ now: boolean }>(`/api/public/site/${encodeURIComponent(slug)}/callback`, { method: "POST", body: { name, phone } });
+      setState(r.now ? "now" : "later");
+    } catch (err) {
+      setError((err as Error).message);
+      setState("idle");
+    }
+  };
+  const field = "w-full border-b bg-transparent py-3 text-lg outline-none placeholder:opacity-40";
+  return (
+    <div className="sx-fade mt-14 border-t pt-10" style={{ borderColor: `${ink}26` }}>
+      <h3 className="text-2xl">{t("site.callback.title")}</h3>
+      <p className="mt-2 opacity-70">{t("site.callback.hint")}</p>
+      {state === "now" || state === "later" ? (
+        <p className="mt-6 text-lg" role="status">{t(state === "now" ? "site.callback.now" : "site.callback.later")}</p>
+      ) : (
+        <form onSubmit={send} className="mt-6 grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-end">
+          <input aria-label={t("site.callback.name")} placeholder={t("site.callback.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" className={field} style={{ borderColor: `${ink}40` }} />
+          <input aria-label={t("site.callback.phone")} placeholder={t("site.callback.phone")} value={phone} onChange={(e) => setPhone(e.target.value)} required type="tel" dir="ltr" autoComplete="tel" className={field} style={{ borderColor: `${ink}40` }} />
+          <button type="submit" disabled={state === "sending"} className="px-6 py-3 text-[15px] font-medium text-white disabled:opacity-60" style={{ background: accent }}>
+            {t("site.callback.send")}
+          </button>
+        </form>
+      )}
+      {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
+      <a href={privacyUrl} className="mt-4 inline-block text-[13px] opacity-55 underline-offset-4 hover:underline">{t("privacy.link")}</a>
+    </div>
   );
 }

@@ -32,6 +32,7 @@ const slugFrom = (name: string) =>
   }-${crypto.randomBytes(3).toString("hex")}`;
 
 import { languageAllowance, siteLanguages, siteTranslation } from "./siteLanguages";
+import { callbackReady } from "./leadCallback";
 import { SITE_LANGS, type SiteLang } from "../../shared/siteLangs";
 
 export function getSiteSettings(workspaceId: string) {
@@ -139,6 +140,8 @@ export function publicSite(workspaceId: string, lang = "") {
     privacy: publicPrivacy(workspaceId, widget ? `/privacy/w/${widget.public_token}` : forms ? `/privacy/a/${forms.slug}` : `/privacy/b/${booking.publicToken}`),
     // The languages the page can be read in (the "languages" add-on), and the one shown now.
     languages: offered.length ? [{ code: base as string, label: SITE_LANGS[base as SiteLang]?.label ?? base }, ...offered.map((l) => ({ code: l as string, label: SITE_LANGS[l].label }))] : [],
+    // The visitor can ask to be called back now (the "leadCallback" add-on).
+    callback: callbackReady(workspaceId),
     lang: base as string,
     dir: null as "rtl" | "ltr" | null,
     chrome: null as Record<string, string> | null,

@@ -310,6 +310,11 @@ function migrate(d: DB) {
   // The languages add-on: the business page in more languages, translated and kept current.
   addColumnIfMissing(d, "workspaces", "site_languages", "TEXT NOT NULL DEFAULT '[]'");
   d.exec(`CREATE TABLE IF NOT EXISTS site_translations (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, lang TEXT NOT NULL, data TEXT NOT NULL, source_hash TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, lang))`);
+  // Lead callbacks (the "leadCallback" add-on): people who asked the business to call them back.
+  d.exec(`CREATE TABLE IF NOT EXISTS lead_callbacks (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT 'site', status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, due_at INTEGER NOT NULL, call_sid TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS lead_callbacks_due ON lead_callbacks(status, due_at);
+  CREATE INDEX IF NOT EXISTS lead_callbacks_ws ON lead_callbacks(workspace_id, phone, created_at);`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
@@ -371,6 +376,7 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS phone_calls (call_sid TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, started_at INTEGER NOT NULL, last_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS phone_calls_ws ON phone_calls(workspace_id, started_at);`);
   addColumnIfMissing(d, "phone_calls", "to_number", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "phone_calls", "kind", "TEXT NOT NULL DEFAULT 'in'");
   d.exec(`CREATE TABLE IF NOT EXISTS voice_clips (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   d.exec(`CREATE TABLE IF NOT EXISTS alerts (
     workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,

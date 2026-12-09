@@ -130,7 +130,7 @@ voice.post(
     if (!said || !call) return res.type("text/xml").send(twiml(`<Redirect method="POST">${esc(`${path}/silence?again=1`)}</Redirect>`));
     sweep();
     // Out of minutes in the middle of a call: say so kindly and end it.
-    if (!canUsePhone(ws)) return res.type("text/xml").send(twiml(`${await speech(ws, wsText(ws, "phone.unavailable"), origin(req), true, 4000)}<Hangup/>`));
+    if (!(await callAllowed(ws, call))) return res.type("text/xml").send(twiml(`${await speech(ws, wsText(ws, "phone.unavailable"), origin(req), true, 4000)}<Hangup/>`));
     const base = origin(req);
     // Danger to life or property: the emergency numbers first, always, then the call goes on.
     if (soundsLikeEmergency(said, workspaceLocale(ws))) {
@@ -159,6 +159,52 @@ voice.post(
       }).then(async (t) => ({ ...t, text: await speech(ws, t.text, base, false, 15000, customerLines(convId)), done: true })),
     });
     res.type("text/xml").send(twiml(`<Redirect method="POST">${esc(`${path}/wait?n=0`)}</Redirect>`));
+  })
+);
+
+/** A lead-callback call has its own minutes (the add-on's); every other call uses the receptionist's. */
+async function callAllowed(ws: string, call: string) {
+  const kind = (db().prepare("SELECT kind FROM phone_calls WHERE call_sid = ?").get(call) as { kind: string } | undefined)?.kind;
+  if (kind !== "callback") return canUsePhone(ws);
+  const { callbackMinutesThisMonth } = await import("../modules/leadCallback");
+  const { workspacePlan } = await import("../plans");
+  return callbackMinutesThisMonth(ws) < workspacePlan(ws).addons.leadCallback.quota;
+}
+
+// A lead who asked to be called back picked up: say who we are and why we call, then talk as usual.
+voice.post(
+  "/hooks/voice/:token/callback/:id",
+  form,
+  h(async (req, res) => {
+    const agent = checked(req);
+    if (!agent) return res.status(403).end();
+    const ws = agent.workspace_id;
+    const { callbackRow, callbackOpener } = await import("../modules/leadCallback");
+    const lead = callbackRow(req.params.id);
+    if (!lead || lead.workspace_id !== ws) return res.type("text/xml").send(twiml("<Hangup/>"));
+    const call = String(req.body.CallSid ?? "");
+    db().prepare("UPDATE phone_calls SET kind = 'callback' WHERE call_sid = ?").run(call);
+    const path = `/hooks/voice/${req.params.token}`;
+    const hello = callbackOpener(lead);
+    // The agent sees the opening line as its own, so the conversation picks up from it.
+    const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call, lead.note || hello);
+    appendMessages(convId, [{ role: "assistant", content: [{ type: "text", text: hello }] }]);
+    res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, await speech(ws, hello, origin(req), false, 8000))}<Redirect method="POST">${esc(`${path}/silence`)}</Redirect>`));
+  })
+);
+
+// How the callback ended (Twilio's status callback): retry once if nobody answered, else tell the owner.
+voice.post(
+  "/hooks/voice/:token/callback/:id/status",
+  form,
+  h(async (req, res) => {
+    const agent = getAgentByToken(req.params.token);
+    const url = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
+    if (!agent || !validTwilioRequest(url, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return res.status(403).end();
+    const { callbackRow, callEnded } = await import("../modules/leadCallback");
+    const lead = callbackRow(req.params.id);
+    if (lead && lead.workspace_id === agent.workspace_id) callEnded(lead.id, String(req.body.CallStatus ?? ""));
+    res.status(204).end();
   })
 );
 
