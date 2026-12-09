@@ -2,7 +2,7 @@
  * One password check for the server and the form, so both say the same thing. Length and a short
  * list of what people really guess first (NIST 800-63B): no rules about symbols or capitals.
  */
-export const PASSWORD_MIN = 10;
+export const PASSWORD_MIN = 8;
 
 // Words people build passwords from, in the markets we serve (Latin and Hebrew keyboards).
 const WORDS = new Set(
