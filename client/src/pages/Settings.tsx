@@ -12,6 +12,7 @@ import { GoogleCard } from "../components/GoogleCard";
 import { InvoicingCard } from "../components/InvoicingCard";
 import { OwnNumberCard } from "../components/OwnNumberCard";
 import { VoiceCloneCard } from "../components/VoiceCloneCard";
+import { VideoAgentCard } from "../components/VideoAgentCard";
 import { SocialCard } from "../components/SocialCard";
 import { MemoriesCard } from "../components/MemoriesCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
@@ -81,6 +82,7 @@ export default function Settings() {
       <div id="invoicing" className="scroll-mt-20"><InvoicingCard /></div>
       <div id="own-number" className="scroll-mt-20"><OwnNumberCard /></div>
       <div id="voice" className="scroll-mt-20"><VoiceCloneCard /></div>
+      <div id="video" className="scroll-mt-20"><VideoAgentCard /></div>
       <MemoriesCard />
       <ApprovalsCard />
       <TeamSection />

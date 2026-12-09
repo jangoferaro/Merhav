@@ -194,6 +194,32 @@ calendar.get(
     res.json(publicSite(w, typeof req.query.lang === "string" ? req.query.lang : ""));
   })
 );
+// A visitor starts a live video call with the assistant (the "videoAgent" add-on), and ends it.
+calendar.post(
+  "/public/site/:slug/video",
+  h(async (req, res) => {
+    const w = workspaceBySite(req.params.slug);
+    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (!rateLimit(`video:${req.ip}`, 4, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    const { startVideoCall } = await import("../modules/videoAgent");
+    res.json(await startVideoCall(w));
+  })
+);
+calendar.post(
+  "/public/site/:slug/video/:id/end",
+  h(async (req, res) => {
+    const w = workspaceBySite(req.params.slug);
+    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
+    const { endVideoCall } = await import("../modules/videoAgent");
+    await endVideoCall(w, req.params.id);
+    res.json({ ok: true });
+  })
+);
+calendar.get(
+  "/video-agent",
+  requireAuth,
+  h(async (req, res) => res.json((await import("../modules/videoAgent")).videoAgentStatus(ws(req))))
+);
 // A visitor asks the business to call them back (the "leadCallback" add-on). Pressing the button is the request.
 calendar.post(
   "/public/site/:slug/callback",

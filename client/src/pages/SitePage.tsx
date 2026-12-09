@@ -39,6 +39,7 @@ type Site = {
   privacy: { controller: string; url: string };
   branding?: boolean;
   callback?: boolean;
+  video?: boolean;
   languages: { code: string; label: string }[];
   lang: string;
   dir: "rtl" | "ltr" | null;
@@ -620,6 +621,7 @@ export default function SitePage({ slug }: { slug: string }) {
             </div>
           )}
         </div>
+        {site.video && <VideoCall slug={slug} t={t} ink={ink} accent={accent} />}
         {site.callback && <CallbackForm slug={slug} t={t} ink={ink} accent={accent} privacyUrl={site.privacy.url} />}
       </Block>
 
@@ -719,6 +721,58 @@ function CallbackForm({ slug, t, ink, accent, privacyUrl }: { slug: string; t: R
       )}
       {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
       <a href={privacyUrl} className="mt-4 inline-block text-[13px] opacity-55 underline-offset-4 hover:underline">{t("privacy.link")}</a>
+    </div>
+  );
+}
+
+/** A live video call with the assistant (the "videoAgent" add-on): a room shown in a full-screen frame. */
+function VideoCall({ slug, t, ink, accent }: { slug: string; t: ReturnType<typeof useI18n>["t"]; ink: string; accent: string }) {
+  const [call, setCall] = useState<{ id: string; url: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const base = `/api/public/site/${encodeURIComponent(slug)}/video`;
+  const end = () => {
+    if (call) void api(`${base}/${call.id}/end`, { method: "POST", body: {} }).catch(() => null);
+    setCall(null);
+  };
+  useEffect(() => {
+    if (!call) return;
+    const bye = () => navigator.sendBeacon?.(`${base}/${call.id}/end`);
+    window.addEventListener("pagehide", bye);
+    return () => window.removeEventListener("pagehide", bye);
+  }, [call]);
+  return (
+    <div className="sx-fade mt-14 border-t pt-10" style={{ borderColor: `${ink}26` }}>
+      <h3 className="text-2xl">{t("site.video.title")}</h3>
+      <p className="mt-2 opacity-70">{t("site.video.note")}</p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            setCall(await api<{ id: string; url: string }>(base, { method: "POST", body: {} }));
+          } catch (e) {
+            setError((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+        className="mt-6 px-6 py-3 text-[15px] font-medium text-white disabled:opacity-60"
+        style={{ background: accent }}
+      >
+        {t("site.video.open")}
+      </button>
+      {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
+      {call && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-black/90 p-3 md:p-8" role="dialog" aria-modal="true" aria-label={t("site.video.title")}>
+          <iframe title={t("site.video.title")} src={call.url} allow="camera; microphone; autoplay; fullscreen; display-capture" className="w-full flex-1 rounded-xl border-0 bg-black" />
+          <button type="button" onClick={end} className="mx-auto mt-3 rounded-full bg-white px-6 py-2.5 text-sm font-medium text-slate-900">
+            {t("site.video.close")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -33,6 +33,7 @@ const slugFrom = (name: string) =>
 
 import { languageAllowance, siteLanguages, siteTranslation } from "./siteLanguages";
 import { callbackReady } from "./leadCallback";
+import { videoAgentReady } from "./videoAgent";
 import { SITE_LANGS, type SiteLang } from "../../shared/siteLangs";
 
 export function getSiteSettings(workspaceId: string) {
@@ -142,6 +143,8 @@ export function publicSite(workspaceId: string, lang = "") {
     languages: offered.length ? [{ code: base as string, label: SITE_LANGS[base as SiteLang]?.label ?? base }, ...offered.map((l) => ({ code: l as string, label: SITE_LANGS[l].label }))] : [],
     // The visitor can ask to be called back now (the "leadCallback" add-on).
     callback: callbackReady(workspaceId),
+    // A live video call with the assistant (the "videoAgent" add-on).
+    video: videoAgentReady(workspaceId),
     lang: base as string,
     dir: null as "rtl" | "ltr" | null,
     chrome: null as Record<string, string> | null,
