@@ -5,7 +5,7 @@ import { db } from "../db";
 import { tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 import { ASSETS, brandFontCss, brandFontFile, getBrandKit, renderBrandAsset, saveBrandKit, suggestBrand, type AssetKind } from "../modules/brandkit";
-import { BrandKitSchema, VOICE_IDS, type VoiceId } from "../../shared/brandkit";
+import { BrandKitSchema, FONTS, VOICE_IDS, marketFonts, nearestWeight, voiceSet, type FontId, type VoiceId } from "../../shared/brandkit";
 import { saveUpload } from "../modules/studio";
 
 /** The brand kit: read, change, ideas, the logo upload, and the files (logo, profile picture, cover...). */
@@ -55,20 +55,36 @@ brand.get("/brand/asset/:kind", h(async (req, res) => {
   res.send(png);
 }));
 
-/** Public: the fonts of a voice (stylesheet and files), for business pages and the brand screen. */
+/** Public: the fonts (stylesheets and files), for business pages and the brand screen. */
 export const brandFonts = Router();
-brandFonts.get("/brand-fonts/all-:market.css", (req, res) => {
-  const mk = req.params.market === "it" ? "it" : "he";
+const css = (res: import("express").Response, body: string) => {
   res.setHeader("Content-Type", "text/css");
   res.setHeader("Cache-Control", "public, max-age=604800");
-  res.send([...new Set(VOICE_IDS.map((v) => brandFontCss(v, mk)).join("\n").split("\n"))].join("\n"));
+  res.send(body);
+};
+const uniq = (parts: string[]) => [...new Set(parts.join("\n").split("\n"))].join("\n");
+/** Every voice of a market (the site designs use them). */
+brandFonts.get("/brand-fonts/all-:market.css", (req, res) => {
+  const mk = req.params.market === "it" ? "it" : "he";
+  css(res, uniq(VOICE_IDS.map((v) => brandFontCss(voiceSet(v, mk)))));
 });
+/** Every font of a market, in the weight a name would take: the brand screen's font picker. */
+brandFonts.get("/brand-fonts/catalog-:market.css", (req, res) => {
+  const mk = req.params.market === "it" ? "it" : "he";
+  css(res, uniq(marketFonts(mk).map((id) => brandFontCss({ display: id, weight: nearestWeight(id, 700), body: id }))));
+});
+/** One kit's fonts: display, its weight, body. */
+brandFonts.get("/brand-fonts/set/:display/:weight/:body.css", (req, res) => {
+  const { display, body } = req.params;
+  const weight = Number(req.params.weight);
+  if (!(display in FONTS) || !(body in FONTS) || !(FONTS[display as FontId].weights as readonly number[]).includes(weight)) return res.status(404).end();
+  css(res, brandFontCss({ display: display as FontId, weight, body: body as FontId }));
+});
+/** One voice (older pages ask for these). */
 brandFonts.get("/brand-fonts/:sheet.css", (req, res) => {
   const m = /^([a-z]+)-(he|it)$/.exec(req.params.sheet);
   if (!m || !VOICE_IDS.includes(m[1] as VoiceId)) return res.status(404).end();
-  res.setHeader("Content-Type", "text/css");
-  res.setHeader("Cache-Control", "public, max-age=604800");
-  res.send(brandFontCss(m[1] as VoiceId, m[2] as "he" | "it"));
+  css(res, brandFontCss(voiceSet(m[1] as VoiceId, m[2] as "he" | "it")));
 });
 brandFonts.get("/brand-fonts/:pkg/:file", (req, res) => {
   const buf = /^[a-z0-9-]+$/.test(req.params.pkg) && /^[a-z0-9-]+\.woff2$/.test(req.params.file) ? brandFontFile(req.params.pkg, req.params.file) : null;

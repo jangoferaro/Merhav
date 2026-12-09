@@ -15,10 +15,14 @@ import {
   onColor,
   paletteOf,
   parseBrandKit,
-  voiceFiles,
   voiceSet,
   family,
+  kitSet,
+  setFiles,
+  FONTS,
   type BrandKit,
+  type FontId,
+  type FontSet,
   type VoiceId,
 } from "../../shared/brandkit";
 import { getMedia, mediaPath } from "./studio";
@@ -101,10 +105,11 @@ export async function suggestBrand(ws: string, opts: { apply?: boolean } = {}) {
 
 const require = createRequire(import.meta.url);
 const fontCache = new Map<string, Buffer>();
-/** A font file, only when it belongs to a voice we offer (never an arbitrary path). */
+/** A font file, only one of the catalog's own (never an arbitrary path). */
 export function brandFontFile(pkgId: string, file: string): Buffer | null {
-  const ok = VOICE_IDS.some((v) => (["he", "it"] as const).some((m) => voiceFiles(v, m).some((f) => f.pkg === `@fontsource/${pkgId}` && f.file === file)));
-  if (!ok) return null;
+  const face = (FONTS as Record<string, (typeof FONTS)[FontId]>)[pkgId];
+  const m = /^([a-z0-9-]+)-(hebrew|latin)-(\d{3})-normal\.woff2$/.exec(file);
+  if (!face || !m || m[1] !== pkgId || !(face.subsets as readonly string[]).includes(m[2]) || !(face.weights as readonly number[]).includes(Number(m[3]))) return null;
   const key = `${pkgId}/${file}`;
   if (!fontCache.has(key)) {
     const dir = path.dirname(require.resolve(`@fontsource/${pkgId}/package.json`));
@@ -113,10 +118,9 @@ export function brandFontFile(pkgId: string, file: string): Buffer | null {
   return fontCache.get(key)!;
 }
 
-/** @font-face rules for a voice: links for pages, or the files inline for the renderer. */
-export function brandFontCss(v: VoiceId, m: "he" | "it", inline = false, alias?: { display: string; body: string }) {
-  const set = voiceSet(v, m);
-  return voiceFiles(v, m)
+/** @font-face rules for a set of fonts: links for pages, or the files inline for the renderer. */
+export function brandFontCss(set: FontSet, inline = false, alias?: { display: string; body: string }) {
+  return setFiles(set)
     .flatMap((f) => {
       // The studio's designs ask for "Display" and "Body": the same files under those names too.
       const names = [f.family];
@@ -159,7 +163,7 @@ export async function renderBrandAsset(ws: string, kind: AssetKind) {
   const { w, h } = ASSETS[kind];
   const transparent = "transparent" in ASSETS[kind];
   const upload = logoImg(ws, k);
-  const set = voiceSet(k.voice, m);
+  const set = kitSet(k, m);
   const logo = (tone: "color" | "light" | "dark", size: number, layout?: BrandKit["layout"]) =>
     upload ? `<img src="${upload}" style="max-width:100%;max-height:100%;object-fit:contain">` : logoHtml(k, m, { tone, size, layout });
   const box = (inner: string, bg: string, pad = 0.12) =>
@@ -194,7 +198,7 @@ export async function renderBrandAsset(ws: string, kind: AssetKind) {
       break;
   }
   const html = `<!doctype html><html dir="${m === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>
-${brandFontCss(k.voice, m, true)}
+${brandFontCss(set, true)}
 *{box-sizing:border-box;margin:0;padding:0}html,body{width:${w}px;height:${h}px;overflow:hidden;background:transparent}
 </style></head><body>${body}
 <script>
@@ -215,15 +219,19 @@ export function publicBrand(ws: string, slug: string) {
   if (!hasBrandKit(ws)) return null;
   const k = getBrandKit(ws);
   const m = market(ws);
+  const set = kitSet(k, m);
   return {
     voice: k.voice,
-    display: family(voiceSet(k.voice, m).display),
-    displayWeight: voiceSet(k.voice, m).weight,
-    body: family(voiceSet(k.voice, m).body),
+    display: family(set.display),
+    displayWeight: set.weight,
+    body: family(set.body),
     palette: paletteOf(k),
     logoHtml: k.logoMediaId ? null : logoHtml(k, m, { size: 30 }),
     logoHtmlLight: k.logoMediaId ? null : logoHtml(k, m, { size: 30, tone: "light" }),
     logoUrl: k.logoMediaId ? `/api/public/site/${slug}/media/${k.logoMediaId}` : null,
-    fontCss: `/brand-fonts/${k.voice}-${m}.css`,
+    fontCss: setCssUrl(set),
   };
 }
+
+/** A stylesheet address for a set of fonts: the route rebuilds the set from it, and checks every part. */
+export const setCssUrl = (set: FontSet) => `/brand-fonts/set/${set.display}/${set.weight}/${set.body}.css`;

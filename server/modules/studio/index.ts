@@ -10,6 +10,7 @@ import { languageName } from "../../../shared/locale";
 import { brandFor } from "../../../shared/brand";
 import { brandFontCss, getBrandKit, hasBrandKit } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
+import { kitSet } from "../../../shared/brandkit";
 import { assertMedia } from "../../plans";
 import { renderPng } from "./render";
 import { imageHtml, type Copy, type Look } from "./templates";
@@ -141,7 +142,7 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
     layout: input.layout,
     color: hex(input.color, pal?.primary ?? brand.primary),
     accent: hex(input.accent, pal?.accent ?? (market === "it" ? "#F5C65D" : "#facc15")),
-    fonts: kit ? brandFontCss(kit.voice, market, true, { display: "Display", body: "Body" }) : undefined,
+    fonts: kit ? brandFontCss(kitSet(kit, market), true, { display: "Display", body: "Body" }) : undefined,
   };
 }
 

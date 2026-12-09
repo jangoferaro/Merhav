@@ -14,6 +14,7 @@ import { MemoriesCard } from "../components/MemoriesCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
 import { PrivacySection } from "../components/PrivacySection";
 import { DeleteAccountCard } from "../components/DeleteAccountCard";
+import { SignOutEverywhereCard } from "../components/SignOutEverywhereCard";
 
 type ApiKey = { id: string; name: string; prefix: string; created_at: number };
 
@@ -79,6 +80,7 @@ export default function Settings() {
       <TeamSection />
 
       <PrivacySection />
+      <SignOutEverywhereCard />
       <DeleteAccountCard />
 
       <Card className="space-y-4 p-5">

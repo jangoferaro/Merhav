@@ -26,7 +26,7 @@ export function verifyPassword(password: string, stored: string): boolean {
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
 export type AuthedUser = { id: string; email: string; name: string; isAdmin: boolean };
-export type AuthContext = { user: AuthedUser | null; workspaceId: string; via: "session" | "api_key" };
+export type AuthContext = { user: AuthedUser | null; workspaceId: string; via: "session" | "api_key"; session?: { token: string; expiresAt: number } };
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -83,6 +83,12 @@ export function startSession(res: Response, userId: string, workspaceId: string)
   db()
     .prepare("INSERT INTO sessions (token_hash, user_id, workspace_id, expires_at) VALUES (?,?,?,?)")
     .run(sha256(token), userId, workspaceId, now() + SESSION_DAYS * 864e5);
+  // Old, expired sessions of this user go while we are here.
+  db().prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at < ?").run(userId, now());
+  setSessionCookie(res, token);
+}
+
+const setSessionCookie = (res: Response, token: string) =>
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -90,6 +96,21 @@ export function startSession(res: Response, userId: string, workspaceId: string)
     maxAge: SESSION_DAYS * 864e5,
     path: "/",
   });
+
+/**
+ * Someone who uses the system stays signed in: each day they come back, the 30 days start again.
+ * Thirty days without a visit, and the session ends.
+ */
+export function touchSession(res: Response, auth: AuthContext | null) {
+  if (!auth?.session || auth.session.expiresAt - now() > (SESSION_DAYS - 1) * 864e5) return;
+  db().prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").run(now() + SESSION_DAYS * 864e5, sha256(auth.session.token));
+  setSessionCookie(res, auth.session.token);
+}
+
+/** Signs the user out everywhere: every browser and phone, this one included. */
+export function endAllSessions(req: Request, res: Response, userId: string) {
+  db().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  res.clearCookie(COOKIE, { path: "/" });
 }
 
 export function endSession(req: Request, res: Response) {
@@ -132,6 +153,7 @@ export function resolveAuth(req: Request): AuthContext | null {
     user: { id: row.id, email: row.email, name: row.name, isAdmin: Boolean(row.email_verified) && ENV.adminEmails.includes(row.email) },
     workspaceId: row.workspace_id,
     via: "session",
+    session: { token, expiresAt: row.expires_at },
   };
 }
 
@@ -139,6 +161,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const auth = resolveAuth(req);
   if (!auth) return res.status(401).json({ error: tr(req, "err.loginRequired") });
   req.auth = auth;
+  touchSession(res, auth);
   next();
 }
 

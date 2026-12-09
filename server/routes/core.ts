@@ -11,6 +11,8 @@ import {
   createApiKey,
   createUserWithWorkspace,
   endSession,
+  endAllSessions,
+  touchSession,
   rateLimit,
   requireAdmin,
   requireAuth,
@@ -72,11 +74,20 @@ core.post("/auth/logout", (req, res) => {
   res.json({ ok: true });
 });
 
+/** "Sign me out everywhere": a lost phone, a shared computer. */
+core.post("/auth/logout-all", (req, res) => {
+  const auth = resolveAuth(req);
+  if (!auth?.user) return res.status(401).json({ error: tr(req, "err.loginRequired") });
+  endAllSessions(req, res, auth.user.id);
+  res.json({ ok: true });
+});
+
 core.get(
   "/me",
   h((req, res) => {
     const auth = resolveAuth(req);
     const site = siteForHost(req.get("host") ?? "");
+    if (!site) touchSession(res, auth);
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
     const workspace = db().prepare("SELECT id, name, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
     res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });

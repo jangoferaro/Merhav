@@ -7,41 +7,96 @@ import { z } from "zod";
  * good designer starts: the name, set well, in the right letters and colours. No clip art.
  */
 
-type Face = { pkg: string; id: string; weights: number[]; subsets: ("hebrew" | "latin")[] };
-const f = (id: string, weights: number[], subsets: Face["subsets"] = ["hebrew", "latin"]): Face => ({ pkg: `@fontsource/${id}`, id, weights, subsets });
+export type FontCat = "serif" | "sans" | "display" | "hand" | "mono";
+type Face = { pkg: string; id: string; name: string; cat: FontCat; weights: number[]; subsets: ("hebrew" | "latin")[] };
+const f = (name: string, cat: FontCat, weights: number[], id: string, subsets: Face["subsets"] = ["hebrew", "latin"]): Face => ({ pkg: `@fontsource/${id}`, id, name, cat, weights, subsets });
 
+/**
+ * Every free Google font that writes Hebrew (open licence, OFL), and a few Latin ones for Italy.
+ * Left out: coding fonts and Japanese families that only carry a few Hebrew letters.
+ */
 export const FONTS = {
-  "frank-ruhl-libre": f("frank-ruhl-libre", [400, 500, 700]),
-  bellefair: f("bellefair", [400]),
-  karantina: f("karantina", [400, 700]),
-  rubik: f("rubik", [400, 500, 700]),
-  heebo: f("heebo", [400, 500, 700, 800]),
-  "varela-round": f("varela-round", [400]),
-  fredoka: f("fredoka", [400, 600]),
-  "secular-one": f("secular-one", [400]),
-  "suez-one": f("suez-one", [400]),
-  "amatic-sc": f("amatic-sc", [400, 700]),
-  "david-libre": f("david-libre", [400, 700]),
-  "ibm-plex-sans-hebrew": f("ibm-plex-sans-hebrew", [400, 600]),
-  "bona-nova": f("bona-nova", [400, 700]),
-  assistant: f("assistant", [400, 600, 700]),
-  "miriam-libre": f("miriam-libre", [400, 700]),
-  fraunces: f("fraunces", [400, 600], ["latin"]),
-  "cormorant-garamond": f("cormorant-garamond", [400, 500, 600], ["latin"]),
-  anton: f("anton", [400], ["latin"]),
-  manrope: f("manrope", [400, 700, 800], ["latin"]),
-  inter: f("inter", [400, 600], ["latin"]),
-  "playfair-display": f("playfair-display", [400, 700], ["latin"]),
-  "dm-serif-display": f("dm-serif-display", [400], ["latin"]),
-  "bebas-neue": f("bebas-neue", [400], ["latin"]),
-  "dm-sans": f("dm-sans", [400, 500, 700], ["latin"]),
-} as const;
+  "alef": f("Alef", "sans", [400,700], "alef"),
+  "amatic-sc": f("Amatic SC", "hand", [400,700], "amatic-sc"),
+  "arimo": f("Arimo", "sans", [400,500,600,700], "arimo"),
+  "assistant": f("Assistant", "sans", [200,300,400,500,600,700,800], "assistant"),
+  "bellefair": f("Bellefair", "serif", [400], "bellefair"),
+  "bona-nova": f("Bona Nova", "serif", [400,700], "bona-nova"),
+  "bona-nova-sc": f("Bona Nova SC", "serif", [400,700], "bona-nova-sc"),
+  "cardo": f("Cardo", "serif", [400,700], "cardo"),
+  "cousine": f("Cousine", "mono", [400,700], "cousine"),
+  "david-libre": f("David Libre", "serif", [400,500,700], "david-libre"),
+  "frank-ruhl-libre": f("Frank Ruhl Libre", "serif", [300,400,500,600,700,800,900], "frank-ruhl-libre"),
+  "fredoka": f("Fredoka", "sans", [300,400,500,600,700], "fredoka"),
+  "google-sans": f("Google Sans", "sans", [400,500,600,700], "google-sans"),
+  "gveret-levin": f("Gveret Levin", "hand", [400], "gveret-levin"),
+  "handjet": f("Handjet", "display", [100,200,300,400,500,600,700,800,900], "handjet"),
+  "heebo": f("Heebo", "sans", [100,200,300,400,500,600,700,800,900], "heebo"),
+  "ibm-plex-sans-hebrew": f("IBM Plex Sans Hebrew", "sans", [100,200,300,400,500,600,700], "ibm-plex-sans-hebrew"),
+  "karantina": f("Karantina", "display", [300,400,700], "karantina"),
+  "libertinus-serif": f("Libertinus Serif", "serif", [400,600,700], "libertinus-serif"),
+  "lunasima": f("Lunasima", "sans", [400,700], "lunasima"),
+  "miriam-libre": f("Miriam Libre", "sans", [400,500,600,700], "miriam-libre"),
+  "noto-rashi-hebrew": f("Noto Rashi Hebrew", "serif", [100,200,300,400,500,600,700,800,900], "noto-rashi-hebrew"),
+  "noto-sans-hebrew": f("Noto Sans Hebrew", "sans", [100,200,300,400,500,600,700,800,900], "noto-sans-hebrew"),
+  "noto-serif-hebrew": f("Noto Serif Hebrew", "serif", [100,200,300,400,500,600,700,800,900], "noto-serif-hebrew"),
+  "open-sans": f("Open Sans", "sans", [300,400,500,600,700,800], "open-sans"),
+  "playpen-sans-hebrew": f("Playpen Sans Hebrew", "hand", [100,200,300,400,500,600,700,800], "playpen-sans-hebrew"),
+  "rubik": f("Rubik", "sans", [300,400,500,600,700,800,900], "rubik"),
+  "rubik-80s-fade": f("Rubik 80s Fade", "display", [400], "rubik-80s-fade"),
+  "rubik-beastly": f("Rubik Beastly", "display", [400], "rubik-beastly"),
+  "rubik-broken-fax": f("Rubik Broken Fax", "display", [400], "rubik-broken-fax"),
+  "rubik-bubbles": f("Rubik Bubbles", "display", [400], "rubik-bubbles"),
+  "rubik-burned": f("Rubik Burned", "display", [400], "rubik-burned"),
+  "rubik-dirt": f("Rubik Dirt", "display", [400], "rubik-dirt"),
+  "rubik-distressed": f("Rubik Distressed", "display", [400], "rubik-distressed"),
+  "rubik-doodle-shadow": f("Rubik Doodle Shadow", "display", [400], "rubik-doodle-shadow"),
+  "rubik-doodle-triangles": f("Rubik Doodle Triangles", "display", [400], "rubik-doodle-triangles"),
+  "rubik-gemstones": f("Rubik Gemstones", "display", [400], "rubik-gemstones"),
+  "rubik-glitch": f("Rubik Glitch", "display", [400], "rubik-glitch"),
+  "rubik-glitch-pop": f("Rubik Glitch Pop", "display", [400], "rubik-glitch-pop"),
+  "rubik-iso": f("Rubik Iso", "display", [400], "rubik-iso"),
+  "rubik-lines": f("Rubik Lines", "display", [400], "rubik-lines"),
+  "rubik-maps": f("Rubik Maps", "display", [400], "rubik-maps"),
+  "rubik-marker-hatch": f("Rubik Marker Hatch", "display", [400], "rubik-marker-hatch"),
+  "rubik-maze": f("Rubik Maze", "display", [400], "rubik-maze"),
+  "rubik-microbe": f("Rubik Microbe", "display", [400], "rubik-microbe"),
+  "rubik-moonrocks": f("Rubik Moonrocks", "display", [400], "rubik-moonrocks"),
+  "rubik-pixels": f("Rubik Pixels", "display", [400], "rubik-pixels"),
+  "rubik-puddles": f("Rubik Puddles", "display", [400], "rubik-puddles"),
+  "rubik-scribble": f("Rubik Scribble", "display", [400], "rubik-scribble"),
+  "rubik-spray-paint": f("Rubik Spray Paint", "display", [400], "rubik-spray-paint"),
+  "rubik-storm": f("Rubik Storm", "display", [400], "rubik-storm"),
+  "rubik-vinyl": f("Rubik Vinyl", "display", [400], "rubik-vinyl"),
+  "rubik-wet-paint": f("Rubik Wet Paint", "display", [400], "rubik-wet-paint"),
+  "secular-one": f("Secular One", "sans", [400], "secular-one"),
+  "solitreo": f("Solitreo", "hand", [400], "solitreo"),
+  "suez-one": f("Suez One", "serif", [400], "suez-one"),
+  "tinos": f("Tinos", "serif", [400,700], "tinos"),
+  "varela-round": f("Varela Round", "sans", [400], "varela-round"),
+  fraunces: f("Fraunces", "serif", [400, 600], "fraunces", ["latin"]),
+  "cormorant-garamond": f("Cormorant Garamond", "serif", [400, 500, 600], "cormorant-garamond", ["latin"]),
+  anton: f("Anton", "display", [400], "anton", ["latin"]),
+  manrope: f("Manrope", "sans", [400, 700, 800], "manrope", ["latin"]),
+  inter: f("Inter", "sans", [400, 600], "inter", ["latin"]),
+  "playfair-display": f("Playfair Display", "serif", [400, 700], "playfair-display", ["latin"]),
+  "dm-serif-display": f("DM Serif Display", "serif", [400], "dm-serif-display", ["latin"]),
+  "bebas-neue": f("Bebas Neue", "display", [400], "bebas-neue", ["latin"]),
+  "dm-sans": f("DM Sans", "sans", [400, 500, 700], "dm-sans", ["latin"]),
+} as const satisfies Record<string, Face>;
 export type FontId = keyof typeof FONTS;
+export const FONT_IDS = Object.keys(FONTS) as FontId[];
+const face = (id: FontId): Face => FONTS[id];
+/** The fonts that write this market's language. */
+export const marketFonts = (market: "he" | "it") => FONT_IDS.filter((id) => face(id).subsets.includes(market === "he" ? "hebrew" : "latin"));
+export const fontCat = (id: FontId) => face(id).cat;
 
 /** Family name as CSS knows it. */
-export const family = (id: FontId) => id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+export const family = (id: FontId) => face(id).name;
+/** The weight to set a name in: the one asked for if the font has it, else the nearest. */
+export const nearestWeight = (id: FontId, want: number) => [...face(id).weights].sort((a, b) => Math.abs(a - want) - Math.abs(b - want) || b - a)[0];
 
-type Set = { display: FontId; weight: number; body: FontId; upper?: boolean; tracking?: string };
+export type FontSet = { display: FontId; weight: number; body: FontId; upper?: boolean; tracking?: string };
 /** A voice: how the business's name and headings look. Each has a Hebrew and a Latin set. */
 export const VOICES = {
   classic: { he: { display: "frank-ruhl-libre", weight: 500, body: "assistant" }, it: { display: "fraunces", weight: 600, body: "dm-sans" } },
@@ -57,10 +112,25 @@ export const VOICES = {
   soft: { he: { display: "varela-round", weight: 400, body: "assistant" }, it: { display: "varela-round", weight: 400, body: "dm-sans" } },
   playful: { he: { display: "fredoka", weight: 600, body: "fredoka" }, it: { display: "fredoka", weight: 600, body: "dm-sans" } },
   handmade: { he: { display: "amatic-sc", weight: 700, body: "assistant", tracking: "0.02em" }, it: { display: "amatic-sc", weight: 700, body: "dm-sans", tracking: "0.04em" } },
-} as const satisfies Record<string, { he: Set; it: Set }>;
+} as const satisfies Record<string, { he: FontSet; it: FontSet }>;
 export type VoiceId = keyof typeof VOICES;
 export const VOICE_IDS = Object.keys(VOICES) as VoiceId[];
-export const voiceSet = (v: VoiceId, market: "he" | "it"): Set => VOICES[v]?.[market] ?? VOICES.classic[market];
+export const voiceSet = (v: VoiceId, market: "he" | "it"): FontSet => VOICES[v]?.[market] ?? VOICES.classic[market];
+
+/**
+ * The fonts the kit actually uses: its voice, with the owner's own picks on top. Previews of a voice
+ * (opts.voice) show the voice as it is; a preview of a font (opts.font) puts that font on the name.
+ */
+export function kitSet(k: { voice: VoiceId; font?: FontId | ""; bodyFont?: FontId | "" }, market: "he" | "it", o: { voice?: VoiceId; font?: FontId } = {}): FontSet {
+  const base = voiceSet(o.voice ?? k.voice, market);
+  const ok = (id: string | undefined): id is FontId => !!id && id in FONTS && marketFonts(market).includes(id as FontId);
+  const disp = o.font ?? (o.voice ? "" : k.font);
+  const body = o.voice ? "" : k.bodyFont;
+  const out: FontSet = { ...base };
+  if (ok(disp) && disp !== base.display) Object.assign(out, { display: disp, weight: nearestWeight(disp, base.weight), upper: false, tracking: undefined });
+  if (ok(body)) out.body = body;
+  return out;
+}
 
 export const LAYOUTS = ["wordmark", "dot", "monogram", "stacked", "line", "badge"] as const;
 export type LogoLayout = (typeof LAYOUTS)[number];
@@ -76,6 +146,10 @@ export const BrandKitSchema = z.object({
   tagline: z.string().max(60).default(""),
   voice: z.enum(VOICE_IDS as [VoiceId, ...VoiceId[]]).catch("classic").default("classic"),
   layout: z.enum(LAYOUTS).catch("wordmark").default("wordmark"),
+  /** A font the owner picked for the name, in place of the voice's (empty: the voice decides). */
+  font: z.enum(FONT_IDS as [FontId, ...FontId[]]).or(z.literal("")).catch("").default(""),
+  /** And for text. */
+  bodyFont: z.enum(FONT_IDS as [FontId, ...FontId[]]).or(z.literal("")).catch("").default(""),
   palette: PaletteSchema.nullable().catch(null).default(null),
   /** A logo the owner uploaded (studio media id); when set it is the logo, and ours is not used. */
   logoMediaId: z.string().max(64).default(""),
@@ -165,10 +239,10 @@ export type LogoTone = "color" | "light" | "dark";
  * The logo in one of its layouts. `size` is the name's font size in px. "light" is for dark
  * backgrounds, "dark" a one-colour version. Fonts come from brandFontCss / the brand font stylesheet.
  */
-export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number; tone?: LogoTone; layout?: LogoLayout; voice?: VoiceId; palette?: Palette; name?: string; tagline?: string } = {}) {
+export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number; tone?: LogoTone; layout?: LogoLayout; voice?: VoiceId; font?: FontId; palette?: Palette; name?: string; tagline?: string } = {}) {
   const size = opts.size ?? 48;
   const p = opts.palette ?? paletteOf(k);
-  const set = voiceSet(opts.voice ?? k.voice, market);
+  const set = kitSet(k, market, { voice: opts.voice, font: opts.font });
   const layout = opts.layout ?? k.layout;
   const name = esc(opts.name ?? k.name);
   const tagline = esc(opts.tagline ?? k.tagline);
@@ -209,14 +283,18 @@ export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number
 }
 
 /** The fonts a voice needs, as files: the server serves them and embeds them in rendered images. */
-export function voiceFiles(v: VoiceId, market: "he" | "it") {
-  const set = voiceSet(v, market);
+export const voiceFiles = (v: VoiceId, market: "he" | "it") => setFiles(voiceSet(v, market));
+
+/** One font's file name, for a subset and weight. */
+export const fontFile = (id: FontId, subset: "hebrew" | "latin", w: number) => `${id}-${subset}-${w}-normal.woff2`;
+
+export function setFiles(set: FontSet) {
   const out: { family: string; pkg: string; file: string; weight: number; subset: "hebrew" | "latin" }[] = [];
   for (const id of new Set([set.display, set.body])) {
-    const face = FONTS[id];
+    const face: Face = FONTS[id];
     const weights = id === set.display ? [set.weight] : face.weights.filter((w) => w === 400 || w === 700 || w === 600).slice(0, 2);
     for (const w of weights.length ? weights : [face.weights[0]])
-      for (const subset of face.subsets) out.push({ family: family(id), pkg: face.pkg, file: `${face.id}-${subset}-${w}-normal.woff2`, weight: w, subset });
+      for (const subset of face.subsets) out.push({ family: family(id), pkg: face.pkg, file: fontFile(id, subset, w), weight: w, subset });
   }
   return out;
 }

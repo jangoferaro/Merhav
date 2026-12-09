@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb, setDb, db } from "./db";
-import { contrast, initialsOf, logoHtml, paletteFromColors, parseBrandKit, voiceFiles, VOICE_IDS } from "../shared/brandkit";
+import { contrast, initialsOf, kitSet, logoHtml, marketFonts, paletteFromColors, parseBrandKit, voiceFiles, voiceSet, VOICE_IDS } from "../shared/brandkit";
 import { brandFontCss, brandFontFile, getBrandKit, hasBrandKit, publicBrand, saveBrandKit } from "./modules/brandkit";
 
 setDb(openDb(":memory:"));
@@ -42,6 +42,31 @@ describe("brand kit", () => {
     for (const v of VOICE_IDS) for (const m of ["he", "it"] as const) for (const f of voiceFiles(v, m)) expect(brandFontFile(f.pkg.replace("@fontsource/", ""), f.file)).not.toBeNull();
     expect(brandFontFile("heebo", "../../package.json")).toBeNull();
     expect(brandFontFile("express", "index.js")).toBeNull();
-    expect(brandFontCss("classic", "he")).toContain("Frank Ruhl Libre");
+    expect(brandFontCss(voiceSet("classic", "he"))).toContain("Frank Ruhl Libre");
+  });
+
+  it("offers every Hebrew Google font, and serves only real files of them", () => {
+    const he = marketFonts("he");
+    expect(he.length).toBeGreaterThanOrEqual(55);
+    for (const id of ["heebo", "rubik-maps", "gveret-levin", "noto-rashi-hebrew", "playpen-sans-hebrew", "karantina"] as const) expect(he).toContain(id);
+    expect(he).not.toContain("fraunces");
+    expect(brandFontFile("rubik-maps", "rubik-maps-hebrew-400-normal.woff2")).not.toBeNull();
+    expect(brandFontFile("rubik-maps", "rubik-maps-hebrew-900-normal.woff2")).toBeNull();
+    expect(brandFontFile("heebo", "rubik-hebrew-400-normal.woff2")).toBeNull();
+  });
+
+  it("puts the owner's own font on the name, over the voice", () => {
+    saveBrandKit("b", { voice: "classic", font: "gveret-levin", bodyFont: "heebo" });
+    const k = getBrandKit("b");
+    const set = kitSet(k, "he");
+    expect(set).toMatchObject({ display: "gveret-levin", weight: 400, body: "heebo" });
+    expect(logoHtml(k, "he")).toContain("Gveret Levin");
+    // A voice preview shows the voice itself.
+    expect(logoHtml(k, "he", { voice: "modern" })).toContain("'Rubik'");
+    expect(publicBrand("b", "x")?.fontCss).toBe("/brand-fonts/set/gveret-levin/400/heebo.css");
+    // A font that does not write the market's language is ignored.
+    expect(kitSet({ voice: "classic", font: "fraunces" }, "he").display).toBe("frank-ruhl-libre");
+    // Junk is dropped, not saved.
+    expect(saveBrandKit("b", { font: "comic-sans" as never }).font).toBe("");
   });
 });

@@ -185,9 +185,11 @@ export default function SitePage({ slug }: { slug: string }) {
   useEffect(() => {
     if (!site) return;
     const id = `brand-fonts-${site.locale === "it" ? "it" : "he"}`;
-    if (document.getElementById(id)) return;
-    const l = Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: `/brand-fonts/all-${site.locale === "it" ? "it" : "he"}.css` });
-    document.head.appendChild(l);
+    if (!document.getElementById(id))
+      document.head.appendChild(Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: `/brand-fonts/all-${site.locale === "it" ? "it" : "he"}.css` }));
+    // The owner may have picked their own fonts, beyond the voices.
+    if (site.brand?.fontCss && !document.querySelector(`link[href="${site.brand.fontCss}"]`))
+      document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href: site.brand.fontCss }));
   }, [site]);
   useReveal(!!site);
   useDrift(!!site);

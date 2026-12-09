@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Download, Loader2, RefreshCw, Trash2, Upload, Wand2 } from "lucide-react";
-import { LAYOUTS, VOICE_IDS, logoHtml, paletteFromColors, paletteOf, type BrandKit, type LogoLayout, type Palette, type VoiceId } from "@shared/brandkit";
+import { FONTS, LAYOUTS, VOICE_IDS, family, fontCat, kitSet, logoHtml, marketFonts, paletteFromColors, paletteOf, type BrandKit, type FontCat, type FontId, type LogoLayout, type Palette, type VoiceId } from "@shared/brandkit";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -13,18 +13,21 @@ import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, cn } from "
  */
 type Res = { kit: BrandKit; market: "he" | "it"; logoUrl: string | null };
 
-/** Loads every voice's fonts once, so the choices show in their own letters. */
+/** Loads every voice's fonts and the whole font catalog once, so the choices show in their own letters. */
 function useAllFonts(market: "he" | "it") {
   useEffect(() => {
-    const id = `brand-fonts-${market}`;
-    if (document.getElementById(id)) return;
-    const l = document.createElement("link");
-    l.id = id;
-    l.rel = "stylesheet";
-    l.href = `/brand-fonts/all-${market}.css`;
-    document.head.appendChild(l);
+    for (const sheet of [`all-${market}`, `catalog-${market}`]) {
+      const id = `brand-fonts-${sheet}`;
+      if (document.getElementById(id)) continue;
+      const l = document.createElement("link");
+      l.id = id;
+      l.rel = "stylesheet";
+      l.href = `/brand-fonts/${sheet}.css`;
+      document.head.appendChild(l);
+    }
   }, [market]);
 }
+const CATS: ("all" | FontCat)[] = ["all", "serif", "sans", "display", "hand"];
 
 /** The colours most used in an uploaded logo, transparent and near-white pixels aside. */
 async function logoColors(file: File): Promise<string[]> {
@@ -75,6 +78,7 @@ export default function BrandPage() {
   const [busy, setBusy] = useState<"" | "ideas" | "save" | "upload">("");
   const [error, setError] = useState<string | null>(null);
   const [v, setV] = useState(0); // bumps the preview images after a change
+  const [cat, setCat] = useState<"all" | FontCat>("all");
   const load = () => api<Res>("/api/brand").then(setData);
   useEffect(() => {
     load();
@@ -140,7 +144,9 @@ export default function BrandPage() {
   if (!data || !kit || !pal) return <Spinner />;
   const started = !!kit.palette;
   const own = !!data.logoUrl;
-  const preview = (opts: { layout?: LogoLayout; voice?: VoiceId; size?: number; tone?: "color" | "light"; tagline?: string }) => (
+  const fonts = marketFonts(market);
+  const set = kitSet(kit, market);
+  const preview = (opts: { layout?: LogoLayout; voice?: VoiceId; font?: FontId; size?: number; tone?: "color" | "light"; tagline?: string }) => (
     <div dangerouslySetInnerHTML={{ __html: logoHtml(kit, market, { size: 34, ...opts }) }} />
   );
 
@@ -238,8 +244,8 @@ export default function BrandPage() {
             <p className="text-sm text-slate-500">{t("brand.voicesHint")}</p>
             <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
               {voices.map((vo) => (
-                <button key={vo} type="button" onClick={() => save({ voice: vo })}
-                  className={cn("relative flex h-28 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", kit.voice === vo ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
+                <button key={vo} type="button" onClick={() => save({ voice: vo, font: "", bodyFont: "" })}
+                  className={cn("relative flex h-28 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", kit.voice === vo && !kit.font ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
                   style={{ background: pal.paper }}>
                   <div className="origin-center">{preview({ voice: vo, layout: "wordmark", size: 30, tagline: "" })}</div>
                   <span className="text-xs text-slate-500">{t(`brand.voice.${vo}` as MessageKey)}</span>
@@ -250,6 +256,54 @@ export default function BrandPage() {
           </div>
         </Card>
       )}
+
+      {/* Every font we have that writes the language: one for the name, one for text. */}
+      <Card className="space-y-4 p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">{t("brand.fonts")}</h2>
+            <p className="text-sm text-slate-500">{t("brand.fontsHint", { n: fonts.length })}</p>
+          </div>
+          {(kit.font || kit.bodyFont) && (
+            <button type="button" onClick={() => save({ font: "", bodyFont: "" })} className="text-sm text-brand-700 hover:underline">
+              {t("brand.fontsReset")}
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2" role="tablist">
+          {CATS.map((c) => (
+            <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)}
+              className={cn("rounded-full px-3 py-1 text-sm", cat === c ? "bg-brand-600 text-white" : "bg-slate-100 hover:bg-slate-200")}>
+              {t(`brand.fontCat.${c}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+        <div className="grid max-h-[28rem] grid-cols-2 gap-3 overflow-y-auto p-1 md:grid-cols-4">
+          {fonts.filter((id) => cat === "all" || fontCat(id) === cat).map((id) => (
+            <button key={id} type="button" onClick={() => save({ font: id })}
+              className={cn("relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", set.display === id ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
+              style={{ background: pal.paper }}>
+              <div className="max-w-full origin-center">{preview({ font: id, layout: "wordmark", size: 24, tagline: "" })}</div>
+              <span className="text-[11px] text-slate-500" dir="ltr">{family(id)}</span>
+              {set.display === id && <Check className="absolute end-2 top-2 size-4 text-brand-600" />}
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <label className="block">
+            <Label>{t("brand.bodyFont")}</Label>
+            <select value={set.body} onChange={(e) => save({ bodyFont: e.target.value as FontId })}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+              {fonts.filter((id) => fontCat(id) === "sans" || fontCat(id) === "serif").map((id) => (
+                <option key={id} value={id}>{FONTS[id].name}</option>
+              ))}
+            </select>
+          </label>
+          <p className="self-end rounded-lg p-3 text-sm leading-relaxed" style={{ background: pal.paper, fontFamily: `'${family(set.body)}', sans-serif` }}>
+            {t("brand.bodySample")}
+          </p>
+        </div>
+      </Card>
 
       {/* Colours: our ideas, and every colour editable. */}
       <Card className="space-y-4 p-5">
