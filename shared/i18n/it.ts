@@ -929,7 +929,7 @@ export const it: Record<MessageKey, string> = {
   "twin.notReady": "Il gemello digitale non è ancora collegato sul server.",
   "twin.howTo": "Come registrare: telefono su un treppiede all'altezza degli occhi, buona luce sul viso, sfondo tranquillo, circa due minuti parlando normalmente alla camera. All'inizio pronuncia in inglese la frase di consenso:",
   "twin.consentStatement": "I, [il tuo nome completo], am currently speaking and give consent to Tavus to create an AI clone of me by using the audio and video samples I provide. I understand that this AI clone can be used to create videos that look and sound like me.",
-  "twin.consentLabel": "Sono io nel video e acconsento che da esso venga creato un mio avatar AI (presso Tavus) per i video dell'attività. Posso eliminarlo in qualsiasi momento.",
+  "twin.consentLabel": "Sono io nel video. Acconsento che il video venga inviato a Tavus (Stati Uniti) per creare un mio avatar AI con il mio volto e la mia voce, usato solo per i video della mia attività. Posso eliminarlo in qualsiasi momento, anche presso Tavus.",
   "twin.upload": "Carica il video",
   "twin.uploading": "Caricamento…",
   "twin.training": "Il tuo avatar è in preparazione. Ci vogliono alcune ore: ti avviseremo quando è pronto.",
