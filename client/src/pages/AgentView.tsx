@@ -306,6 +306,8 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
         <p className="text-sm text-slate-600">{t("agent.ch.email.text")}</p>
         <a href={mailTech(t("agent.tech.mailEmail", { url: emailHook }))}><Button variant="secondary">{t("agent.ch.sendTech")}</Button></a>
       </Card>
+      {/* Platform admins only: business owners never see addresses, code or keys. */}
+      {me?.user?.isAdmin && (
       <details className="rounded-2xl border border-slate-200 bg-white p-5">
         <summary className="cursor-pointer text-sm font-medium text-slate-600">{t("agent.tech.title")}</summary>
         <div className="mt-4 space-y-4">
@@ -317,6 +319,7 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
           <p className="text-xs text-slate-400">{t("agent.secretNote")}</p>
         </div>
       </details>
+      )}
     </div>
   );
 }

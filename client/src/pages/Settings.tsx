@@ -94,7 +94,8 @@ export default function Settings() {
       <SignOutEverywhereCard />
       <DeleteAccountCard />
 
-      {/* For a developer only: collapsed, so an owner never has to deal with it. */}
+      {/* Platform admins only: business owners never see keys. */}
+      {me?.user?.isAdmin && (
       <details className="rounded-2xl border border-slate-200 bg-white p-5">
         <summary className="cursor-pointer text-sm font-medium text-slate-600">{t("agent.tech.title")}</summary>
         <div className="mt-4">
@@ -140,6 +141,7 @@ export default function Settings() {
       </div>
         </div>
       </details>
+      )}
     </div>
   );
 }

@@ -1013,7 +1013,7 @@ export const it: Record<MessageKey, string> = {
   "agent.ch.phone.get": "Attiva un numero",
   "agent.ch.email.text": "L'assistente prepara le risposte alle email dei clienti e tu le approvi prima dell'invio. Il collegamento alla casella email lo fa una volta sola chi si occupa della parte tecnica.",
   "agent.ch.sendTech": "Manda le istruzioni al tuo tecnico",
-  "agent.tech.title": "Per il tuo tecnico",
+  "agent.tech.title": "Per il team della piattaforma",
   "agent.tech.text": "Qui ci sono gli indirizzi e il codice che servono a un tecnico. Non serve toccarli perché tutto funzioni.",
   "agent.tech.widget": "Codice per il sito (da incollare prima di </body>)",
   "agent.tech.whatsapp": "Twilio WhatsApp, \"A message comes in\" (POST)",

@@ -1014,7 +1014,7 @@ export const he = {
   "agent.ch.phone.get": "להפעלת מספר טלפון",
   "agent.ch.email.text": "הסוכן מנסח תשובות למיילים של לקוחות, ואתם מאשרים לפני שהן יוצאות. את החיבור לתיבת המייל עושה פעם אחת מי שמטפל אצלכם בדברים הטכניים.",
   "agent.ch.sendTech": "לשלוח הוראות לאיש הטכני",
-  "agent.tech.title": "לאיש הטכני",
+  "agent.tech.title": "לצוות הפלטפורמה",
   "agent.tech.text": "כאן הכתובות והקוד שאיש טכני צריך. לא צריך לגעת בזה כדי שהמערכת תעבוד.",
   "agent.tech.widget": "קוד לאתר (להדביק לפני </body>)",
   "agent.tech.whatsapp": "Twilio WhatsApp, \"A message comes in\" (POST)",
