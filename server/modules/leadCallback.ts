@@ -40,13 +40,27 @@ function easterMonday(y: number) {
 }
 export const italianHoliday = (date: string) => IT_HOLIDAYS.includes(date.slice(5)) || date.slice(5) === easterMonday(Number(date.slice(0, 4)));
 
-/** Hours a business may call back: weekdays 9–20; in Israel Friday until 13 and never on Saturday, in Italy never on Sunday or a national holiday. */
+/**
+ * Israel's holidays by the Hebrew calendar: no callbacks on a holiday (Rosh Hashanah, Yom Kippur, the
+ * first and last days of Sukkot and Pesach, Shavuot), and on its eve only until 13:00, like Friday.
+ */
+const HE_HOLIDAYS = ["1 Tishri", "2 Tishri", "10 Tishri", "15 Tishri", "22 Tishri", "15 Nisan", "21 Nisan", "6 Sivan"];
+const HE_EVES = ["29 Elul", "9 Tishri", "14 Tishri", "21 Tishri", "14 Nisan", "20 Nisan", "5 Sivan"];
+const hebrewDate = new Intl.DateTimeFormat("en-u-ca-hebrew", { timeZone: "UTC", day: "numeric", month: "long" });
+function hebrewDay(date: string) {
+  const parts = hebrewDate.formatToParts(new Date(`${date}T12:00:00Z`));
+  return `${parts.find((p) => p.type === "day")?.value} ${parts.find((p) => p.type === "month")?.value}`;
+}
+export const israeliHoliday = (date: string) => HE_HOLIDAYS.includes(hebrewDay(date));
+export const israeliHolidayEve = (date: string) => HE_EVES.includes(hebrewDay(date));
+
+/** Hours a business may call back: weekdays 9–20; in Israel Friday and holiday eves until 13, never on Saturday or a holiday, in Italy never on Sunday or a national holiday. */
 export function inCallingHours(ws: string, at: number) {
   const { date, time, weekday } = utcToZoned(at, zone(ws));
   const h = Number(time.slice(0, 2)) + Number(time.slice(3)) / 60;
   if (workspaceLocale(ws) === "he") {
-    if (weekday === 6) return false;
-    if (weekday === 5) return h >= 9 && h < 13;
+    if (weekday === 6 || israeliHoliday(date)) return false;
+    if (weekday === 5 || israeliHolidayEve(date)) return h >= 9 && h < 13;
   } else if (weekday === 0 || italianHoliday(date)) return false;
   return h >= 9 && h < 20;
 }

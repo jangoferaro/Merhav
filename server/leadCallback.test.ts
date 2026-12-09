@@ -78,3 +78,19 @@ describe("lead callback", () => {
     expect(phoneMinutesThisMonth("c")).toBe(0);
   });
 });
+
+describe("Israeli holidays", () => {
+  it("knows the holidays and their eves by the Hebrew calendar", async () => {
+    const { israeliHoliday, israeliHolidayEve } = await import("./modules/leadCallback");
+    expect(israeliHoliday("2026-09-12")).toBe(true); // Rosh Hashanah
+    expect(israeliHoliday("2026-09-21")).toBe(true); // Yom Kippur
+    expect(israeliHoliday("2027-04-22")).toBe(true); // Pesach
+    expect(israeliHoliday("2026-05-22")).toBe(true); // Shavuot
+    expect(israeliHolidayEve("2026-09-20")).toBe(true); // Yom Kippur eve
+    expect(israeliHoliday("2026-09-15")).toBe(false);
+    // Yom Kippur 2026 is a Monday: no calls; the eve (Sunday) only until 13:00.
+    expect(inCallingHours("c", Date.UTC(2026, 8, 21, 8, 0))).toBe(false);
+    expect(inCallingHours("c", Date.UTC(2026, 8, 20, 8, 0))).toBe(true); // 11:00
+    expect(inCallingHours("c", Date.UTC(2026, 8, 20, 12, 0))).toBe(false); // 15:00
+  });
+});
