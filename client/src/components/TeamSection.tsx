@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Users, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -28,7 +29,7 @@ export function TeamSection() {
 
   const remove = async (id: string, name: string) => {
     const self = id === me?.user?.id;
-    if (!confirm(self ? t("team.leaveConfirm") : t("team.removeConfirm", { name }))) return;
+    if (!(await confirmDialog(self ? t("team.leaveConfirm") : t("team.removeConfirm", { name }), { danger: true }))) return;
     setError(null);
     try {
       await api(`/api/team/members/${id}`, { method: "DELETE" });

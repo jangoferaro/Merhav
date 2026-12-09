@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Check, X } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import type { PlanKey, PlanLimits } from "@shared/plans";
@@ -94,7 +95,7 @@ export default function Plan() {
               <button
                 className="text-slate-500 underline"
                 onClick={async () => {
-                  if (!window.confirm(t("plan.sub.cancelConfirm"))) return;
+                  if (!(await confirmDialog(t("plan.sub.cancelConfirm"), { danger: true }))) return;
                   await api("/api/billing/cancel", { method: "POST", body: {} });
                   load();
                 }}

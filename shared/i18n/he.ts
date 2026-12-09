@@ -996,6 +996,7 @@ export const he = {
   "banner.weakPassword": "הסיסמה שלך קלה לניחוש. כדאי להחליף אותה כדי לשמור על העסק.",
   "banner.weakPasswordAction": "להחלפת הסיסמה",
   "account.passwordGoogle": "נכנסים עם Google ואין לך סיסמה? אפשר לקבוע אחת דרך \"שכחתי סיסמה\".",
+  "common.confirm": "אישור",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

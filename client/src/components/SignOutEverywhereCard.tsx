@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { LogOut } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -18,7 +19,7 @@ export function SignOutEverywhereCard() {
         variant="secondary"
         loading={busy}
         onClick={async () => {
-          if (!confirm(t("account.sessionsConfirm"))) return;
+          if (!(await confirmDialog(t("account.sessionsConfirm")))) return;
           setBusy(true);
           setError(null);
           try {

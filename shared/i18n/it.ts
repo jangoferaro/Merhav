@@ -995,6 +995,7 @@ export const it: Record<MessageKey, string> = {
   "banner.weakPassword": "La tua password è facile da indovinare. Conviene cambiarla per proteggere l'attività.",
   "banner.weakPasswordAction": "Cambia password",
   "account.passwordGoogle": "Accedi con Google e non hai una password? Puoi crearne una con \"Password dimenticata\".",
+  "common.confirm": "Conferma",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

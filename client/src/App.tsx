@@ -2,6 +2,7 @@ import { Route, Switch, Redirect, useLocation } from "wouter";
 import { useEffect } from "react";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { I18nProvider, useI18n } from "./lib/i18n";
+import { DialogHost } from "./lib/dialogs";
 import { Shell } from "./components/Shell";
 import { Spinner } from "./components/ui";
 import Landing from "./pages/Landing";
@@ -140,6 +141,7 @@ export default function App() {
     <AuthProvider>
       <I18nProvider>
         <LocaleRoutes />
+        <DialogHost />
       </I18nProvider>
     </AuthProvider>
   );

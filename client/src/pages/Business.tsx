@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { TONES, type Profile } from "@shared/profile";
@@ -46,7 +47,7 @@ export default function Business() {
     }
   };
   const compile = async () => {
-    if (!confirm(t("profile.compileConfirm"))) return;
+    if (!(await confirmDialog(t("profile.compileConfirm")))) return;
     setCompiling(true);
     setError(null);
     try {

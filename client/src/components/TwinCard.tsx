@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { UserRound } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -131,7 +132,7 @@ export function TwinCard() {
         </ul>
       )}
       {r && r.status !== "training" && (
-        <button type="button" className="text-xs text-slate-500 underline" onClick={() => window.confirm(t("twin.deleteConfirm")) && run("delete", async () => setS(await api<Status>("/api/twin", { method: "DELETE" })))}>
+        <button type="button" className="text-xs text-slate-500 underline" onClick={async () => (await confirmDialog(t("twin.deleteConfirm"), { danger: true })) && run("delete", async () => setS(await api<Status>("/api/twin", { method: "DELETE" })))}>
           {t("twin.delete")}
         </button>
       )}

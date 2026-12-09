@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Key, Trash2 } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
@@ -127,7 +128,7 @@ export default function Settings() {
               <span>{k.name} <code dir="ltr" className="text-slate-400">{k.prefix}…</code></span>
               <span className="flex items-center gap-2 text-slate-400">
                 {fmtDate(k.created_at)}
-                <button onClick={async () => { if (confirm(t("settings.revokeKey"))) { await api(`/api/keys/${k.id}`, { method: "DELETE" }); loadKeys(); } }} className="hover:text-red-600"><Trash2 className="size-4" /></button>
+                <button onClick={async () => { if ((await confirmDialog(t("settings.revokeKey"), { danger: true }))) { await api(`/api/keys/${k.id}`, { method: "DELETE" }); loadKeys(); } }} className="hover:text-red-600"><Trash2 className="size-4" /></button>
               </span>
             </li>
           ))}

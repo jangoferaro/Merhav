@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Download, ExternalLink, History, Plus, Search, Sparkles, Table2, Trash2, Upload, Columns3, Code2 } from "lucide-react";
 import type { AppSpec, Entity } from "@shared/appSpec";
@@ -97,7 +98,7 @@ export default function AppView({ id }: { id: string }) {
             <Button
               variant="danger"
               onClick={async () => {
-                if (!confirm(t("app.confirmDelete"))) return;
+                if (!(await confirmDialog(t("app.confirmDelete"), { danger: true }))) return;
                 await api(`/api/apps/${id}`, { method: "DELETE" });
                 nav("/apps");
               }}
@@ -237,7 +238,7 @@ export default function AppView({ id }: { id: string }) {
             <button
               className="mt-4 text-sm text-red-600 hover:underline"
               onClick={async () => {
-                if (!confirm(t("common.confirmDelete"))) return;
+                if (!(await confirmDialog(t("common.confirmDelete"), { danger: true }))) return;
                 await api(`/api/records/${editing.id}`, { method: "DELETE" });
                 setEditing(null);
                 loadRecords();
