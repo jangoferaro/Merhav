@@ -13,3 +13,10 @@ export const SITE_LANGS = {
 export type SiteLang = keyof typeof SITE_LANGS;
 export const SITE_LANG_KEYS = Object.keys(SITE_LANGS) as SiteLang[];
 export const isSiteLang = (v: unknown): v is SiteLang => typeof v === "string" && v in SITE_LANGS;
+
+/** The order each market offers them in, its own language left out: Italy's visitors are mostly tourists (en, de, fr, es). */
+const MARKET_ORDER: Record<string, SiteLang[]> = {
+  he: ["en", "ar", "ru", "fr", "es", "de", "am", "it"],
+  it: ["en", "de", "fr", "es", "ru", "ar", "he"],
+};
+export const siteLangOptions = (base: string): SiteLang[] => MARKET_ORDER[base] ?? SITE_LANG_KEYS.filter((l) => l !== base);

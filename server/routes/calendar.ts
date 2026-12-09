@@ -19,7 +19,7 @@ import { publicPrivacy } from "../privacy";
 import { h, ws } from "./util";
 import { workspacePlan } from "../plans";
 import { languageAllowance, setSiteLanguages, translateSite, translationStatus } from "../modules/siteLanguages";
-import { SITE_LANG_KEYS, SITE_LANGS } from "../../shared/siteLangs";
+import { SITE_LANGS, siteLangOptions } from "../../shared/siteLangs";
 import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
 import { getMedia, mediaPath } from "../modules/studio";
 import { freshBusy } from "../modules/google";
@@ -146,7 +146,7 @@ calendar.put(
 calendar.get(
   "/site/languages",
   requireAuth,
-  h((req, res) => res.json({ allowance: languageAllowance(ws(req)), base: workspaceLocale(ws(req)), options: SITE_LANG_KEYS.map((code) => ({ code, label: SITE_LANGS[code].label })), langs: translationStatus(ws(req)) }))
+  h((req, res) => res.json({ allowance: languageAllowance(ws(req)), base: workspaceLocale(ws(req)), options: siteLangOptions(workspaceLocale(ws(req))).map((code) => ({ code, label: SITE_LANGS[code].label })), langs: translationStatus(ws(req)) }))
 );
 calendar.put(
   "/site/languages",
