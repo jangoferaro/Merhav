@@ -167,7 +167,7 @@ export function PrivacyIt() {
         <li>Railway (server nell'Unione europea, Paesi Bassi): hosting del server e dei dati, con backup.</li>
         <li>Google (Stati Uniti), se scegli di entrare con Google: verifica della tua identità (nome ed email).</li>
         <li>Google (Stati Uniti), solo se l'attività collega il proprio Google Calendar o Gmail: sincronizzazione degli appuntamenti e, se scelto, lettura delle email e preparazione di bozze. Le email non vengono mai inviate dal Servizio.</li>
-        <li>Per le risposte vocali e le telefonate, quando vengono attivate: OpenAI (Stati Uniti) per la trascrizione dei messaggi vocali e delle chiamate, ElevenLabs (Stati Uniti) per la sintesi vocale delle risposte, Twilio (Stati Uniti) per la telefonia e WhatsApp. Di norma l'audio delle chiamate non viene registrato né conservato.</li>
+        <li>Per le risposte vocali e le telefonate, quando vengono attivate: OpenAI (Stati Uniti) per la trascrizione dei messaggi vocali e delle chiamate, ElevenLabs (Stati Uniti) per la sintesi vocale delle risposte, Twilio (Stati Uniti) per la telefonia e WhatsApp. Di norma l'audio delle chiamate non viene registrato né conservato. Se il titolare attiva "La tua voce", la sua registrazione viene inviata a ElevenLabs per creare una copia della sua voce, solo con il suo consenso esplicito; non la conserviamo sui nostri server e il titolare può eliminare la voce in qualsiasi momento, anche presso ElevenLabs.</li>
         <li>Quando vengono attivati: il servizio di invio email e il fornitore dei pagamenti.</li>
       </ul>
       <p>
