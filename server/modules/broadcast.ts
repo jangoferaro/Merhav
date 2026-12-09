@@ -32,7 +32,7 @@ export function setBroadcastFetch(f: typeof fetch) {
 const BATCH = 40;
 const POLL_EVERY = 2 * 60e3;
 
-export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|stop|unsubscribe|cancella|cancellami|rimuovi)\s*[.!]?\s*$/i;
+export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|stop|unsubscribe|cancella|cancellami|rimuovi|rimuovimi|disiscrivi|disiscrivimi|basta)\s*[.!]?\s*$/i;
 
 async function content<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetchImpl(`https://content.twilio.com/v1${path}`, {
