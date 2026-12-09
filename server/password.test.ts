@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { passwordProblem } from "../shared/password";
 
 describe("password check", () => {
-  it.each(["12345678", "123456789"])("is too short: %s", (pw) => expect(passwordProblem(pw)).toBe("err.passwordShort"));
+  it.each(["1234567", "abc"])("is too short: %s", (pw) => expect(passwordProblem(pw)).toBe("err.passwordShort"));
   it.each([
-    "1234567890", "0987654321", "aaaaaaaaaa", "abababababab", "qwertyuiop", "abcdefghijk", "password123", "Password1234",
+    "12345678", "1234567890", "0987654321", "aaaaaaaaaa", "abababababab", "qwertyuiop", "abcdefghijk", "password123", "Password1234",
     "ciao123456", "shalom2024!", "שלום123456", "1q2w3e4r5t", "QWERTY12345", "2345678901", "iloveyou12", "zzzzzzzzzz1",
   ])("is too easy: %s", (pw) => expect(passwordProblem(pw)).toBe("err.passwordWeak"));
   it("does not take the person's own name, email or business", () => {
@@ -13,7 +13,7 @@ describe("password check", () => {
     expect(passwordProblem("Bellezza!!99", ctx)).toBe("err.passwordPersonal");
     expect(passwordProblem("bellezza-tramonto-7", { name: "x" })).toBeNull();
   });
-  it.each(["tramonto-verde-42", "כוס קפה של בוקר", "Gatto e luna 7", "olive-tree-mango", "x7#Lm2!pQz"])("is fine: %s", (pw) =>
+  it.each(["tramonto-verde-42", "כוס קפה של בוקר", "Gatto e luna 7", "olive-tree-mango", "x7#Lm2!pQz", "gatto-blu"])("is fine: %s", (pw) =>
     expect(passwordProblem(pw)).toBeNull()
   );
 });

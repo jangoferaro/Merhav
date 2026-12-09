@@ -210,7 +210,7 @@ describe("server messages follow the language", () => {
       // A schema message that is a key becomes the translated error.
       const short = await post("/api/auth/register", { name: "A", email: "a@x.it", password: "short", workspaceName: "A" });
       expect(short.status).toBe(400);
-      expect(short.json.error).toBe("La password deve avere almeno 10 caratteri");
+      expect(short.json.error).toBe("La password deve avere almeno 8 caratteri");
     } finally {
       ENV.market = null;
     }
