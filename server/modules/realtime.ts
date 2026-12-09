@@ -72,6 +72,8 @@ function agentConfig(agent: Agent, business: string, secret: string, web = false
   // One short sentence that still says it's an AI assistant.
   const first = wsText(ws, "phone.opener", { business });
   const stability = Number(process.env.ELEVENLABS_STABILITY ?? "0.5");
+  // Speaking pace, 0.7–1.2 (1 = the voice's own pace). Unset keeps the voice as it is.
+  const speed = process.env.ELEVENLABS_SPEED ? Math.min(1.2, Math.max(0.7, Number(process.env.ELEVENLABS_SPEED))) : NaN;
   return {
     name: `${business} · ${agent.name}${web ? " (browser)" : ""}`.slice(0, 80),
     conversation_config: {
@@ -94,6 +96,7 @@ function agentConfig(agent: Agent, business: string, secret: string, web = false
         // Phone calls arrive as 8 kHz μ-law (Twilio); the browser preview gets full quality.
         agent_output_audio_format: web ? "pcm_16000" : "ulaw_8000",
         ...(Number.isNaN(stability) ? {} : { stability }),
+        ...(Number.isNaN(speed) ? {} : { speed }),
       },
       // Better Hebrew/Italian recognition: high quality, and the business's own words as keywords.
       asr: { user_input_audio_format: web ? "pcm_16000" : "ulaw_8000", quality: "high", keywords: keywordsFor(agent.workspace_id, business) },
