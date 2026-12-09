@@ -44,7 +44,7 @@ export function createApp() {
     const it = ENV.market === "it";
     const [name, brandName] = it ? ["AigentiBot", "AIGENTI"] : ["BeesnessBot", "BEESNESS"];
     const t = it
-      ? [`${name} — il lettore di siti di ${brandName}`, `${name} legge un sito solo quando il titolare di un'attività ce lo chiede, per preparare i dati della propria attività a partire dal proprio sito.`, "Legge solo pagine pubbliche dello stesso sito, al massimo 25 per richiesta, e rispetta robots.txt (gruppo", "Per escluderlo:"]
+      ? [`${name} — il lettore di siti di ${brandName}`, `${name} legge un sito solo quando è il titolare dell'attività a chiedercelo, per preparare i dati della sua attività a partire dal suo sito.`, "Legge solo le pagine pubbliche di quel sito, al massimo 25 per richiesta, e rispetta robots.txt (gruppo", "Per escluderlo:"]
       : [`${name} — קורא האתרים של ${brandName}`, `${name} קורא אתר רק כשבעל העסק מבקש מאיתנו, כדי להכין את פרטי העסק שלו מהאתר שלו.`, "הוא קורא רק עמודים פומביים של אותו אתר, עד 25 עמודים בכל בקשה, ומכבד את robots.txt (קבוצה", "כדי לחסום אותו:"];
     res.type("html").send(
       `<!doctype html><html lang="${it ? "it" : "he"}" dir="${it ? "ltr" : "rtl"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title>` +
