@@ -3,7 +3,7 @@ import { Component, type ReactNode } from "react";
 // Shown outside every provider, so the words are here, by the page's language.
 const TEXT = {
   he: { title: "משהו השתבש בתצוגה", body: "הנתונים שלך שמורים. טעינה מחדש של העמוד תחזיר הכל.", button: "לטעון מחדש" },
-  it: { title: "Qualcosa non è andato nella pagina", body: "I tuoi dati sono al sicuro. Ricaricando la pagina torna tutto.", button: "Ricarica" },
+  it: { title: "Qualcosa è andato storto", body: "I tuoi dati sono al sicuro. Ricarica la pagina e torna tutto a posto.", button: "Ricarica" },
 } as const;
 
 /** Instead of a blank page, a calm message and one button that reloads. */
