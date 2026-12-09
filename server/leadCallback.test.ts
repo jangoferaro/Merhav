@@ -54,7 +54,7 @@ describe("lead callback", () => {
     const opener = callbackOpener(callbackRow(row.id)!);
     expect(opener).toContain("מאיה");
     expect(opener).toContain("מוסך אבי");
-    expect(opener).toContain("העוזר הדיגיטלי");
+    expect(opener).toContain("AI");
     // The same person asking again soon is not called twice.
     expect(requestCallback("c", { name: "מאיה", phone: "0541234567" }, tue11 + 60e3).duplicate).toBe(true);
   });
