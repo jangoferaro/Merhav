@@ -57,26 +57,26 @@ const a = (key: AddonKey, unit: AddonUnit, quota: Addon["quota"], he: number, it
 
 export const ADDONS: Record<AddonKey, Addon> = {
   // Pro has 60 phone minutes in the plan; the add-on adds 150. Starter gets 100 and the line.
-  phone: a("phone", "minutes", { starter: 100, pro: 150, business: 0 }, 199, 45, true),
-  videoAgent: a("videoAgent", "minutes", { starter: 60, pro: 60, business: 120 }, 249, 55, true),
+  phone: a("phone", "minutes", { starter: 100, pro: 150, business: 0 }, 199, 49, true),
+  videoAgent: a("videoAgent", "minutes", { starter: 60, pro: 60, business: 120 }, 249, 59, true),
   twin: a("twin", "videos", { starter: 8, pro: 8, business: 15 }, 229, 49, true, { consent: true }),
-  voiceClone: a("voiceClone", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, true, { consent: true }),
-  ads: a("ads", "none", { starter: 0, pro: 0, business: 0 }, 199, 45, false),
+  voiceClone: a("voiceClone", "none", { starter: 0, pro: 0, business: 0 }, 49, 12, true, { consent: true }),
+  ads: a("ads", "none", { starter: 0, pro: 0, business: 0 }, 199, 49, false),
   reviews: a("reviews", "none", { starter: 0, pro: 0, business: 0 }, 69, 15, true),
-  broadcast: a("broadcast", "messages", { starter: 200, pro: 200, business: 500 }, 79, 17, true),
-  ownNumber: a("ownNumber", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, true),
-  languages: a("languages", "languages", { starter: 3, pro: 3, business: 3 }, 49, 11, true),
+  broadcast: a("broadcast", "messages", { starter: 200, pro: 200, business: 500 }, 79, 19, true),
+  ownNumber: a("ownNumber", "none", { starter: 0, pro: 0, business: 0 }, 49, 12, true),
+  languages: a("languages", "languages", { starter: 3, pro: 3, business: 3 }, 49, 12, true),
   studioPlus: a("studioPlus", "media", { starter: 100, pro: 100, business: 100 }, 89, 19, true),
   invoices: a("invoices", "none", { starter: 0, pro: 0, business: 0 }, 39, 9, true, { markets: ["he"] }),
-  leadCallback: a("leadCallback", "minutes", { starter: 60, pro: 60, business: 60 }, 149, 33, true),
+  leadCallback: a("leadCallback", "minutes", { starter: 60, pro: 60, business: 60 }, 149, 35, true),
   meetings: a("meetings", "recordings", { starter: 20, pro: 20, business: 20 }, 39, 9, true),
 };
 
 export type Bundle = { key: BundleKey; items: AddonKey[]; price: Record<Locale, number> };
 export const BUNDLES: Record<BundleKey, Bundle> = {
-  bundleVoice: { key: "bundleVoice", items: ["phone", "leadCallback", "voiceClone"], price: { he: 319, it: 69 } },
-  bundleVideo: { key: "bundleVideo", items: ["videoAgent", "twin"], price: { he: 389, it: 85 } },
-  bundleGrowth: { key: "bundleGrowth", items: ["ads", "reviews", "broadcast"], price: { he: 279, it: 59 } },
+  bundleVoice: { key: "bundleVoice", items: ["phone", "leadCallback", "voiceClone"], price: { he: 319, it: 79 } },
+  bundleVideo: { key: "bundleVideo", items: ["videoAgent", "twin"], price: { he: 389, it: 89 } },
+  bundleGrowth: { key: "bundleGrowth", items: ["ads", "reviews", "broadcast"], price: { he: 279, it: 65 } },
 };
 
 /** Meeting summaries every plan has without the add-on, per month. */
