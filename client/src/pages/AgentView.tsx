@@ -210,28 +210,12 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
   const { me } = useAuth();
   const { t } = useI18n();
   const base = publicBase(me);
-  const admin = Boolean(me?.user?.isAdmin);
   const [greeting, setGreeting] = useState(agent.greeting);
   const save = async (patch: Partial<Agent>) => onSaved(await api<Agent>(`/api/agents/${agent.id}`, { method: "PUT", body: { ...agent, ...patch } }));
-  const snippet = `<script src="${base}/widget.js" data-agent="${agent.public_token}" async></script>`;
-  // Owners never see code: they send a ready message to whoever runs their website.
-  const sendToTech = async () => {
-    const text = t("agent.widget.techBody", { snippet });
-    const title = t("agent.widget.techSubject");
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, text });
-        return;
-      } catch {
-        /* cancelled: fall back to email */
-      }
-    }
-    window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`;
-  };
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-6">
       <Card className="space-y-4 p-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between">
           <div>
             <h2 className="font-semibold">{t("agent.widget.title")}</h2>
             <p className="text-sm text-slate-500">{t("agent.widget.text")}</p>
@@ -246,26 +230,23 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
               <Input value={greeting} onChange={(e) => setGreeting(e.target.value)} placeholder={t("agent.widget.greeting")} />
               <Button variant="secondary" onClick={() => save({ greeting })}>{t("common.save")}</Button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <a href={`/w/${agent.public_token}`} target="_blank" rel="noreferrer">
-                <Button variant="secondary">{t("agent.widget.preview")}</Button>
-              </a>
-              <Button variant="secondary" onClick={sendToTech}>{t("agent.widget.sendTech")}</Button>
-            </div>
-            <p className="text-xs text-slate-500">{t("agent.widget.ownSite")}</p>
+            <CopyBox label={t("agent.widget.paste")} value={`<script src="${base}/widget.js" data-agent="${agent.public_token}" async></script>`} />
+            <a href={`/w/${agent.public_token}`} target="_blank" rel="noreferrer" className="text-sm text-brand-600 underline">{t("agent.widget.preview")}</a>
           </>
         )}
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("agent.whatsapp.title")}</h2>
+        <p className="text-sm text-slate-500">{t("agent.whatsapp.text")}</p>
+        <CopyBox label="Webhook" value={`${base}/hooks/whatsapp/${agent.public_token}`} />
         <p className="text-sm text-slate-600">
           {me?.workspace?.whatsapp_from ? t("agent.whatsappOwn", { number: me.workspace.whatsapp_from }) : t("agent.whatsappShared")}
         </p>
-        <a href="/settings#whatsapp" className="text-sm text-brand-600 underline">{t("agent.whatsapp.settings")}</a>
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("agent.phone.title")}</h2>
         <p className="text-sm text-slate-500">{t("agent.phone.text")}</p>
+        <CopyBox label="Voice webhook" value={`${base}/hooks/voice/${agent.public_token}`} />
         <Button
           variant="secondary"
           onClick={async () => {
@@ -282,21 +263,12 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("agent.email.title")}</h2>
-        <p className="text-sm text-slate-500">{t("agent.email.text")}</p>
-        <a href="/settings#google" className="text-sm text-brand-600 underline">{t("agent.email.connect")}</a>
+        <p className="text-sm text-slate-500">
+          {t("agent.email.text")}
+        </p>
+        <CopyBox label="Webhook" value={`${base}/hooks/email/${agent.public_token}?key=${(agent as { email_key?: string }).email_key ?? ""}`} />
       </Card>
-      {/* Technical wiring: platform admins only. Owners never have to copy a technical string. */}
-      {admin && (
-        <Card className="space-y-3 border-dashed p-5">
-          <h2 className="font-semibold">{t("agent.dev.title")}</h2>
-          <p className="text-sm text-slate-500">{t("agent.dev.text")}</p>
-          <CopyBox label={t("agent.widget.paste")} value={snippet} />
-          <CopyBox label="WhatsApp webhook (Twilio: A message comes in, HTTP POST)" value={`${base}/hooks/whatsapp/${agent.public_token}`} />
-          <CopyBox label="Voice webhook (Twilio: A call comes in)" value={`${base}/hooks/voice/${agent.public_token}`} />
-          <CopyBox label="Email webhook (POST JSON: from, subject, text)" value={`${base}/hooks/email/${agent.public_token}?key=${(agent as { email_key?: string }).email_key ?? ""}`} />
-          <p className="text-xs text-slate-400">{t("agent.secretNote")}</p>
-        </Card>
-      )}
+      <p className="text-xs text-slate-400">{t("agent.secretNote")}</p>
     </div>
   );
 }
