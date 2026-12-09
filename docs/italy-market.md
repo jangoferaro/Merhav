@@ -245,3 +245,10 @@ The phone receptionist (Twilio Voice, it-IT) and WhatsApp voice replies, before 
 - Treatwell / Fresha: https://pabau.com/compare/fresha-vs-treatwell/ · https://www.capterra.it/software/181827/treatwell
 - Stripe: https://stripe.com/it/pricing · https://support.stripe.com/questions/pricing-updates-for-businesses-based-in-the-european-economic-area-(eea)
 - Satispay: https://www.altroconsumo.it/soldi/conti-correnti/news/commissioni-satispay · https://www.aziendabanca.it/notizie/tecno/satispay-commissioni-zero-pagamenti-sotto-10-euro
+
+## Voice settings (approved by the owner, 9.12.2026)
+
+The voice is Rossana, and these values are set on aiuto-it. The first browser test sounded slow and sad. With these values the owner said "מושלם".
+- `ELEVENLABS_SPEED=1.1`: the realtime call agent's pace. `server/modules/realtime.ts` reads it, clamped to 0.7–1.2.
+- `ELEVENLABS_STABILITY=0.3`: more expressive. The default is 0.5.
+- `phone.opener` starts with "Buongiorno! Qui {business}, …". The exclamation lifts the intonation.
