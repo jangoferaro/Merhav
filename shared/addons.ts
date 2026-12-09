@@ -62,7 +62,7 @@ export const ADDONS: Record<AddonKey, Addon> = {
   twin: a("twin", "videos", { starter: 8, pro: 8, business: 15 }, 229, 49, false, { consent: true }),
   voiceClone: a("voiceClone", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, false, { consent: true }),
   ads: a("ads", "none", { starter: 0, pro: 0, business: 0 }, 199, 45, false),
-  reviews: a("reviews", "none", { starter: 0, pro: 0, business: 0 }, 69, 15, false),
+  reviews: a("reviews", "none", { starter: 0, pro: 0, business: 0 }, 69, 15, true),
   broadcast: a("broadcast", "messages", { starter: 200, pro: 200, business: 500 }, 79, 17, false),
   ownNumber: a("ownNumber", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, false),
   languages: a("languages", "languages", { starter: 3, pro: 3, business: 3 }, 49, 11, false),

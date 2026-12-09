@@ -303,6 +303,10 @@ function migrate(d: DB) {
   CREATE INDEX IF NOT EXISTS invoice_docs_ws ON invoice_docs(workspace_id, created_at);`);
   // Reading the owner's existing website: one job per business, reviewed before anything is applied.
   d.exec(`CREATE TABLE IF NOT EXISTS site_imports (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, url TEXT NOT NULL, status TEXT NOT NULL, error TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '', started_at INTEGER NOT NULL, finished_at INTEGER NOT NULL DEFAULT 0)`);
+  // The reviews add-on: one review request per visit, and a drafted reply for each new Google review.
+  addColumnIfMissing(d, "bookings", "review_asked_at", "INTEGER");
+  d.exec(`CREATE TABLE IF NOT EXISTS review_drafts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, review_id TEXT NOT NULL, author TEXT NOT NULL DEFAULT '', stars INTEGER NOT NULL DEFAULT 0, comment TEXT NOT NULL DEFAULT '', draft TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, review_id));
+  CREATE TABLE IF NOT EXISTS review_poll (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, at INTEGER NOT NULL);`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);

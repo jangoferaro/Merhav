@@ -8,6 +8,8 @@ import { queueMessage } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
 import { hasAddon } from "./addons";
+import { gbpConnected } from "./gbp";
+import { pendingDrafts, publishReply, skipReply } from "./reviews";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -287,7 +289,50 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
   // Receipts and invoices: never in a customer conversation. The owner's team lead (the agent that
   // handles approvals) gets it too, so "send Dana a receipt for 250 cash" just works on WhatsApp.
   if (!customer && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
+  // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
+  if (!customer && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
   return tools;
+}
+
+function reviewTools(workspaceId: string): ToolImpl[] {
+  return [
+    tool({
+      name: "list_review_replies",
+      description: "List new Google reviews that have a drafted reply waiting for the owner (review id, author, stars, review text, drafted reply).",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        const d = pendingDrafts(workspaceId);
+        if (!d.length) return "No review replies are waiting.";
+        return d.map((r) => `${r.review_id} · ${r.author} · ${r.stars}/5\nReview: ${r.comment || "(no text)"}\nDrafted reply: ${r.draft}`).join("\n\n---\n\n");
+      },
+    }),
+    tool({
+      name: "publish_review_reply",
+      description:
+        "Publish a reply to a Google review, ONLY after the owner clearly said so in this conversation. Without `text` the drafted reply is published; with `text`, the owner's own words. Omit review_id for the most recent waiting review.",
+      schema: z.object({ review_id: z.string().optional(), text: z.string().max(4000).optional() }),
+      inputSchema: { type: "object", properties: { review_id: { type: "string" }, text: { type: "string" } } },
+      run: async ({ review_id, text }) => {
+        const id = review_id ?? pendingDrafts(workspaceId)[0]?.review_id;
+        if (!id) return "No review reply is waiting.";
+        const body = await publishReply(workspaceId, id, text);
+        return `Published on Google: "${body}"`;
+      },
+    }),
+    tool({
+      name: "skip_review_reply",
+      description: "The owner doesn't want to answer this review: drop the drafted reply.",
+      schema: z.object({ review_id: z.string().optional() }),
+      inputSchema: { type: "object", properties: { review_id: { type: "string" } } },
+      run: async ({ review_id }) => {
+        const id = review_id ?? pendingDrafts(workspaceId)[0]?.review_id;
+        if (!id) return "No review reply is waiting.";
+        skipReply(workspaceId, id);
+        return "Dropped.";
+      },
+    }),
+  ];
 }
 
 function invoiceTools(workspaceId: string): ToolImpl[] {

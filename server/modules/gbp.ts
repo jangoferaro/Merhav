@@ -78,6 +78,14 @@ export async function gbpReviews(ws: string): Promise<Review[]> {
   }));
 }
 
+/** The link Google gives for writing a review of the chosen location. */
+export async function gbpReviewLink(ws: string) {
+  const c = gbpChosen(ws);
+  if (!c) return "";
+  const r = await gapi<{ metadata?: { newReviewUri?: string; placeId?: string } }>(ws, `${INFO}/${c.location}?readMask=metadata`);
+  return r.metadata?.newReviewUri || (r.metadata?.placeId ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(r.metadata.placeId)}` : "");
+}
+
 export async function gbpReply(ws: string, reviewId: string, comment: string) {
   await gapi(ws, `${V4}/${v4Path(ws)}/reviews/${encodeURIComponent(reviewId)}/reply`, { method: "PUT", body: JSON.stringify({ comment: comment.slice(0, 4000) }) });
 }
