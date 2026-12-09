@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Mic } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -105,7 +106,7 @@ export function VoiceCloneCard() {
             <Button
               variant="ghost"
               loading={busy === "delete"}
-              onClick={() => window.confirm(t("voiceClone.deleteConfirm")) && run("delete", async () => setS(await api<Status>("/api/voice-clone", { method: "DELETE" })))}
+              onClick={async () => (await confirmDialog(t("voiceClone.deleteConfirm"), { danger: true })) && run("delete", async () => setS(await api<Status>("/api/voice-clone", { method: "DELETE" })))}
             >
               {t("voiceClone.delete")}
             </Button>

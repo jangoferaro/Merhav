@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Check, Package } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { formatPrice, type AddonKey, type AddonUnit, type BundleKey, type ProductKey } from "@shared/addons";
@@ -59,7 +60,7 @@ export function AddonsSection({ plan }: { plan: string }) {
     }
   };
   const cancel = async (k: ProductKey) => {
-    if (!confirm(t("addons.cancelConfirm"))) return;
+    if (!(await confirmDialog(t("addons.cancelConfirm"), { danger: true }))) return;
     setBusy(k);
     try {
       await api("/api/addons/cancel", { body: { product: k } });

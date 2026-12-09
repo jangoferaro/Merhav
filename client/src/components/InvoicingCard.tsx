@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { ExternalLink, Receipt } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
@@ -52,9 +53,9 @@ export function InvoicingCard() {
       setKeys({ id: "", secret: "", token: "" });
     });
   const amount = Number(doc.amount.replace(/[^\d.]/g, ""));
-  const issue = () => {
+  const issue = async () => {
     const k = s.kind ?? "invrec";
-    if (!confirm(t("invoicing.issueConfirm", { kind: t(`invoicing.kind.${k}` as MessageKey), client: doc.name, total: amount }))) return;
+    if (!(await confirmDialog(t("invoicing.issueConfirm", { kind: t(`invoicing.kind.${k}` as MessageKey), client: doc.name, total: amount })))) return;
     return run(async () => {
       const d = await api<Doc>("/api/invoicing/issue", {
         body: { client: { name: doc.name, email: doc.email }, items: [{ description: doc.what, quantity: 1, price: amount }], payment: doc.payment },

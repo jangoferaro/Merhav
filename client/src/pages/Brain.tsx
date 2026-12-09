@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Brain as BrainIcon, FileText, Plus, Trash2, Upload, MessageSquarePlus } from "lucide-react";
 import { api, fileToBase64, fmtDate } from "../lib/api";
 import { Chat, type ChatMessage } from "../components/Chat";
@@ -107,7 +108,7 @@ export default function Brain() {
                   <button
                     className="invisible text-slate-400 hover:text-red-600 group-hover:visible"
                     onClick={async () => {
-                      if (!confirm(t("common.confirmDeleteNamed", { name: d.title }))) return;
+                      if (!(await confirmDialog(t("common.confirmDeleteNamed", { name: d.title }), { danger: true }))) return;
                       await api(`/api/brain/docs/${d.id}`, { method: "DELETE" });
                       load();
                     }}

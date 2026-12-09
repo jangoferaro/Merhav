@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Link } from "wouter";
 import { BedDouble, Briefcase, Dumbbell, GraduationCap, Scissors, LayoutTemplate, Sparkles, Wheat, Wrench, CheckCircle2, type LucideIcon } from "lucide-react";
 import { api } from "../lib/api";
@@ -60,7 +61,7 @@ export function TemplatePicker({ onInstalled }: { onInstalled?: () => void }) {
                 loading={busy === tpl.key}
                 disabled={!!busy}
                 onClick={async () => {
-                  if (!confirm(t("template.confirm", { name: tpl.name }))) return;
+                  if (!(await confirmDialog(t("template.confirm", { name: tpl.name })))) return;
                   setBusy(tpl.key);
                   setError(null);
                   try {

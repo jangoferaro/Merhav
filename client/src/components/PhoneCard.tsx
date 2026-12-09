@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Phone } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -73,7 +74,7 @@ export function PhoneCard() {
           <button
             className="text-sm text-slate-500 underline"
             disabled={busy}
-            onClick={() => window.confirm(t("phone.card.deactivateConfirm")) && act(() => api<Status>("/api/phone", { method: "DELETE" }))}
+            onClick={async () => (await confirmDialog(t("phone.card.deactivateConfirm"), { danger: true })) && act(() => api<Status>("/api/phone", { method: "DELETE" }))}
           >
             {t("phone.card.deactivate")}
           </button>

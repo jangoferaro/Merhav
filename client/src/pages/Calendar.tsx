@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import type { BookingSettings } from "@shared/booking";
@@ -42,7 +43,7 @@ export default function CalendarPage() {
   const link = `${publicBase(me)}/b/${data.publicToken}`;
   const time = (ms: number) => new Date(ms).toLocaleTimeString(info.intl, { hour: "2-digit", minute: "2-digit", timeZone: info.timeZone });
   const setStatus = async (b: Booking, status: Booking["status"]) => {
-    if (status === "cancelled" && !confirm(t("calendar.cancelConfirm"))) return;
+    if (status === "cancelled" && !(await confirmDialog(t("calendar.cancelConfirm"), { danger: true }))) return;
     await api(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
     load();
   };

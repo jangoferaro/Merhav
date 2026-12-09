@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog, notify } from "../lib/dialogs";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Clock, Copy, MessageSquarePlus, Play, Trash2 } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
@@ -170,7 +171,7 @@ function Settings({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
         <Button
           variant="danger"
           onClick={async () => {
-            if (!confirm(t("agent.confirmDelete", { name: agent.name }))) return;
+            if (!(await confirmDialog(t("agent.confirmDelete", { name: agent.name }), { danger: true }))) return;
             await api(`/api/agents/${agent.id}`, { method: "DELETE" });
             nav("/agents");
           }}
@@ -253,7 +254,7 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
               const r = await api<{ url: string }>("/api/voice/realtime/prepare", { body: {} });
               window.open(r.url, "_blank", "noopener");
             } catch (e) {
-              alert((e as Error).message);
+              notify((e as Error).message);
             }
           }}
         >
@@ -313,7 +314,7 @@ function Routines({ agent }: { agent: Agent }) {
               <Button variant="ghost" onClick={async () => { await api(`/api/routines/${r.id}`, { method: "PATCH", body: { enabled: !r.enabled } }); load(); }}>
                 {r.enabled ? t("agent.routines.pause") : t("common.enable")}
               </Button>
-              <Button variant="ghost" onClick={async () => { if (confirm(t("common.confirmDelete"))) { await api(`/api/routines/${r.id}`, { method: "DELETE" }); load(); } }}><Trash2 className="size-4" /></Button>
+              <Button variant="ghost" onClick={async () => { if ((await confirmDialog(t("common.confirmDelete"), { danger: true }))) { await api(`/api/routines/${r.id}`, { method: "DELETE" }); load(); } }}><Trash2 className="size-4" /></Button>
             </div>
           </div>
         </Card>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { ExternalLink, FileText, Plus, Sparkles, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -56,7 +57,7 @@ export default function Blog() {
       await load(p.id);
     });
   const remove = async () => {
-    if (!sel || !confirm(t("blog.deleteConfirm"))) return;
+    if (!sel || !(await confirmDialog(t("blog.deleteConfirm"), { danger: true }))) return;
     await api(`/api/blog/${sel.id}`, { method: "DELETE" });
     setSel(null);
     load();

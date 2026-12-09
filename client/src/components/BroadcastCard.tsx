@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Megaphone } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -95,8 +96,8 @@ export function BroadcastCard() {
               <Button
                 loading={busy === "send"}
                 disabled={!n || !d.ready}
-                onClick={() =>
-                  window.confirm(t("broadcast.confirm", { n })) &&
+                onClick={async () =>
+                  (await confirmDialog(t("broadcast.confirm", { n }))) &&
                   run("send", async () => {
                     await api("/api/broadcasts", { method: "POST", body: { text } });
                     setText("");

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { askText, notify } from "../lib/dialogs";
 import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -45,7 +46,10 @@ export default function Admin() {
                   <button
                     className="ms-2 text-brand-600 underline"
                     onClick={async () => {
-                      const days = Number(prompt(t("admin.trialDays"), "60"));
+                      const answer = await askText(t("admin.trialDays"), "60");
+                      // Cancel is not "0 days".
+                      if (answer === null || answer.trim() === "") return;
+                      const days = Number(answer);
                       if (!Number.isFinite(days) || days < 0) return;
                       await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { trial_days: days } });
                       load();
@@ -62,7 +66,7 @@ export default function Admin() {
                     className="w-36 rounded border border-slate-200 px-2 py-1 text-xs"
                     onBlur={async (e) => {
                       if (e.target.value === (w.whatsapp_from ?? "")) return;
-                      await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { whatsapp_from: e.target.value.replace(/[\s-]/g, "") } }).catch((err) => alert(err.message));
+                      await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { whatsapp_from: e.target.value.replace(/[\s-]/g, "") } }).catch((err) => notify(err.message));
                       load();
                     }}
                   />

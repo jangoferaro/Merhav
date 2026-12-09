@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { confirmDialog } from "../lib/dialogs";
 import { Check, Copy, Download, Film, ImagePlus, Plus, Send, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
 import { PublishModal } from "../components/PublishModal";
 import type { MessageKey } from "@shared/i18n";
@@ -109,7 +110,7 @@ export default function Studio() {
     });
 
   const remove = async (m: Media) => {
-    if (!confirm(t("studio.deleteConfirm"))) return;
+    if (!(await confirmDialog(t("studio.deleteConfirm"), { danger: true }))) return;
     await api(`/api/studio/media/${m.id}`, { method: "DELETE" });
     setPhotos((p) => p.filter((x) => x !== m.id));
     load();
