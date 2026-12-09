@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { z } from "zod";
 import { db } from "../db";
@@ -105,9 +106,18 @@ export async function suggestBrand(ws: string, opts: { apply?: boolean } = {}) {
 
 const require = createRequire(import.meta.url);
 const fontCache = new Map<string, Buffer>();
+/** Our own Hebrew fonts (open licences), beside this module's folder. */
+const EXTRA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fonts", "extra");
 /** A font file, only one of the catalog's own (never an arbitrary path). */
 export function brandFontFile(pkgId: string, file: string): Buffer | null {
-  const face = (FONTS as Record<string, (typeof FONTS)[FontId]>)[pkgId];
+  const face = (FONTS as Record<string, (typeof FONTS)[FontId] & { local?: true }>)[pkgId];
+  if (face?.local) {
+    const w = /^([a-z0-9-]+)-(\d{3})\.woff2$/.exec(file);
+    if (!w || w[1] !== pkgId || !(face.weights as readonly number[]).includes(Number(w[2]))) return null;
+    const key = `local/${file}`;
+    if (!fontCache.has(key)) fontCache.set(key, fs.readFileSync(path.join(EXTRA_DIR, pkgId, file)));
+    return fontCache.get(key)!;
+  }
   const m = /^([a-z0-9-]+)-(hebrew|latin)-(\d{3})-normal\.woff2$/.exec(file);
   if (!face || !m || m[1] !== pkgId || !(face.subsets as readonly string[]).includes(m[2]) || !(face.weights as readonly number[]).includes(Number(m[3]))) return null;
   const key = `${pkgId}/${file}`;
@@ -132,7 +142,7 @@ export function brandFontCss(set: FontSet, inline = false, alias?: { display: st
       const src = inline
         ? `data:font/woff2;base64,${brandFontFile(f.pkg.replace("@fontsource/", ""), f.file)!.toString("base64")}`
         : `/brand-fonts/${f.pkg.replace("@fontsource/", "")}/${f.file}`;
-      return `@font-face{font-family:'${f.family}';font-weight:${f.weight};font-display:swap;src:url(${src}) format("woff2");${f.subset === "hebrew" ? `unicode-range:${HEBREW_RANGE};` : ""}}`;
+      return `@font-face{font-family:'${f.family}';font-weight:${f.weight};font-display:swap;src:url(${src}) format("woff2");${f.subset === "hebrew" && !f.whole ? `unicode-range:${HEBREW_RANGE};` : ""}}`;
     })
     .join("\n");
 }

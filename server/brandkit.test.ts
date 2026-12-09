@@ -53,6 +53,16 @@ describe("brand kit", () => {
     expect(brandFontFile("rubik-maps", "rubik-maps-hebrew-400-normal.woff2")).not.toBeNull();
     expect(brandFontFile("rubik-maps", "rubik-maps-hebrew-900-normal.woff2")).toBeNull();
     expect(brandFontFile("heebo", "rubik-hebrew-400-normal.woff2")).toBeNull();
+    // Our own open-licence fonts (Open Siddur pack): Hebrew only, one whole file per weight.
+    expect(he).toContain("carmelit");
+    expect(marketFonts("it")).not.toContain("carmelit");
+    expect(brandFontFile("carmelit", "carmelit-700.woff2")).not.toBeNull();
+    expect(brandFontFile("carmelit", "carmelit-900.woff2")).toBeNull();
+    expect(brandFontFile("carmelit", "heebo-400.woff2")).toBeNull();
+    const css = brandFontCss({ display: "carmelit", weight: 700, body: "heebo" });
+    expect(css).toContain("/brand-fonts/carmelit/carmelit-700.woff2");
+    expect(css.split("\n").find((l) => l.includes("carmelit"))).not.toContain("unicode-range");
+    expect(he.length).toBeGreaterThanOrEqual(95);
   });
 
   it("puts the owner's own font on the name, over the voice", () => {

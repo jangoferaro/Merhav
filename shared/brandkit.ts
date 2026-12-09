@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EXTRA_FONTS } from "./extraFonts";
 
 /**
  * The business's brand kit: its logo (uploaded, or set in type by us when there is none), its colours
@@ -8,7 +9,8 @@ import { z } from "zod";
  */
 
 export type FontCat = "serif" | "sans" | "display" | "hand" | "mono";
-type Face = { pkg: string; id: string; name: string; cat: FontCat; weights: number[]; subsets: ("hebrew" | "latin")[] };
+/** `local`: a file of ours (server/fonts/extra), one file per weight with every glyph; else a Fontsource package. */
+type Face = { pkg: string; id: string; name: string; cat: FontCat; weights: number[]; subsets: ("hebrew" | "latin")[]; local?: true };
 const f = (name: string, cat: FontCat, weights: number[], id: string, subsets: Face["subsets"] = ["hebrew", "latin"]): Face => ({ pkg: `@fontsource/${id}`, id, name, cat, weights, subsets });
 
 /**
@@ -83,6 +85,7 @@ export const FONTS = {
   "dm-serif-display": f("DM Serif Display", "serif", [400], "dm-serif-display", ["latin"]),
   "bebas-neue": f("Bebas Neue", "display", [400], "bebas-neue", ["latin"]),
   "dm-sans": f("DM Sans", "sans", [400, 500, 700], "dm-sans", ["latin"]),
+  ...EXTRA_FONTS,
 } as const satisfies Record<string, Face>;
 export type FontId = keyof typeof FONTS;
 export const FONT_IDS = Object.keys(FONTS) as FontId[];
@@ -286,15 +289,16 @@ export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number
 export const voiceFiles = (v: VoiceId, market: "he" | "it") => setFiles(voiceSet(v, market));
 
 /** One font's file name, for a subset and weight. */
-export const fontFile = (id: FontId, subset: "hebrew" | "latin", w: number) => `${id}-${subset}-${w}-normal.woff2`;
+export const fontFile = (id: FontId, subset: "hebrew" | "latin", w: number) => (face(id).local ? `${id}-${w}.woff2` : `${id}-${subset}-${w}-normal.woff2`);
 
 export function setFiles(set: FontSet) {
-  const out: { family: string; pkg: string; file: string; weight: number; subset: "hebrew" | "latin" }[] = [];
+  // `whole`: one file with every glyph (our own fonts), so no unicode-range.
+  const out: { family: string; pkg: string; file: string; weight: number; subset: "hebrew" | "latin"; whole: boolean }[] = [];
   for (const id of new Set([set.display, set.body])) {
     const face: Face = FONTS[id];
     const weights = id === set.display ? [set.weight] : face.weights.filter((w) => w === 400 || w === 700 || w === 600).slice(0, 2);
     for (const w of weights.length ? weights : [face.weights[0]])
-      for (const subset of face.subsets) out.push({ family: family(id), pkg: face.pkg, file: fontFile(id, subset, w), weight: w, subset });
+      for (const subset of face.subsets) out.push({ family: family(id), pkg: face.local ? id : face.pkg, file: fontFile(id, subset, w), weight: w, subset, whole: !!face.local });
   }
   return out;
 }
