@@ -18,6 +18,8 @@ import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
 import { h, ws } from "./util";
 import { workspacePlan } from "../plans";
+import { languageAllowance, setSiteLanguages, translateSite, translationStatus } from "../modules/siteLanguages";
+import { SITE_LANG_KEYS, SITE_LANGS } from "../../shared/siteLangs";
 import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
 import { getMedia, mediaPath } from "../modules/studio";
 import { freshBusy } from "../modules/google";
@@ -141,6 +143,23 @@ calendar.put(
     res.json(saveSiteSettings(ws(req), input));
   })
 );
+calendar.get(
+  "/site/languages",
+  requireAuth,
+  h((req, res) => res.json({ allowance: languageAllowance(ws(req)), base: workspaceLocale(ws(req)), options: SITE_LANG_KEYS.map((code) => ({ code, label: SITE_LANGS[code].label })), langs: translationStatus(ws(req)) }))
+);
+calendar.put(
+  "/site/languages",
+  requireAuth,
+  h((req, res) => {
+    const { langs } = z.object({ langs: z.array(z.string().max(5)).max(10) }).parse(req.body);
+    const w = ws(req);
+    setSiteLanguages(w, langs);
+    // Translating takes a little while: it runs in the background, and the page shows the change when it's done.
+    void translateSite(w).catch((e) => console.error("site translate", e));
+    res.json({ langs: translationStatus(w) });
+  })
+);
 calendar.get("/site/content", requireAuth, h((req, res) => res.json({ content: getSiteContent(ws(req)), imageGen: imageGenReady() })));
 calendar.put("/site/content", requireAuth, h((req, res) => res.json({ content: saveSiteContent(ws(req), req.body), imageGen: imageGenReady() })));
 calendar.post(
@@ -171,6 +190,6 @@ calendar.get(
   h((req, res) => {
     const w = workspaceBySite(req.params.slug);
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json(publicSite(w));
+    res.json(publicSite(w, typeof req.query.lang === "string" ? req.query.lang : ""));
   })
 );

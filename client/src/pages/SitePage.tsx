@@ -38,6 +38,10 @@ type Site = {
   widgetToken: string | null;
   privacy: { controller: string; url: string };
   branding?: boolean;
+  languages: { code: string; label: string }[];
+  lang: string;
+  dir: "rtl" | "ltr" | null;
+  chrome: Record<string, string> | null;
   brand: { palette: { primary: string; accent: string; ink: string; paper: string }; logoUrl: string | null; logoHtml: string | null; logoHtmlLight: string | null; fontCss: string } | null;
 };
 
@@ -153,7 +157,9 @@ function Block({ id, label, children, className, tone }: { id?: string; label?: 
 
 /** The business's public landing page (/p/:slug, or its own domain), from its profile and its page content. */
 export default function SitePage({ slug }: { slug: string }) {
-  const { t, setLocale, brand, info } = useI18n();
+  const { t: baseT, setLocale, brand, info } = useI18n();
+  // The language the visitor chose (the "languages" add-on); empty means the business's own.
+  const [lang, setLang] = useState(() => new URLSearchParams(window.location.search).get("lang") ?? "");
   const [site, setSite] = useState<Site | null>(null);
   const [missing, setMissing] = useState(false);
   const [chat, setChat] = useState(false);
@@ -164,7 +170,7 @@ export default function SitePage({ slug }: { slug: string }) {
   const heroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    api<Site>(`/api/public/site/${encodeURIComponent(slug)}`)
+    api<Site>(`/api/public/site/${encodeURIComponent(slug)}${lang ? `?lang=${encodeURIComponent(lang)}` : ""}`)
       .then((s) => {
         if (isLocale(s.locale)) setLocale(s.locale);
         setSite(s);
@@ -174,7 +180,24 @@ export default function SitePage({ slug }: { slug: string }) {
       })
       .catch(() => setMissing(true));
     api<PostCard[]>(`/api/public/site/${encodeURIComponent(slug)}/blog`).then(setPosts).catch(() => setPosts([]));
-  }, [slug]);
+  }, [slug, lang]);
+  useEffect(() => {
+    if (site?.lang) document.documentElement.lang = site.lang;
+  }, [site?.lang]);
+  // The page's own labels in the chosen language, when the page is shown translated.
+  const t: typeof baseT = ((key: string, vars?: Record<string, string | number>) => {
+    const own = site?.chrome?.[key];
+    if (!own) return baseT(key as Parameters<typeof baseT>[0], vars);
+    return own.replace(/\{(\w+)\}/g, (m, k: string) => (vars && k in vars ? String(vars[k]) : m));
+  }) as typeof baseT;
+  const pickLang = (code: string) => {
+    const next = code === site?.locale ? "" : code;
+    const u = new URL(window.location.href);
+    if (next) u.searchParams.set("lang", next);
+    else u.searchParams.delete("lang");
+    window.history.replaceState(null, "", u);
+    setLang(next);
+  };
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > (heroRef.current?.offsetHeight ?? 400) - 90);
     on();
@@ -221,7 +244,8 @@ export default function SitePage({ slug }: { slug: string }) {
   const book = site.bookingPath ?? (safeLink(site.externalBooking) || null) ?? site.contactFormPath;
   const bookLabel = c.ctaLabel || (site.bookingPath || site.externalBooking ? t("site.book") : t("site.contact"));
   const wa = site.phone ? whatsappLink(site.phone, site.locale) : null;
-  const Arrow = info.dir === "rtl" ? ArrowLeft : ArrowRight;
+  const dir = site.dir ?? info.dir;
+  const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
   const headline = c.headline || site.business;
   const sub = nb(c.sub || site.about);
   const place = (site.address || site.serviceArea).split("\n")[0];
@@ -275,7 +299,7 @@ export default function SitePage({ slug }: { slug: string }) {
   const marqueeItems = (site.services.length ? site.services.map((s) => s.name) : c.benefits.map((b) => b.title)).filter(Boolean);
 
   return (
-    <main dir={info.dir} className="min-h-full pb-16 md:pb-0" style={{ background: paper, color: ink, "--color-brand-600": accent } as CSSProperties}>
+    <main dir={dir} className="min-h-full pb-16 md:pb-0" style={{ background: paper, color: ink, "--color-brand-600": accent } as CSSProperties}>
       {/* Top bar: a wordmark, a few quiet links, one action. Clear over the opening, paper once scrolled. */}
       <header
         className={cn("fixed inset-x-0 top-0 z-40 transition-all duration-500", scrolled ? "border-b backdrop-blur-md" : "border-b border-transparent")}
@@ -292,6 +316,18 @@ export default function SitePage({ slug }: { slug: string }) {
               </a>
             ))}
           </nav>
+          {site.languages.length > 1 && (
+            <select
+              aria-label={baseT("siteLangs.switch")}
+              value={site.lang}
+              onChange={(e) => pickLang(e.target.value)}
+              className={cn("ms-auto cursor-pointer appearance-none bg-transparent text-[13px] outline-none md:ms-0", !scrolled && rhythm === "bold" && "text-white")}
+            >
+              {site.languages.map((l) => (
+                <option key={l.code} value={l.code} className="text-slate-900">{l.label}</option>
+              ))}
+            </select>
+          )}
           {book && (
             <a href={book} className={cn("ms-auto inline-flex items-center gap-2 border-b pb-0.5 text-[14px] font-medium md:ms-0", !scrolled && rhythm === "bold" ? "border-white/60 text-white" : "border-current")}>
               {bookLabel} <Arrow className="size-3.5" />

@@ -31,6 +31,9 @@ const slugFrom = (name: string) =>
       .slice(0, 24) || "biz"
   }-${crypto.randomBytes(3).toString("hex")}`;
 
+import { languageAllowance, siteLanguages, siteTranslation } from "./siteLanguages";
+import { SITE_LANGS, type SiteLang } from "../../shared/siteLangs";
+
 export function getSiteSettings(workspaceId: string) {
   let w = db().prepare("SELECT id, name, site_slug, site_enabled, custom_domain FROM workspaces WHERE id = ?").get(workspaceId) as SiteRow;
   if (!w.site_slug) {
@@ -91,7 +94,7 @@ export function siteForHost(host: string): string | null {
 }
 
 /** Everything the public page shows, from the profile and the workspace settings. */
-export function publicSite(workspaceId: string) {
+export function publicSite(workspaceId: string, lang = "") {
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as {
     name: string;
     business_description: string;
@@ -108,7 +111,11 @@ export function publicSite(workspaceId: string) {
   const content = getSiteContent(workspaceId);
   const slug = getSiteSettings(workspaceId).slug;
   const img = (id: string) => `/api/public/site/${slug}/media/${id}`;
-  return {
+  const tr = lang ? siteTranslation(workspaceId, lang) : null;
+  const base = workspaceLocale(workspaceId);
+  const offered = siteLanguages(workspaceId).filter((l) => languageAllowance(workspaceId) > 0);
+  const services = p.services.filter((s) => s.name.trim());
+  const out = {
     content: { ...content, heroUrl: content.heroId ? img(content.heroId) : null, galleryUrls: content.gallery.map(img) },
     brand: publicBrand(workspaceId, slug),
     business: w.name,
@@ -130,6 +137,37 @@ export function publicSite(workspaceId: string) {
     widgetToken: widget?.public_token ?? null,
     branding: !workspacePlan(workspaceId).limits.removeBranding,
     privacy: publicPrivacy(workspaceId, widget ? `/privacy/w/${widget.public_token}` : forms ? `/privacy/a/${forms.slug}` : `/privacy/b/${booking.publicToken}`),
+    // The languages the page can be read in (the "languages" add-on), and the one shown now.
+    languages: offered.length ? [{ code: base as string, label: SITE_LANGS[base as SiteLang]?.label ?? base }, ...offered.map((l) => ({ code: l as string, label: SITE_LANGS[l].label }))] : [],
+    lang: base as string,
+    dir: null as "rtl" | "ltr" | null,
+    chrome: null as Record<string, string> | null,
+  };
+  if (!tr) return out;
+  const c = out.content;
+  return {
+    ...out,
+    lang: tr.lang,
+    dir: tr.dir,
+    chrome: Object.fromEntries(tr.chrome.map((x) => [x.key, x.text])),
+    about: tr.about || out.about,
+    hours: tr.hours || out.hours,
+    serviceArea: tr.serviceArea || out.serviceArea,
+    services: out.services.map((s, i) => (services[i] && tr.services[i] ? { ...s, name: tr.services[i].name || s.name, price: tr.services[i].price || s.price } : s)),
+    faq: tr.faq.length === out.faq.length ? tr.faq : out.faq,
+    content: {
+      ...c,
+      headline: tr.headline || c.headline,
+      sub: tr.sub || c.sub,
+      ctaLabel: tr.ctaLabel || c.ctaLabel,
+      benefits: c.benefits.map((b, i) => ({ ...b, title: tr.benefits[i]?.title || b.title, text: tr.benefits[i]?.text || b.text })),
+      storyTitle: tr.storyTitle || c.storyTitle,
+      story: tr.story || c.story,
+      steps: c.steps.map((st, i) => ({ ...st, title: tr.steps[i]?.title || st.title, text: tr.steps[i]?.text || st.text })),
+      closingTitle: tr.closingTitle || c.closingTitle,
+      closingText: tr.closingText || c.closingText,
+      ownerRole: tr.ownerRole || c.ownerRole,
+    },
   };
 }
 
