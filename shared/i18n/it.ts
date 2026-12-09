@@ -984,7 +984,7 @@ export const it: Record<MessageKey, string> = {
   "meters.alert.near": "Aggiornamento sui consumi: questo mese hai usato {used} su {limit} {what}. Ne restano {left}. Se ne servono di più, puoi aggiungerne dalla pagina del piano.",
   "meters.alert.out": "Aggiornamento sui consumi: hai esaurito il limite mensile di {what} ({limit} su {limit}). Il limite si rinnova il {date}; se ne servono prima, puoi aggiungerne dalla pagina del piano.",
   "err.passwordWeak": "Questa password è troppo facile da indovinare. Prova con alcune parole senza legame tra loro, ad esempio \"tramonto verde quarantadue\".",
-  "err.passwordPersonal": "La password contiene il tuo nome, l'email o il nome dell'attività: chi ti conosce la indovinerebbe. Scegline un'altra.",
+  "err.passwordPersonal": "La password contiene il tuo nome, l'email o il nome dell'attività: chi ti conosce potrebbe indovinarla. Scegline un'altra.",
   "err.badCurrentPassword": "La password attuale non è corretta",
   "auth.passwordGood": "Password sicura",
   "account.passwordTitle": "Cambia password",
