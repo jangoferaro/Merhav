@@ -58,7 +58,7 @@ export function canUseTeam(workspaceId: string) {
 /** Phone receptionist minutes this month, from the calls' first and last moments. */
 export function phoneMinutesThisMonth(workspaceId: string) {
   return (
-    db().prepare("SELECT coalesce(sum(max(1, (last_at - started_at + 59999) / 60000)), 0) AS n FROM phone_calls WHERE workspace_id = ? AND started_at >= ?").get(workspaceId, monthStart()) as { n: number }
+    db().prepare("SELECT coalesce(sum(max(1, (last_at - started_at + 59999) / 60000)), 0) AS n FROM phone_calls WHERE workspace_id = ? AND kind != 'callback' AND started_at >= ?").get(workspaceId, monthStart()) as { n: number }
   ).n;
 }
 

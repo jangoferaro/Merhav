@@ -22,6 +22,7 @@ export const CHROME_KEYS = [
   "site.notFound", "site.book", "site.chat", "site.contact", "site.services", "site.minutes", "site.faq", "site.reviews", "site.menu", "site.aboutLabel",
   "site.words", "site.visit", "site.addressLabel", "site.phoneLabel", "site.emailLabel", "site.why", "site.how", "site.gallery", "site.contactUs", "site.call",
   "site.whatsapp", "site.hours", "site.findUs", "site.step", "site.blog", "site.readMore", "site.backToSite",
+  "site.callback.title", "site.callback.hint", "site.callback.name", "site.callback.phone", "site.callback.send", "site.callback.now", "site.callback.later",
 ] as const satisfies readonly MessageKey[];
 
 const Bundle = z.object({

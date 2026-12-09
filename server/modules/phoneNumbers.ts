@@ -22,7 +22,7 @@ export function setPhoneFetch(f: typeof fetch) {
 
 export const numbersReady = () => Boolean(ENV.twilioSid && ENV.twilioToken && ENV.publicUrl && process.env.TWILIO_BUNDLE_SID);
 
-async function twilio<T>(path: string, init: { method?: string; form?: Record<string, string> } = {}): Promise<T> {
+export async function twilio<T>(path: string, init: { method?: string; form?: Record<string, string> } = {}): Promise<T> {
   const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}${path}`, {
     method: init.method ?? (init.form ? "POST" : "GET"),
     headers: {

@@ -18,6 +18,7 @@ import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
 import { h, ws } from "./util";
 import { workspacePlan } from "../plans";
+import { requestCallback } from "../modules/leadCallback";
 import { languageAllowance, setSiteLanguages, translateSite, translationStatus } from "../modules/siteLanguages";
 import { SITE_LANG_KEYS, SITE_LANGS } from "../../shared/siteLangs";
 import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
@@ -191,5 +192,17 @@ calendar.get(
     const w = workspaceBySite(req.params.slug);
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(publicSite(w, typeof req.query.lang === "string" ? req.query.lang : ""));
+  })
+);
+// A visitor asks the business to call them back (the "leadCallback" add-on). Pressing the button is the request.
+calendar.post(
+  "/public/site/:slug/callback",
+  h((req, res) => {
+    const w = workspaceBySite(req.params.slug);
+    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (!rateLimit(`callback:${req.ip}`, 5, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    const b = z.object({ name: z.string().max(80).default(""), phone: z.string().min(6).max(30), note: z.string().max(300).default("") }).parse(req.body);
+    const r = requestCallback(w, { ...b, source: "site" });
+    res.json({ ok: true, now: r.due <= Date.now() + 60e3 });
   })
 );
