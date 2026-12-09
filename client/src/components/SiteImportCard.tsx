@@ -25,7 +25,8 @@ type Part = "profile" | "knowledge" | "catalog" | "brand";
  * approve, part by part. Nothing they already wrote is overwritten.
  */
 export function SiteImportCard({ onApplied }: { onApplied?: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const money = (n: number) => (locale === "it" ? `€ ${n}` : `${n} ₪`);
   const [s, setS] = useState<Status | null>(null);
   const [url, setUrl] = useState("");
   const [parts, setParts] = useState<Record<Part, boolean>>({ profile: true, knowledge: true, catalog: true, brand: true });
@@ -139,7 +140,7 @@ export function SiteImportCard({ onApplied }: { onApplied?: () => void }) {
               {x.catalog.categories.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">{x.catalog.categories.slice(0, 12).map((c) => <span key={c} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{c}</span>)}</div>
               )}
-              <p className="mt-1">{x.catalog.items.slice(0, 4).map((i) => (i.price ? `${i.name} ${i.price} ₪` : i.name)).join(" · ")}</p>
+              <p className="mt-1">{x.catalog.items.slice(0, 4).map((i) => (i.price ? `${i.name} ${money(i.price)}` : i.name)).join(" · ")}</p>
             </>
           ), hasCatalog)}
           {box("brand", t("siteImport.part.brand"), (
