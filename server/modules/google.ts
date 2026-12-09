@@ -27,6 +27,8 @@ export const googleReady = () => Boolean(process.env.GOOGLE_CLIENT_ID && process
 function key() {
   return crypto.createHash("sha256").update(process.env.GOOGLE_TOKEN_KEY || process.env.GOOGLE_CLIENT_SECRET || "dev-only").digest();
 }
+/** A real sealing key is configured (not the development fallback). */
+export const sealReady = () => Boolean(process.env.GOOGLE_TOKEN_KEY || process.env.GOOGLE_CLIENT_SECRET) || process.env.NODE_ENV !== "production";
 export function seal(text: string) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv("aes-256-gcm", key(), iv);

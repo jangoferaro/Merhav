@@ -42,6 +42,8 @@ export type Addon = {
   ready: boolean;
   /** Needs the owner's consent recording (voice or face of the owner only). */
   consent?: boolean;
+  /** Markets it is sold in; all when absent. (Italian invoices must go through SdI, so not there yet.) */
+  markets?: Locale[];
 };
 
 const a = (key: AddonKey, unit: AddonUnit, quota: Addon["quota"], he: number, it: number, ready: boolean, extra: Partial<Addon> = {}): Addon => ({
@@ -65,7 +67,7 @@ export const ADDONS: Record<AddonKey, Addon> = {
   ownNumber: a("ownNumber", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, false),
   languages: a("languages", "languages", { starter: 3, pro: 3, business: 3 }, 49, 11, false),
   studioPlus: a("studioPlus", "media", { starter: 100, pro: 100, business: 100 }, 89, 19, true),
-  invoices: a("invoices", "none", { starter: 0, pro: 0, business: 0 }, 39, 9, false),
+  invoices: a("invoices", "none", { starter: 0, pro: 0, business: 0 }, 39, 9, true, { markets: ["he"] }),
   leadCallback: a("leadCallback", "minutes", { starter: 60, pro: 60, business: 60 }, 149, 33, false),
   meetings: a("meetings", "recordings", { starter: 20, pro: 20, business: 20 }, 39, 9, true),
 };
@@ -85,6 +87,7 @@ export const isBundleKey = (v: unknown): v is BundleKey => typeof v === "string"
 export const isProductKey = (v: unknown): v is ProductKey => isAddonKey(v) || isBundleKey(v);
 
 /** A bundle can be sold only when everything in it is ready. */
+export const soldIn = (k: AddonKey, loc: Locale) => !ADDONS[k].markets || ADDONS[k].markets!.includes(loc);
 export const productReady = (k: ProductKey) => (isBundleKey(k) ? BUNDLES[k].items.every((i) => ADDONS[i].ready) : ADDONS[k].ready);
 export const productPrice = (k: ProductKey, locale: Locale) => (isBundleKey(k) ? BUNDLES[k].price[locale] : ADDONS[k].price[locale]);
 export const productItems = (k: ProductKey): AddonKey[] => (isBundleKey(k) ? BUNDLES[k].items : [k]);

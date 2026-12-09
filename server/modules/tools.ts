@@ -6,6 +6,8 @@ import { db, now, logActivity } from "../db";
 import { wsText } from "../locale";
 import { queueMessage } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
+import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
+import { hasAddon } from "./addons";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -17,6 +19,7 @@ export const TOOL_CATALOG = [
   { key: "web_search", label: "Web search", description: "looks up current information on the web" },
   { key: "booking", label: "Bookings", description: "checks free times, books and cancels appointments in the calendar" },
   { key: "approvals", label: "Approvals", description: "lists the messages waiting for the owner's approval and sends or discards them when the owner says so" },
+  { key: "invoices", label: "Receipts and invoices", description: "issues a receipt or invoice in the business's own accounting system (Morning / iCount) when the owner asks" },
   { key: "blog", label: "Blog articles", description: "writes an article for the blog on the business page, as a draft the owner publishes" },
   { key: "studio", label: "Content studio", description: "creates ready social posts, stories and short videos as drafts in the content studio" },
 ] as const;
@@ -281,5 +284,37 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
       })
     );
   }
+  // Receipts and invoices: never in a customer conversation. The owner's team lead (the agent that
+  // handles approvals) gets it too, so "send Dana a receipt for 250 cash" just works on WhatsApp.
+  if (!customer && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
   return tools;
+}
+
+function invoiceTools(workspaceId: string): ToolImpl[] {
+  if (!invoicingConnected(workspaceId) || !hasAddon(workspaceId, "invoices")) return [];
+  return [
+    tool({
+      name: "issue_receipt",
+      description:
+        "Issue a real tax document (receipt / invoice-receipt / invoice) in the business's accounting system and e-mail it to the customer. " +
+        "ONLY when the owner clearly asked for it in this conversation, with the customer's name, what was paid for, the amount the customer paid (VAT included) and how they paid. " +
+        "If any of these is missing, ask the owner first. A document can't be deleted afterwards, so repeat the details back in your answer.",
+      schema: IssueInput,
+      inputSchema: {
+        type: "object",
+        properties: {
+          kind: { type: "string", enum: [...DOC_KINDS], description: "invrec = tax invoice-receipt, receipt = receipt, invoice = tax invoice (not paid yet). Omit for the business's default." },
+          client: { type: "object", properties: { name: { type: "string" }, email: { type: "string" }, phone: { type: "string" } }, required: ["name"] },
+          items: { type: "array", items: { type: "object", properties: { description: { type: "string" }, quantity: { type: "number" }, price: { type: "number", description: "price per unit in ILS, VAT included" } }, required: ["description", "price"] } },
+          payment: { type: "string", enum: [...PAY_METHODS] },
+          remarks: { type: "string" },
+        },
+        required: ["client", "items", "payment"],
+      },
+      run: async (input) => {
+        const d = await issueDocument(workspaceId, input);
+        return `Issued ${d.kind} #${d.number || "?"} for ${d.client}, ₪${d.total} (${d.payment}).${input.client.email ? ` Sent to ${input.client.email}.` : " No e-mail given, so it was not sent."}${d.url ? ` Link: ${d.url}` : ""}`;
+      },
+    }),
+  ];
 }

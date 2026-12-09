@@ -11,8 +11,9 @@ import { linkBase } from "../mailer";
 import { h, isOwnerUser, ws } from "./util";
 import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
 import { growAddonCheckout, growCancel, growCancelAddon, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
-import { activateProduct, addonCatalog } from "../modules/addons";
-import { isProductKey, PRODUCT_KEYS } from "../../shared/addons";
+import { activateProduct, addonCatalog, assertAddon, hasAddon } from "../modules/addons";
+import { ConnectInput, DOC_KINDS, IssueInput, connectInvoicing, disconnectInvoicing, invoicingStatus, issueDocument, recentDocuments, setInvoicingKind } from "../modules/invoicing";
+import { isProductKey, PRODUCT_KEYS, soldIn } from "../../shared/addons";
 
 /** The owner's mobile from their WhatsApp line, to prefill the payment page. */
 function ownerPhone(w: string) {
@@ -250,5 +251,64 @@ billing.post(
     if (!db().prepare("SELECT 1 FROM workspaces WHERE id = ?").get(workspaceId)) return res.status(404).json({ error: "unknown workspace" });
     activateProduct(workspaceId, product, 0, { provider: "manual" }, Date.now() + months * 30 * 864e5);
     res.json({ ok: true });
+  })
+);
+
+// ---- Receipts and invoices for the business's own customers (the "invoices" add-on). ----
+
+billing.get(
+  "/api/invoicing",
+  requireAuth,
+  h((req, res) =>
+    res.json({
+      ...invoicingStatus(ws(req)),
+      available: soldIn("invoices", workspaceLocale(ws(req))),
+      owner: isOwnerUser(req),
+      active: hasAddon(ws(req), "invoices"),
+      docs: recentDocuments(ws(req)),
+    })
+  )
+);
+
+billing.post(
+  "/api/invoicing/connect",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    assertAddon(ws(req), "invoices");
+    if (!soldIn("invoices", workspaceLocale(ws(req)))) return res.status(400).json({ error: tr(req, "addons.err.soon") });
+    res.json(await connectInvoicing(ws(req), ConnectInput.parse(req.body)));
+  })
+);
+
+billing.put(
+  "/api/invoicing",
+  express.json(),
+  requireAuth,
+  h((req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(setInvoicingKind(ws(req), z.object({ kind: z.enum(DOC_KINDS) }).parse(req.body).kind));
+  })
+);
+
+billing.delete(
+  "/api/invoicing",
+  requireAuth,
+  h((req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    disconnectInvoicing(ws(req));
+    res.json({ ok: true });
+  })
+);
+
+billing.post(
+  "/api/invoicing/issue",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    assertAddon(ws(req), "invoices");
+    res.json(await issueDocument(ws(req), IssueInput.parse(req.body)));
   })
 );

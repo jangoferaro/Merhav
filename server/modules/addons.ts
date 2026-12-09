@@ -1,7 +1,7 @@
 import { db, now } from "../db";
 import { UserError } from "../errors";
 import { workspaceLocale } from "../locale";
-import { ADDONS, ADDON_KEYS, BUNDLE_KEYS, isProductKey, productItems, productPrice, productReady, type AddonKey, type ProductKey } from "../../shared/addons";
+import { ADDONS, ADDON_KEYS, BUNDLE_KEYS, isProductKey, productItems, productPrice, productReady, soldIn, isBundleKey, type AddonKey, type ProductKey } from "../../shared/addons";
 import type { PlanKey } from "../../shared/plans";
 // A cycle with plans.ts (it applies the add-ons to the limits): fine, both sides only use functions.
 import { workspacePlan } from "../plans";
@@ -49,7 +49,7 @@ export function addonCatalog(ws: string) {
   const rowOf = (k: ProductKey) => bought.find((r) => r.product === k);
   return {
     canBuy: (p.plan === "starter" || p.plan === "pro") && !p.trial,
-    addons: ADDON_KEYS.map((k) => ({
+    addons: ADDON_KEYS.filter((k) => soldIn(k, loc)).map((k) => ({
       key: k,
       price: productPrice(k, loc),
       ready: productReady(k),
@@ -74,7 +74,7 @@ export function assertCanBuy(ws: string, product: ProductKey) {
   const p = workspacePlan(ws);
   if (p.plan === "business" && !p.trial) throw new UserError("addons.err.included", undefined, 400);
   if ((p.plan !== "starter" && p.plan !== "pro") || p.trial) throw new UserError("addons.err.needPlan", undefined, 402);
-  if (!productReady(product)) throw new UserError("addons.err.soon", undefined, 400);
+  if (!productReady(product) || (!isBundleKey(product) && !soldIn(product, workspaceLocale(ws)))) throw new UserError("addons.err.soon", undefined, 400);
   const active = boughtProducts(ws).find((r) => r.product === product && r.status !== "canceled");
   if (active) throw new UserError("addons.err.already", undefined, 400);
 }

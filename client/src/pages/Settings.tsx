@@ -9,6 +9,7 @@ import { TeamSection } from "../components/TeamSection";
 import { OwnerLineCard } from "../components/OwnerLineCard";
 import { PhoneCard } from "../components/PhoneCard";
 import { GoogleCard } from "../components/GoogleCard";
+import { InvoicingCard } from "../components/InvoicingCard";
 import { SocialCard } from "../components/SocialCard";
 import { MemoriesCard } from "../components/MemoriesCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
@@ -75,6 +76,7 @@ export default function Settings() {
       <PhoneCard />
       <div id="google" className="scroll-mt-20"><GoogleCard /></div>
       <SocialCard />
+      <div id="invoicing" className="scroll-mt-20"><InvoicingCard /></div>
       <MemoriesCard />
       <ApprovalsCard />
       <TeamSection />
