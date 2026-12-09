@@ -3,6 +3,7 @@ import http from "node:http";
 import https from "node:https";
 import net from "node:net";
 import zlib from "node:zlib";
+import { ENV } from "./env";
 
 /**
  * Fetching a page someone gave us (their own website) without letting it reach our insides: only
@@ -59,14 +60,18 @@ export const guardedLookup: net.LookupFunction = (hostname, options, cb) => {
 export type Fetched = { url: string; status: number; type: string; body: Buffer };
 export type Fetcher = (url: string, opts?: { maxBytes?: number; accept?: string }) => Promise<Fetched>;
 
-const UA = "Mozilla/5.0 (compatible; BeesnessBot/1.0; +https://beesness.ai/bot)";
+/** Each deployment is one market: the Italian site reads pages as AigentiBot and asks for Italian first. */
+const IT = ENV.market === "it";
+export const BOT_TOKEN = IT ? "aigentibot" : "beesnessbot";
+const UA = IT ? "Mozilla/5.0 (compatible; AigentiBot/1.0; +https://aigenti.it/bot)" : "Mozilla/5.0 (compatible; BeesnessBot/1.0; +https://beesness.ai/bot)";
+const LANG = IT ? "it,en;q=0.8" : "he,en;q=0.8";
 
 function once(u: URL, maxBytes: number, accept: string): Promise<Fetched & { location?: string }> {
   return new Promise((resolve, reject) => {
     const mod = u.protocol === "https:" ? https : http;
     const req = mod.request(
       u,
-      { method: "GET", lookup: guardedLookup, timeout: 12_000, headers: { "User-Agent": UA, Accept: accept, "Accept-Encoding": "gzip, deflate, br", "Accept-Language": "he,en;q=0.8" } },
+      { method: "GET", lookup: guardedLookup, timeout: 12_000, headers: { "User-Agent": UA, Accept: accept, "Accept-Encoding": "gzip, deflate, br", "Accept-Language": LANG } },
       (res) => {
         const status = res.statusCode ?? 0;
         const location = res.headers.location;

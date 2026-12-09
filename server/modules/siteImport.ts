@@ -4,7 +4,7 @@ import { ENV } from "../env";
 import { UserError } from "../errors";
 import { generateStructured } from "../llm";
 import { wsText } from "../locale";
-import { allowedUrl, safeFetch, type Fetcher } from "../safeFetch";
+import { allowedUrl, BOT_TOKEN, safeFetch, type Fetcher } from "../safeFetch";
 import { parseProfile, type Profile } from "../../shared/profile";
 import { paletteFromColors } from "../../shared/brandkit";
 import type { AppSpec } from "../../shared/appSpec";
@@ -122,7 +122,7 @@ export function robotsRules(txt: string): (path: string) => boolean {
       if (cur && (k === "disallow" || k === "allow") && v) cur.rules.push({ allow: k === "allow", path: v });
     }
   }
-  const mine = groups.find((g) => g.agents.some((a) => a.includes("beesnessbot"))) ?? groups.find((g) => g.agents.includes("*"));
+  const mine = groups.find((g) => g.agents.some((a) => a.includes(BOT_TOKEN))) ?? groups.find((g) => g.agents.includes("*"));
   const rules = (mine?.rules ?? []).map((r) => ({ ...r, re: new RegExp("^" + r.path.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$")) }));
   return (path) => {
     let best: { allow: boolean; len: number } | null = null;
