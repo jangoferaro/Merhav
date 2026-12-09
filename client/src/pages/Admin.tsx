@@ -20,6 +20,7 @@ export default function Admin() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("nav.admin")} subtitle={t("admin.customers", { n: list.length })} />
+      <OwnNumbersCard />
       <ResetLinkCard />
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -74,6 +75,33 @@ export default function Admin() {
         </table>
       </Card>
     </div>
+  );
+}
+
+type OwnReq = { workspaceId: string; business: string; displayName: string; source: string; number: string; at: number; webhook: string };
+
+/** Businesses waiting for their own WhatsApp number: register the sender in Twilio, point it at the webhook, then type the number in the table. */
+function OwnNumbersCard() {
+  const { t } = useI18n();
+  const [list, setList] = useState<OwnReq[]>([]);
+  useEffect(() => {
+    api<OwnReq[]>("/api/admin/own-numbers").then(setList).catch(() => setList([]));
+  }, []);
+  if (!list.length) return null;
+  return (
+    <Card className="p-5">
+      <h2 className="mb-1 font-semibold">{t("admin.ownNumbers")}</h2>
+      <p className="mb-3 text-sm text-slate-500">{t("admin.ownNumbersHint")}</p>
+      <ul className="space-y-3 text-sm">
+        {list.map((r) => (
+          <li key={r.workspaceId} className="rounded-lg border border-slate-200 p-3">
+            <div className="font-medium">{r.business} → “{r.displayName}”</div>
+            <div className="text-slate-600" dir="ltr">{r.source === "new" ? t("admin.ownNumbersNew") : r.number}</div>
+            <div className="mt-1 break-all text-xs text-slate-500" dir="ltr">Webhook: {r.webhook}</div>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

@@ -64,7 +64,7 @@ export const ADDONS: Record<AddonKey, Addon> = {
   ads: a("ads", "none", { starter: 0, pro: 0, business: 0 }, 199, 45, false),
   reviews: a("reviews", "none", { starter: 0, pro: 0, business: 0 }, 69, 15, true),
   broadcast: a("broadcast", "messages", { starter: 200, pro: 200, business: 500 }, 79, 17, true),
-  ownNumber: a("ownNumber", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, false),
+  ownNumber: a("ownNumber", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, true),
   languages: a("languages", "languages", { starter: 3, pro: 3, business: 3 }, 49, 11, true),
   studioPlus: a("studioPlus", "media", { starter: 100, pro: 100, business: 100 }, 89, 19, true),
   invoices: a("invoices", "none", { starter: 0, pro: 0, business: 0 }, 39, 9, true, { markets: ["he"] }),

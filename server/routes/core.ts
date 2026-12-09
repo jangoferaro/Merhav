@@ -493,15 +493,21 @@ core.get(
     );
   })
 );
+core.get(
+  "/admin/own-numbers",
+  requireAdmin,
+  h(async (_req, res) => res.json((await import("../modules/ownNumber")).openRequests()))
+);
 core.patch(
   "/admin/workspaces/:id",
   requireAdmin,
-  h((req, res) => {
+  h(async (req, res) => {
     const input = z
       .object({ plan: z.enum(PLAN_KEYS).optional(), whatsapp_from: z.string().regex(/^(\+\d{7,15})?$/).optional(), trial_days: z.number().int().min(0).max(365).optional() })
       .parse(req.body);
     if (input.plan) db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(input.plan, req.params.id);
     if (input.whatsapp_from !== undefined) db().prepare("UPDATE workspaces SET whatsapp_from = ? WHERE id = ?").run(input.whatsapp_from, req.params.id);
+    if (input.whatsapp_from) (await import("../modules/ownNumber")).senderSet(req.params.id, input.whatsapp_from);
     // Pilot businesses get a longer trial: set its end N days from now.
     if (input.trial_days !== undefined) db().prepare("UPDATE workspaces SET trial_ends_at = ? WHERE id = ?").run(now() + input.trial_days * 864e5, req.params.id);
     res.json({ ok: true });
@@ -514,3 +520,28 @@ function memberRole(req: Request) {
   if (!user) return null;
   return (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role ?? null;
 }
+
+// The business's own WhatsApp number (the "ownNumber" add-on).
+core.get(
+  "/own-number",
+  requireAuth,
+  h(async (req, res) => res.json((await import("../modules/ownNumber")).ownNumberStatus(ws(req))))
+);
+core.post(
+  "/own-number",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: "owner only" });
+    const { OwnNumberInput, requestOwnNumber } = await import("../modules/ownNumber");
+    res.json(requestOwnNumber(ws(req), OwnNumberInput.parse(req.body)));
+  })
+);
+core.delete(
+  "/own-number",
+  requireAuth,
+  h(async (req, res) => {
+    const { cancelOwnNumber, ownNumberStatus } = await import("../modules/ownNumber");
+    cancelOwnNumber(ws(req));
+    res.json(ownNumberStatus(ws(req)));
+  })
+);
