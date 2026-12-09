@@ -930,7 +930,7 @@ export const he = {
   "twin.notReady": "התאום הדיגיטלי עוד לא מחובר בשרת.",
   "twin.howTo": "איך מקליטים: טלפון על חצובה בגובה העיניים, אור טוב על הפנים, רקע שקט, כשתי דקות של דיבור רגיל למצלמה. בהתחלה אומרים באנגלית את משפט ההסכמה:",
   "twin.consentStatement": "I, [השם המלא שלכם], am currently speaking and give consent to Tavus to create an AI clone of me by using the audio and video samples I provide. I understand that this AI clone can be used to create videos that look and sound like me.",
-  "twin.consentLabel": "זה אני בסרטון, ואני מסכים/ה שתיווצר ממנו דמות AI שלי (אצל Tavus) לסרטונים של העסק. אפשר למחוק אותה בכל רגע.",
+  "twin.consentLabel": "זה אני בסרטון, ואני מסכים/ה שהוא יישלח ל-Tavus (ארה\"ב) כדי ליצור דמות AI עם הפנים והקול שלי, שתשמש רק לסרטונים של העסק שלי. אפשר למחוק אותה בכל רגע, גם אצל Tavus.",
   "twin.upload": "להעלות את הסרטון",
   "twin.uploading": "מעלה…",
   "twin.training": "הדמות שלכם בהכנה. זה לוקח כמה שעות, ונשלח לכם הודעה כשהיא מוכנה.",
