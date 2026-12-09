@@ -5,7 +5,7 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { hasAddon } from "./addons";
 import { llmSecret } from "./realtime";
-import { workspacePlan } from "../plans";
+import { usageCycle, workspacePlan } from "../plans";
 import { ownReplica } from "./twin";
 
 /**
@@ -48,8 +48,7 @@ function desk(ws: string) {
 
 /** Video minutes this month: each call counts until it ended (or its time limit, if never ended). */
 export function videoMinutesThisMonth(ws: string, at = now()) {
-  const d = new Date(at);
-  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  const { start } = usageCycle(ws, at);
   const rows = db().prepare("SELECT started_at, ended_at, max_s FROM video_calls WHERE workspace_id = ? AND started_at >= ?").all(ws, start) as { started_at: number; ended_at: number | null; max_s: number }[];
   return rows.reduce((n, r) => n + Math.max(1, Math.ceil(((r.ended_at ?? r.started_at + r.max_s * 1000) - r.started_at) / 60e3)), 0);
 }

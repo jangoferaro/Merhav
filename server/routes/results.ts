@@ -19,7 +19,7 @@ results.get(
   "/meters",
   requireAuth,
   h((req, res) => {
-    res.json({ meters: meters(ws(req)), renewsAt: renewsAt() });
+    res.json({ meters: meters(ws(req)), renewsAt: renewsAt(ws(req)) });
   })
 );
 

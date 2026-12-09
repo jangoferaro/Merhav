@@ -8,7 +8,7 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { assertAddon, hasAddon } from "./addons";
 import { notifyOwner } from "./ownerline";
-import { workspacePlan } from "../plans";
+import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
 
 /**
@@ -51,8 +51,7 @@ function replica(ws: string) {
 }
 
 export function videosThisMonth(ws: string, at = now()) {
-  const d = new Date(at);
-  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  const { start } = usageCycle(ws, at);
   return (db().prepare("SELECT COUNT(*) AS n FROM twin_videos WHERE workspace_id = ? AND created_at >= ? AND status != 'error'").get(ws, start) as { n: number }).n;
 }
 

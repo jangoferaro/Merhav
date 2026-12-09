@@ -982,7 +982,7 @@ export const it: Record<MessageKey, string> = {
   "meters.out": "Esaurito per questo mese",
   "meters.more": "Aggiungi",
   "meters.alert.near": "Aggiornamento sui consumi: questo mese hai usato {used} su {limit} {what}. Ne restano {left}. Se ne servono di più, puoi aggiungerne dalla pagina del piano.",
-  "meters.alert.out": "Aggiornamento sui consumi: hai esaurito il limite mensile di {what} ({limit} su {limit}). Il limite si rinnova all'inizio del mese prossimo; se ne servono prima, puoi aggiungerne dalla pagina del piano.",
+  "meters.alert.out": "Aggiornamento sui consumi: hai esaurito il limite mensile di {what} ({limit} su {limit}). Il limite si rinnova il {date}; se ne servono prima, puoi aggiungerne dalla pagina del piano.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

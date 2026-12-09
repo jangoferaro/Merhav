@@ -28,21 +28,43 @@ export function workspacePlan(workspaceId: string): {
   return { plan, trial, trialEndsAt: w?.trial_ends_at ?? null, limits, addons };
 }
 
-const monthStart = (at = now()) => {
-  const d = new Date(at);
-  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+/** The same day and time `k` months after `a`, on the month's last day when it is shorter. */
+const monthsAfter = (a: number, k: number) => {
+  const d = new Date(a);
+  const y = d.getUTCFullYear();
+  const m = d.getUTCMonth() + k;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return Date.UTC(y, m, Math.min(d.getUTCDate(), last), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
 };
+
+/**
+ * The month the allowances count in: it starts on the day the plan was bought (each renewal), not on
+ * the 1st, so a business that joined on the 23rd gets a full month. Before buying, from sign-up.
+ */
+export function usageCycle(workspaceId: string, at = now()): { start: number; end: number } {
+  const sub = db().prepare("SELECT period_end FROM subscriptions WHERE workspace_id = ? AND status IN ('active','past_due')").get(workspaceId) as { period_end: number } | undefined;
+  const w = db().prepare("SELECT created_at FROM workspaces WHERE id = ?").get(workspaceId) as { created_at: number } | undefined;
+  const anchor = sub?.period_end ?? w?.created_at ?? 0;
+  const a = new Date(anchor);
+  const t = new Date(at);
+  let k = (t.getUTCFullYear() - a.getUTCFullYear()) * 12 + (t.getUTCMonth() - a.getUTCMonth());
+  while (monthsAfter(anchor, k) > at) k--;
+  while (monthsAfter(anchor, k + 1) <= at) k++;
+  return { start: monthsAfter(anchor, k), end: monthsAfter(anchor, k + 1) };
+}
+
+const monthStart = (workspaceId: string, at = now()) => usageCycle(workspaceId, at).start;
 
 const notIn = (kinds: readonly string[]) => `kind NOT IN (${kinds.map(() => "?").join(",")})`;
 const isIn = (kinds: readonly string[]) => `kind IN (${kinds.map(() => "?").join(",")})`;
 
 export function aiRepliesThisMonth(workspaceId: string) {
   const skip = [...TEAM_TASK_KINDS, ...FREE_KINDS];
-  return (db().prepare(`SELECT count(*) AS n FROM ai_replies WHERE workspace_id = ? AND created_at >= ? AND ${notIn(skip)}`).get(workspaceId, monthStart(), ...skip) as { n: number }).n;
+  return (db().prepare(`SELECT count(*) AS n FROM ai_replies WHERE workspace_id = ? AND created_at >= ? AND ${notIn(skip)}`).get(workspaceId, monthStart(workspaceId), ...skip) as { n: number }).n;
 }
 
 export function teamTasksThisMonth(workspaceId: string) {
-  return (db().prepare(`SELECT count(*) AS n FROM ai_replies WHERE workspace_id = ? AND created_at >= ? AND ${isIn(TEAM_TASK_KINDS)}`).get(workspaceId, monthStart(), ...TEAM_TASK_KINDS) as { n: number }).n;
+  return (db().prepare(`SELECT count(*) AS n FROM ai_replies WHERE workspace_id = ? AND created_at >= ? AND ${isIn(TEAM_TASK_KINDS)}`).get(workspaceId, monthStart(workspaceId), ...TEAM_TASK_KINDS) as { n: number }).n;
 }
 
 /** True when the workspace may get another AI reply this month. */
@@ -58,7 +80,7 @@ export function canUseTeam(workspaceId: string) {
 /** Phone receptionist minutes this month, from the calls' first and last moments. */
 export function phoneMinutesThisMonth(workspaceId: string) {
   return (
-    db().prepare("SELECT coalesce(sum(max(1, (last_at - started_at + 59999) / 60000)), 0) AS n FROM phone_calls WHERE workspace_id = ? AND kind != 'callback' AND started_at >= ?").get(workspaceId, monthStart()) as { n: number }
+    db().prepare("SELECT coalesce(sum(max(1, (last_at - started_at + 59999) / 60000)), 0) AS n FROM phone_calls WHERE workspace_id = ? AND kind != 'callback' AND started_at >= ?").get(workspaceId, monthStart(workspaceId)) as { n: number }
   ).n;
 }
 
@@ -82,7 +104,7 @@ const COUNTS = {
 } as const;
 
 export function mediaThisMonth(workspaceId: string) {
-  return (db().prepare("SELECT count(*) AS n FROM media WHERE workspace_id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1) AND created_at >= ?").get(workspaceId, monthStart()) as { n: number }).n;
+  return (db().prepare("SELECT count(*) AS n FROM media WHERE workspace_id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1) AND created_at >= ?").get(workspaceId, monthStart(workspaceId)) as { n: number }).n;
 }
 
 export function assertMedia(workspaceId: string) {
@@ -91,7 +113,7 @@ export function assertMedia(workspaceId: string) {
 
 /** Meeting and call recordings written up this month (deleted documents still count). */
 export function recordingsThisMonth(workspaceId: string) {
-  return (db().prepare("SELECT count(*) AS n FROM activity WHERE workspace_id = ? AND kind = 'recording' AND created_at >= ?").get(workspaceId, monthStart()) as { n: number }).n;
+  return (db().prepare("SELECT count(*) AS n FROM activity WHERE workspace_id = ? AND kind = 'recording' AND created_at >= ?").get(workspaceId, monthStart(workspaceId)) as { n: number }).n;
 }
 
 export function assertRecording(workspaceId: string) {

@@ -38,7 +38,19 @@ describe("meters", () => {
     expect(m.meters("w").find((x) => x.key === "aiReplies")?.left).toBe(0);
   });
 
-  it("renews on the first of next month", () => {
-    expect(new Date(m.renewsAt(Date.UTC(2026, 11, 9))).toISOString().slice(0, 10)).toBe("2027-01-01");
+  it("counts the month from the day the plan was bought, not from the 1st", async () => {
+    const { usageCycle } = await import("./plans");
+    db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('p','מספרה','he','pro',?)").run(Date.UTC(2026, 9, 2));
+    // Signed up on 2 Oct, nothing bought yet: from the 2nd to the 2nd.
+    expect(usageCycle("p", Date.UTC(2026, 11, 9))).toEqual({ start: Date.UTC(2026, 11, 2), end: Date.UTC(2027, 0, 2) });
+    // Bought on 23 Nov: the paid month runs to 23 Dec, then 23 Dec to 23 Jan.
+    db().prepare("INSERT INTO subscriptions (workspace_id, plan, token, card_month, card_year, last4, amount, status, period_end, created_at) VALUES ('p','pro','',0,0,'',399,'active',?,?)").run(Date.UTC(2026, 11, 23, 10), Date.UTC(2026, 10, 23, 10));
+    expect(usageCycle("p", Date.UTC(2026, 11, 9))).toEqual({ start: Date.UTC(2026, 10, 23, 10), end: Date.UTC(2026, 11, 23, 10) });
+    expect(usageCycle("p", Date.UTC(2026, 11, 23, 11)).start).toBe(Date.UTC(2026, 11, 23, 10));
+    expect(m.renewsAt("p", Date.UTC(2026, 11, 9))).toBe(Date.UTC(2026, 11, 23, 10));
+    // Bought on the 31st: the month ends on the last day of shorter months.
+    db().prepare("UPDATE subscriptions SET period_end = ? WHERE workspace_id = 'p'").run(Date.UTC(2027, 0, 31));
+    expect(usageCycle("p", Date.UTC(2027, 1, 10))).toEqual({ start: Date.UTC(2027, 0, 31), end: Date.UTC(2027, 1, 28) });
+    expect(usageCycle("p", Date.UTC(2027, 2, 5))).toEqual({ start: Date.UTC(2027, 1, 28), end: Date.UTC(2027, 2, 31) });
   });
 });

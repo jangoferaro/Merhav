@@ -8,7 +8,7 @@ import { normalizePhone } from "../../shared/phone";
 import { hasAddon } from "./addons";
 import { businessNumber, twilio } from "./phoneNumbers";
 import { notifyOwner } from "./ownerline";
-import { workspacePlan } from "../plans";
+import { usageCycle, workspacePlan } from "../plans";
 
 /**
  * Lead callback (the "leadCallback" add-on): a visitor who asks to be called back, on the business's
@@ -75,8 +75,7 @@ export function nextCallTime(ws: string, at: number) {
 
 /** Callback minutes this month, from the calls' first and last moments. */
 export function callbackMinutesThisMonth(ws: string, at = now()) {
-  const d = new Date(at);
-  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  const { start } = usageCycle(ws, at);
   return (
     db()
       .prepare("SELECT coalesce(sum(max(1, (last_at - started_at + 59999) / 60000)), 0) AS n FROM phone_calls WHERE workspace_id = ? AND kind = 'callback' AND started_at >= ?")

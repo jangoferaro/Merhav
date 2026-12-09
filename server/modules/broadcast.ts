@@ -6,7 +6,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { normalizePhone } from "../../shared/phone";
 import { assertAddon, hasAddon } from "./addons";
 import { notifyOwner } from "./ownerline";
-import { workspacePlan } from "../plans";
+import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
 import { whatsappSender } from "../channels";
 
@@ -146,8 +146,7 @@ export function composeBody(ws: string, text: string) {
 }
 
 export function sentThisMonth(ws: string, at = now()) {
-  const d = new Date(at);
-  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  const { start } = usageCycle(ws, at);
   return (db().prepare("SELECT COUNT(*) AS n FROM broadcast_sends s JOIN broadcasts b ON b.id = s.broadcast_id WHERE b.workspace_id = ? AND s.sent_at >= ?").get(ws, start) as { n: number }).n;
 }
 

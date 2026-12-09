@@ -1,7 +1,8 @@
 import { db, now } from "../db";
-import { wsText } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
+import { fmtDay } from "../../shared/i18n";
 import { isUnlimited } from "../../shared/plans";
-import { aiRepliesThisMonth, mediaThisMonth, phoneMinutesThisMonth, recordingsThisMonth, teamTasksThisMonth, workspacePlan } from "../plans";
+import { usageCycle, aiRepliesThisMonth, mediaThisMonth, phoneMinutesThisMonth, recordingsThisMonth, teamTasksThisMonth, workspacePlan } from "../plans";
 import { callbackMinutesThisMonth } from "./leadCallback";
 import { videoMinutesThisMonth } from "./videoAgent";
 import { sentThisMonth } from "./broadcast";
@@ -32,10 +33,9 @@ export function meters(ws: string): Meter[] {
   return out;
 }
 
-/** When the allowances start again: the first of next month. */
-export function renewsAt(at = now()) {
-  const d = new Date(at);
-  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+/** When the allowances start again: the same day next month as the plan was bought. */
+export function renewsAt(ws: string, at = now()) {
+  return usageCycle(ws, at).end;
 }
 
 const LEVELS = [100, 80] as const;
@@ -48,9 +48,10 @@ let lastAlerts = 0;
 export async function dueMeterAlerts(at = now(), force = false) {
   if (!force && at - lastAlerts < 3600e3) return;
   lastAlerts = at;
-  const month = new Date(at).toISOString().slice(0, 7);
   const rows = db().prepare("SELECT id FROM workspaces").all() as { id: string }[];
   for (const { id: ws } of rows) {
+    const cycle = usageCycle(ws, at);
+    const month = new Date(cycle.start).toISOString().slice(0, 10);
     for (const m of meters(ws)) {
       const pct = (m.used / m.limit) * 100;
       const level = LEVELS.find((l) => pct >= l);
@@ -60,7 +61,7 @@ export async function dueMeterAlerts(at = now(), force = false) {
       // Reaching 100% also covers the 80% note: one message, not two.
       if (level === 100) db().prepare("INSERT OR IGNORE INTO meter_alerts (workspace_id, meter, month, level, created_at) VALUES (?,?,?,?,?)").run(ws, m.key, month, 80, at);
       const what = wsText(ws, `meters.${m.key}`);
-      const text = level === 100 ? wsText(ws, "meters.alert.out", { what, limit: m.limit }) : wsText(ws, "meters.alert.near", { what, used: m.used, limit: m.limit, left: m.left });
+      const text = level === 100 ? wsText(ws, "meters.alert.out", { what, limit: m.limit, date: fmtDay(workspaceLocale(ws), cycle.end) }) : wsText(ws, "meters.alert.near", { what, used: m.used, limit: m.limit, left: m.left });
       await notifyOwner(ws, text);
     }
   }
