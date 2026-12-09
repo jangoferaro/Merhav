@@ -27,7 +27,8 @@ export const fmtMoney = (locale: unknown, n: number) => {
 export const fmtDateTime = (locale: unknown, t: number | string | Date) =>
   new Date(t).toLocaleString(localeInfo(locale).intl, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export const fmtDay = (locale: unknown, t: number | string | Date) => new Date(t).toLocaleDateString(localeInfo(locale).intl);
+/** The calendar day in the market's own time zone, so a date near midnight is not shown a day early on the server. */
+export const fmtDay = (locale: unknown, t: number | string | Date) => new Date(t).toLocaleDateString(localeInfo(locale).intl, { timeZone: localeInfo(locale).timeZone });
 
 export const fmtShortDateTime = (locale: unknown, t: number | string | Date) =>
   new Date(t).toLocaleString(localeInfo(locale).intl, { dateStyle: "short", timeStyle: "short" });

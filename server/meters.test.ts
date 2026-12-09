@@ -48,6 +48,9 @@ describe("meters", () => {
     expect(usageCycle("p", Date.UTC(2026, 11, 9))).toEqual({ start: Date.UTC(2026, 10, 23, 10), end: Date.UTC(2026, 11, 23, 10) });
     expect(usageCycle("p", Date.UTC(2026, 11, 23, 11)).start).toBe(Date.UTC(2026, 11, 23, 10));
     expect(m.renewsAt("p", Date.UTC(2026, 11, 9))).toBe(Date.UTC(2026, 11, 23, 10));
+    // Shown as the owner's own calendar day: 22:30 UTC is already the next day in Israel.
+    const { fmtDay } = await import("../shared/i18n");
+    expect(fmtDay("he", Date.UTC(2026, 11, 22, 22, 30))).toBe(fmtDay("he", Date.UTC(2026, 11, 23, 12)));
     // Bought on the 31st: the month ends on the last day of shorter months.
     db().prepare("UPDATE subscriptions SET period_end = ? WHERE workspace_id = 'p'").run(Date.UTC(2027, 0, 31));
     expect(usageCycle("p", Date.UTC(2027, 1, 10))).toEqual({ start: Date.UTC(2027, 0, 31), end: Date.UTC(2027, 1, 28) });
