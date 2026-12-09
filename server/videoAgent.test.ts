@@ -45,7 +45,7 @@ describe("live video assistant", () => {
 
   it("counts minutes until the call ends", async () => {
     const id = (db().prepare("SELECT id FROM video_calls ORDER BY started_at LIMIT 1").get() as { id: string }).id;
-    db().prepare("UPDATE video_calls SET started_at = ?").run(Date.now() - 3 * 60e3);
+    db().prepare("UPDATE video_calls SET started_at = ?").run(Date.now() - 3 * 60e3 + 5000); // just under 3 minutes
     await v.endVideoCall("w", id);
     expect(sent.some((s) => s.url.endsWith("/conversations/c1/end"))).toBe(true);
     expect(v.videoMinutesThisMonth("w")).toBe(3 + 10); // the ended call, and the open one at its limit

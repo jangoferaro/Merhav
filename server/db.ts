@@ -331,6 +331,11 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS video_personas (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, persona_id TEXT NOT NULL, config_hash TEXT NOT NULL, updated_at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS video_calls (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, conversation_id TEXT NOT NULL, started_at INTEGER NOT NULL, ended_at INTEGER, max_s INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS video_calls_ws ON video_calls(workspace_id, started_at);`);
+  // The digital twin (the "twin" add-on, Tavus): the owner's replica, and the videos made with it.
+  d.exec(`CREATE TABLE IF NOT EXISTS twin_replicas (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, replica_id TEXT NOT NULL, status TEXT NOT NULL,
+    error TEXT NOT NULL DEFAULT '', file_token TEXT NOT NULL DEFAULT '', checked_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS twin_videos (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, video_id TEXT NOT NULL, script TEXT NOT NULL,
+    status TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
