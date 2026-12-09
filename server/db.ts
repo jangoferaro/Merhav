@@ -301,6 +301,8 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS invoice_accounts (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, provider TEXT NOT NULL, creds TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'invrec', label TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS invoice_docs (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, provider TEXT NOT NULL, ext_id TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, number TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', client TEXT NOT NULL, total REAL NOT NULL, payment TEXT NOT NULL, created_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS invoice_docs_ws ON invoice_docs(workspace_id, created_at);`);
+  // Reading the owner's existing website: one job per business, reviewed before anything is applied.
+  d.exec(`CREATE TABLE IF NOT EXISTS site_imports (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, url TEXT NOT NULL, status TEXT NOT NULL, error TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '', started_at INTEGER NOT NULL, finished_at INTEGER NOT NULL DEFAULT 0)`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);

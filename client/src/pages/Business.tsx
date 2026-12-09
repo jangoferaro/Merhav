@@ -5,6 +5,7 @@ import { TONES, type Profile } from "@shared/profile";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { SiteCard } from "../components/SiteCard";
+import { SiteImportCard } from "../components/SiteImportCard";
 import { SiteEditor } from "../components/SiteEditor";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
 
@@ -73,6 +74,7 @@ export default function Business() {
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-6">
       <PageHeader title={t("profile.title")} subtitle={t("profile.subtitle")} />
+      <SiteImportCard onApplied={() => api<Data>("/api/profile").then(apply)} />
 
       <Card className="p-5">
         <div className="mb-2 flex items-center justify-between text-sm">

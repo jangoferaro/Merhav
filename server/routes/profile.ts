@@ -7,10 +7,11 @@ import { buildSystemPrompt, getAgent, specialistsOf } from "../modules/agents";
 import { h, ws } from "./util";
 import { tr } from "../locale";
 import { db } from "../db";
+import { ApplyInput, applyImport, dismissImport, importStatus, startImport } from "../modules/siteImport";
 import { checkAnswer, finishOnboarding, guessFirstName, saveOwnerName, skipOnboarding } from "../modules/onboarding";
 
 export const profile = Router();
-profile.use(["/profile", "/agents/:id/prompt", "/onboarding"], requireAuth);
+profile.use(["/profile", "/agents/:id/prompt", "/onboarding", "/site-import"], requireAuth);
 
 /** The first questions: is an answer enough (else one follow-up), and building the business from them. */
 const ownerOnly = (req: import("express").Request) =>
@@ -40,8 +41,19 @@ profile.post(
   "/onboarding/finish",
   h(async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-    const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default("") }).parse(req.body);
-    res.json(await finishOnboarding(ws(req), b.answers, b.phone));
+    const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default(""), website: z.string().max(300).default("") }).parse(req.body);
+    const r = await finishOnboarding(ws(req), b.answers, b.phone);
+    // Their website is read in the background; they review what we learned when it's ready.
+    let site = false;
+    if (b.website.trim()) {
+      try {
+        startImport(ws(req), b.website);
+        site = true;
+      } catch {
+        /* an address we can't open: they can try again from the business brain */
+      }
+    }
+    res.json({ ...r, site });
   })
 );
 profile.post(
@@ -81,5 +93,31 @@ profile.get(
     if (!a) return res.status(404).json({ error: tr(req, "err.agentNotFound") });
     const specialists = a.role === "manager" ? specialistsOf(ws(req), a.id) : [];
     res.json({ prompt: buildSystemPrompt(a, a.role === "manager" ? "widget" : "web", specialists) });
+  })
+);
+
+/** The owner's existing website: start reading it, see what we learned, apply what they approve. */
+profile.get("/site-import", h((req, res) => res.json(importStatus(ws(req)))));
+profile.post(
+  "/site-import",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { url } = z.object({ url: z.string().min(3).max(300) }).parse(req.body);
+    res.json(startImport(ws(req), url, { notify: false }));
+  })
+);
+profile.post(
+  "/site-import/apply",
+  h(async (req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(await applyImport(ws(req), ApplyInput.parse(req.body ?? {})));
+  })
+);
+profile.delete(
+  "/site-import",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    dismissImport(ws(req));
+    res.json({ ok: true });
   })
 );

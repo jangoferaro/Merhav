@@ -13,15 +13,16 @@ import { cn } from "../components/ui";
  * questions, one per screen. Each answer is read; a vague one gets one simple follow-up. At the end the system
  * builds the profile, the team and the right template by itself: the owner never picks from a list.
  */
-const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean }[] = [
+const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; site?: boolean }[] = [
   { q: "welcome.q.what", hint: "welcome.hint.what" },
   { q: "welcome.q.who", hint: "welcome.hint.who" },
   { q: "welcome.q.where", hint: "welcome.hint.where", optional: true },
   { q: "welcome.q.price", hint: "welcome.hint.price", optional: true },
+  { q: "welcome.q.site", hint: "welcome.hint.site", optional: true, site: true },
   { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
 ];
 
-type Result = { name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean };
+type Result = { site?: boolean; name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean };
 
 export default function Welcome() {
   const { t, brand } = useI18n();
@@ -35,6 +36,7 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [website, setWebsite] = useState("");
   const input = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   // Asked first: Google often gives "Tal", and a Hebrew owner wants to read "טל".
   const [first, setFirst] = useState("");
@@ -61,7 +63,7 @@ export default function Welcome() {
     setBusy(true);
     setError(null);
     try {
-      setResult(await api<Result>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone } }));
+      setResult(await api<Result>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone, website } }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -77,6 +79,13 @@ export default function Welcome() {
     setError(null);
     // The phone is not a text to analyze: it goes straight to the owner's WhatsApp line.
     if (cur.phone) return finish(answers, a);
+    // So is the website: it is read in the background after the questions.
+    if (cur.site) {
+      setWebsite(a);
+      setText("");
+      setStep(step + 1);
+      return;
+    }
     let full = a;
     if (!skip && !followup) {
       setBusy(true);
@@ -207,6 +216,7 @@ export default function Welcome() {
               {result?.agents ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.team", { n: result.agents })}</li> : null}
               {result?.template ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.template", { name: result.template })}</li> : null}
               {result?.brand ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.brand")}</li> : null}
+              {result?.site ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.site")}</li> : null}
               {result?.phone ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.phone")}</li> : null}
             </ul>
           </Bubble>
@@ -244,7 +254,10 @@ export default function Welcome() {
         <p className="text-xl font-bold">{followup || t(cur.q)}</p>
         {!followup && <p className="mt-1 text-base text-slate-500">{t(cur.hint)}</p>}
       </Bubble>
-      {cur.phone ? (
+      {cur.site ? (
+        <input ref={input} type="text" dir="ltr" inputMode="url" value={text} onChange={(e) => setText(e.target.value)} placeholder="www.example.co.il"
+          className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-xl outline-none focus:border-[#213E32]" />
+      ) : cur.phone ? (
         <input ref={input} type="tel" dir="ltr" inputMode="tel" value={text} onChange={(e) => setText(e.target.value)} placeholder="050-1234567"
           className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-2xl tracking-wide outline-none focus:border-[#213E32]" />
       ) : (
