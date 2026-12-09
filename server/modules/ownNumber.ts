@@ -6,7 +6,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { normalizePhone } from "../../shared/phone";
 import { assertAddon, hasAddon } from "./addons";
 import { notifyOwner } from "./ownerline";
-import { businessNumber } from "./phoneNumbers";
+import { businessNumber, numbersReady } from "./phoneNumbers";
 
 /**
  * The business's own WhatsApp number (the "ownNumber" add-on): customers see the business's name and
@@ -36,6 +36,8 @@ export function ownNumberStatus(ws: string) {
     active: hasAddon(ws, "ownNumber"),
     number: current(ws),
     phoneNumber: businessNumber(ws)?.number ?? "",
+    // A new number needs the platform's regulatory registration in that country (not yet in Italy).
+    canBuy: numbersReady(),
     request: r && r.status !== "cancelled" ? { displayName: r.display_name, source: r.source, number: r.number, status: r.status, at: r.created_at } : null,
   };
 }
@@ -43,6 +45,7 @@ export function ownNumberStatus(ws: string) {
 export function requestOwnNumber(ws: string, input: z.infer<typeof OwnNumberInput>) {
   assertAddon(ws, "ownNumber");
   let number = "";
+  if (input.source === "new" && !numbersReady()) throw new UserError("ownNumber.err.noNew");
   if (input.source === "phone") {
     number = businessNumber(ws)?.number ?? "";
     if (!number) throw new UserError("ownNumber.err.noPhone");

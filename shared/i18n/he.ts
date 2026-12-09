@@ -885,6 +885,7 @@ export const he = {
   "admin.ownNumbers": "בקשות למספר וואטסאפ משלהם",
   "admin.ownNumbersHint": "לרשום את המספר כשולח וואטסאפ ב-Twilio עם השם המבוקש, להפנות את ההודעות הנכנסות ל-Webhook, ואז להקליד את המספר בעמודת הוואטסאפ בטבלה. בעל העסק יקבל הודעה.",
   "admin.ownNumbersNew": "לקנות מספר חדש",
+  "ownNumber.err.noNew": "כרגע אי אפשר לקנות מספר חדש. אפשר לבחור מספר קיים.",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

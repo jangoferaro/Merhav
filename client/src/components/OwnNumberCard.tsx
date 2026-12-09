@@ -8,6 +8,7 @@ type Status = {
   active: boolean;
   number: string;
   phoneNumber: string;
+  canBuy: boolean;
   request: { displayName: string; source: string; number: string; status: string; at: number } | null;
 };
 
@@ -23,7 +24,7 @@ export function OwnNumberCard() {
   useEffect(() => {
     api<Status>("/api/own-number").then((r) => {
       setS(r);
-      if (r.phoneNumber) setSource("phone");
+      setSource(r.phoneNumber ? "phone" : r.canBuy ? "new" : "mine");
     });
   }, []);
   if (!s) return null;
@@ -78,10 +79,12 @@ export function OwnNumberCard() {
                   {t("ownNumber.source.phone", { number: s.phoneNumber })}
                 </label>
               )}
-              <label className="flex items-center gap-2">
-                <input type="radio" name="src" className="accent-brand-600" checked={source === "new"} onChange={() => setSource("new")} />
-                {t("ownNumber.source.new")}
-              </label>
+              {s.canBuy && (
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="src" className="accent-brand-600" checked={source === "new"} onChange={() => setSource("new")} />
+                  {t("ownNumber.source.new")}
+                </label>
+              )}
               <label className="flex items-center gap-2">
                 <input type="radio" name="src" className="accent-brand-600" checked={source === "mine"} onChange={() => setSource("mine")} />
                 {t("ownNumber.source.mine")}

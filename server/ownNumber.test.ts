@@ -16,6 +16,7 @@ describe("own WhatsApp number", () => {
     expect(() => o.requestOwnNumber("f", { displayName: "חינם", source: "new", number: "" })).toThrow();
     expect(() => o.requestOwnNumber("w", { displayName: "מספרת דנה", source: "phone", number: "" })).toThrow(); // no receptionist number yet
     expect(() => o.requestOwnNumber("w", { displayName: "מספרת דנה", source: "mine", number: "12" })).toThrow();
+    expect(() => o.requestOwnNumber("w", { displayName: "מספרת דנה", source: "new", number: "" })).toThrow(); // no registration to buy numbers
     const s = o.requestOwnNumber("w", { displayName: "מספרת דנה", source: "mine", number: "03-123-4567" });
     expect(s.request).toMatchObject({ status: "requested", number: "+97231234567" });
     expect(o.openRequests()).toEqual([expect.objectContaining({ business: "מספרת דנה", webhook: expect.stringMatching(/\/hooks\/whatsapp\/tok-w$/) })]);

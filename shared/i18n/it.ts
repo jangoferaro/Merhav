@@ -884,6 +884,7 @@ export const it: Record<MessageKey, string> = {
   "admin.ownNumbers": "Richieste di numero WhatsApp dedicato",
   "admin.ownNumbersHint": "Registra il numero come mittente WhatsApp in Twilio con il nome richiesto, punta i messaggi in arrivo al Webhook, poi scrivi il numero nella colonna WhatsApp della tabella. Il titolare riceverà un avviso.",
   "admin.ownNumbersNew": "Comprare un numero nuovo",
+  "ownNumber.err.noNew": "Al momento non è possibile acquistare un numero nuovo. Puoi scegliere un numero esistente.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
