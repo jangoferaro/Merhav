@@ -1,6 +1,8 @@
 import { startA11y } from "./lib/a11y";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { guardAgainstPageTranslation } from "./lib/translateGuard";
 import { initMotion } from "./lib/motion";
 initMotion();
 // Fonts are served by us, not by Google: no visitor IP goes to a third party (GDPR).
@@ -21,5 +23,10 @@ import "@fontsource/manrope/600.css";
 import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
 import "./index.css";
-createRoot(document.getElementById("root")!).render(<App />);
+guardAgainstPageTranslation();
+createRoot(document.getElementById("root")!).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+);
 startA11y();
