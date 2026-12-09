@@ -142,6 +142,18 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export const PaletteSchema = z.object({ primary: hex, secondary: hex, accent: hex, ink: hex, paper: hex });
 export type Palette = z.infer<typeof PaletteSchema>;
 
+/** One complete logo design: the name set in a font, a layout and colours, and a sentence on why. */
+export const ConceptSchema = z.object({
+  title: z.string().max(40).default(""),
+  why: z.string().max(220).default(""),
+  font: z.enum(FONT_IDS as [FontId, ...FontId[]]),
+  bodyFont: z.enum(FONT_IDS as [FontId, ...FontId[]]),
+  layout: z.enum(LAYOUTS),
+  palette: PaletteSchema,
+  tagline: z.string().max(60).default(""),
+});
+export type Concept = z.infer<typeof ConceptSchema>;
+
 export const BrandKitSchema = z.object({
   /** The name as it appears in the logo (often shorter than the legal name). */
   name: z.string().max(40).default(""),
@@ -163,8 +175,10 @@ export const BrandKitSchema = z.object({
       taglines: z.array(z.string().max(60)).max(4).default([]),
       voices: z.array(z.enum(VOICE_IDS as [VoiceId, ...VoiceId[]])).max(6).default([]),
       palettes: z.array(PaletteSchema.extend({ label: z.string().max(30).default("") })).max(4).default([]),
+      /** Whole designs our designer proposes (the first is the one applied), each with why it works. */
+      concepts: z.array(ConceptSchema).max(4).default([]),
     })
-    .default({ names: [], taglines: [], voices: [], palettes: [] }),
+    .default({ names: [], taglines: [], voices: [], palettes: [], concepts: [] }),
 });
 export type BrandKit = z.infer<typeof BrandKitSchema>;
 

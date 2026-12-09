@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Download, Loader2, RefreshCw, Trash2, Upload, Wand2 } from "lucide-react";
-import { FONTS, LAYOUTS, VOICE_IDS, family, fontCat, kitSet, logoHtml, marketFonts, paletteFromColors, paletteOf, type BrandKit, type FontCat, type FontId, type LogoLayout, type Palette, type VoiceId } from "@shared/brandkit";
+import { Check, ChevronDown, Download, Loader2, RefreshCw, Trash2, Upload, Wand2 } from "lucide-react";
+import { FONTS, LAYOUTS, VOICE_IDS, family, fontCat, kitSet, logoHtml, marketFonts, paletteFromColors, paletteOf, type BrandKit, type Concept, type FontCat, type FontId, type LogoLayout, type Palette, type VoiceId } from "@shared/brandkit";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -146,7 +146,10 @@ export default function BrandPage() {
   const own = !!data.logoUrl;
   const fonts = marketFonts(market);
   const set = kitSet(kit, market);
-  const preview = (opts: { layout?: LogoLayout; voice?: VoiceId; font?: FontId; size?: number; tone?: "color" | "light"; tagline?: string }) => (
+  const conceptPatch = (c: Concept): Partial<BrandKit> => ({ font: c.font, bodyFont: c.bodyFont, layout: c.layout, palette: c.palette });
+  const isOn = (c: Concept) => kit.font === c.font && kit.layout === c.layout && SWATCHES.every((k) => c.palette[k].toUpperCase() === pal[k].toUpperCase());
+  const current = own ? undefined : kit.ideas.concepts.find(isOn);
+  const preview = (opts: { layout?: LogoLayout; voice?: VoiceId; font?: FontId; palette?: Palette; size?: number; tone?: "color" | "light"; tagline?: string }) => (
     <div dangerouslySetInnerHTML={{ __html: logoHtml(kit, market, { size: 34, ...opts }) }} />
   );
 
@@ -187,6 +190,44 @@ export default function BrandPage() {
       </div>
       <ErrorText error={error} />
 
+      {current && <p className="-mt-2 text-center text-sm text-slate-600">{current.why}</p>}
+      {/* The designer's three directions: we decide, they pick. Each says in one line why. */}
+      {!own && kit.ideas.concepts.length > 0 && (
+        <Card className="space-y-4 p-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-semibold">{t("brand.concepts")}</h2>
+              <p className="text-sm text-slate-500">{t("brand.conceptsHint")}</p>
+            </div>
+            <button type="button" onClick={() => ideas(false)} disabled={!!busy} className="inline-flex items-center gap-2 text-sm text-brand-700 hover:underline">
+              {busy === "ideas" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {t("brand.moreIdeas")}
+            </button>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {kit.ideas.concepts.map((c, i) => {
+              const on = isOn(c);
+              return (
+                <button key={c.font + i} type="button" onClick={() => save(conceptPatch(c))} aria-pressed={on}
+                  className={cn("relative flex flex-col overflow-hidden rounded-2xl border-2 text-start transition", on ? "border-brand-600 shadow-md" : "border-slate-100 hover:border-slate-300")}>
+                  <div className="flex h-40 w-full items-center justify-center overflow-hidden p-4" style={{ background: c.palette.paper }}>
+                    <div className="max-w-full origin-center scale-[0.9]">{preview({ font: c.font, layout: c.layout, palette: c.palette, tagline: kit.tagline || c.tagline, size: 30 })}</div>
+                  </div>
+                  <div className="flex h-2 w-full">{SWATCHES.map((k) => <span key={k} className="flex-1" style={{ background: c.palette[k] }} />)}</div>
+                  <div className="w-full space-y-1 p-4">
+                    <div className="flex items-center gap-2 font-semibold">
+                      {c.title}
+                      {i === 0 && <span className="rounded-full bg-brand-600 px-2 text-[10px] font-semibold text-white">{t("brand.recommended")}</span>}
+                    </div>
+                    <p className="text-sm leading-relaxed text-slate-600">{c.why}</p>
+                  </div>
+                  {on && <Check className="absolute end-3 top-3 size-5 text-brand-600" />}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
       {/* Name, tagline, and the owner's own logo. */}
       <Card className="grid gap-4 p-5 md:grid-cols-2">
         <div>
@@ -217,120 +258,6 @@ export default function BrandPage() {
               <Trash2 className="size-4" /> {t("brand.useOurs")}
             </button>
           )}
-          <button type="button" onClick={() => ideas(false)} disabled={!!busy} className="inline-flex items-center gap-2 text-sm text-brand-700 hover:underline">
-            {busy === "ideas" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {t("brand.moreIdeas")}
-          </button>
-        </div>
-      </Card>
-
-      {/* Our logos: layouts in the chosen voice, then the voice itself. */}
-      {!own && (
-        <Card className="space-y-5 p-5">
-          <div>
-            <h2 className="font-semibold">{t("brand.layouts")}</h2>
-            <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-              {LAYOUTS.map((l) => (
-                <button key={l} type="button" onClick={() => save({ layout: l })}
-                  className={cn("relative flex h-36 items-center justify-center overflow-hidden rounded-xl border-2 p-3", kit.layout === l ? "border-brand-600" : "border-transparent hover:border-slate-300")}
-                  style={{ background: pal.paper }}>
-                  <div className="origin-center scale-[0.85]">{preview({ layout: l, size: 30 })}</div>
-                  {kit.layout === l && <Check className="absolute end-2 top-2 size-5 text-brand-600" />}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h2 className="font-semibold">{t("brand.voices")}</h2>
-            <p className="text-sm text-slate-500">{t("brand.voicesHint")}</p>
-            <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-              {voices.map((vo) => (
-                <button key={vo} type="button" onClick={() => save({ voice: vo, font: "", bodyFont: "" })}
-                  className={cn("relative flex h-28 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", kit.voice === vo && !kit.font ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
-                  style={{ background: pal.paper }}>
-                  <div className="origin-center">{preview({ voice: vo, layout: "wordmark", size: 30, tagline: "" })}</div>
-                  <span className="text-xs text-slate-500">{t(`brand.voice.${vo}` as MessageKey)}</span>
-                  {kit.ideas.voices[0] === vo && <span className="absolute start-2 top-2 rounded-full bg-brand-600 px-2 text-[10px] font-semibold text-white">{t("brand.recommended")}</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {/* Every font we have that writes the language: one for the name, one for text. */}
-      <Card className="space-y-4 p-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-semibold">{t("brand.fonts")}</h2>
-            <p className="text-sm text-slate-500">{t("brand.fontsHint", { n: fonts.length })}</p>
-          </div>
-          {(kit.font || kit.bodyFont) && (
-            <button type="button" onClick={() => save({ font: "", bodyFont: "" })} className="text-sm text-brand-700 hover:underline">
-              {t("brand.fontsReset")}
-            </button>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2" role="tablist">
-          {CATS.map((c) => (
-            <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)}
-              className={cn("rounded-full px-3 py-1 text-sm", cat === c ? "bg-brand-600 text-white" : "bg-slate-100 hover:bg-slate-200")}>
-              {t(`brand.fontCat.${c}` as MessageKey)}
-            </button>
-          ))}
-        </div>
-        <div className="grid max-h-[28rem] grid-cols-2 gap-3 overflow-y-auto p-1 md:grid-cols-4">
-          {fonts.filter((id) => cat === "all" || fontCat(id) === cat).map((id) => (
-            <button key={id} type="button" onClick={() => save({ font: id })}
-              className={cn("relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", set.display === id ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
-              style={{ background: pal.paper }}>
-              <div className="max-w-full origin-center">{preview({ font: id, layout: "wordmark", size: 24, tagline: "" })}</div>
-              <span className="text-[11px] text-slate-500" dir="ltr">{family(id)}</span>
-              {set.display === id && <Check className="absolute end-2 top-2 size-4 text-brand-600" />}
-            </button>
-          ))}
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          <label className="block">
-            <Label>{t("brand.bodyFont")}</Label>
-            <select value={set.body} onChange={(e) => save({ bodyFont: e.target.value as FontId })}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
-              {fonts.filter((id) => fontCat(id) === "sans" || fontCat(id) === "serif").map((id) => (
-                <option key={id} value={id}>{FONTS[id].name}</option>
-              ))}
-            </select>
-          </label>
-          <p className="self-end rounded-lg p-3 text-sm leading-relaxed" style={{ background: pal.paper, fontFamily: `'${family(set.body)}', sans-serif` }}>
-            {t("brand.bodySample")}
-          </p>
-        </div>
-      </Card>
-
-      {/* Colours: our ideas, and every colour editable. */}
-      <Card className="space-y-4 p-5">
-        <h2 className="font-semibold">{t("brand.colors")}</h2>
-        {kit.ideas.palettes.length > 0 && (
-          <div className="grid gap-3 md:grid-cols-3">
-            {kit.ideas.palettes.map((p, i) => {
-              const on = SWATCHES.every((k) => p[k].toUpperCase() === pal[k].toUpperCase());
-              return (
-                <button key={i} type="button" onClick={() => save({ palette: { primary: p.primary, secondary: p.secondary, accent: p.accent, ink: p.ink, paper: p.paper } })}
-                  className={cn("overflow-hidden rounded-xl border-2 text-start", on ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}>
-                  <div className="flex h-14">{SWATCHES.map((k) => <span key={k} className="flex-1" style={{ background: p[k] }} />)}</div>
-                  <div className="px-3 py-2 text-sm font-medium">{p.label}</div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          {SWATCHES.map((k) => (
-            <label key={k} className="block cursor-pointer">
-              <span className="block h-16 rounded-xl border border-black/5" style={{ background: pal[k] }} />
-              <input type="color" value={pal[k]} className="sr-only" onChange={(e) => setData({ ...data, kit: { ...kit, palette: { ...pal, [k]: e.target.value.toUpperCase() } } })} onBlur={() => save({ palette: kit.palette ?? pal })} />
-              <span className="mt-1 block text-sm font-medium">{t(`brand.swatch.${k}` as MessageKey)}</span>
-              <span className="block font-mono text-xs text-slate-500" dir="ltr">{pal[k]}</span>
-            </label>
-          ))}
         </div>
       </Card>
 
@@ -355,6 +282,125 @@ export default function BrandPage() {
           ))}
         </div>
       </Card>
+      {/* Everything else is here for whoever wants to play; closed by default so the page stays calm. */}
+      <details className="group rounded-2xl border border-slate-200 bg-white">
+        <summary className="flex cursor-pointer list-none items-center justify-between p-5 font-semibold">
+          <span>{t("brand.playTitle")}<span className="block text-sm font-normal text-slate-500">{t("brand.playHint")}</span></span>
+          <ChevronDown className="size-5 transition group-open:rotate-180" />
+        </summary>
+        <div className="space-y-6 border-t border-slate-100 p-5">
+        {/* Our logos: layouts in the chosen voice, then the voice itself. */}
+        {!own && (
+          <Card className="space-y-5 p-5">
+            <div>
+              <h2 className="font-semibold">{t("brand.layouts")}</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
+                {LAYOUTS.map((l) => (
+                  <button key={l} type="button" onClick={() => save({ layout: l })}
+                    className={cn("relative flex h-36 items-center justify-center overflow-hidden rounded-xl border-2 p-3", kit.layout === l ? "border-brand-600" : "border-transparent hover:border-slate-300")}
+                    style={{ background: pal.paper }}>
+                    <div className="origin-center scale-[0.85]">{preview({ layout: l, size: 30 })}</div>
+                    {kit.layout === l && <Check className="absolute end-2 top-2 size-5 text-brand-600" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h2 className="font-semibold">{t("brand.voices")}</h2>
+              <p className="text-sm text-slate-500">{t("brand.voicesHint")}</p>
+              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+                {voices.map((vo) => (
+                  <button key={vo} type="button" onClick={() => save({ voice: vo, font: "", bodyFont: "" })}
+                    className={cn("relative flex h-28 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", kit.voice === vo && !kit.font ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
+                    style={{ background: pal.paper }}>
+                    <div className="origin-center">{preview({ voice: vo, layout: "wordmark", size: 30, tagline: "" })}</div>
+                    <span className="text-xs text-slate-500">{t(`brand.voice.${vo}` as MessageKey)}</span>
+                    {kit.ideas.voices[0] === vo && <span className="absolute start-2 top-2 rounded-full bg-brand-600 px-2 text-[10px] font-semibold text-white">{t("brand.recommended")}</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {/* Every font we have that writes the language: one for the name, one for text. */}
+        <Card className="space-y-4 p-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-semibold">{t("brand.fonts")}</h2>
+              <p className="text-sm text-slate-500">{t("brand.fontsHint", { n: fonts.length })}</p>
+            </div>
+            {(kit.font || kit.bodyFont) && (
+              <button type="button" onClick={() => save({ font: "", bodyFont: "" })} className="text-sm text-brand-700 hover:underline">
+                {t("brand.fontsReset")}
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2" role="tablist">
+            {CATS.map((c) => (
+              <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)}
+                className={cn("rounded-full px-3 py-1 text-sm", cat === c ? "bg-brand-600 text-white" : "bg-slate-100 hover:bg-slate-200")}>
+                {t(`brand.fontCat.${c}` as MessageKey)}
+              </button>
+            ))}
+          </div>
+          <div className="grid max-h-[28rem] grid-cols-2 gap-3 overflow-y-auto p-1 md:grid-cols-4">
+            {fonts.filter((id) => cat === "all" || fontCat(id) === cat).map((id) => (
+              <button key={id} type="button" onClick={() => save({ font: id })}
+                className={cn("relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", set.display === id ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
+                style={{ background: pal.paper }}>
+                <div className="max-w-full origin-center">{preview({ font: id, layout: "wordmark", size: 24, tagline: "" })}</div>
+                <span className="text-[11px] text-slate-500" dir="ltr">{family(id)}</span>
+                {set.display === id && <Check className="absolute end-2 top-2 size-4 text-brand-600" />}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="block">
+              <Label>{t("brand.bodyFont")}</Label>
+              <select value={set.body} onChange={(e) => save({ bodyFont: e.target.value as FontId })}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                {fonts.filter((id) => fontCat(id) === "sans" || fontCat(id) === "serif").map((id) => (
+                  <option key={id} value={id}>{FONTS[id].name}</option>
+                ))}
+              </select>
+            </label>
+            <p className="self-end rounded-lg p-3 text-sm leading-relaxed" style={{ background: pal.paper, fontFamily: `'${family(set.body)}', sans-serif` }}>
+              {t("brand.bodySample")}
+            </p>
+          </div>
+        </Card>
+
+        {/* Colours: our ideas, and every colour editable. */}
+        <Card className="space-y-4 p-5">
+          <h2 className="font-semibold">{t("brand.colors")}</h2>
+          {kit.ideas.palettes.length > 0 && (
+            <div className="grid gap-3 md:grid-cols-3">
+              {kit.ideas.palettes.map((p, i) => {
+                const on = SWATCHES.every((k) => p[k].toUpperCase() === pal[k].toUpperCase());
+                return (
+                  <button key={i} type="button" onClick={() => save({ palette: { primary: p.primary, secondary: p.secondary, accent: p.accent, ink: p.ink, paper: p.paper } })}
+                    className={cn("overflow-hidden rounded-xl border-2 text-start", on ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}>
+                    <div className="flex h-14">{SWATCHES.map((k) => <span key={k} className="flex-1" style={{ background: p[k] }} />)}</div>
+                    <div className="px-3 py-2 text-sm font-medium">{p.label}</div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            {SWATCHES.map((k) => (
+              <label key={k} className="block cursor-pointer">
+                <span className="block h-16 rounded-xl border border-black/5" style={{ background: pal[k] }} />
+                <input type="color" value={pal[k]} className="sr-only" onChange={(e) => setData({ ...data, kit: { ...kit, palette: { ...pal, [k]: e.target.value.toUpperCase() } } })} onBlur={() => save({ palette: kit.palette ?? pal })} />
+                <span className="mt-1 block text-sm font-medium">{t(`brand.swatch.${k}` as MessageKey)}</span>
+                <span className="block font-mono text-xs text-slate-500" dir="ltr">{pal[k]}</span>
+              </label>
+            ))}
+          </div>
+        </Card>
+        </div>
+      </details>
       {busy === "save" && <p className="text-center text-sm text-slate-400"><Loader2 className="inline size-4 animate-spin" /></p>}
     </div>
   );

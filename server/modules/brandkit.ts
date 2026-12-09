@@ -7,8 +7,17 @@ import { db } from "../db";
 import { generateStructured } from "../llm";
 import { workspaceLocale } from "../locale";
 import {
+  LAYOUTS,
   BrandKitSchema,
+  ConceptSchema,
   HEBREW_RANGE,
+  contrast,
+  fontCat,
+  luminance,
+  marketFonts,
+  mix,
+  type Concept,
+  type Palette,
   PaletteSchema,
   VOICE_IDS,
   initialsOf,
@@ -55,52 +64,85 @@ export const hasBrandKit = (ws: string) => {
   return !!r && r.brand_kit !== "{}" && !!parseBrandKit(r.brand_kit).palette;
 };
 
-const Ideas = z.object({
-  names: z.array(z.string()).describe("2-3 short names for the logo: the business's real name first, shortened if long. Never invent a new brand name unless there is none."),
-  taglines: z.array(z.string()).describe("3 short taglines, 2-5 words each, concrete and plain, in the business's language. No clichés, no 'excellence', no 'passion'."),
-  voices: z.array(z.enum(VOICE_IDS as [VoiceId, ...VoiceId[]])).describe("4 type voices that fit this business, best first"),
-  palettes: z
-    .array(PaletteSchema.extend({ label: z.string().describe("2-3 words, in the business's language") }))
-    .describe(
-      "3 palettes that fit this business and its place, each different in mood. primary: the brand colour (strong enough for white text); secondary: a companion; accent: a small pop for details; ink: near-black text tinted toward the brand; paper: an off-white or very light background. Real-world, tasteful, not neon, not the default blue."
-    ),
+/**
+ * Our designer. It decides: three complete logo designs, the first applied, each with one plain
+ * sentence on why it works (so the owner learns a little while choosing). The principles are those of
+ * senior identity designers (distilled from open logo-design guides): a logo identifies, it doesn't
+ * explain; start from type; one signature colour on ink and paper; two font families at most;
+ * avoid the category's clichés; it must still read small and in one colour.
+ */
+const Design = z.object({
+  names: z.array(z.string()).describe("1-3 short names for the logo: the business's real name first, shortened only if long. Never invent a new brand name."),
+  taglines: z.array(z.string()).describe("3 short taglines, 2-5 words, concrete and plain, in the business's language. No clichés, no 'excellence', no 'passion', no 'the best'."),
+  concepts: z
+    .array(
+      z.object({
+        title: z.string().describe("2-3 words naming the direction, in the business's language (e.g. 'קלאסי וחם')"),
+        why: z.string().describe("ONE plain sentence, max 20 words, in the business's language, that teaches what this design tells customers and why it fits this business. Addressed in plural. No jargon, no flattery."),
+        font: z.string().describe("font id for the name, from the catalog"),
+        bodyFont: z.string().describe("font id for text, from the catalog: a calm, readable sans or serif"),
+        layout: z.enum(LAYOUTS),
+        palette: PaletteSchema,
+        tagline: z.string().describe("the tagline for this design, or empty"),
+      })
+    )
+    .describe("exactly 3 designs, genuinely different from each other: different type register (e.g. classic serif / clean modern sans / expressive display or hand), different layouts, different colours. Best first."),
 });
 
-/** Ideas for the kit from what we know about the business; the first of each becomes the starting kit. */
+const RULES = `Principles:
+- A logo identifies, it doesn't explain. Simple, distinctive, relevant; it must read at 16px, in one colour and reversed.
+- Start from type. The name set well in the right typeface is most of the logo. Type voices: old-style or humanist serif = heritage, warmth, trust; high-contrast serif = luxury, fashion (fragile small); geometric sans = modern, clean; humanist sans = friendly, readable; rounded = gentle, playful, children; slab or heavy display = strong, sturdy; script or handwritten = personal, crafted (use only for short names).
+- Long names (over ~14 letters) need plainer, wider type; short names can be expressive, and suit a monogram.
+- Avoid the category's clichés (coffee beans, teeth, scissors, house roofs, generic blue for tech, finance or health).
+- Colour: one signature colour on ink and paper. primary = the signature colour, deep enough to carry white text; secondary = a companion from the same family; accent = a small pop for one detail; ink = near-black tinted toward the brand, never #000; paper = an off-white tuned warm or cool, never #FFF. Real-world, tasteful, not neon. Colour should feel ownable in this category.
+- Two families at most: a characterful font for the name, a calm readable font for text.
+- Layouts: wordmark = name alone; dot = name with an accent full stop (modern); monogram = initial in a circle + name (great for profile pictures); stacked = initial above name (square uses); line = name over a fine rule with the tagline (crafts, heritage); badge = name in a frame (traditional trades, food).`;
+
+/** Keeps a design inside the rules, whatever the model said: real fonts, readable text, colours that read. */
+export function guardConcept(c: { title: string; why: string; font: string; bodyFont: string; layout: BrandKit["layout"]; palette: Palette; tagline: string }, m: "he" | "it", name: string): Concept | null {
+  const fonts = marketFonts(m);
+  if (!fonts.includes(c.font as FontId)) return null;
+  const textFonts = fonts.filter((id) => fontCat(id) === "sans" || fontCat(id) === "serif");
+  const body = (textFonts.includes(c.bodyFont as FontId) ? c.bodyFont : m === "he" ? "assistant" : "dm-sans") as FontId;
+  const p = { ...c.palette };
+  // The brand colour must carry white text; ink must read on paper.
+  for (let i = 0; i < 8 && contrast(p.primary, "#FFFFFF") < 4.5; i++) p.primary = mix(p.primary, "#000000", 0.15);
+  if (luminance(p.paper) < 0.8) p.paper = mix("#FBF8F3", p.primary, 0.04);
+  if (contrast(p.ink, p.paper) < 10) p.ink = mix("#141414", p.primary, 0.1);
+  const layout = c.layout === "monogram" || c.layout === "stacked" ? (initialsOf(name) ? c.layout : "wordmark") : c.layout;
+  return ConceptSchema.parse({ title: c.title.slice(0, 40), why: c.why.slice(0, 220), font: c.font, bodyFont: body, layout, palette: p, tagline: c.tagline.slice(0, 60) });
+}
+
+/** Three designs for this business; with `apply` (or no kit yet) the first becomes the kit. */
 export async function suggestBrand(ws: string, opts: { apply?: boolean } = {}) {
   const w = db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string };
   const m = market(ws);
-  const voices = VOICE_IDS.map((v) => `${v}: ${family(voiceSet(v, m).display)}`).join(", ");
-  const ideas = await generateStructured({
+  const k = getBrandKit(ws);
+  const catalog = marketFonts(m).map((id) => `${id} (${family(id)}, ${fontCat(id)})`).join("; ");
+  const d = await generateStructured({
     workspaceId: ws,
     feature: "brand",
-    schema: Ideas,
+    schema: Design,
     system:
-      `You are a senior brand designer for small businesses${m === "he" ? " in Israel. Write names and taglines in Hebrew" : " in Italy. Write names and taglines in Italian"}. ` +
-      `Taste: honest, warm, local, never generic or "AI-looking". Type voices available: ${voices}.`,
-    prompt: `Business name: ${w.name}\nAbout: ${w.business_description || "(not written yet)"}`,
+      `You are a senior identity designer for small businesses${m === "he" ? " in Israel. Write in Hebrew" : " in Italy. Write in Italian"}. ` +
+      `Taste: honest, warm, local, never generic or "AI-looking". You decide; the owner only picks.\n${RULES}\n\nFont catalog (id, family, kind): ${catalog}`,
+    prompt: `Business name: ${w.name}\nLogo name now: ${k.name}\nAbout: ${w.business_description || "(not written yet)"}`,
   });
-  const clean = {
-    names: ideas.names.map((s) => s.trim().slice(0, 40)).filter(Boolean).slice(0, 3),
-    taglines: ideas.taglines.map((s) => s.trim().slice(0, 60)).filter(Boolean).slice(0, 3),
-    voices: [...new Set(ideas.voices)].slice(0, 4),
-    palettes: ideas.palettes.slice(0, 3).map((p) => ({ ...p, label: p.label.slice(0, 30) })),
-  };
-  const k = getBrandKit(ws);
-  const patch: Partial<BrandKit> = { ideas: clean };
-  if (opts.apply || !k.palette) {
-    const name = clean.names[0] || k.name;
-    Object.assign(patch, {
-      name,
-      initials: initialsOf(name),
-      tagline: k.tagline || clean.taglines[0] || "",
-      voice: clean.voices[0] ?? k.voice,
-      layout: k.palette ? k.layout : "monogram",
-      palette: clean.palettes[0] ? { primary: clean.palettes[0].primary, secondary: clean.palettes[0].secondary, accent: clean.palettes[0].accent, ink: clean.palettes[0].ink, paper: clean.palettes[0].paper } : k.palette,
-    });
-  }
+  const names = d.names.map((x) => x.trim().slice(0, 40)).filter(Boolean).slice(0, 3);
+  const name = (opts.apply || !k.palette ? names[0] : k.name) || k.name;
+  const seen = new Set<string>();
+  const concepts = d.concepts
+    .map((c) => guardConcept(c, m, name))
+    .filter((c): c is Concept => !!c && !seen.has(c.font) && !!seen.add(c.font))
+    .slice(0, 3);
+  const ideas = { ...k.ideas, names, taglines: d.taglines.map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 3), concepts };
+  const patch: Partial<BrandKit> = { ideas };
+  if ((opts.apply || !k.palette) && concepts[0]) Object.assign(patch, { name, initials: initialsOf(name) }, conceptPatch(concepts[0], k));
   return saveBrandKit(ws, patch);
 }
+
+/** A design, as a change to the kit. */
+export const conceptPatch = (c: Concept, k: BrandKit): Partial<BrandKit> => ({ font: c.font, bodyFont: c.bodyFont, layout: c.layout, palette: c.palette, tagline: k.tagline || c.tagline });
 
 // ---- Fonts: served to pages, and embedded in the images we render. ----
 
