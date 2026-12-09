@@ -911,6 +911,7 @@ export const it: Record<MessageKey, string> = {
   "voiceClone.err.short": "La registrazione è troppo corta: serve almeno mezzo minuto, meglio un minuto.",
   "voiceClone.err.long": "Il file è troppo grande (massimo 10 MB).",
   "voiceClone.err.failed": "Non siamo riusciti a creare la voce. Prova con una registrazione più pulita, in una stanza silenziosa.",
+  "voiceClone.noteCaption": "Messaggio vocale generato con l'intelligenza artificiale",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

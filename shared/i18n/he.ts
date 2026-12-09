@@ -912,6 +912,7 @@ export const he = {
   "voiceClone.err.short": "ההקלטה קצרה מדי. צריך לפחות חצי דקה, עדיף דקה.",
   "voiceClone.err.long": "הקובץ גדול מדי (עד 10MB).",
   "voiceClone.err.failed": "לא הצלחנו ליצור את הקול. כדאי לנסות הקלטה נקייה יותר, בחדר שקט.",
+  "voiceClone.noteCaption": "הודעה קולית שנוצרה ב-AI",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

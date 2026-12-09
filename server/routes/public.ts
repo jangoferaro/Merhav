@@ -310,7 +310,9 @@ async function answerWhatsApp(
       const { speak, saveClip, ttsReady } = await import("../modules/tts");
       if (!ttsReady()) return;
       const id = saveClip(ws, await speak(text, workspaceLocale(ws), { workspaceId: ws, context: `Customer: ${body}` }));
-      await send("", `${origin}/api/public/voice/${id}.mp3`);
+      // In the owner's cloned voice, the note says it was made with AI (EU AI Act art. 50(4)).
+      const { ownVoice } = await import("../modules/voiceClone");
+      await send(ownVoice(ws) ? wsText(ws, "voiceClone.noteCaption") : "", `${origin}/api/public/voice/${id}.mp3`);
     } catch (e) {
       console.error("voice reply:", (e as Error).message);
     }
