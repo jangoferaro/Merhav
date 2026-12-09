@@ -3,14 +3,16 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, logActivity } from "../db";
 import { ENV } from "../env";
-import { requireAuth } from "../auth";
+import { requireAdmin, requireAuth } from "../auth";
 import { workspacePlan, usageCounts } from "../plans";
 import { PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
 import { workspaceLocale, tr, wsText } from "../locale";
 import { linkBase } from "../mailer";
 import { h, isOwnerUser, ws } from "./util";
 import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
-import { growCancel, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
+import { growAddonCheckout, growCancel, growCancelAddon, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
+import { activateProduct, addonCatalog } from "../modules/addons";
+import { isProductKey, PRODUCT_KEYS } from "../../shared/addons";
 
 /** The owner's mobile from their WhatsApp line, to prefill the payment page. */
 function ownerPhone(w: string) {
@@ -203,5 +205,50 @@ billing.post(
   h(async (req, res) => {
     await growWebhook((req.body ?? {}) as Record<string, unknown>).catch((e) => console.error("grow webhook:", (e as Error).message));
     res.status(200).json({ ok: true });
+  })
+);
+
+/** Add-ons: the catalog with this business's state, buying one, cancelling one. */
+billing.get(
+  "/api/addons",
+  requireAuth,
+  h((req, res) => res.json({ ...addonCatalog(ws(req)), onlinePayment: growReady(), payer: growReady() ? { fullName: req.auth!.user?.name ?? "", phone: ownerPhone(ws(req)) } : null }))
+);
+
+billing.post(
+  "/api/addons/checkout",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { product, fullName, phone } = z.object({ product: z.enum(PRODUCT_KEYS), fullName: z.string().max(80).optional(), phone: z.string().max(20).optional() }).parse(req.body);
+    if (!growReady()) return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
+    res.json({ url: await growAddonCheckout(ws(req), product, { fullName: fullName ?? req.auth!.user?.name ?? "", phone: phone ?? ownerPhone(ws(req)), email: req.auth!.user?.email ?? "" }) });
+  })
+);
+
+billing.post(
+  "/api/addons/cancel",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { product } = z.object({ product: z.enum(PRODUCT_KEYS) }).parse(req.body);
+    await growCancelAddon(ws(req), product);
+    res.json(addonCatalog(ws(req)));
+  })
+);
+
+/** Admin: turn an add-on on for a business by hand (a gift, a pilot, a payment taken elsewhere). */
+billing.post(
+  "/api/admin/addons/grant",
+  express.json(),
+  requireAdmin,
+  h((req, res) => {
+    const { workspaceId, product, months } = z.object({ workspaceId: z.string().min(1).max(64), product: z.string(), months: z.number().int().min(1).max(24).default(1) }).parse(req.body);
+    if (!isProductKey(product)) return res.status(400).json({ error: "unknown product" });
+    if (!db().prepare("SELECT 1 FROM workspaces WHERE id = ?").get(workspaceId)) return res.status(404).json({ error: "unknown workspace" });
+    activateProduct(workspaceId, product, 0, { provider: "manual" }, Date.now() + months * 30 * 864e5);
+    res.json({ ok: true });
   })
 );

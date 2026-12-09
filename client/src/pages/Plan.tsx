@@ -5,6 +5,7 @@ import type { PlanKey, PlanLimits } from "@shared/plans";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
+import { AddonsSection } from "../components/AddonsSection";
 
 type Data = {
   plan: PlanKey;
@@ -163,6 +164,7 @@ export default function Plan() {
           );
         })}
       </div>
+      <AddonsSection plan={d.trial ? "trial" : d.plan} />
     </div>
   );
 }

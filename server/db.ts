@@ -294,6 +294,9 @@ function migrate(d: DB) {
   CREATE TABLE IF NOT EXISTS video_clips (id TEXT PRIMARY KEY, video_id TEXT NOT NULL, workspace_id TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL, media_id TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', opts TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   // The business's own phone number for the receptionist (bought in Twilio by the platform).
   d.exec(`CREATE TABLE IF NOT EXISTS phone_numbers (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, number TEXT NOT NULL, sid TEXT NOT NULL, agent_id TEXT NOT NULL, created_at INTEGER NOT NULL)`);
+  // Paid add-ons: one row per add-on or bundle bought (Grow direct debit of its own).
+  d.exec(`CREATE TABLE IF NOT EXISTS addon_subscriptions (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, product TEXT NOT NULL, status TEXT NOT NULL, amount REAL NOT NULL, period_end INTEGER NOT NULL, failures INTEGER NOT NULL DEFAULT 0, provider TEXT NOT NULL DEFAULT 'grow', ext_id TEXT NOT NULL DEFAULT '', tx_id TEXT NOT NULL DEFAULT '', tx_token TEXT NOT NULL DEFAULT '', asmachta TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, product));
+  CREATE INDEX IF NOT EXISTS addon_subscriptions_ext ON addon_subscriptions(ext_id);`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);

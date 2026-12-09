@@ -1,11 +1,31 @@
 import { db, now } from "./db";
 import { UserError } from "./errors";
 import { effectivePlan, FREE_KINDS, PLANS, TEAM_TASK_KINDS, isUnlimited, type PlanKey, type PlanLimits } from "../shared/plans";
+import { BASE_RECORDINGS } from "../shared/addons";
+import { addonState } from "./modules/addons";
 
-export function workspacePlan(workspaceId: string): { plan: PlanKey; trial: boolean; trialEndsAt: number | null; limits: PlanLimits } {
+/**
+ * The plan in force, with its add-ons: each one adds to the limit it is about (phone minutes,
+ * studio images and videos, meeting summaries).
+ */
+export function workspacePlan(workspaceId: string): {
+  plan: PlanKey;
+  trial: boolean;
+  trialEndsAt: number | null;
+  limits: PlanLimits & { recordings: number };
+  addons: ReturnType<typeof addonState>;
+} {
   const w = db().prepare("SELECT plan, trial_ends_at FROM workspaces WHERE id = ?").get(workspaceId) as { plan: string; trial_ends_at: number | null } | undefined;
   const { plan, trial } = effectivePlan(w?.plan ?? "free", w?.trial_ends_at ?? null, now());
-  return { plan, trial, trialEndsAt: w?.trial_ends_at ?? null, limits: PLANS[plan] };
+  const addons = addonState(workspaceId, plan, trial);
+  const base = PLANS[plan];
+  const limits = {
+    ...base,
+    phoneMinutes: base.phoneMinutes + (addons.phone.active ? addons.phone.quota : 0),
+    media: base.media + (addons.studioPlus.active ? addons.studioPlus.quota : 0),
+    recordings: plan === "business" && !trial ? BASE_RECORDINGS.business : BASE_RECORDINGS[plan] + (addons.meetings.active ? addons.meetings.quota : 0),
+  };
+  return { plan, trial, trialEndsAt: w?.trial_ends_at ?? null, limits, addons };
 }
 
 const monthStart = (at = now()) => {
@@ -69,6 +89,16 @@ export function assertMedia(workspaceId: string) {
   if (mediaThisMonth(workspaceId) >= workspacePlan(workspaceId).limits.media) throw new UserError("err.planLimit", { limit: workspacePlan(workspaceId).limits.media }, 402);
 }
 
+/** Meeting and call recordings written up this month (deleted documents still count). */
+export function recordingsThisMonth(workspaceId: string) {
+  return (db().prepare("SELECT count(*) AS n FROM activity WHERE workspace_id = ? AND kind = 'recording' AND created_at >= ?").get(workspaceId, monthStart()) as { n: number }).n;
+}
+
+export function assertRecording(workspaceId: string) {
+  const limit = workspacePlan(workspaceId).limits.recordings;
+  if (recordingsThisMonth(workspaceId) >= limit) throw new UserError("addons.err.recordingsLimit", { limit }, 402);
+}
+
 export function usageCounts(workspaceId: string) {
   const c = (sql: string) => (db().prepare(sql).get(workspaceId) as { n: number }).n;
   return {
@@ -79,6 +109,7 @@ export function usageCounts(workspaceId: string) {
     apps: c(COUNTS.apps),
     docs: c(COUNTS.docs),
     media: mediaThisMonth(workspaceId),
+    recordings: recordingsThisMonth(workspaceId),
   };
 }
 
