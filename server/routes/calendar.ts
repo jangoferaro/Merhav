@@ -194,6 +194,15 @@ calendar.get(
     res.json(publicSite(w, typeof req.query.lang === "string" ? req.query.lang : ""));
   })
 );
+// The twin's training video, for Tavus to download (an unguessable address, removed after training).
+calendar.get(
+  "/public/twin-training/:token",
+  h(async (req, res) => {
+    const f = (await import("../modules/twin")).trainingFile(req.params.token);
+    if (!f) return res.status(404).end();
+    res.type("video/mp4").sendFile(f);
+  })
+);
 // A visitor starts a live video call with the assistant (the "videoAgent" add-on), and ends it.
 calendar.post(
   "/public/site/:slug/video",

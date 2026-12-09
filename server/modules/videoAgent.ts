@@ -6,6 +6,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { hasAddon } from "./addons";
 import { llmSecret } from "./realtime";
 import { workspacePlan } from "../plans";
+import { ownReplica } from "./twin";
 
 /**
  * A live video assistant on the business's page (the "videoAgent" add-on, Tavus): a visitor taps
@@ -71,7 +72,8 @@ async function ensurePersona(ws: string) {
     persona_name: `${w.name} · ${agent.name}`.slice(0, 80),
     pipeline_mode: "full",
     system_prompt: `The front desk of ${w.name}. Replies come from the custom LLM.`,
-    default_replica_id: process.env.TAVUS_REPLICA_ID,
+    // The owner's own face when they have a digital twin, else the platform's presenter.
+    default_replica_id: ownReplica(ws) ?? process.env.TAVUS_REPLICA_ID,
     layers: { llm: { model: "beesness", base_url: `${ENV.publicUrl}/api/voice-llm/${agent.public_token}`, api_key: llmSecret(), speculative_inference: true } },
   };
   const hash = crypto.createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
@@ -94,7 +96,7 @@ export async function startVideoCall(ws: string) {
   const maxS = Math.min(MAX_CALL_S, videoMinutesLeft(ws) * 60);
   const conv = await tavus<{ conversation_id: string; conversation_url: string }>("/conversations", {
     persona_id: personaId,
-    replica_id: process.env.TAVUS_REPLICA_ID,
+    replica_id: ownReplica(ws) ?? process.env.TAVUS_REPLICA_ID,
     conversation_name: `${w.name} · site`.slice(0, 80),
     // Says it's an AI, in the business's language, before anything else.
     custom_greeting: wsText(ws, "phone.opener", { business: w.name }),

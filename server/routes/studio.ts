@@ -1,10 +1,10 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
 import { createImageFromScratch, createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
 import { mediaThisMonth, workspacePlan } from "../plans";
 import { imageGenReady } from "../modules/studio/imagegen";
-import { h, ws } from "./util";
+import { h, isOwnerUser, ws } from "./util";
 import { tr } from "../locale";
 
 export const studio = Router();
@@ -154,5 +154,44 @@ studio.post(
     const { topic, seconds } = z.object({ topic: z.string().min(2).max(500), seconds: z.union([z.literal(30), z.literal(45), z.literal(60)]).default(45) }).parse(req.body);
     const c = await import("../modules/studio/clips");
     res.json(await c.writeScript(ws(req), topic, seconds));
+  })
+);
+
+// ---- The digital twin (the "twin" add-on) ----------------------------------------------------------
+
+studio.get("/twin", requireAuth, h(async (req, res) => res.json((await import("../modules/twin")).twinStatus(ws(req)))));
+// The training video comes as the raw file (it is too large for JSON); consent in the query.
+studio.post(
+  "/twin/training",
+  requireAuth,
+  express.raw({ type: ["video/*", "application/octet-stream"], limit: "400mb" }),
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { startTraining } = await import("../modules/twin");
+    res.json(await startTraining(ws(req), Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), req.query.consent === "1"));
+  })
+);
+studio.post(
+  "/twin/suggest",
+  requireAuth,
+  h(async (req, res) => {
+    const { topic } = z.object({ topic: z.string().max(500).default("") }).parse(req.body ?? {});
+    res.json({ script: await (await import("../modules/twin")).suggestTwinScript(ws(req), topic) });
+  })
+);
+studio.post(
+  "/twin/videos",
+  requireAuth,
+  h(async (req, res) => {
+    const { script } = z.object({ script: z.string().max(1500) }).parse(req.body);
+    res.json(await (await import("../modules/twin")).makeTwinVideo(ws(req), script));
+  })
+);
+studio.delete(
+  "/twin",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(await (await import("../modules/twin")).deleteTwin(ws(req)));
   })
 );
