@@ -78,7 +78,7 @@ const Design = z.object({
     .array(
       z.object({
         title: z.string().describe("2-3 words naming the direction, in the business's language (e.g. 'קלאסי וחם')"),
-        why: z.string().describe("ONE plain sentence, max 20 words, in the business's language, that teaches what this design tells customers and why it fits this business. Addressed in plural. No jargon, no flattery."),
+        why: z.string().describe("ONE plain sentence, max 20 words, in the business's language, that teaches what this design tells customers and why it fits this business. Addressed in plural in Hebrew, with tu in Italian. No jargon, no flattery."),
         font: z.string().describe("font id for the name, from the catalog"),
         bodyFont: z.string().describe("font id for text, from the catalog: a calm, readable sans or serif"),
         layout: z.enum(LAYOUTS),
