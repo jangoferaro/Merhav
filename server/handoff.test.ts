@@ -40,7 +40,7 @@ afterAll(() => server.close());
 
 describe("hand-off to a person", () => {
   it("the agent's tool hands the conversation to the team; the AI stays out until it's given back", async () => {
-    await call("/api/auth/register", { body: { name: "דנה", email: "d@test.com", password: "password1", workspaceName: "סטודיו", locale: "he" } });
+    await call("/api/auth/register", { body: { name: "דנה", email: "d@test.com", password: "tramonto-verde-42", workspaceName: "סטודיו", locale: "he" } });
     const ws = (await call("/api/me")).json.workspace.id as string;
     const agent = saveAgent(ws, { name: "נוי", role: "manager", tools: [], description: "", instructions: "", rules: "", widget_enabled: true, greeting: "" });
     const visitor = "visitor-12345678";
@@ -102,7 +102,7 @@ describe("hand-off to a person", () => {
     const mine = (await call("/api/inbox?filter=all")).json[0].id;
     const saved = cookie;
     cookie = "";
-    await call("/api/auth/register", { body: { name: "ב", email: "b@test.com", password: "password2", workspaceName: "אחר" } });
+    await call("/api/auth/register", { body: { name: "ב", email: "b@test.com", password: "olive-tree-mango-7", workspaceName: "אחר" } });
     expect((await call(`/api/inbox/${mine}`)).status).toBe(404);
     expect((await call(`/api/inbox/${mine}/reply`, { body: { text: "x" } })).status).toBe(404);
     expect((await call("/api/inbox?filter=all")).json).toHaveLength(0);

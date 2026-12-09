@@ -19,6 +19,7 @@ import { ApprovalsCard } from "../components/ApprovalsCard";
 import { PrivacySection } from "../components/PrivacySection";
 import { DeleteAccountCard } from "../components/DeleteAccountCard";
 import { SignOutEverywhereCard } from "../components/SignOutEverywhereCard";
+import { ChangePasswordCard } from "../components/PasswordField";
 
 type ApiKey = { id: string; name: string; prefix: string; created_at: number };
 
@@ -88,6 +89,7 @@ export default function Settings() {
       <TeamSection />
 
       <PrivacySection />
+      <div id="password" className="scroll-mt-20"><ChangePasswordCard /></div>
       <SignOutEverywhereCard />
       <DeleteAccountCard />
 

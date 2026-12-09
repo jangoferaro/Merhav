@@ -61,7 +61,7 @@ describe("limits and billing over HTTP", () => {
   afterAll(() => server.close());
 
   it("new businesses start on a trial; the free plan's limits are enforced", async () => {
-    await call("/api/auth/register", { body: { name: "א", email: "a@t.com", password: "password1", workspaceName: "עסק", locale: "he" } });
+    await call("/api/auth/register", { body: { name: "א", email: "a@t.com", password: "tramonto-verde-42", workspaceName: "עסק", locale: "he" } });
     const plan = (await call("/api/plan")).json;
     expect(plan).toMatchObject({ plan: "pro", trial: true, onlinePayment: false });
     expect(plan.plans.map((p: { key: string; price: string }) => `${p.key}:${p.price}`)).toEqual(["free:₪0", "starter:₪169", "pro:₪399", "business:₪949"]);

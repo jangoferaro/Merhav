@@ -129,7 +129,7 @@ describe("HTTP API", () => {
 
   it("registers, isolates workspaces and serves public forms", async () => {
     expect((await call("/api/overview")).status).toBe(401);
-    const reg = await call("/api/auth/register", { body: { name: "א", email: "a@test.com", password: "password1", workspaceName: "עסק א" } });
+    const reg = await call("/api/auth/register", { body: { name: "א", email: "a@test.com", password: "tramonto-verde-42", workspaceName: "עסק א" } });
     expect(reg.status).toBe(200);
     const me = await call("/api/me");
     expect(me.json.workspace.name).toBe("עסק א");
@@ -165,7 +165,7 @@ describe("HTTP API", () => {
     expect(viaKey.json).toHaveLength(2);
 
     // A second business cannot see the first one's data.
-    await call("/api/auth/register", { body: { name: "ב", email: "b@test.com", password: "password2", workspaceName: "עסק ב" } });
+    await call("/api/auth/register", { body: { name: "ב", email: "b@test.com", password: "olive-tree-mango-7", workspaceName: "עסק ב" } });
     expect((await call(`/api/apps/${appId}`)).status).toBe(404);
     expect((await call(`/api/records/${created.json.id}`, { method: "PATCH", body: { status: "חדש" } })).status).toBe(404);
     cookie = savedCookie;

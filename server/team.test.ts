@@ -35,7 +35,7 @@ afterAll(() => server.close());
 describe("password reset", () => {
   it("resets with an e-mailed link, once, and logs out old sessions", async () => {
     const owner = client();
-    await owner("/api/auth/register", { body: { name: "רות", email: "ruth@test.com", password: "oldpass11", workspaceName: "עסק" } });
+    await owner("/api/auth/register", { body: { name: "רות", email: "ruth@test.com", password: "blue-kettle-river", workspaceName: "עסק" } });
 
     const anon = client();
     expect((await anon("/api/auth/forgot", { body: { email: "nobody@test.com" } })).status).toBe(200); // no leak
@@ -44,27 +44,27 @@ describe("password reset", () => {
     const token = mail.text.match(/\/reset\/([\w-]+)/)![1];
 
     expect((await anon("/api/auth/reset", { body: { token, password: "short" } })).status).toBe(400);
-    expect((await anon("/api/auth/reset", { body: { token, password: "newpass22" } })).status).toBe(200);
-    expect((await anon("/api/auth/reset", { body: { token, password: "again333" } })).status).toBe(400); // single use
+    expect((await anon("/api/auth/reset", { body: { token, password: "sea-glass-orchard" } })).status).toBe(200);
+    expect((await anon("/api/auth/reset", { body: { token, password: "paper-moon-ladder" } })).status).toBe(400); // single use
 
     expect((await owner("/api/me")).json.user).toBeNull(); // old session ended
     const fresh = client();
-    expect((await fresh("/api/auth/login", { body: { email: "ruth@test.com", password: "oldpass11" } })).status).toBe(401);
-    expect((await fresh("/api/auth/login", { body: { email: "ruth@test.com", password: "newpass22" } })).status).toBe(200);
+    expect((await fresh("/api/auth/login", { body: { email: "ruth@test.com", password: "blue-kettle-river" } })).status).toBe(401);
+    expect((await fresh("/api/auth/login", { body: { email: "ruth@test.com", password: "sea-glass-orchard" } })).status).toBe(200);
   });
 });
 
 describe("team invites", () => {
   it("lets an owner invite a new member who can then switch workspaces", async () => {
     const owner = client();
-    await owner("/api/auth/register", { body: { name: "בעלים", email: "own@test.com", password: "password1", workspaceName: "סטודיו" } });
+    await owner("/api/auth/register", { body: { name: "בעלים", email: "own@test.com", password: "tramonto-verde-42", workspaceName: "סטודיו" } });
     const inv = await owner("/api/team/invites", { body: { email: "emp@test.com" } });
     const token = inv.json.link.split("/invite/")[1];
 
     const emp = client();
     expect((await emp(`/api/invites/${token}`)).json.workspace).toBe("סטודיו");
-    expect((await emp(`/api/invites/${token}/accept`, { body: { name: "עובד", email: "other@test.com", password: "password2" } })).status).toBe(400);
-    expect((await emp(`/api/invites/${token}/accept`, { body: { name: "עובד", email: "emp@test.com", password: "password2" } })).status).toBe(200);
+    expect((await emp(`/api/invites/${token}/accept`, { body: { name: "עובד", email: "other@test.com", password: "olive-tree-mango-7" } })).status).toBe(400);
+    expect((await emp(`/api/invites/${token}/accept`, { body: { name: "עובד", email: "emp@test.com", password: "olive-tree-mango-7" } })).status).toBe(200);
     expect((await emp("/api/me")).json.workspace.name).toBe("סטודיו");
     expect((await emp(`/api/invites/${token}/accept`, { body: {} })).status).toBe(404); // used
 
@@ -77,7 +77,7 @@ describe("team invites", () => {
 
     // Joining a second business and switching between them.
     const other = client();
-    await other("/api/auth/register", { body: { name: "שני", email: "second@test.com", password: "password3", workspaceName: "מאפייה" } });
+    await other("/api/auth/register", { body: { name: "שני", email: "second@test.com", password: "amber-fox-tunnel", workspaceName: "מאפייה" } });
     const inv2 = await other("/api/team/invites", { body: {} });
     await emp(`/api/invites/${inv2.json.link.split("/invite/")[1]}/accept`, { body: {} });
     expect((await emp("/api/me")).json.workspace.name).toBe("מאפייה");

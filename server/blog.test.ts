@@ -24,7 +24,7 @@ describe("blog on the business page", () => {
     server = createApp().listen(0);
     await new Promise((r) => server.once("listening", r));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    await call("/api/auth/register", { body: { name: "נועה", email: "blog@test.com", password: "password1", workspaceName: "סטודיו", locale: "he" } });
+    await call("/api/auth/register", { body: { name: "נועה", email: "blog@test.com", password: "tramonto-verde-42", workspaceName: "סטודיו", locale: "he" } });
   });
   afterAll(() => server.close());
 

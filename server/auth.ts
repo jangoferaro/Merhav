@@ -25,7 +25,7 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
-export type AuthedUser = { id: string; email: string; name: string; isAdmin: boolean };
+export type AuthedUser = { id: string; email: string; name: string; isAdmin: boolean; weakPassword?: boolean };
 export type AuthContext = { user: AuthedUser | null; workspaceId: string; via: "session" | "api_key"; session?: { token: string; expiresAt: number } };
 
 declare global {
@@ -142,15 +142,15 @@ export function resolveAuth(req: Request): AuthContext | null {
   if (!token) return null;
   const row = db()
     .prepare(
-      `SELECT u.id, u.email, u.name, u.email_verified, s.workspace_id, s.expires_at FROM sessions s
+      `SELECT u.id, u.email, u.name, u.email_verified, u.weak_password, s.workspace_id, s.expires_at FROM sessions s
        JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
     )
     .get(sha256(token)) as
-    | { id: string; email: string; name: string; email_verified: number; workspace_id: string; expires_at: number }
+    | { id: string; email: string; name: string; email_verified: number; weak_password: number; workspace_id: string; expires_at: number }
     | undefined;
   if (!row || row.expires_at < now()) return null;
   return {
-    user: { id: row.id, email: row.email, name: row.name, isAdmin: Boolean(row.email_verified) && ENV.adminEmails.includes(row.email) },
+    user: { id: row.id, email: row.email, name: row.name, isAdmin: Boolean(row.email_verified) && ENV.adminEmails.includes(row.email), weakPassword: Boolean(row.weak_password) },
     workspaceId: row.workspace_id,
     via: "session",
     session: { token, expiresAt: row.expires_at },
@@ -192,4 +192,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
   }
   b.count += 1;
   return b.count <= limit;
+}
+
+/** What the person and the business are called, so a password cannot be built from them. */
+export function passwordContext(userId: string, workspaceId?: string) {
+  const u = db().prepare("SELECT email, name FROM users WHERE id = ?").get(userId) as { email: string; name: string } | undefined;
+  const w = workspaceId ? (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string } | undefined) : undefined;
+  return { email: u?.email, name: u?.name, business: w?.name };
 }

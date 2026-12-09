@@ -19,7 +19,10 @@ import {
   resolveAuth,
   startSession,
   verifyPassword,
+  hashPassword,
+  passwordContext,
 } from "../auth";
+import { passwordProblem } from "../../shared/password";
 import { h, isOwnerUser, ws } from "./util";
 import { channelsStatus, sendOutboxItem } from "../channels";
 import { getApprovals, saveApprovals } from "../approvals";
@@ -35,9 +38,12 @@ export const core = Router();
 const RegisterInput = z.object({
   name: z.string().min(1).max(80),
   email: z.string().email(),
-  password: z.string().min(8, "err.passwordShort"),
+  password: z.string(),
   workspaceName: z.string().min(1).max(80),
   locale: LocaleInput.default(DEFAULT_LOCALE),
+}).superRefine((v, ctx) => {
+  const problem = passwordProblem(v.password, { email: v.email, name: v.name, business: v.workspaceName });
+  if (problem) ctx.addIssue({ code: "custom", path: ["password"], message: problem });
 });
 
 core.post(
@@ -64,7 +70,26 @@ core.post(
       | undefined;
     if (!user || !verifyPassword(password, user.password_hash)) return res.status(401).json({ error: tr(req, "err.badLogin") });
     const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string };
+    // A password from before today's check: the app asks for a stronger one, without locking anyone out.
+    db().prepare("UPDATE users SET weak_password = ? WHERE id = ?").run(passwordProblem(password, passwordContext(user.id, m.workspace_id)) ? 1 : 0, user.id);
     startSession(res, user.id, m.workspace_id);
+    res.json({ ok: true });
+  })
+);
+
+/** The owner changes their own password, with the current one. */
+core.post(
+  "/auth/password",
+  requireAuth,
+  h((req, res) => {
+    if (!rateLimit(`pw:${req.ip}`, 10, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    const { current, password } = z.object({ current: z.string(), password: z.string() }).parse(req.body);
+    const userId = req.auth!.user!.id;
+    const row = db().prepare("SELECT password_hash FROM users WHERE id = ?").get(userId) as { password_hash: string };
+    if (!verifyPassword(current, row.password_hash)) return res.status(400).json({ error: tr(req, "err.badCurrentPassword") });
+    const problem = passwordProblem(password, passwordContext(userId, ws(req)));
+    if (problem) return res.status(400).json({ error: tr(req, problem) });
+    db().prepare("UPDATE users SET password_hash = ?, weak_password = 0 WHERE id = ?").run(hashPassword(password), userId);
     res.json({ ok: true });
   })
 );

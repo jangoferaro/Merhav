@@ -55,7 +55,7 @@ describe("template install", () => {
   afterAll(() => server.close());
 
   it("installs apps, a team under one manager, docs and paused routines", async () => {
-    await call("/api/auth/register", { body: { name: "שירה", email: "s@test.com", password: "password1", workspaceName: "סטודיו", locale: "he" } });
+    await call("/api/auth/register", { body: { name: "שירה", email: "s@test.com", password: "tramonto-verde-42", workspaceName: "סטודיו", locale: "he" } });
     const list = await call("/api/templates");
     expect(list.json.map((t: { key: string }) => t.key)).toContain("he-beauty");
     expect(list.json.every((t: { key: string }) => t.key.startsWith("he-"))).toBe(true);
@@ -181,7 +181,7 @@ describe("Italian template install", () => {
   afterAll(() => server.close());
 
   it("an Italian B&B is set up in one call", async () => {
-    await call("/api/auth/register", { name: "Giulia", email: "giulia@bnb.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "it" });
+    await call("/api/auth/register", { name: "Giulia", email: "giulia@bnb.it", password: "tramonto-verde-42", workspaceName: "B&B Il Glicine", locale: "it" });
     expect((await call("/api/templates")).json.map((t: { key: string }) => t.key)).toEqual(["it-bnb", "it-agriturismo", "it-lessons", "it-fitness", "it-beauty", "it-trades", "it-professional"]);
     const res = await call("/api/templates/it-bnb/install", {});
     expect(res.status).toBe(200);
@@ -192,7 +192,7 @@ describe("Italian template install", () => {
 
   it("an Italian kickboxing gym is set up in one call, with paused routines", async () => {
     cookie = "";
-    await call("/api/auth/register", { name: "Marco", email: "marco@fight.it", password: "password1", workspaceName: "Fight Club Prato", locale: "it" });
+    await call("/api/auth/register", { name: "Marco", email: "marco@fight.it", password: "tramonto-verde-42", workspaceName: "Fight Club Prato", locale: "it" });
     const res = await call("/api/templates/it-fitness/install", {});
     expect(res.status).toBe(200);
     expect((await call("/api/agents")).json.map((a: { name: string }) => a.name).sort()).toEqual(["Accoglienza", "Promemoria e rinnovi"]);

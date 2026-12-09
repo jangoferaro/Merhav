@@ -59,7 +59,7 @@ describe("profile API", () => {
   afterAll(() => server.close());
 
   it("saves the profile, shows it in every agent's prompt, and fills template placeholders everywhere", async () => {
-    await call("/api/auth/register", { body: { name: "מיכל", email: "m@test.com", password: "password1", workspaceName: "הציפורניים של מיכל", locale: "he" } });
+    await call("/api/auth/register", { body: { name: "מיכל", email: "m@test.com", password: "tramonto-verde-42", workspaceName: "הציפורניים של מיכל", locale: "he" } });
     await call("/api/templates/he-beauty/install", { body: {} });
 
     const before = (await call("/api/profile")).json;

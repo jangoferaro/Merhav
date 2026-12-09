@@ -51,7 +51,7 @@ describe("privacy and consent", () => {
     server = createApp().listen(0);
     await new Promise((r) => server.once("listening", r));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    await call("/api/auth/register", { body: { name: "Giulia", email: "g@glicine.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "it" } });
+    await call("/api/auth/register", { body: { name: "Giulia", email: "g@glicine.it", password: "tramonto-verde-42", workspaceName: "B&B Il Glicine", locale: "it" } });
     await call("/api/templates/it-bnb/install", { body: {} });
     const app = (await call("/api/apps")).json[0];
     await call(`/api/apps/${app.id}`, { method: "PATCH", body: { published: true } });

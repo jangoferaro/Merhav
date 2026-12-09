@@ -58,7 +58,7 @@ describe("installing the team", () => {
     return { status: res.status, json: await res.json().catch(() => null) };
   };
   const register = (who: string) =>
-    call(who, "/api/auth/register", { body: { name: who, email: `${who}@team.test`, password: "password1", workspaceName: who, locale: "he" } });
+    call(who, "/api/auth/register", { body: { name: who, email: `${who}@team.test`, password: "tramonto-verde-42", workspaceName: who, locale: "he" } });
   const wsOf = async (who: string) => (await call(who, "/api/me")).json.workspace.id as string;
 
   beforeAll(async () => {
@@ -112,7 +112,7 @@ describe("installing the team", () => {
   });
 
   it("an Italian business gets the Italian team, and its template receptionist keeps the site chat", async () => {
-    await call("it", "/api/auth/register", { body: { name: "Marco", email: "marco@team.test", password: "password1", workspaceName: "Fight Club", locale: "it" } });
+    await call("it", "/api/auth/register", { body: { name: "Marco", email: "marco@team.test", password: "tramonto-verde-42", workspaceName: "Fight Club", locale: "it" } });
     await call("it", "/api/templates/it-fitness/install", { method: "POST", body: {} });
     expect((await call("it", "/api/aiteam/install", { method: "POST", body: {} })).status).toBe(200);
     const chart = (await call("it", "/api/aiteam")).json;

@@ -3,12 +3,13 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, now } from "../db";
 import { ENV } from "../env";
-import { createUserWithMembership, hashPassword, rateLimit, requireAdmin, requireAuth, resolveAuth, sha256, startSession } from "../auth";
+import { createUserWithMembership, hashPassword, passwordContext, rateLimit, requireAdmin, requireAuth, resolveAuth, sha256, startSession } from "../auth";
 import { linkBase, mailConfigured, sendMail } from "../mailer";
 import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
 import {reqLocale, tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
+import { passwordProblem } from "../../shared/password";
 
 export const team = Router();
 
@@ -47,13 +48,16 @@ team.post(
 team.post(
   "/auth/reset",
   h((req, res) => {
-    const { token, password } = z.object({ token: z.string().min(10), password: z.string().min(8, "err.passwordShort") }).parse(req.body);
+    const { token, password } = z.object({ token: z.string().min(10), password: z.string() }).parse(req.body);
     const row = db().prepare("SELECT user_id, expires_at, used_at FROM password_resets WHERE token_hash = ?").get(sha256(token)) as
       | { user_id: string; expires_at: number; used_at: number | null }
       | undefined;
     if (!row || row.used_at || row.expires_at < now()) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
+    const ws0 = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(row.user_id) as { workspace_id: string } | undefined;
+    const problem = passwordProblem(password, passwordContext(row.user_id, ws0?.workspace_id));
+    if (problem) return res.status(400).json({ error: tr(req, problem) });
     // The link reached their inbox, so the e-mail is theirs.
-    db().prepare("UPDATE users SET password_hash = ?, email_verified = 1 WHERE id = ?").run(hashPassword(password), row.user_id);
+    db().prepare("UPDATE users SET password_hash = ?, email_verified = 1, weak_password = 0 WHERE id = ?").run(hashPassword(password), row.user_id);
     db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
     // Log out every existing session of this user, then start a fresh one.
     db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);
@@ -209,8 +213,11 @@ team.post(
     let userId = signedIn?.id;
     if (!userId) {
       const input = z
-        .object({ name: z.string().min(1).max(80), email: z.string().email(), password: z.string().min(8, "err.passwordShort") })
+        .object({ name: z.string().min(1).max(80), email: z.string().email(), password: z.string() })
         .parse(req.body);
+      const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(inv.workspace_id) as { name: string } | undefined)?.name;
+      const problem = passwordProblem(input.password, { email: input.email, name: input.name, business });
+      if (problem) return res.status(400).json({ error: tr(req, problem) });
       if (inv.email && inv.email !== input.email.toLowerCase().trim()) return res.status(400).json({ error: tr(req, "err.inviteOtherEmail", { email: inv.email }) });
       if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim()))
         return res.status(409).json({ error: tr(req, "err.inviteEmailTaken") });

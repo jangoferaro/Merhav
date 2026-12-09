@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NewPasswordField } from "../components/PasswordField";
 import { Link } from "wouter";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -82,7 +83,11 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
               </>
             )}
             <div><Label>{t("auth.email")}</Label><Input type="email" dir="ltr" value={form.email} onChange={set("email")} required /></div>
-            <div><Label hint={mode === "register" ? t("auth.passwordHint") : undefined}>{t("auth.password")}</Label><Input type="password" dir="ltr" value={form.password} onChange={set("password")} required minLength={mode === "register" ? 8 : 1} /></div>
+            {mode === "register" ? (
+              <NewPasswordField value={form.password} onChange={(password) => setForm((f) => ({ ...f, password }))} context={{ email: form.email, name: form.name, business: form.workspaceName }} />
+            ) : (
+              <div><Label>{t("auth.password")}</Label><Input type="password" dir="ltr" autoComplete="current-password" value={form.password} onChange={set("password")} required /></div>
+            )}
             <ErrorText error={error} />
             <Button type="submit" loading={busy} className="w-full">{mode === "login" ? t("auth.submitLogin") : t("auth.submitRegister")}</Button>
             {mode === "register" && (

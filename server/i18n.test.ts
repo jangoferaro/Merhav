@@ -137,10 +137,10 @@ describe("workspace locale over HTTP", () => {
   afterAll(() => server.close());
 
   it("chooses the language at signup, changes it in settings, and rejects unknown ones", async () => {
-    const bad = await call("/api/auth/register", { body: { name: "X", email: "x@test.it", password: "password1", workspaceName: "X", locale: "fr" } });
+    const bad = await call("/api/auth/register", { body: { name: "X", email: "x@test.it", password: "tramonto-verde-42", workspaceName: "X", locale: "fr" } });
     expect(bad.status).toBe(400);
 
-    expect((await call("/api/auth/register", { body: { name: "Giulia", email: "g@test.it", password: "password1", workspaceName: "Trattoria Da Giulia", locale: "it" } })).status).toBe(200);
+    expect((await call("/api/auth/register", { body: { name: "Giulia", email: "g@test.it", password: "tramonto-verde-42", workspaceName: "Trattoria Da Giulia", locale: "it" } })).status).toBe(200);
     const me = await call("/api/me");
     expect(me.json.workspace.locale).toBe("it");
     const wsId = me.json.workspace.id;
@@ -165,7 +165,7 @@ describe("workspace locale over HTTP", () => {
 
     // Signing up without a locale keeps today's behaviour (Hebrew).
     cookie = "";
-    await call("/api/auth/register", { body: { name: "דנה", email: "d@test.co.il", password: "password1", workspaceName: "סטודיו" } });
+    await call("/api/auth/register", { body: { name: "דנה", email: "d@test.co.il", password: "tramonto-verde-42", workspaceName: "סטודיו" } });
     expect((await call("/api/me")).json.workspace.locale).toBe("he");
   });
 
@@ -174,7 +174,7 @@ describe("workspace locale over HTTP", () => {
     try {
       cookie = "";
       expect((await call("/api/me")).json.market).toBe("it");
-      await call("/api/auth/register", { body: { name: "Luca", email: "l@aigenti.it", password: "password1", workspaceName: "B&B Il Glicine", locale: "he" } });
+      await call("/api/auth/register", { body: { name: "Luca", email: "l@aigenti.it", password: "tramonto-verde-42", workspaceName: "B&B Il Glicine", locale: "he" } });
       const me = await call("/api/me");
       expect(me.json).toMatchObject({ market: "it", workspace: { locale: "it" } });
       await call("/api/workspace", { method: "PATCH", body: { name: "B&B Il Glicine", business_description: "", locale: "he" } });
@@ -210,14 +210,14 @@ describe("server messages follow the language", () => {
       // A schema message that is a key becomes the translated error.
       const short = await post("/api/auth/register", { name: "A", email: "a@x.it", password: "short", workspaceName: "A" });
       expect(short.status).toBe(400);
-      expect(short.json.error).toBe("La password deve avere almeno 8 caratteri");
+      expect(short.json.error).toBe("La password deve avere almeno 10 caratteri");
     } finally {
       ENV.market = null;
     }
   });
 
   it("an Italian workspace gets Italian errors and an Italian activity log", async () => {
-    const reg = await post("/api/auth/register", { name: "Anna", email: "anna@x.it", password: "password1", workspaceName: "Agriturismo Le Querce", locale: "it" });
+    const reg = await post("/api/auth/register", { name: "Anna", email: "anna@x.it", password: "tramonto-verde-42", workspaceName: "Agriturismo Le Querce", locale: "it" });
     const get = async (p: string) => {
       const res = await fetch(base + p, { headers: { cookie: reg.cookie } });
       return { status: res.status, json: await res.json() };

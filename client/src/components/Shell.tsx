@@ -92,6 +92,13 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
           <Logo />
         </header>
+        {me?.user?.weakPassword && (
+          // Asked, not forced: the owner keeps working and changes it when it suits them.
+          <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+            <span>{t("banner.weakPassword")}</span>
+            <Link href="/settings#password" className="font-medium underline">{t("banner.weakPasswordAction")}</Link>
+          </div>
+        )}
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>

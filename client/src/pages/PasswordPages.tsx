@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NewPasswordField } from "../components/PasswordField";
 import { Link, useLocation } from "wouter";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -83,7 +84,7 @@ export function ResetPage({ token }: { token: string }) {
           }
         }}
       >
-        <div><Label hint={t("auth.passwordHint")}>{t("auth.newPassword")}</Label><Input type="password" dir="ltr" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+        <NewPasswordField value={password} onChange={setPassword} label={t("auth.newPassword")} />
         <ErrorText error={error} />
         <Button type="submit" loading={busy} className="w-full">{t("auth.resetSubmit")}</Button>
       </form>
@@ -144,7 +145,7 @@ export function InvitePage({ token }: { token: string }) {
         >
           <div><Label>{t("auth.yourName")}</Label><Input value={form.name} onChange={set("name")} required /></div>
           <div><Label>{t("auth.email")}</Label><Input type="email" dir="ltr" value={form.email} onChange={set("email")} readOnly={!!info.email} required /></div>
-          <div><Label hint={t("auth.passwordHint")}>{t("auth.password")}</Label><Input type="password" dir="ltr" minLength={8} value={form.password} onChange={set("password")} required /></div>
+          <NewPasswordField value={form.password} onChange={(password) => setForm((f) => ({ ...f, password }))} context={{ email: form.email, name: form.name, business: info.workspace }} />
           <ErrorText error={error} />
           <Button type="submit" loading={busy} className="w-full">{t("invite.createAccount")}</Button>
           <p className="text-center text-sm text-slate-500">

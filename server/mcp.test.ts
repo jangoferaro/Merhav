@@ -23,7 +23,7 @@ describe("MCP server", () => {
       if (set) cookie = set.split(";")[0];
       return res.json();
     };
-    await call("/api/auth/register", { name: "מיכל", email: "m@t.com", password: "password1", workspaceName: "הציפורניים של מיכל", locale: "he" });
+    await call("/api/auth/register", { name: "מיכל", email: "m@t.com", password: "tramonto-verde-42", workspaceName: "הציפורניים של מיכל", locale: "he" });
     await call("/api/templates/he-beauty/install", {});
     key = (await call("/api/keys", { name: "claude" })).key;
   });

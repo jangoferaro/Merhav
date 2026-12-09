@@ -37,7 +37,7 @@ describe("business page and payment link", () => {
   });
 
   it("publishes a page built from the profile, only when switched on, and maps an own domain", async () => {
-    await call("/api/auth/register", { body: { name: "גל", email: "g@test.com", password: "password1", workspaceName: "Studio Gal", locale: "he" } });
+    await call("/api/auth/register", { body: { name: "גל", email: "g@test.com", password: "tramonto-verde-42", workspaceName: "Studio Gal", locale: "he" } });
     await call("/api/profile", {
       method: "PUT",
       body: { about: "סטודיו פילאטיס בתל אביב [פרט_חסר]", profile: { hours: "א'-ה' 7-21", services: [{ name: "שיעור ניסיון", price: "50 ₪" }], faq: [{ q: "יש חניה?", a: "כן" }] } },

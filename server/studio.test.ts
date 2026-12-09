@@ -31,8 +31,8 @@ describe("content studio", () => {
     server = createApp().listen(0);
     await new Promise((r) => server.once("listening", r));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    await call("a", "/api/auth/register", { body: { name: "גל", email: "a@studio.test", password: "password1", workspaceName: "סטודיו גל", locale: "he" } });
-    await call("b", "/api/auth/register", { body: { name: "Bea", email: "b@studio.test", password: "password1", workspaceName: "Bea", locale: "it" } });
+    await call("a", "/api/auth/register", { body: { name: "גל", email: "a@studio.test", password: "tramonto-verde-42", workspaceName: "סטודיו גל", locale: "he" } });
+    await call("b", "/api/auth/register", { body: { name: "Bea", email: "b@studio.test", password: "tramonto-verde-42", workspaceName: "Bea", locale: "it" } });
   });
   afterAll(() => server.close());
 
