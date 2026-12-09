@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { openDb, setDb, db } from "./db";
+import { contrast, initialsOf, logoHtml, paletteFromColors, parseBrandKit, voiceFiles, VOICE_IDS } from "../shared/brandkit";
+import { brandFontCss, brandFontFile, getBrandKit, hasBrandKit, publicBrand, saveBrandKit } from "./modules/brandkit";
+
+setDb(openDb(":memory:"));
+db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('b','העסק של טל','he',0)").run();
+
+describe("brand kit", () => {
+  it("builds a usable palette from a logo's colours", () => {
+    const p = paletteFromColors(["#FFFFFF", "#1E5A8C", "#F2B705", "#111111"]);
+    expect(p.primary).toBe("#1E5A8C");
+    expect(p.secondary).toBe("#F2B705");
+    expect(contrast(p.ink, p.paper)).toBeGreaterThan(10);
+    // A black-and-white logo still gets a palette.
+    expect(paletteFromColors(["#000000"]).primary).toMatch(/^#[0-9A-F]{6}$/);
+  });
+
+  it("makes monograms: one Hebrew letter, two Latin", () => {
+    expect(initialsOf("סטודיו גב")).toBe("ס");
+    expect(initialsOf("Studio Luce")).toBe("SL");
+  });
+
+  it("sets the name in every layout and escapes it", () => {
+    const k = parseBrandKit(JSON.stringify({ name: "<b>גב</b>", palette: { primary: "#2F4A3A", secondary: "#7A9A7E", accent: "#D9A441", ink: "#1D201C", paper: "#F7F3EC" } }));
+    for (const layout of ["wordmark", "dot", "monogram", "stacked", "line", "badge"] as const) {
+      const html = logoHtml(k, "he", { layout });
+      expect(html).toContain("&lt;b&gt;גב&lt;/b&gt;");
+      expect(html).not.toContain("<b>");
+    }
+  });
+
+  it("starts from the business name, and is saved per workspace", () => {
+    expect(getBrandKit("b").name).toBe("טל");
+    expect(hasBrandKit("b")).toBe(false);
+    saveBrandKit("b", { name: "סטודיו גב", palette: { primary: "#2F4A3A", secondary: "#7A9A7E", accent: "#D9A441", ink: "#1D201C", paper: "#F7F3EC" } });
+    expect(hasBrandKit("b")).toBe(true);
+    expect(publicBrand("b", "x")?.logoHtml).toContain("סטודיו גב");
+  });
+
+  it("serves only the font files of its voices", () => {
+    for (const v of VOICE_IDS) for (const m of ["he", "it"] as const) for (const f of voiceFiles(v, m)) expect(brandFontFile(f.pkg.replace("@fontsource/", ""), f.file)).not.toBeNull();
+    expect(brandFontFile("heebo", "../../package.json")).toBeNull();
+    expect(brandFontFile("express", "index.js")).toBeNull();
+    expect(brandFontCss("classic", "he")).toContain("Frank Ruhl Libre");
+  });
+});

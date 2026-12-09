@@ -10,6 +10,7 @@ import { installTeam } from "./team";
 import { notifyOwner, setOwnerPhones } from "./ownerline";
 import { whatsappSender } from "../channels";
 import { wsText } from "../locale";
+import { suggestBrand } from "./brandkit";
 
 /**
  * The first conversation with a new owner: a few plain questions, one at a time. Each answer is read by the
@@ -136,6 +137,14 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
       /* a number we cannot read: they can add it in the settings */
     }
   }
+  // A brand from day one: a logo set in type, colours and fonts that fit the business (changed any time).
+  let brand = false;
+  try {
+    await suggestBrand(ws, { apply: true });
+    brand = true;
+  } catch {
+    /* the brand screen offers it again */
+  }
   db().prepare("UPDATE workspaces SET onboarded_at = ? WHERE id = ?").run(now(), ws);
   // Noa writes first: the owner never has to start the conversation. Outside WhatsApp's 24-hour window
   // this goes as the approved template once there is one; the button on the last screen covers the rest.
@@ -147,7 +156,7 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
   const line = whatsappSender(ws).replace(/\D/g, "");
   logActivity(ws, "profile", plan.businessName);
   const agents = (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ?").get(ws) as { n: number }).n;
-  return { name: plan.businessName, about: plan.about, services: plan.services.map((s) => s.name), agents, ...done, greeted, line };
+  return { name: plan.businessName, about: plan.about, services: plan.services.map((s) => s.name), agents, ...done, greeted, line, brand };
 }
 
 /** Marks the questions as seen without answering (the owner chose to skip). */

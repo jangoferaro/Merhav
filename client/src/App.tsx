@@ -9,6 +9,7 @@ import PrivacyPage from "./pages/PrivacyPage";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import Welcome from "./pages/Welcome";
+import BrandPage from "./pages/BrandPage";
 import Brain from "./pages/Brain";
 import Apps from "./pages/Apps";
 import AppView from "./pages/AppView";
@@ -105,6 +106,7 @@ function Routes() {
       <Route path="/outbox"><Private><Outbox /></Private></Route>
       <Route path="/results"><Private><ResultsPage /></Private></Route>
       <Route path="/business"><Private><Business /></Private></Route>
+      <Route path="/brand"><Private><BrandPage /></Private></Route>
       <Route path="/calendar"><Private><CalendarPage /></Private></Route>
       <Route path="/inbox"><Private><Inbox /></Private></Route>
       <Route path="/inbox/:id">{(p) => <Private><Inbox id={p.id} /></Private>}</Route>

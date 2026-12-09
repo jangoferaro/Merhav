@@ -29,7 +29,7 @@ export const SiteContentSchema = z.object({
    * "bold" (huge condensed type, high contrast: fitness, studios, trades), "warm" (natural tones, big
    * photos, a story: B&Bs, cafés, salons, food). "" lets the page pick from the business.
    */
-  style: z.enum(["editorial", "bold", "warm", ""]).catch("").default(""),
+  style: z.enum(["editorial", "bold", "warm", "minimal", "luxury", "modern", "playful", "soft", "heritage", "literary", "poster", "handmade", "tech", ""]).catch("").default(""),
   /** Who runs the place, shown next to the story. */
   ownerName: s(80),
   ownerRole: s(80),
@@ -51,5 +51,12 @@ export function parseSiteContent(raw: string | null | undefined): SiteContent {
   }
 }
 
-export const SITE_STYLES = ["editorial", "bold", "warm"] as const;
+export const SITE_STYLES = ["editorial", "bold", "warm", "minimal", "luxury", "modern", "playful", "soft", "heritage", "literary", "poster", "handmade", "tech"] as const;
+/** Every design is built on one of three page rhythms; its own type, paper and ink make it distinct. */
+export const STYLE_BASE: Record<(typeof SITE_STYLES)[number], "editorial" | "bold" | "warm"> = {
+  editorial: "editorial", bold: "bold", warm: "warm",
+  minimal: "editorial", luxury: "editorial", heritage: "editorial", literary: "editorial", tech: "editorial",
+  modern: "bold", poster: "bold",
+  playful: "warm", soft: "warm", handmade: "warm",
+};
 export type SiteStyle = (typeof SITE_STYLES)[number];

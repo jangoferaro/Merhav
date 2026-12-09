@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Request } from "express";
 import { PRIVACY_FIELDS } from "../privacy";
 import { completeness, parseProfile } from "../../shared/profile";
+import { hasBrandKit } from "../modules/brandkit";
 import { db, now } from "../db";
 import { ENV } from "../env";
 import {
@@ -127,6 +128,7 @@ function onboarding(w: string) {
   return {
     welcomed: row.onboarded_at !== null,
     profile: completeness(parseProfile(row.profile), row.business_description).percent >= 50,
+    brand: hasBrandKit(w),
     whatsapp: row.owner_whatsapp !== "",
     team: has("SELECT 1 FROM agents WHERE workspace_id = ? LIMIT 1"),
     site: row.site_enabled === 1,

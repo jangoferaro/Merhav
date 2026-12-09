@@ -5,7 +5,7 @@ import { fontCss } from "./render";
  * wrapping, right-to-left, and font fallback, so the owner's words never overflow or break.
  */
 export type Copy = { headline: string; sub: string; cta: string; business: string };
-export type Look = { market: "he" | "it"; color: string; accent: string; layout: "photo" | "split" | "bold" };
+export type Look = { market: "he" | "it"; color: string; accent: string; layout: "photo" | "split" | "bold"; /** The business's own fonts, as "Display" and "Body" (brand kit). */ fonts?: string };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -13,6 +13,7 @@ function shell(look: Look, w: number, h: number, body: string, extraCss = "", tr
   const dir = look.market === "he" ? "rtl" : "ltr";
   return `<!doctype html><html lang="${look.market}" dir="${dir}"><head><meta charset="utf-8"><style>
 ${fontCss(look.market)}
+${look.fonts ?? ""}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:${w}px;height:${h}px;overflow:hidden;background:${transparent ? "transparent" : "#fff"}}
 body{font-family:"Body",system-ui,sans-serif;color:#111;-webkit-font-smoothing:antialiased}

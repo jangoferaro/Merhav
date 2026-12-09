@@ -21,7 +21,7 @@ const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: 
   { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
 ];
 
-type Result = { name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string };
+type Result = { name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean };
 
 export default function Welcome() {
   const { t, brand } = useI18n();
@@ -206,6 +206,7 @@ export default function Welcome() {
               {result?.services.length ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.services", { list: result.services.slice(0, 4).join(", ") })}</li> : null}
               {result?.agents ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.team", { n: result.agents })}</li> : null}
               {result?.template ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.template", { name: result.template })}</li> : null}
+              {result?.brand ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.brand")}</li> : null}
               {result?.phone ? <li className="flex gap-2"><Check className="mt-1 size-4 shrink-0 text-green-700" /> {t("welcome.did.phone")}</li> : null}
             </ul>
           </Bubble>

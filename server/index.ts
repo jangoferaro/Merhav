@@ -1,3 +1,4 @@
+import { brand, brandFonts } from "./routes/brand";
 import express from "express";
 import { ENV } from "./env";
 import { db } from "./db";
@@ -39,6 +40,7 @@ export function createApp() {
     next();
   });
   app.use(pub);
+  app.use(brandFonts);
   app.use(shareRoute);
   app.use(voice);
   app.use(billing);
@@ -61,6 +63,7 @@ export function createApp() {
   app.use("/api", growth);
   app.use("/api", googleLogin);
   app.use("/api", studio);
+  app.use("/api", brand);
   app.use("/api", blog);
   app.use("/api/brain", brain);
   app.use("/api", apps);

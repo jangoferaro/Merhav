@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Camera, ExternalLink, LayoutTemplate, Plus, Sparkles, Trash2, Upload } from "lucide-react";
-import { type SiteContent } from "@shared/site";
+import { SITE_STYLES, type SiteContent } from "@shared/site";
+import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label, Select, Textarea, cn } from "./ui";
@@ -193,9 +194,7 @@ export function SiteEditor() {
             {t("siteEditor.style")}
             <Select value={c.style} onChange={(e) => set({ style: e.target.value as SiteContent["style"] })} className="w-auto">
               <option value="">{t("siteEditor.style.auto")}</option>
-              <option value="editorial">{t("siteEditor.style.editorial")}</option>
-              <option value="bold">{t("siteEditor.style.bold")}</option>
-              <option value="warm">{t("siteEditor.style.warm")}</option>
+              {SITE_STYLES.map((st) => <option key={st} value={st}>{t(`siteEditor.style.${st}` as MessageKey)}</option>)}
             </Select>
           </label>
         </div>

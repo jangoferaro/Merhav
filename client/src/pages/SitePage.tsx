@@ -11,7 +11,7 @@ import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/500.css";
 import { isLocale } from "@shared/locale";
 import { normalizePhone } from "@shared/phone";
-import type { SiteContent, SiteStyle } from "@shared/site";
+import { STYLE_BASE, type SiteContent, type SiteStyle } from "@shared/site";
 import { safeLink } from "@shared/profile";
 import { api } from "../lib/api";
 import { useReveal } from "../lib/reveal";
@@ -38,18 +38,29 @@ type Site = {
   widgetToken: string | null;
   privacy: { controller: string; url: string };
   branding?: boolean;
+  brand: { palette: { primary: string; accent: string; ink: string; paper: string }; logoUrl: string | null; logoHtml: string | null; logoHtmlLight: string | null; fontCss: string } | null;
 };
 
 export type PostCard = { slug: string; title: string; excerpt: string; cover: string | null; published_at: number | null };
 
 /**
- * Three designs, each with its own type, paper and rhythm, so two businesses never get the same page.
+ * Thirteen designs on three page rhythms, each with its own type, paper and ink, so two businesses never get the same page.
  * Display faces carry the character; body text stays quiet. The business colour is only an accent.
  */
 const LOOKS: Record<SiteStyle, { paper: string; ink: string; alt: string; display: { he: string; it: string }; weight: number; tracking: string; upper?: boolean; scale: string }> = {
   editorial: { paper: "#F4EFE7", ink: "#1C1A17", alt: "#ECE5D9", display: { he: '"Frank Ruhl Libre", serif', it: '"Fraunces", serif' }, weight: 400, tracking: "-0.025em", scale: "clamp(3rem, 7.4vw, 7.2rem)" },
   bold: { paper: "#F1F0EC", ink: "#0E0E0D", alt: "#0E0E0D", display: { he: '"Karantina", sans-serif', it: '"Anton", sans-serif' }, weight: 700, tracking: "-0.01em", upper: true, scale: "clamp(4.6rem, 14vw, 13.5rem)" },
   warm: { paper: "#EFE6D8", ink: "#2A2017", alt: "#E6D9C5", display: { he: '"Bellefair", serif', it: '"Cormorant Garamond", serif' }, weight: 400, tracking: "-0.015em", scale: "clamp(3.2rem, 7vw, 7rem)" },
+  minimal: { paper: "#FFFFFF", ink: "#111111", alt: "#F3F3F1", display: { he: '"Heebo", sans-serif', it: '"Manrope", sans-serif' }, weight: 800, tracking: "-0.045em", scale: "clamp(3rem, 7vw, 6.8rem)" },
+  luxury: { paper: "#F3EEE7", ink: "#15120F", alt: "#E9E1D5", display: { he: '"Bona Nova", serif', it: '"Bona Nova", serif' }, weight: 400, tracking: "0.02em", upper: true, scale: "clamp(2.8rem, 6.4vw, 6.2rem)" },
+  heritage: { paper: "#F0E9DA", ink: "#221A12", alt: "#E5DAC4", display: { he: '"Suez One", serif', it: '"DM Serif Display", serif' }, weight: 400, tracking: "-0.01em", scale: "clamp(3rem, 7vw, 6.8rem)" },
+  literary: { paper: "#FAF7F1", ink: "#1E1B18", alt: "#F0EAE0", display: { he: '"David Libre", serif', it: '"Playfair Display", serif' }, weight: 700, tracking: "-0.02em", scale: "clamp(3rem, 7vw, 6.8rem)" },
+  tech: { paper: "#F5F6F7", ink: "#101418", alt: "#E9ECEF", display: { he: '"IBM Plex Sans Hebrew", sans-serif', it: '"IBM Plex Sans Hebrew", sans-serif' }, weight: 600, tracking: "-0.03em", scale: "clamp(2.8rem, 6.4vw, 6.2rem)" },
+  modern: { paper: "#F3F3F1", ink: "#121212", alt: "#121212", display: { he: '"Rubik", sans-serif', it: '"Rubik", sans-serif' }, weight: 700, tracking: "-0.04em", scale: "clamp(3.6rem, 10vw, 10rem)" },
+  poster: { paper: "#EFEDE6", ink: "#111110", alt: "#111110", display: { he: '"Secular One", sans-serif', it: '"Bebas Neue", sans-serif' }, weight: 400, tracking: "0", upper: true, scale: "clamp(4rem, 12vw, 12rem)" },
+  playful: { paper: "#FFF6EA", ink: "#2B2016", alt: "#FBE6CB", display: { he: '"Fredoka", sans-serif', it: '"Fredoka", sans-serif' }, weight: 600, tracking: "-0.02em", scale: "clamp(3rem, 7vw, 6.8rem)" },
+  soft: { paper: "#F6F3EF", ink: "#2A2724", alt: "#ECE6DF", display: { he: '"Varela Round", sans-serif', it: '"Varela Round", sans-serif' }, weight: 400, tracking: "-0.02em", scale: "clamp(2.8rem, 6.4vw, 6.2rem)" },
+  handmade: { paper: "#F2EADC", ink: "#2A2118", alt: "#E7DAC3", display: { he: '"Amatic SC", sans-serif', it: '"Amatic SC", sans-serif' }, weight: 700, tracking: "0.01em", scale: "clamp(4rem, 10vw, 10rem)" },
 };
 
 /** A WhatsApp link only for a mobile number (Israel +9725…, Italy +393…). */
@@ -170,6 +181,14 @@ export default function SitePage({ slug }: { slug: string }) {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [site]);
+  // The fonts of every design and of the business's logo; the browser fetches only those in use.
+  useEffect(() => {
+    if (!site) return;
+    const id = `brand-fonts-${site.locale === "it" ? "it" : "he"}`;
+    if (document.getElementById(id)) return;
+    const l = Object.assign(document.createElement("link"), { id, rel: "stylesheet", href: `/brand-fonts/all-${site.locale === "it" ? "it" : "he"}.css` });
+    document.head.appendChild(l);
+  }, [site]);
   useReveal(!!site);
   useDrift(!!site);
 
@@ -178,14 +197,23 @@ export default function SitePage({ slug }: { slug: string }) {
 
   const c = site.content;
   const style: SiteStyle = c.style || "editorial";
-  const look = LOOKS[style];
+  const rhythm = STYLE_BASE[style] ?? "editorial";
+  const look = LOOKS[style] ?? LOOKS.editorial;
+  // The business's brand kit, when it has one: its colours lead, and its display font names it.
+  const kit = site.brand;
   const he = site.locale !== "it";
   const dark = c.theme === "dark";
-  const accent = c.color || brand.primary;
+  const accent = c.color || kit?.palette.primary || brand.primary;
   const paper = dark ? "#141311" : look.paper;
   const ink = dark ? "#EDE7DC" : look.ink;
   const alt = dark ? "#1C1B18" : look.alt;
   const display: CSSProperties = { fontFamily: he ? look.display.he : look.display.it, fontWeight: look.weight, letterSpacing: look.tracking, textTransform: look.upper && !he ? "uppercase" : undefined };
+  const logoDark = !scrolled && rhythm === "bold";
+  const logo = kit?.logoUrl ? (
+    <img src={kit.logoUrl} alt={site.business} className={cn("h-9 w-auto max-w-[180px] object-contain", logoDark && "rounded bg-white/90 p-1")} />
+  ) : kit?.logoHtml ? (
+    <span aria-label={site.business} className="inline-block origin-[inline-start] scale-[0.8]" dangerouslySetInnerHTML={{ __html: logoDark ? kit.logoHtmlLight! : kit.logoHtml }} />
+  ) : null;
 
   const base = window.location.pathname.startsWith("/p/") ? `/p/${slug}` : "";
   const book = site.bookingPath ?? (safeLink(site.externalBooking) || null) ?? site.contactFormPath;
@@ -212,8 +240,8 @@ export default function SitePage({ slug }: { slug: string }) {
     book ? (
       <a
         href={book}
-        className={cn("group inline-flex items-center gap-3 font-medium transition-colors duration-300", big ? "px-8 py-4 text-base md:text-lg" : "px-5 py-2.5 text-sm", style === "editorial" ? "rounded-full" : style === "warm" ? "rounded-[3px]" : "rounded-none")}
-        style={{ background: style === "bold" ? accent : onDark ? paper : ink, color: style === "bold" ? "#fff" : onDark ? ink : paper }}
+        className={cn("group inline-flex items-center gap-3 font-medium transition-colors duration-300", big ? "px-8 py-4 text-base md:text-lg" : "px-5 py-2.5 text-sm", rhythm === "editorial" ? "rounded-full" : rhythm === "warm" ? "rounded-[3px]" : "rounded-none")}
+        style={{ background: rhythm === "bold" ? accent : onDark ? paper : ink, color: rhythm === "bold" ? "#fff" : onDark ? ink : paper }}
       >
         {bookLabel}
         <Arrow className="size-4 transition-transform duration-500 group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
@@ -252,10 +280,10 @@ export default function SitePage({ slug }: { slug: string }) {
         style={scrolled ? { background: `${paper}e6`, borderColor: `${ink}1f` } : undefined}
       >
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-8 px-6 md:px-10">
-          <a href="#top" className={cn("text-[1.6rem] leading-none transition-colors", !scrolled && style === "bold" && c.heroUrl && "text-white")} style={display}>
-            {site.business}
+          <a href="#top" className={cn("text-[1.6rem] leading-none transition-colors", !scrolled && rhythm === "bold" && "text-white")} style={display}>
+            {logo ?? site.business}
           </a>
-          <nav className={cn("ms-auto hidden items-center gap-8 text-[14px] md:flex", !scrolled && style === "bold" && c.heroUrl && "text-white/85")}>
+          <nav className={cn("ms-auto hidden items-center gap-8 text-[14px] md:flex", !scrolled && rhythm === "bold" && "text-white/85")}>
             {nav.map((n) => (
               <a key={n.href} href={n.href} className="transition-opacity hover:opacity-60">
                 {n.label}
@@ -263,7 +291,7 @@ export default function SitePage({ slug }: { slug: string }) {
             ))}
           </nav>
           {book && (
-            <a href={book} className={cn("ms-auto inline-flex items-center gap-2 border-b pb-0.5 text-[14px] font-medium md:ms-0", !scrolled && style === "bold" && c.heroUrl ? "border-white/60 text-white" : "border-current")}>
+            <a href={book} className={cn("ms-auto inline-flex items-center gap-2 border-b pb-0.5 text-[14px] font-medium md:ms-0", !scrolled && rhythm === "bold" ? "border-white/60 text-white" : "border-current")}>
               {bookLabel} <Arrow className="size-3.5" />
             </a>
           )}
@@ -271,7 +299,7 @@ export default function SitePage({ slug }: { slug: string }) {
       </header>
 
       {/* ---------- Opening ---------- */}
-      {style === "bold" ? (
+      {rhythm === "bold" ? (
         <section id="top" ref={heroRef} className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden" style={{ background: look.ink, color: "#fff" }}>
           {c.heroUrl && (
             <>
@@ -292,7 +320,7 @@ export default function SitePage({ slug }: { slug: string }) {
             </div>
           </div>
         </section>
-      ) : style === "warm" ? (
+      ) : rhythm === "warm" ? (
         <section id="top" ref={heroRef} className="px-6 pb-10 pt-32 md:px-10 md:pt-40">
           <div className="mx-auto max-w-[1320px] text-center">
             <div className="flex justify-center">{metaRow()}</div>
@@ -333,8 +361,8 @@ export default function SitePage({ slug }: { slug: string }) {
       )}
 
       {/* A slow strip of what the place does (bold and warm). */}
-      {style !== "editorial" && marqueeItems.length >= 2 && (
-        <div dir="ltr" className="overflow-hidden border-y py-5" style={{ borderColor: `${ink}1f`, background: style === "bold" ? accent : "transparent", color: style === "bold" ? "#fff" : ink }}>
+      {rhythm !== "editorial" && marqueeItems.length >= 2 && (
+        <div dir="ltr" className="overflow-hidden border-y py-5" style={{ borderColor: `${ink}1f`, background: rhythm === "bold" ? accent : "transparent", color: rhythm === "bold" ? "#fff" : ink }}>
           <div className="sx-marquee-track" style={{ "--speed": `${Math.max(24, marqueeItems.length * 7)}s` } as CSSProperties}>
             {[0, 1].map((k) => (
               <div key={k} className="flex shrink-0 items-center" aria-hidden={k === 1}>
@@ -360,7 +388,7 @@ export default function SitePage({ slug }: { slug: string }) {
                   <span className="text-2xl leading-tight md:text-[2.4rem]" style={display}>{s.name}</span>
                   {s.minutes > 0 && <span className="hidden text-[13px] uppercase tracking-[0.18em] opacity-50 sm:inline">{t("site.minutes", { n: s.minutes })}</span>}
                   <span aria-hidden className="mx-2 hidden flex-1 border-b border-dotted opacity-30 md:block" style={{ borderColor: ink }} />
-                  <span className="ms-auto whitespace-nowrap text-xl tabular-nums md:ms-0 md:text-2xl" style={{ ...display, color: style === "bold" ? accent : undefined }}>{s.price}</span>
+                  <span className="ms-auto whitespace-nowrap text-xl tabular-nums md:ms-0 md:text-2xl" style={{ ...display, color: rhythm === "bold" ? accent : undefined }}>{s.price}</span>
                   <Arrow className="size-5 shrink-0 opacity-0 transition-opacity duration-300 group-hover:opacity-60" />
                 </a>
               </li>
@@ -371,7 +399,7 @@ export default function SitePage({ slug }: { slug: string }) {
 
       {/* ---------- The story, with the person behind it ---------- */}
       {(c.story || site.about) && (
-        <Block id="about" label={t("site.aboutLabel")} tone={{ background: alt, color: style === "bold" && !dark ? "#fff" : ink }}>
+        <Block id="about" label={t("site.aboutLabel")} tone={{ background: alt, color: rhythm === "bold" && !dark ? "#fff" : ink }}>
           <div className={cn("grid items-start gap-12", storyImage && "lg:grid-cols-9")}>
             <div className={storyImage ? "lg:col-span-5" : ""}>
               {c.storyTitle && <Words text={c.storyTitle} className="text-4xl leading-[1.05] md:text-6xl" style={display} />}
@@ -390,7 +418,7 @@ export default function SitePage({ slug }: { slug: string }) {
             </div>
             {storyImage && (
               <div className="lg:col-span-4 lg:mt-24">
-                <Photo src={storyImage} ratio="aspect-[3/4]" className={style === "warm" ? "rounded-[3px]" : ""} drift={0.1} onClick={() => setLightbox(storyImage)} />
+                <Photo src={storyImage} ratio="aspect-[3/4]" className={rhythm === "warm" ? "rounded-[3px]" : ""} drift={0.1} onClick={() => setLightbox(storyImage)} />
               </div>
             )}
           </div>
@@ -421,7 +449,7 @@ export default function SitePage({ slug }: { slug: string }) {
               const ratios = ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]", "aspect-[4/3]"];
               return (
                 <div key={url} className={spans[i]}>
-                  <Photo src={url} ratio={ratios[i]} className={style === "warm" ? "rounded-[3px]" : ""} delay={i * 120} drift={0.05 + (i % 2) * 0.05} onClick={() => setLightbox(url)} />
+                  <Photo src={url} ratio={ratios[i]} className={rhythm === "warm" ? "rounded-[3px]" : ""} delay={i * 120} drift={0.05 + (i % 2) * 0.05} onClick={() => setLightbox(url)} />
                 </div>
               );
             })}
@@ -431,7 +459,7 @@ export default function SitePage({ slug }: { slug: string }) {
 
       {/* ---------- What customers said (the owner's real quotes only) ---------- */}
       {(c.testimonials ?? []).length > 0 && (
-        <Block label={t("site.words")} tone={{ background: style === "bold" ? look.ink : alt, color: style === "bold" ? "#fff" : ink }}>
+        <Block label={t("site.words")} tone={{ background: rhythm === "bold" ? look.ink : alt, color: rhythm === "bold" ? "#fff" : ink }}>
           <div className="space-y-16">
             {c.testimonials.map((q, i) => (
               <figure key={i}>
@@ -472,9 +500,9 @@ export default function SitePage({ slug }: { slug: string }) {
 
       {/* ---------- Closing: one big line and the way in ---------- */}
       {book && (
-        <section className="overflow-hidden px-6 py-28 md:px-10 md:py-40" style={{ background: style === "bold" ? accent : ink, color: style === "bold" ? "#fff" : paper }}>
+        <section className="overflow-hidden px-6 py-28 md:px-10 md:py-40" style={{ background: rhythm === "bold" ? accent : ink, color: rhythm === "bold" ? "#fff" : paper }}>
           <div className="mx-auto max-w-[1320px]">
-            <Words text={c.closingTitle || headline} className="max-w-5xl leading-[0.98] [text-wrap:balance]" style={{ ...display, fontSize: style === "bold" ? "clamp(3.6rem, 10vw, 9rem)" : "clamp(2.8rem, 6vw, 5.6rem)" }} />
+            <Words text={c.closingTitle || headline} className="max-w-5xl leading-[0.98] [text-wrap:balance]" style={{ ...display, fontSize: rhythm === "bold" ? "clamp(3.6rem, 10vw, 9rem)" : "clamp(2.8rem, 6vw, 5.6rem)" }} />
             {c.closingText && <p className="sx-fade mt-8 max-w-xl text-lg leading-relaxed opacity-80 md:text-xl" style={{ "--d": "300ms" } as CSSProperties}>{c.closingText}</p>}
             {c.steps.length > 0 && (
               <ol className="sx-fade mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] uppercase tracking-[0.18em] opacity-70" style={{ "--d": "400ms" } as CSSProperties}>
@@ -487,7 +515,7 @@ export default function SitePage({ slug }: { slug: string }) {
               </ol>
             )}
             <div className="sx-fade mt-12" style={{ "--d": "500ms" } as CSSProperties}>
-              {style === "bold" ? (
+              {rhythm === "bold" ? (
                 <a href={book} className="group inline-flex items-center gap-3 bg-white px-8 py-4 text-lg font-medium" style={{ color: look.ink }}>
                   {bookLabel} <Arrow className="size-5 transition-transform duration-500 group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
                 </a>

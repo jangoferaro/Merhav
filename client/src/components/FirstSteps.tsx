@@ -4,11 +4,12 @@ import type { MessageKey } from "@shared/i18n";
 import { useI18n } from "../lib/i18n";
 import { Card, cn } from "./ui";
 
-export type Onboarding = { welcomed: boolean; profile: boolean; whatsapp: boolean; team: boolean; site: boolean; google: boolean; customers: boolean };
+export type Onboarding = { welcomed: boolean; profile: boolean; brand: boolean; whatsapp: boolean; team: boolean; site: boolean; google: boolean; customers: boolean };
 
 /** The new owner's to-do list: one line per step, done or not, each a link to the exact place to do it. */
 const STEPS: { key: keyof Omit<Onboarding, "welcomed">; href: string }[] = [
   { key: "profile", href: "/business#profile" },
+  { key: "brand", href: "/brand" },
   { key: "whatsapp", href: "/settings#whatsapp" },
   { key: "team", href: "/agents" },
   { key: "site", href: "/business#site" },

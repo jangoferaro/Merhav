@@ -1,3 +1,4 @@
+import { publicBrand } from "./brandkit";
 import crypto from "node:crypto";
 import { db } from "../db";
 import { ENV } from "../env";
@@ -109,6 +110,7 @@ export function publicSite(workspaceId: string) {
   const img = (id: string) => `/api/public/site/${slug}/media/${id}`;
   return {
     content: { ...content, heroUrl: content.heroId ? img(content.heroId) : null, galleryUrls: content.gallery.map(img) },
+    brand: publicBrand(workspaceId, slug),
     business: w.name,
     locale: workspaceLocale(workspaceId),
     about: w.business_description.replace(/\[[^\]]*\]/g, "").trim(),
@@ -165,8 +167,10 @@ const WrittenPage = z.object({
   closingTitle: z.string().describe("closing line, 3-8 words, an invitation in the owner's voice that refers to something specific (not 'come try us')"),
   closingText: z.string().describe("one sentence that removes the real doubt a first-timer has here, with a fact"),
   style: z
-    .enum(["editorial", "bold", "warm"])
-    .describe('the page design that suits this business: "editorial" quiet and elegant (clinics, therapists, cosmetics, lawyers, accountants, coaches), "bold" energetic, huge type (fitness, martial arts, dance, trades, garages, barbers), "warm" natural and homely (B&Bs, cafés, bakeries, hair and beauty salons, food, crafts)'),
+    .enum(["editorial", "bold", "warm", "minimal", "luxury", "modern", "playful", "soft", "heritage", "literary", "poster", "handmade", "tech"])
+    .describe(
+      'the page design that suits this business: "editorial" quiet serif (clinics, therapists, coaches); "minimal" white, clean sans (architects, designers, consultants); "luxury" refined capitals (jewellery, aesthetic clinics, boutique hotels); "literary" bookish serif (lawyers, accountants, tutors, bookshops); "heritage" sturdy traditional (family businesses, butchers, old trades); "tech" precise sans (IT, labs, repair, startups); "bold" huge condensed type (fitness, martial arts, barbers); "modern" heavy rounded sans (studios, gyms, e-commerce); "poster" loud block letters (garages, events, street food); "warm" natural and homely (B&Bs, cafés, salons); "playful" friendly round (kids, pets, sweets, party); "soft" gentle (wellness, yoga, baby, care); "handmade" hand-drawn (crafts, bakeries, florists, makers)'
+    ),
   heroPrompt: z.string().describe("in English: one wide photo for the top of the page, written like a brief to a documentary photographer: a real, candid moment in this place (not posed, not glossy, no perfect models), natural available light, real textures and small imperfections, muted true-to-life colours, shot on a 35mm camera, fitting the business and its country. No text, no logos."),
   galleryPrompts: z.array(z.string()).describe("in English: 3 briefs for different documentary-style photos (the place itself, hands doing the work up close, a quiet detail or still life), candid and unposed, natural light, real textures, muted true-to-life colours. No text, no logos."),
 });

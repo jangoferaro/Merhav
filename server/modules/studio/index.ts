@@ -8,6 +8,7 @@ import { writeContent } from "../../writing";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { brandFor } from "../../../shared/brand";
+import { brandFontCss, getBrandKit, hasBrandKit } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
 import { assertMedia } from "../../plans";
 import { renderPng } from "./render";
@@ -132,7 +133,16 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
   const market = workspaceLocale(workspaceId) === "it" ? "it" : "he";
   const brand = brandFor(market);
   const hex = (v: string | undefined, d: string) => (v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d);
-  return { market, layout: input.layout, color: hex(input.color, brand.primary), accent: hex(input.accent, market === "it" ? "#F5C65D" : "#facc15") };
+  // The business's own colours and fonts once it has a brand kit; the platform's until then.
+  const kit = hasBrandKit(workspaceId) ? getBrandKit(workspaceId) : null;
+  const pal = kit?.palette;
+  return {
+    market,
+    layout: input.layout,
+    color: hex(input.color, pal?.primary ?? brand.primary),
+    accent: hex(input.accent, pal?.accent ?? (market === "it" ? "#F5C65D" : "#facc15")),
+    fonts: kit ? brandFontCss(kit.voice, market, true, { display: "Display", body: "Body" }) : undefined,
+  };
 }
 
 export async function createContent(workspaceId: string, input: CreateInput) {

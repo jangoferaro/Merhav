@@ -1,3 +1,4 @@
+import { getBrandKit } from "../modules/brandkit";
 import { Router } from "express";
 import { z } from "zod";
 import { db, now } from "../db";
@@ -150,13 +151,14 @@ calendar.post(
     res.json({ content: await generateSiteContent(ws(req), { images }), imageGen: imageGenReady() });
   })
 );
-/** Pictures on a public page: only the ones the business put on it. */
+/** Pictures on a public page: only the ones the business put on it, and its logo. */
 calendar.get(
   "/public/site/:slug/media/:id",
   h((req, res) => {
     const w = workspaceBySite(req.params.slug);
     const c = w ? getSiteContent(w) : null;
-    const m = w && c && (c.heroId === req.params.id || c.gallery.includes(req.params.id)) ? getMedia(w, req.params.id) : null;
+    const logo = w ? getBrandKit(w).logoMediaId : "";
+    const m = w && c && (c.heroId === req.params.id || c.gallery.includes(req.params.id) || (logo && logo === req.params.id)) ? getMedia(w, req.params.id) : null;
     if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.setHeader("Content-Type", m.mime);
     res.setHeader("Cache-Control", "public, max-age=86400");
