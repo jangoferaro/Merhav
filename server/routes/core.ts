@@ -26,7 +26,7 @@ import { getApprovals, saveApprovals } from "../approvals";
 import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
-import { reqLocale, tr, workspaceLocale } from "../locale";
+import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
 
 const LocaleInput = z.enum(LOCALE_CODES);
 
@@ -543,5 +543,41 @@ core.delete(
     const { cancelOwnNumber, ownNumberStatus } = await import("../modules/ownNumber");
     cancelOwnNumber(ws(req));
     res.json(ownNumberStatus(ws(req)));
+  })
+);
+
+// The owner's own voice (the "voiceClone" add-on).
+core.get(
+  "/voice-clone",
+  requireAuth,
+  h(async (req, res) => res.json((await import("../modules/voiceClone")).voiceCloneStatus(ws(req))))
+);
+core.post(
+  "/voice-clone",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const b = z.object({ audio: z.string().max(15_000_000), mime: z.string().max(80), consent: z.literal(true) }).parse(req.body);
+    if (!rateLimit(`clone:${ws(req)}`, 5, 24 * 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
+    const { createClone } = await import("../modules/voiceClone");
+    res.json(await createClone(ws(req), { audio: Buffer.from(b.audio, "base64"), mime: b.mime, consent: true, userId: req.auth?.user?.id, ip: req.ip }));
+  })
+);
+core.post(
+  "/voice-clone/preview",
+  requireAuth,
+  h(async (req, res) => {
+    if (!rateLimit(`clonepv:${ws(req)}`, 30, 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
+    const { speak } = await import("../modules/tts");
+    const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
+    res.type("audio/mpeg").send(await speak(wsText(ws(req), "voiceClone.sample", { business: w.name }), workspaceLocale(ws(req)), { workspaceId: ws(req), niqqud: false }));
+  })
+);
+core.delete(
+  "/voice-clone",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(await (await import("../modules/voiceClone")).deleteClone(ws(req)));
   })
 );

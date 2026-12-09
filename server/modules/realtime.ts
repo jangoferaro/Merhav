@@ -12,6 +12,7 @@
  * turn-by-turn phone flow.
  */
 import crypto from "node:crypto";
+import { ownVoice } from "./voiceClone";
 import { db, now } from "../db";
 import { ENV } from "../env";
 import { workspaceLocale, wsText } from "../locale";
@@ -88,7 +89,8 @@ function agentConfig(agent: Agent, business: string, secret: string, web = false
       },
       tts: {
         model_id: process.env.ELEVENLABS_AGENT_MODEL || "eleven_v3_conversational",
-        voice_id: process.env.ELEVENLABS_VOICE_ID,
+        // The owner's own voice when the business has one (the "voiceClone" add-on).
+        voice_id: ownVoice(ws) ?? process.env.ELEVENLABS_VOICE_ID,
         // Phone calls arrive as 8 kHz μ-law (Twilio); the browser preview gets full quality.
         agent_output_audio_format: web ? "pcm_16000" : "ulaw_8000",
         ...(Number.isNaN(stability) ? {} : { stability }),

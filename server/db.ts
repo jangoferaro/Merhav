@@ -324,6 +324,9 @@ function migrate(d: DB) {
   // The business's own WhatsApp number (the "ownNumber" add-on): the owner's request, until the platform sets it up.
   d.exec(`CREATE TABLE IF NOT EXISTS own_number_requests (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, display_name TEXT NOT NULL,
     source TEXT NOT NULL, number TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`);
+  // The owner's own voice (the "voiceClone" add-on), with the owner's consent to clone it.
+  d.exec(`CREATE TABLE IF NOT EXISTS voice_clones (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, voice_id TEXT NOT NULL,
+    consent_text TEXT NOT NULL, consent_at INTEGER NOT NULL, user_id TEXT NOT NULL DEFAULT '', ip_hash TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);

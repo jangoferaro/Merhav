@@ -72,6 +72,11 @@ const LANG: Record<string, string> = { he: "Hebrew (Israel)", it: "Italian (Ital
  * Defaults come from VOICE_ENGINE / OPENAI_TTS_VOICE / ELEVENLABS_VOICE_ID.
  */
 export async function speak(text: string, locale: Locale, choice: VoiceChoice = {}): Promise<Buffer> {
+  // The business's own voice (the "voiceClone" add-on), unless a voice was chosen explicitly.
+  if (choice.workspaceId && !choice.engine && !choice.voice) {
+    const own = (await import("./voiceClone")).ownVoice(choice.workspaceId);
+    if (own) choice = { ...choice, engine: "elevenlabs", voice: own };
+  }
   let input = speakable(text, locale);
   if (!input) throw new UserError("err.invalidInput");
   const engine = choice.engine ?? ((process.env.VOICE_ENGINE as VoiceEngine) || "openai-tts");
@@ -165,6 +170,11 @@ const dir = () => path.join(ENV.dataDir, "voice");
 
 /** Fixed phrases (greeting, "one moment", goodbye) are spoken once and reused for a day. */
 const phrases = new Map<string, { id: string; at: number }>();
+/** Drops the business's cached phrases (its voice changed). */
+export function forgetPhrases(workspaceId: string) {
+  for (const k of phrases.keys()) if (k.startsWith(`${workspaceId}|`)) phrases.delete(k);
+}
+
 export async function cachedClip(workspaceId: string, text: string, locale: Locale) {
   const key = `${workspaceId}|${locale}|${text}`;
   const hit = phrases.get(key);

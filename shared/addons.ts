@@ -60,7 +60,7 @@ export const ADDONS: Record<AddonKey, Addon> = {
   phone: a("phone", "minutes", { starter: 100, pro: 150, business: 0 }, 199, 45, true),
   videoAgent: a("videoAgent", "minutes", { starter: 60, pro: 60, business: 120 }, 249, 55, false),
   twin: a("twin", "videos", { starter: 8, pro: 8, business: 15 }, 229, 49, false, { consent: true }),
-  voiceClone: a("voiceClone", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, false, { consent: true }),
+  voiceClone: a("voiceClone", "none", { starter: 0, pro: 0, business: 0 }, 49, 11, true, { consent: true }),
   ads: a("ads", "none", { starter: 0, pro: 0, business: 0 }, 199, 45, false),
   reviews: a("reviews", "none", { starter: 0, pro: 0, business: 0 }, 69, 15, true),
   broadcast: a("broadcast", "messages", { starter: 200, pro: 200, business: 500 }, 79, 17, true),
