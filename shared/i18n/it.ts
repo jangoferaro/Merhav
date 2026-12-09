@@ -1502,7 +1502,7 @@ export const it: Record<MessageKey, string> = {
   "plan.payer.name": "Nome e cognome",
   "plan.payer.phone": "Cellulare",
   "plan.payer.go": "Vai al pagamento",
-  "phone.opener": "Buongiorno, {business}. Sono l'assistente virtuale, un'intelligenza artificiale. Come posso aiutarla?",
+  "phone.opener": "Buongiorno! Qui {business}, sono l'assistente virtuale, un'intelligenza artificiale. Come posso aiutarla?",
   // Content studio
   "account.sessionsTitle": "Accesso",
   "account.sessionsText": "Finché usi AIGENTI resti connesso. Dopo 30 giorni senza accessi la sessione si chiude da sola. Hai perso il telefono? Da qui puoi disconnettere tutti i dispositivi insieme.",
