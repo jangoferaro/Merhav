@@ -123,3 +123,80 @@ shareRoute.get("/api/public/share/:token.:ext", (req, res) => {
   if (!f) return res.status(404).end();
   res.type(f.mime).sendFile(f.file);
 });
+
+// ---- WhatsApp broadcasts (the "broadcast" add-on) ------------------------------------------------
+
+growth.get(
+  "/broadcasts",
+  requireAuth,
+  h(async (req, res) => {
+    const { audience, allowanceLeft, broadcastReady, listBroadcasts } = await import("../modules/broadcast");
+    const { hasAddon } = await import("../modules/addons");
+    const w = ws(req);
+    if (!hasAddon(w, "broadcast")) return res.json({ active: false });
+    const people = audience(w);
+    res.json({
+      active: true,
+      ready: broadcastReady(),
+      left: allowanceLeft(w),
+      contacts: people.filter((c) => !c.opted_out_at),
+      optedOut: people.filter((c) => c.opted_out_at).length,
+      broadcasts: listBroadcasts(w),
+    });
+  })
+);
+growth.post(
+  "/broadcasts/contacts",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: "owner only" });
+    const { AddContacts, addContacts } = await import("../modules/broadcast");
+    res.json(addContacts(ws(req), AddContacts.parse(req.body)));
+  })
+);
+growth.delete(
+  "/broadcasts/contacts/:phone",
+  requireAuth,
+  h(async (req, res) => {
+    const { removeContact } = await import("../modules/broadcast");
+    removeContact(ws(req), req.params.phone);
+    res.json({ ok: true });
+  })
+);
+growth.post(
+  "/broadcasts/suggest",
+  requireAuth,
+  h(async (req, res) => {
+    const { occasion } = z.object({ occasion: z.string().max(500).default("") }).parse(req.body ?? {});
+    const { suggestBroadcast } = await import("../modules/broadcast");
+    res.json({ text: await suggestBroadcast(ws(req), occasion) });
+  })
+);
+growth.post(
+  "/broadcasts/preview",
+  requireAuth,
+  h(async (req, res) => {
+    const { text } = z.object({ text: z.string().max(900) }).parse(req.body);
+    const { composeBody } = await import("../modules/broadcast");
+    res.json({ body: composeBody(ws(req), text) });
+  })
+);
+growth.post(
+  "/broadcasts",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: "owner only" });
+    const { text } = z.object({ text: z.string().max(900) }).parse(req.body);
+    const { submitBroadcast } = await import("../modules/broadcast");
+    res.json(await submitBroadcast(ws(req), text));
+  })
+);
+growth.delete(
+  "/broadcasts/:id",
+  requireAuth,
+  h(async (req, res) => {
+    const { cancelBroadcast } = await import("../modules/broadcast");
+    cancelBroadcast(ws(req), req.params.id);
+    res.json({ ok: true });
+  })
+);

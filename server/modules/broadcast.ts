@@ -1,0 +1,264 @@
+import { z } from "zod";
+import { db, now, newId, logActivity } from "../db";
+import { ENV } from "../env";
+import { UserError } from "../errors";
+import { workspaceLocale, wsText } from "../locale";
+import { normalizePhone } from "../../shared/phone";
+import { assertAddon, hasAddon } from "./addons";
+import { notifyOwner } from "./ownerline";
+import { workspacePlan } from "../plans";
+import { generateStructured } from "../llm";
+import { whatsappSender } from "../channels";
+
+/**
+ * WhatsApp broadcasts (the "broadcast" add-on): a promotion, a holiday greeting or a reminder to the
+ * customers who agreed to receive them, and to no one else.
+ *
+ * Who is on the list: people who ticked the marketing box on one of the business's forms, and people
+ * the owner adds after confirming each gave explicit consent. Anyone who answers "הסרה" / "STOP" is
+ * taken off at once and never written to again.
+ *
+ * WhatsApp lets a business start a conversation only with a template Meta approved, so each broadcast
+ * becomes its own marketing template (Twilio Content API): the owner approves the text, Meta approves
+ * the template (usually minutes), then it goes out in batches within the month's allowance. In Israel
+ * an advertisement must say so up front ("פרסומת") and say how to opt out; the text always does.
+ */
+
+let fetchImpl: typeof fetch = (...args) => fetch(...args);
+export function setBroadcastFetch(f: typeof fetch) {
+  fetchImpl = f;
+}
+
+const BATCH = 40;
+const POLL_EVERY = 2 * 60e3;
+
+export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|stop|unsubscribe|cancella|cancellami|rimuovi)\s*[.!]?\s*$/i;
+
+async function content<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetchImpl(`https://content.twilio.com/v1${path}`, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = (await res.json().catch(() => ({}))) as T & { message?: string };
+  if (!res.ok) throw new Error(`Twilio Content ${res.status}: ${data.message ?? ""}`.trim());
+  return data;
+}
+
+async function sendTemplate(to: string, from: string, contentSid: string) {
+  const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Messages.json`, {
+    method: "POST",
+    headers: { Authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ From: `whatsapp:${from.replace(/^whatsapp:/, "")}`, To: `whatsapp:${to}`, ContentSid: contentSid }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { sid?: string; message?: string };
+  if (!res.ok || !data.sid) throw new Error(data.message || `Twilio ${res.status}`);
+  return data.sid;
+}
+
+export const broadcastReady = () => Boolean(ENV.twilioSid && ENV.twilioToken);
+
+// ---- The list ---------------------------------------------------------------------------------
+
+type Contact = { phone: string; name: string; source: string; consent_at: number; opted_out_at: number | null };
+
+/** People who ticked the marketing box on a form, and left a phone number there. */
+function syncFromForms(ws: string) {
+  const rows = db()
+    .prepare(
+      `SELECT c.created_at, c.text, r.data FROM consents c JOIN records r ON r.id = c.record_id
+       WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.granted = 1 AND c.withdrawn_at IS NULL`
+    )
+    .all(ws) as { created_at: number; text: string; data: string }[];
+  const loc = workspaceLocale(ws);
+  for (const r of rows) {
+    let data: Record<string, unknown> = {};
+    try {
+      data = JSON.parse(r.data);
+    } catch {
+      continue;
+    }
+    const values = Object.entries(data).filter(([, v]) => typeof v === "string") as [string, string][];
+    const phone = values.map(([, v]) => normalizePhone(v, loc)).find((p) => /^\+\d{8,15}$/.test(p));
+    if (!phone) continue;
+    const name = values.find(([k]) => /name|שם|nome/i.test(k))?.[1] ?? "";
+    db()
+      .prepare("INSERT INTO broadcast_contacts (workspace_id, phone, name, source, consent_at, consent_text) VALUES (?,?,?, 'form', ?, ?) ON CONFLICT DO NOTHING")
+      .run(ws, phone, name.slice(0, 80), r.created_at, r.text.slice(0, 500));
+  }
+}
+
+export function audience(ws: string) {
+  syncFromForms(ws);
+  return db().prepare("SELECT phone, name, source, consent_at, opted_out_at FROM broadcast_contacts WHERE workspace_id = ? ORDER BY consent_at DESC").all(ws) as Contact[];
+}
+
+export const AddContacts = z.object({
+  contacts: z.array(z.object({ name: z.string().max(80).default(""), phone: z.string().max(30) })).min(1).max(2000),
+  /** The owner confirms each of these people agreed to receive marketing messages. */
+  consent: z.literal(true),
+});
+
+export function addContacts(ws: string, input: z.infer<typeof AddContacts>) {
+  assertAddon(ws, "broadcast");
+  const loc = workspaceLocale(ws);
+  let added = 0;
+  const bad: string[] = [];
+  for (const c of input.contacts) {
+    const phone = normalizePhone(c.phone, loc);
+    if (!/^\+\d{8,15}$/.test(phone)) {
+      bad.push(c.phone);
+      continue;
+    }
+    // Someone who opted out stays out: the owner can't add them back.
+    const r = db()
+      .prepare("INSERT INTO broadcast_contacts (workspace_id, phone, name, source, consent_at, consent_text) VALUES (?,?,?, 'owner', ?, ?) ON CONFLICT DO NOTHING")
+      .run(ws, phone, c.name.trim(), now(), wsText(ws, "broadcast.ownerConsent"));
+    added += Number(r.changes);
+  }
+  return { added, bad };
+}
+
+export function removeContact(ws: string, phone: string) {
+  db().prepare("UPDATE broadcast_contacts SET opted_out_at = ? WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NULL").run(now(), ws, phone);
+}
+
+/** A reply asking to stop: off the list at once. Returns true when it was such a reply. */
+export function handleOptOut(ws: string, contact: string, text: string) {
+  if (!OPT_OUT.test(text)) return false;
+  const phone = contact.replace(/^whatsapp:/, "").trim();
+  const r = db().prepare("UPDATE broadcast_contacts SET opted_out_at = ? WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NULL").run(now(), ws, phone);
+  if (Number(r.changes)) logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.optOut"), {});
+  return Number(r.changes) > 0;
+}
+
+// ---- Broadcasts -------------------------------------------------------------------------------
+
+type Broadcast = { id: string; workspace_id: string; body: string; status: string; content_sid: string; reason: string; total: number; sent: number; checked_at: number; created_at: number };
+
+/** What goes out: the advertisement label, the business, the owner's text, how to opt out. */
+export function composeBody(ws: string, text: string) {
+  const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string };
+  return wsText(ws, "broadcast.frame", { business: w.name, text: text.trim() });
+}
+
+export function sentThisMonth(ws: string, at = now()) {
+  const d = new Date(at);
+  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  return (db().prepare("SELECT COUNT(*) AS n FROM broadcast_sends s JOIN broadcasts b ON b.id = s.broadcast_id WHERE b.workspace_id = ? AND s.sent_at >= ?").get(ws, start) as { n: number }).n;
+}
+
+export function allowanceLeft(ws: string) {
+  const a = workspacePlan(ws).addons.broadcast;
+  return a.active ? Math.max(0, a.quota - sentThisMonth(ws)) : 0;
+}
+
+/** The system suggests a short text for the occasion; the owner edits and approves it. */
+export async function suggestBroadcast(ws: string, occasion: string) {
+  assertAddon(ws, "broadcast");
+  const w = db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string };
+  const out = await generateStructured({
+    workspaceId: ws,
+    feature: "broadcast-draft",
+    schema: z.object({ text: z.string() }),
+    system:
+      "You write one short WhatsApp message a small business sends to customers who asked to hear from it. Write like the owner would, warm and plain, " +
+      "2 to 4 short lines, one concrete reason to reply or come in, no hashtags, no ALL CAPS, at most one emoji, no invented discounts, prices or dates: only what the owner said. " +
+      "Don't add the business name, an advertisement label or opt-out words: they are added automatically. Language: " +
+      (workspaceLocale(ws) === "it" ? "Italian." : "Hebrew."),
+    prompt: `Business: ${w.name}\nAbout: ${w.business_description.slice(0, 1500)}\n\nWhat the owner wants to send: ${occasion || "(no details: a short friendly hello with something useful from the business)"}`,
+  });
+  return out.text.trim();
+}
+
+/** The owner approved the text: it becomes a WhatsApp template and goes to Meta for approval. */
+export async function submitBroadcast(ws: string, text: string) {
+  assertAddon(ws, "broadcast");
+  if (!broadcastReady()) throw new UserError("broadcast.err.notReady", undefined, 503);
+  const clean = text.trim();
+  if (clean.length < 5 || clean.length > 900) throw new UserError("err.invalidInput");
+  const total = audience(ws).filter((c) => !c.opted_out_at).length;
+  if (!total) throw new UserError("broadcast.err.noAudience");
+  if (!allowanceLeft(ws)) throw new UserError("broadcast.err.noAllowance");
+  const open = db().prepare("SELECT COUNT(*) AS n FROM broadcasts WHERE workspace_id = ? AND status IN ('pending','sending')").get(ws) as { n: number };
+  if (open.n) throw new UserError("broadcast.err.busy", undefined, 409);
+  const body = composeBody(ws, clean);
+  const id = newId();
+  const name = `b_${id.replace(/-/g, "").slice(0, 20)}`;
+  const created = await content<{ sid: string }>("/Content", { friendly_name: name, language: workspaceLocale(ws), types: { "twilio/text": { body } } });
+  await content(`/Content/${created.sid}/ApprovalRequests/whatsapp`, { name, category: "MARKETING" });
+  db()
+    .prepare("INSERT INTO broadcasts (id, workspace_id, body, status, content_sid, reason, total, sent, checked_at, created_at) VALUES (?,?,?, 'pending', ?, '', ?, 0, ?, ?)")
+    .run(id, ws, body, created.sid, total, now(), now());
+  logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.submitted", { n: total }), { id });
+  return broadcastRow(id)!;
+}
+
+function broadcastRow(id: string) {
+  return (db().prepare("SELECT * FROM broadcasts WHERE id = ?").get(id) as Broadcast | undefined) ?? null;
+}
+
+export function listBroadcasts(ws: string) {
+  return db().prepare("SELECT id, body, status, reason, total, sent, created_at FROM broadcasts WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws);
+}
+
+export function cancelBroadcast(ws: string, id: string) {
+  db().prepare("UPDATE broadcasts SET status = 'cancelled' WHERE id = ? AND workspace_id = ? AND status IN ('pending','sending')").run(id, ws);
+}
+
+/** Waits for Meta's answer, then sends in batches within the allowance. Runs from the scheduler. */
+export async function dueBroadcasts(at = now()) {
+  let sent = 0;
+  const rows = db().prepare("SELECT * FROM broadcasts WHERE status IN ('pending','sending') ORDER BY created_at").all() as Broadcast[];
+  for (const b of rows) {
+    const ws = b.workspace_id;
+    if (!hasAddon(ws, "broadcast")) continue;
+    if (b.status === "pending") {
+      if (at - b.checked_at < POLL_EVERY) continue;
+      db().prepare("UPDATE broadcasts SET checked_at = ? WHERE id = ?").run(at, b.id);
+      const r = await content<{ whatsapp?: { status?: string; rejection_reason?: string } }>(`/Content/${b.content_sid}/ApprovalRequests`).catch(() => null);
+      const status = r?.whatsapp?.status ?? "";
+      if (status === "rejected") {
+        db().prepare("UPDATE broadcasts SET status = 'rejected', reason = ? WHERE id = ?").run(r?.whatsapp?.rejection_reason ?? "", b.id);
+        void notifyOwner(ws, wsText(ws, "broadcast.owner.rejected", { reason: r?.whatsapp?.rejection_reason || "—" }));
+        continue;
+      }
+      if (status !== "approved") continue;
+      db().prepare("UPDATE broadcasts SET status = 'sending' WHERE id = ?").run(b.id);
+    }
+    const from = whatsappSender(ws);
+    const left = allowanceLeft(ws);
+    const to = db()
+      .prepare(
+        `SELECT phone FROM broadcast_contacts c WHERE workspace_id = ? AND opted_out_at IS NULL
+         AND NOT EXISTS (SELECT 1 FROM broadcast_sends s WHERE s.broadcast_id = ? AND s.phone = c.phone) ORDER BY consent_at LIMIT ?`
+      )
+      .all(ws, b.id, Math.min(BATCH, left)) as { phone: string }[];
+    for (const { phone } of to) {
+      let sid = "";
+      try {
+        sid = await sendTemplate(phone, from, b.content_sid);
+      } catch (e) {
+        console.error("broadcast send:", (e as Error).message);
+      }
+      db().prepare("INSERT INTO broadcast_sends (broadcast_id, phone, sid, sent_at) VALUES (?,?,?,?)").run(b.id, phone, sid, at);
+      if (sid) sent++;
+    }
+    const done = (db().prepare("SELECT COUNT(*) AS n FROM broadcast_sends WHERE broadcast_id = ? AND sid != ''").get(b.id) as { n: number }).n;
+    db().prepare("UPDATE broadcasts SET sent = ? WHERE id = ?").run(done, b.id);
+    const remaining = (
+      db()
+        .prepare("SELECT COUNT(*) AS n FROM broadcast_contacts c WHERE workspace_id = ? AND opted_out_at IS NULL AND NOT EXISTS (SELECT 1 FROM broadcast_sends s WHERE s.broadcast_id = ? AND s.phone = c.phone)")
+        .get(ws, b.id) as { n: number }
+    ).n;
+    if (!remaining || !allowanceLeft(ws)) {
+      db().prepare("UPDATE broadcasts SET status = 'sent' WHERE id = ?").run(b.id);
+      logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.sent", { n: done }), { id: b.id });
+      void notifyOwner(ws, wsText(ws, remaining ? "broadcast.owner.partial" : "broadcast.owner.sent", { n: done, left: remaining }));
+    }
+  }
+  return sent;
+}
