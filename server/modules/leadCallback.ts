@@ -27,14 +27,27 @@ type Row = { id: string; workspace_id: string; name: string; phone: string; note
 
 const zone = (ws: string) => localeInfo(workspaceLocale(ws)).timeZone;
 
-/** Hours a business may call back: weekdays 9–20; in Israel Friday until 13 and never on Saturday, in Italy never on Sunday. */
+/** Italy's national holidays (feste nazionali), plus Easter Monday: no callbacks on those days. */
+const IT_HOLIDAYS = ["01-01", "01-06", "04-25", "05-01", "06-02", "08-15", "11-01", "12-08", "12-25", "12-26"];
+function easterMonday(y: number) {
+  // Anonymous Gregorian algorithm (Meeus/Jones/Butcher): Easter Sunday, then the day after.
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  const t = new Date(Date.UTC(y, month - 1, day + 1));
+  return `${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+}
+export const italianHoliday = (date: string) => IT_HOLIDAYS.includes(date.slice(5)) || date.slice(5) === easterMonday(Number(date.slice(0, 4)));
+
+/** Hours a business may call back: weekdays 9–20; in Israel Friday until 13 and never on Saturday, in Italy never on Sunday or a national holiday. */
 export function inCallingHours(ws: string, at: number) {
-  const { time, weekday } = utcToZoned(at, zone(ws));
+  const { date, time, weekday } = utcToZoned(at, zone(ws));
   const h = Number(time.slice(0, 2)) + Number(time.slice(3)) / 60;
   if (workspaceLocale(ws) === "he") {
     if (weekday === 6) return false;
     if (weekday === 5) return h >= 9 && h < 13;
-  } else if (weekday === 0) return false;
+  } else if (weekday === 0 || italianHoliday(date)) return false;
   return h >= 9 && h < 20;
 }
 
