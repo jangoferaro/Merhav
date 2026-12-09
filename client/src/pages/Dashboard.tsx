@@ -6,6 +6,7 @@ import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { Card, PageHeader, Spinner } from "../components/ui";
+import { Meters } from "../components/MetersCard";
 import { FirstSteps, type Onboarding } from "../components/FirstSteps";
 
 type Overview = {
@@ -20,11 +21,6 @@ export default function Dashboard() {
   const { t, num } = useI18n();
   const [data, setData] = useState<Overview | null>(null);
   const load = () => api<Overview>("/api/overview").then(setData);
-  // The month's allowances in plain words (replies, requests to the team, images), not tokens.
-  const [plan, setPlan] = useState<{ usage: Record<string, number>; limits: Record<string, number> } | null>(null);
-  useEffect(() => {
-    api<{ usage: Record<string, number>; limits: Record<string, number> }>("/api/plan").then(setPlan).catch(() => {});
-  }, []);
   useEffect(() => {
     load();
   }, []);
@@ -74,16 +70,8 @@ export default function Dashboard() {
           )}
         </Card>
         <Card className="p-5">
-          <h2 className="mb-3 font-semibold">{t("dashboard.usage")}</h2>
-          <dl className="space-y-2 text-sm">
-            {plan && (
-              <>
-                <div className="flex justify-between"><dt className="text-slate-500">{t("plan.aiReplies")}</dt><dd className="font-semibold tabular-nums">{num(plan.usage.aiReplies)} / {num(plan.limits.aiReplies)}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">{t("plan.teamTasks")}</dt><dd className="font-semibold tabular-nums">{num(plan.usage.teamTasks)} / {num(plan.limits.teamTasks)}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">{t("plan.media")}</dt><dd className="font-semibold tabular-nums">{num(plan.usage.media)} / {num(plan.limits.media)}</dd></div>
-              </>
-            )}
-          </dl>
+          <h2 className="mb-3 font-semibold">{t("meters.title")}</h2>
+          <Meters />
           <Link href="/plan" className="mt-3 inline-block text-sm text-brand-600 underline">{t("dashboard.usage.more")}</Link>
         </Card>
       </div>

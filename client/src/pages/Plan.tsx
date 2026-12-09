@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
 import { AddonsSection } from "../components/AddonsSection";
+import { Meters } from "../components/MetersCard";
 
 type Data = {
   plan: PlanKey;
@@ -103,15 +104,12 @@ export default function Plan() {
             )}
           </div>
         )}
-        <h3 className="text-sm font-medium text-slate-500">{t("plan.usage")}</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          {bar("plan.aiReplies", d.usage.aiReplies, d.limits.aiReplies)}
-          {bar("plan.teamTasks", d.usage.teamTasks, d.limits.teamTasks)}
-          {d.limits.phoneMinutes > 0 && bar("plan.phoneMinutes", d.usage.phoneMinutes, d.limits.phoneMinutes)}
+        <h3 className="text-sm font-medium text-slate-500">{t("meters.title")}</h3>
+        <Meters showMore={false} />
+        <div className="grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
           {bar("plan.agents", d.usage.agents, d.limits.agents)}
           {bar("plan.apps", d.usage.apps, d.limits.apps)}
           {bar("plan.docs", d.usage.docs, d.limits.docs)}
-          {bar("plan.media", d.usage.media, d.limits.media)}
         </div>
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
       </Card>

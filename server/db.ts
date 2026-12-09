@@ -336,6 +336,8 @@ function migrate(d: DB) {
     error TEXT NOT NULL DEFAULT '', file_token TEXT NOT NULL DEFAULT '', checked_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS twin_videos (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, video_id TEXT NOT NULL, script TEXT NOT NULL,
     status TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);`);
+  // Usage notes already sent to the owner this month (80% and 100%), one each.
+  d.exec(`CREATE TABLE IF NOT EXISTS meter_alerts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, meter TEXT NOT NULL, month TEXT NOT NULL, level INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, meter, month, level));`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
   d.exec(`CREATE TABLE IF NOT EXISTS wa_inbound (contact TEXT NOT NULL, line TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (contact, line));
   CREATE TABLE IF NOT EXISTS wa_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, contact TEXT NOT NULL, line TEXT NOT NULL, body TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
