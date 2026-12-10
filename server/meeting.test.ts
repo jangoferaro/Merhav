@@ -12,6 +12,8 @@ const { createApp } = await import("./index");
 Object.assign(ENV, { publicUrl: "https://app.example" });
 process.env.TAVUS_API_KEY = "k";
 process.env.TAVUS_REPLICA_ID = "r-maya";
+process.env.ELEVENLABS_API_KEY = "el-key";
+process.env.ELEVENLABS_VOICE_ID = "v-maya";
 delete process.env.SITE_VIDEO;
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו','he','business',0), ('f','חינם','he','free',0)").run();
@@ -41,6 +43,8 @@ describe("meeting with the CEO", () => {
     expect(call.url).toBe("https://tavus.daily.co/c1");
     const persona = sent.find((s) => s.url.endsWith("/personas"))!.body as { default_replica_id: string; layers: { llm: { base_url: string } } };
     expect(persona.default_replica_id).toBe("r-maya"); // one face for everyone
+    // Our ElevenLabs voice, not Tavus' own.
+    expect((persona as unknown as { layers: { tts: Record<string, string> } }).layers.tts).toMatchObject({ tts_engine: "elevenlabs", external_voice_id: "v-maya", api_key: "el-key" });
     expect(persona.layers.llm.base_url).toBe("https://app.example/api/meeting-llm/tok-ceo");
     const conv = sent.find((s) => s.url.endsWith("/conversations"))!.body as { custom_greeting: string; conversational_context: string };
     expect(conv.custom_greeting).toContain("היי טל");

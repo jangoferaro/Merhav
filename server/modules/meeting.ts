@@ -33,6 +33,14 @@ export function meetingStatus(ws: string) {
   return { active: hasAddon(ws, "videoAgent"), connected: tavusKeyReady() && !!meetingReplica(), ready: meetingReady(ws), left: videoMinutesLeft(ws), ceo: teamLead(ws)?.name ?? "" };
 }
 
+/** Our ElevenLabs voice for the meeting, when set up; the model can be changed with MEETING_TTS_MODEL. */
+function meetingVoice() {
+  const key = process.env.ELEVENLABS_API_KEY;
+  const voice = process.env.MEETING_VOICE_ID || process.env.ELEVENLABS_VOICE_ID;
+  if (!key || !voice || process.env.MEETING_TTS === "tavus") return {};
+  return { tts: { tts_engine: "elevenlabs", api_key: key, external_voice_id: voice, tts_model_name: process.env.MEETING_TTS_MODEL || "eleven_v3" } };
+}
+
 /** One Tavus persona per business for the CEO, updated when its face or address changes. */
 async function ensurePersona(ws: string) {
   const ceo = teamLead(ws)!;
@@ -42,7 +50,11 @@ async function ensurePersona(ws: string) {
     pipeline_mode: "full",
     system_prompt: `The CEO of ${w.name}, in a meeting with the owner. Replies come from the custom LLM.`,
     default_replica_id: meetingReplica(),
-    layers: { llm: { model: "beesness", base_url: `${ENV.publicUrl}/api/meeting-llm/${ceo.public_token}`, api_key: llmSecret(), speculative_inference: true } },
+    layers: {
+      llm: { model: "beesness", base_url: `${ENV.publicUrl}/api/meeting-llm/${ceo.public_token}`, api_key: llmSecret(), speculative_inference: true },
+      // The same natural voice as the phone (ElevenLabs), instead of Tavus' own, whose Hebrew is weak.
+      ...meetingVoice(),
+    },
   };
   const hash = crypto.createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
   const row = db().prepare("SELECT persona_id, config_hash FROM meeting_personas WHERE workspace_id = ?").get(ws) as { persona_id: string; config_hash: string } | undefined;
