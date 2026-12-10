@@ -357,6 +357,14 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "agents", "department", "TEXT NOT NULL DEFAULT ''");
   // The CEO in Hebrew is Noa (the name owners meet on WhatsApp); teams made before keep their CEO, renamed.
   d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('נועה · מנכ"לית', 'רונה · מנכ"לית');
+  // The Italian director is Chiara (the owner's choice); the copywriter who was Chiara is now Noemi, Giorgia is Ilaria.
+  d.exec(`UPDATE agents SET name = 'Noemi · Copywriter' WHERE name = 'Chiara · Copywriter';
+    UPDATE agents SET name = 'Ilaria · Promemoria e conferme' WHERE name = 'Giorgia · Promemoria e conferme';
+    UPDATE agents SET name = 'Chiara · Direttrice', instructions = replace(replace(instructions, 'Sei il direttore del team', 'Sei Chiara, la direttrice del team'), 'sai rispondere da solo', 'sai rispondere da sola')
+      WHERE department = 'ceo' AND name = 'Marco · Direttore';
+    UPDATE agents SET instructions = replace(replace(instructions, 'Ricevi dal direttore', 'Ricevi dalla direttrice'), 'al direttore un riepilogo', 'alla direttrice un riepilogo')
+      WHERE instructions LIKE '%Ricevi dal direttore%' OR instructions LIKE '%al direttore un riepilogo%';
+    UPDATE routines SET name = 'Il punto settimanale della direttrice' WHERE name = 'Il punto settimanale del direttore';`);
   // The agent's picture in the brand's set (e.g. "07" for the BEESNESS bee poses), '' for none.
   addColumnIfMissing(d, "agents", "avatar", "TEXT NOT NULL DEFAULT ''");
   // Full token accounting for cost: prompt-cache reads and writes, and web searches.
