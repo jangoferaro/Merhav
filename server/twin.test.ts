@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+process.env.ADDONS_ON = "videoAgent,twin"; // "coming soon" in the catalog; switched on here to test them
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

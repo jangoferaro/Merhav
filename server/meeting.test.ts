@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+process.env.ADDONS_ON = "videoAgent,twin"; // "coming soon" in the catalog; switched on here to test them
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 

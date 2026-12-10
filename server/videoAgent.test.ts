@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+process.env.ADDONS_ON = "videoAgent,twin"; // "coming soon" in the catalog; switched on here to test them
 
 const { openDb, setDb, db } = await import("./db");
 const { ENV } = await import("./env");

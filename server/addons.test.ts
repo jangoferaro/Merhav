@@ -38,10 +38,11 @@ describe("add-ons", () => {
     }
   });
 
-  it("Business has every add-on included, with its quota; Starter has none until it buys", () => {
+  it("Business has every add-on included, with its quota; Starter has none until it buys; \"coming soon\" is on for no one", () => {
     const b = workspacePlan("b");
-    expect(ADDON_KEYS.every((k) => b.addons[k].active && b.addons[k].included)).toBe(true);
-    expect(b.addons.videoAgent.quota).toBe(ADDONS.videoAgent.quota.business);
+    expect(ADDON_KEYS.filter((k) => ADDONS[k].ready).every((k) => b.addons[k].active && b.addons[k].included)).toBe(true);
+    expect(ADDON_KEYS.filter((k) => !ADDONS[k].ready).some((k) => b.addons[k].active)).toBe(false);
+    expect(b.addons.phone.quota).toBe(ADDONS.phone.quota.business);
     expect(b.limits.media).toBe(400 + 100);
     expect(hasAddon("s", "studioPlus")).toBe(false);
     expect(() => assertAddon("s", "studioPlus")).toThrow();

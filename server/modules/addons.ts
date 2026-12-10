@@ -19,6 +19,9 @@ export function boughtProducts(ws: string, at = now()): AddonRow[] {
   return (db().prepare("SELECT * FROM addon_subscriptions WHERE workspace_id = ?").all(ws) as AddonRow[]).filter((r) => r.period_end > at && r.status !== "ended");
 }
 
+/** Ready in the catalog, or switched on early on this server (ADDONS_ON=videoAgent,twin) to try it before it is sold. */
+export const addonLive = (k: AddonKey) => ADDONS[k].ready || (process.env.ADDONS_ON ?? "").split(",").map((x) => x.trim()).includes(k);
+
 /** Each add-on this business has, and how it came (included in Business, or bought). */
 export function addonState(ws: string, plan: PlanKey, trial: boolean, at = now()) {
   const bought = boughtProducts(ws, at);
@@ -27,7 +30,9 @@ export function addonState(ws: string, plan: PlanKey, trial: boolean, at = now()
     const via = bought.find((r) => isProductKey(r.product) && productItems(r.product).includes(k))?.product as ProductKey | undefined;
     const included = plan === "business" && !trial;
     const tier = plan === "business" ? "business" : plan === "pro" ? "pro" : "starter";
-    out[k] = { active: included || !!via, included, quota: included || via ? ADDONS[k].quota[tier] : 0, via: via ?? null };
+    // An add-on marked "coming soon" isn't on for anyone, even in Business, until it works end to end.
+    const on = addonLive(k) && (included || !!via);
+    out[k] = { active: on, included, quota: on ? ADDONS[k].quota[tier] : 0, via: via ?? null };
   }
   return out;
 }
