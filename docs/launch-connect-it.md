@@ -63,22 +63,6 @@
      אחרי האישור: `TWILIO_OWNER_TEMPLATE_SID` ב-Railway.
    - רק הודעות שירות (תזכורות, אישורים, תשובות). פרסום יוצא בהודעות תפוצה, בתבנית שיווקית נפרדת שבעל העסק מאשר.
    - בלי התבניות, הודעות מחוץ לחלון לא יגיעו.
-5. **בדיקה:** "Password dimenticata?" במסך הכניסה, ולוודא שהמייל הגיע באיטלקית.
-
-## 3. WhatsApp: Twilio
-
-1. ב-twilio.com ← Messaging ← WhatsApp senders.
-   - לבדיקה: Sandbox.
-   - להפעלה אמיתית: מספר עסקי, ואימות עסק ב-Meta Business Manager (ימים עד שבועות).
-2. ב-Variables:
-   - `TWILIO_ACCOUNT_SID`
-   - `TWILIO_AUTH_TOKEN`: חובה. בלעדיו השרת דוחה כל הודעה שמגיעה מ-WhatsApp ומהטלפון, כי הוא לא יכול לוודא שהיא באמת מ-Twilio.
-   - `TWILIO_WHATSAPP_FROM`: מספר בפורמט `+39...`, או המספר שאושר.
-3. בהגדרות המספר, תחת "When a message comes in": `https://www.aigenti.it/hooks/whatsapp/<הטוקן הציבורי של הסוכן>`.
-4. **תבנית להודעות מחוץ ל-24 השעות:** WhatsApp מרשה לשלוח טקסט חופשי רק עד 24 שעות מההודעה האחרונה של הלקוח. אחרי זה אפשר לשלוח רק תבנית מאושרת. מגישים ב-Twilio ← Content Template Builder תבנית בקטגוריה Utility, בשפה איטלקית:
-   - "Ciao, hai un nuovo messaggio da {{1}}. Rispondi qui per riceverlo."
-   - אחרי שהיא מאושרת, ב-Variables: `TWILIO_TEMPLATE_SID` (מתחיל ב-HX).
-   - בלי התבנית, הודעות מחוץ לחלון לא יגיעו.
 5. **בדיקה:** שולחים הודעה באיטלקית, ומקבלים תשובה באיטלקית. כששולחים הודעה קולית, חוזרות תשובה כתובה וגם הודעה קולית.
 
 ## 3א. מענה טלפוני: Twilio Voice
