@@ -56,29 +56,36 @@ export async function deliverPending(contact: string, line: string) {
 }
 
 /**
+ * WhatsApp allows no line breaks inside a template variable and about 1,000 characters: the message
+ * goes in flat, and what does not fit (or a picture) waits until the person replies.
+ */
+function templateText(to: string, from: string, body: string, mediaUrl?: string) {
+  const flat = body.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
+  let head = flat;
+  if (flat.length > 900) {
+    const space = flat.lastIndexOf(" ", 880);
+    const cut = space > 600 ? space : 880;
+    head = flat.slice(0, cut) + "…";
+    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "…" + flat.slice(cut).trim(), mediaUrl ?? "", now());
+  } else if (mediaUrl) {
+    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "", mediaUrl, now());
+  }
+  return head;
+}
+
+/**
  * Sends a WhatsApp message through Twilio and returns the Twilio message id. Outside the 24-hour
- * window (with a template configured and `who` given), sends the template naming who the message is
- * from, and keeps the message until the person replies.
+ * window an approved template carries the message itself, so the person reads it at once, not a
+ * notice that a message is waiting: to the owner from the CEO, to a customer from the business (`who`).
  */
 export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false): Promise<string> {
-  // To the owner, outside the window: the CEO's template carries her message itself, not "you have a message".
-  // WhatsApp allows no line breaks inside a variable and about 1,000 characters; what does not fit waits.
   if (toOwner && ENV.twilioOwnerTemplateSid && !windowOpen(to, from)) {
-    const flat = body.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
-    let head = flat;
-    if (flat.length > 900) {
-      const space = flat.lastIndexOf(" ", 880);
-      const cut = space > 600 ? space : 880;
-      head = flat.slice(0, cut) + "…";
-      db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "…" + flat.slice(cut).trim(), mediaUrl ?? "", now());
-    } else if (mediaUrl) {
-      db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "", mediaUrl, now());
-    }
+    const head = templateText(to, from, body, mediaUrl);
     return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioOwnerTemplateSid, ContentVariables: JSON.stringify({ 1: head }) }));
   }
   if (ENV.twilioTemplateSid && who && !windowOpen(to, from)) {
-    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), body, mediaUrl ?? "", now());
-    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioTemplateSid, ContentVariables: JSON.stringify({ 1: who.slice(0, 60) }) }));
+    const head = templateText(to, from, body, mediaUrl);
+    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioTemplateSid, ContentVariables: JSON.stringify({ 1: who.replace(/\s+/g, " ").slice(0, 60), 2: head }) }));
   }
   return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body }), mediaUrl);
 }

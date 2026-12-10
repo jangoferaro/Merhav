@@ -7,7 +7,7 @@ setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו רון','he','pro',0)").run();
 
 describe("WhatsApp 24-hour window", () => {
-  it("outside the window sends the approved template naming the business, and delivers the message after the reply", async () => {
+  it("outside the window, the approved template carries the business's own message, so the customer reads it at once", async () => {
     Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+97233333333", twilioTemplateSid: "HX123" });
     const forms: URLSearchParams[] = [];
     setFetch((async (_url: string, init: RequestInit) => {
@@ -18,18 +18,16 @@ describe("WhatsApp 24-hour window", () => {
     expect(windowOpen("+972501234567", "+97233333333")).toBe(false);
     await sendOutboxItem("w", id);
     expect(forms[0].get("ContentSid")).toBe("HX123");
-    expect(JSON.parse(forms[0].get("ContentVariables")!)).toEqual({ 1: "סטודיו רון" });
+    expect(JSON.parse(forms[0].get("ContentVariables")!)).toEqual({ 1: "סטודיו רון", 2: "תזכורת לאימון מחר ב-19:00" });
     expect(forms[0].get("Body")).toBeNull();
-    // The customer answers: the window opens and the waiting message goes out as written.
+    // Nothing waits: the whole message was in the template.
     noteInbound("whatsapp:+972501234567", "whatsapp:+97233333333");
     expect(windowOpen("+972501234567", "+97233333333")).toBe(true);
-    expect(await deliverPending("whatsapp:+972501234567", "whatsapp:+97233333333")).toBe(1);
-    expect(forms[1].get("Body")).toBe("תזכורת לאימון מחר ב-19:00");
     expect(await deliverPending("whatsapp:+972501234567", "whatsapp:+97233333333")).toBe(0);
     // Inside the window: a normal message.
     const id2 = Number(db().prepare("INSERT INTO outbox (workspace_id, channel, recipient, subject, body, created_at) VALUES ('w','whatsapp','0501234567','','נתראה!',0)").run().lastInsertRowid);
     await sendOutboxItem("w", id2);
-    expect(forms[2].get("Body")).toBe("נתראה!");
+    expect(forms[1].get("Body")).toBe("נתראה!");
     ENV.twilioTemplateSid = "";
   });
 });
