@@ -4,19 +4,21 @@ import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label } from "./ui";
 
-/** The owner's own WhatsApp number, their direct line to the team. */
+/** Noa on WhatsApp: the owner's own number, their whole line to the business. */
 export function OwnerLineCard() {
   const { t } = useI18n();
   const [phone, setPhone] = useState("");
   const [connected, setConnected] = useState(true);
+  const [line, setLine] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [brief, setBrief] = useState(true);
   useEffect(() => {
     api<{ enabled: boolean }>("/api/brief").then((d) => setBrief(d.enabled));
-    api<{ phones: string[]; whatsapp: boolean }>("/api/owner-line").then((d) => {
+    api<{ phones: string[]; whatsapp: boolean; line?: string }>("/api/owner-line").then((d) => {
       setPhone(d.phones[0] ?? "");
       setConnected(d.whatsapp);
+      setLine(d.line ?? "");
     });
   }, []);
   const save = async () => {
@@ -33,7 +35,11 @@ export function OwnerLineCard() {
   return (
     <Card className="space-y-3 p-5">
       <h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="size-4 text-brand-600" /> {t("ownerLine.title")}</h2>
-      <p className="text-sm text-slate-600">{t("ownerLine.text")}</p>
+      <ul className="space-y-1 text-sm text-slate-700">
+        <li>{t("ownerLine.do1")}</li>
+        <li>{t("ownerLine.do2")}</li>
+        <li>{t("ownerLine.do3")}</li>
+      </ul>
       <div>
         <Label>{t("ownerLine.phone")}</Label>
         <div className="flex gap-2">
@@ -53,6 +59,16 @@ export function OwnerLineCard() {
         />
         {t("brief.toggle")}
       </label>
+      {connected && line && phone.trim() && (
+        <a
+          href={`https://wa.me/${line}?text=${encodeURIComponent(t("ownerLine.firstText"))}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+        >
+          <MessageCircle className="size-4" /> {t("ownerLine.open")}
+        </a>
+      )}
       {!connected && <p className="text-xs text-slate-500">{t("ownerLine.notConnected")}</p>}
       <ErrorText error={error} />
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}

@@ -1022,6 +1022,11 @@ export const it: Record<MessageKey, string> = {
   "agent.tech.mailSubject": "Istruzioni per collegare l'assistente virtuale di {business}",
   "agent.tech.mailSite": "Ciao,\n\nvorremmo aggiungere al nostro sito la chat dell'assistente virtuale. Basta incollare questa riga prima di </body> in tutte le pagine:\n\n{snippet}\n\nGrazie mille!",
   "agent.tech.mailEmail": "Ciao,\n\nvorremmo che il nostro assistente virtuale preparasse le risposte alle email dei clienti. Ogni email in arrivo va inoltrata (ad esempio con Zapier, Make o l'inbound parse del provider) come richiesta POST in JSON con i campi from, subject e text a questo indirizzo:\n\n{url}\n\nL'indirizzo è riservato, non pubblicarlo. Grazie mille!",
+  "ownerLine.do1": "☀️ Ogni mattina: cosa è successo e cosa conviene fare oggi.",
+  "ownerLine.do2": "🔔 Quando un cliente ti aspetta, te lo dice subito.",
+  "ownerLine.do3": "💬 Qualsiasi cosa: scrivi o manda un vocale a Marco, e se ne occupa. Prima che qualcosa arrivi ai clienti, chiede a te.",
+  "ownerLine.open": "Scrivi a Marco ora",
+  "ownerLine.firstText": "Com'è la giornata oggi?",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
@@ -1344,8 +1349,8 @@ export const it: Record<MessageKey, string> = {
   "site.backToSite": "Torna alla pagina",
   // Content studio
   "owner.handoffNote": "Un cliente ti aspetta in chat: {reason}\n{link}",
-  "ownerLine.title": "WhatsApp con il team",
-  "ownerLine.text": "Scrivi al direttore dal tuo WhatsApp, come a un collaboratore. I messaggi da questo numero arrivano al team come tue istruzioni, non come richieste di un cliente. Lì ricevi anche un avviso quando un cliente ti aspetta, e puoi approvare i messaggi a parole (\"manda il messaggio a Giulia\").",
+  "ownerLine.title": "Il tuo team su WhatsApp",
+  "ownerLine.text": "Marco, il direttore, guida il team per te: tutta l'attività si gestisce da WhatsApp.",
   "ownerLine.phone": "Il tuo numero",
   "ownerLine.saved": "Salvato. Scrivi al numero WhatsApp dell'attività e il team ti risponde.",
   "ownerLine.notConnected": "WhatsApp non è ancora attivo. Il numero resta salvato e funzionerà appena il collegamento sarà attivo.",
@@ -1390,8 +1395,8 @@ export const it: Record<MessageKey, string> = {
   "memory.placeholder": "Per esempio: niente post la domenica",
   "memory.add": "Aggiungi",
   // Content studio
-  "alert.waiting": "{n} clienti aspettano una tua risposta da più di due ore. Le conversazioni sono in \"Conversazioni\".",
-  "alert.unanswered": "{n} nuove richieste non ancora gestite. Rispondere presto spesso trasforma un contatto in un cliente.",
+  "alert.waiting": "{n} clienti ti aspettano da più di due ore. Ti scrivo cosa chiede ciascuno?",
+  "alert.unanswered": "{n} nuove richieste ancora senza risposta. Rispondiamo ora? Se dici \"sì\", preparo le risposte e te le mando da approvare.",
   "alert.quiet": "Domani non ci sono ancora appuntamenti. Pubblichiamo oggi un post che invita a prenotare? Rispondi \"sì\" e il team lo prepara.",
   // Content studio
   "interview.trigger": "(sistema) Avviare la chiacchierata sulla pagina dell'attività: 4 domande veloci al titolare.",
@@ -1434,8 +1439,8 @@ export const it: Record<MessageKey, string> = {
   "plan.noPhone": "senza risposta telefonica",
   "err.planTeamLimit": "Hai esaurito le richieste al team del mese incluse nel tuo piano. Il team continua a rispondere ai clienti come sempre. Puoi passare a un piano superiore nella pagina \"Piano\".",
   // Content studio
-  "alert.waitingOne": "Un cliente aspetta una tua risposta da più di due ore. La conversazione è in \"Conversazioni\".",
-  "alert.unansweredOne": "Una nuova richiesta non è ancora stata gestita. Rispondere presto spesso trasforma un contatto in un cliente.",
+  "alert.waitingOne": "Un cliente ti aspetta da più di due ore. Ti scrivo cosa chiede?",
+  "alert.unansweredOne": "Una nuova richiesta è ancora senza risposta. Rispondiamo ora? Se dici \"sì\", preparo la risposta e te la mando da approvare.",
   "phone.emergency": "Se c'è un pericolo per persone o cose, chiuda la chiamata e chiami subito il 112. Se non c'è un pericolo immediato, sono qui per aiutarla.",
   // Content studio
   "auth.google": "Continua con Google",

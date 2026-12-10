@@ -269,7 +269,11 @@ core.get(
   requireAuth,
   h(async (req, res) => {
     const { ownerPhones } = await import("../modules/ownerline");
-    res.json({ phones: ownerPhones(ws(req)), whatsapp: channelsStatus().whatsapp });
+    const { whatsappSender } = await import("../channels");
+    const whatsapp = channelsStatus().whatsapp;
+    // The number the owner writes to, so the card can open the chat with Noa in one tap.
+    const line = whatsapp ? whatsappSender(ws(req)).replace(/^whatsapp:/, "").replace(/\D/g, "") : "";
+    res.json({ phones: ownerPhones(ws(req)), whatsapp, line });
   })
 );
 core.put(

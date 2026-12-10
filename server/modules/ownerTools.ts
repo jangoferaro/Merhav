@@ -1,0 +1,91 @@
+import { z } from "zod";
+import type { ToolImpl } from "../llm";
+import { UserError } from "../errors";
+import { wsText } from "../locale";
+
+/**
+ * Tools for the agent the owner talks to directly (on WhatsApp or in the dashboard), so the owner can run
+ * the business from the chat: see how it is going, and send a message to their customer list. Nothing
+ * reaches customers before the owner says yes in the chat to the exact text.
+ */
+export function ownerTools(ws: string): ToolImpl[] {
+  return [
+    {
+      name: "business_snapshot",
+      description:
+        "Real numbers on how the business is doing: the last 30 days against the 30 before (inquiries, bookings, after-hours inquiries the team caught, " +
+        "time saved), what is waiting for the owner now, today's bookings, and what is left of this month's plan. Use it before any insight or praise, " +
+        "and whenever the owner asks how things are going. Never quote a number you didn't get from a tool.",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        const { workspaceResults } = await import("./results");
+        const { briefNumbers } = await import("./brief");
+        const { meters, renewsAt } = await import("./meters");
+        const r = workspaceResults(ws, 30);
+        const pick = (p: typeof r.current) => ({
+          inquiries: p.inquiries,
+          bookings: p.bookings,
+          afterHoursCaught: p.afterHours,
+          formSubmissions: p.formSubmissions,
+          messagesSent: p.messagesSent,
+          minutesSavedEstimate: p.minutesSaved,
+        });
+        return JSON.stringify({
+          last30Days: pick(r.current),
+          previous30Days: pick(r.previous),
+          now: briefNumbers(ws),
+          planLeft: meters(ws).map((m) => ({ meter: m.key, left: m.left, of: m.limit })),
+          planRenews: new Date(renewsAt(ws)).toISOString().slice(0, 10),
+        });
+      },
+    },
+    {
+      name: "draft_customer_broadcast",
+      description:
+        "Draft one WhatsApp message to the business's customer list (people who agreed to hear from it), for an occasion the owner named or you proposed. " +
+        "Returns the text only: nothing is sent. Show the owner the exact text and ask for a yes; send it with send_customer_broadcast only after they approve.",
+      schema: z.object({ occasion: z.string().max(500) }),
+      inputSchema: { type: "object", properties: { occasion: { type: "string", description: "What the message is about, in the owner's words" } }, required: ["occasion"] },
+      run: async ({ occasion }: { occasion: string }) => {
+        const { suggestBroadcast, audience, allowanceLeft } = await import("./broadcast");
+        try {
+          const text = await suggestBroadcast(ws, occasion);
+          return JSON.stringify({ text, recipients: audience(ws).filter((c) => !c.opted_out_at).length, messagesLeftThisMonth: allowanceLeft(ws) });
+        } catch (e) {
+          return toolError(ws, e);
+        }
+      },
+    },
+    {
+      name: "send_customer_broadcast",
+      description:
+        "Send an approved message to the business's customer list. ONLY after the owner replied yes to this exact text in this chat. " +
+        "WhatsApp checks marketing messages first, usually within a day; the team sends it once approved and tells the owner.",
+      schema: z.object({ text: z.string().min(5).max(900), ownerApproved: z.literal(true) }),
+      inputSchema: {
+        type: "object",
+        properties: {
+          text: { type: "string", description: "The exact text the owner approved" },
+          ownerApproved: { type: "boolean", description: "true only if the owner said yes to this exact text" },
+        },
+        required: ["text", "ownerApproved"],
+      },
+      run: async ({ text }: { text: string }) => {
+        const { submitBroadcast } = await import("./broadcast");
+        try {
+          const b = await submitBroadcast(ws, text);
+          return `Submitted for WhatsApp approval; will go to ${b.total} customers once approved.`;
+        } catch (e) {
+          return toolError(ws, e);
+        }
+      },
+    },
+  ] as unknown as ToolImpl[];
+}
+
+/** A plain reason the agent can pass on, e.g. that the add-on isn't active, instead of a failed turn. */
+function toolError(ws: string, e: unknown) {
+  if (e instanceof UserError) return `Not possible: ${wsText(ws, e.key, e.vars)}`;
+  throw e;
+}
