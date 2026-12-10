@@ -38,7 +38,19 @@ function meetingVoice() {
   const key = process.env.ELEVENLABS_API_KEY;
   const voice = process.env.MEETING_VOICE_ID || process.env.ELEVENLABS_VOICE_ID;
   if (!key || !voice || process.env.MEETING_TTS === "tavus") return {};
-  return { tts: { tts_engine: "elevenlabs", api_key: key, external_voice_id: voice, tts_model_name: process.env.MEETING_TTS_MODEL || "eleven_v3" } };
+  // The same tuning as the phone voice (speed and stability), when the market set it.
+  const voice_settings: Record<string, number> = {};
+  if (process.env.ELEVENLABS_SPEED) voice_settings.speed = Math.min(1.2, Math.max(0.7, Number(process.env.ELEVENLABS_SPEED)));
+  if (process.env.ELEVENLABS_STABILITY) voice_settings.stability = Number(process.env.ELEVENLABS_STABILITY);
+  return {
+    tts: {
+      tts_engine: "elevenlabs",
+      api_key: key,
+      external_voice_id: voice,
+      tts_model_name: process.env.MEETING_TTS_MODEL || "eleven_v3",
+      ...(Object.keys(voice_settings).length ? { voice_settings } : {}),
+    },
+  };
 }
 
 /** One Tavus persona per business for the CEO, updated when its face or address changes. */
