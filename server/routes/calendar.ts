@@ -16,7 +16,7 @@ import {
 } from "../modules/booking";
 import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
-import { h, ws } from "./util";
+import { h, isOwnerUser, ws } from "./util";
 import { workspacePlan } from "../plans";
 import { requestCallback } from "../modules/leadCallback";
 import { languageAllowance, setSiteLanguages, translateSite, translationStatus } from "../modules/siteLanguages";
@@ -228,6 +228,56 @@ calendar.get(
   "/video-agent",
   requireAuth,
   h(async (req, res) => res.json((await import("../modules/videoAgent")).videoAgentStatus(ws(req))))
+);
+// The owner's video meeting with the CEO (the "videoAgent" add-on): status, the faces to choose from, start, end.
+const ownerOnly = (req: Parameters<typeof isOwnerUser>[0], res: { status: (n: number) => { json: (b: unknown) => void } }) => {
+  if (isOwnerUser(req)) return true;
+  res.status(403).json({ error: tr(req, "err.forbidden") });
+  return false;
+};
+calendar.get(
+  "/meeting",
+  requireAuth,
+  h(async (req, res) => res.json((await import("../modules/meeting")).meetingStatus(ws(req))))
+);
+calendar.get(
+  "/meeting/faces",
+  requireAuth,
+  h(async (req, res) => {
+    if (!ownerOnly(req, res)) return;
+    res.json({ faces: await (await import("../modules/meeting")).replicas() });
+  })
+);
+calendar.put(
+  "/meeting/face",
+  requireAuth,
+  h(async (req, res) => {
+    if (!ownerOnly(req, res)) return;
+    const { id } = z.object({ id: z.string().min(1).max(80) }).parse(req.body);
+    const m = await import("../modules/meeting");
+    await m.setMeetingReplica(ws(req), id);
+    res.json(m.meetingStatus(ws(req)));
+  })
+);
+calendar.post(
+  "/meeting",
+  requireAuth,
+  h(async (req, res) => {
+    if (!ownerOnly(req, res)) return;
+    if (!rateLimit(`meeting:${ws(req)}`, 6, 3600e3)) return res.status(429).json({ error: tr(req, "server.tooManySubmissions") });
+    res.json(await (await import("../modules/meeting")).startMeeting(ws(req), req.auth?.user?.name ?? ""));
+  })
+);
+calendar.post(
+  "/meeting/:id/end",
+  requireAuth,
+  h(async (req, res) => {
+    if (!ownerOnly(req, res)) return;
+    const m = await import("../modules/meeting");
+    // Answer at once; the summary to WhatsApp is written after.
+    res.json({ ok: true });
+    void m.endMeeting(ws(req), req.params.id).catch((e) => console.error("meeting end:", (e as Error).message));
+  })
 );
 // A visitor asks the business to call them back (the "leadCallback" add-on). Pressing the button is the request.
 calendar.post(

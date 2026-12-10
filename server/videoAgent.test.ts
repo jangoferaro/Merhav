@@ -8,6 +8,7 @@ const { callFromMessages } = await import("./modules/realtime");
 Object.assign(ENV, { publicUrl: "https://app.example" });
 process.env.TAVUS_API_KEY = "k";
 process.env.TAVUS_REPLICA_ID = "r1";
+process.env.SITE_VIDEO = "on"; // the site call is off by default (the add-on is now the owner's meeting)
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו נועה','he','business',0), ('f','חינם','he','free',0)").run();
 db().prepare("INSERT INTO agents (id, workspace_id, name, role, public_token, widget_enabled, created_at) VALUES ('a','w','נועה','manager','tok-w',1,0), ('b','f','x','manager','tok-f',1,0)").run();

@@ -27,8 +27,9 @@ const MAX_CALL_S = 600;
 const LANG: Record<string, string> = { he: "hebrew", it: "italian" };
 
 export const tavusReady = () => Boolean(process.env.TAVUS_API_KEY && process.env.TAVUS_REPLICA_ID && ENV.publicUrl);
+export const tavusKeyReady = () => Boolean(process.env.TAVUS_API_KEY && ENV.publicUrl);
 
-async function tavus<T>(path: string, body?: unknown, method?: string): Promise<T> {
+export async function tavus<T>(path: string, body?: unknown, method?: string): Promise<T> {
   const res = await fetchImpl(`${API}${path}`, {
     method: method ?? (body ? "POST" : "GET"),
     headers: { "x-api-key": process.env.TAVUS_API_KEY!, ...(body ? { "content-type": "application/json" } : {}) },
@@ -58,9 +59,12 @@ export function videoMinutesLeft(ws: string) {
   return a.active ? Math.max(0, a.quota - videoMinutesThisMonth(ws)) : 0;
 }
 
-/** Whether the page offers a video call now. */
+/**
+ * Whether the page offers a video call now. Off: the video add-on is the owner's meeting with the CEO
+ * (meeting.ts); the site call stays in the code, and comes back only with SITE_VIDEO=on.
+ */
 export function videoAgentReady(ws: string) {
-  return tavusReady() && hasAddon(ws, "videoAgent") && !!desk(ws) && videoMinutesLeft(ws) > 0;
+  return process.env.SITE_VIDEO === "on" && tavusReady() && hasAddon(ws, "videoAgent") && !!desk(ws) && videoMinutesLeft(ws) > 0;
 }
 
 /** One Tavus persona per business, updated when its setup changes. */
