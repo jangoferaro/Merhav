@@ -373,6 +373,82 @@ voice.post(
   })
 );
 
+/**
+ * The "custom LLM" Tavus calls in the owner's meeting with the CEO (OpenAI Chat Completions, SSE).
+ * Answered only for an open meeting of this business (meeting.ts), as the CEO talking to the owner.
+ */
+voice.post(
+  /^\/api\/meeting-llm\/([^/]+)(?:\/.*)?$/,
+  express.json({ limit: "2mb" }),
+  h(async (req, res) => {
+    const { llmSecret, lastUserText } = await import("../modules/realtime");
+    const given = (req.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const secret = llmSecret();
+    if (!given || given.length !== secret.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret))) return res.status(401).end();
+    const agent = getAgentByToken((req.params as Record<string, string>)[0]);
+    if (!agent) return res.status(404).end();
+    const ws = agent.workspace_id;
+    const { openMeeting, meetingConversation } = await import("../modules/meeting");
+    const { teamLead } = await import("../modules/ownerline");
+    const messages = (req.body?.messages ?? []) as { role: string; content?: unknown }[];
+    const meeting = openMeeting(ws, messages);
+    if (!meeting || teamLead(ws)?.id !== agent.id) return res.status(404).end();
+    const said = lastUserText(messages).trim();
+
+    res.setHeader("content-type", "text/event-stream");
+    res.setHeader("cache-control", "no-cache");
+    const id = `chatcmpl-${Date.now()}`;
+    const he = workspaceLocale(ws) === "he";
+    let pending = "";
+    const chunk = (content: string, finish: string | null = null) =>
+      res.write(`data: ${JSON.stringify({ id, object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: "beesness", choices: [{ index: 0, delta: content ? { content } : {}, finish_reason: finish }] })}\n\n`);
+    // Held back to the last space, so a number is never split; Hebrew numbers are spoken as words.
+    const say = (delta: string, flush = false) => {
+      pending += delta;
+      const cut = flush ? pending.length : pending.search(/\s(?=\S*$)/) + 1;
+      if (cut <= 0) return;
+      const out = pending.slice(0, cut);
+      pending = pending.slice(cut);
+      chunk(he ? speakHebrewNumbers(out) : out);
+    };
+    const finish = () => {
+      if (pending) say("", true);
+      chunk("", "stop");
+      res.write("data: [DONE]\n\n");
+      res.end();
+    };
+    if (!said) return finish();
+    const convId = meetingConversation(ws, agent.id, meeting);
+    let streamed = false;
+    let text = "";
+    try {
+      text = await serial(convId, async () => {
+        const r = await runAgentTurn({
+          agent,
+          channel: "owner_meeting",
+          history: loadHistory(convId),
+          userText: said,
+          conversationId: convId,
+          byOwner: true,
+          onEvent: (e) => {
+            if (e.type === "text" && e.delta) {
+              streamed = true;
+              say(e.delta);
+            }
+          },
+        });
+        appendMessages(convId, r.appended);
+        return r.text;
+      });
+    } catch (e) {
+      console.error("meeting llm:", friendlyError(e));
+      text = wsText(ws, "phone.problem");
+    }
+    if (!streamed) say(text, true);
+    finish();
+  })
+);
+
 /** Owners: create (or update) the real-time phone agent now and get a link to talk to it in the browser. */
 voice.post(
   "/api/voice/realtime/prepare",

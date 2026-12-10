@@ -7,6 +7,7 @@ import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { Card, PageHeader, Spinner } from "../components/ui";
 import { Meters } from "../components/MetersCard";
+import { MeetingCard } from "../components/MeetingCard";
 import { FirstSteps, type Onboarding } from "../components/FirstSteps";
 
 type Overview = {
@@ -69,6 +70,7 @@ export default function Dashboard() {
             </ul>
           )}
         </Card>
+        <MeetingCard />
         <Card className="p-5">
           <h2 className="mb-3 font-semibold">{t("meters.title")}</h2>
           <Meters />

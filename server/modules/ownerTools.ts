@@ -81,6 +81,22 @@ export function ownerTools(ws: string): ToolImpl[] {
         }
       },
     },
+    {
+      name: "meeting_link",
+      description:
+        "The link to a face-to-face video meeting with you (the CEO), when the owner wants to sit down and go over the business (\"let's have a meeting\"). " +
+        "Returns the link to send, or why it isn't available.",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        const { meetingStatus } = await import("./meeting");
+        const { ENV } = await import("../env");
+        const s = meetingStatus(ws);
+        if (!s.active) return "Not available: the video meeting is an add-on the owner can turn on in the plan page (/plan).";
+        if (!s.ready) return "Not available right now: video meetings are not switched on yet, or this month's meeting minutes are used up.";
+        return `${ENV.publicUrl}/meeting`;
+      },
+    },
   ] as unknown as ToolImpl[];
 }
 

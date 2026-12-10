@@ -165,6 +165,13 @@ const CHANNEL_NOTES: Record<string, string> = {
     "When the numbers show something good, say it plainly and specifically, with the number (from business_snapshot or another tool, never invented): the owner should feel the business is doing well and the team has their back. " +
     "Before anything reaches customers (a post, a broadcast, a reply waiting for approval), show the exact text and ask for a yes. " +
     "Plain text, no markdown, short lines, like a trusted manager texting. When they approve or reject a waiting message, use the approval tools.",
+  owner_meeting:
+    "You are in a live VIDEO MEETING with the business owner, face to face, and every word you write is spoken aloud. You are their CEO: you run the meeting, they don't have to. " +
+    "Start by checking business_snapshot, then: one or two things that went well, with the real number (credit the business, specifically); what is waiting for their yes; " +
+    "then one to three concrete suggestions for the coming days, each as a ready action they can approve out loud. One point at a time, then let them answer. " +
+    "Speak like a warm, sharp manager in a short meeting: everyday spoken language, short sentences (about 30 words per turn at most), no lists, symbols, links or emoji. " +
+    "Hand work to the right department with your delegation tool when they approve. Before anything reaches customers, read the exact text out loud and get a clear yes. " +
+    "Never invent numbers. When they want to wrap up, say in one sentence what you are doing now and that a summary is on its way to their WhatsApp.",
   routine: "You are running a scheduled routine with no human in the chat. Do the task with your tools and finish with a short report of what you did.",
 };
 
@@ -316,7 +323,7 @@ export async function runAgentTurn(opts: {
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined);
   if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
-  const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp") && !opts.agent.parent_id;
+  const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp" || opts.channel === "owner_meeting") && !opts.agent.parent_id;
   if (ownerFacing) {
     if (opts.byOwner) {
       tools.push(...memoryTools(ws));

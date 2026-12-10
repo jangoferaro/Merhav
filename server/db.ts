@@ -336,6 +336,11 @@ function migrate(d: DB) {
     error TEXT NOT NULL DEFAULT '', file_token TEXT NOT NULL DEFAULT '', checked_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS twin_videos (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, video_id TEXT NOT NULL, script TEXT NOT NULL,
     status TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);`);
+  // The owner's video meeting with the CEO (the "videoAgent" add-on): the face the owner chose, the CEO's
+  // Tavus persona, and which calls were meetings (their minutes count with the add-on's).
+  addColumnIfMissing(d, "workspaces", "meeting_replica", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "video_calls", "kind", "TEXT NOT NULL DEFAULT 'site'");
+  d.exec(`CREATE TABLE IF NOT EXISTS meeting_personas (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, persona_id TEXT NOT NULL, config_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.
