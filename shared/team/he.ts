@@ -5,7 +5,7 @@ import type { Team, TeamMember } from "./types";
  * label follows the name; the agent speaks in that gender (see answerLanguageRule).
  */
 const PEOPLE: Record<string, [string, string]> = {
-  ceo: ["נועה", "מנכ\"לית"],
+  ceo: ["מאיה", "מנכ\"לית"],
   cmo: ["גל", "ראש השיווק"],
   copywriter: ["עדי", "קופירייטינג"],
   social: ["שירה", "סושיאל"],

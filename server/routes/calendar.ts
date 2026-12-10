@@ -229,7 +229,7 @@ calendar.get(
   requireAuth,
   h(async (req, res) => res.json((await import("../modules/videoAgent")).videoAgentStatus(ws(req))))
 );
-// The owner's video meeting with the CEO (the "videoAgent" add-on): status, the faces to choose from, start, end.
+// The owner's video meeting with the CEO (the "videoAgent" add-on): status, start, end.
 const ownerOnly = (req: Parameters<typeof isOwnerUser>[0], res: { status: (n: number) => { json: (b: unknown) => void } }) => {
   if (isOwnerUser(req)) return true;
   res.status(403).json({ error: tr(req, "err.forbidden") });
@@ -239,25 +239,6 @@ calendar.get(
   "/meeting",
   requireAuth,
   h(async (req, res) => res.json((await import("../modules/meeting")).meetingStatus(ws(req))))
-);
-calendar.get(
-  "/meeting/faces",
-  requireAuth,
-  h(async (req, res) => {
-    if (!ownerOnly(req, res)) return;
-    res.json({ faces: await (await import("../modules/meeting")).replicas() });
-  })
-);
-calendar.put(
-  "/meeting/face",
-  requireAuth,
-  h(async (req, res) => {
-    if (!ownerOnly(req, res)) return;
-    const { id } = z.object({ id: z.string().min(1).max(80) }).parse(req.body);
-    const m = await import("../modules/meeting");
-    await m.setMeetingReplica(ws(req), id);
-    res.json(m.meetingStatus(ws(req)));
-  })
 );
 calendar.post(
   "/meeting",

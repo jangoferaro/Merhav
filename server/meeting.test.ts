@@ -11,12 +11,12 @@ const { createApp } = await import("./index");
 
 Object.assign(ENV, { publicUrl: "https://app.example" });
 process.env.TAVUS_API_KEY = "k";
-process.env.TAVUS_REPLICA_ID = "r-default";
+process.env.TAVUS_REPLICA_ID = "r-maya";
 delete process.env.SITE_VIDEO;
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו','he','business',0), ('f','חינם','he','free',0)").run();
 db()
-  .prepare("INSERT INTO agents (id, workspace_id, name, role, department, public_token, widget_enabled, created_at) VALUES ('ceo','w','נועה · מנכ\"לית','manager','ceo','tok-ceo',0,0), ('desk','w','קבלה','agent','service','tok-desk',1,0)")
+  .prepare("INSERT INTO agents (id, workspace_id, name, role, department, public_token, widget_enabled, created_at) VALUES ('ceo','w','מאיה · מנכ\"לית','manager','ceo','tok-ceo',0,0), ('desk','w','קבלה','agent','service','tok-desk',1,0)")
   .run();
 
 const sent: { url: string; body: Record<string, unknown> }[] = [];
@@ -36,18 +36,11 @@ describe("meeting with the CEO", () => {
     expect(m.meetingReady("f")).toBe(false);
   });
 
-  it("the owner chooses the face from the ready ones only", async () => {
-    expect((await m.replicas()).map((r) => r.id)).toEqual(["r-anna"]);
-    await expect(m.setMeetingReplica("w", "r-someone-else")).rejects.toThrow();
-    await m.setMeetingReplica("w", "r-anna");
-    expect(m.meetingStatus("w").chosen).toBe("r-anna");
-  });
-
   it("opens a meeting with the CEO's face and address, greeting the owner by name", async () => {
     const call = await m.startMeeting("w", "טל איצחק");
     expect(call.url).toBe("https://tavus.daily.co/c1");
     const persona = sent.find((s) => s.url.endsWith("/personas"))!.body as { default_replica_id: string; layers: { llm: { base_url: string } } };
-    expect(persona.default_replica_id).toBe("r-anna");
+    expect(persona.default_replica_id).toBe("r-maya"); // one face for everyone
     expect(persona.layers.llm.base_url).toBe("https://app.example/api/meeting-llm/tok-ceo");
     const conv = sent.find((s) => s.url.endsWith("/conversations"))!.body as { custom_greeting: string; conversational_context: string };
     expect(conv.custom_greeting).toContain("היי טל");

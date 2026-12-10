@@ -360,8 +360,10 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "site_content", "TEXT NOT NULL DEFAULT '{}'");
   // Department of an agent in the full team (ceo, marketing, sales, service, operations), '' for others.
   addColumnIfMissing(d, "agents", "department", "TEXT NOT NULL DEFAULT ''");
-  // The CEO in Hebrew is Noa (the name owners meet on WhatsApp); teams made before keep their CEO, renamed.
-  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('נועה · מנכ"לית', 'רונה · מנכ"לית');
+  // The CEO in Hebrew is Maya (the name owners meet on WhatsApp); teams made before keep their CEO, renamed.
+  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('מאיה · מנכ"לית', 'רונה · מנכ"לית');
+  // Then Maya (the owner's choice), for teams made while she was Noa.
+  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('מאיה · מנכ"לית', 'נועה · מנכ"לית');
   // The Italian director is Chiara (the owner's choice); the copywriter who was Chiara is now Noemi, Giorgia is Ilaria.
   d.exec(`UPDATE agents SET name = 'Noemi · Copywriter' WHERE name = 'Chiara · Copywriter';
     UPDATE agents SET name = 'Ilaria · Promemoria e conferme' WHERE name = 'Giorgia · Promemoria e conferme';

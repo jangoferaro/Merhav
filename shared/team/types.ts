@@ -17,7 +17,7 @@ export type TeamMember = {
   /** The member who answers customers in the site chat. Left out when the business already has one. */
   frontDesk?: boolean;
   greeting?: string;
-  /** A first name for the member, shown with its role ("נועה · שיווק"), like a colleague. */
+  /** A first name for the member, shown with its role ("מאיה · שיווק"), like a colleague. */
   person?: string;
   /** Short role label used with the first name, in the grammatical gender of the name. */
   roleShort?: string;

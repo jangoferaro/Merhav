@@ -13,7 +13,7 @@ import { tavus, tavusKeyReady, videoMinutesLeft } from "./videoAgent";
 
 /**
  * A meeting with the CEO (the "videoAgent" add-on, Tavus): the owner opens a video call and the CEO,
- * with a face the owner chose, runs a short business meeting. It is the same CEO as on WhatsApp: same
+ * with the platform's one face for her, runs a short business meeting. It is the same CEO as on WhatsApp: same
  * tools, same memory, same team. Tavus calls /api/meeting-llm/<CEO token> for every reply; a call is
  * found by the meeting id in its context, and only a meeting that is open and belongs to that business
  * is answered. When it ends, a short summary goes to the owner's WhatsApp.
@@ -22,41 +22,15 @@ import { tavus, tavusKeyReady, videoMinutesLeft } from "./videoAgent";
 const MAX_MEETING_S = 20 * 60;
 const LANG: Record<string, string> = { he: "hebrew", it: "italian" };
 
-export type Replica = { id: string; name: string; preview: string; image: string };
-let gallery: { at: number; list: Replica[] } | null = null;
-
-/** The faces the owner can choose from: Tavus' ready-made presenters, cached for an hour. */
-export async function replicas(): Promise<Replica[]> {
-  if (!tavusKeyReady()) return [];
-  if (gallery && Date.now() - gallery.at < 3600e3) return gallery.list;
-  const r = await tavus<{ data?: { replica_id: string; replica_name?: string; thumbnail_video_url?: string; thumbnail_url?: string; status?: string }[] }>(
-    "/replicas?replica_type=system&limit=100&verbose=true"
-  );
-  const list = (r.data ?? [])
-    .filter((x) => !x.status || x.status === "completed")
-    .map((x) => ({ id: x.replica_id, name: x.replica_name ?? "", preview: x.thumbnail_video_url ?? "", image: x.thumbnail_url ?? "" }));
-  gallery = { at: Date.now(), list };
-  return list;
-}
-
-/** The face the owner chose, else the platform's default presenter. */
-export function meetingReplica(ws: string) {
-  const w = db().prepare("SELECT meeting_replica FROM workspaces WHERE id = ?").get(ws) as { meeting_replica: string } | undefined;
-  return w?.meeting_replica || process.env.TAVUS_REPLICA_ID || "";
-}
-
-export async function setMeetingReplica(ws: string, id: string) {
-  if (!(await replicas()).some((r) => r.id === id)) throw new UserError("err.invalidInput");
-  db().prepare("UPDATE workspaces SET meeting_replica = ? WHERE id = ?").run(id, ws);
-}
+/** The CEO's face: one for the whole platform, chosen by us (TAVUS_REPLICA_ID, per market's project). */
+export const meetingReplica = () => process.env.TAVUS_REPLICA_ID || "";
 
 export function meetingReady(ws: string) {
-  return tavusKeyReady() && !!meetingReplica(ws) && hasAddon(ws, "videoAgent") && !!teamLead(ws) && videoMinutesLeft(ws) > 0;
+  return tavusKeyReady() && !!meetingReplica() && hasAddon(ws, "videoAgent") && !!teamLead(ws) && videoMinutesLeft(ws) > 0;
 }
 
 export function meetingStatus(ws: string) {
-  const w = db().prepare("SELECT meeting_replica FROM workspaces WHERE id = ?").get(ws) as { meeting_replica: string };
-  return { active: hasAddon(ws, "videoAgent"), connected: tavusKeyReady(), chosen: w.meeting_replica, ready: meetingReady(ws), left: videoMinutesLeft(ws), ceo: teamLead(ws)?.name ?? "" };
+  return { active: hasAddon(ws, "videoAgent"), connected: tavusKeyReady() && !!meetingReplica(), ready: meetingReady(ws), left: videoMinutesLeft(ws), ceo: teamLead(ws)?.name ?? "" };
 }
 
 /** One Tavus persona per business for the CEO, updated when its face or address changes. */
@@ -67,7 +41,7 @@ async function ensurePersona(ws: string) {
     persona_name: `${w.name} · ${ceo.name}`.slice(0, 80),
     pipeline_mode: "full",
     system_prompt: `The CEO of ${w.name}, in a meeting with the owner. Replies come from the custom LLM.`,
-    default_replica_id: meetingReplica(ws),
+    default_replica_id: meetingReplica(),
     layers: { llm: { model: "beesness", base_url: `${ENV.publicUrl}/api/meeting-llm/${ceo.public_token}`, api_key: llmSecret(), speculative_inference: true } },
   };
   const hash = crypto.createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
@@ -92,7 +66,7 @@ export async function startMeeting(ws: string, ownerName: string) {
   const first = ownerName.trim().split(/\s+/)[0] ?? "";
   const conv = await tavus<{ conversation_id: string; conversation_url: string }>("/conversations", {
     persona_id: personaId,
-    replica_id: meetingReplica(ws),
+    replica_id: meetingReplica(),
     conversation_name: `meeting ${id}`.slice(0, 80),
     custom_greeting: first ? wsText(ws, "meeting.greeting", { name: first }) : wsText(ws, "meeting.greetingNoName"),
     // Our endpoint finds the meeting by this line.
