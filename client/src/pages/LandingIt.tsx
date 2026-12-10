@@ -65,7 +65,7 @@ const POINTS = [
 ] as const;
 
 const MORE = [
-  { icon: MessageCircle, title: "WhatsApp con il team", text: "Scrivi o manda un vocale al direttore dal tuo WhatsApp, come a un collaboratore. Lì ricevi anche gli avvisi e approvi a parole." },
+  { icon: MessageCircle, title: "WhatsApp con il team", text: "Scrivi o manda un vocale a Chiara, la direttrice del team, dal tuo WhatsApp, come a un collaboratore. Lì ricevi anche gli avvisi e approvi a parole." },
   { icon: Phone, title: "Risposta al telefono", text: "Quando non puoi rispondere, risponde l'assistente: dice che è un'AI, spiega prezzi e orari, fissa l'appuntamento o ti passa la chiamata." },
   { icon: CalendarDays, title: "Agenda e Google Calendar", text: "Prenotazioni online collegate all'agenda. Con Google Calendar gli orari in cui sei occupato non vengono offerti ai clienti, e ogni appuntamento compare nel tuo calendario." },
   { icon: Sparkles, title: "Studio contenuti", text: "Post, storie, brevi video e immagini create da zero, con il testo pronto da copiare." },
@@ -90,7 +90,7 @@ const FAQ = [
   { q: "Devo cambiare i programmi che uso già?", a: "No, lavora accanto. Agenda, gestionale, Booking.com o il tuo channel manager restano dove sono. AIGENTI.it risponde ai clienti, raccoglie le richieste e ti prepara i messaggi." },
   { q: "Manda messaggi senza il mio ok?", a: "No. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti. Solo se lo scegli tu, alcune risposte possono partire da sole." },
   { q: "E se l'assistente non sa rispondere?", a: "Lo dice al cliente, registra la richiesta e avvisa te. Non inventa: risponde solo con le informazioni che gli hai dato." },
-  { q: "Posso parlare con il team a voce?", a: "Sì. Mandi un vocale su WhatsApp al direttore, o parli nell'ufficio dal vivo: il team ti capisce e ti risponde, anche a voce." },
+  { q: "Posso parlare con il team a voce?", a: "Sì. Mandi un vocale su WhatsApp a Chiara, la direttrice del team, o parli nell'ufficio dal vivo: il team ti capisce e ti risponde, anche a voce." },
   { q: "Si collega alla mia agenda e alla mia email?", a: "Sì, con Google. L'agenda: gli orari occupati non vengono offerti ai clienti e ogni appuntamento finisce nel tuo calendario. Gmail, se vuoi: il team legge, riassume e prepara bozze di risposta, ma non invia mai email al posto tuo." },
   { q: "Quanto costa?", a: `Provi tutto gratis per ${TRIAL_DAYS} giorni, senza carta di credito. Poi scegli il piano adatto alla tua attività, oppure resti sul piano gratuito.` },
 ] as const;
@@ -186,9 +186,9 @@ export default function LandingIt() {
 
       <section className="bg-crema/50 py-20">
         <div className="mx-auto max-w-5xl px-6">
-          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">30 assistenti, un direttore. E tu li vedi lavorare.</h2>
+          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">30 assistenti, una direttrice. E tu li vedi lavorare.</h2>
           <p data-reveal className="mx-auto mt-4 max-w-2xl text-center text-nero/80">
-            Marco, il direttore, guida 4 reparti: marketing, vendite, assistenza e amministrazione, ognuno con i suoi specialisti. Tu parli con Marco, lui distribuisce il lavoro, e nell'ufficio dal vivo vedi chi sta facendo cosa. Tutto quello che va ai clienti aspetta il tuo ok.
+            Chiara, la direttrice, guida 4 reparti: marketing, vendite, assistenza e amministrazione, ognuno con i suoi specialisti. Tu parli con Chiara, lei distribuisce il lavoro, e nell'ufficio dal vivo vedi chi sta facendo cosa. Tutto quello che va ai clienti aspetta il tuo ok.
           </p>
           <div data-reveal className="mt-12">
             <TeamFlow />
@@ -498,7 +498,7 @@ function WorkInMotionPhone() {
 
 /** Illustration of the AI team: the director and the four departments light up in turn, with what each just did. */
 const TEAM: { icon: LucideIcon; name: string; role: string; doing: string }[] = [
-  { icon: Crown, name: "Marco · Direttore", role: "Riceve le tue richieste e divide il lavoro", doing: "Compiti assegnati" },
+  { icon: Crown, name: "Chiara · Direttrice", role: "Riceve le tue richieste e divide il lavoro", doing: "Compiti assegnati" },
   { icon: Megaphone, name: "Marketing", role: "Post, storie, campagne e recensioni", doing: "Post pronto da approvare" },
   { icon: TrendingUp, name: "Vendite", role: "Richieste, preventivi e follow-up", doing: "Richiesta registrata" },
   { icon: HeartHandshake, name: "Assistenza", role: "Risposte, promemoria e conferme", doing: "Risposta pronta da approvare" },
@@ -542,7 +542,7 @@ function TeamFlow() {
   );
 
   return (
-    <figure aria-label="Illustrazione: il direttore e i quattro reparti al lavoro" className="mx-auto max-w-4xl">
+    <figure aria-label="Illustrazione: la direttrice e i quattro reparti al lavoro" className="mx-auto max-w-4xl">
       <div className="mx-auto max-w-xs">{card(0)}</div>
       {stub(step === 0, `d-${step}`)}
       {/* The bus that links the director to the four departments (md+). */}

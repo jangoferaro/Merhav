@@ -57,9 +57,9 @@
      `Da {{1}} 💬` ← שורה ריקה ← `{{2}}` ← שורה ריקה ← `Puoi rispondere qui 🙂`
      דוגמאות: ל-{{1}} `Palestra Sole`, ל-{{2}} `Ciao Giulia, ti ricordiamo la lezione di prova di domani alle 19:00. Se devi spostarla, rispondi pure a questo messaggio.`
      אחרי האישור: `TWILIO_TEMPLATE_SID` ב-Railway (מתחיל ב-HX).
-   - **תבנית לבעל העסק** (תדריך בוקר, התראות): `owner_message_it`, Italian, Text, Utility. Body:
-     `Il tuo team AIGENTI.it 🤖` ← שורה ריקה ← `{{1}}` ← שורה ריקה ← `Puoi risponderci qui.`
-     דוגמה ל-{{1}}: `Buongiorno Marco. Ieri sono arrivate 3 richieste, due hanno già prenotato. Oggi hai 5 appuntamenti, il primo alle 9:30.`
+   - **תבנית לבעל העסק** (Chiara, המנהלת של הצוות: תדריך בוקר, התראות): `owner_message_it`, Italian, Text, Utility. Body:
+     `Chiara di AIGENTI.it 🙂` ← שורה ריקה ← `{{1}}` ← שורה ריקה ← `Puoi rispondermi qui.`
+     דוגמה ל-{{1}}: `Buongiorno Roberta. Ieri sono arrivate 3 richieste, due hanno già prenotato. Oggi hai 5 appuntamenti, il primo alle 9:30.`
      אחרי האישור: `TWILIO_OWNER_TEMPLATE_SID` ב-Railway.
    - רק הודעות שירות (תזכורות, אישורים, תשובות). פרסום יוצא בהודעות תפוצה, בתבנית שיווקית נפרדת שבעל העסק מאשר.
    - בלי התבניות, הודעות מחוץ לחלון לא יגיעו.

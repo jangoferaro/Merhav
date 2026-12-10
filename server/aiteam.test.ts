@@ -117,12 +117,12 @@ describe("installing the team", () => {
     expect((await call("it", "/api/aiteam/install", { method: "POST", body: {} })).status).toBe(200);
     const chart = (await call("it", "/api/aiteam")).json;
     expect(chart.agents).toHaveLength(31);
-    expect(chart.agents.find((x: { id: string }) => x.id === chart.ceo).name).toBe("Marco · Direttore");
+    expect(chart.agents.find((x: { id: string }) => x.id === chart.ceo).name).toBe("Chiara · Direttrice");
     const reception = chart.agents.find((x: { name: string }) => x.name === "Accoglienza");
     expect(reception).toMatchObject({ department: "service", widget_enabled: true });
     expect(chart.agents.filter((x: { widget_enabled: boolean }) => x.widget_enabled)).toHaveLength(1);
     const routines = (await call("it", "/api/routines")).json as { name: string; enabled: number }[];
-    expect(routines.some((r) => r.name === "Il punto settimanale del direttore")).toBe(true);
+    expect(routines.some((r) => r.name === "Il punto settimanale della direttrice")).toBe(true);
     expect(routines.every((r) => !r.enabled)).toBe(true);
   });
 
@@ -146,6 +146,6 @@ describe("team names", () => {
     expect(names.every((n) => n && /^[A-Z][a-zàèéìòù]+$/.test(n))).toBe(true);
     expect(new Set(names).size).toBe(30);
     expect(TEAM_IT.members.every((m) => m.roleShort && m.roleShort.length <= 32)).toBe(true);
-    expect(TEAM_IT.members.find((m) => m.key === "ceo")?.roleShort).toBe("Direttore");
+    expect(TEAM_IT.members.find((m) => m.key === "ceo")?.roleShort).toBe("Direttrice");
   });
 });

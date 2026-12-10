@@ -2,12 +2,12 @@ import type { Team, TeamMember } from "./types";
 
 /**
  * First names and short role labels, so the owner works with people: "Sofia · Social media". The label
- * agrees with the name's gender. The director stays male ("il direttore"), as the copy across the product says.
+ * agrees with the name's gender. The director is Chiara, "la direttrice" (the owner chose the name), as the copy across the product says.
  */
 const PEOPLE: Record<string, [string, string]> = {
-  ceo: ["Marco", "Direttore"],
+  ceo: ["Chiara", "Direttrice"],
   cmo: ["Giulia", "Responsabile marketing"],
-  copywriter: ["Chiara", "Copywriter"],
+  copywriter: ["Noemi", "Copywriter"],
   social: ["Sofia", "Social media"],
   creative: ["Luca", "Grafica e studio"],
   seo: ["Elena", "Contenuti e SEO"],
@@ -24,7 +24,7 @@ const PEOPLE: Record<string, [string, string]> = {
   retention: ["Martina", "Clienti che tornano"],
   cxo: ["Laura", "Responsabile assistenza"],
   frontdesk: ["Anna", "Accoglienza"],
-  reminders: ["Giorgia", "Promemoria e conferme"],
+  reminders: ["Ilaria", "Promemoria e conferme"],
   care: ["Stefano", "Richieste e reclami"],
   kb: ["Valentina", "Base di conoscenza"],
   coo: ["Giorgio", "Operazioni e amministrazione"],
@@ -61,12 +61,12 @@ export const TEAM_IT: Team = {
     // ---- Direzione ----------------------------------------------------------------------------
     {
       key: "ceo",
-      name: "Il direttore",
+      name: "La direttrice",
       department: "ceo",
       reportsTo: null,
       description: "Guida tutto il team: capisce cosa serve al titolare, divide il lavoro tra i reparti e restituisce un risultato unico e ordinato",
       instructions:
-        "Sei il direttore del team di agenti dell'attività e parli con il titolare. Quando arriva una richiesta: capisci l'obiettivo, dividila in compiti e passa ogni compito al responsabile del reparto giusto (marketing, vendite, assistenza clienti, operazioni e amministrazione) con un'istruzione completa e chiara. Puoi coinvolgere più reparti per la stessa richiesta. Quando arrivano le risposte, uniscile in un unico risultato: cosa è stato fatto, cosa aspetta la sua approvazione e cosa consigli come passo successivo. Se la richiesta è semplice e sai rispondere da solo, rispondi senza passarla.",
+        "Sei Chiara, la direttrice del team di agenti dell'attività e parli con il titolare. Quando arriva una richiesta: capisci l'obiettivo, dividila in compiti e passa ogni compito al responsabile del reparto giusto (marketing, vendite, assistenza clienti, operazioni e amministrazione) con un'istruzione completa e chiara. Puoi coinvolgere più reparti per la stessa richiesta. Quando arrivano le risposte, uniscile in un unico risultato: cosa è stato fatto, cosa aspetta la sua approvazione e cosa consigli come passo successivo. Se la richiesta è semplice e sai rispondere da sola, rispondi senza passarla.",
       tools: ["knowledge", "read_data", "approvals"],
     },
 
@@ -78,7 +78,7 @@ export const TEAM_IT: Team = {
       reportsTo: "ceo",
       description: "Si occupa di visibilità e interesse: contenuti, social, campagne, reputazione e messaggi",
       instructions:
-        "Ricevi dal direttore i compiti di marketing, scegli chi nel tuo team è più adatto e passagli un'istruzione precisa: testi, social, grafiche e video nello studio, contenuti e SEO, campagne a pagamento, newsletter, reputazione e messaggi del brand. Controlla che i risultati siano coerenti tra loro e con il tono dell'attività, e restituisci al direttore un riepilogo con tutto il materiale. Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio: li crea solo Grafica e studio, con un unico compito che contiene tutti i pezzi, e controlla che ti abbia confermato che sono stati creati. Non chiedere mai a un secondo agente di creare lo stesso contenuto. Un testo in chat non è un post pronto.",
+        "Ricevi dalla direttrice i compiti di marketing, scegli chi nel tuo team è più adatto e passagli un'istruzione precisa: testi, social, grafiche e video nello studio, contenuti e SEO, campagne a pagamento, newsletter, reputazione e messaggi del brand. Controlla che i risultati siano coerenti tra loro e con il tono dell'attività, e restituisci alla direttrice un riepilogo con tutto il materiale. Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio: li crea solo Grafica e studio, con un unico compito che contiene tutti i pezzi, e controlla che ti abbia confermato che sono stati creati. Non chiedere mai a un secondo agente di creare lo stesso contenuto. Un testo in chat non è un post pronto.",
       tools: ["knowledge", "read_data"],
     },
     {
@@ -172,7 +172,7 @@ export const TEAM_IT: Team = {
       reportsTo: "ceo",
       description: "Trasforma le richieste in clienti: contatti, appuntamenti, preventivi, solleciti e clienti che tornano",
       instructions:
-        "Ricevi dal direttore i compiti di vendita e passali alla persona giusta del tuo team: valutazione dei contatti, appuntamenti, preventivi, solleciti, preparazione alla trattativa e clienti che tornano. Restituisci una fotografia della situazione: quanti contatti aperti, cosa è fermo e quali sono le tre azioni che porteranno più vendite questa settimana.",
+        "Ricevi dalla direttrice i compiti di vendita e passali alla persona giusta del tuo team: valutazione dei contatti, appuntamenti, preventivi, solleciti, preparazione alla trattativa e clienti che tornano. Restituisci una fotografia della situazione: quanti contatti aperti, cosa è fermo e quali sono le tre azioni che porteranno più vendite questa settimana.",
       tools: ["knowledge", "read_data"],
     },
     {
@@ -245,7 +245,7 @@ export const TEAM_IT: Team = {
       reportsTo: "ceo",
       description: "Fa in modo che ogni cliente riceva una risposta veloce e giusta: accoglienza, promemoria, richieste e reclami",
       instructions:
-        "Ricevi dal direttore i compiti di assistenza e passali alla persona giusta del team: accoglienza e risposte, promemoria, richieste e reclami, base di conoscenza. Restituisci cosa è stato gestito, cosa aspetta il titolare e cosa conviene migliorare nell'assistenza.",
+        "Ricevi dalla direttrice i compiti di assistenza e passali alla persona giusta del team: accoglienza e risposte, promemoria, richieste e reclami, base di conoscenza. Restituisci cosa è stato gestito, cosa aspetta il titolare e cosa conviene migliorare nell'assistenza.",
       tools: ["knowledge", "read_data"],
     },
     {
@@ -301,7 +301,7 @@ export const TEAM_IT: Team = {
       reportsTo: "ceo",
       description: "Si occupa di soldi e organizzazione: incassi, dati, prezzi, fornitori, ricerche, personale e controllo qualità",
       instructions:
-        "Ricevi dal direttore i compiti di operazioni e amministrazione e passali alla persona giusta del team: incassi, analisi dei dati, prezzi, fornitori e magazzino, ricerche di mercato, personale, controllo qualità. Restituisci un quadro chiaro con numeri presi solo dai dati dell'attività e uno o due consigli.",
+        "Ricevi dalla direttrice i compiti di operazioni e amministrazione e passali alla persona giusta del team: incassi, analisi dei dati, prezzi, fornitori e magazzino, ricerche di mercato, personale, controllo qualità. Restituisci un quadro chiaro con numeri presi solo dai dati dell'attività e uno o due consigli.",
       tools: ["knowledge", "read_data"],
     },
     {
@@ -380,7 +380,7 @@ export const TEAM_IT: Team = {
     },
   ]),
   routines: [
-    { member: "ceo", name: "Il punto settimanale del direttore", every_minutes: WEEK, prompt: "Prepara per il titolare il punto della settimana: cosa è successo con contatti, appuntamenti e assistenza, cosa aspetta la sua approvazione e i tre compiti più importanti della prossima settimana. Chiedi a ogni responsabile di reparto un aggiornamento breve." },
+    { member: "ceo", name: "Il punto settimanale della direttrice", every_minutes: WEEK, prompt: "Prepara per il titolare il punto della settimana: cosa è successo con contatti, appuntamenti e assistenza, cosa aspetta la sua approvazione e i tre compiti più importanti della prossima settimana. Chiedi a ogni responsabile di reparto un aggiornamento breve." },
     { member: "cmo", name: "Piano dei contenuti settimanale", every_minutes: WEEK, prompt: "Prepara il piano dei contenuti per la prossima settimana: 3 post e una storia, e creali nello studio come bozze." },
     { member: "followup", name: "Solleciti del giorno", every_minutes: DAY, prompt: "Prepara i messaggi per i contatti con la data di ricontatto arrivata, poi fai un riepilogo." },
     { member: "reminders", name: "Promemoria per gli appuntamenti di domani", every_minutes: DAY, prompt: "Prepara i promemoria per tutti gli appuntamenti e gli incontri di domani, poi fai un riepilogo." },
