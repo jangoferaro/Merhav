@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
 import { getCustomerConversation, inboxThread, listInbox, setMode, teamReply } from "../modules/handoff";
-import { h, serial, ws } from "./util";
+import { h, isOwnerUser, serial, ws } from "./util";
 import { tr } from "../locale";
 
 /** Conversations with customers, and the team's side of a hand-off. */
@@ -54,5 +54,15 @@ inbox.post(
     const { mode } = z.object({ mode: z.enum(["ai", "human", "closed"]) }).parse(req.body);
     setMode(ws(req), req.params.id, mode);
     res.json({ ok: true });
+  })
+);
+
+/** The customer asked to be forgotten: everything the business holds about them goes (owners only). */
+inbox.post(
+  "/inbox/:id/forget",
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { forgetCustomer } = await import("../modules/forget");
+    res.json(forgetCustomer(ws(req), { conversationId: req.params.id }));
   })
 );

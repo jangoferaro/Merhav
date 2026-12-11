@@ -1,5 +1,5 @@
 import { siteForHost } from "./modules/site";
-import { resolveAuth } from "./auth";
+import { resolveAuth, rateLimit, ipBucket } from "./auth";
 import { brand, brandFonts } from "./routes/brand";
 import express from "express";
 import { ENV } from "./env";
@@ -38,7 +38,19 @@ export function createApp() {
       res.setHeader("X-Frame-Options", "SAMEORIGIN");
       res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
     }
-    if (process.env.NODE_ENV === "production") res.setHeader("Strict-Transport-Security", "max-age=15552000");
+    if (process.env.NODE_ENV === "production") {
+      res.setHeader("Strict-Transport-Security", "max-age=15552000");
+      // A strict content policy, in report-only mode for now: the browser blocks nothing yet, it only
+      // reports what the policy would have stopped, so we can tighten it once the reports are quiet.
+      const widget = req.path.startsWith("/w/");
+      res.setHeader("Content-Security-Policy-Report-Only", [
+        "default-src 'self'", "script-src 'self'", "style-src 'self'", "style-src-attr 'unsafe-inline'",
+        "img-src 'self' data: blob:", "media-src 'self' blob:", "font-src 'self'", "connect-src 'self'",
+        widget ? "frame-src 'none'" : "frame-src 'self' https://tavus.daily.co https://*.daily.co https://maps.google.com https://www.google.com",
+        widget ? "frame-ancestors *" : "frame-ancestors 'self'",
+        "form-action 'self'", "base-uri 'none'", "object-src 'none'", "report-uri /api/csp-report",
+      ].join("; "));
+    }
     // A business's own domain shows its site, blog, booking, widget and privacy pages only. Signing in,
     // the dashboard and the app's API stay on the platform's address.
     const host = req.get("host") ?? "";
@@ -73,6 +85,15 @@ export function createApp() {
   app.use(billing);
   // Large bodies (uploads sent as JSON) only from a signed-in caller: anyone else gets 1 MB, so an
   // anonymous request can't make the server hold tens of MB before any check.
+  // What the report-only content policy would have blocked. Logged briefly, a few per minute per address.
+  app.post("/api/csp-report", express.json({ type: ["application/csp-report", "application/reports+json", "application/json"], limit: "16kb" }), (req, res) => {
+    if (rateLimit(`csp:${ipBucket(req.ip)}`, 10, 60_000)) {
+      const r = (req.body?.["csp-report"] ?? req.body?.[0]?.body ?? req.body ?? {}) as Record<string, unknown>;
+      const pick = (k: string) => String(r[k] ?? "").slice(0, 200);
+      console.warn("[csp]", pick("violated-directive") || pick("effectiveDirective"), pick("blocked-uri") || pick("blockedURL"), pick("document-uri") ? new URL(pick("document-uri"), "http://x").pathname : "");
+    }
+    res.status(204).end();
+  });
   const bigJson = express.json({ limit: "30mb" });
   const smallJson = express.json({ limit: "1mb" });
   app.use("/api", (req, res, next) => (Number(req.headers["content-length"] ?? 0) > 1024 ** 2 && resolveAuth(req) ? bigJson : smallJson)(req, res, next));

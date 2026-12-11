@@ -158,6 +158,10 @@ team.post(
 
 // ---- Team members & invites -------------------------------------------------
 
+/** The business's primary owner: the one who opened it (see db.ts). */
+const primaryOf = (ws: string) => (db().prepare("SELECT primary_owner FROM workspaces WHERE id = ?").get(ws) as { primary_owner: string } | undefined)?.primary_owner ?? "";
+export const isPrimaryOwner = (req: Request) => req.auth?.via === "session" && Boolean(req.auth.user) && primaryOf(ws(req)) === req.auth!.user!.id;
+
 const roleOf = (req: Request) =>
   req.auth!.user
     ? ((db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(req.auth!.user.id, ws(req)) as { role: string } | undefined)?.role ?? null)
@@ -170,7 +174,7 @@ team.get(
     res.json({
       myRole: roleOf(req),
       members: db()
-        .prepare("SELECT u.id, u.name, u.email, m.role FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? ORDER BY m.role DESC, u.name")
+        .prepare("SELECT u.id, u.name, u.email, m.role, (u.id = w.primary_owner) AS primary_owner FROM members m JOIN users u ON u.id = m.user_id JOIN workspaces w ON w.id = m.workspace_id WHERE m.workspace_id = ? ORDER BY (u.id = w.primary_owner) DESC, m.role DESC, u.name")
         .all(ws(req)),
       invites: db()
         .prepare("SELECT substr(token_hash, 1, 12) AS id, email, role, expires_at, created_at FROM invites WHERE workspace_id = ? AND accepted_at IS NULL AND expires_at > ? ORDER BY created_at DESC")
@@ -187,6 +191,8 @@ team.post(
     if (!(await needVerified(req, res))) return;
     if (!rateLimit(`invite:${ws(req)}`, 20, 864e5) || !rateLimit(`invite-ip:${ipBucket(req.ip)}`, 30, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { email, role } = z.object({ email: z.string().email().or(z.literal("")).default(""), role: z.enum(["owner", "member"]).default("member") }).parse(req.body);
+    // Another owner is the primary owner's decision alone.
+    if (role === "owner" && !isPrimaryOwner(req)) return res.status(403).json({ error: tr(req, "err.primaryOnly") });
     const token = newToken();
     db()
       .prepare("INSERT INTO invites (token_hash, workspace_id, email, role, created_by, expires_at, created_at) VALUES (?,?,?,?,?,?,?)")
@@ -230,6 +236,10 @@ team.delete(
     const target = db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.params.userId) as { role: string } | undefined;
     if (!target) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (target.role === "owner" && owners <= 1) return res.status(400).json({ error: tr(req, "err.lastOwner") });
+    // One master: the primary owner can't be removed (nor leave; they delete the business instead),
+    // and only they remove another owner.
+    if (req.params.userId === primaryOf(ws(req))) return res.status(400).json({ error: tr(req, "err.primaryOwner") });
+    if (target.role === "owner" && !leaving && !isPrimaryOwner(req)) return res.status(403).json({ error: tr(req, "err.primaryOnly") });
     db().prepare("DELETE FROM members WHERE workspace_id = ? AND user_id = ?").run(ws(req), req.params.userId);
     db().prepare("DELETE FROM sessions WHERE user_id = ? AND workspace_id = ?").run(req.params.userId, ws(req));
     // What they made to get back in goes with them: their API keys and invites nobody used yet.

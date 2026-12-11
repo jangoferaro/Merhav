@@ -62,6 +62,7 @@ export function createUserWithWorkspace(email: string, name: string, password: s
       now()
     );
     d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
+    d.prepare("UPDATE workspaces SET primary_owner = ? WHERE id = ?").run(userId, wsId);
     if (opts.verified) d.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
     afterSignup(wsId, email, Boolean(opts.verified));
   });

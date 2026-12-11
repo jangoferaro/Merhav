@@ -380,6 +380,9 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "api_keys", "created_by", "TEXT NOT NULL DEFAULT ''");
   // Knowledge a staff member added (not the owner): the team reads it, but it doesn't steer owner actions.
   addColumnIfMissing(d, "docs", "by_owner", "INTEGER NOT NULL DEFAULT 1");
+  // The business's one primary owner (who opened it): no other owner can remove them or delete the business.
+  addColumnIfMissing(d, "workspaces", "primary_owner", "TEXT NOT NULL DEFAULT ''");
+  d.exec("UPDATE workspaces SET primary_owner = coalesce((SELECT user_id FROM members WHERE workspace_id = workspaces.id AND role = 'owner' ORDER BY rowid LIMIT 1), '') WHERE primary_owner = ''");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

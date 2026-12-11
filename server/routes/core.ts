@@ -481,6 +481,9 @@ core.post(
   requireAuth,
   h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    // Deleting the business is the primary owner's alone.
+    const { isPrimaryOwner } = await import("./team");
+    if (!isPrimaryOwner(req)) return res.status(403).json({ error: tr(req, "err.primaryOnly") });
     const { confirm } = z.object({ confirm: z.string().max(200) }).parse(req.body);
     const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
     if (confirm.trim() !== w.name.trim()) return res.status(400).json({ error: tr(req, "account.deleteMismatch") });

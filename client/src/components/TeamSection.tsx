@@ -8,7 +8,7 @@ import { Badge, Button, Card, ErrorText, Input } from "./ui";
 
 type Team = {
   myRole: "owner" | "member" | null;
-  members: { id: string; name: string; email: string; role: string }[];
+  members: { id: string; name: string; email: string; role: string; primary_owner: number }[];
   invites: { id: string; email: string; role: string; expires_at: number }[];
 };
 
@@ -25,7 +25,10 @@ export function TeamSection() {
   }, []);
   if (!team) return null;
   const owner = team.myRole === "owner";
-  const soleOwner = (id: string) => team.members.filter((m) => m.role === "owner").length === 1 && team.members.find((m) => m.id === id)?.role === "owner";
+  const primary = team.members.find((m) => m.primary_owner)?.id;
+  const soleOwner = (id: string) => id === primary || (team.members.filter((m) => m.role === "owner").length === 1 && team.members.find((m) => m.id === id)?.role === "owner");
+  // Only the primary owner removes another owner.
+  const mayRemove = (m: Team["members"][number]) => m.id === me?.user?.id || (owner && (m.role !== "owner" || me?.user?.id === primary));
 
   const remove = async (id: string, name: string) => {
     const self = id === me?.user?.id;
@@ -54,8 +57,8 @@ export function TeamSection() {
               <div dir="ltr" className="truncate text-start text-xs text-slate-400">{m.email}</div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <Badge color={m.role === "owner" ? "brand" : "slate"}>{m.role === "owner" ? t("team.owner") : t("team.member")}</Badge>
-              {(owner || m.id === me?.user?.id) && !soleOwner(m.id) && (
+              <Badge color={m.role === "owner" ? "brand" : "slate"}>{m.primary_owner ? t("team.primaryOwner") : m.role === "owner" ? t("team.owner") : t("team.member")}</Badge>
+              {mayRemove(m) && !soleOwner(m.id) && (
                 <button onClick={() => remove(m.id, m.name)} className="text-xs text-slate-400 hover:text-red-600">
                   {m.id === me?.user?.id ? t("team.leave") : t("team.remove")}
                 </button>

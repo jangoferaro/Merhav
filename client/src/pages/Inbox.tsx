@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Globe, Headset, Mail, MessageCircle, ArrowUp, Phone } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
+import { confirmDialog } from "../lib/dialogs";
 import { useI18n } from "../lib/i18n";
 import { Markdown } from "../components/Chat";
 import { Badge, Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
@@ -144,6 +145,22 @@ function Conversation({ id, onChanged, onGone }: { id: string; onChanged: () => 
         {c.mode !== "human" && <Button variant="secondary" onClick={() => setMode("human")}>{t("inbox.takeOver")}</Button>}
         {c.mode !== "ai" && <Button variant="secondary" onClick={() => setMode("ai")}>{t("inbox.backToAi")}</Button>}
         {c.mode !== "closed" && <Button variant="ghost" onClick={() => setMode("closed")}>{t("inbox.close")}</Button>}
+        <Button
+          variant="ghost"
+          className="text-red-600"
+          onClick={async () => {
+            if (!(await confirmDialog(t("inbox.forgetConfirm"), { danger: true, confirmLabel: t("inbox.forget") }))) return;
+            try {
+              await api(`/api/inbox/${id}/forget`, { body: {} });
+              onChanged();
+              onGone();
+            } catch (e) {
+              setError((e as Error).message);
+            }
+          }}
+        >
+          {t("inbox.forget")}
+        </Button>
       </div>
       {c.mode === "human" && c.handoff_summary && (
         <div className="border-b border-amber-100 bg-amber-50 px-4 py-2 text-sm text-amber-900">
