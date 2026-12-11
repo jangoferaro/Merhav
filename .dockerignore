@@ -5,3 +5,8 @@ data
 .git
 docs
 *.log
+.env*
+!.env.example
+*.db
+*.db-*
+COORDINATION.md

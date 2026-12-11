@@ -27,7 +27,8 @@ export async function setupClient(app: Express, isProd: boolean) {
     const { createServer } = await import("vite");
     const vite = await createServer({
       configFile: path.join(root, "vite.config.ts"),
-      server: { middlewareMode: true },
+      // The dev server never serves the database or the data folder (/@fs/ reaches the whole repo).
+      server: { middlewareMode: true, fs: { deny: [".env", ".env.*", "**/data/**", "**/*.db", "**/*.db-*"] } },
       appType: "spa",
       plugins: [{ name: "market-html", transformIndexHtml: (html: string) => applyMarketToHtml(html, ENV.market) }],
     });

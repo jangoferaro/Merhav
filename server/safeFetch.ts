@@ -98,6 +98,10 @@ function once(u: URL, maxBytes: number, accept: string): Promise<Fetched & { loc
       }
     );
     req.on("timeout", () => req.destroy(new Error("timeout")));
+    // A whole answer within 20 s: a server dripping a byte at a time can't hold us (or the scheduler).
+    const deadline = setTimeout(() => req.destroy(new Error("timeout")), 20_000);
+    deadline.unref();
+    req.on("close", () => clearTimeout(deadline));
     req.on("error", reject);
     req.end();
   });

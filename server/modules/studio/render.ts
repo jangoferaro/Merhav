@@ -38,6 +38,9 @@ export function renderPng(html: string, width: number, height: number, opts: { t
     const b = await getBrowser();
     const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     try {
+      // Everything the page needs is inside it (fonts and photos as data: addresses): nothing else
+      // loads, so a business's text can never make the renderer reach out.
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
       await page.setContent(html, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
       return await page.screenshot({ type: "png", omitBackground: !!opts.transparent, clip: { x: 0, y: 0, width, height } });

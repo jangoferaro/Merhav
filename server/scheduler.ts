@@ -26,14 +26,17 @@ export async function runRoutine(id: string): Promise<string> {
 }
 
 let running = false;
+const STEP_MS = 4 * 60e3;
 export function startScheduler() {
   setInterval(async () => {
     if (running) return;
     running = true;
     // Each step on its own: one failing must not stop the others, or crash the process.
+    // …and no step may hold the others for more than a few minutes (it keeps going in the background).
     const step = async (name: string, fn: () => Promise<unknown>) => {
       try {
-        await fn();
+        let timer: NodeJS.Timeout | undefined;
+        await Promise.race([fn(), new Promise((_, no) => (timer = setTimeout(() => no(new Error("step took too long")), STEP_MS)))]).finally(() => clearTimeout(timer));
       } catch (e) {
         console.error(`scheduler ${name}:`, (e as Error).message);
       }

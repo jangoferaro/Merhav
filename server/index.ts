@@ -38,6 +38,8 @@ export function createApp() {
       res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
     }
     if (process.env.NODE_ENV === "production") res.setHeader("Strict-Transport-Security", "max-age=15552000");
+    // The app's own data (inbox, customers, settings) is never kept by a browser or a cache in between.
+    if (req.path.startsWith("/api/") && !req.path.startsWith("/api/public/")) res.setHeader("Cache-Control", "no-store");
     next();
   });
   // Who our crawler is, for website owners who see it in their logs (its User-Agent links here).
