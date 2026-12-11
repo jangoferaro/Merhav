@@ -85,8 +85,9 @@ function serverFor(workspaceId: string) {
 }
 
 export async function handleMcp(req: Request, res: Response) {
+  // With an API key only (as documented): a signed-in browser doesn't open the MCP surface.
   const auth = resolveAuth(req);
-  if (!auth) {
+  if (!auth || auth.via !== "api_key") {
     res.status(401).json({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized: send Authorization: Bearer <API key>" }, id: null });
     return;
   }

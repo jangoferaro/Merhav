@@ -279,8 +279,6 @@ team.post(
       if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim()))
         return res.status(409).json({ error: tr(req, "err.inviteEmailTaken") });
       userId = createUserWithMembership(input.email, input.name, input.password, inv.workspace_id, inv.role);
-      // The invite was mailed to this address and opened from it: the address is theirs.
-      if (inv.email) db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
     } else {
       db().prepare("INSERT OR IGNORE INTO members (workspace_id, user_id, role) VALUES (?,?,?)").run(inv.workspace_id, userId, inv.role);
     }
