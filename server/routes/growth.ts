@@ -93,6 +93,21 @@ growth.post(
 growth.delete("/social/posts/:id", requireAuth, h((req, res) => { cancelPost(ws(req), req.params.id); res.json({ ok: true }); }));
 
 // Google Business Profile
+// The Google kit for a business with no Google profile yet: read it, or prepare it (again).
+growth.get(
+  "/google-kit",
+  requireAuth,
+  h(async (req, res) => {
+    const k = await import("../modules/googleKit");
+    res.json({ needed: k.googleKitNeeded(ws(req)), kit: k.getGoogleKit(ws(req)) });
+  })
+);
+growth.post(
+  "/google-kit",
+  requireAuth,
+  ownerOnly,
+  h(async (req, res) => res.json({ kit: await (await import("../modules/googleKit")).makeGoogleKit(ws(req)) }))
+);
 growth.get("/gbp/locations", requireAuth, ownerOnly, h(async (req, res) => res.json(await gbpLocations(ws(req)))));
 growth.put(
   "/gbp/location",

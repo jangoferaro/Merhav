@@ -341,6 +341,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "meeting_replica", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "video_calls", "kind", "TEXT NOT NULL DEFAULT 'site'");
   d.exec(`CREATE TABLE IF NOT EXISTS meeting_personas (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, persona_id TEXT NOT NULL, config_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
+  // The Google kit: every field of a Google Business Profile, prepared for an owner who has none yet.
+  d.exec(`CREATE TABLE IF NOT EXISTS google_kits (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, kit TEXT NOT NULL, created_at INTEGER NOT NULL)`);
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

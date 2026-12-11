@@ -104,6 +104,21 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "google_kit",
+      description:
+        "For a business with no Google Business Profile: prepare everything for opening one (name, category, description, hours, services, photos to take, first update) " +
+        "and get the link to the page where the owner copies it, with the steps. Google lets only the owner open and verify the profile; it takes them a few minutes with the kit.",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        const k = await import("./googleKit");
+        const { ENV } = await import("../env");
+        if (!k.googleKitNeeded(ws)) return "This business already has a Google profile connected.";
+        const kit = k.getGoogleKit(ws) ?? (await k.makeGoogleKit(ws));
+        return `Ready. Name: ${kit.name}; category: ${kit.category}. The owner opens ${ENV.publicUrl}/google-kit to copy each field and follow the steps.`;
+      },
+    },
+    {
       name: "meeting_link",
       description:
         "The link to a face-to-face video meeting with you (the CEO), when the owner wants to sit down and go over the business (\"let's have a meeting\"). " +

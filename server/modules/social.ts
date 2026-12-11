@@ -42,7 +42,8 @@ export async function channelsPrompt(ws: string) {
     `Where this business publishes today: Instagram ${has(c.instagram && "@" + c.instagram)}, Facebook page ${has(c.facebook)}, Google Business Profile ${has(c.google)}. ` +
     "Suggest content only for places it has. Without Instagram, don't push Instagram: offer what brings customers to a small business anyway - " +
     "an update on its Google profile (if connected), a picture or short video for the owner's WhatsApp Status (make it, then send_to_my_whatsapp so they forward it in one tap), " +
-    "and a message to the customer list. Offer to help open Instagram only if the owner raises it."
+    "and a message to the customer list. Offer to help open Instagram only if the owner raises it. " +
+    (c.google ? "" : "It has no Google profile, which is how most local customers find a business: offer once, when it fits, to prepare the Google kit (google_kit) so opening one takes the owner a few minutes.")
   );
 }
 

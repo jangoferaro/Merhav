@@ -67,6 +67,13 @@ export default function SocialPage() {
         )}
       </Card>
 
+      {!data.google.location && (
+        <Card className="flex flex-wrap items-center gap-3 p-5">
+          <p className="min-w-0 flex-1 text-sm text-slate-600">{t("gkit.socialHint")}</p>
+          <Link href="/google-kit" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">{t("gkit.title")}</Link>
+        </Card>
+      )}
+
       {data.google.connected && !data.google.location && (
         <Card className="space-y-2 p-5">
           <h2 className="font-semibold">{t("gbp.chooseTitle")}</h2>
