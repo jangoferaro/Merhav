@@ -16,6 +16,12 @@ Agreed with the owner, 2026-12-11.
 - **No answer.** She reports and offers to try again. She never leaves a voicemail without asking the owner.
 - **Caller ID.** The platform number, or the business's own number with the ownNumber add-on.
 
+## Per market (from the Italy session)
+- **Profile fields.** These come from shared config per market, not hard-coded. Israel: national ID, health fund, car number. Italy: codice fiscale, tessera sanitaria, targa.
+- **Opener.** In Italy it also says the call is transcribed: "…sono l'assistente virtuale di {owner}, un'intelligenza artificiale. Chiamo per conto suo; la chiamata viene trascritta." Hebrew does the same.
+- **Hold line.** Gender-free ("Un attimo, verifico subito"). If a placeholder is added, it is {owner}.
+- **Calling hours.** A per-market default in the workspace timezone. Italy: weekdays ~9–13 and 15–19:30, Saturday morning. Israel: Sunday–Thursday ~9–19, Friday morning.
+
 ## The owner's personal details (sensitive)
 - **Fields:** full name, national ID, date of birth, address, e-mail, health fund, car number, and free extras.
 - **Entry.** Only the owner enters them, in Settings ("My details for Nirit"), never in chat or WhatsApp.
@@ -25,7 +31,7 @@ Agreed with the owner, 2026-12-11.
 - **Deletion.** The owner deletes them in one click, and they go with the account. Update the privacy policy for both markets.
 
 ## Price
-- Add-on "Nirit calls for you": 29 ₪ / 7 € a month for 10 calls.
+- Add-on "Nirit calls for you": 29 ₪ a month for 10 calls. Italy: 9 € was suggested (7 € would undercut the Italian grid); the Italy session confirms it with the user.
 - Cost estimate: 1.5–2 ₪ per call of 2–3 minutes. Measure on the first real calls and adjust.
 
 ## The wow bar (the owner's rule: no provider that is less than wow)
