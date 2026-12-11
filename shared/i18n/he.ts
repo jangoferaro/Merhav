@@ -1186,6 +1186,8 @@ export const he = {
   "banner.verifyEmailAction": "שלחו לי שוב את הקישור",
   "banner.verifyEmailSent": "נשלח. בודקים את תיבת המייל.",
   "banner.verified": "המייל אומת. 30 ימי הניסיון שלכם התחילו.",
+  "verify.title": "אימות כתובת המייל",
+  "verify.button": "אישור, זה המייל שלי",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

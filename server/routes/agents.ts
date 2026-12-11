@@ -160,6 +160,8 @@ agents.post(
 agents.get(
   "/routines",
   h((req, res) => {
+    // Routines run as the owner (their prompts often say what the owner wants done): owner eyes only.
+    if (!isOwnerUser(req)) return res.json([]);
     res.json(db().prepare("SELECT * FROM routines WHERE workspace_id = ? ORDER BY created_at DESC").all(ws(req)));
   })
 );

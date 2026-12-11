@@ -49,3 +49,23 @@ export function useVerification(token: string) {
   onEmailVerified(row.user_id);
   return true;
 }
+
+/**
+ * The real owner of an e-mail takes the account back (Google sign-in or a reset link, while it was
+ * unverified): whoever registered it before them loses every way in they set up — the owner WhatsApp
+ * line, its code, keys, pending invites, routines and saved preferences.
+ */
+export function takeBack(userId: string) {
+  const d = db();
+  const owned = (d.prepare("SELECT workspace_id FROM members WHERE user_id = ? AND role = 'owner'").all(userId) as { workspace_id: string }[]).map((r) => r.workspace_id);
+  for (const ws of owned) {
+    d.prepare("DELETE FROM owner_phone_verified WHERE workspace_id = ?").run(ws);
+    d.prepare("DELETE FROM owner_line_codes WHERE workspace_id = ?").run(ws);
+    d.prepare("UPDATE workspaces SET owner_whatsapp = '' WHERE id = ?").run(ws);
+    d.prepare("DELETE FROM api_keys WHERE workspace_id = ?").run(ws);
+    d.prepare("DELETE FROM invites WHERE workspace_id = ? AND accepted_at IS NULL").run(ws);
+    d.prepare("DELETE FROM routines WHERE workspace_id = ?").run(ws);
+    d.prepare("DELETE FROM memories WHERE workspace_id = ?").run(ws);
+    d.prepare("DELETE FROM sessions WHERE workspace_id = ? AND user_id <> ?").run(ws, userId);
+  }
+}

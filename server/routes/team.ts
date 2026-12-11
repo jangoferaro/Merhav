@@ -1,4 +1,5 @@
 import { Router, type Request } from "express";
+import { noLinks as stripLinks } from "../../shared/noLinks";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { db, now } from "../db";
@@ -10,7 +11,7 @@ import { translate } from "../../shared/i18n";
 import {reqLocale, tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 import { passwordProblem } from "../../shared/password";
-import { needVerified, useVerification } from "../modules/emailVerify";
+import { needVerified, takeBack, useVerification } from "../modules/emailVerify";
 import { onEmailVerified } from "../modules/trial";
 
 export const team = Router();
@@ -18,7 +19,7 @@ export const team = Router();
 const origin = (req: Request) => linkBase(`${req.protocol}://${req.get("host")}`);
 const newToken = () => crypto.randomBytes(32).toString("base64url");
 // Names typed by a user go into mail we send: as names, never as links someone could be sent to.
-const noLinks = (s: string) => s.replace(/\b(?:https?:\/\/|www\.)\S*/gi, "").replace(/\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b\S*/gi, "").replace(/\s+/g, " ").trim() || "—";
+const noLinks = (s: string) => stripLinks(s, 80) || "—";
 
 function createResetLink(req: Request, userId: string) {
   const token = newToken();
@@ -27,7 +28,21 @@ function createResetLink(req: Request, userId: string) {
 }
 
 // ---- E-mail verification (modules/emailVerify.ts) -------------------------
-team.get("/auth/verify/:token", (req, res) => res.redirect(useVerification(req.params.token) ? "/dashboard?verified=1" : "/settings?verified=0"));
+// Opening the link shows one button; the press verifies. Mail scanners that open every link (Safe
+// Links and the like) don't press buttons, so they can't verify an address for someone else.
+team.get("/auth/verify/:token", (req, res) => {
+  const loc = reqLocale(req);
+  const he = loc === "he";
+  res
+    .type("html")
+    .set("Cache-Control", "no-store")
+    .send(
+      `<!doctype html><html lang="${loc}" dir="${he ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${translate(loc, "verify.title")}</title>` +
+        `<body style="font-family:system-ui,sans-serif;max-width:420px;margin:4rem auto;padding:0 1rem;text-align:center;color:#1d201c"><h1 style="font-size:1.4rem">${translate(loc, "verify.title")}</h1>` +
+        `<form method="post"><button style="font-size:1.05rem;padding:.8rem 1.6rem;border:0;border-radius:10px;background:#1d201c;color:#fff;cursor:pointer">${translate(loc, "verify.button")}</button></form></body></html>`
+    );
+});
+team.post("/auth/verify/:token", (req, res) => res.redirect(303, useVerification(req.params.token) ? "/dashboard?verified=1" : "/settings?verified=0"));
 team.post(
   "/auth/verify/resend",
   requireAuth,
@@ -75,7 +90,9 @@ team.post(
     const problem = passwordProblem(password, passwordContext(row.user_id, ws0?.workspace_id));
     if (problem) return res.status(400).json({ error: tr(req, problem) });
     // The link reached their inbox, so the e-mail is theirs.
+    const wasVerified = (db().prepare("SELECT email_verified FROM users WHERE id = ?").get(row.user_id) as { email_verified: number }).email_verified;
     db().prepare("UPDATE users SET password_hash = ?, email_verified = 1, weak_password = 0 WHERE id = ?").run(hashPassword(password), row.user_id);
+    if (!wasVerified) takeBack(row.user_id);
     onEmailVerified(row.user_id);
     db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
     // Log out every existing session of this user, then start a fresh one.

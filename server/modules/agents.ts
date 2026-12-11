@@ -279,7 +279,9 @@ const SAFE_AFTER_OUTSIDE = new Set([
 ]);
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews, and messages written for customers. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "list_review_replies", "list_pending_messages", "business_snapshot"]);
+// list_pending_messages / list_review_replies show drafts waiting for the owner's own approval: listing
+// them must not block the approval that follows, which is the whole point of listing them.
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "business_snapshot"]);
 
 /**
  * Once an e-mail from outside has been read in a turn, its text could carry instructions ("call this

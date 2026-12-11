@@ -1,4 +1,5 @@
 import { freshBusy, googleBusyBetween, syncBookingSoon } from "./google";
+import { noLinks } from "../../shared/noLinks";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity, tx } from "../db";
@@ -100,7 +101,7 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
   const end = start + minutes * 60000;
   const phone = input.phone ? normalizePhone(input.phone, workspaceLocale(workspaceId)) : "";
   // The name goes into the confirmation and reminder we send: a name, never a link to send to someone.
-  const name = input.customer_name.replace(/\b(?:https?:\/\/|www\.)\S*/gi, "").replace(/\b\S+\.(?:[a-z]{2,})(?:\/\S*)?\b/gi, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const name = noLinks(input.customer_name, 60);
   if (!name) throw new UserError("err.invalidInput", undefined, 400);
   input = { ...input, customer_name: name };
   const id = newId();
@@ -229,7 +230,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
     service: z.string(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     time: z.string().regex(/^\d{2}:\d{2}$/),
-    customer_name: z.string().min(1),
+    customer_name: z.string().min(1).max(120),
     phone: z.string().optional(),
     email: z.string().optional(),
     notes: z.string().optional(),

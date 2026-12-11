@@ -27,6 +27,7 @@ export async function runRoutine(id: string): Promise<string> {
 
 let running = false;
 const STEP_MS = 4 * 60e3;
+const inFlight = new Set<string>();
 export function startScheduler() {
   setInterval(async () => {
     if (running) return;
@@ -34,9 +35,13 @@ export function startScheduler() {
     // Each step on its own: one failing must not stop the others, or crash the process.
     // …and no step may hold the others for more than a few minutes (it keeps going in the background).
     const step = async (name: string, fn: () => Promise<unknown>) => {
+      // A step that ran past its time is still going: it isn't started again until it ends.
+      if (inFlight.has(name)) return;
+      const run = fn().finally(() => inFlight.delete(name));
+      inFlight.add(name);
       try {
         let timer: NodeJS.Timeout | undefined;
-        await Promise.race([fn(), new Promise((_, no) => (timer = setTimeout(() => no(new Error("step took too long")), STEP_MS)))]).finally(() => clearTimeout(timer));
+        await Promise.race([run, new Promise((_, no) => (timer = setTimeout(() => no(new Error("step took too long")), STEP_MS)))]).finally(() => clearTimeout(timer));
       } catch (e) {
         console.error(`scheduler ${name}:`, (e as Error).message);
       }

@@ -1185,6 +1185,8 @@ export const it: Record<MessageKey, string> = {
   "banner.verifyEmailAction": "Inviami di nuovo il link",
   "banner.verifyEmailSent": "Inviato. Controlla la tua casella di posta.",
   "banner.verified": "Email confermata. I tuoi 30 giorni di prova sono iniziati.",
+  "verify.title": "Conferma il tuo indirizzo email",
+  "verify.button": "Confermo, è la mia email",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

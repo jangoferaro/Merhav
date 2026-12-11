@@ -417,6 +417,17 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "usage", "model", "TEXT NOT NULL DEFAULT ''");
   // The owner's own WhatsApp numbers (E.164, comma-separated): their line to the team.
   addColumnIfMissing(d, "workspaces", "owner_whatsapp", "TEXT NOT NULL DEFAULT ''");
+  // Owners who set their number before numbers needed the code keep it, once: a number only one
+  // business claims is that business's. Numbers two businesses claim wait for the code.
+  if (!d.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'owner_phone_kept'").get()) {
+    d.exec("CREATE TABLE owner_phone_kept (at INTEGER NOT NULL)");
+    const claims = new Map<string, string[]>();
+    for (const w of d.prepare("SELECT id, owner_whatsapp FROM workspaces WHERE owner_whatsapp <> ''").all() as { id: string; owner_whatsapp: string }[])
+      for (const p of new Set(w.owner_whatsapp.split(",").filter((x) => /^\+\d{7,15}$/.test(x)))) claims.set(p, [...(claims.get(p) ?? []), w.id]);
+    const keep = d.prepare("INSERT OR IGNORE INTO owner_phone_verified (phone, workspace_id, at) VALUES (?,?,?)");
+    for (const [p, ws] of claims) if (ws.length === 1) keep.run(p, ws[0], Date.now());
+    d.prepare("INSERT INTO owner_phone_kept (at) VALUES (?)").run(Date.now());
+  }
   // The morning brief: one message a day instead of many pings (on by default; the owner can turn it off).
   addColumnIfMissing(d, "workspaces", "morning_brief", "INTEGER NOT NULL DEFAULT 1");
   d.exec(`CREATE TABLE IF NOT EXISTS memories (

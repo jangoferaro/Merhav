@@ -64,7 +64,11 @@ describe("team invites", () => {
     expect(first.status).toBe(403);
     const mail = sentMail.find((m) => m.to === "own@test.com" && m.text.includes("/api/auth/verify/"))!;
     const vtoken = mail.text.match(/\/api\/auth\/verify\/([\w-]+)/)![1];
-    await owner(`/api/auth/verify/${vtoken}`);
+    // Opening the link only shows a button (mail scanners open links too); pressing it verifies.
+    const page = await owner(`/api/auth/verify/${vtoken}`);
+    expect(page.status).toBe(200);
+    expect((await owner("/api/team/invites", { body: { email: "emp@test.com" } })).status).toBe(403);
+    await owner(`/api/auth/verify/${vtoken}`, { body: {} });
     const inv = await owner("/api/team/invites", { body: { email: "emp@test.com" } });
     const token = inv.json.link.split("/invite/")[1];
 

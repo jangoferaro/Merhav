@@ -19,7 +19,13 @@ export const toolLabel = (name: string) => {
 
 // A picture from another site would load by itself and could carry data out in its address (text
 // steered by an e-mail or a customer): only our own pictures show; any other stays a plain link.
-const ownImage = (src: string) => (src.startsWith("/") && !/^\/[\/\\]/.test(src)) || src.startsWith(`${location.origin}/`);
+const ownImage = (src: string) => {
+  try {
+    return new URL(src, location.href).origin === location.origin;
+  } catch {
+    return false;
+  }
+};
 
 export function Markdown({ text }: { text: string }) {
   return (

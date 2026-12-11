@@ -210,7 +210,7 @@ export async function growWebhook(body: Record<string, unknown>) {
   if (body.directDebitId !== undefined && body.paymentSum !== undefined) {
     // A monthly charge succeeded: one more month, from the end of the current one. Only near the end
     // of the paid month, so a replayed notification can't stack months.
-    if (s.period_end > now() + 10 * 864e5) return "ignored";
+    if (s.period_end > now() + 20 * 864e5) return "ignored";
     db().prepare("UPDATE subscriptions SET period_end = ?, failures = 0, status = CASE WHEN status = 'canceled' THEN 'canceled' ELSE 'active' END WHERE workspace_id = ?").run(addMonth(Math.max(s.period_end, now() - 5 * 864e5)), s.workspace_id);
     return "renewed";
   }
@@ -257,7 +257,7 @@ function addonWebhook(ddId: string, body: Record<string, unknown>) {
   const r = db().prepare("SELECT * FROM addon_subscriptions WHERE provider = 'grow' AND ext_id = ?").get(ddId) as AddonRow | undefined;
   if (!r) return "unknown";
   if (body.directDebitId !== undefined && body.paymentSum !== undefined) {
-    if (r.period_end > now() + 10 * 864e5) return "ignored";
+    if (r.period_end > now() + 20 * 864e5) return "ignored";
     db()
       .prepare("UPDATE addon_subscriptions SET period_end = ?, failures = 0, status = CASE WHEN status = 'canceled' THEN 'canceled' ELSE 'active' END WHERE workspace_id = ? AND product = ?")
       .run(addMonth(Math.max(r.period_end, now() - 5 * 864e5)), r.workspace_id, r.product);

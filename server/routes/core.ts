@@ -497,7 +497,8 @@ core.get(
   requireAuth,
   h(async (req, res) => {
     const { listMemories } = await import("../modules/memory");
-    res.json(listMemories(ws(req)));
+    // The owner's own notes: staff see none.
+    res.json(isOwnerUser(req) ? listMemories(ws(req)) : []);
   })
 );
 core.post(
@@ -542,6 +543,7 @@ core.get(
   "/keys",
   requireAuth,
   h((req, res) => {
+    if (!isOwnerUser(req)) return res.json([]);
     res.json(db().prepare("SELECT id, name, prefix, created_at FROM api_keys WHERE workspace_id = ? ORDER BY created_at DESC").all(ws(req)));
   })
 );

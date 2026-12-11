@@ -197,9 +197,12 @@ export function createApiKey(workspaceId: string, name: string) {
 export function ipBucket(ip: string | undefined) {
   const a = (ip ?? "").replace(/^::ffff:/, "");
   if (!a.includes(":")) return a;
-  const [head] = a.split("::");
-  const groups = head.split(":").filter(Boolean);
-  return `${groups.slice(0, 4).join(":")}::/64`;
+  // Expanded in full first, so every way of writing the same address lands in the same /64.
+  const [head, tail = ""] = a.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const groups = a.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return `${groups.slice(0, 4).map((g) => (g || "0").toLowerCase().replace(/^0+(?=.)/, "")).join(":")}::/64`;
 }
 
 /** Very small in-memory rate limiter keyed by an arbitrary string. */

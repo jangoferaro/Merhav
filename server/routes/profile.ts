@@ -67,9 +67,11 @@ profile.post(
 
 profile.get("/profile", h((req, res) => res.json({ ...getProfile(ws(req)), placeholders: listPlaceholders(ws(req)) })));
 
+// The profile goes into every agent's instructions (the owner's own team too): the owner's to change.
 profile.put(
   "/profile",
   h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { about, profile: p } = z.object({ about: z.string().max(4000), profile: ProfileSchema }).parse(req.body);
     res.json({ ...saveProfile(ws(req), about, p), placeholders: listPlaceholders(ws(req)) });
   })
@@ -78,12 +80,19 @@ profile.put(
 profile.post(
   "/profile/placeholders",
   h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { values } = z.object({ values: z.record(z.string().max(100), z.string().max(4000)) }).parse(req.body);
     res.json({ ...fillPlaceholders(ws(req), values), placeholders: listPlaceholders(ws(req)) });
   })
 );
 
-profile.post("/profile/compile", h(async (req, res) => res.json(await compileAgentBriefs(ws(req)))));
+profile.post(
+  "/profile/compile",
+  h(async (req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(await compileAgentBriefs(ws(req)));
+  })
+);
 
 /** The exact instructions an agent receives in a website conversation. */
 profile.get(
