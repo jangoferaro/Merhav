@@ -1,4 +1,4 @@
-# Nirit (Giulia in Italy): the owner's personal assistant who calls for them
+# Nirit (Camilla in Italy): the owner's personal assistant who calls for them
 
 Status: built (2026-12-11). Code: server/modules/errands.ts, the routes /hooks/errand and /api/errand-llm in server/routes/voice.ts, the Settings card client/src/components/AssistantCard.tsx, and the add-on `assistantCalls`.
 
@@ -44,7 +44,7 @@ Agreed with the owner, 2026-12-11.
 - If none of them is wow, we don't ship it, and we say so.
 
 ## Build
-1. Team member in shared/team/he.ts (Nirit) and it.ts (Giulia, approved by the user).
+1. Team member in shared/team/he.ts (Nirit) and it.ts (Camilla, approved by the user).
 2. Delegation tool from the CEO: call task {to, number, goal, limits, name to use}.
 3. Outbound call: ElevenLabs outbound via Twilio, with a task-specific prompt and our custom LLM endpoint.
 4. Mid-call consult with the owner on WhatsApp, with a short wait.

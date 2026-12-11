@@ -54,14 +54,18 @@ function hebrewDay(date: string) {
 export const israeliHoliday = (date: string) => HE_HOLIDAYS.includes(hebrewDay(date));
 export const israeliHolidayEve = (date: string) => HE_EVES.includes(hebrewDay(date));
 
-/** Hours a business may call back: weekdays 9–20; in Israel Friday and holiday eves until 13, never on Saturday or a holiday, in Italy never on Sunday or a national holiday. */
+/** Hours a business may call back: weekdays 9–20; in Israel Friday and holiday eves until 13, never on Saturday or a holiday, in Italy never on Sunday, a national holiday or at lunch (13–15). */
 export function inCallingHours(ws: string, at: number) {
   const { date, time, weekday } = utcToZoned(at, zone(ws));
   const h = Number(time.slice(0, 2)) + Number(time.slice(3)) / 60;
   if (workspaceLocale(ws) === "he") {
     if (weekday === 6 || israeliHoliday(date)) return false;
     if (weekday === 5 || israeliHolidayEve(date)) return h >= 9 && h < 13;
-  } else if (weekday === 0 || italianHoliday(date)) return false;
+  } else {
+    if (weekday === 0 || italianHoliday(date)) return false;
+    // Italian shops and offices mostly don't answer at lunch.
+    if (h >= 13 && h < 15) return false;
+  }
   return h >= 9 && h < 20;
 }
 

@@ -10,7 +10,7 @@ type Field = { key: string; set: boolean; value: string };
 type Calls = { active: boolean; ready: boolean; used: number; quota: number };
 
 /**
- * Nirit (Giulia in Italy), the owner's assistant who calls for them: how to ask her, the calls left,
+ * Nirit (Camilla in Italy), the owner's assistant who calls for them: how to ask her, the calls left,
  * and the personal details she may give on a call. Owner only. Saved values come back masked and the
  * inputs start empty: typing replaces a value, the full one is never shown again.
  */

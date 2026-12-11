@@ -13,7 +13,7 @@ import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
 import { usageCycle, workspacePlan } from "../plans";
 
 /**
- * Nirit (Giulia in Italy): the owner's personal assistant, who calls for them. The owner asks the CEO
+ * Nirit (Camilla in Italy): the owner's personal assistant, who calls for them. The owner asks the CEO
  * on WhatsApp ("book me a haircut at Danny's on Thursday after five"); the CEO checks who, what number,
  * what exactly, the limits and which personal details may be given, gets a yes, and hands it to Nirit
  * with call_for_me. Nirit calls (ElevenLabs voice, Twilio line), says first that she is an AI assistant

@@ -1,7 +1,7 @@
 import type { Locale } from "./locale";
 
 /**
- * The owner's personal details Nirit (Giulia in Italy) may give on a call made for them, per market.
+ * The owner's personal details Nirit (Camilla in Italy) may give on a call made for them, per market.
  * Only the owner enters them (Settings), they are stored encrypted, and on a call she gives only a
  * detail the other side asks for and the owner allowed for that call. Sensitive ones are masked
  * everywhere they could be shown afterwards (transcripts, summaries).
