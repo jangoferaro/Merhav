@@ -1,3 +1,4 @@
+import { siteForHost } from "./modules/site";
 import { resolveAuth } from "./auth";
 import { brand, brandFonts } from "./routes/brand";
 import express from "express";
@@ -38,6 +39,16 @@ export function createApp() {
       res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
     }
     if (process.env.NODE_ENV === "production") res.setHeader("Strict-Transport-Security", "max-age=15552000");
+    // A business's own domain shows its site, blog, booking, widget and privacy pages only. Signing in,
+    // the dashboard and the app's API stay on the platform's address.
+    const host = req.get("host") ?? "";
+    if (host && siteForHost(host)) {
+      (req as typeof req & { businessDomain?: boolean }).businessDomain = true;
+      const p = req.path;
+      const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
+      const appApi = /^\/api\/(auth|team|invites|workspaces|account|keys|admin|mcp)(\/|$)/.test(p);
+      if (appPage || appApi) return res.status(404).type("text").send("Not found");
+    }
     // The app's own data (inbox, customers, settings) is never kept by a browser or a cache in between.
     if (req.path.startsWith("/api/") && !req.path.startsWith("/api/public/")) res.setHeader("Cache-Control", "no-store");
     next();
@@ -94,6 +105,12 @@ export function createApp() {
 
 async function main() {
   db();
+  try {
+    const n = (await import("./modules/google")).resealAll();
+    if (n) console.log(`Secrets sealed again with SECRETS_KEY: ${n}`);
+  } catch (e) {
+    console.error("reseal:", (e as Error).message);
+  }
   const app = createApp();
   await setupClient(app, ENV.isProd);
   startScheduler();

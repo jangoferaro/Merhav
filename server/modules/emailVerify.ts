@@ -83,6 +83,9 @@ export function takeBack(userId: string, keepSession?: string) {
     }
   };
   for (const ws of owned) {
+    // A business with another owner isn't this account's alone: its other owner set it up, and nothing
+    // there is undone (the user's own sessions still end, below).
+    if ((d.prepare("SELECT count(*) AS n FROM members WHERE workspace_id = ? AND role = 'owner'").get(ws) as { n: number }).n > 1) continue;
     run("DELETE FROM owner_phone_verified WHERE workspace_id = ?", ws);
     run("DELETE FROM owner_line_codes WHERE workspace_id = ?", ws);
     run("UPDATE workspaces SET owner_whatsapp = '' WHERE id = ?", ws);

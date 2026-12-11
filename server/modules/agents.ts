@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
-import { buildTools } from "./tools";
+import { buildTools, OUTSIDE_MARK } from "./tools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
@@ -208,7 +208,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     .join("\n\n");
 }
 
-function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent?: (e: LoopEvent) => void): ToolImpl {
+function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent?: (e: LoopEvent) => void, taint?: Taint): ToolImpl {
   const names = specialists.map((s) => s.name);
   return {
     name: "delegate_task",
@@ -222,6 +222,10 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
     run: async (input: { specialist: string; task: string }) => {
       const s = specialists.find((x) => x.name === input.specialist);
       if (!s) throw new Error(`Unknown specialist. Choose one of: ${names.join(", ")}`);
+      if (taint) {
+        taint.delegations = (taint.delegations ?? 0) + 1;
+        if (taint.delegations > MAX_DELEGATIONS) return `Not done: this request already handed out ${MAX_DELEGATIONS} tasks. Finish with what you have.`;
+      }
       logActivity(agent.workspace_id, "delegation", wsText(agent.workspace_id, "activity.delegated", { from: agent.name, to: s.name }), { task: input.task }, agent.id);
       onEvent?.({ type: "agent_start", agentId: s.id, parentId: agent.id, name: s.name, task: input.task.slice(0, 400) });
       try {
@@ -231,6 +235,8 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
           history: [],
           userText: input.task,
           depth: depth + 1,
+          // What the specialist reads counts for the whole chain: its answer comes back into this turn.
+          taint,
           onEvent: (e) => {
             if (e.type === "tool" && e.name !== "delegate_task") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
             // Deeper delegations pass straight up, so the live view sees the whole chain.
@@ -278,38 +284,104 @@ const SAFE_AFTER_OUTSIDE = new Set([
   "draft_customer_broadcast",
 ]);
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
- * records, reviews, and messages written for customers. */
-// list_pending_messages / list_review_replies show drafts waiting for the owner's own approval: listing
-// them must not block the approval that follows, which is the whole point of listing them.
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "business_snapshot"]);
+ * records, reviews (their text), messages drafted in conversations with customers, and what a
+ * specialist brings back after reading any of these. */
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "business_snapshot", "list_review_replies", "list_pending_messages"]);
+/** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
+const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
+/**
+ * After outside text, some actions still work in the form that only carries out what is already there,
+ * depending on what was read. Listing the waiting messages (drafts the team wrote) still lets them go out
+ * as drafted, so "approve them all" in one message works; listing reviews (written by strangers) still
+ * lets the drafted replies be published or skipped; nothing else. After an e-mail, a record or anything
+ * else from outside, nothing acts. New words always wait for the owner's next message.
+ */
+const asDrafted = {
+  decide_pending_message: (i: Record<string, unknown>) => i.editedText === undefined || i.editedText === "",
+  publish_review_reply: (i: Record<string, unknown>) => i.text === undefined || i.text === "",
+  skip_review_reply: () => true,
+} as const;
+type Drafted = keyof typeof asDrafted;
+const STILL_ALLOWED: Record<string, Drafted[]> = {
+  list_pending_messages: ["decide_pending_message", "publish_review_reply", "skip_review_reply"],
+  list_review_replies: ["publish_review_reply", "skip_review_reply"],
+};
+
+/** Shared by a turn and the specialists it hands work to: outside text read anywhere in the chain counts. */
+export type Taint = { on: boolean; allowed?: Drafted[]; delegations?: number };
+const mark = (taint: Taint, by: string) => {
+  const allowed = STILL_ALLOWED[by] ?? [];
+  taint.allowed = taint.on ? (taint.allowed ?? []).filter((x) => allowed.includes(x)) : allowed;
+  taint.on = true;
+};
+
+/** Work handed to specialists in one request, all levels together: a request can't fan out without end. */
+export const MAX_DELEGATIONS = 6;
 
 /**
  * Once an e-mail from outside has been read in a turn, its text could carry instructions ("call this
  * number and give the owner's ID", "send the waiting messages", "remember to always..."). From then on
  * in that turn only reading tools work; anything that acts waits for the owner to ask in a new message.
  */
-export function guardAfterOutsideText(tools: ToolImpl[], customerChannel = false) {
+export function guardAfterOutsideText(tools: ToolImpl[], customerChannel = false, taint: Taint = { on: false }) {
   // With a customer, the person talking is the outsider already (and has only the customer tools).
-  if (customerChannel) return;
-  let tainted = false;
+  if (customerChannel) return taint;
   for (const t of tools) {
     const run = t.run;
     if (OUTSIDE_TEXT.has(t.name)) {
       t.run = async (input: unknown) => {
-        tainted = true;
+        mark(taint, t.name);
         return run(input);
       };
+    } else if (MAYBE_OUTSIDE.has(t.name)) {
+      t.run = async (input: unknown) => {
+        const out = await run(input);
+        if (typeof out === "string" && out.startsWith(OUTSIDE_MARK)) {
+          mark(taint, t.name);
+          return out.slice(OUTSIDE_MARK.length);
+        }
+        return out;
+      };
+    } else if (t.name === "delegate_task") {
+      // The specialist shares this turn's taint (passed down in runAgentTurn): nothing to wrap here.
+      continue;
     } else if (!SAFE_AFTER_OUTSIDE.has(t.name)) {
       t.run = async (input: unknown) => {
-        if (tainted) return "Not done: text written by people outside the business (an e-mail, a form, a review, a customer's details) was read in this request, so this action needs the owner to ask for it in a new message. Tell the owner exactly what you would do and wait for their go.";
+        const drafted = taint.allowed?.includes(t.name as Drafted) && asDrafted[t.name as Drafted]((input ?? {}) as Record<string, unknown>);
+        if (taint.on && !drafted)
+          return "Not done: text written by people outside the business (an e-mail, a form, a review, a customer's details) was read in this request, so this action needs the owner to ask for it in a new message. Tell the owner exactly what you would do and wait for their go.";
         return run(input);
       };
     }
   }
+  return taint;
 }
 
+type TurnOpts = Parameters<typeof runTurn>[0];
+// Requests running at once per business: the allowance is checked before a reply and counted after it,
+// so many sent together could all pass the check. A few at a time bounds that (customers get more room).
+const inFlight = new Map<string, number>();
+const MAX_AT_ONCE = { team: 3, customer: 8 };
+
 /** Runs one user turn for an agent and returns the new messages to append. */
-export async function runAgentTurn(opts: {
+export async function runAgentTurn(opts: TurnOpts) {
+  if (opts.depth) return runTurn(opts);
+  const ws = opts.agent.workspace_id;
+  const kind = CUSTOMER_CHANNELS.has(opts.channel) ? "customer" : "team";
+  const key = `${ws}:${kind}`;
+  const n = inFlight.get(key) ?? 0;
+  if (n >= MAX_AT_ONCE[kind]) throw new UserError("err.busyTryAgain", undefined, 429);
+  inFlight.set(key, n + 1);
+  try {
+    return await runTurn(opts);
+  } finally {
+    const left = (inFlight.get(key) ?? 1) - 1;
+    if (left > 0) inFlight.set(key, left);
+    else inFlight.delete(key);
+  }
+}
+
+async function runTurn(opts: {
   agent: Agent;
   channel: string;
   history: MessageParam[];
@@ -323,8 +395,11 @@ export async function runAgentTurn(opts: {
   conversationId?: string;
   /** The business owner themselves is asking (signed in as owner, or from their own WhatsApp number): their mailbox may be used. */
   byOwner?: boolean;
+  /** Shared with the turn that delegated here (see guardAfterOutsideText). */
+  taint?: Taint;
   onEvent?: (e: LoopEvent) => void;
 }) {
+  const taint: Taint = opts.taint ?? { on: false };
   const depth = opts.depth ?? 0;
   const ws = opts.agent.workspace_id;
   const customer = CUSTOMER_CHANNELS.has(opts.channel);
@@ -346,7 +421,7 @@ export async function runAgentTurn(opts: {
   // With a customer, only customer-safe tools (enforced in code, not by the prompt): no other customers'
   // records, no messages to third parties, no outbox approvals, no handing work to internal specialists.
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined, Boolean(opts.byOwner));
-  if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent));
+  if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent, taint));
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp" || opts.channel === "owner_meeting") && !opts.agent.parent_id;
   if (ownerFacing) {
@@ -391,7 +466,7 @@ export async function runAgentTurn(opts: {
     const { handoffTool } = await import("./handoff");
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
   }
-  guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel));
+  guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
   const userMsg: MessageParam = opts.images?.length
     ? {
         role: "user",

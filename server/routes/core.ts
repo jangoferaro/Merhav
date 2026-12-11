@@ -69,8 +69,10 @@ core.post(
   h((req, res) => {
     if (!rateLimit(`login:${ipBucket(req.ip)}`, 20, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { email, password } = z.object({ email: z.string(), password: z.string() }).parse(req.body);
-    // Per account too: guessing one person's password from many addresses is slowed the same.
-    if (!rateLimit(`login-acct:${email.toLowerCase().trim()}`, 10, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    // Per account too: from one address a few tries (so a stranger can't lock the owner out from theirs),
+    // and from all addresses together a ceiling that still stops guessing from many machines.
+    const acct = email.toLowerCase().trim();
+    if (!rateLimit(`login-acct:${acct}:${ipBucket(req.ip)}`, 10, 900e3) || !rateLimit(`login-acct:${acct}`, 60, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const user = db().prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email.toLowerCase().trim()) as
       | { id: string; password_hash: string }
       | undefined;
@@ -375,9 +377,9 @@ core.post(
   h(async (req, res) => {
     const { base64, mime } = z.object({ base64: z.string().min(1), mime: z.string().max(100) }).parse(req.body);
     // Paid per minute: within the team's allowance and a fair number a day.
-    const { canUseTeam } = await import("../plans");
+    const { canUseTeam, voicePerDay } = await import("../plans");
     if (!canUseTeam(ws(req))) return res.status(402).json({ error: tr(req, "err.planTeamLimit") });
-    if (!rateLimit(`stt:${ws(req)}`, 60, 3600e3) || !rateLimit(`stt-day:${ws(req)}`, 300, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    if (!rateLimit(`stt:${ws(req)}`, 60, 3600e3) || !rateLimit(`stt-day:${ws(req)}`, voicePerDay(ws(req)), 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { transcribe } = await import("../modules/transcribe");
     res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req))) });
   })
@@ -403,10 +405,10 @@ core.post(
       .parse(req.body);
     // Paid per character: within the team's allowance, a fair amount an hour and a day, and answers
     // read aloud are short (the voice lab may test longer texts).
-    const { canUseTeam } = await import("../plans");
+    const { canUseTeam, voicePerDay } = await import("../plans");
     if (!canUseTeam(ws(req))) return res.status(402).json({ error: tr(req, "err.planTeamLimit") });
     if (!req.auth!.user?.isAdmin && text.length > 2500) return res.status(400).json({ error: tr(req, "err.invalidInput") });
-    if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3) || !rateLimit(`tts-day:${ws(req)}`, 400, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3) || !rateLimit(`tts-day:${ws(req)}`, voicePerDay(ws(req)), 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { speak } = await import("../modules/tts");
     // The voice account is shared by every business: choosing engine, voice or model is for the
     // platform's own voice lab (admins); everyone else hears the default voice.
@@ -485,7 +487,17 @@ core.post(
     const { deleteWorkspace } = await import("../modules/deleteAccount");
     // The phone number is released first, so it stops costing money.
     await (await import("../modules/phoneNumbers")).deactivatePhone(ws(req)).catch((e) => console.error("release number:", (e as Error).message));
-    deleteWorkspace(ws(req), req.auth!.user!.id);
+    // The owner's face and voice at the video and voice providers, and the Google access, go too.
+    const w0 = ws(req);
+    const gone = (what: string) => (e: unknown) => console.error(`delete ${what}:`, (e as Error).message);
+    await (await import("../modules/voiceClone")).deleteClone(w0).catch(gone("voice clone"));
+    await (await import("../modules/twin")).deleteTwin(w0).catch(gone("twin"));
+    try {
+      (await import("../modules/google")).disconnectGoogle(w0);
+    } catch (e) {
+      gone("google")(e);
+    }
+    deleteWorkspace(w0, req.auth!.user!.id);
     endSession(req, res);
     res.json({ ok: true });
   })
@@ -558,7 +570,7 @@ core.post(
     const { needVerified } = await import("../modules/emailVerify");
     if (!(await needVerified(req, res))) return;
     const { name } = z.object({ name: z.string().min(1).max(60) }).parse(req.body);
-    res.json(createApiKey(ws(req), name));
+    res.json(createApiKey(ws(req), name, req.auth!.user!.id));
   })
 );
 core.delete(

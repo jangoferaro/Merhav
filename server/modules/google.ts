@@ -45,6 +45,54 @@ export function seal(text: string) {
   const enc = Buffer.concat([c.update(text, "utf8"), c.final()]);
   return [iv, c.getAuthTag(), enc].map((b) => b.toString("base64url")).join(".");
 }
+/**
+ * Everything sealed with an older key (GOOGLE_TOKEN_KEY or the Google client secret, before SECRETS_KEY
+ * was set) is sealed again with the current one, once, at start. After that, rotating the Google client
+ * secret can't lock anything away.
+ */
+export function resealAll() {
+  if (!process.env.SECRETS_KEY) return 0;
+  const current = derive(process.env.SECRETS_KEY);
+  const opensWithCurrent = (sealed: string) => {
+    try {
+      const [iv, tag, enc] = sealed.split(".").map((x) => Buffer.from(x, "base64url"));
+      const d = crypto.createDecipheriv("aes-256-gcm", current, iv);
+      d.setAuthTag(tag);
+      Buffer.concat([d.update(enc), d.final()]);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const places: [string, string, string][] = [
+    ["google_accounts", "workspace_id", "refresh_token"],
+    ["google_accounts", "workspace_id", "access_token"],
+    ["meta_accounts", "workspace_id", "page_token"],
+    ["meta_accounts", "workspace_id", "pages"],
+    ["invoice_accounts", "workspace_id", "creds"],
+    ["owner_profiles", "workspace_id", "sealed"],
+  ];
+  let n = 0;
+  for (const [table, idCol, col] of places) {
+    let rows: Record<string, string>[];
+    try {
+      rows = db().prepare(`SELECT ${idCol} AS id, ${col} AS v FROM ${table}`).all() as Record<string, string>[];
+    } catch {
+      continue;
+    }
+    for (const r of rows) {
+      if (!r.v || opensWithCurrent(r.v)) continue;
+      try {
+        db().prepare(`UPDATE ${table} SET ${col} = ? WHERE ${idCol} = ?`).run(seal(unseal(r.v)), r.id);
+        n++;
+      } catch (e) {
+        console.error(`reseal ${table}.${col}:`, (e as Error).message);
+      }
+    }
+  }
+  return n;
+}
+
 export function unseal(sealed: string) {
   const [iv, tag, enc] = sealed.split(".").map((s) => Buffer.from(s, "base64url"));
   let last: unknown = new Error("No sealing key: set SECRETS_KEY");

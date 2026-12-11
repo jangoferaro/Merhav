@@ -33,19 +33,20 @@ export function chunkText(text: string, size = 900): string[] {
   return chunks;
 }
 
-export function addDocument(workspaceId: string, title: string, content: string, source = "text") {
+export function addDocument(workspaceId: string, title: string, content: string, source = "text", byOwner = true) {
   assertRoom(workspaceId, "docs");
   const d = db();
   const id = newId();
   const chunks = chunkText(content);
   tx(d, () => {
-    d.prepare("INSERT INTO docs (id, workspace_id, title, source, content, created_at) VALUES (?,?,?,?,?,?)").run(
+    d.prepare("INSERT INTO docs (id, workspace_id, title, source, content, created_at, by_owner) VALUES (?,?,?,?,?,?,?)").run(
       id,
       workspaceId,
       title.slice(0, 200),
       source,
       content,
-      now()
+      now(),
+      byOwner ? 1 : 0
     );
     const ins = d.prepare("INSERT INTO chunks (doc_id, workspace_id, idx, text) VALUES (?,?,?,?)");
     const fts = d.prepare("INSERT INTO chunks_fts (text, chunk_id, workspace_id) VALUES (?,?,?)");
@@ -107,7 +108,7 @@ export function buildFtsQuery(query: string): string | null {
   return terms.size ? [...terms].slice(0, 24).join(" OR ") : null;
 }
 
-export type SearchHit = { chunkId: number; docId: string; title: string; text: string };
+export type SearchHit = { chunkId: number; docId: string; title: string; text: string; outside: number };
 
 // Written up from the owner's own meetings and calls (other clients, proposals): the team's, never a customer's.
 const INTERNAL_SOURCES = ["recording"];
@@ -117,7 +118,8 @@ export function searchKnowledge(workspaceId: string, query: string, limit = 6, o
   if (!q) return [];
   return db()
     .prepare(
-      `SELECT c.id AS chunkId, c.doc_id AS docId, d.title AS title, c.text AS text
+      `SELECT c.id AS chunkId, c.doc_id AS docId, d.title AS title, c.text AS text,
+       (d.source IN ('recording','website') OR d.by_owner = 0) AS outside
        FROM chunks_fts f JOIN chunks c ON c.id = f.chunk_id JOIN docs d ON d.id = c.doc_id
        WHERE chunks_fts MATCH ? AND f.workspace_id = ? ${opts.customer ? `AND d.source NOT IN (${INTERNAL_SOURCES.map((s) => `'${s}'`).join(",")})` : ""}
        ORDER BY bm25(chunks_fts) LIMIT ?`

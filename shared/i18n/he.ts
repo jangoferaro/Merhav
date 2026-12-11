@@ -1188,6 +1188,8 @@ export const he = {
   "banner.verified": "המייל אומת. 30 ימי הניסיון שלכם התחילו.",
   "verify.title": "אימות כתובת המייל",
   "verify.button": "אישור, זה המייל שלי",
+  "err.busyTryAgain": "הצוות עונה עכשיו על כמה בקשות. נסו שוב בעוד רגע",
+  "err.routineLimit": "אפשר עד {n} משימות קבועות בחבילה הזאת",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

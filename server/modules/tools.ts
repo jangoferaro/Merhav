@@ -50,6 +50,9 @@ function ownRecord(conversationId: string, recordId: string) {
 
 /** byOwner: the owner is the one asking (their session, their verified WhatsApp line): only then can the
  * team issue tax documents or publish to Google in the business's name. Staff and API keys can't. */
+/** A tool result that starts with this carries text written by outsiders (see guardAfterOutsideText). */
+export const OUTSIDE_MARK = "\u2063outside\u2063";
+
 export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }, byOwner = false): ToolImpl[] {
   const tools: ToolImpl[] = [];
   const has = (k: ToolKey) => keys.includes(k) && (!customer || CUSTOMER_SAFE.has(k));
@@ -65,7 +68,9 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         run: async ({ query }) => {
           const hits = searchKnowledge(workspaceId, query, 6, { customer: Boolean(customer) });
           if (!hits.length) return "No matching documents.";
-          return hits.map((h, i) => `[${i + 1}] Source: "${h.title}"\n${h.text}`).join("\n\n---\n\n");
+          // Written by others (a call's other side, an imported website, a staff member): marked, so an
+          // owner turn that read it can't act on what it says without the owner's next message.
+          return (hits.some((h) => h.outside) ? OUTSIDE_MARK : "") + hits.map((h, i) => `[${i + 1}] Source: "${h.title}"\n${h.text}`).join("\n\n---\n\n");
         },
       })
     );

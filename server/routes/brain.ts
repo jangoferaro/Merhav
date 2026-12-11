@@ -8,7 +8,7 @@ import { buildTools } from "../modules/tools";
 import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
-import { h, serial, sse, ws } from "./util";
+import { h, isOwnerUser, serial, sse, ws } from "./util";
 import { assertAi, assertRoom, countAiReply } from "../plans";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { reqLocale, tr } from "../locale";
@@ -31,7 +31,7 @@ brain.post(
   "/docs",
   h((req, res) => {
     const { title, content } = z.object({ title: z.string().min(1).max(200), content: z.string().min(1).max(2_000_000) }).parse(req.body);
-    res.json(addDocument(ws(req), title, content));
+    res.json(addDocument(ws(req), title, content, "text", isOwnerUser(req)));
   })
 );
 
@@ -55,7 +55,7 @@ brain.post(
       if (ext === "html" || ext === "htm") content = content.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ");
     } else return res.status(400).json({ error: tr(req, "err.fileType") });
     if (!content.trim()) return res.status(400).json({ error: tr(req, "err.fileEmpty") });
-    res.json(addDocument(ws(req), filename, content, ext));
+    res.json(addDocument(ws(req), filename, content, ext, isOwnerUser(req)));
   })
 );
 

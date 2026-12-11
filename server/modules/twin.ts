@@ -71,6 +71,8 @@ export function twinStatus(ws: string) {
 /** The training video, served to Tavus under an unguessable address until training ends. */
 export function trainingFile(token: string) {
   if (!/^[a-f0-9]{48}$/.test(token)) return null;
+  // Only a training video of a twin that still exists (a deleted business's file is never served).
+  if (!db().prepare("SELECT 1 FROM twin_replicas WHERE file_token = ?").get(token)) return null;
   const f = path.join(dir(), `${token}.mp4`);
   return fs.existsSync(f) ? f : null;
 }

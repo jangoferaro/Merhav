@@ -68,7 +68,7 @@ export function startScheduler() {
       await step("meter-alerts", async () => (await import("./modules/meters")).dueMeterAlerts());
       await step("review-replies", async () => (await import("./modules/reviews")).dueReviewReplies());
       await step("routines", async () => {
-        const due = db().prepare("SELECT id FROM routines WHERE enabled = 1 AND next_run_at <= ? LIMIT 5").all(now()) as { id: string }[];
+        const due = db().prepare("SELECT id FROM (SELECT id, workspace_id, next_run_at, row_number() OVER (PARTITION BY workspace_id ORDER BY next_run_at) AS k FROM routines WHERE enabled = 1 AND next_run_at <= ?) WHERE k = 1 ORDER BY next_run_at LIMIT 5").all(now()) as { id: string }[];
         for (const { id } of due) await runRoutine(id);
       });
     } finally {

@@ -17,7 +17,11 @@ export function hashPassword(password: string): string {
 
 export function verifyPassword(password: string, stored: string): boolean {
   const [alg, saltHex, hashHex] = stored.split("$");
-  if (alg !== "scrypt" || !saltHex || !hashHex) return false;
+  // A hash that isn't a password (an account taken back) costs the same time as a wrong password.
+  if (alg !== "scrypt" || !saltHex || !hashHex) {
+    crypto.scryptSync(password, "0000000000000000", 64);
+    return false;
+  }
   const expected = Buffer.from(hashHex, "hex");
   const actual = crypto.scryptSync(password, Buffer.from(saltHex, "hex"), expected.length);
   return crypto.timingSafeEqual(expected, actual);
@@ -83,14 +87,18 @@ export function createUserWithMembership(email: string, name: string, password: 
 
 const MAX_SESSION_DAYS = 90;
 
-export function startSession(res: Response, userId: string, workspaceId: string, req?: Request) {
+export function startSession(res: Response, userId: string, workspaceId: string, req?: Request, keepAge = false) {
   // The session this browser had (another business, or before an invite) ends: one cookie, one session.
   const old = req && readCookie(req, COOKIE);
+  // Moving to another business (or accepting an invite) in the same session keeps its age: the 90-day
+  // limit can't be renewed by switching.
+  const prev = old ? (db().prepare("SELECT user_id, created_at FROM sessions WHERE token_hash = ?").get(sha256(old)) as { user_id: string; created_at: number } | undefined) : undefined;
+  const born = keepAge && prev && prev.user_id === userId && prev.created_at ? prev.created_at : now();
   if (old) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(old));
   const token = crypto.randomBytes(32).toString("base64url");
   db()
     .prepare("INSERT INTO sessions (token_hash, user_id, workspace_id, expires_at, created_at) VALUES (?,?,?,?,?)")
-    .run(sha256(token), userId, workspaceId, now() + SESSION_DAYS * 864e5, now());
+    .run(sha256(token), userId, workspaceId, now() + SESSION_DAYS * 864e5, born);
   // Old, expired sessions of this user go while we are here.
   db().prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at < ?").run(userId, now());
   setSessionCookie(res, token);
@@ -146,6 +154,9 @@ export function resolveAuth(req: Request): AuthContext | null {
       | undefined;
     return row ? { user: null, workspaceId: row.workspace_id, via: "api_key" } : null;
   }
+  // On a business's own domain nobody is signed in: the app and its sessions live on the platform's
+  // address only (a domain's owner could point it elsewhere and collect the cookie).
+  if ((req as Request & { businessDomain?: boolean }).businessDomain) return null;
   const token = readCookie(req, COOKIE);
   if (!token) return null;
   const row = db()
@@ -181,12 +192,12 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-export function createApiKey(workspaceId: string, name: string) {
+export function createApiKey(workspaceId: string, name: string, createdBy = "") {
   const raw = `mv_${crypto.randomBytes(24).toString("base64url")}`;
   const id = newId();
   db()
-    .prepare("INSERT INTO api_keys (id, workspace_id, name, key_hash, prefix, created_at) VALUES (?,?,?,?,?,?)")
-    .run(id, workspaceId, name, sha256(raw), raw.slice(0, 7), now());
+    .prepare("INSERT INTO api_keys (id, workspace_id, name, key_hash, prefix, created_at, created_by) VALUES (?,?,?,?,?,?,?)")
+    .run(id, workspaceId, name, sha256(raw), raw.slice(0, 7), now(), createdBy);
   return { id, key: raw };
 }
 

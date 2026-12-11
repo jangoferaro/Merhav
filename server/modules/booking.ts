@@ -280,6 +280,16 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
       },
       run: async (i: z.infer<typeof book>) => {
         if (!i.phone && !i.email) throw new Error("Ask for a phone number or e-mail before booking.");
+        if (customer) {
+          // A customer books for themselves: a couple of bookings a conversation, for a service the
+          // business offers (its name, not free text that lands in reminders sent from the business's line).
+          if (conversationId && (db().prepare("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND conversation_id = ? AND status IN ('confirmed','pending') AND starts_at > ?").get(workspaceId, conversationId, now()) as { n: number }).n >= 2)
+            return "Not booked: this conversation already has two upcoming bookings. Offer to change one of them instead.";
+          const offered = bookableServices(workspaceId);
+          const match = offered.find((x) => x.name.trim().toLowerCase() === i.service.trim().toLowerCase());
+          if (offered.length && !match) return `Not booked: choose one of the business's services: ${offered.map((x) => x.name).join(", ")}.`;
+          i = { ...i, service: match?.name ?? noLinks(i.service, 60), notes: i.notes ? noLinks(i.notes, 300) : i.notes };
+        }
         const b = createBooking(workspaceId, { ...i, source: "agent", conversationId });
         return b.status === "pending"
           ? `Request recorded (id ${b.id}), ${i.service}, ${i.date} ${i.time}. The time is held, but the team confirms it: tell the customer they will get a confirmation shortly.`

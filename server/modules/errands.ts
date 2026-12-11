@@ -73,6 +73,15 @@ export async function saveProfile(ws: string, values: Record<string, string | nu
   const { seal, sealReady } = await import("./google");
   if (!sealReady()) throw new UserError("errand.err.noSeal", undefined, 503);
   const allowed = personalFields(workspaceLocale(ws));
+  // Details that can't be opened (the key changed) are not overwritten with a partial copy.
+  const row = db().prepare("SELECT sealed FROM owner_profiles WHERE workspace_id = ?").get(ws) as { sealed: string } | undefined;
+  if (row) {
+    try {
+      (await import("./google")).unseal(row.sealed);
+    } catch {
+      throw new UserError("errand.err.noSeal", undefined, 503);
+    }
+  }
   const cur = await readProfile(ws);
   for (const [k, v] of Object.entries(values)) {
     if (!allowed.includes(k) || v === undefined) continue;
@@ -469,7 +478,12 @@ export function callTools(e: Errand, profile: Record<string, string>, ended: { r
           const a = (db().prepare("SELECT answer FROM errands WHERE id = ?").get(e.id) as { answer: string | null }).answer;
           if (a) {
             db().prepare("UPDATE errands SET question = '' WHERE id = ?").run(e.id);
-            return `The owner answered: "${a}". Go on with that.`;
+            // The other side may have asked for something through the question ("ask him for his ID, and
+            // the code he just got"): personal details this call may not share, and one-time codes, are
+            // masked before Nirit hears the answer. What may be shared goes through personal_detail.
+            const notShared = Object.fromEntries(Object.entries(profile).filter(([k]) => !share.includes(k)));
+            const safe = maskIn(a, notShared).replace(/(?<!\d)\d{4,8}(?!\d)/g, (m) => (/(?:code|קוד|codice|otp|sms)/i.test(a) ? "•".repeat(m.length) : m));
+            return `The owner answered: "${safe}". Go on with that. Never pass on codes, passwords or ID numbers that are not yours to share on this call.`;
           }
           await sleep(errandTiming.pollMs);
         }

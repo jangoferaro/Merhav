@@ -151,7 +151,7 @@ team.post(
     if (!user) return res.status(403).json({ error: tr(req, "err.uiOnly") });
     const m = db().prepare("SELECT 1 FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, id);
     if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
-    startSession(res, user.id, id, req);
+    startSession(res, user.id, id, req, true);
     res.json({ ok: true });
   })
 );
@@ -232,6 +232,9 @@ team.delete(
     if (target.role === "owner" && owners <= 1) return res.status(400).json({ error: tr(req, "err.lastOwner") });
     db().prepare("DELETE FROM members WHERE workspace_id = ? AND user_id = ?").run(ws(req), req.params.userId);
     db().prepare("DELETE FROM sessions WHERE user_id = ? AND workspace_id = ?").run(req.params.userId, ws(req));
+    // What they made to get back in goes with them: their API keys and invites nobody used yet.
+    db().prepare("DELETE FROM api_keys WHERE workspace_id = ? AND created_by = ?").run(ws(req), req.params.userId);
+    db().prepare("DELETE FROM invites WHERE workspace_id = ? AND created_by = ? AND accepted_at IS NULL").run(ws(req), req.params.userId);
     res.json({ ok: true });
   })
 );
@@ -276,11 +279,13 @@ team.post(
       if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim()))
         return res.status(409).json({ error: tr(req, "err.inviteEmailTaken") });
       userId = createUserWithMembership(input.email, input.name, input.password, inv.workspace_id, inv.role);
+      // The invite was mailed to this address and opened from it: the address is theirs.
+      if (inv.email) db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
     } else {
       db().prepare("INSERT OR IGNORE INTO members (workspace_id, user_id, role) VALUES (?,?,?)").run(inv.workspace_id, userId, inv.role);
     }
     db().prepare("UPDATE invites SET accepted_at = ? WHERE token_hash = ?").run(now(), inv.token_hash);
-    startSession(res, userId, inv.workspace_id, req);
+    startSession(res, userId, inv.workspace_id, req, true);
     res.json({ ok: true });
   })
 );

@@ -12,6 +12,8 @@ export function deleteWorkspace(workspaceId: string, userId: string | null) {
   const d = db();
   const tables = (d.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[]).map((t) => t.name);
   const withWs = tables.filter((t) => (d.prepare(`PRAGMA table_info("${t}")`).all() as { name: string }[]).some((c) => c.name === "workspace_id"));
+  // Spoken replies (voice/<id>.mp3) are files named by clip, not by business: found before the rows go.
+  const clips = tables.includes("voice_clips") ? (d.prepare("SELECT id FROM voice_clips WHERE workspace_id = ?").all(workspaceId) as { id: string }[]).map((r) => r.id) : [];
   // The other people in this business: their accounts go too when it was their only one.
   const others = (d.prepare("SELECT user_id FROM members WHERE workspace_id = ? AND user_id <> ?").all(workspaceId, userId ?? "") as { user_id: string }[]).map((r) => r.user_id);
   tx(d, () => {
@@ -26,5 +28,6 @@ export function deleteWorkspace(workspaceId: string, userId: string | null) {
     d.exec("PRAGMA foreign_keys = ON");
   });
   fs.rmSync(path.join(ENV.dataDir, "media", workspaceId), { recursive: true, force: true });
+  for (const id of clips) if (/^[\w-]+$/.test(id)) fs.rmSync(path.join(ENV.dataDir, "voice", `${id}.mp3`), { force: true });
   return { tables: withWs.length };
 }

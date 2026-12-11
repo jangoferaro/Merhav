@@ -293,7 +293,10 @@ voice.post(
     if (!agent) return res.status(404).end();
     const ws = agent.workspace_id;
     const messages = (req.body?.messages ?? []) as { role: string; content?: unknown }[];
-    const call = callFromMessages(messages);
+    // The call id and caller come from the conversation's opening line, which a browser preview can
+    // set itself: they count only for a real call this business is on (we recorded it when it rang).
+    const claimed = callFromMessages(messages);
+    const call = claimed && db().prepare("SELECT 1 FROM phone_calls WHERE call_sid = ? AND workspace_id = ?").get(claimed.sid, ws) ? claimed : null;
     const said = lastUserText(messages).trim();
 
     res.setHeader("content-type", "text/event-stream");
@@ -321,7 +324,7 @@ voice.post(
     };
     if (!said) return finish();
 
-    if (call) db().prepare("UPDATE phone_calls SET last_at = ? WHERE call_sid = ?").run(Date.now(), call.sid);
+    if (call) db().prepare("UPDATE phone_calls SET last_at = ? WHERE call_sid = ? AND workspace_id = ?").run(Date.now(), call.sid, ws);
     // Danger to life or property: the emergency numbers first, by a fixed rule.
     if (soundsLikeEmergency(said, workspaceLocale(ws))) {
       say(wsText(ws, "phone.emergency"), true);
@@ -329,7 +332,7 @@ voice.post(
     }
     // Not a real phone call (the browser preview, or a link someone shared): it isn't metered as phone
     // minutes, so it is capped per business per day, and stops when the phone allowance is used up.
-    if (!call?.sid.startsWith("CA")) {
+    if (!call) {
       const { canUsePhone } = await import("../plans");
       if (!canUsePhone(ws) || !rateLimit(`voice-preview:${ws}`, Number(process.env.VOICE_PREVIEW_TURNS_PER_DAY) || 120, 864e5)) {
         say(wsText(ws, "phone.previewLimit"), true);

@@ -15,7 +15,7 @@ export function workspacePlan(workspaceId: string): {
   limits: PlanLimits & { recordings: number };
   addons: ReturnType<typeof addonState>;
 } {
-  const w = db().prepare("SELECT plan, trial_ends_at FROM workspaces WHERE id = ?").get(workspaceId) as { plan: string; trial_ends_at: number | null } | undefined;
+  const w = db().prepare("SELECT plan, trial_ends_at, trial_full FROM workspaces WHERE id = ?").get(workspaceId) as { plan: string; trial_ends_at: number | null; trial_full: number } | undefined;
   const { plan, trial } = effectivePlan(w?.plan ?? "free", w?.trial_ends_at ?? null, now());
   const addons = addonState(workspaceId, plan, trial);
   const base = PLANS[plan];
@@ -25,8 +25,16 @@ export function workspacePlan(workspaceId: string): {
     media: base.media + (addons.studioPlus.active ? addons.studioPlus.quota : 0),
     recordings: plan === "business" && !trial ? BASE_RECORDINGS.business : BASE_RECORDINGS[plan] + (addons.meetings.active ? addons.meetings.quota : 0),
   };
+  // Before the owner's e-mail is verified, the trial is a short taste with smaller allowances: a
+  // throwaway address can't run up the full trial's AI, calls and studio.
+  if (trial && w && !w.trial_full) {
+    for (const [k, cap] of Object.entries(PROVISIONAL_CAPS) as [keyof typeof PROVISIONAL_CAPS, number][]) limits[k] = Math.min(limits[k], cap);
+  }
   return { plan, trial, trialEndsAt: w?.trial_ends_at ?? null, limits, addons };
 }
+
+/** The unverified trial's allowances (the full trial's open on verifying the e-mail). */
+export const PROVISIONAL_CAPS = { aiReplies: 150, teamTasks: 20, media: 20, phoneMinutes: 10 } as const;
 
 /** The same day and time `k` months after `a`, on the month's last day when it is shorter. */
 const monthsAfter = (a: number, k: number) => {
@@ -70,6 +78,13 @@ export function teamTasksThisMonth(workspaceId: string) {
 /** True when the workspace may get another AI reply this month. */
 export function canUseAi(workspaceId: string) {
   return aiRepliesThisMonth(workspaceId) < workspacePlan(workspaceId).limits.aiReplies;
+}
+
+/** Read-aloud answers and dictation a day (each is paid per character or minute). */
+export function voicePerDay(workspaceId: string) {
+  const { plan, trial, limits } = workspacePlan(workspaceId);
+  if (plan === "free" || limits.aiReplies <= PROVISIONAL_CAPS.aiReplies) return 30;
+  return trial ? 100 : plan === "starter" ? 100 : 250;
 }
 
 /** True when the owner may give the team another request this month. */

@@ -92,7 +92,7 @@ export async function checkout(ws: string, plan: Exclude<PlanKey, "free">) {
     Document: { ...document, Language: "he" },
   });
   if (r.ResponseCode !== 0 || !r.Url) throw new Error(`Cardcom: ${r.Description}`);
-  db().prepare("INSERT INTO billing_checkouts (lp_id, workspace_id, plan, amount, status, created_at) VALUES (?,?,?,?, 'pending', ?)").run(r.LowProfileId, ws, plan, amount, now());
+  db().prepare("INSERT INTO billing_checkouts (lp_id, workspace_id, plan, amount, status, created_at, provider) VALUES (?,?,?,?, 'pending', ?, 'cardcom')").run(r.LowProfileId, ws, plan, amount, now());
   return r.Url;
 }
 
@@ -109,7 +109,8 @@ type LpResult = {
  * here; it runs once per page). Switches the plan on and keeps the card token for the monthly charge.
  */
 export async function confirm(lpId: string) {
-  const row = db().prepare("SELECT * FROM billing_checkouts WHERE lp_id = ?").get(lpId) as { lp_id: string; workspace_id: string; plan: PlanKey; amount: number; status: string } | undefined;
+  // Only Cardcom's own pages (a Grow process id posted here must not touch a Grow checkout).
+  const row = db().prepare("SELECT * FROM billing_checkouts WHERE lp_id = ? AND provider = 'cardcom'").get(lpId) as { lp_id: string; workspace_id: string; plan: PlanKey; amount: number; status: string } | undefined;
   if (!row || row.status !== "pending") return row?.status === "paid";
   const r = await call<LpResult>("/LowProfile/GetLpResult", { LowProfileId: lpId });
   const tx = r.TranzactionInfo;

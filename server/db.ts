@@ -377,6 +377,9 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS email_verify (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, used_at INTEGER)`);
   addColumnIfMissing(d, "sessions", "created_at", "INTEGER NOT NULL DEFAULT 0");
   d.prepare("UPDATE sessions SET created_at = ? WHERE created_at = 0").run(Date.now());
+  addColumnIfMissing(d, "api_keys", "created_by", "TEXT NOT NULL DEFAULT ''");
+  // Knowledge a staff member added (not the owner): the team reads it, but it doesn't steer owner actions.
+  addColumnIfMissing(d, "docs", "by_owner", "INTEGER NOT NULL DEFAULT 1");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

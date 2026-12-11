@@ -14,7 +14,7 @@ export async function sendMail(mail: Mail): Promise<boolean> {
   if (sentMail.length > 50) sentMail.shift();
   if (!mailConfigured()) {
     // In production the text stays out of the logs (it can hold reset and invite links).
-    console.log(`[mail not configured] to=${mail.to} subject=${mail.subject}${process.env.NODE_ENV === "production" ? "" : `\n${mail.text}`}`);
+    console.log(`[mail not configured] to=${process.env.NODE_ENV === "production" ? mail.to.replace(/^(.).*(@.*)$/, "$1…$2") : mail.to} subject=${mail.subject}${process.env.NODE_ENV === "production" ? "" : `\n${mail.text}`}`);
     return false;
   }
   const res = await fetch("https://api.resend.com/emails", {
