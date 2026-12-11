@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { noteIdentity } from "./trial";
 import { db } from "../db";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
@@ -81,6 +82,7 @@ export function ownerFromMessage(from: string, body: string, lineWs?: string): s
       if (row && Date.now() - row.created_at < CODE_TTL && codes.includes(row.code)) {
         db().prepare("INSERT INTO owner_phone_verified (phone, workspace_id, at) VALUES (?,?,?) ON CONFLICT(phone) DO UPDATE SET workspace_id = excluded.workspace_id, at = excluded.at").run(n, ws, Date.now());
         db().prepare("DELETE FROM owner_line_codes WHERE workspace_id = ?").run(ws);
+        noteIdentity(ws, "phone", n);
         return ws;
       }
     }

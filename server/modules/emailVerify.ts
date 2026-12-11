@@ -6,6 +6,7 @@ import { linkBase, sendMail } from "../mailer";
 import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
 import { tr, workspaceLocale } from "../locale";
+import { onEmailVerified } from "./trial";
 
 /**
  * Proving the e-mail is yours. Signing up doesn't ask for it (nothing to slow the start), but what
@@ -45,5 +46,6 @@ export function useVerification(token: string) {
   if (!row || row.used_at || row.expires_at < now()) return false;
   db().prepare("UPDATE email_verify SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
   db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(row.user_id);
+  onEmailVerified(row.user_id);
   return true;
 }

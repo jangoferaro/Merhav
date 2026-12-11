@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { api } from "./api";
 
 export type Me = {
-  user: { id: string; email: string; name: string; isAdmin: boolean; weakPassword?: boolean } | null;
+  user: { id: string; email: string; name: string; isAdmin: boolean; weakPassword?: boolean; emailVerified?: boolean } | null;
   /** Set when this host is a business's own domain: show that business's page. */
   site?: string | null;
   workspace?: {

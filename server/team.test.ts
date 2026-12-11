@@ -40,7 +40,8 @@ describe("password reset", () => {
     const anon = client();
     expect((await anon("/api/auth/forgot", { body: { email: "nobody@test.com" } })).status).toBe(200); // no leak
     await anon("/api/auth/forgot", { body: { email: "ruth@test.com" } });
-    const mail = sentMail.find((m) => m.to === "ruth@test.com")!;
+    await new Promise((r) => setTimeout(r, 20)); // the reset mail goes out without holding the answer
+    const mail = sentMail.find((m) => m.to === "ruth@test.com" && m.text.includes("/reset/"))!;
     const token = mail.text.match(/\/reset\/([\w-]+)/)![1];
 
     expect((await anon("/api/auth/reset", { body: { token, password: "short" } })).status).toBe(400);

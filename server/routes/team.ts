@@ -11,6 +11,7 @@ import {reqLocale, tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 import { passwordProblem } from "../../shared/password";
 import { needVerified, useVerification } from "../modules/emailVerify";
+import { onEmailVerified } from "../modules/trial";
 
 export const team = Router();
 
@@ -26,7 +27,16 @@ function createResetLink(req: Request, userId: string) {
 }
 
 // ---- E-mail verification (modules/emailVerify.ts) -------------------------
-team.get("/auth/verify/:token", (req, res) => res.redirect(useVerification(req.params.token) ? "/settings?verified=1" : "/settings?verified=0"));
+team.get("/auth/verify/:token", (req, res) => res.redirect(useVerification(req.params.token) ? "/dashboard?verified=1" : "/settings?verified=0"));
+team.post(
+  "/auth/verify/resend",
+  requireAuth,
+  h(async (req, res) => {
+    if (!req.auth!.user) return res.status(403).json({ error: tr(req, "err.uiOnly") });
+    const { sendVerification } = await import("../modules/emailVerify");
+    res.json({ sent: await sendVerification(req, req.auth!.user.id, req.auth!.workspaceId) });
+  })
+);
 
 // ---- Password reset -------------------------------------------------------
 
@@ -66,6 +76,7 @@ team.post(
     if (problem) return res.status(400).json({ error: tr(req, problem) });
     // The link reached their inbox, so the e-mail is theirs.
     db().prepare("UPDATE users SET password_hash = ?, email_verified = 1, weak_password = 0 WHERE id = ?").run(hashPassword(password), row.user_id);
+    onEmailVerified(row.user_id);
     db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
     // Log out every existing session of this user, then start a fresh one.
     db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);

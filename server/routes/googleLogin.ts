@@ -64,6 +64,7 @@ googleLogin.get(
       if (!user.email_verified) {
         db().prepare("UPDATE users SET email_verified = 1, password_hash = ? WHERE id = ?").run(hashPassword(crypto.randomBytes(24).toString("base64url")), user.id);
         db().prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+        (await import("../modules/trial")).onEmailVerified(user.id);
       }
       const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
       if (!m) return res.redirect("/login?google=failed");
@@ -76,8 +77,7 @@ googleLogin.get(
     const locale = ENV.market ?? DEFAULT_LOCALE;
     const business = locale === "it" ? `L'attività di ${claims.given_name || name}` : `העסק של ${claims.given_name || name}`;
     // A random password: they sign in with Google, and can set one later with "forgot password".
-    const { userId, workspaceId } = createUserWithWorkspace(email, name, crypto.randomBytes(24).toString("base64url"), business, locale);
-    db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
+    const { userId, workspaceId } = createUserWithWorkspace(email, name, crypto.randomBytes(24).toString("base64url"), business, locale, { verified: true });
     startSession(res, userId, workspaceId, req);
     res.redirect("/welcome");
   })

@@ -58,6 +58,8 @@ core.post(
     if (exists) return res.status(409).json({ error: tr(req, "err.emailTaken") });
     const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, ENV.market ?? input.locale);
     startSession(res, userId, workspaceId, req);
+    // The link that turns the short trial into the full one (and proves the e-mail).
+    void import("../modules/emailVerify").then((m) => m.sendVerification(req, userId, workspaceId)).catch((e) => console.error("verify mail:", (e as Error).message));
     res.json({ ok: true });
   })
 );

@@ -309,6 +309,7 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
   const name = cleanDomain(input);
   if (!DOMAIN_RE.test(name) || isPlatformHost(name)) throw new UserError("err.siteDomain");
   const base = baseDomain(name);
+  (await import("./trial")).noteIdentity(ws, "site", base);
   const asked = name.replace(/^www\./, "");
   let host: string;
   let mode: Row["mode"];

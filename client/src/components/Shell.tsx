@@ -99,8 +99,30 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/settings#password" className="font-medium underline">{t("banner.weakPasswordAction")}</Link>
           </div>
         )}
+        {me?.user && me.user.emailVerified === false && <VerifyEmailBanner email={me.user.email} />}
+        {typeof location !== "undefined" && new URLSearchParams(window.location.search).get("verified") === "1" && (
+          <div role="status" className="border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-900">{t("banner.verified")}</div>
+        )}
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
+    </div>
+  );
+}
+
+/** The e-mail isn't verified yet: one line, and the link again in one tap. */
+function VerifyEmailBanner({ email }: { email: string }) {
+  const { t } = useI18n();
+  const [sent, setSent] = useState(false);
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">
+      <span>{t("banner.verifyEmail", { email })}</span>
+      {sent ? (
+        <span>{t("banner.verifyEmailSent")}</span>
+      ) : (
+        <button type="button" className="font-medium underline" onClick={() => api("/api/auth/verify/resend", { body: {} }).then(() => setSent(true)).catch(() => setSent(true))}>
+          {t("banner.verifyEmailAction")}
+        </button>
+      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
 import { db, newId, now, tx } from "./db";
 import { ENV } from "./env";
-import { TRIAL_DAYS } from "../shared/plans";
+import { afterSignup, signupTrialEnd } from "./modules/trial";
 import { tr } from "./locale";
 
 const SESSION_DAYS = 30;
@@ -25,7 +25,7 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
-export type AuthedUser = { id: string; email: string; name: string; isAdmin: boolean; weakPassword?: boolean };
+export type AuthedUser = { id: string; email: string; name: string; isAdmin: boolean; weakPassword?: boolean; emailVerified?: boolean };
 export type AuthContext = { user: AuthedUser | null; workspaceId: string; via: "session" | "api_key"; session?: { token: string; expiresAt: number } };
 
 declare global {
@@ -37,7 +37,7 @@ declare global {
   }
 }
 
-export function createUserWithWorkspace(email: string, name: string, password: string, workspaceName: string, locale: Locale = DEFAULT_LOCALE) {
+export function createUserWithWorkspace(email: string, name: string, password: string, workspaceName: string, locale: Locale = DEFAULT_LOCALE, opts: { verified?: boolean } = {}) {
   const d = db();
   const userId = newId();
   const wsId = newId();
@@ -49,14 +49,17 @@ export function createUserWithWorkspace(email: string, name: string, password: s
       hashPassword(password),
       now()
     );
-    d.prepare("INSERT INTO workspaces (id, name, locale, trial_ends_at, created_at) VALUES (?,?,?,?,?)").run(
+    // A short trial until the e-mail is verified, then the full one (modules/trial.ts).
+    d.prepare("INSERT INTO workspaces (id, name, locale, trial_ends_at, trial_full, created_at) VALUES (?,?,?,?,0,?)").run(
       wsId,
       workspaceName.trim(),
       locale,
-      now() + TRIAL_DAYS * 864e5,
+      signupTrialEnd(email, Boolean(opts.verified)),
       now()
     );
     d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
+    if (opts.verified) d.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
+    afterSignup(wsId, email, Boolean(opts.verified));
   });
   return { userId, workspaceId: wsId };
 }
@@ -156,7 +159,7 @@ export function resolveAuth(req: Request): AuthContext | null {
   // Kept alive by use, but never past 90 days from sign-in: then the password (or Google) again.
   if (!row || row.expires_at < now() || (row.created_at && now() - row.created_at > MAX_SESSION_DAYS * 864e5)) return null;
   return {
-    user: { id: row.id, email: row.email, name: row.name, isAdmin: Boolean(row.email_verified) && ENV.adminEmails.includes(row.email), weakPassword: Boolean(row.weak_password) },
+    user: { id: row.id, email: row.email, name: row.name, isAdmin: Boolean(row.email_verified) && ENV.adminEmails.includes(row.email), weakPassword: Boolean(row.weak_password), emailVerified: Boolean(row.email_verified) },
     workspaceId: row.workspace_id,
     via: "session",
     session: { token, expiresAt: row.expires_at },

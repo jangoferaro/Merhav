@@ -368,6 +368,10 @@ function migrate(d: DB) {
     // Until now nobody recorded who started a web chat: the ones that exist are kept for the owner.
     d.exec("UPDATE conversations SET owner_private = 1 WHERE kind = 'agent' AND channel = 'web'");
   }
+  // One trial per business (modules/trial.ts): hashes only, kept after an account is deleted (so its
+  // business column is not named workspace_id, which deletion clears).
+  d.exec(`CREATE TABLE IF NOT EXISTS trial_ledger (key TEXT PRIMARY KEY, business TEXT NOT NULL, at INTEGER NOT NULL)`);
+  addColumnIfMissing(d, "workspaces", "trial_full", "INTEGER NOT NULL DEFAULT 1");
   d.exec(`CREATE TABLE IF NOT EXISTS entitlement_lapses (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, what TEXT NOT NULL, since INTEGER NOT NULL, PRIMARY KEY (workspace_id, what))`);
   d.exec(`CREATE TABLE IF NOT EXISTS media_deleted (workspace_id TEXT NOT NULL, counted INTEGER NOT NULL, created_at INTEGER NOT NULL)`);
   d.exec(`CREATE TABLE IF NOT EXISTS email_verify (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, used_at INTEGER)`);
