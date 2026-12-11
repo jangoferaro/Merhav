@@ -7,7 +7,8 @@ import { ownerPhones } from "./ownerline";
 
 /**
  * One card per customer, built on the fly from what the business already stores, joined by phone:
- * WhatsApp conversations, bookings, call-back requests and the customer list (consent). Nothing new is
+ * WhatsApp conversations, phone calls, bookings, call-back requests, the customer list (consent), and
+ * invoices (by name). Nothing new is
  * stored and the owner never fills anything in: the CEO reads it to answer "who stopped coming?" or
  * "who are my regulars?" with real names and dates.
  */
@@ -27,6 +28,10 @@ export type Customer = {
   /** The last time they wrote or booked, whichever came later. */
   lastContact: number;
   chats: number;
+  calls: number;
+  /** Invoices and receipts issued to them (matched by name), and their total. */
+  invoices: number;
+  spent: number;
   services: string[];
   /** On the customer list: true (agreed), false (asked to be removed), null (not on it). */
   onList: boolean | null;
@@ -41,7 +46,7 @@ export function customerCards(ws: string, at = now()): Customer[] {
     if (!/^\+\d{7,15}$/.test(phone) || owners.has(phone)) return null;
     let c = cards.get(phone);
     if (!c) {
-      c = { phone, name: "", visits: 0, noShows: 0, firstSeen: t, firstVisit: null, lastVisit: null, nextVisit: null, lastContact: t, chats: 0, services: [], onList: null };
+      c = { phone, name: "", visits: 0, noShows: 0, firstSeen: t, firstVisit: null, lastVisit: null, nextVisit: null, lastContact: t, chats: 0, calls: 0, invoices: 0, spent: 0, services: [], onList: null };
       cards.set(phone, c);
     }
     c.firstSeen = Math.min(c.firstSeen, t);
@@ -76,6 +81,14 @@ export function customerCards(ws: string, at = now()): Customer[] {
     c.chats += v.n;
     c.lastContact = Math.max(c.lastContact, v.last);
   }
+  for (const v of db()
+    .prepare("SELECT contact, min(created_at) AS first, max(updated_at) AS last, count(*) AS n FROM conversations WHERE workspace_id = ? AND channel = 'phone' AND contact != '' GROUP BY contact")
+    .all(ws) as { contact: string; first: number; last: number; n: number }[]) {
+    const c = card(v.contact, v.first);
+    if (!c) continue;
+    c.calls += v.n;
+    c.lastContact = Math.max(c.lastContact, v.last);
+  }
   for (const l of db().prepare("SELECT name, phone, created_at FROM lead_callbacks WHERE workspace_id = ?").all(ws) as { name: string; phone: string; created_at: number }[]) {
     const c = card(l.phone, l.created_at);
     if (!c) continue;
@@ -92,6 +105,20 @@ export function customerCards(ws: string, at = now()): Customer[] {
     if (!c) continue;
     name(c, k.name);
     c.onList = !k.opted_out_at;
+  }
+  // Invoices carry a name, not a phone: they join a card only when exactly one customer has that name.
+  const byName = new Map<string, Customer[]>();
+  for (const c of cards.values()) if (c.name) byName.set(c.name.toLowerCase(), [...(byName.get(c.name.toLowerCase()) ?? []), c]);
+  // A receipt for an invoice is the same sale: receipts count only where the business issues nothing
+  // else (an exempt dealer issues receipts only).
+  const docs = db().prepare("SELECT client, total, kind FROM invoice_docs WHERE workspace_id = ?").all(ws) as { client: string; total: number; kind: string }[];
+  const receiptsOnly = docs.every((d) => d.kind === "receipt");
+  for (const i of docs) {
+    if (i.kind === "receipt" && !receiptsOnly) continue;
+    const same = byName.get(i.client.trim().toLowerCase());
+    if (same?.length !== 1) continue;
+    same[0].invoices++;
+    same[0].spent += i.total;
   }
   return [...cards.values()];
 }
@@ -146,6 +173,9 @@ export function cardForAgent(c: Customer, at = now()) {
     nextVisit: day(c.nextVisit),
     firstSeen: day(c.firstSeen),
     whatsappChats: c.chats || undefined,
+    phoneCalls: c.calls || undefined,
+    invoices: c.invoices || undefined,
+    spentTotal: c.invoices ? Math.round(c.spent) : undefined,
     services: c.services.length ? c.services : undefined,
     onCustomerList: c.onList,
   };
@@ -156,7 +186,7 @@ export function customerTools(ws: string): ToolImpl[] {
     {
       name: "customers",
       description:
-        "The business's customers, from its own records (bookings, WhatsApp chats, call-back requests, the customer list), one card per phone number. " +
+        "The business's customers, from its own records (bookings, WhatsApp chats, phone calls, call-back requests, invoices, the customer list), one card per phone number. " +
         "view=lapsed: regulars who stopped coming (nothing booked, overdue for their usual visit); view=loyal: the most frequent; view=new: first seen in the last 30 days; " +
         "view=find: one customer by name or phone (query). Use it for any question about specific customers, and before suggesting to bring someone back. " +
         "Only people on the customer list (onCustomerList true) may get a message from the business; for anyone else, offer the owner a short personal text to send from their own phone.",

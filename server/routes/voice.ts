@@ -143,6 +143,7 @@ voice.post(
       return res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, sos)}<Redirect method="POST">${esc(`${path}/silence`)}</Redirect>`));
     }
     const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call, said);
+    noteCaller(convId, caller);
     pending.set(call, {
       at: Date.now(),
       job: serial(convId, async () => {
@@ -188,6 +189,7 @@ voice.post(
     const hello = callbackOpener(lead);
     // The agent sees the opening line as its own, so the conversation picks up from it.
     const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call, lead.note || hello);
+    noteCaller(convId, lead.phone);
     appendMessages(convId, [{ role: "assistant", content: [{ type: "text", text: hello }] }]);
     res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, await speech(ws, hello, origin(req), false, 8000))}<Redirect method="POST">${esc(`${path}/silence`)}</Redirect>`));
   })
@@ -252,6 +254,11 @@ voice.post(
     res.type("text/xml").send(twiml(`${gather(ws, `${path}/turn`, await speech(ws, wsText(ws, "phone.stillThere"), base, true))}<Redirect method="POST">${esc(`${path}/silence?again=1`)}</Redirect>`));
   })
 );
+
+/** Who the call is with (verified by Twilio), so it joins that customer's card. */
+function noteCaller(convId: string, phone: string) {
+  if (/^\+\d{7,15}$/.test(phone)) db().prepare("UPDATE conversations SET contact = ? WHERE id = ? AND contact = ''").run(phone, convId);
+}
 
 /** What the caller said so far, so Hebrew niqqud knows whether we are speaking to a man or a woman. */
 function customerLines(convId: string) {
@@ -321,6 +328,7 @@ voice.post(
       return finish();
     }
     const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.conversation ?? `el-${Date.now()}`, said);
+    if (call) noteCaller(convId, call.caller);
     let answered = false;
     const t0 = Date.now();
     let firstAt = 0;
