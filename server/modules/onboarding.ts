@@ -156,7 +156,8 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
   const line = whatsappSender(ws).replace(/\D/g, "");
   logActivity(ws, "profile", plan.businessName);
   const agents = (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ?").get(ws) as { n: number }).n;
-  return { name: plan.businessName, about: plan.about, services: plan.services.map((s) => s.name), agents, ...done, greeted, line, brand };
+  const { ownerCode } = await import("./ownerline");
+  return { name: plan.businessName, about: plan.about, services: plan.services.map((s) => s.name), agents, ...done, greeted, line, brand, code: ownerCode(ws) };
 }
 
 /** Marks the questions as seen without answering (the owner chose to skip). */

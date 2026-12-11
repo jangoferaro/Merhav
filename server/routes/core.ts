@@ -13,7 +13,7 @@ import {
   endSession,
   endAllSessions,
   touchSession,
-  rateLimit,
+  ipBucket, rateLimit, sha256,
   requireAdmin,
   requireAuth,
   resolveAuth,
@@ -50,7 +50,7 @@ core.post(
   "/auth/register",
   h((req, res) => {
     if (!ENV.allowSignup) return res.status(403).json({ error: tr(req, "err.signupClosed") });
-    if (!rateLimit(`reg:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    if (!rateLimit(`reg:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const input = RegisterInput.parse(req.body);
     const exists = db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim());
     if (exists) return res.status(409).json({ error: tr(req, "err.emailTaken") });
@@ -63,8 +63,10 @@ core.post(
 core.post(
   "/auth/login",
   h((req, res) => {
-    if (!rateLimit(`login:${req.ip}`, 20, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    if (!rateLimit(`login:${ipBucket(req.ip)}`, 20, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { email, password } = z.object({ email: z.string(), password: z.string() }).parse(req.body);
+    // Per account too: guessing one person's password from many addresses is slowed the same.
+    if (!rateLimit(`login-acct:${email.toLowerCase().trim()}`, 10, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const user = db().prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email.toLowerCase().trim()) as
       | { id: string; password_hash: string }
       | undefined;
@@ -82,7 +84,7 @@ core.post(
   "/auth/password",
   requireAuth,
   h((req, res) => {
-    if (!rateLimit(`pw:${req.ip}`, 10, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    if (!rateLimit(`pw:${ipBucket(req.ip)}`, 10, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { current, password } = z.object({ current: z.string(), password: z.string() }).parse(req.body);
     const userId = req.auth!.user!.id;
     const row = db().prepare("SELECT password_hash FROM users WHERE id = ?").get(userId) as { password_hash: string };
@@ -90,6 +92,8 @@ core.post(
     const problem = passwordProblem(password, passwordContext(userId, ws(req)));
     if (problem) return res.status(400).json({ error: tr(req, problem) });
     db().prepare("UPDATE users SET password_hash = ?, weak_password = 0 WHERE id = ?").run(hashPassword(password), userId);
+    // Everywhere else this account was signed in is signed out (this browser stays in).
+    if (req.auth?.session) db().prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?").run(userId, sha256(req.auth.session.token));
     res.json({ ok: true });
   })
 );
@@ -273,7 +277,10 @@ core.get(
     const whatsapp = channelsStatus().whatsapp;
     // The number the owner writes to, so the card can open the chat with Noa in one tap.
     const line = whatsapp ? whatsappSender(ws(req)).replace(/^whatsapp:/, "").replace(/\D/g, "") : "";
-    res.json({ phones: ownerPhones(ws(req)), whatsapp, line });
+    const { ownerCode, ownerOf } = await import("../modules/ownerline");
+    const phones = ownerPhones(ws(req));
+    // Connected once the owner sent the code from that phone (or it is theirs alone and used).
+    res.json({ phones, whatsapp, line, code: ownerCode(ws(req)), connected: phones.some((p) => ownerOf(p) === ws(req)) });
   })
 );
 core.put(
@@ -533,6 +540,7 @@ core.delete(
   "/keys/:id",
   requireAuth,
   h((req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     db().prepare("DELETE FROM api_keys WHERE id = ? AND workspace_id = ?").run(req.params.id, ws(req));
     res.json({ ok: true });
   })
@@ -626,6 +634,7 @@ core.delete(
   "/own-number",
   requireAuth,
   h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { cancelOwnNumber, ownNumberStatus } = await import("../modules/ownNumber");
     cancelOwnNumber(ws(req));
     res.json(ownNumberStatus(ws(req)));

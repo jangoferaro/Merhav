@@ -64,6 +64,7 @@ export function isPlatformHost(host: string) {
 }
 
 export function saveSiteSettings(workspaceId: string, input: { enabled: boolean; slug?: string; customDomain?: string }) {
+  // Not from the settings form: a domain comes only through modules/domains.ts (owner, attached).
   const cur = getSiteSettings(workspaceId);
   const slug = (input.slug ?? cur.slug).toLowerCase().trim();
   if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(slug)) throw new UserError("err.siteSlug");

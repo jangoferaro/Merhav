@@ -1169,6 +1169,7 @@ export const he = {
   "domain.replaceConfirm": "הדף יהיה האתר הראשי של {domain}, והאתר הישן יפסיק להופיע. להמשיך?",
   "domain.forwardBoth": "שלום, אני הבעלים של הדומיין {domain}. אשמח שתוסיפו בהגדרות ה-DNS שלו את הרשומות הבאות:\n{records}\n\nתודה רבה!",
   "domain.bareMissing": "הדף עובד בכתובת https://{host} 👍 רק דבר אחד קטן: מי שמקליד {domain} בלי www עוד לא מגיע לדף. אפשר לבקש מהחברה של הדומיין הפניה (Redirect) של {domain} אל https://{host}, כולל https.",
+  "ownerLine.verifyHint": "מחברים בלחיצה: פותחים את וואטסאפ מהכפתור ושולחים את ההודעה כמו שהיא. הקוד שבה מוודא שהמספר באמת שלכם.",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

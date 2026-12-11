@@ -10,15 +10,19 @@ export function OwnerLineCard() {
   const [phone, setPhone] = useState("");
   const [connected, setConnected] = useState(true);
   const [line, setLine] = useState("");
+  const [code, setCode] = useState("");
+  const [linked, setLinked] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [brief, setBrief] = useState(true);
   useEffect(() => {
     api<{ enabled: boolean }>("/api/brief").then((d) => setBrief(d.enabled));
-    api<{ phones: string[]; whatsapp: boolean; line?: string }>("/api/owner-line").then((d) => {
+    api<{ phones: string[]; whatsapp: boolean; line?: string; code: string; connected: boolean }>("/api/owner-line").then((d) => {
       setPhone(d.phones[0] ?? "");
       setConnected(d.whatsapp);
       setLine(d.line ?? "");
+      setCode(d.code);
+      setLinked(d.connected);
     });
   }, []);
   const save = async () => {
@@ -27,6 +31,7 @@ export function OwnerLineCard() {
     try {
       const d = await api<{ phones: string[] }>("/api/owner-line", { method: "PUT", body: { phones: phone.trim() ? [phone] : [] } });
       setPhone(d.phones[0] ?? "");
+      setLinked(false);
       setMsg(t("ownerLine.saved"));
     } catch (e) {
       setError((e as Error).message);
@@ -61,7 +66,7 @@ export function OwnerLineCard() {
       </label>
       {connected && line && phone.trim() && (
         <a
-          href={`https://wa.me/${line}?text=${encodeURIComponent(t("ownerLine.firstText"))}`}
+          href={`https://wa.me/${line}?text=${encodeURIComponent(`${t("ownerLine.firstText")} 🔑${code}`)}`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
@@ -69,6 +74,7 @@ export function OwnerLineCard() {
           <MessageCircle className="size-4" /> {t("ownerLine.open")}
         </a>
       )}
+      {connected && line && phone.trim() && !linked && <p className="text-xs text-slate-600">{t("ownerLine.verifyHint")}</p>}
       {!connected && <p className="text-xs text-slate-500">{t("ownerLine.notConnected")}</p>}
       <ErrorText error={error} />
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}

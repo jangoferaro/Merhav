@@ -2,7 +2,7 @@ import { getBrandKit } from "../modules/brandkit";
 import { Router } from "express";
 import { z } from "zod";
 import { db, now } from "../db";
-import { requireAuth, rateLimit } from "../auth";
+import { requireAuth, ipBucket, rateLimit } from "../auth";
 import {
   availability,
   bookableServices,
@@ -125,7 +125,7 @@ calendar.post(
   h((req, res) => {
     const w = workspaceByBookingToken(req.params.token);
     if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
-    if (!rateLimit(`book:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    if (!rateLimit(`book:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
     const b = BookingBody.parse(req.body);
     if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
     const booking = createBooking(w, { ...b, source: "public" });
@@ -140,7 +140,8 @@ calendar.put(
   "/site",
   requireAuth,
   h((req, res) => {
-    const input = z.object({ enabled: z.boolean(), slug: z.string().max(60).optional(), customDomain: z.string().max(253).optional() }).parse(req.body);
+    // The own domain is set only through /site/domain (owner only, attached and verified there).
+    const input = z.object({ enabled: z.boolean(), slug: z.string().max(60).optional() }).parse(req.body);
     res.json(saveSiteSettings(ws(req), input));
   })
 );
@@ -237,7 +238,7 @@ calendar.post(
   h(async (req, res) => {
     const w = workspaceBySite(req.params.slug);
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
-    if (!rateLimit(`video:${req.ip}`, 4, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    if (!rateLimit(`video:${ipBucket(req.ip)}`, 4, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
     const { startVideoCall } = await import("../modules/videoAgent");
     res.json(await startVideoCall(w));
   })
@@ -294,7 +295,7 @@ calendar.post(
   h((req, res) => {
     const w = workspaceBySite(req.params.slug);
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
-    if (!rateLimit(`callback:${req.ip}`, 5, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    if (!rateLimit(`callback:${ipBucket(req.ip)}`, 5, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
     const b = z.object({ name: z.string().max(80).default(""), phone: z.string().min(6).max(30), note: z.string().max(300).default("") }).parse(req.body);
     const r = requestCallback(w, { ...b, source: "site" });
     res.json({ ok: true, now: r.due <= Date.now() + 60e3 });

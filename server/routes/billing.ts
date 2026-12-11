@@ -70,6 +70,7 @@ billing.post(
       return res.json({ url: await cardcomCheckout(ws(req), plan) });
     }
     if (!stripeReady()) return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const w = ws(req);
     const base = linkBase(`${req.protocol}://${req.get("host")}`);
     const form = new URLSearchParams({

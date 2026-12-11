@@ -74,7 +74,7 @@ describe("limits and billing over HTTP", () => {
     expect(second.status).toBe(402);
     expect(second.json.error).toContain("מסלול");
     expect((await call("/api/templates/he-beauty/install", { body: {} })).status).toBe(402);
-    expect((await call("/api/site", { method: "PUT", body: { enabled: true, customDomain: "mine.co.il" } })).status).toBe(402);
+    expect((await call("/api/site/domain", { body: { domain: "mine.co.il" } })).status).toBe(402);
     expect((await call("/api/billing/checkout", { body: { plan: "pro" } })).status).toBe(400); // Stripe not configured
   });
 

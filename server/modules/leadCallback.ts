@@ -96,14 +96,21 @@ export function callbackReady(ws: string) {
 /** A visitor asked to be called back. Returns when the call is due (now, or the next calling window). */
 export function requestCallback(ws: string, input: { name: string; phone: string; note?: string; source?: string }, at = now()) {
   if (!callbackReady(ws)) throw new UserError("leadCallback.err.off", undefined, 404);
-  const phone = normalizePhone(input.phone, workspaceLocale(ws));
-  if (!/^\+\d{8,15}$/.test(phone)) throw new UserError("err.invalidInput");
+  const locale = workspaceLocale(ws);
+  const phone = normalizePhone(input.phone, locale);
+  // Only numbers in the business's own country: no calls abroad (premium numbers, toll fraud).
+  const country = locale === "it" ? /^\+39\d{8,11}$/ : /^\+972\d{8,9}$/;
+  if (!country.test(phone)) throw new UserError("err.invalidInput");
+  // A ceiling per business per day, whatever the form is fed with.
+  const today = (db().prepare("SELECT COUNT(*) AS n FROM lead_callbacks WHERE workspace_id = ? AND created_at > ?").get(ws, at - 864e5) as { n: number }).n;
+  if (today >= Number(process.env.CALLBACKS_PER_DAY || 25)) throw new UserError("leadCallback.err.off", undefined, 429);
   const recent = db().prepare("SELECT due_at FROM lead_callbacks WHERE workspace_id = ? AND phone = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1").get(ws, phone, at - SAME_PHONE) as
     | { due_at: number }
     | undefined;
   if (recent) return { due: recent.due_at, duplicate: true };
   const due = nextCallTime(ws, at);
-  const name = input.name.trim().slice(0, 80);
+  // The name is spoken on the call: letters only, so the form can't make the business say anything else.
+  const name = input.name.replace(/[^\p{L}\p{M}' -]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
   db()
     .prepare("INSERT INTO lead_callbacks (id, workspace_id, name, phone, note, source, status, attempts, due_at, call_sid, created_at) VALUES (?,?,?,?,?,?, 'queued', 0, ?, '', ?)")
     .run(newId(), ws, name, phone, (input.note ?? "").trim().slice(0, 300), input.source ?? "site", due, at);
@@ -179,7 +186,8 @@ export function callbackRow(id: string) {
 export function callbackOpener(r: Row) {
   const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(r.workspace_id) as { name: string };
   const first = r.name.split(/\s+/)[0] ?? "";
-  return wsText(r.workspace_id, r.note ? "leadCallback.opener.note" : "leadCallback.opener", { name: first, business: w.name, note: r.note });
+  // The visitor's note stays for the assistant and the owner; the call never reads it out.
+  return wsText(r.workspace_id, "leadCallback.opener", { name: first, business: w.name });
 }
 
 /** Twilio says how the call ended: answered, or try once more, or tell the owner. */

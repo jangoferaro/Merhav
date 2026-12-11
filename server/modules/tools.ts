@@ -76,7 +76,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         description: "List the business's apps, their entities, fields and record counts.",
         schema: z.object({}),
         inputSchema: { type: "object", properties: {} },
-        run: async () => describeApps(workspaceId),
+        run: async () => describeApps(workspaceId, { publicOnly: Boolean(customer) }),
       })
     );
   }

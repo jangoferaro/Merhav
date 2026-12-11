@@ -4,7 +4,7 @@ import { isOwner, teamLead } from "../modules/ownerline";
 import express, { Router } from "express";
 import { z } from "zod";
 import { db, now, logActivity } from "../db";
-import { rateLimit } from "../auth";
+import { ipBucket, rateLimit } from "../auth";
 import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
 import { appendMessages, findOrCreateConversation, emailHookKey, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
 import { friendlyError } from "../llm";
@@ -48,7 +48,7 @@ pub.post(
   h((req, res) => {
     const app = getAppBySlug(req.params.slug);
     if (!app || !app.published) return res.status(404).json({ error: "not found" });
-    if (!rateLimit(`form:${req.ip}`, 20, 3600e3)) return res.status(429).json({ error: wsText(app.workspace_id, "server.tooManySubmissions") });
+    if (!rateLimit(`form:${ipBucket(req.ip)}`, 20, 3600e3)) return res.status(429).json({ error: wsText(app.workspace_id, "server.tooManySubmissions") });
     const entity = findEntity(app.spec, req.params.entity);
     if (!entity?.publicForm) return res.status(404).json({ error: wsText(app.workspace_id, "server.formUnavailable") });
     const data = z.record(z.string(), z.unknown()).parse(req.body);
@@ -120,7 +120,11 @@ pub.post(
     const images = photo && photoMime ? [{ mime: photoMime, base64: image!.base64 }] : undefined;
     const agent = getAgentByToken(req.params.token);
     if (!agent || !agent.widget_enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
-    if (!rateLimit(`widget:${req.ip}`, 40, 3600e3)) return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
+    if (!rateLimit(`widget:${ipBucket(req.ip)}`, 40, 3600e3)) return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
+    // And per business, whoever sends: many addresses together can't use up its monthly AI allowance.
+    const perHour = Number(process.env.WIDGET_PER_BUSINESS_HOUR || 300);
+    if (!rateLimit(`widget-ws:${agent.workspace_id}`, perHour, 3600e3) || !rateLimit(`widget-ws-day:${agent.workspace_id}`, perHour * 5, 864e5))
+      return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "widget", visitor, message);
     const out = sse(res);
     try {
@@ -245,7 +249,7 @@ pub.post(
     if (!from || (!params.Body && !Number(params.NumMedia))) return res.type("text/xml").send("<Response/>");
     if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
     const { teamLead, workspaceByOwnerPhone } = await import("../modules/ownerline");
-    const ws = workspaceByOwnerPhone(from);
+    const ws = workspaceByOwnerPhone(from, String(params.Body ?? ""));
     const lead = ws ? teamLead(ws) : null;
     if (!lead) {
       // Not a known owner number: a short note, in the platform's language.
@@ -318,7 +322,9 @@ async function answerWhatsApp(
     }
   };
   // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
-  if (isOwner(ws, from)) {
+  // (A code in the message verifies the number for this business first.)
+  const { ownerFromMessage } = await import("../modules/ownerline");
+  if (ownerFromMessage(from, body) === ws && isOwner(ws, from)) {
     // Nirit is on a call waiting for the owner's answer: this message is that answer.
     const { takeOwnerAnswer } = await import("../modules/errands");
     if (takeOwnerAnswer(ws, body)) return send(wsText(ws, "errand.relayed"));

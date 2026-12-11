@@ -50,5 +50,7 @@ export function htmlOf(text: string) {
 
 /** Base URL for links in e-mails: PUBLIC_URL, else the request's own origin. */
 export function linkBase(reqOrigin: string) {
+  // In production links always use the configured address: the Host header is the caller's to choose.
+  if (!ENV.publicUrl && process.env.NODE_ENV === "production") throw new Error("PUBLIC_URL is required in production");
   return ENV.publicUrl || reqOrigin;
 }

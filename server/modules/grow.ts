@@ -122,7 +122,7 @@ export async function growConfirm(processId: string, notified: Tx = {}) {
   if (product !== null) {
     if (isProductKey(product)) {
       const prev = addonRow(ws, product);
-      activateProduct(ws, product, row.amount, { provider: "grow", ext_id: notified.directDebitId ?? tx.directDebitId ?? "", tx_id: tx.transactionId, tx_token: tx.transactionToken, asmachta: tx.asmachta }, addMonth(now()));
+      activateProduct(ws, product, row.amount, { provider: "grow", ext_id: tx.directDebitId ?? notified.directDebitId ?? "", tx_id: tx.transactionId, tx_token: tx.transactionToken, asmachta: tx.asmachta }, addMonth(now()));
       logActivity(ws, "plan", wsText(ws, "activity.addonOn", { addon: wsText(ws, `addons.${product}.name` as never) }));
       if (prev?.provider === "grow" && prev.tx_id && prev.tx_id !== tx.transactionId) await stopDirectDebit(prev).catch((e) => console.error("grow: old add-on debit:", (e as Error).message));
     }
@@ -138,7 +138,7 @@ export async function growConfirm(processId: string, notified: Tx = {}) {
        ON CONFLICT(workspace_id) DO UPDATE SET plan = excluded.plan, last4 = excluded.last4, amount = excluded.amount, status = 'active', period_end = excluded.period_end,
          failures = 0, provider = 'grow', ext_id = excluded.ext_id, tx_id = excluded.tx_id, tx_token = excluded.tx_token, asmachta = excluded.asmachta`
     )
-    .run(ws, plan, tx.cardSuffix ?? "", row.amount, addMonth(now()), now(), notified.directDebitId ?? tx.directDebitId ?? "", tx.transactionId, tx.transactionToken, tx.asmachta);
+    .run(ws, plan, tx.cardSuffix ?? "", row.amount, addMonth(now()), now(), tx.directDebitId ?? notified.directDebitId ?? "", tx.transactionId, tx.transactionToken, tx.asmachta);
   db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(plan, ws);
   logActivity(ws, "plan", wsText(ws, "activity.planChanged", { plan: PLAN_NAME[plan] }));
   // A plan change made a new direct debit: the old one stops.

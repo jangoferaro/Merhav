@@ -181,10 +181,25 @@ export function createApiKey(workspaceId: string, name: string) {
   return { id, key: raw };
 }
 
+/**
+ * The address a limit counts by: IPv4 as is, IPv6 by its /64 (one home or server gets a whole /64,
+ * so counting single addresses would let it rotate past any limit).
+ */
+export function ipBucket(ip: string | undefined) {
+  const a = (ip ?? "").replace(/^::ffff:/, "");
+  if (!a.includes(":")) return a;
+  const [head] = a.split("::");
+  const groups = head.split(":").filter(Boolean);
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
 /** Very small in-memory rate limiter keyed by an arbitrary string. */
 const buckets = new Map<string, { count: number; reset: number }>();
+let calls = 0;
 export function rateLimit(key: string, limit: number, windowMs: number): boolean {
   const t = now();
+  // Every so often, drop the windows that are over, so the map does not grow for ever.
+  if (++calls % 1000 === 0) for (const [k, v] of buckets) if (v.reset < t) buckets.delete(k);
   const b = buckets.get(key);
   if (!b || b.reset < t) {
     buckets.set(key, { count: 1, reset: t + windowMs });

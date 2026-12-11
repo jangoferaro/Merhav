@@ -22,7 +22,7 @@ const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: 
   { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
 ];
 
-type Result = { site?: boolean; name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean };
+type Result = { site?: boolean; name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean; code?: string };
 
 export default function Welcome() {
   const { t, brand } = useI18n();
@@ -221,7 +221,7 @@ export default function Welcome() {
             </ul>
           </Bubble>
           {result?.line && (
-            <a href={`https://wa.me/${result.line}?text=${encodeURIComponent(t("welcome.waText"))}`} target="_blank" rel="noreferrer"
+            <a href={`https://wa.me/${result.line}?text=${encodeURIComponent(`${t("welcome.waText")}${result.code ? ` 🔑${result.code}` : ""}`)}`} target="_blank" rel="noreferrer"
               className="flex w-full flex-col items-center gap-1 rounded-2xl bg-[#25D366] px-5 py-4 text-center text-white shadow-lg">
               <span className="text-xl font-bold">{t("welcome.waButton")}</span>
               <span className="text-sm text-white/90">{t(result.greeted ? "welcome.waSent" : "welcome.waTap")}</span>

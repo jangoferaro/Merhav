@@ -97,6 +97,9 @@ Write names, instructions and rules in the language of the request; if that is u
   })
 );
 
+/** Owner-only conversations, hidden from other members (and API keys). */
+const PRIVATE_HIDDEN = "AND c.owner_private = 0 AND c.channel NOT IN ('owner_whatsapp','owner_meeting','errand')";
+
 agents.get(
   "/agents/:id/conversations",
   h((req, res) => {
@@ -105,7 +108,7 @@ agents.get(
         .prepare(
           `SELECT c.id, c.channel, c.external_id, c.title, c.updated_at,
            (SELECT count(*) FROM messages m WHERE m.conversation_id = c.id) AS messages
-           FROM conversations c WHERE c.workspace_id = ? AND c.agent_id = ? ORDER BY c.updated_at DESC LIMIT 100`
+           FROM conversations c WHERE c.workspace_id = ? AND c.agent_id = ? ${isOwnerUser(req) ? "" : PRIVATE_HIDDEN} ORDER BY c.updated_at DESC LIMIT 100`
         )
         .all(ws(req), req.params.id)
     );
@@ -115,7 +118,7 @@ agents.get(
 agents.get(
   "/conversations/:id",
   h((req, res) => {
-    const c = db().prepare("SELECT id, channel, title FROM conversations WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
+    const c = db().prepare(`SELECT id, channel, title FROM conversations c WHERE id = ? AND workspace_id = ? ${isOwnerUser(req) ? "" : PRIVATE_HIDDEN}`).get(req.params.id, ws(req));
     if (!c) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json({ ...c, messages: toChatView(loadHistory(req.params.id)) });
   })
@@ -129,9 +132,11 @@ agents.post(
     if (!agent) return res.status(404).json({ error: tr(req, "err.notFound") });
     let convId = conversationId;
     if (convId) {
-      const ok = db().prepare("SELECT 1 FROM conversations WHERE id = ? AND workspace_id = ? AND agent_id = ?").get(convId, ws(req), agent.id);
+      const ok = db().prepare(`SELECT 1 FROM conversations c WHERE id = ? AND workspace_id = ? AND agent_id = ? ${isOwnerUser(req) ? "" : PRIVATE_HIDDEN}`).get(convId, ws(req), agent.id);
       if (!ok) return res.status(404).json({ error: tr(req, "err.conversationNotFound") });
     } else convId = findOrCreateConversation(ws(req), agent.id, "agent", "web", "", message);
+    // What the owner says to the team (and what the team reads for them, their mail too) stays theirs.
+    if (isOwnerUser(req)) db().prepare("UPDATE conversations SET owner_private = 1 WHERE id = ?").run(convId);
 
     const out = sse(res);
     out.send({ type: "conversation", id: convId });

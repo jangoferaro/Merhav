@@ -86,19 +86,24 @@ const realLookups: Lookups = {
   ns: (n) => dns.resolveNs(n).catch(() => []),
   cname: (n) => dns.resolveCname(n).catch(() => []),
   a: (n) => dns.resolve4(n).catch(() => []),
+  // Through safeFetch: only public addresses (checked at connect time), redirects re-checked.
   site: async (host) => {
-    try {
-      let r = await fetch(`https://${host}/`, { redirect: "follow", signal: AbortSignal.timeout(6000) }).catch(() => null);
-      r ??= await fetch(`http://${host}/`, { redirect: "follow", signal: AbortSignal.timeout(6000) });
-      if (!r.ok || !/text\/html/.test(r.headers.get("content-type") ?? "") || isPlatformHost(new URL(r.url).hostname)) return false;
-      return !looksParked((await r.text()).slice(0, 200_000));
-    } catch {
-      return false;
+    const { safeFetch } = await import("../safeFetch");
+    for (const scheme of ["https", "http"]) {
+      try {
+        const r = await safeFetch(`${scheme}://${host}/`, { maxBytes: 200_000, accept: "text/html" });
+        if (r.status >= 400 || !/text\/html/.test(r.type) || isPlatformHost(new URL(r.url).hostname)) return false;
+        return !looksParked(r.body.toString("utf8"));
+      } catch {
+        /* try plain http, then give up */
+      }
     }
+    return false;
   },
   redirects: async (from, to) => {
+    const { safeFetch } = await import("../safeFetch");
     try {
-      const r = await fetch(`https://${from}/`, { redirect: "follow", signal: AbortSignal.timeout(8000) });
+      const r = await safeFetch(`https://${from}/`, { maxBytes: 50_000 });
       return new URL(r.url).hostname === to;
     } catch {
       return false;

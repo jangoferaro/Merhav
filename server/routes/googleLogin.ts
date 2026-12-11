@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { Router, type Request } from "express";
 import { db } from "../db";
 import { ENV } from "../env";
-import { createUserWithWorkspace, hashPassword, rateLimit, readCookie, startSession } from "../auth";
+import { createUserWithWorkspace, hashPassword, ipBucket, rateLimit, readCookie, startSession } from "../auth";
 import { DEFAULT_LOCALE } from "../../shared/locale";
 import { tr } from "../locale";
 import { h } from "./util";
@@ -45,7 +45,7 @@ googleLogin.get(
     const expected = readCookie(req, STATE_COOKIE);
     res.clearCookie(STATE_COOKIE, { path: "/api/auth/google" });
     if (error || !code || !state || !expected || state !== expected) return res.redirect("/login?google=cancelled");
-    if (!rateLimit(`glogin:${req.ip}`, 20, 900e3)) return res.status(429).send(tr(req, "err.tooManyAttempts"));
+    if (!rateLimit(`glogin:${ipBucket(req.ip)}`, 20, 900e3)) return res.status(429).send(tr(req, "err.tooManyAttempts"));
     const r = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },

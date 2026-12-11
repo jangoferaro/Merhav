@@ -185,7 +185,8 @@ export class ValidationError extends Error {
 }
 
 /** A compact description of all apps, for prompts. */
-export function describeApps(workspaceId: string): string {
+/** `publicOnly`: for a customer, without record counts (how big the business's tables are is not theirs to know). */
+export function describeApps(workspaceId: string, opts: { publicOnly?: boolean } = {}): string {
   const apps = listApps(workspaceId);
   if (!apps.length) return "No apps yet.";
   return apps
@@ -194,8 +195,8 @@ export function describeApps(workspaceId: string): string {
         `App "${a.name}" (id ${a.id}):\n` +
         a.spec.entities
           .map((e) => {
-            const n = (db().prepare("SELECT count(*) AS n FROM records WHERE app_id = ? AND entity = ?").get(a.id, e.key) as { n: number }).n;
-            return `  - entity ${e.key} "${e.name}" (${n} records): ${e.fields
+            const n = opts.publicOnly ? 0 : (db().prepare("SELECT count(*) AS n FROM records WHERE app_id = ? AND entity = ?").get(a.id, e.key) as { n: number }).n;
+            return `  - entity ${e.key} "${e.name}"${opts.publicOnly ? "" : ` (${n} records)`}: ${e.fields
               .map((f) => `${f.key}:${f.type}${f.type === "select" ? `[${f.options.join("|")}]` : ""}${f.required ? "*" : ""}`)
               .join(", ")}`;
           })

@@ -1,7 +1,7 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
-import { openDb, setDb } from "./db";
+import { db, openDb, setDb } from "./db";
 import { profilePrompt, ProfileSchema } from "../shared/profile";
 import { createApp } from "./index";
 
@@ -51,14 +51,16 @@ describe("business page and payment link", () => {
     expect(page).toMatchObject({ business: "Studio Gal", hours: "א'-ה' 7-21", bookingPath: null });
     expect(page.about).toBe("סטודיו פילאטיס בתל אביב"); // unfilled placeholders never show
     expect(page.services[0]).toMatchObject({ name: "שיעור ניסיון", price: "50 ₪" });
-    expect((await call("/api/site")).json.customDomain).toBe("studio-gal.co.il");
+    // The settings form can't set a domain (only the owner's connect flow does).
+    expect((await call("/api/site")).json.customDomain).toBe("");
+    db().prepare("UPDATE workspaces SET custom_domain = 'studio-gal.co.il' WHERE site_slug = 'studio-gal'").run();
     const { siteForHost } = await import("./modules/site");
     expect(siteForHost("studio-gal.co.il")).toBe("studio-gal");
     expect(siteForHost("WWW.studio-gal.co.il:443")).toBe("studio-gal");
     expect(siteForHost("other.co.il")).toBeNull();
 
     expect((await call("/api/site", { method: "PUT", body: { enabled: true, slug: "x" } })).status).toBe(400);
-    expect((await call("/api/site", { method: "PUT", body: { enabled: true, customDomain: "not a domain" } })).status).toBe(400);
+    expect((await call("/api/site/domain", { body: { domain: "not a domain" } })).status).toBe(400);
 
     // Booking switched on: the page links to the booking page.
     const cal = (await call("/api/calendar")).json;

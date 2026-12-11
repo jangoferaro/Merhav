@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, now } from "../db";
 import { ENV } from "../env";
-import { createUserWithMembership, hashPassword, passwordContext, rateLimit, requireAdmin, requireAuth, resolveAuth, sha256, startSession } from "../auth";
+import { createUserWithMembership, hashPassword, passwordContext, ipBucket, rateLimit, requireAdmin, requireAuth, resolveAuth, sha256, startSession } from "../auth";
 import { linkBase, mailConfigured, sendMail } from "../mailer";
 import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
@@ -28,7 +28,7 @@ team.post(
   "/auth/forgot",
   h(async (req, res) => {
     const { email } = z.object({ email: z.string().email() }).parse(req.body);
-    if (!rateLimit(`forgot:${req.ip}`, 5, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    if (!rateLimit(`forgot:${ipBucket(req.ip)}`, 5, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const user = db().prepare("SELECT id, name FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string; name: string } | undefined;
     if (user) {
       const link = createResetLink(req, user.id);
