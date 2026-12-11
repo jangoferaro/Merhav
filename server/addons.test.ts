@@ -85,7 +85,7 @@ describe("add-ons", () => {
     const paid = { statusCode: "2", sum: "89", transactionId: "71", transactionToken: "tt", asmachta: "1", cardSuffix: "4580" };
     reply = (c) => (c.method === "getPaymentProcessInfo" ? { status: 1, err: "", data: { transactions: [paid] } } : { status: 1, err: "", data: "" });
     const planBefore = workspacePlan("p").plan;
-    expect(await growConfirm("8001", { directDebitId: "9100" })).toBe(true);
+    expect(await growConfirm("8001", { directDebitId: "9100", processToken: "ptok" })).toBe(true);
     expect(workspacePlan("p").plan).toBe(planBefore);
     expect(workspacePlan("p").limits.media).toBe(150 + 100);
     expect(await growWebhook({ webhookKey: "hook-key-1", directDebitId: "9100", paymentSum: 89 })).toBe("ignored");

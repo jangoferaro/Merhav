@@ -63,8 +63,9 @@ describe("replies to new reviews", () => {
 
   it("gives the owner's team the publish tool, never a customer conversation", () => {
     const names = (ts: { name: string }[]) => ts.map((t) => t.name);
-    expect(names(buildTools("r", ["approvals"], "agent"))).toContain("publish_review_reply");
+    expect(names(buildTools("r", ["approvals"], "agent", undefined, true))).toContain("publish_review_reply");
+    expect(names(buildTools("r", ["approvals"], "agent"))).not.toContain("publish_review_reply");
     expect(names(buildTools("r", ["approvals"], "agent", { conversationId: "c" }))).not.toContain("publish_review_reply");
-    expect(names(buildTools("f", ["approvals"], "agent"))).not.toContain("publish_review_reply");
+    expect(names(buildTools("f", ["approvals"], "agent", undefined, true))).not.toContain("publish_review_reply");
   });
 });

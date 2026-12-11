@@ -97,6 +97,7 @@ async function createProcess(ws: string, code: string, amount: number, descripti
 }
 
 type Tx = Record<string, string>;
+const safeEqual = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const addMonth = (t: number) => {
   const d = new Date(t);
   d.setUTCMonth(d.getUTCMonth() + 1);
@@ -111,6 +112,16 @@ export async function growConfirm(processId: string, notified: Tx = {}) {
   const row = db().prepare("SELECT * FROM billing_checkouts WHERE lp_id = ? AND provider = 'grow'").get(processId) as
     | { workspace_id: string; plan: string; amount: number; status: string; token: string }
     | undefined;
+  // The direct-debit id, the one key monthly renewals are matched by, comes only from a notification
+  // that carries this checkout's processToken (a secret only Grow and we hold): the notify URL is
+  // public, and an id from anyone else could tie someone's renewals to the wrong business.
+  const ddId = row && notified.processToken && safeEqual(String(notified.processToken), row.token) ? String(notified.directDebitId ?? "").replace(/\D/g, "") : "";
+  if (row?.status === "paid" && ddId) {
+    // Confirmed already (the owner came back from the payment page before Grow's notification): fill in the id now.
+    const product = row.plan.startsWith("addon:") ? row.plan.slice(6) : null;
+    if (product) db().prepare("UPDATE addon_subscriptions SET ext_id = ? WHERE workspace_id = ? AND product = ? AND provider = 'grow' AND ext_id = ''").run(ddId, row.workspace_id, product);
+    else db().prepare("UPDATE subscriptions SET ext_id = ? WHERE workspace_id = ? AND provider = 'grow' AND ext_id = ''").run(ddId, row.workspace_id);
+  }
   if (!row || row.status !== "pending") return row?.status === "paid";
   const info = await call<{ transactions?: Tx[] }>("getPaymentProcessInfo", { pageCode: process.env.GROW_PAGE_CODE, processId, processToken: row.token });
   const tx = (info.transactions ?? []).find((t) => t.statusCode === "2" && Math.abs(Number(t.sum) - row.amount) < 0.01);
@@ -122,7 +133,7 @@ export async function growConfirm(processId: string, notified: Tx = {}) {
   if (product !== null) {
     if (isProductKey(product)) {
       const prev = addonRow(ws, product);
-      activateProduct(ws, product, row.amount, { provider: "grow", ext_id: tx.directDebitId ?? notified.directDebitId ?? "", tx_id: tx.transactionId, tx_token: tx.transactionToken, asmachta: tx.asmachta }, addMonth(now()));
+      activateProduct(ws, product, row.amount, { provider: "grow", ext_id: tx.directDebitId ?? ddId, tx_id: tx.transactionId, tx_token: tx.transactionToken, asmachta: tx.asmachta }, addMonth(now()));
       logActivity(ws, "plan", wsText(ws, "activity.addonOn", { addon: wsText(ws, `addons.${product}.name` as never) }));
       if (prev?.provider === "grow" && prev.tx_id && prev.tx_id !== tx.transactionId) await stopDirectDebit(prev).catch((e) => console.error("grow: old add-on debit:", (e as Error).message));
     }
@@ -138,7 +149,7 @@ export async function growConfirm(processId: string, notified: Tx = {}) {
        ON CONFLICT(workspace_id) DO UPDATE SET plan = excluded.plan, last4 = excluded.last4, amount = excluded.amount, status = 'active', period_end = excluded.period_end,
          failures = 0, provider = 'grow', ext_id = excluded.ext_id, tx_id = excluded.tx_id, tx_token = excluded.tx_token, asmachta = excluded.asmachta`
     )
-    .run(ws, plan, tx.cardSuffix ?? "", row.amount, addMonth(now()), now(), tx.directDebitId ?? notified.directDebitId ?? "", tx.transactionId, tx.transactionToken, tx.asmachta);
+    .run(ws, plan, tx.cardSuffix ?? "", row.amount, addMonth(now()), now(), tx.directDebitId ?? ddId, tx.transactionId, tx.transactionToken, tx.asmachta);
   db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(plan, ws);
   logActivity(ws, "plan", wsText(ws, "activity.planChanged", { plan: PLAN_NAME[plan] }));
   // A plan change made a new direct debit: the old one stops.

@@ -48,7 +48,9 @@ function ownRecord(conversationId: string, recordId: string) {
   return Boolean(db().prepare("SELECT 1 FROM conversation_records WHERE conversation_id = ? AND record_id = ?").get(conversationId, recordId));
 }
 
-export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }): ToolImpl[] {
+/** byOwner: the owner is the one asking (their session, their verified WhatsApp line): only then can the
+ * team issue tax documents or publish to Google in the business's name. Staff and API keys can't. */
+export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }, byOwner = false): ToolImpl[] {
   const tools: ToolImpl[] = [];
   const has = (k: ToolKey) => keys.includes(k) && (!customer || CUSTOMER_SAFE.has(k));
 
@@ -324,9 +326,9 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
   }
   // Receipts and invoices: never in a customer conversation. The owner's team lead (the agent that
   // handles approvals) gets it too, so "send Dana a receipt for 250 cash" just works on WhatsApp.
-  if (!customer && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
+  if (!customer && byOwner && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
   // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
-  if (!customer && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
+  if (!customer && byOwner && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
   return tools;
 }
 

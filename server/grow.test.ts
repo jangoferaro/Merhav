@@ -47,13 +47,19 @@ describe("Grow billing (direct debit run by Grow)", () => {
     expect(await growConfirm("5001")).toBe(false); // wrong amount
     expect(workspacePlan("w").plan).not.toBe("pro");
     reply = (c) => (c.method === "getPaymentProcessInfo" ? { status: 1, err: "", data: { transactions: [paid] } } : { status: 1, err: "", data: "" });
-    expect(await growConfirm("5001", { directDebitId: "9001" })).toBe(true);
+    expect(await growConfirm("5001", { directDebitId: "9001", processToken: "ptok" })).toBe(true);
     expect(calls.map((c) => c.method)).toContain("approveTransaction");
     expect(calls.find((c) => c.method === "getPaymentProcessInfo")!.form).toMatchObject({ processId: "5001", processToken: "ptok" });
     expect(workspacePlan("w").plan).toBe("pro");
     expect(subscription("w")).toMatchObject({ provider: "grow", ext_id: "9001", last4: "4580", status: "active" });
     const n = calls.length;
     expect(await growConfirm("5001")).toBe(true);
+    // Someone posting to the public notify URL without the process's token can't re-point renewals.
+    db().prepare("UPDATE subscriptions SET ext_id = '' WHERE workspace_id = 'w'").run();
+    await growConfirm("5001", { directDebitId: "6666", processToken: "guess" });
+    expect((subscription("w") as { ext_id?: string }).ext_id).toBe("");
+    await growConfirm("5001", { directDebitId: "9001", processToken: "ptok" });
+    expect((subscription("w") as { ext_id?: string }).ext_id).toBe("9001");
     expect(calls.length).toBe(n);
   });
 

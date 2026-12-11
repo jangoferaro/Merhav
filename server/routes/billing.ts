@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, logActivity } from "../db";
 import { ENV } from "../env";
-import { requireAdmin, requireAuth } from "../auth";
+import { ipBucket, rateLimit, requireAdmin, requireAuth } from "../auth";
 import { workspacePlan, usageCounts } from "../plans";
 import { PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
 import { workspaceLocale, tr, wsText } from "../locale";
@@ -194,6 +194,8 @@ billing.post(
     const b = (req.body ?? {}) as { data?: Record<string, string>; processId?: string };
     const data = (b.data && typeof b.data === "object" ? b.data : (b as Record<string, string>)) ?? {};
     const processId = String(data.processId ?? b.processId ?? "").replace(/\D/g, "");
+    // Public URL: guessing process ids is slowed down (Grow sends a handful per payment).
+    if (!rateLimit(`grow-notify:${ipBucket(req.ip)}`, 60, 3600e3)) return res.status(429).json({ ok: false });
     if (processId) await growConfirm(processId, data).catch((e) => console.error("grow notify:", (e as Error).message));
     res.status(200).json({ ok: true });
   })

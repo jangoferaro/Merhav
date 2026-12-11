@@ -57,7 +57,9 @@ describe("receipts in the business's own system", () => {
 
   it("gives the owner's team the tool, never a customer conversation", () => {
     const names = (ts: { name: string }[]) => ts.map((t) => t.name);
-    expect(names(buildTools("m", ["approvals"], "agent"))).toContain("issue_receipt");
+    expect(names(buildTools("m", ["approvals"], "agent", undefined, true))).toContain("issue_receipt");
+    // Staff and API keys asking the team: no tax documents.
+    expect(names(buildTools("m", ["approvals"], "agent"))).not.toContain("issue_receipt");
     expect(names(buildTools("m", ["approvals", "invoices"], "agent", { conversationId: "c1" }))).not.toContain("issue_receipt");
     expect(names(buildTools("x", ["invoices"], "agent"))).not.toContain("issue_receipt");
   });

@@ -101,7 +101,7 @@ Write names, instructions and rules in the language of the request; if that is u
 );
 
 /** Owner-only conversations, hidden from other members (and API keys). */
-const PRIVATE_HIDDEN = "AND c.owner_private = 0 AND c.channel NOT IN ('owner_whatsapp','owner_meeting','errand')";
+const PRIVATE_HIDDEN = "AND c.owner_private = 0 AND c.channel NOT IN ('owner_whatsapp','owner_meeting','errand','routine')";
 
 agents.get(
   "/agents/:id/conversations",
