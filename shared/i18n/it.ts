@@ -1167,7 +1167,7 @@ export const it: Record<MessageKey, string> = {
   "domain.replaceOld": "Sostituisci il vecchio sito",
   "domain.replaceConfirm": "La pagina diventerà il sito principale di {domain} e il vecchio sito non si vedrà più. Continuare?",
   "domain.forwardBoth": "Buongiorno, sono il titolare del dominio {domain}. Vi chiedo cortesemente di aggiungere alle impostazioni DNS del dominio questi record:\n{records}\n\nGrazie mille!",
-  "domain.bareMissing": "La pagina funziona su https://{host} 👍 Solo una piccola cosa: chi scrive {domain} senza www non arriva ancora alla pagina. Puoi chiedere a chi ti ha venduto il dominio un reindirizzamento (redirect) di {domain} verso https://{host}, che funzioni anche per https://{domain}.",
+  "domain.bareMissing": "La pagina funziona su https://{host} 👍 Solo una piccola cosa: chi scrive {domain} senza www non arriva ancora alla pagina. Puoi chiedere a chi ti ha venduto il dominio un reindirizzamento (redirect) di {domain} verso https://{host}, che funzioni anche con https.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
