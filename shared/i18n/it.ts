@@ -1126,7 +1126,7 @@ export const it: Record<MessageKey, string> = {
   "studio.musicFailed": "Non siamo riusciti a creare la musica adesso. Riprova tra qualche minuto.",
   "domain.title": "Il tuo dominio",
   "domain.hint": "Scrivi il nome del dominio che hai comprato e lo colleghiamo noi alla pagina. Non serve sapere nulla di impostazioni.",
-  "domain.noDomain": "Non hai ancora un dominio? Lo compri in pochi minuti e scrivi qui il nome.",
+  "domain.noDomain": "Non hai ancora un dominio? Lo compri in pochi minuti su OVHcloud e scrivi qui il nome.",
   "domain.connect": "Collega",
   "domain.address": "L'indirizzo della pagina",
   "domain.whySub": "Su questo dominio c'è già un sito, quindi la pagina ha un suo indirizzo al suo interno e non si rompe niente.",
