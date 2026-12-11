@@ -151,7 +151,11 @@ export function PrivacyIt() {
         <li>Contenuti inseriti dall'attività: profilo, documenti, immagini, schede.</li>
         <li>Conversazioni, richieste e prenotazioni dei clienti dell'attività.</li>
         <li>Dati tecnici: indirizzo IP, tipo di browser, registri degli errori.</li>
+        <li>Solo con il componente aggiuntivo delle chiamate per conto del titolare: i dati personali che il titolare sceglie di salvare (per esempio nome, codice fiscale, data di nascita, indirizzo, tessera sanitaria, targa) e la trascrizione delle chiamate.</li>
       </ul>
+      <p>
+        <strong>Chiamate per conto del titolare.</strong> L'assistente telefona solo su richiesta esplicita del titolare e all'inizio di ogni chiamata dice di essere un'assistente virtuale, un'intelligenza artificiale, che chiama per conto del titolare e che la chiamata viene trascritta. I dati personali del titolare sono conservati cifrati, li inserisce solo il titolare dalle Impostazioni, e durante la chiamata ne viene comunicato solo quello che l'interlocutore chiede e che il titolare ha autorizzato per quella chiamata. Nelle trascrizioni e nei riepiloghi sono oscurati. Il titolare li cancella con un clic, e vengono cancellati anche con la chiusura dell'account. Non li comunichiamo a nessun altro e non li usiamo per altri scopi. L'audio delle chiamate non viene registrato né conservato.
+      </p>
       <h2>4. Finalità e basi giuridiche</h2>
       <ul>
         <li>Fornire il Servizio, gestire l'account e i pagamenti: esecuzione del contratto (art. 6.1.b GDPR).</li>
