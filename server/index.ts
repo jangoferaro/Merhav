@@ -1,3 +1,4 @@
+import { resolveAuth } from "./auth";
 import { brand, brandFonts } from "./routes/brand";
 import express from "express";
 import { ENV } from "./env";
@@ -57,7 +58,11 @@ export function createApp() {
   app.use(shareRoute);
   app.use(voice);
   app.use(billing);
-  app.use("/api", express.json({ limit: "30mb" }));
+  // Large bodies (uploads sent as JSON) only from a signed-in caller: anyone else gets 1 MB, so an
+  // anonymous request can't make the server hold tens of MB before any check.
+  const bigJson = express.json({ limit: "30mb" });
+  const smallJson = express.json({ limit: "1mb" });
+  app.use("/api", (req, res, next) => (Number(req.headers["content-length"] ?? 0) > 1024 ** 2 && resolveAuth(req) ? bigJson : smallJson)(req, res, next));
   // MCP endpoint for AI assistants and automation tools (API key auth).
   app.post("/api/mcp", (req, res) => {
     handleMcp(req, res).catch((e) => {

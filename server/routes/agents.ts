@@ -22,7 +22,7 @@ import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
 import { languageName } from "../../shared/locale";
-import { h, isOwnerUser, serial, sse, ws } from "./util";
+import { h, isOwnerUser, ownerOnly, serial, sse, ws } from "./util";
 import { reqLocale, tr } from "../locale";
 
 export const agents = Router();
@@ -40,10 +40,11 @@ agents.get(
   })
 );
 
-agents.post("/agents", h((req, res) => res.json(saveAgent(ws(req), AgentInput.parse(req.body)))));
+agents.post("/agents", ownerOnly, h((req, res) => res.json(saveAgent(ws(req), AgentInput.parse(req.body)))));
 
 agents.put(
   "/agents/:id",
+  ownerOnly,
   h((req, res) => {
     if (!getAgent(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(saveAgent(ws(req), AgentInput.parse(req.body), req.params.id));
@@ -52,6 +53,7 @@ agents.put(
 
 agents.delete(
   "/agents/:id",
+  ownerOnly,
   h((req, res) => {
     db().prepare("DELETE FROM agents WHERE id = ? AND workspace_id = ?").run(req.params.id, ws(req));
     res.json({ ok: true });
@@ -72,6 +74,7 @@ const TeamDraft = z.object({ manager: AgentDraft, specialists: z.array(AgentDraf
 /** Builds a whole agent team (a manager and specialists) from a description. */
 agents.post(
   "/agents/generate-team",
+  ownerOnly,
   h(async (req, res) => {
     const { description } = z.object({ description: z.string().min(3).max(6000) }).parse(req.body);
     const w = ws(req);
@@ -162,6 +165,7 @@ agents.get(
 );
 agents.post(
   "/routines",
+  ownerOnly,
   h((req, res) => {
     const input = z
       .object({ agent_id: z.string(), name: z.string().min(1).max(100), prompt: z.string().min(3).max(5000), every_minutes: z.number().int().min(15).max(60 * 24 * 31) })
@@ -176,6 +180,7 @@ agents.post(
 );
 agents.patch(
   "/routines/:id",
+  ownerOnly,
   h((req, res) => {
     const { enabled } = z.object({ enabled: z.boolean() }).parse(req.body);
     db().prepare("UPDATE routines SET enabled = ? WHERE id = ? AND workspace_id = ?").run(enabled ? 1 : 0, req.params.id, ws(req));
@@ -184,6 +189,7 @@ agents.patch(
 );
 agents.delete(
   "/routines/:id",
+  ownerOnly,
   h((req, res) => {
     db().prepare("DELETE FROM routines WHERE id = ? AND workspace_id = ?").run(req.params.id, ws(req));
     res.json({ ok: true });
@@ -191,6 +197,7 @@ agents.delete(
 );
 agents.post(
   "/routines/:id/run",
+  ownerOnly,
   h(async (req, res) => {
     const r = db().prepare("SELECT id FROM routines WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
     if (!r) return res.status(404).json({ error: tr(req, "err.notFound") });

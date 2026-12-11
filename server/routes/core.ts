@@ -23,7 +23,7 @@ import {
   passwordContext,
 } from "../auth";
 import { passwordProblem } from "../../shared/password";
-import { h, isOwnerUser, ws } from "./util";
+import { h, isOwnerUser, ownerOnly, ws } from "./util";
 import { channelsStatus, sendOutboxItem } from "../channels";
 import { getApprovals, saveApprovals } from "../approvals";
 import { siteForHost } from "../modules/site";
@@ -279,8 +279,8 @@ core.get(
     const line = whatsapp ? whatsappSender(ws(req)).replace(/^whatsapp:/, "").replace(/\D/g, "") : "";
     const { ownerCode, ownerOf } = await import("../modules/ownerline");
     const phones = ownerPhones(ws(req));
-    // Connected once the owner sent the code from that phone (or it is theirs alone and used).
-    res.json({ phones, whatsapp, line, code: ownerCode(ws(req)), connected: phones.some((p) => ownerOf(p) === ws(req)) });
+    // Connected once the owner sent the code from that phone. The code is the owner's alone.
+    res.json({ phones, whatsapp, line, code: isOwnerUser(req) ? ownerCode(ws(req)) : "", connected: phones.some((p) => ownerOf(p) === ws(req)) });
   })
 );
 core.put(
@@ -485,6 +485,7 @@ core.get(
 core.post(
   "/memories",
   requireAuth,
+  ownerOnly,
   h(async (req, res) => {
     const { text } = z.object({ text: z.string().min(3).max(300) }).parse(req.body);
     const { addMemory, listMemories } = await import("../modules/memory");
@@ -495,6 +496,7 @@ core.post(
 core.delete(
   "/memories/:id",
   requireAuth,
+  ownerOnly,
   h(async (req, res) => {
     const { deleteMemory, listMemories } = await import("../modules/memory");
     deleteMemory(ws(req), Number(req.params.id));
@@ -508,6 +510,7 @@ core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req
 core.put(
   "/approvals",
   requireAuth,
+  ownerOnly,
   h((req, res) => {
     const rules = z
       .object({ messages: z.enum(["approve", "auto"]), bookings: z.enum(["auto", "approve"]), reminders: z.enum(["approve", "auto"]) })

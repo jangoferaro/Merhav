@@ -27,6 +27,7 @@ describe("page interview", () => {
   it("opens once on the owner's WhatsApp, by first name, at a decent hour", async () => {
     db().prepare("INSERT INTO workspaces (id, name, locale, created_at, owner_whatsapp) VALUES ('j','מספרה','he',?, '+972501234568')").run(old);
     db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('j','u','owner')").run();
+    db().prepare("INSERT INTO owner_phone_verified (phone, workspace_id, at) VALUES ('+972501234568','j',1)").run();
     saveAgent("j", { name: "נועה", role: "manager" as const, tools: [], description: "", instructions: "", rules: "", widget_enabled: false, greeting: "" });
     Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+14155238886" });
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ sid: "SM1" }), { status: 201 }));

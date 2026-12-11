@@ -88,6 +88,8 @@ describe("add-ons", () => {
     expect(await growConfirm("8001", { directDebitId: "9100" })).toBe(true);
     expect(workspacePlan("p").plan).toBe(planBefore);
     expect(workspacePlan("p").limits.media).toBe(150 + 100);
+    expect(await growWebhook({ webhookKey: "hook-key-1", directDebitId: "9100", paymentSum: 89 })).toBe("ignored");
+    db().prepare("UPDATE addon_subscriptions SET period_end = ? WHERE workspace_id = 'p'").run(Date.now() + 864e5);
     expect(await growWebhook({ webhookKey: "hook-key-1", directDebitId: "9100", paymentSum: 89 })).toBe("renewed");
     calls = [];
     await growCancelAddon("p", "studioPlus");

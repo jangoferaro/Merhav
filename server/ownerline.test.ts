@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb, setDb, db } from "./db";
-import { isOwner, ownerPhones, setOwnerPhones, teamLead } from "./modules/ownerline";
+import { isOwner, ownerCode, ownerFromMessage, ownerPhones, setOwnerPhones, teamLead } from "./modules/ownerline";
 import { AgentInput, saveAgent } from "./modules/agents";
 import { buildTools } from "./modules/tools";
 
@@ -11,6 +11,9 @@ describe("owner's WhatsApp line", () => {
   it("stores the owner's numbers in international form and recognises them", () => {
     expect(setOwnerPhones("o", ["050-123-4567"])).toEqual(["+972501234567"]);
     expect(ownerPhones("o")).toEqual(["+972501234567"]);
+    // Typed in the settings is only a claim; the code sent from the phone links it.
+    expect(isOwner("o", "whatsapp:+972501234567")).toBe(false);
+    expect(ownerFromMessage("whatsapp:+972501234567", `היי 🔑${ownerCode("o")}`)).toBe("o");
     expect(isOwner("o", "whatsapp:+972501234567")).toBe(true);
     expect(isOwner("o", "whatsapp:+972509999999")).toBe(false);
     expect(() => setOwnerPhones("o", ["hello"])).toThrow();

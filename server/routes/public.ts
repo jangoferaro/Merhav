@@ -248,12 +248,14 @@ pub.post(
     const params = { ...(req.body as Record<string, string>) };
     if (!from || (!params.Body && !Number(params.NumMedia))) return res.type("text/xml").send("<Response/>");
     if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
-    const { teamLead, workspaceByOwnerPhone } = await import("../modules/ownerline");
+    const { ownerUnverified, teamLead, workspaceByOwnerPhone } = await import("../modules/ownerline");
     const ws = workspaceByOwnerPhone(from, String(params.Body ?? ""));
     const lead = ws ? teamLead(ws) : null;
     if (!lead) {
-      // Not a known owner number: a short note, in the platform's language.
-      const note = translate(ENV.market ?? "he", "wa.unknownOwner", { url: ENV.publicUrl || "" });
+      // Not a known owner number: a short note, in the platform's language. A number typed in the
+      // settings but not linked yet is asked for the code (from the button in the app).
+      const key = !ws && ownerUnverified(from) ? "wa.ownerNeedsCode" : "wa.unknownOwner";
+      const note = translate(ENV.market ?? "he", key, { url: ENV.publicUrl || "" });
       return res.type("text/xml").send(`<Response><Message>${xmlEsc(note)}</Message></Response>`);
     }
     res.type("text/xml").send("<Response/>");
@@ -324,7 +326,7 @@ async function answerWhatsApp(
   // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
   // (A code in the message verifies the number for this business first.)
   const { ownerFromMessage } = await import("../modules/ownerline");
-  if (ownerFromMessage(from, body) === ws && isOwner(ws, from)) {
+  if (ownerFromMessage(from, body, ws) === ws && isOwner(ws, from)) {
     // Nirit is on a call waiting for the owner's answer: this message is that answer.
     const { takeOwnerAnswer } = await import("../modules/errands");
     if (takeOwnerAnswer(ws, body)) return send(wsText(ws, "errand.relayed"));

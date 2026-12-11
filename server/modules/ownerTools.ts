@@ -89,12 +89,13 @@ export function ownerTools(ws: string): ToolImpl[] {
       schema: z.object({ mediaId: z.string().min(1).max(80) }),
       inputSchema: { type: "object", properties: { mediaId: { type: "string", description: "The content studio id of the picture or video" } }, required: ["mediaId"] },
       run: async ({ mediaId }: { mediaId: string }) => {
-        const { ownerPhones } = await import("./ownerline");
+        const { ownerOf, ownerPhones } = await import("./ownerline");
         const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
         const { publicMediaUrl } = await import("./social");
         const { getMedia } = await import("./studio");
-        const phone = ownerPhones(ws)[0];
-        if (!phone || !whatsappConfigured()) return "Not possible: the owner's WhatsApp number isn't set up (Settings, the WhatsApp card).";
+        // Only to a number the owner linked with the code, never to any number typed in the settings.
+        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+        if (!phone || !whatsappConfigured()) return "Not possible: the owner's WhatsApp number isn't linked yet (Settings, the WhatsApp card: tap the button and send the message as is).";
         const m = getMedia(ws, mediaId);
         if (!m || !/^(image|video)\//.test(m.mime)) return "No such picture or video in the content studio.";
         const url = await publicMediaUrl(ws, mediaId);

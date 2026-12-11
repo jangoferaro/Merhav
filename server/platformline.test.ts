@@ -4,7 +4,7 @@ import type { Server } from "node:http";
 import { openDb, setDb, db } from "./db";
 import { ENV } from "./env";
 import { twilioSignature } from "./channels";
-import { setOwnerPhones, workspaceByOwnerPhone } from "./modules/ownerline";
+import { ownerCode, setOwnerPhones, workspaceByOwnerPhone } from "./modules/ownerline";
 import { createApp } from "./index";
 
 setDb(openDb(":memory:"));
@@ -25,8 +25,10 @@ describe("the platform's shared WhatsApp line", () => {
   it("finds the business from the owner's number, exactly", () => {
     setOwnerPhones("a", ["050-111-2222"]);
     setOwnerPhones("b", ["050-333-4444", "+9725011122223"]);
+    expect(workspaceByOwnerPhone("whatsapp:+972501112222")).toBeNull(); // claimed, not linked yet
+    expect(workspaceByOwnerPhone("whatsapp:+972501112222", `שלום 🔑${ownerCode("a")}`)).toBe("a");
     expect(workspaceByOwnerPhone("whatsapp:+972501112222")).toBe("a");
-    expect(workspaceByOwnerPhone("whatsapp:+972503334444")).toBe("b");
+    expect(workspaceByOwnerPhone("whatsapp:+972503334444", `🔑${ownerCode("b")}`)).toBe("b");
     expect(workspaceByOwnerPhone("whatsapp:+972509999999")).toBeNull();
     expect(workspaceByOwnerPhone("whatsapp:%")).toBeNull();
   });

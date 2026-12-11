@@ -125,6 +125,11 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           if (!a) throw new Error(`No app "${app}". Call list_apps.`);
           const e = findEntity(a.spec, entity);
           if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
+          // A customer can't set the internal status (as on the public form): new records start at its first stage.
+          if (customer) {
+            const board = e.fields.find((f) => f.key === e.boardField);
+            if (board?.options?.length) data = { ...data, [board.key]: board.options[0] };
+          }
           const rec = createRecord(workspaceId, a.id, e, data, actor);
           if (customer?.conversationId) db().prepare("INSERT OR IGNORE INTO conversation_records (conversation_id, record_id) VALUES (?,?)").run(customer.conversationId, rec.id);
           return JSON.stringify({ created: rec.id, data: rec.data });

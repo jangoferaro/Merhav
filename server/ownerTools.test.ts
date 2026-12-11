@@ -44,6 +44,7 @@ describe("owner tools (Noa on WhatsApp)", () => {
     const send = ownerTools("w").find((t) => t.name === "send_to_my_whatsapp")! as unknown as { run: (a: object) => Promise<string> };
     expect(await send.run({ mediaId: "p1" })).toMatch(/^Not possible/); // no owner number yet
     db().prepare("UPDATE workspaces SET owner_whatsapp = '+972501234567' WHERE id = 'w'").run();
+    db().prepare("INSERT OR REPLACE INTO owner_phone_verified (phone, workspace_id, at) VALUES ('+972501234567','w',1)").run();
     db().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES ('p1','w','video','p1.mp4','video/mp4',5,'t','שבוע טוב מהסטודיו','{}',0)").run();
     expect(await send.run({ mediaId: "nope" })).toMatch(/No such/);
     expect(await send.run({ mediaId: "p1" })).toMatch(/^Sent/);

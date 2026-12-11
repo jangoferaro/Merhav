@@ -1169,6 +1169,7 @@ export const it: Record<MessageKey, string> = {
   "domain.forwardBoth": "Buongiorno, sono il titolare del dominio {domain}. Vi chiedo cortesemente di aggiungere alle impostazioni DNS del dominio questi record:\n{records}\n\nGrazie mille!",
   "domain.bareMissing": "La pagina funziona su https://{host} 👍 Solo una piccola cosa: chi scrive {domain} senza www non arriva ancora alla pagina. Puoi chiedere a chi ti ha venduto il dominio un reindirizzamento (redirect) di {domain} verso https://{host}, che funzioni anche con https.",
   "ownerLine.verifyHint": "Il tuo numero si collega con un tocco: apri WhatsApp dal pulsante e invia il messaggio così com'è. Il codice dentro conferma che il numero è davvero tuo.",
+  "domain.released": "Il dominio {host} è stato liberato: in 30 giorni non è mai stato puntato qui. Puoi ricollegarlo quando vuoi.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
@@ -1543,6 +1544,7 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "interview.trigger": "(sistema) Avviare la chiacchierata sulla pagina dell'attività: 4 domande veloci al titolare.",
   "interview.start": "Ciao {name}, sono {agent} del team. Perché la pagina della tua attività suoni come te e non come chiunque altro, ho 4 domande veloci. Puoi rispondere con parole tue, anche con un vocale.\n\nPrima domanda: come hai iniziato? Qual è la storia dietro l'attività?",
+  "wa.ownerNeedsCode": "Ciao! Questo numero non è ancora collegato al tuo account. Apri le impostazioni, alla voce \"WhatsApp con il team\", tocca il pulsante e invia il messaggio così com'è: il codice dentro collega il numero. {url}/settings",
   "wa.unknownOwner": "Ciao, questa è la linea di AIGENTI per i titolari. Per parlare qui con il tuo team, aggiungi questo numero nelle impostazioni, alla voce \"WhatsApp con il team\": {url}/settings",
   "wa.fromTeam": "il tuo team di AIGENTI",
   "alert.trigger": "(sistema) Controllo di metà giornata: c'è qualcosa che richiede la mia attenzione?",
@@ -1613,6 +1615,7 @@ export const it: Record<MessageKey, string> = {
   "phone.noneAvailable": "Al momento non ci sono numeri disponibili. Riprova più tardi.",
   "phone.activated": "Assistente al telefono attivato: {number}",
   "video.unreadable": "Non riusciamo a leggere il video. Prova un file MP4 o MOV dal telefono.",
+  "video.storageFull": "La libreria video è piena. Elimina qualche video vecchio e riprova.",
   "video.tooBig": "Il video supera i 500 MB. Accorcialo sul telefono e ricaricalo.",
   "video.tooLong": "Il video dura più di 30 minuti. Accorcialo e ricaricalo.",
   "video.notReady": "Il video è ancora in elaborazione. Un attimo.",

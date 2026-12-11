@@ -58,10 +58,12 @@ describe("Grow billing (direct debit run by Grow)", () => {
   });
 
   it("monthly webhooks: only with our key; success moves the period, failure tells the owner", async () => {
-    const end = subscription("w")!.period_end;
     expect(await growWebhook({ webhookKey: "wrong", directDebitId: "9001", paymentSum: 399 })).toBe("ignored");
+    // A charge right after sign-up (a month still paid ahead) is a replay: ignored.
+    expect(await growWebhook({ webhookKey: "hook-key-1", directDebitId: "9001", paymentSum: 399 })).toBe("ignored");
+    db().prepare("UPDATE subscriptions SET period_end = ? WHERE workspace_id = 'w'").run(Date.now() + 864e5);
     expect(await growWebhook({ webhookKey: "hook-key-1", directDebitId: "9001", paymentSum: 399 })).toBe("renewed");
-    expect(subscription("w")!.period_end).toBeGreaterThan(end + 27 * 864e5);
+    expect(subscription("w")!.period_end).toBeGreaterThan(Date.now() + 27 * 864e5);
     expect(await growWebhook({ webhook_key: "hook-key-1", regular_payment_id: "9001", error_message: "פג תוקף" })).toBe("failed");
     expect(subscription("w")).toMatchObject({ status: "past_due", failures: 1 });
   });

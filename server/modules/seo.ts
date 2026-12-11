@@ -116,7 +116,8 @@ export function injectMeta(html: string, m: Meta) {
     ...(m.image ? [`<meta property="og:image" content="${esc(m.image)}" />`, `<meta name="twitter:card" content="summary_large_image" />`] : [`<meta name="twitter:card" content="summary" />`]),
     ...m.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`),
   ].join("\n    ");
-  return html.replace(/<title>[^<]*<\/title>/, `<title>${esc(m.title)}</title>`).replace("</head>", `    ${tags}\n  </head>`);
+  // Replacer functions, so "$&" or "$`" in a business's own text is kept as text.
+  return html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(m.title)}</title>`).replace("</head>", () => `    ${tags}\n  </head>`);
 }
 
 /** Every page Google should know: on a business's own domain, its page and posts; on the platform, every enabled business page. */

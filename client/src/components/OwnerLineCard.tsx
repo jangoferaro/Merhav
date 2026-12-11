@@ -66,7 +66,7 @@ export function OwnerLineCard() {
       </label>
       {connected && line && phone.trim() && (
         <a
-          href={`https://wa.me/${line}?text=${encodeURIComponent(`${t("ownerLine.firstText")} 🔑${code}`)}`}
+          href={`https://wa.me/${line}?text=${encodeURIComponent(`${t("ownerLine.firstText")}${code ? ` 🔑${code}` : ""}`)}`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"

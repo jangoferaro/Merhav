@@ -65,3 +65,10 @@ export function isOwnerUser(req: Request) {
   const m = db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, req.auth!.workspaceId) as { role: string } | undefined;
   return m?.role === "owner";
 }
+
+/** Middleware: only the signed-in owner. What steers the owner's own team (instructions, memories,
+ * approvals, routines) is the owner's; staff would otherwise reach the owner's private turns. */
+export function ownerOnly(req: Request, res: Response, next: NextFunction) {
+  if (isOwnerUser(req)) return next();
+  res.status(403).json({ error: tr(req, "err.forbidden") });
+}

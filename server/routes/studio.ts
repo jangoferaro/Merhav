@@ -1,8 +1,9 @@
 import express, { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../auth";
+import { rateLimit, requireAuth } from "../auth";
+import { db } from "../db";
 import { changeMusic, createImageFromScratch, createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
-import { mediaThisMonth, workspacePlan } from "../plans";
+import { assertMedia, mediaThisMonth, workspacePlan } from "../plans";
 import { imageGenReady } from "../modules/studio/imagegen";
 import { h, isOwnerUser, ws } from "./util";
 import { tr } from "../locale";
@@ -125,6 +126,12 @@ studio.post(
     if (!c.clipsReady()) return res.status(503).json({ error: tr(req, "video.failed") });
     if (!/^video\//.test(String(req.headers["content-type"] ?? ""))) return res.status(400).json({ error: tr(req, "video.unreadable") });
     if (Number(req.headers["content-length"] ?? 0) > c.MAX_BYTES) return res.status(413).json({ error: tr(req, "video.tooBig") });
+    // Each upload is transcribed (paid) and kept on disk: only within the plan, a few a day, and a
+    // bounded library per business.
+    assertMedia(ws(req));
+    if (!rateLimit(`video-upload:${ws(req)}`, Number(process.env.VIDEO_UPLOADS_PER_DAY) || 15, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    const stored = db().prepare("SELECT coalesce(sum(size),0) AS b FROM videos WHERE workspace_id = ?").get(ws(req)) as { b: number };
+    if (stored.b > (Number(process.env.VIDEO_STORAGE_GB) || 5) * 1024 ** 3) return res.status(413).json({ error: tr(req, "video.storageFull") });
     const name = decodeURIComponent(String(req.headers["x-file-name"] ?? "video")).slice(0, 120);
     // A take from the teleprompter becomes a Reel by itself, titled from the script.
     const auto = req.headers["x-auto-clip"] !== undefined ? decodeURIComponent(String(req.headers["x-auto-clip"])).slice(0, 80) : undefined;
@@ -176,9 +183,16 @@ studio.get("/twin", requireAuth, h(async (req, res) => res.json((await import(".
 studio.post(
   "/twin/training",
   requireAuth,
+  // Checked before the (large) body is read into memory.
+  async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { hasAddon } = await import("../modules/addons");
+    if (!hasAddon(ws(req), "twin")) return res.status(402).json({ error: tr(req, "addons.err.needed") });
+    if (!rateLimit(`twin-upload:${ws(req)}`, 5, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    next();
+  },
   express.raw({ type: ["video/*", "application/octet-stream"], limit: "400mb" }),
   h(async (req, res) => {
-    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { startTraining } = await import("../modules/twin");
     res.json(await startTraining(ws(req), Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), req.query.consent === "1"));
   })

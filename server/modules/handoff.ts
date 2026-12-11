@@ -28,6 +28,15 @@ export function getConversation(workspaceId: string, id: string): ConvRow | null
   return (db().prepare("SELECT * FROM conversations WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as ConvRow | undefined) ?? null;
 }
 
+/** A conversation with a customer (what the inbox shows and the team may answer); never the owner's own chats. */
+export function getCustomerConversation(workspaceId: string, id: string): ConvRow | null {
+  return (
+    (db()
+      .prepare("SELECT * FROM conversations WHERE id = ? AND workspace_id = ? AND kind = 'agent' AND channel IN ('widget','whatsapp','email','phone') AND owner_private = 0")
+      .get(id, workspaceId) as ConvRow | undefined) ?? null
+  );
+}
+
 export const conversationMode = (id: string): ConversationMode =>
   ((db().prepare("SELECT mode FROM conversations WHERE id = ?").get(id) as { mode: ConversationMode } | undefined)?.mode ?? "ai");
 

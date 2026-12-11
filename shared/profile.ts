@@ -7,7 +7,7 @@ import { z } from "zod";
 export function safeLink(url: string | null | undefined): string {
   const u = (url ?? "").trim();
   if (!u) return "";
-  if (/^https?:\/\//i.test(u) || (u.startsWith("/") && !u.startsWith("//")) || u.startsWith("#")) return u;
+  if (/^https?:\/\//i.test(u) || (u.startsWith("/") && !/^\/[\/\\]/.test(u)) || u.startsWith("#")) return u;
   // "www.example.com" → https://www.example.com; any other scheme is dropped.
   if (!/^[a-z][a-z0-9+.-]*:/i.test(u) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)) return `https://${u}`;
   return "";

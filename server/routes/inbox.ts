@@ -1,13 +1,17 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
-import { getConversation, inboxThread, listInbox, setMode, teamReply } from "../modules/handoff";
+import { getCustomerConversation, inboxThread, listInbox, setMode, teamReply } from "../modules/handoff";
 import { h, serial, ws } from "./util";
 import { tr } from "../locale";
 
 /** Conversations with customers, and the team's side of a hand-off. */
 export const inbox = Router();
 inbox.use("/inbox", requireAuth);
+// Only customer conversations, so the owner's own chats with the team stay private.
+inbox.use("/inbox/:id", (req, res, next) =>
+  getCustomerConversation(ws(req), req.params.id) ? next() : res.status(404).json({ error: tr(req, "err.conversationNotFound") })
+);
 
 inbox.get(
   "/inbox",
@@ -19,7 +23,7 @@ inbox.get(
 inbox.get(
   "/inbox/:id",
   h((req, res) => {
-    const c = getConversation(ws(req), req.params.id);
+    const c = getCustomerConversation(ws(req), req.params.id);
     if (!c) return res.status(404).json({ error: tr(req, "err.conversationNotFound") });
     res.json({
       id: c.id,

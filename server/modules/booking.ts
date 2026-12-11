@@ -99,6 +99,10 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
   const start = zonedToUtc(input.date, input.time, zone);
   const end = start + minutes * 60000;
   const phone = input.phone ? normalizePhone(input.phone, workspaceLocale(workspaceId)) : "";
+  // The name goes into the confirmation and reminder we send: a name, never a link to send to someone.
+  const name = input.customer_name.replace(/\b(?:https?:\/\/|www\.)\S*/gi, "").replace(/\b\S+\.(?:[a-z]{2,})(?:\/\S*)?\b/gi, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (!name) throw new UserError("err.invalidInput", undefined, 400);
+  input = { ...input, customer_name: name };
   const id = newId();
   // The owner may want to confirm bookings made without them (agents, booking page).
   const status = input.source !== "manual" && getApprovals(workspaceId).bookings === "approve" ? "pending" : "confirmed";

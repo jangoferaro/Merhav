@@ -8,6 +8,7 @@ import { wsText } from "../locale";
 import { isPlatformHost } from "./site";
 import { notifyOwner } from "./ownerline";
 import { getBookingSettings } from "./booking";
+import { rateLimit } from "../auth";
 
 /**
  * The business's own domain, connected for them. The owner bought it (or has had it for years) and
@@ -303,6 +304,8 @@ function forwardMessage(ws: string, r: Row, records: DnsRecord[], provider: Prov
  */
 export async function connectDomain(ws: string, input: string, opts: { keepSite?: boolean } = {}) {
   assertFeature(ws, "customDomain");
+  // Each try attaches and detaches at Railway: a few a day are plenty.
+  if (!rateLimit(`domain:${ws}`, Number(process.env.DOMAIN_TRIES_PER_DAY) || 6, 864e5)) throw new UserError("err.tooManyAttempts", undefined, 429);
   const name = cleanDomain(input);
   if (!DOMAIN_RE.test(name) || isPlatformHost(name)) throw new UserError("err.siteDomain");
   const base = baseDomain(name);
@@ -474,7 +477,13 @@ export async function dueDomains() {
     }
     const age = now() - r.started_at;
     const every = age < 2 * HOUR ? 5 * MIN : age < 3 * DAY ? 30 * MIN : 6 * HOUR;
-    if (age > 30 * DAY || now() - r.checked_at < every) continue;
+    // Never pointed here in 30 days: let the name go, so nobody holds a domain they don't control.
+    if (age > 30 * DAY) {
+      await removeDomain(r.workspace_id).catch((e) => console.error("domains: release", r.host, (e as Error).message));
+      logActivity(r.workspace_id, "domain", wsText(r.workspace_id, "domain.released", { host: r.host }));
+      continue;
+    }
+    if (now() - r.checked_at < every) continue;
     try {
       const v = await checkDomain(r.workspace_id);
       if (v?.status === "live" || r.status === "waiting") continue;

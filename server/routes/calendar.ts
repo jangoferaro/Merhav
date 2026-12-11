@@ -126,6 +126,8 @@ calendar.post(
     const w = workspaceByBookingToken(req.params.token);
     if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (!rateLimit(`book:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    // A cap per business too, so many addresses can't fill the calendar or message strangers through it.
+    if (!rateLimit(`book-ws:${w}`, Number(process.env.PUBLIC_BOOKINGS_PER_DAY) || 40, 864e5)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
     const b = BookingBody.parse(req.body);
     if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
     const booking = createBooking(w, { ...b, source: "public" });
@@ -163,7 +165,14 @@ calendar.post(
     res.json({ domain: await (await import("../modules/domains")).connectDomain(ws(req), body.domain, { keepSite: body.keepSite }) });
   })
 );
-calendar.post("/site/domain/check", requireAuth, h(async (req, res) => res.json({ domain: await (await import("../modules/domains")).checkDomain(ws(req)) })));
+calendar.post(
+  "/site/domain/check",
+  requireAuth,
+  h(async (req, res) => {
+    if (!rateLimit(`domain-check:${ws(req)}`, 60, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    res.json({ domain: await (await import("../modules/domains")).checkDomain(ws(req)) });
+  })
+);
 calendar.delete(
   "/site/domain",
   requireAuth,
@@ -239,6 +248,7 @@ calendar.post(
     const w = workspaceBySite(req.params.slug);
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (!rateLimit(`video:${ipBucket(req.ip)}`, 4, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    if (!rateLimit(`video-ws:${w}`, Number(process.env.SITE_VIDEO_PER_HOUR) || 12, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
     const { startVideoCall } = await import("../modules/videoAgent");
     res.json(await startVideoCall(w));
   })
