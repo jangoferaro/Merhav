@@ -1070,7 +1070,7 @@ export const it: Record<MessageKey, string> = {
   "gkit.afterTitle": "Dopo l'approvazione",
   "gkit.after": "Pubblica il primo aggiornamento e collega la scheda, così il team continua da qui:",
   "gkit.connect": "Collega Google",
-  "gkit.remake": "Ho aggiornato i dati, rifai",
+  "gkit.remake": "Rifai con i dati aggiornati",
   "gkit.connected": "La scheda su Google è già collegata: il kit non serve.",
   "gkit.socialHint": "Non hai ancora una scheda su Google? Abbiamo preparato tutto per aprirla in pochi minuti.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
