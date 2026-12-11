@@ -82,6 +82,28 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "send_to_my_whatsapp",
+      description:
+        "Send a finished picture or video from the content studio (by its id, e.g. from create_social_content) to the owner's own WhatsApp, " +
+        "so they can put it on their WhatsApp Status or forward it in one tap. Use it for businesses without Instagram, or when the owner asks for it on their phone.",
+      schema: z.object({ mediaId: z.string().min(1).max(80) }),
+      inputSchema: { type: "object", properties: { mediaId: { type: "string", description: "The content studio id of the picture or video" } }, required: ["mediaId"] },
+      run: async ({ mediaId }: { mediaId: string }) => {
+        const { ownerPhones } = await import("./ownerline");
+        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
+        const { publicMediaUrl } = await import("./social");
+        const { getMedia } = await import("./studio");
+        const phone = ownerPhones(ws)[0];
+        if (!phone || !whatsappConfigured()) return "Not possible: the owner's WhatsApp number isn't set up (Settings, the WhatsApp card).";
+        const m = getMedia(ws, mediaId);
+        if (!m || !/^(image|video)\//.test(m.mime)) return "No such picture or video in the content studio.";
+        const url = await publicMediaUrl(ws, mediaId);
+        const text = [m.caption?.trim(), wsText(ws, "status.howTo")].filter(Boolean).join("\n\n");
+        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), url, wsText(ws, "wa.fromTeam"), true);
+        return "Sent to the owner's WhatsApp, with how to put it on their Status.";
+      },
+    },
+    {
       name: "meeting_link",
       description:
         "The link to a face-to-face video meeting with you (the CEO), when the owner wants to sit down and go over the business (\"let's have a meeting\"). " +

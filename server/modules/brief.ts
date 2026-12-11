@@ -6,6 +6,7 @@ import { languageName, localeInfo } from "../../shared/locale";
 import { parseProfile } from "../../shared/profile";
 import { appendMessages, findOrCreateConversation } from "./agents";
 import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
+import { channelsPrompt } from "./social";
 
 /**
  * The morning brief: one short message a day instead of many pings. What happened since yesterday,
@@ -42,7 +43,8 @@ export function briefNumbers(workspaceId: string) {
 }
 
 const Idea = z.object({
-  topic: z.string().describe("one concrete idea for today's post, specific to this business and this week (season, holiday, a service worth showing); one short sentence"),
+  topic: z.string().describe("one concrete idea for today's content, specific to this business and this week (season, holiday, a service worth showing); one short sentence"),
+  where: z.string().describe("where it goes, only among the places this business has (e.g. Instagram, the Google profile, WhatsApp Status); a few words, as a bare noun phrase with no leading preposition"),
   why: z.string().describe("why it fits now, in a few words"),
 });
 
@@ -54,7 +56,7 @@ async function contentIdea(workspaceId: string) {
     workspaceId,
     feature: "brief",
     schema: Idea,
-    system: `You are the head of marketing of a small business. Suggest one idea for today's social post. Write in ${languageName(locale)}, briefly. Do not repeat recent topics. Never invent offers or prices.`,
+    system: `You are the head of marketing of a small business. Suggest one idea for today's content and where it goes. Write in ${languageName(locale)}, briefly. Do not repeat recent topics. Never invent offers or prices. ${await channelsPrompt(workspaceId)}`,
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${parseProfile(w.profile).services.map((s) => s.name).join(", ")}\nToday: ${localParts(workspaceId).date}\nRecent posts: ${recent.join(" | ") || "none"}`,
   });
 }
@@ -67,12 +69,12 @@ export async function composeBrief(workspaceId: string) {
   if (x.waitingForYou) lines.push(wsText(workspaceId, "brief.waitingForYou", { n: x.waitingForYou }));
   if (x.toApprove) lines.push(wsText(workspaceId, "brief.toApprove", { n: x.toApprove }));
   lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
-  let idea: { topic: string; why: string } | null = null;
+  let idea: { topic: string; why: string; where: string } | null = null;
   const lead = teamLead(workspaceId);
   if (lead?.department === "ceo") {
     try {
       idea = await contentIdea(workspaceId);
-      lines.push("", wsText(workspaceId, "brief.idea", { topic: idea.topic, why: idea.why }));
+      lines.push("", wsText(workspaceId, "brief.idea", { topic: idea.topic, why: idea.why, where: idea.where }));
     } catch {
       idea = null;
     }

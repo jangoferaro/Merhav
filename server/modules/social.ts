@@ -27,6 +27,25 @@ export function metaStatus(ws: string) {
   return { available: metaReady(), connected: !!r, pageId: r?.page_id ?? "", pageName: r?.page_name ?? "", igUsername: r?.ig_username ?? "", pages, error: r?.error ?? "" };
 }
 
+/** Where this business can publish right now, so the team suggests content only for what it has. */
+export async function publishingChannels(ws: string) {
+  const m = metaStatus(ws);
+  const { gbpChosen } = await import("./gbp");
+  return { instagram: m.igUsername, facebook: m.pageName, google: gbpChosen(ws)?.title ?? "" };
+}
+
+/** The same, as a line for the team's instructions. */
+export async function channelsPrompt(ws: string) {
+  const c = await publishingChannels(ws);
+  const has = (v: string) => (v ? `yes (${v})` : "no");
+  return (
+    `Where this business publishes today: Instagram ${has(c.instagram && "@" + c.instagram)}, Facebook page ${has(c.facebook)}, Google Business Profile ${has(c.google)}. ` +
+    "Suggest content only for places it has. Without Instagram, don't push Instagram: offer what brings customers to a small business anyway - " +
+    "an update on its Google profile (if connected), a picture or short video for the owner's WhatsApp Status (make it, then send_to_my_whatsapp so they forward it in one tap), " +
+    "and a message to the customer list. Offer to help open Instagram only if the owner raises it."
+  );
+}
+
 async function graph<T>(pathOrUrl: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(pathOrUrl.startsWith("http") ? pathOrUrl : `${GRAPH()}${pathOrUrl}`, { ...init, signal: AbortSignal.timeout(60_000) });
   const j = (await res.json().catch(() => ({}))) as T & { error?: { message?: string } };

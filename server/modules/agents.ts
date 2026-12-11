@@ -368,6 +368,7 @@ export async function runAgentTurn(opts: {
       memoriesPrompt(ws),
       ownerFacing ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "",
       ownerFacing && opts.byOwner ? (await import("./interview")).interviewPrompt(ws) : "",
+      ownerFacing ? await (await import("./social")).channelsPrompt(ws) : "",
       verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "",
     ]
       .filter(Boolean)
