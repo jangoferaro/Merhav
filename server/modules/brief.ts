@@ -8,6 +8,7 @@ import { appendMessages, findOrCreateConversation } from "./agents";
 import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
 import { channelsPrompt } from "./social";
 import { lapsedRegulars } from "./customers";
+import { launchBriefStep } from "./launch";
 
 /**
  * The morning brief: one short message a day instead of many pings. What happened since yesterday,
@@ -81,7 +82,15 @@ export async function composeBrief(workspaceId: string) {
   lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
   let idea: { topic: string; why: string; where: string } | null = null;
   const lead = teamLead(workspaceId);
-  if (lead?.department === "ceo") {
+  // A new business without customers: today's step to its first customers, instead of a content idea
+  // (one action a day, not two).
+  let step: Awaited<ReturnType<typeof launchBriefStep>> = null;
+  if (lead) step = await launchBriefStep(workspaceId).catch((e) => (console.error("launch step:", (e as Error).message), null));
+  if (step) {
+    lines.push("", wsText(workspaceId, "brief.launchStep", { day: step.day, task: step.task }));
+    if (step.text) lines.push(wsText(workspaceId, step.isPost ? "brief.launchPost" : "brief.launchText"), step.text);
+    lines.push(wsText(workspaceId, "brief.launchDone"));
+  } else if (lead?.department === "ceo") {
     try {
       idea = await contentIdea(workspaceId);
       lines.push("", wsText(workspaceId, "brief.idea", { topic: idea.topic, why: idea.why, where: idea.where }));

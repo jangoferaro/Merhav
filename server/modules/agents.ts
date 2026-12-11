@@ -338,6 +338,9 @@ export async function runAgentTurn(opts: {
       // Calls made for the owner, by their personal assistant (the "assistantCalls" add-on).
       const { errandTools, errandStatus } = await import("./errands");
       if (errandStatus(ws).active) tools.push(...errandTools(ws));
+      // The first customers: the CEO runs the plan's first week with the owner.
+      const { launchTools } = await import("./launch");
+      tools.push(...launchTools(ws));
     }
     // The owner's Gmail, when they connected it: read and prepare drafts, never send. Only for the owner.
     if (opts.byOwner) {

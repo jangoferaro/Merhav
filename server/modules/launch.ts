@@ -95,3 +95,75 @@ export async function launchPosts(workspaceId: string) {
   }
   return made;
 }
+
+// ---- The CEO runs the first month from WhatsApp ------------------------------------------------
+
+const DAY_MS = 864e5;
+
+/**
+ * A business with no customers yet: new (under 45 days) and no customer has written, called or booked.
+ * For these the CEO runs the "first customers" plan herself.
+ */
+export function needsFirstCustomers(ws: string, at = now()) {
+  const w = db().prepare("SELECT created_at FROM workspaces WHERE id = ?").get(ws) as { created_at: number } | undefined;
+  if (!w || at - w.created_at > 45 * DAY_MS) return false;
+  const customers =
+    (db().prepare("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email','phone')").get(ws) as { n: number }).n +
+    (db().prepare("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND source != 'manual'").get(ws) as { n: number }).n;
+  return customers < 3;
+}
+
+/** Today's step of the first week: the first one not done yet, with its ready text. Null when the week is done. */
+export function nextLaunchStep(ws: string) {
+  const l = getLaunch(ws);
+  if (!l) return null;
+  const d = [...l.plan.week].sort((a, b) => a.day - b.day).find((x) => !l.done.includes(`d${x.day}`));
+  if (!d) return null;
+  // The first day's task is usually telling friends and family: the ready message is the plan's own.
+  const text = d.message.trim() || d.post.trim() || (d.day === 1 ? l.plan.messages.friends : "");
+  return { day: d.day, task: d.task, why: d.why, text, isPost: !d.message.trim() && !!d.post.trim() };
+}
+
+/**
+ * For the brief: today's step, making the plan first if this new business has none. Returns the lines
+ * to add, or null (no plan needed, or the week is done).
+ */
+export async function launchBriefStep(ws: string) {
+  if (!getLaunch(ws)) {
+    if (!needsFirstCustomers(ws)) return null;
+    await generateLaunch(ws);
+  }
+  const l = getLaunch(ws)!;
+  if (now() - l.createdAt > 30 * DAY_MS) return null;
+  return nextLaunchStep(ws);
+}
+
+export function launchTools(ws: string) {
+  return [
+    {
+      name: "first_customers_plan",
+      description:
+        "The business's plan for its first customers (an opening offer, a first week of one small task a day with ready texts, messages for friends, family and nearby businesses, the month ahead), and which days are done. " +
+        "Make one if there is none. Use it when the owner asks how to get customers, or replies about today's task from the brief.",
+      schema: z.object({ remake: z.boolean().optional() }),
+      inputSchema: { type: "object", properties: { remake: { type: "boolean", description: "true only when the owner asks for a new plan" } } },
+      run: async ({ remake }: { remake?: boolean }) => {
+        const l = remake || !getLaunch(ws) ? await generateLaunch(ws) : getLaunch(ws)!;
+        return JSON.stringify({ offer: l.plan.offer, week: l.plan.week, messages: l.plan.messages, month: l.plan.month, done: l.done, next: nextLaunchStep(ws) });
+      },
+    },
+    {
+      name: "first_customers_done",
+      description: "Mark a day of the first week as done when the owner says they did it (\"done\", \"sent it\"). Then say what comes next, in one line.",
+      schema: z.object({ day: z.number().int().min(1).max(7) }),
+      inputSchema: { type: "object", properties: { day: { type: "integer", minimum: 1, maximum: 7 } }, required: ["day"] },
+      run: async ({ day }: { day: number }) => {
+        const l = getLaunch(ws);
+        if (!l) return "No plan yet.";
+        setLaunchDone(ws, [...new Set([...l.done, `d${day}`])]);
+        const next = nextLaunchStep(ws);
+        return next ? `Day ${day} done. Tomorrow: day ${next.day}, ${next.task}.` : `Day ${day} done. The first week is complete: credit the owner, and point to the month plan.`;
+      },
+    },
+  ] as unknown as import("../llm").ToolImpl[];
+}

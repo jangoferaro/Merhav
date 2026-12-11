@@ -18,6 +18,11 @@ export async function setupClient(app: Express, isProd: boolean) {
   // In production Vite has copied client/public into dist/client.
   const ico = path.join(root, ...(isProd ? ["dist", "client"] : ["client", "public"]), "brand", brandKey, "favicon.ico");
   if (fs.existsSync(ico)) app.get("/favicon.ico", (_req, res) => res.set("Cache-Control", "public, max-age=86400").sendFile(ico));
+  // Search engines: robots.txt and a sitemap of the business pages (per host: a business's own domain
+  // lists only its page and posts).
+  const { robots, sitemap, pageFor, pageMeta, injectMeta } = await import("./modules/seo");
+  app.get("/robots.txt", (req, res) => res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(robots(req.get("host") ?? "")));
+  app.get("/sitemap.xml", (req, res) => res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemap(req.get("host") ?? "")));
   if (!isProd) {
     const { createServer } = await import("vite");
     const vite = await createServer({
@@ -31,10 +36,18 @@ export async function setupClient(app: Express, isProd: boolean) {
   }
   const dist = path.join(root, "dist", "client");
   app.use(express.static(dist, { index: false, maxAge: "1h" }));
-  app.get("*", (_req, res) => {
+  app.get("*", (req, res) => {
     const index = path.join(dist, "index.html");
     if (!fs.existsSync(index)) return res.status(500).send("Run `npm run build` first.");
     indexHtml ??= applyMarketToHtml(fs.readFileSync(index, "utf8"), ENV.market);
-    res.type("html").set("Cache-Control", "no-cache").send(indexHtml);
+    // A business page: its own title, description, picture and structured data, for link previews and search.
+    let html = indexHtml;
+    try {
+      const page = pageFor(req.get("host") ?? "", req.path);
+      if (page) html = injectMeta(indexHtml, pageMeta(page.ws, page.post));
+    } catch (e) {
+      console.error("page meta:", (e as Error).message);
+    }
+    res.type("html").set("Cache-Control", "no-cache").send(html);
   });
 }
