@@ -1,0 +1,38 @@
+# Nirit: the owner's personal assistant who calls for them (plan, after the live test)
+
+Agreed with the owner, 2026-12-11.
+
+## What it is
+- Nirit is a new team member who reports to the CEO (Maya in Israel). The CEO never calls herself.
+- The owner asks on WhatsApp: "book me a haircut at Danny's on Thursday after five".
+- The CEO checks the details with the owner (who, number, what, limits, in whose name) and gets a "yes".
+- She hands the task to Nirit, who makes an outbound call (ElevenLabs + Twilio, the same stack as the phone answering).
+- The report comes back through the CEO, the booking goes into the calendar, and a reminder follows.
+
+## Rules
+- **She discloses.** At the start of every call: "the digital assistant of <owner>, calling on their behalf".
+- **She commits to nothing on her own.** When a decision is needed mid-call, she says "one moment, I'm checking with him", sends the owner a WhatsApp ("Thursday is full; Friday 10:00 or Sunday 17:00?") and waits about a minute. If the owner answers, she closes it. If not, she says "I'll get back to you to confirm" and ends politely.
+- **Calls only on request.** One call per request, at reasonable hours. Never marketing.
+- **No answer.** She reports and offers to try again. She never leaves a voicemail without asking the owner.
+- **Caller ID.** The platform number, or the business's own number with the ownNumber add-on.
+
+## The owner's personal details (sensitive)
+- **Fields:** full name, national ID, date of birth, address, e-mail, health fund, car number, and free extras.
+- **Entry.** Only the owner enters them, in Settings ("My details for Nirit"), never in chat or WhatsApp.
+- **Storage.** Encrypted at rest with seal/unseal, like provider keys.
+- **Use.** Only inside a call, only when the other side asks, and only the field asked for.
+- **Never shown elsewhere.** Not in WhatsApp summaries, logs or activity. Masked in transcripts (ID ••••••123).
+- **Deletion.** The owner deletes them in one click, and they go with the account. Update the privacy policy for both markets.
+
+## Price
+- Add-on "Nirit calls for you": 29 ₪ / 7 € a month for 10 calls.
+- Cost estimate: 1.5–2 ₪ per call of 2–3 minutes. Measure on the first real calls and adjust.
+
+## Build
+1. Team member in shared/team/he.ts and it.ts (the Italian name is chosen by the Italy session and the user).
+2. Delegation tool from the CEO: call task {to, number, goal, limits, name to use}.
+3. Outbound call: ElevenLabs outbound via Twilio, with a task-specific prompt and our custom LLM endpoint.
+4. Mid-call consult with the owner on WhatsApp, with a short wait.
+5. Encrypted personal profile, a settings card, and masked transcripts.
+6. Report and calendar: summary to WhatsApp, Google Calendar event, and the transcript in the inbox.
+7. Add-on in shared/addons.ts, with meters and tests.
