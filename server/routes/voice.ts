@@ -13,7 +13,7 @@ import type { Locale } from "../../shared/locale";
 import { soundsLikeEmergency } from "../../shared/emergency";
 import { speakHebrewNumbers } from "../../shared/heNumbers";
 import { h, isOwnerUser, serial } from "./util";
-import { requireAuth } from "../auth";
+import { rateLimit, requireAuth } from "../auth";
 
 /**
  * The phone receptionist (Twilio Voice). Point a Twilio number's "A call comes in" webhook to
@@ -326,6 +326,15 @@ voice.post(
     if (soundsLikeEmergency(said, workspaceLocale(ws))) {
       say(wsText(ws, "phone.emergency"), true);
       return finish();
+    }
+    // Not a real phone call (the browser preview, or a link someone shared): it isn't metered as phone
+    // minutes, so it is capped per business per day, and stops when the phone allowance is used up.
+    if (!call?.sid.startsWith("CA")) {
+      const { canUsePhone } = await import("../plans");
+      if (!canUsePhone(ws) || !rateLimit(`voice-preview:${ws}`, Number(process.env.VOICE_PREVIEW_TURNS_PER_DAY) || 120, 864e5)) {
+        say(wsText(ws, "phone.previewLimit"), true);
+        return finish();
+      }
     }
     const convId = findOrCreateConversation(ws, agent.id, "agent", "phone", call?.conversation ?? `el-${Date.now()}`, said);
     if (call) noteCaller(convId, call.caller);

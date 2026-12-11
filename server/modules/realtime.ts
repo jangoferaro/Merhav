@@ -103,7 +103,8 @@ function agentConfig(agent: Agent, business: string, secret: string, web = false
       // client_events must be listed whenever "conversation" is set: without "interruption" the caller
       // can't cut the agent off.
       conversation: {
-        max_duration_seconds: 900,
+        // The browser preview is a short try-out; a real call may run longer.
+        max_duration_seconds: web ? 300 : 900,
         client_events: ["conversation_initiation_metadata", "audio", "interruption", "user_transcript", "agent_response", "agent_response_correction", "ping"],
       },
       turn: { silence_end_call_timeout: 25 },

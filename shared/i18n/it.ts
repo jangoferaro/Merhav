@@ -1175,6 +1175,7 @@ export const it: Record<MessageKey, string> = {
   "mail.verifyBody": "Ciao {name},\n\nper confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):\n{link}\n\nSe non hai creato tu questo account, ignora questo messaggio.",
   "err.noWorkspace": "Questo account non appartiene più a nessuna attività. Chiedi al titolare un nuovo invito.",
   "err.lastWorkspace": "È la tua unica attività, quindi non puoi lasciarla. Chiedi al titolare di rimuoverti.",
+  "phone.previewLimit": "La prova di oggi finisce qui. Puoi riprovare domani.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
