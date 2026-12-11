@@ -309,7 +309,6 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
   const name = cleanDomain(input);
   if (!DOMAIN_RE.test(name) || isPlatformHost(name)) throw new UserError("err.siteDomain");
   const base = baseDomain(name);
-  (await import("./trial")).noteIdentity(ws, "site", base);
   const asked = name.replace(/^www\./, "");
   let host: string;
   let mode: Row["mode"];
@@ -448,6 +447,9 @@ export async function checkDomain(ws: string) {
   if (live) {
     const bareOk = r.mode === "www" && !r.rid2 ? await lookups.redirects(r.base, r.host) : true;
     db().prepare("UPDATE site_domains SET status = 'live', live_at = ?, bare_ok = ? WHERE workspace_id = ?").run(now(), bareOk ? 1 : 0, ws);
+    // The domain points at us: it's proven theirs, so it counts toward one trial per business. (Not
+    // before: typing a domain proves nothing, and anyone could spoil another business's trial.)
+    (await import("./trial")).noteIdentity(ws, "site", r.base);
     logActivity(ws, "site", wsText(ws, "domain.liveActivity", { host: r.host }), {});
     await notifyOwner(ws, wsText(ws, r.mode === "www" ? "domain.liveWww" : "domain.liveSub", { host: r.host, domain: r.base }));
   }

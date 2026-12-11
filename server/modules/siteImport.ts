@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { noteIdentity } from "./trial";
 import { db, now, logActivity } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
@@ -290,7 +289,6 @@ export function importStatus(ws: string) {
 export function startImport(ws: string, url: string, opts: { notify?: boolean } = {}) {
   const u = allowedUrl(/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`);
   if (!u) throw new UserError("siteImport.err.badUrl");
-  noteIdentity(ws, "site", u.hostname);
   const r = row(ws);
   if (r?.status === "running" && now() - r.started_at < 5 * 60e3) return importStatus(ws);
   db()

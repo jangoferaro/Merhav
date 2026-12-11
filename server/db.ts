@@ -420,13 +420,16 @@ function migrate(d: DB) {
   // Owners who set their number before numbers needed the code keep it, once: a number only one
   // business claims is that business's. Numbers two businesses claim wait for the code.
   if (!d.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'owner_phone_kept'").get()) {
-    d.exec("CREATE TABLE owner_phone_kept (at INTEGER NOT NULL)");
+    d.exec("BEGIN");
     const claims = new Map<string, string[]>();
     for (const w of d.prepare("SELECT id, owner_whatsapp FROM workspaces WHERE owner_whatsapp <> ''").all() as { id: string; owner_whatsapp: string }[])
       for (const p of new Set(w.owner_whatsapp.split(",").filter((x) => /^\+\d{7,15}$/.test(x)))) claims.set(p, [...(claims.get(p) ?? []), w.id]);
     const keep = d.prepare("INSERT OR IGNORE INTO owner_phone_verified (phone, workspace_id, at) VALUES (?,?,?)");
     for (const [p, ws] of claims) if (ws.length === 1) keep.run(p, ws[0], Date.now());
+    // The marker last, in the same transaction: a crash halfway runs it all again next start.
+    d.exec("CREATE TABLE owner_phone_kept (at INTEGER NOT NULL)");
     d.prepare("INSERT INTO owner_phone_kept (at) VALUES (?)").run(Date.now());
+    d.exec("COMMIT");
   }
   // The morning brief: one message a day instead of many pings (on by default; the owner can turn it off).
   addColumnIfMissing(d, "workspaces", "morning_brief", "INTEGER NOT NULL DEFAULT 1");

@@ -24,7 +24,7 @@ export function emailKey(email: string) {
 }
 export const phoneKey = (phone: string) => `phone:${phone.replace(/[^\d+]/g, "")}`;
 export function siteKey(urlOrHost: string) {
-  const host = urlOrHost.toLowerCase().trim().replace(/^https?:\/\//, "").split(/[/?#:]/)[0].replace(/^www\./, "");
+  const host = urlOrHost.toLowerCase().trim().replace(/^https?:\/\//, "").split(/[/?#:]/)[0].replace(/\.+$/, "").replace(/^www\./, "");
   return host.includes(".") ? `site:${host}` : "";
 }
 
@@ -78,7 +78,9 @@ export function onEmailVerified(userId: string) {
       continue;
     }
     remember(key, w.id);
-    if (inTrial(w.id)) db().prepare("UPDATE workspaces SET trial_ends_at = ?, trial_full = 1 WHERE id = ?").run(w.created_at + TRIAL_DAYS * 864e5, w.id);
+    // Verifying late (after the short trial ran out) still gets the rest of the full one.
+    const plan = (db().prepare("SELECT plan FROM workspaces WHERE id = ?").get(w.id) as { plan: string }).plan;
+    if (plan === "free" && w.created_at + TRIAL_DAYS * 864e5 > now()) db().prepare("UPDATE workspaces SET trial_ends_at = ?, trial_full = 1 WHERE id = ?").run(w.created_at + TRIAL_DAYS * 864e5, w.id);
     else db().prepare("UPDATE workspaces SET trial_full = 1 WHERE id = ?").run(w.id);
   }
 }

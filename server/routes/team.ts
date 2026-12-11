@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, now } from "../db";
 import { ENV } from "../env";
-import { createUserWithMembership, hashPassword, passwordContext, ipBucket, rateLimit, requireAdmin, requireAuth, resolveAuth, sha256, startSession } from "../auth";
+import { createUserWithMembership, hashPassword, passwordContext, ipBucket, rateLimit, requireAdmin, requireAuth, endSession, resolveAuth, sha256, startSession } from "../auth";
 import { linkBase, mailConfigured, sendMail } from "../mailer";
 import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
@@ -42,7 +42,19 @@ team.get("/auth/verify/:token", (req, res) => {
         `<form method="post"><button style="font-size:1.05rem;padding:.8rem 1.6rem;border:0;border-radius:10px;background:#1d201c;color:#fff;cursor:pointer">${translate(loc, "verify.button")}</button></form></body></html>`
     );
 });
-team.post("/auth/verify/:token", (req, res) => res.redirect(303, useVerification(req.params.token) ? "/dashboard?verified=1" : "/settings?verified=0"));
+team.post("/auth/verify/:token", (req, res) => {
+  const auth = resolveAuth(req);
+  const token = req.params.token;
+  const row = db().prepare("SELECT user_id FROM email_verify WHERE token_hash = ?").get(sha256(token)) as { user_id: string } | undefined;
+  const r = useVerification(token, Boolean(row && auth?.via === "session" && auth.user?.id === row.user_id));
+  if (!r) return res.redirect(303, "/settings?verified=0");
+  // Pressed outside the account's own session: the mailbox's owner picks the password from here.
+  if (r.resetToken) {
+    endSession(req, res);
+    return res.redirect(303, `/reset/${r.resetToken}`);
+  }
+  res.redirect(303, "/dashboard?verified=1");
+});
 team.post(
   "/auth/verify/resend",
   requireAuth,
@@ -69,7 +81,7 @@ team.post(
       sendMail({
         to: email,
         subject: translate(loc, "mail.resetSubject", { brand: brandFor(loc).name }),
-        text: translate(loc, "mail.resetBody", { name: user.name, link }),
+        text: translate(loc, "mail.resetBody", { name: noLinks(user.name), link }),
       }).catch((e) => console.error("reset mail:", (e as Error).message));
     }
     // Same answer either way, so the form doesn't reveal which e-mails are registered.

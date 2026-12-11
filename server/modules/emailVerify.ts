@@ -7,6 +7,7 @@ import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
 import { tr, workspaceLocale } from "../locale";
 import { onEmailVerified } from "./trial";
+import { noLinks } from "../../shared/noLinks";
 
 /**
  * Proving the e-mail is yours. Signing up doesn't ask for it (nothing to slow the start), but what
@@ -25,7 +26,7 @@ export async function sendVerification(req: Request, userId: string, workspaceId
   db().prepare("INSERT INTO email_verify (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(token), userId, now() + 3 * 864e5);
   const loc = workspaceLocale(workspaceId);
   const link = `${linkBase(`${req.protocol}://${req.get("host")}`)}/api/auth/verify/${token}`;
-  return sendMail({ to: u.email, subject: translate(loc, "mail.verifySubject", { brand: brandFor(loc).name }), text: translate(loc, "mail.verifyBody", { name: u.name, link }) });
+  return sendMail({ to: u.email, subject: translate(loc, "mail.verifySubject", { brand: brandFor(loc).name }), text: translate(loc, "mail.verifyBody", { name: noLinks(u.name, 60), link }) });
 }
 
 /** For actions that need a proven e-mail: false (and the answer sent, with a fresh link mailed) when it isn't. */
@@ -38,34 +39,67 @@ export async function needVerified(req: Request, res: Response) {
   return false;
 }
 
-/** The link from the mail: the address is theirs. */
-export function useVerification(token: string) {
+/**
+ * The link from the mail: the address is theirs. Pressed in the account's own session, that's all.
+ * Pressed anywhere else, whoever holds the mailbox may not be whoever chose the password (someone can
+ * register another person's address), so the mailbox wins: everyone else is signed out, what they set
+ * up stops (takeBack), and the person who pressed chooses a new password. Returns where to send them.
+ */
+export function useVerification(token: string, sameUser = false): false | { userId: string; resetToken?: string } {
   const row = db().prepare("SELECT user_id, expires_at, used_at FROM email_verify WHERE token_hash = ?").get(sha256(token)) as
     | { user_id: string; expires_at: number; used_at: number | null }
     | undefined;
   if (!row || row.used_at || row.expires_at < now()) return false;
   db().prepare("UPDATE email_verify SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
+  const was = (db().prepare("SELECT email_verified FROM users WHERE id = ?").get(row.user_id) as { email_verified: number } | undefined)?.email_verified;
   db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(row.user_id);
   onEmailVerified(row.user_id);
-  return true;
+  if (sameUser || was) return { userId: row.user_id };
+  takeBack(row.user_id);
+  // The old password is someone else's guess at best: it stops working; a reset link picks a new one.
+  db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(`!taken:${crypto.randomBytes(16).toString("hex")}`, row.user_id);
+  const resetToken = crypto.randomBytes(32).toString("base64url");
+  db().prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(resetToken), row.user_id, now() + 3600e3);
+  return { userId: row.user_id, resetToken };
 }
 
 /**
- * The real owner of an e-mail takes the account back (Google sign-in or a reset link, while it was
- * unverified): whoever registered it before them loses every way in they set up — the owner WhatsApp
- * line, its code, keys, pending invites, routines and saved preferences.
+ * The real owner of an e-mail takes the account back (the verify button pressed outside the account's
+ * own session, Google sign-in or a reset link, while it was unverified). Whoever registered the address
+ * before them loses every way in, and nothing they set up acts for the business any more: sessions,
+ * keys, invites, the owner WhatsApp line, connected Google / Facebook / invoicing accounts, calls and
+ * messages waiting to go out. What the business made is kept: routines are paused (not deleted) and
+ * preferences stay, both on view in the app for the owner to keep or delete.
  */
-export function takeBack(userId: string) {
+export function takeBack(userId: string, keepSession?: string) {
   const d = db();
   const owned = (d.prepare("SELECT workspace_id FROM members WHERE user_id = ? AND role = 'owner'").all(userId) as { workspace_id: string }[]).map((r) => r.workspace_id);
+  const run = (sql: string, ...args: (string | number)[]) => {
+    try {
+      d.prepare(sql).run(...args);
+    } catch (e) {
+      // A table this deployment doesn't have yet must not stop the rest.
+      if (!/no such table/.test(String(e))) throw e;
+    }
+  };
   for (const ws of owned) {
-    d.prepare("DELETE FROM owner_phone_verified WHERE workspace_id = ?").run(ws);
-    d.prepare("DELETE FROM owner_line_codes WHERE workspace_id = ?").run(ws);
-    d.prepare("UPDATE workspaces SET owner_whatsapp = '' WHERE id = ?").run(ws);
-    d.prepare("DELETE FROM api_keys WHERE workspace_id = ?").run(ws);
-    d.prepare("DELETE FROM invites WHERE workspace_id = ? AND accepted_at IS NULL").run(ws);
-    d.prepare("DELETE FROM routines WHERE workspace_id = ?").run(ws);
-    d.prepare("DELETE FROM memories WHERE workspace_id = ?").run(ws);
-    d.prepare("DELETE FROM sessions WHERE workspace_id = ? AND user_id <> ?").run(ws, userId);
+    run("DELETE FROM owner_phone_verified WHERE workspace_id = ?", ws);
+    run("DELETE FROM owner_line_codes WHERE workspace_id = ?", ws);
+    run("UPDATE workspaces SET owner_whatsapp = '' WHERE id = ?", ws);
+    run("DELETE FROM api_keys WHERE workspace_id = ?", ws);
+    run("DELETE FROM invites WHERE workspace_id = ? AND accepted_at IS NULL", ws);
+    // Anyone the earlier registrant let in goes too (the real owner can invite them again).
+    run("DELETE FROM members WHERE workspace_id = ? AND user_id <> ?", ws, userId);
+    run("DELETE FROM google_accounts WHERE workspace_id = ?", ws);
+    run("DELETE FROM meta_accounts WHERE workspace_id = ?", ws);
+    run("DELETE FROM invoice_accounts WHERE workspace_id = ?", ws);
+    run("DELETE FROM owner_profiles WHERE workspace_id = ?", ws);
+    run("UPDATE errands SET status = 'off' WHERE workspace_id = ? AND status = 'queued'", ws);
+    run("UPDATE broadcasts SET status = 'cancelled' WHERE workspace_id = ? AND status = 'pending'", ws);
+    run("UPDATE outbox SET status = 'discarded' WHERE workspace_id = ? AND status = 'pending'", ws);
+    run("UPDATE routines SET enabled = 0 WHERE workspace_id = ?", ws);
+    run("DELETE FROM sessions WHERE workspace_id = ?", ws);
   }
+  // Every session of this user, anywhere, except the one the real owner is in now.
+  run("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", userId, keepSession ?? "");
 }

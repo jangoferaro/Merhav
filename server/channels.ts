@@ -111,27 +111,35 @@ type OutboxRow = { id: number; workspace_id: string; channel: string; recipient:
  * Sends one outbox message the owner approved. On success it is marked sent with the provider id;
  * on failure it is marked failed with the reason, so the owner can fix the text or number and retry.
  */
+/** +972501234567 → 0501234567; +393331234567 → 3331234567. */
+const localForms = (phone: string) => (phone.startsWith("+972") ? [`0${phone.slice(4)}`] : phone.startsWith("+39") ? [phone.slice(3)] : []);
+const dashed = (p: string) => (p.length === 10 && p.startsWith("05") ? `${p.slice(0, 3)}-${p.slice(3)}` : p);
+
 /** Has this number been in touch with the business: a conversation, a booking, or a record with it? */
 export function knownContact(workspaceId: string, phone: string) {
   const d = db();
   return Boolean(
     d.prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND external_id IN (?, ?) LIMIT 1").get(workspaceId, `whatsapp:${phone}`, phone) ||
       d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, phone) ||
-      d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND instr(data, ?) > 0 LIMIT 1").get(workspaceId, `"${phone}"`)
+      d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND instr(data, ?) > 0 LIMIT 1").get(workspaceId, `"${phone}"`) ||
+      // Saved the way people write numbers at home (050..., 333...): the same contact.
+      localForms(phone).some((p) => d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND (instr(data, ?) > 0 OR instr(data, ?) > 0) LIMIT 1").get(workspaceId, `"${p}"`, `"${dashed(p)}"`) || d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, p))
   );
 }
 
 export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
   const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
   if (!item) throw new UserError("err.notFound", undefined, 404);
-  if (item.status === "sent") throw new UserError("err.alreadySent", undefined, 409);
+  // Claimed before anything is awaited: two approvals pressed together send once.
+  if (item.status === "sent" || db().prepare("UPDATE outbox SET status = 'sending' WHERE id = ? AND status NOT IN ('sent','sending')").run(id).changes === 0)
+    throw new UserError("err.alreadySent", undefined, 409);
   const body = (editedBody ?? item.body).trim();
   if (editedBody !== undefined) db().prepare("UPDATE outbox SET body = ? WHERE id = ?").run(body, id);
 
   try {
     let providerId = "";
     // A day's sends per business are bounded (a resent message counts again).
-    const sentToday = (db().prepare("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND channel = ? AND status = 'sent' AND sent_at > ?").get(workspaceId, item.channel, now() - 864e5) as { n: number }).n;
+    const sentToday = (db().prepare("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND channel = ? AND ((status = 'sent' AND sent_at > ?) OR (status = 'sending' AND id <> ?))").get(workspaceId, item.channel, now() - 864e5, id) as { n: number }).n;
     if (sentToday >= (item.channel === "whatsapp" ? Number(process.env.OUTBOX_WHATSAPP_PER_DAY) || 200 : Number(process.env.OUTBOX_EMAIL_PER_DAY) || 300)) throw new UserError("err.sendDailyLimit", undefined, 429);
     if (item.channel === "whatsapp") {
       assertFeature(workspaceId, "whatsapp");
