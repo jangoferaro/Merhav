@@ -14,4 +14,5 @@ ENV NODE_ENV=production \
     PORT=3000
 # Mount a persistent volume at /data (on Railway: a Railway Volume): it holds the SQLite database and the studio's media files.
 EXPOSE 3000
-CMD ["npx", "tsx", "server/index.ts"]
+# Starts as root only to hand the volume to the "node" user, then runs the server as node (scripts/start.sh).
+CMD ["sh", "scripts/start.sh"]
