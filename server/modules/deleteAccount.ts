@@ -12,13 +12,16 @@ export function deleteWorkspace(workspaceId: string, userId: string | null) {
   const d = db();
   const tables = (d.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[]).map((t) => t.name);
   const withWs = tables.filter((t) => (d.prepare(`PRAGMA table_info("${t}")`).all() as { name: string }[]).some((c) => c.name === "workspace_id"));
+  // The other people in this business: their accounts go too when it was their only one.
+  const others = (d.prepare("SELECT user_id FROM members WHERE workspace_id = ? AND user_id <> ?").all(workspaceId, userId ?? "") as { user_id: string }[]).map((r) => r.user_id);
   tx(d, () => {
     d.exec("PRAGMA foreign_keys = OFF");
     for (const t of withWs) d.prepare(`DELETE FROM "${t}" WHERE workspace_id = ?`).run(workspaceId);
     d.prepare("DELETE FROM workspaces WHERE id = ?").run(workspaceId);
-    if (userId && !d.prepare("SELECT 1 FROM members WHERE user_id = ? LIMIT 1").get(userId)) {
-      if (tables.includes("sessions")) d.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
-      d.prepare("DELETE FROM users WHERE id = ?").run(userId);
+    for (const u of [userId, ...others]) {
+      if (!u || d.prepare("SELECT 1 FROM members WHERE user_id = ? LIMIT 1").get(u)) continue;
+      for (const t of ["sessions", "password_resets", "email_verify"]) if (tables.includes(t)) d.prepare(`DELETE FROM "${t}" WHERE user_id = ?`).run(u);
+      d.prepare("DELETE FROM users WHERE id = ?").run(u);
     }
     d.exec("PRAGMA foreign_keys = ON");
   });

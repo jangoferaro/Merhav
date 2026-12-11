@@ -24,11 +24,21 @@ const BUSY_TTL = 5 * 60e3;
 
 export const googleReady = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
+// The key that seals secrets at rest (tokens, provider keys, the owner's personal details). SECRETS_KEY
+// is its own variable, so rotating the Google client secret never locks the data; the older sources
+// still open what they sealed. In production there is no built-in fallback.
+const keySources = () =>
+  [process.env.SECRETS_KEY, process.env.GOOGLE_TOKEN_KEY, process.env.GOOGLE_CLIENT_SECRET, process.env.NODE_ENV === "production" ? "" : "dev-only"].filter(
+    (s): s is string => Boolean(s)
+  );
+const derive = (s: string) => crypto.createHash("sha256").update(s).digest();
 function key() {
-  return crypto.createHash("sha256").update(process.env.GOOGLE_TOKEN_KEY || process.env.GOOGLE_CLIENT_SECRET || "dev-only").digest();
+  const s = keySources()[0];
+  if (!s) throw new Error("No sealing key: set SECRETS_KEY");
+  return derive(s);
 }
 /** A real sealing key is configured (not the development fallback). */
-export const sealReady = () => Boolean(process.env.GOOGLE_TOKEN_KEY || process.env.GOOGLE_CLIENT_SECRET) || process.env.NODE_ENV !== "production";
+export const sealReady = () => keySources().length > 0;
 export function seal(text: string) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv("aes-256-gcm", key(), iv);
@@ -37,9 +47,17 @@ export function seal(text: string) {
 }
 export function unseal(sealed: string) {
   const [iv, tag, enc] = sealed.split(".").map((s) => Buffer.from(s, "base64url"));
-  const d = crypto.createDecipheriv("aes-256-gcm", key(), iv);
-  d.setAuthTag(tag);
-  return Buffer.concat([d.update(enc), d.final()]).toString("utf8");
+  let last: unknown = new Error("No sealing key: set SECRETS_KEY");
+  for (const s of keySources()) {
+    try {
+      const d = crypto.createDecipheriv("aes-256-gcm", derive(s), iv);
+      d.setAuthTag(tag);
+      return Buffer.concat([d.update(enc), d.final()]).toString("utf8");
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
 }
 
 type Account = { workspace_id: string; email: string; refresh_token: string; access_token: string; expires_at: number; scopes: string; calendar_id: string; busy_at: number; error: string };

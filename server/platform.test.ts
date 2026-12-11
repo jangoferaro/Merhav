@@ -158,6 +158,7 @@ describe("HTTP API", () => {
     expect(leads.json[0].data.status).toBe("חדש");
 
     // API key access.
+    db().prepare("UPDATE users SET email_verified = 1").run();
     const key = await call("/api/keys", { body: { name: "zap" } });
     const savedCookie = cookie;
     cookie = "";

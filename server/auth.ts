@@ -78,11 +78,16 @@ export function createUserWithMembership(email: string, name: string, password: 
   return userId;
 }
 
-export function startSession(res: Response, userId: string, workspaceId: string) {
+const MAX_SESSION_DAYS = 90;
+
+export function startSession(res: Response, userId: string, workspaceId: string, req?: Request) {
+  // The session this browser had (another business, or before an invite) ends: one cookie, one session.
+  const old = req && readCookie(req, COOKIE);
+  if (old) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(old));
   const token = crypto.randomBytes(32).toString("base64url");
   db()
-    .prepare("INSERT INTO sessions (token_hash, user_id, workspace_id, expires_at) VALUES (?,?,?,?)")
-    .run(sha256(token), userId, workspaceId, now() + SESSION_DAYS * 864e5);
+    .prepare("INSERT INTO sessions (token_hash, user_id, workspace_id, expires_at, created_at) VALUES (?,?,?,?,?)")
+    .run(sha256(token), userId, workspaceId, now() + SESSION_DAYS * 864e5, now());
   // Old, expired sessions of this user go while we are here.
   db().prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at < ?").run(userId, now());
   setSessionCookie(res, token);
@@ -142,13 +147,14 @@ export function resolveAuth(req: Request): AuthContext | null {
   if (!token) return null;
   const row = db()
     .prepare(
-      `SELECT u.id, u.email, u.name, u.email_verified, u.weak_password, s.workspace_id, s.expires_at FROM sessions s
+      `SELECT u.id, u.email, u.name, u.email_verified, u.weak_password, s.workspace_id, s.expires_at, s.created_at FROM sessions s
        JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
     )
     .get(sha256(token)) as
-    | { id: string; email: string; name: string; email_verified: number; weak_password: number; workspace_id: string; expires_at: number }
+    | { id: string; email: string; name: string; email_verified: number; weak_password: number; workspace_id: string; expires_at: number; created_at: number }
     | undefined;
-  if (!row || row.expires_at < now()) return null;
+  // Kept alive by use, but never past 90 days from sign-in: then the password (or Google) again.
+  if (!row || row.expires_at < now() || (row.created_at && now() - row.created_at > MAX_SESSION_DAYS * 864e5)) return null;
   return {
     user: { id: row.id, email: row.email, name: row.name, isAdmin: Boolean(row.email_verified) && ENV.adminEmails.includes(row.email), weakPassword: Boolean(row.weak_password) },
     workspaceId: row.workspace_id,

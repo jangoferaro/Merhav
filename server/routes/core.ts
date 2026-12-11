@@ -46,6 +46,8 @@ const RegisterInput = z.object({
   if (problem) ctx.addIssue({ code: "custom", path: ["password"], message: problem });
 });
 
+const DUMMY_HASH = hashPassword(String(Math.random()) + Date.now());
+
 core.post(
   "/auth/register",
   h((req, res) => {
@@ -55,7 +57,7 @@ core.post(
     const exists = db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim());
     if (exists) return res.status(409).json({ error: tr(req, "err.emailTaken") });
     const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, ENV.market ?? input.locale);
-    startSession(res, userId, workspaceId);
+    startSession(res, userId, workspaceId, req);
     res.json({ ok: true });
   })
 );
@@ -70,11 +72,14 @@ core.post(
     const user = db().prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email.toLowerCase().trim()) as
       | { id: string; password_hash: string }
       | undefined;
+    // An unknown e-mail costs the same time as a wrong password, so timing doesn't tell which e-mails exist.
+    if (!user) verifyPassword(password, DUMMY_HASH);
     if (!user || !verifyPassword(password, user.password_hash)) return res.status(401).json({ error: tr(req, "err.badLogin") });
-    const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string };
+    const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
+    if (!m) return res.status(409).json({ error: tr(req, "err.noWorkspace") });
     // A password from before today's check: the app asks for a stronger one, without locking anyone out.
     db().prepare("UPDATE users SET weak_password = ? WHERE id = ?").run(passwordProblem(password, passwordContext(user.id, m.workspace_id)) ? 1 : 0, user.id);
-    startSession(res, user.id, m.workspace_id);
+    startSession(res, user.id, m.workspace_id, req);
     res.json({ ok: true });
   })
 );
@@ -86,12 +91,14 @@ core.post(
   h((req, res) => {
     if (!rateLimit(`pw:${ipBucket(req.ip)}`, 10, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { current, password } = z.object({ current: z.string(), password: z.string() }).parse(req.body);
-    const userId = req.auth!.user!.id;
+    if (!req.auth!.user) return res.status(403).json({ error: tr(req, "err.uiOnly") });
+    const userId = req.auth!.user.id;
     const row = db().prepare("SELECT password_hash FROM users WHERE id = ?").get(userId) as { password_hash: string };
     if (!verifyPassword(current, row.password_hash)) return res.status(400).json({ error: tr(req, "err.badCurrentPassword") });
     const problem = passwordProblem(password, passwordContext(userId, ws(req)));
     if (problem) return res.status(400).json({ error: tr(req, problem) });
     db().prepare("UPDATE users SET password_hash = ?, weak_password = 0 WHERE id = ?").run(hashPassword(password), userId);
+    db().prepare("DELETE FROM password_resets WHERE user_id = ?").run(userId);
     // Everywhere else this account was signed in is signed out (this browser stays in).
     if (req.auth?.session) db().prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?").run(userId, sha256(req.auth.session.token));
     res.json({ ok: true });
@@ -248,7 +255,7 @@ core.get(
   requireAuth,
   h((req, res) => {
     const user = req.auth!.user;
-    const role = user ? (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role : "owner";
+    const role = user ? (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role : null;
     if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json(usageReport(ws(req), Math.min(365, Math.max(1, Number(req.query.days) || 30))));
   })
@@ -530,11 +537,13 @@ core.get(
 core.post(
   "/keys",
   requireAuth,
-  h((req, res) => {
+  h(async (req, res) => {
     if (req.auth!.via !== "session") return res.status(403).json({ error: tr(req, "err.uiOnly") });
     // A key outlives a member's removal, so only an owner makes them.
     const role = (db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.auth!.user!.id) as { role: string } | undefined)?.role;
     if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { needVerified } = await import("../modules/emailVerify");
+    if (!(await needVerified(req, res))) return;
     const { name } = z.object({ name: z.string().min(1).max(60) }).parse(req.body);
     res.json(createApiKey(ws(req), name));
   })

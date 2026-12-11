@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { openDb, setDb } from "./db";
+import { db, openDb, setDb } from "./db";
 import { createApp } from "./index";
 
 setDb(openDb(":memory:"));
@@ -25,6 +25,7 @@ describe("MCP server", () => {
     };
     await call("/api/auth/register", { name: "מיכל", email: "m@t.com", password: "tramonto-verde-42", workspaceName: "הציפורניים של מיכל", locale: "he" });
     await call("/api/templates/he-beauty/install", {});
+    db().prepare("UPDATE users SET email_verified = 1").run();
     key = (await call("/api/keys", { name: "claude" })).key;
   });
   afterAll(() => server.close());

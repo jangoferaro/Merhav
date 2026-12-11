@@ -61,7 +61,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         schema: z.object({ query: z.string().min(1) }),
         inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
         run: async ({ query }) => {
-          const hits = searchKnowledge(workspaceId, query, 6);
+          const hits = searchKnowledge(workspaceId, query, 6, { customer: Boolean(customer) });
           if (!hits.length) return "No matching documents.";
           return hits.map((h, i) => `[${i + 1}] Source: "${h.title}"\n${h.text}`).join("\n\n---\n\n");
         },
@@ -148,6 +148,13 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         },
         run: async ({ record_id, data }) => {
           if (customer && !(customer.conversationId && ownRecord(customer.conversationId, record_id))) throw new Error("You can only update a record created in this conversation.");
+          if (customer) {
+            // The status (the board's column) is the business's to move, not the customer's.
+            const r = db().prepare("SELECT app_id, entity FROM records WHERE id = ? AND workspace_id = ?").get(record_id, workspaceId) as { app_id: string; entity: string } | undefined;
+            const app = r ? db().prepare("SELECT spec FROM apps WHERE id = ? AND workspace_id = ?").get(r.app_id, workspaceId) as { spec: string } | undefined : undefined;
+            const board = app ? (JSON.parse(app.spec) as { entities: { key: string; boardField?: string }[] }).entities.find((e) => e.key === r!.entity)?.boardField : "";
+            if (board && board in data) data = Object.fromEntries(Object.entries(data).filter(([k]) => k !== board));
+          }
           return JSON.stringify(updateRecord(workspaceId, record_id, data, actor));
         },
       })

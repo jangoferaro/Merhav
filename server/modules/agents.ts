@@ -378,7 +378,12 @@ export async function runAgentTurn(opts: {
     const { bookingTools } = await import("./booking");
     // A customer finds or cancels only their own bookings: the ones made in this conversation, or those
     // under the number the message really came from (WhatsApp and phone are verified by Twilio).
-    tools.push(...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined));
+    // An e-mail's sender can be forged: by e-mail a customer can't cancel (the team does it, after a hand-off).
+    tools.push(
+      ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined).filter(
+        (t) => !(customer && opts.channel === "email" && t.name === "cancel_booking")
+      )
+    );
   }
   if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
     const { handoffTool } = await import("./handoff");
@@ -410,7 +415,7 @@ export async function runAgentTurn(opts: {
     ]
       .filter(Boolean)
       .join("\n\n"),
-    history: [...opts.history, userMsg],
+    history: [...trimHistory(opts.history, customer ? 40 : 120), userMsg],
     tools,
     webSearch: opts.agent.tools.includes("web_search"),
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
@@ -454,6 +459,22 @@ export function findOrCreateConversation(
     .prepare("INSERT INTO conversations (id, workspace_id, agent_id, kind, channel, external_id, title, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
     .run(id, workspaceId, agentId, kind, channel, externalId, title.slice(0, 120), now(), now());
   return id;
+}
+
+/**
+ * What earlier in the conversation goes to the model each turn: the latest messages (a long chat
+ * doesn't cost more every turn), starting at a message the person wrote, with earlier pictures as a
+ * note (they were seen when sent).
+ */
+export function trimHistory(history: MessageParam[], max: number): MessageParam[] {
+  let h = history.slice(-max);
+  const startsClean = (m: MessageParam) => m.role === "user" && (typeof m.content === "string" || !(m.content ?? []).some((b) => b.type === "tool_result"));
+  while (h.length && !startsClean(h[0])) h = h.slice(1);
+  return h.map((m) =>
+    typeof m.content === "string" || !(m.content ?? []).some((b) => b.type === "image")
+      ? m
+      : ({ ...m, content: (m.content ?? []).map((b) => (b.type === "image" ? { type: "text" as const, text: "[a picture sent earlier]" } : b)) } as MessageParam)
+  );
 }
 
 export function loadHistory(conversationId: string): MessageParam[] {

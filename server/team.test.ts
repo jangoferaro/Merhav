@@ -58,6 +58,12 @@ describe("team invites", () => {
   it("lets an owner invite a new member who can then switch workspaces", async () => {
     const owner = client();
     await owner("/api/auth/register", { body: { name: "בעלים", email: "own@test.com", password: "tramonto-verde-42", workspaceName: "סטודיו" } });
+    // Inviting needs a proven e-mail: the first try mails the link; opening it proves the address.
+    const first = await owner("/api/team/invites", { body: { email: "emp@test.com" } });
+    expect(first.status).toBe(403);
+    const mail = sentMail.find((m) => m.to === "own@test.com" && m.text.includes("/api/auth/verify/"))!;
+    const vtoken = mail.text.match(/\/api\/auth\/verify\/([\w-]+)/)![1];
+    await owner(`/api/auth/verify/${vtoken}`);
     const inv = await owner("/api/team/invites", { body: { email: "emp@test.com" } });
     const token = inv.json.link.split("/invite/")[1];
 
@@ -78,6 +84,7 @@ describe("team invites", () => {
     // Joining a second business and switching between them.
     const other = client();
     await other("/api/auth/register", { body: { name: "שני", email: "second@test.com", password: "amber-fox-tunnel", workspaceName: "מאפייה" } });
+    db().prepare("UPDATE users SET email_verified = 1 WHERE email = 'second@test.com'").run();
     const inv2 = await other("/api/team/invites", { body: {} });
     await emp(`/api/invites/${inv2.json.link.split("/invite/")[1]}/accept`, { body: {} });
     expect((await emp("/api/me")).json.workspace.name).toBe("מאפייה");

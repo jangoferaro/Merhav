@@ -17,10 +17,23 @@ export const toolLabel = (name: string) => {
   return (who ? `${who}: ` : "") + (hasKey(key) ? t(key) : tool);
 };
 
+// A picture from another site would load by itself and could carry data out in its address (text
+// steered by an e-mail or a customer): only our own pictures show; any other stays a plain link.
+const ownImage = (src: string) => (src.startsWith("/") && !/^\/[\/\\]/.test(src)) || src.startsWith(`${location.origin}/`);
+
 export function Markdown({ text }: { text: string }) {
   return (
     <div className="prose-chat break-words">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: (p) => <a {...p} target="_blank" rel="noreferrer" /> }}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: (p) => <a {...p} target="_blank" rel="noreferrer" />,
+          img: ({ src, alt }) => {
+            const s = typeof src === "string" ? src : "";
+            return ownImage(s) ? <img src={s} alt={alt ?? ""} loading="lazy" /> : <a href={s} target="_blank" rel="noreferrer">{alt || s}</a>;
+          },
+        }}
+      >
         {text}
       </ReactMarkdown>
     </div>

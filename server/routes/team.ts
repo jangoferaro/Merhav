@@ -10,17 +10,23 @@ import { translate } from "../../shared/i18n";
 import {reqLocale, tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 import { passwordProblem } from "../../shared/password";
+import { needVerified, useVerification } from "../modules/emailVerify";
 
 export const team = Router();
 
 const origin = (req: Request) => linkBase(`${req.protocol}://${req.get("host")}`);
 const newToken = () => crypto.randomBytes(32).toString("base64url");
+// Names typed by a user go into mail we send: as names, never as links someone could be sent to.
+const noLinks = (s: string) => s.replace(/\b(?:https?:\/\/|www\.)\S*/gi, "").replace(/\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b\S*/gi, "").replace(/\s+/g, " ").trim() || "—";
 
 function createResetLink(req: Request, userId: string) {
   const token = newToken();
   db().prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(token), userId, now() + 3600e3);
   return `${origin(req)}/reset/${token}`;
 }
+
+// ---- E-mail verification (modules/emailVerify.ts) -------------------------
+team.get("/auth/verify/:token", (req, res) => res.redirect(useVerification(req.params.token) ? "/settings?verified=1" : "/settings?verified=0"));
 
 // ---- Password reset -------------------------------------------------------
 
@@ -34,11 +40,12 @@ team.post(
       const link = createResetLink(req, user.id);
       const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
       const loc = m ? workspaceLocale(m.workspace_id) : "he";
-      await sendMail({
+      // Not awaited: the answer comes as fast whether or not the e-mail is registered.
+      sendMail({
         to: email,
         subject: translate(loc, "mail.resetSubject", { brand: brandFor(loc).name }),
         text: translate(loc, "mail.resetBody", { name: user.name, link }),
-      });
+      }).catch((e) => console.error("reset mail:", (e as Error).message));
     }
     // Same answer either way, so the form doesn't reveal which e-mails are registered.
     res.json({ ok: true, mailConfigured: mailConfigured() });
@@ -54,6 +61,7 @@ team.post(
       | undefined;
     if (!row || row.used_at || row.expires_at < now()) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
     const ws0 = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(row.user_id) as { workspace_id: string } | undefined;
+    if (!ws0) return res.status(409).json({ error: tr(req, "err.noWorkspace") });
     const problem = passwordProblem(password, passwordContext(row.user_id, ws0?.workspace_id));
     if (problem) return res.status(400).json({ error: tr(req, problem) });
     // The link reached their inbox, so the e-mail is theirs.
@@ -61,8 +69,8 @@ team.post(
     db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
     // Log out every existing session of this user, then start a fresh one.
     db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);
-    const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(row.user_id) as { workspace_id: string };
-    startSession(res, row.user_id, m.workspace_id);
+    db().prepare("DELETE FROM password_resets WHERE user_id = ?").run(row.user_id);
+    startSession(res, row.user_id, ws0.workspace_id, req);
     res.json({ ok: true });
   })
 );
@@ -103,7 +111,7 @@ team.post(
     if (!user) return res.status(403).json({ error: tr(req, "err.uiOnly") });
     const m = db().prepare("SELECT 1 FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, id);
     if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
-    startSession(res, user.id, id);
+    startSession(res, user.id, id, req);
     res.json({ ok: true });
   })
 );
@@ -136,6 +144,8 @@ team.post(
   requireAuth,
   h(async (req, res) => {
     if (roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.ownerOnlyInvite") });
+    if (!(await needVerified(req, res))) return;
+    if (!rateLimit(`invite:${ws(req)}`, 20, 864e5) || !rateLimit(`invite-ip:${ipBucket(req.ip)}`, 30, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { email, role } = z.object({ email: z.string().email().or(z.literal("")).default(""), role: z.enum(["owner", "member"]).default("member") }).parse(req.body);
     const token = newToken();
     db()
@@ -148,8 +158,8 @@ team.post(
       const loc = workspaceLocale(ws(req));
       mailed = await sendMail({
         to: email,
-        subject: translate(loc, "mail.inviteSubject", { workspace: w.name, brand: brandFor(loc).name }),
-        text: translate(loc, "mail.inviteBody", { inviter: req.auth!.user!.name, workspace: w.name, link }),
+        subject: translate(loc, "mail.inviteSubject", { workspace: noLinks(w.name), brand: brandFor(loc).name }),
+        text: translate(loc, "mail.inviteBody", { inviter: noLinks(req.auth!.user!.name), workspace: noLinks(w.name), link }),
       });
     }
     res.json({ link, mailed });
@@ -170,8 +180,11 @@ team.delete(
   "/team/members/:userId",
   requireAuth,
   h((req, res) => {
-    const me = req.auth!.user!;
+    const me = req.auth!.user;
+    if (!me) return res.status(403).json({ error: tr(req, "err.uiOnly") });
     const leaving = req.params.userId === me.id;
+    // Leaving one's only business would leave an account that can't sign in: delete the account instead.
+    if (leaving && (db().prepare("SELECT count(*) AS n FROM members WHERE user_id = ?").get(me.id) as { n: number }).n <= 1) return res.status(400).json({ error: tr(req, "err.lastWorkspace") });
     if (!leaving && roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     const owners = (db().prepare("SELECT count(*) AS n FROM members WHERE workspace_id = ? AND role = 'owner'").get(ws(req)) as { n: number }).n;
     const target = db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.params.userId) as { role: string } | undefined;
@@ -205,6 +218,7 @@ team.get(
 team.post(
   "/invites/:token/accept",
   h((req, res) => {
+    if (!rateLimit(`accept:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const inv = findInvite(req.params.token);
     if (!inv) return res.status(404).json({ error: tr(req, "err.inviteInvalid") });
     const signedIn = resolveAuth(req)?.user;
@@ -226,7 +240,7 @@ team.post(
       db().prepare("INSERT OR IGNORE INTO members (workspace_id, user_id, role) VALUES (?,?,?)").run(inv.workspace_id, userId, inv.role);
     }
     db().prepare("UPDATE invites SET accepted_at = ? WHERE token_hash = ?").run(now(), inv.token_hash);
-    startSession(res, userId, inv.workspace_id);
+    startSession(res, userId, inv.workspace_id, req);
     res.json({ ok: true });
   })
 );

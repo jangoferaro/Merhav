@@ -23,7 +23,10 @@ export const h =
         return res.status(400).json({ error: key && hasKey(key) ? tr(req, key) : tr(req, "err.invalidInput"), issues: e.issues });
       }
       console.error(e);
-      res.status(500).json({ error: friendlyError(e, reqLocale(req)) });
+      // A message we wrote for people, or a generic one: never the inside text of an unexpected error
+      // (database constraints, file paths, a provider's reply).
+      const msg = friendlyError(e, reqLocale(req));
+      res.status(500).json({ error: e instanceof Error && msg === e.message ? tr(req, "err.unexpected") : msg });
     }
   };
 

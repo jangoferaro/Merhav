@@ -65,8 +65,10 @@ googleLogin.get(
         db().prepare("UPDATE users SET email_verified = 1, password_hash = ? WHERE id = ?").run(hashPassword(crypto.randomBytes(24).toString("base64url")), user.id);
         db().prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
       }
-      const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string };
-      startSession(res, user.id, m.workspace_id);
+      const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
+      if (!m) return res.redirect("/login?google=failed");
+      db().prepare("DELETE FROM password_resets WHERE user_id = ?").run(user.id);
+      startSession(res, user.id, m.workspace_id, req);
       return res.redirect("/dashboard");
     }
     if (!ENV.allowSignup) return res.redirect("/login?google=closed");
@@ -76,7 +78,7 @@ googleLogin.get(
     // A random password: they sign in with Google, and can set one later with "forgot password".
     const { userId, workspaceId } = createUserWithWorkspace(email, name, crypto.randomBytes(24).toString("base64url"), business, locale);
     db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
-    startSession(res, userId, workspaceId);
+    startSession(res, userId, workspaceId, req);
     res.redirect("/welcome");
   })
 );

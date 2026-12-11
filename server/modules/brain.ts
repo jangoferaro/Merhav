@@ -109,14 +109,17 @@ export function buildFtsQuery(query: string): string | null {
 
 export type SearchHit = { chunkId: number; docId: string; title: string; text: string };
 
-export function searchKnowledge(workspaceId: string, query: string, limit = 6): SearchHit[] {
+// Written up from the owner's own meetings and calls (other clients, proposals): the team's, never a customer's.
+const INTERNAL_SOURCES = ["recording"];
+
+export function searchKnowledge(workspaceId: string, query: string, limit = 6, opts: { customer?: boolean } = {}): SearchHit[] {
   const q = buildFtsQuery(query);
   if (!q) return [];
   return db()
     .prepare(
       `SELECT c.id AS chunkId, c.doc_id AS docId, d.title AS title, c.text AS text
        FROM chunks_fts f JOIN chunks c ON c.id = f.chunk_id JOIN docs d ON d.id = c.doc_id
-       WHERE chunks_fts MATCH ? AND f.workspace_id = ?
+       WHERE chunks_fts MATCH ? AND f.workspace_id = ? ${opts.customer ? `AND d.source NOT IN (${INTERNAL_SOURCES.map((s) => `'${s}'`).join(",")})` : ""}
        ORDER BY bm25(chunks_fts) LIMIT ?`
     )
     .all(q, workspaceId, limit) as SearchHit[];

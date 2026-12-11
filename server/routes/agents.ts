@@ -36,7 +36,7 @@ agents.get(
   h((req, res) => {
     const a = getAgent(ws(req), req.params.id);
     if (!a) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json({ ...a, email_key: emailHookKey(a.id) });
+    res.json({ ...a, email_key: isOwnerUser(req) ? emailHookKey(a.id) : "" });
   })
 );
 

@@ -368,6 +368,9 @@ function migrate(d: DB) {
     // Until now nobody recorded who started a web chat: the ones that exist are kept for the owner.
     d.exec("UPDATE conversations SET owner_private = 1 WHERE kind = 'agent' AND channel = 'web'");
   }
+  d.exec(`CREATE TABLE IF NOT EXISTS email_verify (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, used_at INTEGER)`);
+  addColumnIfMissing(d, "sessions", "created_at", "INTEGER NOT NULL DEFAULT 0");
+  d.prepare("UPDATE sessions SET created_at = ? WHERE created_at = 0").run(Date.now());
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.
