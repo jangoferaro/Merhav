@@ -7,6 +7,7 @@ import { parseProfile } from "../../shared/profile";
 import { appendMessages, findOrCreateConversation } from "./agents";
 import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
 import { channelsPrompt } from "./social";
+import { lapsedRegulars } from "./customers";
 
 /**
  * The morning brief: one short message a day instead of many pings. What happened since yesterday,
@@ -17,9 +18,9 @@ const DAY = 864e5;
 
 function localParts(workspaceId: string, t = now()) {
   const tz = localeInfo(workspaceLocale(workspaceId)).timeZone;
-  const f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false });
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false, weekday: "short" });
   const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24, tz };
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24, tz, weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday) };
 }
 
 export function briefNumbers(workspaceId: string) {
@@ -39,6 +40,7 @@ export function briefNumbers(workspaceId: string) {
     newRecords: n("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND created_at > ? AND created_by != 'user'", since),
     toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),
     todayBookings,
+    lapsedRegulars: lapsedRegulars(workspaceId).map((c) => c.name || c.phone),
   };
 }
 
@@ -68,6 +70,14 @@ export async function composeBrief(workspaceId: string) {
   if (x.newRecords) lines.push(wsText(workspaceId, "brief.newRecords", { n: x.newRecords }));
   if (x.waitingForYou) lines.push(wsText(workspaceId, "brief.waitingForYou", { n: x.waitingForYou }));
   if (x.toApprove) lines.push(wsText(workspaceId, "brief.toApprove", { n: x.toApprove }));
+  // Regulars who stopped coming: once a week (Sunday in Israel, Monday in Italy), not every morning.
+  if (x.lapsedRegulars.length && localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0))
+    lines.push(
+      wsText(workspaceId, x.lapsedRegulars.length === 1 ? "brief.lapsedOne" : "brief.lapsed", {
+        n: x.lapsedRegulars.length,
+        names: x.lapsedRegulars.slice(0, 4).join(", "),
+      })
+    );
   lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
   let idea: { topic: string; why: string; where: string } | null = null;
   const lead = teamLead(workspaceId);

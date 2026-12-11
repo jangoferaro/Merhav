@@ -1073,6 +1073,8 @@ export const it: Record<MessageKey, string> = {
   "gkit.remake": "Rifai con i dati aggiornati",
   "gkit.connected": "La scheda su Google è già collegata: il kit non serve.",
   "gkit.socialHint": "Non hai ancora una scheda su Google? Abbiamo preparato tutto per aprirla in pochi minuti.",
+  "brief.lapsedOne": "• Un cliente abituale non torna da un po': {names}. Se vuoi, gli preparo un messaggio personale.",
+  "brief.lapsed": "• {n} clienti abituali non tornano da un po': {names}. Se vuoi, preparo per loro un messaggio personale.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

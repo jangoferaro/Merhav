@@ -333,6 +333,8 @@ export async function runAgentTurn(opts: {
       // Run the business from the chat: real numbers, and a message to the customer list after the owner's yes.
       const { ownerTools } = await import("./ownerTools");
       tools.push(...ownerTools(ws));
+      const { customerTools } = await import("./customers");
+      tools.push(...customerTools(ws));
     }
     // The owner's Gmail, when they connected it: read and prepare drafts, never send. Only for the owner.
     if (opts.byOwner) {
