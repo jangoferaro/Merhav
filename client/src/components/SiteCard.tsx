@@ -60,11 +60,12 @@ type DomainRecord = { type: string; name: string; value: string; ok: boolean };
 type Domain = {
   host: string;
   base: string;
-  mode: "www" | "sub";
+  mode: "www" | "sub" | "keep";
   provider: string;
   providerKey: string;
   records: DomainRecord[];
   forwardBare: boolean;
+  bareOk: boolean;
   status: "pending" | "live" | "waiting";
   message: string;
 };
@@ -76,12 +77,16 @@ type Domain = {
 function DomainSection() {
   const { t } = useI18n();
   const [d, setD] = useState<Domain | null | undefined>(undefined);
+  const [buy, setBuy] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<"" | "connect" | "check">("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api<{ domain: Domain | null }>("/api/site/domain").then((r) => setD(r.domain));
+    api<{ domain: Domain | null; buy: string }>("/api/site/domain").then((r) => {
+      setD(r.domain);
+      setBuy(r.buy);
+    });
   }, []);
   // While connecting, look again every half minute.
   useEffect(() => {
@@ -102,6 +107,11 @@ function DomainSection() {
     }
   };
   const connect = () => act("connect", () => api("/api/site/domain", { method: "POST", body: { domain: name } }));
+  // A website was found on the domain; the owner wants the page in its place.
+  const replaceOld = async () => {
+    if (!d || !(await confirmDialog(t("domain.replaceConfirm", { domain: d.base })))) return;
+    await act("connect", () => api("/api/site/domain", { method: "POST", body: { domain: d.base, keepSite: false } }));
+  };
   const check = () => act("check", () => api("/api/site/domain/check", { method: "POST" }));
   const remove = async () => {
     if (!(await confirmDialog(t("domain.removeConfirm"), { danger: true }))) return;
@@ -122,7 +132,10 @@ function DomainSection() {
           <Input dir="ltr" placeholder="studio-gal.co.il" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && connect()} />
           <Button onClick={connect} loading={busy === "connect"} disabled={!name.trim() || !!busy}>{t("domain.connect")}</Button>
         </div>
-        <p className="mt-1 text-xs text-slate-500">{t("domain.noDomain")}</p>
+        <p className="mt-1 text-xs text-slate-500">
+          {t("domain.noDomain")}{" "}
+          {buy && <a href={buy} target="_blank" rel="noreferrer" className="font-medium text-brand-700 underline">{t("domain.buy")}</a>}
+        </p>
         <ErrorText error={error} />
       </div>
     );
@@ -138,10 +151,19 @@ function DomainSection() {
         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${pill}`}>{t(`domain.status.${d.status}`)}</span>
       </div>
       {d.status === "live" ? (
-        <p className="flex items-center gap-1.5 text-sm text-emerald-700"><Check className="size-4" aria-hidden /> {t("domain.liveNote", { host: d.host })}</p>
+        <>
+          <p className="flex items-center gap-1.5 text-sm text-emerald-700"><Check className="size-4" aria-hidden /> {t("domain.liveNote", { host: d.host })}</p>
+          {!d.bareOk && <p className="text-xs text-slate-600">{t("domain.bareMissing", { host: d.host, domain: d.base })}</p>}
+          {d.mode === "keep" && (
+            <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={replaceOld} disabled={!!busy}>{t("domain.replaceOld")}</Button>
+          )}
+        </>
       ) : (
         <>
-          <p className="text-sm text-slate-600">{t(d.mode === "sub" ? "domain.whySub" : "domain.whyWww")}</p>
+          {d.mode !== "sub" && <p className="text-sm text-slate-600">{t(d.mode === "keep" ? "domain.whySub" : "domain.whyWww")}</p>}
+          {d.mode === "keep" && (
+            <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={replaceOld} disabled={!!busy}>{t("domain.replaceOld")}</Button>
+          )}
           <p className="text-sm font-medium">{t("domain.oneStep", { provider: d.provider ? ` (${d.provider})` : "" })}</p>
           <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{d.message}</pre>
           <div className="flex flex-wrap gap-2">

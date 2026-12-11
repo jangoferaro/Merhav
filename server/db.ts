@@ -357,6 +357,8 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS music_tracks (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, file TEXT NOT NULL, brief TEXT NOT NULL DEFAULT '', seconds INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
   // The business's own domain, connected for them (modules/domains.ts).
   d.exec(`CREATE TABLE IF NOT EXISTS site_domains (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, host TEXT NOT NULL UNIQUE, base TEXT NOT NULL, mode TEXT NOT NULL, provider TEXT NOT NULL DEFAULT 'null', rid TEXT NOT NULL DEFAULT '', records TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL, started_at INTEGER NOT NULL, checked_at INTEGER NOT NULL DEFAULT 0, reminded INTEGER NOT NULL DEFAULT 0, live_at INTEGER NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '')`);
+  addColumnIfMissing(d, "site_domains", "rid2", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "site_domains", "bare_ok", "INTEGER NOT NULL DEFAULT 0");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

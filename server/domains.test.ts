@@ -29,7 +29,9 @@ d.setRailwayFetch((async (_u: string, init: RequestInit) => {
 }) as unknown as typeof fetch);
 
 let sites = new Set<string>();
-d.setDomainLookups({ ns: async () => ["ns1.livedns.co.il", "ns2.livedns.co.il"], site: async (h) => sites.has(h) });
+let forwards = false;
+let ns = ["ns1.livedns.co.il", "ns2.livedns.co.il"];
+d.setDomainLookups({ ns: async () => ns, site: async (h) => sites.has(h), redirects: async () => forwards });
 
 beforeEach(() => {
   notified.length = 0;
@@ -67,7 +69,7 @@ describe("own domain", () => {
     sites.add("studio-gal.co.il");
     const v = await d.connectDomain("w", "studio-gal.co.il");
     expect(v.host).toBe("page.studio-gal.co.il");
-    expect(v.mode).toBe("sub");
+    expect(v.mode).toBe("keep");
     expect(v.message).toContain("בלי לשנות שום רשומה קיימת");
     expect(asked.some((a) => a.query.includes("customDomainDelete") && a.variables.id === "rid1")).toBe(true);
   });
@@ -103,6 +105,39 @@ describe("own domain", () => {
     back(2 * 24 * 3600_000);
     await d.dueDomains();
     expect(notified[1]).toContain("נירית");
+  });
+
+  it("a parking page is not a website", () => {
+    expect(d.looksParked("<html><body><h1>This domain is parked free, courtesy of GoDaddy.com</h1>" + "x".repeat(500) + "</body></html>")).toBe(true);
+    expect(d.looksParked("<html><body><h1>הדומיין רשום ב-LiveDNS</h1>" + "x".repeat(500) + "</body></html>")).toBe(true);
+    expect(d.looksParked("<html><body>" + "<p>פילאטיס בקבוצות קטנות, שיעור ניסיון חינם, קביעת תור באתר</p>".repeat(10) + "</body></html>")).toBe(false);
+  });
+
+  it("on www, waits for the bare name to forward and asks once", async () => {
+    status = { verified: true, certificateStatus: "CERTIFICATE_STATUS_TYPE_VALID", verificationToken: "t3", dnsRecords: [rec("www.pizza-roma.co.il", true)] };
+    let v = await d.checkDomain("x");
+    expect(v!.status).toBe("live");
+    expect(v!.bareOk).toBe(false);
+    db().prepare("UPDATE site_domains SET live_at = live_at - ?, checked_at = 0 WHERE workspace_id = 'x'").run(25 * 3600_000);
+    notified.length = 0;
+    await d.dueDomains();
+    expect(notified[0]).toContain("pizza-roma.co.il בלי www");
+    forwards = true;
+    db().prepare("UPDATE site_domains SET checked_at = 0 WHERE workspace_id = 'x'").run();
+    await d.dueDomains();
+    v = d.domainView("x");
+    expect(v!.bareOk).toBe(true);
+    expect(notified.length).toBe(1);
+  });
+
+  it("on Cloudflare, attaches the bare name too: no forwarding", async () => {
+    ns = ["ada.ns.cloudflare.com"];
+    status = { verified: false, certificateStatus: "", verificationToken: "t4", dnsRecords: [] };
+    const v = await d.connectDomain("x", "trattoria.co.il");
+    expect(v.forwardBare).toBe(false);
+    expect(v.records.map((r) => r.name)).toEqual(["www", "_railway-verify.www", "@", "_railway-verify"]);
+    expect(v.message).not.toContain("Redirect");
+    ns = ["ns1.livedns.co.il"];
   });
 
   it("disconnects", async () => {

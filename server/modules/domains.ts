@@ -72,17 +72,33 @@ type Lookups = {
   ns: (name: string) => Promise<string[]>;
   cname: (name: string) => Promise<string[]>;
   a: (name: string) => Promise<string[]>;
-  /** Whether a web page answers on this host (an existing website). */
+  /** Whether a real website answers on this host (a registrar's parking page does not count). */
   site: (host: string) => Promise<boolean>;
+  /** Whether https://<from>/ ends up on https://<to>/ (the bare name forwarding to www). */
+  redirects: (from: string, to: string) => Promise<boolean>;
 };
+
+// Pages registrars and parking services put on a domain nobody has built yet.
+const PARKED = /domain (?:is )?(?:parked|for sale)|this domain (?:is|has been|may be)|buy this domain|parked (?:free|domain)|sedoparking|parkingcrew|bodis\.com|afternic|dan\.com|hugedomains|domain-parking|דומיין זה|הדומיין (?:רשום|נרשם|למכירה)|האתר בבנייה|בקרוב|under construction|coming soon|dominio (?:registrato|in vendita)|sito in costruzione|in costruzione|default web site page|welcome to nginx|it works!/i;
+export const looksParked = (html: string) => html.replace(/<[^>]+>/g, " ").trim().length < 400 || PARKED.test(html);
 const realLookups: Lookups = {
   ns: (n) => dns.resolveNs(n).catch(() => []),
   cname: (n) => dns.resolveCname(n).catch(() => []),
   a: (n) => dns.resolve4(n).catch(() => []),
   site: async (host) => {
     try {
-      const r = await fetch(`https://${host}/`, { redirect: "follow", signal: AbortSignal.timeout(6000) });
-      return r.ok && /text\/html/.test(r.headers.get("content-type") ?? "") && !isPlatformHost(new URL(r.url).hostname);
+      let r = await fetch(`https://${host}/`, { redirect: "follow", signal: AbortSignal.timeout(6000) }).catch(() => null);
+      r ??= await fetch(`http://${host}/`, { redirect: "follow", signal: AbortSignal.timeout(6000) });
+      if (!r.ok || !/text\/html/.test(r.headers.get("content-type") ?? "") || isPlatformHost(new URL(r.url).hostname)) return false;
+      return !looksParked((await r.text()).slice(0, 200_000));
+    } catch {
+      return false;
+    }
+  },
+  redirects: async (from, to) => {
+    try {
+      const r = await fetch(`https://${from}/`, { redirect: "follow", signal: AbortSignal.timeout(8000) });
+      return new URL(r.url).hostname === to;
     } catch {
       return false;
     }
@@ -218,9 +234,14 @@ type Row = {
   workspace_id: string;
   host: string;
   base: string;
-  mode: "www" | "sub";
+  /** www: the page is the domain's site; sub: they named a subdomain; keep: a website lives on the domain, so a subdomain. */
+  mode: "www" | "sub" | "keep";
   provider: string;
   rid: string;
+  /** The bare name, attached too where the provider can point it at us (Cloudflare). */
+  rid2: string;
+  /** www mode without rid2: the bare name forwards to www (checked over https). */
+  bare_ok: number;
   records: string;
   status: "pending" | "live" | "waiting";
   started_at: number;
@@ -234,6 +255,7 @@ const row = (ws: string) => (db().prepare("SELECT * FROM site_domains WHERE work
 
 /** Places on the service for businesses' domains (Railway: 20 a service on Pro, two of them ours). */
 const domainLimit = () => Number(process.env.DOMAIN_LIMIT || 18);
+const placesUsed = () => (db().prepare("SELECT (SELECT COUNT(*) FROM site_domains WHERE rid <> '') + (SELECT COUNT(*) FROM site_domains WHERE rid2 <> '') AS n").get() as { n: number }).n;
 
 export function domainView(ws: string) {
   const r = row(ws);
@@ -247,8 +269,9 @@ export function domainView(ws: string) {
     provider: provider?.name ?? "",
     providerKey: provider?.key ?? "",
     records,
-    /** www.<domain>: the bare name should forward to it at the provider. */
-    forwardBare: r.mode === "www",
+    /** www.<domain>: the bare name should forward to it at the provider (unless we attached it too). */
+    forwardBare: r.mode === "www" && !r.rid2,
+    bareOk: r.mode !== "www" || Boolean(r.rid2) || Boolean(r.bare_ok),
     status: r.status,
     since: r.started_at,
     liveAt: r.live_at || null,
@@ -259,7 +282,7 @@ export function domainView(ws: string) {
 /** The ready message to the provider's support: what to add, exactly. The owner only forwards it. */
 function forwardMessage(ws: string, r: Row, records: DnsRecord[], provider: Provider | null) {
   const lines = records.map((x) => `${x.type}  ${x.name}  →  ${x.value}`).join("\n");
-  return wsText(ws, r.mode === "www" ? "domain.forwardWww" : "domain.forwardSub", {
+  return wsText(ws, r.mode === "www" ? (r.rid2 ? "domain.forwardBoth" : "domain.forwardWww") : "domain.forwardSub", {
     provider: provider && provider.key !== "other" ? provider.name : wsText(ws, "domain.yourProvider"),
     domain: r.base,
     host: r.host,
@@ -289,7 +312,7 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
     if (hasSite) {
       const label = getBookingSettings(ws).settings.enabled ? "book" : "page";
       host = `${label}.${base}`;
-      mode = "sub";
+      mode = "keep";
     } else {
       host = `www.${base}`;
       mode = "www";
@@ -303,7 +326,7 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
   let records: DnsRecord[];
   let status: Row["status"] = "pending";
   let error = "";
-  const used = (db().prepare("SELECT COUNT(*) AS n FROM site_domains WHERE rid <> ''").get() as { n: number }).n;
+  const used = placesUsed();
   let attached: RailwayDomain | null = null;
   if (railwayReady() && used < domainLimit()) {
     try {
@@ -313,9 +336,20 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
       console.error("domains: attach", host, (e as Error).message);
     }
   }
+  let rid2 = "";
   if (attached) {
     rid = attached.id;
     records = recordsFrom(host, attached.status);
+    // Cloudflare points a bare name at another name (CNAME flattening): attach it too, no forwarding needed.
+    if (mode === "www" && provider?.key === "cloudflare" && used + 1 < domainLimit()) {
+      try {
+        const bare = await attachDomain(base);
+        rid2 = bare.id;
+        records = [...records, ...recordsFrom(base, bare.status)];
+      } catch (e) {
+        console.error("domains: attach", base, (e as Error).message);
+      }
+    }
   } else {
     if (railwayReady() && used >= domainLimit()) {
       // Every place is taken: the admin asks Railway for more (or moves to Cloudflare for SaaS).
@@ -332,16 +366,16 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
   }
   db()
     .prepare(
-      `INSERT INTO site_domains (workspace_id, host, base, mode, provider, rid, records, status, started_at, checked_at, reminded, live_at, error) VALUES (?,?,?,?,?,?,?,?,?,?,0,0,?)
-       ON CONFLICT(workspace_id) DO UPDATE SET host=excluded.host, base=excluded.base, mode=excluded.mode, provider=excluded.provider, rid=excluded.rid, records=excluded.records, status=excluded.status, started_at=excluded.started_at, checked_at=excluded.checked_at, reminded=0, live_at=0, error=excluded.error`
+      `INSERT INTO site_domains (workspace_id, host, base, mode, provider, rid, rid2, bare_ok, records, status, started_at, checked_at, reminded, live_at, error) VALUES (?,?,?,?,?,?,?,0,?,?,?,?,0,0,?)
+       ON CONFLICT(workspace_id) DO UPDATE SET host=excluded.host, base=excluded.base, mode=excluded.mode, provider=excluded.provider, rid=excluded.rid, rid2=excluded.rid2, bare_ok=0, records=excluded.records, status=excluded.status, started_at=excluded.started_at, checked_at=excluded.checked_at, reminded=0, live_at=0, error=excluded.error`
     )
-    .run(ws, host, base, mode, JSON.stringify(provider), rid, JSON.stringify(records), status, now(), now(), error);
+    .run(ws, host, base, mode, JSON.stringify(provider), rid, rid2, JSON.stringify(records), status, now(), now(), error);
   // The page answers on that host (and on the bare name when it is www).
   try {
     db().prepare("UPDATE workspaces SET custom_domain = ?, site_enabled = 1 WHERE id = ?").run(host.replace(/^www\./, ""), ws);
   } catch {
     db().prepare("DELETE FROM site_domains WHERE workspace_id = ?").run(ws);
-    if (rid) await detachDomain(rid).catch(() => {});
+    for (const id of [rid, rid2]) if (id) await detachDomain(id).catch(() => {});
     throw new UserError("err.siteTaken", undefined, 409);
   }
   logActivity(ws, "site", wsText(ws, "domain.activity", { host }), {});
@@ -351,11 +385,12 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
 /** Disconnects: off Railway, and (unless replaced right away) off the page settings. */
 export async function removeDomain(ws: string, opts: { keepSetting?: boolean } = {}) {
   const r = row(ws);
-  if (r?.rid && railwayReady()) {
+  for (const id of [r?.rid, r?.rid2]) {
+    if (!id || !railwayReady()) continue;
     try {
-      await detachDomain(r.rid);
+      await detachDomain(id);
     } catch (e) {
-      console.error("domains: detach", r.host, (e as Error).message);
+      console.error("domains: detach", r!.host, (e as Error).message);
     }
   }
   db().prepare("DELETE FROM site_domains WHERE workspace_id = ?").run(ws);
@@ -365,18 +400,30 @@ export async function removeDomain(ws: string, opts: { keepSetting?: boolean } =
 /** Looks again (Railway's view of the records and the certificate, or DNS itself without Railway). */
 export async function checkDomain(ws: string) {
   const r = row(ws);
-  if (!r || r.status === "live") return domainView(ws);
+  if (!r) return null;
+  if (r.status === "live") {
+    // Live on www: is the bare name forwarding yet (over https)?
+    if (r.mode === "www" && !r.rid2 && !r.bare_ok && (await lookups.redirects(r.base, r.host))) {
+      db().prepare("UPDATE site_domains SET bare_ok = 1 WHERE workspace_id = ?").run(ws);
+    }
+    db().prepare("UPDATE site_domains SET checked_at = ? WHERE workspace_id = ?").run(now(), ws);
+    return domainView(ws);
+  }
   let live = false;
   let records = JSON.parse(r.records) as DnsRecord[];
   if (r.rid && railwayReady()) {
-    const d = await railwayStatus(r.rid);
-    records = recordsFrom(r.host, d.status);
-    const cert = d.status.certificateStatus ?? "";
-    live = records.every((x) => x.ok) && (d.status.verified ?? true) && (!cert || /VALID|ISSUED/.test(cert));
+    const ready = (d: RailwayDomain, host: string) => {
+      const recs = recordsFrom(host, d.status);
+      const cert = d.status.certificateStatus ?? "";
+      return { recs, ok: recs.every((x) => x.ok) && (d.status.verified ?? true) && (!cert || /VALID|ISSUED/.test(cert)) };
+    };
+    const main = ready(await railwayStatus(r.rid), r.host);
+    const bare = r.rid2 ? ready(await railwayStatus(r.rid2), r.base) : null;
+    records = [...main.recs, ...(bare?.recs ?? [])];
+    live = main.ok && (!bare || bare.ok);
   } else if (r.status === "waiting" && railwayReady()) {
     // A place may have opened.
-    const used = (db().prepare("SELECT COUNT(*) AS n FROM site_domains WHERE rid <> ''").get() as { n: number }).n;
-    if (used < domainLimit()) {
+    if (placesUsed() < domainLimit()) {
       const d = await attachDomain(r.host);
       records = recordsFrom(r.host, d.status);
       db().prepare("UPDATE site_domains SET rid = ?, status = 'pending', error = '' WHERE workspace_id = ?").run(d.id, ws);
@@ -389,7 +436,8 @@ export async function checkDomain(ws: string) {
   }
   db().prepare("UPDATE site_domains SET records = ?, checked_at = ? WHERE workspace_id = ?").run(JSON.stringify(records), now(), ws);
   if (live) {
-    db().prepare("UPDATE site_domains SET status = 'live', live_at = ? WHERE workspace_id = ?").run(now(), ws);
+    const bareOk = r.mode === "www" && !r.rid2 ? await lookups.redirects(r.base, r.host) : true;
+    db().prepare("UPDATE site_domains SET status = 'live', live_at = ?, bare_ok = ? WHERE workspace_id = ?").run(now(), bareOk ? 1 : 0, ws);
     logActivity(ws, "site", wsText(ws, "domain.liveActivity", { host: r.host }), {});
     await notifyOwner(ws, wsText(ws, r.mode === "www" ? "domain.liveWww" : "domain.liveSub", { host: r.host, domain: r.base }));
   }
@@ -402,8 +450,22 @@ const DAY = 24 * HOUR;
 
 /** The scheduler: look often at first, then less; remind the owner once after a day, once more after three. */
 export async function dueDomains() {
-  const rows = db().prepare("SELECT * FROM site_domains WHERE status <> 'live'").all() as Row[];
+  const rows = db().prepare("SELECT * FROM site_domains WHERE status <> 'live' OR (mode = 'www' AND rid2 = '' AND bare_ok = 0)").all() as Row[];
   for (const r of rows) {
+    if (r.status === "live") {
+      // The page works on www; the bare name does not forward yet. Look every six hours for two weeks, and ask once.
+      if (now() - r.live_at > 14 * DAY || now() - r.checked_at < 6 * HOUR) continue;
+      try {
+        const v = await checkDomain(r.workspace_id);
+        if (!v?.bareOk && r.reminded < 9 && now() - r.live_at > DAY) {
+          db().prepare("UPDATE site_domains SET reminded = 9 WHERE workspace_id = ?").run(r.workspace_id);
+          await notifyOwner(r.workspace_id, wsText(r.workspace_id, "domain.bareMissing", { host: r.host, domain: r.base }));
+        }
+      } catch (e) {
+        console.error("domains:", r.base, (e as Error).message);
+      }
+      continue;
+    }
     const age = now() - r.started_at;
     const every = age < 2 * HOUR ? 5 * MIN : age < 3 * DAY ? 30 * MIN : 6 * HOUR;
     if (age > 30 * DAY || now() - r.checked_at < every) continue;
@@ -420,6 +482,12 @@ export async function dueDomains() {
   }
 }
 
+/** Where we send a business to buy a domain (DOMAIN_BUY_URL_HE / _IT): the registrar we chose, so everything after works. */
+export function domainBuyLink(ws: string) {
+  const it = db().prepare("SELECT locale FROM workspaces WHERE id = ?").get(ws) as { locale: string } | undefined;
+  return (it?.locale === "it" ? process.env.DOMAIN_BUY_URL_IT : process.env.DOMAIN_BUY_URL_HE) || "";
+}
+
 // ---- The team's tools ---------------------------------------------------------------------------
 
 export function domainTools(ws: string) {
@@ -428,13 +496,13 @@ export function domainTools(ws: string) {
       name: "connect_domain",
       description:
         "Connect the business's own domain (one they already bought) to its page. We decide the address (www.<domain>, or book.<domain> when a website already lives on the domain), attach it, and get the exact records plus a ready message the owner forwards to their domain provider's support. " +
-        "Never explain DNS to the owner: send them the ready message to forward (or offer that their assistant calls the provider). If they have no domain yet, tell them to buy one at any registrar and send you its name.",
+        "Never explain DNS to the owner: send them the ready message to forward, from the e-mail address registered with their provider (so the provider can verify it is them). Their assistant can call the provider to find out exactly what is needed, but cannot promise to get it done on the call. If they have no domain yet, give them the link to buy one (domain_buy_link) and ask for its name.",
       schema: z.object({ domain: z.string().min(4).max(253), keep_existing_site: z.boolean().optional() }),
       inputSchema: {
         type: "object",
         properties: {
           domain: { type: "string", description: "The domain as the owner wrote it" },
-          keep_existing_site: { type: "boolean", description: "true to keep a website already on the domain (page on a subdomain), false only when the owner says the page should replace it; leave out to decide by looking" },
+          keep_existing_site: { type: "boolean", description: "true to keep a website already on the domain (page on a subdomain), false when the owner says the page should replace the old site; leave out to decide by looking (a registrar's parking page is not a website)" },
         },
         required: ["domain"],
       },
@@ -442,7 +510,13 @@ export function domainTools(ws: string) {
         const v = await connectDomain(ws, domain, { keepSite: keep_existing_site });
         return JSON.stringify({
           address: `https://${v.host}`,
-          why: v.mode === "sub" ? "A website already lives on the domain, so the page gets its own address there and nothing breaks." : "The page will be the domain's website.",
+          why:
+            v.mode === "keep"
+              ? "A website already lives on the domain, so the page gets its own address there and nothing breaks. If the owner wants the page to replace the old site, call again with keep_existing_site false."
+              : v.mode === "sub"
+                ? "The address the owner asked for."
+                : "The page will be the domain's website.",
+          domain_buy_link: domainBuyLink(ws) || undefined,
           provider: v.provider || "unknown",
           status: v.status,
           message_to_forward: v.message,

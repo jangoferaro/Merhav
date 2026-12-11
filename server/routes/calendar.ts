@@ -145,7 +145,14 @@ calendar.put(
   })
 );
 // The business's own domain (modules/domains.ts): connect, look again, disconnect. Owner only.
-calendar.get("/site/domain", requireAuth, h(async (req, res) => res.json({ domain: (await import("../modules/domains")).domainView(ws(req)) })));
+calendar.get(
+  "/site/domain",
+  requireAuth,
+  h(async (req, res) => {
+    const d = await import("../modules/domains");
+    res.json({ domain: d.domainView(ws(req)), buy: d.domainBuyLink(ws(req)) });
+  })
+);
 calendar.post(
   "/site/domain",
   requireAuth,
