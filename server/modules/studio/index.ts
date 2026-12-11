@@ -73,9 +73,12 @@ export function listMedia(workspaceId: string, kind?: MediaRow["kind"]) {
   return (rows as MediaRow[]).map(({ file: _f, workspace_id: _w, ...m }) => ({ ...m, meta: JSON.parse(m.meta) }));
 }
 
-export function deleteMedia(workspaceId: string, id: string) {
+export function deleteMedia(workspaceId: string, id: string, opts: { replaced?: boolean } = {}) {
   const m = getMedia(workspaceId, id);
   if (!m) return;
+  // What was made this month still counts after it is deleted (a version replaced by a new one doesn't
+  // count twice): deleting can't buy more of the month's allowance.
+  if (!opts.replaced) db().prepare("INSERT INTO media_deleted (workspace_id, counted, created_at) SELECT workspace_id, 1, created_at FROM media WHERE id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1)").run(id);
   fs.rmSync(mediaPath(m), { force: true });
   db().prepare("DELETE FROM media WHERE id = ?").run(id);
 }
@@ -240,7 +243,7 @@ export async function changeMusic(ws: string, mediaId: string, opts: { brief?: s
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
     .run(id, ws, "video", file, "video/mp4", size, m.title, m.caption, JSON.stringify({ ...rest, ...(music ? { music, musicBrief: (opts.brief?.trim() || meta.musicBrief || "").slice(0, 400) } : {}) }), m.created_at);
-  deleteMedia(ws, m.id);
+  deleteMedia(ws, m.id, { replaced: true });
   return getMedia(ws, id)!;
 }
 

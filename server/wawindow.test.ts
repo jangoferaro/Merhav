@@ -5,6 +5,8 @@ import { deliverPending, noteInbound, sendOutboxItem, sendWhatsApp, setFetch, wi
 
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו רון','he','pro',0)").run();
+// A customer who wrote to the business (WhatsApp goes only to the business's own contacts).
+db().prepare("INSERT INTO conversations (id, workspace_id, channel, external_id, created_at, updated_at) VALUES ('c-known','w','whatsapp','whatsapp:+972501234567',0,0)").run();
 
 describe("WhatsApp 24-hour window", () => {
   it("outside the window, the approved template carries the business's own message, so the customer reads it at once", async () => {

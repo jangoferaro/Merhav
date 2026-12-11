@@ -111,6 +111,16 @@ type OutboxRow = { id: number; workspace_id: string; channel: string; recipient:
  * Sends one outbox message the owner approved. On success it is marked sent with the provider id;
  * on failure it is marked failed with the reason, so the owner can fix the text or number and retry.
  */
+/** Has this number been in touch with the business: a conversation, a booking, or a record with it? */
+export function knownContact(workspaceId: string, phone: string) {
+  const d = db();
+  return Boolean(
+    d.prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND external_id IN (?, ?) LIMIT 1").get(workspaceId, `whatsapp:${phone}`, phone) ||
+      d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, phone) ||
+      d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND instr(data, ?) > 0 LIMIT 1").get(workspaceId, `"${phone}"`)
+  );
+}
+
 export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
   const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
   if (!item) throw new UserError("err.notFound", undefined, 404);
@@ -120,11 +130,17 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
 
   try {
     let providerId = "";
+    // A day's sends per business are bounded (a resent message counts again).
+    const sentToday = (db().prepare("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND channel = ? AND status = 'sent' AND sent_at > ?").get(workspaceId, item.channel, now() - 864e5) as { n: number }).n;
+    if (sentToday >= (item.channel === "whatsapp" ? Number(process.env.OUTBOX_WHATSAPP_PER_DAY) || 200 : Number(process.env.OUTBOX_EMAIL_PER_DAY) || 300)) throw new UserError("err.sendDailyLimit", undefined, 429);
     if (item.channel === "whatsapp") {
       assertFeature(workspaceId, "whatsapp");
       if (!whatsappConfigured()) throw new UserError("err.whatsappNotConfigured");
       const to = normalizePhone(item.recipient.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId));
       if (!to.startsWith("+")) throw new UserError("err.phoneNotInternational", { phone: item.recipient });
+      // Our shared WhatsApp line writes only to people who are the business's own contacts (wrote to it,
+      // booked, or are in its records): never a cold list, which would get the line blocked for everyone.
+      if (!knownContact(workspaceId, to)) throw new UserError("err.unknownContact", { phone: to });
       const biz = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
       providerId = await sendWhatsApp(to, body, whatsappSender(workspaceId), undefined, biz);
     } else {

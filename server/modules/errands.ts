@@ -245,9 +245,13 @@ export function errandTools(ws: string): ToolImpl[] {
 export async function requestErrand(ws: string, input: { toName: string; toPhone: string; goal: string; limits?: string; share?: string[] }, at = now()) {
   if (!hasAddon(ws, "assistantCalls")) throw new UserError("errand.err.addon", undefined, 402);
   if (!errandReady(ws)) throw new UserError("errand.err.off", undefined, 503);
-  if (errandsThisMonth(ws, at) >= workspacePlan(ws).addons.assistantCalls.quota) throw new UserError("errand.err.quota", undefined, 402);
+  // Calls still waiting count too, so a queue can't run past the month's allowance.
+  const waiting = (db().prepare("SELECT count(*) AS n FROM errands WHERE workspace_id = ? AND status IN ('queued','calling')").get(ws) as { n: number }).n;
+  if (errandsThisMonth(ws, at) + waiting >= workspacePlan(ws).addons.assistantCalls.quota) throw new UserError("errand.err.quota", undefined, 402);
   const phone = normalizePhone(input.toPhone, workspaceLocale(ws));
-  if (!/^\+\d{8,15}$/.test(phone)) throw new UserError("errand.err.phone");
+  // Numbers in the business's own country only (no premium international lines on our account).
+  const country = workspaceLocale(ws) === "it" ? /^\+39\d{8,11}$/ : /^\+972\d{8,9}$/;
+  if (!country.test(phone)) throw new UserError("errand.err.phone");
   if (ownerPhones(ws).includes(phone)) throw new UserError("errand.err.phone");
   // One live call at a time per business, and never the same number twice within an hour.
   const busy = db().prepare("SELECT 1 FROM errands WHERE workspace_id = ? AND (status = 'calling' OR (to_phone = ? AND status = 'queued') OR (to_phone = ? AND created_at > ?))").get(ws, phone, phone, at - 3600e3);
@@ -282,6 +286,11 @@ export async function dueErrands(at = now()) {
     for (const e of rows) {
       const ws = e.workspace_id;
       if (!errandReady(ws)) {
+        db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
+        continue;
+      }
+      // The allowance again just before dialing (it may have run out while this one waited).
+      if (errandsThisMonth(ws, at) >= workspacePlan(ws).addons.assistantCalls.quota) {
         db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
         continue;
       }

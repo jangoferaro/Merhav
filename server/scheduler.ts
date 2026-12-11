@@ -57,6 +57,7 @@ export function startScheduler() {
       await step("errand-line", async () => (await import("./modules/errands")).ensurePlatformLine());
       await step("errands", async () => (await import("./modules/errands")).dueErrands());
       await step("domains", async () => (await import("./modules/domains")).dueDomains());
+      await step("entitlements", async () => (await import("./modules/entitlements")).dueEntitlements());
       await step("broadcasts", async () => (await import("./modules/broadcast")).dueBroadcasts());
       await step("twin", async () => (await import("./modules/twin")).dueTwin());
       await step("meter-alerts", async () => (await import("./modules/meters")).dueMeterAlerts());

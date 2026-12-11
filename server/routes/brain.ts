@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { db } from "../db";
-import { requireAuth } from "../auth";
+import { rateLimit, requireAuth } from "../auth";
 import { addDocument, deleteDocument, listDocuments } from "../modules/brain";
 import { appendMessages, findOrCreateConversation, loadHistory, toChatView } from "../modules/agents";
 import { buildTools } from "../modules/tools";
@@ -42,7 +42,14 @@ brain.post(
     const { filename, base64 } = z.object({ filename: z.string().min(1), base64: z.string().min(1) }).parse(req.body);
     const ext = filename.toLowerCase().split(".").pop() ?? "";
     let content: string;
-    if (ext === "pdf") content = await pdfToText(ws(req), base64);
+    // Reading a PDF is an AI call: within the plan, room for one more document first, and a few an hour.
+    assertRoom(ws(req), "docs");
+    if (ext === "pdf") {
+      assertAi(ws(req));
+      if (!rateLimit(`pdf:${ws(req)}`, 20, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+      content = await pdfToText(ws(req), base64);
+      countAiReply(ws(req), "pdf");
+    }
     else if (["txt", "md", "csv", "json", "tsv", "html", "htm", "xml"].includes(ext)) {
       content = Buffer.from(base64, "base64").toString("utf8");
       if (ext === "html" || ext === "htm") content = content.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ");

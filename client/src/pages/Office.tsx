@@ -30,7 +30,7 @@ export default function Office() {
   const audio = useRef<HTMLAudioElement | null>(null);
   const say = async (text: string) => {
     if (!text.trim()) return;
-    const res = await fetch("/api/tts", { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+    const res = await fetch("/api/tts", { method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 2500) }) });
     if (!res.ok) return;
     audio.current?.pause();
     audio.current = new Audio(URL.createObjectURL(await res.blob()));

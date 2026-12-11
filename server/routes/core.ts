@@ -372,6 +372,10 @@ core.post(
   requireAuth,
   h(async (req, res) => {
     const { base64, mime } = z.object({ base64: z.string().min(1), mime: z.string().max(100) }).parse(req.body);
+    // Paid per minute: within the team's allowance and a fair number a day.
+    const { canUseTeam } = await import("../plans");
+    if (!canUseTeam(ws(req))) return res.status(402).json({ error: tr(req, "err.planTeamLimit") });
+    if (!rateLimit(`stt:${ws(req)}`, 60, 3600e3) || !rateLimit(`stt-day:${ws(req)}`, 300, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { transcribe } = await import("../modules/transcribe");
     res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req))) });
   })
@@ -395,7 +399,12 @@ core.post(
         tag: z.string().max(60).optional(),
       })
       .parse(req.body);
-    if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });
+    // Paid per character: within the team's allowance, a fair amount an hour and a day, and answers
+    // read aloud are short (the voice lab may test longer texts).
+    const { canUseTeam } = await import("../plans");
+    if (!canUseTeam(ws(req))) return res.status(402).json({ error: tr(req, "err.planTeamLimit") });
+    if (!req.auth!.user?.isAdmin && text.length > 2500) return res.status(400).json({ error: tr(req, "err.invalidInput") });
+    if (!rateLimit(`tts:${ws(req)}`, 120, 3600e3) || !rateLimit(`tts-day:${ws(req)}`, 400, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { speak } = await import("../modules/tts");
     // The voice account is shared by every business: choosing engine, voice or model is for the
     // platform's own voice lab (admins); everyone else hears the default voice.

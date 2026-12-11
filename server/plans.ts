@@ -104,7 +104,10 @@ const COUNTS = {
 } as const;
 
 export function mediaThisMonth(workspaceId: string) {
-  return (db().prepare("SELECT count(*) AS n FROM media WHERE workspace_id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1) AND created_at >= ?").get(workspaceId, monthStart(workspaceId)) as { n: number }).n;
+  const since = monthStart(workspaceId);
+  const live = (db().prepare("SELECT count(*) AS n FROM media WHERE workspace_id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1) AND created_at >= ?").get(workspaceId, since) as { n: number }).n;
+  const gone = (db().prepare("SELECT count(*) AS n FROM media_deleted WHERE workspace_id = ? AND created_at >= ?").get(workspaceId, since) as { n: number }).n;
+  return live + gone;
 }
 
 export function assertMedia(workspaceId: string) {
