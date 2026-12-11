@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Globe } from "lucide-react";
+import { Check, Copy, Globe, Mail, MessageCircle, RefreshCw } from "lucide-react";
+import { confirmDialog } from "../lib/dialogs";
 import { api } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -19,12 +20,11 @@ export function SiteCard() {
   }, []);
   if (!s) return null;
   const base = publicBase(me);
-  const host = base.replace(/^https?:\/\//, "");
   const save = async (next: Site) => {
     setS(next); // show the change right away; the server's answer replaces it
     setError(null);
     try {
-      setS(await api<Site>("/api/site", { method: "PUT", body: next }));
+      setS(await api<Site>("/api/site", { method: "PUT", body: { enabled: next.enabled, slug: next.slug } }));
       setMsg(t("calendar.saved"));
     } catch (e) {
       setError((e as Error).message);
@@ -48,18 +48,140 @@ export function SiteCard() {
         </div>
         {s.enabled && <a href={`/p/${s.slug}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-brand-600 underline">{t("site.open")}</a>}
       </div>
-      <div>
-        <Label hint={t("site.domainHint")}>{t("site.domain")}</Label>
-        <div className="flex gap-2">
-          <Input dir="ltr" placeholder="studio-gal.co.il" value={s.customDomain} onChange={(e) => setS({ ...s, customDomain: e.target.value })} />
-          <Button variant="secondary" onClick={() => save(s)}>{t("common.save")}</Button>
-        </div>
-        {s.customDomain && <p className="mt-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{t("site.dnsSteps", { domain: s.customDomain, target: host })}</p>}
-      </div>
+      <DomainSection />
       <SiteLanguages />
       <ErrorText error={error} />
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
     </Card>
+  );
+}
+
+type DomainRecord = { type: string; name: string; value: string; ok: boolean };
+type Domain = {
+  host: string;
+  base: string;
+  mode: "www" | "sub";
+  provider: string;
+  providerKey: string;
+  records: DomainRecord[];
+  forwardBare: boolean;
+  status: "pending" | "live" | "waiting";
+  message: string;
+};
+
+/**
+ * The business's own domain: they type its name, we connect it. What is left for them is one
+ * ready message to forward to whoever sold them the domain; we watch and tell them when it works.
+ */
+function DomainSection() {
+  const { t } = useI18n();
+  const [d, setD] = useState<Domain | null | undefined>(undefined);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState<"" | "connect" | "check">("");
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ domain: Domain | null }>("/api/site/domain").then((r) => setD(r.domain));
+  }, []);
+  // While connecting, look again every half minute.
+  useEffect(() => {
+    if (d?.status !== "pending") return;
+    const id = setInterval(() => api<{ domain: Domain | null }>("/api/site/domain/check", { method: "POST" }).then((r) => setD(r.domain)).catch(() => {}), 30_000);
+    return () => clearInterval(id);
+  }, [d?.status]);
+  if (d === undefined) return null;
+  const act = async (what: "connect" | "check", fn: () => Promise<{ domain: Domain | null }>) => {
+    setBusy(what);
+    setError(null);
+    try {
+      setD((await fn()).domain);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy("");
+    }
+  };
+  const connect = () => act("connect", () => api("/api/site/domain", { method: "POST", body: { domain: name } }));
+  const check = () => act("check", () => api("/api/site/domain/check", { method: "POST" }));
+  const remove = async () => {
+    if (!(await confirmDialog(t("domain.removeConfirm"), { danger: true }))) return;
+    await api("/api/site/domain", { method: "DELETE" });
+    setD(null);
+  };
+  const copy = () => {
+    navigator.clipboard.writeText(d?.message ?? "");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  if (!d)
+    return (
+      <div>
+        <Label hint={t("domain.hint")}>{t("domain.title")}</Label>
+        <div className="flex gap-2">
+          <Input dir="ltr" placeholder="studio-gal.co.il" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && connect()} />
+          <Button onClick={connect} loading={busy === "connect"} disabled={!name.trim() || !!busy}>{t("domain.connect")}</Button>
+        </div>
+        <p className="mt-1 text-xs text-slate-500">{t("domain.noDomain")}</p>
+        <ErrorText error={error} />
+      </div>
+    );
+
+  const pill = d.status === "live" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700";
+  return (
+    <div className="space-y-3 rounded-lg border border-slate-100 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs text-slate-500">{t("domain.address")}</p>
+          <a href={`https://${d.host}`} target="_blank" rel="noreferrer" dir="ltr" className="font-medium text-brand-700 underline">{d.host}</a>
+        </div>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${pill}`}>{t(`domain.status.${d.status}`)}</span>
+      </div>
+      {d.status === "live" ? (
+        <p className="flex items-center gap-1.5 text-sm text-emerald-700"><Check className="size-4" aria-hidden /> {t("domain.liveNote", { host: d.host })}</p>
+      ) : (
+        <>
+          <p className="text-sm text-slate-600">{t(d.mode === "sub" ? "domain.whySub" : "domain.whyWww")}</p>
+          <p className="text-sm font-medium">{t("domain.oneStep", { provider: d.provider ? ` (${d.provider})` : "" })}</p>
+          <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{d.message}</pre>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={copy}>
+              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? t("common.copied") : t("domain.copyMessage")}
+            </Button>
+            <a className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50" href={`https://wa.me/?text=${encodeURIComponent(d.message)}`} target="_blank" rel="noreferrer">
+              <MessageCircle className="size-3.5" /> {t("domain.sendWhatsapp")}
+            </a>
+            <a className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50" href={`mailto:?subject=${encodeURIComponent(t("domain.emailSubject", { domain: d.base }))}&body=${encodeURIComponent(d.message)}`}>
+              <Mail className="size-3.5" /> {t("domain.sendEmail")}
+            </a>
+          </div>
+          <details className="text-xs text-slate-600">
+            <summary className="cursor-pointer">{t("domain.selfSteps")}</summary>
+            <table className="mt-2 w-full text-start" dir="ltr">
+              <tbody>
+                {d.records.map((r, i) => (
+                  <tr key={i} className="border-t border-slate-100">
+                    <td className="py-1 pe-2 font-mono">{r.type}</td>
+                    <td className="py-1 pe-2 font-mono">{r.name}</td>
+                    <td className="break-all py-1 pe-2 font-mono">{r.value}</td>
+                    <td className={r.ok ? "py-1 text-emerald-700" : "py-1 text-amber-700"}>{r.ok ? t("domain.recordOk") : t("domain.recordMissing")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </>
+      )}
+      <div className="flex gap-2">
+        {d.status !== "live" && (
+          <Button variant="ghost" className="px-2 py-1 text-xs" onClick={check} loading={busy === "check"} disabled={!!busy}>
+            <RefreshCw className="size-3.5" /> {t("domain.check")}
+          </Button>
+        )}
+        <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={remove}>{t("domain.remove")}</Button>
+      </div>
+      <ErrorText error={error} />
+    </div>
   );
 }
 

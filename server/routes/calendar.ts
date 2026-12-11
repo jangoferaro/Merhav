@@ -144,6 +144,27 @@ calendar.put(
     res.json(saveSiteSettings(ws(req), input));
   })
 );
+// The business's own domain (modules/domains.ts): connect, look again, disconnect. Owner only.
+calendar.get("/site/domain", requireAuth, h(async (req, res) => res.json({ domain: (await import("../modules/domains")).domainView(ws(req)) })));
+calendar.post(
+  "/site/domain",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const body = z.object({ domain: z.string().min(4).max(253), keepSite: z.boolean().optional() }).parse(req.body);
+    res.json({ domain: await (await import("../modules/domains")).connectDomain(ws(req), body.domain, { keepSite: body.keepSite }) });
+  })
+);
+calendar.post("/site/domain/check", requireAuth, h(async (req, res) => res.json({ domain: await (await import("../modules/domains")).checkDomain(ws(req)) })));
+calendar.delete(
+  "/site/domain",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    await (await import("../modules/domains")).removeDomain(ws(req));
+    res.json({ domain: null });
+  })
+);
 calendar.get(
   "/site/languages",
   requireAuth,

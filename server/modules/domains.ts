@@ -1,0 +1,465 @@
+import dns from "node:dns/promises";
+import { z } from "zod";
+import { db, now, logActivity } from "../db";
+import { ENV } from "../env";
+import { UserError } from "../errors";
+import { assertFeature } from "../plans";
+import { wsText } from "../locale";
+import { isPlatformHost } from "./site";
+import { notifyOwner } from "./ownerline";
+import { getBookingSettings } from "./booking";
+
+/**
+ * The business's own domain, connected for them. The owner bought it (or has had it for years) and
+ * only gives us its name. We do the rest:
+ *  - decide the address: www.<domain>, or, when a website already lives on it, a subdomain
+ *    (book.<domain>) so nothing they have breaks;
+ *  - attach it to our service on Railway (public API), which issues the certificate;
+ *  - find who runs the domain's DNS (from its name servers) and write the exact records, as steps
+ *    for that provider and as a ready message the owner forwards to the provider's support (or that
+ *    Nirit reads to them on the phone);
+ *  - watch until it works, tell the owner when it is live, and remind them once if it stalls.
+ * Without a Railway token the records point at DOMAIN_CNAME_TARGET and the platform admin attaches
+ * the domain by hand (logged).
+ */
+
+// ---- Names ------------------------------------------------------------------------------------
+
+const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
+// Second-level suffixes under which a registrable name has three labels (studio.co.il).
+const TWO_LEVEL = new Set(["co.il", "org.il", "net.il", "ac.il", "gov.il", "muni.il", "k12.il", "idf.il", "co.uk", "org.uk", "me.uk", "com.au", "net.au", "org.au", "co.nz", "com.br", "co.za"]);
+
+export function cleanDomain(input: string) {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/^[a-z]+:\/\//, "")
+    .replace(/[/?#].*$/, "")
+    .replace(/:\d+$/, "")
+    .replace(/\.$/, "");
+}
+
+/** The registrable name of a host: studio.co.il for www.studio.co.il, studio.it for book.studio.it. */
+export function baseDomain(host: string) {
+  const parts = host.split(".");
+  const n = TWO_LEVEL.has(parts.slice(-2).join(".")) ? 3 : 2;
+  return parts.slice(-n).join(".");
+}
+
+// ---- Who runs the DNS -------------------------------------------------------------------------
+
+type Provider = { key: string; name: string };
+const PROVIDERS: [RegExp, Provider][] = [
+  [/cloudflare\.com$/, { key: "cloudflare", name: "Cloudflare" }],
+  [/domaincontrol\.com$/, { key: "godaddy", name: "GoDaddy" }],
+  [/wixdns\.net$/, { key: "wix", name: "Wix" }],
+  [/registrar-servers\.com$/, { key: "namecheap", name: "Namecheap" }],
+  [/googledomains\.com$|squarespacedns\.com$/, { key: "squarespace", name: "Squarespace (Google Domains)" }],
+  [/awsdns/, { key: "aws", name: "Amazon Route 53" }],
+  [/ui-dns\.|ionos/, { key: "ionos", name: "IONOS" }],
+  [/hostinger|dns-parking\.com$/, { key: "hostinger", name: "Hostinger" }],
+  [/livedns\.co\.il$/, { key: "livedns", name: "LiveDNS" }],
+  [/domainthenet|dtnt\./, { key: "domainthenet", name: "Domain The Net" }],
+  [/upress/, { key: "upress", name: "uPress" }],
+  [/technorail\.com$|aruba\.it$/, { key: "aruba", name: "Aruba" }],
+  [/register\.it$/, { key: "registerit", name: "Register.it" }],
+  [/siteground/, { key: "siteground", name: "SiteGround" }],
+  [/shopify/, { key: "shopify", name: "Shopify" }],
+  [/wordpress\.com$/, { key: "wordpress", name: "WordPress.com" }],
+];
+
+type Lookups = {
+  ns: (name: string) => Promise<string[]>;
+  cname: (name: string) => Promise<string[]>;
+  a: (name: string) => Promise<string[]>;
+  /** Whether a web page answers on this host (an existing website). */
+  site: (host: string) => Promise<boolean>;
+};
+const realLookups: Lookups = {
+  ns: (n) => dns.resolveNs(n).catch(() => []),
+  cname: (n) => dns.resolveCname(n).catch(() => []),
+  a: (n) => dns.resolve4(n).catch(() => []),
+  site: async (host) => {
+    try {
+      const r = await fetch(`https://${host}/`, { redirect: "follow", signal: AbortSignal.timeout(6000) });
+      return r.ok && /text\/html/.test(r.headers.get("content-type") ?? "") && !isPlatformHost(new URL(r.url).hostname);
+    } catch {
+      return false;
+    }
+  },
+};
+let lookups = realLookups;
+/** Tests replace DNS and the web. */
+export function setDomainLookups(l: Partial<Lookups> | null) {
+  lookups = l ? { ...realLookups, ...l } : realLookups;
+}
+
+export async function dnsProvider(base: string): Promise<Provider | null> {
+  const ns = (await lookups.ns(base)).map((x) => x.toLowerCase().replace(/\.$/, ""));
+  for (const n of ns) for (const [re, p] of PROVIDERS) if (re.test(n)) return p;
+  if (ns.length) return { key: "other", name: baseDomain(ns[0]) };
+  return null;
+}
+
+// ---- Railway (public API) ---------------------------------------------------------------------
+
+const RAILWAY_API = "https://backboard.railway.com/graphql/v2";
+type Fetch = typeof fetch;
+let railwayFetch: Fetch | null = null;
+/** Tests replace the Railway API. */
+export function setRailwayFetch(f: Fetch | null) {
+  railwayFetch = f;
+  fieldCache = null;
+}
+
+/** A workspace or account token (RAILWAY_API_TOKEN) or a project token (RAILWAY_PROJECT_TOKEN); the ids Railway gives the running service. */
+export const railwayReady = () =>
+  Boolean((process.env.RAILWAY_API_TOKEN || process.env.RAILWAY_PROJECT_TOKEN) && process.env.RAILWAY_PROJECT_ID && process.env.RAILWAY_ENVIRONMENT_ID && process.env.RAILWAY_SERVICE_ID) &&
+  (!process.env.VITEST || railwayFetch !== null);
+
+async function railway<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (process.env.RAILWAY_API_TOKEN) headers.Authorization = `Bearer ${process.env.RAILWAY_API_TOKEN}`;
+  else headers["Project-Access-Token"] = process.env.RAILWAY_PROJECT_TOKEN ?? "";
+  const res = await (railwayFetch ?? fetch)(RAILWAY_API, { method: "POST", headers, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(20_000) });
+  const body = (await res.json().catch(() => ({}))) as { data?: T; errors?: { message: string }[] };
+  if (!res.ok || body.errors?.length || !body.data) throw new Error(`railway: ${body.errors?.map((e) => e.message).join("; ") || res.status}`);
+  return body.data;
+}
+
+// The status fields are read from the schema itself (introspection), so a renamed or new field
+// never breaks the query; the fallback is the set every version has had.
+const WANT_STATUS = ["verified", "certificateStatus", "verificationToken"];
+const WANT_RECORD = ["hostlabel", "fqdn", "zone", "recordType", "purpose", "requiredValue", "currentValue", "status"];
+let fieldCache: string | null = null;
+async function statusSelection() {
+  if (fieldCache) return fieldCache;
+  type F = { name: string; type: { name: string | null; ofType: { name: string | null; ofType: { name: string | null; ofType: { name: string | null } | null } | null } | null } };
+  const typeName = (f: F) => f.type.name ?? f.type.ofType?.name ?? f.type.ofType?.ofType?.name ?? f.type.ofType?.ofType?.ofType?.name ?? "";
+  const fields = async (name: string) =>
+    (await railway<{ __type: { fields: F[] } | null }>(`query($n: String!) { __type(name: $n) { fields { name type { name ofType { name ofType { name ofType { name } } } } } } }`, { n: name })).__type?.fields ?? [];
+  try {
+    const status = await fields("CustomDomainStatus");
+    const rec = status.find((f) => f.name === "dnsRecords");
+    const recFields = rec ? (await fields(typeName(rec))).map((f) => f.name) : [];
+    const have = status.map((f) => f.name);
+    const r = WANT_RECORD.filter((f) => recFields.includes(f));
+    fieldCache = `${WANT_STATUS.filter((f) => have.includes(f)).join(" ")} dnsRecords { ${r.length ? r.join(" ") : "hostlabel recordType requiredValue currentValue status"} }`;
+  } catch {
+    fieldCache = "dnsRecords { hostlabel recordType requiredValue currentValue status }";
+  }
+  return fieldCache;
+}
+
+type RailwayRecord = { hostlabel?: string; fqdn?: string; zone?: string; recordType?: string; purpose?: string; requiredValue?: string; currentValue?: string; status?: string };
+type RailwayStatus = { verified?: boolean; certificateStatus?: string; verificationToken?: string; dnsRecords?: RailwayRecord[] };
+type RailwayDomain = { id: string; domain: string; status: RailwayStatus };
+
+async function attachDomain(host: string): Promise<RailwayDomain> {
+  const sel = await statusSelection();
+  const d = await railway<{ customDomainCreate: RailwayDomain }>(
+    `mutation($input: CustomDomainCreateInput!) { customDomainCreate(input: $input) { id domain status { ${sel} } } }`,
+    { input: { domain: host, projectId: process.env.RAILWAY_PROJECT_ID, environmentId: process.env.RAILWAY_ENVIRONMENT_ID, serviceId: process.env.RAILWAY_SERVICE_ID } }
+  );
+  return d.customDomainCreate;
+}
+
+async function railwayStatus(id: string): Promise<RailwayDomain> {
+  const sel = await statusSelection();
+  const d = await railway<{ customDomain: RailwayDomain }>(`query($id: String!, $p: String!) { customDomain(id: $id, projectId: $p) { id domain status { ${sel} } } }`, {
+    id,
+    p: process.env.RAILWAY_PROJECT_ID,
+  });
+  return d.customDomain;
+}
+
+async function detachDomain(id: string) {
+  await railway(`mutation($id: String!) { customDomainDelete(id: $id) }`, { id });
+}
+
+// ---- The records the owner's provider adds ----------------------------------------------------
+
+export type DnsRecord = { type: string; name: string; value: string; ok: boolean };
+
+/** Railway's records as the provider's form wants them: the name relative to the domain ("www", "@"). */
+export function recordsFrom(host: string, s: RailwayStatus): DnsRecord[] {
+  const base = baseDomain(host);
+  const rel = (fqdn: string) => (fqdn === base ? "@" : fqdn.endsWith(`.${base}`) ? fqdn.slice(0, -base.length - 1) : fqdn);
+  const label = rel(host);
+  const out: DnsRecord[] = (s.dnsRecords ?? []).map((r) => {
+    const fqdn = r.fqdn || (r.hostlabel ? `${r.hostlabel}.${r.zone || base}` : r.zone || host);
+    return {
+      type: (r.recordType ?? "CNAME").replace(/^DNS_RECORD_TYPE_/, ""),
+      name: rel(fqdn.replace(/\.$/, "")),
+      value: (r.requiredValue ?? "").replace(/\.$/, ""),
+      ok: /PROPAGATED/.test(r.status ?? ""),
+    };
+  });
+  // Ownership: a TXT record, when Railway gives the token apart from the routing records.
+  if (s.verificationToken && !out.some((r) => r.type === "TXT")) {
+    const value = s.verificationToken.startsWith("railway-verify=") ? s.verificationToken : `railway-verify=${s.verificationToken}`;
+    out.push({ type: "TXT", name: label === "@" ? "_railway-verify" : `_railway-verify.${label}`, value, ok: Boolean(s.verified) });
+  }
+  return out;
+}
+
+const manualTarget = () => {
+  if (process.env.DOMAIN_CNAME_TARGET) return process.env.DOMAIN_CNAME_TARGET;
+  try {
+    return new URL(ENV.publicUrl).hostname;
+  } catch {
+    return "";
+  }
+};
+
+// ---- State --------------------------------------------------------------------------------------
+
+type Row = {
+  workspace_id: string;
+  host: string;
+  base: string;
+  mode: "www" | "sub";
+  provider: string;
+  rid: string;
+  records: string;
+  status: "pending" | "live" | "waiting";
+  started_at: number;
+  checked_at: number;
+  reminded: number;
+  live_at: number;
+  error: string;
+};
+
+const row = (ws: string) => (db().prepare("SELECT * FROM site_domains WHERE workspace_id = ?").get(ws) as Row | undefined) ?? null;
+
+/** Places on the service for businesses' domains (Railway: 20 a service on Pro, two of them ours). */
+const domainLimit = () => Number(process.env.DOMAIN_LIMIT || 18);
+
+export function domainView(ws: string) {
+  const r = row(ws);
+  if (!r) return null;
+  const provider = JSON.parse(r.provider || "null") as Provider | null;
+  const records = JSON.parse(r.records || "[]") as DnsRecord[];
+  return {
+    host: r.host,
+    base: r.base,
+    mode: r.mode,
+    provider: provider?.name ?? "",
+    providerKey: provider?.key ?? "",
+    records,
+    /** www.<domain>: the bare name should forward to it at the provider. */
+    forwardBare: r.mode === "www",
+    status: r.status,
+    since: r.started_at,
+    liveAt: r.live_at || null,
+    message: r.status === "live" ? "" : forwardMessage(ws, r, records, provider),
+  };
+}
+
+/** The ready message to the provider's support: what to add, exactly. The owner only forwards it. */
+function forwardMessage(ws: string, r: Row, records: DnsRecord[], provider: Provider | null) {
+  const lines = records.map((x) => `${x.type}  ${x.name}  →  ${x.value}`).join("\n");
+  return wsText(ws, r.mode === "www" ? "domain.forwardWww" : "domain.forwardSub", {
+    provider: provider && provider.key !== "other" ? provider.name : wsText(ws, "domain.yourProvider"),
+    domain: r.base,
+    host: r.host,
+    records: lines,
+  });
+}
+
+/**
+ * Connects a domain: decides the address, attaches it, writes the records. `keepSite` true keeps
+ * an existing website on the domain (a subdomain for the page), false puts the page on www (the
+ * owner asked for it to replace the old site); left out, we look whether a website answers there.
+ */
+export async function connectDomain(ws: string, input: string, opts: { keepSite?: boolean } = {}) {
+  assertFeature(ws, "customDomain");
+  const name = cleanDomain(input);
+  if (!DOMAIN_RE.test(name) || isPlatformHost(name)) throw new UserError("err.siteDomain");
+  const base = baseDomain(name);
+  const asked = name.replace(/^www\./, "");
+  let host: string;
+  let mode: Row["mode"];
+  if (asked !== base) {
+    // They named a subdomain themselves.
+    host = asked;
+    mode = "sub";
+  } else {
+    const hasSite = opts.keepSite ?? ((await lookups.site(base)) || (await lookups.site(`www.${base}`)));
+    if (hasSite) {
+      const label = getBookingSettings(ws).settings.enabled ? "book" : "page";
+      host = `${label}.${base}`;
+      mode = "sub";
+    } else {
+      host = `www.${base}`;
+      mode = "www";
+    }
+  }
+  const taken = db().prepare("SELECT workspace_id FROM site_domains WHERE host = ? AND workspace_id <> ?").get(host, ws);
+  if (taken) throw new UserError("err.siteTaken", undefined, 409);
+  await removeDomain(ws, { keepSetting: true });
+  const provider = await dnsProvider(base);
+  let rid = "";
+  let records: DnsRecord[];
+  let status: Row["status"] = "pending";
+  let error = "";
+  const used = (db().prepare("SELECT COUNT(*) AS n FROM site_domains WHERE rid <> ''").get() as { n: number }).n;
+  let attached: RailwayDomain | null = null;
+  if (railwayReady() && used < domainLimit()) {
+    try {
+      attached = await attachDomain(host);
+    } catch (e) {
+      // Railway said no for now: it waits, and the scheduler tries again.
+      console.error("domains: attach", host, (e as Error).message);
+    }
+  }
+  if (attached) {
+    rid = attached.id;
+    records = recordsFrom(host, attached.status);
+  } else {
+    if (railwayReady() && used >= domainLimit()) {
+      // Every place is taken: the admin asks Railway for more (or moves to Cloudflare for SaaS).
+      status = "waiting";
+      error = "domain limit";
+      console.error(`domains: limit of ${domainLimit()} reached; ${host} is waiting. Ask Railway to raise it, then set DOMAIN_LIMIT.`);
+    } else if (railwayReady()) {
+      status = "waiting";
+      error = "attach failed";
+    } else {
+      console.error(`domains: no RAILWAY_API_TOKEN; attach ${host} to the service by hand.`);
+    }
+    records = [{ type: "CNAME", name: host.slice(0, -base.length - 1), value: manualTarget(), ok: false }];
+  }
+  db()
+    .prepare(
+      `INSERT INTO site_domains (workspace_id, host, base, mode, provider, rid, records, status, started_at, checked_at, reminded, live_at, error) VALUES (?,?,?,?,?,?,?,?,?,?,0,0,?)
+       ON CONFLICT(workspace_id) DO UPDATE SET host=excluded.host, base=excluded.base, mode=excluded.mode, provider=excluded.provider, rid=excluded.rid, records=excluded.records, status=excluded.status, started_at=excluded.started_at, checked_at=excluded.checked_at, reminded=0, live_at=0, error=excluded.error`
+    )
+    .run(ws, host, base, mode, JSON.stringify(provider), rid, JSON.stringify(records), status, now(), now(), error);
+  // The page answers on that host (and on the bare name when it is www).
+  try {
+    db().prepare("UPDATE workspaces SET custom_domain = ?, site_enabled = 1 WHERE id = ?").run(host.replace(/^www\./, ""), ws);
+  } catch {
+    db().prepare("DELETE FROM site_domains WHERE workspace_id = ?").run(ws);
+    if (rid) await detachDomain(rid).catch(() => {});
+    throw new UserError("err.siteTaken", undefined, 409);
+  }
+  logActivity(ws, "site", wsText(ws, "domain.activity", { host }), {});
+  return domainView(ws)!;
+}
+
+/** Disconnects: off Railway, and (unless replaced right away) off the page settings. */
+export async function removeDomain(ws: string, opts: { keepSetting?: boolean } = {}) {
+  const r = row(ws);
+  if (r?.rid && railwayReady()) {
+    try {
+      await detachDomain(r.rid);
+    } catch (e) {
+      console.error("domains: detach", r.host, (e as Error).message);
+    }
+  }
+  db().prepare("DELETE FROM site_domains WHERE workspace_id = ?").run(ws);
+  if (!opts.keepSetting) db().prepare("UPDATE workspaces SET custom_domain = NULL WHERE id = ?").run(ws);
+}
+
+/** Looks again (Railway's view of the records and the certificate, or DNS itself without Railway). */
+export async function checkDomain(ws: string) {
+  const r = row(ws);
+  if (!r || r.status === "live") return domainView(ws);
+  let live = false;
+  let records = JSON.parse(r.records) as DnsRecord[];
+  if (r.rid && railwayReady()) {
+    const d = await railwayStatus(r.rid);
+    records = recordsFrom(r.host, d.status);
+    const cert = d.status.certificateStatus ?? "";
+    live = records.every((x) => x.ok) && (d.status.verified ?? true) && (!cert || /VALID|ISSUED/.test(cert));
+  } else if (r.status === "waiting" && railwayReady()) {
+    // A place may have opened.
+    const used = (db().prepare("SELECT COUNT(*) AS n FROM site_domains WHERE rid <> ''").get() as { n: number }).n;
+    if (used < domainLimit()) {
+      const d = await attachDomain(r.host);
+      records = recordsFrom(r.host, d.status);
+      db().prepare("UPDATE site_domains SET rid = ?, status = 'pending', error = '' WHERE workspace_id = ?").run(d.id, ws);
+    }
+  } else {
+    const target = manualTarget();
+    const cn = (await lookups.cname(r.host)).map((x) => x.toLowerCase().replace(/\.$/, ""));
+    records = records.map((x) => ({ ...x, ok: cn.includes(x.value.toLowerCase()) }));
+    live = Boolean(target) && cn.includes(target.toLowerCase());
+  }
+  db().prepare("UPDATE site_domains SET records = ?, checked_at = ? WHERE workspace_id = ?").run(JSON.stringify(records), now(), ws);
+  if (live) {
+    db().prepare("UPDATE site_domains SET status = 'live', live_at = ? WHERE workspace_id = ?").run(now(), ws);
+    logActivity(ws, "site", wsText(ws, "domain.liveActivity", { host: r.host }), {});
+    await notifyOwner(ws, wsText(ws, r.mode === "www" ? "domain.liveWww" : "domain.liveSub", { host: r.host, domain: r.base }));
+  }
+  return domainView(ws);
+}
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+
+/** The scheduler: look often at first, then less; remind the owner once after a day, once more after three. */
+export async function dueDomains() {
+  const rows = db().prepare("SELECT * FROM site_domains WHERE status <> 'live'").all() as Row[];
+  for (const r of rows) {
+    const age = now() - r.started_at;
+    const every = age < 2 * HOUR ? 5 * MIN : age < 3 * DAY ? 30 * MIN : 6 * HOUR;
+    if (age > 30 * DAY || now() - r.checked_at < every) continue;
+    try {
+      const v = await checkDomain(r.workspace_id);
+      if (v?.status === "live" || r.status === "waiting") continue;
+      if ((r.reminded === 0 && age > DAY) || (r.reminded === 1 && age > 3 * DAY)) {
+        db().prepare("UPDATE site_domains SET reminded = reminded + 1 WHERE workspace_id = ?").run(r.workspace_id);
+        await notifyOwner(r.workspace_id, wsText(r.workspace_id, r.reminded === 0 ? "domain.remind" : "domain.remindCall", { host: r.host, provider: v?.provider || r.base, assistant: wsText(r.workspace_id, "errand.assistant") }) + `\n\n${v?.message ?? ""}`);
+      }
+    } catch (e) {
+      console.error("domains:", r.host, (e as Error).message);
+    }
+  }
+}
+
+// ---- The team's tools ---------------------------------------------------------------------------
+
+export function domainTools(ws: string) {
+  return [
+    {
+      name: "connect_domain",
+      description:
+        "Connect the business's own domain (one they already bought) to its page. We decide the address (www.<domain>, or book.<domain> when a website already lives on the domain), attach it, and get the exact records plus a ready message the owner forwards to their domain provider's support. " +
+        "Never explain DNS to the owner: send them the ready message to forward (or offer that their assistant calls the provider). If they have no domain yet, tell them to buy one at any registrar and send you its name.",
+      schema: z.object({ domain: z.string().min(4).max(253), keep_existing_site: z.boolean().optional() }),
+      inputSchema: {
+        type: "object",
+        properties: {
+          domain: { type: "string", description: "The domain as the owner wrote it" },
+          keep_existing_site: { type: "boolean", description: "true to keep a website already on the domain (page on a subdomain), false only when the owner says the page should replace it; leave out to decide by looking" },
+        },
+        required: ["domain"],
+      },
+      run: async ({ domain, keep_existing_site }: { domain: string; keep_existing_site?: boolean }) => {
+        const v = await connectDomain(ws, domain, { keepSite: keep_existing_site });
+        return JSON.stringify({
+          address: `https://${v.host}`,
+          why: v.mode === "sub" ? "A website already lives on the domain, so the page gets its own address there and nothing breaks." : "The page will be the domain's website.",
+          provider: v.provider || "unknown",
+          status: v.status,
+          message_to_forward: v.message,
+          next: "Send the owner the message to forward to their provider, as is, in a separate message. We watch and tell them when it is live (usually within hours).",
+        });
+      },
+    },
+    {
+      name: "domain_status",
+      description: "Whether the business's own domain works yet, which records are still missing, and the ready message to forward to the provider.",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        const v = await checkDomain(ws);
+        if (!v) return "No domain connected yet.";
+        return JSON.stringify({ address: `https://${v.host}`, status: v.status, provider: v.provider, missing: v.records.filter((r) => !r.ok), message_to_forward: v.message || undefined });
+      },
+    },
+  ] as unknown as import("../llm").ToolImpl[];
+}

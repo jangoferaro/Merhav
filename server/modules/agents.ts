@@ -341,6 +341,9 @@ export async function runAgentTurn(opts: {
       // The first customers: the CEO runs the plan's first week with the owner.
       const { launchTools } = await import("./launch");
       tools.push(...launchTools(ws));
+      // The business's own domain: connected for them, they only forward one message.
+      const { domainTools } = await import("./domains");
+      tools.push(...domainTools(ws));
     }
     // The owner's Gmail, when they connected it: read and prepare drafts, never send. Only for the owner.
     if (opts.byOwner) {

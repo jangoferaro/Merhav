@@ -1,0 +1,113 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { db, openDb, setDb } from "./db";
+
+setDb(openDb(":memory:"));
+Object.assign(process.env, { RAILWAY_API_TOKEN: "t", RAILWAY_PROJECT_ID: "p", RAILWAY_ENVIRONMENT_ID: "e", RAILWAY_SERVICE_ID: "s" });
+const notified: string[] = [];
+vi.mock("./modules/ownerline", async (orig) => ({ ...(await orig<object>()), notifyOwner: async (_ws: string, text: string) => void notified.push(text) }));
+const d = await import("./modules/domains");
+
+db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו גל','he','pro',0), ('x','אחר','he','pro',0), ('f','חינם','he','free',0)").run();
+
+// Railway: what was asked, and a status the test sets.
+const asked: { query: string; variables: Record<string, unknown> }[] = [];
+let status = { verified: false, certificateStatus: "CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP", verificationToken: "abc123", dnsRecords: [] as Record<string, string>[] };
+const rec = (host: string, ok: boolean) => ({ hostlabel: host.split(".")[0], zone: host.split(".").slice(1).join("."), recordType: "DNS_RECORD_TYPE_CNAME", requiredValue: "x1y2.up.railway.app", currentValue: ok ? "x1y2.up.railway.app" : "", status: ok ? "DNS_RECORD_STATUS_PROPAGATED" : "DNS_RECORD_STATUS_REQUIRES_UPDATE" });
+let n = 0;
+d.setRailwayFetch((async (_u: string, init: RequestInit) => {
+  const body = JSON.parse(String(init.body));
+  asked.push(body);
+  const json = (data: unknown) => new Response(JSON.stringify({ data }), { status: 200 });
+  if (body.query.includes("__type")) {
+    if (body.variables.n === "CustomDomainStatus")
+      return json({ __type: { fields: ["verified", "certificateStatus", "verificationToken", "dnsRecords"].map((name) => ({ name, type: { name: null, ofType: { name: name === "dnsRecords" ? "DNSRecords" : "String", ofType: null } } })) } });
+    return json({ __type: { fields: ["hostlabel", "zone", "recordType", "requiredValue", "currentValue", "status"].map((name) => ({ name, type: { name: "String", ofType: null } })) } });
+  }
+  if (body.query.includes("customDomainCreate")) return json({ customDomainCreate: { id: `rid${++n}`, domain: body.variables.input.domain, status: { ...status, dnsRecords: [rec(body.variables.input.domain, false)] } } });
+  if (body.query.includes("customDomainDelete")) return json({ customDomainDelete: true });
+  return json({ customDomain: { id: body.variables.id, domain: "", status } });
+}) as unknown as typeof fetch);
+
+let sites = new Set<string>();
+d.setDomainLookups({ ns: async () => ["ns1.livedns.co.il", "ns2.livedns.co.il"], site: async (h) => sites.has(h) });
+
+beforeEach(() => {
+  notified.length = 0;
+  sites = new Set();
+});
+afterAll(() => {
+  d.setRailwayFetch(null);
+  d.setDomainLookups(null);
+});
+
+describe("own domain", () => {
+  it("reads names", () => {
+    expect(d.cleanDomain(" HTTPS://Www.Studio-Gal.co.il/about ")).toBe("www.studio-gal.co.il");
+    expect(d.baseDomain("www.studio-gal.co.il")).toBe("studio-gal.co.il");
+    expect(d.baseDomain("book.pizzeria.it")).toBe("pizzeria.it");
+  });
+
+  it("puts the page on www when nothing lives on the domain, and writes the message to forward", async () => {
+    const v = await d.connectDomain("w", "studio-gal.co.il");
+    expect(v.host).toBe("www.studio-gal.co.il");
+    expect(v.mode).toBe("www");
+    expect(v.provider).toBe("LiveDNS");
+    expect(v.records).toEqual([
+      { type: "CNAME", name: "www", value: "x1y2.up.railway.app", ok: false },
+      { type: "TXT", name: "_railway-verify.www", value: "railway-verify=abc123", ok: false },
+    ]);
+    expect(v.message).toContain("CNAME  www  →  x1y2.up.railway.app");
+    expect(v.message).toContain("https://www.studio-gal.co.il");
+    const create = asked.find((a) => a.query.includes("customDomainCreate"))!;
+    expect(create.variables.input).toEqual({ domain: "www.studio-gal.co.il", projectId: "p", environmentId: "e", serviceId: "s" });
+    expect((db().prepare("SELECT custom_domain FROM workspaces WHERE id = 'w'").get() as { custom_domain: string }).custom_domain).toBe("studio-gal.co.il");
+  });
+
+  it("keeps an existing website: the page goes on a subdomain, and the old attachment is removed", async () => {
+    sites.add("studio-gal.co.il");
+    const v = await d.connectDomain("w", "studio-gal.co.il");
+    expect(v.host).toBe("page.studio-gal.co.il");
+    expect(v.mode).toBe("sub");
+    expect(v.message).toContain("בלי לשנות שום רשומה קיימת");
+    expect(asked.some((a) => a.query.includes("customDomainDelete") && a.variables.id === "rid1")).toBe(true);
+  });
+
+  it("one business per address, and only on plans with an own domain", async () => {
+    await expect(d.connectDomain("x", "page.studio-gal.co.il")).rejects.toThrow();
+    await expect(d.connectDomain("f", "other.co.il")).rejects.toThrow();
+    await expect(d.connectDomain("x", "beesness.ai")).rejects.toThrow();
+  });
+
+  it("goes live when Railway sees the records and the certificate, and tells the owner", async () => {
+    let v = await d.checkDomain("w");
+    expect(v!.status).toBe("pending");
+    expect(notified).toEqual([]);
+    status = { verified: true, certificateStatus: "CERTIFICATE_STATUS_TYPE_VALID", verificationToken: "abc123", dnsRecords: [rec("page.studio-gal.co.il", true)] };
+    v = await d.checkDomain("w");
+    expect(v!.status).toBe("live");
+    expect(v!.message).toBe("");
+    expect(notified[0]).toContain("https://page.studio-gal.co.il");
+  });
+
+  it("reminds once after a day, offering a call after three", async () => {
+    status = { verified: false, certificateStatus: "", verificationToken: "t2", dnsRecords: [] };
+    await d.connectDomain("x", "pizza-roma.co.il");
+    const back = (ms: number) => db().prepare("UPDATE site_domains SET started_at = started_at - ?, checked_at = 0 WHERE workspace_id = 'x'").run(ms);
+    back(25 * 3600_000);
+    await d.dueDomains();
+    expect(notified.length).toBe(1);
+    expect(notified[0]).toContain("www.pizza-roma.co.il");
+    db().prepare("UPDATE site_domains SET checked_at = 0 WHERE workspace_id = 'x'").run();
+    await d.dueDomains();
+    expect(notified.length).toBe(1);
+    back(2 * 24 * 3600_000);
+    await d.dueDomains();
+    expect(notified[1]).toContain("נירית");
+  });
+
+  it("disconnects", async () => {
+    await d.removeDomain("x");
+    expect(d.domainView("x")).toBeNull();
+    expect((db().prepare("SELECT custom_domain FROM workspaces WHERE id = 'x'").get() as { custom_domain: string | null }).custom_domain).toBeNull();
+  });
+});

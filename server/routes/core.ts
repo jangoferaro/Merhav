@@ -557,6 +557,28 @@ core.get(
     );
   })
 );
+// Platform admin: what the providers we pay for have left (ElevenLabs), and the domains' places.
+core.get(
+  "/admin/providers",
+  requireAdmin,
+  h(async (_req, res) => {
+    let eleven: Record<string, unknown> | null = null;
+    if (process.env.ELEVENLABS_API_KEY) {
+      try {
+        const r = await fetch("https://api.elevenlabs.io/v1/user/subscription", { headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY }, signal: AbortSignal.timeout(8000) });
+        const s = (await r.json()) as Record<string, unknown>;
+        eleven = r.ok
+          ? { tier: s.tier, status: s.status, used: s.character_count, limit: s.character_limit, resetsAt: typeof s.next_character_count_reset_unix === "number" ? s.next_character_count_reset_unix * 1000 : null }
+          : { error: r.status };
+      } catch (e) {
+        eleven = { error: (e as Error).message };
+      }
+    }
+    const { railwayReady } = await import("../modules/domains");
+    const domains = db().prepare("SELECT w.name AS business, d.host, d.status, d.started_at FROM site_domains d JOIN workspaces w ON w.id = d.workspace_id ORDER BY d.started_at DESC").all();
+    res.json({ elevenlabs: eleven, domains: { auto: railwayReady(), limit: Number(process.env.DOMAIN_LIMIT || 18), list: domains } });
+  })
+);
 core.get(
   "/admin/own-numbers",
   requireAdmin,

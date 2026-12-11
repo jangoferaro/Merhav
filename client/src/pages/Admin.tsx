@@ -21,6 +21,7 @@ export default function Admin() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("nav.admin")} subtitle={t("admin.customers", { n: list.length })} />
+      <ProvidersCard />
       <OwnNumbersCard />
       <ResetLinkCard />
       <Card className="overflow-x-auto">
@@ -79,6 +80,44 @@ export default function Admin() {
         </table>
       </Card>
     </div>
+  );
+}
+
+type Providers = {
+  elevenlabs: { tier?: string; status?: string; used?: number; limit?: number; resetsAt?: number | null; error?: unknown } | null;
+  domains: { auto: boolean; limit: number; list: { business: string; host: string; status: string; started_at: number }[] };
+};
+
+/** ElevenLabs plan and credits left (voice, music), and the businesses' domains. */
+function ProvidersCard() {
+  const { t, num } = useI18n();
+  const [p, setP] = useState<Providers | null>(null);
+  useEffect(() => {
+    api<Providers>("/api/admin/providers").then(setP).catch(() => setP(null));
+  }, []);
+  if (!p) return null;
+  const e = p.elevenlabs;
+  return (
+    <Card className="mb-6 p-5">
+      <h2 className="mb-3 font-semibold">{t("admin.providers")}</h2>
+      <div className="space-y-2 text-sm">
+        <p>
+          <span className="font-medium">ElevenLabs: </span>
+          {!e ? t("admin.notConnected") : e.error ? `${t("admin.providerError")} (${String(e.error)})` : `${e.tier} · ${num(e.used ?? 0)} / ${num(e.limit ?? 0)} ${t("admin.credits")}${e.resetsAt ? ` · ${t("admin.resets")} ${fmtDate(e.resetsAt)}` : ""}`}
+        </p>
+        <p>
+          <span className="font-medium">{t("admin.domains")}: </span>
+          {num(p.domains.list.length)} / {num(p.domains.limit)} · {p.domains.auto ? t("admin.domainsAuto") : t("admin.domainsManual")}
+        </p>
+        {p.domains.list.length > 0 && (
+          <ul className="space-y-1 text-xs text-slate-600">
+            {p.domains.list.map((d) => (
+              <li key={d.host}>{d.business} · <span dir="ltr">{d.host}</span> · {d.status}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Card>
   );
 }
 
