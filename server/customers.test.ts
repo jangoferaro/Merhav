@@ -31,6 +31,11 @@ booking("מיכל", "0505555555", 100, "no_show");
 db()
   .prepare("INSERT INTO conversations (id, workspace_id, kind, channel, external_id, created_at, updated_at) VALUES ('c1','w','agent','whatsapp','whatsapp:+972506666666',?,?), ('c2','w','agent','whatsapp','whatsapp:+972500000000',?,?)")
   .run(AT - 3 * DAY, AT - 2 * DAY, AT - DAY, AT - DAY);
+// A phone call from Yossi (the caller's number is on the conversation), and Dana's invoices by name.
+db().prepare("INSERT INTO conversations (id, workspace_id, kind, channel, external_id, contact, created_at, updated_at) VALUES ('p1','w','agent','phone','CA1','+972502222222',?,?)").run(AT - 5 * DAY, AT - 5 * DAY);
+db()
+  .prepare("INSERT INTO invoice_docs (id, workspace_id, provider, kind, client, total, payment, created_at) VALUES ('i1','w','morning','invrec','דנה',120,'cash',0), ('i2','w','morning','invrec','דנה',80,'cash',0), ('i3','w','morning','receipt','דנה',80,'cash',0)")
+  .run();
 db().prepare("INSERT INTO broadcast_contacts (workspace_id, phone, name, source, consent_at) VALUES ('w','+972501111111','דנה כהן','manual',?)").run(AT - 200 * DAY);
 
 describe("customer cards", () => {
@@ -40,6 +45,9 @@ describe("customer cards", () => {
     expect(dana).toMatchObject({ name: "דנה", visits: 4, onList: true });
     expect(cards.some((x) => x.phone === "+972500000000")).toBe(false);
     expect(cards.find((x) => x.phone === "+972505555555")).toMatchObject({ visits: 0, noShows: 1 });
+    expect(cards.find((x) => x.phone === "+972502222222")).toMatchObject({ calls: 1 });
+    // Two invoice-receipts; the separate receipt is the same sale, not counted twice.
+    expect(dana).toMatchObject({ invoices: 2, spent: 200 });
   });
 
   it("lapsed: regulars overdue for their usual visit, not those booked ahead or gone for a year", () => {
