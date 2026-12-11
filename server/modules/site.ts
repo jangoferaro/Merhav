@@ -91,7 +91,10 @@ export function siteForHost(host: string): string | null {
   const h = host.toLowerCase().replace(/:\d+$/, "");
   if (isPlatformHost(h)) return null;
   const w = db()
-    .prepare("SELECT site_slug FROM workspaces WHERE site_enabled = 1 AND (custom_domain = ? OR 'www.' || custom_domain = ?)")
+    // Only once the domain is proven ours to serve (live): a claim still pending shows nothing.
+    .prepare(
+      "SELECT site_slug FROM workspaces w WHERE site_enabled = 1 AND (custom_domain = ? OR 'www.' || custom_domain = ?) AND NOT EXISTS (SELECT 1 FROM site_domains d WHERE d.workspace_id = w.id AND d.status <> 'live')"
+    )
     .get(h, h) as { site_slug: string } | undefined;
   return w?.site_slug ?? null;
 }

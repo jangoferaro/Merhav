@@ -157,6 +157,10 @@ core.patch(
     if ((privacy.length || input.marketing_consent !== undefined) && memberRole(req) !== "owner")
       return res.status(403).json({ error: tr(req, "settings.privacy.ownerOnly") });
     const d = db();
+    // The name and description go into every agent's instructions, the owner's own included: the owner's.
+    const cur = d.prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(ws(req)) as { name: string; business_description: string };
+    if ((input.name !== cur.name || input.business_description !== cur.business_description) && !isOwnerUser(req))
+      return res.status(403).json({ error: tr(req, "settings.privacy.ownerOnly") });
     d.prepare("UPDATE workspaces SET name = ?, business_description = ?, locale = coalesce(?, locale) WHERE id = ?").run(
       input.name,
       input.business_description,
@@ -236,8 +240,9 @@ core.patch(
   requireAuth,
   h((req, res) => {
     const input = z.object({ status: z.enum(["pending", "sent", "discarded", "failed"]), body: z.string().optional() }).parse(req.body);
+    // What already went out (or is going out) stays as it was: it can't be reopened, rewritten and sent again.
     db()
-      .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ?")
+      .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ? AND coalesce(status, 'pending') NOT IN ('sent','sending')")
       .run(input.status, input.body ?? null, Number(req.params.id), ws(req));
     res.json({ ok: true });
   })
@@ -413,7 +418,8 @@ core.post(
     // The voice account is shared by every business: choosing engine, voice or model is for the
     // platform's own voice lab (admins); everyone else hears the default voice.
     const lab = req.auth!.user?.isAdmin ? { engine, voice, context, niqqud, stability, speed, model, tag } : {};
-    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { ...lab, workspaceId: ws(req) }));
+    // The owner's cloned voice says only what the owner asks for: the rest of the team hears the default voice.
+    res.type("audio/mpeg").send(await speak(text, workspaceLocale(ws(req)), { ...lab, workspaceId: isOwnerUser(req) ? ws(req) : undefined }));
   })
 );
 
@@ -500,6 +506,9 @@ core.post(
     } catch (e) {
       gone("google")(e);
     }
+    // The business's own domain is let go at the host too: left attached, whoever claims it next would
+    // be served on it with a working certificate.
+    await (await import("../modules/domains")).removeDomain(w0).catch(gone("domain"));
     deleteWorkspace(w0, req.auth!.user!.id);
     endSession(req, res);
     res.json({ ok: true });

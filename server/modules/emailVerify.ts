@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import type { Request, Response } from "express";
 import { db, now } from "../db";
-import { rateLimit, sha256 } from "../auth";
+import { giveOwnWorkspace, rateLimit, sha256 } from "../auth";
+import { ENV } from "../env";
+import { DEFAULT_LOCALE, type Locale } from "../../shared/locale";
 import { linkBase, sendMail } from "../mailer";
 import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
@@ -103,6 +105,12 @@ export function takeBack(userId: string, keepSession?: string) {
     run("UPDATE routines SET enabled = 0 WHERE workspace_id = ?", ws);
     run("DELETE FROM sessions WHERE workspace_id = ?", ws);
   }
+  // Businesses someone else let this account into before the address was proven: whoever invited it
+  // couldn't know who reads that mailbox (an invite link can be accepted under any address). The real
+  // owner of the address leaves them; the business can invite them again. Left with none, they get their own.
+  const locale = (d.prepare("SELECT w.locale FROM members m JOIN workspaces w ON w.id = m.workspace_id WHERE m.user_id = ? LIMIT 1").get(userId) as { locale: Locale } | undefined)?.locale;
+  run("DELETE FROM members WHERE user_id = ? AND workspace_id IN (SELECT id FROM workspaces WHERE primary_owner <> ?)", userId, userId);
+  if (!d.prepare("SELECT 1 FROM members WHERE user_id = ?").get(userId)) giveOwnWorkspace(userId, ENV.market ?? locale ?? DEFAULT_LOCALE);
   // Every session of this user, anywhere, except the one the real owner is in now.
   run("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", userId, keepSession ?? "");
 }

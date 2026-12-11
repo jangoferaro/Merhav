@@ -115,7 +115,7 @@ export async function startVideoCall(ws: string) {
 
 /** The visitor closed the call: end it at Tavus so the minutes stop. */
 export async function endVideoCall(ws: string, id: string) {
-  const r = db().prepare("SELECT conversation_id, ended_at FROM video_calls WHERE id = ? AND workspace_id = ?").get(id, ws) as { conversation_id: string; ended_at: number | null } | undefined;
+  const r = db().prepare("SELECT conversation_id, ended_at FROM video_calls WHERE id = ? AND workspace_id = ? AND kind = 'site'").get(id, ws) as { conversation_id: string; ended_at: number | null } | undefined;
   if (!r || r.ended_at) return;
   db().prepare("UPDATE video_calls SET ended_at = ? WHERE id = ?").run(now(), id);
   await tavus(`/conversations/${encodeURIComponent(r.conversation_id)}/end`, {}).catch((e) => console.error("tavus end:", (e as Error).message));

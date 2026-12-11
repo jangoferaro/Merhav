@@ -336,7 +336,7 @@ async function answerWhatsApp(
       let answer = "";
       try {
         answer = await serial(ownerConv, async () => {
-          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images, byOwner: true });
+          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images, byOwner: true, ownerConversationId: ownerConv });
           appendMessages(ownerConv, r.appended);
           return r.text;
         });

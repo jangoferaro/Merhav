@@ -5,7 +5,7 @@ import { UserError } from "../errors";
 import { runToolLoop, generateStructured, type ToolImpl, type LoopEvent, type MessageParam } from "../llm";
 import { workspaceLocale, wsText } from "../locale";
 import { languageName } from "../../shared/locale";
-import { normalizePhone } from "../../shared/phone";
+import { isOrdinaryNumber, normalizePhone } from "../../shared/phone";
 import { maskValue, personalFields, SENSITIVE_FIELDS } from "../../shared/errands";
 import { hasAddon } from "./addons";
 import { inCallingHours, nextCallTime } from "./leadCallback";
@@ -259,8 +259,7 @@ export async function requestErrand(ws: string, input: { toName: string; toPhone
   if (errandsThisMonth(ws, at) + waiting >= workspacePlan(ws).addons.assistantCalls.quota) throw new UserError("errand.err.quota", undefined, 402);
   const phone = normalizePhone(input.toPhone, workspaceLocale(ws));
   // Numbers in the business's own country only (no premium international lines on our account).
-  const country = workspaceLocale(ws) === "it" ? /^\+39\d{8,11}$/ : /^\+972\d{8,9}$/;
-  if (!country.test(phone)) throw new UserError("errand.err.phone");
+  if (!isOrdinaryNumber(phone, workspaceLocale(ws))) throw new UserError("errand.err.phone");
   if (ownerPhones(ws).includes(phone)) throw new UserError("errand.err.phone");
   // One live call at a time per business, and never the same number twice within an hour.
   const busy = db().prepare("SELECT 1 FROM errands WHERE workspace_id = ? AND (status = 'calling' OR (to_phone = ? AND status = 'queued') OR (to_phone = ? AND created_at > ?))").get(ws, phone, phone, at - 3600e3);
@@ -380,12 +379,12 @@ async function tellOwner(ws: string, text: string) {
   const lead = teamLead(ws);
   const phones = ownerPhones(ws);
   if (lead && phones.length) {
-    const { appendMessages, findOrCreateConversation } = await import("./agents");
+    const { OUTSIDE_NOTICE, appendMessages, findOrCreateConversation } = await import("./agents");
     const conv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", `whatsapp:${phones[0]}`, wsText(ws, "ownerLine.title"));
     appendMessages(conv, [
       { role: "user", content: wsText(ws, "errand.report.trigger") },
       { role: "assistant", content: [{ type: "text", text }] },
-    ]);
+    ], OUTSIDE_NOTICE);
   }
   await notifyOwner(ws, text);
 }

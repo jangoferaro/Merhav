@@ -69,6 +69,20 @@ export function createUserWithWorkspace(email: string, name: string, password: s
   return { userId, workspaceId: wsId };
 }
 
+/** A business of their own for a user who has none left (see takeBack). */
+export function giveOwnWorkspace(userId: string, locale: Locale) {
+  const d = db();
+  const u = d.prepare("SELECT email, name FROM users WHERE id = ?").get(userId) as { email: string; name: string } | undefined;
+  if (!u) return null;
+  const wsId = newId();
+  tx(d, () => {
+    d.prepare("INSERT INTO workspaces (id, name, locale, trial_ends_at, trial_full, created_at, primary_owner) VALUES (?,?,?,?,0,?,?)").run(wsId, u.name || u.email, locale, signupTrialEnd(u.email, false), now(), userId);
+    d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
+    afterSignup(wsId, u.email, false);
+  });
+  return wsId;
+}
+
 /** A new user who joins an existing workspace (through an invite). */
 export function createUserWithMembership(email: string, name: string, password: string, workspaceId: string, role: string) {
   const d = db();

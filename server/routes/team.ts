@@ -110,7 +110,11 @@ team.post(
     // Log out every existing session of this user, then start a fresh one.
     db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);
     db().prepare("DELETE FROM password_resets WHERE user_id = ?").run(row.user_id);
-    startSession(res, row.user_id, ws0.workspace_id, req);
+    // Taking the account back may have moved them out of a business someone else let them into.
+    const ws1 = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? AND workspace_id = ?").get(row.user_id, ws0.workspace_id)
+      ? ws0
+      : (db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(row.user_id) as { workspace_id: string });
+    startSession(res, row.user_id, ws1.workspace_id, req);
     res.json({ ok: true });
   })
 );

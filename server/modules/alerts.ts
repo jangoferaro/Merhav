@@ -2,7 +2,7 @@ import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
 import { localeInfo } from "../../shared/locale";
 import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
-import { appendMessages, findOrCreateConversation } from "./agents";
+import { OUTSIDE_NOTICE, appendMessages, findOrCreateConversation } from "./agents";
 import { getBookingSettings } from "./booking";
 
 /**
@@ -63,7 +63,7 @@ export async function dueAlerts() {
       appendMessages(conv, [
         { role: "user", content: wsText(id, "alert.trigger") },
         { role: "assistant", content: [{ type: "text", text: next.text }] },
-      ]);
+      ], OUTSIDE_NOTICE);
     }
     if (await notifyOwner(id, next.text)) logActivity(id, "alert", next.text, { kind: next.kind });
   }

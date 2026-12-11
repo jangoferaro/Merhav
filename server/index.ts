@@ -56,7 +56,8 @@ export function createApp() {
     const host = req.get("host") ?? "";
     if (host && siteForHost(host)) {
       (req as typeof req & { businessDomain?: boolean }).businessDomain = true;
-      const p = req.path;
+      // Express matches paths whatever their letter case, so the check does too.
+      const p = req.path.toLowerCase();
       const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
       const appApi = /^\/api\/(auth|team|invites|workspaces|account|keys|admin|mcp)(\/|$)/.test(p);
       if (appPage || appApi) return res.status(404).type("text").send("Not found");
