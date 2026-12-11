@@ -1,4 +1,4 @@
-# Nirit: the owner's personal assistant who calls for them (plan, after the live test)
+# Nirit (Giulia in Italy): the owner's personal assistant who calls for them (plan, after the live test)
 
 Agreed with the owner, 2026-12-11.
 
@@ -31,7 +31,7 @@ Agreed with the owner, 2026-12-11.
 - **Deletion.** The owner deletes them in one click, and they go with the account. Update the privacy policy for both markets.
 
 ## Price
-- Add-on "Nirit calls for you": 29 ₪ a month for 10 calls. Italy: 9 € was suggested (7 € would undercut the Italian grid); the Italy session confirms it with the user.
+- Add-on "Nirit calls for you": 29 ₪ a month for 10 calls. Italy: 9 € for 10 calls (approved by the user).
 - Cost estimate: 1.5–2 ₪ per call of 2–3 minutes. Measure on the first real calls and adjust.
 
 ## The wow bar (the owner's rule: no provider that is less than wow)
@@ -40,7 +40,7 @@ Agreed with the owner, 2026-12-11.
 - If none of them is wow, we don't ship it, and we say so.
 
 ## Build
-1. Team member in shared/team/he.ts and it.ts (the Italian name is chosen by the Italy session and the user).
+1. Team member in shared/team/he.ts (Nirit) and it.ts (Giulia, approved by the user).
 2. Delegation tool from the CEO: call task {to, number, goal, limits, name to use}.
 3. Outbound call: ElevenLabs outbound via Twilio, with a task-specific prompt and our custom LLM endpoint.
 4. Mid-call consult with the owner on WhatsApp, with a short wait.
