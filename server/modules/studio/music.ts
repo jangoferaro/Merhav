@@ -1,0 +1,149 @@
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { ENV } from "../../env";
+import { db, newId, now } from "../../db";
+
+/**
+ * Original background music for the studio's videos, made by ElevenLabs Eleven Music: trained on
+ * licensed music and cleared for commercial use on paid plans (film and TV aside). Always
+ * instrumental, and the brief never names an artist, a song or lyrics (their Music Terms).
+ * Each track is the business's own and is kept in its library, so a video can reuse one.
+ */
+
+const require = createRequire(import.meta.url);
+const ffmpegPath = (): string => process.env.FFMPEG_PATH || (require("ffmpeg-static") as string);
+
+type Fetch = typeof fetch;
+let fetcher: Fetch | null = null;
+/** Tests replace the ElevenLabs call. */
+export function setMusicFetch(f: Fetch | null) {
+  fetcher = f;
+}
+
+/** On when ElevenLabs is connected; STUDIO_MUSIC=off turns it off. Never calls out from tests unless faked. */
+export const musicReady = () =>
+  Boolean(process.env.ELEVENLABS_API_KEY) && process.env.STUDIO_MUSIC !== "off" && (!process.env.VITEST || fetcher !== null);
+
+/** New tracks a business may have made in a month (each costs us music minutes); after that, its library is reused. */
+const monthlyCap = () => Number(process.env.STUDIO_MUSIC_MONTHLY || 30);
+
+export type Track = { id: string; workspace_id: string; file: string; brief: string; seconds: number; created_at: number };
+
+const musicDir = (ws: string) => {
+  const dir = path.join(ENV.dataDir, "media", ws, "music");
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+};
+export const trackPath = (t: Track) => path.join(musicDir(t.workspace_id), t.file);
+
+export function getTrack(ws: string, id: string) {
+  return (db().prepare("SELECT * FROM music_tracks WHERE id = ? AND workspace_id = ?").get(id, ws) as Track | undefined) ?? null;
+}
+
+function tracksThisMonth(ws: string) {
+  const d = new Date();
+  const since = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  return (db().prepare("SELECT COUNT(*) AS n FROM music_tracks WHERE workspace_id = ? AND created_at >= ?").get(ws, since) as { n: number }).n;
+}
+
+// Names of people, songs and bands are not allowed in the brief: anything capitalised after
+// "like", "in the style of", "by" or "à la" is dropped, and quotes (song titles) go too.
+const STYLE_OF = /\b(?:in the style of|like|by|inspired by|à la|a la|similar to|reminiscent of)\s+["'“”‘’]?[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*)*["'“”‘’]?/g;
+export function cleanBrief(brief: string) {
+  return brief
+    .replace(STYLE_OF, "")
+    .replace(/["“”][^"“”]{1,60}["“”]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;])/g, "$1")
+    .replace(/([,;])(?:\s*[,;])+/g, "$1")
+    .replace(/^[\s,;.]+|[\s,;]+$/g, "")
+    .slice(0, 400);
+}
+
+/** The words sent to the model: the brief plus the fixed frame (instrumental, made for an ad). */
+export function musicPrompt(brief: string, seconds: number) {
+  const b = cleanBrief(brief) || "warm, modern, upbeat";
+  return `Instrumental background music for a ${Math.round(seconds)}-second social media video ad for a small local business. ${b}. Clean mix that leaves room for text on screen, a clear start and a gentle ending. No vocals.`;
+}
+
+/** A generic brief for a business that has none yet, from its tone. */
+export function defaultBrief(ws: string) {
+  const w = db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string } | undefined;
+  let tone = "";
+  try {
+    tone = String((JSON.parse(w?.profile || "{}") as { tone?: string }).tone ?? "");
+  } catch {
+    /* no profile */
+  }
+  if (/formal|professional|מקצועי|רשמי|professionale/i.test(tone)) return "elegant, confident, light piano and soft strings, medium tempo";
+  if (/fun|playful|כיפי|שובב|divertente/i.test(tone)) return "playful, bright, light percussion and plucked guitar, upbeat tempo";
+  return "warm, friendly, modern acoustic pop feel, light percussion, medium tempo";
+}
+
+async function compose(prompt: string, seconds: number) {
+  const f = fetcher ?? fetch;
+  const res = await f("https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128", {
+    method: "POST",
+    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt, music_length_ms: Math.round(Math.min(120, Math.max(5, seconds)) * 1000), force_instrumental: true }),
+    signal: AbortSignal.timeout(180_000),
+  });
+  if (!res.ok) throw new Error(`music ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/**
+ * A track for a video of this length: a new one while the month's allowance lasts (if ElevenLabs
+ * refuses the brief, once more with a plain one), else the latest one in the library. Null when
+ * there is no music at all, so the video goes out silent rather than failing.
+ */
+export async function trackFor(ws: string, brief: string, seconds: number, opts: { fresh?: boolean } = {}): Promise<Track | null> {
+  if (musicReady() && tracksThisMonth(ws) < monthlyCap()) {
+    for (const b of [brief, defaultBrief(ws)]) {
+      try {
+        const mp3 = await compose(musicPrompt(b, seconds), seconds + 1);
+        const id = newId();
+        const file = `${id}.mp3`;
+        fs.writeFileSync(path.join(musicDir(ws), file), mp3);
+        db()
+          .prepare("INSERT INTO music_tracks (id, workspace_id, file, brief, seconds, created_at) VALUES (?,?,?,?,?,?)")
+          .run(id, ws, file, cleanBrief(b), Math.round(seconds + 1), now());
+        return getTrack(ws, id);
+      } catch (e) {
+        console.error("music:", (e as Error).message);
+      }
+    }
+  }
+  // Over the allowance or the model failed: an earlier track of the business (another one, when a change was asked).
+  const rows = db().prepare("SELECT * FROM music_tracks WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as Track[];
+  const usable = rows.filter((t) => fs.existsSync(trackPath(t)));
+  if (!usable.length) return null;
+  return opts.fresh && usable.length > 1 ? usable[1 + Math.floor(Math.random() * (usable.length - 1))] : usable[0];
+}
+
+function run(args: string[]) {
+  return new Promise<void>((resolve, reject) => {
+    const p = spawn(ffmpegPath(), args, { stdio: ["ignore", "ignore", "pipe"] });
+    let err = "";
+    p.stderr.on("data", (d) => (err = (err + d).slice(-4000)));
+    p.on("error", reject);
+    p.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg failed (${code}): ${err.split("\n").slice(-6).join(" ")}`))));
+  });
+}
+
+/**
+ * Puts a track under a video: the picture is copied as is, the music is cut to the video's length
+ * with a short fade in and a longer fade out. Any old soundtrack is dropped (changing the music of
+ * a reel); with `underSpeech` the video's own sound (speech) stays on top and the music goes
+ * quietly underneath.
+ */
+export async function addMusic(video: string, track: string, out: string, seconds: number, opts: { underSpeech?: boolean } = {}) {
+  const fadeOut = Math.max(0, seconds - 1.2).toFixed(2);
+  const music = `[1:a]atrim=0:${seconds.toFixed(2)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st=${fadeOut}:d=1.2`;
+  const filter = opts.underSpeech
+    ? `${music},volume=0.14[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]`
+    : `${music},volume=0.9[a]`;
+  await run(["-y", "-i", video, "-i", track, "-filter_complex", filter, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", seconds.toFixed(2), out]);
+}

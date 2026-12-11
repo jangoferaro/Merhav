@@ -353,6 +353,8 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS owner_profiles (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, sealed TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
   // The caller's number on a phone conversation (its external id is the call's), for the customer card.
   addColumnIfMissing(d, "conversations", "contact", "TEXT NOT NULL DEFAULT ''");
+  // Original background music made for the studio's videos (modules/studio/music.ts).
+  d.exec(`CREATE TABLE IF NOT EXISTS music_tracks (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, file TEXT NOT NULL, brief TEXT NOT NULL DEFAULT '', seconds INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

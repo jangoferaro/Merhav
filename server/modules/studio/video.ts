@@ -24,7 +24,7 @@ export type Scene = { headline: string; sub: string; photo: string | null };
 /**
  * A vertical video (1080×1920, 30 fps, H.264) for Reels / TikTok / Stories: each scene is a slow
  * camera move across its photo (or colour field) with its text fading in, joined by cross-fades.
- * The last scene carries the call to action. Silent: music is added in the social app.
+ * The last scene carries the call to action. Silent here: index.ts lays original music under it.
  */
 export async function renderReel(scenes: Scene[], look: Look, end: { cta: string; business: string }, outFile: string) {
   const W = 1080;

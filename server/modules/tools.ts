@@ -215,7 +215,31 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             }
           }
           const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline });
-          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}". Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
+          const music = format === "reel" ? (JSON.parse(m.meta) as { music?: string }).music : undefined;
+          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${music ? " It has original background music made for it (instrumental, the business's own, cleared for ads)." : ""} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
+        },
+      }),
+      tool({
+        name: "change_video_music",
+        description:
+          "Change the background music of a video the studio made (a reel): new original music, optionally in a direction the owner gave (calmer, more energetic, more festive...), or no music at all. Use only when the owner asks about the music of a video. The video becomes a new draft (new id).",
+        schema: z.object({ media_id: z.string().max(64).optional(), direction: z.string().max(300).optional(), none: z.boolean().optional() }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            media_id: { type: "string", description: "The video's id; leave out for the latest video" },
+            direction: { type: "string", description: "In English, a few words: mood, instruments, tempo, as the owner asked. Never name an artist, band, song or film." },
+            none: { type: "boolean", description: "true to remove the music" },
+          },
+        },
+        run: async ({ media_id, direction, none }) => {
+          const studio = await import("./studio");
+          const id =
+            media_id ||
+            (db().prepare("SELECT id FROM media WHERE workspace_id = ? AND kind = 'video' AND meta LIKE '%\"format\":\"reel\"%' ORDER BY created_at DESC LIMIT 1").get(workspaceId) as { id: string } | undefined)?.id;
+          if (!id) return "There is no studio video yet.";
+          const m = await studio.changeMusic(workspaceId, id, { brief: direction, none });
+          return none ? `Music removed: the video is now silent (new id ${m.id}).` : `New original music is under the video (new id ${m.id}). It is in the Content Studio.`;
         },
       })
     );

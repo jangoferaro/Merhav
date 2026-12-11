@@ -16,6 +16,7 @@ import { renderPng } from "./render";
 import { imageHtml, type Copy, type Look } from "./templates";
 import { renderReel } from "./video";
 import { generateImage, type Aspect } from "./imagegen";
+import { addMusic, trackFor } from "./music";
 
 export type MediaRow = { id: string; workspace_id: string; kind: "upload" | "image" | "video"; file: string; mime: string; size: number; title: string; caption: string; meta: string; created_at: number };
 
@@ -97,6 +98,9 @@ export const CopySchema = z.object({
   scenes: z
     .array(z.object({ headline: z.string(), sub: z.string() }))
     .describe("for a video: 3-4 scenes telling a mini story (hook, value, proof or detail, offer); short text each"),
+  music: z
+    .string()
+    .describe("in English: the background music for a video of this piece, in a few words: mood, instruments, tempo, fitting the business and its customers. Instrumental. Never name an artist, band, song or film."),
   imagePrompt: z
     .string()
     .describe("in English: a description of ONE realistic photo that fits this post, for an image generator. Concrete scene, people, place, light, mood, matching the business and its country. No text in the image."),
@@ -125,7 +129,9 @@ export type CreateInput = {
   layout: Look["layout"];
   color?: string;
   accent?: string;
-  copy: { headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[] };
+  copy: { headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
+  /** Original background music under a video (on by default when it can be made). */
+  music?: boolean;
   photoIds: string[];
   title?: string;
 };
@@ -154,17 +160,22 @@ export async function createContent(workspaceId: string, input: CreateInput) {
   const dir = mediaDir(workspaceId);
   let file: string;
   let mime: string;
+  let music: string | null = null;
   if (input.format === "reel") {
     const scenes = (input.copy.scenes.length ? input.copy.scenes : [{ headline: input.copy.headline, sub: input.copy.sub }]).slice(0, 5);
     const photos = input.photoIds.map((pid) => photoDataUrl(workspaceId, pid));
     file = `${id}.mp4`;
     mime = "video/mp4";
+    const silent = path.join(dir, `${id}.silent.mp4`);
     await renderReel(
       scenes.map((s, i) => ({ headline: s.headline, sub: s.sub, photo: photos.length ? photos[i % photos.length] : null })),
       look,
       { cta: input.copy.cta, business },
-      path.join(dir, file)
+      silent
     );
+    music = input.music === false ? null : await withMusic(workspaceId, silent, path.join(dir, file), reelSeconds(scenes.length), input.copy.music ?? "");
+    if (!music) fs.renameSync(silent, path.join(dir, file));
+    fs.rmSync(silent, { force: true });
   } else {
     const copy: Copy = { headline: input.copy.headline, sub: input.copy.sub, cta: input.copy.cta, business };
     const png = await renderPng(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0])), 1080, input.format === "post" ? 1080 : 1920);
@@ -178,7 +189,80 @@ export async function createContent(workspaceId: string, input: CreateInput) {
   const size = fs.statSync(path.join(dir, file)).size;
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, workspaceId, input.format === "reel" ? "video" : "image", file, mime, size, (input.title || input.copy.headline).slice(0, 120), caption, JSON.stringify({ format: input.format, layout: input.layout }), now());
+    .run(id, workspaceId, input.format === "reel" ? "video" : "image", file, mime, size, (input.title || input.copy.headline).slice(0, 120), caption, JSON.stringify({ format: input.format, layout: input.layout, ...(music ? { music, musicBrief: (input.copy.music ?? "").slice(0, 400) } : {}) }), now());
   logActivity(workspaceId, "studio", wsText(workspaceId, input.format === "reel" ? "activity.videoCreated" : "activity.imageCreated", { title: input.copy.headline.slice(0, 60) }), { id });
   return getMedia(workspaceId, id)!;
+}
+
+// ---- Music under the videos (modules/studio/music.ts) --------------------------------------
+
+/** Length of a generated reel: scenes of 3.2 s joined by half-second cross-fades (video.ts). */
+export const reelSeconds = (scenes: number) => 3.2 * scenes - 0.5 * Math.max(0, scenes - 1);
+
+/** Writes `out` with a track under `silent`; the track's id, or null when there is no music (then nothing is written). */
+async function withMusic(ws: string, silent: string, out: string, seconds: number, brief: string, opts: { fresh?: boolean } = {}) {
+  try {
+    const t = await trackFor(ws, brief, seconds, opts);
+    if (!t) return null;
+    const { trackPath } = await import("./music");
+    await addMusic(silent, trackPath(t), out, seconds);
+    return t.id;
+  } catch (e) {
+    console.error("studio music:", (e as Error).message);
+    fs.rmSync(out, { force: true });
+    return null;
+  }
+}
+
+/**
+ * Other music for a generated video ("something else", "calmer", or none at all). The result is a
+ * new draft with a new id (files are cached for good under their id), and the old one is removed.
+ */
+export async function changeMusic(ws: string, mediaId: string, opts: { brief?: string; none?: boolean } = {}) {
+  const m = getMedia(ws, mediaId);
+  if (!m || m.kind !== "video") throw new UserError("err.notFound", undefined, 404);
+  const meta = JSON.parse(m.meta) as { format?: string; music?: string; musicBrief?: string; seconds?: number };
+  if (meta.format !== "reel") throw new UserError("studio.musicReelOnly", undefined, 400);
+  const dir = mediaDir(ws);
+  const id = newId();
+  const file = `${id}.mp4`;
+  const seconds = await videoSeconds(mediaPath(m));
+  let music: string | null = null;
+  if (opts.none) {
+    await stripAudio(mediaPath(m), path.join(dir, file));
+  } else {
+    const brief = opts.brief?.trim() || meta.musicBrief || "";
+    music = await withMusic(ws, mediaPath(m), path.join(dir, file), seconds, brief, { fresh: true });
+    if (!music) throw new UserError("studio.musicFailed", undefined, 503);
+  }
+  const { music: _old, musicBrief: _b, ...rest } = meta;
+  const size = fs.statSync(path.join(dir, file)).size;
+  db()
+    .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    .run(id, ws, "video", file, "video/mp4", size, m.title, m.caption, JSON.stringify({ ...rest, ...(music ? { music, musicBrief: (opts.brief?.trim() || meta.musicBrief || "").slice(0, 400) } : {}) }), m.created_at);
+  deleteMedia(ws, m.id);
+  return getMedia(ws, id)!;
+}
+
+async function ffmpegRun(args: string[], capture = false) {
+  const { spawn } = await import("node:child_process");
+  const { createRequire } = await import("node:module");
+  const bin = process.env.FFMPEG_PATH || (createRequire(import.meta.url)("ffmpeg-static") as string);
+  return new Promise<string>((resolve, reject) => {
+    const p = spawn(bin, args, { stdio: ["ignore", "ignore", "pipe"] });
+    let err = "";
+    p.stderr.on("data", (d) => (err = (err + d).slice(-8000)));
+    p.on("error", reject);
+    p.on("close", (code) => (code === 0 || capture ? resolve(err) : reject(new Error(`ffmpeg failed (${code})`))));
+  });
+}
+
+async function videoSeconds(file: string) {
+  const out = await ffmpegRun(["-hide_banner", "-i", file], true);
+  const m = out.match(/Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : 10;
+}
+
+async function stripAudio(file: string, out: string) {
+  await ffmpegRun(["-y", "-i", file, "-map", "0:v", "-c:v", "copy", "-an", "-movflags", "+faststart", out]);
 }

@@ -1,7 +1,7 @@
 import express, { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
-import { createImageFromScratch, createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
+import { changeMusic, createImageFromScratch, createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
 import { mediaThisMonth, workspacePlan } from "../plans";
 import { imageGenReady } from "../modules/studio/imagegen";
 import { h, isOwnerUser, ws } from "./util";
@@ -58,7 +58,9 @@ const CreateSchema = z.object({
     caption: z.string().max(2200).default(""),
     hashtags: z.array(z.string().max(60)).max(30).default([]),
     scenes: z.array(z.object({ headline: z.string().max(120), sub: z.string().max(200).default("") })).max(5).default([]),
+    music: z.string().max(400).optional(),
   }),
+  music: z.boolean().optional(),
 });
 
 studio.post(
@@ -84,6 +86,16 @@ studio.get(
       res.setHeader("Content-Disposition", `attachment; filename="${m.id}.${ext}"; filename*=UTF-8''${encodeURIComponent(`${m.title || m.id}.${ext}`)}`);
     }
     res.sendFile(mediaPath(m));
+  })
+);
+
+/** Other music under a generated video: a new brief in the owner's words, or none at all. */
+studio.post(
+  "/studio/media/:id/music",
+  h(async (req, res) => {
+    const body = z.object({ brief: z.string().max(400).optional(), none: z.boolean().optional() }).parse(req.body ?? {});
+    const { file: _f, workspace_id: _w, ...m } = await changeMusic(ws(req), req.params.id, body);
+    res.json({ ...m, meta: JSON.parse(m.meta) });
   })
 );
 

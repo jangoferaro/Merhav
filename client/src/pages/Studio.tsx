@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { confirmDialog } from "../lib/dialogs";
-import { Check, Copy, Download, Film, ImagePlus, Plus, Send, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
+import { Check, Copy, Download, Film, Music, VolumeX, ImagePlus, Plus, Send, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
 import { PublishModal } from "../components/PublishModal";
 import type { MessageKey } from "@shared/i18n";
 import { ApiError, api, fileToBase64 } from "../lib/api";
@@ -11,10 +11,10 @@ import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, Textarea, c
 
 type Format = "post" | "story" | "reel";
 type Layout = "photo" | "split" | "bold";
-type Media = { id: string; kind: "upload" | "image" | "video"; mime: string; size: number; title: string; caption: string; meta: { format?: Format; generated?: boolean }; created_at: number };
+type Media = { id: string; kind: "upload" | "image" | "video"; mime: string; size: number; title: string; caption: string; meta: { format?: Format; generated?: boolean; music?: string }; created_at: number };
 type Data = { media: Media[]; used: number; limit: number; imageGen: boolean };
 type Scene = { headline: string; sub: string };
-type CopyState = { headline: string; sub: string; cta: string; caption: string; hashtags: string; scenes: Scene[] };
+type CopyState = { headline: string; sub: string; cta: string; caption: string; hashtags: string; scenes: Scene[]; music?: string };
 
 const EMPTY: CopyState = { headline: "", sub: "", cta: "", caption: "", hashtags: "", scenes: [] };
 const fileUrl = (id: string, download = false) => `/api/studio/media/${id}/file${download ? "?download=1" : ""}`;
@@ -30,7 +30,7 @@ export default function Studio() {
   const [accent, setAccent] = useState(brand.key === "aiuto" ? "#F5C65D" : "#facc15");
   const [photos, setPhotos] = useState<string[]>([]);
   const [copy, setCopy] = useState<CopyState>(EMPTY);
-  const [busy, setBusy] = useState<"" | "copy" | "upload" | "create" | "generate">("");
+  const [busy, setBusy] = useState<"" | "copy" | "upload" | "create" | "generate" | `music:${string}`>("");
   const [genPrompt, setGenPrompt] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -81,11 +81,11 @@ export default function Studio() {
 
   const writeCopy = () =>
     run("copy", async () => {
-      const c = await api<{ headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: Scene[]; imagePrompt: string }>("/api/studio/copy", {
+      const c = await api<{ headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: Scene[]; imagePrompt: string; music?: string }>("/api/studio/copy", {
         method: "POST",
         body: { topic, format },
       });
-      setCopy({ headline: c.headline, sub: c.sub, cta: c.cta, caption: c.caption, scenes: c.scenes, hashtags: c.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") });
+      setCopy({ headline: c.headline, sub: c.sub, cta: c.cta, caption: c.caption, scenes: c.scenes, music: c.music, hashtags: c.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") });
       if (c.imagePrompt) setGenPrompt(c.imagePrompt);
     });
 
@@ -106,6 +106,13 @@ export default function Studio() {
           },
         },
       });
+      await load();
+    });
+
+  // Other original music under a generated video, or none: the video comes back as a new draft.
+  const music = (m: Media, none: boolean) =>
+    run(`music:${m.id}`, async () => {
+      await api(`/api/studio/media/${m.id}/music`, { method: "POST", body: { none } });
       await load();
     });
 
@@ -293,6 +300,7 @@ export default function Studio() {
               </Button>
               {busy === "create" && format === "reel" && <span className="text-sm text-slate-500">{t("studio.creatingVideo")}</span>}
             </div>
+            {format === "reel" && <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500"><Music className="size-3.5" aria-hidden /> {t("studio.musicNote")}</p>}
           </Card>
         </div>
 
@@ -326,6 +334,18 @@ export default function Studio() {
                           <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => setPublishing(m)}>
                             <Send className="size-3.5" /> {t("publish.button")}
                           </Button>
+                        )}
+                        {m.kind === "video" && m.meta.format === "reel" && (
+                          <>
+                            <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => music(m, false)} loading={busy === `music:${m.id}`} disabled={!!busy}>
+                              <Music className="size-3.5" /> {t(m.meta.music ? "studio.musicOther" : "studio.musicAdd")}
+                            </Button>
+                            {m.meta.music && (
+                              <Button variant="ghost" className="px-2 py-1.5 text-xs" onClick={() => music(m, true)} disabled={!!busy} aria-label={t("studio.musicNone")} title={t("studio.musicNone")}>
+                                <VolumeX className="size-3.5" />
+                              </Button>
+                            )}
+                          </>
                         )}
                         <Button variant="ghost" className="px-2 py-1.5 text-xs text-red-600" onClick={() => remove(m)} aria-label={t("common.delete")}>
                           <Trash2 className="size-3.5" />
