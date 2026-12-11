@@ -485,6 +485,27 @@ voice.post(
   })
 );
 
+// A call back to Nirit's line: put through to the owner whose assistant called this number.
+voice.post(
+  "/hooks/errand-line",
+  form,
+  h(async (req, res) => {
+    if (!twilioOk(req)) return res.status(403).end();
+    const { ownerForCallback } = await import("../modules/errands");
+    const from = String(req.body.From ?? "");
+    const to = String(req.body.To ?? "");
+    const hit = ownerForCallback(from);
+    const lang = ENV.market === "it" ? "it-IT" : "he-IL";
+    const voiceName = ENV.market === "it" ? SAY_VOICE.it : SAY_VOICE.he;
+    if (!hit?.owner) {
+      const text = ENV.market === "it" ? "Questo è il numero dell'assistente virtuale. Al momento non è possibile richiamare. Grazie." : "זה המספר של העוזרת הדיגיטלית. אי אפשר לחזור למספר הזה כרגע. תודה ולהתראות.";
+      return res.type("text/xml").send(twiml(`<Say language="${lang}" voice="${voiceName}">${esc(text)}</Say><Hangup/>`));
+    }
+    const text = wsText(hit.ws, "errand.callback");
+    res.type("text/xml").send(twiml(`<Say language="${lang}" voice="${voiceName}">${esc(text)}</Say><Dial timeout="25" callerId="${esc(to)}">${esc(hit.owner)}</Dial>`));
+  })
+);
+
 voice.post(
   "/hooks/errand/:id/status",
   form,

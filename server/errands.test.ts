@@ -149,3 +149,12 @@ describe("Nirit: calls for the owner", () => {
     expect(await e.readProfile("w")).toEqual({});
   });
 });
+
+describe("Nirit's own line", () => {
+  it("is bought only when switched on, once, and a call back rings the owner whose assistant called", async () => {
+    expect(await e.ensurePlatformLine()).toBe("+97230000000"); // ERRAND_FROM set: nothing bought
+    db().prepare("INSERT INTO errands (id, workspace_id, to_phone, goal, status, answered, due_at, created_at) VALUES ('x1','w','+972529990000','g','done',1,0,?)").run(Date.now());
+    expect(e.ownerForCallback("+972529990000")).toEqual({ ws: "w", owner: "+972501111111" });
+    expect(e.ownerForCallback("+972520000000")).toBeNull();
+  });
+});

@@ -1116,6 +1116,7 @@ export const it: Record<MessageKey, string> = {
   "addons.quota.calls": "{n} chiamate al mese",
   "meters.assistantCalls": "Chiamate di Giulia",
   "meters.left.calls": "{n} chiamate rimaste",
+  "errand.callback": "Buongiorno, la metto subito in contatto con la persona per cui abbiamo chiamato. Un attimo.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

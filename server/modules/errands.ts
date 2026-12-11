@@ -114,7 +114,51 @@ export function maskIn(text: string, profile: Record<string, string>) {
 /** The number Nirit calls from: the business's own line, else the platform's. */
 export function callerId(ws: string) {
   const own = db().prepare("SELECT number FROM phone_numbers WHERE workspace_id = ?").get(ws) as { number: string } | undefined;
-  return own?.number || process.env.ERRAND_FROM || "";
+  return own?.number || process.env.ERRAND_FROM || platformLine() || "";
+}
+
+const platformLine = () => (db().prepare("SELECT value FROM settings_kv WHERE key = 'errand_line'").get() as { value: string } | undefined)?.value ?? "";
+
+/**
+ * The platform's own line for Nirit's calls, bought once from Twilio when ERRAND_BUY_LINE=on (the
+ * market's country, with the regulatory bundle already approved for the business numbers). Calls back
+ * to it ring the owner whose assistant last called that number.
+ */
+export async function ensurePlatformLine() {
+  if (process.env.ERRAND_BUY_LINE !== "on" || process.env.ERRAND_FROM || platformLine()) return platformLine() || process.env.ERRAND_FROM || "";
+  const { numbersReady, twilio } = await import("./phoneNumbers");
+  if (!numbersReady()) throw new Error("Twilio numbers not ready (TWILIO_BUNDLE_SID missing?)");
+  const country = ENV.market === "it" ? "IT" : "IL";
+  const found = await twilio<{ available_phone_numbers: { phone_number: string }[] }>(`/AvailablePhoneNumbers/${country}/Local.json?VoiceEnabled=true&PageSize=5`);
+  const pick = found.available_phone_numbers[0]?.phone_number;
+  if (!pick) throw new Error(`no ${country} local voice number available`);
+  // Claimed first, so two scheduler ticks never buy two numbers.
+  if (!db().prepare("INSERT OR IGNORE INTO settings_kv (key, value) VALUES ('errand_line_buying', ?)").run(String(now())).changes) return "";
+  const bought = await twilio<{ sid: string; phone_number: string }>("/IncomingPhoneNumbers.json", {
+    form: {
+      PhoneNumber: pick,
+      FriendlyName: "Nirit · assistant calls",
+      VoiceUrl: `${ENV.publicUrl}/hooks/errand-line`,
+      VoiceMethod: "POST",
+      BundleSid: process.env.TWILIO_BUNDLE_SID!,
+      ...(process.env.TWILIO_ADDRESS_SID ? { AddressSid: process.env.TWILIO_ADDRESS_SID } : {}),
+    },
+  }).catch((e) => {
+    // Not bought: free the claim so the next tick can try again.
+    db().prepare("DELETE FROM settings_kv WHERE key = 'errand_line_buying'").run();
+    throw e;
+  });
+  db().prepare("INSERT OR REPLACE INTO settings_kv (key, value) VALUES ('errand_line', ?)").run(bought.phone_number);
+  console.log(`errand line bought: ${bought.phone_number}`);
+  return bought.phone_number;
+}
+
+/** Someone calls Nirit's line back: the owner whose assistant last called them (last 30 days). */
+export function ownerForCallback(from: string) {
+  const r = db()
+    .prepare("SELECT workspace_id FROM errands WHERE to_phone = ? AND answered = 1 AND created_at > ? ORDER BY created_at DESC LIMIT 1")
+    .get(from, now() - 30 * 864e5) as { workspace_id: string } | undefined;
+  return r ? { ws: r.workspace_id, owner: ownerPhones(r.workspace_id)[0] ?? "" } : null;
 }
 
 export function errandsThisMonth(ws: string, at = now()) {

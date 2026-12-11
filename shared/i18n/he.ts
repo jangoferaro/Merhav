@@ -1117,6 +1117,7 @@ export const he = {
   "addons.quota.calls": "{n} שיחות בחודש",
   "meters.assistantCalls": "שיחות של נירית",
   "meters.left.calls": "נשארו {n} שיחות",
+  "errand.callback": "שלום, אני מעבירה אותך עכשיו למי שבשמו התקשרנו. רגע אחד.",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",
