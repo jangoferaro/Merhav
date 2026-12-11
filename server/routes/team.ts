@@ -43,6 +43,11 @@ team.get("/auth/verify/:token", (req, res) => {
     );
 });
 team.post("/auth/verify/:token", (req, res) => {
+  // Only the button on our own page: a form on another site can't press it for a visitor (and so sign
+  // them out and into an account it controls).
+  const site = req.get("sec-fetch-site");
+  const origin = req.get("origin");
+  if ((site && site !== "same-origin" && site !== "none") || (origin && origin !== "null" && new URL(origin).host !== req.get("host"))) return res.status(403).type("text").send("Forbidden");
   const auth = resolveAuth(req);
   const token = req.params.token;
   const row = db().prepare("SELECT user_id FROM email_verify WHERE token_hash = ?").get(sha256(token)) as { user_id: string } | undefined;
@@ -73,7 +78,8 @@ team.post(
     const { email } = z.object({ email: z.string().email() }).parse(req.body);
     if (!rateLimit(`forgot:${ipBucket(req.ip)}`, 5, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const user = db().prepare("SELECT id, name FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string; name: string } | undefined;
-    if (user) {
+    // A few reset mails an hour per address, whoever asks from wherever (the answer stays the same).
+    if (user && rateLimit(`forgot-acct:${user.id}`, 3, 3600e3)) {
       const link = createResetLink(req, user.id);
       const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
       const loc = m ? workspaceLocale(m.workspace_id) : "he";

@@ -7,6 +7,8 @@ import { activatePhone, deactivatePhone, phoneStatus, setPhoneFetch } from "./mo
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('p','מספרת נועה','he','pro',0)").run();
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('f','חינם','he','free',0)").run();
+db().prepare("INSERT INTO users (id, email, name, password_hash, created_at, email_verified) VALUES ('owner-p','owner-p@x.co','o','h',0,1)").run();
+db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('p','owner-p','owner')").run();
 const desk = saveAgent("p", { name: "נועה", role: "manager" as const, tools: [], description: "", instructions: "", rules: "", widget_enabled: true, greeting: "" });
 
 describe("phone answering in one click", () => {

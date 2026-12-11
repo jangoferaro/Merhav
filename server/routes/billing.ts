@@ -131,17 +131,23 @@ billing.post(
   h((req, res) => {
     const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "";
     if (!validStripeSignature(raw, req.get("Stripe-Signature"), ENV.stripeWebhookSecret)) return res.status(400).json({ error: "bad signature" });
-    const event = JSON.parse(raw) as { type: string; data: { object: Record<string, any> } };
+    const event = JSON.parse(raw) as { id?: string; type: string; data: { object: Record<string, any> } };
     const o = event.data.object;
-    if (event.type === "checkout.session.completed") {
+    // Each event once: a retry or a replay changes nothing.
+    if (event.id && db().prepare("INSERT OR IGNORE INTO stripe_events (id, created_at) VALUES (?,?)").run(String(event.id), Date.now()).changes === 0) return res.json({ received: true });
+    // Only the subscription the business has now: a late event about an older (or already ended) one is ignored.
+    const current = (w: string) => (db().prepare("SELECT stripe_subscription FROM workspaces WHERE id = ?").get(w) as { stripe_subscription: string | null } | undefined)?.stripe_subscription;
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const w = o.metadata?.workspace_id ?? o.client_reference_id;
-      if (w && isPlanKey(o.metadata?.plan)) setPlan(w, o.metadata.plan, { customer: o.customer, subscription: o.subscription });
+      // Paid, not only finished: with a bank debit the money may still not come (then Stripe sends async_payment_succeeded).
+      const paid = o.payment_status === "paid" || o.payment_status === "no_payment_required";
+      if (w && paid && isPlanKey(o.metadata?.plan)) setPlan(w, o.metadata.plan, { customer: o.customer, subscription: o.subscription });
     } else if (event.type === "customer.subscription.updated") {
       const w = o.metadata?.workspace_id;
-      if (w && isPlanKey(o.metadata?.plan)) setPlan(w, ["active", "trialing", "past_due"].includes(o.status) ? o.metadata.plan : "free", { subscription: o.id });
+      if (w && isPlanKey(o.metadata?.plan) && current(w) === o.id) setPlan(w, ["active", "trialing", "past_due"].includes(o.status) ? o.metadata.plan : "free", { subscription: o.id });
     } else if (event.type === "customer.subscription.deleted") {
       const w = o.metadata?.workspace_id;
-      if (w) setPlan(w, "free", { subscription: null });
+      if (w && current(w) === o.id) setPlan(w, "free", { subscription: null });
     }
     res.json({ received: true });
   })
@@ -173,6 +179,20 @@ billing.post(
     res.json({ ...workspacePlan(ws(req)), subscription: subscriptionView(ws(req)) });
   })
 );
+
+/**
+ * Stops every charge before a business is deleted: the Stripe subscription at Stripe (otherwise the card
+ * keeps being charged with no account left to cancel from), and Grow / Cardcom renewals.
+ */
+export async function stopAllCharges(w: string) {
+  const sub = (db().prepare("SELECT stripe_subscription FROM workspaces WHERE id = ?").get(w) as { stripe_subscription: string | null } | undefined)?.stripe_subscription;
+  if (sub && ENV.stripeKey) {
+    const r = await fetchImpl(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(sub)}`, { method: "DELETE", headers: { Authorization: `Bearer ${ENV.stripeKey}` } });
+    if (!r.ok && r.status !== 404) throw new Error(`stripe cancel: ${r.status}`);
+  }
+  if (subscription(w)?.provider === "grow") await growCancel(w);
+  else cardcomCancel(w);
+}
 
 billing.post(
   "/api/billing/cancel",

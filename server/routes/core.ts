@@ -494,6 +494,14 @@ core.post(
     const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
     if (confirm.trim() !== w.name.trim()) return res.status(400).json({ error: tr(req, "account.deleteMismatch") });
     const { deleteWorkspace } = await import("../modules/deleteAccount");
+    // Charges stop first. If the payment provider can't be reached, nothing is deleted: the owner tries
+    // again rather than keep paying for a business that is gone.
+    try {
+      await (await import("./billing")).stopAllCharges(ws(req));
+    } catch (e) {
+      console.error("delete: stop charges", (e as Error).message);
+      return res.status(502).json({ error: tr(req, "err.tryAgainLater") });
+    }
     // The phone number is released first, so it stops costing money.
     await (await import("../modules/phoneNumbers")).deactivatePhone(ws(req)).catch((e) => console.error("release number:", (e as Error).message));
     // The owner's face and voice at the video and voice providers, and the Google access, go too.

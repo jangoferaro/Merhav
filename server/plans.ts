@@ -50,7 +50,11 @@ const monthsAfter = (a: number, k: number) => {
  * the 1st, so a business that joined on the 23rd gets a full month. Before buying, from sign-up.
  */
 export function usageCycle(workspaceId: string, at = now()): { start: number; end: number } {
-  const sub = db().prepare("SELECT period_end FROM subscriptions WHERE workspace_id = ? AND status IN ('active','past_due')").get(workspaceId) as { period_end: number } | undefined;
+  // A cancelled plan stays until the end of what was paid for, and so does its month: cancelling doesn't
+  // move the month's start (which would empty the counters and give a second allowance).
+  const sub = db().prepare("SELECT period_end FROM subscriptions WHERE workspace_id = ? AND (status IN ('active','past_due') OR period_end > ?) ORDER BY period_end DESC LIMIT 1").get(workspaceId, at) as
+    | { period_end: number }
+    | undefined;
   const w = db().prepare("SELECT created_at FROM workspaces WHERE id = ?").get(workspaceId) as { created_at: number } | undefined;
   const anchor = sub?.period_end ?? w?.created_at ?? 0;
   const a = new Date(anchor);

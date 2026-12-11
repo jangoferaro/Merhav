@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeLink } from "../../../shared/profile";
 import { confirmDialog } from "../lib/dialogs";
 import { Check, X } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
@@ -66,7 +67,7 @@ export default function Plan() {
     setError(null);
     try {
       const r = await api<{ url: string }>("/api/billing/checkout", { body: { plan: k, ...(details ?? {}) } });
-      window.location.assign(r.url);
+      if (safeLink(r.url)) window.location.assign(safeLink(r.url));
     } catch (e) {
       setError((e as Error).message);
       setBusy(null);

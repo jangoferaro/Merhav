@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeLink } from "../../../shared/profile";
 import { confirmDialog } from "../lib/dialogs";
 import { Check, Package } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
@@ -53,7 +54,7 @@ export function AddonsSection({ plan }: { plan: string }) {
     setError(null);
     try {
       const r = await api<{ url: string }>("/api/addons/checkout", { body: { product: k, ...(details ?? {}) } });
-      window.location.href = r.url;
+      if (safeLink(r.url)) window.location.href = safeLink(r.url);
     } catch (e) {
       setError((e as Error).message);
       setBusy(null);

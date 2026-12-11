@@ -44,7 +44,7 @@ import { ForgotPage, InvitePage, ResetPage } from "./pages/PasswordPages";
 /** Where to go after login: a safe local ?next= path, else the dashboard. */
 const afterLogin = () => {
   const next = new URLSearchParams(window.location.search).get("next") ?? "";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  return next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/dashboard";
 };
 
 function Private({ children }: { children: React.ReactNode }) {

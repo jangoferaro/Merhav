@@ -10,6 +10,8 @@ setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, profile, plan, created_at) VALUES ('w','סטודיו','he',?,'pro',0)").run(
   JSON.stringify({ services: [{ name: "טיפול", price: "200 ₪", duration: "60 דק'" }] })
 );
+db().prepare("INSERT INTO users (id, email, name, password_hash, created_at, email_verified) VALUES ('owner-v','owner-v@x.co','o','h',0,1)").run();
+db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('w','owner-v','owner')").run();
 // A customer who wrote to the business (WhatsApp goes only to the business's own contacts).
 db().prepare("INSERT INTO conversations (id, workspace_id, channel, external_id, created_at, updated_at) VALUES ('c-known','w','whatsapp','whatsapp:+972501234567',0,0)").run();
 saveBookingSettings("w", { ...getBookingSettings("w").settings, enabled: true, minNoticeHours: 0 });

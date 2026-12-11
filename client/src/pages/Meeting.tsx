@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeLink } from "../../../shared/profile";
 import { Video } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -77,7 +78,7 @@ export default function Meeting() {
 
       {call && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black/90 p-3 md:p-8" role="dialog" aria-modal="true" aria-label={t("meeting.heading", { name })}>
-          <iframe title={t("meeting.heading", { name })} src={call.url} allow="camera; microphone; autoplay; fullscreen" className="w-full flex-1 rounded-xl border-0 bg-black" />
+          <iframe title={t("meeting.heading", { name })} src={safeLink(call.url)} allow="camera; microphone; autoplay; fullscreen" className="w-full flex-1 rounded-xl border-0 bg-black" />
           <button type="button" onClick={end} className="mx-auto mt-3 rounded-full bg-white px-6 py-2.5 text-sm font-medium text-slate-900">
             {t("meeting.end")}
           </button>

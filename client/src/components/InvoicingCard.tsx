@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeLink } from "../../../shared/profile";
 import { confirmDialog } from "../lib/dialogs";
 import { ExternalLink, Receipt } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
@@ -158,7 +159,7 @@ export function InvoicingCard() {
                 {s.docs.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-3 py-2">
                     <span>{t(`invoicing.kind.${d.kind}` as MessageKey)} {d.number} · {d.client} · ₪{d.total} · {t(`invoicing.pay.${d.payment}` as MessageKey)} · {date(d.created_at)}</span>
-                    {d.url && <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-700 hover:underline"><ExternalLink className="size-4" />{t("invoicing.open")}</a>}
+                    {d.url && <a href={safeLink(d.url)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-700 hover:underline"><ExternalLink className="size-4" />{t("invoicing.open")}</a>}
                   </li>
                 ))}
               </ul>

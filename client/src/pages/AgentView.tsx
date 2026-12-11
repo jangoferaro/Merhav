@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeLink } from "../../../shared/profile";
 import { confirmDialog, notify } from "../lib/dialogs";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Check, Clock, Copy, MessageSquarePlus, Play, Trash2 } from "lucide-react";
@@ -290,7 +291,7 @@ function Channels({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
             onClick={async () => {
               try {
                 const r = await api<{ url: string }>("/api/voice/realtime/prepare", { body: {} });
-                window.open(r.url, "_blank", "noopener");
+                window.open(safeLink(r.url) || "about:blank", "_blank", "noopener");
               } catch (e) {
                 notify((e as Error).message);
               }

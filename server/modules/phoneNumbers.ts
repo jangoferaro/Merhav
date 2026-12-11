@@ -1,3 +1,4 @@
+import { rateLimit } from "../auth";
 import { db, now, logActivity } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
@@ -61,12 +62,31 @@ export function phoneStatus(workspaceId: string) {
   };
 }
 
-/** Buys a local number with voice and connects it to the business's front desk. */
+const buying = new Set<string>();
+
+/**
+ * Buys a local number with voice and connects it to the business's front desk. Numbers cost the platform
+ * every month: one purchase at a time per business, a few a month, and only once an owner's e-mail is
+ * proven (a throwaway sign-up can't buy numbers in a loop).
+ */
 export async function activatePhone(workspaceId: string) {
   const existing = businessNumber(workspaceId);
   if (existing) return existing;
   if (workspacePlan(workspaceId).limits.phoneMinutes <= 0) throw new UserError("phone.card.notInPlan", undefined, 402);
   if (!numbersReady()) throw new UserError("phone.notReady", undefined, 503);
+  if (!db().prepare("SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' AND u.email_verified = 1 LIMIT 1").get(workspaceId))
+    throw new UserError("err.verifyOwnerFirst", undefined, 403);
+  if (buying.has(workspaceId)) throw new UserError("err.busyTryAgain", undefined, 409);
+  if (!rateLimit(`phone-buy:${workspaceId}`, 3, 30 * 864e5)) throw new UserError("err.tooManyAttempts", undefined, 429);
+  buying.add(workspaceId);
+  try {
+    return await buyNumber(workspaceId);
+  } finally {
+    buying.delete(workspaceId);
+  }
+}
+
+async function buyNumber(workspaceId: string) {
   const agent = receptionist(workspaceId);
   if (!agent) throw new UserError("err.notFound", undefined, 404);
   const country = COUNTRY[workspaceLocale(workspaceId)] ?? "IL";
@@ -84,9 +104,15 @@ export async function activatePhone(workspaceId: string) {
       ...(process.env.TWILIO_ADDRESS_SID ? { AddressSid: process.env.TWILIO_ADDRESS_SID } : {}),
     },
   });
-  db()
-    .prepare("INSERT INTO phone_numbers (workspace_id, number, sid, agent_id, created_at) VALUES (?,?,?,?,?)")
-    .run(workspaceId, bought.phone_number, bought.sid, agent.id, now());
+  try {
+    db()
+      .prepare("INSERT INTO phone_numbers (workspace_id, number, sid, agent_id, created_at) VALUES (?,?,?,?,?)")
+      .run(workspaceId, bought.phone_number, bought.sid, agent.id, now());
+  } catch (e) {
+    // Bought but not recorded: given back at once, so it never bills unseen.
+    await twilio(`/IncomingPhoneNumbers/${encodeURIComponent(bought.sid)}.json`, { method: "DELETE" }).catch((x) => console.error("phone: release", (x as Error).message));
+    throw e;
+  }
   logActivity(workspaceId, "phone", wsText(workspaceId, "phone.activated", { number: bought.phone_number }), {});
   return businessNumber(workspaceId)!;
 }

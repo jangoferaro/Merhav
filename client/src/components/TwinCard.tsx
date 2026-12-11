@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeLink } from "../../../shared/profile";
 import { confirmDialog } from "../lib/dialogs";
 import { UserRound } from "lucide-react";
 import { api } from "../lib/api";
@@ -123,7 +124,7 @@ export function TwinCard() {
                 <p className="mt-0.5 text-xs text-slate-500">{date(v.created_at)}</p>
               </div>
               {v.status === "ready" && v.url ? (
-                <a href={v.url} target="_blank" rel="noreferrer" className="shrink-0 text-brand-600 underline">{t("twin.download")}</a>
+                <a href={safeLink(v.url)} target="_blank" rel="noreferrer" className="shrink-0 text-brand-600 underline">{t("twin.download")}</a>
               ) : (
                 <Badge>{t(`twin.status.${v.status === "ready" ? "ready" : v.status === "error" ? "error" : "generating"}`)}</Badge>
               )}

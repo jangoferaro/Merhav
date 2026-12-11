@@ -47,20 +47,55 @@ const attr = (tag: string, name: string) => decode(tag.match(new RegExp(`\\s${na
 
 export type PageInfo = { url: string; title: string; description: string; text: string; links: string[]; jsonld: string[]; colors: string[]; logos: string[] };
 
+/**
+ * Comments and whole blocks (scripts, styles, menus...) taken out in one pass with indexOf: a page from
+ * a stranger's site can't make it slow (a regex like <!--[\s\S]*?--> rescans to the end of a page that
+ * never closes, once per opening: minutes on a large hostile page, with every business waiting).
+ */
+function splitBlocks(html: string) {
+  const lower = html.toLowerCase();
+  const kept: string[] = [];
+  const blocks: { name: string; open: string; inner: string }[] = [];
+  const BLOCK = /<!--|<(script|style|noscript|svg|template|iframe|nav|form|select|title)\b/g;
+  let at = 0;
+  for (let m = BLOCK.exec(lower); m; m = BLOCK.exec(lower)) {
+    if (m.index < at) continue;
+    kept.push(html.slice(at, m.index));
+    if (m[0] === "<!--") {
+      const end = lower.indexOf("-->", m.index + 4);
+      at = end < 0 ? html.length : end + 3;
+    } else {
+      const name = m[1];
+      const gt = lower.indexOf(">", m.index);
+      const close = gt < 0 ? -1 : lower.indexOf(`</${name}`, gt);
+      const closeEnd = close < 0 ? -1 : lower.indexOf(">", close);
+      if (gt >= 0) blocks.push({ name, open: html.slice(m.index, gt + 1), inner: html.slice(gt + 1, close < 0 ? html.length : close) });
+      at = closeEnd < 0 ? html.length : closeEnd + 1;
+    }
+    kept.push(" ");
+    if (at >= html.length) break;
+    BLOCK.lastIndex = at;
+  }
+  kept.push(html.slice(at));
+  return { rest: kept.join(""), blocks };
+}
+
 /** One page: its readable text (headings and lists kept), links, structured data, colours and logo candidates. */
 export function readPage(html: string, url: string): PageInfo {
   const base = new URL(url);
-  const title = decode(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "").replace(/\s+/g, " ").trim();
-  const metas = html.match(/<meta\b[^>]*>/gi) ?? [];
+  // Tag patterns stop at the next "<" ([^<>]), so each part of the page is read about once.
+  const { rest, blocks } = splitBlocks(html);
+  const title = decode(blocks.find((b) => b.name === "title")?.inner ?? "").replace(/\s+/g, " ").trim();
+  const metas = html.match(/<meta\b[^<>]*>/gi) ?? [];
   const meta = (k: string) => {
     const m = metas.find((t) => new RegExp(`(name|property)\\s*=\\s*["']?${k}["'\\s>]`, "i").test(t));
     return m ? attr(m, "content").trim() : "";
   };
-  const jsonld = [...html.matchAll(/<script[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1].trim().slice(0, 4000));
+  const jsonld = blocks.filter((b) => b.name === "script" && /type\s*=\s*["']?application\/ld\+json/i.test(b.open)).map((b) => b.inner.trim().slice(0, 4000));
   const colors: string[] = [];
   const theme = meta("theme-color");
   if (/^#[0-9a-f]{6}$/i.test(theme)) colors.push(theme.toUpperCase());
-  const styles = (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi) ?? []).join(" ") + " " + (html.match(/style\s*=\s*"[^"]*"/gi) ?? []).join(" ");
+  const styles = blocks.filter((b) => b.name === "style").map((b) => b.inner).join(" ") + " " + (rest.match(/style\s*=\s*"[^"<>]*"/gi) ?? []).join(" ");
   const count = new Map<string, number>();
   for (const m of styles.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
     const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
@@ -76,24 +111,22 @@ export function readPage(html: string, url: string): PageInfo {
     }
   };
   const logos: string[] = [];
-  for (const img of html.match(/<img\b[^>]*>/gi) ?? []) {
+  for (const img of rest.match(/<img\b[^<>]*>/gi) ?? []) {
     const src = attr(img, "src") || attr(img, "data-src");
     if (src && /logo/i.test(img) && !/\.svg(\?|$)/i.test(src)) logos.push(abs(src));
   }
   const og = meta("og:logo") || "";
   if (og) logos.push(abs(og));
-  for (const l of html.match(/<link\b[^>]*>/gi) ?? []) if (/rel\s*=\s*["']?apple-touch-icon/i.test(l)) logos.push(abs(attr(l, "href")));
-  const links = [...html.matchAll(/<a\b[^>]*href\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>/gi)].map((m) => abs(decode(m[2] ?? m[3] ?? m[4] ?? ""))).filter(Boolean);
+  for (const l of html.match(/<link\b[^<>]*>/gi) ?? []) if (/rel\s*=\s*["']?apple-touch-icon/i.test(l)) logos.push(abs(attr(l, "href")));
+  const links = [...rest.matchAll(/<a\b[^<>]*?href\s*=\s*("([^"<>]*)"|'([^'<>]*)'|([^\s<>]+))[^<>]*>/gi)].map((m) => abs(decode(m[2] ?? m[3] ?? m[4] ?? ""))).filter(Boolean);
 
-  const body = html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|svg|template|iframe|nav|head|form|select)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<h([1-4])\b[^>]*>/gi, (_, n) => `\n${"#".repeat(Number(n))} `)
-    .replace(/<li\b[^>]*>/gi, "\n- ")
-    .replace(/<(td|th)\b[^>]*>/gi, " | ")
-    .replace(/<(br|p|div|section|article|tr|dd|dt|h[1-6]|ul|ol|table|footer|header|main|aside|blockquote)\b[^>]*>/gi, "\n")
+  const body = rest
+    .replace(/<h([1-4])\b[^<>]*>/gi, (_, n) => `\n${"#".repeat(Number(n))} `)
+    .replace(/<li\b[^<>]*>/gi, "\n- ")
+    .replace(/<(td|th)\b[^<>]*>/gi, " | ")
+    .replace(/<(br|p|div|section|article|tr|dd|dt|h[1-6]|ul|ol|table|footer|header|main|aside|blockquote)\b[^<>]*>/gi, "\n")
     .replace(/<\/(p|div|section|article|tr|li|h[1-6]|ul|ol|table|footer|header)>/gi, "\n")
-    .replace(/<[^>]+>/g, " ");
+    .replace(/<[^<>]+>/g, " ");
   const text = decode(body)
     .split("\n")
     .map((l) => l.replace(/[ \t ]+/g, " ").trim())
@@ -101,6 +134,25 @@ export function readPage(html: string, url: string): PageInfo {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n");
   return { url, title, description: meta("description") || meta("og:description"), text, links, jsonld, colors, logos };
+}
+
+/**
+ * A robots.txt pattern ("*" any run, "$" at the end anchors) against a path, without a regex: a rule
+ * like /*a*a*a*a*a*b as a regex backtracks for ever on a long path (one hostile robots.txt would stop
+ * the whole server). Leftmost matching of each piece is exact for this kind of pattern.
+ */
+export function robotsMatch(pattern: string, path: string) {
+  const anchored = pattern.endsWith("$");
+  const parts = (anchored ? pattern.slice(0, -1) : pattern).split("*");
+  if (!path.startsWith(parts[0])) return false;
+  let pos = parts[0].length;
+  for (let i = 1; i < parts.length; i++) {
+    if (anchored && i === parts.length - 1) return path.length - parts[i].length >= pos && path.endsWith(parts[i]);
+    const at = path.indexOf(parts[i], pos);
+    if (at < 0) return false;
+    pos = at + parts[i].length;
+  }
+  return !anchored || pos === path.length;
 }
 
 /** robots.txt rules for us: our own group if there is one, else "*". Returns a test for a path. */
@@ -123,10 +175,10 @@ export function robotsRules(txt: string): (path: string) => boolean {
     }
   }
   const mine = groups.find((g) => g.agents.some((a) => a.includes(BOT_TOKEN))) ?? groups.find((g) => g.agents.includes("*"));
-  const rules = (mine?.rules ?? []).map((r) => ({ ...r, re: new RegExp("^" + r.path.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\\\$$/, "$")) }));
+  const rules = (mine?.rules ?? []).filter((r) => r.path.length <= 512).slice(0, 500);
   return (path) => {
     let best: { allow: boolean; len: number } | null = null;
-    for (const r of rules) if (r.re.test(path) && (!best || r.path.length > best.len)) best = { allow: r.allow, len: r.path.length };
+    for (const r of rules) if (robotsMatch(r.path, path) && (!best || r.path.length > best.len)) best = { allow: r.allow, len: r.path.length };
     return !best || best.allow;
   };
 }

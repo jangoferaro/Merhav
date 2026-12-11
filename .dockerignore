@@ -10,3 +10,6 @@ docs
 *.db
 *.db-*
 COORDINATION.md
+audit-poc
+server/**/*.test.ts
+client/src/**/*.test.ts

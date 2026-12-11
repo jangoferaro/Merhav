@@ -16,8 +16,14 @@ export function deleteWorkspace(workspaceId: string, userId: string | null) {
   const clips = tables.includes("voice_clips") ? (d.prepare("SELECT id FROM voice_clips WHERE workspace_id = ?").all(workspaceId) as { id: string }[]).map((r) => r.id) : [];
   // The other people in this business: their accounts go too when it was their only one.
   const others = (d.prepare("SELECT user_id FROM members WHERE workspace_id = ? AND user_id <> ?").all(workspaceId, userId ?? "") as { user_id: string }[]).map((r) => r.user_id);
+  // The business's own WhatsApp line (its customers' numbers and waiting replies), found before the rows go.
+  const line = ((d.prepare("SELECT whatsapp_from FROM workspaces WHERE id = ?").get(workspaceId) as { whatsapp_from: string | null } | undefined)?.whatsapp_from ?? "").replace(/^whatsapp:/, "");
   tx(d, () => {
     d.exec("PRAGMA foreign_keys = OFF");
+    // Tables without a workspace_id: kept through the business's conversations, or its own line.
+    if (tables.includes("conversation_records")) d.prepare("DELETE FROM conversation_records WHERE conversation_id IN (SELECT id FROM conversations WHERE workspace_id = ?)").run(workspaceId);
+    if (tables.includes("messages")) d.prepare("DELETE FROM messages WHERE conversation_id IN (SELECT id FROM conversations WHERE workspace_id = ?)").run(workspaceId);
+    if (line) for (const t of ["wa_pending", "wa_inbound"]) if (tables.includes(t)) d.prepare(`DELETE FROM "${t}" WHERE line = ?`).run(line);
     for (const t of withWs) d.prepare(`DELETE FROM "${t}" WHERE workspace_id = ?`).run(workspaceId);
     d.prepare("DELETE FROM workspaces WHERE id = ?").run(workspaceId);
     for (const u of [userId, ...others]) {

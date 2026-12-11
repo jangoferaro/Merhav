@@ -91,16 +91,26 @@ describe("limits and billing over HTTP", () => {
     expect(sent!.get("line_items[0][price]")).toBe("price_p");
     expect(sent!.get("client_reference_id")).toBe(w);
 
-    const event = JSON.stringify({ type: "checkout.session.completed", data: { object: { client_reference_id: w, customer: "cus_1", subscription: "sub_1", metadata: { workspace_id: w, plan: "pro" } } } });
     const t = Math.floor(Date.now() / 1000);
+    // Finished but not paid yet (a bank debit): no plan until the money comes.
+    const unpaid = JSON.stringify({ id: "evt_0", type: "checkout.session.completed", data: { object: { client_reference_id: w, customer: "cus_1", subscription: "sub_1", payment_status: "unpaid", metadata: { workspace_id: w, plan: "pro" } } } });
+    await call("/hooks/stripe", { raw: unpaid, headers: { "Stripe-Signature": `t=${t},v1=${crypto.createHmac("sha256", "whsec_x").update(`${t}.${unpaid}`).digest("hex")}` } });
+    expect(workspacePlan(w).plan).not.toBe("pro");
+    const event = JSON.stringify({ id: "evt_1", type: "checkout.session.completed", data: { object: { client_reference_id: w, customer: "cus_1", subscription: "sub_1", payment_status: "paid", metadata: { workspace_id: w, plan: "pro" } } } });
     const sig = crypto.createHmac("sha256", "whsec_x").update(`${t}.${event}`).digest("hex");
     expect((await call("/hooks/stripe", { raw: event, headers: { "Stripe-Signature": `t=${t},v1=bad` } })).status).toBe(400);
     expect((await call("/hooks/stripe", { raw: event, headers: { "Stripe-Signature": `t=${t},v1=${sig}` } })).status).toBe(200);
     expect(workspacePlan(w)).toMatchObject({ plan: "pro", trial: false });
 
-    const cancel = JSON.stringify({ type: "customer.subscription.deleted", data: { object: { id: "sub_1", metadata: { workspace_id: w } } } });
-    const sig2 = crypto.createHmac("sha256", "whsec_x").update(`${t}.${cancel}`).digest("hex");
-    await call("/hooks/stripe", { raw: cancel, headers: { "Stripe-Signature": `t=${t},v1=${sig2}` } });
+    const signed = (body: string) => ({ raw: body, headers: { "Stripe-Signature": `t=${t},v1=${crypto.createHmac("sha256", "whsec_x").update(`${t}.${body}`).digest("hex")}` } });
+    // An event about another (older) subscription changes nothing.
+    await call("/hooks/stripe", signed(JSON.stringify({ id: "evt_2", type: "customer.subscription.deleted", data: { object: { id: "sub_old", metadata: { workspace_id: w } } } })));
+    expect(workspacePlan(w).plan).toBe("pro");
+    const cancel = JSON.stringify({ id: "evt_3", type: "customer.subscription.deleted", data: { object: { id: "sub_1", metadata: { workspace_id: w } } } });
+    await call("/hooks/stripe", signed(cancel));
+    expect(workspacePlan(w).plan).toBe("free");
+    // A late "active" for the ended subscription doesn't bring the plan back.
+    await call("/hooks/stripe", signed(JSON.stringify({ id: "evt_4", type: "customer.subscription.updated", data: { object: { id: "sub_1", status: "active", metadata: { workspace_id: w, plan: "pro" } } } })));
     expect(workspacePlan(w).plan).toBe("free");
     expect(validStripeSignature(event, `t=${t - 1000},v1=${sig}`, "whsec_x")).toBe(false); // too old
   });
