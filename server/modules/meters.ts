@@ -8,10 +8,11 @@ import { videoMinutesThisMonth } from "./videoAgent";
 import { sentThisMonth } from "./broadcast";
 import { videosThisMonth } from "./twin";
 import { notifyOwner } from "./ownerline";
+import { errandsThisMonth } from "./errands";
 
 /** One monthly allowance, in the owner's units: what was used, the limit, what is left. */
-export type Meter = { key: MeterKey; unit: "replies" | "tasks" | "minutes" | "media" | "recordings" | "messages" | "videos"; used: number; limit: number; left: number };
-export type MeterKey = "aiReplies" | "teamTasks" | "phoneMinutes" | "callbackMinutes" | "videoMinutes" | "broadcast" | "twin" | "media" | "recordings";
+export type Meter = { key: MeterKey; unit: "replies" | "tasks" | "minutes" | "media" | "recordings" | "messages" | "videos" | "calls"; used: number; limit: number; left: number };
+export type MeterKey = "aiReplies" | "teamTasks" | "phoneMinutes" | "callbackMinutes" | "videoMinutes" | "broadcast" | "twin" | "media" | "recordings" | "assistantCalls";
 
 /** Every allowance this business has this month, the ones it does not have left out. */
 export function meters(ws: string): Meter[] {
@@ -28,6 +29,7 @@ export function meters(ws: string): Meter[] {
   if (p.addons.videoAgent.active) add("videoMinutes", "minutes", videoMinutesThisMonth(ws), p.addons.videoAgent.quota);
   if (p.addons.broadcast.active) add("broadcast", "messages", sentThisMonth(ws), p.addons.broadcast.quota);
   if (p.addons.twin.active) add("twin", "videos", videosThisMonth(ws), p.addons.twin.quota);
+  if (p.addons.assistantCalls.active) add("assistantCalls", "calls", errandsThisMonth(ws), p.addons.assistantCalls.quota);
   add("media", "media", mediaThisMonth(ws), p.limits.media);
   add("recordings", "recordings", recordingsThisMonth(ws), p.limits.recordings);
   return out;

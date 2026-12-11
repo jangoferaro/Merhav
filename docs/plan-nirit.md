@@ -1,4 +1,8 @@
-# Nirit (Giulia in Italy): the owner's personal assistant who calls for them (plan, after the live test)
+# Nirit (Giulia in Italy): the owner's personal assistant who calls for them
+
+Status: built (2026-12-11). Code: server/modules/errands.ts, the routes /hooks/errand and /api/errand-llm in server/routes/voice.ts, the Settings card client/src/components/AssistantCard.tsx, and the add-on `assistantCalls`.
+
+Railway: `ERRAND_FROM` is the voice-capable Twilio number she calls from when the business has no number of its own. `ERRAND_VOICE_ID` is optional: her ElevenLabs voice, otherwise ELEVENLABS_VOICE_ID.
 
 Agreed with the owner, 2026-12-11.
 

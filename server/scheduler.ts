@@ -51,6 +51,7 @@ export function startScheduler() {
       await step("review-requests", async () => (await import("./modules/reviews")).dueReviewRequests());
       await step("site-translations", async () => (await import("./modules/siteLanguages")).dueTranslations());
       await step("lead-callbacks", async () => (await import("./modules/leadCallback")).dueCallbacks());
+      await step("errands", async () => (await import("./modules/errands")).dueErrands());
       await step("broadcasts", async () => (await import("./modules/broadcast")).dueBroadcasts());
       await step("twin", async () => (await import("./modules/twin")).dueTwin());
       await step("meter-alerts", async () => (await import("./modules/meters")).dueMeterAlerts());

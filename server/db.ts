@@ -343,6 +343,14 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS meeting_personas (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, persona_id TEXT NOT NULL, config_hash TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
   // The Google kit: every field of a Google Business Profile, prepared for an owner who has none yet.
   d.exec(`CREATE TABLE IF NOT EXISTS google_kits (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, kit TEXT NOT NULL, created_at INTEGER NOT NULL)`);
+  // Nirit (the "assistantCalls" add-on): calls the owner asked the assistant to make for them, and the
+  // owner's personal details she may give on those calls, sealed (encrypted) as one blob.
+  d.exec(`CREATE TABLE IF NOT EXISTS errands (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    to_name TEXT NOT NULL DEFAULT '', to_phone TEXT NOT NULL, goal TEXT NOT NULL, limits TEXT NOT NULL DEFAULT '', share TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, answered INTEGER NOT NULL DEFAULT 0, call_sid TEXT NOT NULL DEFAULT '', due_at INTEGER NOT NULL,
+    question TEXT NOT NULL DEFAULT '', question_at INTEGER, answer TEXT, outcome TEXT NOT NULL DEFAULT '', report TEXT NOT NULL DEFAULT '', event TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL)`);
+  d.exec(`CREATE TABLE IF NOT EXISTS owner_profiles (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, sealed TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

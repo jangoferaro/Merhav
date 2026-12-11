@@ -287,6 +287,41 @@ core.put(
   })
 );
 
+/**
+ * The owner's personal details for Nirit's calls. Owner only. Sensitive values come back masked: the
+ * full values are read only inside a call, never sent to the browser again.
+ */
+core.get(
+  "/owner-profile",
+  requireAuth,
+  h(async (req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { profileView, errandStatus } = await import("../modules/errands");
+    res.json({ fields: await profileView(ws(req)), calls: errandStatus(ws(req)) });
+  })
+);
+core.put(
+  "/owner-profile",
+  requireAuth,
+  h(async (req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { values } = z.object({ values: z.record(z.string().max(40), z.string().max(600).nullable()) }).parse(req.body);
+    const { saveProfile, profileView } = await import("../modules/errands");
+    await saveProfile(ws(req), values);
+    res.json({ fields: await profileView(ws(req)) });
+  })
+);
+core.delete(
+  "/owner-profile",
+  requireAuth,
+  h(async (req, res) => {
+    if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { deleteProfile, profileView } = await import("../modules/errands");
+    deleteProfile(ws(req));
+    res.json({ fields: await profileView(ws(req)) });
+  })
+);
+
 /** The morning brief: today's, the on/off setting, and "send it now". */
 core.get(
   "/brief",

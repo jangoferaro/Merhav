@@ -151,6 +151,78 @@ export async function registerCall(agent: Agent, call: { sid: string; from: stri
   });
 }
 
+/**
+ * Nirit's calls (errands.ts): one ElevenLabs agent per market, shared by every business. The opener
+ * and the errand id come with each call as dynamic variables; every reply comes from our errand LLM
+ * endpoint, which knows the task, the limits and what the owner allowed her to say.
+ */
+export async function ensureErrandAgent(locale: string) {
+  const stability = Number(process.env.ELEVENLABS_STABILITY ?? "0.5");
+  const speed = process.env.ELEVENLABS_SPEED ? Math.min(1.2, Math.max(0.7, Number(process.env.ELEVENLABS_SPEED))) : NaN;
+  const config = {
+    name: `Nirit · errands (${locale})`,
+    conversation_config: {
+      agent: {
+        first_message: "{{opener}}",
+        language: locale,
+        disable_first_message_interruptions: true,
+        prompt: {
+          prompt: "Errand call {{errand_id}}.",
+          llm: "custom-llm",
+          custom_llm: { url: `${ENV.publicUrl}/api/errand-llm`, api_key: { secret_id: await secretId() } },
+        },
+        dynamic_variables: { dynamic_variable_placeholders: { errand_id: "test", opener: "" } },
+      },
+      tts: {
+        model_id: process.env.ELEVENLABS_AGENT_MODEL || "eleven_v3_conversational",
+        voice_id: process.env.ERRAND_VOICE_ID || process.env.ELEVENLABS_VOICE_ID,
+        agent_output_audio_format: "ulaw_8000",
+        ...(Number.isNaN(stability) ? {} : { stability }),
+        ...(Number.isNaN(speed) ? {} : { speed }),
+      },
+      asr: { user_input_audio_format: "ulaw_8000", quality: "high" },
+      conversation: {
+        max_duration_seconds: 600,
+        client_events: ["conversation_initiation_metadata", "audio", "interruption", "user_transcript", "agent_response", "agent_response_correction", "ping"],
+      },
+      // Waiting on hold or for the owner's answer: long silences are normal on these calls.
+      turn: { silence_end_call_timeout: 90 },
+    },
+  };
+  const key = `errand:${locale}`;
+  const hash = crypto.createHash("sha256").update(JSON.stringify(config)).digest("hex").slice(0, 16);
+  const row = db().prepare("SELECT el_agent_id, config_hash FROM voice_agents WHERE agent_id = ?").get(key) as { el_agent_id: string; config_hash: string } | undefined;
+  if (row && row.config_hash === hash) return row.el_agent_id;
+  if (row) {
+    await el(`/convai/agents/${encodeURIComponent(row.el_agent_id)}`, { method: "PATCH", body: JSON.stringify(config) });
+    db().prepare("UPDATE voice_agents SET config_hash = ?, updated_at = ? WHERE agent_id = ?").run(hash, now(), key);
+    return row.el_agent_id;
+  }
+  const created = await el<{ agent_id: string }>("/convai/agents/create", { method: "POST", body: JSON.stringify(config) });
+  db().prepare("INSERT INTO voice_agents (agent_id, workspace_id, el_agent_id, config_hash, updated_at) VALUES (?,?,?,?,?)").run(key, "", created.agent_id, hash, now());
+  return created.agent_id;
+}
+
+/** The person Nirit called picked up: hand the call to her ElevenLabs agent. Returns TwiML. */
+export async function registerErrandCall(locale: string, call: { from: string; to: string }, vars: { errand_id: string; opener: string }) {
+  const agentId = await ensureErrandAgent(locale);
+  return el<string>("/convai/twilio/register-call", {
+    method: "POST",
+    body: JSON.stringify({ agent_id: agentId, from_number: call.from, to_number: call.to, direction: "outbound", conversation_initiation_client_data: { dynamic_variables: vars } }),
+  });
+}
+
+/** Ends a live call (Twilio API), after the last line has been spoken. */
+export async function hangUp(callSid: string) {
+  if (!ENV.twilioSid || !ENV.twilioToken || !callSid.startsWith("CA")) return false;
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Calls/${encodeURIComponent(callSid)}.json`, {
+    method: "POST",
+    headers: { authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ Status: "completed" }),
+  });
+  return res.ok;
+}
+
 /** Reads the call id and caller back out of the system message ElevenLabs sends us. */
 export function callFromMessages(messages: { role: string; content?: unknown }[]) {
   const system = messages.filter((m) => m.role === "system").map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content))).join("\n");

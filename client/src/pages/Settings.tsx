@@ -8,6 +8,7 @@ import { LOCALE_OPTIONS, asLocale, useI18n } from "../lib/i18n";
 import type { Locale } from "@shared/locale";
 import { TeamSection } from "../components/TeamSection";
 import { OwnerLineCard } from "../components/OwnerLineCard";
+import { AssistantCard } from "../components/AssistantCard";
 import { PhoneCard } from "../components/PhoneCard";
 import { GoogleCard } from "../components/GoogleCard";
 import { InvoicingCard } from "../components/InvoicingCard";
@@ -78,6 +79,7 @@ export default function Settings() {
       </Card>
 
       <div id="whatsapp" className="scroll-mt-20"><OwnerLineCard /></div>
+      <div id="assistant" className="scroll-mt-20"><AssistantCard /></div>
       <PhoneCard />
       <div id="google" className="scroll-mt-20"><GoogleCard /></div>
       <SocialCard />

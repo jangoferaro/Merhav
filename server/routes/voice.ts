@@ -449,6 +449,106 @@ voice.post(
   })
 );
 
+/**
+ * Nirit's calls (errands.ts). Twilio rings the number; when someone picks up, the call goes to her
+ * ElevenLabs agent, which asks /api/errand-llm for every reply.
+ */
+const twilioOk = (req: Request) => {
+  const url = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
+  return validTwilioRequest(url, req.body as Record<string, string>, req.get("X-Twilio-Signature"));
+};
+
+voice.post(
+  "/hooks/errand/:id",
+  form,
+  h(async (req, res) => {
+    if (!twilioOk(req)) return res.status(403).end();
+    const { errandAnswered } = await import("../modules/errands");
+    const { registerErrandCall } = await import("../modules/realtime");
+    const a = await errandAnswered(req.params.id);
+    if (!a || a.errand.status !== "calling") return res.type("text/xml").send(twiml("<Hangup/>"));
+    try {
+      const xml = await registerErrandCall(workspaceLocale(a.errand.workspace_id), { from: String(req.body.From ?? ""), to: String(req.body.To ?? "") }, { errand_id: a.errand.id, opener: a.opener });
+      res.type("text/xml").send(xml);
+    } catch (e) {
+      console.error("errand register:", (e as Error).message);
+      res.type("text/xml").send(twiml("<Hangup/>"));
+    }
+  })
+);
+
+voice.post(
+  "/hooks/errand/:id/status",
+  form,
+  h(async (req, res) => {
+    if (!twilioOk(req)) return res.status(403).end();
+    const { errandEnded } = await import("../modules/errands");
+    await errandEnded(req.params.id, String(req.body.CallStatus ?? "")).catch((e) => console.error("errand status:", (e as Error).message));
+    res.status(204).end();
+  })
+);
+
+voice.post(
+  /^\/api\/errand-llm(?:\/.*)?$/,
+  express.json({ limit: "2mb" }),
+  h(async (req, res) => {
+    const { llmSecret, lastUserText, hangUp } = await import("../modules/realtime");
+    const given = (req.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const secret = llmSecret();
+    if (!given || given.length !== secret.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret))) return res.status(401).end();
+    const messages = (req.body?.messages ?? []) as { role: string; content?: unknown }[];
+    const system = messages.filter((m) => m.role === "system").map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content))).join("\n");
+    const id = system.match(/Errand call (\S+)\./)?.[1]?.replace(/\.$/, "") ?? "";
+    const { errandRow, errandTurn } = await import("../modules/errands");
+    const errand = errandRow(id);
+    if (!errand || errand.status !== "calling") return res.status(404).end();
+    const ws = errand.workspace_id;
+    const said = lastUserText(messages).trim();
+    res.setHeader("content-type", "text/event-stream");
+    res.setHeader("cache-control", "no-cache");
+    const cid = `chatcmpl-${Date.now()}`;
+    const he = workspaceLocale(ws) === "he";
+    let pending = "";
+    const chunk = (content: string, finish: string | null = null) =>
+      res.write(`data: ${JSON.stringify({ id: cid, object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: "beesness", choices: [{ index: 0, delta: content ? { content } : {}, finish_reason: finish }] })}\n\n`);
+    const say = (delta: string, flush = false) => {
+      pending += delta;
+      const cut = flush ? pending.length : pending.search(/\s(?=\S*$)/) + 1;
+      if (cut <= 0) return;
+      const out = pending.slice(0, cut);
+      pending = pending.slice(cut);
+      chunk(he ? speakHebrewNumbers(out) : out);
+    };
+    const finish = () => {
+      if (pending) say("", true);
+      chunk("", "stop");
+      res.write("data: [DONE]\n\n");
+      res.end();
+    };
+    if (!said) return finish();
+    let streamed = false;
+    let text = "";
+    let done = false;
+    try {
+      const r = await errandTurn(errand, said, (e) => {
+        if (e.type === "text" && e.delta) {
+          streamed = true;
+          say(e.delta);
+        }
+      });
+      text = r.text;
+      done = r.finished;
+    } catch (e) {
+      console.error("errand llm:", friendlyError(e));
+      text = wsText(ws, "phone.problem");
+    }
+    if (!streamed) say(text, true);
+    finish();
+    // She said goodbye: end the call once the line has been spoken.
+    if (done && errand.call_sid) setTimeout(() => hangUp(errand.call_sid).catch(() => {}), Math.min(12000, 3000 + text.length * 70));
+  })
+);
+
 /** Owners: create (or update) the real-time phone agent now and get a link to talk to it in the browser. */
 voice.post(
   "/api/voice/realtime/prepare",

@@ -319,6 +319,9 @@ async function answerWhatsApp(
   };
   // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
   if (isOwner(ws, from)) {
+    // Nirit is on a call waiting for the owner's answer: this message is that answer.
+    const { takeOwnerAnswer } = await import("../modules/errands");
+    if (takeOwnerAnswer(ws, body)) return send(wsText(ws, "errand.relayed"));
     const lead = teamLead(ws);
     if (lead) {
       const ownerConv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", from, body);

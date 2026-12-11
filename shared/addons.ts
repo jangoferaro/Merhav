@@ -22,6 +22,7 @@ export const ADDON_KEYS = [
   "invoices",
   "leadCallback",
   "meetings",
+  "assistantCalls",
 ] as const;
 export type AddonKey = (typeof ADDON_KEYS)[number];
 
@@ -31,7 +32,7 @@ export type ProductKey = AddonKey | BundleKey;
 export const PRODUCT_KEYS = [...ADDON_KEYS, ...BUNDLE_KEYS] as unknown as readonly [ProductKey, ...ProductKey[]];
 
 /** What a quota counts. */
-export type AddonUnit = "minutes" | "videos" | "messages" | "media" | "recordings" | "languages" | "none";
+export type AddonUnit = "minutes" | "videos" | "messages" | "media" | "recordings" | "languages" | "calls" | "none";
 
 export type Addon = {
   key: AddonKey;
@@ -70,6 +71,8 @@ export const ADDONS: Record<AddonKey, Addon> = {
   invoices: a("invoices", "none", { starter: 0, pro: 0, business: 0 }, 39, 9, true, { markets: ["he"] }),
   leadCallback: a("leadCallback", "minutes", { starter: 60, pro: 60, business: 60 }, 149, 35, true),
   meetings: a("meetings", "recordings", { starter: 20, pro: 20, business: 20 }, 39, 9, true),
+  // Nirit calls for the owner (a haircut, a garage, a clinic): 10 answered calls a month.
+  assistantCalls: a("assistantCalls", "calls", { starter: 10, pro: 10, business: 10 }, 29, 9, true),
 };
 
 export type Bundle = { key: BundleKey; items: AddonKey[]; price: Record<Locale, number> };
