@@ -17,3 +17,13 @@ export function normalizePhone(raw: string, locale: string): string {
   }
   return typed;
 }
+
+/**
+ * An ordinary number at home that the business may call on our line: a mobile or a landline. Never
+ * premium-rate, shared-cost, toll-free or short service lines (Israel 1-700/1-800/1-900; Italy 89x,
+ * 84x, 1xx, 4x), nor numbers abroad: those are how toll fraud makes money.
+ */
+export function isOrdinaryNumber(e164: string, locale: string) {
+  if (locale === "it") return /^\+39(3\d{8,9}|0\d{5,10})$/.test(e164);
+  return /^\+972(5\d{8}|[23489]\d{7}|7[2-9]\d{7})$/.test(e164);
+}

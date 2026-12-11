@@ -173,6 +173,7 @@ growth.delete(
   "/broadcasts/contacts/:phone",
   requireAuth,
   h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: "owner only" });
     const { removeContact } = await import("../modules/broadcast");
     removeContact(ws(req), req.params.phone);
     res.json({ ok: true });
@@ -210,6 +211,7 @@ growth.delete(
   "/broadcasts/:id",
   requireAuth,
   h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: "owner only" });
     const { cancelBroadcast } = await import("../modules/broadcast");
     cancelBroadcast(ws(req), req.params.id);
     res.json({ ok: true });

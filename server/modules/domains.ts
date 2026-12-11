@@ -82,7 +82,7 @@ type Lookups = {
 
 // Pages registrars and parking services put on a domain nobody has built yet.
 const PARKED = /domain (?:is )?(?:parked|for sale)|this domain (?:is|has been|may be)|buy this domain|parked (?:free|domain)|sedoparking|parkingcrew|bodis\.com|afternic|dan\.com|hugedomains|domain-parking|דומיין זה|הדומיין (?:רשום|נרשם|למכירה)|האתר בבנייה|בקרוב|under construction|coming soon|dominio (?:registrato|in vendita)|questo dominio è stato registrato|sito in costruzione|in costruzione|pagina in allestimento|sito in manutenzione|default web site page|welcome to nginx|it works!/i;
-export const looksParked = (html: string) => html.replace(/<[^>]+>/g, " ").trim().length < 400 || PARKED.test(html);
+export const looksParked = (html: string) => html.replace(/<[^<>]+>/g, " ").trim().length < 400 || PARKED.test(html);
 const realLookups: Lookups = {
   ns: (n) => dns.resolveNs(n).catch(() => []),
   cname: (n) => dns.resolveCname(n).catch(() => []),

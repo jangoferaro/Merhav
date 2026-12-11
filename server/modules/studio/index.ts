@@ -54,12 +54,47 @@ export async function createImageFromScratch(workspaceId: string, description: s
   return m;
 }
 
-/** Trust the bytes, not the file name. */
-export function sniffImage(b: Buffer): string | null {
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
-  if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP") return "image/webp";
+/** Width and height from the image header, or null when they can't be read. */
+export function imageSize(b: Buffer): { w: number; h: number } | null {
+  try {
+    if (b[0] === 0x89 && b.length >= 24) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      // The frame header (SOFn) after any number of other segments.
+      for (let off = 2, n = 0; off + 9 < b.length && n < 1000; n++) {
+        if (b[off] !== 0xff) return null;
+        const t = b[off + 1];
+        if (t >= 0xc0 && t <= 0xcf && t !== 0xc4 && t !== 0xc8 && t !== 0xcc) return { h: b.readUInt16BE(off + 5), w: b.readUInt16BE(off + 7) };
+        off += 2 + b.readUInt16BE(off + 2);
+      }
+      return null;
+    }
+    if (b.subarray(12, 16).toString("ascii") === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (b.subarray(12, 16).toString("ascii") === "VP8L") {
+      const v = b.readUInt32LE(21);
+      return { w: 1 + (v & 0x3fff), h: 1 + ((v >> 14) & 0x3fff) };
+    }
+    if (b.subarray(12, 16).toString("ascii") === "VP8 ") return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  } catch {
+    /* too short */
+  }
   return null;
+}
+
+/** Trust the bytes, not the file name. Pictures past 40 megapixels are refused: a few kilobytes can claim
+ * an image so large that drawing it (pages, videos, brand files) uses up the server's memory. */
+export function sniffImage(b: Buffer): string | null {
+  const mime =
+    b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
+      ? "image/jpeg"
+      : b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+        ? "image/png"
+        : b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP"
+          ? "image/webp"
+          : null;
+  if (!mime) return null;
+  const size = imageSize(b);
+  if (size && (size.w * size.h > 40e6 || size.w > 20000 || size.h > 20000)) return null;
+  return mime;
 }
 
 export function getMedia(workspaceId: string, id: string) {

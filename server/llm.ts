@@ -183,6 +183,8 @@ export async function runToolLoop(opts: {
   /** Thinking effort for this loop (default ENV.chatEffort); live phone calls use "low" for speed. */
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   onEvent?: (e: LoopEvent) => void;
+  /** Called before any tool of a reply runs when that reply holds web search results (text from strangers). */
+  onWebResults?: () => void;
 }): Promise<{ appended: MessageParam[]; text: string }> {
   const messages = [...opts.history];
   const appended: MessageParam[] = [];
@@ -228,6 +230,7 @@ export async function runToolLoop(opts: {
       continue;
     }
     recordUsage(opts.workspaceId, opts.feature, message.usage, model);
+    if (message.content.some((b) => b.type === "web_search_tool_result")) opts.onWebResults?.();
 
     const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
     if (text) finalText = text;

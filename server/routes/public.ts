@@ -122,9 +122,16 @@ pub.post(
     if (!agent || !agent.widget_enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (!rateLimit(`widget:${ipBucket(req.ip)}`, 40, 3600e3)) return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
     // And per business, whoever sends: many addresses together can't use up its monthly AI allowance.
-    const perHour = Number(process.env.WIDGET_PER_BUSINESS_HOUR || 300);
-    if (!rateLimit(`widget-ws:${agent.workspace_id}`, perHour, 3600e3) || !rateLimit(`widget-ws-day:${agent.workspace_id}`, perHour * 5, 864e5))
+    // A day's anonymous messages are a share of the month's replies (a flood one day leaves the rest of
+    // the month for real customers), and new visitors an hour are bounded too.
+    const { workspacePlan } = await import("../plans");
+    const monthly = workspacePlan(agent.workspace_id).limits.aiReplies;
+    const perDay = Math.max(30, Math.round(monthly * 0.15));
+    const perHour = Math.min(Number(process.env.WIDGET_PER_BUSINESS_HOUR || 300), Math.max(15, Math.round(perDay / 3)));
+    if (!rateLimit(`widget-ws:${agent.workspace_id}`, perHour, 3600e3) || !rateLimit(`widget-ws-day:${agent.workspace_id}`, perDay, 864e5))
       return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
+    const known = db().prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND channel = 'widget' AND external_id = ?").get(agent.workspace_id, visitor);
+    if (!known && !rateLimit(`widget-new:${agent.workspace_id}`, 60, 3600e3)) return res.status(429).json({ error: wsText(agent.workspace_id, "server.tooManyMessages") });
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "widget", visitor, message);
     const out = sse(res);
     try {
@@ -336,7 +343,7 @@ async function answerWhatsApp(
       let answer = "";
       try {
         answer = await serial(ownerConv, async () => {
-          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images, byOwner: true });
+          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images, byOwner: true, ownerConversationId: ownerConv });
           appendMessages(ownerConv, r.appended);
           return r.text;
         });

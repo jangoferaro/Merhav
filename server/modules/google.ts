@@ -37,7 +37,7 @@ function key() {
   if (!s) throw new Error("No sealing key: set SECRETS_KEY");
   return derive(s);
 }
-/** A real sealing key is configured (not the development fallback). */
+/** A sealing key is there: a configured one, or outside production the development fallback (never in production). */
 export const sealReady = () => keySources().length > 0;
 export function seal(text: string) {
   const iv = crypto.randomBytes(12);
@@ -236,6 +236,13 @@ export function googleBusyBetween(ws: string, from: number, to: number) {
 }
 
 type BookingRow = { id: string; service: string; customer_name: string; phone: string; email: string; notes: string; starts_at: number; ends_at: number; status: string; google_event_id: string | null };
+
+/** Removes a booking's event from the owner's Google Calendar (the booking itself is already gone). */
+export async function deleteGoogleEvent(ws: string, eventId: string) {
+  const a = account(ws);
+  if (!a || !hasScope(a, SCOPES.calendar)) return;
+  await gapi(ws, `${CAL}/calendars/${encodeURIComponent(a.calendar_id)}/events/${encodeURIComponent(eventId)}`, { method: "DELETE" });
+}
 
 /** Keeps the Google event of a booking in step: confirmed → event, cancelled/no-show → no event. */
 export async function syncBookingToGoogle(ws: string, bookingId: string) {

@@ -1,3 +1,5 @@
+import { rateLimit } from "../auth";
+import { noLinks } from "../../shared/noLinks";
 import { z } from "zod";
 import { db, now, logActivity } from "../db";
 import { wsText } from "../locale";
@@ -46,6 +48,11 @@ export async function handOff(workspaceId: string, conversationId: string, summa
     .prepare("UPDATE conversations SET mode = 'human', handoff_summary = ?, handoff_at = ? WHERE id = ? AND workspace_id = ?")
     .run(`${reason}\n${summary}`.trim().slice(0, 2000), now(), conversationId, workspaceId);
   logActivity(workspaceId, "handoff", wsText(workspaceId, "activity.handoff", { by, reason: reason.slice(0, 200) }), { conversationId });
+  // The owners are told, a fair number of times an hour (a flood of new visitors can't fill their inbox),
+  // and the words, steered by whoever wrote in, carry no links in our own mail and messages.
+  if (!rateLimit(`handoff-notice:${workspaceId}`, 20, 3600e3)) return;
+  reason = noLinks(reason, 300);
+  summary = noLinks(summary, 2000);
   if (mailConfigured()) {
     const owners = db()
       .prepare("SELECT u.email FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner'")

@@ -119,7 +119,8 @@ const dashed = (p: string) => (p.length === 10 && p.startsWith("05") ? `${p.slic
 export function knownContact(workspaceId: string, phone: string) {
   const d = db();
   return Boolean(
-    d.prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND external_id IN (?, ?) LIMIT 1").get(workspaceId, `whatsapp:${phone}`, phone) ||
+    // Wrote on WhatsApp or called (a website visitor's id is theirs to choose, so it proves nothing).
+    d.prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND ((channel = 'whatsapp' AND external_id = ?) OR (channel = 'phone' AND contact = ?)) LIMIT 1").get(workspaceId, `whatsapp:${phone}`, phone) ||
       d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, phone) ||
       d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND instr(data, ?) > 0 LIMIT 1").get(workspaceId, `"${phone}"`) ||
       // Saved the way people write numbers at home (050..., 333...): the same contact.
@@ -137,6 +138,14 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
   if (editedBody !== undefined) db().prepare("UPDATE outbox SET body = ? WHERE id = ?").run(body, id);
 
   try {
+    // Messages go out under the business's name on our shared line and mail. Answering someone who wrote
+    // in is always fine; writing first needs an owner whose e-mail is proven (a throwaway sign-up can't
+    // use them to reach strangers).
+    const wroteIn = db()
+      .prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND channel IN ('whatsapp','email') AND lower(external_id) IN (lower(?), lower(?)) LIMIT 1")
+      .get(workspaceId, item.recipient, `whatsapp:${item.recipient.replace(/^whatsapp:/, "")}`);
+    if (!wroteIn && !db().prepare("SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' AND u.email_verified = 1 LIMIT 1").get(workspaceId))
+      throw new UserError("err.verifyToSend", undefined, 403);
     let providerId = "";
     // A day's sends per business are bounded (a resent message counts again).
     const sentToday = (db().prepare("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND channel = ? AND ((status = 'sent' AND sent_at > ?) OR (status = 'sending' AND id <> ?))").get(workspaceId, item.channel, now() - 864e5, id) as { n: number }).n;

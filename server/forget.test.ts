@@ -9,7 +9,7 @@ setDb(openDb(file));
 const { forgetCustomer } = await import("./modules/forget");
 
 describe("forget a customer", () => {
-  it("removes what the business holds about them, keeps an opt-out, and touches no one else", () => {
+  it("removes what the business holds about them, keeps an opt-out, and touches no one else", async () => {
     const d = db();
     for (const w of ["a", "b"]) d.prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES (?,?,'he','free',1)").run(w, w);
     const conv = d.prepare("INSERT INTO conversations (id, workspace_id, channel, external_id, created_at, updated_at, contact) VALUES (?,?,?,?,1,1,?)");
@@ -28,7 +28,7 @@ describe("forget a customer", () => {
     d.prepare("INSERT INTO outbox (workspace_id, channel, recipient, body, status, created_at) VALUES ('a','whatsapp','whatsapp:+972501234567','x','pending',1)").run();
 
     d.exec("PRAGMA foreign_keys = ON");
-    forgetCustomer("a", { conversationId: "c1" });
+    await forgetCustomer("a", { conversationId: "c1" });
 
     const ids = (sql: string) => (d.prepare(sql).all() as { id: string }[]).map((r) => r.id).sort();
     expect(ids("SELECT id FROM conversations")).toEqual(["c3", "c4"]);
@@ -40,8 +40,8 @@ describe("forget a customer", () => {
     expect(d.prepare("SELECT name, opted_out_at FROM broadcast_contacts WHERE workspace_id = 'a'").get()).toEqual({ name: "", opted_out_at: 5 });
   });
 
-  it("a conversation of another business can't be named", () => {
-    forgetCustomer("a", { conversationId: "c4" });
+  it("a conversation of another business can't be named", async () => {
+    await forgetCustomer("a", { conversationId: "c4" });
     expect(db().prepare("SELECT 1 FROM conversations WHERE id = 'c4'").get()).toBeTruthy();
   });
 });

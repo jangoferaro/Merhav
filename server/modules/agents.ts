@@ -286,7 +286,7 @@ const SAFE_AFTER_OUTSIDE = new Set([
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
  * specialist brings back after reading any of these. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "business_snapshot", "list_review_replies", "list_pending_messages"]);
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
 const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
 /**
@@ -397,6 +397,8 @@ async function runTurn(opts: {
   byOwner?: boolean;
   /** Shared with the turn that delegated here (see guardAfterOutsideText). */
   taint?: Taint;
+  /** The owner's own conversation with the team (their WhatsApp line), where system notices land. */
+  ownerConversationId?: string;
   onEvent?: (e: LoopEvent) => void;
 }) {
   const taint: Taint = opts.taint ?? { on: false };
@@ -467,6 +469,18 @@ async function runTurn(opts: {
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
   }
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
+  // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those
+  // words are in this turn too, so acting waits for the owner to ask for it in their own words.
+  const noticeConv =
+    opts.ownerConversationId ??
+    opts.conversationId ??
+    (opts.channel === "owner_whatsapp"
+      ? (db().prepare("SELECT id FROM conversations WHERE workspace_id = ? AND agent_id = ? AND channel = 'owner_whatsapp' ORDER BY updated_at DESC, rowid DESC LIMIT 1").get(ws, opts.agent.id) as { id: string } | undefined)?.id
+      : undefined);
+  if (!customer && depth === 0 && noticeConv) {
+    const last = db().prepare("SELECT author FROM messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 1").get(noticeConv) as { author: string | null } | undefined;
+    if (last?.author === OUTSIDE_NOTICE) mark(taint, "notice");
+  }
   const userMsg: MessageParam = opts.images?.length
     ? {
         role: "user",
@@ -504,6 +518,8 @@ async function runTurn(opts: {
     finalTextOnly: CUSTOMER_CHANNELS.has(opts.channel) && opts.channel !== "phone",
     effort: opts.channel === "phone" ? "low" : undefined,
     onEvent: opts.onEvent,
+    // Pages found on the web are written by strangers: from then on, nothing acts in this request.
+    onWebResults: customer ? undefined : () => mark(taint, "web_search"),
   });
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
@@ -563,9 +579,13 @@ export function loadHistory(conversationId: string): MessageParam[] {
   return rows.map((r) => ({ role: r.role, content: JSON.parse(r.content) }));
 }
 
-export function appendMessages(conversationId: string, msgs: MessageParam[]) {
-  const ins = db().prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?,?,?,?)");
-  for (const m of msgs) ins.run(conversationId, m.role, JSON.stringify(m.content), now());
+/** Marks a notice the system put in the owner's conversation that carries words from outside (a customer's
+ * name in the brief, what was said on a call): the owner's next reply starts with the outside-text rule on. */
+export const OUTSIDE_NOTICE = "~outside";
+
+export function appendMessages(conversationId: string, msgs: MessageParam[], author = "") {
+  const ins = db().prepare("INSERT INTO messages (conversation_id, role, content, created_at, author) VALUES (?,?,?,?,?)");
+  for (const m of msgs) ins.run(conversationId, m.role, JSON.stringify(m.content), now(), author);
   db().prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").run(now(), conversationId);
 }
 

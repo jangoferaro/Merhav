@@ -209,6 +209,8 @@ studio.post(
   "/twin/videos",
   requireAuth,
   h(async (req, res) => {
+    // The owner's face says only what the owner writes.
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { script } = z.object({ script: z.string().max(1500) }).parse(req.body);
     res.json(await (await import("../modules/twin")).makeTwinVideo(ws(req), script));
   })

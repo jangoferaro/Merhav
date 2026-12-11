@@ -77,7 +77,7 @@ brandFonts.get("/brand-fonts/catalog-:market.css", (req, res) => {
 brandFonts.get("/brand-fonts/set/:display/:weight/:body.css", (req, res) => {
   const { display, body } = req.params;
   const weight = Number(req.params.weight);
-  if (!(display in FONTS) || !(body in FONTS) || !(FONTS[display as FontId].weights as readonly number[]).includes(weight)) return res.status(404).end();
+  if (!Object.hasOwn(FONTS, display) || !Object.hasOwn(FONTS, body) || !(FONTS[display as FontId].weights as readonly number[]).includes(weight)) return res.status(404).end();
   css(res, brandFontCss({ display: display as FontId, weight, body: body as FontId }));
 });
 /** One voice (older pages ask for these). */

@@ -8,7 +8,8 @@ RUN npx playwright-core install --with-deps --only-shell chromium \
  && apt-get install -y --no-install-recommends fonts-noto-color-emoji \
  && rm -rf /var/lib/apt/lists/*
 COPY . .
-RUN npm run build
+# Build tools and test runners are left out of what runs: only what the server needs stays.
+RUN npm run build && npm prune --omit=dev && npm cache clean --force
 ENV NODE_ENV=production \
     DATA_DIR=/data \
     PORT=3000

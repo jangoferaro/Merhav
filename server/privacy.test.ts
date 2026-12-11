@@ -111,7 +111,10 @@ describe("privacy and consent", () => {
     const r = await call("/api/workspace", { method: "PATCH", body: { name: "B&B Il Glicine", business_description: "", marketing_consent: false } });
     expect(r.status).toBe(403);
     expect(r.json.error).toBe("Solo il titolare dell'account può modificare questi dati.");
-    expect((await call("/api/workspace", { method: "PATCH", body: { name: "B&B Il Glicine", business_description: "ok" } })).status).toBe(200);
+    // The name and description go into every agent's instructions: the owner's alone (unchanged, fine).
+    expect((await call("/api/workspace", { method: "PATCH", body: { name: "B&B Il Glicine", business_description: "ok" } })).status).toBe(403);
+    const cur = db().prepare("SELECT business_description FROM workspaces LIMIT 1").get() as { business_description: string };
+    expect((await call("/api/workspace", { method: "PATCH", body: { name: "B&B Il Glicine", business_description: cur.business_description } })).status).toBe(200);
     db().prepare("UPDATE members SET role = 'owner'").run();
   });
 });

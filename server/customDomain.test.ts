@@ -30,6 +30,10 @@ describe("a business's own domain", () => {
     expect((await get("/login", "shop.example")).status).toBe(404);
     expect((await get("/dashboard", "www.shop.example")).status).toBe(404);
     expect((await get("/api/auth/login", "shop.example", { method: "POST", body: "{}" })).status).toBe(404);
+    // Express matches paths whatever their letter case: so does the block.
+    expect((await get("/api/Auth/login", "shop.example", { method: "POST", body: "{}" })).status).toBe(404);
+    expect((await get("/API/invites/x/accept", "shop.example", { method: "POST", body: "{}" })).status).toBe(404);
+    expect((await get("/Dashboard", "shop.example")).status).toBe(404);
     expect((await get("/api/healthz", "shop.example")).status).toBe(200);
     // The platform's own address is unchanged.
     expect((await get("/api/auth/login", "127.0.0.1", { method: "POST", body: "{}" })).status).not.toBe(404);

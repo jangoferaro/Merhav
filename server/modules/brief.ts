@@ -4,7 +4,7 @@ import { generateStructured } from "../llm";
 import { workspaceLocale, wsText } from "../locale";
 import { languageName, localeInfo } from "../../shared/locale";
 import { parseProfile } from "../../shared/profile";
-import { appendMessages, findOrCreateConversation } from "./agents";
+import { OUTSIDE_NOTICE, appendMessages, findOrCreateConversation } from "./agents";
 import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
 import { channelsPrompt } from "./social";
 import { lapsedRegulars } from "./customers";
@@ -118,7 +118,7 @@ export async function sendBrief(workspaceId: string) {
     appendMessages(conv, [
       { role: "user", content: wsText(workspaceId, "brief.trigger") },
       { role: "assistant", content: [{ type: "text", text: b.text }] },
-    ]);
+    ], OUTSIDE_NOTICE);
   }
   await notifyOwner(workspaceId, b.text);
   logActivity(workspaceId, "brief", wsText(workspaceId, "activity.briefSent"), {});

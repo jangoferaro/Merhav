@@ -63,6 +63,6 @@ inbox.post(
   h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { forgetCustomer } = await import("../modules/forget");
-    res.json(forgetCustomer(ws(req), { conversationId: req.params.id }));
+    res.json(await forgetCustomer(ws(req), { conversationId: req.params.id }));
   })
 );

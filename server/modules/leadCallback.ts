@@ -4,7 +4,7 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { localeInfo } from "../../shared/locale";
 import { utcToZoned } from "../../shared/booking";
-import { normalizePhone } from "../../shared/phone";
+import { isOrdinaryNumber, normalizePhone } from "../../shared/phone";
 import { hasAddon } from "./addons";
 import { businessNumber, twilio } from "./phoneNumbers";
 import { notifyOwner } from "./ownerline";
@@ -99,8 +99,7 @@ export function requestCallback(ws: string, input: { name: string; phone: string
   const locale = workspaceLocale(ws);
   const phone = normalizePhone(input.phone, locale);
   // Only numbers in the business's own country: no calls abroad (premium numbers, toll fraud).
-  const country = locale === "it" ? /^\+39\d{8,11}$/ : /^\+972\d{8,9}$/;
-  if (!country.test(phone)) throw new UserError("err.invalidInput");
+  if (!isOrdinaryNumber(phone, locale)) throw new UserError("err.invalidInput");
   // A ceiling per business per day, whatever the form is fed with.
   const today = (db().prepare("SELECT COUNT(*) AS n FROM lead_callbacks WHERE workspace_id = ? AND created_at > ?").get(ws, at - 864e5) as { n: number }).n;
   if (today >= Number(process.env.CALLBACKS_PER_DAY || 25)) throw new UserError("leadCallback.err.off", undefined, 429);
