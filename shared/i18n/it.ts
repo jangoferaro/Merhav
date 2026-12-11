@@ -1042,7 +1042,7 @@ export const it: Record<MessageKey, string> = {
   "meeting.notConnected": "Le riunioni video non sono ancora collegate. Appena lo saranno, il pulsante comparirà qui.",
   "meeting.noMinutes": "I minuti di riunione di questo mese sono finiti.",
   "meeting.done": "Riunione chiusa. Il riepilogo sta arrivando sul tuo WhatsApp.",
-  "status.howTo": "Per metterla nel tuo Stato: tieni premuto sull'immagine ← Inoltra ← Il mio stato.",
+  "status.howTo": "Per pubblicarlo nel tuo Stato: tieni premuto sul messaggio → Inoltra → Il mio stato.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
