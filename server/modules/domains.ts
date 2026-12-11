@@ -63,6 +63,7 @@ const PROVIDERS: [RegExp, Provider][] = [
   [/upress/, { key: "upress", name: "uPress" }],
   [/technorail\.com$|aruba\.it$/, { key: "aruba", name: "Aruba" }],
   [/register\.it$/, { key: "registerit", name: "Register.it" }],
+  [/ovh\.(?:net|com|ca)$|anycast\.me$/, { key: "ovh", name: "OVHcloud" }],
   [/siteground/, { key: "siteground", name: "SiteGround" }],
   [/shopify/, { key: "shopify", name: "Shopify" }],
   [/wordpress\.com$/, { key: "wordpress", name: "WordPress.com" }],

@@ -107,6 +107,14 @@ describe("own domain", () => {
     expect(notified[1]).toContain("נירית");
   });
 
+  it("knows OVHcloud", async () => {
+    ns = ["dns200.anycast.me", "ns200.anycast.me"];
+    expect((await d.dnsProvider("pizzeria.it"))?.name).toBe("OVHcloud");
+    ns = ["dns10.ovh.net"];
+    expect((await d.dnsProvider("pizzeria.it"))?.key).toBe("ovh");
+    ns = ["ns1.livedns.co.il"];
+  });
+
   it("a parking page is not a website", () => {
     expect(d.looksParked("<html><body><h1>This domain is parked free, courtesy of GoDaddy.com</h1>" + "x".repeat(500) + "</body></html>")).toBe(true);
     expect(d.looksParked("<html><body><h1>הדומיין רשום ב-LiveDNS</h1>" + "x".repeat(500) + "</body></html>")).toBe(true);
