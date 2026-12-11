@@ -1172,7 +1172,7 @@ export const it: Record<MessageKey, string> = {
   "domain.released": "Abbiamo scollegato il dominio {host}: in 30 giorni i record non sono mai stati aggiunti. Puoi ricollegarlo quando vuoi.",
   "err.verifyEmailFirst": "Prima conferma il tuo indirizzo email: abbiamo inviato un link a {email}. Aprilo e riprova.",
   "mail.verifySubject": "Conferma il tuo indirizzo email su {brand}",
-  "mail.verifyBody": "Ciao {name},\n\nper confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):\n{link}\n\nSe non ti sei registrato, ignora questo messaggio.",
+  "mail.verifyBody": "Ciao {name},\n\nper confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):\n{link}\n\nSe non hai creato tu questo account, ignora questo messaggio.",
   "err.noWorkspace": "Questo account non appartiene più a nessuna attività. Chiedi al titolare un nuovo invito.",
   "err.lastWorkspace": "È la tua unica attività, quindi non puoi lasciarla. Chiedi al titolare di rimuoverti.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
