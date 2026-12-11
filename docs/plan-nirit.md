@@ -28,6 +28,11 @@ Agreed with the owner, 2026-12-11.
 - Add-on "Nirit calls for you": 29 ₪ / 7 € a month for 10 calls.
 - Cost estimate: 1.5–2 ₪ per call of 2–3 minutes. Measure on the first real calls and adjust.
 
+## The wow bar (the owner's rule: no provider that is less than wow)
+- Before building on any provider (Nirit's voice, a video face, anything the owner or their customers hear or see), we run a side-by-side test in Hebrew of 2 to 3 candidates.
+- The test uses real calls and a real script, and the owner chooses by ear and eye. Price and convenience don't decide it.
+- If none of them is wow, we don't ship it, and we say so.
+
 ## Build
 1. Team member in shared/team/he.ts and it.ts (the Italian name is chosen by the Italy session and the user).
 2. Delegation tool from the CEO: call task {to, number, goal, limits, name to use}.
