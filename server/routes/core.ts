@@ -498,31 +498,14 @@ core.post(
     const { confirm } = z.object({ confirm: z.string().max(200) }).parse(req.body);
     const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
     if (confirm.trim() !== w.name.trim()) return res.status(400).json({ error: tr(req, "account.deleteMismatch") });
-    const { deleteWorkspace } = await import("../modules/deleteAccount");
     // Charges stop first. If the payment provider can't be reached, nothing is deleted: the owner tries
     // again rather than keep paying for a business that is gone.
     try {
-      await (await import("./billing")).stopAllCharges(ws(req));
+      await (await import("../modules/deleteAccount")).closeBusiness(ws(req), req.auth!.user!.id);
     } catch (e) {
       console.error("delete: stop charges", (e as Error).message);
       return res.status(502).json({ error: tr(req, "err.tryAgainLater") });
     }
-    // The phone number is released first, so it stops costing money.
-    await (await import("../modules/phoneNumbers")).deactivatePhone(ws(req)).catch((e) => console.error("release number:", (e as Error).message));
-    // The owner's face and voice at the video and voice providers, and the Google access, go too.
-    const w0 = ws(req);
-    const gone = (what: string) => (e: unknown) => console.error(`delete ${what}:`, (e as Error).message);
-    await (await import("../modules/voiceClone")).deleteClone(w0).catch(gone("voice clone"));
-    await (await import("../modules/twin")).deleteTwin(w0).catch(gone("twin"));
-    try {
-      (await import("../modules/google")).disconnectGoogle(w0);
-    } catch (e) {
-      gone("google")(e);
-    }
-    // The business's own domain is let go at the host too: left attached, whoever claims it next would
-    // be served on it with a working certificate.
-    await (await import("../modules/domains")).removeDomain(w0).catch(gone("domain"));
-    deleteWorkspace(w0, req.auth!.user!.id);
     endSession(req, res);
     res.json({ ok: true });
   })
@@ -620,6 +603,12 @@ const peerToken = () => {
   const t = process.env.ADMIN_PEER_TOKEN ?? "";
   return t.length >= 32 ? t : "";
 };
+function peerAuthorized(req: Request) {
+  if (!rateLimit(`peer:${ipBucket(req.ip)}`, 30, 600e3)) return false;
+  const given = (req.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const want = peerToken();
+  return Boolean(want) && given.length === want.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(want));
+}
 core.get(
   "/admin/stats/peer",
   requireAdmin,
@@ -638,11 +627,36 @@ core.get(
 core.get(
   "/peer/stats",
   h(async (req, res) => {
-    if (!rateLimit(`peer:${ipBucket(req.ip)}`, 30, 600e3)) return res.status(429).end();
-    const given = (req.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-    const want = peerToken();
-    if (!want || given.length !== want.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(want))) return res.status(401).end();
+    if (!peerAuthorized(req)) return res.status(401).end();
     res.json((await import("../modules/adminStats")).adminStats());
+  })
+);
+// Platform admin: our own test accounts (addresses @example.com), which skew the numbers.
+core.get(
+  "/admin/test-accounts",
+  requireAdmin,
+  h(async (_req, res) => res.json((await import("../modules/deleteAccount")).testBusinesses().map((b) => b.name)))
+);
+core.post(
+  "/admin/test-accounts/delete",
+  requireAdmin,
+  h(async (_req, res) => res.json(await (await import("../modules/deleteAccount")).deleteTestAccounts()))
+);
+core.post(
+  "/admin/test-accounts/delete-peer",
+  requireAdmin,
+  h(async (_req, res) => {
+    const url = (process.env.ADMIN_PEER_URL ?? "").replace(/\/+$/, "");
+    if (!url.startsWith("https://") || !peerToken()) return res.json({ available: false });
+    const r = await fetch(`${url}/api/peer/test-accounts/delete`, { method: "POST", headers: { authorization: `Bearer ${peerToken()}` }, signal: AbortSignal.timeout(60000), redirect: "error" }).catch(() => null);
+    res.json(r?.ok ? { available: true, ...(await r.json()) } : { available: true, error: r ? `HTTP ${r.status}` : "unreachable" });
+  })
+);
+core.post(
+  "/peer/test-accounts/delete",
+  h(async (req, res) => {
+    if (!peerAuthorized(req)) return res.status(401).end();
+    res.json(await (await import("../modules/deleteAccount")).deleteTestAccounts());
   })
 );
 // Platform admin: all client workspaces.

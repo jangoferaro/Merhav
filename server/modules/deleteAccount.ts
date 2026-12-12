@@ -37,3 +37,56 @@ export function deleteWorkspace(workspaceId: string, userId: string | null) {
   for (const id of clips) if (/^[\w-]+$/.test(id)) fs.rmSync(path.join(ENV.dataDir, "voice", `${id}.mp3`), { force: true });
   return { tables: withWs.length };
 }
+
+/**
+ * Closes a business for good: charges stop first (if the payment provider can't be reached this throws
+ * and nothing is deleted), then what costs money or holds the owner's likeness at providers goes (the
+ * phone number, voice clone, twin, Google access, own domain), then every row and file.
+ */
+export async function closeBusiness(ws: string, userId: string | null) {
+  await (await import("../routes/billing")).stopAllCharges(ws);
+  const gone = (what: string) => (e: unknown) => console.error(`delete ${what}:`, (e as Error).message);
+  await (await import("./phoneNumbers")).deactivatePhone(ws).catch(gone("phone number"));
+  await (await import("./voiceClone")).deleteClone(ws).catch(gone("voice clone"));
+  await (await import("./twin")).deleteTwin(ws).catch(gone("twin"));
+  try {
+    (await import("./google")).disconnectGoogle(ws);
+  } catch (e) {
+    gone("google")(e);
+  }
+  // Left attached, whoever claims the domain next would be served on it with a working certificate.
+  await (await import("./domains")).removeDomain(ws).catch(gone("domain"));
+  deleteWorkspace(ws, userId);
+}
+
+/** Our own test addresses: example.com is reserved (RFC 2606), no real person has one. */
+const TEST = "%@example.com";
+
+/** Businesses whose every member signed up with a test address. */
+export function testBusinesses() {
+  return db()
+    .prepare(
+      `SELECT w.id, w.name, w.primary_owner FROM workspaces w
+       WHERE EXISTS (SELECT 1 FROM members m WHERE m.workspace_id = w.id)
+         AND NOT EXISTS (SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = w.id AND lower(u.email) NOT LIKE ?)`
+    )
+    .all(TEST) as { id: string; name: string; primary_owner: string }[];
+}
+
+/** Deletes the test businesses and any test user left with no business. */
+export async function deleteTestAccounts() {
+  const deleted: string[] = [];
+  const failed: string[] = [];
+  for (const b of testBusinesses()) {
+    try {
+      await closeBusiness(b.id, b.primary_owner || null);
+      deleted.push(b.name);
+    } catch (e) {
+      console.error("delete test business:", b.name, (e as Error).message);
+      failed.push(b.name);
+    }
+  }
+  const users = db().prepare("DELETE FROM users WHERE lower(email) LIKE ? AND NOT EXISTS (SELECT 1 FROM members m WHERE m.user_id = users.id)").run(TEST).changes;
+  console.log(`[admin] test accounts deleted: ${deleted.length} businesses, ${users} lone users, ${failed.length} failed`);
+  return { deleted, failed, users: Number(users) };
+}

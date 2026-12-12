@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { askText, notify } from "../lib/dialogs";
+import { askText, confirmDialog, notify } from "../lib/dialogs";
 import { api, fmtDate } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -25,6 +25,7 @@ export default function Admin() {
       <ProvidersCard />
       <OwnNumbersCard />
       <ResetLinkCard />
+      <TestAccountsCard onDone={load} />
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-slate-500">
@@ -280,6 +281,43 @@ function StatsCard({ s }: { s: Stats }) {
           </ul>
         </div>
       )}
+    </Card>
+  );
+}
+
+/** Our own test accounts (@example.com): listed, and deleted on both sites with one click after a confirm. */
+function TestAccountsCard({ onDone }: { onDone: () => void }) {
+  const { t } = useI18n();
+  const [names, setNames] = useState<string[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    api<string[]>("/api/admin/test-accounts").then(setNames).catch(() => setNames([]));
+  }, []);
+  if (!names) return null;
+  const run = async () => {
+    if (!(await confirmDialog(t("admin.test.confirm", { n: names.length })))) return;
+    setBusy(true);
+    try {
+      const here = await api<{ deleted: string[]; failed: string[] }>("/api/admin/test-accounts/delete", { body: {} });
+      type Peer = { available: boolean; deleted?: string[]; failed?: string[]; error?: string };
+      const peer = await api<Peer>("/api/admin/test-accounts/delete-peer", { body: {} }).catch((): Peer => ({ available: true, error: "unreachable" }));
+      setMsg(
+        t("admin.test.done", { n: here.deleted.length, f: here.failed.length }) +
+          (peer.available ? " · " + (peer.error ? t("admin.test.peerFailed") : t("admin.test.peerDone", { n: peer.deleted?.length ?? 0 })) : "")
+      );
+      setNames([]);
+      onDone();
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="mb-6 space-y-2 p-5">
+      <h2 className="font-semibold">{t("admin.test.title")}</h2>
+      <p className="text-sm text-slate-600">{names.length ? t("admin.test.found", { n: names.length, list: names.slice(0, 8).join(" · ") }) : t("admin.test.none")}</p>
+      {names.length > 0 && <Button variant="secondary" loading={busy} onClick={run}>{t("admin.test.delete")}</Button>}
+      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
     </Card>
   );
 }
