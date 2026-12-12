@@ -24,9 +24,15 @@ const BUSY_TTL = 5 * 60e3;
 
 /**
  * Gmail and Business Profile need Google's own review before strangers can grant them; until then
- * the consent screen warns, so they are offered only once switched on (GOOGLE_GMAIL / GOOGLE_BUSINESS=on).
+ * the consent screen warns, so they are offered only once switched on (GOOGLE_GMAIL / GOOGLE_BUSINESS=on;
+ * GOOGLE_GMAIL=pending offers it before the review, with a note about the warning).
  */
-export const offered = () => ({ gmail: process.env.GOOGLE_GMAIL === "on", business: process.env.GOOGLE_BUSINESS === "on" });
+export const offered = () => ({
+  gmail: ["on", "pending"].includes(process.env.GOOGLE_GMAIL ?? ""),
+  // Offered while Google's review is still running: the consent screen warns, so the card says what to expect.
+  gmailPending: process.env.GOOGLE_GMAIL === "pending",
+  business: process.env.GOOGLE_BUSINESS === "on",
+});
 export const googleReady = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
 // The key that seals secrets at rest (tokens, provider keys, the owner's personal details). SECRETS_KEY
@@ -120,7 +126,7 @@ const hasScope = (a: Account | undefined, s: string[]) => !!a && s.every((x) => 
 export function googleStatus(ws: string) {
   const a = account(ws);
   const o = offered();
-  return { available: googleReady(), offerGmail: o.gmail, offerBusiness: o.business, connected: !!a, email: a?.email ?? "", calendar: hasScope(a, SCOPES.calendar), gmail: hasScope(a, SCOPES.gmail), business: hasScope(a, SCOPES.business), error: a?.error ?? "" };
+  return { available: googleReady(), offerGmail: o.gmail, gmailPending: o.gmailPending, offerBusiness: o.business, connected: !!a, email: a?.email ?? "", calendar: hasScope(a, SCOPES.calendar), gmail: hasScope(a, SCOPES.gmail), business: hasScope(a, SCOPES.business), error: a?.error ?? "" };
 }
 
 /** Start of the consent flow: a one-time state bound to the business and the user. */

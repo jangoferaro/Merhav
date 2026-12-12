@@ -1198,6 +1198,7 @@ export const it: Record<MessageKey, string> = {
   "err.verifyToSend": "Per inviare messaggi ai clienti serve prima confermare l'indirizzo email del titolare. Ti abbiamo mandato un link.",
   "err.tryAgainLater": "Non siamo riusciti ad annullare l'abbonamento presso il servizio di pagamento, quindi l'attività non è ancora stata eliminata. Riprova tra qualche minuto.",
   "err.verifyOwnerFirst": "Prima va confermato l'indirizzo email del titolare (ti abbiamo mandato un link), poi si può continuare.",
+  "google.gmailPending": "Google sta ancora verificando la nostra autorizzazione per Gmail. Nel frattempo vedrai la schermata \"Google non ha verificato questa app\": clicca \"Avanzate\" e poi \"Vai a AIGENTI.it\". È sicuro: il team legge e prepara solo bozze, e nessuna email parte se non la invii tu.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

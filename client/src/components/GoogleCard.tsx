@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText } from "./ui";
 
-type Status = { available: boolean; connected: boolean; email: string; calendar: boolean; gmail: boolean; business?: boolean; offerGmail?: boolean; offerBusiness?: boolean; error: string; owner?: boolean };
+type Status = { available: boolean; connected: boolean; email: string; calendar: boolean; gmail: boolean; business?: boolean; offerGmail?: boolean; gmailPending?: boolean; offerBusiness?: boolean; error: string; owner?: boolean };
 
 /** Google Calendar (busy times + bookings) and, optionally, Gmail (summaries and drafts). */
 export function GoogleCard() {
@@ -48,6 +48,7 @@ export function GoogleCard() {
         <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={gmail} onChange={(e) => setGmail(e.target.checked)} />
         {t("google.gmailOption")}
       </label>}
+      {gmail && s.gmailPending && <p className="text-xs text-slate-600">{t("google.gmailPending")}</p>}
       {(s.offerBusiness || s.business) && <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={business} onChange={(e) => setBusiness(e.target.checked)} />
         {t("google.businessOption")}
