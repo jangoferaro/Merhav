@@ -7,7 +7,8 @@ import { saveProfile } from "./profile";
 import { installTemplate, listTemplates } from "./templates";
 import { ceoOf } from "./team";
 import { installTeam } from "./team";
-import { notifyOwner, setOwnerPhones } from "./ownerline";
+import { notifyOwner, ownerOf, ownerPhones, setOwnerPhones } from "./ownerline";
+import { mailConfigured, sendMail } from "../mailer";
 import { whatsappConfigured, whatsappSender } from "../channels";
 import { ENV } from "../env";
 import { wsText } from "../locale";
@@ -197,6 +198,9 @@ function runJob(ws: string, input: FinishInput) {
         }
       }
       db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...r, site }), now(), ws);
+      // They may have left the page: when Maya couldn't write on WhatsApp, an e-mail says it's ready.
+      if (!r.greeted && readyChannel(ws) === "mail")
+        await sendMail({ to: ownerEmail(ws), subject: wsText(ws, "welcome.mailReadySubject"), text: wsText(ws, "welcome.mailReadyText", { link: `${ENV.publicUrl}/welcome` }) }).catch(() => false);
     } catch (e) {
       db().prepare("UPDATE onboarding_jobs SET status = 'failed', error = ?, finished_at = ? WHERE workspace_id = ?").run(String((e as Error).message).slice(0, 300), now(), ws);
     }
@@ -204,13 +208,22 @@ function runJob(ws: string, input: FinishInput) {
   jobs.set(ws, job);
 }
 
+const ownerEmail = (ws: string) =>
+  (db().prepare("SELECT u.email FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { email: string } | undefined)?.email ?? "";
+function readyChannel(ws: string): "wa" | "mail" | "" {
+  if (whatsappConfigured() && ownerPhones(ws).some((p) => ownerOf(p) === ws)) return "wa";
+  if (mailConfigured() && ownerEmail(ws)) return "mail";
+  return "";
+}
+
 /** Where the building stands: what the screen shows, whenever it asks. */
 export function finishStatus(ws: string) {
   const r = db().prepare("SELECT status, stage, input, result, error FROM onboarding_jobs WHERE workspace_id = ?").get(ws) as Pick<JobRow, "status" | "stage" | "input" | "result" | "error"> | undefined;
   if (!r) return { status: "none" as const };
-  // A WhatsApp when it's ready is promised only where we can send one: a number was given and the line is set up.
-  const wa = whatsappConfigured() && !!(JSON.parse(r.input) as FinishInput).phone?.trim();
-  return { status: r.status, stage: r.stage, wa, result: r.status === "done" ? JSON.parse(r.result) : undefined, failed: r.status === "failed" };
+  // "We'll tell you when it's ready" is promised only where it will happen: WhatsApp goes only to a number this
+  // business has verified (a typed number may be someone else's), else the account's e-mail.
+  const tell = readyChannel(ws);
+  return { status: r.status, stage: r.stage, tell, result: r.status === "done" ? JSON.parse(r.result) : undefined, failed: r.status === "failed" };
 }
 
 /** Starts building (or joins the building already under way); asking again after a failure tries again. */

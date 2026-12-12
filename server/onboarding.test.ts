@@ -67,4 +67,11 @@ describe("first questions", () => {
     await finishDone("fl");
     expect(finishStatus("fl").status).toBe("done");
   });
+
+  it("promises a WhatsApp only to a number this business verified, never to a typed one", async () => {
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('tl','x','he',0, 9e15)").run();
+    startFinish("tl", { answers: [{ q: "מה העסק?", a: "פילאטיס" }], phone: "050-7654321", website: "" });
+    await finishDone("tl");
+    expect(finishStatus("tl").tell).not.toBe("wa");
+  });
 });
