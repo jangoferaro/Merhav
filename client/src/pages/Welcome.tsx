@@ -63,7 +63,11 @@ export default function Welcome() {
   const isNoa = brand.key !== "aiuto";
   const noa = isNoa ? "/brand/beesness/bees/07.svg" : "/brand/aiuto/favicon.svg";
 
-  useEffect(() => input.current?.focus(), [step, followup]);
+  // Each question starts at the top of the screen, and focusing the field doesn't scroll the page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    input.current?.focus({ preventScroll: true });
+  }, [step, followup]);
 
   const finish = async (all: { q: string; a: string }[], phone: string) => {
     setStep(QUESTIONS.length);
@@ -127,13 +131,14 @@ export default function Welcome() {
 
   const shell = (children: React.ReactNode) => (
     <main className="flex min-h-dvh flex-col bg-[#F7F3EA] text-slate-900">
-      <header className="flex items-center justify-between px-5 py-4">
+      <header className="flex items-center justify-between px-5 py-3 md:py-4">
         <Logo className="text-2xl" />
         {step < QUESTIONS.length && (
           <button type="button" onClick={skipAll} className="text-sm text-slate-500 underline-offset-4 hover:underline">{t("welcome.later")}</button>
         )}
       </header>
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-5 pb-10">{children}</div>
+      {/* Phones: from the top, so the question and the field stay above the keyboard and nothing jumps. */}
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-start px-5 pb-10 pt-2 md:justify-center md:pt-0">{children}</div>
     </main>
   );
 
@@ -248,7 +253,7 @@ export default function Welcome() {
   const cur = QUESTIONS[step];
   return shell(
     <form
-      className="space-y-6"
+      className="space-y-4 md:space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         next();
