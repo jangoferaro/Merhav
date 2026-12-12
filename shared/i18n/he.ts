@@ -1318,6 +1318,8 @@ export const he = {
   "welcome.failed": "משהו נתקע בבנייה. התשובות שלכם שמורות, אפשר לנסות שוב.",
   "welcome.canLeaveWa": "זה לוקח כחצי דקה. אפשר לצאת מהדף: נשלח לכם וואטסאפ ברגע שהכל מוכן. הכל בשליטה.",
   "welcome.waReady": "העסק שלך מוכן ✅ הכל מחכה לך כאן: {link}",
+  "common.back": "חזרה",
+  "dashboard.showAll": "להציג את כל הנתונים",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

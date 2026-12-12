@@ -1317,6 +1317,8 @@ export const it: Record<MessageKey, string> = {
   "welcome.failed": "Qualcosa si è bloccato durante la preparazione. Le tue risposte sono salvate, puoi riprovare.",
   "welcome.canLeaveWa": "Ci vuole circa mezzo minuto. Puoi chiudere la pagina: ti scriviamo su WhatsApp appena è tutto pronto.",
   "welcome.waReady": "La tua attività è pronta ✅ Ti aspetta qui: {link}",
+  "common.back": "Indietro",
+  "dashboard.showAll": "Mostra tutti i dati",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

@@ -22,6 +22,7 @@ export default function Dashboard() {
   const { me } = useAuth();
   const { t, num } = useI18n();
   const [data, setData] = useState<Overview | null>(null);
+  const [all, setAll] = useState(false);
   const load = () => api<Overview>("/api/overview").then(setData);
   useEffect(() => {
     load();
@@ -36,6 +37,9 @@ export default function Dashboard() {
     { label: t("dashboard.tile.conversations"), value: data.counts.conversations, icon: MessagesSquare, href: "/inbox" },
     { label: t("dashboard.tile.outbox"), value: data.counts.outbox, icon: Send, href: "/outbox" },
   ];
+  // A new owner sees only what to do next. The numbers and the activity come once the first steps are done
+  // (or when they ask): until then they are mostly zeros and system notes, and only crowd the screen.
+  const starting = !!data.onboarding && Object.entries(data.onboarding).some(([k, v]) => k !== "welcomed" && !v);
   const isNew = data.counts.apps + data.counts.agents + data.counts.docs === 0;
   // A new owner who has not seen the first questions starts there, not on an empty dashboard.
   if (isNew && data.onboarding && !data.onboarding.welcomed) return <Redirect to="/welcome" />;
@@ -44,6 +48,12 @@ export default function Dashboard() {
       <PageHeader title={t("dashboard.hello", { name: me?.user?.name ?? "" })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
       <BriefCard />
       {data.onboarding && <FirstSteps steps={data.onboarding} />}
+      {starting && !all ? (
+        <button type="button" onClick={() => setAll(true)} className="mx-auto block py-2 text-sm text-slate-500 underline">
+          {t("dashboard.showAll")}
+        </button>
+      ) : (
+      <>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-7">
         {tiles.map((tile) => (
           <Link key={tile.label} href={tile.href}>
@@ -81,6 +91,8 @@ export default function Dashboard() {
       <div className="mt-6">
         <PauseCard />
       </div>
+      </>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { PauseBanner } from "./Pause";
 import { useState, type ReactNode } from "react";
-import { Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone } from "lucide-react";
+import { ArrowRight, Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import type { MessageKey } from "@shared/i18n";
@@ -31,7 +31,7 @@ const NAV: { href: string; label: MessageKey; icon: typeof Bot }[] = [
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
-  const [loc] = useLocation();
+  const [loc, navigate] = useLocation();
   const { me, refresh } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -92,6 +92,16 @@ export function Shell({ children }: { children: ReactNode }) {
             <Menu className="size-6" />
           </button>
           <Logo />
+          {/* Every page but home has a way back, in plain words (the menu alone left owners lost). */}
+          {loc !== "/dashboard" && (
+            <button
+              type="button"
+              onClick={() => (window.history.length > 1 ? window.history.back() : navigate("/dashboard"))}
+              className="ms-auto flex items-center gap-1 rounded-lg px-2 py-1 text-[15px] font-medium text-slate-700"
+            >
+              <ArrowRight className="size-5 ltr:rotate-180" /> {t("common.back")}
+            </button>
+          )}
         </header>
         {me?.user?.weakPassword && (
           // Asked, not forced: the owner keeps working and changes it when it suits them.
