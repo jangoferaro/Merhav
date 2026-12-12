@@ -1,11 +1,12 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
-import { BookOpen, Brain, CalendarCheck, CheckCircle2, ChevronDown, Clapperboard, Globe, Inbox, LayoutGrid, LineChart, MessageCircle, Newspaper, Phone, ShieldCheck, UserRoundCheck } from "lucide-react";
+import { BookOpen, Brain, CalendarCheck, CheckCircle2, ChevronDown, Clapperboard, DatabaseBackup, DoorOpen, Globe, LayoutGrid, LineChart, LockKeyhole, Mail, MessageCircle, Newspaper, Phone, ScrollText, ShieldCheck, UserRoundCheck } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/reveal";
 import { motionOff } from "../lib/motion";
 import { MotionToggle } from "../components/MotionToggle";
 import { FlappingBee } from "../components/Bee";
+import { SiteCheck } from "../components/SiteCheck";
 import LandingIt from "./LandingIt";
 
 /*
@@ -46,11 +47,16 @@ const STEPS = [
   { title: "מחברים ומאשרים", text: "צ'אט באתר, וואטסאפ, טלפון ומייל. כל הודעה ללקוח מחכה לאישור שלכם, עד שתחליטו אחרת." },
 ] as const;
 
+/** Safety and control: every line here is how the product already behaves. */
 const CONTROL = [
-  { icon: UserRoundCheck, title: "אתם מאשרים", text: "אתם קובעים מה יוצא לבד ומה מחכה לכם: הודעות, תורים ותזכורות." },
-  { icon: ShieldCheck, title: "שקוף ללקוחות", text: "הסוכן מציג את עצמו כעוזר AI, ולא מבטיח מחירים או הנחות שלא נתתם." },
-  { icon: BookOpen, title: "יודע רק מה שנתתם", text: "התשובות מגיעות מהפרופיל ומהמסמכים של העסק. כשאין תשובה, השיחה עוברת אליכם." },
-  { icon: Inbox, title: "הכל במקום אחד", text: "כל השיחות, הלידים, התורים והתוצאות במסך אחד, עם היסטוריה לכל לקוח." },
+  { icon: UserRoundCheck, title: "שום דבר לא יוצא בלי אישור", text: "בהתחלה כל הודעה ללקוח, כל תור וכל תזכורת מחכים לכם. משחררים כל סוג בנפרד, רק כשאתם מוכנים." },
+  { icon: ScrollText, title: "החוקים שלכם קודמים", text: "כותבים לכל סוכן מה אסור לו לעשות ולהגיד, והוא עומד בזה בכל שיחה. הנחה שלא נתתם לא תוצע." },
+  { icon: BookOpen, title: "לא ממציא", text: "התשובות מגיעות מהפרופיל ומהמסמכים של העסק. כשאין תשובה, השיחה עוברת אליכם עם סיכום קצר." },
+  { icon: Mail, title: "המייל נשאר שלכם", text: "ב-Gmail הצוות מסכם ומכין טיוטות. הוא אף פעם לא שולח מייל בשמכם." },
+  { icon: ShieldCheck, title: "שקוף ללקוחות", text: "הסוכן מציג את עצמו כעוזר AI. לקוח שמבקש אדם מקבל אתכם." },
+  { icon: LockKeyhole, title: "הפרטים מוגנים", text: "פרטים אישיים נשמרים מוצפנים, ואף עסק לא רואה מידע של עסק אחר." },
+  { icon: DatabaseBackup, title: "גיבוי כל יום", text: "עותק של הנתונים נשמר ונבדק בכל יום, כדי ששום דבר לא ילך לאיבוד." },
+  { icon: DoorOpen, title: "עוזבים מתי שרוצים", text: "מבטלים מתי שרוצים. מוחקים את החשבון, וכל המידע של העסק נמחק איתו." },
 ] as const;
 
 const MORE = [
@@ -245,6 +251,7 @@ export default function Landing() {
           <nav className="ms-auto hidden items-center gap-7 font-medium md:flex">
             <a href="#team" className="transition duration-200 hover:text-ink/70">הצוות</a>
             <a href="#office" className="transition duration-200 hover:text-ink/70">המשרד החי</a>
+            <a href="#check" className="transition duration-200 hover:text-ink/70">בדיקה חינמית</a>
             <a href="#how" className="transition duration-200 hover:text-ink/70">איך זה עובד</a>
             <a href="#faq" className="transition duration-200 hover:text-ink/70">שאלות</a>
           </nav>
@@ -286,6 +293,17 @@ export default function Landing() {
       <div className="bg-forest py-6 text-center text-xl font-bold text-lavender md:text-2xl">
         שיווק <span className="mx-3 text-orange">•</span> לידים <span className="mx-3 text-orange">•</span> מכירות
       </div>
+
+      {/* The free check: their own site, read for them */}
+      <section id="check" className="scroll-mt-6 bg-white px-6 py-20 md:py-24">
+        <div className="mx-auto max-w-4xl">
+          <h2 data-reveal className="text-4xl font-bold md:text-5xl">בדיקה חינמית לעסק שלכם.</h2>
+          <p data-reveal className="mt-4 max-w-2xl text-lg text-ink/75">כתבו את כתובת האתר. תוך פחות מדקה תראו מה הבנו על העסק, ואיפה לקוחות נשארים בלי תשובה.</p>
+          <div className="mt-8">
+            <SiteCheck theme={{ card: "bg-cream", button: "bg-orange text-ink hover:-translate-y-0.5 hover:shadow-lg hover:shadow-orange/30", muted: "text-ink/70", gap: "text-orange", ok: "text-forest", input: "bg-cream text-ink ring-1 ring-forest/20 focus-visible:ring-orange" }} />
+          </div>
+        </div>
+      </section>
 
       {/* The team */}
       <section id="team" className="scroll-mt-6 px-6 py-20 md:py-28">
@@ -375,10 +393,11 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* You stay in charge */}
-      <section className="bg-lavender px-6 py-20 md:py-28">
+      {/* Safety and control: you stay in charge */}
+      <section id="safety" className="scroll-mt-6 bg-lavender px-6 py-20 md:py-28">
         <div className="mx-auto max-w-6xl">
-          <h2 data-reveal className="max-w-2xl text-4xl font-bold md:text-5xl">הצוות עובד. ההחלטות שלכם.</h2>
+          <p data-reveal className="text-lg font-bold">בטיחות ושליטה</p>
+          <h2 data-reveal className="mt-2 max-w-2xl text-4xl font-bold md:text-5xl">הצוות עובד. ההחלטות שלכם.</h2>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {CONTROL.map((c, i) => (
               <div key={c.title} data-reveal style={{ "--d": `${i * 90}ms` } as CSSProperties} className="rounded-2xl bg-cream p-6 transition duration-200 hover:-translate-y-1">

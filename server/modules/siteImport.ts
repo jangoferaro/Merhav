@@ -194,7 +194,9 @@ const norm = (u: URL) => {
 };
 
 /** Reads up to MAX_PAGES pages of the site: the home page, its sitemap, then the most useful links first. */
-export async function crawl(start: string) {
+export async function crawl(start: string, opts: { maxPages?: number; maxMs?: number; onHtml?: (html: string, url: string) => void } = {}) {
+  const maxPages = opts.maxPages ?? MAX_PAGES;
+  const maxMs = opts.maxMs ?? MAX_MS;
   const root = allowedUrl(/^https?:\/\//i.test(start.trim()) ? start.trim() : `https://${start.trim()}`);
   if (!root) throw new UserError("siteImport.err.badUrl");
   const t0 = Date.now();
@@ -231,18 +233,23 @@ export async function crawl(start: string) {
     /* no sitemap */
   }
   const pages: PageInfo[] = [];
-  while (queue.length && pages.length < MAX_PAGES && Date.now() - t0 < MAX_MS) {
+  while (queue.length && pages.length < maxPages && Date.now() - t0 < maxMs) {
     queue.sort((a, b) => b.score - a.score);
     const batch = queue.splice(0, 3);
     const got = await Promise.all(
       batch.map((q) =>
         fetcher(q.url)
-          .then((r) => (r.status === 200 && /html/i.test(r.type) ? readPage(r.body.toString("utf8"), r.url) : null))
+          .then((r) => {
+            if (r.status !== 200 || !/html/i.test(r.type)) return null;
+            const html = r.body.toString("utf8");
+            opts.onHtml?.(html, r.url);
+            return readPage(html, r.url);
+          })
           .catch(() => null)
       )
     );
     for (const p of got) {
-      if (!p || pages.length >= MAX_PAGES) continue;
+      if (!p || pages.length >= maxPages) continue;
       pages.push(p);
       for (const l of p.links) add(l, 5);
     }

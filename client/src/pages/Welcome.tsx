@@ -36,7 +36,14 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [website, setWebsite] = useState("");
+  // The site they checked on the landing page, if they did: already filled in.
+  const [website, setWebsite] = useState(() => {
+    try {
+      return localStorage.getItem("site-check-url") ?? "";
+    } catch {
+      return "";
+    }
+  });
   const input = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   // Asked first: Google often gives "Tal", and a Hebrew owner wants to read "טל".
   const [first, setFirst] = useState("");

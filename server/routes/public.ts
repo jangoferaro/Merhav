@@ -9,7 +9,7 @@ import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
 import { appendMessages, findOrCreateConversation, emailHookKey, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
 import { friendlyError } from "../llm";
 import { brandFor } from "../../shared/brand";
-import {reqLocale, tr, workspaceLocale, wsText } from "../locale";
+import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 import { ENV } from "../env";
 import { translate } from "../../shared/i18n";
@@ -17,11 +17,28 @@ import { deliverPending, noteInbound, sendWhatsApp, validTwilioRequest } from ".
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
 import { workspacePlan } from "../plans";
+import { checkSite } from "../modules/siteCheck";
 import { marketingConsentText, privacyNotice, publicPrivacy, recordConsent, workspacePrivacy } from "../privacy";
 
 /** Everything here is reachable without logging in. */
 export const pub = Router();
 pub.use("/api/public", express.json({ limit: "1mb" }));
+
+/**
+ * The free business check on the landing page: reads a few pages of the visitor's site and says what
+ * we understood and where customers go unanswered. A few per visitor and a daily ceiling for everyone,
+ * because each check reads a stranger's site and costs an AI call.
+ */
+pub.post(
+  "/api/public/site-check",
+  h(async (req, res) => {
+    const { url } = z.object({ url: z.string().trim().min(3).max(300) }).parse(req.body);
+    const ip = ipBucket(req.ip);
+    if (!rateLimit(`sitecheck:${ip}`, 4, 3600e3) || !rateLimit(`sitecheck-day:${ip}`, 10, 864e5)) return res.status(429).json({ error: tr(req, "siteCheck.err.tooMany") });
+    if (!rateLimit("sitecheck-all", 150, 864e5)) return res.status(429).json({ error: tr(req, "siteCheck.err.busy") });
+    res.json(await checkSite(url, reqLocale(req)));
+  })
+);
 
 pub.get(
   "/api/public/apps/:slug",
