@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
 import { ProfileSchema } from "../../shared/profile";
-import { compileAgentBriefs, fillPlaceholders, getProfile, listPlaceholders, saveProfile } from "../modules/profile";
+import { autoFillPlaceholders, compileAgentBriefs, fillPlaceholders, getProfile, listPlaceholders, saveProfile } from "../modules/profile";
 import { buildSystemPrompt, getAgent, specialistsOf } from "../modules/agents";
 import { h, ws } from "./util";
 import { tr } from "../locale";
@@ -77,7 +77,10 @@ profile.put(
   h((req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { about, profile: p } = z.object({ about: z.string().max(4000), profile: ProfileSchema }).parse(req.body);
-    res.json({ ...saveProfile(ws(req), about, p), placeholders: listPlaceholders(ws(req)) });
+    const saved = saveProfile(ws(req), about, p);
+    // New details may fill some of the template's blanks: done in the background, seen on the next visit.
+    if (listPlaceholders(ws(req)).length) autoFillPlaceholders(ws(req)).catch(() => {});
+    res.json({ ...saved, placeholders: listPlaceholders(ws(req)) });
   })
 );
 
@@ -87,6 +90,14 @@ profile.post(
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { values } = z.object({ values: z.record(z.string().max(100), z.string().max(4000)) }).parse(req.body);
     res.json({ ...fillPlaceholders(ws(req), values), placeholders: listPlaceholders(ws(req)) });
+  })
+);
+
+profile.post(
+  "/profile/placeholders/auto",
+  h(async (req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json({ ...(await autoFillPlaceholders(ws(req))), placeholders: listPlaceholders(ws(req)) });
   })
 );
 

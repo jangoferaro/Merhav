@@ -108,3 +108,34 @@ export async function compileAgentBriefs(workspaceId: string) {
   logActivity(workspaceId, "profile", wsText(workspaceId, "activity.briefsCompiled", { n: updated }));
   return { updated };
 }
+
+/**
+ * The template's [blanks] filled from what we already know: the profile, the owner's first answers and their
+ * website. Only facts they gave; what nobody said (a price, a payment term) stays blank for the owner.
+ */
+export async function autoFillPlaceholders(workspaceId: string) {
+  const tokens = listPlaceholders(workspaceId).map((p) => p.token);
+  if (!tokens.length) return { changed: 0, filled: 0 };
+  const w = db().prepare("SELECT business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { business_description: string; profile: string };
+  const answers = (db().prepare("SELECT input FROM onboarding_jobs WHERE workspace_id = ?").get(workspaceId) as { input: string } | undefined)?.input ?? "";
+  const site = (db().prepare("SELECT result FROM site_imports WHERE workspace_id = ? AND status IN ('ready','dismissed')").get(workspaceId) as { result: string } | undefined)?.result ?? "";
+  const facts = [
+    `About: ${w.business_description}`,
+    `Profile: ${w.profile}`,
+    answers && `First answers: ${JSON.stringify((JSON.parse(answers) as { answers: unknown }).answers)}`,
+    site && `From their website: ${JSON.stringify((JSON.parse(site) as { extract?: unknown }).extract ?? {}).slice(0, 8000)}`,
+  ].filter(Boolean).join("\n\n");
+  const out = await generateStructured({
+    workspaceId,
+    feature: "placeholders",
+    schema: z.object({ values: z.array(z.object({ token: z.string(), value: z.string() })) }),
+    system:
+      `You fill blanks in a business's texts from facts the owner gave. Write each value in ${languageName(workspaceLocale(workspaceId))}, short, ` +
+      "as it would read in a sentence. Use only the facts below. Never invent prices, terms, policies, names or numbers: " +
+      "when the facts don't say it, return an empty value.",
+    prompt: `Facts:\n${facts.slice(0, 16000)}\n\nBlanks to fill: ${tokens.join(", ")}`,
+  });
+  const values = Object.fromEntries(out.values.filter((v) => tokens.includes(v.token) && v.value.trim()).map((v) => [v.token, v.value.trim().slice(0, 600)]));
+  const filled = Object.keys(values).length;
+  return { ...fillPlaceholders(workspaceId, values), filled };
+}

@@ -205,6 +205,7 @@ function Placeholders({ items, onDone }: { items: Placeholder[]; onDone: (d: Dat
   const { t } = useI18n();
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [auto, setAuto] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const where = (p: Placeholder) =>
     p.places.map((x) => (x.kind === "about" ? t("profile.placeholders.about") : x.title)).join(", ");
@@ -214,6 +215,22 @@ function Placeholders({ items, onDone }: { items: Placeholder[]; onDone: (d: Dat
         <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-amber-600" /> {t("profile.placeholders.title")} ({items.length})</h2>
         <p className="mt-1 text-sm text-slate-600">{t("profile.placeholders.hint")}</p>
       </div>
+      <Button
+        variant="secondary"
+        loading={auto}
+        onClick={async () => {
+          setAuto(true);
+          try {
+            const r = await api<{ filled: number }>("/api/profile/placeholders/auto", { body: {} });
+            setMsg(t(r.filled ? "profile.placeholders.autoDone" : "profile.placeholders.autoNone", { n: r.filled }));
+            onDone(await api<Data>("/api/profile"));
+          } finally {
+            setAuto(false);
+          }
+        }}
+      >
+        <Wand2 className="size-4" /> {t("profile.placeholders.auto")}
+      </Button>
       {items.map((p) => (
         <div key={p.token}>
           <Label hint={t("profile.placeholders.places", { places: where(p) })}>
