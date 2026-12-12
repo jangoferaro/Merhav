@@ -24,7 +24,8 @@ export function meters(ws: string): Meter[] {
   };
   add("aiReplies", "replies", aiRepliesThisMonth(ws), p.limits.aiReplies);
   add("teamTasks", "tasks", teamTasksThisMonth(ws), p.limits.teamTasks);
-  add("phoneMinutes", "minutes", phoneMinutesThisMonth(ws), p.limits.phoneMinutes);
+  // No phone line on this server yet (Twilio not set up): no minutes to count down.
+  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) add("phoneMinutes", "minutes", phoneMinutesThisMonth(ws), p.limits.phoneMinutes);
   if (p.addons.leadCallback.active) add("callbackMinutes", "minutes", callbackMinutesThisMonth(ws), p.addons.leadCallback.quota);
   if (p.addons.videoAgent.active) add("videoMinutes", "minutes", videoMinutesThisMonth(ws), p.addons.videoAgent.quota);
   if (p.addons.broadcast.active) add("broadcast", "messages", sentThisMonth(ws), p.addons.broadcast.quota);
