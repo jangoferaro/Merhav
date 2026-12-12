@@ -1,3 +1,5 @@
+import { isDisposableEmail } from "../../shared/disposableEmail";
+import { noteSignupNetwork } from "../modules/trial";
 import { usageReport } from "../llm";
 import { Router } from "express";
 import { z } from "zod";
@@ -54,9 +56,11 @@ core.post(
     if (!ENV.allowSignup) return res.status(403).json({ error: tr(req, "err.signupClosed") });
     if (!rateLimit(`reg:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const input = RegisterInput.parse(req.body);
+    if (isDisposableEmail(input.email)) return res.status(400).json({ error: tr(req, "err.realEmail") });
     const exists = db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim());
     if (exists) return res.status(409).json({ error: tr(req, "err.emailTaken") });
     const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, ENV.market ?? input.locale);
+    noteSignupNetwork(workspaceId, ipBucket(req.ip));
     startSession(res, userId, workspaceId, req);
     // The link that turns the short trial into the full one (and proves the e-mail).
     void import("../modules/emailVerify").then((m) => m.sendVerification(req, userId, workspaceId)).catch((e) => console.error("verify mail:", (e as Error).message));

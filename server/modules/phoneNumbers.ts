@@ -76,6 +76,10 @@ export async function activatePhone(workspaceId: string) {
   if (!numbersReady()) throw new UserError("phone.notReady", undefined, 503);
   if (!db().prepare("SELECT 1 FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' AND u.email_verified = 1 LIMIT 1").get(workspaceId))
     throw new UserError("err.verifyOwnerFirst", undefined, 403);
+  // In the free trial a number (which costs us every month) needs the owner's WhatsApp proven too: one
+  // trial per phone, so a string of new e-mail addresses can't buy a string of numbers.
+  if (workspacePlan(workspaceId).trial && !db().prepare("SELECT 1 FROM owner_phone_verified WHERE workspace_id = ? LIMIT 1").get(workspaceId))
+    throw new UserError("err.verifyPhoneFirst", undefined, 403);
   if (buying.has(workspaceId)) throw new UserError("err.busyTryAgain", undefined, 409);
   if (!rateLimit(`phone-buy:${workspaceId}`, 3, 30 * 864e5)) throw new UserError("err.tooManyAttempts", undefined, 429);
   buying.add(workspaceId);

@@ -43,3 +43,42 @@ describe("one trial per business", () => {
     expect(trialEnd(z.workspaceId)).toBeLessThanOrEqual(Date.now());
   });
 });
+
+describe("abusing the free trial", () => {
+  it("refuses throwaway inboxes, subdomains included, and lets real ones through", async () => {
+    const { isDisposableEmail } = await import("../shared/disposableEmail");
+    expect(isDisposableEmail("x@mailinator.com")).toBe(true);
+    expect(isDisposableEmail("x@abc.mailinator.com")).toBe(true);
+    expect(isDisposableEmail("X@YOPMAIL.COM")).toBe(true);
+    expect(isDisposableEmail("dana@gmail.com")).toBe(false);
+    expect(isDisposableEmail("dana@studio.co.il")).toBe(false);
+  });
+
+  it("after a few full trials from one network, a new sign-up there stays the short trial", () => {
+    const net = "203.0.113.9";
+    const full: string[] = [];
+    for (let i = 0; i < t.FULL_TRIALS_PER_NETWORK + 1; i++) {
+      const u = createUserWithWorkspace(`owner${i}@net-test.co.il`, "בעלים", "tramonto-verde-42", `עסק ${i}`);
+      t.noteSignupNetwork(u.workspaceId, net);
+      db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(u.userId);
+      t.onEmailVerified(u.userId);
+      full.push(u.workspaceId);
+    }
+    // The first ones got the full month; the one past the bar keeps the short trial.
+    for (const ws of full.slice(0, t.FULL_TRIALS_PER_NETWORK)) expect(trialEnd(ws)).toBeGreaterThan(Date.now() + 29 * DAY);
+    expect(trialEnd(full.at(-1)!)).toBeLessThan(Date.now() + 4 * DAY);
+
+    // Another network is not affected.
+    const other = createUserWithWorkspace("owner@elsewhere.co.il", "בעלים", "tramonto-verde-42", "עסק אחר");
+    t.noteSignupNetwork(other.workspaceId, "198.51.100.7");
+    db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(other.userId);
+    t.onEmailVerified(other.userId);
+    expect(trialEnd(other.workspaceId)).toBeGreaterThan(Date.now() + 29 * DAY);
+
+    // A Google sign-up (already verified) from the crowded network is shortened too.
+    const g = createUserWithWorkspace("google@net-test.co.il", "בעלים", "x".repeat(24), "עסק גוגל", "he", { verified: true });
+    t.noteSignupNetwork(g.workspaceId, net);
+    t.shortenIfCrowded(g.workspaceId);
+    expect(trialEnd(g.workspaceId)).toBeLessThan(Date.now() + 4 * DAY);
+  });
+});

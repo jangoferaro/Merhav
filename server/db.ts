@@ -385,6 +385,8 @@ function migrate(d: DB) {
   d.exec("UPDATE workspaces SET primary_owner = coalesce((SELECT user_id FROM members WHERE workspace_id = workspaces.id AND role = 'owner' ORDER BY rowid LIMIT 1), '') WHERE primary_owner = ''");
   // Stripe events already applied (Stripe may deliver one more than once).
   d.exec("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)");
+  // Where each business was opened from (a one-way hash of the network), to limit full trials per network.
+  d.exec("CREATE TABLE IF NOT EXISTS trial_networks (net TEXT NOT NULL, business TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS trial_networks_net ON trial_networks(net, at)");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.
