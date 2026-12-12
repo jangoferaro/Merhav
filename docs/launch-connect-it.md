@@ -116,24 +116,26 @@
 
 ב-UptimeRobot מוסיפים מוניטור HTTP כל 5 דקות לכתובת `https://www.aigenti.it/api/healthz`.
 
-## 4א. Google: יומן ו-Gmail
+## 4א. Google: יומן ו-Gmail (הוגדר 12.12.2026)
 
-פרויקט ה-Google Cloud ומזהה ה-OAuth משותפים לשני האתרים. ההגדרה המלאה נמצאת ב-`launch-connect-he.md`, סעיף 4א. לאתר האיטלקי:
+לאיטליה יש פרויקט Google Cloud **נפרד**, בשם `AIGENTI`. כך הלקוחות האיטלקיים רואים במסך ההסכמה את השם AIGENTI.it ולא BEESNESS.ai. מה שהוגדר:
 
-1. ב-OAuth consent screen, תחת Authorized domains: `aigenti.it`.
-2. תחת Authorized redirect URIs מוסיפים שתי כתובות:
-   - `https://www.aigenti.it/api/google/callback`, לחיבור יומן ו-Gmail.
-   - `https://www.aigenti.it/api/auth/google/callback`, לכפתור "Continua con Google" בכניסה ובהרשמה.
-   - עד שהדומיין מחובר, מוסיפים את אותן שתי כתובות גם עם כתובת ה-Railway.
-   - הכניסה עם Google מבקשת רק שם, מייל וזהות (openid email profile), ולכן לא צריך אימות מיוחד של Google. הכפתור מופיע רק כש-`GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET` מוגדרים.
-   - **בדיקה:** ב-`/register` לוחצים "Continua con Google". נוצר עסק בשם "L'attività di …" עם תקופת הניסיון, והמשתמש מגיע לעמוד העסק.
-3. ב-Railway, בפרויקט `aiuto-it`:
-   - `GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET`, אותם ערכים כמו בישראל.
-   - `GOOGLE_TOKEN_KEY`: מחרוזת אקראית ארוכה, **שונה** מזו של ישראל.
-4. מסך ההסכמה של Google מוצג למשתמשים בשפת הדפדפן שלהם. את שם המוצר ואת קישור מדיניות הפרטיות מגדירים פעם אחת. לאיטליה כדאי לקשר ל-`https://www.aigenti.it/privacy-policy`.
-5. Gmail:
-   - כמו בישראל, להשיק קודם עם היומן, ולהגיש את Gmail לאימות של Google במקביל.
-   - לפני שמפעילים, להוסיף את Google כספק (sub-processor) בעמוד הפרטיות. זה רלוונטי רק אם בעל העסק מחבר את החשבון שלו.
+1. **מסך ההסכמה:**
+   - App name: ‏`AIGENTI.it`.
+   - Audience: ‏External.
+   - Publishing status: ‏**In production**.
+2. **Client** מסוג Web application. ב-Authorized redirect URIs יש ארבע כתובות, וב-JavaScript origins אין כלום:
+   - `https://aigenti.it/api/google/callback` ו-`https://www.aigenti.it/api/google/callback`
+   - `https://aigenti.it/api/auth/google/callback` ו-`https://www.aigenti.it/api/auth/google/callback`
+3. **Railway (`aiuto-it`):**
+   - `GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET` של הפרויקט הזה.
+   - את `GOOGLE_TOKEN_KEY` לא צריך, כי `SECRETS_KEY` מצפין.
+4. **בדיקה:** ב-`/register` לוחצים "Continua con Google". מופיע מסך של AIGENTI.it.
+5. **עוד לא נעשה: אישור של Google להרשאות היומן.**
+   - צריך לוגו ב-Branding, כתובות דף הבית, הפרטיות והתנאים, ואימות של `aigenti.it` ב-Search Console.
+   - אחר כך: Verification Center ← Submit, עם הסבר והקלטת מסך.
+   - עד האישור, מי שמחבר יומן רואה מסך אזהרה, ויש תקרה של 100 משתמשים. הכניסה עם Google לא מושפעת.
+6. **Gmail ופרופיל העסק:** מוסתרים במערכת עד שמגדירים `GOOGLE_GMAIL=on` או `GOOGLE_BUSINESS=on`. מדליקים רק אחרי ש-Google מאשרת. ל-Gmail צריך גם בדיקת CASA.
 
 ## 5. סליקה: Stripe (כבר בנוי)
 
