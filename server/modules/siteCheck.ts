@@ -5,6 +5,7 @@ import { llm, recordUsage } from "../llm";
 import { now } from "../db";
 import type { Locale } from "../../shared/locale";
 import { crawl, type PageInfo } from "./siteImport";
+import { whatsappConfigured } from "../channels";
 
 /**
  * The free business check on the landing page: a stranger gives their site's address and sees, in
@@ -107,7 +108,8 @@ export async function checkSite(url: string, locale: Locale): Promise<SiteCheck>
       about: (got?.about || home?.description || "").slice(0, 400),
       area: (got?.area ?? "").slice(0, 120),
     },
-    checks: CHECKS.map((k) => ({ key: k, ok: signals[k] })),
+    // WhatsApp is checked only where we can offer it: a gap next to our call to action is a promise.
+    checks: CHECKS.filter((k) => k !== "whatsapp" || whatsappConfigured()).map((k) => ({ key: k, ok: signals[k] })),
     questions: (got?.questions ?? []).map((q) => q.slice(0, 200)).slice(0, 5),
     at: now(),
   };

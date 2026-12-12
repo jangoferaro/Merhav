@@ -22,7 +22,7 @@ vi.mock("./llm", async (orig) => ({
 const { db, openDb, setDb } = await import("./db");
 setDb(openDb(path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sc-")), "app.db")));
 const { setSiteFetcher } = await import("./modules/siteImport");
-const { checkSite, clearSiteCheckCache } = await import("./modules/siteCheck");
+const { checkSite, clearSiteCheckCache, findSignals } = await import("./modules/siteCheck");
 
 const SITES: Record<string, string> = {
   "https://noa.example": `<html><head><title>סטודיו נועה</title><meta name="viewport" content="width=device-width"></head><body><h1>פילאטיס בחיפה</h1><p>שיעורים קטנים.</p><a href="tel:04-1234567">04-1234567</a><a href="https://wa.me/972500000000">וואטסאפ</a><a href="/about">אודות</a></body></html>`,
@@ -42,7 +42,10 @@ describe("the free business check", () => {
     expect(r.pages).toBe(2);
     expect(r.business).toEqual({ name: "סטודיו נועה", about: "סטודיו לפילאטיס בחיפה.", area: "חיפה" });
     const ok = Object.fromEntries(r.checks.map((c) => [c.key, c.ok]));
-    expect(ok).toMatchObject({ chat: false, whatsapp: true, booking: false, prices: false, hours: true, faq: false, reviews: false, phone: true, mobile: true, https: true });
+    // No WhatsApp sender on this server: we don't point out a gap we can't fill yet.
+    expect("whatsapp" in ok).toBe(false);
+    expect(findSignals("https://noa.example/", [SITES["https://noa.example"]], []).whatsapp).toBe(true);
+    expect(ok).toMatchObject({ chat: false, booking: false, prices: false, hours: true, faq: false, reviews: false, phone: true, mobile: true, https: true });
     expect(r.questions).toEqual(["כמה עולה שיעור ניסיון?", "יש חניה?"]);
     expect(prompts.at(-1)).toContain("פילאטיס בחיפה");
     // The AI call is counted in the platform's costs, under no business.
