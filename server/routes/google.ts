@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAuth } from "../auth";
 import { h, isOwnerUser, ws } from "./util";
 import type { Request, Response, NextFunction } from "express";
-import { authUrl, disconnectGoogle, finishAuth, googleReady, googleStatus, redirectUri, refreshGoogleBusy } from "../modules/google";
+import { authUrl, disconnectGoogle, finishAuth, googleReady, googleStatus, offered, redirectUri, refreshGoogleBusy } from "../modules/google";
 
 export const google = Router();
 /** Only the owner connects or disconnects the business's Google account. */
@@ -20,8 +20,8 @@ google.post(
     if (!googleReady() || !req.auth!.user) return res.status(400).json({ error: "google not configured" });
     const { gmail, business } = z.object({ gmail: z.boolean().default(false), business: z.boolean().default(false) }).parse(req.body ?? {});
     const want: ("calendar" | "gmail" | "business")[] = ["calendar"];
-    if (gmail) want.push("gmail");
-    if (business) want.push("business");
+    if (gmail && offered().gmail) want.push("gmail");
+    if (business && offered().business) want.push("business");
     res.json({ url: authUrl(ws(req), req.auth!.user.id, uri(req), want) });
   })
 );

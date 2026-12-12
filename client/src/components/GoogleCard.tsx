@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText } from "./ui";
 
-type Status = { available: boolean; connected: boolean; email: string; calendar: boolean; gmail: boolean; business?: boolean; error: string; owner?: boolean };
+type Status = { available: boolean; connected: boolean; email: string; calendar: boolean; gmail: boolean; business?: boolean; offerGmail?: boolean; offerBusiness?: boolean; error: string; owner?: boolean };
 
 /** Google Calendar (busy times + bookings) and, optionally, Gmail (summaries and drafts). */
 export function GoogleCard() {
@@ -44,14 +44,14 @@ export function GoogleCard() {
       )}
       {s.error && <p className="text-sm text-amber-800">{t("google.reconnect")}</p>}
       {result === "failed" && <p className="text-sm text-red-700">{t("google.failed")}</p>}
-      <label className="flex items-start gap-2 text-sm">
+      {(s.offerGmail || s.gmail) && <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={gmail} onChange={(e) => setGmail(e.target.checked)} />
         {t("google.gmailOption")}
-      </label>
-      <label className="flex items-start gap-2 text-sm">
+      </label>}
+      {(s.offerBusiness || s.business) && <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={business} onChange={(e) => setBusiness(e.target.checked)} />
         {t("google.businessOption")}
-      </label>
+      </label>}
       <div className="flex flex-wrap gap-2">
         <Button onClick={connect}>{s.connected ? t("google.update") : t("google.connect")}</Button>
         {s.connected && (
