@@ -136,6 +136,12 @@ async function main() {
   const app = createApp();
   await setupClient(app, ENV.isProd);
   startScheduler();
+  try {
+    const n = (await import("./modules/onboarding")).resumeFinishes();
+    if (n) console.log(`Onboarding resumed: ${n}`);
+  } catch (e) {
+    console.error("onboarding resume:", (e as Error).message);
+  }
   app.listen(ENV.port, () => console.log(`Listening on http://localhost:${ENV.port}`));
 }
 

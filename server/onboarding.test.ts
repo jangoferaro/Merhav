@@ -13,7 +13,7 @@ vi.mock("./llm", async (orig) => {
 });
 
 const { openDb, setDb, db } = await import("./db");
-const { checkAnswer, finishOnboarding } = await import("./modules/onboarding");
+const { checkAnswer, finishOnboarding, startFinish, finishStatus, finishDone, resumeFinishes, retryFinish } = await import("./modules/onboarding");
 
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('o','העסק של טל','he',0, 9e15)").run();
@@ -36,5 +36,35 @@ describe("first questions", () => {
     expect(w.owner_whatsapp).toBe("+972501234567");
     expect(JSON.parse(w.profile).services[0].name).toBe("שיעור קבוצתי");
     expect(w.onboarded_at).not.toBeNull();
+  });
+
+  it("builds in the background: leaving the screen doesn't stop it, and asking again finds the result", async () => {
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('bg','x','he',0, 9e15)").run();
+    const input = { answers: [{ q: "מה העסק?", a: "סטודיו לפילאטיס" }], phone: "", website: "" };
+    const first = startFinish("bg", input);
+    expect(first.status).toBe("running");
+    // Asking twice (a second tap, or the screen coming back) joins the same building.
+    expect(startFinish("bg", input).status).toBe("running");
+    await finishDone("bg");
+    const s = finishStatus("bg");
+    expect(s.status).toBe("done");
+    expect(s.result.name).toBe("סטודיו גב");
+    expect(startFinish("bg", input).status).toBe("done");
+  });
+
+  it("a restart in the middle starts the building again from the kept answers", async () => {
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('rs','x','he',0, 9e15)").run();
+    db().prepare("INSERT INTO onboarding_jobs (workspace_id, status, input, started_at) VALUES ('rs','running',?,1)").run(JSON.stringify({ answers: [{ q: "מה העסק?", a: "פילאטיס" }], phone: "", website: "" }));
+    expect(resumeFinishes()).toBe(1);
+    await finishDone("rs");
+    expect(finishStatus("rs").status).toBe("done");
+  });
+
+  it("a failed building can be tried again without the answers on the screen", async () => {
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('fl','x','he',0, 9e15)").run();
+    db().prepare("INSERT INTO onboarding_jobs (workspace_id, status, input, started_at) VALUES ('fl','failed',?,1)").run(JSON.stringify({ answers: [{ q: "מה העסק?", a: "פילאטיס" }], phone: "", website: "" }));
+    expect(retryFinish("fl").status).toBe("running");
+    await finishDone("fl");
+    expect(finishStatus("fl").status).toBe("done");
   });
 });

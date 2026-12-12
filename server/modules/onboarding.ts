@@ -83,7 +83,8 @@ const Plan = z.object({
 });
 
 /** Builds the business from the answers: profile, team, the fitting template, the owner's WhatsApp. */
-export async function finishOnboarding(ws: string, answers: { q: string; a: string }[], phone: string) {
+export async function finishOnboarding(ws: string, answers: { q: string; a: string }[], phone: string, onStage: (s: Stage) => void = () => {}) {
+  onStage("reading");
   const templates = listTemplates(ws);
   const plan = await generateStructured({
     workspaceId: ws,
@@ -110,6 +111,7 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
   });
   if (plan.businessName.trim()) db().prepare("UPDATE workspaces SET name = ? WHERE id = ?").run(plan.businessName.trim().slice(0, 120), ws);
 
+  onStage("team");
   const done = { team: false, template: "", phone: false };
   // The full team first, so the template's agents join its service department.
   if (!ceoOf(ws)) {
@@ -137,6 +139,7 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
       /* a number we cannot read: they can add it in the settings */
     }
   }
+  onStage("brand");
   // A brand from day one: a logo set in type, colours and fonts that fit the business (changed any time).
   let brand = false;
   try {
@@ -158,6 +161,85 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
   const agents = (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ?").get(ws) as { n: number }).n;
   const { ownerCode } = await import("./ownerline");
   return { name: plan.businessName, about: plan.about, services: plan.services.map((s) => s.name), agents, ...done, greeted, line, brand, code: ownerCode(ws) };
+}
+
+export type Stage = "reading" | "team" | "brand";
+export type FinishInput = { answers: { q: string; a: string }[]; phone: string; website: string };
+type JobRow = { status: "running" | "done" | "failed"; stage: string; input: string; result: string; error: string; attempts: number; started_at: number };
+
+/**
+ * Building the business runs on the server, apart from the request that asked for it: a phone that goes to
+ * another app, a closed tab or a dropped connection don't stop it, and the screen finds it again by asking.
+ * The answers are kept with the job, so a restart in the middle starts it again by itself.
+ */
+const jobs = new Map<string, Promise<void>>();
+export const finishDone = (ws: string) => jobs.get(ws) ?? Promise.resolve();
+
+function runJob(ws: string, input: FinishInput) {
+  const job = (async () => {
+    db().prepare("UPDATE onboarding_jobs SET attempts = attempts + 1 WHERE workspace_id = ?").run(ws);
+    try {
+      const r = await finishOnboarding(ws, input.answers, input.phone, (stage) =>
+        db().prepare("UPDATE onboarding_jobs SET stage = ? WHERE workspace_id = ?").run(stage, ws)
+      );
+      // Their website is read in the background too; they review what we learned when it's ready.
+      let site = false;
+      if (input.website.trim()) {
+        try {
+          const { startImport } = await import("./siteImport");
+          startImport(ws, input.website);
+          site = true;
+        } catch {
+          /* an address we can't open: they can try again from the business brain */
+        }
+      }
+      db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...r, site }), now(), ws);
+    } catch (e) {
+      db().prepare("UPDATE onboarding_jobs SET status = 'failed', error = ?, finished_at = ? WHERE workspace_id = ?").run(String((e as Error).message).slice(0, 300), now(), ws);
+    }
+  })().finally(() => jobs.delete(ws));
+  jobs.set(ws, job);
+}
+
+/** Where the building stands: what the screen shows, whenever it asks. */
+export function finishStatus(ws: string) {
+  const r = db().prepare("SELECT status, stage, result, error FROM onboarding_jobs WHERE workspace_id = ?").get(ws) as Pick<JobRow, "status" | "stage" | "result" | "error"> | undefined;
+  if (!r) return { status: "none" as const };
+  return { status: r.status, stage: r.stage, result: r.status === "done" ? JSON.parse(r.result) : undefined, failed: r.status === "failed" };
+}
+
+/** Starts building (or joins the building already under way); asking again after a failure tries again. */
+export function startFinish(ws: string, input: FinishInput) {
+  const r = db().prepare("SELECT status, started_at FROM onboarding_jobs WHERE workspace_id = ?").get(ws) as Pick<JobRow, "status" | "started_at"> | undefined;
+  if (r?.status === "done") return finishStatus(ws);
+  if (r?.status === "running" && (jobs.has(ws) || now() - r.started_at < 3 * 60e3)) return finishStatus(ws);
+  db()
+    .prepare("INSERT INTO onboarding_jobs (workspace_id, status, stage, input, result, error, attempts, started_at, finished_at) VALUES (?, 'running', '', ?, '', '', 0, ?, 0) ON CONFLICT(workspace_id) DO UPDATE SET status = 'running', stage = '', input = excluded.input, result = '', error = '', attempts = 0, started_at = excluded.started_at, finished_at = 0")
+    .run(ws, JSON.stringify(input), now());
+  runJob(ws, input);
+  return finishStatus(ws);
+}
+
+/** Tries a failed building again with the answers it kept (the screen may no longer have them). */
+export function retryFinish(ws: string) {
+  const r = db().prepare("SELECT status, input FROM onboarding_jobs WHERE workspace_id = ?").get(ws) as Pick<JobRow, "status" | "input"> | undefined;
+  if (!r) return finishStatus(ws);
+  if (r.status === "failed") db().prepare("UPDATE onboarding_jobs SET status = 'running', started_at = 0 WHERE workspace_id = ?").run(ws);
+  return r.status === "failed" ? startFinish(ws, JSON.parse(r.input) as FinishInput) : finishStatus(ws);
+}
+
+/** At start-up: a building that a restart cut off starts again (twice at most), so nobody waits for nothing. */
+export function resumeFinishes() {
+  const rows = db().prepare("SELECT workspace_id, input, attempts FROM onboarding_jobs WHERE status = 'running'").all() as { workspace_id: string; input: string; attempts: number }[];
+  for (const r of rows) {
+    if (r.attempts >= 3) {
+      db().prepare("UPDATE onboarding_jobs SET status = 'failed', error = 'interrupted', finished_at = ? WHERE workspace_id = ?").run(now(), r.workspace_id);
+      continue;
+    }
+    db().prepare("UPDATE onboarding_jobs SET started_at = ? WHERE workspace_id = ?").run(now(), r.workspace_id);
+    runJob(r.workspace_id, JSON.parse(r.input) as FinishInput);
+  }
+  return rows.length;
 }
 
 /** Marks the questions as seen without answering (the owner chose to skip). */

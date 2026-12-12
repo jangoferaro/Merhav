@@ -69,16 +69,84 @@ export default function Welcome() {
     input.current?.focus({ preventScroll: true });
   }, [step, followup]);
 
+  // Building runs on the server: the screen only asks how it's going. Leaving the page (another app, a locked
+  // phone, a closed tab) doesn't stop it; coming back picks it up where it is.
+  const [stage, setStage] = useState("");
+  type Status = { status: "none" | "running" | "done" | "failed"; stage?: string; result?: Result };
+  const show = (r: Status) => {
+    if (r.status === "running") {
+      setStep(QUESTIONS.length);
+      setBusy(true);
+      setStage(r.stage ?? "");
+      return false;
+    }
+    if (r.status === "done" && r.result) {
+      setStep(QUESTIONS.length);
+      setResult(r.result);
+      setBusy(false);
+      return true;
+    }
+    if (r.status === "failed") {
+      setStep(QUESTIONS.length);
+      setBusy(false);
+      setError(t("welcome.failed"));
+      return true;
+    }
+    return true;
+  };
+  const watching = useRef(false);
+  const watch = async () => {
+    if (watching.current) return;
+    watching.current = true;
+    try {
+      // A dropped request while away is not a failure: the building goes on, so the screen asks again.
+      for (let misses = 0; misses < 90; ) {
+        await new Promise((r) => setTimeout(r, 2000));
+        if (document.visibilityState === "hidden") continue;
+        try {
+          if (show(await api<Status>("/api/onboarding/finish"))) return;
+        } catch {
+          misses++;
+        }
+      }
+    } finally {
+      watching.current = false;
+    }
+  };
+  // Back on the page (or a fresh load): where does the building stand?
+  useEffect(() => {
+    const look = () =>
+      api<Status>("/api/onboarding/finish")
+        .then((r) => {
+          if (!show(r)) watch();
+        })
+        .catch(() => {});
+    look();
+    const onShow = () => document.visibilityState === "visible" && look();
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, []);
+
   const finish = async (all: { q: string; a: string }[], phone: string) => {
     setStep(QUESTIONS.length);
     setBusy(true);
     setError(null);
+    setStage("");
     try {
-      setResult(await api<Result>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone, website } }));
+      if (!show(await api<Status>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone, website } }))) watch();
+    } catch {
+      // The request may have been cut off on the way back while the building started: ask, don't give up.
+      watch();
+    }
+  };
+  const retry = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      if (!show(await api<Status>("/api/onboarding/finish/retry", { body: {} }))) watch();
     } catch (e) {
-      setError((e as Error).message);
-    } finally {
       setBusy(false);
+      setError((e as Error).message);
     }
   };
 
@@ -212,12 +280,23 @@ export default function Welcome() {
         <div className="space-y-6 text-center">
           <Loader2 className="mx-auto size-12 animate-spin text-[#213E32]" />
           <p className="text-2xl font-bold">{t("welcome.building")}</p>
-          <p className="text-slate-600">{t("welcome.buildingText")}</p>
+          <ul className="mx-auto max-w-xs space-y-2 text-start text-slate-700">
+            {(["reading", "team", "brand"] as const).map((k, i) => {
+              const at = ["reading", "team", "brand"].indexOf(stage);
+              return (
+                <li key={k} className={cn("flex items-center gap-2", i > at && "text-slate-400")}>
+                  {i < at ? <Check className="size-4 shrink-0 text-green-700" /> : i === at ? <Loader2 className="size-4 shrink-0 animate-spin" /> : <span className="size-4 shrink-0" />}
+                  {t(`welcome.stage.${k}` as MessageKey)}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="rounded-2xl bg-white/70 px-4 py-3 text-slate-600">{t("welcome.canLeave")}</p>
         </div>
       ) : error ? (
         <div className="space-y-5 text-center">
           <p className="text-lg text-red-700">{error}</p>
-          <button type="button" onClick={() => finish(answers, "")} className="rounded-2xl bg-[#213E32] px-8 py-3 font-bold text-white">{t("welcome.retry")}</button>
+          <button type="button" onClick={retry} className="rounded-2xl bg-[#213E32] px-8 py-3 font-bold text-white">{t("welcome.retry")}</button>
         </div>
       ) : (
         <div className="space-y-6">

@@ -8,7 +8,7 @@ import { h, ws } from "./util";
 import { tr } from "../locale";
 import { db } from "../db";
 import { ApplyInput, applyImport, dismissImport, importStatus, startImport } from "../modules/siteImport";
-import { checkAnswer, finishOnboarding, guessFirstName, saveOwnerName, skipOnboarding } from "../modules/onboarding";
+import { checkAnswer, finishStatus, guessFirstName, retryFinish, saveOwnerName, skipOnboarding, startFinish } from "../modules/onboarding";
 
 export const profile = Router();
 profile.use(["/profile", "/agents/:id/prompt", "/onboarding", "/site-import"], requireAuth);
@@ -37,23 +37,27 @@ profile.post(
     res.json(await checkAnswer(ws(req), b.question, b.answer, b.before));
   })
 );
+// Starts building and answers at once: the work goes on in the background, the screen asks how it's going.
 profile.post(
   "/onboarding/finish",
   h(async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default(""), website: z.string().max(300).default("") }).parse(req.body);
-    const r = await finishOnboarding(ws(req), b.answers, b.phone);
-    // Their website is read in the background; they review what we learned when it's ready.
-    let site = false;
-    if (b.website.trim()) {
-      try {
-        startImport(ws(req), b.website);
-        site = true;
-      } catch {
-        /* an address we can't open: they can try again from the business brain */
-      }
-    }
-    res.json({ ...r, site });
+    res.json(startFinish(ws(req), b));
+  })
+);
+profile.post(
+  "/onboarding/finish/retry",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(retryFinish(ws(req)));
+  })
+);
+profile.get(
+  "/onboarding/finish",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(finishStatus(ws(req)));
   })
 );
 profile.post(

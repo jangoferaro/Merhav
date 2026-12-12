@@ -396,6 +396,19 @@ function migrate(d: DB) {
   CREATE TABLE IF NOT EXISTS recalls (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, phone TEXT NOT NULL, sent_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, phone));`);
   // The owner's one switch: everything back to people (no AI replies, nothing sent on its own).
   addColumnIfMissing(d, "workspaces", "paused_at", "INTEGER");
+  // Building a new business from the first answers runs on the server, not on the open screen: the owner may
+  // leave and come back, and a restart picks it up again from what is kept here.
+  d.exec(`CREATE TABLE IF NOT EXISTS onboarding_jobs (
+    workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL DEFAULT '',
+    input TEXT NOT NULL,
+    result TEXT NOT NULL DEFAULT '',
+    error TEXT NOT NULL DEFAULT '',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    started_at INTEGER NOT NULL,
+    finished_at INTEGER NOT NULL DEFAULT 0
+  )`);
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.
