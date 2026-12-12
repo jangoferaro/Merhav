@@ -9,6 +9,8 @@ import { tr } from "../locale";
 import { db } from "../db";
 import { ApplyInput, applyImport, dismissImport, importStatus, startImport } from "../modules/siteImport";
 import { nextQuestion, profileSummary, tellBusiness } from "../modules/profileTalk";
+import { ownerCode, ownerOf, ownerPhones, setOwnerPhones } from "../modules/ownerline";
+import { whatsappConfigured, whatsappSender } from "../channels";
 import { checkAnswer, finishStatus, guessFirstName, retryFinish, saveOwnerName, skipOnboarding, startFinish } from "../modules/onboarding";
 
 export const profile = Router();
@@ -38,6 +40,27 @@ profile.post(
     res.json(await checkAnswer(ws(req), b.question, b.answer, b.before));
   })
 );
+// The owner's WhatsApp, verified during the questions: they send Maya one ready-made message with the code,
+// so she can write to them when the business is ready (a typed number alone may be someone else's).
+const verifiedHere = (w: string) => ownerPhones(w).some((p) => ownerOf(p) === w);
+profile.post(
+  "/onboarding/phone",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const { phone } = z.object({ phone: z.string().min(3).max(30) }).parse(req.body);
+    setOwnerPhones(ws(req), [phone]);
+    if (!whatsappConfigured()) return res.json({ verify: false, verified: false });
+    res.json({ verify: true, verified: verifiedHere(ws(req)), code: ownerCode(ws(req)), line: whatsappSender(ws(req)).replace(/\D/g, "") });
+  })
+);
+profile.get(
+  "/onboarding/phone",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json({ verified: verifiedHere(ws(req)) });
+  })
+);
+
 // Starts building and answers at once: the work goes on in the background, the screen asks how it's going.
 profile.post(
   "/onboarding/finish",

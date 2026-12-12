@@ -338,8 +338,18 @@ type Row = { workspace_id: string; url: string; status: "running" | "ready" | "f
 const row = (ws: string) => db().prepare("SELECT * FROM site_imports WHERE workspace_id = ?").get(ws) as Row | undefined;
 
 export function importStatus(ws: string) {
-  const r = row(ws);
+  let r = row(ws);
   if (!r) return { status: "none" as const };
+  // A reading that a restart cut off isn't left "reading" forever: it starts again by itself, once; after
+  // a quarter of an hour it gives up and says so, and the owner can try again.
+  if (r.status === "running" && !running.has(ws)) {
+    if (now() - r.started_at < 15 * 60e3) {
+      restartImport(ws, r.url);
+    } else {
+      db().prepare("UPDATE site_imports SET status = 'failed', error = 'interrupted', finished_at = ? WHERE workspace_id = ?").run(now(), ws);
+    }
+    r = row(ws)!;
+  }
   const result = r.result ? (JSON.parse(r.result) as ImportResult) : null;
   return { status: r.status, url: r.url, error: r.error, startedAt: r.started_at, result: result && { ...result, docs: result.docs.map((d) => ({ title: d.title, url: d.url, chars: d.text.length })) } };
 }
@@ -349,7 +359,7 @@ export function startImport(ws: string, url: string, opts: { notify?: boolean } 
   const u = allowedUrl(/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`);
   if (!u) throw new UserError("siteImport.err.badUrl");
   const r = row(ws);
-  if (r?.status === "running" && now() - r.started_at < 5 * 60e3) return importStatus(ws);
+  if (r?.status === "running" && running.has(ws)) return importStatus(ws);
   db()
     .prepare("INSERT INTO site_imports (workspace_id, url, status, error, result, started_at, finished_at) VALUES (?,?, 'running', '', '', ?, 0) ON CONFLICT(workspace_id) DO UPDATE SET url = excluded.url, status = 'running', error = '', result = '', started_at = excluded.started_at, finished_at = 0")
     .run(ws, u.href, now());
@@ -361,11 +371,36 @@ export function startImport(ws: string, url: string, opts: { notify?: boolean } 
     .catch((e) => {
       const msg = e instanceof UserError ? e.key : (e as Error).message;
       db().prepare("UPDATE site_imports SET status = 'failed', error = ?, finished_at = ? WHERE workspace_id = ?").run(String(msg).slice(0, 300), now(), ws);
+    })
+    .finally(() => {
+      if (running.get(ws) === job) running.delete(ws);
     });
   running.set(ws, job);
   return importStatus(ws);
 }
 const running = new Map<string, Promise<void>>();
+/** Runs the reading again for a job a restart cut off (its row still says "running"). */
+function restartImport(ws: string, url: string) {
+  const job = scanSite(ws, url)
+    .then(async (res) => {
+      db().prepare("UPDATE site_imports SET status = 'ready', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify(res), now(), ws);
+      await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
+    })
+    .catch((e) => {
+      const msg = e instanceof UserError ? e.key : (e as Error).message;
+      db().prepare("UPDATE site_imports SET status = 'failed', error = ?, finished_at = ? WHERE workspace_id = ?").run(String(msg).slice(0, 300), now(), ws);
+    })
+    .finally(() => {
+      if (running.get(ws) === job) running.delete(ws);
+    });
+  running.set(ws, job);
+}
+/** At start-up: readings a restart cut off go on (each one asks importStatus, which restarts or gives up). */
+export function resumeImports() {
+  const rows = db().prepare("SELECT workspace_id FROM site_imports WHERE status = 'running'").all() as { workspace_id: string }[];
+  for (const r of rows) importStatus(r.workspace_id);
+  return rows.length;
+}
 /** For tests: waits for the job started for this business. */
 export const importDone = (ws: string) => running.get(ws) ?? Promise.resolve();
 
