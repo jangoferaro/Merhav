@@ -19,6 +19,11 @@ export function boughtProducts(ws: string, at = now()): AddonRow[] {
   return (db().prepare("SELECT * FROM addon_subscriptions WHERE workspace_id = ?").all(ws) as AddonRow[]).filter((r) => r.period_end > at && r.status !== "ended");
 }
 
+/** Add-ons that need a phone/WhatsApp line: not sold on a server where Twilio isn't set up. */
+const NEEDS_TWILIO = new Set<AddonKey>(["phone", "broadcast", "ownNumber", "leadCallback", "assistantCalls"]);
+const sellable = (k: ProductKey) =>
+  productReady(k) && productItems(k).every((i) => !NEEDS_TWILIO.has(i) || Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN));
+
 /** Ready in the catalog, or switched on early on this server (ADDONS_ON=videoAgent,twin) to try it before it is sold. */
 export const addonLive = (k: AddonKey) => ADDONS[k].ready || (process.env.ADDONS_ON ?? "").split(",").map((x) => x.trim()).includes(k);
 
@@ -57,7 +62,7 @@ export function addonCatalog(ws: string) {
     addons: ADDON_KEYS.filter((k) => soldIn(k, loc)).map((k) => ({
       key: k,
       price: productPrice(k, loc),
-      ready: productReady(k),
+      ready: sellable(k),
       unit: ADDONS[k].unit,
       quotas: ADDONS[k].quota,
       ...p.addons[k],
@@ -68,7 +73,7 @@ export function addonCatalog(ws: string) {
       price: productPrice(k, loc),
       full: productItems(k).reduce((s, i) => s + productPrice(i, loc), 0),
       items: productItems(k),
-      ready: productReady(k),
+      ready: sellable(k),
       bought: rowOf(k) ? { status: rowOf(k)!.status, periodEnd: rowOf(k)!.period_end } : null,
     })),
   };
@@ -79,7 +84,7 @@ export function assertCanBuy(ws: string, product: ProductKey) {
   const p = workspacePlan(ws);
   if (p.plan === "business" && !p.trial) throw new UserError("addons.err.included", undefined, 400);
   if ((p.plan !== "starter" && p.plan !== "pro") || p.trial) throw new UserError("addons.err.needPlan", undefined, 402);
-  if (!productReady(product) || (!isBundleKey(product) && !soldIn(product, workspaceLocale(ws)))) throw new UserError("addons.err.soon", undefined, 400);
+  if (!sellable(product) || (!isBundleKey(product) && !soldIn(product, workspaceLocale(ws)))) throw new UserError("addons.err.soon", undefined, 400);
   const active = boughtProducts(ws).find((r) => r.product === product && r.status !== "canceled");
   if (active) throw new UserError("addons.err.already", undefined, 400);
 }

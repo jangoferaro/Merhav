@@ -73,7 +73,17 @@ describe("add-ons", () => {
     await expect(growAddonCheckout("f", "studioPlus", pay)).rejects.toMatchObject({ key: "addons.err.needPlan" });
     const notReady = ADDON_KEYS.find((k) => !productReady(k))!;
     await expect(growAddonCheckout("s", notReady, pay)).rejects.toMatchObject({ key: "addons.err.soon" });
-    await expect(growAddonCheckout("s", "phone", pay)).rejects.toMatchObject({ key: "addons.err.already" });
+    // Phone add-ons need a Twilio account on this server: without one they show as "soon" and can't be bought.
+    expect(addonCatalog("s").addons.find((a) => a.key === "phone")!.ready).toBe(false);
+    process.env.TWILIO_ACCOUNT_SID = "ACtest";
+    process.env.TWILIO_AUTH_TOKEN = "tok";
+    try {
+      expect(addonCatalog("s").addons.find((a) => a.key === "phone")!.ready).toBe(true);
+      await expect(growAddonCheckout("s", "phone", pay)).rejects.toMatchObject({ key: "addons.err.already" });
+    } finally {
+      delete process.env.TWILIO_ACCOUNT_SID;
+      delete process.env.TWILIO_AUTH_TOKEN;
+    }
     expect(addonCatalog("s").canBuy).toBe(true);
     expect(addonCatalog("b").canBuy).toBe(false);
   });
