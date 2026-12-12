@@ -22,6 +22,8 @@ export default function Business() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [compiling, setCompiling] = useState(false);
+  // Simple first: what the team knows, one question, "just write what changed". The full form is one tap away.
+  const [advanced, setAdvanced] = useState(false);
 
   const apply = (d: Data) => {
     setData(d);
@@ -76,7 +78,11 @@ export default function Business() {
     <div className="mx-auto max-w-4xl space-y-5 p-6">
       <PageHeader title={t("profile.title")} subtitle={t("profile.subtitle")} />
       <SiteImportCard onApplied={() => api<Data>("/api/profile").then(apply)} />
-
+      {!advanced ? (
+        <SimpleProfile onAdvanced={() => setAdvanced(true)} onChanged={() => api<Data>("/api/profile").then(apply)} />
+      ) : (
+      <>
+      <button type="button" onClick={() => setAdvanced(false)} className="text-sm text-slate-500 underline">{t("profile.simple.back")}</button>
       <Card className="p-5">
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="font-semibold">{t("profile.complete", { percent: data.completeness.percent })}</span>
@@ -89,11 +95,6 @@ export default function Business() {
       </Card>
 
       {data.placeholders.length > 0 && <Placeholders items={data.placeholders} onDone={apply} />}
-
-      <div id="site" className="scroll-mt-20 space-y-5">
-        <SiteCard />
-        <SiteEditor />
-      </div>
 
       <Card className="scroll-mt-20 space-y-3 p-5">
         <h2 id="profile" className="scroll-mt-20 font-semibold">{t("profile.section.about")}</h2>
@@ -197,6 +198,12 @@ export default function Business() {
           </Button>
         </div>
       </div>
+      </>
+      )}
+      <div id="site" className="scroll-mt-20 space-y-5">
+        <SiteCard />
+        <SiteEditor />
+      </div>
     </div>
   );
 }
@@ -259,5 +266,111 @@ function Placeholders({ items, onDone }: { items: Placeholder[]; onDone: (d: Dat
         {t("profile.placeholders.apply")}
       </Button>
     </Card>
+  );
+}
+
+type Simple = {
+  summary: { name: string; about: string; services: { name: string; price: string; duration: string }[]; hours: string; where: string; contact: string };
+  question: { key: string; token: string } | null;
+};
+
+/** The profile without a form: a short summary, the next plain question, and a box for whatever changed. */
+function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onChanged: () => void }) {
+  const { t } = useI18n();
+  const [d, setD] = useState<Simple | null>(null);
+  const [skip, setSkip] = useState<string[]>(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("profile-skip") ?? "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [answer, setAnswer] = useState("");
+  const [news, setNews] = useState("");
+  const [busy, setBusy] = useState<"" | "answer" | "news">("");
+  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    api<Simple>(`/api/profile/simple?skip=${encodeURIComponent(skip.join(","))}`).then(setD);
+    try {
+      sessionStorage.setItem("profile-skip", JSON.stringify(skip));
+    } catch {
+      /* private mode */
+    }
+  }, [skip]);
+  if (!d) return <Spinner />;
+  const send = async (text: string, key: string, which: "answer" | "news") => {
+    setBusy(which);
+    setError(null);
+    setDone(null);
+    try {
+      const r = await api<Simple & { changed: string[] }>("/api/profile/tell", { body: { text, key, skip } });
+      setD(r);
+      setDone(r.changed.length ? t("profile.simple.updated", { what: r.changed.join(", ") }) : t("profile.simple.saved"));
+      which === "answer" ? setAnswer("") : setNews("");
+      onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy("");
+    }
+  };
+  const q = d.question;
+  const s = d.summary;
+  const about = s.about.length > 220 && !more ? s.about.slice(0, 220).trimEnd() + "…" : s.about;
+  return (
+    <>
+      {q && (
+        <div id="profile" className="scroll-mt-20">
+        <Card className="space-y-3 border-amber-200 bg-amber-50/50 p-5">
+          <p className="text-sm text-amber-800">{t("profile.simple.oneQuestion")}</p>
+          <h2 className="text-lg font-bold">
+            {q.token ? t("profile.ask.blank", { what: q.token }) : t(`profile.ask.${q.key}` as MessageKey)}
+          </h2>
+          <Textarea rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={q.token ? "" : t(`profile.ask.${q.key}.eg` as MessageKey)} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button loading={busy === "answer"} disabled={!answer.trim()} onClick={() => send(answer, q.key, "answer")}>{t("profile.simple.save")}</Button>
+            <button type="button" className="text-sm text-slate-500 underline" onClick={() => { setAnswer(""); setSkip([...skip, q.key]); }}>
+              {t("profile.simple.skip")}
+            </button>
+          </div>
+        </Card>
+        </div>
+      )}
+
+      <Card className="space-y-3 p-5">
+        <h2 className="font-semibold">{t("profile.simple.knows")}</h2>
+        {about && (
+          <p className="whitespace-pre-line text-slate-700">
+            {about}{" "}
+            {s.about.length > 220 && <button type="button" className="text-sm text-slate-500 underline" onClick={() => setMore(!more)}>{t(more ? "profile.simple.less" : "profile.simple.more")}</button>}
+          </p>
+        )}
+        {s.services.length > 0 && (
+          <ul className="space-y-1">
+            {s.services.map((x) => (
+              <li key={x.name} className="flex justify-between gap-3 border-b border-slate-100 py-1.5 last:border-0">
+                <span>{x.name}{x.duration ? <span className="text-slate-400"> · {x.duration}</span> : null}</span>
+                <span className="shrink-0 font-medium">{x.price || <span className="text-slate-400">{t("profile.simple.noPrice")}</span>}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {s.hours && <p><span className="text-slate-500">{t("profile.simple.hours")}</span> {s.hours}</p>}
+        {s.where && <p><span className="text-slate-500">{t("profile.simple.where")}</span> {s.where}</p>}
+        {s.contact && <p dir="auto"><span className="text-slate-500">{t("profile.simple.contact")}</span> {s.contact}</p>}
+      </Card>
+
+      <Card className="space-y-3 p-5">
+        <h2 className="font-semibold">{t("profile.simple.tellTitle")}</h2>
+        <Textarea rows={3} value={news} onChange={(e) => setNews(e.target.value)} placeholder={t("profile.simple.tellEg")} />
+        <Button loading={busy === "news"} disabled={!news.trim()} onClick={() => send(news, "", "news")}>{t("profile.simple.tellSend")}</Button>
+      </Card>
+
+      <ErrorText error={error} />
+      {done && <p role="status" className="text-sm text-emerald-700">{done}</p>}
+      <button type="button" onClick={onAdvanced} className="block text-sm text-slate-500 underline">{t("profile.simple.advanced")}</button>
+    </>
   );
 }
