@@ -1219,6 +1219,8 @@ export const he = {
   "admin.stats.kind.signup": "נרשם",
   "admin.stats.kind.plan": "קנה מנוי",
   "admin.stats.kind.addon": "קנה תוספת",
+  "err.realEmail": "כתובת המייל הזו זמנית. נרשמים עם המייל הרגיל שלכם, כדי שנוכל לשלוח לכם עדכונים חשובים.",
+  "err.verifyPhoneFirst": "בתקופת הניסיון, מספר טלפון לעסק נקנה אחרי שמחברים את הוואטסאפ שלכם (בהגדרות, כרטיס הוואטסאפ). זה לוקח דקה.",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

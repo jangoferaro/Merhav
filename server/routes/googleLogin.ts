@@ -1,3 +1,4 @@
+import { noteSignupNetwork, shortenIfCrowded } from "../modules/trial";
 import crypto from "node:crypto";
 import { Router, type Request } from "express";
 import { db } from "../db";
@@ -79,6 +80,8 @@ googleLogin.get(
     const business = locale === "it" ? `L'attività di ${claims.given_name || name}` : `העסק של ${claims.given_name || name}`;
     // A random password: they sign in with Google, and can set one later with "forgot password".
     const { userId, workspaceId } = createUserWithWorkspace(email, name, crypto.randomBytes(24).toString("base64url"), business, locale, { verified: true });
+    noteSignupNetwork(workspaceId, ipBucket(req.ip));
+    shortenIfCrowded(workspaceId);
     startSession(res, userId, workspaceId, req);
     res.redirect("/welcome");
   })
