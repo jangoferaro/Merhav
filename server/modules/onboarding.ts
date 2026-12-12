@@ -200,7 +200,7 @@ function runJob(ws: string, input: FinishInput) {
       db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...r, site }), now(), ws);
       // They may have left the page: when Maya couldn't write on WhatsApp, an e-mail says it's ready.
       if (!r.greeted && readyChannel(ws) === "mail")
-        await sendMail({ to: ownerEmail(ws), subject: wsText(ws, "welcome.mailReadySubject"), text: wsText(ws, "welcome.mailReadyText", { link: `${ENV.publicUrl}/welcome` }) }).catch(() => false);
+        await sendMail({ to: ownerEmail(ws), subject: wsText(ws, "welcome.mailReadySubject"), text: wsText(ws, whatsappConfigured() ? "welcome.mailReadyText" : "welcome.mailReadyTextNoWa", { link: `${ENV.publicUrl}/welcome` }) }).catch(() => false);
       // Then the template's blanks, from what they just told us (after "ready": nobody waits for it).
       await import("./profile").then((m) => m.autoFillPlaceholders(ws)).catch(() => {});
     } catch (e) {

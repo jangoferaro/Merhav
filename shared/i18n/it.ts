@@ -1370,6 +1370,7 @@ export const it: Record<MessageKey, string> = {
   "welcome.verify.change": "Correggi il numero",
   "welcome.verify.later": "Dopo, continua senza",
   "wa.verifiedBuilding": "Ricevuto ✅ Numero verificato. Sto preparando la tua attività e ti scrivo qui appena è tutto pronto.",
+  "welcome.mailReadyTextNoWa": "Ciao,\n\nla tua attività è pronta: profilo, team e immagine. Ti aspetta qui:\n{link}\n\nProssimo passo: apri la pagina e inizia dalla Panoramica.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
