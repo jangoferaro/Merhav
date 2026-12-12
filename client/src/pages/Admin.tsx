@@ -21,7 +21,7 @@ export default function Admin() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("nav.admin")} subtitle={t("admin.customers", { n: list.length })} />
-      <StatsCard />
+      <MarketsStats />
       <ProvidersCard />
       <OwnNumbersCard />
       <ResetLinkCard />
@@ -186,6 +186,7 @@ function ResetLinkCard() {
 }
 
 type Stats = {
+  market: string;
   currency: string;
   businesses: number;
   users: number;
@@ -203,14 +204,27 @@ type Stats = {
   recent: { kind: "signup" | "plan" | "addon"; business: string; what: string; amount: number; at: number }[];
 };
 
-/** The platform owner's numbers at a glance: who joined, who pays, what it brings in, what's moving. */
-function StatsCard() {
-  const { t, num } = useI18n();
-  const [s, setS] = useState<Stats | null>(null);
+/** Both markets on one page: this server's numbers, and the other server's when they are linked. */
+function MarketsStats() {
+  const { t } = useI18n();
+  const [mine, setMine] = useState<Stats | null>(null);
+  const [peer, setPeer] = useState<{ available: boolean; stats?: Stats; error?: string } | null>(null);
   useEffect(() => {
-    api<Stats>("/api/admin/stats").then(setS).catch(() => setS(null));
+    api<Stats>("/api/admin/stats").then(setMine).catch(() => setMine(null));
+    api<{ available: boolean; stats?: Stats; error?: string }>("/api/admin/stats/peer").then(setPeer).catch(() => setPeer(null));
   }, []);
-  if (!s) return null;
+  return (
+    <>
+      {mine && <StatsCard s={mine} />}
+      {peer?.stats && <StatsCard s={peer.stats} />}
+      {peer?.available && !peer.stats && <p className="mb-6 text-sm text-amber-800">{t("admin.stats.peerError", { e: peer.error ?? "" })}</p>}
+    </>
+  );
+}
+
+/** The platform owner's numbers at a glance: who joined, who pays, what it brings in, what's moving. */
+function StatsCard({ s }: { s: Stats }) {
+  const { t, num } = useI18n();
   const cur = (n: number) => `${s.currency}${num(Math.round(n))}`;
   const max = Math.max(1, ...s.days.map((d) => d.count));
   const tile = (label: string, value: string, sub: string) => (
@@ -222,7 +236,7 @@ function StatsCard() {
   );
   return (
     <Card className="mb-6 space-y-5 p-5">
-      <h2 className="text-lg font-semibold">{t("admin.stats.title")}</h2>
+      <h2 className="text-lg font-semibold">{t("admin.stats.title")} · {t(s.market === "it" ? "admin.stats.market.it" : "admin.stats.market.he")}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {tile(t("admin.stats.businesses"), num(s.businesses), t("admin.stats.new", { d: s.newBusinesses.day, w: s.newBusinesses.week, m: s.newBusinesses.month }))}
         {tile(t("admin.stats.trials"), num(s.trials), t("admin.stats.endingWeek", { n: s.trialsEndingWeek }))}

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { isDisposableEmail } from "../../shared/disposableEmail";
 import { noteSignupNetwork } from "../modules/trial";
 import { usageReport } from "../llm";
@@ -612,6 +613,37 @@ core.get(
   "/admin/stats",
   requireAdmin,
   h(async (_req, res) => res.json((await import("../modules/adminStats")).adminStats()))
+);
+// The other market's numbers on the same admin page: each server asks the other with a shared secret
+// (ADMIN_PEER_URL, ADMIN_PEER_TOKEN, the same token on both). Only the numbers and business names cross, no e-mails or customer data.
+const peerToken = () => {
+  const t = process.env.ADMIN_PEER_TOKEN ?? "";
+  return t.length >= 32 ? t : "";
+};
+core.get(
+  "/admin/stats/peer",
+  requireAdmin,
+  h(async (_req, res) => {
+    const url = (process.env.ADMIN_PEER_URL ?? "").replace(/\/+$/, "");
+    if (!url.startsWith("https://") || !peerToken()) return res.json({ available: false });
+    try {
+      const r = await fetch(`${url}/api/peer/stats`, { headers: { authorization: `Bearer ${peerToken()}` }, signal: AbortSignal.timeout(8000), redirect: "error" });
+      if (!r.ok) return res.json({ available: true, error: `HTTP ${r.status}` });
+      res.json({ available: true, stats: await r.json() });
+    } catch (e) {
+      res.json({ available: true, error: (e as Error).name === "TimeoutError" ? "timeout" : "unreachable" });
+    }
+  })
+);
+core.get(
+  "/peer/stats",
+  h(async (req, res) => {
+    if (!rateLimit(`peer:${ipBucket(req.ip)}`, 30, 600e3)) return res.status(429).end();
+    const given = (req.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const want = peerToken();
+    if (!want || given.length !== want.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(want))) return res.status(401).end();
+    res.json((await import("../modules/adminStats")).adminStats());
+  })
 );
 // Platform admin: all client workspaces.
 core.get(

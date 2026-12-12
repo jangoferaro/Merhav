@@ -41,3 +41,34 @@ describe("admin numbers", () => {
     expect(kinds).toContain("addon:reviews");
   });
 });
+
+describe("the other market's numbers", () => {
+  it("are served only with the shared secret, without e-mails", async () => {
+    const { createApp } = await import("./index");
+    const server = createApp().listen(0);
+    await new Promise((r) => server.once("listening", r));
+    const base = `http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}`;
+    try {
+      // No token configured on this server: closed to everyone.
+      delete process.env.ADMIN_PEER_TOKEN;
+      expect((await fetch(`${base}/api/peer/stats`, { headers: { authorization: "Bearer x" } })).status).toBe(401);
+      process.env.ADMIN_PEER_TOKEN = "k".repeat(40);
+      expect((await fetch(`${base}/api/peer/stats`)).status).toBe(401);
+      expect((await fetch(`${base}/api/peer/stats`, { headers: { authorization: `Bearer ${"k".repeat(39)}x` } })).status).toBe(401);
+      const ok = await fetch(`${base}/api/peer/stats`, { headers: { authorization: `Bearer ${"k".repeat(40)}` } });
+      expect(ok.status).toBe(200);
+      const body = await ok.json();
+      expect(body.businesses).toBe(5);
+      // No e-mails anywhere in the answer.
+      expect(JSON.stringify(body)).not.toMatch(/@/);
+      // A short token is never accepted, even if it matches.
+      process.env.ADMIN_PEER_TOKEN = "short";
+      expect((await fetch(`${base}/api/peer/stats`, { headers: { authorization: "Bearer short" } })).status).toBe(401);
+      // The admin route itself needs a platform admin.
+      expect((await fetch(`${base}/api/admin/stats/peer`)).status).toBe(403);
+    } finally {
+      delete process.env.ADMIN_PEER_TOKEN;
+      server.close();
+    }
+  });
+});
