@@ -1219,7 +1219,7 @@ export const it: Record<MessageKey, string> = {
   "admin.stats.kind.plan": "ha acquistato un piano",
   "admin.stats.kind.addon": "ha acquistato un extra",
   "err.realEmail": "Questo indirizzo email è temporaneo. Registrati con la tua email abituale, così possiamo inviarti gli avvisi importanti.",
-  "err.verifyPhoneFirst": "Durante la prova, il numero di telefono dell'attività si attiva dopo aver collegato il tuo WhatsApp (Impostazioni, scheda WhatsApp). Basta un minuto.",
+  "err.verifyPhoneFirst": "Durante la prova, il numero di telefono dell'attività si attiva dopo aver collegato il tuo WhatsApp (Impostazioni, alla voce «WhatsApp con il team»). Basta un minuto.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
