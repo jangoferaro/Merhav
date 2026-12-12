@@ -8,6 +8,7 @@ import { h, ws } from "./util";
 import { tr } from "../locale";
 import { db } from "../db";
 import { ApplyInput, applyImport, dismissImport, importStatus, startImport } from "../modules/siteImport";
+import { nextQuestion, profileSummary, tellBusiness } from "../modules/profileTalk";
 import { checkAnswer, finishStatus, guessFirstName, retryFinish, saveOwnerName, skipOnboarding, startFinish } from "../modules/onboarding";
 
 export const profile = Router();
@@ -90,6 +91,19 @@ profile.post(
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { values } = z.object({ values: z.record(z.string().max(100), z.string().max(4000)) }).parse(req.body);
     res.json({ ...fillPlaceholders(ws(req), values), placeholders: listPlaceholders(ws(req)) });
+  })
+);
+
+// The profile as a conversation: what the team knows, the next question, and "just tell us what changed".
+const skips = (req: import("express").Request) => String(req.query.skip ?? "").split(",").filter(Boolean).slice(0, 40);
+profile.get("/profile/simple", h((req, res) => res.json({ summary: profileSummary(ws(req)), question: nextQuestion(ws(req), skips(req)) })));
+profile.post(
+  "/profile/tell",
+  h(async (req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const b = z.object({ text: z.string().min(1).max(3000), key: z.string().max(120).default(""), skip: z.array(z.string().max(120)).max(40).default([]) }).parse(req.body);
+    const r = await tellBusiness(ws(req), b.text, b.key);
+    res.json({ ...r, summary: profileSummary(ws(req)), question: nextQuestion(ws(req), b.skip) });
   })
 );
 
