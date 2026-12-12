@@ -275,6 +275,12 @@ pub.post(
     const { ownerUnverified, teamLead, workspaceByOwnerPhone } = await import("../modules/ownerline");
     const ws = workspaceByOwnerPhone(from, String(params.Body ?? ""));
     const lead = ws ? teamLead(ws) : null;
+    if (ws && !lead) {
+      // The owner verified their number during the first questions, while the team is still being built:
+      // a short "got it", and the window is open for "your business is ready".
+      if (to) noteInbound(from, to);
+      return res.type("text/xml").send(`<Response><Message>${xmlEsc(wsText(ws, "wa.verifiedBuilding"))}</Message></Response>`);
+    }
     if (!lead) {
       // Not a known owner number: a short note, in the platform's language. A number typed in the
       // settings but not linked yet is asked for the code (from the button in the app).

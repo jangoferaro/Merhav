@@ -96,6 +96,32 @@ export default function Welcome() {
     }
     return true;
   };
+  // Waiting for the one message that verifies the owner's WhatsApp.
+  const [verify, setVerify] = useState<{ phone: string; code: string; line: string } | null>(null);
+  const [verified, setVerified] = useState(false);
+  useEffect(() => {
+    if (!verify) return;
+    let stop = false;
+    const look = async () => {
+      if (stop || document.visibilityState === "hidden") return;
+      const r = await api<{ verified: boolean }>("/api/onboarding/phone").catch(() => ({ verified: false }));
+      if (r.verified && !stop) {
+        stop = true;
+        setVerified(true);
+        setTimeout(() => {
+          setVerify(null);
+          finish(answers, verify.phone);
+        }, 1500);
+      }
+    };
+    const timer = setInterval(look, 2000);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [verify]);
   const watching = useRef(false);
   const watch = async () => {
     if (watching.current) return;
@@ -158,8 +184,22 @@ export default function Welcome() {
     const a = skip ? "" : text.trim();
     if (!skip && !a) return;
     setError(null);
-    // The phone is not a text to analyze: it goes straight to the owner's WhatsApp line.
-    if (cur.phone) return finish(answers, a);
+    // The phone is not a text to analyze: it becomes the owner's WhatsApp line, verified right here with one
+    // ready-made message to Maya, so she can tell them when the business is ready.
+    if (cur.phone) {
+      if (skip || !a) return finish(answers, "");
+      setBusy(true);
+      try {
+        const r = await api<{ verify: boolean; verified: boolean; code?: string; line?: string }>("/api/onboarding/phone", { body: { phone: a } });
+        if (!r.verify || r.verified || !r.line) return finish(answers, a);
+        setVerify({ phone: a, code: r.code ?? "", line: r.line });
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     // So is the website: it is read in the background after the questions.
     if (cur.site) {
       setWebsite(a);
@@ -329,6 +369,36 @@ export default function Welcome() {
           </button>
         </div>
       )
+    );
+
+  if (verify)
+    return shell(
+      <div className="space-y-6">
+        <Bubble>
+          <p className="font-semibold">{t(verified ? "welcome.verify.done" : "welcome.verify.title")}</p>
+          {!verified && <p className="mt-2 text-base">{t("welcome.verify.text")}</p>}
+        </Bubble>
+        {verified ? (
+          <Check className="mx-auto size-12 text-green-700" />
+        ) : (
+          <>
+            <a
+              href={`https://wa.me/${verify.line}?text=${encodeURIComponent(`${t("welcome.waText")} 🔑${verify.code}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex w-full flex-col items-center gap-1 rounded-2xl bg-[#25D366] px-5 py-4 text-center text-white shadow-lg"
+            >
+              <span className="text-xl font-bold">{t("welcome.verify.button")}</span>
+              <span className="text-sm text-white/90">{t("welcome.verify.buttonHint")}</span>
+            </a>
+            <p className="flex items-center justify-center gap-2 text-slate-600"><Loader2 className="size-4 animate-spin" /> {t("welcome.verify.waiting")}</p>
+            <div className="flex justify-center gap-6 text-sm">
+              <button type="button" className="text-slate-500 underline" onClick={() => { setVerify(null); setText(verify.phone); }}>{t("welcome.verify.change")}</button>
+              <button type="button" className="text-slate-500 underline" onClick={() => { const ph = verify.phone; setVerify(null); finish(answers, ph); }}>{t("welcome.verify.later")}</button>
+            </div>
+          </>
+        )}
+      </div>
     );
 
   const cur = QUESTIONS[step];
