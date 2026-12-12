@@ -88,7 +88,7 @@ const DAY = [
 
 /** Safety and control: each card describes how the product behaves today. */
 const CONTROL = [
-  { icon: UserRoundCheck, title: "Niente parte senza il tuo ok", text: "All'inizio ogni messaggio ai clienti, ogni appuntamento e ogni promemoria aspetta te. Puoi lasciar partire da sole le cose, un tipo alla volta, solo quando sei pronto." },
+  { icon: UserRoundCheck, title: "Niente parte senza il tuo ok", text: "All'inizio ogni messaggio ai clienti, ogni appuntamento e ogni promemoria aspetta te. Puoi lasciar partire da sole le cose, un tipo alla volta, solo quando sei pronto. E con un solo tasto fermi tutto e le risposte tornano a te." },
   { icon: ScrollText, title: "Le tue regole vengono prima", text: "Scrivi per ogni assistente cosa non deve fare o dire, e lo rispetta in ogni conversazione. Uno sconto che non hai deciso non viene offerto." },
   { icon: BookOpen, title: "Non inventa", text: "Le risposte vengono dal profilo e dai documenti dell'attività. Quando la risposta non c'è, la conversazione passa a te con un breve riepilogo." },
   { icon: Mail, title: "La tua email resta tua", text: "In Gmail il team riassume e prepara bozze. Non invia mai un'email al posto tuo." },
