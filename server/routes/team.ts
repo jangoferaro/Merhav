@@ -1,3 +1,4 @@
+import { backupHealth } from "../modules/backup";
 import { Router, type Request } from "express";
 import { noLinks as stripLinks } from "../../shared/noLinks";
 import crypto from "node:crypto";
@@ -311,5 +312,5 @@ team.post(
 /** Health check for the hosting platform. */
 team.get("/healthz", (_req, res) => {
   db().prepare("SELECT 1").get();
-  res.json({ ok: true, ai: Boolean(process.env.ANTHROPIC_API_KEY), mail: mailConfigured(), signup: ENV.allowSignup });
+  res.json({ ok: true, ai: Boolean(process.env.ANTHROPIC_API_KEY), mail: mailConfigured(), signup: ENV.allowSignup, backup: backupHealth() });
 });
