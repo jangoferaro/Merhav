@@ -1210,7 +1210,7 @@ export const it: Record<MessageKey, string> = {
   "admin.stats.lapsed": "{n} con la prova finita senza pagare",
   "admin.stats.revenue": "Ricavi mensili (stima)",
   "admin.stats.revenueSplit": "Piani {p} · extra {a} ({n})",
-  "admin.stats.activity": "Attività negli ultimi 7 giorni",
+  "admin.stats.activity": "Utilizzo negli ultimi 7 giorni",
   "admin.stats.activityLine": "{b} attività attive · {c} conversazioni · {m} messaggi · {k} appuntamenti",
   "admin.stats.tokens": "{n} token AI in 30 giorni",
   "admin.stats.signups": "Iscrizioni negli ultimi 14 giorni",
