@@ -8,7 +8,8 @@ import { installTemplate, listTemplates } from "./templates";
 import { ceoOf } from "./team";
 import { installTeam } from "./team";
 import { notifyOwner, setOwnerPhones } from "./ownerline";
-import { whatsappSender } from "../channels";
+import { whatsappConfigured, whatsappSender } from "../channels";
+import { ENV } from "../env";
 import { wsText } from "../locale";
 import { suggestBrand } from "./brandkit";
 
@@ -154,7 +155,9 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
   let greeted = false;
   if (done.phone) {
     const first = ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0];
-    greeted = await notifyOwner(ws, wsText(ws, "welcome.waHello", { name: first })).catch(() => false);
+    // One message: the business is ready (they may have left the page while it was built), then Maya says hello.
+    const ready = wsText(ws, "welcome.waReady", { link: `${ENV.publicUrl ?? ""}/dashboard` });
+    greeted = await notifyOwner(ws, `${ready}\n\n${wsText(ws, "welcome.waHello", { name: first })}`).catch(() => false);
   }
   const line = whatsappSender(ws).replace(/\D/g, "");
   logActivity(ws, "profile", plan.businessName);
@@ -203,9 +206,11 @@ function runJob(ws: string, input: FinishInput) {
 
 /** Where the building stands: what the screen shows, whenever it asks. */
 export function finishStatus(ws: string) {
-  const r = db().prepare("SELECT status, stage, result, error FROM onboarding_jobs WHERE workspace_id = ?").get(ws) as Pick<JobRow, "status" | "stage" | "result" | "error"> | undefined;
+  const r = db().prepare("SELECT status, stage, input, result, error FROM onboarding_jobs WHERE workspace_id = ?").get(ws) as Pick<JobRow, "status" | "stage" | "input" | "result" | "error"> | undefined;
   if (!r) return { status: "none" as const };
-  return { status: r.status, stage: r.stage, result: r.status === "done" ? JSON.parse(r.result) : undefined, failed: r.status === "failed" };
+  // A WhatsApp when it's ready is promised only where we can send one: a number was given and the line is set up.
+  const wa = whatsappConfigured() && !!(JSON.parse(r.input) as FinishInput).phone?.trim();
+  return { status: r.status, stage: r.stage, wa, result: r.status === "done" ? JSON.parse(r.result) : undefined, failed: r.status === "failed" };
 }
 
 /** Starts building (or joins the building already under way); asking again after a failure tries again. */

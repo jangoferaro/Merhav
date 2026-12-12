@@ -72,9 +72,11 @@ export default function Welcome() {
   // Building runs on the server: the screen only asks how it's going. Leaving the page (another app, a locked
   // phone, a closed tab) doesn't stop it; coming back picks it up where it is.
   const [stage, setStage] = useState("");
-  type Status = { status: "none" | "running" | "done" | "failed"; stage?: string; result?: Result };
+  type Status = { status: "none" | "running" | "done" | "failed"; stage?: string; wa?: boolean; result?: Result };
+  const [wa, setWa] = useState(false);
   const show = (r: Status) => {
     if (r.status === "running") {
+      setWa(!!r.wa);
       setStep(QUESTIONS.length);
       setBusy(true);
       setStage(r.stage ?? "");
@@ -291,7 +293,7 @@ export default function Welcome() {
               );
             })}
           </ul>
-          <p className="rounded-2xl bg-white/70 px-4 py-3 text-slate-600">{t("welcome.canLeave")}</p>
+          <p className="rounded-2xl bg-white/70 px-4 py-3 text-slate-600">{t(wa ? "welcome.canLeaveWa" : "welcome.canLeave")}</p>
         </div>
       ) : error ? (
         <div className="space-y-5 text-center">
