@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import {
   BarChart3, BedDouble, BellRing, Brain, Briefcase, CalendarDays, CheckCircle2, ClipboardList, Crown, FileText, Globe, HeartHandshake, LayoutGrid, Mic, Mail, Megaphone, Phone, TrendingUp, Dumbbell, Globe2, GraduationCap, MessageCircle, MessagesSquare,
   Scissors, ShieldCheck, ShoppingBag, Sparkles, Star, Sunrise, ThumbsUp, UtensilsCrossed, Wrench,
+  UserRoundCheck, ScrollText, BookOpen, LockKeyhole, DatabaseBackup, DoorOpen,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "../components/Logo";
@@ -12,6 +13,7 @@ import { motionOff } from "../lib/motion";
 import { MotionToggle } from "../components/MotionToggle";
 import { LEGAL_IT } from "./LegalIt";
 import { TRIAL_DAYS } from "@shared/plans";
+import { SiteCheck } from "../components/SiteCheck";
 
 /*
  * Landing page for the Italian market (AIGENTI.it), written for every small business owner:
@@ -84,6 +86,18 @@ const DAY = [
   { time: "20:00", icon: FileText, title: "Un articolo per il blog", text: "Il team l'ha scritto sulle domande che ti fanno i clienti. Lo leggi, lo approvi ed è online." },
 ] as const;
 
+/** Safety and control: each card describes how the product behaves today. */
+const CONTROL = [
+  { icon: UserRoundCheck, title: "Niente parte senza il tuo ok", text: "All'inizio ogni messaggio ai clienti, ogni appuntamento e ogni promemoria aspetta te. Puoi lasciar partire da sole le cose, un tipo alla volta, solo quando sei pronto." },
+  { icon: ScrollText, title: "Le tue regole vengono prima", text: "Scrivi per ogni assistente cosa non deve fare o dire, e lo rispetta in ogni conversazione. Uno sconto che non hai deciso non viene offerto." },
+  { icon: BookOpen, title: "Non inventa", text: "Le risposte vengono dal profilo e dai documenti dell'attività. Quando la risposta non c'è, la conversazione passa a te con un breve riepilogo." },
+  { icon: Mail, title: "La tua email resta tua", text: "In Gmail il team riassume e prepara bozze. Non invia mai un'email al posto tuo." },
+  { icon: ShieldCheck, title: "Trasparente con i clienti", text: "L'assistente si presenta come assistente AI. Il cliente che chiede una persona viene passato a te." },
+  { icon: LockKeyhole, title: "Dati protetti", text: "I dati personali sono conservati cifrati, e nessuna attività vede i dati di un'altra." },
+  { icon: DatabaseBackup, title: "Backup ogni giorno", text: "Ogni giorno salviamo una copia dei dati e la verifichiamo, perché niente vada perso." },
+  { icon: DoorOpen, title: "Libero di andare", text: "Disdici quando vuoi. Se elimini l'account, i dati dell'attività vengono cancellati, tranne i documenti fiscali che la legge chiede di conservare." },
+] as const;
+
 const FAQ = [
   { q: "Va bene per la mia attività?", a: "Sì, se hai clienti che ti scrivono, prenotano o chiedono prezzi: lezioni private, palestre, saloni, B&B, ristoranti, artigiani, studi professionali, negozi. Scegli un modello o descrivi la tua attività con parole tue." },
   { q: "Devo saper usare il computer?", a: "No. Se sai usare WhatsApp sai usare AIGENTI.it. Ti facciamo le domande giuste e il resto lo prepara l'assistente." },
@@ -111,6 +125,7 @@ export default function LandingIt() {
         <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 md:px-6 md:py-5">
           <Logo className="text-2xl md:text-3xl" />
           <nav className="flex shrink-0 items-center gap-1 md:gap-2">
+            <a href="#controllo" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:inline md:px-4 md:text-base">Controllo gratuito</a>
             <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:px-4 md:text-base">Accedi</Link>
             <Link href="/register" className="whitespace-nowrap rounded-full bg-nero px-4 py-2 text-sm font-semibold text-crema hover:bg-nero/90 md:px-5 md:text-base">Prova gratis</Link>
           </nav>
@@ -151,6 +166,16 @@ export default function LandingIt() {
       </div>
 
       <main>
+      <section id="controllo" aria-labelledby="aiuto-check-title" className="scroll-mt-6 px-6 pb-16 pt-4">
+        <div className="mx-auto max-w-4xl rounded-3xl bg-white p-6 shadow-sm md:p-10">
+          <h2 id="aiuto-check-title" data-reveal className="text-3xl font-extrabold text-nero md:text-4xl">Controllo gratuito della tua attività</h2>
+          <p data-reveal className="mt-3 max-w-2xl text-lg text-nero/80">Scrivi l'indirizzo del tuo sito. In meno di un minuto vedi cosa abbiamo capito della tua attività e dove i clienti restano senza risposta.</p>
+          <div className="mt-8">
+            <SiteCheck theme={{ card: "bg-[#fefaf3]", button: "bg-nero text-crema hover:bg-nero/90", muted: "text-nero/75", gap: "text-mandarino", ok: "text-salvia", input: "bg-[#fefaf3] text-nero ring-1 ring-nero/15 focus-visible:ring-mandarino" }} />
+          </div>
+        </div>
+      </section>
+
       <section className="pt-4">
         <h2 data-reveal className="px-5 text-center text-sm font-semibold uppercase tracking-wider text-nero/70">Per chi lavora con i clienti, ogni giorno</h2>
         <div data-reveal className="aiuto-marquee mt-5 overflow-hidden">
@@ -238,6 +263,24 @@ export default function LandingIt() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section id="sicurezza" aria-labelledby="aiuto-safety-title" className="scroll-mt-6 px-6 py-20">
+        <div className="mx-auto max-w-6xl">
+          <p data-reveal className="text-center text-sm font-semibold uppercase tracking-wider text-nero/70">Sicurezza e controllo</p>
+          <h2 id="aiuto-safety-title" data-reveal className="mt-2 text-center text-3xl font-extrabold text-nero md:text-4xl">Il team lavora. Decidi tu.</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {CONTROL.map((c, i) => (
+              <div key={c.title} data-reveal style={d((i % 4) * 90)}>
+                <div className="aiuto-lift h-full rounded-2xl bg-white p-6">
+                  <c.icon className="size-6 text-salvia" />
+                  <h3 className="mt-3 font-bold">{c.title}</h3>
+                  <p className="mt-1 text-sm text-nero/80">{c.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
