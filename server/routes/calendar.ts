@@ -19,6 +19,7 @@ import { publicPrivacy } from "../privacy";
 import { h, isOwnerUser, ws } from "./util";
 import { workspacePlan } from "../plans";
 import { requestCallback } from "../modules/leadCallback";
+import { addToWaitlist, listWaitlist, removeFromWaitlist, WaitInput } from "../modules/waitlist";
 import { languageAllowance, setSiteLanguages, translateSite, translationStatus } from "../modules/siteLanguages";
 import { SITE_LANGS, siteLangOptions } from "../../shared/siteLangs";
 import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
@@ -46,7 +47,24 @@ calendar.get(
   h((req, res) => {
     const { settings, publicToken } = getBookingSettings(ws(req));
     const from = now() - 864e5;
-    res.json({ settings, publicToken, services: bookableServices(ws(req)), bookings: listBookings(ws(req), from, from + 15 * 864e5) });
+    res.json({ settings, publicToken, services: bookableServices(ws(req)), bookings: listBookings(ws(req), from, from + 15 * 864e5), waitlist: listWaitlist(ws(req)) });
+  })
+);
+
+calendar.post(
+  "/calendar/waitlist",
+  requireAuth,
+  h((req, res) => {
+    res.json(addToWaitlist(ws(req), WaitInput.parse(req.body)));
+  })
+);
+
+calendar.delete(
+  "/calendar/waitlist/:id",
+  requireAuth,
+  h((req, res) => {
+    removeFromWaitlist(ws(req), req.params.id);
+    res.json({ ok: true });
   })
 );
 
@@ -103,6 +121,7 @@ calendar.get(
       services: bookableServices(w),
       maxDaysAhead: settings.maxDaysAhead,
       branding: !workspacePlan(w).limits.removeBranding,
+      waitlist: settings.waitlist !== false,
       privacy: publicPrivacy(w, `/privacy/b/${req.params.token}`),
     });
   })
@@ -132,6 +151,22 @@ calendar.post(
     if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
     const booking = createBooking(w, { ...b, source: "public" });
     res.json({ ok: true, id: booking.id, pending: booking.status === "pending" });
+  })
+);
+
+// A visitor who found no time on the booking page: on the waiting list for those days.
+calendar.post(
+  "/public/booking/:token/waitlist",
+  h((req, res) => {
+    const w = workspaceByBookingToken(req.params.token);
+    const settings = w ? getBookingSettings(w).settings : null;
+    if (!w || !settings?.enabled || settings.waitlist === false) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (!rateLimit(`waitlist:${ipBucket(req.ip)}`, 5, 3600e3) || !rateLimit(`waitlist-ws:${w}`, 40, 864e5)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    const b = WaitInput.parse(req.body);
+    const services = bookableServices(w);
+    if (b.service && services.length && !services.some((x) => x.name === b.service)) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
+    const e = addToWaitlist(w, b);
+    res.json({ ok: true, from: e.from_date, to: e.to_date });
   })
 );
 

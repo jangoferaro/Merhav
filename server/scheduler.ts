@@ -57,6 +57,8 @@ export function startScheduler() {
       await step("billing-grow-addons", async () => (await import("./modules/grow")).dueGrowAddons());
       await step("google", async () => (await import("./modules/google")).dueGoogle());
       await step("social", async () => (await import("./modules/social")).dueSocial());
+      await step("waitlist", async () => (await import("./modules/waitlist")).dueWaitlist());
+      await step("recalls", async () => (await import("./modules/recall")).dueRecalls());
       await step("review-requests", async () => (await import("./modules/reviews")).dueReviewRequests());
       await step("site-translations", async () => (await import("./modules/siteLanguages")).dueTranslations());
       await step("lead-callbacks", async () => (await import("./modules/leadCallback")).dueCallbacks());

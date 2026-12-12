@@ -1,4 +1,5 @@
 import { Link, useLocation } from "wouter";
+import { PauseBanner } from "./Pause";
 import { useState, type ReactNode } from "react";
 import { Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone } from "lucide-react";
 import { useAuth } from "../lib/auth";
@@ -103,6 +104,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {typeof location !== "undefined" && new URLSearchParams(window.location.search).get("verified") === "1" && (
           <div role="status" className="border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-900">{t("banner.verified")}</div>
         )}
+        {me?.workspace && <PauseBanner />}
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>

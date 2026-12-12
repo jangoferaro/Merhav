@@ -1,4 +1,5 @@
 import { BriefCard } from "../components/BriefCard";
+import { PauseCard } from "../components/Pause";
 import { useEffect, useState } from "react";
 import { Link, Redirect } from "wouter";
 import { Bot, Brain, LayoutGrid, Send, Database, MessagesSquare, Headset } from "lucide-react";
@@ -76,6 +77,9 @@ export default function Dashboard() {
           <Meters />
           <Link href="/plan" className="mt-3 inline-block text-sm text-brand-600 underline">{t("dashboard.usage.more")}</Link>
         </Card>
+      </div>
+      <div className="mt-6">
+        <PauseCard />
       </div>
     </div>
   );

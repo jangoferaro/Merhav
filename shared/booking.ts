@@ -16,6 +16,9 @@ export type BookingSettings = {
   maxDaysAhead: number;
   weekly: WeeklyHours;
   reminders: boolean; // prepare a reminder the day before
+  waitlist: boolean; // a cancelled time is offered to the customers waiting for one
+  recall: boolean; // offer customers their next appointment when it's about time
+  recallWeeks: number; // for a customer with one visit; regulars get their own rhythm
 };
 
 export const defaultSettings = (locale: string): BookingSettings => {
@@ -23,7 +26,7 @@ export const defaultSettings = (locale: string): BookingSettings => {
   // Israel works Sunday–Thursday (+ Friday morning); Italy Monday–Saturday.
   const weekly: WeeklyHours =
     locale === "he" ? [day, day, day, day, day, [{ start: "09:00", end: "13:00" }], []] : [[], day, day, day, day, day, [{ start: "09:00", end: "13:00" }]];
-  return { enabled: false, slotMinutes: 60, stepMinutes: 30, bufferMinutes: 0, minNoticeHours: 2, maxDaysAhead: 30, weekly, reminders: true };
+  return { enabled: false, slotMinutes: 60, stepMinutes: 30, bufferMinutes: 0, minNoticeHours: 2, maxDaysAhead: 30, weekly, reminders: true, waitlist: true, recall: false, recallWeeks: 6 };
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");

@@ -29,6 +29,7 @@ import { passwordProblem } from "../../shared/password";
 import { h, isOwnerUser, ownerOnly, ws } from "./util";
 import { channelsStatus, sendOutboxItem } from "../channels";
 import { getApprovals, saveApprovals } from "../approvals";
+import { isPaused, pausedAt, setPaused } from "../modules/pause";
 import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
@@ -546,6 +547,19 @@ core.delete(
 core.get("/channels", requireAuth, (_req, res) => res.json(channelsStatus()));
 
 core.get("/approvals", requireAuth, h((req, res) => res.json(getApprovals(ws(req)))));
+
+// The pause switch: everything back to people, and on again. Any team member may pause (it only
+// stops things); switching back on is the owner's.
+core.get("/pause", requireAuth, h((req, res) => res.json({ paused: isPaused(ws(req)), pausedAt: pausedAt(ws(req)) })));
+core.post(
+  "/pause",
+  requireAuth,
+  h((req, res) => {
+    const { paused } = z.object({ paused: z.boolean() }).parse(req.body);
+    if (!paused && !isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(setPaused(ws(req), paused, req.auth?.user?.name || ""));
+  })
+);
 core.put(
   "/approvals",
   requireAuth,

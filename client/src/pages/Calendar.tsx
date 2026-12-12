@@ -20,7 +20,8 @@ type Booking = {
   status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show";
   source: "agent" | "public" | "manual";
 };
-type Data = { settings: BookingSettings; publicToken: string; services: { name: string; price: string; minutes: number }[]; bookings: Booking[] };
+type Waiting = { id: string; customer_name: string; phone: string; email: string; service: string; from_date: string; to_date: string; notes: string; status: "waiting" | "offered" };
+type Data = { settings: BookingSettings; publicToken: string; services: { name: string; price: string; minutes: number }[]; bookings: Booking[]; waitlist: Waiting[] };
 
 export default function CalendarPage() {
   const { t, info } = useI18n();
@@ -94,6 +95,7 @@ export default function CalendarPage() {
               ))
             )}
           </Card>
+          {data.settings.waitlist !== false && <WaitlistCard list={data.waitlist} onChange={load} />}
         </div>
         <div className="space-y-4 lg:col-span-2">
           <Card className="space-y-2 p-5">
@@ -109,6 +111,49 @@ export default function CalendarPage() {
       </div>
       {newOpen && <NewBooking services={data.services} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
     </div>
+  );
+}
+
+/** Customers waiting for a time: a cancelled time is offered to them on its own. */
+function WaitlistCard({ list, onChange }: { list: Waiting[]; onChange: () => void }) {
+  const { t, info } = useI18n();
+  const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(info.intl, { day: "numeric", month: "short", timeZone: "UTC" });
+  return (
+    <Card className="p-5">
+      <h2 className="font-semibold">{t("calendar.waitlistTitle", { n: list.length })}</h2>
+      <p className="mt-1 text-xs text-slate-500">{t("calendar.waitlistExplain")}</p>
+      {list.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-500">{t("calendar.waitlistEmpty")}</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-100">
+          {list.map((w) => (
+            <li key={w.id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
+              <span className="min-w-0 flex-1">
+                <span className="font-medium">{w.customer_name}</span>
+                {w.service && <span className="text-slate-500"> · {w.service}</span>}
+                <span className="block text-xs text-slate-500">
+                  {day(w.from_date)} – {day(w.to_date)}
+                  {w.notes && <> · {w.notes}</>}
+                  {(w.phone || w.email) && <> · <span dir="ltr" className="text-slate-400">{w.phone || w.email}</span></>}
+                </span>
+              </span>
+              {w.status === "offered" && <Badge color="amber">{t("calendar.waitlistOffered")}</Badge>}
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-xs text-red-600"
+                onClick={async () => {
+                  if (!(await confirmDialog(t("calendar.waitlistRemoveConfirm", { name: w.customer_name }), { danger: true }))) return;
+                  await api(`/api/calendar/waitlist/${w.id}`, { method: "DELETE" });
+                  onChange();
+                }}
+              >
+                {t("profile.remove")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 
@@ -167,6 +212,20 @@ function SettingsCard({ settings, onSaved, servicesCount }: { settings: BookingS
         <input type="checkbox" className="size-4 accent-brand-600" checked={s.reminders} onChange={(e) => setS({ ...s, reminders: e.target.checked })} />
         {t("calendar.reminders")}
       </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={s.waitlist !== false} onChange={(e) => setS({ ...s, waitlist: e.target.checked })} />
+        <span>{t("calendar.waitlist")}<span className="block text-xs text-slate-500">{t("calendar.waitlistHint")}</span></span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={!!s.recall} onChange={(e) => setS({ ...s, recall: e.target.checked })} />
+        <span>{t("calendar.recall")}<span className="block text-xs text-slate-500">{t("calendar.recallHint")}</span></span>
+      </label>
+      {s.recall && (
+        <div className="max-w-[12rem]">
+          <Label>{t("calendar.recallWeeks")}</Label>
+          <Input type="number" dir="ltr" min={1} max={52} value={String(s.recallWeeks ?? 6)} onChange={(e) => setS({ ...s, recallWeeks: Number(e.target.value) })} />
+        </div>
+      )}
       <p className="text-xs text-slate-500">{t("calendar.servicesHint")} ({servicesCount})</p>
       <ErrorText error={error} />
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}

@@ -75,7 +75,11 @@ export async function forgetCustomer(ws: string, opts: { conversationId?: string
       const to = o.recipient.replace(/^whatsapp:/, "");
       if ((mail && to.toLowerCase() === mail) || (!to.includes("@") && sameNumber(to))) count.other += d.prepare("DELETE FROM outbox WHERE id = ?").run(o.id).changes as number;
     }
+    // The waiting list, by number or address.
+    for (const w of d.prepare("SELECT id, phone, email FROM waitlist WHERE workspace_id = ?").all(ws) as { id: string; phone: string; email: string }[])
+      if ((phone && w.phone && sameNumber(w.phone)) || (mail && w.email.toLowerCase() === mail)) count.other += d.prepare("DELETE FROM waitlist WHERE id = ?").run(w.id).changes as number;
     if (phone) {
+      d.prepare("DELETE FROM recalls WHERE workspace_id = ? AND phone = ?").run(ws, phone);
       for (const c of d.prepare("SELECT id, phone FROM lead_callbacks WHERE workspace_id = ?").all(ws) as { id: string; phone: string }[])
         if (sameNumber(c.phone)) count.other += d.prepare("DELETE FROM lead_callbacks WHERE id = ?").run(c.id).changes as number;
       count.other += d.prepare("DELETE FROM broadcast_contacts WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NULL").run(ws, phone).changes as number;

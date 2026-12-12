@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isPaused } from "./pause";
 import { db, now, newId, logActivity } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
@@ -131,8 +132,17 @@ export function handleOptOut(ws: string, contact: string, text: string) {
   if (!OPT_OUT.test(text)) return false;
   const phone = contact.replace(/^whatsapp:/, "").trim();
   const r = db().prepare("UPDATE broadcast_contacts SET opted_out_at = ? WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NULL").run(now(), ws, phone);
-  if (Number(r.changes)) logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.optOut"), {});
-  return Number(r.changes) > 0;
+  if (Number(r.changes)) {
+    logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.optOut"), {});
+    return true;
+  }
+  // Not on the list, but invited to come again: no more such messages either (kept as "asked to be removed").
+  if (db().prepare("SELECT 1 FROM recalls WHERE workspace_id = ? AND phone = ?").get(ws, phone) && !db().prepare("SELECT 1 FROM broadcast_contacts WHERE workspace_id = ? AND phone = ?").get(ws, phone)) {
+    db().prepare("INSERT INTO broadcast_contacts (workspace_id, phone, name, source, consent_at, opted_out_at) VALUES (?,?,'','reply',0,?)").run(ws, phone, now());
+    logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.optOut"), {});
+    return true;
+  }
+  return false;
 }
 
 // ---- Broadcasts -------------------------------------------------------------------------------
@@ -214,7 +224,7 @@ export async function dueBroadcasts(at = now()) {
   const rows = db().prepare("SELECT * FROM broadcasts WHERE status IN ('pending','sending') ORDER BY created_at").all() as Broadcast[];
   for (const b of rows) {
     const ws = b.workspace_id;
-    if (!hasAddon(ws, "broadcast")) continue;
+    if (!hasAddon(ws, "broadcast") || isPaused(ws)) continue;
     if (b.status === "pending") {
       if (at - b.checked_at < POLL_EVERY) continue;
       db().prepare("UPDATE broadcasts SET checked_at = ? WHERE id = ?").run(at, b.id);

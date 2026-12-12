@@ -10,6 +10,7 @@ import { sendWhatsApp, whatsappConfigured, sendOutboxItem } from "../channels";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
 import { appendMessages } from "./agents";
+import { isPaused } from "./pause";
 
 export type ConversationMode = "ai" | "human" | "closed";
 
@@ -39,8 +40,12 @@ export function getCustomerConversation(workspaceId: string, id: string): ConvRo
   );
 }
 
-export const conversationMode = (id: string): ConversationMode =>
-  ((db().prepare("SELECT mode FROM conversations WHERE id = ?").get(id) as { mode: ConversationMode } | undefined)?.mode ?? "ai");
+/** How a conversation is handled now; while the business is paused, every one is in the team's hands. */
+export const conversationMode = (id: string): ConversationMode => {
+  const r = db().prepare("SELECT c.mode, w.paused_at FROM conversations c JOIN workspaces w ON w.id = c.workspace_id WHERE c.id = ?").get(id) as { mode: ConversationMode; paused_at: number | null } | undefined;
+  if (!r) return "ai";
+  return r.mode === "ai" && r.paused_at !== null ? "human" : r.mode;
+};
 
 /** Puts a conversation in the hands of the team and tells the owners. */
 export async function handOff(workspaceId: string, conversationId: string, summary: string, reason: string, by: string) {
@@ -98,6 +103,10 @@ export function handoffTool(workspaceId: string, conversationId: string, agentNa
 export function storeWhileHuman(workspaceId: string, conversationId: string, text: string) {
   appendMessages(conversationId, [{ role: "user", content: text }]);
   logActivity(workspaceId, "handoff", wsText(workspaceId, "activity.customerWaiting"), { conversationId });
+  // Paused: nobody else will answer, so the owner hears of it (once per conversation in a while).
+  if (isPaused(workspaceId) && rateLimit(`paused-notice:${conversationId}`, 1, 30 * 60e3) && rateLimit(`paused-notice-ws:${workspaceId}`, 10, 3600e3)) {
+    void import("./ownerline").then(({ notifyOwner }) => notifyOwner(workspaceId, wsText(workspaceId, "pause.customerWrote", { link: `${linkBase("")}/inbox/${conversationId}` }))).catch(() => undefined);
+  }
 }
 
 /** A reply written by a team member: stored as the team's message and delivered on the conversation's channel. */

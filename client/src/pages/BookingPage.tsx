@@ -14,6 +14,7 @@ type Info = {
   maxDaysAhead: number;
   privacy: { controller: string; url: string };
   branding?: boolean;
+  waitlist?: boolean;
 };
 
 /** Public booking page (/b/:token): service → day → time → details. Same rules as the agents. */
@@ -23,7 +24,10 @@ export default function BookingPage({ token }: { token: string }) {
   const [missing, setMissing] = useState(false);
   const [service, setService] = useState("");
   const today = new Date().toISOString().slice(0, 10);
-  const [date, setDate] = useState(today);
+  // A link from a waiting-list message opens on the day that was freed, for the service asked.
+  const query = new URLSearchParams(window.location.search);
+  const asked = query.get("date") ?? "";
+  const [date, setDate] = useState(/^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= today ? asked : today);
   const [slots, setSlots] = useState<string[] | null>(null);
   const [time, setTime] = useState("");
   const [form, setForm] = useState({ customer_name: "", phone: "", email: "", notes: "" });
@@ -36,7 +40,8 @@ export default function BookingPage({ token }: { token: string }) {
       .then((d) => {
         if (isLocale(d.locale)) setLocale(d.locale);
         setInfo(d);
-        setService(d.services[0]?.name ?? "");
+        const want = query.get("service");
+        setService(d.services.find((x) => x.name === want)?.name ?? d.services[0]?.name ?? "");
         document.title = `${t("booking.title")} · ${d.business}`;
       })
       .catch(() => setMissing(true));
@@ -51,6 +56,7 @@ export default function BookingPage({ token }: { token: string }) {
   if (missing) return <div className="p-10 text-center text-slate-500">{t("booking.unavailable")}</div>;
   if (!info) return <Spinner />;
   const days = Array.from({ length: Math.min(14, info.maxDaysAhead) }, (_, i) => addDays(today, i));
+  if (!days.includes(date)) days.push(date);
   const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc.intl, { weekday: "short", day: "numeric", month: "short" });
 
   return (
@@ -92,7 +98,12 @@ export default function BookingPage({ token }: { token: string }) {
             </div>
             <div>
               <Label>{t("booking.chooseTime")}</Label>
-              {!slots ? <Spinner /> : slots.length === 0 ? <p className="text-sm text-slate-500">{t("calendar.noSlots")}</p> : (
+              {!slots ? <Spinner /> : slots.length === 0 ? (
+                <>
+                  <p className="text-sm text-slate-500">{t("calendar.noSlots")}</p>
+                  {info.waitlist && <WaitForm token={token} service={service} date={date} privacy={info.privacy} />}
+                </>
+              ) : (
                 <div className="grid grid-cols-4 gap-2" dir="ltr">
                   {slots.map((s) => (
                     <button key={s} onClick={() => setTime(s)} className={cn("rounded-lg border py-2 text-sm tabular-nums", s === time ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200")}>{s}</button>
@@ -135,5 +146,50 @@ export default function BookingPage({ token }: { token: string }) {
         {info.branding !== false && <p className="mt-8 text-center text-xs text-slate-400">{t("common.poweredBy", { brand: brand.name })}</p>}
       </div>
     </main>
+  );
+}
+
+/** No free time that day: leave a name and number, and get a message if a time opens that week. */
+function WaitForm({ token, service, date, privacy }: { token: string; service: string; date: string; privacy: Info["privacy"] }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ customer_name: "", phone: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  if (done) return <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t("booking.waitDone")}</p>;
+  if (!open)
+    return (
+      <Button variant="secondary" className="mt-3" onClick={() => setOpen(true)}>
+        {t("booking.waitOffer")}
+      </Button>
+    );
+  return (
+    <form
+      className="mt-3 space-y-3 rounded-lg border border-slate-200 p-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        try {
+          await api(`/api/public/booking/${token}/waitlist`, { body: { ...f, service, from_date: date, to_date: addDays(date, 6) } });
+          setDone(true);
+        } catch (err) {
+          setError((err as Error).message);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <p className="text-sm text-slate-600">{t("booking.waitExplain")}</p>
+      <div><Label>{t("calendar.form.name")}</Label><Input value={f.customer_name} onChange={(e) => setF({ ...f, customer_name: e.target.value })} required /></div>
+      <div><Label>{t("calendar.form.phone")}</Label><Input dir="ltr" type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} required /></div>
+      <p className="text-xs text-slate-500">
+        {t("privacy.formNotice", { business: privacy.controller })}{" "}
+        <a href={privacy.url} target="_blank" rel="noopener" className="underline">{t("privacy.link")}</a>
+      </p>
+      <ErrorText error={error} />
+      <Button type="submit" loading={busy} className="w-full">{t("booking.waitSubmit")}</Button>
+    </form>
   );
 }

@@ -11,6 +11,7 @@ import { normalizePhone } from "../../shared/phone";
 import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
 import type { ToolImpl } from "../llm";
 import { getApprovals, queueMessage } from "../approvals";
+import { addToWaitlist, bookedFromWaitlist, offerFreedTime } from "./waitlist";
 
 export const SettingsSchema = z.object({
   enabled: z.boolean(),
@@ -21,6 +22,9 @@ export const SettingsSchema = z.object({
   maxDaysAhead: z.number().int().min(1).max(365),
   weekly: z.array(z.array(z.object({ start: z.string().regex(/^\d{2}:\d{2}$/), end: z.string().regex(/^\d{2}:\d{2}$/) })).max(4)).length(7),
   reminders: z.boolean(),
+  waitlist: z.boolean().default(true),
+  recall: z.boolean().default(false),
+  recallWeeks: z.number().int().min(1).max(52).default(6),
 });
 
 const tz = (workspaceId: string) => localeInfo(workspaceLocale(workspaceId)).timeZone;
@@ -122,6 +126,8 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
       .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, status, input.source, input.conversationId ?? null, now());
   });
   if (status === "confirmed") syncBookingSoon(workspaceId, id);
+  // Whoever just booked is no longer waiting.
+  bookedFromWaitlist(workspaceId, { phone, email: (input.email ?? "").trim(), service: input.service });
   logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCreated", { name: input.customer_name, when: `${input.date} ${input.time}`, service: input.service || "" }), { id, source: input.source });
   return getBooking(workspaceId, id)!;
 }
@@ -165,6 +171,11 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
   }
   if (status === "confirmed" || status === "cancelled") syncBookingSoon(workspaceId, id);
   if (status === "cancelled") logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCancelled", { name: b.customer_name }), { id });
+  // A time that was taken is free again: offered to the customers waiting for that day.
+  if (status === "cancelled" && (b.status === "confirmed" || b.status === "pending")) {
+    const { settings } = getBookingSettings(workspaceId);
+    await offerFreedTime(workspaceId, b, settings.enabled && settings.waitlist !== false, settings.minNoticeHours).catch((e) => console.error("waitlist offer:", (e as Error).message));
+  }
   return getBooking(workspaceId, id)!;
 }
 
@@ -237,6 +248,50 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
   });
   const find = z.object({ contact: z.string().min(3) });
   const cancel = z.object({ booking_id: z.string(), contact: z.string().min(3) });
+  const wait = z.object({
+    customer_name: z.string().min(1).max(120),
+    phone: z.string().optional(),
+    email: z.string().optional(),
+    service: z.string().optional(),
+    from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    to_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    notes: z.string().optional(),
+  });
+  const waitlistTool = {
+    name: "join_waitlist",
+    description:
+      "Put a customer on the waiting list when no free time suits them. If an appointment on one of their days is cancelled, they get a message with a link to book it (first come, first served). " +
+      "Only with their agreement, their name and phone (or e-mail), and the days they could come (from_date..to_date, up to two months). Tell them plainly it is not a booking.",
+    schema: wait,
+    inputSchema: {
+      type: "object",
+      properties: {
+        customer_name: { type: "string" },
+        phone: { type: "string" },
+        email: { type: "string" },
+        service: { type: "string", description: "the service they want, from the profile" },
+        from_date: { type: "string", description: "YYYY-MM-DD, local; first day they could come" },
+        to_date: { type: "string", description: "YYYY-MM-DD, local; last day they could come" },
+        notes: { type: "string", description: "e.g. mornings only" },
+      },
+      required: ["customer_name"],
+    },
+    run: async (i: z.infer<typeof wait>) => {
+      const s = getBookingSettings(workspaceId).settings;
+      if (!s.enabled || s.waitlist === false) return "This business has no waiting list. Offer other dates, or to have the team call back.";
+      if (!i.phone && !i.email) throw new Error("Ask for a phone number or e-mail first.");
+      if (customer && conversationId && (db().prepare("SELECT count(*) AS n FROM waitlist WHERE workspace_id = ? AND conversation_id = ? AND status IN ('waiting','offered')").get(workspaceId, conversationId) as { n: number }).n >= 2)
+        return "Not added: this conversation already has two places on the waiting list.";
+      if (customer) {
+        const offered = bookableServices(workspaceId);
+        const match = i.service ? offered.find((x) => x.name.trim().toLowerCase() === i.service!.trim().toLowerCase()) : undefined;
+        if (i.service && offered.length && !match) return `Not added: choose one of the business's services: ${offered.map((x) => x.name).join(", ")}.`;
+        i = { ...i, service: match?.name ?? i.service, notes: i.notes ? noLinks(i.notes, 300) : i.notes };
+      }
+      const e = addToWaitlist(workspaceId, i, conversationId);
+      return `On the waiting list for ${e.service || "any service"}, ${e.from_date} to ${e.to_date}. Tell the customer: if a time opens on those days they will get a message with a link to book it, first come first served; it is not a booking.`;
+    },
+  };
   return [
     {
       name: "check_availability",
@@ -256,7 +311,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         if (!g(workspaceId).settings.enabled) return "Online booking is not enabled for this business. Offer to have the team call back (record a lead if you can, or hand off).";
         await freshBusy(workspaceId);
         const r = availability(workspaceId, { fromDate: i.from_date, days: i.days, service: i.service, limit: 40 });
-        if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates.`;
+        if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates${g(workspaceId).settings.waitlist !== false ? ", or offer the waiting list (join_waitlist)" : ""}.`;
         return `Free times (${r.timeZone}, ${r.minutes} min):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}`).join("\n");
       },
     },
@@ -319,5 +374,6 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         return "Cancelled. Tell the customer, and offer to book another time.";
       },
     },
+    waitlistTool,
   ] as unknown as ToolImpl[];
 }

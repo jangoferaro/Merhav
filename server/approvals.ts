@@ -2,6 +2,7 @@ import { db, now } from "./db";
 import { parseApprovals, type ApprovalRules } from "../shared/approvals";
 import { mailConfigured } from "./mailer";
 import { sendOutboxItem, whatsappConfigured } from "./channels";
+import { isPaused } from "./modules/pause";
 
 export function getApprovals(workspaceId: string): ApprovalRules {
   const w = db().prepare("SELECT approvals FROM workspaces WHERE id = ?").get(workspaceId) as { approvals: string } | undefined;
@@ -29,7 +30,8 @@ export async function queueMessage(
       .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
       .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, now()).lastInsertRowid
   );
-  if (getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel)) return "queued";
+  // Paused: what the team prepared waits for the owner, whatever the rule says.
+  if (getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) return "queued";
   try {
     await sendOutboxItem(workspaceId, id);
     return "sent";

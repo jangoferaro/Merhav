@@ -387,6 +387,15 @@ function migrate(d: DB) {
   d.exec("CREATE TABLE IF NOT EXISTS stripe_events (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)");
   // Where each business was opened from (a one-way hash of the network), to limit full trials per network.
   d.exec("CREATE TABLE IF NOT EXISTS trial_networks (net TEXT NOT NULL, business TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS trial_networks_net ON trial_networks(net, at)");
+  // Waiting list: customers who want a time that is taken; a cancelled time is offered to them.
+  d.exec(`CREATE TABLE IF NOT EXISTS waitlist (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    customer_name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', service TEXT NOT NULL DEFAULT '',
+    from_date TEXT NOT NULL, to_date TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'waiting',
+    offered_at INTEGER, conversation_id TEXT, created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS waitlist_ws ON waitlist(workspace_id, status);
+  CREATE TABLE IF NOT EXISTS recalls (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, phone TEXT NOT NULL, sent_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, phone));`);
+  // The owner's one switch: everything back to people (no AI replies, nothing sent on its own).
+  addColumnIfMissing(d, "workspaces", "paused_at", "INTEGER");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

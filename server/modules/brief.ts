@@ -9,6 +9,10 @@ import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
 import { channelsPrompt } from "./social";
 import { lapsedRegulars } from "./customers";
 import { launchBriefStep } from "./launch";
+import { customerCards } from "./customers";
+import { getBookingSettings } from "./booking";
+import { getApprovals } from "../approvals";
+import { isPaused } from "./pause";
 
 /**
  * The morning brief: one short message a day instead of many pings. What happened since yesterday,
@@ -45,6 +49,30 @@ export function briefNumbers(workspaceId: string) {
   };
 }
 
+/** Last week in numbers, and at most one suggestion: the first that applies, in order of what helps most. */
+export function weeklySummary(workspaceId: string, at = now()) {
+  const since = at - 7 * DAY;
+  const n = (sql: string, ...args: unknown[]) => (db().prepare(sql).get(workspaceId, ...(args as number[])) as { n: number }).n;
+  const numbers = {
+    conversations: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email','phone') AND created_at > ?", since),
+    bookings: n("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending','completed') AND created_at > ?", since),
+    cancelled: n("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status = 'cancelled' AND starts_at > ?", since),
+    filled: n("SELECT count(*) AS n FROM waitlist WHERE workspace_id = ? AND status = 'booked' AND offered_at > ?", since),
+    handoffs: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND handoff_at > ?", since),
+  };
+  const { settings } = getBookingSettings(workspaceId);
+  const regulars = customerCards(workspaceId, at).filter((c) => c.visits >= 2).length;
+  const toApprove = n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending' AND created_at > ?", since);
+  let tip: { key: "weekly.tip.booking" | "weekly.tip.answers" | "weekly.tip.recall" | "weekly.tip.waitlist" | "weekly.tip.approvals"; vars: Record<string, number> } | null = null;
+  if (isPaused(workspaceId)) tip = null;
+  else if (!settings.enabled && numbers.conversations >= 3) tip = { key: "weekly.tip.booking", vars: {} };
+  else if (numbers.handoffs >= 3) tip = { key: "weekly.tip.answers", vars: { n: numbers.handoffs } };
+  else if (settings.enabled && !settings.recall && regulars >= 3) tip = { key: "weekly.tip.recall", vars: { n: regulars } };
+  else if (settings.enabled && settings.waitlist === false && numbers.cancelled >= 2) tip = { key: "weekly.tip.waitlist", vars: { n: numbers.cancelled } };
+  else if (toApprove >= 10 && getApprovals(workspaceId).reminders !== "auto") tip = { key: "weekly.tip.approvals", vars: { n: toApprove } };
+  return { numbers, tip };
+}
+
 const Idea = z.object({
   topic: z.string().describe("one concrete idea for today's content, specific to this business and this week (season, holiday, a service worth showing); one short sentence"),
   where: z.string().describe("where it goes, only among the places this business has (e.g. Instagram, the Google profile, WhatsApp Status); a few words, as a bare noun phrase with no leading preposition"),
@@ -67,6 +95,7 @@ async function contentIdea(workspaceId: string) {
 export async function composeBrief(workspaceId: string) {
   const x = briefNumbers(workspaceId);
   const lines = [wsText(workspaceId, "brief.title")];
+  if (isPaused(workspaceId)) lines.push(wsText(workspaceId, "pause.briefNote"));
   lines.push(wsText(workspaceId, "brief.conversations", { n: x.conversations }));
   if (x.newRecords) lines.push(wsText(workspaceId, "brief.newRecords", { n: x.newRecords }));
   if (x.waitingForYou) lines.push(wsText(workspaceId, "brief.waitingForYou", { n: x.waitingForYou }));
@@ -79,6 +108,13 @@ export async function composeBrief(workspaceId: string) {
         names: x.lapsedRegulars.slice(0, 4).join(", "),
       })
     );
+  // Once a week, the same day: last week in one line, and one thing worth doing (or nothing).
+  if (localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0)) {
+    const w = weeklySummary(workspaceId);
+    lines.push("", wsText(workspaceId, "weekly.line", w.numbers));
+    if (w.tip) lines.push(wsText(workspaceId, w.tip.key, w.tip.vars));
+    lines.push("");
+  }
   lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
   let idea: { topic: string; why: string; where: string } | null = null;
   const lead = teamLead(workspaceId);

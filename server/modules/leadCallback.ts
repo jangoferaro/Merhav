@@ -1,4 +1,5 @@
 import { db, now, newId, logActivity } from "../db";
+import { isPaused } from "./pause";
 import { ENV } from "../env";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
@@ -143,6 +144,11 @@ export async function dueCallbacks(at = now()) {
       }
       if (!inCallingHours(ws, at)) {
         db().prepare("UPDATE lead_callbacks SET due_at = ? WHERE id = ?").run(nextCallTime(ws, at), r.id);
+        continue;
+      }
+      // The owner paused the team: no AI call goes out; it waits until they switch back on.
+      if (isPaused(ws)) {
+        db().prepare("UPDATE lead_callbacks SET due_at = ? WHERE id = ?").run(at + 15 * 60e3, r.id);
         continue;
       }
       const token = deskToken(ws);
