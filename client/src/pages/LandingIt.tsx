@@ -52,12 +52,12 @@ const RESULTS = [
 const STEPS = [
   { title: "Racconta la tua attività", text: "Scegli un modello pronto o descrivi in poche righe cosa fai: AIGENTI.it prepara clienti, richieste, appuntamenti e un team di assistenti." },
   { title: "Scegli il team per il tuo settore", text: "Il team arriva già pronto per il tuo tipo di attività. Inserisci servizi, prezzi, orari e regole: sono domande semplici, bastano 10 minuti." },
-  { title: "Collega e approva", text: "La chat sul tuo sito, la tua pagina, WhatsApp ed email. Da lì il team lavora, e tu approvi con un clic." },
+  { title: "Collega e approva", text: "La chat sul tuo sito, la tua pagina e l'email (WhatsApp in arrivo). Da lì il team lavora, e tu approvi con un clic." },
 ] as const;
 
 const POINTS = [
   { icon: ThumbsUp, title: "Decidi sempre tu", text: "L'assistente non conferma appuntamenti e non promette prezzi da solo. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti." },
-  { icon: MessageCircle, title: "Sito, WhatsApp, email", text: "Le domande arrivano da dove vogliono i clienti. Tu le trovi tutte in un posto solo, con lo storico di ogni cliente. Quando serve una persona, la conversazione passa a te con un riepilogo." },
+  { icon: MessageCircle, title: "Sito ed email, presto WhatsApp", text: "Le domande arrivano da dove vogliono i clienti. Tu le trovi tutte in un posto solo, con lo storico di ogni cliente. Quando serve una persona, la conversazione passa a te con un riepilogo." },
   { icon: Sparkles, title: "Post, storie e video per i social", text: "Scrivi l'argomento, AIGENTI.it prepara testi, immagini create da zero e brevi video per Instagram, Facebook e TikTok. Tu scarichi e pubblichi." },
   { icon: ClipboardList, title: "Risponde solo con quello che sai tu", text: "L'assistente usa solo le informazioni che gli hai dato. Se non sa, non inventa: lo dice e registra la richiesta per te." },
   { icon: Globe2, title: "Parla la lingua del cliente", text: "Italiano, inglese, tedesco, francese, spagnolo: l'assistente risponde nella lingua in cui gli scrivono." },
@@ -65,8 +65,8 @@ const POINTS = [
 ] as const;
 
 const MORE = [
-  { icon: MessageCircle, title: "WhatsApp con il team", text: "Scrivi o manda un vocale a Chiara, la direttrice del team, dal tuo WhatsApp, come a un collaboratore. Lì ricevi anche gli avvisi e approvi a parole." },
-  { icon: Phone, title: "Risposta al telefono", text: "Quando non puoi rispondere, risponde l'assistente: dice che è un'AI, spiega prezzi e orari, fissa l'appuntamento o ti passa la chiamata." },
+  { icon: MessageCircle, title: "WhatsApp con il team", text: "Scrivi o manda un vocale a Chiara, la direttrice del team, dal tuo WhatsApp, come a un collaboratore. Lì ricevi anche gli avvisi e approvi a parole.", soon: true },
+  { icon: Phone, title: "Risposta al telefono", text: "Quando non puoi rispondere, risponde l'assistente: dice che è un'AI, spiega prezzi e orari, fissa l'appuntamento o ti passa la chiamata.", soon: true },
   { icon: CalendarDays, title: "Agenda e Google Calendar", text: "Prenotazioni online collegate all'agenda. Con Google Calendar gli orari in cui sei occupato non vengono offerti ai clienti, e ogni appuntamento compare nel tuo calendario." },
   { icon: Sparkles, title: "Studio contenuti", text: "Post, storie, brevi video e immagini create da zero, con il testo pronto da copiare." },
   { icon: Globe, title: "Pagina, blog e Google", text: "La pagina della tua attività con la chat, anche con il tuo dominio, e articoli per il blog che ti fanno trovare su Google." },
@@ -77,9 +77,9 @@ const MORE = [
 
 /** A working day with the team: an illustration of features that exist, with no invented numbers. */
 const DAY = [
-  { time: "08:00", icon: Sunrise, title: "Il punto del mattino su WhatsApp", text: "Cosa è arrivato da ieri, cosa aspetta il tuo ok e un'idea per il post di oggi. Rispondi \"sì\" e il post è pronto." },
-  { time: "10:30", icon: Mic, title: "Una cliente manda un vocale", text: "Vuole prenotare per sabato. L'assistente capisce, propone gli orari liberi, fissa l'appuntamento e risponde per iscritto e a voce." },
-  { time: "13:00", icon: Phone, title: "Squilla il telefono mentre lavori", text: "Risponde l'assistente: spiega prezzi e orari, prende l'appuntamento e lo trovi nel tuo Google Calendar." },
+  { time: "08:00", icon: Sunrise, title: "Il punto del mattino su WhatsApp", text: "Cosa è arrivato da ieri, cosa aspetta il tuo ok e un'idea per il post di oggi. Rispondi \"sì\" e il post è pronto.", soon: true },
+  { time: "10:30", icon: Mic, title: "Una cliente manda un vocale", text: "Vuole prenotare per sabato. L'assistente capisce, propone gli orari liberi, fissa l'appuntamento e risponde per iscritto e a voce.", soon: true },
+  { time: "13:00", icon: Phone, title: "Squilla il telefono mentre lavori", text: "Risponde l'assistente: spiega prezzi e orari, prende l'appuntamento e lo trovi nel tuo Google Calendar.", soon: true },
   { time: "16:00", icon: BellRing, title: "Un avviso, solo quando serve", text: "Un cliente aspetta una tua risposta da due ore. Al massimo due avvisi al giorno, mai di sera tardi o di notte." },
   { time: "20:00", icon: FileText, title: "Un articolo per il blog", text: "Il team l'ha scritto sulle domande che ti fanno i clienti. Lo leggi, lo approvi ed è online." },
 ] as const;
@@ -90,7 +90,7 @@ const FAQ = [
   { q: "Devo cambiare i programmi che uso già?", a: "No, lavora accanto. Agenda, gestionale, Booking.com o il tuo channel manager restano dove sono. AIGENTI.it risponde ai clienti, raccoglie le richieste e ti prepara i messaggi." },
   { q: "Manda messaggi senza il mio ok?", a: "No. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti. Solo se lo scegli tu, alcune risposte possono partire da sole." },
   { q: "E se l'assistente non sa rispondere?", a: "Lo dice al cliente, registra la richiesta e avvisa te. Non inventa: risponde solo con le informazioni che gli hai dato." },
-  { q: "Posso parlare con il team a voce?", a: "Sì. Mandi un vocale su WhatsApp a Chiara, la direttrice del team, o parli nell'ufficio dal vivo: il team ti capisce e ti risponde, anche a voce." },
+  { q: "Posso parlare con il team a voce?", a: "Sì. Nell'ufficio dal vivo parli con il team e ti risponde anche a voce. I vocali su WhatsApp a Chiara, la direttrice del team, sono in arrivo." },
   { q: "Si collega alla mia agenda e alla mia email?", a: "Sì, con Google. L'agenda: gli orari occupati non vengono offerti ai clienti e ogni appuntamento finisce nel tuo calendario. Gmail, se vuoi: il team legge, riassume e prepara bozze di risposta, ma non invia mai email al posto tuo." },
   { q: "Quanto costa?", a: `Provi tutto gratis per ${TRIAL_DAYS} giorni, senza carta di credito. Poi scegli il piano adatto alla tua attività, oppure resti sul piano gratuito.` },
 ] as const;
@@ -131,7 +131,7 @@ export default function LandingIt() {
               </h1>
               <p style={d(260)} className="aiuto-in mt-5 text-xl font-semibold text-nero md:text-2xl">Il tuo team commerciale digitale.</p>
               <p style={d(380)} className="aiuto-in mx-auto mt-4 max-w-2xl text-base text-nero/85 md:mx-0 md:text-lg">
-                {brand.name} risponde ai tuoi clienti 24 ore su 24, raccoglie richieste e prenotazioni dal sito e da WhatsApp, ti prepara conferme, promemoria e richieste di recensione e crea i post per i social. Tu controlli e approvi con un clic.
+                {brand.name} risponde ai tuoi clienti 24 ore su 24, raccoglie richieste e prenotazioni dal sito e dall'email, ti prepara conferme, promemoria e richieste di recensione e crea i post per i social. Tu controlli e approvi con un clic.
               </p>
               <div style={d(500)} className="aiuto-in mt-9 flex flex-col items-center gap-3 md:items-start">
                 <Link href="/register" className="aiuto-pulse rounded-full bg-nero px-8 py-4 text-lg font-semibold text-crema shadow-lg shadow-nero/20 hover:bg-nero/90">
@@ -203,13 +203,13 @@ export default function LandingIt() {
             <li key={x.time} data-reveal style={d(i * 90)} className="relative flex gap-4">
               <span className="relative z-10 flex h-9 w-[4.25rem] shrink-0 items-center justify-center rounded-full bg-mandarino text-sm font-bold text-nero">{x.time}</span>
               <div className="aiuto-lift flex-1 rounded-2xl border border-nero/10 bg-white p-5">
-                <h3 className="flex items-center gap-2 font-bold"><x.icon className="size-5 shrink-0 text-salvia" /> {x.title}</h3>
+                <h3 className="flex items-center gap-2 font-bold"><x.icon className="size-5 shrink-0 text-salvia" /> {x.title}{"soon" in x && x.soon && <span className="ms-2 inline-block shrink-0 whitespace-nowrap rounded-full bg-sole/60 px-2 py-0.5 align-middle text-xs font-semibold text-nero">In arrivo</span>}</h3>
                 <p className="mt-1.5 text-nero/80">{x.text}</p>
               </div>
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-center text-xs text-nero/75">Illustrazione. Il telefono e WhatsApp si attivano quando colleghi il tuo numero.</p>
+        <p className="mt-6 text-center text-xs text-nero/75">Illustrazione. Le voci segnate «In arrivo» non sono ancora attive.</p>
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-20">
@@ -249,7 +249,7 @@ export default function LandingIt() {
               <div key={m.title} data-reveal style={d(i * 100)}>
                 <div className="aiuto-lift h-full rounded-2xl bg-white p-6">
                   <m.icon className="size-6 text-salvia" />
-                  <h3 className="mt-3 font-bold">{m.title}</h3>
+                  <h3 className="mt-3 font-bold">{m.title}{"soon" in m && m.soon && <span className="ms-2 inline-block shrink-0 whitespace-nowrap rounded-full bg-sole/60 px-2 py-0.5 align-middle text-xs font-semibold text-nero">In arrivo</span>}</h3>
                   <p className="mt-1 text-sm text-nero/80">{m.text}</p>
                 </div>
               </div>
@@ -323,7 +323,7 @@ const SCENES: { icon: LucideIcon; business: string; channel: Channel; ask: strin
   {
     icon: Dumbbell,
     business: "Palestra di kickboxing",
-    channel: "WhatsApp",
+    channel: "Sito",
     ask: "Ciao! Posso provare una lezione di kickboxing martedì sera?",
     reply: "Certo! Martedì alle 19:00 o alle 20:00? Lasciami nome e telefono e te la fisso.",
     card: "Nuova richiesta di prova",
@@ -350,7 +350,7 @@ const SCENES: { icon: LucideIcon; business: string; channel: Channel; ask: strin
   {
     icon: Wrench,
     business: "Idraulico",
-    channel: "WhatsApp",
+    channel: "Sito",
     ask: "Buongiorno, ho una perdita sotto il lavello. Potete passare?",
     reply: "Mi dispiace! Mi lasci indirizzo e una foto della perdita: il tecnico la richiama per fissare l'intervento.",
     card: "Nuova richiesta di intervento",
@@ -449,10 +449,10 @@ function DemoScene({ scene, phase }: { scene: (typeof SCENES)[number]; phase: nu
 
 /** Requests that keep arriving: small cards glide in from the right edge, above and below the demo, then fade. md+; phones get WorkInMotionPhone. */
 const DRIFT: { icon: LucideIcon; channel: Channel; text: string; lane: "top" | "bottom" }[] = [
-  { icon: MessageCircle, channel: "WhatsApp", text: "Nuova richiesta di prova", lane: "top" },
+  { icon: Globe, channel: "Sito", text: "Nuova richiesta di prova", lane: "top" },
   { icon: Globe, channel: "Sito", text: "Prenotazione per sabato", lane: "bottom" },
   { icon: Mail, channel: "Email", text: "Richiesta di recensione pronta", lane: "top" },
-  { icon: MessageCircle, channel: "WhatsApp", text: "Promemoria pronto per domani", lane: "bottom" },
+  { icon: Mail, channel: "Email", text: "Promemoria pronto per domani", lane: "bottom" },
 ];
 
 function WorkInMotion() {
