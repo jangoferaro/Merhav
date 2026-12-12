@@ -21,6 +21,7 @@ export default function Admin() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("nav.admin")} subtitle={t("admin.customers", { n: list.length })} />
+      <StatsCard />
       <ProvidersCard />
       <OwnNumbersCard />
       <ResetLinkCard />
@@ -179,6 +180,91 @@ function ResetLinkCard() {
           {t("admin.resetLinkResult")}
           <code dir="ltr" className="mt-1 block break-all rounded bg-slate-100 p-2 text-xs">{link}</code>
         </p>
+      )}
+    </Card>
+  );
+}
+
+type Stats = {
+  currency: string;
+  businesses: number;
+  users: number;
+  verifiedUsers: number;
+  newBusinesses: { day: number; week: number; month: number };
+  trials: number;
+  trialsEndingWeek: number;
+  lapsed: number;
+  paying: number;
+  plans: Record<string, number>;
+  addonsActive: number;
+  revenue: { plans: number; addons: number; total: number };
+  activity: { conversationsWeek: number; messagesWeek: number; bookingsWeek: number; activeBusinessesWeek: number; tokensMonth: number };
+  days: { day: number; count: number }[];
+  recent: { kind: "signup" | "plan" | "addon"; business: string; what: string; amount: number; at: number }[];
+};
+
+/** The platform owner's numbers at a glance: who joined, who pays, what it brings in, what's moving. */
+function StatsCard() {
+  const { t, num } = useI18n();
+  const [s, setS] = useState<Stats | null>(null);
+  useEffect(() => {
+    api<Stats>("/api/admin/stats").then(setS).catch(() => setS(null));
+  }, []);
+  if (!s) return null;
+  const cur = (n: number) => `${s.currency}${num(Math.round(n))}`;
+  const max = Math.max(1, ...s.days.map((d) => d.count));
+  const tile = (label: string, value: string, sub: string) => (
+    <div className="rounded-xl border border-slate-200 p-4">
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-1 text-xs text-slate-500">{sub}</p>
+    </div>
+  );
+  return (
+    <Card className="mb-6 space-y-5 p-5">
+      <h2 className="text-lg font-semibold">{t("admin.stats.title")}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {tile(t("admin.stats.businesses"), num(s.businesses), t("admin.stats.new", { d: s.newBusinesses.day, w: s.newBusinesses.week, m: s.newBusinesses.month }))}
+        {tile(t("admin.stats.trials"), num(s.trials), t("admin.stats.endingWeek", { n: s.trialsEndingWeek }))}
+        {tile(t("admin.stats.paying"), num(s.paying), Object.entries(s.plans).map(([p, c]) => `${t(`plan.name.${p}` as MessageKey)} ${c}`).join(" · "))}
+        {tile(t("admin.stats.revenue"), cur(s.revenue.total), t("admin.stats.revenueSplit", { p: cur(s.revenue.plans), a: cur(s.revenue.addons), n: s.addonsActive }))}
+      </div>
+      <p className="text-sm text-slate-600">
+        {t("admin.stats.users")}: {num(s.users)} · {t("admin.stats.verified", { n: s.verifiedUsers })} · {t("admin.stats.lapsed", { n: s.lapsed })}
+      </p>
+      <div>
+        <p className="text-sm font-medium">{t("admin.stats.activity")}</p>
+        <p className="text-sm text-slate-600">
+          {t("admin.stats.activityLine", { b: s.activity.activeBusinessesWeek, c: s.activity.conversationsWeek, m: s.activity.messagesWeek, k: s.activity.bookingsWeek })} ·{" "}
+          {t("admin.stats.tokens", { n: num(s.activity.tokensMonth) })}
+        </p>
+      </div>
+      <div>
+        <p className="mb-2 text-sm font-medium">{t("admin.stats.signups")}</p>
+        <div className="flex h-24 items-end gap-1" dir="ltr">
+          {s.days.map((d) => (
+            <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={`${fmtDate(d.day)}: ${d.count}`}>
+              <span className="text-[10px] tabular-nums text-slate-500">{d.count || ""}</span>
+              <div className="w-full rounded-t bg-brand-500" style={{ height: `${(d.count / max) * 64}px`, minHeight: d.count ? 3 : 1, opacity: d.count ? 1 : 0.15 }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      {s.recent.length > 0 && (
+        <div>
+          <p className="mb-2 text-sm font-medium">{t("admin.stats.recent")}</p>
+          <ul className="divide-y divide-slate-100 text-sm">
+            {s.recent.map((r, i) => (
+              <li key={i} className="flex flex-wrap justify-between gap-2 py-1.5">
+                <span>
+                  <span className="font-medium">{r.business}</span> {t(`admin.stats.kind.${r.kind}` as MessageKey)}
+                  {r.kind !== "signup" && ` · ${r.what}${r.amount ? ` · ${cur(r.amount)}` : ""}`}
+                </span>
+                <span className="text-slate-500">{fmtDate(r.at)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Card>
   );

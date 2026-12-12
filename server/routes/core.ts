@@ -603,6 +603,12 @@ core.delete(
   })
 );
 
+// Platform admin: the numbers at a glance (this market).
+core.get(
+  "/admin/stats",
+  requireAdmin,
+  h(async (_req, res) => res.json((await import("../modules/adminStats")).adminStats()))
+);
 // Platform admin: all client workspaces.
 core.get(
   "/admin/workspaces",
