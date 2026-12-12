@@ -1321,7 +1321,7 @@ export const it: Record<MessageKey, string> = {
   "dashboard.showAll": "Mostra tutti i dati",
   "welcome.canLeaveMail": "Ci vuole circa mezzo minuto. Puoi chiudere la pagina: ti mandiamo un'email appena è tutto pronto.",
   "welcome.mailReadySubject": "La tua attività è pronta ✅",
-  "welcome.mailReadyText": "Ciao,\n\nla tua attività è pronta: profilo, team e immagine. Ti aspetta qui:\n{link}\n\nProssimo passo: tocca il pulsante verde nella pagina per parlare con Chiara su WhatsApp. Da lì ti terrà aggiornato.",
+  "welcome.mailReadyText": "Ciao,\n\nla tua attività è pronta: profilo, team e immagine. Ti aspetta qui:\n{link}\n\nProssimo passo: tocca il pulsante verde nella pagina per parlare con Chiara su WhatsApp. Da lì ti manderà gli aggiornamenti.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
