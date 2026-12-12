@@ -139,6 +139,8 @@ async function main() {
   try {
     const n = (await import("./modules/onboarding")).resumeFinishes();
     if (n) console.log(`Onboarding resumed: ${n}`);
+    const m = (await import("./modules/siteImport")).resumeImports();
+    if (m) console.log(`Site readings resumed: ${m}`);
   } catch (e) {
     console.error("onboarding resume:", (e as Error).message);
   }

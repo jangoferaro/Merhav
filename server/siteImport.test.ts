@@ -120,6 +120,15 @@ describe("reading the owner's website", () => {
     expect(importStatus("w").status).toBe("applied");
   });
 
+  it("a reading that a restart cut off starts again by itself, instead of 'reading' forever", async () => {
+    db().prepare("UPDATE site_imports SET status = 'running', result = '', started_at = ? WHERE workspace_id = 'w'").run(Date.now() - 10 * 60e3);
+    expect(importStatus("w").status).toBe("running");
+    await importDone("w");
+    expect(importStatus("w").status).toBe("ready");
+    db().prepare("UPDATE site_imports SET status = 'running', started_at = ? WHERE workspace_id = 'w'").run(Date.now() - 20 * 60e3);
+    expect(importStatus("w").status).toBe("failed");
+  });
+
   it("never overwrites what the owner already wrote", async () => {
     db().prepare("UPDATE workspaces SET profile = json_set(profile, '$.phone', '050-0000000') WHERE id = 'w'").run();
     startImport("w", "https://bakery.example/", { notify: false });
