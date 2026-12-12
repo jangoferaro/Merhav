@@ -201,6 +201,8 @@ function runJob(ws: string, input: FinishInput) {
       // They may have left the page: when Maya couldn't write on WhatsApp, an e-mail says it's ready.
       if (!r.greeted && readyChannel(ws) === "mail")
         await sendMail({ to: ownerEmail(ws), subject: wsText(ws, "welcome.mailReadySubject"), text: wsText(ws, "welcome.mailReadyText", { link: `${ENV.publicUrl}/welcome` }) }).catch(() => false);
+      // Then the template's blanks, from what they just told us (after "ready": nobody waits for it).
+      await import("./profile").then((m) => m.autoFillPlaceholders(ws)).catch(() => {});
     } catch (e) {
       db().prepare("UPDATE onboarding_jobs SET status = 'failed', error = ?, finished_at = ? WHERE workspace_id = ?").run(String((e as Error).message).slice(0, 300), now(), ws);
     }

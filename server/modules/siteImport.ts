@@ -494,5 +494,7 @@ export async function applyImport(ws: string, parts: z.infer<typeof ApplyInput>)
 
   db().prepare("UPDATE site_imports SET status = 'applied' WHERE workspace_id = ?").run(ws);
   logActivity(ws, "profile", wsText(ws, "siteImport.activity", { url: res.url }), done);
+  // What the site told us also fills the template's blanks.
+  await import("./profile").then((m) => m.autoFillPlaceholders(ws)).catch(() => {});
   return done;
 }
