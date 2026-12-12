@@ -37,7 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const nav = me?.user?.isAdmin ? [...NAV, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : NAV;
 
   const sidebar = (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-e border-slate-200 bg-white">
+    <aside className="flex h-full w-64 shrink-0 flex-col overflow-y-auto border-e border-slate-200 bg-white">
       <div className="px-5 py-5">
         <Logo className="text-xl" />
         <WorkspaceSwitcher />
@@ -78,10 +78,10 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-full">
-      <div className="hidden md:block">{sidebar}</div>
+      <div className="hidden h-full md:block">{sidebar}</div>
       {open && (
         <div className="fixed inset-0 z-40 flex md:hidden" onClick={() => setOpen(false)}>
-          <div onClick={(e) => e.stopPropagation()}>{sidebar}</div>
+          <div className="h-full" onClick={(e) => e.stopPropagation()}>{sidebar}</div>
           <div className="flex-1 bg-slate-900/30" />
         </div>
       )}
