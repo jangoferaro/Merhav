@@ -18,6 +18,7 @@ type Data = {
   usage: { aiReplies: number; teamTasks: number; phoneMinutes: number; agents: number; apps: number; docs: number; media: number };
   plans: { key: PlanKey; price: string; limits: PlanLimits }[];
   onlinePayment: boolean;
+  channels?: { whatsapp: boolean; phone: boolean };
   payer: { fullName: string; phone: string; email: string } | null;
   subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number } | null;
 };
@@ -140,7 +141,8 @@ export default function Plan() {
               <ul className="mt-4 flex-1 space-y-1.5 text-sm">
                 <li>{limit(p.limits.aiReplies)} {t("plan.aiReplies")}</li>
                 <li>{limit(p.limits.teamTasks)} {t("plan.teamTasks")}</li>
-                <li className={cn(!p.limits.phoneMinutes && "text-slate-400")}>{p.limits.phoneMinutes ? `${limit(p.limits.phoneMinutes)} ${t("plan.phoneMinutes")}` : t("plan.noPhone")}</li>
+                <li className={cn(!p.limits.phoneMinutes && "text-slate-400")}>{p.limits.phoneMinutes ? `${limit(p.limits.phoneMinutes)} ${t("plan.phoneMinutes")}` : t("plan.noPhone")}
+                  {!!p.limits.phoneMinutes && d.channels?.phone === false && <span className="ms-1.5"><Badge>{t("addons.soon")}</Badge></span>}</li>
                 <li>{limit(p.limits.media)} {t("plan.media")}</li>
                 <li>{limit(p.limits.agents)} {t("plan.agents")}</li>
                 <li>{limit(p.limits.apps)} {t("plan.apps")}</li>
@@ -148,6 +150,7 @@ export default function Plan() {
                 {features.map((f) => (
                   <li key={f} className={cn("flex items-center gap-1.5", !p.limits[f] && "text-slate-400")}>
                     {p.limits[f] ? <Check className="size-4 text-emerald-600" /> : <X className="size-4" />} {t(`plan.feature.${f}` as MessageKey)}
+                    {f === "whatsapp" && !!p.limits[f] && d.channels?.whatsapp === false && <Badge>{t("addons.soon")}</Badge>}
                   </li>
                 ))}
               </ul>

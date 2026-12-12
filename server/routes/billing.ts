@@ -1,3 +1,4 @@
+import { whatsappConfigured } from "../channels";
 import express, { Router } from "express";
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -46,6 +47,8 @@ billing.get(
       usage: usageCounts(w),
       plans: PLAN_KEYS.map((k) => ({ key: k, price: PRICES[workspaceLocale(w)][k], limits: PLANS[k] })),
       onlinePayment: stripeReady() || cardcomReady() || growReady(),
+      // A line not set up on this server yet: the plan cards say "soon" rather than sell it.
+      channels: { whatsapp: whatsappConfigured(), phone: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) },
       // Grow needs the payer's full name and Israeli mobile on the payment page.
       payer: growReady() ? { fullName: req.auth!.user?.name ?? "", phone: ownerPhone(w), email: req.auth!.user?.email ?? "" } : null,
       subscription: subscriptionView(w),
