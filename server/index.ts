@@ -45,7 +45,7 @@ export function createApp() {
       const widget = req.path.startsWith("/w/");
       res.setHeader("Content-Security-Policy-Report-Only", [
         "default-src 'self'", "script-src 'self'", "style-src 'self'", "style-src-attr 'unsafe-inline'",
-        "img-src 'self' data: blob:", "media-src 'self' blob:", "font-src 'self'", "connect-src 'self'",
+        "img-src 'self' data: blob:", "media-src 'self' blob:", "font-src 'self' data:", "connect-src 'self'",
         widget ? "frame-src 'none'" : "frame-src 'self' https://tavus.daily.co https://*.daily.co https://maps.google.com https://www.google.com",
         widget ? "frame-ancestors *" : "frame-ancestors 'self'",
         "form-action 'self'", "base-uri 'none'", "object-src 'none'", "report-uri /api/csp-report",

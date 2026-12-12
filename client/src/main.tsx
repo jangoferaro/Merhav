@@ -1,3 +1,6 @@
+import { z } from "zod";
+// zod checks whether it may compile validators with eval; it never needs to, and the content policy forbids it.
+z.config({ jitless: true });
 import { startA11y } from "./lib/a11y";
 import { createRoot } from "react-dom/client";
 import App from "./App";
