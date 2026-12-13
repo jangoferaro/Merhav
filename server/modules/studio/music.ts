@@ -141,7 +141,8 @@ function run(args: string[]) {
  */
 export async function addMusic(video: string, track: string, out: string, seconds: number, opts: { underSpeech?: boolean } = {}) {
   const fadeOut = Math.max(0, seconds - 1.2).toFixed(2);
-  const music = `[1:a]atrim=0:${seconds.toFixed(2)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st=${fadeOut}:d=1.2`;
+  // Any silence before the first note goes, so the music's first beat is the picture's first frame.
+  const music = `[1:a]silenceremove=start_periods=1:start_threshold=-45dB,atrim=0:${seconds.toFixed(2)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4,afade=t=out:st=${fadeOut}:d=1.2`;
   const filter = opts.underSpeech
     ? `${music},volume=0.14[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]`
     : `${music},volume=0.9[a]`;

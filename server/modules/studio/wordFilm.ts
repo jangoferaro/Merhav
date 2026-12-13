@@ -26,11 +26,19 @@ import type { Brief } from "./brief";
 
 const W = 1080;
 const H = 1350;
-const SCENE = 1.45;
-const END = 3.2;
-/** How long a scene takes to open over the last one. */
+/**
+ * The film is cut to its music (asked for at 120 BPM, the most common tempo in measured launch films):
+ * a beat is half a second, every scene is one bar (2 s) and cuts on the downbeat, and what happens
+ * inside a scene (a strike, a dive, letters closing) lands on a beat. Scenes change on hard cuts, as
+ * 87% of shot changes in real films do; the one transition opens the end card. The end card holds
+ * long and quiet (the faster the film, the longer the last hold has to be).
+ */
+export const BPM = 120;
+const BEAT = 60 / BPM;
+const SCENE = 4 * BEAT;
+const END = 5;
+/** How long the end card takes to open over the last scene. */
 const OPEN = 0.3;
-const REVEALS = ["iris", "wipe", "rise"];
 
 const Script = z.object({
   idea: z.string().describe("one line: the idea that ties the scenes together (for us; not shown)"),
@@ -123,7 +131,6 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   const events: SfxEvent[] = [];
   const parts: string[] = [];
 
-  let seamless = false; // the scene before dove into this one's colour: no wipe needed
   scenes.forEach((s, i) => {
     const t0 = i * SCENE;
     const t1 = t0 + SCENE;
@@ -133,22 +140,18 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     const dive = s.mode === "through" && contrast(next, bg) >= 3;
     const col = dive ? next : wordColor(bg, p);
     const up = i % 2 === 1; // the word low and the object high, every other scene
-    if (i > 0) events.push({ t: t0, kind: "cut" });
-    // Each scene opens over the one before (a circle from the word, or a wipe), which leaves just after.
-    const reveal = i === 0 || seamless ? "" : `, ${REVEALS[i % REVEALS.length]} ${OPEN}s cubic-bezier(.7,0,.2,1) ${t0.toFixed(2)}s both`;
-    css.push(`#s${i}{background:${bg};z-index:${i + 1};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards${reveal}, off .01s linear ${(t1 + OPEN).toFixed(2)}s forwards}`);
+    // A hard cut on the downbeat; each scene lies over the last, which leaves once covered.
+    css.push(`#s${i}{background:${bg};z-index:${i + 1};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${(t1 + OPEN).toFixed(2)}s forwards}`);
     css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
     const mode: SceneMode = s.mode && TYPE_MOVES.includes(s.mode) ? s.mode : s.img ? (s.mode ?? "over") : "plain";
-    seamless = false;
     if (mode === "through") {
       // The word lands, then the camera dives into it until its colour, the next ground, fills the frame.
-      const at = t0 + 0.78;
-      events.push({ t: at + 0.1, kind: "cut" });
-      css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards, dive .67s cubic-bezier(.7,0,.95,.5) ${at.toFixed(2)}s forwards}`);
+      const at = t0 + 2 * BEAT; // on the third beat, filling the frame by the next downbeat
+      events.push({ t: at, kind: "cut" });
+      css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards, dive ${(t1 - at - 0.1).toFixed(2)}s cubic-bezier(.7,0,.95,.5) ${at.toFixed(2)}s forwards}`);
       css.push(`#s${i} .fill{opacity:0;animation:on .01s linear ${(t1 - 0.12).toFixed(2)}s forwards}`);
       parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="wi w dv" style="color:${col};${disp}">${esc(s.word)}</div></div>${dive ? `<div class="fill" style="background:${col}"></div>` : ""}</section>`);
-      seamless = dive;
       return;
     }
     if (mode === "stack") {
@@ -165,15 +168,15 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     }
     if (mode === "spaced") {
       // The letters arrive far apart and close up into the word; it settles with a small hit.
-      events.push({ t: t0 + 0.55, kind: "pop" });
-      css.push(`#s${i} .sp{opacity:0;animation:spIn .75s cubic-bezier(.65,0,.2,1) ${t0.toFixed(2)}s forwards}`);
+      events.push({ t: t0 + BEAT, kind: "pop" });
+      css.push(`#s${i} .sp{opacity:0;animation:spIn ${BEAT.toFixed(2)}s cubic-bezier(.65,0,.2,1) ${t0.toFixed(2)}s forwards}`);
       parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="sp w" style="color:${col};${disp}">${esc(s.word)}</div></div></section>`);
       return;
     }
     if (mode === "strike" || mode === "plain") {
       if (mode === "strike") {
         // The word lands, then a bar in the accent cuts through it and the word steps back.
-        const at = t0 + 0.5;
+        const at = t0 + BEAT;
         events.push({ t: at, kind: "sent" });
         css.push(`#s${i} .bar{transform:scaleX(0);animation:strike .28s cubic-bezier(.7,0,.2,1) ${at.toFixed(2)}s forwards}`);
         css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards, dim .3s ease ${(at + 0.1).toFixed(2)}s forwards}`);
@@ -255,8 +258,6 @@ ${css.join("\n")}
 @keyframes on{to{opacity:1}}
 @keyframes off{to{opacity:0;visibility:hidden}}
 @keyframes iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
-@keyframes wipe{from{clip-path:inset(${market === "he" ? "0 0 0 100%" : "0 100% 0 0"})}to{clip-path:inset(0 0 0 0)}}
-@keyframes rise{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes wIn{from{opacity:0;transform:scale(1.4);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes oUp{from{opacity:0;transform:translateY(55%) rotate(-9deg) scale(.82)}to{opacity:1;transform:none}}
@@ -453,7 +454,7 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   for (let round = 0; round < 2; round++) {
     try {
       const { html } = wordFilmHtml(ws, scenes, f.close);
-      const times = [...scenes.map((_, i) => i * SCENE + 1.0), scenes.length * SCENE + 1.6];
+      const times = [...scenes.map((_, i) => i * SCENE + 0.8), scenes.length * SCENE + 1.6];
       const frames = await renderFrames(html, W, H, times);
       const r = await generateStructured({
         workspaceId: ws,
@@ -489,7 +490,9 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   const silent = path.join(dir, `${id}.silent.mp4`);
   await renderAnimation(html, W, H, seconds, silent);
   const scored = path.join(dir, `${id}.music.mp4`);
-  const music = await withMusic(ws, silent, scored, seconds, f.music);
+  // The music keeps the film's grid: its tempo, a downbeat from the first second, its lift on the brand.
+  const lift = (scenes.length * SCENE).toFixed(0);
+  const music = await withMusic(ws, silent, scored, seconds, `${f.music}. Exactly ${BPM} BPM in 4/4, the beat from the very first second with no intro, one clear lift at ${lift} seconds`);
   try {
     await mixSfx(music ? scored : silent, events, path.join(dir, file), seconds, !!music);
   } catch (e) {

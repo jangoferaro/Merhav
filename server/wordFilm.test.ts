@@ -44,10 +44,13 @@ describe("Word film", () => {
     const { html, seconds, events } = wordFilmHtml("w", [{ word: "רך", img: "data:image/png;base64,AA", cutOut: true }, { word: "<x>" }, { word: "קליל" }], { line: "ככה.", cta: "קובעים" });
     expect(html.match(/<section class="sc"/g)).toHaveLength(3);
     expect(html).toContain("&lt;x&gt;");
-    expect(events.filter((e) => e.kind === "cut")).toHaveLength(2);
+    // Hard cuts on the downbeat of each bar (120 BPM: 2 s), no whoosh on them; the end card holds 5 s.
+    expect(html).toMatch(/#s1\{[^}]*on \.01s linear 2\.00s/);
+    expect(html).toMatch(/#s2\{[^}]*on \.01s linear 4\.00s/);
+    expect(html).not.toMatch(/#s1\{[^}]*(iris|wipe|rise)/);
+    expect(events.filter((e) => e.kind === "cut")).toHaveLength(0);
     expect(events.slice(-2).map((e) => e.kind)).toEqual(["hit", "sig"]);
-    expect(seconds).toBeGreaterThan(6);
-    expect(seconds).toBeLessThan(12);
+    expect(seconds).toBe(11);
   });
 
   it("takes turns: letters made of the material, the object over the word, the word over the material", () => {
