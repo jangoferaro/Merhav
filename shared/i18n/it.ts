@@ -1442,7 +1442,7 @@ export const it: Record<MessageKey, string> = {
   "tour.start": "Iniziamo",
   "tour.skip": "Salta",
   "tour.later": "Più tardi",
-  "carousel.swipe": "Scorri →",
+  "carousel.swipe": "Scorri",
   "carousel.activity": "Preparato un carosello Instagram: {title} ({n} slide)",
   "carousel.waIntro": "📱 *Il carosello è pronto* ({n} immagini). Su Instagram: nuovo post, scegli le immagini in ordine e incolla la didascalia:",
   "carousel.make": "Carosello Instagram",
