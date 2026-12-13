@@ -50,7 +50,7 @@ describe("Word film", () => {
     expect(html).not.toMatch(/#s1\{[^}]*(iris|wipe|rise)/);
     expect(events.filter((e) => e.kind === "cut")).toHaveLength(0);
     expect(events.slice(-2).map((e) => e.kind)).toEqual(["hit", "sig"]);
-    expect(seconds).toBe(11);
+    expect(seconds).toBe(12); // three bars, then a bar for the line and the mark held
   });
 
   it("takes turns: letters made of the material, the object over the word, the word over the material", () => {
@@ -108,7 +108,7 @@ describe("Word film", () => {
     expect(review).toHaveBeenCalledTimes(2);
     const call = review.mock.calls[0][0] as { images: unknown[]; feature: string };
     expect(call.feature).toBe("film-review");
-    expect(call.images).toHaveLength(5); // four scenes and the end card
+    expect(call.images).toHaveLength(6); // four scenes, the closing line and the mark
     const m = db().prepare("SELECT title, meta FROM media WHERE id = ?").get(r.id) as { title: string; meta: string };
     expect(m.title).toContain("מבריק");
     expect(JSON.parse(m.meta).reviews.map((x: { score: number }) => x.score)).toEqual([5, 9]);

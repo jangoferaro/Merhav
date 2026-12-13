@@ -36,7 +36,7 @@ const H = 1350;
 export const BPM = 120;
 const BEAT = 60 / BPM;
 const SCENE = 4 * BEAT;
-const END = 5;
+const END = 6;
 /** How long the end card takes to open over the last scene. */
 const OPEN = 0.3;
 
@@ -251,16 +251,19 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   });
 
   const tEnd = scenes.length * SCENE;
-  events.push({ t: tEnd + 0.05, kind: "hit" }, { t: tEnd + 0.8, kind: "sig", seed: ws });
+  // The close in two bars, as measured logo reveals do it: first the line that lands the idea, then
+  // the mark alone, large and clean, with the action under it, held to the end (the mark waits).
+  const tMark = tEnd + SCENE;
+  events.push({ t: tEnd + 0.05, kind: "hit" }, { t: tMark, kind: "sig", seed: ws });
   css.push(`#end{z-index:${scenes.length + 1};opacity:0;animation:on .01s linear ${tEnd.toFixed(2)}s forwards, iris ${OPEN}s cubic-bezier(.7,0,.2,1) ${tEnd.toFixed(2)}s both}`);
-  css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards}`);
-  css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.45).toFixed(2)}s forwards}`);
-  css.push(`#end .m{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.8).toFixed(2)}s forwards}`);
+  css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards, lOut .4s cubic-bezier(.7,0,.84,0) ${(tMark - 0.4).toFixed(2)}s forwards}`);
+  css.push(`#end .mk{opacity:0;animation:${mo.name === "calm" ? "up .9s cubic-bezier(.22,1,.36,1)" : "mIn .6s cubic-bezier(.34,1.3,.64,1)"} ${tMark.toFixed(2)}s forwards}`);
+  css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tMark + 2 * BEAT).toFixed(2)}s forwards}`);
   const endInk = contrast(endBg, p.paper) >= 3 ? p.paper : wordColor(endBg, p);
   const ctaBg = contrast(p.accent, endBg) >= 1.8 ? p.accent : endInk;
   const mark = upload
-    ? `<img src="${upload}" style="height:84px;max-width:520px;object-fit:contain">`
-    : logoHtml(k, market, { tone: contrast(endBg, "#FFFFFF") > 3 ? "light" : "dark", size: 76 });
+    ? `<img src="${upload}" style="height:170px;max-width:820px;object-fit:contain">`
+    : logoHtml(k, market, { tone: contrast(endBg, "#FFFFFF") > 3 ? "light" : "dark", size: 150 });
   const seconds = Math.round((tEnd + END) * 10) / 10;
   // A fine grain over everything: the frames read as film, not as a slide.
   const grain = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0"/></filter><rect width="300" height="300" filter="url(#n)"/></svg>`).toString("base64")}`;
@@ -292,8 +295,8 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .photo img{width:960px;height:960px;object-fit:cover;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
 #end{background:${endBg};color:${endInk};display:flex;flex-direction:column;justify-content:center;padding:0 96px;gap:56px}
 #end .l{${disp};font-size:200px;line-height:.95;letter-spacing:-.02em;text-wrap:balance}
-#end .c{align-self:flex-start;background:${ctaBg};color:${contrast(ctaBg, p.ink) >= contrast(ctaBg, "#FFFFFF") ? p.ink : "#FFFFFF"};${body};font-weight:600;font-size:46px;padding:22px 48px;border-radius:999px}
-#end .m{position:absolute;bottom:96px;inset-inline-start:96px}
+#end .c{background:${ctaBg};color:${contrast(ctaBg, p.ink) >= contrast(ctaBg, "#FFFFFF") ? p.ink : "#FFFFFF"};${body};font-weight:600;font-size:46px;padding:22px 48px;border-radius:999px}
+#end .m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:64px;padding:0 96px}
 #grain{position:absolute;inset:0;background:url(${grain});opacity:.09;mix-blend-mode:overlay;pointer-events:none;z-index:10}
 ${css.join("\n")}
 @keyframes on{to{opacity:1}}
@@ -315,10 +318,12 @@ ${mo.keyframes}
 @keyframes spIn{0%{opacity:0;letter-spacing:.9em;padding-inline-start:.9em;filter:blur(6px)}25%{opacity:1}100%{opacity:1;letter-spacing:-.02em;padding-inline-start:0;filter:none}}
 @keyframes tex{from{background-position:35% 30%}to{background-position:65% 70%}}
 @keyframes kb{from{transform:scale(1.18)}to{transform:scale(1.02)}}
+@keyframes lOut{to{opacity:0;transform:translateY(-60px)}}
+@keyframes mIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 @keyframes up{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
 </style></head><body>
 ${parts.join("\n")}
-<section id="end"><div class="l">${esc(close.line)}</div><div class="c">${esc(close.cta)}</div><div class="m">${mark}</div></section>
+<section id="end"><div class="l">${esc(close.line)}</div><div class="m"><div class="mk">${mark}</div><div class="c">${esc(close.cta)}</div></div></section>
 <div id="grain"></div>
 <svg width="0" height="0" style="position:absolute"><filter id="outline"><feMorphology in="SourceGraphic" operator="dilate" radius="3" result="d"/><feMorphology in="SourceGraphic" operator="erode" radius="0" result="s"/><feComposite in="d" in2="s" operator="out"/></filter></svg>
 <script>
@@ -497,7 +502,7 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   for (let round = 0; round < 2; round++) {
     try {
       const { html } = wordFilmHtml(ws, scenes, f.close);
-      const times = [...scenes.map((_, i) => i * SCENE + 0.8), scenes.length * SCENE + 1.6];
+      const times = [...scenes.map((_, i) => i * SCENE + 0.8), scenes.length * SCENE + 1.4, scenes.length * SCENE + SCENE + 2];
       const frames = await renderFrames(html, W, H, times);
       const r = await generateStructured({
         workspaceId: ws,
@@ -506,7 +511,7 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
         system: STRICT,
         images: frames.map((b) => ({ mime: "image/jpeg" as const, data: b.toString("base64") })),
         prompt:
-          `The frames above are scenes 0-${scenes.length - 1} of the film, then its end card.\n` +
+          `The frames above are scenes 0-${scenes.length - 1} of the film, then the closing line, then the brand mark with the action.\n` +
           `Scenes: ${JSON.stringify(f.scenes.map((x, i) => ({ index: i, word: x.word, move: scenes[i].mode, object: x.object, material: x.material })))}\n` +
           `Closing: ${JSON.stringify(f.close)}\n` +
           (brief ? `\nTHE BRIEF\n${briefText(brief)}` : `\nThe idea: ${f.idea}`),
