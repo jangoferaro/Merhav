@@ -167,7 +167,8 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards}`);
   css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.45).toFixed(2)}s forwards}`);
   css.push(`#end .m{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.8).toFixed(2)}s forwards}`);
-  const endBg = p.primary;
+  // An uploaded logo is usually drawn for a light page: then the brand's paper, so it shows.
+  const endBg = upload ? p.paper : p.primary;
   const endInk = contrast(endBg, p.paper) >= 3 ? p.paper : wordColor(endBg, p);
   const ctaBg = contrast(p.accent, endBg) >= 1.8 ? p.accent : endInk;
   const mark = upload
@@ -196,7 +197,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .lo{top:380px}.hi{top:-10px}
 .oo img{width:880px;height:880px;object-fit:contain}
 .cut img{filter:drop-shadow(0 40px 40px rgba(0,0,0,.28))}
-.photo img{width:900px;height:900px;object-fit:cover;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+.photo img{width:960px;height:960px;object-fit:cover;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
 #end{background:${endBg};color:${endInk};display:flex;flex-direction:column;justify-content:center;padding:0 96px;gap:56px}
 #end .l{${disp};font-size:200px;line-height:.95;letter-spacing:-.02em;text-wrap:balance}
 #end .c{align-self:flex-start;background:${ctaBg};color:${contrast(ctaBg, p.ink) >= contrast(ctaBg, "#FFFFFF") ? p.ink : "#FFFFFF"};${body};font-weight:600;font-size:46px;padding:22px 48px;border-radius:999px}
@@ -279,7 +280,7 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
         ? "You execute the idea of the brief below and nothing else: every word and every move must make THAT idea felt. Pick the moves the idea needs (a film of things that disappear is strikes, then a plain turn; a film about a quality is materials and objects); do not use a move only for variety. "
         : "First think of three different ideas from this business's world; choose the most surprising one that is still true and fits this business only; return only it. ") +
       "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, natural everyday language, never a slogan. " +
-      "Objects and materials, where used, are tangible and photogenic, from the customer's real world; never a pun on the business's name, logo or mascot, never a holiday's symbols unless the film is about that holiday. " +
+      "Objects and materials, where used, are tangible and photogenic, the customer's real evidence of the idea (not generic props like desk lamps, notebooks or ring lights); no quotation marks around words; never a pun on the business's name, logo or mascot, never a holiday's symbols unless the film is about that holiday. " +
       "Use only facts from the business information: never invent prices, hours, services or offers.",
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the film is about: ${topic}${brief ? `\n\nTHE BRIEF\n${brief}` : ""}`,
   });
@@ -310,7 +311,9 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
           const tex = await generateImage(s.material, "square", "texture");
           return { word: s.word, img: `data:image/png;base64,${tex.toString("base64")}`, mode };
         }
-        const png = await generateImage(s.object, "square", "object");
+        // Shot on the scene's own colour, so the photo melts into its ground when it can't be cut out.
+        const ground = grounds(paletteOf(getBrandKit(ws)))[i % 4];
+        const png = await generateImage(`${s.object}. The backdrop is one flat colour, exactly ${ground}.`, "square", "object");
         return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png), mode };
       } catch (e) {
         console.warn("word film object:", (e as Error).message);

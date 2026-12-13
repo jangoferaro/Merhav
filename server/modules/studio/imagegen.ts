@@ -21,13 +21,16 @@ const AD_STYLE =
 
 /** For the films' objects: one thing, cut out, the way a product is shot for a campaign. */
 const OBJECT_STYLE =
-  "Studio product photograph of a single object, cut out on a fully transparent background (or a plain flat backdrop when transparency is not possible): crisp edges, soft natural shadow, real materials and texture, rich colour, premium campaign quality, centred with space around it. No text, no letters, no logos, no watermarks, no frames, no people.";
+  "Studio product photograph of a single object on a plain, seamless, evenly lit backdrop of one flat colour (never a checkerboard or a pattern): crisp edges, soft natural shadow, real materials and texture, rich colour, premium campaign quality, centred with space around it. No text, no letters, no logos, no watermarks, no frames, no people.";
 
 /** For type made of a material: the material alone, edge to edge, so letters cut from it read as that material. */
 const TEXTURE_STYLE =
   "Macro photograph of a material filling the entire frame edge to edge, like a sample swatch: rich real texture and detail, vivid saturated colour, even soft light, high contrast in the texture, no single object, no edges, no background, no horizon. No text, no letters, no logos, no watermarks, no frames, no people.";
 
-export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut = style === "object"): Promise<Buffer> {
+/** Only some image models draw a real transparent background (gpt-image-2 refuses it). */
+const transparencyModel = () => /^gpt-image-1/.test(process.env.OPENAI_IMAGE_MODEL || "gpt-image-2");
+
+export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut = style === "object" && transparencyModel()): Promise<Buffer> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.imageGenNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
