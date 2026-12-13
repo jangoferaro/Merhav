@@ -283,6 +283,14 @@ window.__ready = () => {
   for (const el of document.querySelectorAll(".w")) {
     let size = 760;
     while (size > 90 && el.scrollWidth > ${W - 110}) { size -= 6; el.style.fontSize = size + "px"; }
+    // A phrase that came out small breaks into balanced lines instead, as big as the frame allows
+    // (not where a strike bar or a dive needs it on one line).
+    if (size < 420 && /\s/.test(el.textContent.trim()) && !el.classList.contains("dv") && !el.parentElement.querySelector(".bar")) {
+      const tall = el.closest(".wmid") ? ${H - 260} : 440;
+      el.style.whiteSpace = "normal"; el.style.textWrap = "balance"; el.style.maxWidth = "${W - 110}px";
+      size = 760; el.style.fontSize = size + "px";
+      while (size > 90 && (el.scrollWidth > ${W - 110} || el.offsetHeight > tall)) { size -= 6; el.style.fontSize = size + "px"; }
+    }
     const bar = el.parentElement.querySelector(".bar");
     if (bar) { bar.style.height = Math.round(size * 0.11) + "px"; bar.style.marginTop = -Math.round(size * 0.055) + "px"; }
   }
