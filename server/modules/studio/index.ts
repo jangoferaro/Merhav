@@ -10,7 +10,7 @@ import { languageName } from "../../../shared/locale";
 import { brandFor } from "../../../shared/brand";
 import { brandFontCss, getBrandKit, hasBrandKit, logoImg } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
-import { kitSet, onColor } from "../../../shared/brandkit";
+import { kitSet, onColor, socialSet } from "../../../shared/brandkit";
 import { assertMedia } from "../../plans";
 import { renderPng } from "./render";
 import { imageHtml, type Copy, type Look } from "./templates";
@@ -131,8 +131,8 @@ const photoDataUrl = (workspaceId: string, id: string | undefined) => {
 // ---- What the post says: written by the AI from the profile, or typed by the owner --------
 
 export const CopySchema = z.object({
-  headline: z.string().describe("short, punchy headline, at most 8 words; wrap the one key word or short phrase in *asterisks* for emphasis"),
-  sub: z.string().describe("one supporting line, at most 14 words; may be empty"),
+  headline: z.string().describe("short, punchy headline, at most 8 words"),
+  sub: z.string().describe("one supporting line, at most 14 words; may be empty; *asterisks* around the 2-3 words that matter most"),
   cta: z.string().describe("call to action button text, 2-3 words"),
   caption: z.string().describe("the social post caption: 2-4 short lines, friendly, with the offer and how to book or contact"),
   hashtags: z.array(z.string()).describe("5-10 relevant hashtags without #, local and niche"),
@@ -190,7 +190,7 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
     // A brand kit wins over a colour the model picked: every post looks like the business.
     color: pal?.primary ?? hex(input.color, brand.primary),
     accent: pal?.accent ?? hex(input.accent, market === "it" ? "#F5C65D" : "#facc15"),
-    fonts: kit ? brandFontCss(kitSet(kit, market), true, { display: "Display", body: "Body" }) : undefined,
+    fonts: kit ? brandFontCss(socialSet(kitSet(kit, market)), true, { display: "Display", body: "Body" }) : undefined,
     paper: pal?.paper,
     ink: pal?.ink,
     logo: kit ? logoImg(workspaceId, kit) : null,
