@@ -47,12 +47,13 @@ studio.post(
 const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/).optional();
 const CreateSchema = z.object({
   format: Format,
-  layout: z.enum(["photo", "split", "bold"]),
+  layout: z.enum(["photo", "split", "bold", "ad"]),
   color: Hex,
   accent: Hex,
   title: z.string().max(120).optional(),
   photoIds: z.array(z.string().max(64)).max(5).default([]),
   copy: z.object({
+    setup: z.string().max(80).optional(),
     headline: z.string().min(1, "studio.needHeadline").max(120),
     sub: z.string().max(200).default(""),
     cta: z.string().max(40).default(""),

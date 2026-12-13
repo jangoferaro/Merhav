@@ -46,12 +46,12 @@ export function saveUpload(workspaceId: string, filename: string, base64: string
 }
 
 /** A new photo drawn from a description: kept with the business's photos, ready for posts, videos and the page. */
-export async function createImageFromScratch(workspaceId: string, description: string, aspect: Aspect) {
+export async function createImageFromScratch(workspaceId: string, description: string, aspect: Aspect, style: "photo" | "ad" = "photo") {
   assertMedia(workspaceId);
   // The picture belongs to the brand: its colours lead the grading and the props, quietly.
   const pal = hasBrandKit(workspaceId) ? getBrandKit(workspaceId).palette : null;
   const tint = pal ? `\nColour direction: let the brand colours ${pal.primary} and ${pal.accent} appear naturally in the scene (clothes, walls, objects, light), subtle, never as a filter.` : "";
-  const png = await generateImage(description + tint, aspect);
+  const png = await generateImage(description + tint, aspect, style);
   const m = saveUpload(workspaceId, description.replace(/\s+/g, " ").slice(0, 80), png.toString("base64"), { generated: true, aspect, prompt: description.slice(0, 2000) });
   logActivity(workspaceId, "studio", wsText(workspaceId, "activity.photoGenerated", { title: m.title.slice(0, 60) }), { id: m.id });
   return m;
@@ -131,7 +131,10 @@ const photoDataUrl = (workspaceId: string, id: string | undefined) => {
 // ---- What the post says: written by the AI from the profile, or typed by the owner --------
 
 export const CopySchema = z.object({
-  headline: z.string().describe("short, punchy headline, at most 8 words"),
+  setup: z
+    .string()
+    .describe("a short lead-in above the headline, at most 6 words: the situation or question the customer recognises (\"Answering customers at midnight?\"); the headline is the answer"),
+  headline: z.string().describe("the answer: short and strong, at most 6 words"),
   sub: z.string().describe("one supporting line, at most 14 words; may be empty; *asterisks* around the 2-3 words that matter most"),
   cta: z.string().describe("call to action button text, 2-3 words"),
   caption: z.string().describe("the social post caption: 2-4 short lines, friendly, with the offer and how to book or contact"),
@@ -144,7 +147,10 @@ export const CopySchema = z.object({
     .describe("in English: the background music for a video of this piece, in a few words: mood, instruments, tempo, fitting the business and its customers. Instrumental. Never name an artist, band, song or film."),
   imagePrompt: z
     .string()
-    .describe("in English: a description of ONE realistic photo that fits this post, for an image generator. Concrete scene, people, place, light, mood, matching the business and its country. No text in the image."),
+    .describe(
+      "in English, for an image generator: ONE striking visual metaphor for the message, as a top advertising campaign would shoot it - a single clear subject that says the idea without words " +
+        "(a parcel waiting at the door for 'sell online', a vintage race car for 'paid fast', a calm person on a sofa while the phone answers itself). Real people and places of the business's country. No text in the image."
+    ),
 });
 export type StudioCopy = z.infer<typeof CopySchema>;
 
@@ -157,7 +163,7 @@ export async function writeCopy(workspaceId: string, topic: string, format: "pos
     feature: "studio",
     schema: CopySchema,
     maxEmoji: 1,
-    textOf: (c) => [c.headline, c.sub, c.cta, c.caption, ...c.scenes.flatMap((x) => [x.headline, x.sub])].join("\n"),
+    textOf: (c) => [c.setup, c.headline, c.sub, c.cta, c.caption, ...c.scenes.flatMap((x) => [x.headline, x.sub])].join("\n"),
     system: `You write social media content for a small business: Instagram / Facebook / TikTok posts, stories and short videos. Write in ${languageName(locale)}, in the business's tone, concrete and local, no clichés, no false claims, no prices or offers that are not in the business information. Text on images must be very short.`,
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nTone: ${p.tone} ${p.toneNotes}\nFormat: ${format}\nWhat to promote: ${topic}`,
   });
@@ -170,7 +176,7 @@ export type CreateInput = {
   layout: Look["layout"];
   color?: string;
   accent?: string;
-  copy: { headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
+  copy: { setup?: string; headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
   /** Original background music under a video (on by default when it can be made). */
   music?: boolean;
   photoIds: string[];
@@ -223,8 +229,8 @@ export async function createContent(workspaceId: string, input: CreateInput) {
     if (!music) fs.renameSync(silent, path.join(dir, file));
     fs.rmSync(silent, { force: true });
   } else {
-    const copy: Copy = { headline: input.copy.headline, sub: input.copy.sub, cta: input.copy.cta, business };
-    const png = await renderPng(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0])), 1080, input.format === "post" ? 1080 : 1920);
+    const copy: Copy = { setup: input.copy.setup ?? "", headline: input.copy.headline, sub: input.copy.sub, cta: input.copy.cta, business };
+    const png = await renderPng(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0])), 1080, input.format === "post" ? 1350 : 1920);
     file = `${id}.png`;
     mime = "image/png";
     fs.writeFileSync(path.join(dir, file), png);

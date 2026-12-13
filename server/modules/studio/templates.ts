@@ -4,12 +4,12 @@ import { fontCss } from "./render";
  * Designs for social content, as HTML. Every layout gets real text layout from the browser:
  * wrapping, right-to-left, and font fallback, so the owner's words never overflow or break.
  */
-export type Copy = { headline: string; sub: string; cta: string; business: string };
+export type Copy = { setup?: string; headline: string; sub: string; cta: string; business: string };
 export type Look = {
   market: "he" | "it";
   color: string;
   accent: string;
-  layout: "photo" | "split" | "bold";
+  layout: "photo" | "split" | "bold" | "ad";
   /** The business's own fonts, as "Display" and "Body" (brand kit). */
   fonts?: string;
   /** From the brand kit: light background, text colour, the logo (data: URL) and the colour that reads on `color`. */
@@ -65,13 +65,13 @@ for (const el of document.querySelectorAll(".fit")) {
 }
 
 /**
- * A square post (1080×1080) or a story (1080×1920). photo is a data: URL or null.
+ * A feed post (1080×1350, 4:5) or a story (1080×1920). photo is a data: URL or null.
  * Editorial rules: one typeface pair from the brand, a clear hierarchy (headline, one line, one action),
  * a fixed margin grid, the logo in the same corner every time, and no decoration that isn't the brand's.
  */
 export function imageHtml(kind: "post" | "story", copy: Copy, look: Look, photo: string | null) {
   const w = 1080;
-  const h = kind === "post" ? 1080 : 1920;
+  const h = kind === "post" ? 1350 : 1920;
   const m = kind === "post" ? 88 : 104; // the margin: every block lines up on it
   const big = kind === "post" ? 104 : 132;
   const paper = look.paper ?? "#F7F4EE";
@@ -85,12 +85,29 @@ export function imageHtml(kind: "post" | "story", copy: Copy, look: Look, photo:
       : `<div class="h" style="font-size:${kind === "post" ? 34 : 40}px;color:${ground === "dark" ? on : look.color}">${esc(copy.business)}</div>`;
   const text = (color: string, accentRule = true, subColor = color) => `
     ${accentRule ? `<div style="width:120px;height:12px;background:${look.accent};margin-bottom:.45em;flex:none"></div>` : ""}
+    ${copy.setup ? `<div class="s" style="font-size:.4em;margin:0 0 .35em;color:${subColor}">${rich(copy.setup, { weight: 600 })}</div>` : ""}
     <div class="h" style="color:${color}">${rich(copy.headline, {})}</div>
     ${copy.sub ? `<div class="s" style="color:${subColor};opacity:.88">${rich(copy.sub, { weight: 600 })}</div>` : ""}
     ${copy.cta ? `<div class="cta" style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}`;
   const footer = (ground: "dark" | "light") =>
     `<div style="position:absolute;inset:auto ${m}px ${m}px ${m}px;display:flex;align-items:center">${mark(ground)}</div>`;
 
+  if (layout === "ad") {
+    // The campaign layout: the picture carries the idea; the words sit on its calm side, in two tiers
+    // (the situation, light; the answer, heavy), one action, the logo small. The veil only keeps the words legible.
+    const toSide = look.market === "he" ? "to left" : "to right";
+    const em = look.color === "#fff" ? ink : look.color;
+    return shell(look, w, h, `
+      <div style="position:absolute;inset:0;background:url('${photo}') center/cover"></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(${toSide}, ${paper} 0%, ${paper}F2 34%, ${paper}00 64%)"></div>
+      <div class="fit" style="position:absolute;inset:${m * 1.6}px ${m}px ${m + 120}px ${m}px;width:${Math.round(w * 0.56)}px;inset-inline-end:auto;justify-content:center;font-size:${kind === "post" ? 100 : 120}px">
+        ${copy.setup ? `<div class="s" style="font-size:.4em;margin:0 0 .35em;color:${ink}">${rich(copy.setup, { weight: 600 })}</div>` : ""}
+        <div class="h" style="color:${em}">${rich(copy.headline, {})}</div>
+        ${copy.sub ? `<div class="s" style="color:${ink};opacity:.85">${rich(copy.sub, { weight: 600 })}</div>` : ""}
+        ${copy.cta ? `<div class="cta" style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}
+      </div>
+      ${footer("light")}`);
+  }
   if (layout === "photo") {
     return shell(look, w, h, `
       <div style="position:absolute;inset:0;background:url('${photo}') center/cover"></div>

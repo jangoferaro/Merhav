@@ -15,7 +15,11 @@ export const imageGenReady = () => Boolean(process.env.OPENAI_API_KEY);
 const STYLE =
   "Professional, authentic photograph for a small local business's social media and website. Natural light, warm and inviting, realistic people and places, shallow depth of field, high detail. No text, no letters, no logos, no watermarks, no frames.";
 
-export async function generateImage(description: string, aspect: Aspect): Promise<Buffer> {
+/** For ads: one visual idea, shot like a campaign (the text is set by our templates, on the empty side). */
+const AD_STYLE =
+  "High-end advertising campaign photograph, the quality of the best brand ads in a magazine: one clear visual idea, bold and simple composition, a clean uncluttered background, controlled editorial light, sharp, premium, real materials. No text, no letters, no logos, no watermarks, no frames.";
+
+export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" = "photo"): Promise<Buffer> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.imageGenNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
@@ -24,7 +28,7 @@ export async function generateImage(description: string, aspect: Aspect): Promis
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
       model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2",
-      prompt: `${description.trim()}\n\n${STYLE}`,
+      prompt: `${description.trim()}\n\n${style === "ad" ? AD_STYLE : STYLE}`,
       size: SIZE[aspect],
       quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
       n: 1,

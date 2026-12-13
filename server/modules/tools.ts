@@ -3,7 +3,7 @@ import type { ToolImpl } from "../llm";
 import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
-import { wsText } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
 import { queueMessage } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
@@ -228,12 +228,15 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           let photoIds: string[] = [];
           if (imageGenReady() && copy.imagePrompt) {
             try {
-              photoIds = [(await studio.createImageFromScratch(workspaceId, copy.imagePrompt, format === "post" ? "square" : "portrait")).id];
+              // Shot as an ad: the subject on one side, the other side calm and empty for the words.
+              const side = workspaceLocale(workspaceId) === "it" ? "right" : "left";
+              const room = format === "reel" ? "" : `\nComposition: the subject in the ${side} half of the frame; the other half a calm, plain, light background with nothing in it, room for a headline.`;
+              photoIds = [(await studio.createImageFromScratch(workspaceId, copy.imagePrompt + room, "portrait", "ad")).id];
             } catch {
               photoIds = [];
             }
           }
-          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? (format === "post" ? "split" : "photo") : "bold", photoIds, copy, title: copy.headline });
+          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? (format === "reel" ? "photo" : "ad") : "bold", photoIds, copy, title: copy.headline });
           const music = format === "reel" ? (JSON.parse(m.meta) as { music?: string }).music : undefined;
           return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${music ? " It has original background music made for it (instrumental, the business's own, cleared for ads)." : ""} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
         },
