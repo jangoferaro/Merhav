@@ -36,10 +36,12 @@ const Script = z.object({
       z.object({
         word: z.string().describe("ONE word (two at most), in the rhythm of the idea"),
         move: z
-          .enum(["strike", "made", "over", "on", "plain"])
+          .enum(["strike", "stack", "spaced", "made", "over", "on", "plain"])
           .describe(
             "how the scene shows its word, chosen because it serves the idea: " +
               "strike - the word appears and a line strikes it out (what the customer no longer has to do or suffer); " +
+              "stack - the word repeated in rows that slide in, the outer rows only outlined (something that repeats, piles up, never ends); " +
+              "spaced - the letters fly in far apart and close into the word (things falling into place, calm, order); " +
               "made - the letters are made of a material (a quality you can touch); " +
               "over - a real object stands in front of the word (a thing from this business's world); " +
               "on - the material fills the frame, the word over it (a place, an atmosphere); " +
@@ -91,9 +93,13 @@ export function wordColor(bg: string, p: Palette) {
  * How a scene shows its word, after Misfits Market's film: `made`, the letters are made of the
  * material (its photo seen through them); `over`, the object stands in front of the word; `on`, the
  * material fills the frame and the word sits on it. After Pepsi Black's kinetic type: `strike`, the
- * word appears and a line in the accent strikes it out. `plain`: the word alone. The idea picks them.
+ * word appears and a line in the accent strikes it out; `stack`, the word repeated in sliding rows,
+ * outlined but for one; `spaced`, the letters close in from far apart. `plain`: the word alone.
+ * The idea picks them.
  */
-export type SceneMode = "made" | "over" | "on" | "strike" | "plain";
+export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "plain";
+/** The moves made of type alone: no picture to make, nothing to pay for. */
+export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "plain"];
 export const MODES: SceneMode[] = ["made", "over", "on"];
 export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
 
@@ -121,7 +127,26 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     css.push(`#s${i}{background:${bg};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${t1.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
-    const mode = s.mode === "strike" || s.mode === "plain" ? s.mode : s.img ? (s.mode ?? "over") : "plain";
+    const mode = s.mode && TYPE_MOVES.includes(s.mode) ? s.mode : s.img ? (s.mode ?? "over") : "plain";
+    if (mode === "stack") {
+      // Five rows of the word slide in from alternate sides; only the middle one is solid.
+      const rows = [0, 1, 2, 3, 4].map((r) => {
+        const at = t0 + 0.06 * Math.abs(r - 2);
+        css.push(`#s${i} .r${r}{opacity:0;animation:${r % 2 ? "rowL" : "rowR"} .5s cubic-bezier(.16,1,.3,1) ${at.toFixed(2)}s forwards}`);
+        // The outline is drawn around the solid letters (not the font's own contours, which overlap).
+        const look = r === 2 ? `color:${col}` : `color:${col};filter:url(#outline)`;
+        return `<div class="row r${r} ws" style="${look};${disp}">${esc(s.word)}</div>`;
+      });
+      parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="stack">${rows.join("")}</div></div></section>`);
+      return;
+    }
+    if (mode === "spaced") {
+      // The letters arrive far apart and close up into the word; it settles with a small hit.
+      events.push({ t: t0 + 0.55, kind: "pop" });
+      css.push(`#s${i} .sp{opacity:0;animation:spIn .75s cubic-bezier(.65,0,.2,1) ${t0.toFixed(2)}s forwards}`);
+      parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="sp w" style="color:${col};${disp}">${esc(s.word)}</div></div></section>`);
+      return;
+    }
     if (mode === "strike" || mode === "plain") {
       if (mode === "strike") {
         // The word lands, then a bar in the accent cuts through it and the word steps back.
@@ -192,6 +217,8 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .sw{position:relative}
 .bar{position:absolute;inset-inline:-4%;top:52%;height:60px;margin-top:-30px;transform-origin:${market === "he" ? "right" : "left"} center;rotate:-4deg;border-radius:4px}
 .on{text-shadow:0 12px 50px rgba(0,0,0,.35)}
+.stack{display:flex;flex-direction:column;align-items:center}
+.ws{font-size:250px;line-height:.92;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .w{font-size:760px;line-height:.86;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .oo{position:absolute;inset-inline:0;display:flex;justify-content:center;z-index:2}
 .lo{top:380px}.hi{top:-10px}
@@ -213,6 +240,9 @@ ${css.join("\n")}
 @keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-22px) rotate(-1.5deg)}}
 @keyframes strike{to{transform:scaleX(1)}}
 @keyframes dim{to{opacity:.38}}
+@keyframes rowL{from{opacity:0;transform:translateX(-60%)}to{opacity:1;transform:none}}
+@keyframes rowR{from{opacity:0;transform:translateX(60%)}to{opacity:1;transform:none}}
+@keyframes spIn{0%{opacity:0;letter-spacing:.9em;padding-inline-start:.9em;filter:blur(6px)}25%{opacity:1}100%{opacity:1;letter-spacing:-.02em;padding-inline-start:0;filter:none}}
 @keyframes tex{from{background-position:35% 30%}to{background-position:65% 70%}}
 @keyframes kb{from{transform:scale(1.18)}to{transform:scale(1.02)}}
 @keyframes up{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
@@ -220,6 +250,7 @@ ${css.join("\n")}
 ${parts.join("\n")}
 <section id="end"><div class="l">${esc(close.line)}</div><div class="c">${esc(close.cta)}</div><div class="m">${mark}</div></section>
 <div id="grain"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="outline"><feMorphology in="SourceGraphic" operator="dilate" radius="3" result="d"/><feMorphology in="SourceGraphic" operator="erode" radius="0" result="s"/><feComposite in="d" in2="s" operator="out"/></filter></svg>
 <script>
 // Each word as big as its frame allows: one or two words always fill the width, never overflow it.
 window.__ready = () => {
@@ -228,6 +259,12 @@ window.__ready = () => {
     while (size > 90 && el.scrollWidth > ${W - 110}) { size -= 6; el.style.fontSize = size + "px"; }
     const bar = el.parentElement.querySelector(".bar");
     if (bar) { bar.style.height = Math.round(size * 0.11) + "px"; bar.style.marginTop = -Math.round(size * 0.055) + "px"; }
+  }
+  // A stack's rows share one size: the word as wide as the frame, five rows as tall as it.
+  for (const st of document.querySelectorAll(".stack")) {
+    const rows = st.querySelectorAll(".ws");
+    let size = 250;
+    while (size > 60 && (rows[0].scrollWidth > ${W - 110} || st.offsetHeight > ${H - 120})) { size -= 4; for (const r of rows) r.style.fontSize = size + "px"; }
   }
   const l = document.querySelector("#end .l");
   let s = 200;
@@ -279,6 +316,7 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
       (brief
         ? "You execute the idea of the brief below and nothing else: every word and every move must make THAT idea felt. Pick the moves the idea needs (a film of things that disappear is strikes, then a plain turn; a film about a quality is materials and objects); do not use a move only for variety. "
         : "First think of three different ideas from this business's world; choose the most surprising one that is still true and fits this business only; return only it. ") +
+      "Type moves (strike, stack, spaced, plain) often hit harder than pictures: use a picture (made, over, on) only where a real object or material makes the idea land, at most two in a film. " +
       "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, natural everyday language, never a slogan. " +
       "Objects and materials, where used, are tangible and photogenic, the customer's real evidence of the idea (not generic props like desk lamps, notebooks or ring lights); no quotation marks around words; never a pun on the business's name, logo or mascot, never a holiday's symbols unless the film is about that holiday. " +
       "Use only facts from the business information: never invent prices, hours, services or offers.",
@@ -291,7 +329,7 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
 async function scenePicture(ws: string, s: WordScript["scenes"][number], i: number, quality: "medium" | "high"): Promise<Scene> {
   const { imageGenReady, generateImage } = await import("./imagegen");
   const mode: SceneMode = s.move ?? MODES[i % MODES.length];
-  if (mode === "strike" || mode === "plain") return { word: s.word, mode };
+  if (TYPE_MOVES.includes(mode)) return { word: s.word, mode };
   if (!imageGenReady()) return { word: s.word, mode: "plain" };
   try {
     if (mode !== "over") {
@@ -318,7 +356,7 @@ const Review = z.object({
         index: z.number().int().min(0),
         keep: z.boolean(),
         word: z.string().describe("the new word, or the same one"),
-        move: z.enum(["strike", "made", "over", "on", "plain"]),
+        move: z.enum(["strike", "stack", "spaced", "made", "over", "on", "plain"]),
         object: z.string().describe("for 'over': a new object prompt in English (else empty)"),
         material: z.string().describe("for 'made'/'on': a new material prompt in English (else empty)"),
         why: z.string(),

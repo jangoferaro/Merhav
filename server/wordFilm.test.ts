@@ -65,6 +65,14 @@ describe("Word film", () => {
     expect(events.some((e) => e.kind === "sent")).toBe(true);
   });
 
+  it("type-only moves: a stack of outlined rows around one solid, and letters closing in", () => {
+    const { html, events } = wordFilmHtml("w", [{ word: "עוד", mode: "stack" }, { word: "שקט", mode: "spaced" }], { line: "x", cta: "y" });
+    expect(html.match(/class="row r\d ws"/g)).toHaveLength(5);
+    expect(html.match(/filter:url\(#outline\)/g)).toHaveLength(4);
+    expect(html).toMatch(/#s1 \.sp\{opacity:0;animation:spIn/);
+    expect(events.some((e) => e.kind === "pop")).toBe(true);
+  });
+
   it("every word reads on its ground", () => {
     for (const g of grounds(DEFAULT_PALETTE)) expect(contrast(wordColor(g, DEFAULT_PALETTE), g)).toBeGreaterThanOrEqual(3);
   });
