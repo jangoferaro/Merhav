@@ -468,7 +468,8 @@ export async function tidyOwnSite() {
   const file = ["dist/client", "client/public"].map((d) => path.resolve(d, "brand/beesness/logo-horizontal.svg")).find((f) => fs.existsSync(f));
   if (!file) return;
   for (const { id } of db().prepare("SELECT id FROM workspaces WHERE kind != 'personal'").all() as { id: string }[]) {
-    if (!ownerIsAdmin(id) || getBrandKit(id).logoMediaId) continue;
+    // Once: a kit made before (another name, another logo) gives way to the real brand.
+    if (!ownerIsAdmin(id) || getBrandKit(id).name === "BEESNESS.ai") continue;
     const png = await svgToPng(fs.readFileSync(file));
     const logo = saveUpload(id, "BEESNESS.ai logo", png.toString("base64"), { brand: "logo", source: "brand-book" });
     saveBrandKit(id, { name: "BEESNESS.ai", logoMediaId: logo.id, palette: BEESNESS_PALETTE });
