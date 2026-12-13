@@ -1455,6 +1455,7 @@ export const it: Record<MessageKey, string> = {
   "carousel.sent": "Inviato al tuo WhatsApp ✓",
   "carousel.noWa": "Per inviarlo su WhatsApp, collega prima il tuo numero nelle impostazioni.",
   "carousel.how": "Su Instagram: nuovo post, scegli tutte le immagini in ordine e incolla la didascalia.",
+  "wa.cutOff": "⚠️ *Mi sono interrotta a metà* per un aggiornamento. Quello che ti è arrivato è ciò che ho fatto. Scrivi *continua* se serve altro.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
