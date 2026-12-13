@@ -366,7 +366,7 @@ export function startImport(ws: string, url: string, opts: { notify?: boolean } 
   const job = scanSite(ws, u.href)
     .then(async (res) => {
       db().prepare("UPDATE site_imports SET status = 'ready', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify(res), now(), ws);
-      if (opts.notify !== false) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
+      if (opts.notify !== false && !quiet.has(ws)) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
     })
     .catch((e) => {
       const msg = e instanceof UserError ? e.key : (e as Error).message;
@@ -379,12 +379,15 @@ export function startImport(ws: string, url: string, opts: { notify?: boolean } 
   return importStatus(ws);
 }
 const running = new Map<string, Promise<void>>();
+// Readings whose news goes into another message (the first hello after onboarding), not one of their own.
+const quiet = new Set<string>();
+export const quietImport = (ws: string, on: boolean) => void (on ? quiet.add(ws) : quiet.delete(ws));
 /** Runs the reading again for a job a restart cut off (its row still says "running"). */
 function restartImport(ws: string, url: string) {
   const job = scanSite(ws, url)
     .then(async (res) => {
       db().prepare("UPDATE site_imports SET status = 'ready', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify(res), now(), ws);
-      await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
+      if (!quiet.has(ws)) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
     })
     .catch((e) => {
       const msg = e instanceof UserError ? e.key : (e as Error).message;

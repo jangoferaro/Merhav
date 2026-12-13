@@ -153,13 +153,7 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
   db().prepare("UPDATE workspaces SET onboarded_at = ? WHERE id = ?").run(now(), ws);
   // Noa writes first: the owner never has to start the conversation. Outside WhatsApp's 24-hour window
   // this goes as the approved template once there is one; the button on the last screen covers the rest.
-  let greeted = false;
-  if (done.phone) {
-    const first = ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0];
-    // One message: the business is ready (they may have left the page while it was built), then Maya says hello.
-    const ready = wsText(ws, "welcome.waReady", { link: `${ENV.publicUrl ?? ""}/dashboard` });
-    greeted = await notifyOwner(ws, `${ready}\n\n${wsText(ws, "welcome.waHello", { name: first })}`).catch(() => false);
-  }
+  const greeted = false; // Maya's first message goes from the job, with the website news in the same message.
   const line = whatsappSender(ws).replace(/\D/g, "");
   logActivity(ws, "profile", plan.businessName);
   const agents = (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ?").get(ws) as { n: number }).n;
@@ -183,21 +177,42 @@ function runJob(ws: string, input: FinishInput) {
   const job = (async () => {
     db().prepare("UPDATE onboarding_jobs SET attempts = attempts + 1 WHERE workspace_id = ?").run(ws);
     try {
-      const r = await finishOnboarding(ws, input.answers, input.phone, (stage) =>
-        db().prepare("UPDATE onboarding_jobs SET stage = ? WHERE workspace_id = ?").run(stage, ws)
-      );
-      // Their website is read in the background too; they review what we learned when it's ready.
+      // Their website is read alongside the building (quietly: what it found goes into Maya's one message).
       let site = false;
+      const imports = await import("./siteImport");
       if (input.website.trim()) {
         try {
-          const { startImport } = await import("./siteImport");
-          startImport(ws, input.website);
+          imports.quietImport(ws, true);
+          imports.startImport(ws, input.website);
           site = true;
         } catch {
-          /* an address we can't open: they can try again from the business brain */
+          imports.quietImport(ws, false);
+          /* an address we can't open: they can try again from the business page */
         }
       }
-      db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...r, site }), now(), ws);
+      const built = await finishOnboarding(ws, input.answers, input.phone, (stage) =>
+        db().prepare("UPDATE onboarding_jobs SET stage = ? WHERE workspace_id = ?").run(stage, ws)
+      );
+      // The screen shows "ready" at once; Maya's message may wait a little for the website reading.
+      const willGreet = readyChannel(ws) === "wa";
+      db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...built, greeted: willGreet, site }), now(), ws);
+      // One message from Maya: hello, the business is ready, and what the website gave (if it's read by now;
+      // else it's told on its own when it is).
+      let siteNews = "";
+      if (site) {
+        await Promise.race([imports.importDone(ws), new Promise((r) => setTimeout(r, 90e3))]);
+        const st = imports.importStatus(ws);
+        siteNews = st.status === "ready" ? wsText(ws, "welcome.waSite", { pages: st.result?.pages.length ?? 0 }) : st.status === "running" ? wsText(ws, "welcome.waSiteLater") : "";
+        imports.quietImport(ws, false);
+      }
+      let greeted = false;
+      if (readyChannel(ws) === "wa") {
+        const first = ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0];
+        const siteReady = siteNews && imports.importStatus(ws).status === "ready";
+        const text = wsText(ws, "welcome.waHello", { name: first, site: siteNews ? `${siteNews}\n\n` : "", link: `${ENV.publicUrl ?? ""}/${siteReady ? "business" : "dashboard"}` }).replace(/ ,/, ",");
+        greeted = await notifyOwner(ws, text).catch(() => false);
+      }
+      const r = { ...built, greeted };
       // They may have left the page: when Maya couldn't write on WhatsApp, an e-mail says it's ready.
       if (!r.greeted && readyChannel(ws) === "mail")
         await sendMail({ to: ownerEmail(ws), subject: wsText(ws, "welcome.mailReadySubject"), text: wsText(ws, whatsappConfigured() ? "welcome.mailReadyText" : "welcome.mailReadyTextNoWa", { link: `${ENV.publicUrl}/welcome` }) }).catch(() => false);
