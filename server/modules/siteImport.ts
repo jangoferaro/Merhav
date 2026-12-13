@@ -440,14 +440,47 @@ export function importStatus(ws: string) {
   return { status: r.status, url: r.url, error: r.error, startedAt: r.started_at, result: result && { ...result, docs: result.docs.map((d) => ({ title: d.title, url: d.url, chars: d.text.length })) } };
 }
 
+const bareHost = (h: string) => h.toLowerCase().replace(/^www\./, "");
+const isOurSite = (host: string) => ["beesness.ai", "aigenti.it", ENV.publicUrl ? bareHost(new URL(ENV.publicUrl).hostname) : ""].filter(Boolean).includes(bareHost(host));
+
+/** BEESNESS.ai's own look, from its brand book: Forest, Ink, Orange, Cream. */
+const BEESNESS_PALETTE = { primary: "#193D33", secondary: "#0F261F", accent: "#FF693B", ink: "#0F261F", paper: "#F7F4EE" };
+
+/**
+ * At start-up. A reading of our own site (made before that was refused) is dropped: its "details" are
+ * our landing page's examples, never a business. And the platform's own business gets its real look
+ * (the BEESNESS logo and colours) when it has no logo yet.
+ */
+export async function tidyOwnSite() {
+  for (const r of db().prepare("SELECT workspace_id, url FROM site_imports WHERE status IN ('ready','running')").all() as { workspace_id: string; url: string }[]) {
+    let host = "";
+    try {
+      host = new URL(r.url).hostname;
+    } catch {
+      continue;
+    }
+    if (isOurSite(host)) db().prepare("UPDATE site_imports SET status = 'dismissed' WHERE workspace_id = ?").run(r.workspace_id);
+  }
+  if (ENV.market === "it") return;
+  const { ownerIsAdmin } = await import("../plans");
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const file = ["dist/client", "client/public"].map((d) => path.resolve(d, "brand/beesness/logo-horizontal.svg")).find((f) => fs.existsSync(f));
+  if (!file) return;
+  for (const { id } of db().prepare("SELECT id FROM workspaces WHERE kind != 'personal'").all() as { id: string }[]) {
+    if (!ownerIsAdmin(id) || getBrandKit(id).logoMediaId) continue;
+    const png = await svgToPng(fs.readFileSync(file));
+    const logo = saveUpload(id, "BEESNESS.ai logo", png.toString("base64"), { brand: "logo", source: "brand-book" });
+    saveBrandKit(id, { name: "BEESNESS.ai", logoMediaId: logo.id, palette: BEESNESS_PALETTE });
+  }
+}
+
 /** Starts reading the site; returns at once. The owner is told on WhatsApp when it's ready to review. */
 export function startImport(ws: string, url: string, opts: { notify?: boolean } = {}) {
   const u = allowedUrl(/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`);
   if (!u) throw new UserError("siteImport.err.badUrl");
   // Our own site is never a customer's: reading it would fill their profile with someone else's business.
-  const bare = (h: string) => h.toLowerCase().replace(/^www\./, "");
-  const ours = ["beesness.ai", "aigenti.it", ENV.publicUrl ? bare(new URL(ENV.publicUrl).hostname) : ""].filter(Boolean);
-  if (ours.includes(bare(u.hostname))) throw new UserError("siteImport.err.ownSite");
+  if (isOurSite(u.hostname)) throw new UserError("siteImport.err.ownSite");
   const r = row(ws);
   if (r?.status === "running" && running.has(ws)) return importStatus(ws);
   db()

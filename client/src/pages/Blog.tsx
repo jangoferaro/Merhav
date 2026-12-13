@@ -4,6 +4,7 @@ import { ExternalLink, FileText, Plus, Sparkles, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Markdown } from "../components/Chat";
+import { CarouselPanel } from "../components/CarouselPanel";
 import { Badge, Button, Card, ErrorText, Input, Label, PageHeader, Spinner, Textarea, cn } from "../components/ui";
 
 type Post = { id: string; slug: string; title: string; excerpt: string; body: string; cover_id: string; status: "draft" | "published"; created_at: number; published_at: number | null };
@@ -139,6 +140,7 @@ export default function Blog() {
               )}
               <Button variant="ghost" className="ms-auto text-red-600" onClick={remove} aria-label={t("common.delete")}><Trash2 className="size-4" /></Button>
             </div>
+            <CarouselPanel key={sel.id} postId={sel.id} />
           </Card>
         )}
       </div>

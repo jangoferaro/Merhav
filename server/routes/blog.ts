@@ -33,6 +33,27 @@ blog.post(
   })
 );
 
+/** The article as an Instagram carousel in the brand: slides in the content studio, and a caption. */
+blog.post(
+  "/blog/:id/carousel",
+  requireAuth,
+  h(async (req, res) => {
+    const p = getPost(ws(req), req.params.id);
+    if (!p) return res.status(404).json({ error: tr(req, "err.notFound") });
+    const { makeCarousel } = await import("../modules/carousel");
+    res.json(await makeCarousel(ws(req), { title: p.title, body: `${p.excerpt}\n\n${p.body}` }));
+  })
+);
+blog.post(
+  "/carousel/send",
+  requireAuth,
+  h(async (req, res) => {
+    const { ids, caption } = z.object({ ids: z.array(z.string().max(80)).min(1).max(10), caption: z.string().max(2200).default("") }).parse(req.body);
+    const { sendCarouselToOwner } = await import("../modules/carousel");
+    res.json({ sent: await sendCarouselToOwner(ws(req), ids, caption) });
+  })
+);
+
 // ---- Public: the articles on the business's page -----------------------------------------
 
 const publicPost = (slug: string, p: { slug: string; title: string; excerpt: string; body?: string; cover_id: string; published_at: number | null }) => ({

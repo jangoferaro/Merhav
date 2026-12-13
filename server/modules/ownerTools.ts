@@ -105,6 +105,22 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "make_instagram_carousel",
+      description:
+        "Make an Instagram carousel (6-8 slides in the business's brand: colours, fonts, logo) with its caption, from a topic, an idea or an article's text, " +
+        "and send it to the owner's WhatsApp ready to post. Offer it for useful tips, a service explained, a list, or an article from the blog.",
+      schema: z.object({ topic: z.string().min(3).max(8000) }),
+      inputSchema: { type: "object", properties: { topic: { type: "string", description: "What it's about, with the points to make (or the article's text)" } }, required: ["topic"] },
+      run: async ({ topic }: { topic: string }) => {
+        const { makeCarousel, sendCarouselToOwner } = await import("./carousel");
+        const c = await makeCarousel(ws, { body: topic });
+        const sent = await sendCarouselToOwner(ws, c.slides.map((x) => x.id), c.caption);
+        return sent
+          ? `Made ${c.slides.length} slides ("${c.title}") and sent them to the owner's WhatsApp with the caption. Tell them in one line.`
+          : `Made ${c.slides.length} slides ("${c.title}"); they're in the content studio (the owner's WhatsApp isn't linked, so they weren't sent).`;
+      },
+    },
+    {
       name: "google_kit",
       description:
         "For a business with no Google Business Profile: prepare everything for opening one (name, category, description, hours, services, photos to take, first update) " +
