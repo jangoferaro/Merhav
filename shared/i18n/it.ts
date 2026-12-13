@@ -1419,7 +1419,7 @@ export const it: Record<MessageKey, string> = {
   "plan.personal.what": "15 chiamate al mese, e WhatsApp con lei. Disdici quando vuoi.",
   "plan.trialPersonal": "In prova fino al {date}",
   "errand.err.calling": "Camilla è in un'altra chiamata. Si può riprovare tra qualche minuto.",
-  "errand.err.recent": "Camilla ha già chiamato questo numero nell'ultima ora. Di nuovo dalle {time}.",
+  "errand.err.recent": "Camilla ha già chiamato questo numero nell'ultima ora. Potrà richiamare dalle {time}.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
