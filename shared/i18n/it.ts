@@ -1421,6 +1421,8 @@ export const it: Record<MessageKey, string> = {
   "errand.err.calling": "Camilla è in un'altra chiamata. Si può riprovare tra qualche minuto.",
   "errand.err.recent": "Camilla ha già chiamato questo numero nell'ultima ora. Potrà richiamare dalle {time}.",
   "ownerLine.doneSilently": "✅ Fatto.",
+  "wa.doc.title": "File da WhatsApp, {date}",
+  "wa.doc.failed": "Non sono riuscita a leggere il file. Puoi mandarlo in PDF, o una foto?",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

@@ -19,6 +19,11 @@ vi.mock("./channels", async (orig) => ({
   deliverPending: vi.fn(async () => 0),
 }));
 
+vi.mock("./modules/profileTalk", async (orig) => ({
+  ...((await orig()) as object),
+  tellBusiness: vi.fn(async () => ({ changed: ["מחירים"] })),
+}));
+
 const { openDb, setDb, db } = await import("./db");
 const { ENV } = await import("./env");
 const { twilioSignature } = await import("./channels");
@@ -43,8 +48,8 @@ describe("the owner writes several messages in a row", () => {
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
   afterAll(() => server.close());
-  const post = (Body: string) => {
-    const params = { From: "whatsapp:+972501112222", To: "whatsapp:+972520000000", Body };
+  const post = (Body: string, extra: Record<string, string> = {}) => {
+    const params = { From: "whatsapp:+972501112222", To: "whatsapp:+972520000000", Body, ...extra };
     return fetch(`${base}/hooks/whatsapp`, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded", "x-twilio-signature": twilioSignature("secret", `${base}/hooks/whatsapp`, params) },
@@ -63,5 +68,18 @@ describe("the owner writes several messages in a row", () => {
     await new Promise((r) => setTimeout(r, 500));
     expect(sent[1]).toBe("✅ עשיתי.");
     setBurstMs(0);
+  });
+
+  it("a file from the owner is read, kept, and fills in the business details", async () => {
+    const real = globalThis.fetch;
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) =>
+      String(url).startsWith("https://api.twilio.com/") ? new Response("תספורת: 80 ₪\nצבע: 250 ₪") : real(url as string, init)
+    );
+    await post("מחירון.txt", { NumMedia: "1", MediaUrl0: "https://api.twilio.com/media/1", MediaContentType0: "text/plain" });
+    await new Promise((r) => setTimeout(r, 400));
+    spy.mockRestore();
+    expect(turns.at(-1)).toContain("saved in the team's knowledge");
+    expect(turns.at(-1)).toContain("updated from it: מחירים");
+    expect((db().prepare("SELECT title FROM docs WHERE workspace_id = 'a'").get() as { title: string }).title).toBe("מחירון.txt");
   });
 });

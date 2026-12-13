@@ -1422,6 +1422,8 @@ export const he = {
   "errand.err.calling": "נירית באמצע שיחה אחרת. אפשר לבקש שוב בעוד כמה דקות.",
   "errand.err.recent": "נירית כבר התקשרה למספר הזה בשעה האחרונה. אפשר שוב מ-{time}.",
   "ownerLine.doneSilently": "✅ עשיתי.",
+  "wa.doc.title": "קובץ מוואטסאפ, {date}",
+  "wa.doc.failed": "לא הצלחתי לקרוא את הקובץ. אפשר לשלוח אותו כ-PDF, או צילום שלו?",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

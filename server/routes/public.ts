@@ -11,6 +11,8 @@ import { friendlyError } from "../llm";
 import { brandFor } from "../../shared/brand";
 import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
+import { DOC_MIMES } from "../modules/ownerDocs";
+import { UserError } from "../errors";
 import { ENV } from "../env";
 import { translate } from "../../shared/i18n";
 import { deliverPending, noteInbound, sendWhatsApp, validTwilioRequest, whatsappFormat } from "../channels";
@@ -206,11 +208,11 @@ function aiDisclosure(agent: { workspace_id: string }) {
 }
 
 
-/** The first photo or voice note of an incoming WhatsApp message, downloaded from Twilio (max 15 MB). */
-async function whatsappMedia(params: Record<string, string>): Promise<{ kind: "audio" | "image"; mime: string; data: Buffer } | null> {
+/** The first photo, voice note or file of an incoming WhatsApp message, downloaded from Twilio (max 15 MB). */
+async function whatsappMedia(params: Record<string, string>): Promise<{ kind: "audio" | "image" | "document"; mime: string; data: Buffer } | null> {
   if (!Number(params.NumMedia) || !params.MediaUrl0) return null;
-  const mime = String(params.MediaContentType0 ?? "").toLowerCase();
-  const kind = mime.startsWith("audio/") ? "audio" : /^image\/(jpeg|png|webp|gif)$/.test(mime) ? "image" : null;
+  const mime = String(params.MediaContentType0 ?? "").toLowerCase().split(";")[0].trim();
+  const kind = mime.startsWith("audio/") ? "audio" : /^image\/(jpeg|png|webp|gif)$/.test(mime) ? "image" : DOC_MIMES[mime] ? "document" : null;
   if (!kind || !/^https:\/\/api\.twilio\.com\//.test(params.MediaUrl0)) return null;
   try {
     const auth = Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64");
@@ -389,7 +391,9 @@ async function answerWhatsApp(
     images.push({ mime: media.mime, base64: media.data.toString("base64") });
     if (!body) body = wsText(ws, "server.photoNote");
   }
-  if (!body) return;
+  // A file is read only for the owner (below); a customer's file waits for a person.
+  const doc = media?.kind === "document" ? media : null;
+  if (!body && !doc) return;
   const reply = async (text: string) => {
     if (!text) return;
     // One answer, not two: they spoke, so a short plain answer comes back by voice only. A link, a
@@ -416,7 +420,18 @@ async function answerWhatsApp(
   if (ownerFromMessage(from, body, ws) === ws && isOwner(ws, from)) {
     // Nirit is on a call waiting for the owner's answer: this message is that answer.
     const { takeOwnerAnswer } = await import("../modules/errands");
-    if (takeOwnerAnswer(ws, body)) return send(wsText(ws, "errand.relayed"));
+    if (!doc && takeOwnerAnswer(ws, body)) return send(wsText(ws, "errand.relayed"));
+    // A price list, a menu, a brochure: kept in the knowledge, and the business details filled from it.
+    if (doc) {
+      try {
+        const { takeOwnerDocument } = await import("../modules/ownerDocs");
+        body = (await takeOwnerDocument(ws, doc.mime, doc.data, body)) ?? body;
+      } catch (e) {
+        console.error("owner file:", (e as Error).message);
+        return send(e instanceof UserError ? wsText(ws, e.key, e.vars) : wsText(ws, "wa.doc.failed"));
+      }
+      if (!body) return;
+    }
     const lead = teamLead(ws);
     if (lead) {
       const ownerConv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", from, body);
@@ -454,6 +469,7 @@ async function answerWhatsApp(
     }
   }
   body = body.slice(0, 4000);
+  if (!body) return;
   const convId = findOrCreateConversation(ws, agent.id, "agent", "whatsapp", from, body);
   let text: string;
   try {
