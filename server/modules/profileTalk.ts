@@ -35,7 +35,7 @@ export function nextQuestion(ws: string, skip: string[] = []) {
 }
 
 const Patch = z.object({
-  about: z.string().describe("a better short description of the business, only when the text adds to it, else empty"),
+  about: z.string().describe("only when the text adds to the description or asks to change it: the whole description again, merged with the current one and written well; else empty"),
   services: z.array(z.object({ name: z.string(), price: z.string(), duration: z.string(), notes: z.string() })).describe("services named or changed in the text, else empty"),
   removeServices: z.array(z.string()).describe("names of services the owner says they no longer offer"),
   hours: z.string(),
@@ -70,7 +70,9 @@ export async function tellBusiness(ws: string, text: string, key = "") {
     system:
       `A business owner tells you about their business in their own words${key ? ` (answering the question about: ${key})` : ""}. ` +
       `Put what they said into the matching fields, written in ${lang}. Use only what they said: never invent a price, an hour, ` +
-      "a policy or a detail. Leave every field they didn't mention empty. A service with a new price keeps its name as it is now.",
+      "a policy or a detail. Leave every field they didn't mention empty. A service with a new price keeps its name as it is now. " +
+      "Never copy their words as they are: write every text clearly and naturally, with correct spelling and grammar, " +
+      "as a good copywriter would, no hype. Keep every fact, add none.",
     prompt: `Current profile:\n${JSON.stringify({ about: cur.about, ...cur.profile })}\n\nWhat the owner wrote:\n${text}`,
   });
   const p = parseProfile(JSON.stringify(cur.profile));
