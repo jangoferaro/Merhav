@@ -1457,7 +1457,7 @@ export const it: Record<MessageKey, string> = {
   "carousel.how": "Su Instagram: nuovo post, scegli tutte le immagini in ordine e incolla la didascalia.",
   "wa.cutOff": "⚠️ *Mi sono interrotta a metà* per un aggiornamento. Quello che hai ricevuto è ciò che ho fatto in tempo a finire. Scrivi *continua* se serve altro.",
   "brand.profilePicture": "Immagine del profilo",
-  "brand.profileSent": "🖼️ *La tua immagine del profilo* è pronta. Salvala e caricala quando apri l'account.",
+  "brand.profileSent": "🖼️ *La tua immagine del profilo* è pronta. Salvala e caricala quando crei l'account.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
