@@ -691,7 +691,7 @@ core.get(
             (SELECT count(*) FROM apps a WHERE a.workspace_id = w.id) AS apps,
             (SELECT count(*) FROM agents g WHERE g.workspace_id = w.id) AS agents,
             (SELECT coalesce(sum(input_tokens + output_tokens),0) FROM usage x WHERE x.workspace_id = w.id) AS tokens
-           FROM workspaces w ORDER BY w.created_at DESC`
+           FROM workspaces w WHERE w.kind != 'bench' ORDER BY w.created_at DESC`
         )
         .all()
     );

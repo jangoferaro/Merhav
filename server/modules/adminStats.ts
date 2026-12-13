@@ -11,7 +11,7 @@ const priceOf = (plan: PlanKey) => Number(PRICES[ENV.market === "it" ? "it" : "h
 const n = (sql: string, ...args: (string | number)[]) => (db().prepare(sql).get(...args) as { n: number | null }).n ?? 0;
 
 export function adminStats(at = now()) {
-  const plans = Object.fromEntries(PLAN_KEYS.filter((p) => p !== "free").map((p) => [p, n("SELECT count(*) AS n FROM workspaces WHERE plan = ?", p)])) as Record<Exclude<PlanKey, "free">, number>;
+  const plans = Object.fromEntries(PLAN_KEYS.filter((p) => p !== "free").map((p) => [p, n("SELECT count(*) AS n FROM workspaces WHERE plan = ? AND kind != 'bench'", p)])) as Record<Exclude<PlanKey, "free">, number>;
   const paying = Object.values(plans).reduce((s, x) => s + x, 0);
   const planRevenue = Object.entries(plans).reduce((s, [p, c]) => s + priceOf(p as PlanKey) * c, 0);
   const addonsActive = n("SELECT count(*) AS n FROM addon_subscriptions WHERE status IN ('active','past_due') AND period_end > ?", at);
@@ -35,7 +35,7 @@ export function adminStats(at = now()) {
   return {
     market: ENV.market,
     currency: ENV.market === "it" ? "€" : "₪",
-    businesses: n("SELECT count(*) AS n FROM workspaces"),
+    businesses: n("SELECT count(*) AS n FROM workspaces WHERE kind != 'bench'"),
     users: n("SELECT count(*) AS n FROM users"),
     verifiedUsers: n("SELECT count(*) AS n FROM users WHERE email_verified = 1"),
     newBusinesses: { day: n("SELECT count(*) AS n FROM workspaces WHERE created_at > ?", at - DAY), week: n("SELECT count(*) AS n FROM workspaces WHERE created_at > ?", at - 7 * DAY), month: n("SELECT count(*) AS n FROM workspaces WHERE created_at > ?", at - 30 * DAY) },
