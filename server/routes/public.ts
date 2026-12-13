@@ -317,6 +317,15 @@ pub.post(
 
 const xmlEsc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 
+/** The longest a WhatsApp answer (or reading a file) may take before the owner is told and the line is freed. */
+const TURN_MS = 4 * 60e3;
+class TurnTimeout extends Error {}
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, rej) => (timer = setTimeout(() => rej(new TurnTimeout(`timed out after ${ms / 1000}s`)), ms)));
+  return Promise.race([p, late]).finally(() => clearTimeout(timer));
+}
+
 /** The owner's messages waiting for one answer, per conversation (see answerWhatsApp). */
 const ownerBursts = new Map<string, { body: string; images: { mime: string; base64: string }[] }[]>();
 /** How long to wait for the rest of a burst before answering. Tests set it to 0. */
@@ -344,7 +353,7 @@ export function resumeWhatsApp(at = now()) {
     db().prepare("DELETE FROM wa_answering WHERE id = ?").run(r.id);
     const agent = r.created_at > at - 15 * 60e3 ? getAgent(r.workspace_id, r.agent_id) : null;
     if (!agent) continue;
-    answerKept(agent, r.sender, r.line || undefined, JSON.parse(r.params) as Record<string, string>, r.origin);
+    answerKept(agent, r.sender, r.line || undefined, { ...(JSON.parse(r.params) as Record<string, string>), _resumed: "1" }, r.origin);
     n++;
   }
   return n;
@@ -425,12 +434,16 @@ async function answerWhatsApp(
     if (!doc && takeOwnerAnswer(ws, body)) return send(wsText(ws, "errand.relayed"));
     // A price list, a menu, a brochure: kept in the knowledge, and the business details filled from it.
     if (doc) {
+      // Reading a file takes a minute or two: say at once that it arrived (not again after a restart).
+      if (!params._resumed) await send(wsText(ws, "wa.doc.reading")).catch((e) => console.error("whatsapp:", (e as Error).message));
+      const t0 = Date.now();
       try {
         const { takeOwnerDocument } = await import("../modules/ownerDocs");
-        body = (await takeOwnerDocument(ws, doc.mime, doc.data, body)) ?? body;
+        body = (await withTimeout(takeOwnerDocument(ws, doc.mime, doc.data, body), TURN_MS)) ?? body;
+        console.log(`owner file: read in ${Math.round((Date.now() - t0) / 1000)}s`);
       } catch (e) {
         console.error("owner file:", (e as Error).message);
-        return send(e instanceof UserError ? wsText(ws, e.key, e.vars) : wsText(ws, "wa.doc.failed"));
+        return send(e instanceof TurnTimeout ? wsText(ws, "wa.slow") : e instanceof UserError ? wsText(ws, e.key, e.vars) : wsText(ws, "wa.doc.failed"));
       }
       if (!body) return;
     }
@@ -451,7 +464,10 @@ async function answerWhatsApp(
           // Already answered, together with an earlier message.
           if (!batch.length) return null;
           const userText = batch.length === 1 ? batch[0].body : batch.map((b, i) => `(${i + 1}) ${b.body}`).join("\n\n");
-          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText, images: batch.flatMap((b) => b.images), byOwner: true, ownerConversationId: ownerConv });
+          const t0 = Date.now();
+          // Bounded: a stuck turn would otherwise hold every later message of this owner behind it.
+          const r = await withTimeout(runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText, images: batch.flatMap((b) => b.images), byOwner: true, ownerConversationId: ownerConv }), TURN_MS);
+          console.log(`owner whatsapp: ${batch.length} message(s) answered in ${Math.round((Date.now() - t0) / 1000)}s`);
           // Never silence: done with nothing to say still gets a short "done".
           if (!r.text.trim()) {
             r.text = wsText(ws, "ownerLine.doneSilently");
@@ -465,7 +481,8 @@ async function answerWhatsApp(
           return short;
         }) ?? "";
       } catch (e) {
-        answer = friendlyError(e, workspaceLocale(ws));
+        console.error("owner whatsapp:", (e as Error).message);
+        answer = e instanceof TurnTimeout ? wsText(ws, "wa.slow") : friendlyError(e, workspaceLocale(ws));
       }
       return reply(answer);
     }
