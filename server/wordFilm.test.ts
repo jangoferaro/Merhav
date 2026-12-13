@@ -141,7 +141,7 @@ describe("Word film", () => {
     expect(review).toHaveBeenCalledTimes(2);
     const call = review.mock.calls[0][0] as { images: unknown[]; feature: string };
     expect(call.feature).toBe("film-review");
-    expect(call.images).toHaveLength(6); // four scenes, the closing line and the mark
+    expect(call.images).toHaveLength(8); // four scenes, the closing line and the mark, then two thumbnails in grey
     const m = db().prepare("SELECT title, meta FROM media WHERE id = ?").get(r.id) as { title: string; meta: string };
     expect(m.title).toContain("מבריק");
     expect(JSON.parse(m.meta).reviews.map((x: { score: number }) => x.score)).toEqual([5, 9]);

@@ -16,6 +16,7 @@ import { renderAnimation } from "./render";
 import { mixSfx, type SfxEvent } from "./sfx";
 import { ffmpegPath } from "./video";
 import type { Brief } from "./brief";
+import { AD_CHECKS } from "./artDirection";
 
 /**
  * The word film: a few fast scenes, each one word and one object from the business's own world on a
@@ -628,14 +629,17 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
       const { html } = wordFilmHtml(ws, scenes, f.close);
       const times = [...scenes.map((_, i) => i * SCENE + 0.8), scenes.length * SCENE + 1.4, scenes.length * SCENE + SCENE + 2];
       const frames = await renderFrames(html, W, H, times);
+      // The art director's check: the first scene and the mark at phone-thumbnail width, in grey.
+      const thumbs = await renderFrames(html.replace("</style>", "html{filter:grayscale(1)}</style>"), W, H, [times[0], times[times.length - 1]], 180 / W);
       const r = await generateStructured({
         workspaceId: ws,
         feature: "film-review",
         schema: Review,
         system: STRICT,
-        images: frames.map((b) => ({ mime: "image/jpeg" as const, data: b.toString("base64") })),
+        images: [...frames, ...thumbs].map((b) => ({ mime: "image/jpeg" as const, data: b.toString("base64") })),
         prompt:
-          `The frames above are scenes 0-${scenes.length - 1} of the film, then the closing line, then the brand mark with the action.\n` +
+          `The frames above are scenes 0-${scenes.length - 1} of the film, then the closing line, then the brand mark with the action; the last two are the first scene and the mark again, at phone-thumbnail width in grey.\n` +
+          `Look as an art director too:\n- ${AD_CHECKS.join("\n- ")}\n` +
           `Scenes: ${JSON.stringify(f.scenes.map((x, i) => ({ index: i, word: x.word, move: scenes[i].mode, object: x.object, material: x.material })))}\n` +
           `Closing: ${JSON.stringify(f.close)}\n` +
           (brief ? `\nTHE BRIEF\n${briefText(brief)}` : `\nThe idea: ${f.idea}`),
