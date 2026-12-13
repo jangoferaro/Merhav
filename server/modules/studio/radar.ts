@@ -1,5 +1,6 @@
 import { db } from "../../db";
 import SOURCES from "./refs/sources.json";
+import { labSources } from "./lab";
 
 /**
  * The studio's radar: a light daily read of public creative feeds (RSS/Atom) into a queue of leads,
@@ -189,6 +190,7 @@ export function radarStatus() {
 
 /** Three of the sites without a feed, in turn by the day, for a look by hand. */
 export function discover(dayNo = Math.floor(Date.now() / 86400e3)) {
-  const pool = sources.filter((s) => !s.feed);
+  // The first catalogue's sites without a feed, and the handbook's hundred more.
+  const pool: Source[] = [...sources.filter((s) => !s.feed), ...labSources];
   return pool.length ? Array.from({ length: Math.min(3, pool.length) }, (_, i) => pool[(dayNo * 3 + i) % pool.length]) : [];
 }

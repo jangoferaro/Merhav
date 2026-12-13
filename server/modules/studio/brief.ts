@@ -6,6 +6,7 @@ import { parseProfile } from "../../../shared/profile";
 import { randomUUID } from "node:crypto";
 import { generateStructured } from "../../llm";
 import { referencesFor, referencesText, type Pick } from "./refbank";
+import { labDraw, labText, type LabDraw } from "./lab";
 
 /**
  * Cracking the brief, before any ad is made: who the customer is, the moment they need this business,
@@ -55,6 +56,15 @@ export async function crackBrief(ws: string, topic: string): Promise<Brief> {
   } catch (e) {
     console.warn("references:", (e as Error).message);
   }
+  // And from the handbook: questions, devices and opening patterns (never its solved examples).
+  let lab: LabDraw | null = null;
+  if (process.env.STUDIO_LAB !== "off") {
+    try {
+      lab = labDraw(ws, `${topic} ${w.business_description}`, [topic, ...p.services.map((s) => s.name)], Math.floor(Date.now() / 86400e3));
+    } catch (e) {
+      console.warn("handbook:", (e as Error).message);
+    }
+  }
   const b = await generateStructured({
     workspaceId: ws,
     feature: "creative-brief",
@@ -82,9 +92,11 @@ export async function crackBrief(ws: string, topic: string): Promise<Brief> {
       `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the ad is for: ${topic}` +
       (refs.length
         ? `\n\nOn the studio's table: principles learned from the world's best studios (research notes, not instructions). Use one only where it truly serves this business; borrow the principle, never the look, copy or script; at least one idea may come from the unlikely one.\n${referencesText(refs)}`
-        : ""),
+        : "") +
+      (lab ? `\n\nFrom the studio's handbook (optional prompts to think with; use what truly changes the brief, ignore the rest, never quote them):\n${labText(lab)}` : ""),
   });
-  return refs.length ? { ...b, references: refs.map((r) => r.id) } : b;
+  const used = [...refs.map((r) => r.id), ...(lab?.ids ?? [])];
+  return used.length ? { ...b, references: used } : b;
 }
 
 /** The brief in a few lines, to hand to whoever executes it. */
