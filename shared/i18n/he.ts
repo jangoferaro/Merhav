@@ -1419,6 +1419,8 @@ export const he = {
   "personal.line.open": "לכתוב לנירית עכשיו",
   "plan.personal.what": "15 שיחות של נירית בכל חודש, והיא זמינה לך בוואטסאפ. מבטלים מתי שרוצים.",
   "plan.trialPersonal": "תקופת ניסיון עד {date}",
+  "errand.err.calling": "נירית באמצע שיחה אחרת. אפשר לבקש שוב בעוד כמה דקות.",
+  "errand.err.recent": "נירית כבר התקשרה למספר הזה בשעה האחרונה. אפשר שוב מ-{time}.",
   "addons.err.needed": "היכולת הזו היא תוספת. אפשר להפעיל אותה בעמוד המסלול.",
   "addons.err.included": "ב-Business התוספות כבר כלולות.",
   "addons.err.needPlan": "תוספות נקנות במסלולי Starter ו-Pro.",

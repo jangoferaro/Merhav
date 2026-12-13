@@ -85,4 +85,15 @@ describe("the personal plan", () => {
     expect(sys).not.toContain("owns the business");
     expect(p.personalHello("p", "טל")).toContain("נירית");
   });
+
+  it("asking again for a number that waits for its second try calls now, not a refusal", async () => {
+    const sun11 = Date.UTC(2026, 11, 13, 9, 0);
+    const r = await e.requestErrand("p", { toName: "רינה", toPhone: "03-7777777", goal: "לברר מחיר לניקוי שטיח" }, sun11);
+    db().prepare("UPDATE errands SET status = 'queued', attempts = 1, due_at = ? WHERE id = ?").run(sun11 + 15 * 60e3, r.id);
+    expect(await e.errandPrompt("p")).toMatch(/tries again by herself/);
+    const again = await e.requestErrand("p", { toName: "רינה", toPhone: "03-7777777", goal: "לברר מחיר לניקוי שטיח" }, sun11 + 5 * 60e3);
+    expect(again).toMatchObject({ id: r.id, moved: true });
+    db().prepare("UPDATE errands SET status = 'no_answer' WHERE id = ?").run(r.id);
+    await expect(e.requestErrand("p", { toName: "רינה", toPhone: "03-7777777", goal: "שוב" }, sun11 + 20 * 60e3)).rejects.toMatchObject({ key: "errand.err.recent" });
+  });
 });
