@@ -72,6 +72,12 @@ export function startScheduler() {
       await step("meter-alerts", async () => (await import("./modules/meters")).dueMeterAlerts());
       await step("review-replies", async () => (await import("./modules/reviews")).dueReviewReplies());
       await step("creative-bench", async () => (await import("./modules/studio/bench")).dueBench());
+      // The studio's daily read of creative feeds: in the background, so a slow site never holds the minute.
+      await step("studio-radar", async () => {
+        if (inFlight.has("studio-radar-run")) return;
+        inFlight.add("studio-radar-run");
+        void (await import("./modules/studio/radar")).dueRadar().finally(() => inFlight.delete("studio-radar-run"));
+      });
       await step("routines", async () => {
         const due = db().prepare("SELECT id FROM (SELECT id, workspace_id, next_run_at, row_number() OVER (PARTITION BY workspace_id ORDER BY next_run_at) AS k FROM routines WHERE enabled = 1 AND next_run_at <= ?) WHERE k = 1 ORDER BY next_run_at LIMIT 5").all(now()) as { id: string }[];
         for (const { id } of due) await runRoutine(id);

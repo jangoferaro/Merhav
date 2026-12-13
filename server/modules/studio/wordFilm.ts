@@ -599,7 +599,8 @@ const STRICT =
   "You are the executive creative director of the best studio in the world (BUCK, Wieden+Kennedy level). You look at the frames of a 10-second ad before it goes out and you are hard to please. " +
   "Judge: does the idea land in one second with the sound off; does every scene serve the one idea; are the words natural, sharp and in rhythm; is the type big, legible and well set; " +
   "are the pictures real, premium and clearly the customer's world (reject checkerboards, fake transparency, stray text, warped objects, stock-photo blandness, generic props); " +
-  "does the ending land the promise with the brand. Be specific in what to change; change only what makes it better.";
+  "does the ending land the promise with the brand. Ask what a busy viewer would think is offered; if a competitor's logo could close it unchanged, demand an action only this business owns. " +
+  "Reject claims the brief does not support and any text that cannot be read. Be specific in what to change; change only what makes it better.";
 
 /** Makes the film, has it reviewed on its frames and reworked (at most twice), then renders and scores it. */
 export async function makeWordFilm(ws: string, topic: string, given?: Brief | null) {

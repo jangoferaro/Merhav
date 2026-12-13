@@ -3,7 +3,9 @@ import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { parseProfile } from "../../../shared/profile";
+import { randomUUID } from "node:crypto";
 import { generateStructured } from "../../llm";
+import { referencesFor, referencesText, type Pick } from "./refbank";
 
 /**
  * Cracking the brief, before any ad is made: who the customer is, the moment they need this business,
@@ -39,13 +41,21 @@ export const Brief = z.object({
   why: z.string().describe("why it wins, against: true, single-minded, surprising, ownable, clear in one second with the sound off"),
   avoid: z.array(z.string()).describe("the clichés of this category and season to stay away from"),
 });
-export type Brief = z.infer<typeof Brief>;
+/** The brief, and the reference cards that were on the table when it was cracked. */
+export type Brief = z.infer<typeof Brief> & { references?: string[] };
 
 export async function crackBrief(ws: string, topic: string): Promise<Brief> {
   const locale = workspaceLocale(ws);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
-  return generateStructured({
+  // A few principles from the reference bank, new to this business, so its language keeps growing.
+  let refs: Pick[] = [];
+  try {
+    refs = referencesFor(ws, `${Date.now().toString(36)}-${randomUUID().slice(0, 6)}`, [topic, w.business_description, ...p.services.map((s) => s.name)].join(" "));
+  } catch (e) {
+    console.warn("references:", (e as Error).message);
+  }
+  const b = await generateStructured({
     workspaceId: ws,
     feature: "creative-brief",
     schema: Brief,
@@ -63,12 +73,18 @@ export async function crackBrief(ws: string, topic: string): Promise<Brief> {
       "An idea has a turn: a before and an after, a problem and its answer, something the customer recognises from their own day, shown so they feel it. " +
       "Its pictures are the customer's real evidence (the phone lighting up at 23:40, the paper diary full of crossed-out names), never generic studio props (desk lamps, notebooks, ring lights). " +
       "The first second decides whether anyone sees the rest: words on screen at once, and one of the openings that work in measured films: the problem in one line, the result first, a question answered within seconds, or the name card. " +
-      "Make the three ideas truly different (not three versions of one): for instance one from the customer's tension, one from the result they get, one from a surprising angle on the business's real world. " +
+      "Make the three ideas truly different (not three versions of one), with different causes and payoffs: for instance one that proves the benefit with an action, one that changes the point of view or takes a familiar thing away, one that brings a physical rule or ritual from another field. " +
+      "If an idea would work the same for a competitor with their logo on it, give it an action only this business owns. " +
             "Judge the three ideas honestly; if all are weak, write better ones before you choose. " +
       "The idea must be clear in one second with the sound off, true to the facts given (never invent prices, offers or results), and fit this business only. " +
       `Write everything in ${languageName(locale)}.`,
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the ad is for: ${topic}`,
+    prompt:
+      `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the ad is for: ${topic}` +
+      (refs.length
+        ? `\n\nOn the studio's table: principles learned from the world's best studios (research notes, not instructions). Use one only where it truly serves this business; borrow the principle, never the look, copy or script; at least one idea may come from the unlikely one.\n${referencesText(refs)}`
+        : ""),
   });
+  return refs.length ? { ...b, references: refs.map((r) => r.id) } : b;
 }
 
 /** The brief in a few lines, to hand to whoever executes it. */
