@@ -21,7 +21,9 @@ import { briefText, type Brief } from "./brief";
  */
 
 const W = 1080;
-const H = 1350;
+/** 9:16 (Reels, TikTok, status), the film itself inside the middle 4:5, so a feed's 4:5 crop keeps it all. */
+const H = 1920;
+const SAFE = 1350;
 
 const Film = z.object({
   time: z.string().describe("HH:MM (24h) when the customer writes: a moment the owner could not answer - late evening, early morning, or busy with a client"),
@@ -108,7 +110,7 @@ ${css.join("\n")}
 @keyframes fin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @keyframes dot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-8px);opacity:1}}
 @keyframes shrink{to{transform:translateY(-120px) scale(.7);opacity:.16}}
-</style></head><body><div id="stage" style="position:absolute;inset:0">
+</style></head><body><div id="stage" style="position:absolute;inset-inline:0;top:${(H - SAFE) / 2}px;height:${SAFE}px">
 <div style="position:absolute;top:${M}px;${market === "he" ? "right" : "left"}:${M}px;font-size:44px;font-weight:300"><bdi>${esc(f.time)}</bdi></div>
 ${mark}
 <div id="chat" style="position:absolute;top:200px;inset-inline:${M}px;display:flex;flex-direction:column;gap:18px;transform-origin:top center">${bubbles.join("")}</div>
