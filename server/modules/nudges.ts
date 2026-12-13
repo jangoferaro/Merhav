@@ -4,6 +4,8 @@ import { db, now, logActivity } from "../db";
 import { ENV } from "../env";
 import { workspaceLocale, wsText } from "../locale";
 import { localeInfo } from "../../shared/locale";
+import { soldIn } from "../../shared/addons";
+import { addonLive } from "./addons";
 
 /**
  * The CEO moves a new business forward without nagging. First she asks what the owner needs (more
@@ -19,6 +21,17 @@ export type Need = (typeof NEEDS)[number];
 const DAY = 864e5;
 /** Days to wait before each nudge: the first the day after sign-up, then wider apart. */
 const GAPS = [1, 2, 3, 4, 7];
+
+/** The personal assistant (calls for the owner) can actually be bought here: on sale in this market, and the phone voice set up. */
+export function assistantOffered(ws: string) {
+  const voice = Boolean(process.env.ELEVENLABS_API_KEY && (process.env.ERRAND_VOICE_ID || process.env.ELEVENLABS_VOICE_ID) && ENV.publicUrl);
+  return addonLive("assistantCalls") && soldIn("assistantCalls", workspaceLocale(ws)) && voice && Boolean(ENV.twilioSid && ENV.twilioToken);
+}
+
+/** The numbered list of needs in the question, without an assistant that can't be bought yet. */
+export function needsOptions(ws: string) {
+  return wsText(ws, assistantOffered(ws) ? "nudge.options" : "nudge.optionsNoAssistant");
+}
 
 export function ownerNeeds(ws: string): { needs: Need[]; note: string } {
   const r = db().prepare("SELECT owner_needs, owner_needs_note FROM workspaces WHERE id = ?").get(ws) as { owner_needs: string; owner_needs_note: string } | undefined;
@@ -39,7 +52,7 @@ export function needsPrompt(ws: string) {
     );
   return (
     "You don't know yet what the owner needs from the team. When it fits naturally (not in the middle of a task), ask once, briefly: " +
-    "what matters most now — more customers and marketing, answering customers fast, appointments, a personal assistant who makes phone calls for them, or content. " +
+    `what matters most now — more customers and marketing, answering customers fast, appointments, ${assistantOffered(ws) ? "a personal assistant who makes phone calls for them, " : ""}or content. ` +
     "Save the answer with save_owner_needs."
   );
 }
@@ -115,7 +128,7 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
   const done = new Set(sentNudges(ws).map((n) => n.key));
   const { needs, note } = ownerNeeds(ws);
   const known = needs.length > 0 || note !== "";
-  if (!known) return done.has("needs2") ? null : { key: done.has("needs") ? "needs2" : "needs", vars: {} };
+  if (!known) return done.has("needs2") ? null : { key: done.has("needs") ? "needs2" : "needs", vars: { options: needsOptions(ws) } };
   const want = (n: Need) => needs.includes(n) || !needs.length;
   const steps: { key: string; when: () => Promise<boolean> | boolean; vars?: () => Promise<Record<string, string>> | Record<string, string> }[] = [
     {
@@ -132,7 +145,7 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
     },
     {
       key: "assistant",
-      when: async () => needs.includes("assistant") && !(await import("./errands")).errandStatus(ws).active,
+      when: async () => needs.includes("assistant") && assistantOffered(ws) && !(await import("./errands")).errandStatus(ws).active,
       vars: () => ({ link: `${ENV.publicUrl ?? ""}/plan` }),
     },
     {

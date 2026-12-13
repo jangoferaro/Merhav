@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { openDb, setDb, db } from "./db";
 import { ENV } from "./env";
 import { saveAgent } from "./modules/agents";
-import { dueNudges, markNudge, needsPrompt, nextNudge, nudgeTools, ownerNeeds } from "./modules/nudges";
+import { assistantOffered, dueNudges, markNudge, needsOptions, needsPrompt, nextNudge, nudgeTools, ownerNeeds } from "./modules/nudges";
 
 setDb(openDb(":memory:"));
 const T0 = Date.parse("2026-12-08T09:00:00Z"); // 11:00 in Israel
@@ -31,7 +31,10 @@ describe("Maya moves a new business forward, without nagging", () => {
     markNudge("a", "profile");
     expect((await nextNudge("a"))?.key).toBe("customers");
     markNudge("a", "customers");
-    expect((await nextNudge("a"))?.key).toBe("assistant");
+    // The assistant is offered only where it can really be bought (on sale here, the phone voice set up).
+    expect(assistantOffered("a")).toBe(false);
+    expect((await nextNudge("a"))?.key).toBe("site");
+    expect(needsOptions("a")).not.toContain("עוזרת אישית");
   });
 
   it("one message, then waits days; stops after two without an answer, and once customers come in", async () => {

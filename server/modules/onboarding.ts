@@ -211,7 +211,8 @@ function runJob(ws: string, input: FinishInput) {
       if (readyChannel(ws) === "wa") {
         const first = ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0];
         const siteReady = siteNews && imports.importStatus(ws).status === "ready";
-        const text = wsText(ws, "welcome.waHello", { name: first, site: siteNews ? `${siteNews}\n\n` : "", link: `${ENV.publicUrl ?? ""}/${siteReady ? "business" : "dashboard"}` }).replace(/ ,/, ",");
+        const { needsOptions } = await import("./nudges");
+        const text = wsText(ws, "welcome.waHello", { options: needsOptions(ws), name: first, site: siteNews ? `${siteNews}\n\n` : "", link: `${ENV.publicUrl ?? ""}/${siteReady ? "business" : "dashboard"}` }).replace(/ ,/, ",");
         greeted = await notifyOwner(ws, text).catch(() => false);
         if (greeted) {
           // The hello ends with what the owner needs: kept in their conversation with Maya, so the answer has context.
