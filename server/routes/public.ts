@@ -315,6 +315,12 @@ pub.post(
 
 const xmlEsc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 
+/** The owner's messages waiting for one answer, per conversation (see answerWhatsApp). */
+const ownerBursts = new Map<string, { body: string; images: { mime: string; base64: string }[] }[]>();
+/** How long to wait for the rest of a burst before answering. Tests set it to 0. */
+export let BURST_MS = process.env.VITEST ? 0 : 3000;
+export const setBurstMs = (ms: number) => (BURST_MS = ms);
+
 /**
  * A WhatsApp message answered in the background is kept until its answer is out, so a restart in the
  * middle (a new version going live) doesn't lose it: the next start answers it (resumeWhatsApp).
@@ -351,7 +357,8 @@ async function answerWhatsApp(
   send: (text: string, mediaUrl?: string) => Promise<unknown> = (text, mediaUrl) => sendWhatsApp(from, text, to, mediaUrl)
 ) {
   const ws = agent.workspace_id;
-  let body = String(params.Body ?? "").slice(0, 4000);
+  // The owner may paste a whole document; a customer's message is cut shorter (below).
+  let body = String(params.Body ?? "").slice(0, 12000);
   // The person wrote: the 24-hour window is open again, and whatever waited for them goes out first.
   // A short "ok" that only fetched those messages needs no answer of its own.
   if (to) {
@@ -413,23 +420,40 @@ async function answerWhatsApp(
     const lead = teamLead(ws);
     if (lead) {
       const ownerConv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", from, body);
+      // People write in bursts: messages that arrive close together, or while she is still answering,
+      // are answered together in one reply that covers all of them.
+      const queue = ownerBursts.get(ownerConv) ?? [];
+      queue.push({ body, images });
+      ownerBursts.set(ownerConv, queue);
       let answer = "";
       try {
         answer = await serial(ownerConv, async () => {
-          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images, byOwner: true, ownerConversationId: ownerConv });
+          await new Promise((r) => setTimeout(r, BURST_MS));
+          const batch = ownerBursts.get(ownerConv) ?? [];
+          ownerBursts.delete(ownerConv);
+          // Already answered, together with an earlier message.
+          if (!batch.length) return null;
+          const userText = batch.length === 1 ? batch[0].body : batch.map((b, i) => `(${i + 1}) ${b.body}`).join("\n\n");
+          const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText, images: batch.flatMap((b) => b.images), byOwner: true, ownerConversationId: ownerConv });
+          // Never silence: done with nothing to say still gets a short "done".
+          if (!r.text.trim()) {
+            r.text = wsText(ws, "ownerLine.doneSilently");
+            r.appended.push({ role: "assistant", content: [{ type: "text", text: r.text }] });
+          }
           // Never a wall of words on the owner's phone: a long reply is rewritten short, and kept as sent.
           const { tightenForOwner } = await import("../modules/tighten");
           const short = await tightenForOwner(ws, r.text);
           if (short !== r.text) replaceLastText(r.appended, short);
           appendMessages(ownerConv, r.appended);
           return short;
-        });
+        }) ?? "";
       } catch (e) {
         answer = friendlyError(e, workspaceLocale(ws));
       }
       return reply(answer);
     }
   }
+  body = body.slice(0, 4000);
   const convId = findOrCreateConversation(ws, agent.id, "agent", "whatsapp", from, body);
   let text: string;
   try {
