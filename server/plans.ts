@@ -1,4 +1,5 @@
 import { db, now } from "./db";
+import { ENV } from "./env";
 import { UserError } from "./errors";
 import { effectivePlan, FREE_KINDS, PLANS, TEAM_TASK_KINDS, isUnlimited, type PlanKey, type PlanLimits } from "../shared/plans";
 import { BASE_RECORDINGS } from "../shared/addons";
@@ -16,7 +17,8 @@ export function workspacePlan(workspaceId: string): {
   addons: ReturnType<typeof addonState>;
 } {
   const w = db().prepare("SELECT plan, trial_ends_at, trial_full FROM workspaces WHERE id = ?").get(workspaceId) as { plan: string; trial_ends_at: number | null; trial_full: number } | undefined;
-  const { plan, trial } = effectivePlan(w?.plan ?? "free", w?.trial_ends_at ?? null, now());
+  // The platform's own admins run their business with everything on, to try every part of it.
+  const { plan, trial } = ownerIsAdmin(workspaceId) ? { plan: "business" as const, trial: false } : effectivePlan(w?.plan ?? "free", w?.trial_ends_at ?? null, now());
   const addons = addonState(workspaceId, plan, trial);
   const base = PLANS[plan];
   const limits = {
@@ -168,3 +170,12 @@ export function assertRoom(workspaceId: string, what: keyof typeof COUNTS, addin
 export function assertFeature(workspaceId: string, feature: "whatsapp" | "email" | "customDomain") {
   if (!workspacePlan(workspaceId).limits[feature]) throw new UserError("err.planFeature", undefined, 402);
 }
+
+function ownerIsAdmin(workspaceId: string) {
+  if (!ENV.adminEmails.length) return false;
+  const o = db()
+    .prepare("SELECT u.email, u.email_verified FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' ORDER BY u.created_at LIMIT 1")
+    .get(workspaceId) as { email: string; email_verified: number } | undefined;
+  return !!o && !!o.email_verified && ENV.adminEmails.includes(o.email.toLowerCase());
+}
+

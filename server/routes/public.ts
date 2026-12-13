@@ -339,19 +339,23 @@ async function answerWhatsApp(
   if (!body) return;
   const reply = async (text: string) => {
     if (!text) return;
-    await send(text.slice(0, 1500));
-    if (!spoke) return;
-    // They spoke, so they also get an answer they can listen to.
-    try {
-      const { speak, saveClip, ttsReady } = await import("../modules/tts");
-      if (!ttsReady()) return;
-      const id = saveClip(ws, await speak(text, workspaceLocale(ws), { workspaceId: ws, context: `Customer: ${body}` }));
-      // In the owner's cloned voice, the note says it was made with AI (EU AI Act art. 50(4)).
-      const { ownVoice } = await import("../modules/voiceClone");
-      await send(ownVoice(ws) ? wsText(ws, "voiceClone.noteCaption") : "", `${origin}/api/public/voice/${id}.mp3`);
-    } catch (e) {
-      console.error("voice reply:", (e as Error).message);
+    // One answer, not two: they spoke, so a short plain answer comes back by voice only. A link, a
+    // list or a ready text to copy has to be read, so that goes as text only.
+    if (spoke && speakable(text)) {
+      try {
+        const { speak, saveClip, ttsReady } = await import("../modules/tts");
+        if (ttsReady()) {
+          const id = saveClip(ws, await speak(text, workspaceLocale(ws), { workspaceId: ws, context: `Customer: ${body}` }));
+          // In the owner's cloned voice, the note says it was made with AI (EU AI Act art. 50(4)).
+          const { ownVoice } = await import("../modules/voiceClone");
+          await send(ownVoice(ws) ? wsText(ws, "voiceClone.noteCaption") : "", `${origin}/api/public/voice/${id}.mp3`);
+          return;
+        }
+      } catch (e) {
+        console.error("voice reply:", (e as Error).message);
+      }
     }
+    await send(text.slice(0, 1500));
   };
   // The owner writing from their own number talks to the team (the CEO), not to the customer desk.
   // (A code in the message verifies the number for this business first.)
@@ -483,5 +487,10 @@ function replaceLastText(msgs: { role: string; content?: unknown }[], text: stri
       return;
     }
   }
+}
+
+/** A reply that works as a voice note: short, no link, no list, no text to copy. */
+export function speakable(text: string) {
+  return text.length <= 450 && !/https?:\/\/|www\./i.test(text) && !/^\s*(•|-|\d+[.)])\s/m.test(text) && !/["“”«»][^"“”«»]{60,}["“”«»]/.test(text);
 }
 

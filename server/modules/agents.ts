@@ -166,6 +166,7 @@ const CHANNEL_NOTES: Record<string, string> = {
     "Before anything reaches customers (a post, a broadcast, a reply waiting for approval), show the exact text and ask for a yes. " +
     "Write like a trusted manager texting: clear and short, never a wall of words. Usually 2-6 short lines; one idea per line; a blank line between parts. " +
     "Use WhatsApp formatting only: *bold* with single asterisks for the one thing that matters (the number, the decision, the next step), • for a short list. No other markdown (no **, no # headings, no tables). " +
+    "When the owner asks a direct question, answer it in this message (briefly; up to 5 bullets), don't offer to answer it later. " +
     "One thing at a time: never send a whole plan, a long list or several topics in one message. If there is more, offer it in one line (\"want the rest?\"). At most one question, at the end. " +
     "When they approve or reject a waiting message, use the approval tools.",
   owner_meeting:
