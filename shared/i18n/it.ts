@@ -1371,7 +1371,7 @@ export const it: Record<MessageKey, string> = {
   "wa.verifiedBuilding": "Ciao {name}, sono Chiara 👋 Il tuo numero è collegato. Sto finendo di preparare la tua attività e ti scrivo qui appena è tutto pronto.",
   "welcome.mailReadyTextNoWa": "Ciao,\n\nla tua attività è pronta: profilo, team e immagine. Ti aspetta qui:\n{link}\n\nProssimo passo: apri la pagina e inizia dalla Panoramica.",
   "welcome.waHello": "Ciao {name}, sono Chiara 👋\nLa tua attività è pronta ✅\n\n{site}Da ora sono la tua linea diretta con l'attività, senza entrare nell'app:\n• Ogni mattina: cosa è successo e cosa conviene fare oggi.\n• Quando un cliente ti aspetta: te lo dico subito qui.\n• Un post, un messaggio ai clienti, spostare un appuntamento: scrivimi o mandami un vocale.\n\nTi aspetta tutto qui: {link}\n\nProva subito: \"Com'è la giornata oggi?\"",
-  "welcome.waSite": "Ho letto anche il tuo sito ({pages} pagine) e ne ho preparato dettagli, conoscenze per il team e colori. Aspettano solo la tua approvazione al link qui sotto.",
+  "welcome.waSite": "Ho letto anche il tuo sito ({pages} pagine) e da lì ho preparato dettagli, informazioni per il team e colori. Aspettano solo la tua approvazione al link qui sotto.",
   "welcome.waSiteLater": "Sto ancora leggendo il tuo sito: ti scrivo quando ho finito.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
