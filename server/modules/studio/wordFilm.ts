@@ -39,12 +39,13 @@ const Script = z.object({
       z.object({
         word: z.string().describe("ONE word (two at most), in the rhythm of the idea"),
         move: z
-          .enum(["strike", "stack", "spaced", "made", "over", "on", "plain"])
+          .enum(["strike", "stack", "spaced", "through", "made", "over", "on", "plain"])
           .describe(
             "how the scene shows its word, chosen because it serves the idea: " +
               "strike - the word appears and a line strikes it out (what the customer no longer has to do or suffer); " +
               "stack - the word repeated in rows that slide in, the outer rows only outlined (something that repeats, piles up, never ends); " +
               "spaced - the letters fly in far apart and close into the word (things falling into place, calm, order); " +
+              "through - the word lands, then the camera dives into it and comes out in the next scene (one thing leading to the next, going deeper); " +
               "made - the letters are made of a material (a quality you can touch); " +
               "over - a real object stands in front of the word (a thing from this business's world); " +
               "on - the material fills the frame, the word over it (a place, an atmosphere); " +
@@ -100,9 +101,9 @@ export function wordColor(bg: string, p: Palette) {
  * outlined but for one; `spaced`, the letters close in from far apart. `plain`: the word alone.
  * The idea picks them.
  */
-export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "plain";
+export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "through" | "plain";
 /** The moves made of type alone: no picture to make, nothing to pay for. */
-export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "plain"];
+export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", "plain"];
 export const MODES: SceneMode[] = ["made", "over", "on"];
 export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
 
@@ -113,6 +114,8 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   const p = paletteOf(k);
   const set = socialSet(kitSet(k, market));
   const upload = logoImg(ws, k);
+  // An uploaded logo is usually drawn for a light page: then the brand's paper, so it shows.
+  const endBg = upload ? p.paper : p.primary;
   const disp = `font-family:'${family(set.display)}',sans-serif;font-weight:${set.weight}`;
   const body = `font-family:'${family(set.body)}',sans-serif`;
   const g = grounds(p);
@@ -120,19 +123,34 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   const events: SfxEvent[] = [];
   const parts: string[] = [];
 
+  let seamless = false; // the scene before dove into this one's colour: no wipe needed
   scenes.forEach((s, i) => {
     const t0 = i * SCENE;
     const t1 = t0 + SCENE;
     const bg = g[i % g.length];
-    const col = wordColor(bg, p);
+    const next = i === scenes.length - 1 ? endBg : g[(i + 1) % g.length];
+    // `through`: the word is set in the next scene's colour (when it reads), so diving into it lands there.
+    const dive = s.mode === "through" && contrast(next, bg) >= 3;
+    const col = dive ? next : wordColor(bg, p);
     const up = i % 2 === 1; // the word low and the object high, every other scene
     if (i > 0) events.push({ t: t0, kind: "cut" });
     // Each scene opens over the one before (a circle from the word, or a wipe), which leaves just after.
-    const reveal = i === 0 ? "" : `, ${REVEALS[i % REVEALS.length]} ${OPEN}s cubic-bezier(.7,0,.2,1) ${t0.toFixed(2)}s both`;
+    const reveal = i === 0 || seamless ? "" : `, ${REVEALS[i % REVEALS.length]} ${OPEN}s cubic-bezier(.7,0,.2,1) ${t0.toFixed(2)}s both`;
     css.push(`#s${i}{background:${bg};z-index:${i + 1};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards${reveal}, off .01s linear ${(t1 + OPEN).toFixed(2)}s forwards}`);
     css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
-    const mode = s.mode && TYPE_MOVES.includes(s.mode) ? s.mode : s.img ? (s.mode ?? "over") : "plain";
+    const mode: SceneMode = s.mode && TYPE_MOVES.includes(s.mode) ? s.mode : s.img ? (s.mode ?? "over") : "plain";
+    seamless = false;
+    if (mode === "through") {
+      // The word lands, then the camera dives into it until its colour, the next ground, fills the frame.
+      const at = t0 + 0.78;
+      events.push({ t: at + 0.1, kind: "cut" });
+      css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards, dive .67s cubic-bezier(.7,0,.95,.5) ${at.toFixed(2)}s forwards}`);
+      css.push(`#s${i} .fill{opacity:0;animation:on .01s linear ${(t1 - 0.12).toFixed(2)}s forwards}`);
+      parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="wi w dv" style="color:${col};${disp}">${esc(s.word)}</div></div>${dive ? `<div class="fill" style="background:${col}"></div>` : ""}</section>`);
+      seamless = dive;
+      return;
+    }
     if (mode === "stack") {
       // Five rows of the word slide in from alternate sides; only the middle one is solid.
       const rows = [0, 1, 2, 3, 4].map((r) => {
@@ -197,8 +215,6 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards}`);
   css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.45).toFixed(2)}s forwards}`);
   css.push(`#end .m{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.8).toFixed(2)}s forwards}`);
-  // An uploaded logo is usually drawn for a light page: then the brand's paper, so it shows.
-  const endBg = upload ? p.paper : p.primary;
   const endInk = contrast(endBg, p.paper) >= 3 ? p.paper : wordColor(endBg, p);
   const ctaBg = contrast(p.accent, endBg) >= 1.8 ? p.accent : endInk;
   const mark = upload
@@ -248,6 +264,8 @@ ${css.join("\n")}
 @keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-22px) rotate(-1.5deg)}}
 @keyframes strike{to{transform:scaleX(1)}}
 @keyframes dim{to{opacity:.38}}
+@keyframes dive{from{transform:scale(1)}to{transform:scale(28)}}
+.fill{position:absolute;inset:0}
 @keyframes rowL{from{opacity:0;transform:translateX(-60%)}to{opacity:1;transform:none}}
 @keyframes rowR{from{opacity:0;transform:translateX(60%)}to{opacity:1;transform:none}}
 @keyframes spIn{0%{opacity:0;letter-spacing:.9em;padding-inline-start:.9em;filter:blur(6px)}25%{opacity:1}100%{opacity:1;letter-spacing:-.02em;padding-inline-start:0;filter:none}}
@@ -273,6 +291,29 @@ window.__ready = () => {
     const rows = st.querySelectorAll(".ws");
     let size = 250;
     while (size > 60 && (rows[0].scrollWidth > ${W - 110} || st.offsetHeight > ${H - 120})) { size -= 4; for (const r of rows) r.style.fontSize = size + "px"; }
+  }
+  // A dive aims at the thick of a stroke near the middle of the word, so it goes into ink, not a gap.
+  for (const el of document.querySelectorAll(".dv")) {
+    const cs = getComputedStyle(el);
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    x.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    x.direction = cs.direction; x.textAlign = "center";
+    const m = x.measureText(el.textContent);
+    const base = (h - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    x.fillText(el.textContent, w / 2, base);
+    const d = x.getImageData(0, 0, w, h).data;
+    const ink = (px, py) => px >= 0 && py >= 0 && px < w && py < h && d[(py * w + px) * 4 + 3] > 200;
+    const r = Math.max(4, Math.round(parseFloat(cs.fontSize) * 0.04));
+    let best = null, bd = 1e12;
+    for (let py = r; py < h - r; py += 4) for (let px = r; px < w - r; px += 4) {
+      if (!ink(px, py) || !ink(px - r, py) || !ink(px + r, py) || !ink(px, py - r) || !ink(px, py + r)) continue;
+      const dd = (px - w / 2) ** 2 + (py - h / 2) ** 2;
+      if (dd < bd) { bd = dd; best = [px, py]; }
+    }
+    if (best) el.style.transformOrigin = best[0] + "px " + best[1] + "px";
   }
   const l = document.querySelector("#end .l");
   let s = 200;
@@ -364,7 +405,7 @@ const Review = z.object({
         index: z.number().int().min(0),
         keep: z.boolean(),
         word: z.string().describe("the new word, or the same one"),
-        move: z.enum(["strike", "stack", "spaced", "made", "over", "on", "plain"]),
+        move: z.enum(["strike", "stack", "spaced", "through", "made", "over", "on", "plain"]),
         object: z.string().describe("for 'over': a new object prompt in English (else empty)"),
         material: z.string().describe("for 'made'/'on': a new material prompt in English (else empty)"),
         why: z.string(),

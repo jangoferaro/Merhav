@@ -73,6 +73,13 @@ describe("Word film", () => {
     expect(events.some((e) => e.kind === "pop")).toBe(true);
   });
 
+  it("through: the word is set in the next ground's colour and the next scene opens without a wipe", () => {
+    const { html } = wordFilmHtml("w", [{ word: "הודעה", mode: "through" }, { word: "לענות", mode: "plain" }], { line: "x", cta: "y" });
+    expect(html).toMatch(/#s0 \.wi\{[^}]*dive/);
+    expect(html).toMatch(/class="fill"/);
+    expect(html).not.toMatch(/#s1\{[^}]*(iris|wipe|rise)/);
+  });
+
   it("every word reads on its ground", () => {
     for (const g of grounds(DEFAULT_PALETTE)) expect(contrast(wordColor(g, DEFAULT_PALETTE), g)).toBeGreaterThanOrEqual(3);
   });
