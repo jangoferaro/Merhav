@@ -82,7 +82,7 @@ export function filmHtml(ws: string, f: FilmText): { html: string; seconds: numb
   css.push(`#chat{animation:shrink .8s cubic-bezier(.6,0,.2,1) ${t.toFixed(2)}s forwards}`);
   css.push(`#end>div{opacity:0;transform:translateY(40px)}#end>div:first-child{animation:in .7s cubic-bezier(.2,.8,.2,1) ${(t + 0.4).toFixed(2)}s forwards}#end>div:last-child{animation:in .7s cubic-bezier(.2,.8,.2,1) ${(t + 0.75).toFixed(2)}s forwards}`);
   css.push(`#name{opacity:0;animation:fade .6s ease ${(t + 1.3).toFixed(2)}s forwards}`);
-  events.push({ t: t + 0.4, kind: "hit" });
+  events.push({ t: t + 0.4, kind: "hit" }, { t: t + 1.3, kind: "sig", seed: ws });
   const seconds = Math.ceil((t + 3.4) * 10) / 10;
   const mark = logo
     ? `<img src="${logo}" style="position:absolute;top:${M}px;inset-inline-end:${M}px;height:48px;max-width:300px;object-fit:contain">`

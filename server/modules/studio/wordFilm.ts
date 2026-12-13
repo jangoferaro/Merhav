@@ -192,7 +192,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   });
 
   const tEnd = scenes.length * SCENE;
-  events.push({ t: tEnd + 0.05, kind: "hit" });
+  events.push({ t: tEnd + 0.05, kind: "hit" }, { t: tEnd + 0.8, kind: "sig", seed: ws });
   css.push(`#end{z-index:${scenes.length + 1};opacity:0;animation:on .01s linear ${tEnd.toFixed(2)}s forwards, iris ${OPEN}s cubic-bezier(.7,0,.2,1) ${tEnd.toFixed(2)}s both}`);
   css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards}`);
   css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.45).toFixed(2)}s forwards}`);

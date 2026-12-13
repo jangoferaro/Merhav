@@ -45,7 +45,7 @@ describe("Word film", () => {
     expect(html.match(/<section class="sc"/g)).toHaveLength(3);
     expect(html).toContain("&lt;x&gt;");
     expect(events.filter((e) => e.kind === "cut")).toHaveLength(2);
-    expect(events.at(-1)?.kind).toBe("hit");
+    expect(events.slice(-2).map((e) => e.kind)).toEqual(["hit", "sig"]);
     expect(seconds).toBeGreaterThan(6);
     expect(seconds).toBeLessThan(12);
   });

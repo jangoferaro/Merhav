@@ -14,7 +14,46 @@ import { ENV } from "../../env";
  */
 
 export type SfxKind = "pop" | "type" | "sent" | "hit" | "cut" | "land";
-export type SfxEvent = { t: number; kind: SfxKind };
+/** `sig`: the business's own sonic signature (see `signature`), keyed by `seed`. */
+export type SfxEvent = { t: number; kind: SfxKind } | { t: number; kind: "sig"; seed: string };
+
+/**
+ * The business's sonic signature, after Antfood's sonic logos: three or four notes, always the same for
+ * one business and different from the next, played on the end card of every film it makes, so its
+ * films are recognised by ear as well as by eye. Made from the business's id (a stable hash): the
+ * notes from a major pentatonic scale (never a sour interval over any music), a rhythm, and a voice
+ * (a mallet, a soft bell or a plucked string). Synthesized here, so it costs nothing and never changes.
+ */
+export function signature(seed: string) {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const pick = (n: number) => {
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    return h % n;
+  };
+  const scale = [0, 2, 4, 7, 9, 12, 14, 16]; // pentatonic over an octave and a bit
+  const root = [60, 62, 65, 67][pick(4)]; // C, D, F or G, middle register
+  const rhythms = [[0, 0.16, 0.32, 0.56], [0, 0.12, 0.36, 0.48], [0, 0.24, 0.36, 0.6], [0, 0.18, 0.27, 0.54]];
+  const at = rhythms[pick(rhythms.length)];
+  // A melodic shape (steps and small leaps, as a jingle sings) that lands on the root or the fifth.
+  const shapes = [[0, 2, 3], [0, 1, 2, 3], [4, 2, 3, 5], [2, 4, 5], [5, 4, 2, 3], [0, 3, 5], [1, 2, 4, 5], [4, 3, 2, 0], [2, 1, 3, 5], [3, 4, 5], [5, 3, 4, 3], [0, 2, 1, 3]];
+  const shape = shapes[pick(shapes.length)];
+  const notes = shape.map((d) => scale[d]);
+  const voice = (["mallet", "bell", "pluck"] as const)[pick(3)];
+  return { root, notes: notes.map((n, i) => ({ t: at[i], midi: root + n })), voice };
+}
+
+function signatureExpr(seed: string) {
+  const { notes, voice } = signature(seed);
+  const tone = (f: number, t0: number) => {
+    const t = `(t-${t0.toFixed(3)})`;
+    const env = `exp(-${voice === "bell" ? 3.5 : voice === "pluck" ? 7 : 5.5}*${t})*(1-exp(-400*${t}))*gte(t,${t0.toFixed(3)})`;
+    const partials = voice === "bell" ? `sin(2*PI*${f}*${t})+0.35*sin(2*PI*${(f * 2.76).toFixed(2)}*${t})+0.18*sin(2*PI*${(f * 5.4).toFixed(2)}*${t})` : voice === "pluck" ? `sin(2*PI*${f}*${t})+0.5*sin(2*PI*${f * 2}*${t})*exp(-6*${t})+0.25*sin(2*PI*${f * 3}*${t})*exp(-9*${t})` : `sin(2*PI*${f}*${t})+0.25*sin(2*PI*${(f * 3.99).toFixed(2)}*${t})*exp(-10*${t})`;
+    return `0.75*(${partials})*${env}`;
+  };
+  const hz = (m: number) => (440 * Math.pow(2, (m - 69) / 12)).toFixed(2);
+  return notes.map((n) => tone(Number(hz(n.midi)), n.t)).join("+");
+}
 
 // ffmpeg aevalsrc expressions: short tones with fast attacks and exponential decays.
 const RECIPES: Record<SfxKind, { seconds: number; expr: string; volume: number }> = {
@@ -81,7 +120,20 @@ async function elevenSound(kind: SfxKind): Promise<string | null> {
 }
 
 const dir = path.join(os.tmpdir(), "studio-sfx");
-const made = new Map<SfxKind, Promise<{ file: string; volume: number }>>();
+const made = new Map<string, Promise<{ file: string; volume: number }>>();
+
+/** The signature as a WAV, made once per business per process. */
+function sigSound(seed: string) {
+  const key = `sig-${seed}`;
+  if (!made.has(key)) {
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, `${key.replace(/[^\w-]/g, "")}.wav`);
+    const p = ff(["-y", "-f", "lavfi", "-i", `aevalsrc=${signatureExpr(seed).replace(/,/g, "\\,")}:s=44100:d=2.2`, "-af", "highpass=f=80,lowpass=f=8000,aecho=0.8:0.5:90:0.25", file]).then(() => ({ file, volume: 1 }));
+    p.catch(() => made.delete(key));
+    made.set(key, p);
+  }
+  return made.get(key)!;
+}
 /** The sound as a WAV file and the level to mix it at, made once per process. */
 function sound(kind: SfxKind) {
   if (!made.has(kind)) {
@@ -99,7 +151,7 @@ function sound(kind: SfxKind) {
 /** Mixes the sounds into `video` at their times (over its music when it has one) and writes `out`. */
 export async function mixSfx(video: string, events: SfxEvent[], out: string, seconds: number, hasAudio: boolean) {
   if (!events.length) return fs.copyFileSync(video, out);
-  const files = await Promise.all(events.map((e) => sound(e.kind)));
+  const files = await Promise.all(events.map((e) => (e.kind === "sig" ? sigSound(e.seed) : sound(e.kind))));
   const inputs = files.flatMap((f) => ["-i", f.file]);
   const parts = events.map((e, i) => {
     const ms = Math.max(0, Math.round(e.t * 1000));
