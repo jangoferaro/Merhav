@@ -8,7 +8,7 @@ import { OUTSIDE_NOTICE, appendMessages, findOrCreateConversation } from "./agen
 import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
 import { channelsPrompt } from "./social";
 import { lapsedRegulars } from "./customers";
-import { launchBriefStep } from "./launch";
+import { getLaunch, hasCustomers, launchBriefStep, nextLaunchStep } from "./launch";
 import { customerCards } from "./customers";
 import { getBookingSettings } from "./booking";
 import { getApprovals } from "../approvals";
@@ -98,10 +98,14 @@ export async function composeBrief(workspaceId: string) {
     .prepare("SELECT u.name FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' ORDER BY u.created_at LIMIT 1")
     .get(workspaceId) as { name: string } | undefined;
   const lines = [wsText(workspaceId, "brief.title", { name: (owner?.name ?? "").split(" ")[0] }).replace("  ", " ")];
+  // Before the first customers there is nothing to report: only the step of the plan the owner chose.
+  const early = !hasCustomers(workspaceId);
   // A quiet day is one line, not a list of zeros.
   const quiet = !x.conversations && !x.newRecords && !x.waitingForYou && !x.toApprove && !x.todayBookings.length;
   if (isPaused(workspaceId)) lines.push(wsText(workspaceId, "pause.briefNote"));
-  if (quiet) lines.push(wsText(workspaceId, "brief.quiet"));
+  if (early) {
+    /* nothing yet */
+  } else if (quiet) lines.push(wsText(workspaceId, "brief.quiet"));
   else if (x.conversations) lines.push(wsText(workspaceId, "brief.conversations", { n: x.conversations }));
   if (x.newRecords) lines.push(wsText(workspaceId, "brief.newRecords", { n: x.newRecords }));
   if (x.waitingForYou) lines.push(wsText(workspaceId, "brief.waitingForYou", { n: x.waitingForYou }));
@@ -115,12 +119,12 @@ export async function composeBrief(workspaceId: string) {
       })
     );
   // Once a week, the same day: last week in one line, and one thing worth doing (or nothing).
-  if (localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0)) {
+  if (!early && localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0)) {
     const w = weeklySummary(workspaceId);
     if (Object.values(w.numbers).some((n) => Number(n) > 0)) lines.push("", wsText(workspaceId, "weekly.line", w.numbers));
     if (w.tip) lines.push(wsText(workspaceId, w.tip.key, w.tip.vars));
   }
-  if (!quiet) lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
+  if (!quiet && !early) lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
   let idea: { topic: string; why: string; where: string } | null = null;
   const lead = teamLead(workspaceId);
   // A new business without customers: today's step to its first customers, instead of a content idea
@@ -128,10 +132,11 @@ export async function composeBrief(workspaceId: string) {
   let step: Awaited<ReturnType<typeof launchBriefStep>> = null;
   if (lead) step = await launchBriefStep(workspaceId).catch((e) => (console.error("launch step:", (e as Error).message), null));
   if (step) {
-    lines.push("", wsText(workspaceId, "brief.launchStep", { day: step.day, task: step.task }));
+    if (!early) lines.push("");
+    lines.push(wsText(workspaceId, "brief.launchStep", { day: step.day, task: step.task }));
     if (step.text) lines.push(wsText(workspaceId, step.isPost ? "brief.launchPost" : "brief.launchText"), step.text);
     lines.push(wsText(workspaceId, "brief.launchDone"));
-  } else if (lead?.department === "ceo") {
+  } else if (lead?.department === "ceo" && !early) {
     try {
       idea = await contentIdea(workspaceId);
       lines.push("", wsText(workspaceId, "brief.idea", { topic: idea.topic, why: idea.why, where: idea.where }));
@@ -178,6 +183,8 @@ export async function dueBriefs(limit = 5) {
     // Only businesses that are actually using the platform: some agent and some activity this week.
     const active = db().prepare("SELECT 1 FROM activity WHERE workspace_id = ? AND created_at > ? LIMIT 1").get(id, now() - 7 * DAY);
     if (!active || !teamLead(id)) continue;
+    // Nothing to say before customers come in, unless the owner chose the first-customers plan.
+    if (!hasCustomers(id) && !(getLaunch(id) && nextLaunchStep(id))) continue;
     await sendBrief(id).catch((e) => console.error("brief failed:", (e as Error).message));
     sent++;
   }

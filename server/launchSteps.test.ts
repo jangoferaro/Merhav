@@ -32,4 +32,10 @@ describe("the CEO runs the first week", () => {
     expect(await done.run({ day: 7 })).toMatch(/complete/);
     expect(await l.launchBriefStep("new")).toBeNull();
   });
+
+  it("no plan the owner asked for: no daily step, and no AI call to make one", async () => {
+    db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('fresh','טרי','he','pro',?)").run(now);
+    expect(await l.launchBriefStep("fresh")).toBeNull();
+    expect(l.hasCustomers("fresh")).toBe(false);
+  });
 });

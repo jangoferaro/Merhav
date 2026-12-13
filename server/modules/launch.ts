@@ -105,6 +105,14 @@ const DAY_MS = 864e5;
  * A business with no customers yet: new (under 45 days) and no customer has written, called or booked.
  * For these the CEO runs the "first customers" plan herself.
  */
+/** Customers have started to come in: some conversation on a customer channel, or a booking they made. */
+export function hasCustomers(ws: string) {
+  return !!(
+    db().prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email','phone') LIMIT 1").get(ws) ||
+    db().prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND source != 'manual' LIMIT 1").get(ws)
+  );
+}
+
 export function needsFirstCustomers(ws: string, at = now()) {
   const w = db().prepare("SELECT created_at FROM workspaces WHERE id = ?").get(ws) as { created_at: number } | undefined;
   if (!w || at - w.created_at > 45 * DAY_MS) return false;
@@ -130,11 +138,9 @@ export function nextLaunchStep(ws: string) {
  * to add, or null (no plan needed, or the week is done).
  */
 export async function launchBriefStep(ws: string) {
-  if (!getLaunch(ws)) {
-    if (!needsFirstCustomers(ws)) return null;
-    await generateLaunch(ws);
-  }
-  const l = getLaunch(ws)!;
+  // Only a plan the owner asked for: a daily step nobody chose is just noise.
+  const l = getLaunch(ws);
+  if (!l) return null;
   if (now() - l.createdAt > 30 * DAY_MS) return null;
   return nextLaunchStep(ws);
 }

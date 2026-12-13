@@ -24,6 +24,9 @@ describe("morning brief", () => {
 
   it("a quiet day is one line, not a list of zeros", async () => {
     db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('q','Quiet','he',0)").run();
+    // Before any customer: nothing to report at all.
+    expect(await composeBrief("q")).toMatchObject({ text: expect.not.stringContaining("יום שקט") });
+    db().prepare("INSERT INTO conversations (id, workspace_id, channel, created_at, updated_at) VALUES ('old','q','widget',1,1)").run();
     const b = await composeBrief("q");
     expect(b.text).toContain("יום שקט");
     expect(b.text).not.toMatch(/\b0 /);

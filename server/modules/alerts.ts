@@ -40,7 +40,9 @@ function findAlerts(workspaceId: string, hour: number): { kind: Kind; text: stri
     const tomorrow = (
       db().prepare("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ?").get(workspaceId, now() + 8 * HOUR, now() + 32 * HOUR) as { n: number }
     ).n;
-    if (!tomorrow) out.push({ kind: "quiet", text: wsText(workspaceId, "alert.quiet") });
+    // "Tomorrow is empty" means something only once customers have booked before.
+    const booked = db().prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND source != 'manual' LIMIT 1").get(workspaceId);
+    if (!tomorrow && booked) out.push({ kind: "quiet", text: wsText(workspaceId, "alert.quiet") });
   }
   return out;
 }
