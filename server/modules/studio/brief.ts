@@ -58,11 +58,13 @@ export async function crackBrief(ws: string, topic: string): Promise<Brief> {
         : locale === "it"
           ? " (in Italy panettone and pandoro mean Christmas, colomba and chocolate eggs Easter, chiacchiere Carnevale; the tricolore, pizza, mandolins and 'mamma mia' are tourist clichés, never use them to say 'Italian')"
           : "") +
-      ". Name the category's clichés and avoid them. " +
+      ". Name the category's clichés and avoid them: what every ad in this category shows (food photos and people raising glasses for restaurants, smiling teams for services) is not this business's idea; go to the reason behind it (why people gather, what the customer gets back). " +
       "What is NOT an idea: a list of the business's services or departments, a slogan, 'we are here for you', a feature tour. " +
       "An idea has a turn: a before and an after, a problem and its answer, something the customer recognises from their own day, shown so they feel it. " +
       "Its pictures are the customer's real evidence (the phone lighting up at 23:40, the paper diary full of crossed-out names), never generic studio props (desk lamps, notebooks, ring lights). " +
-      "Judge the three ideas honestly; if all are weak, write better ones before you choose. " +
+      "The first second decides whether anyone sees the rest: words on screen at once, and one of the openings that work in measured films: the problem in one line, the result first, a question answered within seconds, or the name card. " +
+      "Make the three ideas truly different (not three versions of one): for instance one from the customer's tension, one from the result they get, one from a surprising angle on the business's real world. " +
+            "Judge the three ideas honestly; if all are weak, write better ones before you choose. " +
       "The idea must be clear in one second with the sound off, true to the facts given (never invent prices, offers or results), and fit this business only. " +
       `Write everything in ${languageName(locale)}.`,
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the ad is for: ${topic}`,
