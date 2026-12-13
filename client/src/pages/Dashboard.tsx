@@ -45,7 +45,7 @@ export default function Dashboard() {
   if (isNew && data.onboarding && !data.onboarding.welcomed) return <Redirect to="/welcome" />;
   return (
     <div className="mx-auto max-w-6xl p-6">
-      <PageHeader title={t("dashboard.hello", { name: me?.user?.name ?? "" })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
+      <PageHeader title={t("dashboard.hello", { name: (me?.user?.name ?? "").split(" ")[0] })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
       <BriefCard />
       {data.onboarding && <FirstSteps steps={data.onboarding} />}
       {starting && !all ? (
