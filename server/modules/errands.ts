@@ -212,8 +212,9 @@ export function errandTools(ws: string): ToolImpl[] {
       name: "call_for_me",
       description:
         `Hand a phone call to ${assistant}, the owner's personal assistant, who calls a business or office FOR THE OWNER (book a haircut, a garage, a clinic, ask a price, move an appointment). ` +
-        "You never call yourself. Before this tool, check with the owner, in one short message: who to call and the number (the owner gives it; never guess one), what exactly to get done, " +
-        "the limits (days, hours, price) and which of their personal details she may give if asked, then get a clear yes. " +
+        "You never call yourself. Before this tool, check with the owner ONCE, in a short message (at most 3 lines): who and the number (the owner gives it; never guess one), what she'll do, " +
+        "and the limits or personal details only if they matter; then get a yes. Fill in what she should say yourself, from what you know about the business, instead of asking the owner for it. " +
+        "If the owner answers your check by adding or changing details and clearly still wants the call, that is a yes to the updated details: place the call, don't ask again. " +
         `Personal details she can use (only those the owner saved in Settings): ${fields.join(", ")}. She asks the owner on WhatsApp during the call when a decision is needed, and reports back.`,
       schema: z.object({
         toName: z.string().min(1).max(80),
