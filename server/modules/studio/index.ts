@@ -48,7 +48,10 @@ export function saveUpload(workspaceId: string, filename: string, base64: string
 /** A new photo drawn from a description: kept with the business's photos, ready for posts, videos and the page. */
 export async function createImageFromScratch(workspaceId: string, description: string, aspect: Aspect) {
   assertMedia(workspaceId);
-  const png = await generateImage(description, aspect);
+  // The picture belongs to the brand: its colours lead the grading and the props, quietly.
+  const pal = hasBrandKit(workspaceId) ? getBrandKit(workspaceId).palette : null;
+  const tint = pal ? `\nColour direction: let the brand colours ${pal.primary} and ${pal.accent} appear naturally in the scene (clothes, walls, objects, light), subtle, never as a filter.` : "";
+  const png = await generateImage(description + tint, aspect);
   const m = saveUpload(workspaceId, description.replace(/\s+/g, " ").slice(0, 80), png.toString("base64"), { generated: true, aspect, prompt: description.slice(0, 2000) });
   logActivity(workspaceId, "studio", wsText(workspaceId, "activity.photoGenerated", { title: m.title.slice(0, 60) }), { id: m.id });
   return m;

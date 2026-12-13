@@ -29,10 +29,12 @@ describe("Instagram carousel", () => {
   });
 
   it("escapes the words and numbers each slide", async () => {
-    const t = { cover: { title: "<b>x</b>", sub: "" }, points: [{ title: "a", text: "b" }, { title: "c", text: "d" }, { title: "e", text: "f" }], end: { title: "g", text: "h" }, caption: "" };
+    const t = { cover: { title: "<b>x</b>", sub: "" }, points: [{ title: "a", text: "b" }, { title: "c", text: "d" }, { title: "e", text: "f" }], end: { title: "g", text: "h" }, caption: "", coverImage: "" };
     const html = slideHtml("w", t, 0);
     expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
     expect(html).toContain("1/5");
     expect(slideHtml("w", t, 2)).toContain("02");
+    // With a drawn photo, the cover carries it above the hook.
+    expect(slideHtml("w", t, 0, "data:image/png;base64,AA")).toContain("data:image/png;base64,AA");
   });
 });

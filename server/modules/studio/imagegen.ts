@@ -35,6 +35,8 @@ export async function generateImage(description: string, aspect: Aspect): Promis
   });
   const data = (await res.json().catch(() => ({}))) as { data?: { b64_json?: string }[]; error?: { message?: string; code?: string } };
   if (!res.ok || !data.data?.[0]?.b64_json) {
+    // Callers often fall back to a layout without a photo: the reason must still be seen.
+    console.warn(`image gen: HTTP ${res.status} ${data.error?.code ?? ""} ${(data.error?.message ?? "").slice(0, 200)}`);
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new UserError("err.imageGenBlocked", undefined, 400);
     throw new UserError("err.imageGenFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
   }
