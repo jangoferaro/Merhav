@@ -202,7 +202,7 @@ export const ASSETS = {
 } as const;
 export type AssetKind = keyof typeof ASSETS;
 
-function logoImg(ws: string, k: BrandKit) {
+export function logoImg(ws: string, k: BrandKit) {
   const m = k.logoMediaId ? getMedia(ws, k.logoMediaId) : null;
   if (!m) return null;
   return `data:${m.mime};base64,${fs.readFileSync(mediaPath(m)).toString("base64")}`;
