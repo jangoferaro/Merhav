@@ -165,8 +165,8 @@ export function ownerTools(ws: string): ToolImpl[] {
     {
       name: "make_word_video",
       description:
-        "Make a short, punchy video ad (about 9 seconds, feed size): fast scenes, each one huge word and one real object from this business's world, photographed, on the brand's colours, " +
-        "cut on the beat with sound, then the brand and a closing line. The idea is chosen for this business only. Sent to the owner's WhatsApp with its caption, ready to post. " +
+        "Make a short, punchy video ad (about 9 seconds, feed size). First the brief is cracked (the customer, their tension, the truth, the one promise) and the strongest of three ideas chosen; " +
+        "then fast scenes, each one huge word in a move that carries the idea (struck out, made of a material, an object over it), cut on the beat with sound, then the brand and a closing line. Sent to the owner's WhatsApp with its caption, ready to post. " +
         "Offer it for a reel, a launch, a season or a service to celebrate; for showing that the business answers at any hour, make_chat_video is the stronger one.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the film celebrates: the service, the feeling, the season" } }, required: ["topic"] },
@@ -177,10 +177,10 @@ export function ownerTools(ws: string): ToolImpl[] {
         const { publicMediaUrl } = await import("./social");
         const f = await makeWordFilm(ws, topic);
         const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
+        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"; the idea: ${f.idea}); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
         const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
         await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), await publicMediaUrl(ws, f.id), wsText(ws, "wa.fromTeam"), true);
-        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption. Tell them in one line.`;
+        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption. The idea behind it: ${f.idea}. Tell them in one or two lines, the idea first.`;
       },
     },
     {

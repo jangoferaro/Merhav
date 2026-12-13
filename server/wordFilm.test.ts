@@ -8,11 +8,18 @@ vi.mock("./modules/studio/render", () => ({
 }));
 vi.mock("./modules/studio/music", () => ({ trackFor: vi.fn(async () => null), addMusic: vi.fn() }));
 vi.mock("./modules/studio/imagegen", () => ({ imageGenReady: () => true, generateImage: vi.fn(async () => Buffer.from("png")) }));
+const brief = {
+  customer: "בעלת מספרה", moment: "ערב", tension: "אין זמן", truth: "פתחת עסק בשביל המקצוע", promise: "את כל השאר עושים בשבילך",
+  concepts: [{ idea: "מוחקים את המטלות", how: "קווים", onlyUs: "צוות" }, { idea: "b", how: "b", onlyUs: "b" }, { idea: "c", how: "c", onlyUs: "c" }],
+  chosen: 0, why: "פשוט", avoid: ["דבש"],
+};
+vi.mock("./modules/studio/brief", () => ({ crackBrief: vi.fn(async () => brief), briefText: vi.fn(() => "THE IDEA: מוחקים את המטלות") }));
 vi.mock("./writing", () => ({
   writeContent: vi.fn(async () => ({
     idea: "what hair feels like after",
     scenes: [
-      { word: "רך", object: "a lock of hair", material: "silky hair strands" },
+      { word: "לענות", move: "strike", object: "", material: "" },
+      { word: "רך", move: "over", object: "a lock of hair", material: "silky hair strands" },
       { word: "<מבריק>", object: "a glass comb", material: "glossy shine" },
       { word: "קליל", object: "a feather", material: "white feathers" },
     ],
@@ -47,6 +54,13 @@ describe("Word film", () => {
     expect(html).toMatch(/id="s2"><div class="bgi"/);
   });
 
+  it("strikes a word out with a bar in the accent, timed with a sound", () => {
+    const { html, events } = wordFilmHtml("w", [{ word: "לענות", mode: "strike" }, { word: "לגבות", mode: "plain" }], { line: "x", cta: "y" });
+    expect(html.match(/class="bar"/g)).toHaveLength(1);
+    expect(html).toMatch(/#s0 \.bar\{transform:scaleX\(0\);animation:strike/);
+    expect(events.some((e) => e.kind === "sent")).toBe(true);
+  });
+
   it("every word reads on its ground", () => {
     for (const g of grounds(DEFAULT_PALETTE)) expect(contrast(wordColor(g, DEFAULT_PALETTE), g)).toBeGreaterThanOrEqual(3);
   });
@@ -56,6 +70,7 @@ describe("Word film", () => {
     const m = db().prepare("SELECT kind, caption, title, meta FROM media WHERE id = ?").get(r.id) as { kind: string; caption: string; title: string; meta: string };
     expect(m.kind).toBe("video");
     expect(m.title).toContain("רך");
-    expect(JSON.parse(m.meta)).toMatchObject({ format: "word-film", idea: "what hair feels like after" });
+    expect(JSON.parse(m.meta)).toMatchObject({ format: "word-film", idea: "what hair feels like after", brief: { promise: "את כל השאר עושים בשבילך" } });
+    expect(r.idea).toBe("מוחקים את המטלות");
   });
 });

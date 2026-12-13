@@ -33,17 +33,27 @@ const Script = z.object({
   scenes: z
     .array(
       z.object({
-        word: z.string().describe("ONE word (two at most): a sense, a feeling or a result the customer gets from this business"),
+        word: z.string().describe("ONE word (two at most), in the rhythm of the idea"),
+        move: z
+          .enum(["strike", "made", "over", "on", "plain"])
+          .describe(
+            "how the scene shows its word, chosen because it serves the idea: " +
+              "strike - the word appears and a line strikes it out (what the customer no longer has to do or suffer); " +
+              "made - the letters are made of a material (a quality you can touch); " +
+              "over - a real object stands in front of the word (a thing from this business's world); " +
+              "on - the material fills the frame, the word over it (a place, an atmosphere); " +
+              "plain - the word alone on a brand colour (the turn, the answer)",
+          ),
         object: z
           .string()
           .describe(
-            "in English: ONE physical object from this business's world that embodies the word, described for a studio photograph: what it is, material, colour, state " +
+            "only for 'over' (else empty), in English: ONE physical object from this business's world that embodies the word, described for a studio photograph: what it is, material, colour, state " +
               "(e.g. 'a single glossy lock of chestnut hair tied with a silk ribbon'). Never a person, a face, a screen, a logo or anything with writing on it.",
           ),
         material: z
           .string()
           .describe(
-            "in English: the material of this business's world the word could be MADE of, for a macro photograph that fills the whole frame " +
+            "only for 'made' and 'on' (else empty), in English: the material of this business's world the word could be MADE of, for a macro photograph that fills the whole frame " +
               "(e.g. 'glossy chestnut hair strands flowing in one direction', 'whipped cream with soft peaks', 'freshly cut green grass'). Rich texture, a strong colour, true to the word.",
           ),
       }),
@@ -79,9 +89,10 @@ export function wordColor(bg: string, p: Palette) {
 /**
  * How a scene shows its word, after Misfits Market's film: `made`, the letters are made of the
  * material (its photo seen through them); `over`, the object stands in front of the word; `on`, the
- * material fills the frame and the word sits on it. The film rotates them so every cut feels new.
+ * material fills the frame and the word sits on it. After Pepsi Black's kinetic type: `strike`, the
+ * word appears and a line in the accent strikes it out. `plain`: the word alone. The idea picks them.
  */
-export type SceneMode = "made" | "over" | "on";
+export type SceneMode = "made" | "over" | "on" | "strike" | "plain";
 export const MODES: SceneMode[] = ["made", "over", "on"];
 export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
 
@@ -109,7 +120,20 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     css.push(`#s${i}{background:${bg};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${t1.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
-    const mode = s.img ? (s.mode ?? "over") : "over";
+    const mode = s.mode === "strike" || s.mode === "plain" ? s.mode : s.img ? (s.mode ?? "over") : "plain";
+    if (mode === "strike" || mode === "plain") {
+      if (mode === "strike") {
+        // The word lands, then a bar in the accent cuts through it and the word steps back.
+        const at = t0 + 0.5;
+        events.push({ t: at, kind: "sent" });
+        css.push(`#s${i} .bar{transform:scaleX(0);animation:strike .28s cubic-bezier(.7,0,.2,1) ${at.toFixed(2)}s forwards}`);
+        css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards, dim .3s ease ${(at + 0.1).toFixed(2)}s forwards}`);
+      }
+      const barCol = contrast(p.accent, bg) >= 2 ? p.accent : col;
+      const bar = mode === "strike" ? `<div class="bar" style="background:${barCol}"></div>` : "";
+      parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="sw"><div class="wi w" style="color:${col};${disp}">${esc(s.word)}</div>${bar}</div></div></section>`);
+      return;
+    }
     if (mode === "made") {
       // The letters are the material: its photo through the type, slowly moving, with real depth.
       css.push(`#s${i} .wi{background:url(${s.img}) center/150% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards, tex ${SCENE}s linear ${t0.toFixed(2)}s both}`);
@@ -163,6 +187,8 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .made{filter:drop-shadow(0 26px 30px rgba(0,0,0,.3))}
 .bgi{position:absolute;inset:0;background-size:cover;background-position:center}
 .veil{position:absolute;inset:0;background:radial-gradient(closest-side,rgba(0,0,0,.28),rgba(0,0,0,.08))}
+.sw{position:relative}
+.bar{position:absolute;inset-inline:-4%;top:52%;height:60px;margin-top:-30px;transform-origin:${market === "he" ? "right" : "left"} center;rotate:-4deg;border-radius:4px}
 .on{text-shadow:0 12px 50px rgba(0,0,0,.35)}
 .w{font-size:760px;line-height:.86;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .oo{position:absolute;inset-inline:0;display:flex;justify-content:center;z-index:2}
@@ -183,6 +209,8 @@ ${css.join("\n")}
 @keyframes oUp{from{opacity:0;transform:translateY(55%) rotate(-9deg) scale(.82)}to{opacity:1;transform:none}}
 @keyframes oDown{from{opacity:0;transform:translateY(-55%) rotate(8deg) scale(.82)}to{opacity:1;transform:none}}
 @keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-22px) rotate(-1.5deg)}}
+@keyframes strike{to{transform:scaleX(1)}}
+@keyframes dim{to{opacity:.38}}
 @keyframes tex{from{background-position:35% 30%}to{background-position:65% 70%}}
 @keyframes kb{from{transform:scale(1.18)}to{transform:scale(1.02)}}
 @keyframes up{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
@@ -196,6 +224,8 @@ window.__ready = () => {
   for (const el of document.querySelectorAll(".w")) {
     let size = 760;
     while (size > 90 && el.scrollWidth > ${W - 110}) { size -= 6; el.style.fontSize = size + "px"; }
+    const bar = el.parentElement.querySelector(".bar");
+    if (bar) { bar.style.height = Math.round(size * 0.11) + "px"; bar.style.marginTop = -Math.round(size * 0.055) + "px"; }
   }
   const l = document.querySelector("#end .l");
   let s = 200;
@@ -230,8 +260,8 @@ export function isCutOut(png: Buffer): Promise<boolean> {
   });
 }
 
-/** The idea and the words: chosen for this business from what it really does. */
-export async function wordFilmText(ws: string, topic: string) {
+/** The words, the moves and the pictures that carry the idea of the brief. */
+export async function wordFilmText(ws: string, topic: string, brief?: string) {
   const locale = workspaceLocale(ws);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
@@ -243,12 +273,14 @@ export async function wordFilmText(ws: string, topic: string) {
     textOf: (x) => [...x.scenes.map((s) => s.word), x.close.line, x.close.cta, x.caption].join("\n"),
     system:
       `You are the art director of a top studio, making a 10-second video ad in ${languageName(locale)} for this business. ` +
-      "The format: a few fast scenes, each ONE word set huge, with ONE real object from the business's own world that embodies it and the material the word could be made of (the scenes take turns: letters made of the material, the object in front of the word, the word over the material); then the brand with a closing line. " +
-      "First think of three different ideas from this business's world (its materials, its tools, what the customer feels before and after); choose the most surprising one that is still true and fits this business only, never one any business could use; return only it. " +
-      "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, each a different sense or result, in natural everyday language, never a slogan. " +
-      "The objects are tangible, specific and photogenic, each a different shape and colour, so every cut feels new. " +
+      "The format: 3-5 fast scenes, each ONE word set huge, shown by a move; then the brand with a closing line. " +
+      (brief
+        ? "You execute the idea of the brief below and nothing else: every word and every move must make THAT idea felt. Pick the moves the idea needs (a film of things that disappear is strikes, then a plain turn; a film about a quality is materials and objects); do not use a move only for variety. "
+        : "First think of three different ideas from this business's world; choose the most surprising one that is still true and fits this business only; return only it. ") +
+      "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, natural everyday language, never a slogan. " +
+      "Objects and materials, where used, are tangible and photogenic, from the customer's real world; never a pun on the business's name, logo or mascot, never a holiday's symbols unless the film is about that holiday. " +
       "Use only facts from the business information: never invent prices, hours, services or offers.",
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the film is about: ${topic}`,
+    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the film is about: ${topic}${brief ? `\n\nTHE BRIEF\n${brief}` : ""}`,
   });
 }
 
@@ -256,13 +288,20 @@ export async function wordFilmText(ws: string, topic: string) {
 export async function makeWordFilm(ws: string, topic: string) {
   assertAi(ws);
   assertMedia(ws);
-  const f = await wordFilmText(ws, topic);
+  // The idea first: the brief is cracked, then the film carries its chosen idea.
+  const { crackBrief, briefText } = await import("./brief");
+  const brief = await crackBrief(ws, topic).catch((e) => {
+    console.warn("brief:", (e as Error).message);
+    return null;
+  });
+  const f = await wordFilmText(ws, topic, brief ? briefText(brief) : undefined);
   countAiReply(ws, "word-film");
   const { imageGenReady, generateImage } = await import("./imagegen");
   const scenes: Scene[] = await Promise.all(
     f.scenes.map(async (s, i) => {
-      if (!imageGenReady()) return { word: s.word };
-      const mode = MODES[i % MODES.length];
+      const mode: SceneMode = s.move ?? MODES[i % MODES.length];
+      if (mode === "strike" || mode === "plain") return { word: s.word, mode };
+      if (!imageGenReady()) return { word: s.word, mode: "plain" as const };
       try {
         if (mode !== "over") {
           const tex = await generateImage(s.material, "square", "texture");
@@ -272,7 +311,7 @@ export async function makeWordFilm(ws: string, topic: string) {
         return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png), mode };
       } catch (e) {
         console.warn("word film object:", (e as Error).message);
-        return { word: s.word };
+        return { word: s.word, mode: "plain" as const };
       }
     }),
   );
@@ -295,7 +334,8 @@ export async function makeWordFilm(ws: string, topic: string) {
   const title = f.scenes.map((s) => s.word).join(" · ").slice(0, 120);
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), ...(brief ? { brief } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
-  return { id, caption: f.caption, title };
+  const idea = brief ? (brief.concepts[brief.chosen] ?? brief.concepts[0]).idea : f.idea;
+  return { id, caption: f.caption, title, idea };
 }
