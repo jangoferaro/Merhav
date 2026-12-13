@@ -23,7 +23,11 @@ const AD_STYLE =
 const OBJECT_STYLE =
   "Studio product photograph of a single object, cut out on a fully transparent background (or a plain flat backdrop when transparency is not possible): crisp edges, soft natural shadow, real materials and texture, rich colour, premium campaign quality, centred with space around it. No text, no letters, no logos, no watermarks, no frames, no people.";
 
-export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" = "photo", cutOut = style === "object"): Promise<Buffer> {
+/** For type made of a material: the material alone, edge to edge, so letters cut from it read as that material. */
+const TEXTURE_STYLE =
+  "Macro photograph of a material filling the entire frame edge to edge, like a sample swatch: rich real texture and detail, vivid saturated colour, even soft light, high contrast in the texture, no single object, no edges, no background, no horizon. No text, no letters, no logos, no watermarks, no frames, no people.";
+
+export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut = style === "object"): Promise<Buffer> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.imageGenNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
@@ -32,7 +36,7 @@ export async function generateImage(description: string, aspect: Aspect, style: 
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
       model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2",
-      prompt: `${description.trim()}\n\n${style === "ad" ? AD_STYLE : style === "object" ? OBJECT_STYLE : STYLE}`,
+      prompt: `${description.trim()}\n\n${style === "ad" ? AD_STYLE : style === "object" ? OBJECT_STYLE : style === "texture" ? TEXTURE_STYLE : STYLE}`,
       size: SIZE[aspect],
       // Cut-out objects go over the brand's colours; a model that refuses it is asked again without.
       ...(cutOut ? { background: "transparent", output_format: "png" } : {}),

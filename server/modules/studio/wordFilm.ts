@@ -40,6 +40,12 @@ const Script = z.object({
             "in English: ONE physical object from this business's world that embodies the word, described for a studio photograph: what it is, material, colour, state " +
               "(e.g. 'a single glossy lock of chestnut hair tied with a silk ribbon'). Never a person, a face, a screen, a logo or anything with writing on it.",
           ),
+        material: z
+          .string()
+          .describe(
+            "in English: the material of this business's world the word could be MADE of, for a macro photograph that fills the whole frame " +
+              "(e.g. 'glossy chestnut hair strands flowing in one direction', 'whipped cream with soft peaks', 'freshly cut green grass'). Rich texture, a strong colour, true to the word.",
+          ),
       }),
     )
     .min(3)
@@ -70,7 +76,14 @@ export function wordColor(bg: string, p: Palette) {
   return order.find((c) => c.toLowerCase() !== bg.toLowerCase() && contrast(c, bg) >= 3) ?? (light ? "#111111" : "#FFFFFF");
 }
 
-export type Scene = { word: string; img?: string; cutOut?: boolean };
+/**
+ * How a scene shows its word, after Misfits Market's film: `made`, the letters are made of the
+ * material (its photo seen through them); `over`, the object stands in front of the word; `on`, the
+ * material fills the frame and the word sits on it. The film rotates them so every cut feels new.
+ */
+export type SceneMode = "made" | "over" | "on";
+export const MODES: SceneMode[] = ["made", "over", "on"];
+export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
 
 /** The film as one page of timed CSS animations, its length, and where its sounds go. */
 export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["close"]): { html: string; seconds: number; events: SfxEvent[] } {
@@ -96,6 +109,19 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     css.push(`#s${i}{background:${bg};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${t1.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
+    const mode = s.img ? (s.mode ?? "over") : "over";
+    if (mode === "made") {
+      // The letters are the material: its photo through the type, slowly moving, with real depth.
+      css.push(`#s${i} .wi{background:url(${s.img}) center/150% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards, tex ${SCENE}s linear ${t0.toFixed(2)}s both}`);
+      parts.push(`<section class="sc" id="s${i}"><div class="wo wmid made"><div class="wi w" style="${disp}">${esc(s.word)}</div></div></section>`);
+      return;
+    }
+    if (mode === "on") {
+      // The material fills the frame (pushing in), the word in light over it.
+      css.push(`#s${i} .bgi{animation:kb ${SCENE + 0.2}s cubic-bezier(.2,.7,.3,1) ${t0.toFixed(2)}s both}`);
+      parts.push(`<section class="sc" id="s${i}"><div class="bgi" style="background-image:url(${s.img})"></div><div class="veil"></div><div class="wo wmid"><div class="wi w on" style="color:${p.paper};${disp}">${esc(s.word)}</div></div></section>`);
+      return;
+    }
     let obj = "";
     if (s.img) {
       const land = t0 + 0.1;
@@ -133,6 +159,11 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .sc,#end{position:absolute;inset:0;overflow:hidden}
 .wo{position:absolute;inset-inline:60px;display:flex;justify-content:center}
 .whi{top:150px}.wlo{bottom:150px}
+.wmid{top:0;bottom:0;align-items:center}
+.made{filter:drop-shadow(0 26px 30px rgba(0,0,0,.3))}
+.bgi{position:absolute;inset:0;background-size:cover;background-position:center}
+.veil{position:absolute;inset:0;background:radial-gradient(closest-side,rgba(0,0,0,.28),rgba(0,0,0,.08))}
+.on{text-shadow:0 12px 50px rgba(0,0,0,.35)}
 .w{font-size:760px;line-height:.86;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .oo{position:absolute;inset-inline:0;display:flex;justify-content:center;z-index:2}
 .lo{top:380px}.hi{top:-10px}
@@ -152,6 +183,8 @@ ${css.join("\n")}
 @keyframes oUp{from{opacity:0;transform:translateY(55%) rotate(-9deg) scale(.82)}to{opacity:1;transform:none}}
 @keyframes oDown{from{opacity:0;transform:translateY(-55%) rotate(8deg) scale(.82)}to{opacity:1;transform:none}}
 @keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-22px) rotate(-1.5deg)}}
+@keyframes tex{from{background-position:35% 30%}to{background-position:65% 70%}}
+@keyframes kb{from{transform:scale(1.18)}to{transform:scale(1.02)}}
 @keyframes up{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
 </style></head><body>
 ${parts.join("\n")}
@@ -210,7 +243,7 @@ export async function wordFilmText(ws: string, topic: string) {
     textOf: (x) => [...x.scenes.map((s) => s.word), x.close.line, x.close.cta, x.caption].join("\n"),
     system:
       `You are the art director of a top studio, making a 10-second video ad in ${languageName(locale)} for this business. ` +
-      "The format: a few fast scenes, each ONE word set huge and ONE real object from the business's own world that embodies it, on a solid colour; then the brand with a closing line. " +
+      "The format: a few fast scenes, each ONE word set huge, with ONE real object from the business's own world that embodies it and the material the word could be made of (the scenes take turns: letters made of the material, the object in front of the word, the word over the material); then the brand with a closing line. " +
       "First think of three different ideas from this business's world (its materials, its tools, what the customer feels before and after); choose the most surprising one that is still true and fits this business only, never one any business could use; return only it. " +
       "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, each a different sense or result, in natural everyday language, never a slogan. " +
       "The objects are tangible, specific and photogenic, each a different shape and colour, so every cut feels new. " +
@@ -227,11 +260,16 @@ export async function makeWordFilm(ws: string, topic: string) {
   countAiReply(ws, "word-film");
   const { imageGenReady, generateImage } = await import("./imagegen");
   const scenes: Scene[] = await Promise.all(
-    f.scenes.map(async (s) => {
+    f.scenes.map(async (s, i) => {
       if (!imageGenReady()) return { word: s.word };
+      const mode = MODES[i % MODES.length];
       try {
+        if (mode !== "over") {
+          const tex = await generateImage(s.material, "square", "texture");
+          return { word: s.word, img: `data:image/png;base64,${tex.toString("base64")}`, mode };
+        }
         const png = await generateImage(s.object, "square", "object");
-        return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png) };
+        return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png), mode };
       } catch (e) {
         console.warn("word film object:", (e as Error).message);
         return { word: s.word };

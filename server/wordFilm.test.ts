@@ -12,9 +12,9 @@ vi.mock("./writing", () => ({
   writeContent: vi.fn(async () => ({
     idea: "what hair feels like after",
     scenes: [
-      { word: "רך", object: "a lock of hair" },
-      { word: "<מבריק>", object: "a glass comb" },
-      { word: "קליל", object: "a feather" },
+      { word: "רך", object: "a lock of hair", material: "silky hair strands" },
+      { word: "<מבריק>", object: "a glass comb", material: "glossy shine" },
+      { word: "קליל", object: "a feather", material: "white feathers" },
     ],
     close: { line: "ככה יוצאים מאצלנו.", cta: "קובעים תור" },
     caption: "שלוש מילים.\n#שיער",
@@ -37,6 +37,14 @@ describe("Word film", () => {
     expect(events.at(-1)?.kind).toBe("hit");
     expect(seconds).toBeGreaterThan(6);
     expect(seconds).toBeLessThan(12);
+  });
+
+  it("takes turns: letters made of the material, the object over the word, the word over the material", () => {
+    const img = "data:image/png;base64,AA";
+    const { html } = wordFilmHtml("w", [{ word: "א", img, mode: "made" }, { word: "ב", img, cutOut: true, mode: "over" }, { word: "ג", img, mode: "on" }], { line: "ד", cta: "ה" });
+    expect(html).toMatch(/#s0 \.wi\{background:url\(data:image\/png;base64,AA\)[^}]*background-clip:text/);
+    expect(html).toContain('<section class="sc" id="s1"><div class="wo wlo" style="z-index:1">');
+    expect(html).toMatch(/id="s2"><div class="bgi"/);
   });
 
   it("every word reads on its ground", () => {
