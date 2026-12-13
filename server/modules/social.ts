@@ -39,8 +39,10 @@ export async function publishingChannels(ws: string) {
 function channelsQuestion(ws: string) {
   const r = db().prepare("SELECT owner_channels FROM workspaces WHERE id = ?").get(ws) as { owner_channels: string } | undefined;
   const help =
-    "To open one, you do the work and they only tap: suggest the account name, write the bio, make the profile picture from the logo, " +
-    "prepare the first posts, and send them to their WhatsApp; then walk them through opening it in two or three short steps. ";
+    "To open one, you do the work and they only tap. First the account itself, in one short message: two or three name options, " +
+    "a ready bio, the profile picture from the logo (send_to_my_whatsapp), and how to open it in two or three short steps. " +
+    "Content comes after, and little of it: one sample at most (a carousel or a post, in the brand, about what the business really does), then ask before making more. " +
+    "Never send a batch of posts nobody asked for. ";
   if (r?.owner_channels)
     return `What the owner told you about their channels: "${r.owner_channels}". If they want to open one they don't have yet, help. ${help}`;
   return (
