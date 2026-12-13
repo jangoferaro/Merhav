@@ -241,6 +241,7 @@ export function errandTools(ws: string): ToolImpl[] {
         try {
           const e = await requestErrand(ws, input);
           const at = new Date(e.due).toLocaleString(workspaceLocale(ws) === "it" ? "it-IT" : "he-IL", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: workspaceLocale(ws) === "it" ? "Europe/Rome" : "Asia/Jerusalem" });
+          if (e.moved && !e.later) return `A call to this number was already waiting for a second try; ${assistant} is calling now instead. Tell the owner in one line.`;
           return e.later
             ? `${assistant} will call when calling hours start (${at}). Tell the owner, and that the report will come here.`
             : `${assistant} is calling now. Tell the owner in one line; she may ask them something here during the call, and the report will come here.`;
@@ -265,9 +266,21 @@ export async function requestErrand(ws: string, input: { toName: string; toPhone
   if (ownerPhones(ws).includes(phone)) throw new UserError("errand.err.phone");
   // Whoever asked on a call not to be called again is never called again, from any account.
   if (onDoNotCall(phone)) throw new UserError("errand.err.doNotCall", undefined, 409);
-  // One live call at a time per business, and never the same number twice within an hour.
-  const busy = db().prepare("SELECT 1 FROM errands WHERE workspace_id = ? AND (status = 'calling' OR (to_phone = ? AND status = 'queued') OR (to_phone = ? AND created_at > ?))").get(ws, phone, phone, at - 3600e3);
-  if (busy) throw new UserError("errand.err.busy", undefined, 409);
+  // One live call at a time per business.
+  if (db().prepare("SELECT 1 FROM errands WHERE workspace_id = ? AND status = 'calling'").get(ws)) throw new UserError("errand.err.calling", undefined, 409);
+  // A call to this number is already waiting (a second try after no answer): asking again means "now",
+  // so it moves up instead of being refused, and stays one call.
+  const waitingHere = db().prepare("SELECT id FROM errands WHERE workspace_id = ? AND to_phone = ? AND status = 'queued'").get(ws, phone) as { id: string } | undefined;
+  if (waitingHere) {
+    const due = nextCallTime(ws, at);
+    db().prepare("UPDATE errands SET due_at = ? WHERE id = ?").run(due, waitingHere.id);
+    const later = due > at + 60e3;
+    if (!later) void dueErrands(at).catch((e) => console.error("errand:", (e as Error).message));
+    return { id: waitingHere.id, due, later, moved: true };
+  }
+  // Never a new call to the same number within an hour.
+  const recent = db().prepare("SELECT created_at FROM errands WHERE workspace_id = ? AND to_phone = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1").get(ws, phone, at - 3600e3) as { created_at: number } | undefined;
+  if (recent) throw new UserError("errand.err.recent", { time: localTime(ws, recent.created_at + 3600e3) }, 409);
   // A personal account calls the same number at most once a day, unless the last call left something
   // for the owner to decide (calling back to confirm is the point of it).
   const { isPersonal } = await import("./personal");
@@ -285,7 +298,13 @@ export async function requestErrand(ws: string, input: { toName: string; toPhone
   logActivity(ws, "phone", wsText(ws, "errand.activity.new", { assistant: wsText(ws, "errand.assistant"), to: input.toName }), {});
   const later = due > at + 60e3;
   if (!later) void dueErrands(at).catch((e) => console.error("errand:", (e as Error).message));
-  return { id, due, later };
+  return { id, due, later, moved: false };
+}
+
+/** "14:05", in the business's time zone. */
+function localTime(ws: string, at: number) {
+  const it = workspaceLocale(ws) === "it";
+  return new Date(at).toLocaleTimeString(it ? "it-IT" : "he-IL", { hour: "2-digit", minute: "2-digit", timeZone: it ? "Europe/Rome" : "Asia/Jerusalem" });
 }
 
 /** On a call, the person asked never to be called again. */
@@ -646,7 +665,19 @@ export function recentErrands(ws: string) {
  * clear answer (and the way to turn her on) instead of "who is that?".
  */
 export async function errandPrompt(ws: string) {
-  if (errandStatus(ws).active) return "";
+  if (errandStatus(ws).active) {
+    // The calls still open, so a question about them gets the real answer ("she tries again at 13:54").
+    const open = db().prepare("SELECT to_name, status, attempts, due_at FROM errands WHERE workspace_id = ? AND status IN ('queued','calling') ORDER BY created_at").all(ws) as { to_name: string; status: string; attempts: number; due_at: number }[];
+    if (!open.length) return "";
+    const name = wsText(ws, "errand.assistant");
+    return (
+      `${name}'s calls in progress:\n` +
+      open
+        .map((o) => (o.status === "calling" ? `- ${o.to_name}: on the call now` : o.attempts ? `- ${o.to_name}: no answer on try ${o.attempts}; she tries again by herself at ${localTime(ws, o.due_at)}` : `- ${o.to_name}: will call at ${localTime(ws, o.due_at)}`))
+        .join("\n") +
+      "\nA second try after no answer is automatic: don't offer one. If the owner wants it sooner, call_for_me with the same number moves it up to now."
+    );
+  }
   const { isPersonal } = await import("./personal");
   if (isPersonal(ws))
     return `Your calls are off right now (the free trial ended, or the plan isn't paid). When asked for a call, say so in one line, kindly, with the link ${ENV.publicUrl ?? ""}/plan, and offer to set up the call details meanwhile.`;
