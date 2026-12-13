@@ -5,10 +5,10 @@ import { useI18n } from "../lib/i18n";
 import { Button } from "./ui";
 
 const STEPS = [
-  { icon: Headset, key: "tour.1" },
-  { icon: MessageCircle, key: "tour.2" },
-  { icon: Sparkles, key: "tour.3" },
-  { icon: BarChart3, key: "tour.4" },
+  { icon: Headset, key: "tour.1", noWa: true },
+  { icon: MessageCircle, key: "tour.2", noWa: true },
+  { icon: Sparkles, key: "tour.3", noWa: false },
+  { icon: BarChart3, key: "tour.4", noWa: true },
 ] as const;
 
 const seenKey = (userId: string) => `tour-seen:${userId}`;
@@ -28,13 +28,16 @@ export function Tour({ userId }: { userId: string }) {
   });
   const [i, setI] = useState(0);
   const [wa, setWa] = useState("");
+  // Shown once we know whether WhatsApp is there, so no card promises what the business doesn't have.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!open) return;
     api<{ whatsapp: boolean; line?: string; code: string; phones: string[] }>("/api/owner-line")
       .then((d) => {
         if (d.whatsapp && d.line) setWa(`https://wa.me/${d.line}?text=${encodeURIComponent(`${t("welcome.waText")}${d.code ? ` 🔑${d.code}` : ""}`)}`);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setReady(true));
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -50,7 +53,7 @@ export function Tour({ userId }: { userId: string }) {
     }
     setOpen(false);
   };
-  if (!open) return null;
+  if (!open || !ready) return null;
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
   const Icon = step.icon;
@@ -61,7 +64,7 @@ export function Tour({ userId }: { userId: string }) {
           <Icon className="size-7 text-brand-600" aria-hidden />
         </div>
         <h2 id="tour-title" className="text-xl font-bold">{t(`${step.key}.title`)}</h2>
-        <p className="mt-2 text-slate-600">{t(`${step.key}.text`)}</p>
+        <p className="mt-2 text-slate-600">{!wa && step.noWa ? t(`${step.key as "tour.1" | "tour.2" | "tour.4"}.textNoWa`) : t(`${step.key}.text`)}</p>
         <div className="mt-5 flex justify-center gap-1.5" aria-hidden>
           {STEPS.map((_, n) => (
             <span key={n} className={`h-1.5 rounded-full transition-all ${n === i ? "w-6 bg-brand-600" : "w-1.5 bg-slate-200"}`} />
