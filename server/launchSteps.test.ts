@@ -39,3 +39,10 @@ describe("the CEO runs the first week", () => {
     expect(l.hasCustomers("fresh")).toBe(false);
   });
 });
+
+describe("ready texts have no blanks", () => {
+  it("drops [name]-style blanks from older plans", () => {
+    expect(l.noBlanks("היי [שם], מה שלומך? רציתי לספר")).toBe("היי, מה שלומך? רציתי לספר");
+    expect(l.noBlanks("Ciao [nome]! Come stai?")).toBe("Ciao! Come stai?");
+  });
+});

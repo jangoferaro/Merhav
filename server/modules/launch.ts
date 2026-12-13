@@ -123,13 +123,18 @@ export function needsFirstCustomers(ws: string, at = now()) {
 }
 
 /** Today's step of the first week: the first one not done yet, with its ready text. Null when the week is done. */
+/** A ready text goes out as it is: blanks like "[שם]" (from older plans) are dropped, "היי [שם]," becomes "היי,". */
+export function noBlanks(text: string) {
+  return text.replace(/\s*\[[^\]\n]{1,24}\]/g, "").replace(/ +([,.!?])/g, "$1");
+}
+
 export function nextLaunchStep(ws: string) {
   const l = getLaunch(ws);
   if (!l) return null;
   const d = [...l.plan.week].sort((a, b) => a.day - b.day).find((x) => !l.done.includes(`d${x.day}`));
   if (!d) return null;
   // The first day's task is usually telling friends and family: the ready message is the plan's own.
-  const text = d.message.trim() || d.post.trim() || (d.day === 1 ? l.plan.messages.friends : "");
+  const text = noBlanks(d.message.trim() || d.post.trim() || (d.day === 1 ? l.plan.messages.friends : ""));
   return { day: d.day, task: d.task, why: d.why, text, isPost: !d.message.trim() && !!d.post.trim() };
 }
 
