@@ -107,6 +107,37 @@ export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWh
   return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body }), mediaUrl);
 }
 
+/**
+ * The message was read (blue ticks) and "typing…" shows while the answer is being written: Twilio's
+ * typing indicator for WhatsApp, which also marks the message read. Best effort, never throws.
+ */
+let typingWarned = false;
+export async function markReadTyping(messageSid: string) {
+  if (!ENV.twilioSid || !ENV.twilioToken || !/^(SM|MM)[0-9a-f]{32}$/i.test(messageSid)) return false;
+  try {
+    const res = await fetchImpl("https://messaging.twilio.com/v2/Indicators/Typing.json", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({ messageId: messageSid, channel: "whatsapp" }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok && !typingWarned) {
+      typingWarned = true;
+      console.warn(`whatsapp typing indicator: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+    }
+    return res.ok;
+  } catch (e) {
+    if (!typingWarned) {
+      typingWarned = true;
+      console.warn("whatsapp typing indicator:", (e as Error).message);
+    }
+    return false;
+  }
+}
+
 async function twilioMessage(form: URLSearchParams, mediaUrl?: string): Promise<string> {
   if (mediaUrl) form.set("MediaUrl", mediaUrl);
   const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Messages.json`, {

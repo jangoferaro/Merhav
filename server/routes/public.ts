@@ -15,7 +15,7 @@ import { DOC_MIMES } from "../modules/ownerDocs";
 import { UserError } from "../errors";
 import { ENV } from "../env";
 import { translate } from "../../shared/i18n";
-import { deliverPending, noteInbound, sendWhatsApp, validTwilioRequest, whatsappFormat } from "../channels";
+import { deliverPending, markReadTyping, noteInbound, sendWhatsApp, validTwilioRequest, whatsappFormat } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
 import { workspacePlan } from "../plans";
@@ -363,6 +363,8 @@ async function answerWhatsApp(
   let body = String(params.Body ?? "").slice(0, 12000);
   // The person wrote: the 24-hour window is open again, and whatever waited for them goes out first.
   // A short "ok" that only fetched those messages needs no answer of its own.
+  // Blue ticks, and "typing…" while the answer is written.
+  if (params.MessageSid) void markReadTyping(String(params.MessageSid));
   if (to) {
     noteInbound(from, to);
     const delivered = await deliverPending(from, to).catch((e) => (console.error("whatsapp pending:", (e as Error).message), 0));
