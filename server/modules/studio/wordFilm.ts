@@ -28,6 +28,9 @@ const W = 1080;
 const H = 1350;
 const SCENE = 1.45;
 const END = 3.2;
+/** How long a scene takes to open over the last one. */
+const OPEN = 0.3;
+const REVEALS = ["iris", "wipe", "rise"];
 
 const Script = z.object({
   idea: z.string().describe("one line: the idea that ties the scenes together (for us; not shown)"),
@@ -124,7 +127,9 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     const col = wordColor(bg, p);
     const up = i % 2 === 1; // the word low and the object high, every other scene
     if (i > 0) events.push({ t: t0, kind: "cut" });
-    css.push(`#s${i}{background:${bg};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${t1.toFixed(2)}s forwards}`);
+    // Each scene opens over the one before (a circle from the word, or a wipe), which leaves just after.
+    const reveal = i === 0 ? "" : `, ${REVEALS[i % REVEALS.length]} ${OPEN}s cubic-bezier(.7,0,.2,1) ${t0.toFixed(2)}s both`;
+    css.push(`#s${i}{background:${bg};z-index:${i + 1};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards${reveal}, off .01s linear ${(t1 + OPEN).toFixed(2)}s forwards}`);
     css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards}`);
     css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
     const mode = s.mode && TYPE_MOVES.includes(s.mode) ? s.mode : s.img ? (s.mode ?? "over") : "plain";
@@ -188,7 +193,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
 
   const tEnd = scenes.length * SCENE;
   events.push({ t: tEnd + 0.05, kind: "hit" });
-  css.push(`#end{opacity:0;animation:on .01s linear ${tEnd.toFixed(2)}s forwards}`);
+  css.push(`#end{z-index:${scenes.length + 1};opacity:0;animation:on .01s linear ${tEnd.toFixed(2)}s forwards, iris ${OPEN}s cubic-bezier(.7,0,.2,1) ${tEnd.toFixed(2)}s both}`);
   css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards}`);
   css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.45).toFixed(2)}s forwards}`);
   css.push(`#end .m{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.8).toFixed(2)}s forwards}`);
@@ -233,6 +238,9 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 ${css.join("\n")}
 @keyframes on{to{opacity:1}}
 @keyframes off{to{opacity:0;visibility:hidden}}
+@keyframes iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes wipe{from{clip-path:inset(${market === "he" ? "0 0 0 100%" : "0 100% 0 0"})}to{clip-path:inset(0 0 0 0)}}
+@keyframes rise{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes wIn{from{opacity:0;transform:scale(1.4);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes oUp{from{opacity:0;transform:translateY(55%) rotate(-9deg) scale(.82)}to{opacity:1;transform:none}}
