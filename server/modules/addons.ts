@@ -2,7 +2,7 @@ import { db, now } from "../db";
 import { UserError } from "../errors";
 import { workspaceLocale } from "../locale";
 import { ADDONS, ADDON_KEYS, BUNDLE_KEYS, isProductKey, productItems, productPrice, productReady, soldIn, isBundleKey, type AddonKey, type ProductKey } from "../../shared/addons";
-import type { PlanKey } from "../../shared/plans";
+import { PERSONAL_CALLS, type PlanKey } from "../../shared/plans";
 // A cycle with plans.ts (it applies the add-ons to the limits): fine, both sides only use functions.
 import { workspacePlan } from "../plans";
 
@@ -34,6 +34,12 @@ export function addonState(ws: string, plan: PlanKey, trial: boolean, at = now()
   const out = {} as Record<AddonKey, { active: boolean; included: boolean; quota: number; via: ProductKey | null }>;
   for (const k of ADDON_KEYS) {
     const via = bought.find((r) => isProductKey(r.product) && productItems(r.product).includes(k))?.product as ProductKey | undefined;
+    // The personal plan is the assistant's calls and nothing else.
+    if (plan === "personal") {
+      const on = k === "assistantCalls" && addonLive(k);
+      out[k] = { active: on, included: on, quota: on ? PERSONAL_CALLS[trial ? "trial" : "paid"] : 0, via: null };
+      continue;
+    }
     const included = plan === "business" && !trial;
     const tier = plan === "business" ? "business" : plan === "pro" ? "pro" : "starter";
     // An add-on marked "coming soon" isn't on for anyone, even in Business, until it works end to end.

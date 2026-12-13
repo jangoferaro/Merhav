@@ -16,9 +16,13 @@ export function workspacePlan(workspaceId: string): {
   limits: PlanLimits & { recordings: number };
   addons: ReturnType<typeof addonState>;
 } {
-  const w = db().prepare("SELECT plan, trial_ends_at, trial_full FROM workspaces WHERE id = ?").get(workspaceId) as { plan: string; trial_ends_at: number | null; trial_full: number } | undefined;
+  const w = db().prepare("SELECT plan, trial_ends_at, trial_full, kind FROM workspaces WHERE id = ?").get(workspaceId) as { plan: string; trial_ends_at: number | null; trial_full: number; kind: string } | undefined;
   // The platform's own admins run their business with everything on, to try every part of it.
-  const { plan, trial } = ownerIsAdmin(workspaceId) ? { plan: "business" as const, trial: false } : effectivePlan(w?.plan ?? "free", w?.trial_ends_at ?? null, now());
+  const { plan, trial } = ownerIsAdmin(workspaceId)
+    ? { plan: "business" as const, trial: false }
+    : w?.kind === "personal"
+      ? personalPlan(w.plan, w.trial_ends_at, now())
+      : effectivePlan(w?.plan === "personal" ? "free" : w?.plan ?? "free", w?.trial_ends_at ?? null, now());
   const addons = addonState(workspaceId, plan, trial);
   const base = PLANS[plan];
   const limits = {
@@ -33,6 +37,13 @@ export function workspacePlan(workspaceId: string): {
     for (const [k, cap] of Object.entries(PROVISIONAL_CAPS) as [keyof typeof PROVISIONAL_CAPS, number][]) limits[k] = Math.min(limits[k], cap);
   }
   return { plan, trial, trialEndsAt: w?.trial_ends_at ?? null, limits, addons };
+}
+
+/** A personal account: the assistant while paid or on trial, then Free (she stops calling). */
+export function personalPlan(stored: string, trialEndsAt: number | null, at: number): { plan: PlanKey; trial: boolean } {
+  if (stored === "personal") return { plan: "personal", trial: false };
+  if (trialEndsAt && trialEndsAt > at) return { plan: "personal", trial: true };
+  return { plan: "free", trial: false };
 }
 
 /** The unverified trial's allowances (the full trial's open on verifying the e-mail). */

@@ -414,6 +414,10 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "owner_needs_note", "TEXT NOT NULL DEFAULT ''");
   // The CEO's few messages that move a new business forward, each sent once.
   d.exec(`CREATE TABLE IF NOT EXISTS owner_nudges (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, key TEXT NOT NULL, sent_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, key));`);
+  // "personal": a person who only wants the assistant who calls for them (no business team).
+  addColumnIfMissing(d, "workspaces", "kind", "TEXT NOT NULL DEFAULT 'business'");
+  // Numbers whose owner asked, on a call, never to be called again: no assistant calls them, from any account.
+  d.exec(`CREATE TABLE IF NOT EXISTS do_not_call (phone TEXT PRIMARY KEY, workspace_id TEXT, created_at INTEGER NOT NULL);`);
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

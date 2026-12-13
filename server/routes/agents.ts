@@ -175,7 +175,7 @@ agents.post(
     if (!getAgent(ws(req), input.agent_id)) return res.status(400).json({ error: tr(req, "err.agentNotFound") });
     // Each run is an AI request: a handful of routines a business (more on bigger plans).
     const { workspacePlan } = await import("../plans");
-    const cap = { free: 2, starter: 10, pro: 25, business: 50 }[workspacePlan(ws(req)).plan];
+    const cap = { free: 2, starter: 10, pro: 25, business: 50, personal: 0 }[workspacePlan(ws(req)).plan];
     if ((db().prepare("SELECT count(*) AS n FROM routines WHERE workspace_id = ?").get(ws(req)) as { n: number }).n >= cap) return res.status(402).json({ error: tr(req, "err.routineLimit", { n: cap }) });
     const id = newId();
     db()

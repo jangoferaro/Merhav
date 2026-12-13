@@ -42,7 +42,7 @@ async function call<T>(method: string, fields: Record<string, string | number | 
   return r.data;
 }
 
-const PLAN_NAME: Record<PlanKey, string> = { free: "Free", starter: "Starter", pro: "Pro", business: "Business" };
+const PLAN_NAME: Record<PlanKey, string> = { free: "Free", starter: "Starter", pro: "Pro", business: "Business", personal: "Personal Assistant" };
 export const growAmount = (plan: PlanKey) => Number(PRICES.he[plan].replace(/[^\d.]/g, ""));
 
 /** Grow refuses special characters in its fields: letters (Hebrew or Latin), digits, spaces, @ . - only. */

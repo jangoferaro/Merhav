@@ -83,7 +83,7 @@ export const BUNDLES: Record<BundleKey, Bundle> = {
 };
 
 /** Meeting summaries every plan has without the add-on, per month. */
-export const BASE_RECORDINGS: Record<PlanKey, number> = { free: 1, starter: 3, pro: 5, business: 20 };
+export const BASE_RECORDINGS: Record<PlanKey, number> = { free: 1, starter: 3, pro: 5, business: 20, personal: 0 };
 
 export const isAddonKey = (v: unknown): v is AddonKey => typeof v === "string" && (ADDON_KEYS as readonly string[]).includes(v);
 export const isBundleKey = (v: unknown): v is BundleKey => typeof v === "string" && (BUNDLE_KEYS as readonly string[]).includes(v);

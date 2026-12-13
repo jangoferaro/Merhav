@@ -40,7 +40,7 @@ async function call<T extends { ResponseCode?: number; Description?: string }>(p
 /** The monthly charge in shekels: the price shown, VAT included. */
 export const chargeAmount = (plan: PlanKey) => Number(PRICES.he[plan].replace(/[^\d.]/g, ""));
 
-const PLAN_NAME: Record<PlanKey, string> = { free: "Free", starter: "Starter", pro: "Pro", business: "Business" };
+const PLAN_NAME: Record<PlanKey, string> = { free: "Free", starter: "Starter", pro: "Pro", business: "Business", personal: "Personal Assistant" };
 
 function invoice(ws: string, plan: PlanKey, amount: number) {
   const w = db().prepare("SELECT name, legal_name, vat_id FROM workspaces WHERE id = ?").get(ws) as { name: string; legal_name: string; vat_id: string };

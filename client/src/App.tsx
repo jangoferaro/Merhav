@@ -37,6 +37,8 @@ import BlogPostPage from "./pages/BlogPostPage";
 import { AccessibilityHe, PrivacyHe, TermsHe } from "./pages/LegalHe";
 import { AccessibilityIt, PrivacyIt, TermsIt } from "./pages/LegalIt";
 import Settings from "./pages/Settings";
+import PersonalHome from "./pages/PersonalHome";
+import PersonalLanding from "./pages/PersonalLanding";
 import Admin from "./pages/Admin";
 import PublicApp from "./pages/PublicApp";
 import WidgetChat from "./pages/WidgetChat";
@@ -100,8 +102,10 @@ function Routes() {
       <Route path="/p/:slug/blog/:post">{(p) => <BlogPostPage slug={p.slug} post={p.post} />}</Route>
       <Route path="/blog/:post">{(p) => (me?.site ? <BlogPostPage slug={me.site} post={p.post} /> : <Redirect to="/" />)}</Route>
       <Route path="/p/:slug">{(p) => <SitePage slug={p.slug} />}</Route>
-      <Route path="/welcome">{me === null ? <Spinner /> : me.user ? <Welcome /> : <Redirect to="/login" />}</Route>
-      <Route path="/dashboard"><Private><Dashboard /></Private></Route>
+      <Route path="/personal">{me === null ? <Spinner /> : me.user ? <Redirect to="/assistant" /> : <PersonalLanding />}</Route>
+      <Route path="/welcome">{me === null ? <Spinner /> : !me.user ? <Redirect to="/login" /> : me.workspace?.kind === "personal" ? <Redirect to="/assistant" /> : <Welcome />}</Route>
+      <Route path="/dashboard">{me?.workspace?.kind === "personal" ? <Redirect to="/assistant" /> : <Private><Dashboard /></Private>}</Route>
+      <Route path="/assistant"><Private><PersonalHome /></Private></Route>
       <Route path="/brain"><Private><Brain /></Private></Route>
       <Route path="/apps"><Private><Apps /></Private></Route>
       <Route path="/apps/:id">{(p) => <Private><AppView id={p.id} /></Private>}</Route>

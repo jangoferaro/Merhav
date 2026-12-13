@@ -8,6 +8,8 @@ export type Me = {
   workspace?: {
     id: string;
     name: string;
+    /** "personal": the assistant alone, for a person (no business). */
+    kind?: string;
     business_description: string;
     plan: string;
     locale?: string;

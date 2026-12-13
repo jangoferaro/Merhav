@@ -45,6 +45,8 @@ const RegisterInput = z.object({
   password: z.string(),
   workspaceName: z.string().min(1).max(80),
   locale: LocaleInput.default(DEFAULT_LOCALE),
+  /** "personal": the assistant alone, for a person (Israel only). */
+  kind: z.enum(["business", "personal"]).default("business"),
 }).superRefine((v, ctx) => {
   const problem = passwordProblem(v.password, { email: v.email, name: v.name, business: v.workspaceName });
   if (problem) ctx.addIssue({ code: "custom", path: ["password"], message: problem });
@@ -54,14 +56,17 @@ const DUMMY_HASH = hashPassword(String(Math.random()) + Date.now());
 
 core.post(
   "/auth/register",
-  h((req, res) => {
+  h(async (req, res) => {
     if (!ENV.allowSignup) return res.status(403).json({ error: tr(req, "err.signupClosed") });
     if (!rateLimit(`reg:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const input = RegisterInput.parse(req.body);
     if (isDisposableEmail(input.email)) return res.status(400).json({ error: tr(req, "err.realEmail") });
     const exists = db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim());
     if (exists) return res.status(409).json({ error: tr(req, "err.emailTaken") });
-    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, ENV.market ?? input.locale);
+    const locale = ENV.market ?? input.locale;
+    if (input.kind === "personal" && locale !== "he") return res.status(400).json({ error: tr(req, "err.forbidden") });
+    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, locale);
+    if (input.kind === "personal") (await import("../modules/personal")).setupPersonal(workspaceId);
     noteSignupNetwork(workspaceId, ipBucket(req.ip));
     startSession(res, userId, workspaceId, req);
     // The link that turns the short trial into the full one (and proves the e-mail).
@@ -135,7 +140,7 @@ core.get(
     const site = siteForHost(req.get("host") ?? "");
     if (!site) touchSession(res, auth);
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
-    const workspace = db().prepare("SELECT id, name, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
+    const workspace = db().prepare("SELECT id, name, kind, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
     res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });
   })
 );

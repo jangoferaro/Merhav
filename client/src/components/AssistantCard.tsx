@@ -14,7 +14,7 @@ type Calls = { active: boolean; ready: boolean; used: number; quota: number };
  * and the personal details she may give on a call. Owner only. Saved values come back masked and the
  * inputs start empty: typing replaces a value, the full one is never shown again.
  */
-export function AssistantCard() {
+export function AssistantCard({ personal = false }: { personal?: boolean }) {
   const { t } = useI18n();
   const [fields, setFields] = useState<Field[] | null>(null);
   const [calls, setCalls] = useState<Calls | null>(null);
@@ -61,8 +61,8 @@ export function AssistantCard() {
     <Card className="space-y-4 p-5">
       <h2 className="flex items-center gap-2 font-semibold"><PhoneOutgoing className="size-4 text-brand-600" /> {t("errand.card.title")}</h2>
       <p className="text-sm text-slate-700">{t("errand.card.intro")}</p>
-      <p className="text-sm text-slate-600">{t("errand.card.how")}</p>
-      {calls.active ? (
+      {!personal && <p className="text-sm text-slate-600">{t("errand.card.how")}</p>}
+      {personal ? null : calls.active ? (
         <p className="text-sm font-medium text-slate-800">{t("errand.card.calls", { used: calls.used, quota: calls.quota })}</p>
       ) : (
         <p className="text-sm text-slate-600">

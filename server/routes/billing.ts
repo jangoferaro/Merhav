@@ -6,7 +6,8 @@ import { db, logActivity } from "../db";
 import { ENV } from "../env";
 import { ipBucket, rateLimit, requireAdmin, requireAuth } from "../auth";
 import { workspacePlan, usageCounts } from "../plans";
-import { PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
+import { BUSINESS_PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
+import { isPersonal } from "../modules/personal";
 import { workspaceLocale, tr, wsText } from "../locale";
 import { linkBase } from "../mailer";
 import { h, isOwnerUser, ws } from "./util";
@@ -35,7 +36,7 @@ let fetchImpl: typeof fetch = (...a) => fetch(...a);
 export const setBillingFetch = (f: typeof fetch) => (fetchImpl = f);
 
 const priceId = (plan: PlanKey) => process.env[`STRIPE_PRICE_${plan.toUpperCase()}`] || "";
-const stripeReady = () => Boolean(ENV.stripeKey && PLAN_KEYS.filter((p) => p !== "free").every((p) => priceId(p)));
+const stripeReady = () => Boolean(ENV.stripeKey && BUSINESS_PLAN_KEYS.filter((p) => p !== "free").every((p) => priceId(p)));
 
 billing.get(
   "/api/plan",
@@ -45,7 +46,8 @@ billing.get(
     res.json({
       ...workspacePlan(w),
       usage: usageCounts(w),
-      plans: PLAN_KEYS.map((k) => ({ key: k, price: PRICES[workspaceLocale(w)][k], limits: PLANS[k] })),
+      // A personal account sees only its own plan; a business never sees it.
+      plans: (isPersonal(w) ? (["personal"] as const) : BUSINESS_PLAN_KEYS).map((k) => ({ key: k, price: PRICES[workspaceLocale(w)][k], limits: PLANS[k] })),
       onlinePayment: stripeReady() || cardcomReady() || growReady(),
       // A line not set up on this server yet: the plan cards say "soon" rather than sell it.
       channels: { whatsapp: whatsappConfigured(), phone: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) },
@@ -62,7 +64,9 @@ billing.post(
   express.json(),
   requireAuth,
   h(async (req, res) => {
-    const { plan, fullName, phone } = z.object({ plan: z.enum(["starter", "pro", "business"]), fullName: z.string().max(80).optional(), phone: z.string().max(20).optional() }).parse(req.body);
+    const { plan, fullName, phone } = z.object({ plan: z.enum(["starter", "pro", "business", "personal"]), fullName: z.string().max(80).optional(), phone: z.string().max(20).optional() }).parse(req.body);
+    // The personal plan is for personal accounts only, and they buy nothing else.
+    if ((plan === "personal") !== isPersonal(ws(req))) return res.status(400).json({ error: tr(req, "err.forbidden") });
     // Israel: Grow (direct debit run by Grow, invoices included), else Cardcom. Stripe for other markets.
     if (growReady()) {
       if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
@@ -72,7 +76,7 @@ billing.post(
       if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
       return res.json({ url: await cardcomCheckout(ws(req), plan) });
     }
-    if (!stripeReady()) return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
+    if (!stripeReady() || plan === "personal") return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const w = ws(req);
     const base = linkBase(`${req.protocol}://${req.get("host")}`);

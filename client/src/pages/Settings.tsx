@@ -42,6 +42,21 @@ export default function Settings() {
   }, []);
   const base = publicBase(me);
 
+  // A personal account: only what concerns the assistant and the account.
+  if (me?.workspace?.kind === "personal")
+    return (
+      <div className="mx-auto max-w-3xl space-y-6 p-6">
+        <PageHeader title={t("settings.title")} />
+        <div id="whatsapp" className="scroll-mt-20"><OwnerLineCard personal /></div>
+        <div id="assistant" className="scroll-mt-20"><AssistantCard personal /></div>
+        <div id="google" className="scroll-mt-20"><GoogleCard /></div>
+        <MemoriesCard />
+        <div id="password" className="scroll-mt-20"><ChangePasswordCard /></div>
+        <SignOutEverywhereCard />
+        <DeleteAccountCard />
+      </div>
+    );
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6">
       <PageHeader title={t("settings.title")} />

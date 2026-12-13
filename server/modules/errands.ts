@@ -215,7 +215,8 @@ export function errandTools(ws: string): ToolImpl[] {
         "You never call yourself. Before this tool, check with the owner ONCE, in a short message (at most 3 lines): who and the number (the owner gives it; never guess one), what she'll do, " +
         "and the limits or personal details only if they matter; then get a yes. Fill in what she should say yourself, from what you know about the business, instead of asking the owner for it. " +
         "If the owner answers your check by adding or changing details and clearly still wants the call, that is a yes to the updated details: place the call, don't ask again. " +
-        `Personal details she can use (only those the owner saved in Settings): ${fields.join(", ")}. She asks the owner on WhatsApp during the call when a decision is needed, and reports back.`,
+        `Personal details she can use (only those the owner saved in Settings): ${fields.join(", ")}. She asks the owner on WhatsApp during the call when a decision is needed, and reports back. ` +
+        "Never a cold sales or marketing call: not to strangers, not to a list of people, not a promotion, and never to pressure or bother someone. Practical calls, and a personal call to someone the owner knows, are fine.",
       schema: z.object({
         toName: z.string().min(1).max(80),
         toPhone: z.string().min(6).max(30),
@@ -262,9 +263,18 @@ export async function requestErrand(ws: string, input: { toName: string; toPhone
   // Numbers in the business's own country only (no premium international lines on our account).
   if (!isOrdinaryNumber(phone, workspaceLocale(ws))) throw new UserError("errand.err.phone");
   if (ownerPhones(ws).includes(phone)) throw new UserError("errand.err.phone");
+  // Whoever asked on a call not to be called again is never called again, from any account.
+  if (onDoNotCall(phone)) throw new UserError("errand.err.doNotCall", undefined, 409);
   // One live call at a time per business, and never the same number twice within an hour.
   const busy = db().prepare("SELECT 1 FROM errands WHERE workspace_id = ? AND (status = 'calling' OR (to_phone = ? AND status = 'queued') OR (to_phone = ? AND created_at > ?))").get(ws, phone, phone, at - 3600e3);
   if (busy) throw new UserError("errand.err.busy", undefined, 409);
+  // A personal account calls the same number at most once a day, unless the last call left something
+  // for the owner to decide (calling back to confirm is the point of it).
+  const { isPersonal } = await import("./personal");
+  if (isPersonal(ws)) {
+    const today = db().prepare("SELECT outcome FROM errands WHERE workspace_id = ? AND to_phone = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1").get(ws, phone, at - 864e5) as { outcome: string } | undefined;
+    if (today && today.outcome !== "needs_owner") throw new UserError("errand.err.daily", undefined, 409);
+  }
   const allowed = personalFields(workspaceLocale(ws));
   const share = (input.share ?? []).filter((k) => allowed.includes(k));
   const due = nextCallTime(ws, at);
@@ -276,6 +286,12 @@ export async function requestErrand(ws: string, input: { toName: string; toPhone
   const later = due > at + 60e3;
   if (!later) void dueErrands(at).catch((e) => console.error("errand:", (e as Error).message));
   return { id, due, later };
+}
+
+/** On a call, the person asked never to be called again. */
+export const onDoNotCall = (phone: string) => !!db().prepare("SELECT 1 FROM do_not_call WHERE phone = ?").get(phone);
+export function addDoNotCall(phone: string, ws: string | null) {
+  db().prepare("INSERT OR IGNORE INTO do_not_call (phone, workspace_id, created_at) VALUES (?,?,?)").run(phone, ws, now());
 }
 
 // ---- Placing the calls --------------------------------------------------------------------------
@@ -300,6 +316,10 @@ export async function dueErrands(at = now()) {
       }
       // The allowance again just before dialing (it may have run out while this one waited).
       if (errandsThisMonth(ws, at) >= workspacePlan(ws).addons.assistantCalls.quota) {
+        db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
+        continue;
+      }
+      if (onDoNotCall(e.to_phone)) {
         db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
         continue;
       }
@@ -504,6 +524,16 @@ export function callTools(e: Errand, profile: Record<string, string>, ended: { r
         share.includes(field) ? profile[field] : "Not allowed on this call. Say you don't have it with you and the owner will send it, or ask the owner with ask_owner.",
     },
     {
+      name: "do_not_call_again",
+      description: "The other side asked not to be called again (or to be removed). Call this at once: their number is never called again. Then apologize in one short line, say it won't happen again, and end with finish_call (not_possible).",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        addDoNotCall(e.to_phone, ws);
+        return "Saved: this number won't be called again. Apologize in one line, then finish_call with not_possible.";
+      },
+    },
+    {
       name: "finish_call",
       description:
         "When the task is done, or can't be done, or waits for the owner: save the result for the owner, then say a short goodbye (the call ends after it). " +
@@ -567,11 +597,12 @@ export async function errandSystem(e: Errand) {
   const owner = await ownerName(ws);
   const today = new Date().toLocaleString("en-GB", { timeZone: locale === "it" ? "Europe/Rome" : "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
   return [
-    `You are ${wsText(ws, "errand.assistant")}, the personal assistant (an AI) of ${owner}, who owns the business "${w.name}". You are on a PHONE CALL you made for ${owner} to ${e.to_name}. Every word you write is spoken aloud.`,
+    `You are ${wsText(ws, "errand.assistant")}, the personal assistant (an AI) of ${owner}${(await import("./personal")).isPersonal(ws) ? "" : `, who owns the business "${w.name}"`}. You are on a PHONE CALL you made for ${owner} to ${e.to_name}. Every word you write is spoken aloud.`,
     `Now: ${today}.`,
     `The task: ${e.goal}`,
     e.limits ? `What you may agree to without asking: ${e.limits}. Anything else: ask_owner first.` : "Agree only to exactly what the task says; for anything else, ask_owner first.",
     "You already said who you are, that you are an AI assistant calling on their behalf, and that the call is transcribed. If asked again, say it again plainly. Never claim to be human.",
+    "If they ask not to be called again, or to be removed, respect it at once: do_not_call_again, a short apology, and finish. Never sell, promote or pressure.",
     "Start by saying what you're calling about, in one sentence. Then go step by step. Never commit to anything beyond the task and the limits: a new day, a higher price, a deposit, a cancellation fee, a payment, signing anything: ask_owner, and if there is no answer, say you'll get back to confirm.",
     "Never give a credit card or payment details, never agree to pay, and never give a personal detail unless the other side asks for it and personal_detail allows it.",
     "If you reach a recorded menu, follow its spoken instructions by speaking; if it needs keys pressed or you're put on hold for long, finish_call with not_possible and say why. If it's voicemail, don't leave a message: finish_call with not_possible.",
@@ -616,6 +647,9 @@ export function recentErrands(ws: string) {
  */
 export async function errandPrompt(ws: string) {
   if (errandStatus(ws).active) return "";
+  const { isPersonal } = await import("./personal");
+  if (isPersonal(ws))
+    return `Your calls are off right now (the free trial ended, or the plan isn't paid). When asked for a call, say so in one line, kindly, with the link ${ENV.publicUrl ?? ""}/plan, and offer to set up the call details meanwhile.`;
   const { assistantOffered } = await import("./nudges");
   const name = wsText(ws, "errand.assistant");
   return (

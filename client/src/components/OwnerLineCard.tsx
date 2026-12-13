@@ -5,7 +5,7 @@ import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label } from "./ui";
 
 /** Noa on WhatsApp: the owner's own number, their whole line to the business. */
-export function OwnerLineCard() {
+export function OwnerLineCard({ personal = false }: { personal?: boolean }) {
   const { t } = useI18n();
   const [phone, setPhone] = useState("");
   const [connected, setConnected] = useState(true);
@@ -16,7 +16,7 @@ export function OwnerLineCard() {
   const [error, setError] = useState<string | null>(null);
   const [brief, setBrief] = useState(true);
   useEffect(() => {
-    api<{ enabled: boolean }>("/api/brief").then((d) => setBrief(d.enabled));
+    if (!personal) api<{ enabled: boolean }>("/api/brief").then((d) => setBrief(d.enabled));
     api<{ phones: string[]; whatsapp: boolean; line?: string; code: string; connected: boolean }>("/api/owner-line").then((d) => {
       setPhone(d.phones[0] ?? "");
       setConnected(d.whatsapp);
@@ -32,19 +32,19 @@ export function OwnerLineCard() {
       const d = await api<{ phones: string[] }>("/api/owner-line", { method: "PUT", body: { phones: phone.trim() ? [phone] : [] } });
       setPhone(d.phones[0] ?? "");
       setLinked(false);
-      setMsg(t("ownerLine.saved"));
+      setMsg(t(personal ? "personal.line.saved" : "ownerLine.saved"));
     } catch (e) {
       setError((e as Error).message);
     }
   };
   return (
     <Card className="space-y-3 p-5">
-      <h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="size-4 text-brand-600" /> {t("ownerLine.title")}</h2>
-      <ul className="space-y-1 text-sm text-slate-700">
+      <h2 className="flex items-center gap-2 font-semibold"><MessageCircle className="size-4 text-brand-600" /> {t(personal ? "personal.line.title" : "ownerLine.title")}</h2>
+      {!personal && <ul className="space-y-1 text-sm text-slate-700">
         <li>{t("ownerLine.do1")}</li>
         <li>{t("ownerLine.do2")}</li>
         <li>{t("ownerLine.do3")}</li>
-      </ul>
+      </ul>}
       <div>
         <Label>{t("ownerLine.phone")}</Label>
         <div className="flex gap-2">
@@ -52,7 +52,7 @@ export function OwnerLineCard() {
           <Button onClick={save}>{t("common.save")}</Button>
         </div>
       </div>
-      <label className="flex items-center gap-2 text-sm">
+      {!personal && <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
           className="size-4 accent-brand-600"
@@ -63,15 +63,15 @@ export function OwnerLineCard() {
           }}
         />
         {t("brief.toggle")}
-      </label>
+      </label>}
       {connected && line && phone.trim() && (
         <a
-          href={`https://wa.me/${line}?text=${encodeURIComponent(`${t("ownerLine.firstText")}${code ? ` 🔑${code}` : ""}`)}`}
+          href={`https://wa.me/${line}?text=${encodeURIComponent(`${t(personal ? "personal.line.firstText" : "ownerLine.firstText")}${code ? ` 🔑${code}` : ""}`)}`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
         >
-          <MessageCircle className="size-4" /> {t("ownerLine.open")}
+          <MessageCircle className="size-4" /> {t(personal ? "personal.line.open" : "ownerLine.open")}
         </a>
       )}
       {connected && line && phone.trim() && !linked && <p className="text-xs text-slate-600">{t("ownerLine.verifyHint")}</p>}

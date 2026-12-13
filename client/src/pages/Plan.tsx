@@ -40,6 +40,7 @@ export default function Plan() {
     else load();
   }, []);
   if (!d) return <Spinner />;
+  const personal = d.plans.length === 1 && d.plans[0].key === "personal";
   const name = (k: PlanKey) => t(`plan.name.${k}` as MessageKey);
   const limit = (n: number) => (n >= UNLIMITED ? t("plan.unlimited") : num(n));
 
@@ -82,7 +83,7 @@ export default function Plan() {
       <Card className="mb-6 space-y-4 p-5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">{t("plan.current", { plan: name(d.plan) })}</h2>
-          {d.trial && d.trialEndsAt && <Badge color="amber">{t("plan.trial", { date: day(d.trialEndsAt) })}</Badge>}
+          {d.trial && d.trialEndsAt && <Badge color="amber">{t(personal ? "plan.trialPersonal" : "plan.trial", { date: day(d.trialEndsAt) })}</Badge>}
         </div>
         {d.subscription && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm">
@@ -107,6 +108,7 @@ export default function Plan() {
             )}
           </div>
         )}
+        {!personal && <>
         <h3 className="text-sm font-medium text-slate-500">{t("meters.title")}</h3>
         <Meters showMore={false} />
         <div className="grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
@@ -115,6 +117,7 @@ export default function Plan() {
           {bar("plan.docs", d.usage.docs, d.limits.docs)}
         </div>
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
+        </>}
       </Card>
       <ErrorText error={error} />
       {asking && (
@@ -131,7 +134,23 @@ export default function Plan() {
         </Card>
       )}
       <p className="mb-2 text-xs text-slate-500">{t("plan.vatNote")}</p>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {personal && d.plans.map((p) => (
+        <Card key={p.key} className="max-w-md border-brand-500 p-5">
+          <h3 className="text-lg font-bold">{name(p.key)}</h3>
+          <div className="mt-1"><span className="text-3xl font-extrabold">{p.price}</span> <span className="text-xs text-slate-500">{t("plan.perMonth")}</span></div>
+          <p className="mt-3 text-sm text-slate-700">{t("plan.personal.what")}</p>
+          <div className="mt-4">
+            {p.key === d.plan && !d.trial ? (
+              <Badge color="green">{t("plan.yours")}</Badge>
+            ) : d.onlinePayment ? (
+              <Button className="w-full" loading={busy === p.key} onClick={() => choose(p.key)}>{t("plan.choose")}</Button>
+            ) : (
+              <p className="text-xs text-slate-500">{t("plan.contact")}</p>
+            )}
+          </div>
+        </Card>
+      ))}
+      {!personal && <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {d.plans.map((p) => {
           const mine = p.key === d.plan && !d.trial;
           return (
@@ -166,8 +185,8 @@ export default function Plan() {
             </Card>
           );
         })}
-      </div>
-      <AddonsSection plan={d.trial ? "trial" : d.plan} />
+      </div>}
+      {!personal && <AddonsSection plan={d.trial ? "trial" : d.plan} />}
     </div>
   );
 }

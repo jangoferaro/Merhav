@@ -13,7 +13,7 @@ import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
 import { ENV } from "../env";
 import { translate } from "../../shared/i18n";
-import { deliverPending, noteInbound, sendWhatsApp, validTwilioRequest } from "../channels";
+import { deliverPending, noteInbound, sendWhatsApp, validTwilioRequest, whatsappFormat } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
 import { workspacePlan } from "../plans";
@@ -280,6 +280,25 @@ pub.post(
       // a short "got it", and the window is open for "your business is ready".
       if (to) noteInbound(from, to);
       return res.type("text/xml").send(`<Response><Message>${xmlEsc(wsText(ws, "wa.verifiedBuilding", { name: ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0] }).replace(/ ,/, ","))}</Message></Response>`);
+    }
+    // A personal account's first message (the code): a hello from the assistant, instead of a reply to the code.
+    if (ws && lead && /🔑\s*\d{6}/u.test(String(params.Body ?? ""))) {
+      const { isPersonal, personalHello } = await import("../modules/personal");
+      if (isPersonal(ws)) {
+        const { findOrCreateConversation, appendMessages, OUTSIDE_NOTICE } = await import("../modules/agents");
+        const phone = from.replace(/^whatsapp:/, "");
+        const conv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", `whatsapp:${phone}`, wsText(ws, "ownerLine.title"));
+        if (!db().prepare("SELECT 1 FROM messages WHERE conversation_id = ? LIMIT 1").get(conv)) {
+          const first = ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0];
+          const hello = personalHello(ws, first);
+          appendMessages(conv, [
+            { role: "user", content: wsText(ws, "nudge.trigger", { key: "welcome" }) },
+            { role: "assistant", content: [{ type: "text", text: hello }] },
+          ], OUTSIDE_NOTICE);
+          if (to) noteInbound(from, to);
+          return res.type("text/xml").send(`<Response><Message>${xmlEsc(whatsappFormat(hello))}</Message></Response>`);
+        }
+      }
     }
     if (!lead) {
       // Not a known owner number: a short note, in the platform's language. A number typed in the

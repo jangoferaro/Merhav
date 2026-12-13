@@ -85,7 +85,7 @@ export async function dueInterviews() {
   const { appendMessages, findOrCreateConversation } = await import("./agents");
   const rows = db()
     .prepare(
-      "SELECT w.id FROM workspaces w WHERE w.owner_whatsapp != '' AND w.morning_brief = 0 AND w.created_at < ? AND w.created_at > ? AND NOT EXISTS (SELECT 1 FROM site_interviews i WHERE i.workspace_id = w.id)"
+      "SELECT w.id FROM workspaces w WHERE w.owner_whatsapp != '' AND w.morning_brief = 0 AND w.kind != 'personal' AND w.created_at < ? AND w.created_at > ? AND NOT EXISTS (SELECT 1 FROM site_interviews i WHERE i.workspace_id = w.id)"
     )
     .all(now() - 3600e3, now() - 30 * 864e5) as { id: string }[];
   let sent = 0;

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { PauseBanner } from "./Pause";
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone, Globe } from "lucide-react";
+import { ArrowRight, Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone, Globe, PhoneOutgoing } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import type { MessageKey } from "@shared/i18n";
@@ -31,12 +31,20 @@ const NAV: { href: string; label: MessageKey; icon: typeof Bot }[] = [
   { href: "/settings", label: "nav.settings", icon: Settings },
 ];
 
+const PERSONAL_NAV: typeof NAV = [
+  { href: "/assistant", label: "nav.assistant", icon: PhoneOutgoing },
+  { href: "/plan", label: "nav.plan", icon: Gem },
+  { href: "/settings", label: "nav.settings", icon: Settings },
+];
+
 export function Shell({ children }: { children: ReactNode }) {
   const [loc, navigate] = useLocation();
   const { me, refresh } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const nav = me?.user?.isAdmin ? [...NAV, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : NAV;
+  // A personal account has the assistant only: her page, the plan, the settings.
+  const base = me?.workspace?.kind === "personal" ? PERSONAL_NAV : NAV;
+  const nav = me?.user?.isAdmin ? [...base, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : base;
 
   const sidebar = (
     <aside className="flex h-full w-64 shrink-0 flex-col overflow-y-auto border-e border-slate-200 bg-white">
