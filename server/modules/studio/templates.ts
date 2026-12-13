@@ -5,7 +5,19 @@ import { fontCss } from "./render";
  * wrapping, right-to-left, and font fallback, so the owner's words never overflow or break.
  */
 export type Copy = { headline: string; sub: string; cta: string; business: string };
-export type Look = { market: "he" | "it"; color: string; accent: string; layout: "photo" | "split" | "bold"; /** The business's own fonts, as "Display" and "Body" (brand kit). */ fonts?: string };
+export type Look = {
+  market: "he" | "it";
+  color: string;
+  accent: string;
+  layout: "photo" | "split" | "bold";
+  /** The business's own fonts, as "Display" and "Body" (brand kit). */
+  fonts?: string;
+  /** From the brand kit: light background, text colour, the logo (data: URL) and the colour that reads on `color`. */
+  paper?: string;
+  ink?: string;
+  logo?: string | null;
+  onColor?: string;
+};
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -37,34 +49,68 @@ for (const el of document.querySelectorAll(".fit")) {
 </script></body></html>`;
 }
 
-/** A square post (1080×1080) or a story (1080×1920). photo is a data: URL or null. */
+/**
+ * A square post (1080×1080) or a story (1080×1920). photo is a data: URL or null.
+ * Editorial rules: one typeface pair from the brand, a clear hierarchy (headline, one line, one action),
+ * a fixed margin grid, the logo in the same corner every time, and no decoration that isn't the brand's.
+ */
 export function imageHtml(kind: "post" | "story", copy: Copy, look: Look, photo: string | null) {
   const w = 1080;
   const h = kind === "post" ? 1080 : 1920;
-  const big = kind === "post" ? 96 : 120;
-  const pad = kind === "post" ? 80 : 96;
-  const layout = photo ? look.layout : "bold";
-  const text = `
-    <div class="h">${esc(copy.headline)}</div>
-    ${copy.sub ? `<div class="s">${esc(copy.sub)}</div>` : ""}
-    ${copy.cta ? `<div class="cta" style="background:${look.accent}">${esc(copy.cta)}</div>` : ""}
-    <div class="biz">${esc(copy.business)}</div>`;
+  const m = kind === "post" ? 88 : 104; // the margin: every block lines up on it
+  const big = kind === "post" ? 104 : 132;
+  const paper = look.paper ?? "#F7F4EE";
+  const ink = look.ink ?? "#141414";
+  const on = look.onColor ?? "#fff";
+  const layout = photo ? look.layout : look.layout === "split" ? "editorial" : "bold";
+  // The brand mark: the logo on a light chip where the ground is dark or a photo, the name set in type otherwise.
+  const mark = (ground: "dark" | "light") =>
+    look.logo
+      ? `<img src="${look.logo}" style="height:${kind === "post" ? 58 : 70}px;max-width:340px;object-fit:contain;${ground === "dark" ? `background:${paper};padding:10px 16px;border-radius:10px` : ""}">`
+      : `<div class="h" style="font-size:${kind === "post" ? 34 : 40}px;color:${ground === "dark" ? on : look.color}">${esc(copy.business)}</div>`;
+  const text = (color: string, accentRule = true, subColor = color) => `
+    ${accentRule ? `<div style="width:120px;height:12px;background:${look.accent};margin-bottom:.45em;flex:none"></div>` : ""}
+    <div class="h" style="color:${color}">${esc(copy.headline)}</div>
+    ${copy.sub ? `<div class="s" style="color:${subColor};opacity:.88">${esc(copy.sub)}</div>` : ""}
+    ${copy.cta ? `<div class="cta" style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}`;
+  const footer = (ground: "dark" | "light") =>
+    `<div style="position:absolute;inset:auto ${m}px ${m}px ${m}px;display:flex;align-items:center">${mark(ground)}</div>`;
 
   if (layout === "photo") {
     return shell(look, w, h, `
       <div style="position:absolute;inset:0;background:url('${photo}') center/cover"></div>
-      <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.35) 50%, rgba(0,0,0,0) 75%)"></div>
-      <div class="fit" style="position:absolute;inset:auto 0 0 0;max-height:${Math.round(h * 0.72)}px;padding:${pad}px;color:#fff;font-size:${big}px">${text}</div>`);
+      <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 45%, rgba(0,0,0,0) 72%)"></div>
+      <div style="position:absolute;inset:${m}px ${m}px auto ${m}px">${mark("dark")}</div>
+      <div class="fit" style="position:absolute;inset:auto ${m}px ${m}px ${m}px;max-height:${Math.round(h * 0.62)}px;justify-content:flex-end;font-size:${big}px">${text("#fff")}</div>`);
   }
   if (layout === "split") {
+    const ph = Math.round(h * (kind === "post" ? 0.52 : 0.56));
     return shell(look, w, h, `
-      <div style="height:55%;background:url('${photo}') center/cover"></div>
-      <div class="fit" style="height:45%;padding:${pad}px;background:${look.color};color:#fff;justify-content:center;font-size:${big}px">${text}</div>`);
+      <div style="position:absolute;inset:0 0 auto 0;height:${ph}px;background:url('${photo}') center/cover"></div>
+      <div style="position:absolute;inset:${ph}px 0 0 0;background:${paper}"></div>
+      <div style="position:absolute;top:${ph - 6}px;inset-inline-start:${m}px;width:120px;height:12px;background:${look.accent}"></div>
+      <div class="fit" style="position:absolute;inset:${ph + m * 0.6}px ${m}px ${m + 90}px ${m}px;justify-content:center;font-size:${Math.round(big * 0.82)}px">${text(look.color, false, ink)}</div>
+      ${footer("light")}`);
+  }
+  if (layout === "editorial") {
+    return shell(look, w, h, `
+      <div style="position:absolute;inset:0;background:${paper}"></div>
+      <div style="position:absolute;top:0;bottom:0;inset-inline-start:0;width:20px;background:${look.color}"></div>
+      <div class="fit" style="position:absolute;inset:${m * 1.4}px ${m}px ${m + 110}px ${m}px;justify-content:center;font-size:${big}px">${text(look.color, true, ink)}</div>
+      ${footer("light")}`);
   }
   return shell(look, w, h, `
     <div style="position:absolute;inset:0;background:${look.color}"></div>
-    <div style="position:absolute;width:${w * 0.9}px;height:${w * 0.9}px;border-radius:50%;background:${look.accent};opacity:.35;top:-${w * 0.25}px;${look.market === "he" ? "left" : "right"}:-${w * 0.25}px"></div>
-    <div class="fit" style="position:absolute;inset:0;padding:${pad}px;color:#fff;justify-content:center;font-size:${big}px">${text}</div>`);
+    <div style="position:absolute;inset:auto 0 0 0;height:16px;background:${look.accent}"></div>
+    <div class="fit" style="position:absolute;inset:${m * 1.4}px ${m}px ${m + 110}px ${m}px;justify-content:center;font-size:${big}px">${text(on)}</div>
+    ${footer("dark")}`);
+}
+
+/** Text on the accent: dark or white, whichever reads. */
+function onAccent(bg: string, ink: string) {
+  const n = parseInt(bg.slice(1), 16);
+  const l = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return l > 0.6 ? ink : "#fff";
 }
 
 /** Background of a video scene: the photo (larger than the frame, for the camera move) or a colour field. */
