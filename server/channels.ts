@@ -78,7 +78,24 @@ function templateText(to: string, from: string, body: string, mediaUrl?: string)
  * window an approved template carries the message itself, so the person reads it at once, not a
  * notice that a message is waiting: to the owner from the CEO, to a customer from the business (`who`).
  */
+/**
+ * WhatsApp's own formatting: *bold*, _italic_, • lists. Markdown that slips into a model's reply
+ * (**bold**, ## headings, - lists, [text](url)) would show as raw symbols, so it is translated.
+ */
+export function whatsappFormat(text: string) {
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/^#{1,6}\s+(.+?)\s*#*$/gm, (_m, t: string) => `*${t.replace(/\*/g, "")}*`)
+    .replace(/^(\s*)[-*+]\s+/gm, "$1• ")
+    .replace(/\*\*(.+?)\*\*/g, "*$1*")
+    .replace(/__(.+?)__/g, "*$1*")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "$1: $2")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false): Promise<string> {
+  body = whatsappFormat(body);
   if (toOwner && ENV.twilioOwnerTemplateSid && !windowOpen(to, from)) {
     const head = templateText(to, from, body, mediaUrl);
     return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioOwnerTemplateSid, ContentVariables: JSON.stringify({ 1: head }) }));

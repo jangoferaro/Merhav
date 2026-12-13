@@ -97,7 +97,7 @@ export async function composeBrief(workspaceId: string) {
   const owner = db()
     .prepare("SELECT u.name FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' ORDER BY u.created_at LIMIT 1")
     .get(workspaceId) as { name: string } | undefined;
-  const lines = [wsText(workspaceId, "brief.title", { name: (owner?.name ?? "").split(" ")[0] }).replace("  ", " ")];
+  const lines = [wsText(workspaceId, "brief.title", { name: (owner?.name ?? "").split(" ")[0] }).replace(/\s+\*/, "*")];
   // Before the first customers there is nothing to report: only the step of the plan the owner chose.
   const early = !hasCustomers(workspaceId);
   // A quiet day is one line, not a list of zeros.

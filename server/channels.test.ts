@@ -115,3 +115,13 @@ describe("Twilio webhook signature", () => {
     expect(await res.text()).toBe("<Response/>");
   });
 });
+
+describe("WhatsApp formatting", () => {
+  it("turns stray markdown into WhatsApp's own: *bold*, • lists, plain links", async () => {
+    const { whatsappFormat } = await import("./channels");
+    expect(whatsappFormat("## התוכנית\n**יום 1:** לשלוח לחברים\n- פוסט\n* סטורי\n[הדף](https://x.co/p)\n\n\n\nסוף")).toBe(
+      "*התוכנית*\n*יום 1:* לשלוח לחברים\n• פוסט\n• סטורי\nהדף: https://x.co/p\n\nסוף"
+    );
+    expect(whatsappFormat("*כבר בולד* ו-_נטוי_")).toBe("*כבר בולד* ו-_נטוי_");
+  });
+});
