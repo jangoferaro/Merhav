@@ -8,9 +8,9 @@ import { writeContent } from "../../writing";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { brandFor } from "../../../shared/brand";
-import { brandFontCss, getBrandKit, hasBrandKit } from "../brandkit";
+import { brandFontCss, getBrandKit, hasBrandKit, logoImg } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
-import { kitSet } from "../../../shared/brandkit";
+import { kitSet, onColor } from "../../../shared/brandkit";
 import { assertMedia } from "../../plans";
 import { renderPng } from "./render";
 import { imageHtml, type Copy, type Look } from "./templates";
@@ -188,6 +188,10 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
     color: pal?.primary ?? hex(input.color, brand.primary),
     accent: pal?.accent ?? hex(input.accent, market === "it" ? "#F5C65D" : "#facc15"),
     fonts: kit ? brandFontCss(kitSet(kit, market), true, { display: "Display", body: "Body" }) : undefined,
+    paper: pal?.paper,
+    ink: pal?.ink,
+    logo: kit ? logoImg(workspaceId, kit) : null,
+    onColor: pal ? onColor(pal.primary, pal.ink, pal.paper) : undefined,
   };
 }
 
