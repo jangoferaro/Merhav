@@ -1073,7 +1073,7 @@ export const it: Record<MessageKey, string> = {
   "brief.lapsedOne": "• Un cliente abituale non torna da un po': {names}. Se vuoi, preparo un messaggio personale da mandare.",
   "brief.lapsed": "• {n} clienti abituali non tornano da un po': {names}. Se vuoi, preparo un messaggio personale per ciascuno.",
   "errand.assistant": "Camilla",
-  "errand.opener": "Buongiorno, sono {assistant}, l'assistente virtuale di {owner}, un'intelligenza artificiale. Chiamo per conto suo; la chiamata viene trascritta.",
+  "errand.opener": "Buongiorno, sono {assistant}, l'assistente personale di {owner}. Sono un'assistente basata sull'intelligenza artificiale e chiamo per conto suo; la chiamata viene trascritta.",
   "errand.ask": "{assistant} è al telefono con {to}: {question}\nPuoi rispondere qui, è in linea che aspetta. La risposta viene letta all'altra persona: non scrivere qui codice fiscale, password o dati della carta.",
   "errand.relayed": "Gliel'ho passato. Continua la chiamata.",
   "errand.report.trigger": "(resoconto di una chiamata)",
