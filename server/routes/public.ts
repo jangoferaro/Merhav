@@ -367,8 +367,12 @@ async function answerWhatsApp(
       try {
         answer = await serial(ownerConv, async () => {
           const r = await runAgentTurn({ agent: lead, channel: "owner_whatsapp", history: loadHistory(ownerConv), userText: body, images, byOwner: true, ownerConversationId: ownerConv });
+          // Never a wall of words on the owner's phone: a long reply is rewritten short, and kept as sent.
+          const { tightenForOwner } = await import("../modules/tighten");
+          const short = await tightenForOwner(ws, r.text);
+          if (short !== r.text) replaceLastText(r.appended, short);
           appendMessages(ownerConv, r.appended);
-          return r.text;
+          return short;
         });
       } catch (e) {
         answer = friendlyError(e, workspaceLocale(ws));
@@ -460,3 +464,24 @@ pub.get("/widget.js", (_req, res) => {
   document.body.appendChild(frame);document.body.appendChild(btn);
 })();`);
 });
+
+/** Puts the text the owner actually got into the stored turn (the last text the assistant wrote). */
+function replaceLastText(msgs: { role: string; content?: unknown }[], text: string) {
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    const m = msgs[i];
+    if (m.role !== "assistant") continue;
+    if (typeof m.content === "string") {
+      m.content = text;
+      return;
+    }
+    if (Array.isArray(m.content)) {
+      const blocks = m.content as { type: string; text?: string }[];
+      const t = blocks.filter((b) => b.type === "text");
+      if (!t.length) continue;
+      t.forEach((b, j) => (b.text = j === t.length - 1 ? text : ""));
+      m.content = blocks.filter((b) => b.type !== "text" || b.text);
+      return;
+    }
+  }
+}
+

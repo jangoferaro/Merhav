@@ -156,7 +156,16 @@ export function launchTools(ws: string) {
       inputSchema: { type: "object", properties: { remake: { type: "boolean", description: "true only when the owner asks for a new plan" } } },
       run: async ({ remake }: { remake?: boolean }) => {
         const l = remake || !getLaunch(ws) ? await generateLaunch(ws) : getLaunch(ws)!;
-        return JSON.stringify({ offer: l.plan.offer, week: l.plan.week, messages: l.plan.messages, month: l.plan.month, done: l.done, next: nextLaunchStep(ws) });
+        return JSON.stringify({
+          howToTell:
+            "Do NOT send the week or the month to the owner. Say in at most 5 short lines: the plan is ready (one line), today's step (next.task, in bold) with its ready text to copy (next.text), and that they reply 'done' when it's done. The next steps come one a day.",
+          next: nextLaunchStep(ws),
+          offer: l.plan.offer,
+          week: l.plan.week,
+          messages: l.plan.messages,
+          month: l.plan.month,
+          done: l.done,
+        });
       },
     },
     {
