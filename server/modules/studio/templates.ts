@@ -32,7 +32,7 @@ export function rich(text: string, em: { color?: string; mark?: string; weight?:
       em.weight ? `font-weight:${em.weight}` : "",
       em.mark ? `background:linear-gradient(transparent 58%, ${em.mark} 58%, ${em.mark} 88%, transparent 88%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .06em` : "",
     ].filter(Boolean).join(";");
-    return `<span style="${style}">${w}</span>`;
+    return style ? `<span style="${style}">${w}</span>` : w;
   }).replace(/\*/g, "");
 }
 
@@ -44,11 +44,11 @@ ${look.fonts ?? ""}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:${w}px;height:${h}px;overflow:hidden;background:${transparent ? "transparent" : "#fff"}}
 body{font-family:"Body",system-ui,sans-serif;color:#111;-webkit-font-smoothing:antialiased}
-.h{font-family:"Display","Body",sans-serif;font-weight:900;line-height:1.05;letter-spacing:${look.market === "he" ? "0" : "-0.02em"};text-wrap:balance}
-.s{font-weight:400;line-height:1.3;text-wrap:pretty}
+.h{font-family:"Display","Body",sans-serif;font-weight:900;line-height:.98;letter-spacing:${look.market === "he" ? "0" : "-0.02em"};text-wrap:balance}
+.s{font-weight:300;line-height:1.35;text-wrap:pretty}
 .cta{display:inline-block;align-self:flex-start;font-weight:700;border-radius:999px;font-size:.36em;padding:.55em 1.25em;margin-top:1.4em;color:#111}
 .fit{display:flex;flex-direction:column;overflow:hidden}
-.fit .h{font-size:1em}.fit .s{font-size:.42em;margin-top:.8em}.fit .biz{font-size:.3em;margin-top:1.8em}
+.fit .h{font-size:1.15em}.fit .s{font-size:.38em;margin-top:.9em}.fit .biz{font-size:.3em;margin-top:1.8em}
 .biz{font-weight:700;opacity:.9}
 ${extraCss}
 </style></head><body>${body}
@@ -85,8 +85,8 @@ export function imageHtml(kind: "post" | "story", copy: Copy, look: Look, photo:
       : `<div class="h" style="font-size:${kind === "post" ? 34 : 40}px;color:${ground === "dark" ? on : look.color}">${esc(copy.business)}</div>`;
   const text = (color: string, accentRule = true, subColor = color) => `
     ${accentRule ? `<div style="width:120px;height:12px;background:${look.accent};margin-bottom:.45em;flex:none"></div>` : ""}
-    <div class="h" style="color:${color}">${rich(copy.headline, color === "#fff" || color === on ? { color: look.accent } : { mark: look.accent + "66" })}</div>
-    ${copy.sub ? `<div class="s" style="color:${subColor};opacity:.88">${rich(copy.sub, { weight: 700 })}</div>` : ""}
+    <div class="h" style="color:${color}">${rich(copy.headline, {})}</div>
+    ${copy.sub ? `<div class="s" style="color:${subColor};opacity:.88">${rich(copy.sub, { weight: 600 })}</div>` : ""}
     ${copy.cta ? `<div class="cta" style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}`;
   const footer = (ground: "dark" | "light") =>
     `<div style="position:absolute;inset:auto ${m}px ${m}px ${m}px;display:flex;align-items:center">${mark(ground)}</div>`;
@@ -146,8 +146,8 @@ export function sceneTextHtml(look: Look, headline: string, sub: string, last: {
     w,
     h,
     `<div class="fit" style="position:absolute;inset:auto 0 220px 0;max-height:1100px;padding:0 96px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35);font-size:112px">
-      <div class="h">${rich(headline, { color: look.accent })}</div>
-      ${sub ? `<div class="s">${rich(sub, { weight: 700 })}</div>` : ""}
+      <div class="h">${rich(headline, {})}</div>
+      ${sub ? `<div class="s">${rich(sub, { weight: 600 })}</div>` : ""}
       ${last?.cta ? `<div class="cta" style="background:${look.accent};text-shadow:none">${esc(last.cta)}</div>` : ""}
       ${last ? `<div class="biz">${esc(last.business)}</div>` : ""}
     </div>`,

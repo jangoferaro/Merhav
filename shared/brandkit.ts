@@ -307,12 +307,25 @@ export const voiceFiles = (v: VoiceId, market: "he" | "it") => setFiles(voiceSet
 /** One font's file name, for a subset and weight. */
 export const fontFile = (id: FontId, subset: "hebrew" | "latin", w: number) => (face(id).local ? `${id}-${w}.woff2` : `${id}-${subset}-${w}-normal.woff2`);
 
+/** For posts and slides: the headline in the heaviest cut the display face has (a feed needs weight to stop the thumb). */
+export function socialSet(set: FontSet): FontSet {
+  const w = FONTS[set.display].weights;
+  return { ...set, weight: Math.max(set.weight, ...w.filter((x) => x <= 900)) };
+}
+
 export function setFiles(set: FontSet) {
   // `whole`: one file with every glyph (our own fonts), so no unicode-range.
   const out: { family: string; pkg: string; file: string; weight: number; subset: "hebrew" | "latin"; whole: boolean }[] = [];
+  // Text needs a light, a regular and a bold cut, even when it shares the family with the headlines
+  // (one weight for everything is what makes a design read as a block of text).
+  const textWeights = (face: Face) => {
+    const w = face.weights;
+    const bold = w.includes(600) ? 600 : w.includes(700) ? 700 : null;
+    return [w.includes(300) ? 300 : null, w.includes(400) ? 400 : null, bold].filter((x): x is number => x !== null);
+  };
   for (const id of new Set([set.display, set.body])) {
     const face: Face = FONTS[id];
-    const weights = id === set.display ? [set.weight] : face.weights.filter((w) => w === 400 || w === 700 || w === 600).slice(0, 2);
+    const weights = [...new Set([...(id === set.display ? [set.weight] : []), ...(id === set.body ? textWeights(face) : [])])];
     for (const w of weights.length ? weights : [face.weights[0]])
       for (const subset of face.subsets) out.push({ family: family(id), pkg: face.local ? id : face.pkg, file: fontFile(id, subset, w), weight: w, subset, whole: !!face.local });
   }

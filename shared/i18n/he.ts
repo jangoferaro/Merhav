@@ -1443,7 +1443,7 @@ export const he = {
   "tour.start": "מתחילים",
   "tour.skip": "דלג",
   "tour.later": "אחר כך",
-  "carousel.swipe": "החליקו ←",
+  "carousel.swipe": "החליקו",
   "carousel.activity": "הוכנה קרוסלה לאינסטגרם: {title} ({n} שקפים)",
   "carousel.waIntro": "📱 *הקרוסלה מוכנה* ({n} תמונות). באינסטגרם: פוסט חדש, בוחרים את התמונות לפי הסדר, ומדביקים את הכיתוב:",
   "carousel.make": "קרוסלה לאינסטגרם",
