@@ -15,4 +15,14 @@ describe("WhatsApp answers cut off by a restart", () => {
     expect(resumeWhatsApp(at)).toBe(0);
     expect((db().prepare("SELECT count(*) AS n FROM wa_answering").get() as { n: number }).n).toBe(0);
   });
+
+  it("never runs twice, and not again once the work had begun (no second batch of the same posts)", () => {
+    const at = 10_000_000_000;
+    db().prepare("INSERT INTO agents (id, workspace_id, name, role, public_token, created_at) VALUES ('ceo','w','מאיה','manager','tok-w',0)").run();
+    ins.run("twice", "w", "ceo", "whatsapp:+972501", "", JSON.stringify({ Body: "x", _resumed: "1" }), "https://x", at - 60e3);
+    db().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, created_at) VALUES ('m','w','image','f','image/png',1,?)").run(at - 30e3);
+    ins.run("begun", "w", "ceo", "whatsapp:+972501", "", JSON.stringify({ Body: "x" }), "https://x", at - 60e3);
+    expect(resumeWhatsApp(at)).toBe(0);
+    expect((db().prepare("SELECT count(*) AS n FROM wa_answering").get() as { n: number }).n).toBe(0);
+  });
 });

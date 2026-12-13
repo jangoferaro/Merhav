@@ -353,7 +353,15 @@ export function resumeWhatsApp(at = now()) {
     db().prepare("DELETE FROM wa_answering WHERE id = ?").run(r.id);
     const agent = r.created_at > at - 15 * 60e3 ? getAgent(r.workspace_id, r.agent_id) : null;
     if (!agent) continue;
-    answerKept(agent, r.sender, r.line || undefined, { ...(JSON.parse(r.params) as Record<string, string>), _resumed: "1" }, r.origin);
+    const params = JSON.parse(r.params) as Record<string, string>;
+    // Answered again once at most, and never when the work had begun: a second run sends the same posts twice.
+    if (params._resumed) continue;
+    const begun = db().prepare("SELECT 1 FROM media WHERE workspace_id = ? AND created_at >= ? LIMIT 1").get(r.workspace_id, r.created_at);
+    if (begun) {
+      if (isOwner(r.workspace_id, r.sender)) void sendWhatsApp(r.sender, wsText(r.workspace_id, "wa.cutOff"), r.line || undefined).catch(() => false);
+      continue;
+    }
+    answerKept(agent, r.sender, r.line || undefined, { ...params, _resumed: "1" }, r.origin);
     n++;
   }
   return n;
