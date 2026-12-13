@@ -1446,7 +1446,7 @@ export const it: Record<MessageKey, string> = {
   "carousel.activity": "Preparato un carosello Instagram: {title} ({n} slide)",
   "carousel.waIntro": "📱 *Il carosello è pronto* ({n} immagini). Su Instagram: nuovo post, scegli le immagini in ordine e incolla la didascalia:",
   "carousel.make": "Carosello Instagram",
-  "carousel.making": "Stiamo creando il carosello con i tuoi colori e font… mezzo minuto.",
+  "carousel.making": "Stiamo creando il carosello con i tuoi colori e font… ci vuole mezzo minuto.",
   "carousel.ready": "Il carosello è pronto",
   "carousel.caption": "La didascalia del post",
   "carousel.copy": "Copia la didascalia",
