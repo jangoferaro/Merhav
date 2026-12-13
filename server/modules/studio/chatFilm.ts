@@ -11,6 +11,7 @@ import { writeContent } from "../../writing";
 import { brandFontCss, getBrandKit, logoImg } from "../brandkit";
 import { mediaDir, withMusic } from "./index";
 import { renderAnimation } from "./render";
+import { mixSfx, type SfxEvent } from "./sfx";
 
 /**
  * The conversation film: a customer writes at an hour no one could answer, the business answers at
@@ -48,7 +49,7 @@ function later(t: string, min: number) {
 }
 
 /** The film as one page of timed CSS animations, and its length in seconds. */
-export function filmHtml(ws: string, f: FilmText): { html: string; seconds: number } {
+export function filmHtml(ws: string, f: FilmText): { html: string; seconds: number; events: SfxEvent[] } {
   const k = getBrandKit(ws);
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const p = paletteOf(k);
@@ -59,15 +60,18 @@ export function filmHtml(ws: string, f: FilmText): { html: string; seconds: numb
   const M = 88;
   const css: string[] = [];
   const bubbles: string[] = [];
+  const events: SfxEvent[] = [];
   let t = 0.5;
   f.messages.forEach((msg, i) => {
     const stamp = later(f.time, i >= 2 ? 1 : 0);
     if (msg.from === "business") {
       // Someone is typing first: the answer is written, not pasted.
       css.push(`.y${i}{opacity:0;animation:in .3s ease ${t.toFixed(2)}s forwards, gone .2s ease ${(t + 1.3).toFixed(2)}s forwards}`);
+      events.push({ t, kind: "type" });
       bubbles.push(`<div class="bub out typing y${i}"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i></div>`);
       t += 1.4;
     }
+    events.push({ t: t + 0.05, kind: msg.from === "business" ? "sent" : "pop" });
     css.push(`.m${i}{opacity:0;transform:translateY(24px);animation:in .45s cubic-bezier(.2,.8,.2,1) ${t.toFixed(2)}s forwards}`);
     const ticks = msg.from === "business" ? ` <span style="color:#53bdeb">✓✓</span>` : "";
     bubbles.push(`<div class="bub ${msg.from === "business" ? "out" : "in"} m${i}">${esc(msg.text)}<div class="t">${esc(stamp)}${ticks}</div></div>`);
@@ -77,6 +81,7 @@ export function filmHtml(ws: string, f: FilmText): { html: string; seconds: numb
   css.push(`#chat{animation:shrink .8s cubic-bezier(.6,0,.2,1) ${t.toFixed(2)}s forwards}`);
   css.push(`#end>div{opacity:0;transform:translateY(40px)}#end>div:first-child{animation:in .7s cubic-bezier(.2,.8,.2,1) ${(t + 0.4).toFixed(2)}s forwards}#end>div:last-child{animation:in .7s cubic-bezier(.2,.8,.2,1) ${(t + 0.75).toFixed(2)}s forwards}`);
   css.push(`#name{opacity:0;animation:fade .6s ease ${(t + 1.3).toFixed(2)}s forwards}`);
+  events.push({ t: t + 0.4, kind: "hit" });
   const seconds = Math.ceil((t + 3.4) * 10) / 10;
   const mark = logo
     ? `<img src="${logo}" style="position:absolute;top:${M}px;inset-inline-end:${M}px;height:48px;max-width:300px;object-fit:contain">`
@@ -107,7 +112,7 @@ ${mark}
 </div>
 <div id="name" style="position:absolute;bottom:${M}px;inset-inline-start:${M}px;${body};font-weight:600;font-size:40px;color:${p.accent}">${esc(k.name)}</div>
 </body></html>`;
-  return { html, seconds };
+  return { html, seconds, events };
 }
 
 /** The words: a real-sounding exchange in the business's world, true to what it offers. */
@@ -136,15 +141,22 @@ export async function makeChatFilm(ws: string, topic: string) {
   assertMedia(ws);
   const f = await filmText(ws, topic);
   countAiReply(ws, "chat-film");
-  const { html, seconds } = filmHtml(ws, f);
+  const { html, seconds, events } = filmHtml(ws, f);
   const id = newId();
   const dir = mediaDir(ws);
   const file = `${id}.mp4`;
   const silent = path.join(dir, `${id}.silent.mp4`);
   await renderAnimation(html, W, H, seconds, silent);
-  const music = await withMusic(ws, silent, path.join(dir, file), seconds, f.music);
-  if (!music) fs.renameSync(silent, path.join(dir, file));
-  fs.rmSync(silent, { force: true });
+  const scored = path.join(dir, `${id}.music.mp4`);
+  const music = await withMusic(ws, silent, scored, seconds, f.music);
+  // The sound design goes over the music (or alone): a film without sound feels dead in the feed.
+  try {
+    await mixSfx(music ? scored : silent, events, path.join(dir, file), seconds, !!music);
+  } catch (e) {
+    console.warn("film sound:", (e as Error).message);
+    fs.renameSync(music ? scored : silent, path.join(dir, file));
+  }
+  for (const f2 of [silent, scored]) fs.rmSync(f2, { force: true });
   const size = fs.statSync(path.join(dir, file)).size;
   const title = `${f.close.heavy} ${f.close.light}`.slice(0, 120);
   db()
