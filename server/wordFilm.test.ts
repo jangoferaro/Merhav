@@ -92,7 +92,7 @@ describe("Word film", () => {
 
   it("pattern: a grid of brand shapes turning in a wave, the word on a band", () => {
     const { html } = wordFilmHtml("w", [{ word: "סדר", mode: "pattern" }], { line: "x", cta: "y" });
-    expect(html.match(/animation:cell /g)).toHaveLength(80);
+    expect(html.match(/animation:cell /g)).toHaveLength(8 * 14); // square cells over a 9:16 frame
     expect(html).toMatch(/class="band"/);
   });
 
