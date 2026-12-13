@@ -6,7 +6,7 @@ import { generateStructured } from "../llm";
 import { wsText } from "../locale";
 import { allowedUrl, BOT_TOKEN, safeFetch, type Fetcher } from "../safeFetch";
 import { parseProfile, type Profile } from "../../shared/profile";
-import { paletteFromColors } from "../../shared/brandkit";
+import { FONT_IDS, family, paletteFromColors, type FontId } from "../../shared/brandkit";
 import type { AppSpec } from "../../shared/appSpec";
 import { saveProfile } from "./profile";
 import { addDocument } from "./brain";
@@ -19,8 +19,8 @@ import { notifyOwner } from "./ownerline";
  * The owner's existing website, read for them: up to MAX_PAGES pages of the same site (robots.txt
  * respected, private addresses never reached), then one careful pass that turns it into what the
  * system uses: the business profile, knowledge documents, a catalog table with the site's own
- * categories, and the brand's colours and logo. Nothing is applied until the owner looks at it and
- * says yes: we prepare, they approve.
+ * categories, and the brand's colours, fonts and logo. The look goes on the brand page at once; the
+ * rest waits until the owner looks at it and says yes: we prepare, they approve.
  */
 
 const MAX_PAGES = 25;
@@ -45,7 +45,73 @@ export const decode = (s: string) =>
 
 const attr = (tag: string, name: string) => decode(tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"))?.slice(2).find((x) => x !== undefined) ?? "");
 
-export type PageInfo = { url: string; title: string; description: string; text: string; links: string[]; jsonld: string[]; colors: string[]; logos: string[] };
+export type PageInfo = { url: string; title: string; description: string; text: string; links: string[]; jsonld: string[]; colors: string[]; logos: string[]; css: string[]; styles: string };
+
+// ---- The brand's look: colours and fonts, from the page's styles and its stylesheets ----
+
+const GREY = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return Math.max(r, g, b) - Math.min(r, g, b) < 18;
+};
+const toHex = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0").toUpperCase();
+
+/**
+ * Colours used in CSS, most used first; the ones on buttons, links, headers and brand variables count
+ * three times (that's where a brand shows). Greys, white and black are left to the palette's ink and paper.
+ */
+export function cssColors(css: string) {
+  const count = new Map<string, number>();
+  const add = (hex: string, w: number) => {
+    if (GREY(hex)) return;
+    count.set(hex, (count.get(hex) ?? 0) + w);
+  };
+  for (const rule of css.slice(0, 2_000_000).split("}")) {
+    const brace = rule.indexOf("{");
+    const sel = brace < 0 ? "" : rule.slice(0, brace);
+    const w = /btn|button|primary|brand|accent|header|--|\ba\b|link|cta/i.test(sel + rule.slice(brace, brace + 200).replace(/:[^;]*/g, "")) ? 3 : 1;
+    for (const m of rule.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
+      const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+      add(`#${h.toUpperCase()}`, w);
+    }
+    for (const m of rule.matchAll(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/gi)) add(`#${toHex(+m[1])}${toHex(+m[2])}${toHex(+m[3])}`, w);
+  }
+  return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+}
+
+const FONT_BY_NAME = new Map(FONT_IDS.map((id) => [family(id).toLowerCase(), id] as const));
+
+/** The site's fonts that we also have (Google fonts mostly): the headings' font and the text's. */
+export function cssFonts(css: string, html: string): { display: FontId | ""; body: FontId | "" } {
+  const heading = new Map<FontId, number>();
+  const text = new Map<FontId, number>();
+  const bump = (m: Map<FontId, number>, id: FontId, w = 1) => m.set(id, (m.get(id) ?? 0) + w);
+  const ids = (decl: string) =>
+    decl
+      .split(",")
+      .map((x) => FONT_BY_NAME.get(x.replace(/["']/g, "").trim().toLowerCase()))
+      .filter((x): x is FontId => !!x);
+  for (const rule of css.slice(0, 2_000_000).split("}")) {
+    const brace = rule.indexOf("{");
+    if (brace < 0) continue;
+    const sel = rule.slice(0, brace);
+    const fam = rule.slice(brace).match(/font-family\s*:\s*([^;]+)/i);
+    if (!fam || /@font-face/i.test(sel)) continue;
+    const first = ids(fam[1])[0];
+    if (!first) continue;
+    if (/\bh[1-3]\b|title|heading|hero|logo|brand/i.test(sel)) bump(heading, first, 2);
+    if (/\b(body|html|p)\b|:root/i.test(sel)) bump(text, first, 2);
+    bump(text, first);
+  }
+  // Google Fonts links say outright which fonts the site loads.
+  for (const m of html.matchAll(/fonts\.googleapis\.com\/css2?\?([^"'<>\s]+)/gi))
+    for (const f of decode(m[1]).matchAll(/family=([^:&]+)/g)) {
+      const id = FONT_BY_NAME.get(decodeURIComponent(f[1].replace(/\+/g, " ")).toLowerCase());
+      if (id) bump(text, id);
+    }
+  const top = (m: Map<FontId, number>) => [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+  const body = top(text);
+  return { display: top(heading) || body, body };
+}
 
 /**
  * Comments and whole blocks (scripts, styles, menus...) taken out in one pass with indexOf: a page from
@@ -96,6 +162,7 @@ export function readPage(html: string, url: string): PageInfo {
   const theme = meta("theme-color");
   if (/^#[0-9a-f]{6}$/i.test(theme)) colors.push(theme.toUpperCase());
   const styles = blocks.filter((b) => b.name === "style").map((b) => b.inner).join(" ") + " " + (rest.match(/style\s*=\s*"[^"<>]*"/gi) ?? []).join(" ");
+  const css = (html.match(/<link\b[^<>]*>/gi) ?? []).filter((l) => /rel\s*=\s*["']?stylesheet/i.test(l)).map((l) => attr(l, "href")).filter(Boolean);
   const count = new Map<string, number>();
   for (const m of styles.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
     const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
@@ -113,8 +180,11 @@ export function readPage(html: string, url: string): PageInfo {
   const logos: string[] = [];
   for (const img of rest.match(/<img\b[^<>]*>/gi) ?? []) {
     const src = attr(img, "src") || attr(img, "data-src");
-    if (src && /logo/i.test(img) && !/\.svg(\?|$)/i.test(src)) logos.push(abs(src));
+    if (src && /logo/i.test(img) && !/^data:/i.test(src)) logos.push(abs(src));
   }
+  // A logo drawn in the page itself (an <svg> marked as the logo): kept as a picture.
+  for (const b of blocks)
+    if (b.name === "svg" && /logo|brand/i.test(b.open) && b.inner.length < 100_000) logos.push(`data:image/svg+xml;base64,${Buffer.from(`${b.open}${b.inner}</svg>`).toString("base64")}`);
   const og = meta("og:logo") || "";
   if (og) logos.push(abs(og));
   for (const l of html.match(/<link\b[^<>]*>/gi) ?? []) if (/rel\s*=\s*["']?apple-touch-icon/i.test(l)) logos.push(abs(attr(l, "href")));
@@ -133,7 +203,7 @@ export function readPage(html: string, url: string): PageInfo {
     .filter((l) => l && l !== "-" && l !== "|" && !/^[|\s-]+$/.test(l))
     .join("\n")
     .replace(/\n{3,}/g, "\n\n");
-  return { url, title, description: meta("description") || meta("og:description"), text, links, jsonld, colors, logos };
+  return { url, title, description: meta("description") || meta("og:description"), text, links, jsonld, colors, logos, css: css.map(abs).filter(Boolean), styles: styles.slice(0, 300_000) };
 }
 
 /**
@@ -299,7 +369,7 @@ export type ImportResult = {
   pages: { url: string; title: string; chars: number }[];
   extract: Extract;
   docs: { title: string; url: string; text: string }[];
-  brand: { colors: string[]; logo: string };
+  brand: { colors: string[]; logo: string; font?: FontId | ""; bodyFont?: FontId | "" };
 };
 
 export async function scanSite(ws: string, url: string): Promise<ImportResult> {
@@ -327,9 +397,25 @@ export async function scanSite(ws: string, url: string): Promise<ImportResult> {
     .filter((p) => keep.has(p.url.replace(/\/$/, "")) && p.text.length >= 200)
     .slice(0, 20)
     .map((p) => ({ title: p.title || new URL(p.url).pathname, url: p.url, text: p.text.slice(0, 30_000) }));
-  const colors = [...new Set(pages.slice(0, 3).flatMap((p) => p.colors))].slice(0, 12);
+  const look = await siteLook(pages);
   const logo = pages.flatMap((p) => p.logos)[0] ?? "";
-  return { url: root, pages: pages.map((p) => ({ url: p.url, title: p.title, chars: p.text.length })), extract, docs, brand: { colors, logo } };
+  return { url: root, pages: pages.map((p) => ({ url: p.url, title: p.title, chars: p.text.length })), extract, docs, brand: { colors: look.colors, logo, font: look.font, bodyFont: look.bodyFont } };
+}
+
+/** The home page's look: its styles and up to four of its stylesheets (the theme lives there, not in the page). */
+async function siteLook(pages: PageInfo[]) {
+  const home = pages[0];
+  let css = pages.slice(0, 3).map((p) => p.styles).join(" ");
+  for (const href of [...new Set(home.css)].slice(0, 4)) {
+    const u = allowedUrl(href);
+    if (!u) continue;
+    const r = await fetcher(u.href, { maxBytes: 800_000, accept: "text/css" }).catch(() => null);
+    if (r?.status === 200) css += " " + r.body.toString("utf8");
+  }
+  const theme = pages.slice(0, 1).flatMap((p) => p.colors.slice(0, 1)).filter((c) => !GREY(c));
+  const colors = [...new Set([...theme, ...cssColors(css)])].slice(0, 12);
+  const fonts = cssFonts(css, `${home.styles} ${home.css.join(" ")}`);
+  return { colors, font: fonts.display, bodyFont: fonts.body };
 }
 
 // ---- The job: started in the background, reviewed by the owner, then applied. ----
@@ -370,6 +456,8 @@ export function startImport(ws: string, url: string, opts: { notify?: boolean } 
   const job = scanSite(ws, u.href)
     .then(async (res) => {
       db().prepare("UPDATE site_imports SET status = 'ready', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify(res), now(), ws);
+      // The look goes on the brand page at once: it's theirs already, and nothing customers see changes.
+      await applyBrand(ws, res).catch((e) => console.warn("site brand:", (e as Error).message));
       if (opts.notify !== false && !quiet.has(ws)) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
     })
     .catch((e) => {
@@ -391,6 +479,8 @@ function restartImport(ws: string, url: string) {
   const job = scanSite(ws, url)
     .then(async (res) => {
       db().prepare("UPDATE site_imports SET status = 'ready', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify(res), now(), ws);
+      // The look goes on the brand page at once: it's theirs already, and nothing customers see changes.
+      await applyBrand(ws, res).catch((e) => console.warn("site brand:", (e as Error).message));
       if (!quiet.has(ws)) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
     })
     .catch((e) => {
@@ -413,6 +503,51 @@ export const importDone = (ws: string) => running.get(ws) ?? Promise.resolve();
 
 export function dismissImport(ws: string) {
   db().prepare("UPDATE site_imports SET status = 'dismissed' WHERE workspace_id = ?").run(ws);
+}
+
+/** An SVG logo as a PNG (drawn by the browser, nothing loaded from outside), sized by its own proportions. */
+async function svgToPng(svg: Buffer) {
+  const src = svg.toString("utf8");
+  const vb = src.match(/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+  const ratio = vb && +vb[1] > 0 && +vb[2] > 0 ? +vb[2] / +vb[1] : 0.5;
+  const w = 800;
+  const h = Math.max(80, Math.min(800, Math.round(w * ratio)));
+  const { renderPng } = await import("./studio/render");
+  const html = `<!doctype html><html><body style="margin:0;background:transparent"><img src="data:image/svg+xml;base64,${svg.toString("base64")}" style="width:${w}px;height:${h}px;object-fit:contain;display:block"></body></html>`;
+  return renderPng(html, w, h, { transparent: true });
+}
+
+/** The logo file behind an address the site gave (a picture, an SVG file, or an SVG drawn in the page). */
+async function logoPicture(ref: string): Promise<Buffer | null> {
+  if (ref.startsWith("data:image/svg+xml;base64,")) return svgToPng(Buffer.from(ref.slice(26), "base64"));
+  const img = await fetcher(ref, { maxBytes: 3_000_000, accept: "image/png,image/jpeg,image/webp,image/svg+xml" });
+  if (img.status !== 200 || img.body.length < 200) return null;
+  const head = img.body.subarray(0, 300).toString("utf8");
+  if (/svg/i.test(img.type) || /<svg[\s>]/i.test(head)) return svgToPng(img.body);
+  return img.body;
+}
+
+/**
+ * The site's look on the brand page: its colours, its fonts (when we have them) and its logo. Never
+ * replaces a logo the owner already has. Returns whether anything changed.
+ */
+export async function applyBrand(ws: string, res: ImportResult) {
+  const k = getBrandKit(ws);
+  const patch: Parameters<typeof saveBrandKit>[1] = {};
+  if (res.brand.colors.length) patch.palette = paletteFromColors(res.brand.colors);
+  if (res.brand.font) patch.font = res.brand.font;
+  if (res.brand.bodyFont) patch.bodyFont = res.brand.bodyFont;
+  if (res.brand.logo && !k.logoMediaId) {
+    try {
+      const png = await logoPicture(res.brand.logo);
+      if (png) patch.logoMediaId = saveUpload(ws, "logo-from-site", png.toString("base64"), { brand: "logo", source: "website" }).id;
+    } catch (e) {
+      console.warn("site logo:", (e as Error).message); // the colours and fonts still help
+    }
+  }
+  if (!Object.keys(patch).length) return false;
+  saveBrandKit(ws, patch);
+  return true;
 }
 
 export const ApplyInput = z.object({ profile: z.boolean().default(true), knowledge: z.boolean().default(true), catalog: z.boolean().default(true), brand: z.boolean().default(true) });
@@ -516,23 +651,7 @@ export async function applyImport(ws: string, parts: z.infer<typeof ApplyInput>)
     }
   }
 
-  if (parts.brand) {
-    const k = getBrandKit(ws);
-    const patch: Parameters<typeof saveBrandKit>[1] = {};
-    if (res.brand.colors.length) patch.palette = paletteFromColors(res.brand.colors);
-    if (res.brand.logo && !k.logoMediaId) {
-      try {
-        const img = await fetcher(res.brand.logo, { maxBytes: 3_000_000, accept: "image/png,image/jpeg,image/webp" });
-        if (img.status === 200 && img.body.length > 200) patch.logoMediaId = saveUpload(ws, "logo-from-site", img.body.toString("base64"), { brand: "logo", source: "website" }).id;
-      } catch {
-        /* no usable logo file (SVG, too big, gone): the colours still help */
-      }
-    }
-    if (Object.keys(patch).length) {
-      saveBrandKit(ws, patch);
-      done.brand = true;
-    }
-  }
+  if (parts.brand && (await applyBrand(ws, res))) done.brand = true;
 
   db().prepare("UPDATE site_imports SET status = 'applied' WHERE workspace_id = ?").run(ws);
   logActivity(ws, "profile", wsText(ws, "siteImport.activity", { url: res.url }), done);

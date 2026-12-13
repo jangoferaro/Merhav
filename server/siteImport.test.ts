@@ -49,7 +49,8 @@ db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES
 const page = (title: string, body: string, head = "") => `<html><head><title>${title}</title>${head}</head><body><nav><a href="/private/x">x</a></nav>${body}<footer>הנביאים 3 חיפה · 04-1234567</footer></body></html>`;
 const SITE: Record<string, string> = {
   "https://bakery.example/robots.txt": "User-agent: *\nDisallow: /private\n",
-  "https://bakery.example": page("מאפיית שירה", `<h1>מאפיית שירה</h1><p>לחם טרי כל בוקר &amp; עוגות.</p><a href="/about">אודות</a><a href="/products?utm_source=x">מוצרים</a><a href="https://other.example/">שכן</a><a href="/private/secret">סוד</a><img src="/img/logo.png" class="site-logo">`, `<meta name="theme-color" content="#8A3B2E"><style>.a{color:#8A3B2E}.b{color:#E9C46A}</style><script type="application/ld+json">{"@type":"Bakery","telephone":"04-1234567"}</script>`),
+  "https://bakery.example": page("מאפיית שירה", `<h1>מאפיית שירה</h1><p>לחם טרי כל בוקר &amp; עוגות.</p><a href="/about">אודות</a><a href="/products?utm_source=x">מוצרים</a><a href="https://other.example/">שכן</a><a href="/private/secret">סוד</a><img src="/img/logo.png" class="site-logo">`, `<meta name="theme-color" content="#8A3B2E"><link rel="stylesheet" href="/css/theme.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Frank+Ruhl+Libre"><style>.a{color:#8A3B2E}.b{color:#E9C46A}</style><script type="application/ld+json">{"@type":"Bakery","telephone":"04-1234567"}</script>`),
+  "https://bakery.example/css/theme.css": 'h1,.title{font-family:"Frank Ruhl Libre",serif}body{font-family:Heebo,sans-serif;color:#222}.btn{background:#2A9D8F}',
   "https://bakery.example/about": page("אודות", "<h2>הסיפור שלנו</h2><p>" + "אופים מאז 1990 בשכונה. ".repeat(20) + "</p>"),
   "https://bakery.example/products": page("מוצרים", "<h2>לחמים</h2><ul><li>חלה 22 ₪</li><li>לחם שאור 28 ₪</li></ul><h2>עוגות</h2><ul><li>עוגת גבינה 120 ₪</li></ul>" + "<p>" + "הכל נאפה במקום. ".repeat(20) + "</p>"),
 };
@@ -106,6 +107,11 @@ describe("reading the owner's website", () => {
     expect(seen[0]).toContain("אופים מאז 1990");
     // The footer repeats on every page: it is sent once.
     expect(seen[0].split("הנביאים 3 חיפה").length - 1).toBe(1);
+    // The look is on the brand page at once: colours, the site's fonts and its logo.
+    const look = getBrandKit("w");
+    expect(look).toMatchObject({ font: "frank-ruhl-libre", bodyFont: "heebo" });
+    expect(look.palette?.primary).toBe("#8A3B2E");
+    expect(look.logoMediaId).not.toBe("");
 
     const done = await applyImport("w", { profile: true, knowledge: true, catalog: true, brand: true });
     expect(done).toMatchObject({ profile: true, docs: 2, items: 3, catalog: "מוצרים", brand: true });
@@ -123,6 +129,16 @@ describe("reading the owner's website", () => {
     expect(k.palette?.primary).toBe("#8A3B2E");
     expect(k.logoMediaId).not.toBe("");
     expect(importStatus("w").status).toBe("applied");
+  });
+
+  it("reads a brand's colours and fonts from CSS, buttons and brand variables first", async () => {
+    const { cssColors, cssFonts } = await import("./modules/siteImport");
+    const css = "body{color:#333;background:#fff}.x{color:#AABB00}.btn-primary{background:#1D4ED8}:root{--brand:#1D4ED8}p{color:rgb(200, 30, 60)}";
+    expect(cssColors(css)[0]).toBe("#1D4ED8");
+    expect(cssColors(css)).toContain("#C81E3C");
+    expect(cssColors(css)).not.toContain("#333333");
+    expect(cssFonts("h2{font-family:'Rubik'}p{font-family:Assistant}", "")).toEqual({ display: "rubik", body: "assistant" });
+    expect(cssFonts("", "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400")).toEqual({ display: "open-sans", body: "open-sans" });
   });
 
   it("a reading that a restart cut off starts again by itself, instead of 'reading' forever", async () => {
