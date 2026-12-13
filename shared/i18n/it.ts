@@ -1370,7 +1370,7 @@ export const it: Record<MessageKey, string> = {
   "welcome.verify.later": "Lo faccio dopo, continua",
   "wa.verifiedBuilding": "Ciao {name}, sono Chiara, la tua CEO 👋 Il tuo numero è collegato. Sto mettendo insieme il tuo team e ti scrivo qui appena sono tutti pronti.",
   "welcome.mailReadyTextNoWa": "Ciao,\n\nil tuo nuovo team è pronto: conoscono già la tua attività e da oggi lavorano per te. Ti aspetta tutto qui:\n{link}\n\nProssimo passo: entra e inizia dai primi passi nella Panoramica.",
-  "welcome.waHello": "Ciao {name}, sono Chiara, la tua CEO 👋\nIl tuo nuovo team è pronto ✅ Conoscono già la tua attività.\n\n{site}Sono la tua linea diretta con il team, senza entrare nell'app. E non ti riempio di messaggi: ti scrivo solo quando c'è qualcosa di vero, come un cliente che ti aspetta. Il punto del mattino parte solo quando i clienti iniziano a scriverti.\n\nTi serve qualcosa? Scrivimi o mandami un vocale. Per esempio: \"Aiutami a trovare i primi clienti\".\n\nTi aspetta tutto qui: {link}",
+  "welcome.waHello": "Ciao {name}, sono Chiara, la tua CEO 👋\nIl tuo nuovo team è pronto ✅ Conoscono già la tua attività.\n\n{site}Sono la tua linea diretta con il team, senza entrare nell'app. E non ti riempio di messaggi: ti scrivo solo quando c'è qualcosa che conta davvero, come un cliente che ti aspetta. Il riepilogo del mattino arriva solo quando i clienti iniziano a scriverti.\n\nTi serve qualcosa? Scrivimi o mandami un vocale. Per esempio: \"Aiutami a trovare i primi clienti\".\n\nTi aspetta tutto qui: {link}",
   "welcome.waSite": "Ho letto anche il tuo sito ({pages} pagine) e da lì ho preparato dettagli, informazioni per il team e colori. Aspettano solo la tua approvazione al link qui sotto.",
   "welcome.waSiteLater": "Sto ancora leggendo il tuo sito: ti scrivo quando ho finito.",
   "siteImport.err.ownSite": "Questo è il nostro indirizzo 🙂 Qui serve il sito della tua attività. Non hai un sito? Va bene, puoi saltare.",
@@ -1716,7 +1716,7 @@ export const it: Record<MessageKey, string> = {
   "brief.idea": "Idea per oggi: {topic} ({why}), per {where}. La preparo? Rispondi \"sì\".",
   "brief.trigger": "(punto del mattino)",
   "brief.cardTitle": "Il punto del mattino",
-  "brief.toggle": "Un breve punto del mattino alle 8:00, solo da quando i clienti iniziano a scriverti (o se hai chiesto il piano per i primi clienti). Durante il giorno al massimo 2 avvisi, solo per ciò che è davvero urgente (un cliente che aspetta, una richiesta non gestita). Nella dashboard e su WhatsApp se hai impostato un numero. Mai di notte.",
+  "brief.toggle": "Un breve riepilogo del mattino alle 8:00, solo da quando i clienti iniziano a scriverti (o se hai chiesto il piano per i primi clienti). Durante il giorno al massimo 2 avvisi, solo per ciò che è davvero urgente (un cliente che aspetta, una richiesta non gestita). Nella Panoramica e su WhatsApp se hai impostato un numero. Mai di notte.",
   "activity.briefSent": "Inviato il punto del mattino",
   // Content studio
   "err.transcribeNotConfigured": "La trascrizione vocale non è ancora attiva. L'amministratore deve aggiungere una chiave OpenAI sul server.",
