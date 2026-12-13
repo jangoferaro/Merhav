@@ -25,7 +25,15 @@ import type { Brief } from "./brief";
  */
 
 const W = 1080;
-const H = 1350;
+/**
+ * 9:16, for Reels, TikTok and WhatsApp status, with everything that matters inside the middle 4:5
+ * (1080x1350), so the same film also reads where the feed crops it to 4:5. Grounds fill the frame.
+ */
+const H = 1920;
+const SAFE = 1350;
+const OFF = (H - SAFE) / 2;
+/** Rows of the pattern grid: square cells over the whole frame. */
+const ROWS = Math.round((8 * H) / W);
 /**
  * The film is cut to its music (asked for at 120 BPM, the most common tempo in measured launch films):
  * a beat is half a second, every scene is one bar (2 s) and cuts on the downbeat, and what happens
@@ -177,9 +185,9 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
       // in a wave from the middle, on the beat, and the word sits on a band of the ground across it.
       const other = [p.accent, p.paper, p.primary, p.secondary].find((c) => c.toLowerCase() !== col.toLowerCase() && contrast(c, bg) >= 1.6) ?? col;
       const cells: string[] = [];
-      for (let r = 0; r < 10; r++)
+      for (let r = 0; r < ROWS; r++)
         for (let c = 0; c < 8; c++) {
-          const d = (Math.hypot(r - 4.5, c - 3.5) * 0.06 + t0).toFixed(2);
+          const d = (Math.hypot(r - (ROWS - 1) / 2, c - 3.5) * 0.06 + t0).toFixed(2);
           const round = (r + c) % 2 === 0;
           cells.push(`<i style="background:${round ? other : col};border-radius:${round ? "50%" : "0"};animation:cell ${(2 * BEAT).toFixed(2)}s cubic-bezier(.65,0,.35,1) ${d}s 2 alternate both"></i>`);
         }
@@ -274,7 +282,7 @@ ${brandFontCss(set, true)}
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};-webkit-font-smoothing:antialiased}
 .sc,#end{position:absolute;inset:0;overflow:hidden}
 .wo{position:absolute;inset-inline:60px;display:flex;justify-content:center}
-.whi{top:150px}.wlo{bottom:150px}
+.whi{top:${150 + OFF}px}.wlo{bottom:${150 + OFF}px}
 .wmid{top:0;bottom:0;align-items:center}
 .made{filter:drop-shadow(0 26px 30px rgba(0,0,0,.3))}
 .bgi{position:absolute;inset:0;background-size:cover;background-position:center}
@@ -282,14 +290,14 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .sw{position:relative}
 .bar{position:absolute;inset-inline:-4%;top:52%;height:60px;margin-top:-30px;transform-origin:${market === "he" ? "right" : "left"} center;rotate:-4deg;border-radius:4px}
 .on{text-shadow:0 12px 50px rgba(0,0,0,.35)}
-.grid{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(10,1fr);gap:18px;padding:18px;opacity:.9}
+.grid{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(${ROWS},1fr);gap:18px;padding:18px;opacity:.9}
 .grid i{display:block}
 .band{padding:10px 40px}
 .stack{display:flex;flex-direction:column;align-items:center}
 .ws{font-size:250px;line-height:.92;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .w{font-size:760px;line-height:.86;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .oo{position:absolute;inset-inline:0;display:flex;justify-content:center;z-index:2}
-.lo{top:380px}.hi{top:-10px}
+.lo{top:${380 + OFF}px}.hi{top:${OFF - 10}px}
 .oo img{width:880px;height:880px;object-fit:contain}
 .cut img{filter:drop-shadow(0 40px 40px rgba(0,0,0,.28))}
 .photo img{width:960px;height:960px;object-fit:cover;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
@@ -335,7 +343,7 @@ window.__ready = () => {
     // A phrase that came out small breaks into balanced lines instead, as big as the frame allows
     // (not where a strike bar or a dive needs it on one line).
     if (size < 420 && /\s/.test(el.textContent.trim()) && !el.classList.contains("dv") && !el.parentElement.querySelector(".bar")) {
-      const tall = el.closest(".wmid") ? ${H - 260} : 440;
+      const tall = el.closest(".wmid") ? ${SAFE - 260} : 440;
       el.style.whiteSpace = "normal"; el.style.textWrap = "balance"; el.style.maxWidth = "${W - 110}px";
       size = 760; el.style.fontSize = size + "px";
       while (size > 90 && (el.scrollWidth > ${W - 110} || el.offsetHeight > tall)) { size -= 6; el.style.fontSize = size + "px"; }
@@ -347,7 +355,7 @@ window.__ready = () => {
   for (const st of document.querySelectorAll(".stack")) {
     const rows = st.querySelectorAll(".ws");
     let size = 250;
-    while (size > 60 && (rows[0].scrollWidth > ${W - 110} || st.offsetHeight > ${H - 120})) { size -= 4; for (const r of rows) r.style.fontSize = size + "px"; }
+    while (size > 60 && (rows[0].scrollWidth > ${W - 110} || st.offsetHeight > ${SAFE - 120})) { size -= 4; for (const r of rows) r.style.fontSize = size + "px"; }
   }
   // A dive aims at the thick of a stroke near the middle of the word, so it goes into ink, not a gap.
   for (const el of document.querySelectorAll(".dv")) {
