@@ -141,6 +141,14 @@ describe("reading the owner's website", () => {
     expect(cssFonts("", "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400")).toEqual({ display: "open-sans", body: "open-sans" });
   });
 
+  it("an old reading of our own site is dropped: its details are our landing page's examples", async () => {
+    const { tidyOwnSite } = await import("./modules/siteImport");
+    db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('own','x','he','business',0)").run();
+    db().prepare("INSERT INTO site_imports (workspace_id, url, status, error, result, started_at, finished_at) VALUES ('own','https://www.beesness.ai/','ready','','{}',0,0)").run();
+    await tidyOwnSite();
+    expect(db().prepare("SELECT status FROM site_imports WHERE workspace_id = 'own'").get()).toMatchObject({ status: "dismissed" });
+  });
+
   it("a reading that a restart cut off starts again by itself, instead of 'reading' forever", async () => {
     db().prepare("UPDATE site_imports SET status = 'running', result = '', started_at = ? WHERE workspace_id = 'w'").run(Date.now() - 10 * 60e3);
     expect(importStatus("w").status).toBe("running");

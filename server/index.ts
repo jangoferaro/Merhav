@@ -141,6 +141,7 @@ async function main() {
     if (n) console.log(`Onboarding resumed: ${n}`);
     const m = (await import("./modules/siteImport")).resumeImports();
     if (m) console.log(`Site readings resumed: ${m}`);
+    void (await import("./modules/siteImport")).tidyOwnSite().catch((e) => console.warn("own site:", (e as Error).message));
     const w = (await import("./routes/public")).resumeWhatsApp();
     if (w) console.log(`WhatsApp answers resumed: ${w}`);
   } catch (e) {
