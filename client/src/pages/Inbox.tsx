@@ -52,7 +52,8 @@ export default function Inbox({ id }: { id?: string }) {
         />
       </div>
       <div className="flex min-h-0 flex-1 gap-4 px-6 pb-6">
-        <Card className="w-full max-w-sm shrink-0 overflow-y-auto">
+        {/* On a phone: the list, or one conversation (never both squeezed side by side). */}
+        <Card className={cn("w-full shrink-0 overflow-y-auto md:max-w-sm", id && "hidden md:block")}>
           {!items ? (
             <Spinner />
           ) : items.length === 0 ? (
@@ -81,7 +82,7 @@ export default function Inbox({ id }: { id?: string }) {
             </ul>
           )}
         </Card>
-        <div className="min-w-0 flex-1">
+        <div className={cn("min-w-0 flex-1", !id && "hidden md:block")}>
           {id ? <Conversation key={id} id={id} onChanged={load} onGone={() => nav("/inbox")} /> : (
             <Card className="flex h-full items-center justify-center p-6 text-slate-400">
               <div className="text-center"><Headset className="mx-auto mb-2 size-8" aria-hidden />{t("inbox.select")}</div>
