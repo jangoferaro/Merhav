@@ -184,8 +184,9 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
   return {
     market,
     layout: input.layout,
-    color: hex(input.color, pal?.primary ?? brand.primary),
-    accent: hex(input.accent, pal?.accent ?? (market === "it" ? "#F5C65D" : "#facc15")),
+    // A brand kit wins over a colour the model picked: every post looks like the business.
+    color: pal?.primary ?? hex(input.color, brand.primary),
+    accent: pal?.accent ?? hex(input.accent, market === "it" ? "#F5C65D" : "#facc15"),
     fonts: kit ? brandFontCss(kitSet(kit, market), true, { display: "Display", body: "Body" }) : undefined,
   };
 }
@@ -193,7 +194,7 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
 export async function createContent(workspaceId: string, input: CreateInput) {
   assertMedia(workspaceId);
   const look = defaultLook(workspaceId, input);
-  const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
+  const business = (hasBrandKit(workspaceId) && getBrandKit(workspaceId).name) || (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
   const id = newId();
   const dir = mediaDir(workspaceId);
   let file: string;
