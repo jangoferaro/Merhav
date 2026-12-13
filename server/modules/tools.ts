@@ -233,7 +233,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
               photoIds = [];
             }
           }
-          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline });
+          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? (format === "post" ? "split" : "photo") : "bold", photoIds, copy, title: copy.headline });
           const music = format === "reel" ? (JSON.parse(m.meta) as { music?: string }).music : undefined;
           return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${music ? " It has original background music made for it (instrumental, the business's own, cleared for ads)." : ""} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
         },

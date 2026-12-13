@@ -26,13 +26,14 @@ const Slides = z.object({
     .max(6),
   end: z.object({ title: z.string().describe("at most 7 words"), text: z.string().describe("what to do next, one sentence: save, share, write to us") }),
   caption: z.string().describe("the Instagram caption: 2-4 short lines and 3-6 relevant hashtags at the end"),
+  coverImage: z.string().describe("in English: one realistic, striking photo for the cover that shows the topic in this business's world; no text in it"),
 });
 export type CarouselText = z.infer<typeof Slides>;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** The slides as HTML, in the brand: one function, so every slide shares the same frame. */
-export function slideHtml(ws: string, t: CarouselText, i: number) {
+export function slideHtml(ws: string, t: CarouselText, i: number, photo: string | null = null) {
   const k = getBrandKit(ws);
   const m = workspaceLocale(ws) === "it" ? "it" : "he";
   const p = paletteOf(k);
@@ -48,7 +49,20 @@ export function slideHtml(ws: string, t: CarouselText, i: number) {
       : `<div style="${disp}font-size:40px;color:${color}">${esc(k.name)}</div>`;
   const count = (color: string) => `<div style="${body};font-size:30px;color:${color};opacity:.75">${i + 1}/${total}</div>`;
   let inner: string;
-  if (i === 0) {
+  if (i === 0 && photo) {
+    // A drawn photo on top, the hook on the brand colour below it.
+    inner = `<div style="position:absolute;inset:0 0 auto 0;height:760px;background:url('${photo}') center/cover"></div>
+      <div style="position:absolute;inset:760px 0 0 0;background:${p.primary}"></div>
+      <div style="position:absolute;top:752px;inset-inline-start:96px;width:140px;height:16px;background:${p.accent}"></div>
+      <div style="position:absolute;inset:72px 96px auto 96px">${brand(onPrimary, true)}</div>
+      <div class="fit" style="position:absolute;inset:810px 96px 170px 96px;display:flex;flex-direction:column;justify-content:center;gap:24px">
+        <div style="${disp}font-size:96px;line-height:1.05;color:${onPrimary}">${esc(t.cover.title)}</div>
+        <div style="${body};font-size:40px;line-height:1.3;color:${onPrimary};opacity:.85">${esc(t.cover.sub)}</div>
+      </div>
+      <div style="position:absolute;inset:auto 96px 70px 96px;display:flex;justify-content:space-between;align-items:center">
+        <div style="${body};font-size:32px;color:${onPrimary}">${esc(wsText(ws, "carousel.swipe"))}</div>${count(onPrimary)}
+      </div>`;
+  } else if (i === 0) {
     inner = `<div style="position:absolute;inset:0;background:${p.primary}"></div>
       <div style="position:absolute;inset:auto 0 0 0;height:18px;background:${p.accent}"></div>
       <div style="position:absolute;inset:110px 96px auto 96px">${brand(onPrimary, true)}</div>
@@ -117,8 +131,20 @@ export async function makeCarousel(ws: string, source: { title?: string; body: s
   const group = newId();
   const total = t.points.length + 2;
   const slides: { id: string }[] = [];
+  // The cover gets a photo drawn for it when an image model is connected; without one it is set in type.
+  let cover: string | null = null;
+  const { imageGenReady } = await import("./studio/imagegen");
+  if (imageGenReady() && t.coverImage) {
+    try {
+      const { createImageFromScratch, mediaPath } = await import("./studio");
+      const m = await createImageFromScratch(ws, t.coverImage, "portrait");
+      cover = `data:${m.mime};base64,${(await import("node:fs")).readFileSync(mediaPath(m)).toString("base64")}`;
+    } catch (e) {
+      console.warn("carousel cover:", (e as Error).message);
+    }
+  }
   for (let i = 0; i < total; i++) {
-    const png = await renderPng(slideHtml(ws, t, i), W, H);
+    const png = await renderPng(slideHtml(ws, t, i, i === 0 ? cover : null), W, H);
     const m = saveUpload(ws, `${t.cover.title.slice(0, 60)} (${i + 1}/${total})`, png.toString("base64"), { carousel: group, index: i, of: total });
     if (i === 0) db().prepare("UPDATE media SET caption = ? WHERE id = ?").run(t.caption.slice(0, 2200), m.id);
     slides.push({ id: m.id });
