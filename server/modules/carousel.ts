@@ -8,6 +8,7 @@ import { kitSet, onColor, paletteOf, family } from "../../shared/brandkit";
 import { brandFontCss, getBrandKit, logoImg } from "./brandkit";
 import { getMedia, saveUpload } from "./studio";
 import { renderPng } from "./studio/render";
+import { rich } from "./studio/templates";
 
 /**
  * An Instagram carousel, designed in the business's brand: a cover, the points one per slide, and an
@@ -19,12 +20,16 @@ const W = 1080;
 const H = 1350;
 
 const Slides = z.object({
-  cover: z.object({ title: z.string().describe("the hook: at most 8 words"), sub: z.string().describe("one short line under it, at most 12 words") }),
+  cover: z.object({
+    kicker: z.string().describe("2-3 words above the hook naming the kind of piece, e.g. a short guide, 5 tips, a myth"),
+    title: z.string().describe("the hook: at most 8 words; wrap the one key word or short phrase in *asterisks*"),
+    sub: z.string().describe("one short line under it, at most 12 words"),
+  }),
   points: z
-    .array(z.object({ title: z.string().describe("at most 7 words"), text: z.string().describe("one or two short sentences, at most 30 words") }))
+    .array(z.object({ title: z.string().describe("at most 7 words; *asterisks* around its key word"), text: z.string().describe("one or two short sentences, at most 30 words; *asterisks* around the 2-4 words that matter most") }))
     .min(3)
     .max(6),
-  end: z.object({ title: z.string().describe("at most 7 words"), text: z.string().describe("what to do next, one sentence: save, share, write to us") }),
+  end: z.object({ title: z.string().describe("at most 7 words; *asterisks* around its key word"), text: z.string().describe("what to do next, one sentence: save, share, write to us") }),
   caption: z.string().describe("the Instagram caption: 2-4 short lines and 3-6 relevant hashtags at the end"),
   coverImage: z.string().describe("in English: one realistic, striking photo for the cover that shows the topic in this business's world; no text in it"),
 });
@@ -40,7 +45,7 @@ export function slideHtml(ws: string, t: CarouselText, i: number, photo: string 
   const set = kitSet(k, m);
   const total = t.points.length + 2;
   const logo = logoImg(ws, k);
-  const disp = `font-family:'${family(set.display)}',serif;font-weight:${set.weight};${set.upper ? "text-transform:uppercase;" : ""}`;
+  const disp = `font-family:'${family(set.display)}',serif;font-weight:${Math.max(set.weight, 800)};${set.upper ? "text-transform:uppercase;" : ""}`;
   const body = `font-family:'${family(set.body)}',sans-serif`;
   const onPrimary = onColor(p.primary, p.ink, p.paper);
   const brand = (color: string, light: boolean) =>
@@ -56,8 +61,9 @@ export function slideHtml(ws: string, t: CarouselText, i: number, photo: string 
       <div style="position:absolute;top:752px;inset-inline-start:96px;width:140px;height:16px;background:${p.accent}"></div>
       <div style="position:absolute;inset:72px 96px auto 96px">${brand(onPrimary, true)}</div>
       <div class="fit" style="position:absolute;inset:810px 96px 170px 96px;display:flex;flex-direction:column;justify-content:center;gap:24px">
-        <div style="${disp}font-size:96px;line-height:1.05;color:${onPrimary}">${esc(t.cover.title)}</div>
-        <div style="${body};font-size:40px;line-height:1.3;color:${onPrimary};opacity:.85">${esc(t.cover.sub)}</div>
+        <div style="${body};font-size:34px;font-weight:700;letter-spacing:.04em;color:${p.accent}">${esc(t.cover.kicker ?? "")}</div>
+        <div style="${disp}font-size:96px;line-height:1.05;color:${onPrimary}">${rich(t.cover.title, { color: p.accent })}</div>
+        <div style="${body};font-size:40px;line-height:1.3;color:${onPrimary};opacity:.85">${rich(t.cover.sub, { weight: 700 })}</div>
       </div>
       <div style="position:absolute;inset:auto 96px 70px 96px;display:flex;justify-content:space-between;align-items:center">
         <div style="${body};font-size:32px;color:${onPrimary}">${esc(wsText(ws, "carousel.swipe"))}</div>${count(onPrimary)}
@@ -67,8 +73,9 @@ export function slideHtml(ws: string, t: CarouselText, i: number, photo: string 
       <div style="position:absolute;inset:auto 0 0 0;height:18px;background:${p.accent}"></div>
       <div style="position:absolute;inset:110px 96px auto 96px">${brand(onPrimary, true)}</div>
       <div class="fit" style="position:absolute;inset:320px 96px 300px 96px;display:flex;flex-direction:column;justify-content:center;gap:40px">
-        <div style="${disp}font-size:118px;line-height:1.05;color:${onPrimary}">${esc(t.cover.title)}</div>
-        <div style="${body};font-size:46px;line-height:1.3;color:${onPrimary};opacity:.85">${esc(t.cover.sub)}</div>
+        <div style="${body};font-size:34px;font-weight:700;letter-spacing:.04em;color:${p.accent}">${esc(t.cover.kicker ?? "")}</div>
+        <div style="${disp}font-size:118px;line-height:1.05;color:${onPrimary}">${rich(t.cover.title, { color: p.accent })}</div>
+        <div style="${body};font-size:46px;line-height:1.3;color:${onPrimary};opacity:.85">${rich(t.cover.sub, { weight: 700 })}</div>
       </div>
       <div style="position:absolute;inset:auto 96px 90px 96px;display:flex;justify-content:space-between;align-items:center">
         <div style="${body};font-size:34px;color:${onPrimary}">${esc(wsText(ws, "carousel.swipe"))}</div>${count(onPrimary)}
@@ -76,8 +83,8 @@ export function slideHtml(ws: string, t: CarouselText, i: number, photo: string 
   } else if (i === total - 1) {
     inner = `<div style="position:absolute;inset:0;background:${p.primary}"></div>
       <div class="fit" style="position:absolute;inset:220px 96px 330px 96px;display:flex;flex-direction:column;justify-content:center;gap:40px">
-        <div style="${disp}font-size:100px;line-height:1.08;color:${onPrimary}">${esc(t.end.title)}</div>
-        <div style="${body};font-size:48px;line-height:1.35;color:${onPrimary};opacity:.9">${esc(t.end.text)}</div>
+        <div style="${disp}font-size:100px;line-height:1.08;color:${onPrimary}">${rich(t.end.title, { color: p.accent })}</div>
+        <div style="${body};font-size:48px;line-height:1.35;color:${onPrimary};opacity:.9">${rich(t.end.text, { weight: 700 })}</div>
       </div>
       <div style="position:absolute;inset:auto 96px 100px 96px;display:flex;justify-content:space-between;align-items:center">${brand(onPrimary, true)}${count(onPrimary)}</div>`;
   } else {
@@ -86,8 +93,8 @@ export function slideHtml(ws: string, t: CarouselText, i: number, photo: string 
       <div style="position:absolute;top:0;bottom:0;inset-inline-start:0;width:22px;background:${p.primary}"></div>
       <div style="position:absolute;inset:120px 110px auto 110px;${disp}font-size:150px;line-height:1;color:${p.accent}">${String(i).padStart(2, "0")}</div>
       <div class="fit" style="position:absolute;inset:300px 110px 240px 110px;display:flex;flex-direction:column;justify-content:center;gap:48px">
-        <div style="${disp}font-size:100px;line-height:1.08;color:${p.primary}">${esc(pt.title)}</div>
-        <div style="${body};font-size:58px;line-height:1.42;color:${p.ink}">${esc(pt.text)}</div>
+        <div style="${disp}font-size:100px;line-height:1.08;color:${p.primary}">${rich(pt.title, { mark: p.accent + "59" })}</div>
+        <div style="${body};font-size:58px;line-height:1.42;color:${p.ink}">${rich(pt.text, { weight: 700, color: p.primary })}</div>
       </div>
       <div style="position:absolute;inset:auto 110px 90px 110px;display:flex;justify-content:space-between;align-items:center">${brand(p.primary, false)}${count(p.ink)}</div>`;
   }

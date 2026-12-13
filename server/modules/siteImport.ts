@@ -475,6 +475,8 @@ export async function tidyOwnSite() {
       const logo = saveUpload(id, "BEESNESS.ai logo", png.toString("base64"), { brand: "logo", source: "brand-book" });
       saveBrandKit(id, { name: "BEESNESS.ai", logoMediaId: logo.id, palette: BEESNESS_PALETTE });
     }
+    // The brand's type: Rubik, heavy for headlines (as on beesness.ai).
+    if (!getBrandKit(id).font) saveBrandKit(id, { font: "rubik", bodyFont: "rubik" });
     // The bee mark, for profile pictures.
     const icon = path.join(path.dirname(file), "icon-512.png");
     if (!getBrandKit(id).iconMediaId && fs.existsSync(icon)) {
