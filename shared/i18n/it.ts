@@ -1391,7 +1391,7 @@ export const it: Record<MessageKey, string> = {
   "personal.agentDescription": "L'assistente personale: ti scrive su WhatsApp e chiama per te.",
   "personal.hello": "Ciao {name}, sono *{assistant}*, la tua assistente personale 👋\n\nChiamo io per te: prenotare, chiedere un prezzo, spostare un appuntamento.\n\n*Cosa faccio per te?*",
   "errand.err.doNotCall": "La persona a questo numero ha chiesto di non essere più chiamata.",
-  "errand.err.daily": "Ha già chiamato questo numero oggi. Si può riprovare domani.",
+  "errand.err.daily": "Questo numero è già stato chiamato oggi. Si può riprovare domani.",
   "personal.title": "La tua assistente personale",
   "personal.subtitle": "Chiama per te. Glielo chiedi su WhatsApp.",
   "personal.step1": "*1.* Collega il tuo WhatsApp (qui sotto).",
