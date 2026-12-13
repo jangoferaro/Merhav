@@ -1380,7 +1380,7 @@ export const it: Record<MessageKey, string> = {
   "brief.quiet": "• Giornata tranquilla: nessuna nuova conversazione e nessun appuntamento oggi.",
   "nudge.needs2": "Ciao {name} 🙂 Per aiutarti nel modo giusto: cosa ti serve di più adesso? Nuovi clienti, risposte veloci ai clienti, appuntamenti, un'assistente al telefono o contenuti? Basta una parola.",
   "nudge.profile": "Ciao {name} 🙂 Perché il team possa rispondere ai clienti e chiudere con loro senza aspettarti, mi manca un dettaglio:\n{question}\n\nPuoi rispondere qui, con parole tue o con un vocale.",
-  "nudge.customers": "Ciao {name} 🙂 Il passo che avvicina di più gli incassi adesso: i primi clienti. Posso prepararti un piccolo piano per la settimana, un passo al giorno con testi pronti da mandare e pubblicare. Iniziamo? Scrivimi solo \"sì\".",
+  "nudge.customers": "Ciao {name} 🙂 Il passo che adesso ti avvicina di più ai primi incassi: trovare i primi clienti. Posso prepararti un piccolo piano per la settimana, un passo al giorno con testi pronti da mandare e pubblicare. Iniziamo? Scrivimi solo \"sì\".",
   "nudge.assistant": "Ciao {name} 🙂 Mi hai detto che un'assistente personale ti sarebbe utile. È Camilla: telefona per te a fornitori, professionisti e uffici, chiede e fissa, e ti aggiorna qui. È un'aggiunta al piano, e puoi attivarla qui: {link}",
   "nudge.site": "Ciao {name} 🙂 La pagina della tua attività è pronta: un unico posto dove i clienti vedono cosa offri e ti contattano. Puoi vederla qui: {link}\nLa metto online? Scrivimi solo \"sì\".",
   "nudge.trigger": "(sistema) Messaggio di iniziativa al titolare ({key}). Se risponde, si continua da qui.",
