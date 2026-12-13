@@ -1,0 +1,38 @@
+{
+  "status_note": "Every entry is an open hypothesis from a small blind test (one judge). None is a design rule; none is fed to the agents as an instruction. Each needs more judges and more briefs before it may change how the studio works.",
+  "entries": [
+    {
+      "id": "H-L1", "source": "lab round01 (test fc7b3d333bd781)", "status": "hypothesis", "judges": 1, "briefs": 3,
+      "observation": "The handbook version was chosen in all three briefs (tailor: clarity; drums: emotion; tile: link to business).",
+      "hypothesis": "Prompts that ask for one concrete visible action carrying the proof lead to clearer ideas than stating the benefit.",
+      "next_test": "Same comparison with at least five judges and new briefs, inside the production engine."
+    },
+    {
+      "id": "H-L2", "source": "lab round01 (test fc7b3d333bd781)", "status": "hypothesis", "judges": 1, "briefs": 3,
+      "observation": "Handbook openings asked a question that the closing line answered.",
+      "hypothesis": "An opening question answered by the close helps the message land.",
+      "next_test": "Pair: question opening vs statement opening, same film otherwise."
+    },
+    {
+      "id": "H-AD1", "source": "art-direction round01 (test c1e5f5bdcaf1), brief stamp", "status": "hypothesis", "judges": 1, "briefs": 1,
+      "levels": { "A": "object 0.78 of width", "B": "object 0.60 of width" }, "vote": "tie",
+      "observation": "The judge saw only that one animation was smaller; it did not change understanding.",
+      "hypothesis": "Hero scale between 60% and 78% of the frame width does not change how fast the service is understood.",
+      "next_test": "Change what the stamp prints on (blank paper vs a real product) instead of its size."
+    },
+    {
+      "id": "H-AD2", "source": "art-direction round01 (test c1e5f5bdcaf1), brief mugs", "status": "hypothesis", "judges": 1, "briefs": 1,
+      "levels": { "A": "background #193557 (night blue)", "B": "background #562839 (wine)" }, "vote": "tie",
+      "observation": "Background hue alone did not change the feeling of an evening for two.",
+      "hypothesis": "A change of background hue alone is too weak to carry a social feeling.",
+      "next_test": "Warm vs cool light, or the gap between the two mugs."
+    },
+    {
+      "id": "H-AD3", "source": "art-direction round01 (test c1e5f5bdcaf1), brief wheel", "status": "hypothesis", "judges": 1, "briefs": 1,
+      "levels": { "A": "no prop", "B": "pump silhouette" }, "vote": "B (pump)",
+      "observation": "The version with a prop that names the service was chosen for clarity.",
+      "hypothesis": "A prop that names the exact service makes the offer clearer, provided it does not imply a different service.",
+      "next_test": "Same question in two other trades; and the prop appearing early vs late."
+    }
+  ]
+}

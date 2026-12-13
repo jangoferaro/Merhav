@@ -24,6 +24,17 @@ export const AD_CHECKS = [
   "In motion: is it clear what caused the change, and are the result and the closing line readable together at the end?",
 ];
 
+/**
+ * Meaning before taste: a picture can be beautiful and still say the wrong thing. For every object,
+ * prop, gesture or symbol the critic asks what it tells a stranger about the service.
+ */
+export const MEANING_CHECKS = [
+  "For each visual element (object, prop, gesture, symbol, setting): what exact service would a stranger say it shows? Name it in a few words.",
+  "Is that the service this business sells, at the right scope: not a neighbouring trade, not more than it does (e.g. a new-bike shop for a repair shop, a factory for a hand-made craft)?",
+  "Could any element mislead: imply a product, result, price, speed, guarantee, credential or place the brief does not support, or look like another brand's mark?",
+  "If an element is ambiguous or wrong, name it and say what to show instead; when in doubt, remove it rather than keep a picture that means something else.",
+];
+
 export type Zone = { x0: number; x1: number; y0: number; y1: number };
 export type Layout = { width: number; height: number; margin: number; headline: Zone; action: Zone; end: Zone };
 /** The opening spec for a 9:16 test frame (900x1600): title zone, action band, closing line, side margins. */

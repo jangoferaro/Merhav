@@ -1,0 +1,31 @@
+{
+  "test": "fc7b3d333bd781",
+  "sample_only": false,
+  "count": {
+    "first_input": 0,
+    "second_input": 3,
+    "tie": 0,
+    "neither": 0
+  },
+  "results": [
+    {
+      "id": "tailor",
+      "outcome": "second_input",
+      "reason": "בהירות המסר",
+      "note": ""
+    },
+    {
+      "id": "drums",
+      "outcome": "second_input",
+      "reason": "רגש",
+      "note": ""
+    },
+    {
+      "id": "tile",
+      "outcome": "second_input",
+      "reason": "חיבור לעסק",
+      "note": ""
+    }
+  ],
+  "scope": "ספירת בחירות בין הקובץ הראשון לשני. אין להסיק ממנה ביצועי קמפיין."
+}

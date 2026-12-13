@@ -1,0 +1,38 @@
+{
+  "test": "c1e5f5bdcaf1",
+  "pairs": [
+    {
+      "id": "stamp",
+      "א": {
+        "level": "0.78",
+        "sha256": "e5244ab9654830052daf60328358402db2604fbd76682a14764fda0d72a2d7ce"
+      },
+      "ב": {
+        "level": "0.60",
+        "sha256": "90a2360ef8283dcdcb75bb4bbf65fb28f1d5ae8181eebc4d9c4eef08728b7bd7"
+      }
+    },
+    {
+      "id": "mugs",
+      "א": {
+        "level": "#193557",
+        "sha256": "54f81685a9920f77d9112f8b8c6d8cfcb7688365dd0ba6af8061154197b6a33b"
+      },
+      "ב": {
+        "level": "#562839",
+        "sha256": "213e979b0c9b00dd39131271f76162658a3e0eec0f90ab1154bde92fef92a1a1"
+      }
+    },
+    {
+      "id": "wheel",
+      "א": {
+        "level": "none",
+        "sha256": "20b6c6ee7f4ed0b6f0c141af3bbc9df2433784bc39eb45998675cba28407e430"
+      },
+      "ב": {
+        "level": "pump",
+        "sha256": "9dbed7fc26592fc000a2d3a5e0d7586d4a0178996e98fa5e6d42120208a8c53b"
+      }
+    }
+  ]
+}

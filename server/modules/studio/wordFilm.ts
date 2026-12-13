@@ -16,7 +16,7 @@ import { renderAnimation } from "./render";
 import { mixSfx, type SfxEvent } from "./sfx";
 import { ffmpegPath } from "./video";
 import type { Brief } from "./brief";
-import { AD_CHECKS } from "./artDirection";
+import { AD_CHECKS, MEANING_CHECKS } from "./artDirection";
 
 /**
  * The word film: a few fast scenes, each one word and one object from the business's own world on a
@@ -601,7 +601,7 @@ const STRICT =
   "Judge: does the idea land in one second with the sound off; does every scene serve the one idea; are the words natural, sharp and in rhythm; is the type big, legible and well set; " +
   "are the pictures real, premium and clearly the customer's world (reject checkerboards, fake transparency, stray text, warped objects, stock-photo blandness, generic props); " +
   "does the ending land the promise with the brand. Ask what a busy viewer would think is offered; if a competitor's logo could close it unchanged, demand an action only this business owns. " +
-  "Reject claims the brief does not support and any text that cannot be read. Be specific in what to change; change only what makes it better.";
+  "Reject claims the brief does not support, any picture that could make a viewer believe something untrue about the service, and any text that cannot be read. Be specific in what to change; change only what makes it better.";
 
 /** Makes the film, has it reviewed on its frames and reworked (at most twice), then renders and scores it. */
 export async function makeWordFilm(ws: string, topic: string, given?: Brief | null) {
@@ -640,6 +640,7 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
         prompt:
           `The frames above are scenes 0-${scenes.length - 1} of the film, then the closing line, then the brand mark with the action; the last two are the first scene and the mark again, at phone-thumbnail width in grey.\n` +
           `Look as an art director too:\n- ${AD_CHECKS.join("\n- ")}\n` +
+          `Check the meaning of every visual element:\n- ${MEANING_CHECKS.join("\n- ")}\n` +
           `Scenes: ${JSON.stringify(f.scenes.map((x, i) => ({ index: i, word: x.word, move: scenes[i].mode, object: x.object, material: x.material })))}\n` +
           `Closing: ${JSON.stringify(f.close)}\n` +
           (brief ? `\nTHE BRIEF\n${briefText(brief)}` : `\nThe idea: ${f.idea}`),
