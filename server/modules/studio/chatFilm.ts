@@ -91,22 +91,22 @@ export function filmHtml(ws: string, f: FilmText): { html: string; seconds: numb
 ${brandFontCss(set, true)}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:${p.paper};color:${p.ink};${body};-webkit-font-smoothing:antialiased}
-.bub{font-size:40px;line-height:1.35;padding:22px 30px 16px;border-radius:28px;max-width:760px;color:#111b21;font-family:system-ui,'${family(set.body)}',sans-serif;${body}}
+.bub{font-size:52px;line-height:1.3;padding:26px 36px 18px;border-radius:34px;max-width:860px;color:#111b21;font-family:system-ui,'${family(set.body)}',sans-serif;${body}}
 .in{background:#fff;border-start-start-radius:6px;align-self:flex-start;box-shadow:0 2px 0 rgba(0,0,0,.05)}
 .out{background:#D9FDD3;border-start-end-radius:6px;align-self:flex-end;box-shadow:0 2px 0 rgba(0,0,0,.05)}
-.t{font-size:24px;color:#7d8a85;text-align:end;margin-top:6px}
-.typing{display:flex;gap:10px;align-items:center;width:120px;padding:26px 28px}
-.typing i{width:14px;height:14px;border-radius:50%;background:#7d8a85;animation:dot .9s ease-in-out infinite}
+.t{font-size:30px;color:#7d8a85;text-align:end;margin-top:6px}
+.typing{display:flex;gap:12px;align-items:center;width:150px;padding:32px 36px}
+.typing i{width:18px;height:18px;border-radius:50%;background:#7d8a85;animation:dot .9s ease-in-out infinite}
 ${css.join("\n")}
 @keyframes in{to{opacity:1;transform:none}}
 @keyframes gone{to{opacity:0;height:0;padding:0;margin:-18px 0 0}}
 @keyframes fade{to{opacity:1}}
 @keyframes dot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-8px);opacity:1}}
-@keyframes shrink{to{transform:translateY(-90px) scale(.82);opacity:.28}}
+@keyframes shrink{to{transform:translateY(-120px) scale(.7);opacity:.16}}
 </style></head><body>
 <div style="position:absolute;top:${M}px;${market === "he" ? "right" : "left"}:${M}px;font-size:44px;font-weight:300"><bdi>${esc(f.time)}</bdi></div>
 ${mark}
-<div id="chat" style="position:absolute;top:220px;inset-inline:${M}px;display:flex;flex-direction:column;gap:18px;transform-origin:top center">${bubbles.join("")}</div>
+<div id="chat" style="position:absolute;top:200px;inset-inline:${M}px;display:flex;flex-direction:column;gap:18px;transform-origin:top center">${bubbles.join("")}</div>
 <div id="end" style="position:absolute;bottom:${M + 110}px;inset-inline:${M}px">
   <div style="${disp};font-size:140px;line-height:.95;color:${p.primary}">${esc(f.close.heavy)}</div>
   <div style="${body};font-weight:300;font-size:140px;line-height:1;color:${p.primary};margin-top:8px">${esc(f.close.light)}</div>
