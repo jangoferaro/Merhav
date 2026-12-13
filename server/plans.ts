@@ -182,7 +182,7 @@ export function assertFeature(workspaceId: string, feature: "whatsapp" | "email"
   if (!workspacePlan(workspaceId).limits[feature]) throw new UserError("err.planFeature", undefined, 402);
 }
 
-function ownerIsAdmin(workspaceId: string) {
+export function ownerIsAdmin(workspaceId: string) {
   if (!ENV.adminEmails.length) return false;
   const o = db()
     .prepare("SELECT u.email, u.email_verified FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' ORDER BY u.created_at LIMIT 1")
