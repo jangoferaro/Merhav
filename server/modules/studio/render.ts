@@ -98,6 +98,35 @@ export function renderAnimation(html: string, width: number, height: number, sec
   return job;
 }
 
+/** Still frames of an animated page at the given seconds, for a critic to look at (JPEG). */
+export function renderFrames(html: string, width: number, height: number, times: number[], scale = 0.5): Promise<Buffer[]> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => (window as unknown as { __ready?: () => unknown }).__ready?.());
+      const out: Buffer[] = [];
+      for (const t of times) {
+        await page.evaluate((ms) => {
+          for (const a of document.getAnimations()) {
+            a.pause();
+            a.currentTime = ms;
+          }
+        }, t * 1000);
+        out.push(await page.screenshot({ type: "jpeg", quality: 82, clip: { x: 0, y: 0, width, height } }));
+      }
+      return out;
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
 // ---- Fonts, embedded so the page needs no network ------------------------------
 
 const fontCache = new Map<string, string>();

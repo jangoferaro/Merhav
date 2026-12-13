@@ -102,13 +102,18 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   schema: T;
   system: string;
   prompt: string;
+  /** Pictures to look at with the prompt (a critic watching frames of a film, say). */
+  images?: { mime: "image/jpeg" | "image/png"; data: string }[];
 }): Promise<z.infer<T>> {
   assertAi(opts.workspaceId);
+  const content = opts.images?.length
+    ? [...opts.images.map((i) => ({ type: "image" as const, source: { type: "base64" as const, media_type: i.mime, data: i.data } })), { type: "text" as const, text: opts.prompt }]
+    : opts.prompt;
   const res = await llm().messages.parse({
     model: ENV.model,
     max_tokens: 16000,
     system: opts.system,
-    messages: [{ role: "user", content: opts.prompt }],
+    messages: [{ role: "user", content }],
     output_config: { format: zodOutputFormat(opts.schema), effort: "high" },
   });
   recordUsage(opts.workspaceId, opts.feature, res.usage);

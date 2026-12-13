@@ -30,7 +30,7 @@ const TEXTURE_STYLE =
 /** Only some image models draw a real transparent background (gpt-image-2 refuses it). */
 const transparencyModel = () => /^gpt-image-1/.test(process.env.OPENAI_IMAGE_MODEL || "gpt-image-2");
 
-export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut = style === "object" && transparencyModel()): Promise<Buffer> {
+export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut = style === "object" && transparencyModel(), quality?: "medium" | "high"): Promise<Buffer> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.imageGenNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
@@ -43,7 +43,7 @@ export async function generateImage(description: string, aspect: Aspect, style: 
       size: SIZE[aspect],
       // Cut-out objects go over the brand's colours; a model that refuses it is asked again without.
       ...(cutOut ? { background: "transparent", output_format: "png" } : {}),
-      quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
+      quality: quality || process.env.OPENAI_IMAGE_QUALITY || "medium",
       n: 1,
     }),
     signal: AbortSignal.timeout(180_000),
@@ -55,7 +55,7 @@ export async function generateImage(description: string, aspect: Aspect, style: 
     // Callers often fall back to a layout without a photo: the reason must still be seen.
     console.warn(`image gen: HTTP ${res.status} ${data.error?.code ?? ""} ${(data.error?.message ?? "").slice(0, 200)}`);
     // A model that refuses a transparent background still draws the object, on a backdrop.
-    if (cutOut && res.status === 400 && /background|transparen|output_format/i.test(data.error?.message ?? "")) return generateImage(description, aspect, style, false);
+    if (cutOut && res.status === 400 && /background|transparen|output_format/i.test(data.error?.message ?? "")) return generateImage(description, aspect, style, false, quality);
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new UserError("err.imageGenBlocked", undefined, 400);
     throw new UserError("err.imageGenFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
   }

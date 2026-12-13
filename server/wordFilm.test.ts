@@ -5,7 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("./modules/studio/render", () => ({
   renderPng: vi.fn(),
   renderAnimation: vi.fn(async (_html: string, _w: number, _h: number, _s: number, out: string) => fs.writeFileSync(out, "mp4")),
+  renderFrames: vi.fn(async (_h: string, _w: number, _hh: number, times: number[]) => times.map(() => Buffer.from("jpg"))),
 }));
+// The director: a weak first cut (one scene changed, a new ending), then a pass.
+const review = vi.fn();
+vi.mock("./llm", async (orig) => ({ ...(await orig<object>()), generateStructured: (...a: unknown[]) => review(...a) }));
 vi.mock("./modules/studio/music", () => ({ trackFor: vi.fn(async () => null), addMusic: vi.fn() }));
 vi.mock("./modules/studio/imagegen", () => ({ imageGenReady: () => true, generateImage: vi.fn(async () => Buffer.from("png")) }));
 const brief = {
@@ -65,7 +69,23 @@ describe("Word film", () => {
     for (const g of grounds(DEFAULT_PALETTE)) expect(contrast(wordColor(g, DEFAULT_PALETTE), g)).toBeGreaterThanOrEqual(3);
   });
 
+  it("is reviewed on its frames and reworked until it passes", async () => {
+    review
+      .mockResolvedValueOnce({ score: 5, verdict: "weak middle", scenes: [{ index: 1, keep: false, word: "מבריק", move: "plain", object: "", material: "", why: "x" }], close: { line: "חדש.", cta: "קובעים" } })
+      .mockResolvedValueOnce({ score: 9, verdict: "good", scenes: [], close: { line: "חדש.", cta: "קובעים" } });
+    const r = await makeWordFilm("w", "אחרי פן");
+    expect(review).toHaveBeenCalledTimes(2);
+    const call = review.mock.calls[0][0] as { images: unknown[]; feature: string };
+    expect(call.feature).toBe("film-review");
+    expect(call.images).toHaveLength(5); // four scenes and the end card
+    const m = db().prepare("SELECT title, meta FROM media WHERE id = ?").get(r.id) as { title: string; meta: string };
+    expect(m.title).toContain("מבריק");
+    expect(JSON.parse(m.meta).reviews.map((x: { score: number }) => x.score)).toEqual([5, 9]);
+    expect(r.score).toBe(9);
+  });
+
   it("is kept in the content studio as a video with its caption and idea", async () => {
+    review.mockResolvedValue({ score: 9, verdict: "ok", scenes: [], close: { line: "ככה.", cta: "קובעים" } });
     const r = await makeWordFilm("w", "אחרי פן");
     const m = db().prepare("SELECT kind, caption, title, meta FROM media WHERE id = ?").get(r.id) as { kind: string; caption: string; title: string; meta: string };
     expect(m.kind).toBe("video");

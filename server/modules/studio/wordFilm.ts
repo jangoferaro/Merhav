@@ -287,6 +287,54 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
 }
 
 /** Makes the film (with the business's objects when image generation is set up) and keeps it in the studio. */
+/** One scene's picture: made for its move (high quality), or none when the move needs no picture. */
+async function scenePicture(ws: string, s: WordScript["scenes"][number], i: number, quality: "medium" | "high"): Promise<Scene> {
+  const { imageGenReady, generateImage } = await import("./imagegen");
+  const mode: SceneMode = s.move ?? MODES[i % MODES.length];
+  if (mode === "strike" || mode === "plain") return { word: s.word, mode };
+  if (!imageGenReady()) return { word: s.word, mode: "plain" };
+  try {
+    if (mode !== "over") {
+      const tex = await generateImage(s.material, "square", "texture", false, quality);
+      return { word: s.word, img: `data:image/png;base64,${tex.toString("base64")}`, mode };
+    }
+    // Shot on the scene's own colour, so the photo melts into its ground when it can't be cut out.
+    const ground = grounds(paletteOf(getBrandKit(ws)))[i % 4];
+    const png = await generateImage(`${s.object}. The backdrop is one flat colour, exactly ${ground}.`, "square", "object", undefined, quality);
+    return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png), mode };
+  } catch (e) {
+    console.warn("word film picture:", (e as Error).message);
+    return { word: s.word, mode: "plain" };
+  }
+}
+
+/** The creative director's notes on a cut: a score, and what to change, scene by scene. */
+const Review = z.object({
+  score: z.number().int().min(1).max(10).describe("how good the film is against the world's best ads, 1-10; 8+ means it can go out"),
+  verdict: z.string().describe("one or two sentences: what works and what doesn't"),
+  scenes: z
+    .array(
+      z.object({
+        index: z.number().int().min(0),
+        keep: z.boolean(),
+        word: z.string().describe("the new word, or the same one"),
+        move: z.enum(["strike", "made", "over", "on", "plain"]),
+        object: z.string().describe("for 'over': a new object prompt in English (else empty)"),
+        material: z.string().describe("for 'made'/'on': a new material prompt in English (else empty)"),
+        why: z.string(),
+      }),
+    )
+    .describe("one entry per scene to change (keep=false); scenes that stay may be left out"),
+  close: z.object({ line: z.string(), cta: z.string() }).describe("the closing line and action, rewritten or the same"),
+});
+
+const STRICT =
+  "You are the executive creative director of the best studio in the world (BUCK, Wieden+Kennedy level). You look at the frames of a 10-second ad before it goes out and you are hard to please. " +
+  "Judge: does the idea land in one second with the sound off; does every scene serve the one idea; are the words natural, sharp and in rhythm; is the type big, legible and well set; " +
+  "are the pictures real, premium and clearly the customer's world (reject checkerboards, fake transparency, stray text, warped objects, stock-photo blandness, generic props); " +
+  "does the ending land the promise with the brand. Be specific in what to change; change only what makes it better.";
+
+/** Makes the film, has it reviewed on its frames and reworked (at most twice), then renders and scores it. */
 export async function makeWordFilm(ws: string, topic: string, given?: Brief | null) {
   assertAi(ws);
   assertMedia(ws);
@@ -300,27 +348,45 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
     }));
   const f = await wordFilmText(ws, topic, brief ? briefText(brief) : undefined);
   countAiReply(ws, "word-film");
-  const { imageGenReady, generateImage } = await import("./imagegen");
-  const scenes: Scene[] = await Promise.all(
-    f.scenes.map(async (s, i) => {
-      const mode: SceneMode = s.move ?? MODES[i % MODES.length];
-      if (mode === "strike" || mode === "plain") return { word: s.word, mode };
-      if (!imageGenReady()) return { word: s.word, mode: "plain" as const };
-      try {
-        if (mode !== "over") {
-          const tex = await generateImage(s.material, "square", "texture");
-          return { word: s.word, img: `data:image/png;base64,${tex.toString("base64")}`, mode };
-        }
-        // Shot on the scene's own colour, so the photo melts into its ground when it can't be cut out.
-        const ground = grounds(paletteOf(getBrandKit(ws)))[i % 4];
-        const png = await generateImage(`${s.object}. The backdrop is one flat colour, exactly ${ground}.`, "square", "object");
-        return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png), mode };
-      } catch (e) {
-        console.warn("word film object:", (e as Error).message);
-        return { word: s.word, mode: "plain" as const };
-      }
-    }),
-  );
+  const quality = "high" as const;
+  let scenes: Scene[] = await Promise.all(f.scenes.map((s, i) => scenePicture(ws, s, i, quality)));
+
+  // The director's rounds: look at the frames, change what is weak, look again.
+  const reviews: { score: number; verdict: string }[] = [];
+  const { generateStructured } = await import("../../llm");
+  const { renderFrames } = await import("./render");
+  for (let round = 0; round < 2; round++) {
+    try {
+      const { html } = wordFilmHtml(ws, scenes, f.close);
+      const times = [...scenes.map((_, i) => i * SCENE + 1.0), scenes.length * SCENE + 1.6];
+      const frames = await renderFrames(html, W, H, times);
+      const r = await generateStructured({
+        workspaceId: ws,
+        feature: "film-review",
+        schema: Review,
+        system: STRICT,
+        images: frames.map((b) => ({ mime: "image/jpeg" as const, data: b.toString("base64") })),
+        prompt:
+          `The frames above are scenes 0-${scenes.length - 1} of the film, then its end card.\n` +
+          `Scenes: ${JSON.stringify(f.scenes.map((x, i) => ({ index: i, word: x.word, move: scenes[i].mode, object: x.object, material: x.material })))}\n` +
+          `Closing: ${JSON.stringify(f.close)}\n` +
+          (brief ? `\nTHE BRIEF\n${briefText(brief)}` : `\nThe idea: ${f.idea}`),
+      });
+      reviews.push({ score: r.score, verdict: r.verdict });
+      if (r.score >= 8) break;
+      f.close = r.close;
+      const redo = r.scenes.filter((c) => !c.keep && c.index >= 0 && c.index < f.scenes.length);
+      if (!redo.length && round > 0) break;
+      for (const c of redo) f.scenes[c.index] = { word: c.word, move: c.move, object: c.object, material: c.material };
+      const again = await Promise.all(redo.map((c) => scenePicture(ws, f.scenes[c.index], c.index, quality)));
+      redo.forEach((c, k) => (scenes[c.index] = again[k]));
+    } catch (e) {
+      console.warn("film review:", (e as Error).message);
+      break;
+    }
+  }
+  scenes = scenes.slice(0, f.scenes.length);
+
   const { html, seconds, events } = wordFilmHtml(ws, scenes, f.close);
   const id = newId();
   const dir = mediaDir(ws);
@@ -338,10 +404,11 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   for (const x of [silent, scored]) fs.rmSync(x, { force: true });
   const size = fs.statSync(path.join(dir, file)).size;
   const title = f.scenes.map((s) => s.word).join(" · ").slice(0, 120);
+  if (reviews.length) console.info(`word film ${id}: review ${reviews.map((r) => r.score).join(" -> ")}`);
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), ...(brief ? { brief } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
   const idea = brief ? (brief.concepts[brief.chosen] ?? brief.concepts[0]).idea : f.idea;
-  return { id, caption: f.caption, title, idea };
+  return { id, caption: f.caption, title, idea, score: reviews.at(-1)?.score };
 }
