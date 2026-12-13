@@ -608,3 +608,21 @@ export async function errandTurn(e: Errand, said: string, onEvent?: (ev: LoopEve
 export function recentErrands(ws: string) {
   return db().prepare("SELECT id, to_name, to_phone, goal, status, outcome, report, created_at FROM errands WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws);
 }
+
+/**
+ * For the owner-facing agent when the assistant isn't on: who she is, so a request for a call gets a
+ * clear answer (and the way to turn her on) instead of "who is that?".
+ */
+export async function errandPrompt(ws: string) {
+  if (errandStatus(ws).active) return "";
+  const { assistantOffered } = await import("./nudges");
+  const name = wsText(ws, "errand.assistant");
+  return (
+    `${name} is the team's personal assistant: she makes phone calls for the owner (a business, an office, a supplier, a person: book, ask, move, pass a message). ` +
+    (assistantOffered(ws)
+      ? `She is an add-on this business hasn't turned on. When the owner asks for a call, say in one or two lines that ${name} can do it once the add-on is on, with the link ${ENV.publicUrl ?? ""}/plan, and offer to set up the call details meanwhile (who, the number, what to say).`
+      : `She isn't available yet. When the owner asks for a call, say so in one line, kindly, and offer what you can do instead (for example a ready text they send themselves).`) +
+    " A person who isn't in the business's records is no problem: ask the owner for the number."
+  );
+}
+

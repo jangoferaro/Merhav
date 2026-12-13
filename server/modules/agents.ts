@@ -508,6 +508,7 @@ async function runTurn(opts: {
         : memoriesPrompt(ws),
       ownerFacing && opts.byOwner ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "",
       ownerFacing && opts.byOwner ? (await import("./nudges")).needsPrompt(ws) : "",
+      ownerFacing && opts.byOwner ? await (await import("./errands")).errandPrompt(ws) : "",
       // The page questions wait until we know what the owner needs: one question at a time, not two.
       ownerFacing && opts.byOwner && (await import("./nudges")).ownerNeeds(ws).needs.length ? (await import("./interview")).interviewPrompt(ws) : "",
       ownerFacing ? await (await import("./social")).channelsPrompt(ws) : "",

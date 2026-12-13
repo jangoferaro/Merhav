@@ -54,4 +54,11 @@ describe("Maya moves a new business forward, without nagging", () => {
     vi.useRealTimers();
     fetchMock.mockRestore();
   });
+
+  it("Maya knows who Nirit is, even before the add-on is on", async () => {
+    const { errandPrompt } = await import("./modules/errands");
+    const p = await errandPrompt("a");
+    expect(p).toContain("נירית");
+    expect(p).toContain("ask the owner for the number");
+  });
 });
