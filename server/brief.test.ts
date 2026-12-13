@@ -16,9 +16,16 @@ describe("morning brief", () => {
     expect(n.todayBookings[0]).toContain("דנה");
     const b = await composeBrief("b"); // no team: no AI idea, no AI call
     expect(b.idea).toBeNull();
-    expect(b.text).toContain("תדריך הבוקר");
+    expect(b.text).toContain("בוקר טוב");
     expect(b.text).toContain("1 שיחות מחכות לכם");
     await sendBrief("b");
     expect(todaysBrief("b")?.text).toBe(b.text);
+  });
+
+  it("a quiet day is one line, not a list of zeros", async () => {
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('q','Quiet','he',0)").run();
+    const b = await composeBrief("q");
+    expect(b.text).toContain("יום שקט");
+    expect(b.text).not.toMatch(/\b0 /);
   });
 });

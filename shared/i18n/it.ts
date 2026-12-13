@@ -1377,6 +1377,7 @@ export const it: Record<MessageKey, string> = {
   "nav.site": "Pagina web",
   "mysite.title": "La tua pagina web",
   "mysite.subtitle": "La pagina che vedono i tuoi clienti. Il team la crea e la aggiorna, tu approvi e basta.",
+  "brief.quiet": "• Giornata tranquilla: nessuna nuova conversazione e nessun appuntamento oggi.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",
@@ -1705,7 +1706,7 @@ export const it: Record<MessageKey, string> = {
   "ownerLine.saved": "Salvato. Scrivi al numero WhatsApp dell'attività e Chiara ti risponde.",
   "ownerLine.notConnected": "WhatsApp non è ancora attivo. Il numero resta salvato e funzionerà appena il collegamento sarà attivo.",
   // Content studio
-  "brief.title": "Buongiorno! Il punto del mattino:",
+  "brief.title": "Buongiorno {name} ☀️",
   "brief.conversations": "• {n} nuove conversazioni con clienti da ieri",
   "brief.newRecords": "• {n} nuove richieste registrate dal team",
   "brief.waitingForYou": "• {n} conversazioni aspettano una tua risposta",
@@ -1750,7 +1751,7 @@ export const it: Record<MessageKey, string> = {
   "alert.quiet": "Domani non ci sono ancora appuntamenti. Pubblichiamo oggi un post che invita a prenotare? Rispondi \"sì\" e il team lo prepara.",
   // Content studio
   "interview.trigger": "(sistema) Avviare la chiacchierata sulla pagina dell'attività: 4 domande veloci al titolare.",
-  "interview.start": "Ciao {name}, sono {agent} del team. Perché la pagina della tua attività suoni come te e non come chiunque altro, ho 4 domande veloci. Puoi rispondere con parole tue, anche con un vocale.\n\nPrima domanda: come hai iniziato? Qual è la storia dietro l'attività?",
+  "interview.start": "Ciao {name}, sono {agent}, la tua CEO 🙂 Perché la pagina della tua attività suoni come te e non come chiunque altro, ho 4 domande veloci. Puoi rispondere con parole tue, anche con un vocale.\n\nPrima domanda: come hai iniziato? Qual è la storia dietro l'attività?",
   "wa.ownerNeedsCode": "Ciao! Questo numero non è ancora collegato al tuo account. Apri le impostazioni, alla voce \"WhatsApp con il team\", tocca il pulsante e invia il messaggio così com'è: il codice dentro collega il numero. {url}/settings",
   "wa.unknownOwner": "Ciao, questa è la linea di AIGENTI per i titolari. Per parlare qui con il tuo team, aggiungi questo numero nelle impostazioni, alla voce \"WhatsApp con il team\": {url}/settings",
   "wa.fromTeam": "il tuo team di AIGENTI",

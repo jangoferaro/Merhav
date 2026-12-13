@@ -94,9 +94,15 @@ async function contentIdea(workspaceId: string) {
 
 export async function composeBrief(workspaceId: string) {
   const x = briefNumbers(workspaceId);
-  const lines = [wsText(workspaceId, "brief.title")];
+  const owner = db()
+    .prepare("SELECT u.name FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' ORDER BY u.created_at LIMIT 1")
+    .get(workspaceId) as { name: string } | undefined;
+  const lines = [wsText(workspaceId, "brief.title", { name: (owner?.name ?? "").split(" ")[0] }).replace("  ", " ")];
+  // A quiet day is one line, not a list of zeros.
+  const quiet = !x.conversations && !x.newRecords && !x.waitingForYou && !x.toApprove && !x.todayBookings.length;
   if (isPaused(workspaceId)) lines.push(wsText(workspaceId, "pause.briefNote"));
-  lines.push(wsText(workspaceId, "brief.conversations", { n: x.conversations }));
+  if (quiet) lines.push(wsText(workspaceId, "brief.quiet"));
+  else if (x.conversations) lines.push(wsText(workspaceId, "brief.conversations", { n: x.conversations }));
   if (x.newRecords) lines.push(wsText(workspaceId, "brief.newRecords", { n: x.newRecords }));
   if (x.waitingForYou) lines.push(wsText(workspaceId, "brief.waitingForYou", { n: x.waitingForYou }));
   if (x.toApprove) lines.push(wsText(workspaceId, "brief.toApprove", { n: x.toApprove }));
@@ -111,11 +117,10 @@ export async function composeBrief(workspaceId: string) {
   // Once a week, the same day: last week in one line, and one thing worth doing (or nothing).
   if (localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0)) {
     const w = weeklySummary(workspaceId);
-    lines.push("", wsText(workspaceId, "weekly.line", w.numbers));
+    if (Object.values(w.numbers).some((n) => Number(n) > 0)) lines.push("", wsText(workspaceId, "weekly.line", w.numbers));
     if (w.tip) lines.push(wsText(workspaceId, w.tip.key, w.tip.vars));
-    lines.push("");
   }
-  lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
+  if (!quiet) lines.push(x.todayBookings.length ? wsText(workspaceId, "brief.bookings", { list: x.todayBookings.slice(0, 8).join(", ") }) : wsText(workspaceId, "brief.noBookings"));
   let idea: { topic: string; why: string; where: string } | null = null;
   const lead = teamLead(workspaceId);
   // A new business without customers: today's step to its first customers, instead of a content idea

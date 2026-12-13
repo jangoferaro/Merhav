@@ -56,6 +56,7 @@ export async function generateLaunch(workspaceId: string, goal = "") {
       `You are a practical small-business marketing coach. The business has just started and has no customers yet. Write a plan for getting the first customers within a month, in ${languageName(locale)}.`,
       "Everything must be doable by one busy owner with no budget for ads: their own network, WhatsApp, Instagram/Facebook, the local area, Google Business Profile, partnerships, word of mouth.",
       "Concrete and local to this business: no generic advice. Never invent prices, services, addresses or results that are not in the business information. Ready-made posts and messages must sound like the owner, warm and natural, not like an ad.",
+      "Ready texts go out as they are: no blanks or placeholders like [name] or [שם]. Greet without a name (\"Hi!\"), so one text fits everyone.",
     ].join("\n"),
     prompt: `Business: ${w.name}\n${w.business_description}\n${profilePrompt(parseProfile(w.profile))}${goal ? `\nThe owner adds: ${goal}` : ""}`,
   });

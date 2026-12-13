@@ -85,7 +85,7 @@ export async function dueInterviews() {
   const { appendMessages, findOrCreateConversation } = await import("./agents");
   const rows = db()
     .prepare(
-      "SELECT w.id FROM workspaces w WHERE w.owner_whatsapp != '' AND w.created_at < ? AND w.created_at > ? AND NOT EXISTS (SELECT 1 FROM site_interviews i WHERE i.workspace_id = w.id)"
+      "SELECT w.id FROM workspaces w WHERE w.owner_whatsapp != '' AND w.morning_brief = 0 AND w.created_at < ? AND w.created_at > ? AND NOT EXISTS (SELECT 1 FROM site_interviews i WHERE i.workspace_id = w.id)"
     )
     .all(now() - 3600e3, now() - 30 * 864e5) as { id: string }[];
   let sent = 0;
@@ -97,7 +97,7 @@ export async function dueInterviews() {
     const owner = db()
       .prepare("SELECT u.name FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' ORDER BY u.created_at LIMIT 1")
       .get(id) as { name: string } | undefined;
-    const text = wsText(id, "interview.start", { name: (owner?.name ?? "").split(" ")[0], agent: lead.name });
+    const text = wsText(id, "interview.start", { name: (owner?.name ?? "").split(" ")[0], agent: lead.name.split(" · ")[0] }).replace(/ ,/, ",");
     db().prepare("INSERT INTO site_interviews (workspace_id, invited_at) VALUES (?,?)").run(id, now());
     // In the owner's conversation with the team, so the reply lands in context.
     const conv = findOrCreateConversation(id, lead.id, "agent", "owner_whatsapp", `whatsapp:${ownerPhones(id)[0]}`, wsText(id, "ownerLine.title"));
