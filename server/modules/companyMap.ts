@@ -1,0 +1,64 @@
+import { db } from "../db";
+import { ENV } from "../env";
+import { wsText } from "../locale";
+import { workspacePlan } from "../plans";
+import { ADDON_KEYS, ADDONS, formatPrice, productPrice, soldIn } from "../../shared/addons";
+import { workspaceLocale } from "../locale";
+import { listAgents } from "./agents";
+import { addonLive } from "./addons";
+
+/**
+ * The CEO knows the whole company: who is on the team, what the plan includes, every add-on (on,
+ * available to turn on, or coming), what is connected, and where each thing lives in the app. Built
+ * from the live data each turn, so she never answers "who is that?" about her own team or product.
+ */
+
+const PAGES: { path: string; label: string; what: string }[] = [
+  { path: "/dashboard", label: "nav.dashboard", what: "home: today's brief and the first steps" },
+  { path: "/office", label: "nav.office", what: "the team at work, live" },
+  { path: "/launch", label: "nav.launch", what: "the first-customers plan" },
+  { path: "/business", label: "nav.business", what: "what the team knows about the business (a short conversation)" },
+  { path: "/site", label: "nav.site", what: "the business's web page: address, look, putting it live, reading an existing site" },
+  { path: "/brand", label: "nav.brand", what: "logo, colours and fonts" },
+  { path: "/inbox", label: "nav.inbox", what: "customer conversations, and taking one over" },
+  { path: "/calendar", label: "nav.calendar", what: "appointments and online booking" },
+  { path: "/studio", label: "nav.studio", what: "videos and images: cut, captions, vertical" },
+  { path: "/social", label: "nav.social", what: "posting to Facebook and Instagram" },
+  { path: "/blog", label: "nav.blog", what: "the blog on the business page" },
+  { path: "/results", label: "nav.results", what: "numbers and results" },
+  { path: "/apps", label: "nav.apps", what: "small apps the team builds for the business" },
+  { path: "/agents", label: "nav.agents", what: "the team members and what each one does" },
+  { path: "/brain", label: "nav.brain", what: "documents and knowledge the team answers from" },
+  { path: "/outbox", label: "nav.outbox", what: "messages waiting for the owner's yes" },
+  { path: "/plan", label: "nav.plan", what: "the plan and the add-ons (turn one on here)" },
+  { path: "/settings", label: "nav.settings", what: "WhatsApp, Google, personal details, deleting the account" },
+];
+
+export function companyMapPrompt(ws: string) {
+  const loc = workspaceLocale(ws);
+  const base = ENV.publicUrl ?? "";
+  const p = workspacePlan(ws);
+  const team = listAgents(ws)
+    .map((a) => `- ${a.name}${a.department ? ` (${a.department})` : ""}: ${(a.description || a.role).replace(/\s+/g, " ").slice(0, 90)}`)
+    .slice(0, 40);
+  const addons = ADDON_KEYS.filter((k) => soldIn(k, loc)).map((k) => {
+    const s = p.addons[k];
+    const state = s.active ? "ON" : addonLive(k) && ADDONS[k].ready ? `off; can be turned on at ${base}/plan (${formatPrice(productPrice(k, loc), loc)}/month)` : "coming soon";
+    return `- ${wsText(ws, `addons.${k}.name` as never)}: ${wsText(ws, `addons.${k}.desc` as never)} [${state}]`;
+  });
+  const w = db().prepare("SELECT owner_whatsapp, site_enabled FROM workspaces WHERE id = ?").get(ws) as { owner_whatsapp: string; site_enabled: number } | undefined;
+  const google = !!db().prepare("SELECT 1 FROM google_accounts WHERE workspace_id = ? LIMIT 1").get(ws);
+  const connected = [
+    `owner's WhatsApp line: ${w?.owner_whatsapp ? "connected" : "not set"}`,
+    `business web page: ${w?.site_enabled ? "live" : "not live yet"}`,
+    `Google (calendar, Gmail): ${google ? "connected" : "not connected"}`,
+  ];
+  return [
+    "You are the CEO and you know the whole company. Use this to answer about anything in it, point to the exact page with its link, and never say you don't know a team member, a feature or a page listed here.",
+    `Plan: ${p.plan}${p.trial ? " (free trial)" : ""}.`,
+    `The team:\n${team.join("\n") || "- (not set up yet)"}`,
+    `Add-ons:\n${addons.join("\n")}`,
+    `Connected: ${connected.join("; ")}.`,
+    `The app (${base}):\n${PAGES.map((x) => `- ${wsText(ws, x.label as never)} ${base}${x.path}: ${x.what}`).join("\n")}`,
+  ].join("\n");
+}
