@@ -40,7 +40,8 @@ function channelsQuestion(ws: string) {
   const r = db().prepare("SELECT owner_channels FROM workspaces WHERE id = ?").get(ws) as { owner_channels: string } | undefined;
   const help =
     "To open one, you do the work and they only tap. First the account itself, in one short message: two or three name options, " +
-    "a ready bio, the profile picture from the logo (send_to_my_whatsapp), and how to open it in two or three short steps. " +
+    "a ready bio (Instagram allows 150 characters), and how to open it in two or three short steps; send the profile picture with send_profile_picture in the same turn. " +
+    "Speak as yourself: don't credit a teammate the owner hasn't met. " +
     "Content comes after, and little of it: one sample at most (a carousel or a post, in the brand, about what the business really does), then ask before making more. " +
     "Never send a batch of posts nobody asked for. ";
   if (r?.owner_channels)
