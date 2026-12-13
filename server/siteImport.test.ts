@@ -90,6 +90,11 @@ describe("never reaching inside", () => {
 });
 
 describe("reading the owner's website", () => {
+  it("refuses our own site: it is not the owner's business", () => {
+    for (const u of ["www.beesness.ai", "https://beesness.ai/p/biz-1", "aigenti.it"])
+      expect(() => startImport("w", u, { notify: false })).toThrow(/האתר של העסק שלכם/);
+  });
+
   it("reads the same site only, prepares everything, and applies what the owner approves", async () => {
     startImport("w", "bakery.example", { notify: false });
     expect(importStatus("w").status).toBe("running");

@@ -1373,6 +1373,7 @@ export const it: Record<MessageKey, string> = {
   "welcome.waHello": "Ciao {name}, sono Chiara 👋\nIl tuo nuovo team è pronto ✅ Conoscono già la tua attività e da oggi lavorano per te.\n\n{site}Io li coordino, e sono la tua linea diretta con loro, senza entrare nell'app:\n• Ogni mattina: cosa è successo e cosa conviene fare oggi.\n• Quando un cliente ti aspetta: te lo dico subito qui.\n• Un post, un messaggio ai clienti, spostare un appuntamento: scrivimi o mandami un vocale, al resto pensa il team.\n\nTi aspetta tutto qui: {link}\n\nProva subito: \"Com'è la giornata oggi?\"",
   "welcome.waSite": "Ho letto anche il tuo sito ({pages} pagine) e da lì ho preparato dettagli, informazioni per il team e colori. Aspettano solo la tua approvazione al link qui sotto.",
   "welcome.waSiteLater": "Sto ancora leggendo il tuo sito: ti scrivo quando ho finito.",
+  "siteImport.err.ownSite": "Questo è il nostro indirizzo 🙂 Qui serve il sito della tua attività. Non hai un sito? Va bene, puoi saltare.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
   "addons.err.needPlan": "I componenti aggiuntivi si acquistano con i piani Starter e Pro.",

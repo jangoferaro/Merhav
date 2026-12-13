@@ -358,6 +358,10 @@ export function importStatus(ws: string) {
 export function startImport(ws: string, url: string, opts: { notify?: boolean } = {}) {
   const u = allowedUrl(/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`);
   if (!u) throw new UserError("siteImport.err.badUrl");
+  // Our own site is never a customer's: reading it would fill their profile with someone else's business.
+  const bare = (h: string) => h.toLowerCase().replace(/^www\./, "");
+  const ours = ["beesness.ai", "aigenti.it", ENV.publicUrl ? bare(new URL(ENV.publicUrl).hostname) : ""].filter(Boolean);
+  if (ours.includes(bare(u.hostname))) throw new UserError("siteImport.err.ownSite");
   const r = row(ws);
   if (r?.status === "running" && running.has(ws)) return importStatus(ws);
   db()
