@@ -29,11 +29,15 @@ describe("Instagram carousel", () => {
   });
 
   it("escapes the words and numbers each slide", async () => {
-    const t = { cover: { title: "<b>x</b>", sub: "" }, points: [{ title: "a", text: "b" }, { title: "c", text: "d" }, { title: "e", text: "f" }], end: { title: "g", text: "h" }, caption: "", coverImage: "" };
+    const t = { cover: { kicker: "", title: "<b>x</b>", sub: "" }, points: [{ title: "a", text: "b" }, { title: "c", text: "d" }, { title: "e", text: "f" }], end: { title: "g", text: "h" }, caption: "", coverImage: "" };
     const html = slideHtml("w", t, 0);
     expect(html).toContain("&lt;b&gt;x&lt;/b&gt;");
     expect(html).toContain("1/5");
     expect(slideHtml("w", t, 2)).toContain("02");
+    // A *marked* phrase is set apart; the stars never show.
+    const em = slideHtml("w", { ...t, cover: { ...t.cover, title: "a *key* b" } }, 0);
+    expect(em).toMatch(/<span style="color:#[0-9A-Fa-f]{6}">key<\/span>/);
+    expect(em).not.toContain("*key*");
     // With a drawn photo, the cover carries it above the hook.
     expect(slideHtml("w", t, 0, "data:image/png;base64,AA")).toContain("data:image/png;base64,AA");
   });

@@ -131,7 +131,7 @@ const photoDataUrl = (workspaceId: string, id: string | undefined) => {
 // ---- What the post says: written by the AI from the profile, or typed by the owner --------
 
 export const CopySchema = z.object({
-  headline: z.string().describe("short, punchy headline, at most 8 words"),
+  headline: z.string().describe("short, punchy headline, at most 8 words; wrap the one key word or short phrase in *asterisks* for emphasis"),
   sub: z.string().describe("one supporting line, at most 14 words; may be empty"),
   cta: z.string().describe("call to action button text, 2-3 words"),
   caption: z.string().describe("the social post caption: 2-4 short lines, friendly, with the offer and how to book or contact"),
