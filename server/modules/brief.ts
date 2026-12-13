@@ -160,7 +160,7 @@ export async function sendBrief(workspaceId: string) {
   const lead = teamLead(workspaceId);
   const phones = ownerPhones(workspaceId);
   if (lead && phones.length) {
-    const conv = findOrCreateConversation(workspaceId, lead.id, "agent", "owner_whatsapp", `whatsapp:${phones[0]}`, wsText(workspaceId, "brief.title"));
+    const conv = findOrCreateConversation(workspaceId, lead.id, "agent", "owner_whatsapp", `whatsapp:${phones[0]}`, wsText(workspaceId, "ownerLine.title"));
     appendMessages(conv, [
       { role: "user", content: wsText(workspaceId, "brief.trigger") },
       { role: "assistant", content: [{ type: "text", text: b.text }] },
