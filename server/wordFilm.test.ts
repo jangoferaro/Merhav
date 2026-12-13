@@ -83,6 +83,13 @@ describe("Word film", () => {
     expect(html).not.toMatch(/#s1\{[^}]*(iris|wipe|rise)/);
   });
 
+  it("stretch plays the beat; every brand arrives in its own way", async () => {
+    const { motionOf } = await import("./modules/studio/wordFilm");
+    const { html } = wordFilmHtml("w", [{ word: "בוקר", mode: "stretch" }], { line: "x", cta: "y" });
+    expect(html).toMatch(/#s0 \.sb\{animation:beat 0\.50s [^}]* 0\.50s 3\}/);
+    expect(new Set(["elegant", "clean", "strong", "playful"].map((v) => motionOf(v).name)).size).toBe(4);
+  });
+
   it("every word reads on its ground", () => {
     for (const g of grounds(DEFAULT_PALETTE)) expect(contrast(wordColor(g, DEFAULT_PALETTE), g)).toBeGreaterThanOrEqual(3);
   });
