@@ -110,7 +110,7 @@ function sentNudges(ws: string) {
 }
 
 /** Did the owner write to the team since this time? (Their own messages, not the team's triggers.) */
-function ownerWroteSince(ws: string, t: number) {
+export function ownerWroteSince(ws: string, t: number) {
   return !!db()
     .prepare(
       "SELECT 1 FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE c.workspace_id = ? AND c.channel IN ('owner_whatsapp','web') AND m.role = 'user' AND m.created_at > ? AND m.content NOT LIKE '\"(%' LIMIT 1"

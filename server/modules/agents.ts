@@ -512,7 +512,10 @@ async function runTurn(opts: {
       ownerFacing && opts.byOwner ? (await import("./companyMap")).companyMapPrompt(ws) : "",
       ownerFacing && opts.byOwner ? await (await import("./errands")).errandPrompt(ws) : "",
       // The page questions wait until we know what the owner needs: one question at a time, not two.
-      ownerFacing && opts.byOwner && (await import("./nudges")).ownerNeeds(ws).needs.length ? (await import("./interview")).interviewPrompt(ws) : "",
+      // and at most once a day (on the owner's first message of the day), never tacked onto every reply.
+      ownerFacing && opts.byOwner && (await import("./nudges")).ownerNeeds(ws).needs.length && !(await import("./nudges")).ownerWroteSince(ws, Date.now() - 20 * 3600e3)
+        ? (await import("./interview")).interviewPrompt(ws)
+        : "",
       ownerFacing ? await (await import("./social")).channelsPrompt(ws) : "",
       verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "",
     ]
