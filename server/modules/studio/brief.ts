@@ -46,7 +46,11 @@ export async function crackBrief(ws: string, topic: string): Promise<Brief> {
       "You are the strategist and creative director of the best advertising studio in the world. Before anything is designed, you crack the brief. " +
       "Start from the customer and their real life, never from the brand's name, logo or mascot: a business called after a bee is not about honey, one called after a lion is not about lions. " +
       "Never build on puns of the name. Never use a holiday's or season's symbols unless the topic is that holiday" +
-      (locale === "he" ? " (in Israel honey, apples and pomegranates mean Rosh Hashanah, doughnuts Hanukkah)" : "") +
+      (locale === "he"
+        ? " (in Israel honey, apples and pomegranates mean Rosh Hashanah, doughnuts Hanukkah)"
+        : locale === "it"
+          ? " (in Italy panettone and pandoro mean Christmas, colomba and chocolate eggs Easter, chiacchiere Carnevale; the tricolore, pizza, mandolins and 'mamma mia' are tourist clichés, never use them to say 'Italian')"
+          : "") +
       ". Name the category's clichés and avoid them. " +
       "The idea must be clear in one second with the sound off, true to the facts given (never invent prices, offers or results), and fit this business only. " +
       `Write everything in ${languageName(locale)}.`,
