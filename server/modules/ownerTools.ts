@@ -142,6 +142,27 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "make_chat_video",
+      description:
+        "Make a short video ad (about 10 seconds, feed size, the brand's colours and fonts): a WhatsApp conversation in which a customer writes at an hour no one could answer, " +
+        "the business answers at once and books or sends what was asked, then two closing lines. Sent to the owner's WhatsApp with its caption, ready to post. " +
+        "The strongest ad for a business whose customers write on WhatsApp; offer it when the owner wants an ad, a reel or something that shows the service.",
+      schema: z.object({ topic: z.string().min(3).max(2000) }),
+      inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the conversation is about: the service, the moment, what the customer asks" } }, required: ["topic"] },
+      run: async ({ topic }: { topic: string }) => {
+        const { makeChatFilm } = await import("./studio/chatFilm");
+        const { ownerOf, ownerPhones } = await import("./ownerline");
+        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
+        const { publicMediaUrl } = await import("./social");
+        const f = await makeChatFilm(ws, topic);
+        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
+        const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
+        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), await publicMediaUrl(ws, f.id), wsText(ws, "wa.fromTeam"), true);
+        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption. Tell them in one line.`;
+      },
+    },
+    {
       name: "google_kit",
       description:
         "For a business with no Google Business Profile: prepare everything for opening one (name, category, description, hours, services, photos to take, first update) " +

@@ -20,7 +20,7 @@ import { addMusic, trackFor } from "./music";
 
 export type MediaRow = { id: string; workspace_id: string; kind: "upload" | "image" | "video"; file: string; mime: string; size: number; title: string; caption: string; meta: string; created_at: number };
 
-const mediaDir = (workspaceId: string) => {
+export const mediaDir = (workspaceId: string) => {
   const dir = path.join(ENV.dataDir, "media", workspaceId);
   fs.mkdirSync(dir, { recursive: true });
   return dir;
@@ -252,7 +252,7 @@ export async function createContent(workspaceId: string, input: CreateInput) {
 export const reelSeconds = (scenes: number) => 3.2 * scenes - 0.5 * Math.max(0, scenes - 1);
 
 /** Writes `out` with a track under `silent`; the track's id, or null when there is no music (then nothing is written). */
-async function withMusic(ws: string, silent: string, out: string, seconds: number, brief: string, opts: { fresh?: boolean } = {}) {
+export async function withMusic(ws: string, silent: string, out: string, seconds: number, brief: string, opts: { fresh?: boolean } = {}) {
   try {
     const t = await trackFor(ws, brief, seconds, opts);
     if (!t) return null;

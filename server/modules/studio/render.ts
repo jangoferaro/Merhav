@@ -52,6 +52,50 @@ export function renderPng(html: string, width: number, height: number, opts: { t
   return job;
 }
 
+/**
+ * A designed page whose CSS animations are the film: each frame is the page with every animation
+ * stopped at that moment (exact timing, no dropped frames), piped to ffmpeg as H.264.
+ */
+export function renderAnimation(html: string, width: number, height: number, seconds: number, outFile: string, fps = 30): Promise<void> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const { spawn } = await import("node:child_process");
+    const { ffmpegPath } = await import("./video");
+    const ff = spawn(ffmpegPath(), ["-y", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-movflags", "+faststart", outFile], { stdio: ["pipe", "ignore", "pipe"] });
+    let err = "";
+    ff.stderr.on("data", (d) => (err = (err + d).slice(-3000)));
+    const done = new Promise<void>((resolve, reject) => {
+      ff.on("error", reject);
+      ff.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg failed (${code}): ${err.split("\n").slice(-4).join(" ")}`))));
+    });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      for (let f = 0; f < Math.round(seconds * fps); f++) {
+        await page.evaluate((t) => {
+          for (const a of document.getAnimations()) {
+            a.pause();
+            a.currentTime = t;
+          }
+        }, (f / fps) * 1000);
+        const shot = await page.screenshot({ type: "jpeg", quality: 92, clip: { x: 0, y: 0, width, height } });
+        if (!ff.stdin.write(shot)) await new Promise((r) => ff.stdin.once("drain", r));
+      }
+      ff.stdin.end();
+      await done;
+    } catch (e) {
+      ff.kill("SIGKILL");
+      throw e;
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
 // ---- Fonts, embedded so the page needs no network ------------------------------
 
 const fontCache = new Map<string, string>();

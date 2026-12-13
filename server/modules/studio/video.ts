@@ -7,7 +7,7 @@ import { renderPng } from "./render";
 import { sceneBackgroundHtml, sceneTextHtml, type Look } from "./templates";
 
 const require = createRequire(import.meta.url);
-const ffmpegPath = (): string => process.env.FFMPEG_PATH || (require("ffmpeg-static") as string);
+export const ffmpegPath = (): string => process.env.FFMPEG_PATH || (require("ffmpeg-static") as string);
 
 function run(args: string[]) {
   return new Promise<void>((resolve, reject) => {
