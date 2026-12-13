@@ -420,6 +420,8 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS do_not_call (phone TEXT PRIMARY KEY, workspace_id TEXT, created_at INTEGER NOT NULL);`);
   // WhatsApp messages being answered, kept until the answer is out (a restart mid-answer resumes them).
   d.exec(`CREATE TABLE IF NOT EXISTS wa_answering (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, agent_id TEXT NOT NULL, sender TEXT NOT NULL, line TEXT NOT NULL, params TEXT NOT NULL, origin TEXT NOT NULL, created_at INTEGER NOT NULL);`);
+  // What Nirit may tell and answer from on a call (the CEO's briefing), beside the task itself.
+  addColumnIfMissing(d, "errands", "brief", "TEXT NOT NULL DEFAULT ''");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.

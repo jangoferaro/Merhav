@@ -86,6 +86,15 @@ describe("the personal plan", () => {
     expect(p.personalHello("p", "טל")).toContain("נירית");
   });
 
+  it("she gets the CEO's brief, so she has something to say", async () => {
+    const tue11 = Date.UTC(2026, 11, 8, 9, 0);
+    const r = await e.requestErrand("p", { toName: "אבא", toPhone: "054-1111111", goal: "לספר לו על המוצר", brief: "30 יום חינם, בלי כרטיס אשראי" }, tue11);
+    const sys = await e.errandSystem(e.errandRow(r.id)! as never);
+    expect(sys).toContain("30 יום חינם, בלי כרטיס אשראי");
+    expect(sys).toMatch(/Never go quiet/);
+    db().prepare("UPDATE errands SET status = 'done', outcome = 'done' WHERE id = ?").run(r.id);
+  });
+
   it("asking again for a number that waits for its second try calls now, not a refusal", async () => {
     const sun11 = Date.UTC(2026, 11, 13, 9, 0);
     const r = await e.requestErrand("p", { toName: "רינה", toPhone: "03-7777777", goal: "לברר מחיר לניקוי שטיח" }, sun11);

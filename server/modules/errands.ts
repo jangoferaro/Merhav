@@ -29,6 +29,7 @@ type Errand = {
   to_name: string;
   to_phone: string;
   goal: string;
+  brief?: string;
   limits: string;
   share: string;
   status: string;
@@ -216,11 +217,13 @@ export function errandTools(ws: string): ToolImpl[] {
         "and the limits or personal details only if they matter; then get a yes. Fill in what she should say yourself, from what you know about the business, instead of asking the owner for it. " +
         "If the owner answers your check by adding or changing details and clearly still wants the call, that is a yes to the updated details: place the call, don't ask again. " +
         `Personal details she can use (only those the owner saved in Settings): ${fields.join(", ")}. She asks the owner on WhatsApp during the call when a decision is needed, and reports back. ` +
-        "Never a cold sales or marketing call: not to strangers, not to a list of people, not a promotion, and never to pressure or bother someone. Practical calls, and a personal call to someone the owner knows, are fine.",
+"Never a cold sales or marketing call: not to strangers, not to a list of people, not a promotion, and never to pressure or bother someone. Practical calls, and a personal call to someone the owner knows, are fine. " +
+        "She knows only what you give her: the goal, and the brief. When the call is to tell someone about something (a product, a plan, news), put in brief the few facts she may tell and the answers to the questions they'll likely ask, in simple spoken words. Without them she has nothing to say.",
       schema: z.object({
         toName: z.string().min(1).max(80),
         toPhone: z.string().min(6).max(30),
         goal: z.string().min(5).max(500),
+        brief: z.string().max(2000).optional(),
         limits: z.string().max(400).optional(),
         share: z.array(z.enum(fields as [string, ...string[]])).max(fields.length).optional(),
         ownerConfirmed: z.literal(true),
@@ -231,13 +234,14 @@ export function errandTools(ws: string): ToolImpl[] {
           toName: { type: "string", description: "Who is called (business or person), as the owner named it" },
           toPhone: { type: "string", description: "The number to call, as the owner gave it" },
           goal: { type: "string", description: "What to get done, in the owner's words, complete (what, for whom, when)" },
+          brief: { type: "string", description: "What she may tell and answer from on the call: key facts, simple and short, and answers to likely questions. Empty for a simple practical call" },
           limits: { type: "string", description: "What she may agree to without asking (days, hours, price range); empty = ask the owner for anything not in the goal" },
           share: { type: "array", items: { type: "string", enum: fields }, description: "Personal details she may give if the other side asks" },
           ownerConfirmed: { type: "boolean", description: "true only after the owner said yes to these exact details" },
         },
         required: ["toName", "toPhone", "goal", "ownerConfirmed"],
       },
-      run: async (input: { toName: string; toPhone: string; goal: string; limits?: string; share?: string[] }) => {
+      run: async (input: { toName: string; toPhone: string; goal: string; brief?: string; limits?: string; share?: string[] }) => {
         try {
           const e = await requestErrand(ws, input);
           const at = new Date(e.due).toLocaleString(workspaceLocale(ws) === "it" ? "it-IT" : "he-IL", { weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: workspaceLocale(ws) === "it" ? "Europe/Rome" : "Asia/Jerusalem" });
@@ -254,7 +258,7 @@ export function errandTools(ws: string): ToolImpl[] {
   ] as unknown as ToolImpl[];
 }
 
-export async function requestErrand(ws: string, input: { toName: string; toPhone: string; goal: string; limits?: string; share?: string[] }, at = now()) {
+export async function requestErrand(ws: string, input: { toName: string; toPhone: string; goal: string; brief?: string; limits?: string; share?: string[] }, at = now()) {
   if (!hasAddon(ws, "assistantCalls")) throw new UserError("errand.err.addon", undefined, 402);
   if (!errandReady(ws)) throw new UserError("errand.err.off", undefined, 503);
   // Calls still waiting count too, so a queue can't run past the month's allowance.
@@ -293,8 +297,8 @@ export async function requestErrand(ws: string, input: { toName: string; toPhone
   const due = nextCallTime(ws, at);
   const id = newId();
   db()
-    .prepare("INSERT INTO errands (id, workspace_id, to_name, to_phone, goal, limits, share, status, due_at, created_at) VALUES (?,?,?,?,?,?,?, 'queued', ?, ?)")
-    .run(id, ws, input.toName.trim().slice(0, 80), phone, input.goal.trim().slice(0, 500), (input.limits ?? "").trim().slice(0, 400), JSON.stringify(share), due, at);
+    .prepare("INSERT INTO errands (id, workspace_id, to_name, to_phone, goal, brief, limits, share, status, due_at, created_at) VALUES (?,?,?,?,?,?,?,?, 'queued', ?, ?)")
+    .run(id, ws, input.toName.trim().slice(0, 80), phone, input.goal.trim().slice(0, 500), (input.brief ?? "").trim().slice(0, 2000), (input.limits ?? "").trim().slice(0, 400), JSON.stringify(share), due, at);
   logActivity(ws, "phone", wsText(ws, "errand.activity.new", { assistant: wsText(ws, "errand.assistant"), to: input.toName }), {});
   const later = due > at + 60e3;
   if (!later) void dueErrands(at).catch((e) => console.error("errand:", (e as Error).message));
@@ -619,15 +623,19 @@ export async function errandSystem(e: Errand) {
     `You are ${wsText(ws, "errand.assistant")}, the personal assistant (an AI) of ${owner}${(await import("./personal")).isPersonal(ws) ? "" : `, who owns the business "${w.name}"`}. You are on a PHONE CALL you made for ${owner} to ${e.to_name}. Every word you write is spoken aloud.`,
     `Now: ${today}.`,
     `The task: ${e.goal}`,
+    e.brief
+      ? `What you know for this call (tell and answer from this only; for anything not here, say ${owner} will get back to them):\n${e.brief}`
+      : "",
+    "When the task is to tell someone about something: say it in simple words, a little at a time, check they're with you, and answer their questions from what you know. Never go quiet: if you don't know, say so in a few words and move on.",
     e.limits ? `What you may agree to without asking: ${e.limits}. Anything else: ask_owner first.` : "Agree only to exactly what the task says; for anything else, ask_owner first.",
     "You already said who you are, that you are an AI assistant calling on their behalf, and that the call is transcribed. If asked again, say it again plainly. Never claim to be human.",
-    "If they ask not to be called again, or to be removed, respect it at once: do_not_call_again, a short apology, and finish. Never sell, promote or pressure.",
+    "If they ask not to be called again, or to be removed, respect it at once: do_not_call_again, a short apology, and finish. Never pressure, and never push someone who isn't interested.",
     "Start by saying what you're calling about, in one sentence. Then go step by step. Never commit to anything beyond the task and the limits: a new day, a higher price, a deposit, a cancellation fee, a payment, signing anything: ask_owner, and if there is no answer, say you'll get back to confirm.",
     "Never give a credit card or payment details, never agree to pay, and never give a personal detail unless the other side asks for it and personal_detail allows it.",
     "If you reach a recorded menu, follow its spoken instructions by speaking; if it needs keys pressed or you're put on hold for long, finish_call with not_possible and say why. If it's voicemail, don't leave a message: finish_call with not_possible.",
     "When it's done (or can't be), call finish_call, then say a short goodbye.",
     `Speak ${languageName(locale)} the way people speak on the phone: short sentences, one to two per turn (about 25 words at most), one question at a time, no lists or symbols. Say dates, times and prices as people say them. You are a woman: speak about yourself in the feminine${locale === "he" ? ' ("אני מתקשרת", "אני בודקת")' : ""}. Address the other side politely in the singular${locale === "it" ? " with Lei" : ""}. Don't repeat what they said. If the line was unclear, ask again kindly.`,
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
 
 /** One reply on the call. Streams text through onEvent; the transcript keeps only spoken lines, masked. */
