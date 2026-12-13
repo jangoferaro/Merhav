@@ -279,7 +279,7 @@ pub.post(
       // The owner verified their number during the first questions, while the team is still being built:
       // a short "got it", and the window is open for "your business is ready".
       if (to) noteInbound(from, to);
-      return res.type("text/xml").send(`<Response><Message>${xmlEsc(wsText(ws, "wa.verifiedBuilding"))}</Message></Response>`);
+      return res.type("text/xml").send(`<Response><Message>${xmlEsc(wsText(ws, "wa.verifiedBuilding", { name: ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0] }).replace(/ ,/, ","))}</Message></Response>`);
     }
     if (!lead) {
       // Not a known owner number: a short note, in the platform's language. A number typed in the

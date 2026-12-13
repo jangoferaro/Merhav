@@ -1369,7 +1369,7 @@ export const it: Record<MessageKey, string> = {
   "welcome.verify.done": "Verificato ✅ Ora preparo la tua attività e ti scrivo su WhatsApp quando è tutto pronto.",
   "welcome.verify.change": "Correggi il numero",
   "welcome.verify.later": "Dopo, continua senza",
-  "wa.verifiedBuilding": "Ricevuto ✅ Numero verificato. Sto preparando la tua attività e ti scrivo qui appena è tutto pronto.",
+  "wa.verifiedBuilding": "Ciao {name}, sono Chiara 👋 Il tuo numero è collegato. Sto finendo di preparare la tua attività e ti scrivo qui appena è tutto pronto.",
   "welcome.mailReadyTextNoWa": "Ciao,\n\nla tua attività è pronta: profilo, team e immagine. Ti aspetta qui:\n{link}\n\nProssimo passo: apri la pagina e inizia dalla Panoramica.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",
