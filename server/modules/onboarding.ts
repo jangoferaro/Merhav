@@ -213,6 +213,22 @@ function runJob(ws: string, input: FinishInput) {
         const siteReady = siteNews && imports.importStatus(ws).status === "ready";
         const text = wsText(ws, "welcome.waHello", { name: first, site: siteNews ? `${siteNews}\n\n` : "", link: `${ENV.publicUrl ?? ""}/${siteReady ? "business" : "dashboard"}` }).replace(/ ,/, ",");
         greeted = await notifyOwner(ws, text).catch(() => false);
+        if (greeted) {
+          // The hello ends with what the owner needs: kept in their conversation with Maya, so the answer has context.
+          const { markNudge } = await import("./nudges");
+          markNudge(ws, "needs");
+          const { teamLead } = await import("./ownerline");
+          const { appendMessages, findOrCreateConversation, OUTSIDE_NOTICE } = await import("./agents");
+          const lead = teamLead(ws);
+          const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+          if (lead && phone) {
+            const conv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", `whatsapp:${phone}`, wsText(ws, "ownerLine.title"));
+            appendMessages(conv, [
+              { role: "user", content: wsText(ws, "nudge.trigger", { key: "welcome" }) },
+              { role: "assistant", content: [{ type: "text", text }] },
+            ], OUTSIDE_NOTICE);
+          }
+        }
       }
       const r = { ...built, greeted };
       // They may have left the page: when Maya couldn't write on WhatsApp, an e-mail says it's ready.

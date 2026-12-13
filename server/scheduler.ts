@@ -52,6 +52,7 @@ export function startScheduler() {
       await step("briefs", async () => (await import("./modules/brief")).dueBriefs());
       await step("alerts", async () => (await import("./modules/alerts")).dueAlerts());
       await step("interviews", async () => (await import("./modules/interview")).dueInterviews());
+      await step("nudges", async () => (await import("./modules/nudges")).dueNudges());
       await step("billing", async () => (await import("./modules/cardcom")).dueBilling());
       await step("billing-grow", async () => (await import("./modules/grow")).dueGrow());
       await step("billing-grow-addons", async () => (await import("./modules/grow")).dueGrowAddons());
