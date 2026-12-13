@@ -117,7 +117,7 @@ ${mark}
 }
 
 /** The words: a real-sounding exchange in the business's world, true to what it offers. */
-export async function filmText(ws: string, topic: string, brief?: string) {
+export async function filmText(ws: string, topic: string, brief?: string, notes?: string) {
   const locale = workspaceLocale(ws);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
@@ -132,16 +132,51 @@ export async function filmText(ws: string, topic: string, brief?: string) {
       "The customer writes like a real person (short, casual). The business answers warmly and concretely and does something useful: books, confirms, sends what was asked. " +
       "Use only facts from the business information: never invent prices, hours, services or offers that are not there; without a fact, keep the answer general and useful. " +
       "Then two closing lines in the brand voice: the situation, then the turn.",
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name}${s.price ? ` ${s.price}` : ""}`).join("; ") || "(none listed)"}\nHours: ${p.hours || "(not listed)"}\nWhat the film is about: ${topic}${brief ? `\n\nTHE BRIEF (the conversation and the closing lines carry its idea)\n${brief}` : ""}`,
+    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name}${s.price ? ` ${s.price}` : ""}`).join("; ") || "(none listed)"}\nHours: ${p.hours || "(not listed)"}\nWhat the film is about: ${topic}${brief ? `\n\nTHE BRIEF (the conversation and the closing lines carry its idea)\n${brief}` : ""}${notes ? `\n\n${notes}` : ""}`,
   });
 }
+
+/** The creative director's read of a script: a score and concrete notes. */
+const ScriptReview = z.object({
+  score: z.number().int().min(1).max(10).describe("against the world's best ads, 1-10; 8+ means it can go out"),
+  verdict: z.string().describe("one or two sentences: what works and what doesn't"),
+  notes: z.string().describe("what to change, concretely, line by line (empty when it can go out)"),
+});
+
+const DIRECTOR =
+  "You are the executive creative director of the best studio in the world, reading the script of a 10-second WhatsApp-conversation ad before it is filmed, and you are hard to please. " +
+  "Judge: does the customer sound like a real person at that hour (short, casual, a real need, not a brochure question); does the business's answer do something concrete and useful (no 'we're here for you', no hype); " +
+  "is the hour a moment the owner truly could not answer; do the two closing lines land the idea with a turn, in natural language, no slogan, no pun; does it carry the brief's idea and only it; are all facts the business's own. " +
+  "Be specific; ask only for changes that make it better.";
 
 /** Makes the film and keeps it in the content studio, with its caption. */
 export async function makeChatFilm(ws: string, topic: string, brief?: Brief | null) {
   assertAi(ws);
   assertMedia(ws);
-  const f = await filmText(ws, topic, brief ? briefText(brief) : undefined);
+  const given = brief ? briefText(brief) : undefined;
+  let f = await filmText(ws, topic, given);
   countAiReply(ws, "chat-film");
+  // The director reads the script and sends it back until it is good (at most twice): words are the film here.
+  const reviews: { score: number; verdict: string }[] = [];
+  const { generateStructured } = await import("../../llm");
+  for (let round = 0; round < 2; round++) {
+    try {
+      const r = await generateStructured({
+        workspaceId: ws,
+        feature: "film-review",
+        schema: ScriptReview,
+        system: DIRECTOR,
+        prompt: `THE SCRIPT\n${JSON.stringify({ time: f.time, messages: f.messages, close: f.close })}\n\n${given ? `THE BRIEF\n${given}` : `What the film is about: ${topic}`}`,
+      });
+      reviews.push({ score: r.score, verdict: r.verdict });
+      if (r.score >= 8 || !r.notes.trim()) break;
+      f = await filmText(ws, topic, given, `YOUR LAST DRAFT\n${JSON.stringify({ time: f.time, messages: f.messages, close: f.close })}\n\nTHE CREATIVE DIRECTOR'S NOTES (rewrite it with them)\n${r.notes}`);
+    } catch (e) {
+      console.warn("script review:", (e as Error).message);
+      break;
+    }
+  }
+  if (reviews.length) console.info(`chat film: review ${reviews.map((r) => r.score).join(" -> ")}`);
   const { html, seconds, events } = filmHtml(ws, f);
   const id = newId();
   const dir = mediaDir(ws);
@@ -162,7 +197,7 @@ export async function makeChatFilm(ws: string, topic: string, brief?: Brief | nu
   const title = `${f.close.heavy} ${f.close.light}`.slice(0, 120);
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "chat-film", ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "chat-film", ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
-  return { id, caption: f.caption, title };
+  return { id, caption: f.caption, title, score: reviews.at(-1)?.score };
 }

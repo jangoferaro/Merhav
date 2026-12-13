@@ -22,6 +22,9 @@ vi.mock("./writing", () => ({
   })),
 }));
 
+const review = vi.fn();
+vi.mock("./llm", () => ({ generateStructured: (...a: unknown[]) => review(...a) }));
+
 const { openDb, setDb, db } = await import("./db");
 setDb(openDb(":memory:"));
 db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('w','סטודיו נועה','he','business',0)").run();
@@ -44,5 +47,17 @@ describe("Conversation film", () => {
     expect(m).toMatchObject({ kind: "video", mime: "video/mp4" });
     expect(m.caption).toContain("#שיער");
     expect(JSON.parse(m.meta).format).toBe("chat-film");
+  });
+
+  it("the director reads the script and sends it back with notes until it is good", async () => {
+    const { writeContent } = await import("./writing");
+    const calls = vi.mocked(writeContent).mock.calls.length;
+    review.mockResolvedValueOnce({ score: 5, verdict: "flat", notes: "the customer sounds like a brochure" }).mockResolvedValueOnce({ score: 9, verdict: "good", notes: "" });
+    const r = await makeChatFilm("w", "תור לפן");
+    expect(vi.mocked(writeContent).mock.calls.length).toBe(calls + 2);
+    expect(vi.mocked(writeContent).mock.calls.at(-1)![0].prompt).toContain("the customer sounds like a brochure");
+    expect(r.score).toBe(9);
+    const meta = JSON.parse((db().prepare("SELECT meta FROM media WHERE id = ?").get(r.id) as { meta: string }).meta);
+    expect(meta.reviews.map((x: { score: number }) => x.score)).toEqual([5, 9]);
   });
 });
