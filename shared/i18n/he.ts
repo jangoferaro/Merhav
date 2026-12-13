@@ -1081,6 +1081,7 @@ export const he = {
   "errand.report.done": "{assistant} סיימה את השיחה עם {to}:\n{report}",
   "errand.report.empty": "השיחה הסתיימה בלי סיכום ברור. התמליל נמצא בתיבת השיחות.",
   "errand.report.calendar": "הוספתי את זה ליומן שלך.",
+  "errand.report.retry": "📵 *{to} לא ענה.* {assistant} תנסה שוב בעצמה ב-{time}.",
   "errand.report.noAnswer": "{assistant} ניסתה פעמיים להשיג את {to} ולא ענו. לנסות שוב מאוחר יותר?",
   "errand.activity.new": "{assistant} מתקשרת אל {to}",
   "errand.activity.done": "{assistant} סיימה שיחה עם {to}",

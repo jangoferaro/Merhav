@@ -411,7 +411,10 @@ export async function errandEnded(id: string, status: string, at = now()) {
   }
   if (!["completed", "no-answer", "busy", "failed", "canceled"].includes(status)) return;
   if (e.attempts < MAX_TRIES && status !== "failed") {
-    db().prepare("UPDATE errands SET status = 'queued', due_at = ? WHERE id = ?").run(nextCallTime(ws, at + RETRY_AFTER), id);
+    const due = nextCallTime(ws, at + RETRY_AFTER);
+    db().prepare("UPDATE errands SET status = 'queued', due_at = ? WHERE id = ?").run(due, id);
+    // The owner hears at once that nobody answered, and when she tries again: never left wondering.
+    await tellOwner(ws, wsText(ws, "errand.report.retry", { assistant: wsText(ws, "errand.assistant"), to: e.to_name, time: localTime(ws, due) }));
     return;
   }
   db().prepare("UPDATE errands SET status = ? WHERE id = ?").run(status === "failed" ? "failed" : "no_answer", id);

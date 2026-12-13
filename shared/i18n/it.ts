@@ -1080,6 +1080,7 @@ export const it: Record<MessageKey, string> = {
   "errand.report.done": "{assistant} ha finito la chiamata con {to}:\n{report}",
   "errand.report.empty": "La chiamata è finita senza un esito chiaro. La trascrizione è nelle conversazioni.",
   "errand.report.calendar": "L'ho aggiunto al tuo calendario.",
+  "errand.report.retry": "📵 *{to} non ha risposto.* {assistant} riproverà da sola alle {time}.",
   "errand.report.noAnswer": "{assistant} ha provato due volte a chiamare {to}, senza risposta. Riprovo più tardi?",
   "errand.activity.new": "{assistant} chiama {to}",
   "errand.activity.done": "{assistant} ha finito una chiamata con {to}",
