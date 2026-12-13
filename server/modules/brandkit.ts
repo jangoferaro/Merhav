@@ -234,8 +234,11 @@ export async function renderBrandAsset(ws: string, kind: AssetKind) {
     case "profile": {
       // Round crops (WhatsApp, Instagram): the monogram, big, on the brand colour; an uploaded logo on paper.
       const ini = (k.initials || initialsOf(k.name)).replace(/[<>&"]/g, "");
-      body = upload
-        ? box(logo("color", 0), p.paper, 0.2)
+      const icon = k.iconMediaId ? getMedia(ws, k.iconMediaId) : null;
+      body = icon
+        ? `<img src="data:${icon.mime};base64,${fs.readFileSync(mediaPath(icon)).toString("base64")}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+        : upload
+        ? box(logo("color", 0), p.paper, 0.1)
         : `<div style="position:absolute;inset:0;background:${p.primary};display:flex;align-items:center;justify-content:center;color:${onColor(p.primary, p.ink, p.paper)};font-family:'${family(set.display)}';font-weight:${set.weight};font-size:${ini.length > 1 ? 380 : 520}px;line-height:1">${ini}</div>`;
       break;
     }

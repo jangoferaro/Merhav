@@ -468,11 +468,19 @@ export async function tidyOwnSite() {
   const file = ["dist/client", "client/public"].map((d) => path.resolve(d, "brand/beesness/logo-horizontal.svg")).find((f) => fs.existsSync(f));
   if (!file) return;
   for (const { id } of db().prepare("SELECT id FROM workspaces WHERE kind != 'personal'").all() as { id: string }[]) {
+    if (!ownerIsAdmin(id)) continue;
     // Once: a kit made before (another name, another logo) gives way to the real brand.
-    if (!ownerIsAdmin(id) || getBrandKit(id).name === "BEESNESS.ai") continue;
-    const png = await svgToPng(fs.readFileSync(file));
-    const logo = saveUpload(id, "BEESNESS.ai logo", png.toString("base64"), { brand: "logo", source: "brand-book" });
-    saveBrandKit(id, { name: "BEESNESS.ai", logoMediaId: logo.id, palette: BEESNESS_PALETTE });
+    if (getBrandKit(id).name !== "BEESNESS.ai") {
+      const png = await svgToPng(fs.readFileSync(file));
+      const logo = saveUpload(id, "BEESNESS.ai logo", png.toString("base64"), { brand: "logo", source: "brand-book" });
+      saveBrandKit(id, { name: "BEESNESS.ai", logoMediaId: logo.id, palette: BEESNESS_PALETTE });
+    }
+    // The bee mark, for profile pictures.
+    const icon = path.join(path.dirname(file), "icon-512.png");
+    if (!getBrandKit(id).iconMediaId && fs.existsSync(icon)) {
+      const m = saveUpload(id, "BEESNESS.ai icon", fs.readFileSync(icon).toString("base64"), { brand: "icon", source: "brand-book" });
+      saveBrandKit(id, { iconMediaId: m.id });
+    }
   }
 }
 

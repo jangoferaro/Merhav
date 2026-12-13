@@ -82,6 +82,27 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "send_profile_picture",
+      description:
+        "Make the business's profile picture (square, from its logo and brand colours) and send it to the owner's WhatsApp, ready for Instagram, Facebook or WhatsApp Business. " +
+        "Use it at once whenever you help them open an account: it is part of opening it, never a later step.",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        const { ownerOf, ownerPhones } = await import("./ownerline");
+        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
+        const { publicMediaUrl } = await import("./social");
+        const { renderBrandAsset } = await import("./brandkit");
+        const { saveUpload } = await import("./studio");
+        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+        if (!phone || !whatsappConfigured()) return "Not possible: the owner's WhatsApp number isn't linked yet.";
+        const png = await renderBrandAsset(ws, "profile");
+        const m = saveUpload(ws, wsText(ws, "brand.profilePicture"), png.toString("base64"), { brand: "profile" });
+        await sendWhatsApp(phone, wsText(ws, "brand.profileSent"), whatsappSender(ws), await publicMediaUrl(ws, m.id), wsText(ws, "wa.fromTeam"), true);
+        return "Sent the profile picture to the owner's WhatsApp.";
+      },
+    },
+    {
       name: "send_to_my_whatsapp",
       description:
         "Send a finished picture or video from the content studio (by its id, e.g. from create_social_content) to the owner's own WhatsApp, " +
