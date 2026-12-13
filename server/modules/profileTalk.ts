@@ -27,6 +27,9 @@ const ASK: { key: string; missing: (p: Profile, about: string) => boolean }[] = 
 /** The next question, skipping what the owner chose to leave for now. Template blanks come after the basics. */
 export function nextQuestion(ws: string, skip: string[] = []) {
   const { about, profile } = getProfile(ws);
+  // A business that told us it has no appointments isn't asked how customers book or cancel.
+  const needs = (db().prepare("SELECT owner_needs FROM workspaces WHERE id = ?").get(ws) as { owner_needs: string } | undefined)?.owner_needs ?? "";
+  if (needs && !needs.split(",").includes("booking")) skip = [...skip, "booking", "cancel"];
   const basic = ASK.find((a) => !skip.includes(a.key) && a.missing(profile, about));
   if (basic) return { key: basic.key, token: "" };
   const blank = listPlaceholders(ws).find((p) => !skip.includes(`blank:${p.token}`));
