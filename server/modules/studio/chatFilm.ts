@@ -12,6 +12,7 @@ import { brandFontCss, getBrandKit, logoImg } from "../brandkit";
 import { mediaDir, withMusic } from "./index";
 import { renderAnimation } from "./render";
 import { mixSfx, type SfxEvent } from "./sfx";
+import { briefText, type Brief } from "./brief";
 
 /**
  * The conversation film: a customer writes at an hour no one could answer, the business answers at
@@ -116,7 +117,7 @@ ${mark}
 }
 
 /** The words: a real-sounding exchange in the business's world, true to what it offers. */
-export async function filmText(ws: string, topic: string) {
+export async function filmText(ws: string, topic: string, brief?: string) {
   const locale = workspaceLocale(ws);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
@@ -131,15 +132,15 @@ export async function filmText(ws: string, topic: string) {
       "The customer writes like a real person (short, casual). The business answers warmly and concretely and does something useful: books, confirms, sends what was asked. " +
       "Use only facts from the business information: never invent prices, hours, services or offers that are not there; without a fact, keep the answer general and useful. " +
       "Then two closing lines in the brand voice: the situation, then the turn.",
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name}${s.price ? ` ${s.price}` : ""}`).join("; ") || "(none listed)"}\nHours: ${p.hours || "(not listed)"}\nWhat the film is about: ${topic}`,
+    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name}${s.price ? ` ${s.price}` : ""}`).join("; ") || "(none listed)"}\nHours: ${p.hours || "(not listed)"}\nWhat the film is about: ${topic}${brief ? `\n\nTHE BRIEF (the conversation and the closing lines carry its idea)\n${brief}` : ""}`,
   });
 }
 
 /** Makes the film and keeps it in the content studio, with its caption. */
-export async function makeChatFilm(ws: string, topic: string) {
+export async function makeChatFilm(ws: string, topic: string, brief?: Brief | null) {
   assertAi(ws);
   assertMedia(ws);
-  const f = await filmText(ws, topic);
+  const f = await filmText(ws, topic, brief ? briefText(brief) : undefined);
   countAiReply(ws, "chat-film");
   const { html, seconds, events } = filmHtml(ws, f);
   const id = newId();

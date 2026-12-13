@@ -142,11 +142,33 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "make_video_ad",
+      description:
+        "Make a short video ad (about 10 seconds, feed size, the brand's colours, fonts and sound), the way a top studio does: the brief is cracked first (the customer, their tension, the truth, the one promise), " +
+        "three ideas are judged and the strongest chosen, and the idea picks the format. Sent to the owner's WhatsApp with its caption, ready to post. " +
+        "This is the one to use whenever the owner wants a video, a reel or an ad; use make_chat_video or make_word_video only when they ask for that exact format.",
+      schema: z.object({ topic: z.string().min(3).max(2000) }),
+      inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the ad is for: the service, the moment, the goal, anything the owner said about it" } }, required: ["topic"] },
+      run: async ({ topic }: { topic: string }) => {
+        const { makeVideoAd } = await import("./studio/ad");
+        const { ownerOf, ownerPhones } = await import("./ownerline");
+        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
+        const { publicMediaUrl } = await import("./social");
+        const f = await makeVideoAd(ws, topic);
+        const about = f.idea ? ` The idea behind it: ${f.idea}.` : "";
+        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}").${about} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
+        const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
+        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), await publicMediaUrl(ws, f.id), wsText(ws, "wa.fromTeam"), true);
+        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption.${about} Tell them in one or two lines, the idea first.`;
+      },
+    },
+    {
       name: "make_chat_video",
       description:
         "Make a short video ad (about 10 seconds, feed size, the brand's colours and fonts): a WhatsApp conversation in which a customer writes at an hour no one could answer, " +
         "the business answers at once and books or sends what was asked, then two closing lines. Sent to the owner's WhatsApp with its caption, ready to post. " +
-        "The strongest ad for a business whose customers write on WhatsApp; offer it when the owner wants an ad, a reel or something that shows the service.",
+        "Only when the owner asks for this exact format; otherwise make_video_ad chooses the format from the idea.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the conversation is about: the service, the moment, what the customer asks" } }, required: ["topic"] },
       run: async ({ topic }: { topic: string }) => {
@@ -167,7 +189,7 @@ export function ownerTools(ws: string): ToolImpl[] {
       description:
         "Make a short, punchy video ad (about 9 seconds, feed size). First the brief is cracked (the customer, their tension, the truth, the one promise) and the strongest of three ideas chosen; " +
         "then fast scenes, each one huge word in a move that carries the idea (struck out, made of a material, an object over it), cut on the beat with sound, then the brand and a closing line. Sent to the owner's WhatsApp with its caption, ready to post. " +
-        "Offer it for a reel, a launch, a season or a service to celebrate; for showing that the business answers at any hour, make_chat_video is the stronger one.",
+        "Only when the owner asks for this exact format; otherwise make_video_ad chooses the format from the idea.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the film celebrates: the service, the feeling, the season" } }, required: ["topic"] },
       run: async ({ topic }: { topic: string }) => {

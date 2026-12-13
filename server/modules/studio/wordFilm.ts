@@ -15,6 +15,7 @@ import { mediaDir, withMusic } from "./index";
 import { renderAnimation } from "./render";
 import { mixSfx, type SfxEvent } from "./sfx";
 import { ffmpegPath } from "./video";
+import type { Brief } from "./brief";
 
 /**
  * The word film: a few fast scenes, each one word and one object from the business's own world on a
@@ -285,15 +286,17 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
 }
 
 /** Makes the film (with the business's objects when image generation is set up) and keeps it in the studio. */
-export async function makeWordFilm(ws: string, topic: string) {
+export async function makeWordFilm(ws: string, topic: string, given?: Brief | null) {
   assertAi(ws);
   assertMedia(ws);
-  // The idea first: the brief is cracked, then the film carries its chosen idea.
+  // The idea first: the brief is cracked (unless it already was), then the film carries its chosen idea.
   const { crackBrief, briefText } = await import("./brief");
-  const brief = await crackBrief(ws, topic).catch((e) => {
-    console.warn("brief:", (e as Error).message);
-    return null;
-  });
+  const brief =
+    given ??
+    (await crackBrief(ws, topic).catch((e) => {
+      console.warn("brief:", (e as Error).message);
+      return null;
+    }));
   const f = await wordFilmText(ws, topic, brief ? briefText(brief) : undefined);
   countAiReply(ws, "word-film");
   const { imageGenReady, generateImage } = await import("./imagegen");

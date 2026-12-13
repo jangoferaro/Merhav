@@ -29,6 +29,13 @@ export const Brief = z.object({
     )
     .length(3),
   chosen: z.number().int().min(0).max(2).describe("the index of the strongest concept"),
+  format: z
+    .enum(["chat", "words"])
+    .describe(
+      "the film format that carries the chosen idea best: " +
+        "chat - a real WhatsApp exchange with a customer, the business answering at once (when the idea lives in a conversation: speed, care, being there at any hour); " +
+        "words - fast scenes of single huge words in kinetic type, with objects and materials from the business's world (when the idea is a list, a rhythm, a feeling, things that change or disappear)",
+    ),
   why: z.string().describe("why it wins, against: true, single-minded, surprising, ownable, clear in one second with the sound off"),
   avoid: z.array(z.string()).describe("the clichés of this category and season to stay away from"),
 });
