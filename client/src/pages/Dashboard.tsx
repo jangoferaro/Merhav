@@ -10,6 +10,7 @@ import { Card, PageHeader, Spinner } from "../components/ui";
 import { Meters } from "../components/MetersCard";
 import { MeetingCard } from "../components/MeetingCard";
 import { FirstSteps, type Onboarding } from "../components/FirstSteps";
+import { Tour } from "../components/Tour";
 
 type Overview = {
   counts: Record<"apps" | "records" | "agents" | "docs" | "conversations" | "outbox" | "needsHuman", number>;
@@ -46,6 +47,8 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("dashboard.hello", { name: (me?.user?.name ?? "").split(" ")[0] })} subtitle={t("dashboard.subtitle", { workspace: me?.workspace?.name ?? t("dashboard.businessFallback") })} />
+      {/* Once, for a new owner: what the team does for them, in four short cards. */}
+      {starting && me?.user && <Tour userId={me.user.id} />}
       <BriefCard />
       {data.onboarding && <FirstSteps steps={data.onboarding} />}
       {starting && !all ? (
