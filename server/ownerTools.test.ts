@@ -40,6 +40,12 @@ describe("owner tools (Noa on WhatsApp)", () => {
     const line = await channelsPrompt("w");
     expect(line).toContain("Instagram no");
     expect(line).toContain("send_to_my_whatsapp");
+    // Asked once where they advertise; once answered, not again.
+    expect(line).toMatch(/ask once.*save_owner_channels/);
+    db().prepare("UPDATE workspaces SET owner_channels = 'רק וואטסאפ, רוצה אינסטגרם' WHERE id = 'w'").run();
+    const after = await channelsPrompt("w");
+    expect(after).toContain("רוצה אינסטגרם");
+    expect(after).not.toMatch(/ask once/);
     Object.assign(ENV, { publicUrl: "https://app.example" });
     const send = ownerTools("w").find((t) => t.name === "send_to_my_whatsapp")! as unknown as { run: (a: object) => Promise<string> };
     expect(await send.run({ mediaId: "p1" })).toMatch(/^Not possible/); // no owner number yet

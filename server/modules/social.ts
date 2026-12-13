@@ -35,6 +35,21 @@ export async function publishingChannels(ws: string) {
 }
 
 /** The same, as a line for the team's instructions. */
+/** Asked once: where they advertise today, and help to open what they want (step by step, nothing to set up alone). */
+function channelsQuestion(ws: string) {
+  const r = db().prepare("SELECT owner_channels FROM workspaces WHERE id = ?").get(ws) as { owner_channels: string } | undefined;
+  const help =
+    "To open one, you do the work and they only tap: suggest the account name, write the bio, make the profile picture from the logo, " +
+    "prepare the first posts, and send them to their WhatsApp; then walk them through opening it in two or three short steps. ";
+  if (r?.owner_channels)
+    return `What the owner told you about their channels: "${r.owner_channels}". If they want to open one they don't have yet, help. ${help}`;
+  return (
+    "You don't know yet where the owner advertises. When it fits naturally (not in the middle of a task), ask once, in one short line: " +
+    "do they have Instagram, Facebook, TikTok or a Google profile, and would they like help opening one. Save the answer with save_owner_channels. " +
+    help
+  );
+}
+
 export async function channelsPrompt(ws: string) {
   const c = await publishingChannels(ws);
   const has = (v: string) => (v ? `yes (${v})` : "no");
@@ -42,7 +57,8 @@ export async function channelsPrompt(ws: string) {
     `Where this business publishes today: Instagram ${has(c.instagram && "@" + c.instagram)}, Facebook page ${has(c.facebook)}, Google Business Profile ${has(c.google)}. ` +
     "Suggest content only for places it has. Without Instagram, don't push Instagram: offer what brings customers to a small business anyway - " +
     "an update on its Google profile (if connected), a picture or short video for the owner's WhatsApp Status (make it, then send_to_my_whatsapp so they forward it in one tap), " +
-    "and a message to the customer list. Offer to help open Instagram only if the owner raises it. " +
+    "and a message to the customer list. " +
+    channelsQuestion(ws) +
     (c.google ? "" : "It has no Google profile, which is how most local customers find a business: offer once, when it fits, to prepare the Google kit (google_kit) so opening one takes the owner a few minutes.")
   );
 }

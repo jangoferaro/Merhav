@@ -76,6 +76,17 @@ export function nudgeTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "save_owner_channels",
+      description:
+        "Save where the business advertises and talks to customers today, in the owner's words (Instagram, Facebook, TikTok, Google, WhatsApp Status, flyers, word of mouth, nothing yet), and what they want to open.",
+      schema: z.object({ note: z.string().min(2).max(500) }),
+      inputSchema: { type: "object", properties: { note: { type: "string", description: "what they have and what they want, as they said it" } }, required: ["note"] },
+      run: async ({ note }: { note: string }) => {
+        db().prepare("UPDATE workspaces SET owner_channels = ? WHERE id = ?").run(note.trim().slice(0, 500), ws);
+        return "Saved. If they want to open a channel, offer to start now, one small step at a time.";
+      },
+    },
+    {
       name: "update_business_info",
       description: "Put what the owner tells you about the business (services, prices, hours, area, contact, how to pay, policies) into the business profile the team answers customers from.",
       schema: z.object({ text: z.string().min(2).max(2000) }),
