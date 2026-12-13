@@ -3,10 +3,10 @@ import { sniffImage } from "../modules/studio";
 import { isOwner, teamLead } from "../modules/ownerline";
 import express, { Router } from "express";
 import { z } from "zod";
-import { db, now, logActivity } from "../db";
+import { db, now, newId, logActivity } from "../db";
 import { ipBucket, rateLimit } from "../auth";
 import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
-import { appendMessages, findOrCreateConversation, emailHookKey, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
+import { appendMessages, findOrCreateConversation, emailHookKey, getAgent, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
 import { friendlyError } from "../llm";
 import { brandFor } from "../../shared/brand";
 import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
@@ -252,7 +252,7 @@ pub.post(
     // Twilio waits 15 seconds at most, and a team answer can take longer: acknowledge now,
     // answer through the API when ready.
     res.type("text/xml").send("<Response/>");
-    answerWhatsApp(agent, from, to, params, origin).catch((e) => console.error("whatsapp:", (e as Error).message));
+    answerKept(agent, from, to, params, origin);
   })
 );
 
@@ -309,11 +309,38 @@ pub.post(
     }
     res.type("text/xml").send("<Response/>");
     const origin = ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`;
-    answerWhatsApp(lead, from, to, params, origin).catch((e) => console.error("whatsapp:", (e as Error).message));
+    answerKept(lead, from, to, params, origin);
   })
 );
 
 const xmlEsc = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
+
+/**
+ * A WhatsApp message answered in the background is kept until its answer is out, so a restart in the
+ * middle (a new version going live) doesn't lose it: the next start answers it (resumeWhatsApp).
+ */
+function answerKept(agent: NonNullable<ReturnType<typeof getAgentByToken>>, from: string, to: string | undefined, params: Record<string, string>, origin: string) {
+  const id = newId();
+  db().prepare("INSERT INTO wa_answering (id, workspace_id, agent_id, sender, line, params, origin, created_at) VALUES (?,?,?,?,?,?,?,?)").run(id, agent.workspace_id, agent.id, from, to ?? "", JSON.stringify(params), origin, now());
+  answerWhatsApp(agent, from, to, params, origin)
+    .catch((e) => console.error("whatsapp:", (e as Error).message))
+    .finally(() => db().prepare("DELETE FROM wa_answering WHERE id = ?").run(id));
+}
+
+/** At start: messages a restart cut off in the last 15 minutes are answered now; older ones are dropped. */
+export function resumeWhatsApp(at = now()) {
+  const rows = db().prepare("SELECT * FROM wa_answering").all() as { id: string; workspace_id: string; agent_id: string; sender: string; line: string; params: string; origin: string; created_at: number }[];
+  let n = 0;
+  for (const r of rows) {
+    // Taken off first: a message that crashes the answer is never retried in a loop.
+    db().prepare("DELETE FROM wa_answering WHERE id = ?").run(r.id);
+    const agent = r.created_at > at - 15 * 60e3 ? getAgent(r.workspace_id, r.agent_id) : null;
+    if (!agent) continue;
+    answerKept(agent, r.sender, r.line || undefined, JSON.parse(r.params) as Record<string, string>, r.origin);
+    n++;
+  }
+  return n;
+}
 
 async function answerWhatsApp(
   agent: NonNullable<ReturnType<typeof getAgentByToken>>,

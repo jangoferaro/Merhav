@@ -418,6 +418,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "kind", "TEXT NOT NULL DEFAULT 'business'");
   // Numbers whose owner asked, on a call, never to be called again: no assistant calls them, from any account.
   d.exec(`CREATE TABLE IF NOT EXISTS do_not_call (phone TEXT PRIMARY KEY, workspace_id TEXT, created_at INTEGER NOT NULL);`);
+  // WhatsApp messages being answered, kept until the answer is out (a restart mid-answer resumes them).
+  d.exec(`CREATE TABLE IF NOT EXISTS wa_answering (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, agent_id TEXT NOT NULL, sender TEXT NOT NULL, line TEXT NOT NULL, params TEXT NOT NULL, origin TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.
