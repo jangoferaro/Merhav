@@ -96,6 +96,39 @@ describe("Word film", () => {
     expect(html).toMatch(/class="band"/);
   });
 
+  it("orbit: fine circles drawn around a glowing point, marks travelling on them", () => {
+    const { html, events } = wordFilmHtml("w", [{ word: "פוקוס", mode: "orbit" }], { line: "x", cta: "y" });
+    expect(html.match(/<circle pathLength="1" style="animation:draw /g)).toHaveLength(9);
+    expect(html.match(/class="run"/g)).toHaveLength(3);
+    expect(events).toContainEqual({ t: 0.9, kind: "pop" });
+  });
+
+  it("converge: lines meet at a point and the word grows out of it; the mark then does too", () => {
+    const { html, events } = wordFilmHtml("w", [{ word: "הודעות", mode: "converge" }, { word: "שקט" }], { line: "x", cta: "y" });
+    // 13 lines in the scene and 13 more meeting at the mark.
+    expect(html.match(/<path d="M/g)).toHaveLength(26);
+    expect(html).toMatch(/#s0 \.wg\{opacity:0;animation:grow /);
+    expect(html).toMatch(/<section id="end" class="lined">/);
+    expect(html).toMatch(/#end \.mk\{opacity:0;animation:grow /);
+    expect(events).toContainEqual({ t: 1, kind: "pop" });
+    // Hebrew reads from the right: the lines come in from there.
+    expect(html).toMatch(/<path d="M1100 /);
+  });
+
+  it("a film without lines keeps the plain close", () => {
+    const { html } = wordFilmHtml("w", [{ word: "שקט" }], { line: "x", cta: "y" });
+    expect(html).not.toMatch(/class="lined"/);
+    expect(html).not.toMatch(/<path d="M/);
+  });
+
+  it("marquee: rows of the word run both ways under a passing brand shape", () => {
+    const { html } = wordFilmHtml("w", [{ word: "חגיגה", mode: "marquee" }], { line: "x", cta: "y" });
+    expect(html.match(/class="qr q\d"/g)).toHaveLength(9);
+    expect(html).toMatch(/animation:runL /);
+    expect(html).toMatch(/animation:runR /);
+    expect(html).toMatch(/class="blob" style="background:[^;]+;mix-blend-mode:(multiply|screen)"/);
+  });
+
   it("every word reads on its ground", () => {
     for (const g of grounds(DEFAULT_PALETTE)) expect(contrast(wordColor(g, DEFAULT_PALETTE), g)).toBeGreaterThanOrEqual(3);
   });

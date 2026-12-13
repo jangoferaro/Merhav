@@ -8,7 +8,7 @@ import { assertAi, assertMedia, countAiReply } from "../../plans";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { parseProfile } from "../../../shared/profile";
-import { kitSet, paletteOf, family, socialSet, contrast, mix, logoHtml, type Palette } from "../../../shared/brandkit";
+import { kitSet, paletteOf, family, socialSet, contrast, luminance, mix, logoHtml, type Palette } from "../../../shared/brandkit";
 import { writeContent } from "../../writing";
 import { brandFontCss, getBrandKit, logoImg } from "../brandkit";
 import { mediaDir, withMusic } from "./index";
@@ -55,7 +55,7 @@ const Script = z.object({
       z.object({
         word: z.string().describe("ONE word (two at most), in the rhythm of the idea"),
         move: z
-          .enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "made", "over", "on", "plain"])
+          .enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "made", "over", "on", "plain"])
           .describe(
             "how the scene shows its word, chosen because it serves the idea: " +
               "strike - the word appears and a line strikes it out (what the customer no longer has to do or suffer); " +
@@ -64,6 +64,9 @@ const Script = z.object({
               "through - the word lands, then the camera dives into it and comes out in the next scene (one thing leading to the next, going deeper); " +
               "stretch - the word squashes and springs back on every beat of the music (energy, rhythm, something alive and busy); " +
               "pattern - a grid of brand shapes turns over in a wave behind the word (order, many small things becoming one, a system working); " +
+              "orbit - fine lines draw circles that cross around one glowing point and breathe, small marks travel along them (focus, everything turning around one thing, precision); " +
+              "converge - many fine lines sweep in and meet at one glowing point, and the word grows out of it (many things becoming one, arriving, the answer); " +
+              "marquee - the word in rows that run across the frame in opposite directions, a brand shape passing through (something always going on, abundance, a celebration); " +
               "made - the letters are made of a material (a quality you can touch); " +
               "over - a real object stands in front of the word (a thing from this business's world); " +
               "on - the material fills the frame, the word over it (a place, an atmosphere); " +
@@ -119,7 +122,7 @@ export function wordColor(bg: string, p: Palette) {
  * outlined but for one; `spaced`, the letters close in from far apart. `plain`: the word alone.
  * The idea picks them.
  */
-export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "through" | "stretch" | "pattern" | "plain";
+export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "through" | "stretch" | "pattern" | "orbit" | "converge" | "marquee" | "plain";
 
 /**
  * How the brand moves, after the motion identities of Etsy (Vucko) and Pinterest (DIA): one way of
@@ -136,9 +139,39 @@ export function motionOf(voice: string) {
   return { name: "snap", enter: ".42s cubic-bezier(.16,1,.3,1)", keyframes: "@keyframes wIn{from{opacity:0;transform:scale(1.4);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}" };
 }
 /** The moves made of type alone: no picture to make, nothing to pay for. */
-export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", "stretch", "pattern", "plain"];
+export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "plain"];
+/** Moves drawn in fine lines: a film with one of them closes with the lines meeting at the mark. */
+export const LINE_MOVES: SceneMode[] = ["orbit", "converge"];
 export const MODES: SceneMode[] = ["made", "over", "on"];
 export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
+
+/**
+ * Fine lines that sweep in from the reading side and meet at the middle of the frame, with a glowing
+ * trail behind them and dots running along them; a square point lights up where they meet at `at`.
+ * Ids and classes are scoped by `id`; `.mt` holds the lines, `.pt` the point.
+ */
+function meet(id: string, t0: number, at: number, col: string, glow: string, market: "he" | "it") {
+  const cx = W / 2, cy = H / 2;
+  const sx = market === "he" ? W + 20 : -20;
+  const mx = market === "he" ? cx + 320 : cx - 320;
+  const n = 13;
+  const paths = Array.from({ length: n }, (_, j) => {
+    const f = j / (n - 1) - 0.5;
+    const y = cy + Math.sign(f) * Math.pow(Math.abs(f) * 2, 1.4) * (SAFE / 2 - 40);
+    return `M${sx} ${y.toFixed(1)} C${mx} ${y.toFixed(1)} ${mx} ${cy} ${cx} ${cy}`;
+  });
+  const span = at - t0;
+  const lines = paths
+    .map((d, j) => `<path d="${d}" pathLength="1" style="animation:draw ${(span - 0.05 * Math.abs(j - 6)).toFixed(2)}s cubic-bezier(.65,0,.35,1) ${(t0 + 0.05 * Math.abs(j - 6)).toFixed(2)}s both"/>`)
+    .join("");
+  const dots = [1, 4, 6, 8, 11]
+    .map((j, k) => `<i class="dot" style="background:${col};offset-path:path('${paths[j]}');animation:along ${(span * 0.7).toFixed(2)}s cubic-bezier(.5,0,.8,.6) ${(t0 + span * 0.3 + 0.04 * k).toFixed(2)}s both"></i>`)
+    .join("");
+  const side = market === "he" ? "right" : "left";
+  const cone = market === "he" ? "polygon(100% 0,100% 100%,0 50%)" : "polygon(0 0,0 100%,100% 50%)";
+  const soft = glow.toLowerCase() === col.toLowerCase() ? ";opacity:.22" : "";
+  return `<div class="mt"><div class="trail" style="${side}:0${soft};width:${W / 2}px;top:${cy - 260}px;height:520px"><div style="height:100%;clip-path:${cone};background:linear-gradient(to ${side},transparent,${glow});transform-origin:${side} center;animation:trail ${span.toFixed(2)}s cubic-bezier(.65,0,.35,1) ${t0.toFixed(2)}s both"></div></div><svg class="ln" viewBox="0 0 ${W} ${H}" style="stroke:${col}">${lines}</svg>${dots}</div><div class="pt sq" style="left:${cx - 15}px;top:${cy - 15}px;background:${glow};box-shadow:0 0 40px 8px ${glow};animation:pt .45s cubic-bezier(.34,1.56,.64,1) ${at.toFixed(2)}s both, ptOut .3s ease ${(at + 0.35).toFixed(2)}s forwards"></div>`;
+}
 
 /** The film as one page of timed CSS animations, its length, and where its sounds go. */
 export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["close"]): { html: string; seconds: number; events: SfxEvent[] } {
@@ -178,6 +211,55 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
       css.push(`#s${i} .wi{opacity:0;animation:wIn ${mo.enter} ${t0.toFixed(2)}s forwards, dive ${(t1 - at - 0.1).toFixed(2)}s cubic-bezier(.7,0,.95,.5) ${at.toFixed(2)}s forwards}`);
       css.push(`#s${i} .fill{opacity:0;animation:on .01s linear ${(t1 - 0.12).toFixed(2)}s forwards}`);
       parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="wi w dv" style="color:${col};${disp}">${esc(s.word)}</div></div>${dive ? `<div class="fill" style="background:${col}"></div>` : ""}</section>`);
+      return;
+    }
+    if (mode === "orbit") {
+      // After vector brand films: fine circles draw themselves on, crossing around one glowing point,
+      // breathe with the bar and carry small marks along their paths; the word stands under them.
+      const glow = contrast(p.accent, bg) >= 1.6 ? p.accent : col;
+      const cx = W / 2, cy = OFF + 430;
+      const ring = [0, 1, 2, 3, 4, 5].map((k) => [cx + 170 * Math.cos((k * Math.PI) / 3), cy + 170 * Math.sin((k * Math.PI) / 3)]);
+      const shapes = [
+        ...ring.map(([x, y]) => `<circle class="pe" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="170"/>`),
+        `<circle cx="${cx - 250}" cy="${cy}" r="400"/>`,
+        `<circle cx="${cx + 250}" cy="${cy}" r="400"/>`,
+        `<circle cx="${cx}" cy="${cy}" r="340"/>`,
+      ];
+      const draw = shapes.map((sh, j) => sh.replace("<circle", `<circle pathLength="1" style="animation:draw .9s cubic-bezier(.65,0,.35,1) ${(t0 + 0.04 * j).toFixed(2)}s both"`));
+      // Marks travelling on the outer circles, each its own speed.
+      const runs = shapes.slice(6).map((sh, j) => sh.replace("<circle", `<circle class="run" pathLength="1" style="opacity:0;animation:on .01s linear ${(t0 + 0.9).toFixed(2)}s forwards, run ${(2.4 + j * 0.7).toFixed(1)}s linear ${(t0 + 0.9 + 0.2 * j).toFixed(2)}s infinite both"`));
+      events.push({ t: t0 + 0.9, kind: "pop" });
+      css.push(`#s${i} .fl{transform-box:view-box;transform-origin:${cx}px ${cy}px;animation:breathe ${SCENE + OPEN}s cubic-bezier(.45,0,.55,1) ${t0.toFixed(2)}s both}`);
+      css.push(`#s${i} .pr{transform-box:view-box;transform-origin:${cx}px ${cy}px;animation:turn ${SCENE + OPEN}s linear ${t0.toFixed(2)}s both}`);
+      css.push(`#s${i} .pt{transform-box:fill-box;transform-origin:center;animation:pt .5s cubic-bezier(.34,1.56,.64,1) ${(t0 + 0.9).toFixed(2)}s both}`);
+      css.push(`#s${i} .wi{opacity:0;animation:wIn ${mo.enter} ${(t0 + BEAT).toFixed(2)}s forwards}`);
+      const svg = `<svg class="ln" viewBox="0 0 ${W} ${H}" style="stroke:${col}"><g class="fl"><g class="pr">${draw.slice(0, 6).join("")}</g>${draw.slice(6).join("")}${runs.join("")}<circle cx="${cx}" cy="${cy}" r="110" fill="url(#halo${i})" stroke="none" class="pt"/><rect x="${cx - 13}" y="${cy - 13}" width="26" height="26" fill="${glow}" stroke="none" class="pt"/></g><defs><radialGradient id="halo${i}"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs></svg>`;
+      parts.push(`<section class="sc" id="s${i}">${svg}<div class="wo wlo"><div class="wi w" style="color:${col};${disp};max-height:600px">${esc(s.word)}</div></div></section>`);
+      return;
+    }
+    if (mode === "converge") {
+      // Many fine lines sweep in from the side the eye starts on and meet at one glowing point,
+      // which snaps into a square; the word grows out of it.
+      const at = t0 + 2 * BEAT;
+      const glow = contrast(p.accent, bg) >= 1.6 ? p.accent : col;
+      events.push({ t: at, kind: "pop" });
+      parts.push(`<section class="sc" id="s${i}">${meet(`s${i}`, t0, at, col, glow, market)}<div class="wo wmid"><div class="wg w" style="color:${col};${disp}">${esc(s.word)}</div></div></section>`);
+      css.push(`#s${i} .wg{opacity:0;animation:grow .6s cubic-bezier(.16,1,.3,1) ${(at + 0.12).toFixed(2)}s forwards}`);
+      css.push(`#s${i} .mt{animation:dimTo .5s ease ${(at + 0.1).toFixed(2)}s forwards}`);
+      return;
+    }
+    if (mode === "marquee") {
+      // Rows of the word run across the frame in opposite directions, while a large brand shape
+      // passes slowly behind them: a celebration that never stops.
+      const glow = contrast(p.accent, bg) >= 1.3 ? p.accent : p.secondary;
+      const rows = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((r) => {
+        css.push(`#s${i} .q${r}{animation:${r % 2 ? "runR" : "runL"} ${(SCENE + OPEN + 1).toFixed(2)}s linear ${(t0 - 1).toFixed(2)}s both}`);
+        return `<div class="qr q${r}" style="color:${col};${disp}">${Array(8).fill(`<span>${esc(s.word)}</span>`).join("")}</div>`;
+      });
+      css.push(`#s${i} .blob{animation:pass ${(SCENE + OPEN).toFixed(2)}s cubic-bezier(.45,0,.55,1) ${t0.toFixed(2)}s both}`);
+      // The shape passes over the type and tints what it covers, as a silhouette would.
+      const blend = luminance(bg) > 0.4 ? "multiply" : "screen";
+      parts.push(`<section class="sc" id="s${i}"><div class="rows">${rows.join("")}</div><div class="blob" style="background:${glow};mix-blend-mode:${blend}"></div></section>`);
       return;
     }
     if (mode === "pattern") {
@@ -265,7 +347,10 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   events.push({ t: tEnd + 0.05, kind: "hit" }, { t: tMark, kind: "sig", seed: ws });
   css.push(`#end{z-index:${scenes.length + 1};opacity:0;animation:on .01s linear ${tEnd.toFixed(2)}s forwards, iris ${OPEN}s cubic-bezier(.7,0,.2,1) ${tEnd.toFixed(2)}s both}`);
   css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards, lOut .4s cubic-bezier(.7,0,.84,0) ${(tMark - 0.4).toFixed(2)}s forwards}`);
-  css.push(`#end .mk{opacity:0;animation:${mo.name === "calm" ? "up .9s cubic-bezier(.22,1,.36,1)" : "mIn .6s cubic-bezier(.34,1.3,.64,1)"} ${tMark.toFixed(2)}s forwards}`);
+  // A film drawn in lines closes the same way: the lines meet, and the mark grows out of their point.
+  const lined = scenes.some((s) => s.mode && LINE_MOVES.includes(s.mode));
+  if (lined) css.push(`#end .mk{opacity:0;animation:grow .7s cubic-bezier(.16,1,.3,1) ${(tMark + 0.1).toFixed(2)}s forwards}`, `#end .mt{animation:dimTo .5s ease ${(tMark + 0.1).toFixed(2)}s forwards}`);
+  else css.push(`#end .mk{opacity:0;animation:${mo.name === "calm" ? "up .9s cubic-bezier(.22,1,.36,1)" : "mIn .6s cubic-bezier(.34,1.3,.64,1)"} ${tMark.toFixed(2)}s forwards}`);
   css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tMark + 2 * BEAT).toFixed(2)}s forwards}`);
   const endInk = contrast(endBg, p.paper) >= 3 ? p.paper : wordColor(endBg, p);
   const ctaBg = contrast(p.accent, endBg) >= 1.8 ? p.accent : endInk;
@@ -292,6 +377,16 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .on{text-shadow:0 12px 50px rgba(0,0,0,.35)}
 .grid{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(${ROWS},1fr);gap:18px;padding:18px;opacity:.9}
 .grid i{display:block}
+.ln{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2.2;stroke-opacity:.6;overflow:visible}
+.ln .run{stroke-width:9;stroke-linecap:round;stroke-opacity:.9;stroke-dasharray:.03 .97}
+.mt{position:absolute;inset:0}
+.trail{position:absolute;filter:blur(36px);opacity:.5}
+.dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;offset-rotate:0deg;offset-anchor:center}
+.sq{position:absolute;width:30px;height:30px}
+.rows{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;direction:ltr}
+.qr{display:flex;width:max-content;white-space:nowrap;font-size:${Math.round(SAFE / 4 / 0.92)}px;line-height:.92;letter-spacing:-.01em}
+.qr span{padding:0 .25em}
+.blob{position:absolute;width:1000px;height:1000px;border-radius:50%;top:${H / 2 - 500}px}
 .band{padding:10px 40px}
 .stack{display:flex;flex-direction:column;align-items:center}
 .ws{font-size:250px;line-height:.92;letter-spacing:-.02em;white-space:nowrap;text-align:center}
@@ -305,6 +400,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 #end .l{${disp};font-size:200px;line-height:.95;letter-spacing:-.02em;text-wrap:balance}
 #end .c{background:${ctaBg};color:${contrast(ctaBg, p.ink) >= contrast(ctaBg, "#FFFFFF") ? p.ink : "#FFFFFF"};${body};font-weight:600;font-size:46px;padding:22px 48px;border-radius:999px}
 #end .m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:64px;padding:0 96px}
+.lined .m .c{position:absolute;top:calc(50% + 150px)}
 #grain{position:absolute;inset:0;background:url(${grain});opacity:.09;mix-blend-mode:overlay;pointer-events:none;z-index:10}
 ${css.join("\n")}
 @keyframes on{to{opacity:1}}
@@ -320,6 +416,19 @@ ${mo.keyframes}
 @keyframes dim{to{opacity:.38}}
 @keyframes dive{from{transform:scale(1)}to{transform:scale(28)}}
 .fill{position:absolute;inset:0}
+@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes run{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
+@keyframes breathe{0%{transform:scale(.86)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes turn{to{transform:rotate(30deg)}}
+@keyframes pt{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+@keyframes ptOut{to{opacity:0;transform:scale(2.2)}}
+@keyframes along{from{offset-distance:0%;opacity:1}90%{opacity:1}to{offset-distance:100%;opacity:0}}
+@keyframes trail{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes grow{from{opacity:0;transform:scale(.04)}30%{opacity:1}to{opacity:1;transform:none}}
+@keyframes dimTo{to{opacity:.28}}
+@keyframes runL{from{transform:translateX(0)}to{transform:translateX(-30%)}}
+@keyframes runR{from{transform:translateX(-30%)}to{transform:translateX(0)}}
+@keyframes pass{from{left:-700px}to{left:${W - 300}px}}
 @keyframes cell{from{transform:scale(.15) rotate(0)}to{transform:scale(1) rotate(90deg)}}
 @keyframes rowL{from{opacity:0;transform:translateX(-60%)}to{opacity:1;transform:none}}
 @keyframes rowR{from{opacity:0;transform:translateX(60%)}to{opacity:1;transform:none}}
@@ -331,7 +440,7 @@ ${mo.keyframes}
 @keyframes up{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
 </style></head><body>
 ${parts.join("\n")}
-<section id="end"><div class="l">${esc(close.line)}</div><div class="m"><div class="mk">${mark}</div><div class="c">${esc(close.cta)}</div></div></section>
+<section id="end"${lined ? ' class="lined"' : ""}>${lined ? meet("end", tMark - 1.2, tMark, endInk, ctaBg, market) : ""}<div class="l">${esc(close.line)}</div><div class="m"><div class="mk">${mark}</div><div class="c">${esc(close.cta)}</div></div></section>
 <div id="grain"></div>
 <svg width="0" height="0" style="position:absolute"><filter id="outline"><feMorphology in="SourceGraphic" operator="dilate" radius="3" result="d"/><feMorphology in="SourceGraphic" operator="erode" radius="0" result="s"/><feComposite in="d" in2="s" operator="out"/></filter></svg>
 <script>
@@ -379,6 +488,12 @@ window.__ready = () => {
       if (dd < bd) { bd = dd; best = [px, py]; }
     }
     if (best) el.style.transformOrigin = best[0] + "px " + best[1] + "px";
+  }
+  // Marquee rows: the word most of the frame wide, so a row always shows more than one.
+  for (const q of document.querySelectorAll(".rows")) {
+    const first = q.querySelector("span");
+    const size = Math.min(${Math.round(SAFE / 4 / 0.92)}, Math.floor(parseFloat(getComputedStyle(first).fontSize) * ${Math.round(W * 0.8)} / first.offsetWidth));
+    for (const r of q.querySelectorAll(".qr")) r.style.fontSize = size + "px";
   }
   const l = document.querySelector("#end .l");
   let s = 200;
@@ -430,7 +545,7 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
       (brief
         ? "You execute the idea of the brief below and nothing else: every word and every move must make THAT idea felt. Pick the moves the idea needs (a film of things that disappear is strikes, then a plain turn; a film about a quality is materials and objects); do not use a move only for variety. "
         : "First think of three different ideas from this business's world; choose the most surprising one that is still true and fits this business only; return only it. ") +
-      "Type moves (strike, stack, spaced, through, stretch, pattern, plain) often hit harder than pictures: use a picture (made, over, on) only where a real object or material makes the idea land, at most two in a film. " +
+      "Type moves (strike, stack, spaced, through, stretch, pattern, orbit, converge, marquee, plain) often hit harder than pictures: use a picture (made, over, on) only where a real object or material makes the idea land, at most two in a film. " +
       "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, natural everyday language, never a slogan. " +
       "Objects and materials, where used, are tangible and photogenic, the customer's real evidence of the idea (not generic props like desk lamps, notebooks or ring lights); no quotation marks around words; never a pun on the business's name, logo or mascot, never a holiday's symbols unless the film is about that holiday. " +
       "Use only facts from the business information: never invent prices, hours, services or offers.",
@@ -470,7 +585,7 @@ const Review = z.object({
         index: z.number().int().min(0),
         keep: z.boolean(),
         word: z.string().describe("the new word, or the same one"),
-        move: z.enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "made", "over", "on", "plain"]),
+        move: z.enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "made", "over", "on", "plain"]),
         object: z.string().describe("for 'over': a new object prompt in English (else empty)"),
         material: z.string().describe("for 'made'/'on': a new material prompt in English (else empty)"),
         why: z.string(),
