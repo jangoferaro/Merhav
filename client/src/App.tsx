@@ -22,6 +22,7 @@ import Meeting from "./pages/Meeting";
 import GoogleKit from "./pages/GoogleKit";
 import Inbox from "./pages/Inbox";
 import Business from "./pages/Business";
+import MySite from "./pages/MySite";
 import CalendarPage from "./pages/Calendar";
 import BookingPage from "./pages/BookingPage";
 import SitePage from "./pages/SitePage";
@@ -111,6 +112,7 @@ function Routes() {
       <Route path="/meeting"><Private><Meeting /></Private></Route>
       <Route path="/google-kit"><Private><GoogleKit /></Private></Route>
       <Route path="/business"><Private><Business /></Private></Route>
+      <Route path="/site"><Private><MySite /></Private></Route>
       <Route path="/brand"><Private><BrandPage /></Private></Route>
       <Route path="/calendar"><Private><CalendarPage /></Private></Route>
       <Route path="/inbox"><Private><Inbox /></Private></Route>

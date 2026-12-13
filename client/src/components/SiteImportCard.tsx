@@ -24,7 +24,8 @@ type Part = "profile" | "knowledge" | "catalog" | "brand";
  * The owner's existing website, read for them. We prepare everything; they look at it once and
  * approve, part by part. Nothing they already wrote is overwritten.
  */
-export function SiteImportCard({ onApplied }: { onApplied?: () => void }) {
+/** reviewOnly: shown only while there is something to look at (reading now, or results to approve). */
+export function SiteImportCard({ onApplied, reviewOnly }: { onApplied?: () => void; reviewOnly?: boolean }) {
   const { t, locale } = useI18n();
   const money = (n: number) => (locale === "it" ? `€ ${n}` : `${n} ₪`);
   const [s, setS] = useState<Status | null>(null);
@@ -43,6 +44,7 @@ export function SiteImportCard({ onApplied }: { onApplied?: () => void }) {
     return () => clearInterval(id);
   }, [s?.status]);
   if (!s) return null;
+  if (reviewOnly && !done && s.status !== "running" && s.status !== "ready") return null;
 
   const start = async () => {
     setError(null);

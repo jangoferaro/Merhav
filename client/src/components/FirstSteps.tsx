@@ -12,7 +12,7 @@ const STEPS: { key: keyof Omit<Onboarding, "welcomed">; href: string }[] = [
   { key: "brand", href: "/brand" },
   { key: "whatsapp", href: "/settings#whatsapp" },
   { key: "team", href: "/agents" },
-  { key: "site", href: "/business#site" },
+  { key: "site", href: "/site" },
   { key: "google", href: "/settings#google" },
   { key: "customers", href: "/launch" },
 ];

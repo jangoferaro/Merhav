@@ -5,9 +5,7 @@ import type { MessageKey } from "@shared/i18n";
 import { TONES, type Profile } from "@shared/profile";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { SiteCard } from "../components/SiteCard";
 import { SiteImportCard } from "../components/SiteImportCard";
-import { SiteEditor } from "../components/SiteEditor";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
 
 type Placeholder = { token: string; places: { kind: "doc" | "agent" | "about"; id: string; title: string }[] };
@@ -77,7 +75,7 @@ export default function Business() {
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-6">
       <PageHeader title={t("profile.title")} subtitle={t("profile.subtitle")} />
-      <SiteImportCard onApplied={() => api<Data>("/api/profile").then(apply)} />
+      <SiteImportCard reviewOnly onApplied={() => api<Data>("/api/profile").then(apply)} />
       {!advanced ? (
         <SimpleProfile onAdvanced={() => setAdvanced(true)} onChanged={() => api<Data>("/api/profile").then(apply)} />
       ) : (
@@ -200,10 +198,6 @@ export default function Business() {
       </div>
       </>
       )}
-      <div id="site" className="scroll-mt-20 space-y-5">
-        <SiteCard />
-        <SiteEditor />
-      </div>
     </div>
   );
 }
