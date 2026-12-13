@@ -19,7 +19,11 @@ const STYLE =
 const AD_STYLE =
   "High-end advertising campaign photograph, the quality of the best brand ads in a magazine: one clear visual idea, bold and simple composition, a clean uncluttered background, controlled editorial light, sharp, premium, real materials. No text, no letters, no logos, no watermarks, no frames.";
 
-export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" = "photo"): Promise<Buffer> {
+/** For the films' objects: one thing, cut out, the way a product is shot for a campaign. */
+const OBJECT_STYLE =
+  "Studio product photograph of a single object, cut out on a fully transparent background (or a plain flat backdrop when transparency is not possible): crisp edges, soft natural shadow, real materials and texture, rich colour, premium campaign quality, centred with space around it. No text, no letters, no logos, no watermarks, no frames, no people.";
+
+export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" = "photo", cutOut = style === "object"): Promise<Buffer> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.imageGenNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
@@ -28,8 +32,10 @@ export async function generateImage(description: string, aspect: Aspect, style: 
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
       model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2",
-      prompt: `${description.trim()}\n\n${style === "ad" ? AD_STYLE : STYLE}`,
+      prompt: `${description.trim()}\n\n${style === "ad" ? AD_STYLE : style === "object" ? OBJECT_STYLE : STYLE}`,
       size: SIZE[aspect],
+      // Cut-out objects go over the brand's colours; a model that refuses it is asked again without.
+      ...(cutOut ? { background: "transparent", output_format: "png" } : {}),
       quality: process.env.OPENAI_IMAGE_QUALITY || "medium",
       n: 1,
     }),
@@ -41,6 +47,8 @@ export async function generateImage(description: string, aspect: Aspect, style: 
   if (!res.ok || !data.data?.[0]?.b64_json) {
     // Callers often fall back to a layout without a photo: the reason must still be seen.
     console.warn(`image gen: HTTP ${res.status} ${data.error?.code ?? ""} ${(data.error?.message ?? "").slice(0, 200)}`);
+    // A model that refuses a transparent background still draws the object, on a backdrop.
+    if (cutOut && res.status === 400 && /background|transparen|output_format/i.test(data.error?.message ?? "")) return generateImage(description, aspect, style, false);
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new UserError("err.imageGenBlocked", undefined, 400);
     throw new UserError("err.imageGenFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
   }

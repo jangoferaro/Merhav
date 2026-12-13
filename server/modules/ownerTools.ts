@@ -163,6 +163,27 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "make_word_video",
+      description:
+        "Make a short, punchy video ad (about 9 seconds, feed size): fast scenes, each one huge word and one real object from this business's world, photographed, on the brand's colours, " +
+        "cut on the beat with sound, then the brand and a closing line. The idea is chosen for this business only. Sent to the owner's WhatsApp with its caption, ready to post. " +
+        "Offer it for a reel, a launch, a season or a service to celebrate; for showing that the business answers at any hour, make_chat_video is the stronger one.",
+      schema: z.object({ topic: z.string().min(3).max(2000) }),
+      inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the film celebrates: the service, the feeling, the season" } }, required: ["topic"] },
+      run: async ({ topic }: { topic: string }) => {
+        const { makeWordFilm } = await import("./studio/wordFilm");
+        const { ownerOf, ownerPhones } = await import("./ownerline");
+        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
+        const { publicMediaUrl } = await import("./social");
+        const f = await makeWordFilm(ws, topic);
+        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
+        const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
+        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), await publicMediaUrl(ws, f.id), wsText(ws, "wa.fromTeam"), true);
+        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption. Tell them in one line.`;
+      },
+    },
+    {
       name: "google_kit",
       description:
         "For a business with no Google Business Profile: prepare everything for opening one (name, category, description, hours, services, photos to take, first update) " +

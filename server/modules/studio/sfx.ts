@@ -10,7 +10,7 @@ import { ffmpegPath } from "./video";
  * with a bell when the closing line lands. Placed on the film's own timeline and mixed over its music.
  */
 
-export type SfxKind = "pop" | "type" | "sent" | "hit";
+export type SfxKind = "pop" | "type" | "sent" | "hit" | "cut" | "land";
 export type SfxEvent = { t: number; kind: SfxKind };
 
 // ffmpeg aevalsrc expressions: short tones with fast attacks and exponential decays.
@@ -21,6 +21,10 @@ const RECIPES: Record<SfxKind, { seconds: number; expr: string; volume: number }
   type: { seconds: 1.2, expr: "0.5*(random(0)*2-1)*exp(-260*mod(t,0.12))*lt(mod(t,0.12),0.03)", volume: 0.22 },
   // An airy upward glide.
   sent: { seconds: 0.3, expr: "0.5*sin(2*PI*(520*t+900*t*t))*exp(-12*t)*(1-exp(-120*t))", volume: 0.4 },
+  // A short air swoosh on a hard cut.
+  cut: { seconds: 0.3, expr: "0.55*(random(0)*2-1)*sin(PI*t/0.3)*sin(PI*t/0.3)", volume: 0.3 },
+  // A soft, low landing as an object settles.
+  land: { seconds: 0.4, expr: "0.9*sin(2*PI*(120*t-70*t*t))*exp(-13*t)*(1-exp(-300*t))", volume: 0.5 },
   // A low thump with a bell over it, for the line that closes the film.
   hit: { seconds: 1.6, expr: "0.9*sin(2*PI*62*t)*exp(-9*t)+0.35*sin(2*PI*1568*t)*exp(-3.2*t)+0.18*sin(2*PI*2349*t)*exp(-4*t)", volume: 0.6 },
 };

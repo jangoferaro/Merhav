@@ -73,6 +73,8 @@ export function renderAnimation(html: string, width: number, height: number, sec
       await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
       await page.setContent(html, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
+      // A page may need a last measure once its fonts are in (fitting a word to the frame).
+      await page.evaluate(() => (window as unknown as { __ready?: () => unknown }).__ready?.());
       for (let f = 0; f < Math.round(seconds * fps); f++) {
         await page.evaluate((t) => {
           for (const a of document.getAnimations()) {

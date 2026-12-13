@@ -1,0 +1,263 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { z } from "zod";
+import { db, logActivity, newId, now } from "../../db";
+import { assertAi, assertMedia, countAiReply } from "../../plans";
+import { workspaceLocale, wsText } from "../../locale";
+import { languageName } from "../../../shared/locale";
+import { parseProfile } from "../../../shared/profile";
+import { kitSet, paletteOf, family, socialSet, contrast, mix, logoHtml, type Palette } from "../../../shared/brandkit";
+import { writeContent } from "../../writing";
+import { brandFontCss, getBrandKit, logoImg } from "../brandkit";
+import { mediaDir, withMusic } from "./index";
+import { renderAnimation } from "./render";
+import { mixSfx, type SfxEvent } from "./sfx";
+import { ffmpegPath } from "./video";
+
+/**
+ * The word film: a few fast scenes, each one word and one object from the business's own world on a
+ * solid brand colour, the word huge and the object over it, cut on the beat; then the brand. The idea
+ * (which words, which objects) is chosen per business from what it really does, so no two businesses
+ * get the same film; the frame (colours, fonts, rhythm, sound) is the brand's, so every film is theirs.
+ */
+
+const W = 1080;
+const H = 1350;
+const SCENE = 1.45;
+const END = 3.2;
+
+const Script = z.object({
+  idea: z.string().describe("one line: the idea that ties the scenes together (for us; not shown)"),
+  scenes: z
+    .array(
+      z.object({
+        word: z.string().describe("ONE word (two at most): a sense, a feeling or a result the customer gets from this business"),
+        object: z
+          .string()
+          .describe(
+            "in English: ONE physical object from this business's world that embodies the word, described for a studio photograph: what it is, material, colour, state " +
+              "(e.g. 'a single glossy lock of chestnut hair tied with a silk ribbon'). Never a person, a face, a screen, a logo or anything with writing on it.",
+          ),
+      }),
+    )
+    .min(3)
+    .max(5),
+  close: z.object({
+    line: z.string().describe("the closing line, 2-5 words, in the brand voice: what all the words add up to"),
+    cta: z.string().describe("the action, 2-3 words (book, order, come by...)"),
+  }),
+  caption: z.string().describe("the post caption: 2-3 short lines and 3-5 hashtags"),
+  music: z.string().describe("in English, a few words: punchy background music with a clear beat for fast cuts (mood, instruments, tempo). Instrumental; never name an artist or song."),
+});
+export type WordScript = z.infer<typeof Script>;
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** The scenes' grounds, all from the brand: its accent, its main colour, its paper, and a tint between. */
+export function grounds(p: Palette) {
+  const out = [p.accent, p.primary, p.paper];
+  const fourth = contrast(p.secondary, p.primary) > 1.5 && contrast(p.secondary, p.paper) > 1.5 ? p.secondary : mix(p.accent, p.paper, 0.6);
+  out.push(fourth);
+  return out;
+}
+
+/** The colour of a word on a ground: the brand's own colours first, only ones that read (contrast 3+). */
+export function wordColor(bg: string, p: Palette) {
+  const light = contrast(bg, "#000000") > contrast(bg, "#FFFFFF");
+  const order = light ? [p.primary, p.ink, p.accent, "#111111"] : [p.accent, p.paper, "#FFFFFF"];
+  return order.find((c) => c.toLowerCase() !== bg.toLowerCase() && contrast(c, bg) >= 3) ?? (light ? "#111111" : "#FFFFFF");
+}
+
+export type Scene = { word: string; img?: string; cutOut?: boolean };
+
+/** The film as one page of timed CSS animations, its length, and where its sounds go. */
+export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["close"]): { html: string; seconds: number; events: SfxEvent[] } {
+  const k = getBrandKit(ws);
+  const market = workspaceLocale(ws) === "it" ? "it" : "he";
+  const p = paletteOf(k);
+  const set = socialSet(kitSet(k, market));
+  const upload = logoImg(ws, k);
+  const disp = `font-family:'${family(set.display)}',sans-serif;font-weight:${set.weight}`;
+  const body = `font-family:'${family(set.body)}',sans-serif`;
+  const g = grounds(p);
+  const css: string[] = [];
+  const events: SfxEvent[] = [];
+  const parts: string[] = [];
+
+  scenes.forEach((s, i) => {
+    const t0 = i * SCENE;
+    const t1 = t0 + SCENE;
+    const bg = g[i % g.length];
+    const col = wordColor(bg, p);
+    const up = i % 2 === 1; // the word low and the object high, every other scene
+    if (i > 0) events.push({ t: t0, kind: "cut" });
+    css.push(`#s${i}{background:${bg};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${t1.toFixed(2)}s forwards}`);
+    css.push(`#s${i} .wi{opacity:0;animation:wIn .42s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s forwards}`);
+    css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
+    let obj = "";
+    if (s.img) {
+      const land = t0 + 0.1;
+      events.push({ t: land + 0.32, kind: "land" });
+      css.push(`#s${i} .oi{opacity:0;animation:${up ? "oDown" : "oUp"} .62s cubic-bezier(.34,1.45,.64,1) ${land.toFixed(2)}s forwards}`);
+      css.push(`#s${i} .oo{animation:float ${SCENE}s ease-in-out ${t0.toFixed(2)}s both}`);
+      const cls = s.cutOut ? "cut" : "photo";
+      obj = `<div class="oo ${up ? "hi" : "lo"} ${cls}"><img class="oi" src="${s.img}"></div>`;
+    }
+    // A cut-out object stands in front of its word; a photo with a backdrop sits behind it.
+    const word = `<div class="wo ${up ? "wlo" : "whi"}" style="z-index:${s.cutOut ? 1 : 3}"><div class="wi w" style="color:${col};${disp}">${esc(s.word)}</div></div>`;
+    parts.push(`<section class="sc" id="s${i}">${word}${obj}</section>`);
+  });
+
+  const tEnd = scenes.length * SCENE;
+  events.push({ t: tEnd + 0.05, kind: "hit" });
+  css.push(`#end{opacity:0;animation:on .01s linear ${tEnd.toFixed(2)}s forwards}`);
+  css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards}`);
+  css.push(`#end .c{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.45).toFixed(2)}s forwards}`);
+  css.push(`#end .m{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.8).toFixed(2)}s forwards}`);
+  const endBg = p.primary;
+  const endInk = contrast(endBg, p.paper) >= 3 ? p.paper : wordColor(endBg, p);
+  const ctaBg = contrast(p.accent, endBg) >= 1.8 ? p.accent : endInk;
+  const mark = upload
+    ? `<img src="${upload}" style="height:84px;max-width:520px;object-fit:contain">`
+    : logoHtml(k, market, { tone: contrast(endBg, "#FFFFFF") > 3 ? "light" : "dark", size: 76 });
+  const seconds = Math.round((tEnd + END) * 10) / 10;
+  // A fine grain over everything: the frames read as film, not as a slide.
+  const grain = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0"/></filter><rect width="300" height="300" filter="url(#n)"/></svg>`).toString("base64")}`;
+
+  const html = `<!doctype html><html dir="${market === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>
+${brandFontCss(set, true)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};-webkit-font-smoothing:antialiased}
+.sc,#end{position:absolute;inset:0;overflow:hidden}
+.wo{position:absolute;inset-inline:60px;display:flex;justify-content:center}
+.whi{top:150px}.wlo{bottom:150px}
+.w{font-size:760px;line-height:.86;letter-spacing:-.02em;white-space:nowrap;text-align:center}
+.oo{position:absolute;inset-inline:0;display:flex;justify-content:center;z-index:2}
+.lo{top:380px}.hi{top:-10px}
+.oo img{width:880px;height:880px;object-fit:contain}
+.cut img{filter:drop-shadow(0 40px 40px rgba(0,0,0,.28))}
+.photo img{width:900px;height:900px;object-fit:cover;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+#end{background:${endBg};color:${endInk};display:flex;flex-direction:column;justify-content:center;padding:0 96px;gap:56px}
+#end .l{${disp};font-size:200px;line-height:.95;letter-spacing:-.02em;text-wrap:balance}
+#end .c{align-self:flex-start;background:${ctaBg};color:${contrast(ctaBg, p.ink) >= contrast(ctaBg, "#FFFFFF") ? p.ink : "#FFFFFF"};${body};font-weight:600;font-size:46px;padding:22px 48px;border-radius:999px}
+#end .m{position:absolute;bottom:96px;inset-inline-start:96px}
+#grain{position:absolute;inset:0;background:url(${grain});opacity:.09;mix-blend-mode:overlay;pointer-events:none;z-index:10}
+${css.join("\n")}
+@keyframes on{to{opacity:1}}
+@keyframes off{to{opacity:0;visibility:hidden}}
+@keyframes wIn{from{opacity:0;transform:scale(1.4);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes oUp{from{opacity:0;transform:translateY(55%) rotate(-9deg) scale(.82)}to{opacity:1;transform:none}}
+@keyframes oDown{from{opacity:0;transform:translateY(-55%) rotate(8deg) scale(.82)}to{opacity:1;transform:none}}
+@keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-22px) rotate(-1.5deg)}}
+@keyframes up{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
+</style></head><body>
+${parts.join("\n")}
+<section id="end"><div class="l">${esc(close.line)}</div><div class="c">${esc(close.cta)}</div><div class="m">${mark}</div></section>
+<div id="grain"></div>
+<script>
+// Each word as big as its frame allows: one or two words always fill the width, never overflow it.
+window.__ready = () => {
+  for (const el of document.querySelectorAll(".w")) {
+    let size = 760;
+    while (size > 90 && el.scrollWidth > ${W - 110}) { size -= 6; el.style.fontSize = size + "px"; }
+  }
+  const l = document.querySelector("#end .l");
+  let s = 200;
+  while (s > 70 && (l.scrollWidth > ${W - 192} || l.offsetHeight > 620)) { s -= 4; l.style.fontSize = s + "px"; }
+};
+</script>
+</body></html>`;
+  return { html, seconds, events };
+}
+
+/** Whether an image came back cut out (its edges transparent), read with ffmpeg. */
+export function isCutOut(png: Buffer): Promise<boolean> {
+  return new Promise((resolve) => {
+    const tmp = path.join(os.tmpdir(), `cut-${newId()}.png`);
+    fs.writeFileSync(tmp, png);
+    const p = spawn(ffmpegPath(), ["-v", "error", "-i", tmp, "-vf", "scale=32:32,alphaextract", "-f", "rawvideo", "-pix_fmt", "gray", "-"], { stdio: ["ignore", "pipe", "ignore"] });
+    const chunks: Buffer[] = [];
+    p.stdout.on("data", (d) => chunks.push(d));
+    const done = (v: boolean) => {
+      fs.rmSync(tmp, { force: true });
+      resolve(v);
+    };
+    p.on("error", () => done(false));
+    p.on("close", (code) => {
+      const a = Buffer.concat(chunks);
+      if (code !== 0 || a.length < 1024) return done(false);
+      // The border of the frame: mostly see-through when the object was cut out.
+      let clear = 0, n = 0;
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (x === 0 || y === 0 || x === 31 || y === 31) { n++; if (a[y * 32 + x] < 24) clear++; }
+      done(clear / n > 0.6);
+    });
+  });
+}
+
+/** The idea and the words: chosen for this business from what it really does. */
+export async function wordFilmText(ws: string, topic: string) {
+  const locale = workspaceLocale(ws);
+  const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string };
+  const p = parseProfile(w.profile);
+  return writeContent({
+    workspaceId: ws,
+    feature: "word-film",
+    schema: Script,
+    maxEmoji: 2,
+    textOf: (x) => [...x.scenes.map((s) => s.word), x.close.line, x.close.cta, x.caption].join("\n"),
+    system:
+      `You are the art director of a top studio, making a 10-second video ad in ${languageName(locale)} for this business. ` +
+      "The format: a few fast scenes, each ONE word set huge and ONE real object from the business's own world that embodies it, on a solid colour; then the brand with a closing line. " +
+      "First think of three different ideas from this business's world (its materials, its tools, what the customer feels before and after); choose the most surprising one that is still true and fits this business only, never one any business could use; return only it. " +
+      "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, each a different sense or result, in natural everyday language, never a slogan. " +
+      "The objects are tangible, specific and photogenic, each a different shape and colour, so every cut feels new. " +
+      "Use only facts from the business information: never invent prices, hours, services or offers.",
+    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => s.name).join("; ") || "(none listed)"}\nWhat the film is about: ${topic}`,
+  });
+}
+
+/** Makes the film (with the business's objects when image generation is set up) and keeps it in the studio. */
+export async function makeWordFilm(ws: string, topic: string) {
+  assertAi(ws);
+  assertMedia(ws);
+  const f = await wordFilmText(ws, topic);
+  countAiReply(ws, "word-film");
+  const { imageGenReady, generateImage } = await import("./imagegen");
+  const scenes: Scene[] = await Promise.all(
+    f.scenes.map(async (s) => {
+      if (!imageGenReady()) return { word: s.word };
+      try {
+        const png = await generateImage(s.object, "square", "object");
+        return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png) };
+      } catch (e) {
+        console.warn("word film object:", (e as Error).message);
+        return { word: s.word };
+      }
+    }),
+  );
+  const { html, seconds, events } = wordFilmHtml(ws, scenes, f.close);
+  const id = newId();
+  const dir = mediaDir(ws);
+  const file = `${id}.mp4`;
+  const silent = path.join(dir, `${id}.silent.mp4`);
+  await renderAnimation(html, W, H, seconds, silent);
+  const scored = path.join(dir, `${id}.music.mp4`);
+  const music = await withMusic(ws, silent, scored, seconds, f.music);
+  try {
+    await mixSfx(music ? scored : silent, events, path.join(dir, file), seconds, !!music);
+  } catch (e) {
+    console.warn("film sound:", (e as Error).message);
+    fs.renameSync(music ? scored : silent, path.join(dir, file));
+  }
+  for (const x of [silent, scored]) fs.rmSync(x, { force: true });
+  const size = fs.statSync(path.join(dir, file)).size;
+  const title = f.scenes.map((s) => s.word).join(" · ").slice(0, 120);
+  db()
+    .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+  logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
+  return { id, caption: f.caption, title };
+}
