@@ -90,6 +90,12 @@ describe("Word film", () => {
     expect(new Set(["elegant", "clean", "strong", "playful"].map((v) => motionOf(v).name)).size).toBe(4);
   });
 
+  it("pattern: a grid of brand shapes turning in a wave, the word on a band", () => {
+    const { html } = wordFilmHtml("w", [{ word: "סדר", mode: "pattern" }], { line: "x", cta: "y" });
+    expect(html.match(/animation:cell /g)).toHaveLength(80);
+    expect(html).toMatch(/class="band"/);
+  });
+
   it("every word reads on its ground", () => {
     for (const g of grounds(DEFAULT_PALETTE)) expect(contrast(wordColor(g, DEFAULT_PALETTE), g)).toBeGreaterThanOrEqual(3);
   });

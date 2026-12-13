@@ -47,7 +47,7 @@ const Script = z.object({
       z.object({
         word: z.string().describe("ONE word (two at most), in the rhythm of the idea"),
         move: z
-          .enum(["strike", "stack", "spaced", "through", "stretch", "made", "over", "on", "plain"])
+          .enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "made", "over", "on", "plain"])
           .describe(
             "how the scene shows its word, chosen because it serves the idea: " +
               "strike - the word appears and a line strikes it out (what the customer no longer has to do or suffer); " +
@@ -55,6 +55,7 @@ const Script = z.object({
               "spaced - the letters fly in far apart and close into the word (things falling into place, calm, order); " +
               "through - the word lands, then the camera dives into it and comes out in the next scene (one thing leading to the next, going deeper); " +
               "stretch - the word squashes and springs back on every beat of the music (energy, rhythm, something alive and busy); " +
+              "pattern - a grid of brand shapes turns over in a wave behind the word (order, many small things becoming one, a system working); " +
               "made - the letters are made of a material (a quality you can touch); " +
               "over - a real object stands in front of the word (a thing from this business's world); " +
               "on - the material fills the frame, the word over it (a place, an atmosphere); " +
@@ -110,7 +111,7 @@ export function wordColor(bg: string, p: Palette) {
  * outlined but for one; `spaced`, the letters close in from far apart. `plain`: the word alone.
  * The idea picks them.
  */
-export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "through" | "stretch" | "plain";
+export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "through" | "stretch" | "pattern" | "plain";
 
 /**
  * How the brand moves, after the motion identities of Etsy (Vucko) and Pinterest (DIA): one way of
@@ -127,7 +128,7 @@ export function motionOf(voice: string) {
   return { name: "snap", enter: ".42s cubic-bezier(.16,1,.3,1)", keyframes: "@keyframes wIn{from{opacity:0;transform:scale(1.4);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}" };
 }
 /** The moves made of type alone: no picture to make, nothing to pay for. */
-export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", "stretch", "plain"];
+export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", "stretch", "pattern", "plain"];
 export const MODES: SceneMode[] = ["made", "over", "on"];
 export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
 
@@ -169,6 +170,20 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
       css.push(`#s${i} .wi{opacity:0;animation:wIn ${mo.enter} ${t0.toFixed(2)}s forwards, dive ${(t1 - at - 0.1).toFixed(2)}s cubic-bezier(.7,0,.95,.5) ${at.toFixed(2)}s forwards}`);
       css.push(`#s${i} .fill{opacity:0;animation:on .01s linear ${(t1 - 0.12).toFixed(2)}s forwards}`);
       parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="wi w dv" style="color:${col};${disp}">${esc(s.word)}</div></div>${dive ? `<div class="fill" style="background:${col}"></div>` : ""}</section>`);
+      return;
+    }
+    if (mode === "pattern") {
+      // After The Queen's Gambit's titles (patterns written in code): a grid of brand shapes turns over
+      // in a wave from the middle, on the beat, and the word sits on a band of the ground across it.
+      const other = [p.accent, p.paper, p.primary, p.secondary].find((c) => c.toLowerCase() !== col.toLowerCase() && contrast(c, bg) >= 1.6) ?? col;
+      const cells: string[] = [];
+      for (let r = 0; r < 10; r++)
+        for (let c = 0; c < 8; c++) {
+          const d = (Math.hypot(r - 4.5, c - 3.5) * 0.06 + t0).toFixed(2);
+          const round = (r + c) % 2 === 0;
+          cells.push(`<i style="background:${round ? other : col};border-radius:${round ? "50%" : "0"};animation:cell ${(2 * BEAT).toFixed(2)}s cubic-bezier(.65,0,.35,1) ${d}s 2 alternate both"></i>`);
+        }
+      parts.push(`<section class="sc" id="s${i}"><div class="grid">${cells.join("")}</div><div class="wo wmid"><div class="band" style="background:${bg}"><div class="wi w" style="color:${col};${disp}">${esc(s.word)}</div></div></div></section>`);
       return;
     }
     if (mode === "stretch") {
@@ -264,6 +279,9 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .sw{position:relative}
 .bar{position:absolute;inset-inline:-4%;top:52%;height:60px;margin-top:-30px;transform-origin:${market === "he" ? "right" : "left"} center;rotate:-4deg;border-radius:4px}
 .on{text-shadow:0 12px 50px rgba(0,0,0,.35)}
+.grid{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(10,1fr);gap:18px;padding:18px;opacity:.9}
+.grid i{display:block}
+.band{padding:10px 40px}
 .stack{display:flex;flex-direction:column;align-items:center}
 .ws{font-size:250px;line-height:.92;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .w{font-size:760px;line-height:.86;letter-spacing:-.02em;white-space:nowrap;text-align:center}
@@ -291,6 +309,7 @@ ${mo.keyframes}
 @keyframes dim{to{opacity:.38}}
 @keyframes dive{from{transform:scale(1)}to{transform:scale(28)}}
 .fill{position:absolute;inset:0}
+@keyframes cell{from{transform:scale(.15) rotate(0)}to{transform:scale(1) rotate(90deg)}}
 @keyframes rowL{from{opacity:0;transform:translateX(-60%)}to{opacity:1;transform:none}}
 @keyframes rowR{from{opacity:0;transform:translateX(60%)}to{opacity:1;transform:none}}
 @keyframes spIn{0%{opacity:0;letter-spacing:.9em;padding-inline-start:.9em;filter:blur(6px)}25%{opacity:1}100%{opacity:1;letter-spacing:-.02em;padding-inline-start:0;filter:none}}
@@ -398,7 +417,7 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
       (brief
         ? "You execute the idea of the brief below and nothing else: every word and every move must make THAT idea felt. Pick the moves the idea needs (a film of things that disappear is strikes, then a plain turn; a film about a quality is materials and objects); do not use a move only for variety. "
         : "First think of three different ideas from this business's world; choose the most surprising one that is still true and fits this business only; return only it. ") +
-      "Type moves (strike, stack, spaced, through, stretch, plain) often hit harder than pictures: use a picture (made, over, on) only where a real object or material makes the idea land, at most two in a film. " +
+      "Type moves (strike, stack, spaced, through, stretch, pattern, plain) often hit harder than pictures: use a picture (made, over, on) only where a real object or material makes the idea land, at most two in a film. " +
       "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, natural everyday language, never a slogan. " +
       "Objects and materials, where used, are tangible and photogenic, the customer's real evidence of the idea (not generic props like desk lamps, notebooks or ring lights); no quotation marks around words; never a pun on the business's name, logo or mascot, never a holiday's symbols unless the film is about that holiday. " +
       "Use only facts from the business information: never invent prices, hours, services or offers.",
@@ -438,7 +457,7 @@ const Review = z.object({
         index: z.number().int().min(0),
         keep: z.boolean(),
         word: z.string().describe("the new word, or the same one"),
-        move: z.enum(["strike", "stack", "spaced", "through", "stretch", "made", "over", "on", "plain"]),
+        move: z.enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "made", "over", "on", "plain"]),
         object: z.string().describe("for 'over': a new object prompt in English (else empty)"),
         material: z.string().describe("for 'made'/'on': a new material prompt in English (else empty)"),
         why: z.string(),
