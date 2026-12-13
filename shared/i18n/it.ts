@@ -1374,7 +1374,7 @@ export const it: Record<MessageKey, string> = {
   "welcome.waSite": "Ho letto anche il tuo sito ({pages} pagine) e da lì ho preparato dettagli, informazioni per il team e colori. Aspettano solo la tua approvazione al link qui sotto.",
   "welcome.waSiteLater": "Sto ancora leggendo il tuo sito: ti scrivo quando ho finito.",
   "siteImport.err.ownSite": "Questo è il nostro indirizzo 🙂 Qui serve il sito della tua attività. Non hai un sito? Va bene, puoi saltare.",
-  "nav.site": "La tua pagina web",
+  "nav.site": "Pagina web",
   "mysite.title": "La tua pagina web",
   "mysite.subtitle": "La pagina che vedono i tuoi clienti. Il team la crea e la aggiorna, tu approvi e basta.",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
