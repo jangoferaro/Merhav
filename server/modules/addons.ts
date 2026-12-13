@@ -21,7 +21,8 @@ export function boughtProducts(ws: string, at = now()): AddonRow[] {
 
 /** Add-ons that need a phone/WhatsApp line: not sold on a server where Twilio isn't set up. */
 const NEEDS_TWILIO = new Set<AddonKey>(["phone", "broadcast", "ownNumber", "leadCallback", "assistantCalls"]);
-const sellable = (k: ProductKey) =>
+/** On sale here and now: ready, and what it needs (Twilio) is set up. The plan page shows "coming soon" otherwise. */
+export const sellable = (k: ProductKey) =>
   productReady(k) && productItems(k).every((i) => !NEEDS_TWILIO.has(i) || Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN));
 
 /** Ready in the catalog, or switched on early on this server (ADDONS_ON=videoAgent,twin) to try it before it is sold. */

@@ -2,10 +2,11 @@ import { db } from "../db";
 import { ENV } from "../env";
 import { wsText } from "../locale";
 import { workspacePlan } from "../plans";
-import { ADDON_KEYS, ADDONS, formatPrice, productPrice, soldIn } from "../../shared/addons";
+import { ADDON_KEYS, formatPrice, productPrice, soldIn } from "../../shared/addons";
 import { workspaceLocale } from "../locale";
 import { listAgents } from "./agents";
-import { addonLive } from "./addons";
+import { addonCatalog, sellable } from "./addons";
+import { growReady } from "./grow";
 
 /**
  * The CEO knows the whole company: who is on the team, what the plan includes, every add-on (on,
@@ -41,9 +42,19 @@ export function companyMapPrompt(ws: string) {
   const team = listAgents(ws)
     .map((a) => `- ${a.name}${a.department ? ` (${a.department})` : ""}: ${(a.description || a.role).replace(/\s+/g, " ").slice(0, 90)}`)
     .slice(0, 40);
+  const { canBuy } = addonCatalog(ws);
+  const pay = growReady();
   const addons = ADDON_KEYS.filter((k) => soldIn(k, loc)).map((k) => {
     const s = p.addons[k];
-    const state = s.active ? "ON" : addonLive(k) && ADDONS[k].ready ? `off; can be turned on at ${base}/plan (${formatPrice(productPrice(k, loc), loc)}/month)` : "coming soon";
+    const state = s.active
+      ? "ON"
+      : !sellable(k)
+        ? "coming soon"
+        : canBuy
+          ? `off; can be turned on at ${base}/plan (${formatPrice(productPrice(k, loc), loc)}/month)${pay ? "" : ", by contacting us from that page"}`
+          : p.trial
+            ? `off; can be added at ${base}/plan once the free trial ends (${formatPrice(productPrice(k, loc), loc)}/month)`
+            : `off; comes with a paid plan, at ${base}/plan`;
     return `- ${wsText(ws, `addons.${k}.name` as never)}: ${wsText(ws, `addons.${k}.desc` as never)} [${state}]`;
   });
   const w = db().prepare("SELECT owner_whatsapp, site_enabled FROM workspaces WHERE id = ?").get(ws) as { owner_whatsapp: string; site_enabled: number } | undefined;

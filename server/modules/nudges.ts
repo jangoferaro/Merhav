@@ -5,7 +5,7 @@ import { ENV } from "../env";
 import { workspaceLocale, wsText } from "../locale";
 import { localeInfo } from "../../shared/locale";
 import { soldIn } from "../../shared/addons";
-import { addonLive } from "./addons";
+import { sellable } from "./addons";
 
 /**
  * The CEO moves a new business forward without nagging. First she asks what the owner needs (more
@@ -25,7 +25,7 @@ const GAPS = [1, 2, 3, 4, 7];
 /** The personal assistant (calls for the owner) can actually be bought here: on sale in this market, and the phone voice set up. */
 export function assistantOffered(ws: string) {
   const voice = Boolean(process.env.ELEVENLABS_API_KEY && (process.env.ERRAND_VOICE_ID || process.env.ELEVENLABS_VOICE_ID) && ENV.publicUrl);
-  return addonLive("assistantCalls") && soldIn("assistantCalls", workspaceLocale(ws)) && voice && Boolean(ENV.twilioSid && ENV.twilioToken);
+  return sellable("assistantCalls") && soldIn("assistantCalls", workspaceLocale(ws)) && voice && Boolean(ENV.twilioSid && ENV.twilioToken);
 }
 
 /** The numbered list of needs in the question, without an assistant that can't be bought yet. */
