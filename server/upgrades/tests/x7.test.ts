@@ -10,6 +10,7 @@ import { installTemplate } from "../../modules/templates";
 import { getAgentByToken } from "../../modules/agents";
 import { frontDeskOf, setFrontDesk, widgetAgents } from "../frontDesk";
 import { applyUpgrade, planUpgrade } from "../engine";
+import { identifyAgents } from "../identify";
 import { fresh, makeLegacy } from "./setup";
 
 beforeEach(() => fresh());
@@ -80,5 +81,15 @@ describe.each(["he1", "it1"] as const)("%s", (ws) => {
     installTeam("it1");
     const other = frontDeskOf(ws === "he1" ? "it1" : "he1")!.id;
     expect(setFrontDesk(ws, other)).toBe(false);
+  });
+});
+
+describe("identical agents in two industry templates", () => {
+  it.each([["he1", "he-farmstay", "he-bnb"], ["it1", "it-agriturismo", "it-bnb"]] as const)("%s: an old %s business is matched to its own template, not the twin", (ws, tpl, twin) => {
+    installTemplate(ws, tpl);
+    makeLegacy(ws);
+    const keys = identifyAgents(ws).map((i) => i.key).sort();
+    expect(keys).toEqual([`industry.${tpl}.0`, `industry.${tpl}.1`, `industry.${tpl}.2`]);
+    expect(keys.some((k) => k?.includes(twin))).toBe(false);
   });
 });

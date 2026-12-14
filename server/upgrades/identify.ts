@@ -92,6 +92,7 @@ export function identifyAgents(workspaceId: string): Identified[] {
   const avatarOwners = new Map<string, Set<string>>();
   for (const x of cat) if (x.c.avatar) avatarOwners.set(x.c.avatar, (avatarOwners.get(x.c.avatar) ?? new Set()).add(x.key));
 
+  const twins: { res: Identified; row: Row; keys: string[] }[] = [];
   const out: Identified[] = rows.map((r) => {
     if (r.catalog_key) return { agentId: r.id, name: r.name, key: r.catalog_key, version: r.catalog_version, evidence: "recorded", by: ["catalog_key"], candidates: [], custom: false };
     const exact = new Map<string, number>();
@@ -115,8 +116,20 @@ export function identifyAgents(workspaceId: string): Identified[] {
       return { agentId: r.id, name: r.name, key, version: bestVersion(r, key, cat), evidence: "strong", by: [s.by], candidates: [], custom: false };
     }
     const candidates = [...new Set([...exact.keys(), ...strong.keys(), ...weak])];
-    return { agentId: r.id, name: r.name, key: null, version: 0, evidence: candidates.length ? "weak" : "none", by: weak.size ? ["name"] : [], candidates, custom: candidates.length === 0 };
+    const res: Identified = { agentId: r.id, name: r.name, key: null, version: 0, evidence: candidates.length ? "weak" : "none", by: weak.size ? ["name"] : [], candidates, custom: candidates.length === 0 };
+    if (exact.size > 1) twins.push({ res, row: r, keys: [...exact.keys()] });
+    return res;
   });
+
+  // Two industry templates can share an agent word for word (the hospitality ones do). The business's
+  // other agents tell which template it installed: when exactly one of the candidates belongs to a
+  // template another agent here was matched to exactly, that one is it.
+  const anchored = new Set(out.filter((i) => i.evidence === "exact" || i.evidence === "recorded").flatMap((i) => (i.key ? [catalogEntry(i.key)?.template?.key] : [])).filter(Boolean) as string[]);
+  for (const t of twins) {
+    const pick = t.keys.filter((k) => anchored.has(catalogEntry(k)?.template?.key ?? ""));
+    if (pick.length !== 1) continue;
+    Object.assign(t.res, { key: pick[0], version: bestVersion(t.row, pick[0], cat), evidence: "exact", by: ["instructions", "template"], candidates: [] });
+  }
 
   // One kind, one agent: when two agents claim a kind, only a single exact (or recorded) claim keeps it.
   const claims = new Map<string, Identified[]>();
