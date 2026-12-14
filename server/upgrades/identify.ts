@@ -29,7 +29,7 @@ export type Identified = {
   custom: boolean;
 };
 
-type Row = { id: string; name: string; description: string; instructions: string; department: string; avatar: string; catalog_key: string; catalog_version: number };
+type Row = { id: string; name: string; description: string; instructions: string; rules: string; greeting: string; tools: string; department: string; avatar: string; catalog_key: string; catalog_version: number };
 
 export function workspaceLocaleOf(workspaceId: string): Locale {
   const r = db().prepare("SELECT locale FROM workspaces WHERE id = ?").get(workspaceId) as { locale?: string } | undefined;
@@ -49,12 +49,34 @@ function marketCatalog(locale: Locale) {
   return out;
 }
 
+/**
+ * Which version of the kind the agent most likely came from: the one that equals it in the most fields.
+ * On a tie, the OLDER version: the upgrade then re-checks every field against the newer one, which errs
+ * on the side of keeping what the business has.
+ */
+function bestVersion(row: Row, key: string, cat: { key: string; version: number; c: AgentContent }[]) {
+  let best = { version: 0, score: -1 };
+  const tools = JSON.stringify([...(JSON.parse(row.tools) as string[])].sort());
+  for (const x of cat) {
+    if (x.key !== key) continue;
+    const score =
+      Number(row.instructions === x.c.instructions) +
+      Number(row.description === x.c.description) +
+      Number(row.rules === x.c.rules) +
+      Number(row.greeting === x.c.greeting) +
+      Number(row.name === x.c.name) +
+      Number(tools === JSON.stringify([...x.c.tools].sort()));
+    if (score > best.score) best = { version: x.version, score };
+  }
+  return best.version;
+}
+
 const departmentFits = (row: Row, c: AgentContent) => !row.department || row.department === c.department || (c.department === "service" && row.department === "");
 
 export function identifyAgents(workspaceId: string): Identified[] {
   const locale = workspaceLocaleOf(workspaceId);
   const rows = db()
-    .prepare("SELECT id, name, description, instructions, department, avatar, catalog_key, catalog_version FROM agents WHERE workspace_id = ? ORDER BY created_at, id")
+    .prepare("SELECT id, name, description, instructions, rules, greeting, tools, department, avatar, catalog_key, catalog_version FROM agents WHERE workspace_id = ? ORDER BY created_at, id")
     .all(workspaceId) as Row[];
   const cat = marketCatalog(locale);
   const avatarOwners = new Map<string, Set<string>>();
@@ -73,13 +95,14 @@ export function identifyAgents(workspaceId: string): Identified[] {
       if (r.name === x.c.name || pastNames(x.key).includes(r.name)) weak.add(x.key);
     }
     if (exact.size === 1) {
-      const [key, version] = [...exact][0];
+      const [key] = [...exact][0];
+      const version = bestVersion(r, key, cat);
       const by = ["instructions", ...(strong.has(key) ? [strong.get(key)!.by] : [])];
       return { agentId: r.id, name: r.name, key, version, evidence: "exact", by, candidates: [], custom: false };
     }
     if (exact.size === 0 && strong.size === 1) {
       const [key, s] = [...strong][0];
-      return { agentId: r.id, name: r.name, key, version: s.v, evidence: "strong", by: [s.by], candidates: [], custom: false };
+      return { agentId: r.id, name: r.name, key, version: bestVersion(r, key, cat), evidence: "strong", by: [s.by], candidates: [], custom: false };
     }
     const candidates = [...new Set([...exact.keys(), ...strong.keys(), ...weak])];
     return { agentId: r.id, name: r.name, key: null, version: 0, evidence: candidates.length ? "weak" : "none", by: weak.size ? ["name"] : [], candidates, custom: candidates.length === 0 };
