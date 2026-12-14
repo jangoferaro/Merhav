@@ -1,0 +1,40 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:11326) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F07.test.ts > F07 a film with shortfalls is never delivered as the full brief > make_word_video says what is missing (he) 394ms
+   → expected 'Made the video ("Fresh · Fast"). The …' to match /NOTE, not everything in the brief was…/
+ × server/silent7b/F07.test.ts > F07 a film with shortfalls is never delivered as the full brief > make_video_ad says what is missing (it)
+   → expected 'Made the video ("Ad"). The idea behin…' to match /plain type/
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F07.test.ts > F07 a film with shortfalls is never delivered as the full brief > make_word_video says what is missing (he)
+AssertionError: expected 'Made the video ("Fresh · Fast"). The …' to match /NOTE, not everything in the brief was…/
+- Expected: 
+/NOTE, not everything in the brief was made/
++ Received: 
+"Made the video (\"Fresh · Fast\"). The idea behind it: fast and fresh. Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first."
+ ❯ server/silent7b/F07.test.ts:33:17
+     31|   it("make_word_video says what is missing (he)", async () => {
+     32|     const out = await run("he1", "make_word_video", { topic: "מבצע חור…
+     33|     expect(out).toMatch(/NOTE, not everything in the brief was made/);
+       |                 ^
+     34|     expect(out).toMatch(/review did not run/);
+     35|     expect(sent[0]).toMatch(/טיוטה/);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F07.test.ts > F07 a film with shortfalls is never delivered as the full brief > make_video_ad says what is missing (it)
+AssertionError: expected 'Made the video ("Ad"). The idea behin…' to match /plain type/
+- Expected: 
+/plain type/
++ Received: 
+"Made the video (\"Ad\"). The idea behind it: an idea. Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first."
+ ❯ server/silent7b/F07.test.ts:40:17
+     38|   it("make_video_ad says what is missing (it)", async () => {
+     39|     const out = await run("it1", "make_video_ad", { topic: "promo inve…
+     40|     expect(out).toMatch(/plain type/);
+       |                 ^
+     41|     expect(sent[0]).toMatch(/bozza/);
+     42|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:14:02
+   Duration  840ms (transform 405ms, setup 0ms, collect 257ms, tests 424ms, environment 0ms, prepare 31ms)

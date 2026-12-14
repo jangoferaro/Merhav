@@ -167,6 +167,8 @@ export async function makeChatFilm(ws: string, topic: string, brief?: Brief | nu
   countAiReply(ws, "chat-film");
   // The director reads the script and sends it back until it is good (at most twice): words are the film here.
   const reviews: { score: number; verdict: string }[] = [];
+  // F07: what the film had to do without is kept, returned and said; never only logged.
+  const gaps: string[] = [];
   const { generateStructured } = await import("../../llm");
   for (let round = 0; round < 2; round++) {
     try {
@@ -182,10 +184,13 @@ export async function makeChatFilm(ws: string, topic: string, brief?: Brief | nu
       f = await filmText(ws, topic, given, `YOUR LAST DRAFT\n${JSON.stringify({ time: f.time, messages: f.messages, close: f.close })}\n\nTHE CREATIVE DIRECTOR'S NOTES (rewrite it with them)\n${r.notes}`);
     } catch (e) {
       console.warn("script review:", (e as Error).message);
+      gaps.push(`the director's review did not run (${(e as Error).message.slice(0, 100)})`);
       break;
     }
   }
   if (reviews.length) console.info(`chat film: review ${reviews.map((r) => r.score).join(" -> ")}`);
+  const last = reviews.at(-1)?.score;
+  if (last !== undefined && last < 8) gaps.push(`the director's last score was ${last}/10, below the 8 needed to go out`);
   const { html, seconds, events } = filmHtml(ws, f);
   const id = newId();
   const dir = mediaDir(ws);
@@ -194,11 +199,13 @@ export async function makeChatFilm(ws: string, topic: string, brief?: Brief | nu
   await renderAnimation(html, W, H, seconds, silent);
   const scored = path.join(dir, `${id}.music.mp4`);
   const music = await withMusic(ws, silent, scored, seconds, f.music);
+  if (!music) gaps.push("no background music");
   // The sound design goes over the music (or alone): a film without sound feels dead in the feed.
   try {
     await mixSfx(music ? scored : silent, events, path.join(dir, file), seconds, !!music);
   } catch (e) {
     console.warn("film sound:", (e as Error).message);
+    gaps.push("no sound effects");
     fs.renameSync(music ? scored : silent, path.join(dir, file));
   }
   for (const f2 of [silent, scored]) fs.rmSync(f2, { force: true });
@@ -206,7 +213,7 @@ export async function makeChatFilm(ws: string, topic: string, brief?: Brief | nu
   const title = `${f.close.heavy} ${f.close.light}`.slice(0, 120);
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "chat-film", script: { messages: f.messages, close: f.close }, ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "chat-film", script: { messages: f.messages, close: f.close }, ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}), ...(gaps.length ? { gaps } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
-  return { id, caption: f.caption, title, score: reviews.at(-1)?.score };
+  return { id, caption: f.caption, title, score: reviews.at(-1)?.score, gaps };
 }

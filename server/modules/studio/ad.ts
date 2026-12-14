@@ -19,6 +19,7 @@ export async function makeVideoAd(ws: string, topic: string) {
     return { ...f, idea, format: "chat" as const };
   }
   const { makeWordFilm } = await import("./wordFilm");
+  // F07: when the brief failed here the word film tries once more; its own gaps say if that failed too.
   const f = await makeWordFilm(ws, topic, brief);
   return { ...f, idea: idea || f.idea, format: "words" as const };
 }

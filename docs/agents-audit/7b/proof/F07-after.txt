@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:11441) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F07.test.ts > F07 a film with shortfalls is never delivered as the full brief > make_word_video says what is missing (he) 424ms
+ ✓ server/silent7b/F07.test.ts > F07 a film with shortfalls is never delivered as the full brief > make_video_ad says what is missing (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:14:04
+   Duration  898ms (transform 437ms, setup 0ms, collect 278ms, tests 453ms, environment 0ms, prepare 37ms)

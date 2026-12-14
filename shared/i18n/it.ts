@@ -1493,6 +1493,7 @@ export const it: Record<MessageKey, string> = {
   "wa.cutOff": "⚠️ *Mi sono interrotta a metà* per un aggiornamento. Quello che hai ricevuto è ciò che ho fatto in tempo a finire. Scrivi *continua* se serve altro.",
   "brand.profilePicture": "Immagine del profilo",
   "brand.profileSent": "🖼️ *La tua immagine del profilo* è pronta. Salvala e caricala quando crei l'account.",
+  "studio.film.limits": "⚠️ Attenzione: è una bozza. Una parte di ciò che era previsto questa volta non è stata creata (per esempio un'immagine, la musica o la revisione del regista). Guardalo prima di pubblicarlo.",
   "chatFilm.waIntro": "🎬 *Il video è pronto.* Va bene per il feed e le storie. Salvalo e pubblicalo; la didascalia è qui sotto:",
   "addons.err.needed": "Questa funzione è un componente aggiuntivo. Puoi attivarlo nella pagina del piano.",
   "addons.err.included": "Con Business i componenti aggiuntivi sono già inclusi.",

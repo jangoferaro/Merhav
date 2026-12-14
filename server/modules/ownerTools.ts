@@ -34,6 +34,20 @@ async function toOwnerWhatsApp(ws: string, phone: string, text: string, mediaUrl
 }
 
 /** The tool's sentence for each outcome. `sent` is the old success sentence. */
+/**
+ * F06/F07: what a film had to do without (pictures, brief, review, music, sound). Kept in the action
+ * record and said to the agent, so it is never presented as made to the full brief.
+ */
+async function filmGaps(ws: string, f: { id: string; gaps?: string[] }) {
+  if (!f.gaps?.length) return "";
+  const { recordAction } = await import("../actionResults");
+  recordAction({ workspaceId: ws, kind: "studio.video", status: "PARTIAL_SUCCESS", failure: "partial", reason: f.gaps.join("; "), recovery: "delivered as a draft with its limits stated; the owner decides whether to post it", proof: { media: f.id }, needsHuman: true });
+  return ` NOTE, not everything in the brief was made: ${f.gaps.join("; ")}. Tell the owner these limits plainly and that it is a draft to check before posting; do not present it as the full brief.`;
+}
+
+/** The note on the owner's WhatsApp that comes with a film made with gaps (localized, no technical detail). */
+const filmLimits = (ws: string, f: { gaps?: string[] }) => (f.gaps?.length ? wsText(ws, "studio.film.limits") : "");
+
 function ownerSendLine(r: { state: "sent" | "held" | "failed"; reason?: string }, sent: string, what: string) {
   if (r.state === "sent") return sent;
   if (r.state === "held")
@@ -189,10 +203,10 @@ export function ownerTools(ws: string): ToolImpl[] {
         const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
         const { publicMediaUrl } = await import("./social");
         const f = await makeVideoAd(ws, topic);
-        const about = f.idea ? ` The idea behind it: ${f.idea}.` : "";
+        const about = (f.idea ? ` The idea behind it: ${f.idea}.` : "") + (await filmGaps(ws, f));
         const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
         if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}").${about} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
-        const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
+        const text = [wsText(ws, "chatFilm.waIntro"), filmLimits(ws, f), f.caption].filter(Boolean).join("\n\n");
         const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
         return `Made the video ("${f.title}").${about} ` + ownerSendLine(r, `Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first.`, "video");
       },
@@ -211,11 +225,12 @@ export function ownerTools(ws: string): ToolImpl[] {
         const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
         const { publicMediaUrl } = await import("./social");
         const f = await makeChatFilm(ws, topic);
+        const gaps = await filmGaps(ws, f);
         const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
-        const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
+        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}").${gaps} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
+        const text = [wsText(ws, "chatFilm.waIntro"), filmLimits(ws, f), f.caption].filter(Boolean).join("\n\n");
         const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
-        return `Made the video ("${f.title}"). ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one line.", "video");
+        return `Made the video ("${f.title}").${gaps} ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one line.", "video");
       },
     },
     {
@@ -232,11 +247,12 @@ export function ownerTools(ws: string): ToolImpl[] {
         const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
         const { publicMediaUrl } = await import("./social");
         const f = await makeWordFilm(ws, topic);
+        const gaps = await filmGaps(ws, f);
         const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"; the idea: ${f.idea}); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
-        const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
+        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"; the idea: ${f.idea}).${gaps} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
+        const text = [wsText(ws, "chatFilm.waIntro"), filmLimits(ws, f), f.caption].filter(Boolean).join("\n\n");
         const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
-        return `Made the video ("${f.title}"). The idea behind it: ${f.idea}. ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first.", "video");
+        return `Made the video ("${f.title}"). The idea behind it: ${f.idea}.${gaps} ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first.", "video");
       },
     },
     {

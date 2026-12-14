@@ -1,0 +1,18 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:11553) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+brief: brief model: timeout
+word film picture: image gen: HTTP 429 rate limited
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+film review: review model: overloaded
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > the same in an Italian business (it)
+brief: brief model: timeout
+word film picture: image gen: HTTP 429 rate limited
+film review: review model: overloaded
+ ✓ server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+ ✓ server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > the same in an Italian business (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:14:05
+   Duration  731ms (transform 319ms, setup 0ms, collect 489ms, tests 79ms, environment 0ms, prepare 32ms)
