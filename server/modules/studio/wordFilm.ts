@@ -604,7 +604,7 @@ const STRICT =
   "Reject claims the brief does not support, any picture that could make a viewer believe something untrue about the service, and any text that cannot be read. Be specific in what to change; change only what makes it better.";
 
 /** Makes the film, has it reviewed on its frames and reworked (at most twice), then renders and scores it. */
-export async function makeWordFilm(ws: string, topic: string, given?: Brief | null) {
+export async function makeWordFilm(ws: string, topic: string, given?: Brief | null, notes?: string) {
   assertAi(ws);
   assertMedia(ws);
   // The idea first: the brief is cracked (unless it already was), then the film carries its chosen idea.
@@ -615,7 +615,9 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
       console.warn("brief:", (e as Error).message);
       return null;
     }));
-  const f = await wordFilmText(ws, topic, brief ? briefText(brief) : undefined);
+  // `notes`: a reviewer's notes on an earlier cut of this film (the studio's correction round), if any.
+  const given2 = [brief ? briefText(brief) : "", notes ? `NOTES ON THE LAST CUT (fix these)\n${notes}` : ""].filter(Boolean).join("\n\n");
+  const f = await wordFilmText(ws, topic, given2 || undefined);
   countAiReply(ws, "word-film");
   const quality = "high" as const;
   let scenes: Scene[] = await Promise.all(f.scenes.map((s, i) => scenePicture(ws, s, i, quality)));

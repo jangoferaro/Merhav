@@ -305,3 +305,46 @@ export function fontCss(market: "he" | "it") {
     ...[400, 600].map((w) => face("Body", w, "@fontsource/inter", `inter-latin-${w}-normal.woff2`)),
   ].join("");
 }
+
+const WORD_WIDTHS = `async (family, weight, words) => {
+  await document.fonts.load(weight + " 100px " + JSON.stringify(family), words.join(" ") || "א");
+  await document.fonts.ready;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", "4000"); svg.setAttribute("height", "200");
+  document.querySelector("main").replaceChildren(svg);
+  const out = [];
+  for (const w of words) {
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", "0"); t.setAttribute("y", "150"); t.setAttribute("font-family", family); t.setAttribute("font-size", "100"); t.setAttribute("font-weight", String(weight));
+    t.setAttribute("direction", "rtl"); t.setAttribute("unicode-bidi", "embed");
+    t.textContent = w;
+    svg.appendChild(t);
+    out.push(t.getComputedTextLength());
+  }
+  // The line box the frame check measures (ascent above the baseline, whole height), at 100 px.
+  const probe = svg.lastChild;
+  const r = probe ? probe.getBoundingClientRect() : null;
+  const s = svg.getBoundingClientRect();
+  return { widths: out, loaded: document.fonts.check(weight + " 100px " + JSON.stringify(family), words.join(" ") || "א"), asc: r ? 150 - (r.top - s.top) : 100, box: r ? r.height : 140 };
+}`;
+
+/**
+ * The width of each string at 100 px in a font of the page's head (the same SVG text the films draw),
+ * so copy can be set to fit before a frame is drawn. In the render queue.
+ */
+export function measureWords(head: string, family: string, weight: number, words: string[]): Promise<{ widths: number[]; loaded: boolean; asc: number; box: number }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width: 400, height: 200 }, deviceScaleFactor: 1 });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(framePage(head), { waitUntil: "load" });
+      return (await page.evaluate(`(${WORD_WIDTHS})(${JSON.stringify(family)}, ${Number(weight)}, ${JSON.stringify(words)})`)) as { widths: number[]; loaded: boolean; asc: number; box: number };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}

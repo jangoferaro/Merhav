@@ -13,6 +13,7 @@ setDb(openDb(":memory:"));
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const PAL = { primary: "#1d5c4a", secondary: "#2f7a61", accent: "#d9824b", ink: "#13211c", paper: "#f6eedd" };
 const BRIEF = "מוכרים קופסאות קרטון מתקפלות במיתוג אישי. הלקוח מספק לוגו.";
+const WORDS = { title: "כותרת של העסק", service: "השירות של העסק", cta: "לפעולה" };
 const PICK = { scene: "box" as const, reason: "The action shows the branded carton.", evidence: "קופסאות קרטון מתקפלות במיתוג אישי", needsClarification: false };
 
 function business(id: string, kit: Record<string, unknown> = {}, o: { logo?: boolean; offer?: boolean } = {}) {
@@ -79,11 +80,11 @@ describe("the folding carton", () => {
   });
 
   it("only a raster image is drawn as the logo", () => {
-    const bad = frame("box", 179, { kit: { ...DEMO_KIT, logo: "javascript:alert(1)" } });
+    const bad = frame("box", 179, { ...WORDS, kit: { ...DEMO_KIT, logo: "javascript:alert(1)" } });
     expect(bad).not.toMatch(/javascript:|href=/);
-    const svgLogo = frame("box", 179, { kit: { ...DEMO_KIT, logo: "data:image/svg+xml;base64,PHN2Zz4=" } });
+    const svgLogo = frame("box", 179, { ...WORDS, kit: { ...DEMO_KIT, logo: "data:image/svg+xml;base64,PHN2Zz4=" } });
     expect(svgLogo).not.toMatch(/image\/svg/);
-    expect(frame("box", 179, { kit: { ...DEMO_KIT, logo: `data:image/png;base64,${PNG}` } })).toMatch(/data-ad="logo"/);
+    expect(frame("box", 179, { ...WORDS, kit: { ...DEMO_KIT, logo: `data:image/png;base64,${PNG}` } })).toMatch(/data-ad="logo"/);
   });
 
   it("the sounds come from the fold and lock moments of the chosen rhythm", () => {
@@ -163,7 +164,7 @@ describe("the real brand kit", () => {
   it("the notebook takes the kit's colours; the ordered letter stays apart from the logo", () => {
     const a = brandFor("ka");
     if (!a.ok) throw new Error("ka");
-    const svg = frame("notebook", 150, { kit: a.kit, letter: "מ" });
+    const svg = frame("notebook", 150, { ...WORDS, kit: a.kit, letter: "מ" });
     expect(svg).toContain(a.kit.primary);
     expect(svg).toMatch(/data-ad="logo"/);
     expect(svg).toMatch(/>מ</);

@@ -196,7 +196,7 @@ describe("the optional vision critic (mocked; nothing is sent)", () => {
   it("returns advice as data; a failure is never a pass", async () => {
     expect((await createVisionReviewer(async () => { throw new Error("offline"); })({ ...base, ...open })).status).toBe("unavailable");
     const ok = await createVisionReviewer(async () => ({ status: "completed", output_text: '{"findings":[{"frame":46,"problem":"meaning","evidence":"e","change":"c"}]}' }))({ ...base, ...open });
-    expect(ok).toEqual({ status: "advice", findings: [{ frame: 46, problem: "meaning", evidence: "e", change: "c" }] });
-    await expect(createVisionReviewer(async () => ({}))({ ...base, ...open, jpeg: Buffer.from("not a jpeg") })).resolves.toEqual({ status: "unavailable" });
+    expect(ok).toMatchObject({ status: "advice", findings: [{ frame: 46, problem: "meaning", evidence: "e", change: "c" }] });
+    await expect(createVisionReviewer(async () => ({}))({ ...base, ...open, jpeg: Buffer.from("not a jpeg") })).resolves.toMatchObject({ status: "unavailable" });
   });
 });

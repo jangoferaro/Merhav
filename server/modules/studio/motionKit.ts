@@ -211,7 +211,41 @@ export type Options = {
   kit?: Kit;
   /** box: the motion's timing (defaults to the kit's). Only timing changes with it. */
   rhythm?: Rhythm;
+  /** The copy set to fit (typeset.ts): lines and sizes per slot. Without it, one line at the scene's own size. */
+  layout?: Layout;
 };
+
+/** A slot's words, set: its lines and its size. */
+export type TypeSet = { lines: string[]; size: number; /** measured in its font, per 1 px of size: ascent and line-box height */ asc?: number; box?: number };
+export type Layout = { headline: TypeSet; service: TypeSet; cta: TypeSet };
+
+/**
+ * A business's film (a kit is given) is built only from its own words and identity: no scene's
+ * sample words or sample brand. Missing copy is an error, never filled in.
+ */
+function copyFor(id: SceneId, o: Options) {
+  const j = JOBS[id];
+  if (!o.kit) return { title: o.title ?? j.title, service: o.service ?? j.service, cta: o.cta ?? j.cta };
+  if (![o.title, o.service, o.cta].every((x) => typeof x === "string" && x.trim())) throw new Error("a business's film needs its own headline, service line and call to action");
+  return { title: o.title!, service: o.service!, cta: o.cta! };
+}
+
+/**
+ * A slot's words as set lines around the centre `cy` (the block's middle), or one line of `text` at
+ * `size` when nothing was set. Each line is its own text run, right to left.
+ */
+function typeBlock(set: TypeSet | undefined, text: string, size: number, cy: number, c: string, weight: number, anchor: "middle" | "start" | "end" = "middle") {
+  const t: TypeSet = set ?? { lines: [text], size };
+  const lh = t.size * LINE_GAP;
+  if (t.asc && t.box) {
+    // The block's measured box (first line's top to the last line's bottom) centred on cy.
+    const top = cy - ((t.lines.length - 1) * lh + t.box * t.size) / 2;
+    return t.lines.map((l, i) => label(l, n(top + t.asc! * t.size + i * lh), t.size, c, false, weight, anchor)).join("");
+  }
+  const top = cy - (t.lines.length * lh) / 2;
+  return t.lines.map((l, i) => label(l, n(top + i * lh + lh / 2 + 0.34 * t.size), t.size, c, false, weight, anchor)).join("");
+}
+const LINE_GAP = 1.12;
 
 /** Fall, contact, lift, reveal: the stamp's print appears only once it is lifted. */
 export function impression(f: number, e: Events, o: Options) {
@@ -246,7 +280,7 @@ function solid(angle: number, tilt: number) {
   return { c, s, face };
 }
 
-export function binding(f: number, e: Events) {
+export function binding(f: number, e: Events, name?: string) {
   const angle = f <= e.spine ? Math.PI * (1 - 0.5 * smooth(f, e.turn - 16, e.spine)) : Math.PI * 0.5 * (1 - smooth(f, e.spine, e.front + 10));
   const { c, s, face } = solid(angle, 0.22 - 0.13 * smooth(f, 60, 132));
   const w = 260,
@@ -261,11 +295,11 @@ export function binding(f: number, e: Events) {
       0,
       dot(0, -67, 145, "@gold") +
         list(16, (i) => stroke(`M-196 ${4 + 12 * i} Q-99 ${127 + 8 * i} 0 ${5 + 12 * i} T196 ${5 + 12 * i}`, i < 5 ? "#111742" : "#97acf5", 8)) +
-        label("F O L I O", 278, 22, "#ffe6a3", true) +
+        (name === undefined ? label("F O L I O", 278, 22, "#ffe6a3", true) : label(name, 278, 26, "#ffe6a3", !/[\u0590-\u05ff]/.test(name))) +
         list(9, (i) => move(0, -67, stroke("M0 -163V-185", "#fac575", 5), 1, 20 * i - 80)),
     );
   const back = rect(-w, -h, 2 * w, 2 * h, 6, "@cover") + dot(0, 0, 45, "@gold") + ring(60, "#fed794", 2);
-  const spine = rect(-d, -h, d * 2, h * 2, 5, "@shade") + list(4, (i) => rect(-d, [-294, -276, 276, 294][i], 114, 6, 0, "@gold")) + move(0, 0, label("FOLIO", 10, 34, "#ffdd8e", true), 1, -90);
+  const spine = rect(-d, -h, d * 2, h * 2, 5, "@shade") + list(4, (i) => rect(-d, [-294, -276, 276, 294][i], 114, 6, 0, "@gold")) + move(0, 0, name === undefined ? label("FOLIO", 10, 34, "#ffdd8e", true) : label(name, 10, 30, "#ffdd8e", !/[\u0590-\u05ff]/.test(name)), 1, -90);
   const top = rect(-w, -d, 2 * w, 114, 1, "#121637") + rect(-251, -49, 503, 98, 1, "@pages") + list(11, (i) => rect(-250, -45 + i * 9, 500, 1, 0, "#c2b39b"));
   const body =
     face([0, -h, 0], [1, 0, 0], [0, 0, -1], top) +
@@ -346,13 +380,36 @@ export function frame(id: SceneId, f: number, o: Options = {}, useFonts: Fonts =
 function referenceFrame(id: Exclude<SceneId, "notebook" | "box">, f: number, o: Options) {
   const j = JOBS[id],
     e = j.events,
-    ink = j.ink,
+    kit = o.kit,
+    ink = kit?.ink ?? j.ink,
     fin = smooth(f, e.finish - 14, e.finish);
-  const field = rect(0, 0, W, H, 0, j.bg) + list(2, (i) => move(540, 931, ring(456 + i * 51, j.accent, 2), 1, 0, 0.24));
-  const header = move(540, 176, label(j.brand, 0, 37, j.accent, true) + rect(-40, 29, 80, 5, 2, j.accent)) + move(540, 391 - (o.headroom ?? 0) + 48 * (1 - coast(f, 0, 27)), label(o.title ?? j.title, 0, id === "book" ? 113 : 135, ink), 1, 0, 1, "headline");
-  const object = id === "coffee" ? cup(f, e) : id === "print" ? impression(f, e, o) : binding(f, e);
-  const footer = move(540, 1508, label(o.service ?? j.service, 0, 67, ink), 1, 0, 1, "service") + move(540, 1633 + 35 * (1 - fin), rect(-238, -55, 476, 110, 55, ink) + label(o.cta ?? j.cta, 17, 42, j.bg), 1, 0, fin, "button");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${defs()}${field}${object}${header}${footer}</svg>`;
+  const words = copyFor(id, o);
+  if (!kit && !o.layout) {
+    // The reference itself, byte for byte (the package's frames).
+    const field = rect(0, 0, W, H, 0, j.bg) + list(2, (i) => move(540, 931, ring(456 + i * 51, j.accent, 2), 1, 0, 0.24));
+    const header = move(540, 176, label(j.brand, 0, 37, j.accent, true) + rect(-40, 29, 80, 5, 2, j.accent)) + move(540, 391 - (o.headroom ?? 0) + 48 * (1 - coast(f, 0, 27)), label(words.title, 0, id === "book" ? 113 : 135, ink), 1, 0, 1, "headline");
+    const object = id === "coffee" ? cup(f, e) : id === "print" ? impression(f, e, o) : binding(f, e);
+    const footer = move(540, 1508, label(words.service, 0, 67, ink), 1, 0, 1, "service") + move(540, 1633 + 35 * (1 - fin), rect(-238, -55, 476, 110, 55, ink) + label(words.cta, 17, 42, j.bg), 1, 0, fin, "button");
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${defs()}${field}${object}${header}${footer}</svg>`;
+  }
+  // A business's film: its ground, its ink, its mark (logo or name) and its words, set to fit.
+  const bg = kit?.paper ?? j.bg,
+    accent = kit?.primary ?? j.accent,
+    L = o.layout;
+  const field = rect(0, 0, W, H, 0, bg) + list(2, (i) => move(540, 931, ring(456 + i * 51, accent, 2), 1, 0, 0.24));
+  const logo = safeLogo(kit?.logo);
+  const mark = logo
+    ? move(540, 170, `<image href="${logo}" x="-200" y="-50" width="400" height="100" preserveAspectRatio="xMidYMid meet"/>`, 1, 0, 1, "logo")
+    : move(540, 176, label(kit?.name ?? j.brand, 0, 37, accent, !kit) + rect(-40, 29, 80, 5, 2, accent));
+  // The headline's measured block sits between the mark (to y 220) and the object's highest point (y 461); it settles from 16 px below as it fades in.
+  // The cup enters large (its top at y 411 on the first frame), so the coffee headline sits higher.
+  const head = move(540, (id === "coffee" ? 321 : 342) + 16 * (1 - coast(f, 0, 27)), typeBlock(L?.headline, words.title, id === "book" ? 113 : 135, 0, ink, 700), 1, 0, smooth(f, 0, 10), "headline");
+  const object = id === "coffee" ? cup(f, e) : id === "print" ? impression(f, e, o) : binding(f, e, kit?.name);
+  const btn = kit ? accent : ink;
+  const footer =
+    move(540, 1530, typeBlock(L?.service, words.service, 67, 0, ink, 700), 1, 0, 1, "service") +
+    move(540, 1633 + 35 * (1 - fin), rect(-238, -55, 476, 110, 55, btn) + typeBlock(L?.cta, words.cta, 42, 0, kit ? onColor(btn, ink, bg) : j.bg, 700), 1, 0, fin, "button");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${defs()}${field}${object}${mark}${head}${footer}</svg>`;
 }
 
 /**
@@ -369,26 +426,27 @@ function notebookFrame(f: number, o: Options) {
     accent = kit?.primary ?? j.accent;
   const R = 994; // right margin (1080 - 86)
   const fin = smooth(f, e.finish - 14, e.finish);
-  const words = (o.title ?? j.title).split(" ");
+  const copy = copyFor("notebook", o);
+  const words = copy.title.split(" ");
   const cut = Math.ceil(words.length / 2);
   const lines = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")].filter(Boolean);
   const field = rect(0, 0, W, H, 0, bg) + list(14, (i) => rect(86, 560 + i * 62, 908, 1, 0, kit ? mix(bg, ink, 0.08) : "#e2d6c1"));
   // The business's mark: its approved logo, or its name in its own type. The ordered letter stays on the cover only.
   const logo = safeLogo(kit?.logo);
-  const brand = logo ? move(R, 140, `<image href="${logo}" x="-300" y="-40" width="300" height="80" preserveAspectRatio="xMaxYMid meet"/>`, 1, 0, 1, "logo") : move(R, 170, label(kit?.name || j.brand, 0, 44, accent, false, 800, "start"));
+  const brand = logo ? move(R, 140, `<image href="${logo}" x="-300" y="-40" width="300" height="80" preserveAspectRatio="xMaxYMid meet"/>`, 1, 0, 1, "logo") : move(R, 170, label(kit ? kit.name : j.brand, 0, 44, accent, false, 800, "start"));
   const head = move(
     R - 30 * (1 - coast(f, 0, 24)), // enters from inside the margin, settles on it
-    300,
-    lines.map((l, i) => label(l, i * 132, 118, ink, false, 800, "start")).join(""),
+    o.layout ? 330 : 300,
+    o.layout ? typeBlock(o.layout.headline, copy.title, 118, 0, ink, 800, "start") : lines.map((l, i) => label(l, i * 132, 118, ink, false, 800, "start")).join(""),
     1,
     0,
     smooth(f, 0, 14),
     "headline",
   );
   const foot =
-    move(R, 1560, label(o.service ?? j.service, 0, 58, ink, false, 700, "start"), 1, 0, 1, "service") +
+    move(R, o.layout ? 1540 : 1560, o.layout ? typeBlock(o.layout.service, copy.service, 58, 0, ink, 700, "start") : label(copy.service, 0, 58, ink, false, 700, "start"), 1, 0, 1, "service") +
     move(R, 1600, rect(-908, 0, 908, 3, 0, ink)) +
-    move(R, 1700 + 30 * (1 - fin), rect(-420, -62, 420, 124, 6, accent) + move(-210, 0, label(o.cta ?? j.cta, 20, 54, kit ? onColor(accent, ink, kit.paper) : "#fff8ee", false, 800)), 1, 0, fin, "button");
+    move(R, 1700 + 30 * (1 - fin), rect(-420, -62, 420, 124, 6, accent) + move(-210, 0, o.layout ? typeBlock(o.layout.cta, copy.cta, 54, 0, kit ? onColor(accent, ink, kit.paper) : "#fff8ee", 800) : label(copy.cta, 20, 54, kit ? onColor(accent, ink, kit.paper) : "#fff8ee", false, 800)), 1, 0, fin, "button");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${notebookDefs(kit)}${field}${notebook(f, e, o)}${brand}${head}${foot}</svg>`;
 }
 
@@ -498,10 +556,11 @@ function boxFrame(f: number, o: Options) {
   const ink = kit.ink;
   const logo = safeLogo(kit.logo);
   const mast = logo ? move(540, 170, `<image href="${logo}" x="-200" y="-55" width="400" height="110" preserveAspectRatio="xMidYMid meet"/>`, 1, 0, 1, "logo") : move(540, 190, label(kit.name, 0, 56, kit.primary, false, 800));
-  const head = move(540, 370, label(o.title ?? j.title, 0, 112, ink, false, 800), 1, 0, 1, "headline");
+  const copy = o.kit ? copyFor("box", o) : { title: o.title ?? j.title, service: o.service ?? j.service, cta: o.cta ?? j.cta };
+  const head = o.layout ? move(540, 335, typeBlock(o.layout.headline, copy.title, 112, 0, ink, 800), 1, 0, 1, "headline") : move(540, 370, label(copy.title, 0, 112, ink, false, 800), 1, 0, 1, "headline");
   const foot =
-    move(540, 1493, label(o.service ?? j.service, 0, 62, ink, false, 700), 1, 0, 1, "service") +
-    move(540, 1619 + 37 * (1 - p.offer), rect(-250, -58, 500, 116, 58, kit.primary) + label(o.cta ?? j.cta, 16, 45, onColor(kit.primary, ink, kit.paper), false, 800), 1, 0, p.offer, "button");
+    (o.layout ? move(540, 1471, typeBlock(o.layout.service, copy.service, 62, 0, ink, 700), 1, 0, 1, "service") : move(540, 1493, label(copy.service, 0, 62, ink, false, 700), 1, 0, 1, "service")) +
+    move(540, 1619 + 37 * (1 - p.offer), rect(-250, -58, 500, 116, 58, kit.primary) + (o.layout ? typeBlock(o.layout.cta, copy.cta, 45, 0, onColor(kit.primary, ink, kit.paper), 800) : label(copy.cta, 16, 45, onColor(kit.primary, ink, kit.paper), false, 800)), 1, 0, p.offer, "button");
   const defsBox = `<defs><clipPath id="lidEdge"><rect x="-300" y="-200" width="600" height="400"/></clipPath><radialGradient id="floor-shadow"><stop stop-color="#15092c" stop-opacity=".32"/><stop offset="1" stop-color="#15092c" stop-opacity="0"/></radialGradient></defs>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${defsBox}${rect(0, 0, W, H, 0, kit.paper)}${mast}${head}${carton(f, kit, rhythm)}${foot}</svg>`;
 }

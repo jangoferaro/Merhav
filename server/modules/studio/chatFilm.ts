@@ -158,11 +158,12 @@ const DIRECTOR =
   "Be specific; ask only for changes that make it better.";
 
 /** Makes the film and keeps it in the content studio, with its caption. */
-export async function makeChatFilm(ws: string, topic: string, brief?: Brief | null) {
+export async function makeChatFilm(ws: string, topic: string, brief?: Brief | null, notes?: string) {
   assertAi(ws);
   assertMedia(ws);
   const given = brief ? briefText(brief) : undefined;
-  let f = await filmText(ws, topic, given);
+  // `notes`: a reviewer's notes on an earlier cut of this film (the studio's correction round), if any.
+  let f = await filmText(ws, topic, given, notes);
   countAiReply(ws, "chat-film");
   // The director reads the script and sends it back until it is good (at most twice): words are the film here.
   const reviews: { score: number; verdict: string }[] = [];
