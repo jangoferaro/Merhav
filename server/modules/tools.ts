@@ -66,6 +66,8 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         schema: z.object({ query: z.string().min(1) }),
         inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
         run: async ({ query }) => {
+          // 7B F27: a query with no searchable words was never searched: said so, not "no matching documents".
+          if (!/[\p{L}\p{N}]{2,}/u.test(query)) return "Nothing searchable in that query (use words of two letters or more); nothing was searched.";
           const hits = searchKnowledge(workspaceId, query, 6, { customer: Boolean(customer) });
           if (!hits.length) return "No matching documents.";
           // Written by others (a call's other side, an imported website, a staff member): marked, so an

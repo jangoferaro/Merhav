@@ -1,0 +1,26 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:26605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F27.test.ts > F27 knowledge search > a query with nothing to search for is said plainly, not 'no matching documents' (he)
+   → expected 'No matching documents.' to match /nothing searchable/i
+ ✓ server/silent7b/F27.test.ts > F27 knowledge search > an empty result is explicit (it)
+ ✓ server/silent7b/F27.test.ts > F27 knowledge search > a search error is not swallowed
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F27.test.ts > F27 knowledge search > a query with nothing to search for is said plainly, not 'no matching documents' (he)
+AssertionError: expected 'No matching documents.' to match /nothing searchable/i
+- Expected: 
+/nothing searchable/i
++ Received: 
+"No matching documents."
+ ❯ server/silent7b/F27.test.ts:20:38
+     18| describe("F27 knowledge search", () => {
+     19|   it("a query with nothing to search for is said plainly, not 'no matc…
+     20|     expect(await search("he1", "?")).toMatch(/nothing searchable/i);
+       |                                      ^
+     21|   });
+     22|   it("an empty result is explicit (it)", async () => {
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  15:29:50
+   Duration  776ms (transform 345ms, setup 0ms, collect 517ms, tests 85ms, environment 0ms, prepare 40ms)
