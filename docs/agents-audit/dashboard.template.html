@@ -63,6 +63,10 @@
   section.global { padding: 0 32px 40px; }
   section.global .detail { min-height: 0; margin-bottom: 18px; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } .two { grid-template-columns: 1fr; } }
+  .banner { background: #fff6d6; border: 1px solid #e6c95a; padding: 10px 12px; border-radius: 8px; }
+  .demo { background: #e6c95a; color: #3a2e00; font-size: 12px; padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+  details summary { cursor: pointer; }
+  #global code { unicode-bidi: plaintext; }
 </style>
 </head>
 <body>
@@ -87,7 +91,7 @@
 <script>
 const D = /*DATA*/null;
 const ST = { tested: "הוכח בבדיקה", wired: "מחובר בקוד", defined: "מוגדר בלבד", none: "חסר" };
-const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"]];
+const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"]];
 const TYPE = { routine: "שגרתית", complex: "מורכבת", missing_info: "מידע חסר", collaboration: "שיתוף פעולה", fault: "תקלה או נתון סותר" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ev = (a) => (a || []).map((x) => `<code>${esc(x)}</code>`).join(" ");
@@ -147,6 +151,7 @@ function detail() {
 
 function global() {
   const g = document.getElementById("global");
+  if (dept === "versions") { versions(g); return; }
   if (dept !== "global") { g.innerHTML = ""; return; }
   const sev = (s) => `<span class="sev-${s}">${{ high: "גבוהה", medium: "בינונית", low: "נמוכה" }[s] || s}</span>`;
   g.innerHTML = `
@@ -162,9 +167,61 @@ function global() {
   <div class="detail"><h2>מבנה הארגון</h2><p><b>30 מול 32:</b> ${esc(D.org.gap_30_32)}</p><p><b>עסקים קיימים מול חדשים:</b> ${esc(D.org.existing_vs_new)}</p><p><b>מודל:</b> ${esc(D.org.model)}</p><h3>דמויות שאינן סוכנים נפרדים</h3><ul>${D.personas.map((p) => `<li><b>${esc(p.name)}:</b> ${esc(p.what)}</li>`).join("")}</ul><h3>תבניות ענף</h3><table><thead><tr><th>תבנית</th><th>סוכנים שמתווספים</th><th>סה"כ אחרי הקמה</th></tr></thead><tbody>${D.templates.map((t) => `<tr><td><code>${esc(t.id)}</code></td><td>${esc(t.agents.join(", "))}</td><td>${t.total ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
+
+const RISK = { low: "נמוך", medium: "בינוני", high: "גבוה" };
+const KIND = { bugfix: "תיקון תקלה", professional: "שיפור מקצועי", knowledge: "עדכון ידע", instructions: "שינוי הנחיות", capability: "יכולת חדשה", tool: "כלי חדש", new_agent: "סוכן חדש", org_change: "שינוי מבנה ארגוני" };
+const EVID = { recorded: "רשום", exact: "התאמה מלאה להנחיות", strong: "התאמה חזקה", weak: "שם בלבד (לא אומץ)", none: "לא דומה לשום סוכן" };
+const FIELD = { name: "שם", description: "תיאור", instructions: "הנחיות", rules: "כללים", greeting: "פתיח", tools: "כלים", catalog_version: "גרסה", avatar: "תמונה", front_desk: "סוכן הקבלה", rollback: "חזרה לאחור" };
+const REASON = { both_changed: "גם בעל העסק וגם הגרסה החדשה שינו", base_unknown: "עסק ותיק: לא ידוע מה הותקן במקור, והגרסה החדשה משנה את השדה", two_front_desks: "שני סוכני קבלה, ולא נבחר אחד", template_receptionist_added: "נוסף סוכן קבלה של ענף", changed_after_upgrade: "בעל העסק שינה אחרי השדרוג" };
+const DEMO = `<span class="demo">דמה</span>`;
+function versions(g) {
+  const V = D.phase7c;
+  if (!V) { g.innerHTML = `<div class="detail"><p>אין עדיין נתוני 7C.</p></div>`; return; }
+  const d = V.demo, L = V.load.steps, T = V.tests;
+  const real = d.catalog.reduce((n, c) => n + c.versions.filter((v) => !v.demo).length, 0);
+  const demoV = d.catalog.reduce((n, c) => n + c.versions.filter((v) => v.demo).length, 0);
+  const big = L[L.length - 1];
+  const byDept = {};
+  for (const c of d.catalog) (byDept[c.deptHe] = byDept[c.deptHe] || []).push(c);
+  const ver = (v) => `<li><b>גרסה ${v.version}</b>${v.demo ? " " + DEMO : ""} · ${esc(v.date)} · ${esc(KIND[v.kind] || v.kind)} · סיכון ${esc(RISK[v.risk])} · ${v.reversible ? "אפשר לחזור" : "אי אפשר לחזור"}<br>${esc(v.summary)}${v.capabilitiesAdded.length ? `<br>יכולות: ${v.capabilitiesAdded.map(esc).join(", ")}` : ""}${v.toolsAdded.length ? `<br>כלים שנוספו: ${v.toolsAdded.map(esc).join(", ")}` : ""}${v.toolsRemoved.length ? `<br>כלים שהוסרו: ${v.toolsRemoved.map(esc).join(", ")}` : ""}${v.dependsOn.length ? `<br>תלויות: ${v.dependsOn.map((x) => esc(x.key + "≥" + x.minVersion)).join(", ")}` : ""}<br><span class="note">תאימות: סכמה ${v.compat.schema}, שווקים ${v.compat.markets.join(", ")}</span></li>`;
+  const ex = d.example;
+  g.innerHTML = `
+  <div class="detail"><h2>גרסאות סוכנים ושדרוגים (שלב 7C)</h2>
+  <p class="banner"><b>נתוני דמה.</b> העסקים כאן מדומים, וגרסה 2 מדומה (מסומנת ${DEMO}). גרסה 1 היא התוכן האמיתי של הסוכנים כפי שהוא היום. המסך לא מחובר למערכת הלקוחות. הנתונים נוצרו מהרצה אמיתית של מנוע השדרוג על העסקים המדומים: <code>scripts/upgrade-demo.ts</code>.</p>
+  <div class="kpis">${[
+    [d.catalog.length, "סוגי סוכנים בקטלוג (30 בצוות, השאר בתבניות ענף)"],
+    [real, "גרסאות אמיתיות (גרסה 1)"],
+    [demoV, "גרסאות דמה לבדיקה"],
+    [`${T.passed}/${T.total}`, "מבחני קבלה עוברים"],
+    [`${big.businesses} עסקים`, `שדרוג מלא ב-${(big.rollout_ms / 1000).toFixed(1)} שניות (סינתטי)`],
+  ].map(([b, t]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("")}</div></div>
+
+  <div class="detail"><h2>הסוכנים לפי מחלקות</h2><p class="note">לכל סוג סוכן יש מזהה קבוע (העמודה "מזהה"), שלא תלוי בשם שבעל העסק רואה או משנה.</p>
+  ${Object.entries(byDept).map(([dn, list]) => `<h3>${esc(dn)} (${list.length})</h3><table><thead><tr><th>מזהה</th><th>שם</th><th>שכבה</th><th>גרסה</th><th>כלים</th><th>היסטוריה</th></tr></thead><tbody>${list.map((c) => `<tr><td><code>${esc(c.key)}</code></td><td>${esc(c.name)}${c.nameIt ? `<br><span class="note">${esc(c.nameIt)}</span>` : ""}</td><td>${c.layer === "team" ? "צוות" : "ענף: " + esc(c.template)}</td><td>${c.versions.length}${c.versions.some((v) => v.demo) ? " " + DEMO : ""}</td><td>${c.tools.map(esc).join(", ")}</td><td><details><summary>${c.versions.length} גרסאות</summary><ul>${c.versions.map(ver).join("")}</ul></details></td></tr>`).join("")}</tbody></table>`).join("")}</div>
+
+  <div class="detail"><h2>השוואה בין גרסאות ${DEMO}</h2><table><thead><tr><th>סוכן</th><th>מגרסה</th><th>לגרסה</th><th>סוג</th><th>יכולות חדשות</th><th>כלים שנוספו</th><th>כלים שהוסרו</th><th>סיכון</th><th>חזרה</th></tr></thead><tbody>${d.catalog.filter((c) => c.versions.length > 1).map((c) => { const v = c.versions[c.versions.length - 1]; return `<tr><td>${esc(c.name)} <code>${esc(c.key)}</code></td><td>1</td><td>${v.version}</td><td>${esc(KIND[v.kind])}</td><td>${v.capabilitiesAdded.map(esc).join(", ") || "-"}</td><td>${v.toolsAdded.map(esc).join(", ") || "-"}</td><td>${v.toolsRemoved.map(esc).join(", ") || "-"}</td><td>${esc(RISK[v.risk])}</td><td>${v.reversible ? "כן" : "לא"}</td></tr>`; }).join("")}</tbody></table>
+  <p class="note">כלי שפועל כלפי חוץ (שליחה, כתיבה, יומן, חשבוניות, חיפוש ברשת בתשלום, סטודיו, בלוג) לא ניתן אוטומטית בשדרוג. הוא מחכה לאישור של בעל העסק.</p></div>
+
+  <div class="detail"><h2>מצב שדרוג: פריסה מדורגת ${DEMO}</h2><p>מצב: <b>${{ ready: "מוכן", running: "רץ", paused: "עצור", done: "הושלם", rolled_back: "הוחזר לאחור" }[d.rollout.status]}</b>, בשלב ${d.rollout.stage + 1} מתוך ${d.rollout.stages.length}. כל שלב מופעל רק בידי אדם.</p>
+  <table><thead><tr><th>שלב</th><th>מי</th><th>מצב</th></tr></thead><tbody>${d.rollout.stages.map((s, i) => `<tr><td>${i + 1}. ${esc(s.name)}</td><td><code>${esc(JSON.stringify(s.filter))}</code></td><td>${i < d.rollout.stage ? "בוצע: " + d.rollout.items.filter((x) => x.stage === i).length + " עסקים" : i === d.rollout.stage ? "עצור, מחכה להחלטה" : "לא התחיל"}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>הרצה יבשה לכל עסק ${DEMO}</h2><table><thead><tr><th>עסק</th><th>זוהו</th><th>לא זוהו</th><th>אומצו עכשיו (עסק ותיק)</th><th>ישתנו</th><th>סוכן קבלה</th><th>החלטה אנושית</th></tr></thead><tbody>${d.businesses.map((b) => `<tr><td>${esc(b.name)}<br><span class="note">${b.locale === "he" ? "ישראל" : "איטליה"}</span></td><td>${b.identified}<br><span class="note">${Object.entries(b.byEvidence).map(([k, n]) => esc(EVID[k]) + ": " + n).join("<br>")}</span></td><td>${b.unidentified.length ? b.unidentified.map((u) => esc(u.name) + (u.custom ? " (סוכן של העסק, לא נוגעים)" : " (צריך החלטה)")).join("<br>") : "0"}</td><td>${b.adopted}</td><td>${b.agents.map((a) => `<b>${esc(a.name)}</b> ${a.from}←${a.to}: ${a.changes.map((f) => esc(FIELD[f] || f)).join(", ") || "אין שינוי בשדות"}${a.kept.length ? `<br><span class="note">נשמר של העסק: ${a.kept.map((f) => esc(FIELD[f] || f)).join(", ")}</span>` : ""}${a.conflicts.length ? `<br><span class="sev-medium">התנגשות: ${a.conflicts.map((f) => esc(FIELD[f] || f)).join(", ")}</span>` : ""}${a.grantsWaiting.length ? `<br><span class="note">מחכה לאישור: ${a.grantsWaiting.map(esc).join(", ")}</span>` : ""}`).join("<br>")}</td><td>${b.frontDesk.issue ? `<span class="sev-medium">${b.frontDesk.agents.length} סוכני קבלה</span>` : b.frontDesk.agents.length}</td><td>${b.needsHuman ? "כן" : "לא"}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>דוגמה: שדרוג עסק ותיק ${DEMO}</h2><p>מספרה שהוקמה לפני מנגנון הגרסאות, בסדר ההקמה הישן (שני סוכני קבלה). בעלת העסק שינתה שם, הוסיפה הנחיות, הגבילה כלים וקבעה אישורים, ויצרה סוכן משלה. תוצאה: ${ex.result.upgraded} סוכנים שודרגו, ${ex.result.adopted} אומצו לניהול גרסאות, ${ex.result.conflicts} התנגשויות פתוחות לבדיקה, ${ex.result.grantsWaiting} כלים מחכים לאישור.</p>
+  <h3>לפני ואחרי</h3><table><thead><tr><th>סוכן</th><th>שדה</th><th>לפני</th><th>אחרי</th></tr></thead><tbody>${ex.diff.filter((x) => x.field !== "catalog_version").map((x) => `<tr><td>${esc(x.agent)}</td><td>${esc(FIELD[x.field] || x.field)}</td><td><code>${esc(x.before)}</code></td><td><code>${esc(x.after)}</code></td></tr>`).join("")}</tbody></table>
+  <p class="note">בנוסף, ${ex.result.adopted} סוכנים קיבלו מזהה ומספר גרסה בלבד (אימוץ), בלי שום שינוי בתוכן שלהם. הכותבת שודרגה לגרסה 2, אבל ההנחיות שלה נשארו של בעלת העסק (התנגשות לבדיקה), וחיפוש ברשת מחכה לאישור.</p>
+  <h3>הוכחה שההתאמות נשמרו</h3><table><thead><tr><th>מה</th><th>לפני</th><th>אחרי</th><th>נשמר</th></tr></thead><tbody>${ex.preserved.map((p) => `<tr><td>${esc(p.what)}</td><td><code>${esc(p.before)}</code></td><td><code>${esc(p.after)}</code></td><td>${p.same ? "✓ זהה" : "✗ שונה"}</td></tr>`).join("")}</tbody></table>
+  <h3>מה מחכה להחלטה</h3><ul>${ex.conflicts.map((c) => `<li>${esc(c.agent || "העסק")}: ${esc(FIELD[c.field] || c.field)}. ${esc(REASON[c.reason] || c.reason)}. נשאר כמו שהוא.</li>`).join("")}${ex.grants.map((x) => `<li>${esc(x.agent)}: הכלי <code>${esc(x.tool)}</code> מחכה לאישור של בעל העסק.</li>`).join("")}</ul>
+  <h3>הוכחת חזרה לאחור</h3><p>${ex.rollback.restored} סוכנים שוחזרו, ${ex.rollback.blocked.length} נחסמו. העסק אחרי החזרה <b>${ex.rollback.identical ? "זהה לחלוטין" : "שונה"}</b> למצב שלפני השדרוג: כל הסוכנים, הזיכרונות, השיחות, ההודעות, השגרות, האישורים והמיתוג.</p></div>
+
+  <div class="detail"><h2>תוצאות מבחנים</h2><p><b>${T.passed} מתוך ${T.total} עוברים.</b> עסקים מדומים בעברית ובאיטלקית, בלי רשת ובלי קריאות בתשלום.</p><details><summary>כל המבחנים</summary><table><thead><tr><th>מבחן</th><th>קובץ</th><th>תוצאה</th></tr></thead><tbody>${T.tests.map((t) => `<tr><td>${esc(t.name)}</td><td><code>${esc(t.file.split("/").pop())}</code></td><td>${t.status === "passed" ? "✓ עבר" : "✗ " + esc(t.status)}</td></tr>`).join("")}</tbody></table></details></div>
+
+  <div class="detail"><h2>בדיקת עומס מקומית (עסקים סינתטיים)</h2><table><thead><tr><th>עסקים</th><th>סוכנים</th><th>הרצה יבשה</th><th>שדרוג מלא</th><th>לכל עסק</th><th>הרצה חוזרת</th><th>חזרה לאחור</th><th>זיכרון שיא</th><th>גודל מסד</th></tr></thead><tbody>${L.map((r) => `<tr><td>${r.businesses}</td><td>${r.agents}</td><td>${r.dry_run_ms} ms</td><td>${r.rollout_ms} ms</td><td>${r.rollout_per_business_ms} ms</td><td>${r.rerun_ms} ms, ${r.rerun.applied} שינויים</td><td>${r.rollback_ms} ms</td><td>${r.peak_rss_mb} MB</td><td>${r.db_mb} MB</td></tr>`).join("")}</tbody></table><p class="note">מסד זמני על הדיסק, נמחק בסוף. הזמן לכל עסק קבוע ככל שהמספר גדל, אחרי הוספת אינדקסים שחסרו (נמצא בבדיקה). מחשב: ${V.load.cpus} ליבות, Node ${esc(V.load.node)}.</p></div>`;
+}
+
 function render() {
   nav();
-  const isGlobal = dept === "global";
+  const isGlobal = dept === "global" || dept === "versions";
   document.querySelector("main").style.display = isGlobal ? "none" : "";
   if (!isGlobal) { list(); list(); detail(); }
   global();

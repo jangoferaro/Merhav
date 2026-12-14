@@ -127,6 +127,15 @@ DATA_7B = {"fixes": fixes7b, "examples": [{"kind": k, "key": key, "text": he_tex
 # ---------- dashboard ----------
 tpl = open(os.path.join(HERE, "dashboard.template.html"), encoding="utf-8").read()
 DATA["phase7b"] = DATA_7B
+
+# 7C: agent versions. Demo data from scripts/upgrade-demo.ts (demo businesses, demo v2), load and test results.
+p7c = os.path.join(HERE, "7c")
+if os.path.exists(os.path.join(p7c, "demo.json")):
+    DATA["phase7c"] = {
+        "demo": json.load(open(os.path.join(p7c, "demo.json"), encoding="utf-8")),
+        "load": json.load(open(os.path.join(p7c, "load.json"), encoding="utf-8")),
+        "tests": json.load(open(os.path.join(p7c, "tests.json"), encoding="utf-8")),
+    }
 open(os.path.join(HERE, "dashboard.html"), "w", encoding="utf-8").write(tpl.replace("/*DATA*/null", json.dumps(DATA, ensure_ascii=False)))
 
 # ---------- markdown ----------

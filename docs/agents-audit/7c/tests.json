@@ -1,61 +1,61 @@
 {
- "total": 46,
- "passed": 46,
+ "total": 48,
+ "passed": 48,
  "failed": 0,
  "tests": [
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > new business: every agent is recorded at install, and the release upgrades the untouched ones",
    "status": "passed",
-   "ms": 54
+   "ms": 49
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > old business (before versioning): identified by content, adopted, then upgraded",
    "status": "passed",
-   "ms": 52
+   "ms": 46
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > owner renamed the agent: the name stays, the professional update lands",
    "status": "passed",
-   "ms": 58
+   "ms": 52
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > owner changed the instructions: theirs stay, and it is a conflict for a person",
    "status": "passed",
-   "ms": 44
+   "ms": 45
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > owner restricted permissions: a removed tool never comes back; a proposed tool needs the owner's yes",
    "status": "passed",
-   "ms": 41
+   "ms": 39
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > the business's own agents are reported as custom and never touched",
    "status": "passed",
-   "ms": 47
+   "ms": 43
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > memories, conversations, messages, routines, approvals and branding are left exactly as they were",
    "status": "passed",
-   "ms": 63
+   "ms": 57
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > an interrupted upgrade leaves nothing half-done, and running it again finishes it",
    "status": "passed",
-   "ms": 50
+   "ms": 45
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > running the same upgrade twice changes nothing the second time (no duplicate agent, tool, grant or routine)",
    "status": "passed",
-   "ms": 43
+   "ms": 56
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
@@ -67,61 +67,61 @@
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > rollback never erases a change the owner made after the upgrade",
    "status": "passed",
-   "ms": 41
+   "ms": 43
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "he1 > a new kind of agent joins an existing team: right department and manager, no outside tools, paused, once",
    "status": "passed",
-   "ms": 75
+   "ms": 86
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > new business: every agent is recorded at install, and the release upgrades the untouched ones",
    "status": "passed",
-   "ms": 39
+   "ms": 46
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > old business (before versioning): identified by content, adopted, then upgraded",
    "status": "passed",
-   "ms": 51
+   "ms": 56
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > owner renamed the agent: the name stays, the professional update lands",
    "status": "passed",
-   "ms": 42
+   "ms": 38
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > owner changed the instructions: theirs stay, and it is a conflict for a person",
    "status": "passed",
-   "ms": 41
+   "ms": 40
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > owner restricted permissions: a removed tool never comes back; a proposed tool needs the owner's yes",
    "status": "passed",
-   "ms": 37
+   "ms": 38
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > the business's own agents are reported as custom and never touched",
    "status": "passed",
-   "ms": 64
+   "ms": 62
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > memories, conversations, messages, routines, approvals and branding are left exactly as they were",
    "status": "passed",
-   "ms": 40
+   "ms": 39
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > an interrupted upgrade leaves nothing half-done, and running it again finishes it",
    "status": "passed",
-   "ms": 44
+   "ms": 45
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
@@ -133,25 +133,25 @@
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > rollback brings back exactly the business as it was, personalisation included",
    "status": "passed",
-   "ms": 44
+   "ms": 43
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > rollback never erases a change the owner made after the upgrade",
    "status": "passed",
-   "ms": 57
+   "ms": 60
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "it1 > a new kind of agent joins an existing team: right department and manager, no outside tools, paused, once",
    "status": "passed",
-   "ms": 47
+   "ms": 48
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "identification edge cases > an old CEO under a past name, with the shipped instructions, is identified by content (it)",
    "status": "passed",
-   "ms": 36
+   "ms": 35
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
@@ -163,73 +163,73 @@
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "identification edge cases > old business: a field only the owner changed is theirs, with nothing to review; a field the catalog also changed is reviewed (he)",
    "status": "passed",
-   "ms": 104
+   "ms": 102
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "identification edge cases > an old business on a plan with no room gets no new agent (plan limit)",
    "status": "passed",
-   "ms": 59
+   "ms": 58
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "identification edge cases > a business with no industry template upgrades like any other (it)",
    "status": "passed",
-   "ms": 38
+   "ms": 37
   },
   {
    "file": "server/upgrades/tests/acceptance.test.ts",
    "name": "identification edge cases > complete isolation: upgrading and rolling back one business never touches another",
    "status": "passed",
-   "ms": 51
+   "ms": 45
   },
   {
    "file": "server/upgrades/tests/concurrency.test.ts",
    "name": "concurrency across processes > a locked database: the upgrade does not start, nothing is written, a retry succeeds",
    "status": "passed",
-   "ms": 201
+   "ms": 168
   },
   {
    "file": "server/upgrades/tests/concurrency.test.ts",
    "name": "version recognition > an old agent whose instructions did not change in v2 is still recognised as v1 and upgraded (he, it)",
    "status": "passed",
-   "ms": 76
+   "ms": 69
   },
   {
    "file": "server/upgrades/tests/rollout.test.ts",
    "name": "staged rollout > goes stage by stage, and each business only in its stage",
    "status": "passed",
-   "ms": 346
+   "ms": 341
   },
   {
    "file": "server/upgrades/tests/rollout.test.ts",
    "name": "staged rollout > pause stops between businesses; resume continues; running again does nothing twice",
    "status": "passed",
-   "ms": 170
+   "ms": 165
   },
   {
    "file": "server/upgrades/tests/rollout.test.ts",
    "name": "staged rollout > two rollouts of the same release at the same time: every agent upgraded once",
    "status": "passed",
-   "ms": 202
+   "ms": 203
   },
   {
    "file": "server/upgrades/tests/rollout.test.ts",
    "name": "staged rollout > rollback of the whole rollout brings every business back",
    "status": "passed",
-   "ms": 151
+   "ms": 158
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "he1 > new set-up: one front desk, the industry receptionist, under customer service",
    "status": "passed",
-   "ms": 56
+   "ms": 53
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "he1 > set-up where the template could not be installed: the team's front desk answers",
    "status": "passed",
-   "ms": 56
+   "ms": 42
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
@@ -241,43 +241,55 @@
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "he1 > a template added later to a business that already has a front desk: the current one keeps answering, the owner is asked",
    "status": "passed",
-   "ms": 46
+   "ms": 45
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "he1 > a front desk of another business cannot be chosen",
    "status": "passed",
-   "ms": 50
+   "ms": 53
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "it1 > new set-up: one front desk, the industry receptionist, under customer service",
    "status": "passed",
-   "ms": 46
+   "ms": 50
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "it1 > set-up where the template could not be installed: the team's front desk answers",
    "status": "passed",
-   "ms": 41
+   "ms": 45
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "it1 > existing business with two front desks: the dry run says so; the upgrade keeps who answers today and asks a person",
    "status": "passed",
-   "ms": 81
+   "ms": 63
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "it1 > a template added later to a business that already has a front desk: the current one keeps answering, the owner is asked",
    "status": "passed",
-   "ms": 41
+   "ms": 36
   },
   {
    "file": "server/upgrades/tests/x7.test.ts",
    "name": "it1 > a front desk of another business cannot be chosen",
    "status": "passed",
-   "ms": 43
+   "ms": 40
+  },
+  {
+   "file": "server/upgrades/tests/x7.test.ts",
+   "name": "identical agents in two industry templates > he1: an old he-farmstay business is matched to its own template, not the twin",
+   "status": "passed",
+   "ms": 32
+  },
+  {
+   "file": "server/upgrades/tests/x7.test.ts",
+   "name": "identical agents in two industry templates > it1: an old it-agriturismo business is matched to its own template, not the twin",
+   "status": "passed",
+   "ms": 31
   }
  ]
 }

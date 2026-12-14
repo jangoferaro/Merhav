@@ -1,7 +1,7 @@
 {
   "demo": true,
   "note": "נתוני דמה בלבד. עסקים מדומים, גרסה 2 מדומה. אין חיבור למערכת הלקוחות.",
-  "generatedAt": "2026-12-14T16:26:07.905Z",
+  "generatedAt": "2026-12-14T16:29:22.552Z",
   "release": {
     "id": "demo-2",
     "targets": {
@@ -2404,26 +2404,6 @@
       ],
       "agents": [
         {
-          "name": "שירה · סושיאל",
-          "key": "social",
-          "from": 1,
-          "to": 2,
-          "adopt": true,
-          "changes": [
-            "tools"
-          ],
-          "kept": [
-            "instructions"
-          ],
-          "conflicts": [],
-          "grantsWaiting": [],
-          "toolsRemoved": [],
-          "capabilitiesAdded": [
-            "reads_records"
-          ],
-          "risk": "low"
-        },
-        {
           "name": "רותם · הכותבת שלנו",
           "key": "copywriter",
           "from": 1,
@@ -2444,6 +2424,26 @@
             "headline_method"
           ],
           "risk": "medium"
+        },
+        {
+          "name": "שירה · סושיאל",
+          "key": "social",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [
+            "tools"
+          ],
+          "kept": [
+            "instructions"
+          ],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
         },
         {
           "name": "הדס · תוכן ו-SEO",
@@ -2485,19 +2485,19 @@
       "frontDesk": {
         "agents": [
           {
-            "id": "383d1998-d16a-4b5c-ac91-2ef1c50d66ae",
+            "id": "bc7e970f-3864-4dce-a873-d305f1b34aff",
             "name": "שני · קבלה ומענה",
             "key": "frontdesk",
             "conversations": 1
           },
           {
-            "id": "71f341f8-0b72-4da2-be6c-c42889fd7b53",
+            "id": "5d777501-c5d8-4226-98c9-20baf6f3edf6",
             "name": "עוזרת הקבלה",
             "key": "industry.he-beauty.0",
             "conversations": 0
           }
         ],
-        "answering": "383d1998-d16a-4b5c-ac91-2ef1c50d66ae",
+        "answering": "bc7e970f-3864-4dce-a873-d305f1b34aff",
         "pinned": null,
         "issue": true
       },
@@ -2514,6 +2514,24 @@
       },
       "unidentified": [],
       "agents": [
+        {
+          "name": "Sofia · Social media",
+          "key": "social",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [
+            "tools"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
+        },
         {
           "name": "Noemi · Copywriter",
           "key": "copywriter",
@@ -2533,24 +2551,6 @@
             "headline_method"
           ],
           "risk": "medium"
-        },
-        {
-          "name": "Sofia · Social media",
-          "key": "social",
-          "from": 1,
-          "to": 2,
-          "adopt": false,
-          "changes": [
-            "tools"
-          ],
-          "kept": [],
-          "conflicts": [],
-          "grantsWaiting": [],
-          "toolsRemoved": [],
-          "capabilitiesAdded": [
-            "reads_records"
-          ],
-          "risk": "low"
         },
         {
           "name": "Elena · Contenuti e SEO",
@@ -2589,13 +2589,13 @@
       "frontDesk": {
         "agents": [
           {
-            "id": "4335e00f-3c6d-4f4c-afc3-58ead6cf17d5",
+            "id": "46a0b4ad-a154-47f3-8760-a64d13c0ed6e",
             "name": "Anna · Accoglienza",
             "key": "frontdesk",
             "conversations": 0
           }
         ],
-        "answering": "4335e00f-3c6d-4f4c-afc3-58ead6cf17d5",
+        "answering": "46a0b4ad-a154-47f3-8760-a64d13c0ed6e",
         "pinned": null,
         "issue": false
       },
@@ -2612,24 +2612,6 @@
       },
       "unidentified": [],
       "agents": [
-        {
-          "name": "Sofia · Social media",
-          "key": "social",
-          "from": 1,
-          "to": 2,
-          "adopt": true,
-          "changes": [
-            "tools"
-          ],
-          "kept": [],
-          "conflicts": [],
-          "grantsWaiting": [],
-          "toolsRemoved": [],
-          "capabilitiesAdded": [
-            "reads_records"
-          ],
-          "risk": "low"
-        },
         {
           "name": "Noemi · Copywriter",
           "key": "copywriter",
@@ -2649,6 +2631,24 @@
             "headline_method"
           ],
           "risk": "medium"
+        },
+        {
+          "name": "Sofia · Social media",
+          "key": "social",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [
+            "tools"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
         },
         {
           "name": "Elena · Contenuti e SEO",
@@ -2687,13 +2687,13 @@
       "frontDesk": {
         "agents": [
           {
-            "id": "57d35cec-1f33-4497-af90-6b9d35515ef6",
+            "id": "2b8d3989-0a8f-4bc7-ab9f-67356761b391",
             "name": "Anna · Accoglienza",
             "key": "frontdesk",
             "conversations": 0
           }
         ],
-        "answering": "57d35cec-1f33-4497-af90-6b9d35515ef6",
+        "answering": "2b8d3989-0a8f-4bc7-ab9f-67356761b391",
         "pinned": null,
         "issue": false
       },
@@ -2785,13 +2785,13 @@
       "frontDesk": {
         "agents": [
           {
-            "id": "db4df450-be1d-4a0b-9a82-069756a509c2",
+            "id": "45c9c533-95b9-4600-9de3-a8970f67b3c5",
             "name": "שני · קבלה ומענה",
             "key": "frontdesk",
             "conversations": 0
           }
         ],
-        "answering": "db4df450-be1d-4a0b-9a82-069756a509c2",
+        "answering": "45c9c533-95b9-4600-9de3-a8970f67b3c5",
         "pinned": null,
         "issue": false
       },
@@ -3139,7 +3139,7 @@
     }
   },
   "rollout": {
-    "id": "ro_c52cfcd3-d25c-4a13-b496-341360a1dbd3",
+    "id": "ro_5fe7997c-3d94-41dc-a979-5b47324420d5",
     "release": {
       "id": "demo-2",
       "targets": {
