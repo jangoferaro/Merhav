@@ -503,12 +503,14 @@ export type RollbackResult = { restored: number; removed: number; blocked: { age
  * rolled back (that would erase their change): it is reported and left for a person. A new agent is
  * removed only if nobody used it yet (no conversation) and it is unchanged.
  */
-export function rollbackUpgrade(workspaceId: string, runId: string): RollbackResult {
+export function rollbackUpgrade(workspaceId: string, runId: string, onlyAgent?: string): RollbackResult {
   if (!upgradesAllowed()) throw new Error("Agent upgrades are off in production.");
   return tx(
     db(),
     () => {
-      const rows = db().prepare("SELECT * FROM agent_upgrades WHERE run_id = ? AND workspace_id = ? AND status = 'applied' ORDER BY id DESC").all(runId, workspaceId) as {
+      const rows = (db().prepare("SELECT * FROM agent_upgrades WHERE run_id = ? AND workspace_id = ? AND status = 'applied' ORDER BY id DESC").all(runId, workspaceId) as { agent_id: string; action: string }[]).filter(
+        (r) => !onlyAgent || (r.agent_id === onlyAgent && (r.action === "upgraded" || r.action === "adopted"))
+      ) as unknown as {
         id: number;
         agent_id: string;
         catalog_key: string;
@@ -606,7 +608,7 @@ export function rollbackUpgrade(workspaceId: string, runId: string): RollbackRes
         mark(r.id, "rolled_back");
       }
       // A migration fully undone may run again on a later upgrade; one the owner changed since stays done.
-      for (const m of db().prepare("SELECT id FROM platform_migrations WHERE workspace_id = ? AND run_id = ?").all(workspaceId, runId) as { id: string }[])
+      if (!onlyAgent) for (const m of db().prepare("SELECT id FROM platform_migrations WHERE workspace_id = ? AND run_id = ?").all(workspaceId, runId) as { id: string }[])
         if (!blockedMigrations.has(m.id)) db().prepare("DELETE FROM platform_migrations WHERE workspace_id = ? AND id = ?").run(workspaceId, m.id);
       if (out.restored + out.removed) logActivity(workspaceId, "team", wsText(workspaceId, "activity.agentsRolledBack"), { runId });
       return out;

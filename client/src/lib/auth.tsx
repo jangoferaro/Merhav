@@ -24,6 +24,8 @@ export type Me = {
   publicUrl?: string;
   /** Set on a single-market instance (e.g. "it" on AIGENTI.it): the whole site uses this language. */
   market?: string | null;
+  /** Screens behind a flag (off unless the server turns them on). */
+  features?: { decisions?: boolean };
 };
 
 const Ctx = createContext<{ me: Me | null; refresh: () => Promise<void> }>({ me: null, refresh: async () => {} });

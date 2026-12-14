@@ -697,6 +697,8 @@ export function upgradeTables(d: DB) {
   CREATE TABLE IF NOT EXISTS productions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, format TEXT NOT NULL, brief TEXT NOT NULL, status TEXT NOT NULL, media TEXT NOT NULL DEFAULT '[]', review TEXT NOT NULL DEFAULT '{}', idem TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, parent_id TEXT, approved_by TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
   CREATE UNIQUE INDEX IF NOT EXISTS productions_once ON productions(workspace_id, idem);
   CREATE INDEX IF NOT EXISTS productions_ws ON productions(workspace_id, created_at);
+  -- 7D.1-C: the owner's answers on the decisions screen (approved, declined, or "later" until a date).
+  CREATE TABLE IF NOT EXISTS owner_decisions (workspace_id TEXT NOT NULL, item_key TEXT NOT NULL, state TEXT NOT NULL, decided_at INTEGER NOT NULL, later_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (workspace_id, item_key));
   CREATE TABLE IF NOT EXISTS rollout_leases (rollout_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
 }

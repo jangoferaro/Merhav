@@ -2237,6 +2237,23 @@ export const he = {
   "siteEditor.style.poster": "פוסטר רועש",
   "siteEditor.style.handmade": "עבודת יד",
   "siteEditor.style.tech": "טכנולוגי ומדויק",
+  "nav.decisions": "החלטות",
+  "decisions.title": "החלטות שמחכות לך",
+  "decisions.subtitle": "מה חדש בצוות שלך, ומה צריך את האישור שלך. שום דבר כאן לא נשלח ללקוחות.",
+  "decisions.emptyTitle": "אין כרגע מה להחליט",
+  "decisions.emptyText": "כשמשהו חדש יגיע לצוות, או כשנצטרך את האישור שלך, זה יופיע כאן.",
+  "decisions.kind.news": "חדש בצוות",
+  "decisions.kind.permission": "צריך אישור",
+  "decisions.kind.choice": "בחירה שלך",
+  "decisions.row.what": "מה משתנה",
+  "decisions.row.benefit": "מה תרוויח",
+  "decisions.row.kept": "מה נשמר",
+  "decisions.row.cost": "עלות",
+  "decisions.row.permission": "הרשאות",
+  "decisions.row.undo": "אפשר לבטל?",
+  "decisions.details": "פרטים",
+  "decisions.less": "פחות",
+  "decisions.stale": "ההחלטה הזאת כבר לא פתוחה. רעננו את הרשימה.",
 } as const;
 
 export type MessageKey = keyof typeof he;

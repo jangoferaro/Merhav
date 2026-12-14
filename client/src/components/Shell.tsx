@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { PauseBanner } from "./Pause";
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone, Globe, PhoneOutgoing } from "lucide-react";
+import { ArrowRight, Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone, Globe, PhoneOutgoing, ListChecks } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import type { MessageKey } from "@shared/i18n";
@@ -44,7 +44,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   // A personal account has the assistant only: her page, the plan, the settings.
   const base = me?.workspace?.kind === "personal" ? PERSONAL_NAV : NAV;
-  const nav = me?.user?.isAdmin ? [...base, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : base;
+  const withDecisions = me?.features?.decisions && base === NAV ? [base[0], { href: "/decisions", label: "nav.decisions" as MessageKey, icon: ListChecks }, ...base.slice(1)] : base;
+  const nav = me?.user?.isAdmin ? [...withDecisions, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : withDecisions;
 
   const sidebar = (
     <aside className="flex h-full w-64 shrink-0 flex-col overflow-y-auto border-e border-slate-200 bg-white">
