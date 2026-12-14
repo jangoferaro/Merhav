@@ -49,7 +49,7 @@ describe("precedence live run under a hard cap (simulated model)", () => {
     const file = ledger();
     fs.writeFileSync(file, JSON.stringify({ usd: 0.49 }) + "\n");
     installSpendGuard(llm(), { capUsd: 0.5, ledgerFile: file, price: PRICE, maxOutputTokens: 1500 });
-    await expect(llm().messages.create({ model: "m", max_tokens: 10000, messages: [{ role: "user", content: "x" }] } as never)).rejects.toBeInstanceOf(BudgetStop);
+    await expect((async () => llm().messages.create({ model: "m", max_tokens: 10000, messages: [{ role: "user", content: "x" }] } as never))()).rejects.toBeInstanceOf(BudgetStop);
   });
 
   it("lowers each call's output allowance to the guard's maximum and turns SDK retries off", async () => {
@@ -72,5 +72,16 @@ describe("precedence live run under a hard cap (simulated model)", () => {
     await first.finalMessage();
     await new Promise((r) => setTimeout(r, 0));
     expect(() => llm().beta.messages.stream({ ...p } as never)).not.toThrow();
+  });
+  it("7D.3: a picture counts as a picture (about 2,500 tokens), not as its base64 text", async () => {
+    const file = ledger();
+    installSpendGuard(llm(), { capUsd: 0.1, ledgerFile: file, price: PRICE, maxOutputTokens: 1500 });
+    setBrain(() => ({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 10, output_tokens: 10 } }));
+    const big = "A".repeat(3_000_000); // a 2 MB picture would be ~1M "tokens" as text: far over a $0.10 cap
+    const p = { model: "m", max_tokens: 1500, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/png", data: big } }, { type: "text", text: "x" }] }] };
+    expect(() => llm().beta.messages.stream(p as never)).not.toThrow();
+    // ...while the same bytes sent as text are refused before any call
+    const asText = { ...p, messages: [{ role: "user", content: big }] };
+    expect(() => llm().beta.messages.stream(asText as never)).toThrow(BudgetStop);
   });
 });

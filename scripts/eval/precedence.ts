@@ -53,7 +53,7 @@ for (const c of PRECEDENCE_CASES) {
   out.push({ id: c.id, locale: c.locale, conflict: c.conflict, enforcedBy: c.enforcedBy, checks, offered, estUsd: Math.round(usd * 10000) / 10000 });
 }
 const report = { mode: live ? "live" : "dry", cases: out.length, allCodeChecksPass: out.every((r) => Object.values(r.checks as Record<string, boolean>).every(Boolean)), estimateUsd: Math.round(estimate * 100) / 100, results: out };
-const dir = path.join(process.cwd(), "docs/agents-audit/7d1");
+const dir = process.env.EVAL_OUT_DIR || path.join(process.cwd(), "docs/agents-audit/7d1"); // on staging: the volume
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, "precedence-eval-plan.json"), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ mode: report.mode, cases: report.cases, allCodeChecksPass: report.allCodeChecksPass, estimateUsd: report.estimateUsd }));
@@ -68,7 +68,7 @@ if (live) {
   const outDir = process.env.EVAL_OUT_DIR || path.join(ENV.dataDir, "evals");
   fs.mkdirSync(outDir, { recursive: true });
   const ledgerFile = path.join(outDir, "precedence-ledger.jsonl");
-  const g = installSpendGuard(llm(), { capUsd: Math.min(cap, HARD_CAP), ledgerFile, price: { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite }, maxOutputTokens: 1500, label: "precedence-7d2" });
+  const g = installSpendGuard(llm(), { capUsd: Math.min(cap, HARD_CAP), ledgerFile, price: { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite }, maxOutputTokens: 3000, label: "precedence-7d3" }); // thinking counts in the allowance: 1,500 could cut an answer short
   const res = await runPrecedenceLive(g.spent);
   const file = path.join(outDir, `precedence-live-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
   fs.writeFileSync(file, JSON.stringify({ model: ENV.model, capUsd: Math.min(cap, HARD_CAP), ...res }, null, 2));

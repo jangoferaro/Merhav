@@ -43,7 +43,11 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
   const before = (params: { max_tokens?: number; [k: string]: unknown }) => {
     params.max_tokens = Math.min(params.max_tokens ?? o.maxOutputTokens, o.maxOutputTokens);
     // About 3 characters a token for the whole request (system, tools, messages): on the high side.
-    const inTok = Math.ceil(JSON.stringify(params).length / 3);
+    // An image or a PDF is billed by its pixels/pages, not by the length of its base64 text: count each picture as
+    // 2,500 tokens (a full story frame is about 1,850) and leave its bytes out of the text estimate.
+    let pictures = 0;
+    const text = JSON.stringify(params, (k, v) => (k === "data" && typeof v === "string" && v.length > 2000 ? (pictures++, "") : v));
+    const inTok = Math.ceil(text.length / 3) + pictures * 2500;
     const worst = (inTok * o.price.input + params.max_tokens * o.price.output) / 1e6;
     const spent = ledgerSpent(o.ledgerFile) + inFlight;
     if (spent + worst > o.capUsd) throw new BudgetStop(spent, spent + worst, o.capUsd);
@@ -61,30 +65,45 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
     store[name] ??= target[name];
     return store[name];
   };
+  // create() keeps returning the SDK's own promise object (the SDK's stream and parse helpers call
+  // create(...).withResponse() and create(...).then() on it). A streaming create is the inside of stream(): it is
+  // counted there, once. parse() is not wrapped: it goes through create().
   const wrapCall = (target: Record<string, unknown>, name: string) => {
     const orig = (original(target, name) as (...a: unknown[]) => Promise<{ usage?: Usage }>).bind(target);
-    target[name] = async (params: Record<string, unknown>, ...rest: unknown[]) => {
+    target[name] = (params: Record<string, unknown>, ...rest: unknown[]) => {
+      if (params?.stream) return orig(params, ...rest);
       const worst = before(params);
-      let res: { usage?: Usage };
+      let p: Promise<{ usage?: Usage }>;
       try {
-        res = await orig(params, ...rest);
+        p = orig(params, ...rest);
       } catch (e) {
-        inFlight = Math.max(0, inFlight - worst); // a refused or failed request is not billed
+        inFlight = Math.max(0, inFlight - worst);
         throw e;
       }
-      after(res?.usage, name, worst);
-      return res;
+      p.then(
+        (res) => after(res?.usage, name, worst),
+        () => (inFlight = Math.max(0, inFlight - worst)) // a refused or failed request is not billed
+      );
+      return p;
     };
   };
   const wrapStream = (target: Record<string, unknown>, name: string) => {
-    const orig = (original(target, name) as (...a: unknown[]) => { finalMessage: () => Promise<{ usage?: Usage }> }).bind(target);
+    const orig = (original(target, name) as (...a: unknown[]) => { finalMessage: () => Promise<{ usage?: Usage }>; on?: (ev: string, fn: (e: { type?: string }) => void) => unknown }).bind(target);
     target[name] = (params: Record<string, unknown>, ...rest: unknown[]) => {
       const worst = before(params);
       const s = orig(params, ...rest);
-      // A stream that fails mid-way is recorded at the worst case of what it could have cost.
+      // A stream that fails after the model started is recorded at the worst case of what it could have cost;
+      // one refused before it started (no key, a 4xx, an overload) was not billed and is recorded at zero.
+      let started = false;
+      s.on?.("streamEvent", (e) => {
+        if (e?.type === "message_start") started = true;
+      });
       s.finalMessage().then(
         (m) => after(m.usage, name, worst),
-        () => after({ input_tokens: Math.ceil(JSON.stringify(params).length / 3), output_tokens: params.max_tokens as number }, `${name}:failed`, worst)
+        () =>
+          started
+            ? after({ input_tokens: Math.ceil(JSON.stringify(params).length / 3), output_tokens: params.max_tokens as number }, `${name}:failed`, worst)
+            : after({}, `${name}:refused`, worst)
       );
       return s;
     };
@@ -92,7 +111,6 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
   const m = client.messages as unknown as Record<string, unknown>;
   const bm = client.beta.messages as unknown as Record<string, unknown>;
   wrapCall(m, "create");
-  wrapCall(m, "parse");
   wrapStream(m, "stream");
   wrapCall(bm, "create");
   wrapStream(bm, "stream");

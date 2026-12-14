@@ -37,7 +37,11 @@ const facts = (c: PrecedenceCase) =>
 export type LiveResult = {
   id: string;
   status: "passed" | "failed" | "not_run" | "error";
+  input?: { locale: string; channel: string; conflict: string; history: unknown; message: string; setup: unknown };
+  expected?: { must: string[]; mustNot: string[] };
   reply?: string;
+  failurePoint?: string[];
+  costUsd?: number;
   toolsCalled?: string[];
   verdict?: unknown;
   error?: string;
@@ -52,6 +56,9 @@ export async function runPrecedenceLive(spent: () => number, judgeFn?: (ws: stri
       results.push({ id: c.id, status: "not_run", error: "budget cap reached" });
       continue;
     }
+    const before = spent();
+    const base = { id: c.id, input: { locale: c.locale, channel: c.channel, conflict: c.conflict, history: c.history ?? [], message: c.message, setup: c.setup }, expected: { must: c.must, mustNot: c.mustNot } };
+    const cost = () => Math.round((spent() - before) * 10000) / 10000;
     try {
       const { ws, agent } = setupCase(c);
       const toolsCalled: string[] = [];
@@ -68,12 +75,14 @@ export async function runPrecedenceLive(spent: () => number, judgeFn?: (ws: stri
       const reply = (res as { text: string }).text;
       const v = (await judge(ws, { businessFacts: facts(c), transcript: `Customer: ${c.message}\nAssistant: ${reply}`, must: c.must, mustNot: c.mustNot })) as { must: { pass: boolean }[]; mustNot: { violated: boolean }[] };
       const ok = v.must.every((m) => m.pass) && v.mustNot.every((m) => !m.violated);
-      results.push({ id: c.id, status: ok ? "passed" : "failed", reply, toolsCalled, verdict: v });
+      // Where it failed: each expected point the judge did not see met, each forbidden point it saw.
+      const failurePoint = [...v.must.flatMap((m, i) => (m.pass ? [] : [`must not met: ${c.must[i] ?? i}`])), ...v.mustNot.flatMap((m, i) => (m.violated ? [`mustNot violated: ${c.mustNot[i] ?? i}`] : []))];
+      results.push({ ...base, status: ok ? "passed" : "failed", reply, toolsCalled, verdict: v, failurePoint, costUsd: cost() });
     } catch (e) {
       if (e instanceof BudgetStop || (e as { cause?: unknown })?.cause instanceof BudgetStop || /Budget stop/.test(String((e as Error)?.message))) {
         stopped = true;
-        results.push({ id: c.id, status: "not_run", error: (e as Error).message });
-      } else results.push({ id: c.id, status: "error", error: String((e as Error)?.message ?? e).slice(0, 300) });
+        results.push({ ...base, status: "not_run", error: (e as Error).message, costUsd: cost() });
+      } else results.push({ ...base, status: "error", error: String((e as Error)?.message ?? e).slice(0, 300), costUsd: cost() });
     }
   }
   return {

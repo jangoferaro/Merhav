@@ -1,0 +1,106 @@
+{
+  "takenAt": "2026-12-14T22:19:17.043Z",
+  "sha256": "b92314a87d58dbe7f18fc6b975e289210535e151985a4c0e6d4e7683ab613eb1",
+  "model": {
+    "model": "claude-opus-5-5",
+    "chatEffort": "medium"
+  },
+  "groups": {
+    "agent": {
+      "files": 7,
+      "sha256": "2255d86b6b8535175d5d19b1f216727370699b75b3a2dd1f6ce79ddc59b84e7b"
+    },
+    "tools": {
+      "files": 10,
+      "sha256": "1d22efee8cc5a3a27c1a31b51ecae93d49bcf8e2ba944c3c875936ba96b85366"
+    },
+    "knowledge": {
+      "files": 5,
+      "sha256": "3ae3cfa139e9f5c8429be963a53dcea2d5787cb1a723393137f3f56588537c45"
+    },
+    "critic": {
+      "files": 2,
+      "sha256": "1a276f96ca7f6bd9d5ebcf367da12a324ced59f89561bc6f955b3737a94b6477"
+    },
+    "runtime": {
+      "files": 2,
+      "sha256": "70d709a27963371e27cd8b3e80ea6546d61ecf825dbbd78eea369de8b31520a8"
+    }
+  },
+  "designer": {
+    "he": {
+      "name": "תמר · מעצבת ראשית",
+      "version": 1,
+      "tools": [
+        "search_knowledge",
+        "create_social_content",
+        "change_video_music",
+        "plan_production",
+        "produce_piece",
+        "revise_piece",
+        "list_pieces",
+        "recall_design_knowledge",
+        "brand_visual_language",
+        "propose_directions",
+        "choose_direction",
+        "render_still",
+        "critique_design",
+        "record_design_learning",
+        "design_toolbox"
+      ],
+      "systemSha256": "a68a1d810da2abfdfaf3ad92e7f51e3e9177eb75c832f7cb0b27089842ac8d60",
+      "toolsSha256": "d637bdeed1205fd3243b9641c3d3474f22ba846ecff5fb1ea1c9d9b430d917e4"
+    },
+    "it": {
+      "name": "Giada · Designer senior",
+      "version": 1,
+      "tools": [
+        "search_knowledge",
+        "create_social_content",
+        "change_video_music",
+        "plan_production",
+        "produce_piece",
+        "revise_piece",
+        "list_pieces",
+        "recall_design_knowledge",
+        "brand_visual_language",
+        "propose_directions",
+        "choose_direction",
+        "render_still",
+        "critique_design",
+        "record_design_learning",
+        "design_toolbox"
+      ],
+      "systemSha256": "ece6c5bb24d1b7465ebe68e1e800d457b2cedd06ff3043e07ee0bf3d8b125859",
+      "toolsSha256": "d637bdeed1205fd3243b9641c3d3474f22ba846ecff5fb1ea1c9d9b430d917e4"
+    }
+  },
+  "files": {
+    "shared/team/he.ts": "2c832c79ecb53a56b2a94835beeec706a05561f1919349f457c25be8cf656efd",
+    "shared/team/it.ts": "2ebdd06c577fcb8c2d4a792e9c6004f76af4f2a34d9a369644711492b01d1869",
+    "shared/team/types.ts": "8b4603b2f1e8b740ae1c2ec3a66c0f68dddf9a8be62c5267e41b269a66c44f20",
+    "server/modules/agents.ts": "9f1f11a0b861276163a779d511063005111482ad6c1b9ba8558f8693f6fe34fe",
+    "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
+    "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
+    "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
+    "server/modules/design/tools.ts": "52ebab8a470807c9c48beba4e9b53780e45292706d6ff24ce0a4c8c03b286916",
+    "server/modules/design/toolbox.ts": "d755b7e19f1e28b0c122a1fdfada39a9a4645e4e42dde4cd72bbb1d410136f26",
+    "server/modules/design/directions.ts": "424487e463784a852742c7148c95bf5398e737354a9de35b8cf74b05fe7952e0",
+    "server/modules/design/visualLanguage.ts": "b6a7e9a39d441697d2373fd837d3660ea1a4e3fbb75404bace9957c9f4167e32",
+    "server/modules/design/learnings.ts": "7f6d8d785910e6d8fe835ff285459b614747467d069c385f1cd214d4291cb32e",
+    "server/modules/design/fonts.ts": "f050704e846ff09b5f47711126b50940184edf885613ef4d58c7ba505eb7e129",
+    "server/modules/design/glossary.ts": "93087db8c2f9d3b55a324e97070fb2bb1b69a75de94ecd328d39b18b4e414d97",
+    "server/modules/tools.ts": "fedf08fbd927e7755d6160ecbfd09fd9d5a30c7d47b65317cdcd60d21030d0d1",
+    "server/modules/studio/render.ts": "9b65e5a685c0b1fbb39f874e259dadc9218ac250950d4027e185427fade5e259",
+    "server/modules/studio/production.ts": "3adee82f7041e7eaaf24aa6a0d41d7246ad64ae744d30223c9e83f64a3c31b82",
+    "server/modules/design/school.ts": "91bc448e675f914b2ae61a5159340792f30aa37f190dd5c9f49edf9d10aa72b5",
+    "server/modules/design/library.ts": "71bb7143cf986e7ff94c9b262d61a51c661bc7668b601c8ee15724052555da1e",
+    "server/modules/design/school/domains-01-16.json": "359ad4913ef203548fd15a3bf05bb974cc735e75d67263724b1870925e9dc64d",
+    "server/modules/design/school/domains-17-32.json": "507ed5e398d6cac956d54e0917bc77a98e46a0ec1dbb72a635bd383f77a0e63c",
+    "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
+    "server/modules/design/blindCritic.ts": "2f0cb939484a5cb9250bdd15f35641a8019860ede35dcc826ba8e83585762fcf",
+    "server/modules/design/techCheck.ts": "b6743a31c11ca8799215035f8ea594ae02140417cb2da3faaa8f41aa80681af4",
+    "server/llm.ts": "fb84f6390f9ea82fcf309e7a4dc3afc1621299cc2a1433a175c9b43fa4606f45",
+    "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011"
+  }
+}
