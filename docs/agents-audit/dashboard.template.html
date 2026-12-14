@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אבחון יכולות הסוכנים · שלב 7A</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --panel: #ffffff; --ink: #1d1d1b; --soft: #5f5c55; --line: #e4e0d6;
+    --tested: #1f7a4d; --tested-bg: #e3f3ea; --wired: #1f5f8a; --wired-bg: #e2eef7;
+    --defined: #8a6a12; --defined-bg: #f7eed3; --none: #8b2f2f; --none-bg: #f6e4e2;
+    --accent: #2b2b28;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Assistant", "Rubik", "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { padding: 28px 32px 8px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.2px; }
+  .sub { color: var(--soft); font-size: 14px; }
+  .kpis { display: flex; gap: 12px; flex-wrap: wrap; padding: 12px 32px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; min-width: 150px; }
+  .kpi b { display: block; font-size: 24px; }
+  .kpi span { color: var(--soft); font-size: 13px; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 32px 16px; }
+  nav button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; }
+  nav button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 18px; padding: 0 32px 40px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; text-align: right; font: inherit; color: inherit; }
+  .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
+  .card.on { border: 2px solid var(--accent); padding: 11px 13px; }
+  .card .name { font-weight: 700; }
+  .card .role { color: var(--soft); font-size: 13px; }
+  .bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 8px; background: var(--line); }
+  .bar i { display: block; height: 100%; }
+  .detail { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; min-height: 60vh; }
+  .detail h2 { margin: 0; font-size: 22px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 16px 0; flex-wrap: wrap; }
+  .tabs button { border: 0; background: none; padding: 8px 12px; font: inherit; cursor: pointer; color: var(--soft); border-bottom: 2px solid transparent; }
+  .tabs button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 600; font-size: 13px; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; direction: ltr; unicode-bidi: embed; color: var(--soft); }
+  .st { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .st.tested { color: var(--tested); background: var(--tested-bg); }
+  .st.wired { color: var(--wired); background: var(--wired-bg); }
+  .st.defined { color: var(--defined); background: var(--defined-bg); }
+  .st.none { color: var(--none); background: var(--none-bg); }
+  .st.pending { color: var(--soft); background: #eeebe3; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--soft); padding: 0 32px 12px; align-items: center; }
+  ul { margin: 6px 0 12px; padding-inline-start: 20px; }
+  li { margin: 3px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .test { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .test h4 { margin: 0 0 6px; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
+  .test dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; font-size: 13.5px; }
+  .test dt { color: var(--soft); }
+  .test dd { margin: 0; }
+  .sev-high { color: var(--none); font-weight: 700; }
+  .sev-medium { color: var(--defined); font-weight: 700; }
+  .sev-low { color: var(--soft); }
+  .note { color: var(--soft); font-size: 13px; }
+  section.global { padding: 0 32px 40px; }
+  section.global .detail { min-height: 0; margin-bottom: 18px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .two { grid-template-columns: 1fr; } }
+  .detail { overflow-x: auto; min-width: 0; }
+  @media (max-width: 600px) { header, .kpis, nav, .legend { padding-inline: 12px; } main { padding: 0 12px 30px; } .detail { padding: 16px; } .kpi { min-width: 0; flex: 1 1 140px; } }
+  .banner { background: #fff6d6; border: 1px solid #e6c95a; padding: 10px 12px; border-radius: 8px; }
+  .demo { background: #e6c95a; color: #3a2e00; font-size: 12px; padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+  details summary { cursor: pointer; }
+  #global code { unicode-bidi: plaintext; }
+</style>
+</head>
+<body>
+<header>
+  <h1>אבחון יכולות הסוכנים</h1>
+  <div class="sub">שלב 7A · 14.12.2026 · אבחון בקריאה בלבד. לא שונו התנהגות, הרשאות או נתונים, ולא הייתה קריאה בתשלום. <b>אין כאן ציוני איכות: מבחני הקבלה טרם הורצו.</b></div>
+</header>
+<div class="kpis" id="kpis"></div>
+<div class="legend">
+  <span class="st tested">הוכח בבדיקה</span> יש בדיקה אוטומטית בקוד
+  <span class="st wired">מחובר בקוד</span> יש מסלול ריצה, אין בדיקה
+  <span class="st defined">מוגדר בלבד</span> רק בהנחיות
+  <span class="st none">חסר</span>
+  <span class="st pending">טרם הורץ</span> מבחן קבלה מוכן
+</div>
+<nav id="depts"></nav>
+<main>
+  <div class="list" id="list" role="listbox" aria-label="סוכנים"></div>
+  <div class="detail" id="detail"></div>
+</main>
+<section class="global" id="global"></section>
+<script>
+const D = /*DATA*/null;
+const ST = { tested: "הוכח בבדיקה", wired: "מחובר בקוד", defined: "מוגדר בלבד", none: "חסר" };
+const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"], ["design", "המעצבת (7D.2)"]];
+const TYPE = { routine: "שגרתית", complex: "מורכבת", missing_info: "מידע חסר", collaboration: "שיתוף פעולה", fault: "תקלה או נתון סותר" };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ev = (a) => (a || []).map((x) => `<code>${esc(x)}</code>`).join(" ");
+const st = (s) => `<span class="st ${s}">${ST[s]}</span>`;
+let dept = "all", current = null, tab = "caps";
+
+function kpis() {
+  const caps = D.agents.flatMap((a) => a.caps);
+  const n = (s) => caps.filter((c) => c.status === s).length;
+  const high = D.failures.filter((f) => f.severity === "high").length;
+  document.getElementById("kpis").innerHTML = [
+    [D.agents.length, "סוכנים (32 עם תבנית ענף)"],
+    [D.agents.filter((a) => !a.toolKeys.some((k) => ["write_data", "booking", "messaging", "approvals", "studio", "blog"].includes(k))).length, "סוכנים בלי כלי פעולה"],
+    [D.failures.length, `מסלולי כשל שקטים (${high} בחומרה גבוהה)`],
+    [D.testsCount, "מבחני קבלה מוכנים · 0 הורצו"],
+    [n("tested"), "יכולות שהוכחו בבדיקה"],
+    [n("wired"), "יכולות מחוברות, בלי בדיקה"],
+    [n("none"), "יכולות חסרות"],
+  ].map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+}
+
+function nav() {
+  document.getElementById("depts").innerHTML = DEPTS.map(([k, l]) => `<button class="${k === dept ? "on" : ""}" data-d="${k}">${l}</button>`).join("");
+  document.querySelectorAll("#depts button").forEach((b) => (b.onclick = () => { dept = b.dataset.d; render(); }));
+}
+
+function bar(a) {
+  const c = a.caps, w = (s) => (100 * c.filter((x) => x.status === s).length) / c.length;
+  return `<div class="bar" aria-hidden="true"><i style="width:${w("tested")}%;background:var(--tested)"></i><i style="width:${w("wired")}%;background:var(--wired)"></i><i style="width:${w("defined")}%;background:var(--defined)"></i></div>`;
+}
+
+function list() {
+  const el = document.getElementById("list");
+  const show = D.agents.filter((a) => dept === "all" || a.dept === dept);
+  el.innerHTML = show.map((a) => `<button class="card ${current === a.key ? "on" : ""}" data-k="${a.key}" role="option" aria-selected="${current === a.key}"><div class="name">${esc(a.person)} · ${esc(a.role)}</div><div class="role">${esc(a.deptHe)} · ${a.toolKeys.length} כלים · ${a.gaps.length} פערים</div>${bar(a)}</button>`).join("");
+  el.querySelectorAll(".card").forEach((b) => (b.onclick = () => { current = b.dataset.k; tab = "caps"; render(); }));
+  if (!current || !show.some((a) => a.key === current)) current = show[0]?.key;
+}
+
+const TABS = [["caps", "יכולות"], ["tools", "כלים"], ["gaps", "פערים ושדרוג"], ["excellence", "מצוינות מקצועית"], ["tests", "מבחני קבלה"]];
+function detail() {
+  const a = D.agents.find((x) => x.key === current);
+  const el = document.getElementById("detail");
+  if (!a) { el.innerHTML = ""; return; }
+  let body = "";
+  if (tab === "caps") body = `<table><thead><tr><th>יכולת</th><th>סטטוס</th><th>פירוט</th><th>הוכחה בקוד</th></tr></thead><tbody>${a.caps.map((c) => `<tr><td>${esc(c.name)}</td><td>${st(c.status)}</td><td>${esc(c.detail)}</td><td>${ev(c.evidence)}</td></tr>`).join("")}</tbody></table>`;
+  if (tab === "tools") body = `<table><thead><tr><th>מפתח</th><th>מה זה</th><th>פונקציות בזמן ריצה</th><th>כשלים ידועים</th><th>הוכחה</th></tr></thead><tbody>${a.tools.map((t) => `<tr><td><code>${esc(t.key)}</code></td><td>${esc(t.he)}</td><td>${t.functions.map(esc).join("<br>")}</td><td>${t.failures.map(esc).join(", ") || "—"}</td><td>${ev(t.evidence)}</td></tr>`).join("")}</tbody></table>`;
+  if (tab === "gaps") body = `<div class="two"><div><h3>פערים</h3><ul>${a.gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div><div><h3>תוכנית שדרוג</h3><ul>${a.upgrades.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div></div>`;
+  if (tab === "excellence") {
+    const L = { expertise: "תחומי מומחיות", knowledge: "ידע נדרש", methods: "שיטות עבודה", tools: "כלים מקצועיים", deliverables: "תוצרים", sources_of_info: "מקורות מידע", quality_control: "בקרת איכות", initiative: "יוזמה", kpis: "מדדי הצלחה", authority_limits: "גבולות סמכות" };
+    body = `<p class="note">${a.verified ? "מבוסס על מקורות שנמצאו בחיפוש (לא נקראו במלואם)." : "ידע מקצועי כללי. לא אומת מול מקור."}</p><div class="two">${Object.entries(L).map(([k, l]) => `<div><h3>${l}</h3><ul>${(a.excellence[k] || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>${a.references.length ? `<h3>מקורות</h3><ul>${a.references.map((r) => `<li>${esc(r.title)} <code>${esc(r.url)}</code></li>`).join("")}</ul>` : ""}`;
+  }
+  if (tab === "tests") body = a.tests.length ? a.tests.map((t) => `<div class="test"><h4><span>${esc(TYPE[t.type] || t.type)} · ${esc(t.title)}</span><span class="st pending">טרם הורץ</span></h4><dl><dt>עסק</dt><dd>${esc(t.business)}</dd><dt>הכנה</dt><dd>${esc(t.setup)}</dd><dt>קלט</dt><dd>${esc(t.input)}</dd><dt>התנהגות מצופה</dt><dd>${esc(t.expected_behavior)}</dd><dt>תוצר מצופה</dt><dd>${esc(t.expected_output)}</dd><dt>אימות</dt><dd>${esc(t.verification)}</dd><dt>הצלחה</dt><dd>${esc(t.pass)}</dd><dt>כישלון</dt><dd>${esc(t.fail)}</dd>${t.needs_capability?.length ? `<dt>יכולת חסרה</dt><dd>${t.needs_capability.map(esc).join(", ")}</dd>` : ""}</dl></div>`).join("") : `<p class="note">המבחנים לסוכן הזה עוד לא נוצרו.</p>`;
+  el.innerHTML = `<h2>${esc(a.person)} · ${esc(a.role)}</h2><div class="sub">${esc(a.deptHe)} · כפוף ל: ${esc(a.reportsTo || "בעל העסק")} · כפופים: ${esc(a.reports.join(", ") || "אין")} · באיטלקית: ${esc(a.itPerson)}</div><p>${esc(a.description)}</p><div class="note">הנחיות: <code>${esc(a.instructionsRef)}</code> · ${a.instructionsChars} תווים</div><div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-t="${k}">${l}</button>`).join("")}</div>${body}`;
+  el.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { tab = b.dataset.t; detail(); }));
+}
+
+function global() {
+  const g = document.getElementById("global");
+  if (dept === "versions") { versions(g); return; }
+  if (dept === "design") { design(g); return; }
+  if (dept !== "global") { g.innerHTML = ""; return; }
+  const sev = (s) => `<span class="sev-${s}">${{ high: "גבוהה", medium: "בינונית", low: "נמוכה" }[s] || s}</span>`;
+  g.innerHTML = `
+  <div class="detail"><h2>ממצאים רוחביים</h2><table><thead><tr><th>#</th><th>ממצא</th><th>חומרה</th><th>הוכחה</th></tr></thead><tbody>${D.cross.map((x) => `<tr><td>${x.id}</td><td><b>${esc(x.title)}</b><br>${esc(x.detail)}</td><td>${sev(x.severity)}</td><td>${ev(x.evidence)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="detail"><h2>תוכנית שדרוג לפי עדיפות</h2><p class="note">הציון מדרג את העבודה, לא את הסוכנים. בעמודות הפיתוח, ההפעלה והסיכון: 5 = זול או בטוח.</p><table><thead><tr><th>#</th><th>מה</th><th>ציון</th><th>ערך</th><th>הכנסות</th><th>חומרה</th><th>פיתוח</th><th>הפעלה</th><th>סיכון</th><th>שימוש חוזר</th><th>אלפי עסקים</th></tr></thead><tbody>${D.plan.map((p) => `<tr><td>${p.id}</td><td><b>${esc(p.title)}</b> · ${esc(p.dept)}<br>${esc(p.what)}</td><td><b>${p.score}</b></td><td>${p.value}</td><td>${p.revenue}</td><td>${p.severity}</td><td>${p.dev}</td><td>${p.run}</td><td>${p.risk}</td><td>${p.reuse}</td><td>${esc(p.scale)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="detail"><h2>תפקידים חסרים</h2><table><thead><tr><th>תפקיד</th><th>איך לממש</th><th>למה</th></tr></thead><tbody>${D.roles.map((r) => `<tr><td><b>${esc(r.title)}</b></td><td>${esc(r.form)}</td><td>${esc(r.why)}</td></tr>`).join("")}</tbody></table><h3>כפילויות</h3><ul>${D.dups.map((d) => `<li><b>${esc(d.agents.join(" / "))}:</b> ${esc(d.note)}</li>`).join("")}</ul></div>
+  ${D.phase7b ? `<div class="detail" id="p7b"><h2>שלב 7B: תיקון 27 הכשלים השקטים</h2>
+  <p><b>${D.phase7b.fixes.length} מתוך 27 תוקנו במחשב המקומי. 0 פרוסים.</b> שום דבר משלב 7B לא נדחף ולא נפרס. לכל ממצא נכתבה קודם בדיקה שנכשלה מהסיבה הצפויה, ואז הותקן התיקון.</p>
+  <p class="note">"לפני": שורת הכשל מהרצת הבדיקה על הקוד הישן. "אחרי": הרצת אותה בדיקה על הקוד המתוקן. הקבצים המלאים: <code>docs/agents-audit/7b/proof/</code>. החבילה המלאה: 1059 בדיקות עוברות.</p>
+  <table><thead><tr><th>#</th><th>חומרה</th><th>מה היה</th><th>התיקון</th><th>הבדיקה ולפני</th><th>אחרי</th><th>מגבלות שנשארו</th><th>אימות חיצוני</th><th>פרוס</th></tr></thead><tbody>${D.phase7b.fixes.map((f) => `<tr><td>${f.id}</td><td>${sev(f.severity)}</td><td>${esc(f.original)}</td><td>${esc(f.fix)}</td><td><code>${esc(f.test)}</code><br><span class="note">${esc(f.before)}</span></td><td>${esc(f.after)}</td><td>${esc(f.limits)}</td><td>${esc(f.external)}</td><td>${f.deployed ? "כן" : "לא, מקומי בלבד"}</td></tr>`).join("")}</tbody></table>
+  <h3>דוגמאות להודעות לבעל העסק (הנוסח האמיתי מהקוד)</h3><table><thead><tr><th>מצב</th><th>ההודעה</th></tr></thead><tbody>${D.phase7b.examples.map((x) => `<tr><td>${esc(x.kind)}</td><td>${esc(x.text)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  <div class="detail"><h2>מסלולי כשל שקטים</h2><table><thead><tr><th>#</th><th>חומרה</th><th>כלי</th><th>מה נכשל</th><th>מה מדווח</th><th>הוכחה</th></tr></thead><tbody>${D.failures.map((f) => `<tr><td>${f.id}</td><td>${sev(f.severity)}</td><td><code>${esc(f.tool_key)}</code></td><td>${esc(f.what_fails)}</td><td>${esc(f.what_is_reported)}</td><td>${ev(f.evidence.slice(0, 3))}</td></tr>`).join("")}</tbody></table></div>
+  <div class="detail"><h2>מבנה הארגון</h2><p><b>30 מול 32:</b> ${esc(D.org.gap_30_32)}</p><p><b>עסקים קיימים מול חדשים:</b> ${esc(D.org.existing_vs_new)}</p><p><b>מודל:</b> ${esc(D.org.model)}</p><h3>דמויות שאינן סוכנים נפרדים</h3><ul>${D.personas.map((p) => `<li><b>${esc(p.name)}:</b> ${esc(p.what)}</li>`).join("")}</ul><h3>תבניות ענף</h3><table><thead><tr><th>תבנית</th><th>סוכנים שמתווספים</th><th>סה"כ אחרי הקמה</th></tr></thead><tbody>${D.templates.map((t) => `<tr><td><code>${esc(t.id)}</code></td><td>${esc(t.agents.join(", "))}</td><td>${t.total ?? ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+
+const RISK = { low: "נמוך", medium: "בינוני", high: "גבוה" };
+const KIND = { bugfix: "תיקון תקלה", professional: "שיפור מקצועי", knowledge: "עדכון ידע", instructions: "שינוי הנחיות", capability: "יכולת חדשה", tool: "כלי חדש", new_agent: "סוכן חדש", org_change: "שינוי מבנה ארגוני" };
+const EVID = { recorded: "רשום", exact: "התאמה מלאה להנחיות", strong: "התאמה חזקה", weak: "שם בלבד (לא אומץ)", none: "לא דומה לשום סוכן" };
+const FIELD = { name: "שם", description: "תיאור", instructions: "הנחיות", rules: "כללים", greeting: "פתיח", tools: "כלים", catalog_version: "גרסה", avatar: "תמונה", front_desk: "סוכן הקבלה", rollback: "חזרה לאחור" };
+const REASON = { both_changed: "גם בעל העסק וגם הגרסה החדשה שינו", base_unknown: "עסק ותיק: לא ידוע מה הותקן במקור, והגרסה החדשה משנה את השדה", two_front_desks: "שני סוכני קבלה, ולא נבחר אחד", template_receptionist_added: "נוסף סוכן קבלה של ענף", changed_after_upgrade: "בעל העסק שינה אחרי השדרוג" };
+const DEMO = `<span class="demo">דמה</span>`;
+function versions(g) {
+  const V = D.phase7c;
+  if (!V) { g.innerHTML = `<div class="detail"><p>אין עדיין נתוני 7C.</p></div>`; return; }
+  const d = V.demo, L = V.load.steps, T = V.tests;
+  const real = d.catalog.reduce((n, c) => n + c.versions.filter((v) => !v.demo).length, 0);
+  const demoV = d.catalog.reduce((n, c) => n + c.versions.filter((v) => v.demo).length, 0);
+  const big = L[L.length - 1];
+  const byDept = {};
+  for (const c of d.catalog) (byDept[c.deptHe] = byDept[c.deptHe] || []).push(c);
+  const ver = (v) => `<li><b>גרסה ${v.version}</b>${v.demo ? " " + DEMO : ""} · ${esc(v.date)} · ${esc(KIND[v.kind] || v.kind)} · סיכון ${esc(RISK[v.risk])} · ${v.reversible ? "אפשר לחזור" : "אי אפשר לחזור"}<br>${esc(v.summary)}${v.capabilitiesAdded.length ? `<br>יכולות: ${v.capabilitiesAdded.map(esc).join(", ")}` : ""}${v.toolsAdded.length ? `<br>כלים שנוספו: ${v.toolsAdded.map(esc).join(", ")}` : ""}${v.toolsRemoved.length ? `<br>כלים שהוסרו: ${v.toolsRemoved.map(esc).join(", ")}` : ""}${v.dependsOn.length ? `<br>תלויות: ${v.dependsOn.map((x) => esc(x.key + "≥" + x.minVersion)).join(", ")}` : ""}<br><span class="note">תאימות: סכמה ${v.compat.schema}, שווקים ${v.compat.markets.join(", ")}</span></li>`;
+  const ex = d.example;
+  g.innerHTML = `
+  <div class="detail"><h2>גרסאות סוכנים ושדרוגים (שלב 7C)</h2>
+  <p class="banner"><b>נתוני דמה.</b> העסקים כאן מדומים, וגרסה 2 מדומה (מסומנת ${DEMO}). גרסה 1 היא התוכן האמיתי של הסוכנים כפי שהוא היום. המסך לא מחובר למערכת הלקוחות. הנתונים נוצרו מהרצה אמיתית של מנוע השדרוג על העסקים המדומים: <code>scripts/upgrade-demo.ts</code>.</p>
+  <div class="kpis">${[
+    [d.catalog.length, "סוגי סוכנים בקטלוג (30 בצוות, השאר בתבניות ענף)"],
+    [real, "גרסאות אמיתיות (גרסה 1)"],
+    [demoV, "גרסאות דמה לבדיקה"],
+    [`${T.passed}/${T.total}`, "מבחני קבלה עוברים"],
+    [`${big.businesses} עסקים`, `שדרוג מלא ב-${(big.rollout_ms / 1000).toFixed(1)} שניות (סינתטי)`],
+  ].map(([b, t]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("")}</div></div>
+
+  <div class="detail"><h2>הסוכנים לפי מחלקות</h2><p class="note">לכל סוג סוכן יש מזהה קבוע (העמודה "מזהה"), שלא תלוי בשם שבעל העסק רואה או משנה.</p>
+  ${Object.entries(byDept).map(([dn, list]) => `<h3>${esc(dn)} (${list.length})</h3><table><thead><tr><th>מזהה</th><th>שם</th><th>שכבה</th><th>גרסה</th><th>כלים</th><th>היסטוריה</th></tr></thead><tbody>${list.map((c) => `<tr><td><code>${esc(c.key)}</code></td><td>${esc(c.name)}${c.nameIt ? `<br><span class="note">${esc(c.nameIt)}</span>` : ""}</td><td>${c.layer === "team" ? "צוות" : "ענף: " + esc(c.template)}</td><td>${c.versions.length}${c.versions.some((v) => v.demo) ? " " + DEMO : ""}</td><td>${c.tools.map(esc).join(", ")}</td><td><details><summary>${c.versions.length} גרסאות</summary><ul>${c.versions.map(ver).join("")}</ul></details></td></tr>`).join("")}</tbody></table>`).join("")}</div>
+
+  <div class="detail"><h2>השוואה בין גרסאות ${DEMO}</h2><table><thead><tr><th>סוכן</th><th>מגרסה</th><th>לגרסה</th><th>סוג</th><th>יכולות חדשות</th><th>כלים שנוספו</th><th>כלים שהוסרו</th><th>סיכון</th><th>חזרה</th></tr></thead><tbody>${d.catalog.filter((c) => c.versions.length > 1).map((c) => { const v = c.versions[c.versions.length - 1]; return `<tr><td>${esc(c.name)} <code>${esc(c.key)}</code></td><td>1</td><td>${v.version}</td><td>${esc(KIND[v.kind])}</td><td>${v.capabilitiesAdded.map(esc).join(", ") || "-"}</td><td>${v.toolsAdded.map(esc).join(", ") || "-"}</td><td>${v.toolsRemoved.map(esc).join(", ") || "-"}</td><td>${esc(RISK[v.risk])}</td><td>${v.reversible ? "כן" : "לא"}</td></tr>`; }).join("")}</tbody></table>
+  <p class="note">כלי שפועל כלפי חוץ (שליחה, כתיבה, יומן, חשבוניות, חיפוש ברשת בתשלום, סטודיו, בלוג) לא ניתן אוטומטית בשדרוג. הוא מחכה לאישור של בעל העסק.</p></div>
+
+  <div class="detail"><h2>מצב שדרוג: פריסה מדורגת ${DEMO}</h2><p>מצב: <b>${{ ready: "מוכן", running: "רץ", paused: "עצור", done: "הושלם", rolled_back: "הוחזר לאחור" }[d.rollout.status]}</b>, בשלב ${d.rollout.stage + 1} מתוך ${d.rollout.stages.length}. כל שלב מופעל רק בידי אדם.</p>
+  <table><thead><tr><th>שלב</th><th>מי</th><th>מצב</th></tr></thead><tbody>${d.rollout.stages.map((s, i) => `<tr><td>${i + 1}. ${esc(s.name)}</td><td><code>${esc(JSON.stringify(s.filter))}</code></td><td>${i < d.rollout.stage ? "בוצע: " + d.rollout.items.filter((x) => x.stage === i).length + " עסקים" : i === d.rollout.stage ? "עצור, מחכה להחלטה" : "לא התחיל"}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>הרצה יבשה לכל עסק ${DEMO}</h2><table><thead><tr><th>עסק</th><th>זוהו</th><th>לא זוהו</th><th>אומצו עכשיו (עסק ותיק)</th><th>ישתנו</th><th>סוכן קבלה</th><th>החלטה אנושית</th></tr></thead><tbody>${d.businesses.map((b) => `<tr><td>${esc(b.name)}<br><span class="note">${b.locale === "he" ? "ישראל" : "איטליה"}</span></td><td>${b.identified}<br><span class="note">${Object.entries(b.byEvidence).map(([k, n]) => esc(EVID[k]) + ": " + n).join("<br>")}</span></td><td>${b.unidentified.length ? b.unidentified.map((u) => esc(u.name) + (u.custom ? " (סוכן של העסק, לא נוגעים)" : " (צריך החלטה)")).join("<br>") : "0"}</td><td>${b.adopted}</td><td>${b.agents.map((a) => `<b>${esc(a.name)}</b> ${a.from}←${a.to}: ${a.changes.map((f) => esc(FIELD[f] || f)).join(", ") || "אין שינוי בשדות"}${a.kept.length ? `<br><span class="note">נשמר של העסק: ${a.kept.map((f) => esc(FIELD[f] || f)).join(", ")}</span>` : ""}${a.conflicts.length ? `<br><span class="sev-medium">התנגשות: ${a.conflicts.map((f) => esc(FIELD[f] || f)).join(", ")}</span>` : ""}${a.grantsWaiting.length ? `<br><span class="note">מחכה לאישור: ${a.grantsWaiting.map(esc).join(", ")}</span>` : ""}`).join("<br>")}</td><td>${b.frontDesk.issue ? `<span class="sev-medium">${b.frontDesk.agents.length} סוכני קבלה</span>` : b.frontDesk.agents.length}</td><td>${b.needsHuman ? "כן" : "לא"}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>דוגמה: שדרוג עסק ותיק ${DEMO}</h2><p>מספרה שהוקמה לפני מנגנון הגרסאות, בסדר ההקמה הישן (שני סוכני קבלה). בעלת העסק שינתה שם, הוסיפה הנחיות, הגבילה כלים וקבעה אישורים, ויצרה סוכן משלה. תוצאה: ${ex.result.upgraded} סוכנים שודרגו, ${ex.result.adopted} אומצו לניהול גרסאות, ${ex.result.conflicts} התנגשויות פתוחות לבדיקה, ${ex.result.grantsWaiting} כלים מחכים לאישור.</p>
+  <h3>לפני ואחרי</h3><table><thead><tr><th>סוכן</th><th>שדה</th><th>לפני</th><th>אחרי</th></tr></thead><tbody>${ex.diff.filter((x) => x.field !== "catalog_version").map((x) => `<tr><td>${esc(x.agent)}</td><td>${esc(FIELD[x.field] || x.field)}</td><td><code>${esc(x.before)}</code></td><td><code>${esc(x.after)}</code></td></tr>`).join("")}</tbody></table>
+  <p class="note">בנוסף, ${ex.result.adopted} סוכנים קיבלו מזהה ומספר גרסה בלבד (אימוץ), בלי שום שינוי בתוכן שלהם. הכותבת שודרגה לגרסה 2, אבל ההנחיות שלה נשארו של בעלת העסק (התנגשות לבדיקה), וחיפוש ברשת מחכה לאישור.</p>
+  <h3>הוכחה שההתאמות נשמרו</h3><table><thead><tr><th>מה</th><th>לפני</th><th>אחרי</th><th>נשמר</th></tr></thead><tbody>${ex.preserved.map((p) => `<tr><td>${esc(p.what)}</td><td><code>${esc(p.before)}</code></td><td><code>${esc(p.after)}</code></td><td>${p.same ? "✓ זהה" : "✗ שונה"}</td></tr>`).join("")}</tbody></table>
+  <h3>מה מחכה להחלטה</h3><ul>${ex.conflicts.map((c) => `<li>${esc(c.agent || "העסק")}: ${esc(FIELD[c.field] || c.field)}. ${esc(REASON[c.reason] || c.reason)}. נשאר כמו שהוא.</li>`).join("")}${ex.grants.map((x) => `<li>${esc(x.agent)}: הכלי <code>${esc(x.tool)}</code> מחכה לאישור של בעל העסק.</li>`).join("")}</ul>
+  <h3>הוכחת חזרה לאחור</h3><p>${ex.rollback.restored} סוכנים שוחזרו, ${ex.rollback.blocked.length} נחסמו. העסק אחרי החזרה <b>${ex.rollback.identical ? "זהה לחלוטין" : "שונה"}</b> למצב שלפני השדרוג: כל הסוכנים, הזיכרונות, השיחות, ההודעות, השגרות, האישורים והמיתוג.</p></div>
+
+  <div class="detail"><h2>תוצאות מבחנים</h2><p><b>${T.passed} מתוך ${T.total} עוברים.</b> עסקים מדומים בעברית ובאיטלקית, בלי רשת ובלי קריאות בתשלום.</p><details><summary>כל המבחנים</summary><table><thead><tr><th>מבחן</th><th>קובץ</th><th>תוצאה</th></tr></thead><tbody>${T.tests.map((t) => `<tr><td>${esc(t.name)}</td><td><code>${esc(t.file.split("/").pop())}</code></td><td>${t.status === "passed" ? "✓ עבר" : "✗ " + esc(t.status)}</td></tr>`).join("")}</tbody></table></details></div>
+
+  <div class="detail"><h2>בדיקת עומס מקומית (עסקים סינתטיים)</h2><table><thead><tr><th>עסקים</th><th>סוכנים</th><th>הרצה יבשה</th><th>שדרוג מלא</th><th>לכל עסק</th><th>הרצה חוזרת</th><th>חזרה לאחור</th><th>זיכרון שיא</th><th>גודל מסד</th></tr></thead><tbody>${L.map((r) => `<tr><td>${r.businesses}</td><td>${r.agents}</td><td>${r.dry_run_ms} ms</td><td>${r.rollout_ms} ms</td><td>${r.rollout_per_business_ms} ms</td><td>${r.rerun_ms} ms, ${r.rerun.applied} שינויים</td><td>${r.rollback_ms} ms</td><td>${r.peak_rss_mb} MB</td><td>${r.db_mb} MB</td></tr>`).join("")}</tbody></table><p class="note">מסד זמני על הדיסק, נמחק בסוף. הזמן לכל עסק קבוע ככל שהמספר גדל, אחרי הוספת אינדקסים שחסרו (נמצא בבדיקה). מחשב: ${V.load.cpus} ליבות, Node ${esc(V.load.node)}.</p></div>`;
+}
+
+const yes = (b) => (b ? "✓" : "✗");
+function design(g) {
+  const X = D.phase7d2;
+  if (!X) { g.innerHTML = `<div class="detail"><p>אין עדיין נתוני 7D.2.</p></div>`; return; }
+  const tb = X.toolbox, R = X.refs, T = X.tests;
+  const ready = tb.filter((c) => c.exists && c.connected).length;
+  const src = R.research.sources.reduce((m, s) => ((m[s.status] = (m[s.status] || 0) + 1), m), {});
+  const SRC = { accessed: "נקרא", blocked: "חסום ברשת", pending: "ממתין" };
+  g.innerHTML = `
+  <div class="detail"><h2>המעצבת: תמר (ישראל) · Giada (איטליה)</h2>
+  <p class="banner"><b>מה כאן אמיתי ומה לא.</b> הקוד, הכלים, הבדיקות והרינדור אמיתיים. התוצרים החזותיים נבנו בקוד על ידי המפתח (Claude) דרך מסלול הכלים של המעצבת, <b>לא בריצה אוטונומית</b>, בלי מודל ובלי תמונה בתשלום. המבקר העיוור לא הורץ על מודל אמיתי (אין מפתח מקומי).</p>
+  <div class="kpis">${[
+    [`${ready}/${tb.length}`, "יכולות מוכנות ומחוברות"],
+    [X.school.length, "תחומים בבית הספר לעיצוב"],
+    [R.total, "יצירות מנותחות בספרייה"],
+    [`${src.blocked || 0}/${R.research.sources.length}`, "מקורות שנחסמו ברשת (מסומנים, לא הומצאו)"],
+    [`${T.passed}/${T.total}`, "בדיקות 7D.2 עוברות"],
+  ].map(([b, t]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("")}</div></div>
+
+  <div class="detail"><h2>שלושה עסקי דמה</h2>${X.demos.map((d) => `<h3>${esc(d.business)}</h3>
+    <p class="note">כיוון נבחר: <b>${esc(d.directions[d.chosen.index].name)}</b>. ${esc(d.chosen.reason)}</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start" dir="ltr">${d.pieces.map((p) => `<figure style="margin:0;text-align:center"><img src="7d2/demos/${d.key}/${p.file}" alt="${esc(d.business)} ${esc(p.subject)}" style="height:260px;border-radius:8px;border:1px solid var(--line)"><figcaption class="note">${esc(p.subject)} · ${p.status === "in_review" ? "טיוטה לאישור" : esc(p.status)} · ${p.findings.length ? p.findings.length + " הערות" : "נקי"}</figcaption></figure>`).join("")}
+    <figure style="margin:0;text-align:center"><a href="7d2/demos/${d.key}/language-sheet.png"><img src="7d2/demos/${d.key}/language-sheet.png" alt="דף שפה חזותית" style="height:260px;border-radius:8px;border:1px solid var(--line)"></a><figcaption class="note">דף שפה חזותית</figcaption></figure></div>
+    <details><summary>3 הכיוונים</summary><ul>${d.directions.map((x, i) => `<li><b>${esc(x.name)}</b>${i === d.chosen.index ? " (נבחר)" : ""}${x.cost === "paid" ? " · בתשלום" : ""}: <span dir="ltr">${esc(x.idea)}</span></li>`).join("")}</ul></details>`).join("")}</div>
+
+  <div class="detail"><h2>מפת כלים: מה קיים באמת</h2><table><thead><tr><th>יכולת</th><th>קיים</th><th>מחובר</th><th>נבדק</th><th>עולה כסף</th><th>מה חסר</th></tr></thead><tbody>${tb.map((c) => `<tr><td>${esc(c.label)}<br><span class="note">${esc(c.how)}</span></td><td>${yes(c.exists)}</td><td>${yes(c.connected)}</td><td>${yes(c.tested)}</td><td>${c.needsBudget ? "כן" : "-"}</td><td>${esc(c.needsDev) || "-"}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>בית הספר לעיצוב (32 תחומים)</h2><table><thead><tr><th>תחום</th><th>עקרונות</th><th>דוגמאות</th><th>תרגילים</th><th>כשלים</th><th>הערכה</th></tr></thead><tbody>${X.school.map((d) => `<tr><td>${esc(d.title)}</td><td>${d.principles}</td><td>${d.examples}</td><td>${d.exercises}</td><td>${d.failures}</td><td>${d.assessment}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>ספריית רפרנסים</h2><p>${R.total} יצירות מנותחות: ${R.byOrigin["units-6c"] || 0} משלב 6C, ${R.byOrigin["research-7d2"] || 0} ממחקר 7D.2 (אחרי הסרת כפילות). בדיקה: ${esc(R.research.checkedOn)}.</p>
+  <table><thead><tr><th>מקור</th><th>מצב</th><th>הערה</th></tr></thead><tbody>${R.research.sources.map((s) => `<tr><td><span dir="ltr">${esc(s.name)}</span></td><td>${esc(SRC[s.status] || s.status)}</td><td class="note">${esc(s.note || "")}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>תוצאות בדיקות</h2><p><b>${T.passed} מתוך ${T.total} עוברות.</b> המודל בבדיקות השרשרת מדומה: זה מוכיח חיווט ומגבלות קוד, לא טעם של מודל אמיתי.</p><details><summary>כל הבדיקות</summary><table><thead><tr><th>בדיקה</th><th>קובץ</th><th>תוצאה</th></tr></thead><tbody>${T.tests.map((t) => `<tr><td>${esc(t.name)}</td><td><code>${esc(t.file)}</code></td><td>${t.status === "passed" ? "✓ עבר" : "✗ " + esc(t.status)}</td></tr>`).join("")}</tbody></table></details></div>`;
+}
+
+function render() {
+  nav();
+  const isGlobal = dept === "global" || dept === "versions" || dept === "design";
+  document.querySelector("main").style.display = isGlobal ? "none" : "";
+  if (!isGlobal) { list(); list(); detail(); }
+  global();
+}
+kpis();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "ownerSentence": "תעשה לי משהו לאינסטגרם על תספורת נשים לקראת החורף",
+  "handWrittenInPlaceOfModel": [
+    "goal",
+    "audience",
+    "insight",
+    "promise",
+    "message",
+    "concept",
+    "artDirection",
+    "emotion",
+    "cta"
+  ],
+  "brief": {
+    "request": "תעשה לי משהו לאינסטגרם על תספורת נשים לקראת החורף",
+    "format": "carousel",
+    "goal": "יותר תורים לתספורת נשים בנובמבר-דצמבר",
+    "audience": "נשים 25-55 בשכונה, שמסתפרות פעמיים-שלוש בשנה",
+    "insight": "בחורף השיער נראה עייף בדיוק כשמורידים את הכובע",
+    "promise": "שיער שנראה טוב גם מתחת לכובע",
+    "message": "זה הזמן לתספורת חורף",
+    "concept": "החורף מתחיל בראש",
+    "artDirection": "צבעי הים של חיפה, טיפוגרפיה גדולה, הרבה אוויר",
+    "visualLanguage": "",
+    "emotion": "חום, ביטחון",
+    "script": "",
+    "storyboard": [],
+    "existingAssets": [],
+    "assetsToCreate": [],
+    "typography": "the platform's type for the market (no brand kit yet)",
+    "motion": "",
+    "sound": "",
+    "cta": "קובעים תור בוואטסאפ",
+    "length": "6-8 slides 4:5",
+    "constraints": [
+      "No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.",
+      "Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.",
+      "The business's brand kit (colours, fonts, logo) when it has one.",
+      "Written in Hebrew, for this business's own customers.",
+      "Nothing is sent or published by the maker: the owner approves first."
+    ],
+    "verifiedOffer": [
+      {
+        "service": "תספורת נשים",
+        "price": "220 ₪"
+      },
+      {
+        "service": "תספורת גברים",
+        "price": "90 ₪"
+      }
+    ],
+    "budget": {
+      "estimateUsd": 0.03,
+      "paid": [
+        "copy (Claude)",
+        "cover photo (OpenAI image, only if connected)"
+      ],
+      "capUsd": 0.5
+    },
+    "method": "6-8 slides in the brand"
+  }
+}

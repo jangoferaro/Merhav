@@ -1,0 +1,27 @@
+{
+ "pass": true,
+ "score": 96,
+ "faults": [
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: בשוט 'מרחרח' עדיין יש רווח בין האף ליד",
+   "blocking": false,
+   "simulated": true
+  }
+ ],
+ "retelling": {
+  "business": "מרפאה וטרינרית (מרפאת זנב)",
+  "problem": "הכלב מפחד מהביקור: רועד ליד הכלוב, מתחבא מתחת לשמיכה",
+  "promise": "במרפאה מחכים לו עם יד פתוחה עד שהוא מתקרב ונרגע, ורק אז מתחילים",
+  "action": "לקבוע תור בטלפון או בוואטסאפ",
+  "confusing": [
+   "בשוט 'מרחרח' עדיין יש רווח בין האף ליד"
+  ]
+ },
+ "judgement": {
+  "understood": true,
+  "misleading": false,
+  "reasons": []
+ },
+ "simulated": true
+}

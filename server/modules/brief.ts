@@ -43,7 +43,8 @@ export function briefNumbers(workspaceId: string) {
     conversations: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email','phone') AND created_at > ?", since),
     waitingForYou: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
     newRecords: n("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND created_at > ? AND created_by != 'user'", since),
-    toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),
+    // Failed sends wait for the owner too (fix and resend, or discard): never hidden from the count.
+    toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed')"),
     todayBookings,
     lapsedRegulars: lapsedRegulars(workspaceId).map((c) => c.name || c.phone),
   };
@@ -166,8 +167,13 @@ export async function sendBrief(workspaceId: string) {
       { role: "assistant", content: [{ type: "text", text: b.text }] },
     ], OUTSIDE_NOTICE);
   }
-  await notifyOwner(workspaceId, b.text);
-  logActivity(workspaceId, "brief", wsText(workspaceId, "activity.briefSent"), {});
+  // 7B F23: "sent" only when it reached the owner. Otherwise it waits on the dashboard, said and recorded.
+  const sent = await notifyOwner(workspaceId, b.text, { recorded: true }).catch(() => false);
+  logActivity(workspaceId, "brief", wsText(workspaceId, sent ? "activity.briefSent" : "activity.briefNotSent"), {});
+  if (!sent) {
+    const { recordAction } = await import("../actionResults");
+    recordAction({ workspaceId, kind: "brief.send", status: "FAILED", failure: "not_connected", reason: "the morning brief could not reach the owner on WhatsApp (no verified number, or WhatsApp did not take it)", recovery: "it waits on the dashboard; link or check the owner's WhatsApp number in Settings", needsHuman: true, idemKey: `brief:${day}` });
+  }
   return b;
 }
 

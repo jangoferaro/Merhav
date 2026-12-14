@@ -33,6 +33,26 @@ if (stills && !fs.existsSync(mark)) {
   const log = fs.openSync(path.join(out, "stills.log"), "a");
   const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase6c/stills.mts", out], { stdio: ["ignore", log, log], env: process.env });
   child.on("exit", (code) => fs.appendFileSync(path.join(out, "stills.log"), `\nexit ${code}\n`));
+} else if (/^(precedence|designer)-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.3: RUN_EXPERIMENT=precedence-<n> runs the 12 precedence cases (hard cap $0.50, its own ledger);
+  // RUN_EXPERIMENT=designer-<n> runs the designer test (hard cap $1.00 a business, $3.00 in all, its own ledgers).
+  // Each once per n; the ledgers sum every run, so running again can never raise what is spent. Only the Anthropic
+  // key goes to the child: no other provider (pictures, music, voice, video) can be paid from here.
+  fs.writeFileSync(mark, new Date().toISOString());
+  const kind = order.split("-")[0];
+  const dir = path.join(out, "7d3");
+  fs.mkdirSync(path.join(dir, "precedence"), { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "PLAYWRIGHT_BROWSERS_PATH", "ANTHROPIC_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  Object.assign(env, { DATA_DIR: path.join(dir, kind, "data") });
+  const args =
+    kind === "precedence"
+      ? ["scripts/eval/precedence.ts"]
+      : ["scripts/studio-lab/phase7d3/designer.mts", dir];
+  if (kind === "precedence") Object.assign(env, { EVAL_LIVE: "1", EVAL_MAX_USD: "0.5", EVAL_OUT_DIR: path.join(dir, "precedence") });
+  const log = fs.openSync(path.join(dir, `${kind}.log`), "a");
+  const child = spawn("./node_modules/.bin/tsx", args, { stdio: ["ignore", log, log], env });
+  child.on("exit", (code) => fs.appendFileSync(path.join(dir, `${kind}.log`), `\nexit ${code} (${order})\n`));
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
@@ -44,7 +64,7 @@ if (stills && !fs.existsSync(mark)) {
   child.on("exit", (code) => fs.appendFileSync(path.join(out, "run.log"), `\nexit ${code}\n`));
 }
 
-const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".log": "text/plain; charset=utf-8" };
+const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".log": "text/plain; charset=utf-8" };
 http
   .createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://x");

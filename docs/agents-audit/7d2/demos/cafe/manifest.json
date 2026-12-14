@@ -1,0 +1,73 @@
+{
+  "business": "רעש לבן",
+  "brief": "בית קפה עצמאי בפלורנטין, תל אביב. קהל: 20–35, סטודנטים, מוזיקאים, אנשי תרבות. עמדת תקליטים פתוחה בשישי בבוקר. מטרה: למלא את שישי בבוקר ולבנות זהות שמזוהה ברחוב ובפיד. מחירים רק מהתפריט.",
+  "directions": [
+    {
+      "name": "פוסטר הופעה",
+      "idea": "The café as tonight's venue: the Friday menu billed like a concert lineup, every coffee a band on the bill",
+      "composition": "Stacked full-bleed condensed headline, a big overprinted circle behind, lineup list with prices, a tilted sticker",
+      "typography": "Karantina condensed poster display, very large, tight leading; Heebo bold for lists",
+      "color": "Two riso inks, fluoro pink and electric blue, overprinted on off-white paper with grain",
+      "materiality": "Risograph misregistration, halftone dots, paper grain like a street poster",
+      "imagery": "No photos: type, halftone and the record-cup mark as the only picture",
+      "emotion": "Loud, local, invited",
+      "pros": "Ownable on the street and in the feed; free to make; works for every event",
+      "cons": "Can get busy; needs discipline in hierarchy",
+      "cost": "free"
+    },
+    {
+      "name": "הקבועים",
+      "idea": "Portraits of the neighbourhood regulars each with their usual order written by hand next to them",
+      "composition": "Off-centre portrait with wide empty margin where the order is handwritten, small caption grid at the base",
+      "typography": "Gveret Levin handwritten marker notes plus a small Heebo caption",
+      "color": "Natural daylight photo tones with one green accent for the café",
+      "materiality": "Polaroid frame, marker on paper, tape",
+      "imagery": "Real photos of real customers, with written consent, shot by the owner",
+      "emotion": "Belonging, warmth",
+      "pros": "Human, builds community, very local",
+      "cons": "Needs real photos and consent forms; slower to produce",
+      "cost": "free"
+    },
+    {
+      "name": "גל קול",
+      "idea": "Every coffee drawn as the sound wave of its brewing: the grinder, the steam, the pour as waveforms",
+      "composition": "One horizontal waveform crossing the full frame, tiny label under each peak, vast empty field",
+      "typography": "IBM Plex Sans Hebrew light, small, technical labels like a mixing desk",
+      "color": "Black field, single phosphor green line",
+      "materiality": "Screen glow, oscilloscope lines, no paper",
+      "imagery": "Generated from real audio recorded in the café, drawn in code",
+      "emotion": "Cool, precise, nerdy",
+      "pros": "Unique concept, links coffee and music",
+      "cons": "Cold for a neighbourhood café; abstract for first-time viewers",
+      "cost": "free"
+    }
+  ],
+  "chosen": {
+    "index": 0,
+    "reason": "Fits the Friday goal (an event), the young music crowd and the street; free to make with our tools; the regulars direction stays for later, once the owner has photos and consent."
+  },
+  "madeBy": "code written by Claude (developer) in the 7D.2 session, through the designer's render_still path; not an autonomous agent run; no model, no paid image",
+  "pieces": [
+    {
+      "subject": "post",
+      "format": "post",
+      "file": "post.png",
+      "status": "in_review",
+      "findings": []
+    },
+    {
+      "subject": "story",
+      "format": "story",
+      "file": "story.png",
+      "status": "in_review",
+      "findings": []
+    },
+    {
+      "subject": "reel-key-frame",
+      "format": "reel_frame",
+      "file": "reel-key-frame.png",
+      "status": "in_review",
+      "findings": []
+    }
+  ]
+}

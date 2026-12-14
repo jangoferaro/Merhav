@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:23531) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F23b.test.ts > F23 an owner notice that reached no one > is recorded once, without the message text (he, it)
+ ✓ server/silent7b/F23b.test.ts > F23 an owner notice that reached no one > a caller that records its own failure is not recorded twice
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:27:01
+   Duration  736ms (transform 330ms, setup 0ms, collect 526ms, tests 57ms, environment 0ms, prepare 33ms)

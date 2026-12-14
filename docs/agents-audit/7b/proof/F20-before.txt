@@ -1,0 +1,42 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:16911) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F20.test.ts > F20 Google reviews > a failed first look does not flood the owner with old reviews later (it)
+   → expected 4 to be +0 // Object.is equality
+ × server/silent7b/F20.test.ts > F20 Google reviews > a reply that could not be drafted is recorded (he)
+   → expected undefined to match object { status: 'FAILED' }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F20.test.ts > F20 Google reviews > a failed first look does not flood the owner with old reviews later (it)
+AssertionError: expected 4 to be +0 // Object.is equality
+- Expected
++ Received
+- 0
++ 4
+ ❯ server/silent7b/F20.test.ts:47:25
+     45|     g.down = false;
+     46|     await dueReviewReplies(t0 + 4 * 3600e3);
+     47|     expect(told.length).toBe(0);
+       |                         ^
+     48|     expect(listActions("it1").find((r) => r.kind === "reviews.poll")).…
+     49|     expect((db().prepare("SELECT count(*) AS n FROM review_drafts WHER…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F20.test.ts > F20 Google reviews > a reply that could not be drafted is recorded (he)
+AssertionError: expected undefined to match object { status: 'FAILED' }
+- Expected: 
+Object {
+  "status": "FAILED",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F20.test.ts:59:72
+     57|     g.draftFails = true;
+     58|     await dueReviewReplies(t0 + 4 * 3600e3);
+     59|     expect(listActions("he1").find((r) => r.kind === "reviews.draft"))…
+       |                                                                        ^
+     60|   });
+     61| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:21:31
+   Duration  730ms (transform 324ms, setup 0ms, collect 516ms, tests 63ms, environment 0ms, prepare 34ms)

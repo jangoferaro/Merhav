@@ -1,7 +1,7 @@
 /**
  * Images made from nothing, from a written description, through OpenAI's image API.
  * Claude writes the description (from the business profile and the topic); the image model draws.
- * Configured with OPENAI_API_KEY; OPENAI_IMAGE_MODEL and OPENAI_IMAGE_QUALITY are optional.
+ * Configured with OPENAI_API_KEY; OPENAI_IMAGE_MODEL, OPENAI_IMAGE_QUALITY and OPENAI_IMAGE_TRANSPARENT are optional.
  * Read at call time so a key added on the server works without a code change.
  */
 import { UserError } from "../../errors";
@@ -27,10 +27,43 @@ const OBJECT_STYLE =
 const TEXTURE_STYLE =
   "Macro photograph of a material filling the entire frame edge to edge, like a sample swatch: rich real texture and detail, vivid saturated colour, even soft light, high contrast in the texture, no single object, no edges, no background, no horizon. No text, no letters, no logos, no watermarks, no frames, no people.";
 
-/** Only some image models draw a real transparent background (gpt-image-2 refuses it). */
-const transparencyModel = () => /^gpt-image-1/.test(process.env.OPENAI_IMAGE_MODEL || "gpt-image-2");
+export const DEFAULT_IMAGE_MODEL = "gpt-image-2";
 
-export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut = style === "object" && transparencyModel(), quality?: "medium" | "high"): Promise<Buffer> {
+/** The model the server is set to: OPENAI_IMAGE_MODEL when set, else our default. Read at call time. */
+export const imageModel = () => process.env.OPENAI_IMAGE_MODEL?.trim() || DEFAULT_IMAGE_MODEL;
+
+/**
+ * Models that refused a transparent background on this server. Learned from the API's own answer, so
+ * a model that refuses is asked once per process, not once per picture. Cleared on restart, when a
+ * model may have gained the option.
+ */
+const refusedTransparency = new Set<string>();
+
+/** Models whose transparent background is generally available (OpenAI SDK, 2026-12): the 2.5 family. Preview on gpt-image-2 does not count. */
+const TRANSPARENT_MODELS = /^gpt-image-2\.5-(flare|sunburst)/;
+
+/**
+ * Whether to ask this model for a transparent background. OPENAI_IMAGE_TRANSPARENT=1|0 decides when
+ * set; otherwise only models documented to support it are asked, and never one that already refused.
+ * Not asking is safe: the picture is drawn on a flat backdrop of the scene's colour, which our films
+ * are built for.
+ */
+export function asksTransparency(model = imageModel()) {
+  if (refusedTransparency.has(model)) return false;
+  const forced = process.env.OPENAI_IMAGE_TRANSPARENT;
+  if (forced === "1" || forced === "0") return forced === "1";
+  return TRANSPARENT_MODELS.test(model);
+}
+
+/** The API says the model is gone (shut down, renamed or never existed), as opposed to any other failure. */
+export const modelGone = (status: number, err?: { code?: string; message?: string }) =>
+  status === 404 || err?.code === "model_not_found" || /model.*(does not exist|not found|deprecated|shut ?down|no longer)/i.test(err?.message ?? "");
+
+/** For tests only. */
+export const _resetImageModelMemory = () => refusedTransparency.clear();
+
+export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut?: boolean, quality?: "medium" | "high", model = imageModel()): Promise<Buffer> {
+  cutOut ??= style === "object" && asksTransparency(model);
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.imageGenNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
@@ -38,7 +71,7 @@ export async function generateImage(description: string, aspect: Aspect, style: 
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
-      model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2",
+      model,
       prompt: `${description.trim()}\n\n${style === "ad" ? AD_STYLE : style === "object" ? OBJECT_STYLE : style === "texture" ? TEXTURE_STYLE : STYLE}`,
       size: SIZE[aspect],
       // Cut-out objects go over the brand's colours; a model that refuses it is asked again without.
@@ -55,7 +88,15 @@ export async function generateImage(description: string, aspect: Aspect, style: 
     // Callers often fall back to a layout without a photo: the reason must still be seen.
     console.warn(`image gen: HTTP ${res.status} ${data.error?.code ?? ""} ${(data.error?.message ?? "").slice(0, 200)}`);
     // A model that refuses a transparent background still draws the object, on a backdrop.
-    if (cutOut && res.status === 400 && /background|transparen|output_format/i.test(data.error?.message ?? "")) return generateImage(description, aspect, style, false, quality);
+    if (cutOut && res.status === 400 && /background|transparen|output_format/i.test(data.error?.message ?? "")) {
+      refusedTransparency.add(model);
+      return generateImage(description, aspect, style, false, quality, model);
+    }
+    // A model OpenAI has shut down: the server's setting is out of date. Our default draws it instead.
+    if (model !== DEFAULT_IMAGE_MODEL && modelGone(res.status, data.error)) {
+      console.error(`image gen: model "${model}" is no longer served; using ${DEFAULT_IMAGE_MODEL}. Update OPENAI_IMAGE_MODEL.`);
+      return generateImage(description, aspect, style, cutOut, quality, DEFAULT_IMAGE_MODEL);
+    }
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new UserError("err.imageGenBlocked", undefined, 400);
     throw new UserError("err.imageGenFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
   }

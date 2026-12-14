@@ -1,0 +1,39 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:7029) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > errand: the call could not be placed (he)
+errand call: Twilio 21215: geo permission
+ × server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > errand: the call could not be placed (he)
+   → expected 'נירית ניסתה פעמיים להשיג את מוסך הדגמ…' not to contain 'ניסתה פעמיים'
+ × server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > lead callback: last try failed technically (it)
+   → expected 'Abbiamo provato due volte a chiamare …' not to contain 'senza risposta'
+ ✓ server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > a real no-answer keeps its words (he)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > errand: the call could not be placed (he)
+AssertionError: expected 'נירית ניסתה פעמיים להשיג את מוסך הדגמ…' not to contain 'ניסתה פעמיים'
+Expected: "ניסתה פעמיים"
+Received: "נירית ניסתה פעמיים להשיג את מוסך הדגמה ולא ענו. לנסות שוב מאוחר יותר?"
+ ❯ server/silent7b/F04.test.ts:37:30
+     35|     errand("he1", { status: "queued", attempts: 0, answered: 0 });
+     36|     await e.dueErrands(tue11);
+     37|     expect(told.at(-1)!).not.toContain("ניסתה פעמיים");
+       |                              ^
+     38|     expect(told.at(-1)!).toContain("לא הצליחה להוציא את השיחה");
+     39|     expect(listActions("he1").find((r) => r.kind === "errand.call")).t…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > lead callback: last try failed technically (it)
+AssertionError: expected 'Abbiamo provato due volte a chiamare …' not to contain 'senza risposta'
+Expected: "senza risposta"
+Received: "Abbiamo provato due volte a chiamare Anna (+393331234567) senza risposta. Forse conviene mandare un messaggio."
+ ❯ server/silent7b/F04.test.ts:46:30
+     44|     lc.callEnded("l1", "failed", tue11);
+     45|     await new Promise((r) => setTimeout(r, 10));
+     46|     expect(told.at(-1)!).not.toContain("senza risposta");
+       |                              ^
+     47|     expect(told.at(-1)!).toContain("non è partita");
+     48|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  15:07:21
+   Duration  821ms (transform 373ms, setup 0ms, collect 567ms, tests 98ms, environment 0ms, prepare 34ms)

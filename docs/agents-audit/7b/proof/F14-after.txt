@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:13459) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F14.test.ts > F14 the customer was never told > confirming a pending booking: the failed confirmation comes back and is recorded (it)
+ ✓ server/silent7b/F14.test.ts > F14 the customer was never told > the day-before reminder failed: it is recorded for the owner, and it is not sent twice (he)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:17:52
+   Duration  775ms (transform 352ms, setup 0ms, collect 361ms, tests 266ms, environment 0ms, prepare 32ms)

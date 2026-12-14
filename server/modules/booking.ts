@@ -1,4 +1,4 @@
-import { freshBusy, googleBusyBetween, syncBookingSoon } from "./google";
+import { calendarState, freshBusy, googleBusyBetween, syncBookingSoon } from "./google";
 import { noLinks } from "../../shared/noLinks";
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -10,7 +10,7 @@ import { parseProfile } from "../../shared/profile";
 import { normalizePhone } from "../../shared/phone";
 import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
 import type { ToolImpl } from "../llm";
-import { getApprovals, queueMessage } from "../approvals";
+import { getApprovals, queueMessageDetailed } from "../approvals";
 import { addToWaitlist, bookedFromWaitlist, offerFreedTime } from "./waitlist";
 
 export const SettingsSchema = z.object({
@@ -98,7 +98,7 @@ export type BookingInput = {
 };
 
 /** Books a slot if it is still free (checked inside a transaction, so two people can't take it). */
-export function createBooking(workspaceId: string, input: BookingInput, opts: { at?: number; ignoreRules?: boolean } = {}) {
+export function createBooking(workspaceId: string, input: BookingInput, opts: { at?: number; ignoreRules?: boolean; needsConfirm?: boolean } = {}) {
   const zone = tz(workspaceId);
   const minutes = minutesFor(workspaceId, input.service);
   const start = zonedToUtc(input.date, input.time, zone);
@@ -110,7 +110,7 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
   input = { ...input, customer_name: name };
   const id = newId();
   // The owner may want to confirm bookings made without them (agents, booking page).
-  const status = input.source !== "manual" && getApprovals(workspaceId).bookings === "approve" ? "pending" : "confirmed";
+  const status = input.source !== "manual" && (opts.needsConfirm || getApprovals(workspaceId).bookings === "approve") ? "pending" : "confirmed";
   tx(db(), () => {
     if (!opts.ignoreRules) {
       const free = availability(workspaceId, { fromDate: input.date, days: 1, service: input.service, at: opts.at }).slots.some((s) => s.start === start);
@@ -118,13 +118,19 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
     } else if (busyBetween(workspaceId, start, end).length) {
       throw new UserError("err.slotTaken", undefined, 409);
     }
-    db()
-      .prepare(
-        `INSERT INTO bookings (id, workspace_id, service, customer_name, phone, email, notes, starts_at, ends_at, status, source, conversation_id, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
-      )
-      .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, status, input.source, input.conversationId ?? null, now());
-  });
+    try {
+      db()
+        .prepare(
+          `INSERT INTO bookings (id, workspace_id, service, customer_name, phone, email, notes, starts_at, ends_at, status, source, conversation_id, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+        )
+        .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, status, input.source, input.conversationId ?? null, now());
+    } catch (e) {
+      // Someone else took this start a moment ago (the database guard): the same answer as a taken slot.
+      if (/UNIQUE constraint failed: bookings/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
+      throw e;
+    }
+  }, "IMMEDIATE");
   if (status === "confirmed") syncBookingSoon(workspaceId, id);
   // Whoever just booked is no longer waiting.
   bookedFromWaitlist(workspaceId, { phone, email: (input.email ?? "").trim(), service: input.service });
@@ -158,16 +164,23 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
   const b = getBooking(workspaceId, id);
   if (!b) throw new UserError("err.notFound", undefined, 404);
   db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+  // F14: what happened to the customer's confirmation comes back with the booking (the page shows it).
+  let customerNotice: { state: "queued" | "sent" | "failed"; reason?: string } | undefined;
   // A request the owner just confirmed: tell the customer (through the message rule).
   if (b.status === "pending" && status === "confirmed" && (b.phone || b.email)) {
     const w = utcToZoned(b.starts_at, tz(workspaceId));
     const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
-    await queueMessage(workspaceId, "messages", {
+    const r = await queueMessageDetailed(workspaceId, "messages", {
       channel: b.phone ? "whatsapp" : "email",
       recipient: b.phone || b.email,
       subject: b.phone ? "" : wsText(workspaceId, "booking.confirmedSubject", { business }),
       body: wsText(workspaceId, "booking.confirmedText", { name: b.customer_name, business, date: w.date, time: w.time, service: b.service }),
     });
+    customerNotice = { state: r.state, ...(r.reason ? { reason: r.reason } : {}) };
+    if (r.state === "failed") {
+      const { recordAction } = await import("../actionResults");
+      recordAction({ workspaceId, kind: "booking.notice", status: "FAILED", failure: "temporary", reason: `the customer's confirmation was not sent: ${r.reason ?? "unknown"}`, recovery: "the booking stays confirmed; the message is in the outbox marked failed, to resend or to tell the customer another way", proof: { booking: id, outbox: String(r.id) }, needsHuman: true });
+    }
   }
   if (status === "confirmed" || status === "cancelled") syncBookingSoon(workspaceId, id);
   if (status === "cancelled") logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCancelled", { name: b.customer_name }), { id });
@@ -176,7 +189,7 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
     const { settings } = getBookingSettings(workspaceId);
     await offerFreedTime(workspaceId, b, settings.enabled && settings.waitlist !== false, settings.minNoticeHours).catch((e) => console.error("waitlist offer:", (e as Error).message));
   }
-  return getBooking(workspaceId, id)!;
+  return { ...getBooking(workspaceId, id)!, ...(customerNotice ? { customerNotice } : {}) };
 }
 
 /** Upcoming confirmed bookings of a customer, found by phone or e-mail. */
@@ -203,12 +216,19 @@ export async function prepareReminders(at = now()) {
     const channel = b.phone ? "whatsapp" : "email";
     // Mark first, so a slow send never produces a second reminder.
     db().prepare("UPDATE bookings SET reminder_at = ? WHERE id = ?").run(at, b.id);
-    await queueMessage(b.workspace_id, "reminders", {
+    const r = await queueMessageDetailed(b.workspace_id, "reminders", {
       channel,
       recipient: b.phone || b.email,
       subject: channel === "email" ? wsText(b.workspace_id, "booking.reminderSubject", { business: b.business }) : "",
       body,
     });
+    // F14: a failed reminder is never silent. Not resent automatically (reminder_at is set): the owner decides.
+    if (r.state === "failed") {
+      const { recordAction } = await import("../actionResults");
+      recordAction({ workspaceId: b.workspace_id, kind: "booking.reminder", status: "FAILED", failure: "temporary", reason: `the day-before reminder was not sent: ${r.reason ?? "unknown"}`, recovery: "in the outbox marked failed: resend it or remind the customer another way", proof: { booking: b.id, outbox: String(r.id) }, needsHuman: true, idemKey: `reminder:${b.id}` });
+      const { notifyOwner } = await import("./ownerline");
+      await notifyOwner(b.workspace_id, wsText(b.workspace_id, "booking.reminderFailed", { name: b.customer_name, date: when.date, time: when.time })).catch(() => false);
+    }
     made++;
   }
   return made;
@@ -311,8 +331,13 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         if (!g(workspaceId).settings.enabled) return "Online booking is not enabled for this business. Offer to have the team call back (record a lead if you can, or hand off).";
         await freshBusy(workspaceId);
         const r = availability(workspaceId, { fromDate: i.from_date, days: i.days, service: i.service, limit: 40 });
-        if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates${g(workspaceId).settings.waitlist !== false ? ", or offer the waiting list (join_waitlist)" : ""}.`;
-        return `Free times (${r.timeZone}, ${r.minutes} min):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}`).join("\n");
+        // The owner's own calendar could not be read: these times are not verified against it.
+        const unsure =
+          calendarState(workspaceId) === "stale"
+            ? "\nWARNING: could not check the owner's Google Calendar just now, so these times may clash with the owner's own plans. Do not present a time as certain: a booking now is a request the team confirms."
+            : "";
+        if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates${g(workspaceId).settings.waitlist !== false ? ", or offer the waiting list (join_waitlist)" : ""}.${unsure}`;
+        return `Free times (${r.timeZone}, ${r.minutes} min):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}`).join("\n") + unsure;
       },
     },
     {
@@ -345,7 +370,9 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           if (offered.length && !match) return `Not booked: choose one of the business's services: ${offered.map((x) => x.name).join(", ")}.`;
           i = { ...i, service: match?.name ?? noLinks(i.service, 60), notes: i.notes ? noLinks(i.notes, 300) : i.notes };
         }
-        const b = createBooking(workspaceId, { ...i, source: "agent", conversationId });
+        await freshBusy(workspaceId);
+        // Unverified against the owner's calendar: held as a request the owner confirms, never "booked".
+        const b = createBooking(workspaceId, { ...i, source: "agent", conversationId }, { needsConfirm: calendarState(workspaceId) === "stale" });
         return b.status === "pending"
           ? `Request recorded (id ${b.id}), ${i.service}, ${i.date} ${i.time}. The time is held, but the team confirms it: tell the customer they will get a confirmation shortly.`
           : `Booked: id ${b.id}, ${i.service}, ${i.date} ${i.time}, ${i.customer_name}.`;

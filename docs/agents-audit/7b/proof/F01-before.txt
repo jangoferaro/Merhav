@@ -1,0 +1,60 @@
+ × server/silent7b/F01.test.ts > F01 errand appointment and the calendar > Google call fails: honest report, temporary failure recorded (it)
+   → expected 'Camilla ha finito la chiamata con Bar…' not to match /aggiunto al tuo calendario|aggiunto …/i
+ × server/silent7b/F01.test.ts > F01 errand appointment and the calendar > added for real: the line is there and the record has the event id as proof
+   → expected undefined to match object { status: 'SUCCESS', …(1) }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F01.test.ts > F01 errand appointment and the calendar > calendar not connected: the report does not claim it was added, and says how to fix it (he)
+AssertionError: expected 'נירית סיימה את השיחה עם מוסך הדגמה:\n…' not to contain 'הוספתי את זה ליומן'
+- Expected
++ Received
+- הוספתי את זה ליומן
++ נירית סיימה את השיחה עם מוסך הדגמה:
++ נקבע ליום חמישי 10:00
++ הוספתי את זה ליומן שלך.
+ ❯ server/silent7b/F01.test.ts:50:24
+     48|     await finish("he1");
+     49|     const report = told.at(-1)!;
+     50|     expect(report).not.toContain("הוספתי את זה ליומן");
+       |                        ^
+     51|     expect(report).toContain("לא נוסף ליומן");
+     52|     const a = listActions("he1").find((r) => r.kind === "errand.calend…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  server/silent7b/F01.test.ts > F01 errand appointment and the calendar > Google call fails: honest report, temporary failure recorded (it)
+AssertionError: expected 'Camilla ha finito la chiamata con Bar…' not to match /aggiunto al tuo calendario|aggiunto …/i
+- Expected: 
+/aggiunto al tuo calendario|aggiunto in agenda/i
++ Received: 
+"Camilla ha finito la chiamata con Barbiere Demo:
+נקבע ליום חמישי 10:00
+L'ho aggiunto al tuo calendario."
+ ❯ server/silent7b/F01.test.ts:60:30
+     58|     Object.assign(google, { connected: true, fail: "HTTP 503" });
+     59|     await finish("it1");
+     60|     expect(told.at(-1)!).not.toMatch(/aggiunto al tuo calendario|aggiu…
+       |                              ^
+     61|     expect(told.at(-1)!).toContain("non è stato aggiunto");
+     62|     expect(listActions("it1").find((r) => r.kind === "errand.calendar"…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  server/silent7b/F01.test.ts > F01 errand appointment and the calendar > added for real: the line is there and the record has the event id as proof
+AssertionError: expected undefined to match object { status: 'SUCCESS', …(1) }
+- Expected: 
+Object {
+  "proof": Object {
+    "eventId": "ev1",
+  },
+  "status": "SUCCESS",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F01.test.ts:70:74
+     68|     await finish("he1");
+     69|     expect(told.at(-1)!).toContain("הוספתי את זה ליומן");
+     70|     expect(listActions("he1").find((r) => r.kind === "errand.calendar"…
+       |                                                                          ^
+     71|   });
+     72| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  14:52:42
+   Duration  1.05s (transform 418ms, setup 0ms, collect 754ms, tests 111ms, environment 0ms, prepare 46ms)

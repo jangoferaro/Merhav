@@ -1,0 +1,47 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:22519) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > does not send the owner to do DNS work for nothing (he)
+domains: no RAILWAY_API_TOKEN; attach www.studio-gal.co.il to the service by hand.
+stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > the same in Italy (it)
+domains: no RAILWAY_API_TOKEN; attach www.pizzeria-demo.it to the service by hand.
+ × server/silent7b/F22.test.ts > F22 a domain our side cannot attach > does not send the owner to do DNS work for nothing (he)
+   → expected 'Send the owner the message to forward…' not to match /We watch and tell them when it is live/
+ × server/silent7b/F22.test.ts > F22 a domain our side cannot attach > the same in Italy (it)
+   → expected 'Buongiorno, sono il titolare del domi…' to be undefined
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F22.test.ts > F22 a domain our side cannot attach > does not send the owner to do DNS work for nothing (he)
+AssertionError: expected 'Send the owner the message to forward…' not to match /We watch and tell them when it is live/
+- Expected: 
+/We watch and tell them when it is live/
++ Received: 
+"Send the owner the message to forward to their provider, as is, in a separate message. We watch and tell them when it is live (usually within hours)."
+ ❯ server/silent7b/F22.test.ts:29:24
+     27|   it("does not send the owner to do DNS work for nothing (he)", async …
+     28|     const r = await connect("he1", "studio-gal.co.il");
+     29|     expect(r.next).not.toMatch(/We watch and tell them when it is live…
+       |                        ^
+     30|     expect(r.next).toMatch(/not ready/i);
+     31|     expect(r.message_to_forward).toBeUndefined();
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F22.test.ts > F22 a domain our side cannot attach > the same in Italy (it)
+AssertionError: expected 'Buongiorno, sono il titolare del domi…' to be undefined
+- Expected: 
+undefined
++ Received: 
+"Buongiorno, sono il titolare del dominio pizzeria-demo.it. Vi chiedo cortesemente di aggiungere alle impostazioni DNS del dominio questi record:
+CNAME  www  →  app.example
+e un reindirizzamento (redirect) di pizzeria-demo.it verso https://www.pizzeria-demo.it
+Grazie mille!"
+ ❯ server/silent7b/F22.test.ts:36:34
+     34|   it("the same in Italy (it)", async () => {
+     35|     const r = await connect("it1", "pizzeria-demo.it");
+     36|     expect(r.message_to_forward).toBeUndefined();
+       |                                  ^
+     37|   });
+     38| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:24:49
+   Duration  853ms (transform 417ms, setup 0ms, collect 639ms, tests 60ms, environment 0ms, prepare 34ms)

@@ -1,0 +1,53 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:25671) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+[mail not configured] to=o@x.co subject=המנוי ל-BEESNESS הסתיים
+ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://app.example/plan
+[mail not configured] to=o@x.co subject=L'abbonamento è terminato
+Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > neither reached the owner: FAILED, needs a person (it)
+[mail not configured] to=o@x.co subject=המנוי ל-BEESNESS הסתיים
+ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://app.example/plan
+[mail not configured] to=o@x.co subject=L'abbonamento è terminato
+Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
+ × server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+   → expected +0 to be 2 // Object.is equality
+ × server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > neither reached the owner: FAILED, needs a person (it)
+   → expected undefined to match object { status: 'FAILED', needsHuman: true }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+AssertionError: expected +0 to be 2 // Object.is equality
+- Expected
++ Received
+- 2
++ 0
+ ❯ server/silent7b/F26.test.ts:31:28
+     29|     wa.ok = true;
+     30|     await dueGrow();
+     31|     expect(wa.sent.length).toBe(2);
+       |                            ^
+     32|     expect(listActions("he1").find((r) => r.kind === "billing.notice")…
+     33|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > neither reached the owner: FAILED, needs a person (it)
+AssertionError: expected undefined to match object { status: 'FAILED', needsHuman: true }
+- Expected: 
+Object {
+  "needsHuman": true,
+  "status": "FAILED",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F26.test.ts:37:73
+     35|     wa.ok = false;
+     36|     await dueGrow();
+     37|     expect(listActions("it1").find((r) => r.kind === "billing.notice")…
+       |                                                                         ^
+     38|   });
+     39| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:28:57
+   Duration  527ms (transform 236ms, setup 0ms, collect 292ms, tests 67ms, environment 0ms, prepare 38ms)

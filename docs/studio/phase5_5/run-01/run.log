@@ -1,0 +1,9 @@
+(node:56) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+word film 966da9d2-7023-460c-9bac-5d2dbf91925e: review 4 -> 4
+word film 8c411b0e-1daa-4167-ac44-e34a22b2d960: review 4 -> 4
+word film 50441f0b-be3d-43b1-804a-e040a7aedf58: review 3 -> 3
+word film 2cda45c4-a28b-4c74-9862-042436dac9b9: review 4 -> 3
+done: spent $1.5104 of $10
+
+exit 0

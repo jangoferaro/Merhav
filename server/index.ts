@@ -58,7 +58,7 @@ export function createApp() {
       (req as typeof req & { businessDomain?: boolean }).businessDomain = true;
       // Express matches paths whatever their letter case, so the check does too.
       const p = req.path.toLowerCase();
-      const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
+      const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin|decisions)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
       const appApi = /^\/api\/(auth|team|invites|workspaces|account|keys|admin|mcp)(\/|$)/.test(p);
       if (appPage || appApi) return res.status(404).type("text").send("Not found");
     }
@@ -147,7 +147,10 @@ async function main() {
   } catch (e) {
     console.error("onboarding resume:", (e as Error).message);
   }
-  app.listen(ENV.port, () => console.log(`Listening on http://localhost:${ENV.port}`));
+  app.listen(ENV.port, () => {
+    console.log(`Listening on http://localhost:${ENV.port}`);
+    import("./evals/onceAtBoot").then((m) => m.maybeRunPrecedenceEval()).catch(() => {});
+  });
 }
 
 if (process.env.VITEST === undefined) main();

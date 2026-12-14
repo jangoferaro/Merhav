@@ -95,16 +95,27 @@ export function whatsappFormat(text: string) {
 }
 
 export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false): Promise<string> {
+  return (await sendWhatsAppDetailed(to, body, from, mediaUrl, who, toOwner)).sid;
+}
+
+/**
+ * What really went out. `held`: outside the 24-hour window only the template went, and the picture
+ * or video (or the rest of a long text) waits until the person replies (up to a week). Accepted by
+ * Twilio is not delivered: there is no delivery receipt here.
+ */
+export interface WhatsAppSend { sid: string; template: boolean; mediaHeld: boolean; textHeld: boolean }
+export async function sendWhatsAppDetailed(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false): Promise<WhatsAppSend> {
   body = whatsappFormat(body);
-  if (toOwner && ENV.twilioOwnerTemplateSid && !windowOpen(to, from)) {
+  const tpl = toOwner && ENV.twilioOwnerTemplateSid ? "owner" : ENV.twilioTemplateSid && who ? "business" : "";
+  if (tpl && !windowOpen(to, from)) {
+    const before = (db().prepare("SELECT count(*) AS n FROM wa_pending WHERE contact = ? AND line = ?").get(bare(to), bare(from)) as { n: number }).n;
     const head = templateText(to, from, body, mediaUrl);
-    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioOwnerTemplateSid, ContentVariables: JSON.stringify({ 1: head }) }));
+    const held = (db().prepare("SELECT count(*) AS n FROM wa_pending WHERE contact = ? AND line = ?").get(bare(to), bare(from)) as { n: number }).n > before;
+    const vars = tpl === "owner" ? { 1: head } : { 1: who!.replace(/\s+/g, " ").slice(0, 60), 2: head };
+    const sid = await twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: tpl === "owner" ? ENV.twilioOwnerTemplateSid : ENV.twilioTemplateSid, ContentVariables: JSON.stringify(vars) }));
+    return { sid, template: true, mediaHeld: held && !!mediaUrl, textHeld: held && head.endsWith("…") };
   }
-  if (ENV.twilioTemplateSid && who && !windowOpen(to, from)) {
-    const head = templateText(to, from, body, mediaUrl);
-    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioTemplateSid, ContentVariables: JSON.stringify({ 1: who.replace(/\s+/g, " ").slice(0, 60), 2: head }) }));
-  }
-  return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body }), mediaUrl);
+  return { sid: await twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body }), mediaUrl), template: false, mediaHeld: false, textHeld: false };
 }
 
 /**

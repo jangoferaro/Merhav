@@ -1,0 +1,89 @@
+{
+ "id": "e6-lock",
+ "status": "approved",
+ "file": "film.mp4",
+ "best": 2,
+ "explanation": [],
+ "versions": [
+  {
+   "n": 1,
+   "pass": false,
+   "score": 72,
+   "faults": [
+    {
+     "check": "legibility",
+     "shot": "locked",
+     "detail": "\"הדלת נטרקה. המפתחות בפנים.\" runs outside the safe frame",
+     "blocking": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: השעון הקטן מכסה את תחילת המשפט בשוט הראשון",
+     "blocking": false,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: המשפט הראשון נחתך בצדדים",
+     "blocking": false,
+     "simulated": true
+    }
+   ],
+   "removed": []
+  },
+  {
+   "n": 2,
+   "pass": true,
+   "score": 100,
+   "faults": [],
+   "removed": []
+  }
+ ],
+ "sounds": [
+  {
+   "t": 0.05,
+   "sound": "click",
+   "describe": "קליק של המנעול שננעל",
+   "volume": 0.8,
+   "source": "synth"
+  },
+  {
+   "t": 2.4,
+   "sound": "ring",
+   "describe": "טלפון מצלצל",
+   "volume": 0.6,
+   "source": "synth"
+  },
+  {
+   "t": 3.8499999999999996,
+   "sound": "tick",
+   "describe": "תקתוק שעון",
+   "volume": 0.6,
+   "source": "synth"
+  },
+  {
+   "t": 6.299999999999999,
+   "sound": "click",
+   "describe": "המנעול נפתח",
+   "volume": 0.8,
+   "source": "synth"
+  },
+  {
+   "t": 8.499999999999998,
+   "sound": "jingle",
+   "describe": "צלצול מפתחות",
+   "volume": 0.6,
+   "source": "synth"
+  }
+ ],
+ "director": {
+  "name": "stand-in (scripts written in the session, not by the model)",
+  "simulated": true
+ },
+ "reviewers": {
+  "name": "stand-in (answers written after looking at the frames, not by a model)",
+  "simulated": true
+ },
+ "seconds": 33,
+ "paidCalls": 0
+}

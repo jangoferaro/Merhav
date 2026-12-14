@@ -1,0 +1,25 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:6089) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F25.test.ts > F25 results go up the delegation chain > Alon's failed image reaches Gal and Maya as system data, despite 'ready!' (he) 363ms
+   → expected 'התמונה מוכנה ומושלמת!' to match /System-verified action results/
+ ✓ server/silent7b/F25.test.ts > F25 results go up the delegation chain > another business's run never sees it (it)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F25.test.ts > F25 results go up the delegation chain > Alon's failed image reaches Gal and Maya as system data, despite 'ready!' (he)
+AssertionError: expected 'התמונה מוכנה ומושלמת!' to match /System-verified action results/
+- Expected: 
+/System-verified action results/
++ Received: 
+"התמונה מוכנה ומושלמת!"
+ ❯ server/silent7b/F25.test.ts:53:21
+     51|     expect(seen.delegateOutputs.length).toBe(2);
+     52|     for (const d of seen.delegateOutputs) {
+     53|       expect(d.out).toMatch(/System-verified action results/);
+       |                     ^
+     54|       expect(d.out).toMatch(/PARTIAL_SUCCESS.*studio\.image/);
+     55|     }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:04:19
+   Duration  1.12s (transform 585ms, setup 0ms, collect 557ms, tests 394ms, environment 0ms, prepare 33ms)

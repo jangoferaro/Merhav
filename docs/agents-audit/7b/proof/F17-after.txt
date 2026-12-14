@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:5359) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F17.test.ts > F17 handoff when nobody could be told > the agent is told nobody was reached; the request is open and needs a person (he)
+ ✓ server/silent7b/F17.test.ts > F17 handoff when nobody could be told > owner reached: the usual words, recorded as delivered to a channel (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:02:18
+   Duration  746ms (transform 353ms, setup 0ms, collect 529ms, tests 56ms, environment 0ms, prepare 41ms)

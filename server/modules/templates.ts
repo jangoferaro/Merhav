@@ -8,6 +8,9 @@ import { getAgent, listAgents, saveAgent } from "./agents";
 import { ceoOf, joinService } from "./team";
 import { addDocument } from "./brain";
 import { assertRoom } from "../plans";
+import { templateKeys } from "../upgrades/catalog";
+import { recordInstalled, recordRoutinesInstalled } from "../upgrades/install";
+import { frontDeskOf } from "../upgrades/frontDesk";
 
 /** What the picker shows: no full specs, just enough to choose. */
 export function listTemplates(workspaceId: string) {
@@ -56,6 +59,29 @@ export function installTemplate(workspaceId: string, key: string) {
   const serviceHead = ceo ? listAgents(workspaceId).find((x) => x.parent_id === ceo.id && x.department === "service") : null;
   if (serviceHead) for (const id of agentIds.values()) joinService(workspaceId, getAgent(workspaceId, id)!, serviceHead.id);
 
+  // 7C: each agent records its catalog kind (industry.<template>.<n>), matched by its place in the template.
+  const keys = templateKeys(t);
+  t.agents.forEach((a, i) => {
+    const id = agentIds.get(a.name);
+    if (id) recordInstalled(workspaceId, id, keys[i]);
+  });
+  // X7: with no front desk chosen yet, the industry receptionist is it (it knows the trade).
+  const receptionist = t.agents.findIndex((a) => a.widget_enabled);
+  const pinned = (db().prepare("SELECT front_desk_agent_id AS id FROM workspaces WHERE id = ?").get(workspaceId) as { id: string | null }).id;
+  if (receptionist >= 0 && !pinned) {
+    const rid = agentIds.get(t.agents[receptionist].name);
+    const current = frontDeskOf(workspaceId);
+    if (rid && (!current || current.id === rid)) db().prepare("UPDATE workspaces SET front_desk_agent_id = ? WHERE id = ?").run(rid, workspaceId);
+    else if (rid && current) {
+      // A front desk already answers customers: it keeps answering (nothing changes for them), and the
+      // owner is asked which of the two should. Nothing is switched off; both links keep working.
+      db().prepare("UPDATE workspaces SET front_desk_agent_id = ? WHERE id = ?").run(current.id, workspaceId);
+      db()
+        .prepare("INSERT OR IGNORE INTO agent_conflicts (workspace_id, agent_id, catalog_key, field, to_version, reason, created_at) VALUES (?,?,?,'front_desk',0,'template_receptionist_added',?)")
+        .run(workspaceId, rid, keys[receptionist], now());
+    }
+  }
+
   const docs = t.docs.map((d) => addDocument(workspaceId, d.title, d.body, "template").id);
 
   // Routines start paused: they prepare messages, so the owner turns them on after filling in the details.
@@ -70,6 +96,7 @@ export function installTemplate(workspaceId: string, key: string) {
     routines.push(id);
   }
 
+  recordRoutinesInstalled(workspaceId);
   logActivity(workspaceId, "template", wsText(workspaceId, "activity.templateInstalled", { name: t.name }), { key });
   return { apps, agents: [...agentIds.values()], docs, routines, placeholders: t.placeholders };
 }

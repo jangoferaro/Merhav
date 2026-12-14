@@ -1,0 +1,43 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:1606) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F03.test.ts > F03 ask_owner when the owner cannot be reached > does not say sent, tells her not to wait (he)
+   → expected 'Sent to the owner. Tell the other sid…' not to match /^Sent to the owner/
+ × server/silent7b/F03.test.ts > F03 ask_owner when the owner cannot be reached > when it really went out, it says so and records success with proof (it)
+   → expected undefined to match object { status: 'SUCCESS', …(1) }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F03.test.ts > F03 ask_owner when the owner cannot be reached > does not say sent, tells her not to wait (he)
+AssertionError: expected 'Sent to the owner. Tell the other sid…' not to match /^Sent to the owner/
+- Expected: 
+/^Sent to the owner/
++ Received: 
+"Sent to the owner. Tell the other side you're checking (one short line), then call wait_for_owner."
+ ❯ server/silent7b/F03.test.ts:34:21
+     32|     reach.ok = false;
+     33|     const out = await ask("he1").run({ question: "חמישי מלא; שישי 10:0…
+     34|     expect(out).not.toMatch(/^Sent to the owner/);
+       |                     ^
+     35|     expect(out).toMatch(/could not reach the owner/i);
+     36|     expect(out).toMatch(/do not wait|don't wait/i);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F03.test.ts > F03 ask_owner when the owner cannot be reached > when it really went out, it says so and records success with proof (it)
+AssertionError: expected undefined to match object { status: 'SUCCESS', …(1) }
+- Expected: 
+Object {
+  "delivery": "accepted",
+  "status": "SUCCESS",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F03.test.ts:44:75
+     42|     const out = await ask("it1").run({ question: "Giovedì pieno; vener…
+     43|     expect(out).toMatch(/^Sent to the owner/);
+     44|     expect(listActions("it1").find((r) => r.kind === "errand.ask_owner…
+       |                                                                           ^
+     45|   });
+     46| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  14:54:33
+   Duration  839ms (transform 399ms, setup 0ms, collect 607ms, tests 61ms, environment 0ms, prepare 37ms)

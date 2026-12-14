@@ -1,0 +1,16 @@
+{"at":"2026-12-14T14:50:52.829Z","id":"p-grip","kind":"reserve","usd":0.2582}
+{"at":"2026-12-14T14:52:23.371Z","id":"p-grip","kind":"settle","usd":-0.092405,"status":200,"usage":{"input_tokens":231,"input_tokens_details":{"image_tokens":0,"text_tokens":231},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":5719}}
+{"at":"2026-12-14T14:52:23.381Z","id":"p-mom","kind":"reserve","usd":0.2568}
+{"at":"2026-12-14T14:53:54.729Z","id":"p-mom","kind":"settle","usd":-0.091195,"status":200,"usage":{"input_tokens":193,"input_tokens_details":{"image_tokens":0,"text_tokens":193},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":5681}}
+{"at":"2026-12-14T14:53:54.747Z","id":"p-coach","kind":"reserve","usd":0.2569}
+{"at":"2026-12-14T14:55:28.777Z","id":"p-coach","kind":"settle","usd":-0.091275,"status":200,"usage":{"input_tokens":197,"input_tokens_details":{"image_tokens":0,"text_tokens":197},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":5685}}
+{"at":"2026-12-14T14:55:28.813Z","id":"p-release","kind":"reserve","usd":0.3355}
+{"at":"2026-12-14T14:57:02.211Z","id":"p-release","kind":"settle","usd":-0.157787,"status":200,"usage":{"input_tokens":1693,"input_tokens_details":{"image_tokens":1536,"text_tokens":157},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":7181}}
+{"at":"2026-12-14T14:57:02.217Z","id":"i-wall","kind":"reserve","usd":0.2577}
+{"at":"2026-12-14T14:58:51.616Z","id":"i-wall","kind":"settle","usd":-0.092005,"status":200,"usage":{"input_tokens":211,"input_tokens_details":{"image_tokens":0,"text_tokens":211},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":5699}}
+{"at":"2026-12-14T14:58:51.630Z","id":"i-mom","kind":"reserve","usd":0.3366}
+{"at":"2026-12-14T15:00:41.585Z","id":"i-mom","kind":"settle","usd":-0.158737,"status":200,"usage":{"input_tokens":1723,"input_tokens_details":{"image_tokens":1536,"text_tokens":187},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":7211}}
+{"at":"2026-12-14T15:00:41.593Z","id":"i-coach","kind":"reserve","usd":0.3365}
+{"at":"2026-12-14T15:02:33.051Z","id":"i-coach","kind":"settle","usd":-0.158682,"status":200,"usage":{"input_tokens":1714,"input_tokens_details":{"image_tokens":1536,"text_tokens":178},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":7202}}
+{"at":"2026-12-14T15:02:33.057Z","id":"i-release","kind":"reserve","usd":0.3363}
+{"at":"2026-12-14T15:04:12.865Z","id":"i-release","kind":"settle","usd":-0.158482,"status":200,"usage":{"input_tokens":1714,"input_tokens_details":{"image_tokens":1536,"text_tokens":178},"output_tokens":5488,"output_tokens_details":{"image_tokens":5488,"text_tokens":0},"total_tokens":7202}}

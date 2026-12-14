@@ -1,0 +1,45 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:13342) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F14.test.ts > F14 the customer was never told > confirming a pending booking: the failed confirmation comes back and is recorded (it)
+   → expected undefined to be 'failed' // Object.is equality
+ × server/silent7b/F14.test.ts > F14 the customer was never told > the day-before reminder failed: it is recorded for the owner, and it is not sent twice (he)
+   → expected [] to match object [ { status: 'FAILED', …(1) } ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F14.test.ts > F14 the customer was never told > confirming a pending booking: the failed confirmation comes back and is recorded (it)
+AssertionError: expected undefined to be 'failed' // Object.is equality
+- Expected: 
+"failed"
++ Received: 
+undefined
+ ❯ server/silent7b/F14.test.ts:39:37
+     37|     const b = (await setBookingStatus("it1", id, "confirmed")) as unkn…
+     38|     expect(b.status).toBe("confirmed");
+     39|     expect(b.customerNotice?.state).toBe("failed");
+       |                                     ^
+     40|     expect(listActions("it1").find((r) => r.kind === "booking.notice")…
+     41|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F14.test.ts > F14 the customer was never told > the day-before reminder failed: it is recorded for the owner, and it is not sent twice (he)
+AssertionError: expected [] to match object [ { status: 'FAILED', …(1) } ]
+- Expected
++ Received
+- Array [
+-   Object {
+-     "needsHuman": true,
+-     "status": "FAILED",
+-   },
+- ]
++ Array []
+ ❯ server/silent7b/F14.test.ts:48:77
+     46|     await prepareReminders();
+     47|     await prepareReminders();
+     48|     expect(listActions("he1").filter((r) => r.kind === "booking.remind…
+       |                                                                             ^
+     49|     expect(db().prepare("SELECT count(*) AS n FROM outbox WHERE worksp…
+     50|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:17:51
+   Duration  623ms (transform 260ms, setup 0ms, collect 354ms, tests 93ms, environment 0ms, prepare 34ms)

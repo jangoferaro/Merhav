@@ -1,0 +1,42 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:5069) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F17.test.ts > F17 handoff when nobody could be told > the agent is told nobody was reached; the request is open and needs a person (he)
+   → expected 'Handed off. Tell the customer, in one…' not to match /will continue here soon/
+ × server/silent7b/F17.test.ts > F17 handoff when nobody could be told > owner reached: the usual words, recorded as delivered to a channel (it)
+   → expected undefined to match object { status: 'SUCCESS' }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F17.test.ts > F17 handoff when nobody could be told > the agent is told nobody was reached; the request is open and needs a person (he)
+AssertionError: expected 'Handed off. Tell the customer, in one…' not to match /will continue here soon/
+- Expected: 
+/will continue here soon/
++ Received: 
+"Handed off. Tell the customer, in one short sentence in their language, that a person from the team will continue here soon."
+ ❯ server/silent7b/F17.test.ts:35:21
+     33|     const c = conv("he1");
+     34|     const out = await (handoffTool("he1", c, "נועה") as unknown as { r…
+     35|     expect(out).not.toMatch(/will continue here soon/);
+       |                     ^
+     36|     expect(out).toMatch(/could not reach/i);
+     37|     expect(out).toMatch(/do not promise/i);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F17.test.ts > F17 handoff when nobody could be told > owner reached: the usual words, recorded as delivered to a channel (it)
+AssertionError: expected undefined to match object { status: 'SUCCESS' }
+- Expected: 
+Object {
+  "status": "SUCCESS",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F17.test.ts:51:73
+     49|     const out = await (handoffTool("it1", conv("it1"), "Giulia") as un…
+     50|     expect(out).toMatch(/will continue here soon/);
+     51|     expect(listActions("it1").find((r) => r.kind === "handoff.notify")…
+       |                                                                         ^
+     52|   });
+     53| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:01:32
+   Duration  844ms (transform 411ms, setup 0ms, collect 602ms, tests 59ms, environment 0ms, prepare 33ms)

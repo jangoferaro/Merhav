@@ -1,0 +1,8 @@
+{
+ "simulated": true,
+ "by": "stand-in reviewer: Claude in this session, after looking at version 1's key frames (after the moon was adapted out). Not independent.",
+ "retelling": { "business": "מנעולן", "problem": "בלילה הדלת נטרקה והמפתחות בפנים", "promise": "שיחה אחת, תוך חצי שעה הדלת נפתחת בלי נזק", "action": "להתקשר",
+  "confusing": ["השעון הקטן מכסה את תחילת המשפט בשוט הראשון", "המשפט הראשון נחתך בצדדים"] },
+ "judgement": { "understood": true, "misleading": false, "reasons": [] },
+ "hebrew": { "faults": [] }
+}

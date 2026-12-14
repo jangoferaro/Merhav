@@ -104,6 +104,9 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   prompt: string;
   /** Pictures to look at with the prompt (a critic watching frames of a film, say). */
   images?: { mime: "image/jpeg" | "image/png"; data: string }[];
+  /** How hard the model thinks (default high), and its whole output allowance, thinking included (default 16000). */
+  effort?: "low" | "medium" | "high";
+  maxTokens?: number;
 }): Promise<z.infer<T>> {
   assertAi(opts.workspaceId);
   const content = opts.images?.length
@@ -111,10 +114,10 @@ export async function generateStructured<T extends z.ZodType>(opts: {
     : opts.prompt;
   const res = await llm().messages.parse({
     model: ENV.model,
-    max_tokens: 16000,
+    max_tokens: opts.maxTokens ?? 16000,
     system: opts.system,
     messages: [{ role: "user", content }],
-    output_config: { format: zodOutputFormat(opts.schema), effort: "high" },
+    output_config: { format: zodOutputFormat(opts.schema), effort: opts.effort ?? "high" },
   });
   recordUsage(opts.workspaceId, opts.feature, res.usage);
   if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);
@@ -208,6 +211,20 @@ export async function runToolLoop(opts: {
   let finalText = "";
   let retries = 0;
   const max = opts.maxIterations ?? 12;
+  // 7B F24: how the turn ended, so a turn that stopped before its action is never left looking done.
+  let ended: "answer" | "cut" | "cap" = "cap";
+  const endNote = async (key: "ai.cutNote" | "ai.capNote", status: "FAILED" | "PARTIAL_SUCCESS", reason: string) => {
+    // A customer (finalTextOnly) gets the short version: no talk of activity lists.
+    const note = `\n\n${wsText(opts.workspaceId, opts.finalTextOnly && key === "ai.capNote" ? "ai.capNoteCustomer" : key)}`;
+    opts.onEvent?.({ type: "text", delta: note });
+    finalText += note;
+    try {
+      const { recordAction } = await import("./actionResults");
+      recordAction({ workspaceId: opts.workspaceId, kind: "agent.turn", status, failure: status === "FAILED" ? "temporary" : "partial", reason, recovery: "the owner can ask again or say 'continue'", needsHuman: true });
+    } catch (e) {
+      console.error("turn record:", (e as Error).message);
+    }
+  };
   for (let i = 0; i < max; i++) {
     const model = opts.model ?? ENV.model;
     const stream = llm().beta.messages.stream({
@@ -250,6 +267,7 @@ export async function runToolLoop(opts: {
       const note = `\n\n${wsText(opts.workspaceId, "ai.refusalNote")}`;
       opts.onEvent?.({ type: "text", delta: note });
       finalText += note;
+      ended = "answer";
       break;
     }
     if (message.stop_reason === "pause_turn") {
@@ -259,11 +277,13 @@ export async function runToolLoop(opts: {
     const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
     if (toolUses.length === 0 || message.stop_reason === "end_turn") {
       push({ role: "assistant", content: message.content });
+      ended = "answer";
       break;
     }
     if (message.stop_reason === "max_tokens") {
       // A tool input cut off by max_tokens must not run.
       push({ role: "assistant", content: message.content.filter((b) => b.type !== "tool_use") });
+      ended = "cut";
       break;
     }
 
@@ -295,5 +315,7 @@ export async function runToolLoop(opts: {
     );
     push({ role: "user", content: results });
   }
+  if (ended === "cut") await endNote("ai.cutNote", "FAILED", "the answer was cut off before its action ran; the action was not done");
+  else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");
   return { appended, text: finalText };
 }

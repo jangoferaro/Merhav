@@ -40,7 +40,7 @@ describe("approval rules", () => {
 
     Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+14155238886" });
     setFetch((async () => new Response(JSON.stringify({ sid: "SM1" }), { status: 201 })) as typeof fetch);
-    expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "נשלח מיד" })).toBe("Sent.");
+    expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "נשלח מיד" })).toBe("Sent (handed to the provider; delivery is not confirmed yet).");
     expect(outbox().at(-1)).toMatchObject({ status: "sent", body: "נשלח מיד" });
   });
 

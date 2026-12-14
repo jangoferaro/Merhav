@@ -1,0 +1,42 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:12054) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > the site: missing photos are recorded and the activity says so (it)
+   → expected undefined to match object { status: 'PARTIAL_SUCCESS' }
+ × server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > launch posts: kept as marked alternatives and recorded (he)
+   → expected undefined to be true // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > the site: missing photos are recorded and the activity says so (it)
+AssertionError: expected undefined to match object { status: 'PARTIAL_SUCCESS' }
+- Expected: 
+Object {
+  "status": "PARTIAL_SUCCESS",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F10.test.ts:37:71
+     35|   it("the site: missing photos are recorded and the activity says so (…
+     36|     await generateSiteContent("it1", { images: true });
+     37|     expect(listActions("it1").find((r) => r.kind === "studio.image")).…
+       |                                                                       ^
+     38|     const act = db().prepare("SELECT summary FROM activity WHERE works…
+     39|     expect(act.summary).toMatch(/foto/);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > launch posts: kept as marked alternatives and recorded (he)
+AssertionError: expected undefined to be true // Object.is equality
+- Expected: 
+true
++ Received: 
+undefined
+ ❯ server/silent7b/F10.test.ts:44:46
+     42|     db().prepare("INSERT INTO launch_plans (workspace_id, plan, create…
+     43|     const made = (await launchPosts("he1")) as unknown as { input: { n…
+     44|     expect(made[0].input.notes?.alternative).toBe(true);
+       |                                              ^
+     45|     expect(listActions("he1").filter((r) => r.kind === "studio.image")…
+     46|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:15:43
+   Duration  927ms (transform 455ms, setup 0ms, collect 700ms, tests 66ms, environment 0ms, prepare 35ms)

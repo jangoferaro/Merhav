@@ -3,6 +3,8 @@ import { parseApprovals, type ApprovalRules } from "../shared/approvals";
 import { mailConfigured } from "./mailer";
 import { sendOutboxItem, whatsappConfigured } from "./channels";
 import { isPaused } from "./modules/pause";
+import { recordAction } from "./actionResults";
+import { UserError } from "./errors";
 
 export function getApprovals(workspaceId: string): ApprovalRules {
   const w = db().prepare("SELECT approvals FROM workspaces WHERE id = ?").get(workspaceId) as { approvals: string } | undefined;
@@ -25,17 +27,40 @@ export async function queueMessage(
   rule: "messages" | "reminders",
   msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string }
 ): Promise<"queued" | "sent" | "failed"> {
+  return (await queueMessageDetailed(workspaceId, rule, msg)).state;
+}
+
+/**
+ * The same, with what really happened: the outbox id, and the reason when the send failed (in the
+ * business's language). Every outcome is recorded (action message.send): waiting for approval, sent
+ * (accepted by the provider, not yet delivered) or failed, which needs the owner.
+ */
+export async function queueMessageDetailed(
+  workspaceId: string,
+  rule: "messages" | "reminders",
+  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string }
+): Promise<{ state: "queued" | "sent" | "failed"; id: number; reason?: string }> {
   const id = Number(
     db()
       .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
       .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, now()).lastInsertRowid
   );
+  const proof = { outbox: String(id) };
   // Paused: what the team prepared waits for the owner, whatever the rule says.
-  if (getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) return "queued";
+  if (getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) {
+    recordAction({ workspaceId, kind: "message.send", status: "PENDING_APPROVAL", proof, next: "waiting for the owner's approval in the outbox" });
+    return { state: "queued", id };
+  }
   try {
     await sendOutboxItem(workspaceId, id);
-    return "sent";
-  } catch {
-    return "failed";
+    const sid = (db().prepare("SELECT provider_id FROM outbox WHERE id = ?").get(id) as { provider_id: string }).provider_id;
+    recordAction({ workspaceId, kind: "message.send", status: "SUCCESS", delivery: "accepted", proof: { ...proof, sid } });
+    return { state: "sent", id };
+  } catch (e) {
+    const reason = (db().prepare("SELECT error FROM outbox WHERE id = ?").get(id) as { error: string } | undefined)?.error || (e as Error).message;
+    const code = e instanceof UserError ? e.key : "";
+    const failure = code === "err.sendDailyLimit" ? "over_budget" : /NotConfigured|verifyToSend/.test(code) ? "not_connected" : code ? "permanent" : "temporary";
+    recordAction({ workspaceId, kind: "message.send", status: "FAILED", failure, reason, proof, needsHuman: true, recovery: "in the outbox as failed: the owner can fix it and send again, or discard it" });
+    return { state: "failed", id, reason };
   }
 }

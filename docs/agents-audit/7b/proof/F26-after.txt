@@ -1,0 +1,20 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:25823) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+[mail not configured] to=o@x.co subject=המנוי ל-BEESNESS הסתיים
+ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://app.example/plan
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+[mail not configured] to=o@x.co subject=L'abbonamento è terminato
+Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > neither reached the owner: FAILED, needs a person (it)
+[mail not configured] to=o@x.co subject=המנוי ל-BEESNESS הסתיים
+ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://app.example/plan
+[mail not configured] to=o@x.co subject=L'abbonamento è terminato
+Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
+ ✓ server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+ ✓ server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > neither reached the owner: FAILED, needs a person (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:29:28
+   Duration  698ms (transform 327ms, setup 0ms, collect 251ms, tests 304ms, environment 0ms, prepare 39ms)

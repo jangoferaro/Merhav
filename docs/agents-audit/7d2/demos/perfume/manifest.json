@@ -1,0 +1,73 @@
+{
+  "business": "Ombra di Sale",
+  "brief": "Maison di profumi artigianali, piccola, italiana. Nuovo profumo: Ombra di Sale (sale, fico, pietra calda). Pubblico: 30-55, cerca oggetti rari e silenziosi, non il lusso rumoroso. Obiettivo: far desiderare il campioncino e la visita in atelier. Prezzi solo dal listino.",
+  "directions": [
+    {
+      "name": "Natura morta",
+      "idea": "A single flacon as a museum still life: salt, fig and warm stone told only by material and light, never shown literally",
+      "composition": "One object centred low, vast quiet wall above, the long raking shadow as the second element",
+      "typography": "Cormorant Garamond light italic for one line, wide-tracked small caps for the name; nothing bold",
+      "color": "Travertine, sand and amber; no pure white, no black",
+      "materiality": "Travertine stone texture, thick glass, soft daylight grain",
+      "imagery": "Drawn in code (SVG light and noise); later the owner's real product photographed the same way",
+      "emotion": "Silence, warmth, rarity",
+      "pros": "Unmistakably premium, calm in a loud feed, free to make",
+      "cons": "Slow; depends on light quality; quiet ads need repetition",
+      "cost": "free"
+    },
+    {
+      "name": "Mappa del sale",
+      "idea": "The perfume as a journey along the salt pans of Trapani: each note drawn as a line on an old nautical chart",
+      "composition": "Full-bleed chart, thin coordinates grid, a single red route crossing to the bottle's coordinates",
+      "typography": "Libertinus Serif small with tabular figures for coordinates, like an engraved map legend",
+      "color": "Faded chart blue-grey with one cinnabar red line",
+      "materiality": "Old paper, folds, engraving lines",
+      "imagery": "Vector cartography drawn in code",
+      "emotion": "Curiosity, travel, memory",
+      "pros": "Storytelling, a series is easy (one map per note)",
+      "cons": "Narrative needs reading; risks feeling like tourism",
+      "cost": "free"
+    },
+    {
+      "name": "Pelle e polvere",
+      "idea": "Close skin and powder: the scent on a wrist in hard noon light, grains of salt on skin",
+      "composition": "Extreme macro crop of a wrist, diagonal, hard shadow cutting the frame",
+      "typography": "Very large Bodoni-style display numerals for the year of the formula, tiny sans credits",
+      "color": "Skin tones, harsh white light, deep shadow",
+      "materiality": "Skin, salt crystals, powder",
+      "imagery": "A paid AI still of a wrist (no identifiable person) or a real shoot",
+      "emotion": "Sensual, intimate",
+      "pros": "Strong scroll-stopper, sensual category codes",
+      "cons": "Needs a paid image or a shoot; closer to category clichés",
+      "cost": "paid"
+    }
+  ],
+  "chosen": {
+    "index": 0,
+    "reason": "Matches quiet luxury and the materiality brief exactly, is free, and becomes the shooting guide for the real product later; Pelle e polvere would need a paid image (plan and cost first), the map stays as a series idea."
+  },
+  "madeBy": "code written by Claude (developer) in the 7D.2 session, through the designer's render_still path; not an autonomous agent run; no model, no paid image",
+  "pieces": [
+    {
+      "subject": "post",
+      "format": "portrait",
+      "file": "post.png",
+      "status": "in_review",
+      "findings": []
+    },
+    {
+      "subject": "story",
+      "format": "story",
+      "file": "story.png",
+      "status": "in_review",
+      "findings": []
+    },
+    {
+      "subject": "reel-key-frame",
+      "format": "reel_frame",
+      "file": "reel-key-frame.png",
+      "status": "in_review",
+      "findings": []
+    }
+  ]
+}

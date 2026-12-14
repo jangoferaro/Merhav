@@ -1,0 +1,32 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:22972) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F23.test.ts > F23 a morning brief that never reached the owner > is not logged as sent (he1)
+   → expected 'נשלח תדריך הבוקר' not to be 'נשלח תדריך הבוקר' // Object.is equality
+ × server/silent7b/F23.test.ts > F23 a morning brief that never reached the owner > is not logged as sent (it1)
+   → expected 'Inviato il punto del mattino' not to be 'Inviato il punto del mattino' // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F23.test.ts > F23 a morning brief that never reached the owner > is not logged as sent (he1)
+AssertionError: expected 'נשלח תדריך הבוקר' not to be 'נשלח תדריך הבוקר' // Object.is equality
+ ❯ server/silent7b/F23.test.ts:23:31
+     21|       await sendBrief(ws);
+     22|       const act = db().prepare("SELECT summary FROM activity WHERE wor…
+     23|       expect(act.summary).not.toBe(ws === "he1" ? "נשלח תדריך הבוקר" :…
+       |                               ^
+     24|       expect(listActions(ws).find((r) => r.kind === "brief.send")).toM…
+     25|     });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F23.test.ts > F23 a morning brief that never reached the owner > is not logged as sent (it1)
+AssertionError: expected 'Inviato il punto del mattino' not to be 'Inviato il punto del mattino' // Object.is equality
+ ❯ server/silent7b/F23.test.ts:23:31
+     21|       await sendBrief(ws);
+     22|       const act = db().prepare("SELECT summary FROM activity WHERE wor…
+     23|       expect(act.summary).not.toBe(ws === "he1" ? "נשלח תדריך הבוקר" :…
+       |                               ^
+     24|       expect(listActions(ws).find((r) => r.kind === "brief.send")).toM…
+     25|     });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:25:46
+   Duration  907ms (transform 428ms, setup 0ms, collect 671ms, tests 70ms, environment 0ms, prepare 34ms)

@@ -1,0 +1,13 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:15638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > an event that could not be created is recorded, retried once Google answers, never doubled (he)
+google create event: network down
+stderr | server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > a cancelled booking whose event could not be deleted keeps the link and is retried (it)
+google delete event: network down
+ ✓ server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > an event that could not be created is recorded, retried once Google answers, never doubled (he)
+ ✓ server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > a cancelled booking whose event could not be deleted keeps the link and is retried (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:20:07
+   Duration  376ms (transform 92ms, setup 0ms, collect 131ms, tests 100ms, environment 0ms, prepare 33ms)

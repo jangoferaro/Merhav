@@ -12,7 +12,9 @@ import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from ".
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { canUseAi, canUseTeam, countAiReply, assertRoom } from "../plans";
 import { UserError } from "../errors";
-import { wsText } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
+import { sharedRulesFor } from "../upgrades/coreRules";
+import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
 
 export type AgentRow = {
   id: string;
@@ -30,6 +32,10 @@ export type AgentRow = {
   department: string;
   avatar: string;
   created_at: number;
+  /** 7D.1: 'runtime' = the team's shared rules are added here at run time (upgrades/coreRules.ts). */
+  shared_rules?: string;
+  /** 7C: the stable professional key ("creative", "designer"...), empty when not identified. */
+  catalog_key?: string;
 };
 
 export type Agent = Omit<AgentRow, "tools" | "widget_enabled"> & { tools: string[]; widget_enabled: boolean };
@@ -100,6 +106,7 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
   }
   if (id) {
     const prev = getAgent(workspaceId, id);
+    if (prev) noteOwnerPermissionChange(id, prev.tools, a.tools);
     const department = a.department ?? prev?.department ?? "";
     const avatar = a.avatar ?? prev?.avatar ?? "";
     db()
@@ -197,7 +204,13 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     personal ? "" : profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
     agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
-    agent.rules ? `Rules you must always follow:\n${agent.rules}` : "",
+    (() => {
+      // The agent's own rules, then the team's shared rules from their one versioned source (7D.1).
+      const shared = agent.shared_rules === "runtime" ? sharedRulesFor(workspaceLocale(agent.workspace_id))?.text ?? "" : "";
+      const all = [agent.rules, shared].filter(Boolean).join("\n");
+      return all ? `Rules you must always follow:\n${all}` : "";
+    })(),
+    precedencePrompt(CUSTOMER_CHANNELS.has(channel)),
     specialists.length
       ? `You manage a team. Hand work to the right person with delegate_task when their expertise fits (a department head passes it on inside their department), then combine the answers into one clear result for the user. Do quick things yourself; delegate real work:\n${specialists
           .map((s) => `- ${s.name}: ${s.description || "specialist"}`)
@@ -239,22 +252,98 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
       logActivity(agent.workspace_id, "delegation", wsText(agent.workspace_id, "activity.delegated", { from: agent.name, to: s.name }), { task: input.task }, agent.id);
       onEvent?.({ type: "agent_start", agentId: s.id, parentId: agent.id, name: s.name, task: input.task.slice(0, 400) });
       try {
-        const res = await runAgentTurn({
-          agent: s,
-          channel: "web",
-          history: [],
-          userText: input.task,
-          depth: depth + 1,
-          // What the specialist reads counts for the whole chain: its answer comes back into this turn.
-          taint,
-          onEvent: (e) => {
-            if (e.type === "tool" && e.name !== "delegate_task") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
-            // Deeper delegations pass straight up, so the live view sees the whole chain.
-            if (e.type === "agent_start" || e.type === "agent_tool" || e.type === "agent_done") onEvent?.(e);
-          },
-        });
+        // The specialist's run keeps its own list of action results (written by the tools' server code,
+        // never by the model). They go up with the answer, as a fixed block the model cannot rewrite,
+        // and on to whoever delegated to this agent (Maya -> head -> specialist). Same business only.
+        const { withAgentRun, recordAction, resultsBlock } = await import("../actionResults");
+        const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
+          runAgentTurn({
+            agent: s,
+            channel: "web",
+            history: [],
+            userText: input.task,
+            depth: depth + 1,
+            // What the specialist reads counts for the whole chain: its answer comes back into this turn.
+            taint,
+            onEvent: (e) => {
+              if (e.type === "tool" && e.name !== "delegate_task") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
+              // A tool that failed outright (it threw) is a failed action, even if the specialist hides it.
+              if (e.type === "tool_result" && !e.ok && e.name !== "delegate_task")
+                recordAction({ workspaceId: agent.workspace_id, kind: `tool.${e.name}`, status: "FAILED", failure: "unknown_outcome", reason: e.preview, recovery: "check what happened before trying again" });
+              // Deeper delegations pass straight up, so the live view sees the whole chain.
+              if (e.type === "agent_start" || e.type === "agent_tool" || e.type === "agent_done") onEvent?.(e);
+            },
+          })
+        );
         onEvent?.({ type: "agent_done", agentId: s.id, ok: true, preview: res.text.slice(0, 300) });
-        return res.text || "(no answer)";
+        return (res.text || "(no answer)") + resultsBlock(results);
+      } catch (err) {
+        onEvent?.({ type: "agent_done", agentId: s.id, ok: false, preview: (err as Error).message.slice(0, 200) });
+        throw err;
+      }
+    },
+  } as unknown as ToolImpl;
+}
+
+/**
+ * 7D.2: controlled collaboration between colleagues in the same department (the designer asks the
+ * creative producer for the idea, the copywriter for the words; they can ask the designer for a visual).
+ * Not a reporting line: nobody becomes anybody's manager, so each keeps taking tasks from their head.
+ * Limits, in code: only the professional kinds in PEER_KINDS, only siblings (same manager, same
+ * department), each colleague once per turn, PEER_MAX asks per turn, every ask counted in the chain's
+ * MAX_DELEGATIONS, and the colleague answers with no delegate_task and no ask_teammate of their own
+ * (no loops, no second hand-off). Production is idempotent per brief, so a repeat never makes a piece twice.
+ */
+export const PEER_KINDS = new Set(["designer", "creative", "copywriter", "brand", "social"]);
+export const PEER_MAX = 2;
+export function peersOf(workspaceId: string, agent: Agent): Agent[] {
+  if (!agent.parent_id || !PEER_KINDS.has(agent.catalog_key ?? "")) return [];
+  return listAgents(workspaceId).filter((a) => a.id !== agent.id && a.parent_id === agent.parent_id && a.department === agent.department && PEER_KINDS.has(a.catalog_key ?? ""));
+}
+
+function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void, taint?: Taint): ToolImpl {
+  const names = peers.map((s) => s.name);
+  const asked = new Set<string>();
+  return {
+    name: "ask_teammate",
+    description:
+      "Ask a colleague in your department for their part (the idea, the words, a visual) and get their answer back. They do not become your manager or your report. Each colleague at most once per task; write a complete, self-contained request.",
+    schema: z.object({ teammate: z.string(), request: z.string().min(1) }),
+    inputSchema: {
+      type: "object",
+      properties: { teammate: { type: "string", enum: names }, request: { type: "string" } },
+      required: ["teammate", "request"],
+    },
+    run: async (input: { teammate: string; request: string }) => {
+      const s = peers.find((x) => x.name === input.teammate);
+      if (!s) throw new Error(`Unknown colleague. Choose one of: ${names.join(", ")}`);
+      if (asked.has(s.id)) return `Not asked again: ${s.name} already answered in this task. Use that answer.`;
+      if (asked.size >= PEER_MAX) return `Not asked: ${PEER_MAX} colleagues were already asked in this task. Finish with what you have.`;
+      if (taint) {
+        taint.delegations = (taint.delegations ?? 0) + 1;
+        if (taint.delegations > MAX_DELEGATIONS) return `Not done: this request already handed out ${MAX_DELEGATIONS} tasks. Finish with what you have.`;
+      }
+      asked.add(s.id);
+      logActivity(agent.workspace_id, "delegation", wsText(agent.workspace_id, "activity.delegated", { from: agent.name, to: s.name }), { task: input.request, peer: true }, agent.id);
+      onEvent?.({ type: "agent_start", agentId: s.id, parentId: agent.id, name: s.name, task: input.request.slice(0, 400) });
+      try {
+        const { withAgentRun, resultsBlock } = await import("../actionResults");
+        const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
+          runAgentTurn({
+            agent: s,
+            channel: "web",
+            history: [],
+            userText: input.request,
+            depth: MAX_DEPTH,
+            peer: true,
+            taint,
+            onEvent: (e) => {
+              if (e.type === "tool") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
+            },
+          })
+        );
+        onEvent?.({ type: "agent_done", agentId: s.id, ok: true, preview: res.text.slice(0, 300) });
+        return (res.text || "(no answer)") + resultsBlock(results);
       } catch (err) {
         onEvent?.({ type: "agent_done", agentId: s.id, ok: false, preview: (err as Error).message.slice(0, 200) });
         throw err;
@@ -383,7 +472,17 @@ export async function runAgentTurn(opts: TurnOpts) {
   if (n >= MAX_AT_ONCE[kind]) throw new UserError("err.busyTryAgain", undefined, 429);
   inFlight.set(key, n + 1);
   try {
-    return await runTurn(opts);
+    // The owner's own turn: whatever the team did is checked against the action records, and what
+    // did not fully work is added under the answer in plain words (7B), even if the model left it out.
+    if (kind === "customer" || !opts.byOwner) return await runTurn(opts);
+    const { withAgentRun, ownerNotice } = await import("../actionResults");
+    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => runTurn(opts));
+    const note = await ownerNotice(ws, results);
+    if (!note) return res;
+    opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
+    const last = [...res.appended].reverse().find((m) => m.role === "assistant");
+    if (last && Array.isArray(last.content)) (last.content as { type: string; text?: string }[]).push({ type: "text", text: `\n\n${note}` });
+    return { ...res, text: `${res.text}\n\n${note}` };
   } finally {
     const left = (inFlight.get(key) ?? 1) - 1;
     if (left > 0) inFlight.set(key, left);
@@ -401,6 +500,8 @@ async function runTurn(opts: {
   /** Photos the person sent with the message (customer chat, WhatsApp), shown to the model. */
   images?: { mime: string; base64: string }[];
   depth?: number;
+  /** 7D.2: answering a colleague's ask_teammate: no delegating and no asking further (no loops). */
+  peer?: boolean;
   /** The stored conversation, so a customer-facing agent can hand it to a person. */
   conversationId?: string;
   /** The business owner themselves is asking (signed in as owner, or from their own WhatsApp number): their mailbox may be used. */
@@ -429,11 +530,15 @@ async function runTurn(opts: {
     throw new UserError("err.planAiLimit", undefined, 402);
   }
   // Anyone with reports can delegate: the CEO to department heads, a head to their specialists.
-  const specialists = depth < MAX_DEPTH ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
+  const specialists = depth < MAX_DEPTH && !opts.peer ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   // With a customer, only customer-safe tools (enforced in code, not by the prompt): no other customers'
   // records, no messages to third parties, no outbox approvals, no handing work to internal specialists.
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined, Boolean(opts.byOwner));
   if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent, taint));
+  if (!customer && !opts.peer) {
+    const peers = peersOf(ws, opts.agent);
+    if (peers.length) tools.push(peerTool(opts.agent, peers, opts.onEvent, taint));
+  }
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp" || opts.channel === "owner_meeting") && !opts.agent.parent_id;
   const personal = isPersonal(ws);
@@ -455,6 +560,9 @@ async function runTurn(opts: {
       // Run the business from the chat: real numbers, and a message to the customer list after the owner's yes.
       const { ownerTools } = await import("./ownerTools");
       tools.push(...ownerTools(ws));
+      // 7D.1-D: approve, send and publish produced pieces: the owner's, never the maker's.
+      const { ownerProductionTools } = await import("./studio/productionTools");
+      tools.push(...ownerProductionTools(ws));
       const { customerTools } = await import("./customers");
       tools.push(...customerTools(ws));
       // Calls made for the owner, by their personal assistant (the "assistantCalls" add-on).
@@ -490,6 +598,13 @@ async function runTurn(opts: {
   if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
     const { handoffTool } = await import("./handoff");
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
+  }
+  // 7D.1-B: a permission the owner took away is gone from every path (precedence.ts), before anything runs.
+  const denied = deniedTools(opts.agent.id);
+  if (denied.length) {
+    const builtNames = new Set(buildTools(ws, denied, "").map((t) => t.name));
+    const kept = enforcePermissions(tools, denied, builtNames);
+    tools.splice(0, tools.length, ...kept);
   }
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
   // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those
@@ -543,6 +658,9 @@ async function runTurn(opts: {
     history: [...trimHistory(opts.history, customer ? 40 : 120), userMsg],
     tools,
     webSearch: opts.agent.tools.includes("web_search"),
+    // 7D.3: the design method (brief, knowledge, directions, choice, render, check, critique, one fix) needs
+    // more steps than a chat turn; the design tools cap renders and critiques themselves.
+    maxIterations: opts.agent.tools.includes("design") ? 16 : undefined,
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
     // Live phone calls can run on a faster model (PHONE_MODEL); other customer channels use CUSTOMER_MODEL.
     model: opts.channel === "phone" ? process.env.PHONE_MODEL || ENV.customerModel : CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,

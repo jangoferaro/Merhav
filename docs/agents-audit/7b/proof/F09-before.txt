@@ -1,0 +1,43 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:11750) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F09.test.ts > F09 the carousel cover photo could not be made > the agent is told the cover is set in type instead, and it is recorded (it)
+carousel cover: image gen: HTTP 500 upstream
+ × server/silent7b/F09.test.ts > F09 the carousel cover photo could not be made > the agent is told the cover is set in type instead, and it is recorded (it)
+   → expected 'Made 5 slides ("Tre consigli"). They\…' to match /cover photo could not be made/
+ × server/silent7b/F09.test.ts > F10 the blog cover could not be made > the draft is saved and the missing cover is said (he)
+   → expected 'Draft article saved (id ffa63254-8fff…' to match /without a cover photo/
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F09.test.ts > F09 the carousel cover photo could not be made > the agent is told the cover is set in type instead, and it is recorded (it)
+AssertionError: expected 'Made 5 slides ("Tre consigli"). They\…' to match /cover photo could not be made/
+- Expected: 
+/cover photo could not be made/
++ Received: 
+"Made 5 slides (\"Tre consigli\"). They're in the content studio (the owner's WhatsApp isn't linked, so they weren't sent)."
+ ❯ server/silent7b/F09.test.ts:37:17
+     35|   it("the agent is told the cover is set in type instead, and it is re…
+     36|     const out = await (ownerTools("it1").find((t) => t.name === "make_…
+     37|     expect(out).toMatch(/cover photo could not be made/);
+       |                 ^
+     38|     expect(listActions("it1").find((r) => r.kind === "studio.image")).…
+     39|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F09.test.ts > F10 the blog cover could not be made > the draft is saved and the missing cover is said (he)
+AssertionError: expected 'Draft article saved (id ffa63254-8fff…' to match /without a cover photo/
+- Expected: 
+/without a cover photo/
++ Received: 
+"Draft article saved (id ffa63254-8fff-4216-ac9c-247191234786): \"Come scegliere\". Excerpt: e
+The owner publishes it from the Blog page."
+ ❯ server/silent7b/F09.test.ts:47:17
+     45|     const out = await t.run({ topic: "איך לבחור בריכה" });
+     46|     expect(out).toMatch(/^Draft article saved/);
+     47|     expect(out).toMatch(/without a cover photo/);
+       |                 ^
+     48|     expect(listActions("he1").find((r) => r.kind === "studio.image")).…
+     49|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:14:42
+   Duration  1.03s (transform 512ms, setup 0ms, collect 646ms, tests 204ms, environment 0ms, prepare 37ms)

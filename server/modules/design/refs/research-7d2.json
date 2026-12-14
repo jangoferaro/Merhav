@@ -1,0 +1,1454 @@
+{
+  "checked_on": "2026-12-14",
+  "note": "Interpretive fields (challenge, idea, principle, strength, industries, apply_in_our_engine, limits, learn_without_copying) are our analysis, not claims by the sources; only 'observed' reports what the source page says. No images were downloaded or stored.",
+  "sources": [
+    {
+      "name": "It's Nice That",
+      "url": "https://www.itsnicethat.com/",
+      "status": "accessed",
+      "note": "Articles loaded via WebFetch; main source for identity, Hebrew type, advertising, social, photography."
+    },
+    {
+      "name": "The Brand Identity",
+      "url": "https://the-brandidentity.com/",
+      "status": "accessed",
+      "note": "Project and interview pages loaded via WebFetch; main source for identity, packaging and Italian commercial design."
+    },
+    {
+      "name": "D&AD",
+      "url": "https://www.dandad.org/",
+      "status": "accessed",
+      "note": "Awards archive and Insights pages loaded; some archive entries are sparse (no pencil level or agency stated) and videos require login."
+    },
+    {
+      "name": "The One Club / One Show",
+      "url": "https://www.oneclub.org/",
+      "status": "accessed",
+      "note": "Host reachable; search only surfaced archive listing pages without campaign detail, so no works were taken from it this round."
+    },
+    {
+      "name": "Motionographer",
+      "url": "https://motionographer.com/",
+      "status": "accessed",
+      "note": "Reachable; not used this round because motion is already covered in studio/refs/creative/units.json."
+    },
+    {
+      "name": "Stash",
+      "url": "https://www.stashmedia.tv/",
+      "status": "accessed",
+      "note": "Reachable; not used this round (motion already covered)."
+    },
+    {
+      "name": "Art of the Title",
+      "url": "https://www.artofthetitle.com/",
+      "status": "accessed",
+      "note": "Reachable; not used this round (motion already covered)."
+    },
+    {
+      "name": "BUCK",
+      "url": "https://buck.co/",
+      "status": "accessed",
+      "note": "Reachable; not used this round (already represented in units.json)."
+    },
+    {
+      "name": "FutureDeluxe",
+      "url": "https://futuredeluxe.com/",
+      "status": "accessed",
+      "note": "Reachable; not used this round (already represented in units.json)."
+    },
+    {
+      "name": "AIGA Eye on Design",
+      "url": "https://eyeondesign.aiga.org/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. A relevant article on Typotheque's Hebrew programme was found by search but could not be opened; content not described."
+    },
+    {
+      "name": "Brand New (UnderConsideration)",
+      "url": "https://www.underconsideration.com/brandnew/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "BP&O",
+      "url": "https://bpando.org/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Creative Review",
+      "url": "https://www.creativereview.co.uk/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Design Week",
+      "url": "https://www.designweek.co.uk/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Fonts In Use",
+      "url": "https://fontsinuse.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Type Directors Club",
+      "url": "https://www.tdc.org/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Letterform Archive",
+      "url": "https://letterformarchive.org/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "The Futur",
+      "url": "https://www.thefutur.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "School of Motion",
+      "url": "https://www.schoolofmotion.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Pentagram",
+      "url": "https://www.pentagram.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Collins",
+      "url": "https://www.collinsnyc.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Koto",
+      "url": "https://koto.studio/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Wolff Olins",
+      "url": "https://www.wolffolins.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Porto Rocha (studio site)",
+      "url": "https://portorocha.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. Porto Rocha work covered instead via an It's Nice That article."
+    },
+    {
+      "name": "Studio Dumbar",
+      "url": "https://studiodumbar.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "DesignStudio",
+      "url": "https://www.designstudio.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Mucho",
+      "url": "https://wearemucho.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. One Mucho poster covered via a D&AD Insights page."
+    },
+    {
+      "name": "Ragged Edge",
+      "url": "https://raggededge.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "DIA Studio",
+      "url": "https://dia.tv/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Ordinary Folk",
+      "url": "https://ordinaryfolk.co/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "ManvsMachine",
+      "url": "https://mvsm.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Builders Club",
+      "url": "https://buildersclub.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Bezalel Academy",
+      "url": "https://www.bezalel.ac.il/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. A Bezalel graduate-show identity covered via It's Nice That."
+    },
+    {
+      "name": "Shenkar",
+      "url": "https://www.shenkar.ac.il/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. Shenkar student work covered via It's Nice That."
+    },
+    {
+      "name": "AlefAlefAlef (AAA) Hebrew type foundry",
+      "url": "https://alefalefalef.co.il/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. Interview pages found by search (e.g. on Hebrew graphic heritage) but not opened; content not described."
+    },
+    {
+      "name": "Fontbit",
+      "url": "https://www.fontbit.co.il/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "Israeli design archive (israeldesignarchive.org)",
+      "url": "https://www.israeldesignarchive.org/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated; exact archive URL also unverified."
+    },
+    {
+      "name": "Israeli Graphic Designers guild / association",
+      "url": "",
+      "status": "pending",
+      "note": "Not attempted: official URL not verified and Israeli hosts were refused by the session network; to do when access is allowed."
+    },
+    {
+      "name": "Typotheque",
+      "url": "https://typotheque.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. 'Designing Hebrew Type' article found by search, not opened."
+    },
+    {
+      "name": "ABC Dinamo (Diatype Hebrew)",
+      "url": "https://abcdinamo.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+      "name": "The Dieline",
+      "url": "https://thedieline.com/",
+      "status": "blocked",
+      "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    }
+  ],
+  "coverage": {
+    "by_area": {
+      "identity": 12,
+      "hebrew-type": 6,
+      "typography": 3,
+      "advertising": 5,
+      "photography": 2,
+      "social": 4,
+      "art-direction": 1,
+      "packaging": 6,
+      "print": 2
+    },
+    "italian_commercial": [
+      "landor-milano-imperia-pasta-ligatures",
+      "ey-studio-alemagna-postwar-panettone",
+      "adrem-maiarelli-iessi-responsive-label",
+      "ricciarini-giobatta-crate-tin",
+      "atelier-bingo-avignonesi-collage-label"
+    ],
+    "italian_inspired_outside_italy": [
+      "carla-palette-ke-gusto-question-mark"
+    ],
+    "israeli_or_hebrew_related": [
+      "emunah-winer-olami-hebrew-double-meaning",
+      "shenkar-hebrew-type-only-posters",
+      "iontef-avenir-next-world-hebrew-geometry",
+      "fontef-aeonik-hebrew-specialist-partners",
+      "anderson-haggadah-reverse-contrast-hebrew",
+      "relevant-bezalel-trilingual-holiday",
+      "nawal-arafat-trilingual-public-space",
+      "peach-blossom-tekes-ligature-per-scent",
+      "hadar-state-of-things-bilingual-catalogue"
+    ]
+  },
+  "works": [
+    {
+      "id": "fieldwork-intermission-ellipsis-time",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/fieldwork-facilitys-optimistic-identity-for-intermission-makes-time-the-hero-of-the-coffeehouse"
+      },
+      "creator": "Fieldwork Facility",
+      "client": "Intermission (coffee roaster and café, West Hampstead, London)",
+      "date": "2022-06-10",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the café identity is built around time: the lowercase logotype gives its i's three dots that form an ellipsis, after the studio was inspired by the Royal Observatory's talking clock; it pairs a round sans (Basetica) with a serif (New Burns) and monoline illustrations by Tomi Um.",
+      "challenge": "Our analysis: a sustainability-minded café needed a story beyond bean origin without sounding preachy.",
+      "idea": "Our analysis: one abstract theme (time / pause) expressed through a single punctuation mark hidden in the name.",
+      "principle": "A brand theme can be carried by one tiny, ownable typographic detail rather than an illustration-heavy mark.",
+      "execution": "Custom tweak of letter dots; round geometric sans plus elegant serif; monoline illustration; applied across bags, labels, menus, posters, motion.",
+      "strength": "Our analysis: the device is minimal, reproducible at any size and reads as a concept, not decoration.",
+      "industries": [
+        "café",
+        "bakery",
+        "bookshop",
+        "wellness studio",
+        "tea room"
+      ],
+      "apply_in_our_engine": "Build the wordmark as live SVG text with one glyph-level substitution (e.g. replace a dot, counter or punctuation with a brand-meaningful shape) defined as an SVG <symbol>; reuse that symbol as a separator, bullet and loading pattern in menus and social templates rendered in Chromium.",
+      "limits": "Works only if the name contains a letter that can carry the device; a forced substitution hurts legibility, especially in Hebrew where dots can be misread as niqqud.",
+      "learn_without_copying": "Learn the 'one meaningful detail' method; do not reuse the ellipsis-dots-over-i device, the name or the illustrations.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "recent-flow-filter-pad-calm",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/recent-builds-a-coffee-brand-around-calm-energy-and-forward-motion"
+      },
+      "creator": "Recent™ (Amsterdam / Abu Dhabi)",
+      "client": "Flow (specialty coffee & brunch café, De Pijp, Amsterdam; Locals Group)",
+      "date": "2026-01-14",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the identity draws on the scalloped shape of paper coffee-filter pads, uses a connected-letter custom wordmark, ABC Diatype, and a grey/black/white palette with a mint accent that deliberately avoids coffee browns; the website uses a modular square image grid derived from the symbol.",
+      "challenge": "Our analysis: serve two audiences (coffee enthusiasts and long-brunch guests) with one calm brand while standing apart from brown-heavy coffee competitors.",
+      "idea": "Our analysis: borrow a humble object from the craft (the filter pad) and avoid the category's default colour.",
+      "principle": "Category-colour avoidance plus an object-derived shape gives differentiation without loudness.",
+      "execution": "Custom connected wordmark; scalloped symbol; neutral palette with one fresh accent; square modular web grid; cups, coasters, signage, packaging.",
+      "strength": "Our analysis: distinctiveness comes from restraint and a single accent, which is cheap to maintain across touchpoints.",
+      "industries": [
+        "café",
+        "brunch restaurant",
+        "bakery",
+        "juice bar"
+      ],
+      "apply_in_our_engine": "Add a 'category colour check' to the palette generator: given an industry, flag hues that dominate the category (e.g. browns for coffee) and propose a neutral base + one accent; derive a CSS grid module from the symbol's bounding square so web/social layouts share its proportion.",
+      "limits": "Avoiding category colours can reduce instant recognition for very small new businesses whose customers scan by colour code.",
+      "learn_without_copying": "Learn the 'object from the craft' and 'avoid the category default' moves; do not copy the scalloped mark, mint/grey palette or connected wordmark.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "yourstudio-modern-dentist-tooth-shapes",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/all-smiles-yourstudio-introduces-the-modern-dentist-as-the-clinic-youd-actually-want-to-go-to"
+      },
+      "creator": "YourStudio",
+      "client": "The Modern Dentist (dental practice; location not stated)",
+      "date": "2024-05-13",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the practice's identity uses soft rounded shapes inspired by teeth that also act as frames for photos and text, GT Pressura Extended/Mono, and a lilac, coral and mint palette chosen to move away from dentistry's usual white and blue; it extends to the physical space, signage, social and web.",
+      "challenge": "Our analysis: dentistry is perceived as cold and clinical; the practice wanted to signal personal, warm care.",
+      "idea": "Our analysis: turn the subject (tooth form) into a soft frame system and warm the palette.",
+      "principle": "A shape that frames content does double duty: it is both the brand signature and the layout container.",
+      "execution": "Rounded shape system as image masks; extended geometric sans; warm pastel palette; interior, windows, billboards, social.",
+      "strength": "Our analysis: the frame system makes every photo or message instantly on-brand with minimal design effort.",
+      "industries": [
+        "dental clinic",
+        "physiotherapy",
+        "aesthetic clinic",
+        "veterinary clinic",
+        "pharmacy"
+      ],
+      "apply_in_our_engine": "Define 3-5 SVG clipPath shapes per brand and expose them as mask options in the layout engine; any uploaded photo (resized/cropped with sharp) is placed inside a brand shape; palette generator offers a 'de-clinicalise' option that swaps cool blue/white for warm pastels with AA-checked text colours.",
+      "limits": "Clinics in regulated or high-anxiety contexts (e.g. oncology) may need calmer, more conventional signals; pastel text must still pass contrast checks.",
+      "learn_without_copying": "Learn 'shape as frame' and warming a cold category; do not reuse tooth-like shapes, the palette combination or the 'done differently' line.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "kind-studio-hatching-dragons-growth-crests",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/childrens-curiosity-leads-kind-studios-hatching-dragons-rebrand"
+      },
+      "creator": "Kind Studio",
+      "client": "Hatching Dragons (multilingual nurseries, London)",
+      "date": "2026-11-03",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the rebrand introduces Lumi, a dragon mascot that grows with the children, and per-age-group crest patches showing the dragon developing from egg to flying dragon, awarded when a child moves up a room; type is Buenos Aires with DM Sans for body.",
+      "challenge": "Our analysis: the old brand undersold an expanded early-years curriculum and felt like a narrow bilingual nursery.",
+      "idea": "Our analysis: a mascot whose life stages map onto the child's progression.",
+      "principle": "Map brand assets onto the customer's journey stages so the identity becomes a progress system, not just a logo.",
+      "execution": "Mascot illustration in stages; crest patches; geometric sans; adjustable-intensity colour pairs; apparel, wall graphics, leaflets, social, web.",
+      "strength": "Our analysis: parents and children both get a tangible milestone, which builds attachment and word of mouth.",
+      "industries": [
+        "nursery",
+        "kindergarten",
+        "children's classes",
+        "swimming school",
+        "tutoring centre"
+      ],
+      "apply_in_our_engine": "Model a 'stage series' component: one SVG motif rendered in N variants (stage 1..N) with a shared frame, used for certificates, badges, room signs and 'moving up' social posts; colour pairs stored with intense/soft variants selected per template.",
+      "limits": "Mascots need consistent illustration skill; an AI-generated mascot that drifts between images breaks trust, so keep variants vector and hand-controlled.",
+      "learn_without_copying": "Learn 'assets that mark progress'; do not reuse a dragon mascot, the name Lumi or the crest designs.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "eiga-katholino-500-logo-variants",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/eigas-brand-system-lets-katholino-kindergartens-shape-their-own-identity"
+      },
+      "creator": "EIGA Design (Hamburg)",
+      "client": "Katholino (Catholic kindergarten network)",
+      "date": "2025-09-25",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the logo is four hearts forming a cross, and EIGA produced 500+ variations so each kindergarten picks its own at onboarding; a custom monospaced typeface (DINA Katholino) adds capitals so children see correct spelling, and starter kits/templates let non-designers make notices.",
+      "challenge": "Our analysis: unite many sites under one mission while letting each keep its own character, with staff (not designers) producing materials.",
+      "idea": "Our analysis: a parametric family of logos plus foolproof templates.",
+      "principle": "A controlled-variation system (shared core + chosen local element) scales identity across branches better than one rigid logo.",
+      "execution": "Core mark + variant elements; monospaced typeface for predictable layout; seasonal colour palette; starter kits, templates, signage.",
+      "strength": "Our analysis: ownership for each branch, consistency for the network, and practicality for non-designers.",
+      "industries": [
+        "kindergarten network",
+        "franchise cafés",
+        "multi-branch clinics",
+        "community centres"
+      ],
+      "apply_in_our_engine": "Generate logo variants programmatically: a fixed SVG core + a library of add-on elements/colours, rendered in a picker; lock templates (CSS grid, monospaced or fixed-metric fonts) so staff-entered text cannot break layout; check overflow in headless Chromium before export.",
+      "limits": "Too many variants can dilute recognition for a single small business; use only for multi-location or multi-programme clients.",
+      "learn_without_copying": "Learn generative variation and staff-proof templates; do not reuse the hearts-cross mark or the typeface.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "gramatica-wooly-organic-restraint-for-kids",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/gram%C3%A1tica-studio-strips-back-childrens-brand-clich%C3%A9s-in-its-refined-identity-for-wooly-organic"
+      },
+      "creator": "Gramática Studio (London / Riga)",
+      "client": "Wooly Organic (organic children's clothing, Liepāja, Latvia)",
+      "date": "2025-06-27",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the identity is deliberately restrained so the products' own illustrations and patterns lead, using a custom wordmark, a sans whose geometry echoes it, and a muted pastel palette codified from existing product lines.",
+      "challenge": "Our analysis: show growth into an established European retailer while staying warm, without typical loud kids' branding.",
+      "idea": "Our analysis: let the product be the colour; keep the brand frame quiet.",
+      "principle": "When the product itself is visually rich, the identity should step back and act as a neutral frame.",
+      "execution": "Simple wordmark; echoing sans; palette sampled from products; uncoated paper, stickers, hangtags.",
+      "strength": "Our analysis: avoids clutter and ages well; appeals to parents as buyers rather than to children.",
+      "industries": [
+        "children's clothing",
+        "toy shop",
+        "baby products",
+        "craft studio"
+      ],
+      "apply_in_our_engine": "Use sharp to extract dominant colours from product photos and propose a muted palette derived from them (desaturate/lighten in OKLCH); provide a 'quiet frame' template preset with generous whitespace where the product image is the hero.",
+      "limits": "Not suitable where the brand must attract children directly (e.g. play centres) or where products are visually plain.",
+      "learn_without_copying": "Learn palette-from-product and restraint; do not copy the wordmark or the pastel set.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "polar-pac-bakery-typed-logo",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/polar-pac-graphic-design-project-041126"
+      },
+      "creator": "Polar (São Paulo)",
+      "client": "P.A.C. (artisanal bakery)",
+      "date": "2026-11-04",
+      "area": "identity",
+      "observed": "According to It's Nice That, the bakery's logomark is not formalised: the three-letter name is simply typed out in Gronland (with Rublena added later), the system is intentionally left unfinished to evolve as the bakery grew, and illustrator Beatriz Batisteli adds humorous linework; the studio also explored the limits of receipt-printer menus.",
+      "challenge": "Our analysis: a small bakery that moved to a larger space needed an identity that could adapt without a redesign.",
+      "idea": "Our analysis: the name in a characterful typeface is the logo; the system stays open.",
+      "principle": "For very small businesses, a well-chosen typeface plus consistent usage can be the whole identity; leave room to grow.",
+      "execution": "Typed wordmark; two typefaces; hand-drawn illustration; mostly blue applications on mugs, cups, bags, menus, plates and thermal receipt menus.",
+      "strength": "Our analysis: cheap, honest, fast to deploy; the receipt-printer exploration turns an operational tool into a brand surface.",
+      "industries": [
+        "bakery",
+        "café",
+        "deli",
+        "corner shop",
+        "food truck"
+      ],
+      "apply_in_our_engine": "Offer a 'typed logo' mode: choose a characterful font + tracking/case rules, output as live text and outlined SVG; add a thermal-receipt template (58/80mm width, 1-bit dithering via sharp threshold) so menus and receipts are on-brand.",
+      "limits": "Relies heavily on type selection; a generic font yields a generic brand. Check font licences for logo use.",
+      "learn_without_copying": "Learn 'type-as-logo' and designing for operational devices; do not copy the name treatment, fonts pairing or illustrations.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "super-studio-rose-bakery-bread-prints",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/super-studio-rose-bakery-graphic-design-project-010425"
+      },
+      "creator": "Super Studio (Carolane Godbout Isabel)",
+      "client": "Rose Bakery (Sainte-Flore, Québec)",
+      "date": "2025-04-01",
+      "area": "identity",
+      "observed": "According to It's Nice That, the logo's marks come from lines scored into dough, the four letters of ROSE stand for compass points, and monochrome stamp-print patterns were made from offcuts of the bakery's days-old bread; the system is black, white and grey with a bold black serif.",
+      "challenge": "Our analysis: avoid generic bakery aesthetics and express hands-on craft for a remote village bakery.",
+      "idea": "Our analysis: make the brand textures literally from the product.",
+      "principle": "Process-derived texture: marks made by the craft itself are authentic and impossible to confuse with stock graphics.",
+      "execution": "Stamp prints scanned into patterns; scoring-line logo; bold serif; monochrome bags, wrapping, seal stickers, aprons, windows.",
+      "strength": "Our analysis: monochrome keeps printing cheap while texture keeps it rich.",
+      "industries": [
+        "bakery",
+        "pottery studio",
+        "florist",
+        "print shop",
+        "coffee roaster"
+      ],
+      "apply_in_our_engine": "Let clients upload photos/scans of a material made by their own process (stamps, flour, ink); use sharp to threshold, clean and tile them into seamless 1-colour pattern PNG/SVG (potrace-style vectorisation if available) for wrapping, bags and social backgrounds.",
+      "limits": "Requires a real physical texture from the client; AI-faked 'handmade' textures undermine the authenticity that is the point.",
+      "learn_without_copying": "Learn process-derived texture; do not reuse the compass logo, the bread-stamp patterns or the serif lockup.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "carla-palette-ke-gusto-question-mark",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/its-impossible-to-walk-by-k%C3%A9-gusto-without-stopping-for-a-gelato-thanks-to-carla-palettes-identity"
+      },
+      "creator": "Carla Palette",
+      "client": "Ké Gusto (Sicilian-style gelato and coffee café, Berlin)",
+      "date": "2024-01-29",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the name means 'Which flavour?', and the custom Italian-inspired wordmark stretches the O and G and reverses classic contrast (thin verticals, thick horizontals); the question mark is extracted as a symbol, with Adelle Mono as secondary type and punchy orange against beige to counter pastel competitors.",
+      "challenge": "Our analysis: stand out among Berlin ice-cream shops that mostly use soft pastels.",
+      "idea": "Our analysis: the name's meaning (a question) becomes the symbol; colour goes against the category.",
+      "principle": "Extract a symbol from the name's meaning or punctuation; choose colour by contrast with neighbours on the street.",
+      "execution": "Custom reverse-contrast wordmark; question-mark symbol; mono secondary type; orange/beige blocks; cups, cans, signage, billboards.",
+      "strength": "Our analysis: a single glyph is a perfect sticker, cup mark and social avatar.",
+      "industries": [
+        "gelato shop",
+        "café",
+        "dessert bar",
+        "juice bar"
+      ],
+      "apply_in_our_engine": "From the brand name/slogan, propose candidate 'extractable glyphs' (punctuation, distinctive letter) and render them standalone as avatar/sticker SVGs; run a competitor-palette input to pick an accent with maximal hue distance.",
+      "limits": "Reverse-contrast lettering reduces legibility at small sizes; use it only for display.",
+      "learn_without_copying": "Learn 'symbol from meaning' and contrast-to-category; do not copy the question-mark mark, orange/beige pairing or the letterforms.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "porto-rocha-museu-nacional-portal-circle",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/porto-rocha-museu-nacional-identity-graphic-design-030720"
+      },
+      "creator": "Porto Rocha (Leo Porto, Felipe Rocha)",
+      "client": "Museu Nacional da República (Brasília)",
+      "date": "2020-07-03",
+      "area": "identity",
+      "observed": "According to It's Nice That, the identity is built on a circle and square, the circle referencing the aerial view of Niemeyer's dome and used as a portal-like frame for changing imagery, set in Founders Grotesk; the founders aimed for an open, warm tone against art-museum elitism.",
+      "challenge": "Our analysis: make an institution feel open and approachable while rooted in its architecture.",
+      "idea": "Our analysis: a basic geometric shape from the building becomes a reusable image window.",
+      "principle": "Derive the master shape from the client's physical place; use it as a window that changes content while staying recognisable.",
+      "execution": "Circle/square system; grotesk typography; largely black-and-white posters with imagery inside the circle.",
+      "strength": "Our analysis: highly systematic yet content-flexible; strong presence with very few elements.",
+      "industries": [
+        "gallery",
+        "boutique hotel",
+        "venue",
+        "architecture-led shop",
+        "clinic in a distinctive building"
+      ],
+      "apply_in_our_engine": "Ask for a photo of the client's storefront/building; derive a simple geometric primitive (arch, circle, window) as an SVG mask; use it as a consistent image window across posters and social posts.",
+      "limits": "Geometric primitives are generic; the link to a real place must be explained or the shape reads as arbitrary.",
+      "learn_without_copying": "Learn 'shape from place'; do not reuse the circle-portal composition, Niemeyer reference or the museum's materials.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "emunah-winer-olami-hebrew-double-meaning",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/the-edit-five-projects-including-emunah-winers-modular-identity-for-global-community-olami"
+      },
+      "creator": "Emunah Winer (Israeli designer)",
+      "client": "Olami (global community organisation)",
+      "date": "2021-12-02",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the Hebrew name has two literal translations ('my world' and 'global'), which shaped a logomark about the connection between the world and its people; a simple modular grid lets educators build materials in Canva, with Founders Grotesk as the sole typeface.",
+      "challenge": "Our analysis: a B2B-to-B2C shift required a brand that speaks to students and lets non-designers produce materials.",
+      "idea": "Our analysis: build the mark from a Hebrew word's double meaning; hand off a modular grid.",
+      "principle": "Bilingual brands can mine a word's dual meaning in Hebrew for the concept, and a modular grid enables self-service design.",
+      "execution": "Concept-led logomark; single grotesk; modular grid template for Canva.",
+      "strength": "Our analysis: meaning-rich yet operationally simple; scalable to many volunteers/educators.",
+      "industries": [
+        "community organisation",
+        "school",
+        "youth movement",
+        "Israeli small business with a Hebrew name"
+      ],
+      "apply_in_our_engine": "For Hebrew-named clients, add a naming-insight step that lists literal meanings/roots of the name (user-confirmed, not AI-asserted) to seed the concept; export a modular grid as locked HTML/CSS templates with RTL and LTR variants.",
+      "limits": "Wordplay that only Hebrew readers get may be invisible to other audiences; verify meanings with a native speaker.",
+      "learn_without_copying": "Learn the 'double meaning' route and self-service grids; do not reuse the Olami mark or its layout.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "landor-milano-imperia-pasta-ligatures",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/landors-identity-for-imperia-launches-the-nonnas-brand-into-an-experimental-flavourful-future"
+      },
+      "creator": "Landor Milano (Design Director Alessio Galdi)",
+      "client": "Imperia (Italian pasta-machine maker)",
+      "date": "2024-05-13",
+      "area": "identity",
+      "observed": "According to The Brand Identity, the logo behaves like a pasta-rolling machine, rolling over to reveal the wordmark and producing ribbons of pasta; a custom Sfoglia Grotesk includes pasta-sheet-inspired ligatures, the 1960s oblong background shape returns flattened, and the palette is warm and food-derived.",
+      "challenge": "Our analysis: refresh a 90-year-old Italian heritage brand for a younger, international audience.",
+      "idea": "Our analysis: the product's mechanical action (rolling dough flat) becomes the logo's behaviour and the type's detailing.",
+      "principle": "Encode what the product does into the identity's behaviour and glyph details; revive a heritage shape in flattened form.",
+      "execution": "Custom grotesk with ligatures; revived heritage container shape; warm food palette; 3D sculpture-like motion integrated with 2D system; packaging and billboards.",
+      "strength": "Our analysis: heritage and modernity coexist because the old shape is simplified rather than replaced.",
+      "industries": [
+        "kitchenware shop",
+        "pasta/food producer",
+        "Italian restaurant",
+        "bakery equipment retailer"
+      ],
+      "apply_in_our_engine": "Implement 'heritage flattening': take a client's old logo container, redraw it as a flat SVG path without shadows/gradients; express product action with CSS/SVG transforms for still frames (e.g. a 'rolled' state and 'unrolled' state) used as a two-frame social carousel rather than video.",
+      "limits": "Ligature-heavy custom type is expensive; for small clients use one or two custom glyphs in the logo only. Motion here was film/3D, which our engine does not produce.",
+      "learn_without_copying": "Learn 'product action as identity' and heritage flattening; do not reuse the pasta-ribbon logo, Sfoglia ligatures or Imperia's shape.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "shenkar-hebrew-type-only-posters",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/shenkar-college"
+      },
+      "creator": "Third-year Visual Communication students, Shenkar College",
+      "client": "Exhibition 'A0 / A2 / A4' (student work)",
+      "date": "2014-06-27",
+      "area": "hebrew-type",
+      "observed": "According to It's Nice That, the students were briefed to make posters using only typography and colour, no images; results range from Hebrew letters as 3D/isometric blocks, to hand-drawn lettering with geometric accents, to grid- and calendar-like columns of text, dates and times.",
+      "challenge": "Our analysis: communicate with no imagery, forcing Hebrew letterforms to carry all visual interest.",
+      "idea": "Our analysis: treat Hebrew letters as volumes, as lettering, or as information structure.",
+      "principle": "Type-only constraint: a poster can be fully expressive with letters and colour alone; Hebrew's square, blocky letter structure suits dimensional and grid treatments.",
+      "execution": "Isometric extrusion of letters; hand lettering; strict grids of dates/times; flat colour.",
+      "strength": "Our analysis: demonstrates the range of Hebrew display typography without relying on photos.",
+      "industries": [
+        "event venue",
+        "café events board",
+        "community centre",
+        "school",
+        "small theatre"
+      ],
+      "apply_in_our_engine": "Add a 'type-only' poster mode for RTL: Hebrew headline rendered as SVG text with optional isometric extrusion (stacked offset copies), or as an RTL CSS grid of dates/times; ensures direction='rtl', correct bidi for numbers, and a Hebrew-capable font.",
+      "limits": "Type-only posters need short copy; long Hebrew text extruded becomes illegible. Avoid extrusion on letters with similar silhouettes (ד/ר, ו/ז, ה/ח) at small sizes.",
+      "learn_without_copying": "Learn the constraint-driven exercise; do not reproduce any student poster.",
+      "evidence": "images-described-by-page",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "iontef-avenir-next-world-hebrew-geometry",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/news/monotype-avenir-next-world-typography-graphic-design-280121"
+      },
+      "creator": "Yanek Iontef (Hebrew) for Monotype",
+      "client": "Monotype (Avenir Next World)",
+      "date": "2021-01-28",
+      "area": "hebrew-type",
+      "observed": "According to It's Nice That, Iontef noted there was no classic Hebrew geometric model comparable to Avenir; some letters (e.g. Zayin, Gimel) received subtle humanist touches instead of strict geometry, geometry made letters like Mem and Tet notably wide, and the aim was to match Avenir's proportion, weight and texture without looking 'Latinised'.",
+      "challenge": "Our analysis: extend a geometric Latin sans into Hebrew without forcing Latin logic onto Hebrew forms.",
+      "idea": "Our analysis: match texture and colour on the page, not individual shapes.",
+      "principle": "Multiscript harmony means equal typographic colour, weight and rhythm, not copied shapes; Hebrew letters need their own logic even in a 'geometric' family.",
+      "execution": "Matched weights and proportions across scripts; selective humanist adjustments; wider letters where geometry demands.",
+      "strength": "Our analysis: a pragmatic rule for anyone pairing Hebrew with a Latin sans.",
+      "industries": [
+        "any Israeli bilingual business",
+        "clinics",
+        "retail",
+        "tech-adjacent services"
+      ],
+      "apply_in_our_engine": "When pairing Hebrew and Latin fonts, auto-compare rendered stem weight and average letter width (render each script sample in Chromium, measure dark-pixel density with sharp) and adjust font-size/weight of the Hebrew so typographic colour matches; never synthesise a 'geometric Hebrew' by distorting Latin fonts.",
+      "limits": "Optical matching by pixel density is a heuristic; always review visually, especially for bold weights.",
+      "learn_without_copying": "Learn 'match colour not shapes'; do not imitate Avenir Next World Hebrew glyphs.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "fontef-aeonik-hebrew-specialist-partners",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/interview/an-inside-look-at-cotype-foundrys-site-revamp-and-the-global-expansion-of-its-iconic-aeonik-family"
+      },
+      "creator": "Fontef Type Foundry (Hebrew) for CoType Foundry",
+      "client": "CoType Foundry (Aeonik family)",
+      "date": "2025-03-06",
+      "area": "hebrew-type",
+      "observed": "According to The Brand Identity, CoType commissioned Fontef to adapt Aeonik to Hebrew, aiming to balance Aeonik's engineered look with historical and cultural typographic traditions; CoType relied on trusted script specialists because they could not judge scripts they do not read, and the expansion led them to refine the Latin base too.",
+      "challenge": "Our analysis: extend a popular Latin brand typeface to Hebrew and other scripts with integrity.",
+      "idea": "Our analysis: specialist native-script designers plus a refined shared base.",
+      "principle": "Hebrew quality must be judged by native-script experts; adding a script is a chance to audit the whole system.",
+      "execution": "Native-script specialists; shared tooling for consistent font generation; refinement of curves/kerning/spacing.",
+      "strength": "Our analysis: honest about the limits of judging unfamiliar scripts; process lesson as much as a form lesson.",
+      "industries": [
+        "Israeli brands needing a Latin+Hebrew typeface pair",
+        "bilingual retail",
+        "hospitality"
+      ],
+      "apply_in_our_engine": "Maintain a curated font registry where each Hebrew font is tagged as reviewed by a Hebrew reader (yes/no) and paired with tested Latin partners; the engine only auto-selects reviewed pairs and runs a glyph-coverage check (Hebrew block U+0590-05FF incl. niqqud/geresh) before render.",
+      "limits": "The article gives no Hebrew-specific design details; use it as a process reference, not a form reference.",
+      "learn_without_copying": "Learn the specialist-review process; do not imitate Aeonik Hebrew glyphs or CoType's marketing.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "anderson-haggadah-reverse-contrast-hebrew",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/features/how-passover-became-a-design-problem-haggadah-graphic-design-100425"
+      },
+      "creator": "James Anderson (Judaica Standard Time) — among others in the feature by Elizabeth Goodspeed",
+      "client": "Self-published Haggadot ('Revisited' Vol. 1-2)",
+      "date": "2025-04-10",
+      "area": "hebrew-type",
+      "observed": "According to It's Nice That, Anderson's Riso-printed Haggadah uses a reverse-contrast typeface meant to echo Hebrew stroke patterns, combines Hebrew, transliteration, English instructions and call-and-response cues in dense layouts, and adds an Isotype-like pictogram system showing whether a passage is said by one person or the group; it avoids the Star of David, drawing on ancient coins and tablets.",
+      "challenge": "Our analysis: make a multilingual ritual text navigable for mixed-literacy readers.",
+      "idea": "Our analysis: a Latin face that borrows Hebrew's heavy-horizontal logic, plus pictograms for 'who speaks'.",
+      "principle": "Bilingual Hebrew/Latin design gains coherence when the Latin face borrows Hebrew stroke logic (Hebrew is typically heavier in horizontals); pictograms can encode reading roles.",
+      "execution": "Reverse-contrast Latin type; RTL Hebrew alongside LTR text; icon system; Risograph printing.",
+      "strength": "Our analysis: solves both visual harmony and usability in one system.",
+      "industries": [
+        "Judaica shop",
+        "synagogue/community events",
+        "bilingual menus",
+        "family-event printing (bar/bat mitzvah)"
+      ],
+      "apply_in_our_engine": "For Hebrew+Latin layouts, offer Latin display fonts with heavier horizontals as 'Hebrew-friendly' pairings; build an icon-cue component (small SVG pictogram before a paragraph) for instructions/roles; support mixed-direction blocks with per-paragraph dir attributes.",
+      "limits": "Reverse-contrast faces are display-only; use them for headings, not long body text.",
+      "learn_without_copying": "Learn the pairing logic and role pictograms; do not copy Anderson's typeface, icons or layouts.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "relevant-bezalel-trilingual-holiday",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/news/re-levant-studio-bezalel-academy-graphicdesign-240718"
+      },
+      "creator": "Re-Levant Design (Amnon Illuz, Tel Aviv)",
+      "client": "Bezalel Academy of Arts and Design (graduate show)",
+      "date": "2018-07-24",
+      "area": "hebrew-type",
+      "observed": "According to It's Nice That, the graduate-show identity frames the event as a holiday destination, borrowing retro tourist-poster language with passports, entry stamps, postage-style stamps, a tourist kiosk and 'Visitor/Local/Tour Guide' T-shirts; Hebrew, English and Arabic appear together, and the palette is pink, deep purple and gold with gold foil.",
+      "challenge": "Our analysis: turn a graduation exhibition into an event people want to visit, while addressing free expression ('No Border No Control').",
+      "idea": "Our analysis: a metaphor (visiting another country) generates a whole kit of familiar formats.",
+      "principle": "A strong metaphor supplies a ready-made set of artefacts (passport, stamp, ticket) that audiences instantly understand; trilingual setting signals openness.",
+      "execution": "Tourist-poster illustration; passports and stamps; gold foil; trilingual typography stacked or side by side.",
+      "strength": "Our analysis: highly participatory — stamps and passports invite collection and sharing.",
+      "industries": [
+        "event organisers",
+        "cafés running loyalty schemes",
+        "children's activity centres",
+        "festivals"
+      ],
+      "apply_in_our_engine": "Template a 'metaphor kit': choose a metaphor (travel, library, lab) and auto-generate matching formats (stamp card, ticket, badge) as print-ready SVG/PDF; support trilingual lockups (Hebrew RTL, Arabic RTL, Latin LTR) with per-script fonts and baseline alignment checks.",
+      "limits": "The article does not name typefaces or alignment rules; trilingual setting needs native review of both Hebrew and Arabic.",
+      "learn_without_copying": "Learn metaphor-to-format thinking; do not reuse the tourist/passport artwork, tagline or palette.",
+      "evidence": "images-described-by-page",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "nawal-arafat-trilingual-public-space",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/nawal-arafat-graphic-design-080721"
+      },
+      "creator": "Nawal Arafat",
+      "client": "48 (her own publishing house/magazine); Designers in the Middle pavilion, London Design Biennale 2021",
+      "date": "2021-07-08",
+      "area": "hebrew-type",
+      "observed": "According to It's Nice That, Arafat describes her work as trilingual design centred on letters and how languages — especially Arabic — sit together in public space; she layers type, plays with reading direction and combines horizontal and vertical lines and grids; her magazine 48 uses Arabic and Hebrew and changes materials and folding per issue.",
+      "challenge": "Our analysis: give equal visual dignity to scripts that coexist (and compete) in shared public space.",
+      "idea": "Our analysis: use reading-direction and grid tension as the visual subject.",
+      "principle": "In multi-script design, deliberately decide hierarchy between scripts; RTL/LTR and vertical/horizontal tension can be expressive rather than a problem to hide.",
+      "execution": "Layered type; mixed reading directions; horizontal/vertical grid combinations; varied paper and folding.",
+      "strength": "Our analysis: turns a common Israeli layout headache (multiple scripts) into a strength.",
+      "industries": [
+        "bilingual or trilingual businesses in Israel",
+        "municipal/community services",
+        "cultural venues",
+        "pharmacies and clinics with multilingual signage"
+      ],
+      "apply_in_our_engine": "Provide a script-hierarchy setting for multilingual signage: equal, primary/secondary, or interleaved; render each script with dir and lang attributes and matched cap/x-height scaling; include a vertical-text option (writing-mode) for Latin/Arabic accents where appropriate.",
+      "limits": "Political and cultural sensitivity: script hierarchy carries meaning; let the client decide explicitly, never default silently.",
+      "learn_without_copying": "Learn script-hierarchy as a deliberate decision; do not reproduce her logotypes or magazine formats.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "grilli-gt-america-intl-interpretation",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/gt-america-intl-grilli-type-graphic-design-typography-project-220524"
+      },
+      "creator": "Grilli Type with external script designers",
+      "client": "Grilli Type (GT America Intl)",
+      "date": "2024-05-22",
+      "area": "typography",
+      "observed": "According to It's Nice That, GT America was expanded to Arabic, Devanagari, Hebrew, Korean and Thai with native-speaking designers, treating the work as interpretation rather than literal translation so each script feels natural to native readers; the American Gothic roots allowed more stroke modulation in some scripts.",
+      "challenge": "Our analysis: make one family serve global brands across very different writing systems.",
+      "idea": "Our analysis: interpret the family's spirit per script.",
+      "principle": "Translation vs interpretation: a multiscript system should keep the brand's spirit, not force identical rules on every script.",
+      "execution": "Native designers; script-specific adaptations (e.g. ink traps for Korean, modulated strokes).",
+      "strength": "Our analysis: a clear stance useful when choosing Hebrew partners for Latin brand fonts.",
+      "industries": [
+        "any business needing Latin+Hebrew (+Arabic) materials"
+      ],
+      "apply_in_our_engine": "In the font-pairing module, treat 'same family across scripts' as preferred but not required: score candidate Hebrew partners on texture match and native naturalness flags, not on visual similarity to Latin glyphs.",
+      "limits": "The article gives no Hebrew-specific details; it is a principle source, not a Hebrew specimen.",
+      "learn_without_copying": "Learn interpretation over translation; do not imitate GT America glyphs.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "studio-drama-pencil-gothic-dandad",
+      "source": {
+        "name": "D&AD",
+        "url": "https://www.dandad.org/insights/features/how-studio-drama-created-pencil-gothic-a-custom-typeface-for-dad"
+      },
+      "creator": "Studio Drama (lead type designer Diego Aravena); applied by JKR",
+      "client": "D&AD",
+      "date": "Typeface 2025; article 2026-05-29",
+      "area": "typography",
+      "observed": "According to D&AD, Pencil Gothic refreshes Franklin Gothic and adds hexagonal pencil-section forms to selected letters, tittles and punctuation; i, j and l get small tails to avoid confusion with capital I, the family is uni-width, and weights follow pencil grades from H to 8B; an early hexagonal ampersand was dropped.",
+      "challenge": "Our analysis: make the brand recognisable through type alone, even without the logo.",
+      "idea": "Our analysis: inject the brand's object (the pencil) into a familiar workhorse face at selected points.",
+      "principle": "Customise a known typeface with a few object-derived details instead of drawing a new face; name weights in the brand's own language.",
+      "execution": "Selective glyph modification; uni-width spacing; legibility fixes; grade-named weights.",
+      "strength": "Our analysis: recognisable yet functional; restraint in where the motif appears keeps it readable.",
+      "industries": [
+        "any small business wanting ownable headlines",
+        "cafés",
+        "workshops",
+        "schools"
+      ],
+      "apply_in_our_engine": "Support 'glyph accents': swap 1-3 glyphs (e.g. dot, O counter) in headlines with brand SVG shapes via inline SVG spans, while body text stays a standard font; name type styles in brand vocabulary in the generated style guide.",
+      "limits": "Do not modify licensed font files without permission; do glyph swaps only at render level in headings.",
+      "learn_without_copying": "Learn selective accenting and legibility fixes; do not reuse the hexagonal motif or the Pencil Gothic name.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "apeloig-saut-hermes-letters-as-obstacles",
+      "source": {
+        "name": "D&AD",
+        "url": "https://www.dandad.org/insights/awards/poster-design-typography-award-winning-work"
+      },
+      "creator": "Apeloig Design",
+      "client": "Hermès (Saut Hermès au Grand Palais)",
+      "date": "2014",
+      "area": "typography",
+      "observed": "According to D&AD, the poster sets letterforms in white across weights from bold to extra light, with some letters (such as A, H, N) shaped into show-jumping obstacles, a sketch of a horse and rider beneath, on Hermès orange.",
+      "challenge": "Our analysis: announce an equestrian event typographically and elegantly.",
+      "idea": "Our analysis: letters double as the event's equipment.",
+      "principle": "Letters can enact the subject (here, jumps) — type as illustration, with weight variation creating rhythm.",
+      "execution": "White type in graded weights; letter-object hybrids; single sketch; flat brand-colour background.",
+      "strength": "Our analysis: a single colour and type alone carry both brand and event.",
+      "industries": [
+        "sports clubs",
+        "dance or yoga studios",
+        "event venues",
+        "children's activity centres"
+      ],
+      "apply_in_our_engine": "Variable-font weight ramps across a word (CSS font-variation-settings per letter) to create rhythm; allow per-letter SVG replacement where a letter becomes an object relevant to the business (e.g. a tooth, cup, hanger) on a single flat brand background.",
+      "limits": "Letter-object hybrids must remain readable; limit to 1-3 letters in short words.",
+      "learn_without_copying": "Learn type-as-subject and weight rhythm; do not reproduce the poster, the orange/white scheme with horse sketch, or Hermès marks.",
+      "evidence": "images-described-by-page",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "malteser-typo-crash-borrowed-typography",
+      "source": {
+        "name": "D&AD",
+        "url": "https://www.dandad.org/work/d-ad-awards-archive/malteser-typo-crash-campaign"
+      },
+      "creator": "Agency not named on page",
+      "client": "Malteser Ambulance Service (Frankfurt)",
+      "date": "2008 (page also shows an erroneous later year)",
+      "area": "advertising",
+      "observed": "According to D&AD, the campaign aimed at teenagers shows the consequences of drink-driving by using the typographic styles of the drinks brands young people like; it is listed under Typography and Press & Outdoor.",
+      "challenge": "Our analysis: reach a young audience that ignores conventional safety messaging.",
+      "idea": "Our analysis: speak in the visual language the audience already loves, then subvert it.",
+      "principle": "Borrowed-vernacular typography: mimic the audience's familiar visual code to get attention, then twist the message.",
+      "execution": "Typography in the style of drinks branding; press and outdoor; video (login required).",
+      "strength": "Our analysis: high attention because it looks like something the audience wants to read.",
+      "industries": [
+        "health services",
+        "driving schools",
+        "pharmacies",
+        "public-service campaigns by local businesses"
+      ],
+      "apply_in_our_engine": "Offer a 'vernacular' style mode where the engine pulls generic genre cues (e.g. menu chalkboard, receipt, label) rather than real brands, to deliver a contrasting message; implement as CSS style presets.",
+      "limits": "Never imitate real trademarks or trade dress; genre cues only. Parody can create legal risk.",
+      "learn_without_copying": "Learn the subversion strategy; do not imitate any drinks brand's type or the campaign's executions.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "figma-push-it-hand-closeups",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/figma-make-prompt-it-then-push-it-campaign-advertising-150126"
+      },
+      "creator": "Figma in-house creative (Damien Correll) with photographer Emiliano Granado",
+      "client": "Figma (Figma Make)",
+      "date": "2026-01-15 (campaign late 2025)",
+      "area": "advertising",
+      "observed": "According to It's Nice That, the 'Prompt it. Then push it.' campaign uses tightly cropped photos of a hand clicking a mouse, with billboards pairing the short tagline and product wordmark over bright abstract 3D shapes; it ran out-of-home in New York and Singapore with a Paris pop-up, plus localised versions.",
+      "challenge": "Our analysis: promote an AI tool while stressing human craft rather than automation.",
+      "idea": "Our analysis: the human hand as the hero; a pun on 'push'.",
+      "principle": "Show the human gesture behind a service: close-up hands signal craft and agency.",
+      "execution": "Macro hand photography; short two-part tagline; bright abstract shapes; OOH and localisation.",
+      "strength": "Our analysis: simple, repeatable format that localises easily.",
+      "industries": [
+        "hair salon",
+        "barber",
+        "tattoo studio",
+        "nail salon",
+        "craft workshop",
+        "physiotherapy"
+      ],
+      "apply_in_our_engine": "Create an ad template: tight-cropped hand/gesture photo (client-shot or AI still, with sharp smart-crop to the action) + two-beat headline + brand shapes; enforce one message per frame and generate localised copies (Hebrew RTL/English) from one layout.",
+      "limits": "AI-generated hands often have anatomical errors; prefer real photos or strictly review AI stills.",
+      "learn_without_copying": "Learn 'hero the gesture' and two-beat copy; do not reuse the tagline, the 3D shapes or Figma's marks.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "from-form-museum-night-collectors-edition",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/from-form-museum-night-campaign-2025-graphic-design-project-291025"
+      },
+      "creator": "From Form (Ashley Govers, Jurjen Versteeg)",
+      "client": "Amsterdam Museum Night (25th edition)",
+      "date": "2025-10-29",
+      "area": "advertising",
+      "observed": "According to It's Nice That, the campaign frames the night as a 'collectors edition', using early-2000s collecting culture (Tamagotchis, keyrings, football cards, stickers, pin badges); posters show close-up portraits partly covered by plastic sleeves or blister packs, with props sourced from flea markets and Marktplaats, and posters styled like ads for collectibles.",
+      "challenge": "Our analysis: make a long-running annual event feel fresh and personal for its 25th edition.",
+      "idea": "Our analysis: treat the event as something to collect.",
+      "principle": "Packaging-as-frame: placing people or products inside familiar packaging (blister packs, sleeves) instantly reads as 'collectible' and desirable.",
+      "execution": "Close-up portrait photography with real packaging props; OOH posters on kiosks and pillars; animated digital assets.",
+      "strength": "Our analysis: nostalgia gives instant emotional access; real props add authenticity.",
+      "industries": [
+        "toy shop",
+        "comic/game store",
+        "café loyalty programmes",
+        "children's events",
+        "museum or gallery"
+      ],
+      "apply_in_our_engine": "Build a 'collectible card' template (trading-card frame, sticker sheet, blister-pack overlay as SVG with gloss gradient) to present products, staff or menu items; ideal for loyalty campaigns and carousel posts.",
+      "limits": "Nostalgia references are generation-specific; check the target audience's age. Avoid real toy brands.",
+      "learn_without_copying": "Learn the 'collect it' framing; do not copy the portraits, props or campaign copy.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "uncommon-the-ordinary-myth-busting",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/uncommon-the-ordinary-graphic-design-advertising-project-110225"
+      },
+      "creator": "Uncommon",
+      "client": "The Ordinary (skincare)",
+      "date": "2025-02-11",
+      "area": "advertising",
+      "observed": "According to It's Nice That, the campaign debunks beauty myths using research papers from the brand's archive; it uses bold large headlines, minimal layouts with generous white space, a mostly black-and-white palette with product bottles as colour accents, and surreal symbolic photos (e.g. a crab claw over a bottle), on billboards, shop-window posters and a minimalist website.",
+      "challenge": "Our analysis: build trust in a category full of exaggerated claims.",
+      "idea": "Our analysis: the brand as an educator that corrects misinformation, even beyond its own products.",
+      "principle": "Honest, evidence-led messaging paired with stark layouts reads as credible; white space contrasts with noisy surroundings.",
+      "execution": "Large headline type; whitespace; black/white with product colour; surreal still-life photography; billboards and shop windows.",
+      "strength": "Our analysis: the visual austerity itself communicates 'no hype'.",
+      "industries": [
+        "pharmacy",
+        "skincare clinic",
+        "nutritionist",
+        "dental clinic",
+        "optician"
+      ],
+      "apply_in_our_engine": "Myth/fact template: one large claim headline, a short correction line, a source citation slot and a single symbolic still image; enforce max word counts and whitespace ratio; generate a carousel series from a client-provided list of myths.",
+      "limits": "Claims must be factual and sourced; health/medical advertising is regulated — the engine must require a source field and never invent claims.",
+      "learn_without_copying": "Learn evidence-led, austere layout; do not reuse the campaign line, surreal image ideas or The Ordinary's identity.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "adam-eve-ddb-pack-attack-evidence-poster",
+      "source": {
+        "name": "D&AD",
+        "url": "https://www.dandad.org/awards/professional/2015/outdoor-advertising/24727/pack-attack/"
+      },
+      "creator": "adam&eveDDB",
+      "client": "Mars (Temptations cat treats)",
+      "date": "2015",
+      "area": "advertising",
+      "observed": "According to D&AD, 15 cats were given boxes of treats; the torn-open packs were photographed and turned into a poster series, with an online film and an invitation for owners to share photos of their own ravaged packs via a hashtag.",
+      "challenge": "Our analysis: prove 'irresistible' without a claim.",
+      "idea": "Our analysis: the damaged pack is the proof.",
+      "principle": "Show the evidence of the benefit (aftermath) instead of describing it; invite customers to submit their own evidence.",
+      "execution": "Product photography of destroyed packs; poster series; UGC hashtag extension.",
+      "strength": "Our analysis: instantly understood, witty, and naturally extends into social participation.",
+      "industries": [
+        "pet shop",
+        "bakery ('empty tray' shots)",
+        "café",
+        "toy shop",
+        "cleaning services (before/after)"
+      ],
+      "apply_in_our_engine": "Aftermath template: one product-after-use photo (client-supplied, sharp-normalised background), minimal headline and logo; plus a UGC repost frame that wraps customer photos in brand borders for social.",
+      "limits": "Requires genuine evidence photos; staged or AI-fabricated 'proof' would mislead consumers.",
+      "learn_without_copying": "Learn 'show the aftermath'; do not reuse the cat/pack visuals or campaign name.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "emery-okrm-black-isle-coloured-cloth-still-life",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/black-isle-bakery"
+      },
+      "creator": "Lena Emery (photography); OK-RM (art direction, website)",
+      "client": "Black Isle Bakery",
+      "date": "2013-09-19",
+      "area": "photography",
+      "observed": "According to It's Nice That, Lena Emery's still lifes for the bakery, art-directed by OK-RM, compose foods such as chestnut mushrooms and salmon rolls on plain tablecloths and napkins in pastel and solid colours (yellow, pale pink, pale blue, grey), described in painterly terms.",
+      "challenge": "Our analysis: present simple baked/savoury goods as crafted and special on a small budget.",
+      "idea": "Our analysis: still-life painting logic: one object, one cloth, one colour.",
+      "principle": "Colour-blocked textile backdrops make modest food look considered; consistent backdrop rules create a recognisable photo style.",
+      "execution": "Still-life photography; plain coloured fabrics; simple arrangements.",
+      "strength": "Our analysis: cheap to reproduce, distinctive as a series.",
+      "industries": [
+        "bakery",
+        "deli",
+        "café",
+        "catering",
+        "florist"
+      ],
+      "apply_in_our_engine": "Photo-style recipe: give clients a shooting brief (one item, plain coloured cloth from the brand palette, top/45° angle); in post, sharp normalises white balance and crops to a fixed aspect; optional AI stills should follow the same backdrop rules for consistency.",
+      "limits": "Coloured backdrops can distort food colour; check that food looks appetising and true.",
+      "learn_without_copying": "Learn the backdrop discipline; do not reproduce Emery's compositions or OK-RM's site.",
+      "evidence": "images-described-by-page",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "spotify-wrapped-2022-monogram-frames",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/features/spotify-wrapped-campaign-identity-2022-graphic-design-301122"
+      },
+      "creator": "Spotify in-house brand design (Rasmus Wangelin, Bruno Borges et al.), motion with Hornet",
+      "client": "Spotify (Wrapped 2022)",
+      "date": "2022-11-30",
+      "area": "social",
+      "observed": "According to It's Nice That, Wrapped 2022 is built on overlapping 'monogram' shapes on a 16×16 grid combining square, spiky and soft layers; 48 shape-and-colour combinations act as backgrounds and as holders for information and imagery (album covers, artist portraits) across phone screens, billboards and trend cards, supported by a ~250-page toolkit.",
+      "challenge": "Our analysis: produce a huge volume of personalised, shareable assets that feel varied yet unified.",
+      "idea": "Our analysis: a grid-based shape grammar with combinatorial variety.",
+      "principle": "Combinatorial systems (few shapes × palette) give variety at scale while staying on-brand — ideal for data-driven social cards.",
+      "execution": "16×16 grid shapes; layered geometry; broad palette; shapes as containers for data/images; extensive toolkit.",
+      "strength": "Our analysis: every card is different but obviously part of the same campaign.",
+      "industries": [
+        "any business posting frequently on social",
+        "gyms (stats)",
+        "cafés (year in coffee)",
+        "salons (customer milestones)"
+      ],
+      "apply_in_our_engine": "Implement a shape grammar: define 3 shape layers on a 16×16 SVG grid, combine with palette pairs to generate N variants deterministically from a seed (e.g. post id); place text/data/photos inside the shapes; ideal for automated 'year in review' or stats posts.",
+      "limits": "Personal data in share cards must be consented; avoid copying the Wrapped format closely, which is strongly associated with Spotify.",
+      "learn_without_copying": "Learn combinatorial shape grammar; do not reproduce monogram shapes, 'Wrapped' naming or Spotify's layouts.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "arketype-templates-as-brand-system",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/arketype-treats-templates-like-brand-systems-not-throwaway-graphics"
+      },
+      "creator": "Studio&Jones (Celsey Jones) — ARKETYPE",
+      "client": "Self-initiated template product (BLANC Edit)",
+      "date": "2026-04-07",
+      "area": "social",
+      "observed": "According to The Brand Identity, ARKETYPE defines a creative direction (including voice and tone) before designing any layouts; the BLANC Edit has 60+ Instagram templates at 1080×1350 (feed) and 1080×1920 (stories), editable in Canva/Figma, using Neue Haas Grotesk Bold with PP Kyoto and a black/off-white/soft-yellow palette.",
+      "challenge": "Our analysis: social templates are usually disposable and inconsistent.",
+      "idea": "Our analysis: start from direction and tone, then derive layouts so templates behave as a system.",
+      "principle": "Direction before layout: define voice, type pair and palette first, then generate templates — consistency follows from the system, not from policing.",
+      "execution": "Fixed type pair; restrained palette; feed/carousel/story sizes; editable sources.",
+      "strength": "Our analysis: directly mirrors what a small business needs from an automated design engine.",
+      "industries": [
+        "all small businesses with social presence",
+        "beauty salons",
+        "cafés",
+        "clinics",
+        "boutiques"
+      ],
+      "apply_in_our_engine": "Require a 'direction card' (tone words, type pair, palette, imagery rules) before template generation; render feed 1080×1350 and story 1080×1920 variants from one content object; keep safe-area guides for story UI overlays.",
+      "limits": "A single restrained direction will not suit every brand; templates must inherit the client's identity, not a generic minimal look.",
+      "learn_without_copying": "Learn direction-first workflow and formats; do not copy BLANC's layouts, type pairing or palette as a default.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "breakfast-for-dinner-avant-guard-meme-hero",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/news/breakfast-for-dinner-avant-guard-advertising-280422"
+      },
+      "creator": "Breakfast for Dinner with Designsake Studio",
+      "client": "Experiment (beauty start-up) — Avant Guard reusable sheet mask",
+      "date": "2022-04-28",
+      "area": "social",
+      "observed": "According to It's Nice That, the launch imagery shows the lime-green sheet mask floating or hanging without a face, mixing early-2000s toys and science props, specimen jars and gallery podiums, partly as 3D renders and partly as staged still lifes against blue/pink/purple gradients; the bright mask was designed to be easy to joke about and share on social media.",
+      "challenge": "Our analysis: launch a niche beauty product to a Gen Z audience without the usual saturated nostalgia.",
+      "idea": "Our analysis: an eerie, funny hero object designed to become a meme.",
+      "principle": "Design for shareability: an odd, single-colour hero object in absurd contexts invites reposting and jokes.",
+      "execution": "Off-model product shots; 3D renders mixed with real still lifes; gradient backgrounds; props.",
+      "strength": "Our analysis: memorable and social-native while keeping the product central.",
+      "industries": [
+        "beauty products",
+        "cosmetics shop",
+        "novelty food",
+        "toy/gift shop"
+      ],
+      "apply_in_our_engine": "Mix rendered and photographed stills: product cut-outs (sharp background removal or client PNGs) placed into SVG/CSS gradient stages with prop layers; generate a series of 'absurd context' scenes as AI still backgrounds, keeping the real product photo untouched.",
+      "limits": "Humour and eeriness can clash with medical or premium positioning; never alter the real product's appearance in ads.",
+      "learn_without_copying": "Learn shareable hero-object thinking; do not reuse the floating-mask imagery or props.",
+      "evidence": "images-described-by-page",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "mouthwash-woset-playable-website",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/news/mouthwash-woset-branding-graphic-design-180222"
+      },
+      "creator": "Mouthwash Studio with illustrator Jay Cover",
+      "client": "Woset (play objects brand)",
+      "date": "2022-02-18",
+      "area": "social",
+      "observed": "According to It's Nice That, the Woset site includes a 'play' page where visitors pick a character and colour it in, plus a connect-the-dots game; a recurring cast of line-drawn characters appears across the branding, the logo replaces the 'o' with a character in a bathtub, and the palette is nature-oriented with small pops of red, blue and yellow.",
+      "challenge": "Our analysis: make a children's brand's digital presence feel like a children's book rather than a shop.",
+      "idea": "Our analysis: the website itself is a toy.",
+      "principle": "Interactive participation (colouring, games) turns a brand site into an experience families return to and share.",
+      "execution": "Line illustrations; colour-in interaction; recurring characters; muted natural palette.",
+      "strength": "Our analysis: participation creates dwell time and shareable outputs made by the customers themselves.",
+      "industries": [
+        "toy shop",
+        "children's classes",
+        "kids' clothing",
+        "family cafés",
+        "nurseries"
+      ],
+      "apply_in_our_engine": "Generate printable and on-screen colouring pages from brand line art (SVG paths with fill regions); a simple HTML/SVG colour-in widget; export colouring sheets as PDF for in-store or social downloads.",
+      "limits": "Requires bespoke line art; AI-generated line art must be checked for clean closed regions and originality.",
+      "learn_without_copying": "Learn 'site as toy'; do not reuse Woset's characters, bathtub logo or games.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "little-troop-bon-elliot-under-the-microscope",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/little-troop-bon-elliot-branding-graphic-design-project-150426"
+      },
+      "creator": "Little Troop (Jeremy Elliot, Noemie Le Coz); photographer Luca Venter",
+      "client": "Bon Elliot (skincare label founded by a Sydney dermatologist)",
+      "date": "2026-04-15",
+      "area": "photography",
+      "observed": "According to It's Nice That, the launch campaign 'under the microscope' was shot by Luca Venter with references to Irving Penn's 1980s Clinique still lifes and early-2000s beauty imagery, in restrained symmetrical compositions; the B and E initials form a mark resembling three skin layers, with warm neutral bottles and stacked all-caps Avant Garde.",
+      "challenge": "Our analysis: clinical skincare risks looking unserious when heavily designed; it needed trust plus freshness.",
+      "idea": "Our analysis: scientific framing (microscope, layers) expressed through calm, symmetrical still life.",
+      "principle": "Symmetry and restraint in product photography signal precision and trust; a mark that doubles as an infographic links brand to the science.",
+      "execution": "Symmetrical still-life photography; neutral palette with light and transparency; monogram-as-diagram; stacked caps wordmark.",
+      "strength": "Our analysis: credible and premium at once.",
+      "industries": [
+        "dermatology clinic",
+        "skincare brand",
+        "pharmacy",
+        "aesthetic clinic",
+        "optician"
+      ],
+      "apply_in_our_engine": "Symmetry composer: centre product cut-outs on a vertical axis with mirrored props/shadows (sharp flip + composite) on neutral backgrounds; provide a 'diagram mark' option where the logo can annotate a product image.",
+      "limits": "Avoid medical claims in imagery; symmetry can feel cold for warm-hospitality brands.",
+      "learn_without_copying": "Learn symmetry-as-trust and diagram marks; do not copy the B/E monogram, the Penn reference images or Venter's photos.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "ffern-seasonal-story-worlds",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/features/ffern-film-spotlight-230326"
+      },
+      "creator": "Ffern in-house team (creative director Emily Cameron); photography incl. Jack Orton",
+      "client": "Ffern (natural fragrance company)",
+      "date": "2026-03-23",
+      "area": "art-direction",
+      "observed": "According to It's Nice That, Ffern treats each seasonal fragrance as the starting point for an immersive nature-centred story, produced in-house with external directors, shot on location in real conditions, linked to physical items such as a miniature paper orchard, and shares behind-the-scenes material for transparency.",
+      "challenge": "Our analysis: a small fragrance brand competing with giant advertisers needs emotional depth, not product pitches.",
+      "idea": "Our analysis: each release is a world (season, place, story) rather than an ad.",
+      "principle": "Seasonal narrative art direction: give each release a place, mood and story; show the making-of for trust.",
+      "execution": "Location shoots; seasonal concepts; behind-the-scenes stills; physical inserts in packaging.",
+      "strength": "Our analysis: builds anticipation and loyalty around releases; authenticity via real conditions.",
+      "industries": [
+        "perfume and candle makers",
+        "seasonal bakeries",
+        "florists",
+        "tea shops",
+        "boutique wineries"
+      ],
+      "apply_in_our_engine": "Our engine has no video: translate into a still-image 'season kit' — one concept sheet per season (palette, place words, texture, type treatment) applied to posters, packaging inserts and a behind-the-scenes photo carousel; AI stills only as mood backgrounds, real products always photographed.",
+      "limits": "The source is mainly about films, which our engine does not produce; heavy storytelling needs genuine content and can feel pretentious for everyday services.",
+      "learn_without_copying": "Learn seasonal world-building and transparency; do not imitate Ffern's films, stills, names or narratives.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "over-soon-separate-world-per-perfume",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/how-over-soon-designs-a-separate-world-for-each-of-its-perfumes"
+      },
+      "creator": "Over Soon (in-house, founder 'N° One')",
+      "client": "Over Soon (perfume editions of 1,000)",
+      "date": "2026-06-29",
+      "area": "packaging",
+      "observed": "According to The Brand Identity, each perfume gets its own identity, bottle, language and logo typeface, tied together by a few shared rules (brown packaging, a numbered 0001-1,000 mark); materials include foil-blocked board, deckle-edged handmade paper with coffee-ring stains, glassine and embossing, and bottles are photographed partly hidden on warm, grainy medium-format film.",
+      "challenge": "Our analysis: make each limited release feel collectible while keeping a coherent house.",
+      "idea": "Our analysis: maximum variation per product, minimum shared constants.",
+      "principle": "House-of-worlds: decide the 2-3 constants (material, number, colour) and let everything else vary per product.",
+      "execution": "Varied logotypes; shared brown box and numbering; tactile print finishes; ambiguous analogue product photography.",
+      "strength": "Our analysis: collectability and storytelling per SKU without losing brand recognition.",
+      "industries": [
+        "niche perfume",
+        "candle maker",
+        "small-batch food/drink",
+        "limited-edition merchandise"
+      ],
+      "apply_in_our_engine": "Model a product line as {constants, variables}: constants (box colour, numbering format, layout grid) locked; variables (display font, colour, motif) chosen per product; output dielines/labels as print-ready SVG/PDF with numbered editions generated sequentially.",
+      "limits": "Too much variation suits collectors, not everyday retail where shoppers need fast recognition.",
+      "learn_without_copying": "Learn the constants/variables method; do not reproduce Over Soon's names, numbering mark, materials combination or photographs.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "peach-blossom-tekes-ligature-per-scent",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/sharp-and-strong-how-peach-blossom-delivered-a-no-fuss-identity-for-fragrance-brand-tekes"
+      },
+      "creator": "Peach Blossom (Tel Aviv; CD Roni Shalev)",
+      "client": "TEKES (fragrance brand; name is Hebrew for 'ceremony')",
+      "date": "2023-09-04",
+      "area": "packaging",
+      "observed": "According to The Brand Identity, each scent name is set as a custom ligature acting as initials, so scents are distinguished by lettering rather than new colours or illustrations; Fortescue is customised with a sharp K, Supreme supports, the palette is black/white with controlled blue, and tags list glass, uncoated paper and embossing.",
+      "challenge": "Our analysis: differentiate several scents in a range economically while keeping a sharp, ownable brand.",
+      "idea": "Our analysis: typography is the variant system.",
+      "principle": "Use typographic variation (ligatures/monograms) as the SKU differentiator instead of colour coding — elegant and cheap to print.",
+      "execution": "Custom ligatures per product; customised serif wordmark; monochrome product with one brand accent; embossing.",
+      "strength": "Our analysis: refined, low-cost, scalable to new scents.",
+      "industries": [
+        "perfume",
+        "candles",
+        "cosmetics",
+        "tea or coffee ranges",
+        "boutique bakery products"
+      ],
+      "apply_in_our_engine": "Generate per-product monogram/ligature lockups by combining initials as overlapping SVG text with kerning adjustments; keep all variants monochrome on one label template so only the lettering changes.",
+      "limits": "Ligature initials can be illegible; always pair with the full product name in plain text. For Hebrew names, ligature practice differs and needs specialist care.",
+      "learn_without_copying": "Learn 'type as variant system'; do not reuse TEKES ligatures, the customised K or the colour scheme.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "hadar-state-of-things-bilingual-catalogue",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/yotam-hadar-graphic-design-111016"
+      },
+      "creator": "Yotam Hadar",
+      "client": "Design Museum Holon ('The State of Things' catalogue)",
+      "date": "2016-10-11 (article)",
+      "area": "print",
+      "observed": "According to It's Nice That, standard Hebrew/English books have opposing covers that meet awkwardly in the middle; in 'The State of Things' Hadar arranges the two languages' content reversed and rotated 180 degrees so the sections read as one connected narrative sharing images, organised in eight thematic groups on an unusual paper stock and size.",
+      "challenge": "Our analysis: a bilingual RTL/LTR publication usually splits into two disconnected halves.",
+      "idea": "Our analysis: rotate one language 180° so both meet through shared images.",
+      "principle": "Bilingual Hebrew/English print can be structured as a continuous object (tête-bêche) with shared imagery, rather than two books glued together.",
+      "execution": "Tête-bêche layout; shared images; thematic sections; distinct paper stock and format.",
+      "strength": "Our analysis: turns a structural problem of bilingual Israeli publishing into the concept.",
+      "industries": [
+        "bilingual menus",
+        "clinic information leaflets",
+        "gallery catalogues",
+        "event programmes",
+        "school brochures"
+      ],
+      "apply_in_our_engine": "Offer a tête-bêche bilingual leaflet/booklet imposition: Hebrew pages set RTL from one end, English LTR from the other, with shared image spreads in the middle; generate both orientations in HTML/CSS (transform: rotate(180deg) for the second half) and output print-ready PDF via Chromium.",
+      "limits": "Readers may be confused without clear cues; mark 'Hebrew this way / English this way'. Not ideal for digital-only formats.",
+      "learn_without_copying": "Learn the tête-bêche structure; do not reproduce the catalogue's design.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "mucho-nitsa-rotating-silkscreen",
+      "source": {
+        "name": "D&AD",
+        "url": "https://www.dandad.org/insights/awards/poster-design-typography-award-winning-work"
+      },
+      "creator": "Mucho (Barcelona)",
+      "client": "Igloo Films (premiere of documentary 'Nitsa 94/96: El Giro Electrónico')",
+      "date": "2014",
+      "area": "print",
+      "observed": "According to D&AD, Mucho built a rotating wooden surface, inspired by the club's turning dance floor, so each sheet was silkscreen-printed at a different angle; the article does not describe a specific typographic idea for this poster.",
+      "challenge": "Our analysis: make a premiere poster embody the subject (a club's revolving floor).",
+      "idea": "Our analysis: process as concept — every print is different.",
+      "principle": "A production process that echoes the subject creates unique variants and tells the story without illustration.",
+      "execution": "Silkscreen; physical rotating jig; angle variation per sheet.",
+      "strength": "Our analysis: each copy is an original, increasing perceived value.",
+      "industries": [
+        "music venues",
+        "bars",
+        "record shops",
+        "event promoters",
+        "print shops"
+      ],
+      "apply_in_our_engine": "Digital analogue: generate a numbered series of posters where a layer's rotation angle (or offset) is seeded per copy (SVG transform) so every print in a short run is unique; record the seed on the poster as an edition number.",
+      "limits": "Our version is digital, not a genuine process; do not claim handmade uniqueness.",
+      "learn_without_copying": "Learn process-as-concept and seeded variation; do not reproduce Mucho's poster or the rotating-jig artwork.",
+      "evidence": "images-described-by-page",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "ey-studio-alemagna-postwar-panettone",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/ey-studio-mines-italys-postwar-design-era-for-alemagnas-rebrand"
+      },
+      "creator": "Ey Studio",
+      "client": "Alemagna (historic Milanese confectioner; panettone)",
+      "date": "2026-05-04",
+      "area": "packaging",
+      "observed": "According to The Brand Identity, the rebrand draws on Italy's postwar boom era rather than existing packaging; the wordmark uses geometric letterforms inspired by hand-carved early-20th-century printing type, a bold PANETTONE display line sits above a 'Milano 1921' seal with the founder's signature, the core palette pairs ice blue with red-orange, and each flavour takes colour cues from its key ingredient; archive images are cropped into duotone backdrops.",
+      "challenge": "Our analysis: avoid both luxury gloss and ironic disruption while staying legible to non-Italian buyers.",
+      "idea": "Our analysis: mine a national design era, not the brand's own dated packaging.",
+      "principle": "Heritage by era: borrow the design language of a period linked to the brand's origin; ingredient-coded colour lets a range read as one family on shelf and distinct up close.",
+      "execution": "Geometric wordmark; seal + signature for authorship; core colour pair + ingredient colours; duotone archive crops on tags and secondary packaging.",
+      "strength": "Our analysis: authentic, flexible and exportable.",
+      "industries": [
+        "bakery/pâtisserie",
+        "delicatessen",
+        "family food producers",
+        "gift shops"
+      ],
+      "apply_in_our_engine": "Ingredient-coded palette generator: map each product's key ingredient to a colour pair (with contrast check) inside a fixed core palette; sharp duotone filter for client archive photos (old shop photos, founders) used as backdrop crops on labels.",
+      "limits": "Era references can drift into pastiche; keep information hierarchy modern. Only use archive images the client owns.",
+      "learn_without_copying": "Learn era-mining and ingredient colour coding; do not reuse Alemagna's wordmark, seal, signature or palette.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "adrem-maiarelli-iessi-responsive-label",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/ad-rem-and-maiarelli-studios-brand-for-no-alcohol-aperitif-iessi-is-impossible-to-miss-on-the-shelf"
+      },
+      "creator": "AD-REM (Florent Gomez Siso) and Maiarelli Studio (Giona Maiarelli)",
+      "client": "iessi (no-alcohol aperitif based on a family amaro-style recipe from Friuli, Italy)",
+      "date": "2024-02-23",
+      "area": "packaging",
+      "observed": "According to The Brand Identity, a responsive label system keeps the product name centred on every bottle size, the wordmark was designed after the label system, a custom condensed headline face (IESSI SANS) is inspired by Cassandre posters, the lowercase wordmark is set in GT Pressura, and a burnished orange hero colour complements the drink and stays vivid in daylight and low light.",
+      "challenge": "Our analysis: turn a family recipe into a shelf-standing brand that scales across bottle sizes and future products.",
+      "idea": "Our analysis: system first, logo second; colour that harmonises with the liquid.",
+      "principle": "Design the responsive system before the logo; choose hero colour relative to the product itself and its viewing conditions (bar lighting).",
+      "execution": "Wraparound labels; centred name; condensed poster-style headline face; rounded wordmark; single hero colour; poster-based launch campaign.",
+      "strength": "Our analysis: strong shelf presence through one colour and one bold type voice.",
+      "industries": [
+        "drinks producers",
+        "cafés with bottled products",
+        "delis",
+        "wine bars",
+        "small-batch food brands"
+      ],
+      "apply_in_our_engine": "Responsive label templates: one HTML/CSS label layout with container queries that keeps the name centred and scales typography for 3-4 bottle/jar sizes; colour picker samples the product photo (sharp) to propose a complementary hero colour and checks it under simulated dim lighting (darkened preview).",
+      "limits": "Condensed display type needs size minimums for legibility; Italian-heritage claims must be truthful.",
+      "learn_without_copying": "Learn system-first labels and product-relative colour; do not copy iessi's orange, IESSI SANS or Cassandre-style headlines.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "ricciarini-giobatta-crate-tin",
+      "source": {
+        "name": "The Brand Identity",
+        "url": "https://the-brandidentity.com/project/andrea-ricciarini-draws-from-family-ritual-in-his-olive-oil-identity"
+      },
+      "creator": "Andrea Ricciarini (Verona)",
+      "client": "Giobatta (family olive oil from a grove near Arezzo)",
+      "date": "2025-09-17",
+      "area": "packaging",
+      "observed": "According to The Brand Identity, the 750ml tins borrow the structure of olive transport crates, alternating perforated and solid sections where the solid areas carry logo and information; the logotype uses Mostra Nuova (inspired by 1930s Italian Art Déco advertising) with custom lettering for 'Olio puro d'oliva' based on 1930s shop signs; colours are bright green and earthy brown; runs are limited to 200 units.",
+      "challenge": "Our analysis: justify a premium price against cheap supermarket oil through visible quality cues.",
+      "idea": "Our analysis: the packaging borrows the harvest's working object (the crate).",
+      "principle": "Borrow structure from the supply chain's working tools to make packaging tell the provenance story.",
+      "execution": "Crate-pattern tin graphics; Art Déco-inspired type; colour from oil and soil; limited numbered run.",
+      "strength": "Our analysis: authentic family story made visible without photography or long copy.",
+      "industries": [
+        "olive oil and food producers",
+        "farm shops",
+        "delis",
+        "honey or jam makers"
+      ],
+      "apply_in_our_engine": "Pattern-from-tool generator: let clients pick a working object (crate, sack, basket) and produce a geometric SVG pattern with solid 'information zones' reserved for logo and legally required text; colour sampled from product and origin landscape photos.",
+      "limits": "Food labelling has legal content requirements (origin, volume, allergens); info zones must be large enough.",
+      "learn_without_copying": "Learn 'packaging from the supply-chain object'; do not reproduce Giobatta's crate pattern, lettering or palette.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    },
+    {
+      "id": "atelier-bingo-avignonesi-collage-label",
+      "source": {
+        "name": "It's Nice That",
+        "url": "https://www.itsnicethat.com/articles/atelier-bingo-avignonesi-graphic-design-sponsored-content-131026"
+      },
+      "creator": "Atelier Bingo (Adèle Favreau, Maxime Prou), via Bonvini 1909 (Milan)",
+      "client": "Avignonesi (biodynamic winery, Montepulciano) — 2016 Vino Nobile late release",
+      "date": "2026-10-13",
+      "area": "packaging",
+      "observed": "According to It's Nice That (marked as sponsored content by Avignonesi), the label conveys the estate's landscape and farming through colour, shape and texture rather than a literal Tuscan picture: paper was cut, drawn, marked and stamped by hand, scanned and recomposed as collage, and the box opens into a larger continuous version of the image; about 9,000 bottles.",
+      "challenge": "Our analysis: give a late-release wine a distinctive, artful presence without Tuscan clichés.",
+      "idea": "Our analysis: abstract landscape collage instead of literal vineyard imagery.",
+      "principle": "Abstraction over cliché: express place through colour and texture; extend the image across label and box for an unboxing reveal.",
+      "execution": "Hand-cut paper collage; scanning and digital recomposition; pinks, reds, greens and earth tones; continuous box artwork.",
+      "strength": "Our analysis: premium, giftable and unmistakably crafted.",
+      "industries": [
+        "wineries",
+        "gift boxes",
+        "bakeries with seasonal boxes",
+        "chocolatiers",
+        "florists"
+      ],
+      "apply_in_our_engine": "Collage composer: take client-supplied scanned paper shapes (or vector shapes) and arrange them algorithmically into a landscape-like composition with a seed; render one continuous artwork across label + box dieline so panels align when opened.",
+      "limits": "Sponsored article: treat claims as the brand's presentation. Algorithmic collage lacks the hand quality; disclose that it is digital.",
+      "learn_without_copying": "Learn abstraction-over-cliché and continuous unboxing art; do not reproduce Atelier Bingo's collage or the Avignonesi label.",
+      "evidence": "page-text",
+      "license_note": "analysis only; work is © its owner; no assets stored"
+    }
+  ]
+}

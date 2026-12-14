@@ -4,7 +4,8 @@ import { noteSignupNetwork } from "../modules/trial";
 import { usageReport } from "../llm";
 import { Router } from "express";
 import { z } from "zod";
-import type { Request } from "express";
+import type { NextFunction, Request, Response } from "express";
+import { decide, decisionsEnabled, listDecisions } from "../decisions";
 import { PRIVACY_FIELDS } from "../privacy";
 import { completeness, parseProfile } from "../../shared/profile";
 import { hasBrandKit } from "../modules/brandkit";
@@ -141,7 +142,23 @@ core.get(
     if (!site) touchSession(res, auth);
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
     const workspace = db().prepare("SELECT id, name, kind, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
-    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });
+    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && isOwnerUser(Object.assign(req, { auth })) } }); // the decisions are the owner's only
+  })
+);
+
+/** 7D.1-C: the owner's decisions about the team's upgrades. Off unless OWNER_DECISIONS=on. */
+const decisionsOn = (_req: Request, res: Response, next: NextFunction) => (decisionsEnabled() ? next() : res.status(404).json({ error: "not found" }));
+core.get("/decisions", requireAuth, ownerOnly, decisionsOn, h((req, res) => res.json({ items: listDecisions(ws(req)) })));
+core.post(
+  "/decisions/:key",
+  requireAuth,
+  ownerOnly,
+  decisionsOn,
+  h((req, res) => {
+    const input = z.object({ action: z.enum(["approve", "decline", "later", "choose"]), value: z.string().max(80).optional() }).parse(req.body);
+    const r = decide(ws(req), String(req.params.key), input.action, input.value);
+    if (!r.ok) return res.status(409).json({ error: tr(req, "decisions.stale") });
+    res.json({ ok: true, items: listDecisions(ws(req)) });
   })
 );
 
@@ -220,7 +237,7 @@ core.get(
         agents: count("SELECT count(*) AS n FROM agents WHERE workspace_id = ?"),
         docs: count("SELECT count(*) AS n FROM docs WHERE workspace_id = ?"),
         conversations: count("SELECT count(*) AS n FROM conversations WHERE workspace_id = ?"),
-        outbox: count("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),
+        outbox: count("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed')"),
         needsHuman: count("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
       },
       usage,
@@ -278,6 +295,20 @@ core.get(
     const role = user ? (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role : null;
     if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json(usageReport(ws(req), Math.min(365, Math.max(1, Number(req.query.days) || 30))));
+  })
+);
+
+/** 7D.2: the result of the one owner-approved precedence eval (platform admin only). */
+core.get(
+  "/admin/evals/precedence",
+  requireAdmin,
+  h(async (_req, res) => {
+    const { evalDir, evalResults } = await import("../evals/onceAtBoot");
+    const { ledgerSpent } = await import("../evals/spendGuard");
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const last = evalResults().pop();
+    res.json({ spentUsd: ledgerSpent(path.join(evalDir(), "precedence-ledger.jsonl")), result: last ? JSON.parse(fs.readFileSync(path.join(evalDir(), last), "utf8")) : null });
   })
 );
 

@@ -1,0 +1,13 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:7881) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the text design is delivered only as a marked alternative (he)
+studio photo: image gen: HTTP 400 moderation_blocked
+stderr | server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the photo is essential: nothing is delivered, the reason is kept (it)
+studio photo: image gen: HTTP 400 moderation_blocked
+ ✓ server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the text design is delivered only as a marked alternative (he)
+ ✓ server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the photo is essential: nothing is delivered, the reason is kept (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:10:30
+   Duration  846ms (transform 420ms, setup 0ms, collect 536ms, tests 154ms, environment 0ms, prepare 33ms)

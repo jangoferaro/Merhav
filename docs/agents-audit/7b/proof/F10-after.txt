@@ -1,0 +1,13 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:12170) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > the site: missing photos are recorded and the activity says so (it)
+site photos: hero (image gen: HTTP 500 upstream); 3 of 3 gallery photos (image gen: HTTP 500 upstream)
+stderr | server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > launch posts: kept as marked alternatives and recorded (he)
+launch post photo: image gen: HTTP 500 upstream
+ ✓ server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > the site: missing photos are recorded and the activity says so (it)
+ ✓ server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > launch posts: kept as marked alternatives and recorded (he)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:15:45
+   Duration  949ms (transform 476ms, setup 0ms, collect 731ms, tests 62ms, environment 0ms, prepare 32ms)

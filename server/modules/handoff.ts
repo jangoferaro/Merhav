@@ -47,7 +47,11 @@ export const conversationMode = (id: string): ConversationMode => {
   return r.mode === "ai" && r.paused_at !== null ? "human" : r.mode;
 };
 
-/** Puts a conversation in the hands of the team and tells the owners. */
+/**
+ * Puts a conversation in the hands of the team and tells the owners. Returns whether anyone was
+ * reached (an e-mail the provider took, or a WhatsApp that went out). Either way the open request
+ * is recorded (handoff.notify): when nobody was reached it needs a person and is retried later.
+ */
 export async function handOff(workspaceId: string, conversationId: string, summary: string, reason: string, by: string) {
   db()
     .prepare("UPDATE conversations SET mode = 'human', handoff_summary = ?, handoff_at = ? WHERE id = ? AND workspace_id = ?")
@@ -55,25 +59,64 @@ export async function handOff(workspaceId: string, conversationId: string, summa
   logActivity(workspaceId, "handoff", wsText(workspaceId, "activity.handoff", { by, reason: reason.slice(0, 200) }), { conversationId });
   // The owners are told, a fair number of times an hour (a flood of new visitors can't fill their inbox),
   // and the words, steered by whoever wrote in, carry no links in our own mail and messages.
-  if (!rateLimit(`handoff-notice:${workspaceId}`, 20, 3600e3)) return;
-  reason = noLinks(reason, 300);
-  summary = noLinks(summary, 2000);
+  const limited = !rateLimit(`handoff-notice:${workspaceId}`, 20, 3600e3);
+  const channels = limited ? [] : await noticeOwners(workspaceId, conversationId, noLinks(reason, 300), noLinks(summary, 2000));
+  const { recordAction } = await import("../actionResults");
+  const proof = { conversation: conversationId };
+  if (channels.length) recordAction({ workspaceId, kind: "handoff.notify", status: "SUCCESS", delivery: "accepted", proof: { ...proof, via: channels.join("+") } });
+  else
+    recordAction({
+      workspaceId, kind: "handoff.notify", status: "FAILED", failure: limited ? "over_budget" : "not_connected", proof, needsHuman: true,
+      reason: limited ? "too many handoff notices this hour" : "no e-mail or WhatsApp reached the owner",
+      recovery: "the conversation waits in the inbox (needs a person); the notice is retried", next: "retry the notice",
+    });
+  return { reached: channels.length > 0, channels };
+}
+
+/** E-mail to every owner, and a note on the owner's WhatsApp. Returns the channels that went out. */
+async function noticeOwners(workspaceId: string, conversationId: string, reason: string, summary: string) {
+  const channels: string[] = [];
+  const link = `${linkBase("")}/inbox/${conversationId}`;
   if (mailConfigured()) {
     const owners = db()
       .prepare("SELECT u.email FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner'")
       .all(workspaceId) as { email: string }[];
-    const link = `${linkBase("")}/inbox/${conversationId}`;
+    let mailed = false;
     for (const o of owners) {
-      await sendMail({
-        to: o.email,
-        subject: wsText(workspaceId, "mail.handoffSubject"),
-        text: wsText(workspaceId, "mail.handoffBody", { reason, summary, link }),
-      }).catch(() => false);
+      const ok = await sendMail({ to: o.email, subject: wsText(workspaceId, "mail.handoffSubject"), text: wsText(workspaceId, "mail.handoffBody", { reason, summary, link }) }).catch(() => false);
+      mailed ||= !!ok;
     }
+    if (mailed) channels.push("email");
   }
   // And on the owner's WhatsApp line, when they set one up: a short note with the link.
   const { notifyOwner } = await import("./ownerline");
-  await notifyOwner(workspaceId, wsText(workspaceId, "owner.handoffNote", { reason: reason.slice(0, 200), link: `${linkBase("")}/inbox/${conversationId}` }));
+  if (await notifyOwner(workspaceId, wsText(workspaceId, "owner.handoffNote", { reason: reason.slice(0, 200), link }), { recorded: true })) channels.push("whatsapp");
+  return channels;
+}
+
+/**
+ * Scheduler: handoff notices that reached nobody are tried again, every 10 minutes for a day, while
+ * the conversation still waits for a person. Each one succeeds at most once (no repeated notices).
+ */
+export async function retryHandoffNotices(at = now()) {
+  const { ensureActionTable, updateAction } = await import("../actionResults");
+  ensureActionTable();
+  const rows = db()
+    .prepare("SELECT id, workspace_id, proof FROM action_results WHERE kind = 'handoff.notify' AND status = 'FAILED' AND created_at > ? AND updated_at < ? ORDER BY created_at LIMIT 20")
+    .all(at - 864e5, at - 10 * 60e3 + 1) as { id: string; workspace_id: string; proof: string }[];
+  let n = 0;
+  for (const r of rows) {
+    const conv = JSON.parse(r.proof).conversation as string;
+    const c = db().prepare("SELECT mode, handoff_summary FROM conversations WHERE id = ? AND workspace_id = ?").get(conv, r.workspace_id) as { mode: string; handoff_summary: string } | undefined;
+    if (!c || c.mode !== "human") continue; // already taken care of
+    const [reason, ...rest] = c.handoff_summary.split("\n");
+    const channels = await noticeOwners(r.workspace_id, conv, reason ?? "", rest.join("\n"));
+    if (channels.length) {
+      updateAction(r.id, r.workspace_id, { status: "SUCCESS", delivery: "accepted", proof: { via: channels.join("+") }, needsHuman: false, next: "" });
+      n++;
+    } else updateAction(r.id, r.workspace_id, { at });
+  }
+  return n;
 }
 
 /** The tool customer-facing agents get: pass the conversation to a person, with a summary. */
@@ -93,8 +136,10 @@ export function handoffTool(workspaceId: string, conversationId: string, agentNa
       required: ["reason", "summary"],
     },
     run: async (input: z.infer<typeof schema>) => {
-      await handOff(workspaceId, conversationId, input.summary, input.reason, agentName);
-      return "Handed off. Tell the customer, in one short sentence in their language, that a person from the team will continue here soon.";
+      const r = await handOff(workspaceId, conversationId, input.summary, input.reason, agentName);
+      if (r.reached) return "Handed off. Tell the customer, in one short sentence in their language, that a person from the team will continue here soon.";
+      // Nobody could be told right now: the request is saved and retried, but no promise of when.
+      return "Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox and the notice will be retried. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. If they have not given a phone number or e-mail, ask for one.";
     },
   } as unknown as ToolImpl;
 }

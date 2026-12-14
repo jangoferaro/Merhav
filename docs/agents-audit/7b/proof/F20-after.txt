@@ -1,0 +1,14 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:17210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F20.test.ts > F20 Google reviews > a failed first look does not flood the owner with old reviews later (it)
+reviews fetch: gbp 503
+reviews fetch: gbp 503
+stderr | server/silent7b/F20.test.ts > F20 Google reviews > a reply that could not be drafted is recorded (he)
+review draft: model overloaded
+ ✓ server/silent7b/F20.test.ts > F20 Google reviews > a failed first look does not flood the owner with old reviews later (it)
+ ✓ server/silent7b/F20.test.ts > F20 Google reviews > a reply that could not be drafted is recorded (he)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:22:28
+   Duration  719ms (transform 325ms, setup 0ms, collect 506ms, tests 58ms, environment 0ms, prepare 35ms)

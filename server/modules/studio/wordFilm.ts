@@ -144,7 +144,7 @@ export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", 
 /** Moves drawn in fine lines: a film with one of them closes with the lines meeting at the mark. */
 export const LINE_MOVES: SceneMode[] = ["orbit", "converge"];
 export const MODES: SceneMode[] = ["made", "over", "on"];
-export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
+export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode; /** Why its picture is missing (it became plain type). */ lost?: string };
 
 /**
  * Fine lines that sweep in from the reading side and meet at the middle of the frame, with a glowing
@@ -560,7 +560,7 @@ async function scenePicture(ws: string, s: WordScript["scenes"][number], i: numb
   const { imageGenReady, generateImage } = await import("./imagegen");
   const mode: SceneMode = s.move ?? MODES[i % MODES.length];
   if (TYPE_MOVES.includes(mode)) return { word: s.word, mode };
-  if (!imageGenReady()) return { word: s.word, mode: "plain" };
+  if (!imageGenReady()) return { word: s.word, mode: "plain", lost: "no image model connected" };
   try {
     if (mode !== "over") {
       const tex = await generateImage(s.material, "square", "texture", false, quality);
@@ -572,7 +572,7 @@ async function scenePicture(ws: string, s: WordScript["scenes"][number], i: numb
     return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png), mode };
   } catch (e) {
     console.warn("word film picture:", (e as Error).message);
-    return { word: s.word, mode: "plain" };
+    return { word: s.word, mode: "plain", lost: (e as Error).message.slice(0, 120) };
   }
 }
 
@@ -609,10 +609,13 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   assertMedia(ws);
   // The idea first: the brief is cracked (unless it already was), then the film carries its chosen idea.
   const { crackBrief, briefText } = await import("./brief");
+  // F06/F07: whatever the film had to do without is kept, returned and said; never only logged.
+  const gaps: string[] = [];
   const brief =
     given ??
     (await crackBrief(ws, topic).catch((e) => {
       console.warn("brief:", (e as Error).message);
+      gaps.push(`no cracked brief or judged ideas (${(e as Error).message.slice(0, 100)})`);
       return null;
     }));
   // `notes`: a reviewer's notes on an earlier cut of this film (the studio's correction round), if any.
@@ -657,10 +660,16 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
       redo.forEach((c, k) => (scenes[c.index] = again[k]));
     } catch (e) {
       console.warn("film review:", (e as Error).message);
+      gaps.push(`the director's review did not run (${(e as Error).message.slice(0, 100)})`);
       break;
     }
   }
   scenes = scenes.slice(0, f.scenes.length);
+  const last = reviews.at(-1)?.score;
+  if (last !== undefined && last < 8) gaps.push(`the director's last score was ${last}/10, below the 8 needed to go out`);
+  const wanted = f.scenes.filter((x, i) => !TYPE_MOVES.includes(x.move ?? MODES[i % MODES.length]));
+  const lost = scenes.filter((x) => x.lost);
+  if (lost.length) gaps.push(`${lost.length} of ${wanted.length} picture scenes became plain type (${lost[0].lost})`);
 
   const { html, seconds, events } = wordFilmHtml(ws, scenes, f.close);
   const id = newId();
@@ -672,10 +681,12 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   // The music keeps the film's grid: its tempo, a downbeat from the first second, its lift on the brand.
   const lift = (scenes.length * SCENE).toFixed(0);
   const music = await withMusic(ws, silent, scored, seconds, `${f.music}. Exactly ${BPM} BPM in 4/4, the beat from the very first second with no intro, one clear lift at ${lift} seconds`);
+  if (!music) gaps.push("no background music");
   try {
     await mixSfx(music ? scored : silent, events, path.join(dir, file), seconds, !!music);
   } catch (e) {
     console.warn("film sound:", (e as Error).message);
+    gaps.push("no sound effects");
     fs.renameSync(music ? scored : silent, path.join(dir, file));
   }
   for (const x of [silent, scored]) fs.rmSync(x, { force: true });
@@ -684,8 +695,8 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   if (reviews.length) console.info(`word film ${id}: review ${reviews.map((r) => r.score).join(" -> ")}`);
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), words: f.scenes.map((s) => s.word), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), words: f.scenes.map((s) => s.word), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}), ...(gaps.length ? { gaps } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
   const idea = brief ? (brief.concepts[brief.chosen] ?? brief.concepts[0]).idea : f.idea;
-  return { id, caption: f.caption, title, idea, score: reviews.at(-1)?.score };
+  return { id, caption: f.caption, title, idea, score: reviews.at(-1)?.score, gaps };
 }

@@ -1,0 +1,44 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:9096) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F08.test.ts > F08 what is said about the music of a reel > a reused earlier track is not called music made for it (he)
+   → expected 'Created a reel draft in the content s…' not to match /made for it/
+ × server/silent7b/F08.test.ts > F08 what is said about the music of a reel > no music is said plainly (it)
+   → expected 'Created a reel draft in the content s…' to match /no background music/
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F08.test.ts > F08 what is said about the music of a reel > a reused earlier track is not called music made for it (he)
+AssertionError: expected 'Created a reel draft in the content s…' not to match /made for it/
+- Expected: 
+/made for it/
++ Received: 
+"Created a reel draft in the content studio (id m1): \"Promo\". It has original background music made for it (instrumental, the business's own, cleared for ads). Caption:
+c
+The owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again."
+ ❯ server/silent7b/F08.test.ts:26:21
+     24|     meta.value = { format: "reel", music: "t1", musicReused: true };
+     25|     const out = await create("he1").run({ topic: "מבצע קיץ", format: "…
+     26|     expect(out).not.toMatch(/made for it/);
+       |                     ^
+     27|     expect(out).toMatch(/reused/);
+     28|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F08.test.ts > F08 what is said about the music of a reel > no music is said plainly (it)
+AssertionError: expected 'Created a reel draft in the content s…' to match /no background music/
+- Expected: 
+/no background music/
++ Received: 
+"Created a reel draft in the content studio (id m1): \"Promo\". Caption:
+c
+The owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again."
+ ❯ server/silent7b/F08.test.ts:32:17
+     30|     meta.value = { format: "reel" };
+     31|     const out = await create("it1").run({ topic: "promo estate", forma…
+     32|     expect(out).toMatch(/no background music/);
+       |                 ^
+     33|   });
+     34| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:11:09
+   Duration  873ms (transform 428ms, setup 0ms, collect 555ms, tests 153ms, environment 0ms, prepare 33ms)

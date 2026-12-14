@@ -1,0 +1,45 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:10094) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+brief: brief model: timeout
+word film picture: image gen: HTTP 429 rate limited
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+film review: review model: overloaded
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > the same in an Italian business (it)
+brief: brief model: timeout
+word film picture: image gen: HTTP 429 rate limited
+film review: review model: overloaded
+ × server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+   → expected '' to match /2 of 2 picture scenes/
+ × server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > the same in an Italian business (it)
+   → expected 0 to be greater than or equal to 4
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+AssertionError: expected '' to match /2 of 2 picture scenes/
+- Expected: 
+/2 of 2 picture scenes/
++ Received: 
+""
+ ❯ server/silent7b/F06.test.ts:48:18
+     46|     const f = (await makeWordFilm("he1", "מבצע חורף")) as { id: string…
+     47|     const gaps = (f.gaps ?? []).join(" | ");
+     48|     expect(gaps).toMatch(/2 of 2 picture scenes/);
+       |                  ^
+     49|     expect(gaps).toMatch(/brief/);
+     50|     expect(gaps).toMatch(/review/);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > the same in an Italian business (it)
+AssertionError: expected 0 to be greater than or equal to 4
+ ❯ server/silent7b/F06.test.ts:57:35
+     55|   it("the same in an Italian business (it)", async () => {
+     56|     const f = (await makeWordFilm("it1", "promo inverno")) as { gaps?:…
+     57|     expect((f.gaps ?? []).length).toBeGreaterThanOrEqual(4);
+       |                                   ^
+     58|   });
+     59| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:12:29
+   Duration  759ms (transform 325ms, setup 0ms, collect 507ms, tests 79ms, environment 0ms, prepare 38ms)

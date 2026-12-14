@@ -1,0 +1,75 @@
+{
+ "model": "gpt-image-2",
+ "size": "1024x1536",
+ "cap": 1.93,
+ "plates": [
+  {
+   "id": "p-grip",
+   "direction": "photoreal",
+   "beat": "the wall: holding on",
+   "quality": "high",
+   "prompt": "Split-level photograph, half above and half below the water surface of a calm indoor swimming pool, the waterline crossing the frame horizontally at the upper third. Below the water, large in frame: a small child's hand gripping the rounded edge of a pale blue tiled pool wall, all four fingers curled over the edge, thumb pressed to the tile, knuckles tense. Caustic light patterns ripple across the skin and the tiles, tiny bubbles cling to the fingers, clear blue-green water. Above the waterline: the wet stone coping and a dark, warm, out-of-focus pool hall with a few round lights. Camera exactly at water level, very close, 35mm lens, shallow depth of field. Photorealistic, shot on a full-frame cinema camera, natural available light, real skin texture, real water. A child's hand has exactly five fingers in child proportions, short nails, soft knuckles, nothing fused or extra. Modest and safe: only hands and forearms of the child are visible, no faces. No text, no letters, no logos, no watermarks, no borders."
+  },
+  {
+   "id": "p-mom",
+   "direction": "photoreal",
+   "beat": "mom's hand",
+   "quality": "high",
+   "prompt": "Close photograph at the edge of an indoor swimming pool, seen from low near the water: a mother's hand holding a small child's hand tightly, the child's fingers wrapped around two of her fingers. Both hands wet, droplets on the skin, the turquoise pool water glowing just below them with reflected caustic light on the undersides of the hands, the warm hall light from above. Only hands and forearms in frame, the hands in the centre of a vertical frame, 85mm lens, very shallow depth of field. Photorealistic, shot on a full-frame cinema camera, natural available light, real skin texture, real water. A child's hand has exactly five fingers in child proportions, short nails, soft knuckles, nothing fused or extra. Modest and safe: only hands and forearms of the child are visible, no faces. No text, no letters, no logos, no watermarks, no borders."
+  },
+  {
+   "id": "p-coach",
+   "direction": "photoreal",
+   "beat": "the instructor's hand",
+   "quality": "high",
+   "prompt": "Split-level photograph at the surface of an indoor swimming pool, waterline across the upper third: a swimming instructor's open adult palm, under the water, gently supporting a small child's hand from below; the child's fingers rest flat on her palm, loosening. Caustic light on both hands, soft turquoise water, a few bubbles, the instructor's forearm in a dark swim sleeve. Above the waterline the blurred warm pool hall. Camera at water level, 35mm, shallow depth of field. Only hands and forearms. Photorealistic, shot on a full-frame cinema camera, natural available light, real skin texture, real water. A child's hand has exactly five fingers in child proportions, short nails, soft knuckles, nothing fused or extra. Modest and safe: only hands and forearms of the child are visible, no faces. No text, no letters, no logos, no watermarks, no borders."
+  },
+  {
+   "id": "p-release",
+   "direction": "photoreal",
+   "beat": "letting go",
+   "quality": "high",
+   "from": [
+    "p-grip"
+   ],
+   "prompt": "The same photograph a moment later, identical camera, light, wall, tiles and waterline: the child's fingers have just let go of the pool edge, the hand is opening and drifting back from the tiles in the water, fingers relaxed and spread, a small trail of bubbles rising from where the fingertips were. Keep every other detail the same. Photorealistic, shot on a full-frame cinema camera, natural available light, real skin texture, real water. A child's hand has exactly five fingers in child proportions, short nails, soft knuckles, nothing fused or extra. Modest and safe: only hands and forearms of the child are visible, no faces. No text, no letters, no logos, no watermarks, no borders."
+  },
+  {
+   "id": "i-wall",
+   "direction": "illustration",
+   "beat": "the wall: holding on (style anchor)",
+   "quality": "high",
+   "prompt": "Vertical painted illustration: in an indoor swimming pool a small girl, about five, chin just above the water, both hands holding the tiled edge of the pool, looking down at the water with a worried but brave face. Seen from slightly above and to the side. The water fills the lower two thirds of the frame: painted ripples, painted caustic light on the tiles under the surface, her legs softly visible through the water. Warm hall light above, deep turquoise below. Gouache and coloured pencil illustration on warm textured watercolour paper, visible brush strokes and paper grain, the quality of a award-winning picture book: rich material, real painted light, warm light in the air, cool turquoise light in the water. Correct child anatomy: a five-year-old girl, hands with five fingers, kind real proportions, not a cartoon. She wears a long-sleeved navy swim shirt and a swim cap. Modest and safe. No text, no letters, no logos, no watermarks, no borders."
+  },
+  {
+   "id": "i-mom",
+   "direction": "illustration",
+   "beat": "mom's hand",
+   "quality": "high",
+   "from": [
+    "i-wall"
+   ],
+   "prompt": "The same painted style, paper and light, and the same girl: sitting on the edge of the pool with her feet in the water, holding her mother's hand very tightly with both hands. The mother is cropped by the frame, only her arm and hand are visible. The girl looks at the water, unsure. Vertical composition, the water in the lower half. Gouache and coloured pencil illustration on warm textured watercolour paper, visible brush strokes and paper grain, the quality of a award-winning picture book: rich material, real painted light, warm light in the air, cool turquoise light in the water. Correct child anatomy: a five-year-old girl, hands with five fingers, kind real proportions, not a cartoon. She wears a long-sleeved navy swim shirt and a swim cap. Modest and safe. No text, no letters, no logos, no watermarks, no borders."
+  },
+  {
+   "id": "i-coach",
+   "direction": "illustration",
+   "beat": "the instructor's hands",
+   "quality": "high",
+   "from": [
+    "i-wall"
+   ],
+   "prompt": "The same painted style, paper and light, and the same girl: in the water, holding the open hands of a friendly young woman swimming instructor who faces her, the instructor shown from the shoulders down in a dark swim shirt. The girl is kicking a little, concentrating. Painted ripples between them. Vertical composition. Gouache and coloured pencil illustration on warm textured watercolour paper, visible brush strokes and paper grain, the quality of a award-winning picture book: rich material, real painted light, warm light in the air, cool turquoise light in the water. Correct child anatomy: a five-year-old girl, hands with five fingers, kind real proportions, not a cartoon. She wears a long-sleeved navy swim shirt and a swim cap. Modest and safe. No text, no letters, no logos, no watermarks, no borders."
+  },
+  {
+   "id": "i-release",
+   "direction": "illustration",
+   "beat": "letting go",
+   "quality": "high",
+   "from": [
+    "i-wall"
+   ],
+   "prompt": "The same painted style, paper and light, and the same girl, the same pool wall: her fingers have just opened from the tiled edge, a ring of painted ripples spreads from where her hands were, she floats on her own with her arms out, surprised and proud, a few painted bubbles. Vertical composition. Gouache and coloured pencil illustration on warm textured watercolour paper, visible brush strokes and paper grain, the quality of a award-winning picture book: rich material, real painted light, warm light in the air, cool turquoise light in the water. Correct child anatomy: a five-year-old girl, hands with five fingers, kind real proportions, not a cartoon. She wears a long-sleeved navy swim shirt and a swim cap. Modest and safe. No text, no letters, no logos, no watermarks, no borders."
+  }
+ ]
+}

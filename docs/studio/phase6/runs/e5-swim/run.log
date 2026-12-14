@@ -1,0 +1,6 @@
+2026-12-14T10:52:03.382Z v1: not approved (score 0, simulated reviewers): "בהתחלה, רק ביד של אמא." runs outside the safe frame | "אחר כך, ביד של רוני." runs outside the safe frame | "ועכשיו? הוא שוחה לבד." runs outside the safe frame | "מפחד מהמים לשחייה לבד, בקצב שלו." runs outside the safe frame | a viewer would not understand the film: הרעיון של הסרט הוא היד שהוא מחזיק, והידיים לא נוגעות זו בזו: הצופה לא רואה אחיזה; הילד בשוט הפתיחה נראה כועס, וזה סותר את 'הוא מפחד מהמים' | unclear to the viewer: בשוטים 2 ו-3 היד הגדולה והיד הקטנה לא נוגעות: לא ברור שהוא מחזיק ביד | unclear to the viewer: בשוט האחרון לפני הסיום המשפט נחתך בשני הצדדים | unclear to the viewer: בפני הילד בשוט הראשון: נראה כועס, לא מפחד
+2026-12-14T10:52:03.382Z director: revision e5-swim.r1.json
+2026-12-14T10:52:04.336Z v2: not approved (score 72, simulated reviewers): a viewer would not understand the film: האחיזה, שהיא כל הסיפור, עדיין לא נראית | unclear to the viewer: הידיים עדיין לא נוגעות: יש רווח בין קצות האצבעות לאגרוף | unclear to the viewer: הילד בפתיחה עדיין נראה כועס
+2026-12-14T10:52:04.336Z director: revision e5-swim.r2.json
+2026-12-14T10:52:05.281Z v3: approved (score 96, simulated reviewers): unclear to the viewer: בשוט השחייה, היד ליד הילד נראית מנותקת מהגוף
+2026-12-14T10:52:30.890Z done: approved → /home/user/Merhav/scripts/studio-lab/phase6/out/e5-swim/film.mp4

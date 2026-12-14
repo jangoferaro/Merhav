@@ -1,0 +1,10 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:26746) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F27.test.ts > F27 knowledge search > a query with nothing to search for is said plainly, not 'no matching documents' (he)
+ ✓ server/silent7b/F27.test.ts > F27 knowledge search > an empty result is explicit (it)
+ ✓ server/silent7b/F27.test.ts > F27 knowledge search > a search error is not swallowed
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:30:09
+   Duration  813ms (transform 348ms, setup 0ms, collect 539ms, tests 90ms, environment 0ms, prepare 36ms)

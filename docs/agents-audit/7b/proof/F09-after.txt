@@ -1,0 +1,13 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:11907) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F09.test.ts > F09 the carousel cover photo could not be made > the agent is told the cover is set in type instead, and it is recorded (it)
+carousel cover: image gen: HTTP 500 upstream
+stderr | server/silent7b/F09.test.ts > F10 the blog cover could not be made > the draft is saved and the missing cover is said (he)
+blog cover: image gen: HTTP 500 upstream
+ ✓ server/silent7b/F09.test.ts > F09 the carousel cover photo could not be made > the agent is told the cover is set in type instead, and it is recorded (it)
+ ✓ server/silent7b/F09.test.ts > F10 the blog cover could not be made > the draft is saved and the missing cover is said (he)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:15:24
+   Duration  879ms (transform 422ms, setup 0ms, collect 545ms, tests 168ms, environment 0ms, prepare 32ms)

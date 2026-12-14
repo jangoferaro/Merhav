@@ -1,0 +1,103 @@
+{
+ "id": "e4-vet",
+ "status": "approved",
+ "file": "film.mp4",
+ "best": 2,
+ "explanation": [],
+ "versions": [
+  {
+   "n": 1,
+   "pass": false,
+   "score": 72,
+   "faults": [
+    {
+     "check": "clarity",
+     "detail": "a viewer would not understand the film: נקודת הפתיחה של הסיפור היא הפחד, ובתמונה הכלב לא נראה מפחד: התמונה סותרת את המילה 'רועד'",
+     "blocking": true,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: בשוט הראשון הכלב נראה רגוע: האוזניים והעיניים לא מראות פחד, והפחד נמצא רק במילה",
+     "blocking": false,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: בשוט 'מרחרח' הכלב רחוק מהיד: לא רואים שהוא מרחרח אותה",
+     "blocking": false,
+     "simulated": true
+    }
+   ],
+   "removed": []
+  },
+  {
+   "n": 2,
+   "pass": true,
+   "score": 96,
+   "faults": [
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: בשוט 'מרחרח' עדיין יש רווח בין האף ליד",
+     "blocking": false,
+     "simulated": true
+    }
+   ],
+   "removed": []
+  }
+ ],
+ "sounds": [
+  {
+   "t": 0.35,
+   "sound": "whimper",
+   "describe": "יבבה קצרה ומפוחדת של כלב קטן",
+   "volume": 0.8,
+   "source": "synth"
+  },
+  {
+   "t": 2.15,
+   "sound": "rustle",
+   "describe": "רשרוש של שמיכה",
+   "volume": 0.6,
+   "source": "synth"
+  },
+  {
+   "t": 4,
+   "sound": "sniff",
+   "describe": "רחרוח קצר של אף של כלב, פעמיים",
+   "volume": 0.8,
+   "source": "synth"
+  },
+  {
+   "t": 5.5,
+   "sound": "pawsteps",
+   "describe": "צעדים קלים של כפות על רצפה",
+   "volume": 0.5,
+   "source": "synth"
+  },
+  {
+   "t": 7.800000000000001,
+   "sound": "sigh",
+   "describe": "אנחת רווחה רכה של כלב",
+   "volume": 0.6,
+   "source": "synth"
+  },
+  {
+   "t": 9.6,
+   "sound": "chime",
+   "describe": "צליל פעמון חם ורך",
+   "volume": 0.6,
+   "source": "synth"
+  }
+ ],
+ "director": {
+  "name": "stand-in (scripts written in the session, not by the model)",
+  "simulated": true
+ },
+ "reviewers": {
+  "name": "stand-in (answers written after looking at the frames, not by a model)",
+  "simulated": true
+ },
+ "seconds": 43,
+ "paidCalls": 0
+}

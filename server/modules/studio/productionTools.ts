@@ -1,0 +1,163 @@
+/**
+ * 7D.1-D: the creative agent's production tools (the "studio" permission) and the owner's tools to approve,
+ * send and publish a piece. The maker never sends: approve, send and publish exist only among the owner's
+ * own tools (byOwner, the agent the owner talks to), and they act only on an approved piece.
+ */
+import { z } from "zod";
+import type { ToolImpl } from "../../llm";
+import { approve, buildBrief, engines as currentEngines, exportProduction, FORMATS, getProduction, listProductions, produce, ProBrief, review, revise, sendable, setStatus, type Engines, type Format } from "./production";
+
+const BriefInput = ProBrief.omit({ verifiedOffer: true, budget: true, method: true }).partial().extend({ request: z.string().min(3).max(2000), format: z.enum(FORMATS) });
+const briefProps = {
+  request: { type: "string", description: "What the owner asked, in their words" },
+  format: { type: "string", enum: [...FORMATS] },
+  goal: { type: "string" },
+  audience: { type: "string" },
+  insight: { type: "string", description: "A true observation the audience would nod at" },
+  promise: { type: "string", description: "The one thing promised, at most 8 words" },
+  message: { type: "string" },
+  concept: { type: "string", description: "The creative idea in one line" },
+  artDirection: { type: "string" },
+  visualLanguage: { type: "string" },
+  emotion: { type: "string" },
+  script: { type: "string" },
+  storyboard: { type: "array", items: { type: "string" } },
+  existingAssets: { type: "array", items: { type: "string" }, description: "Ids of the business's own pictures to use" },
+  assetsToCreate: { type: "array", items: { type: "string" } },
+  typography: { type: "string" },
+  motion: { type: "string" },
+  sound: { type: "string" },
+  cta: { type: "string" },
+  length: { type: "string" },
+  constraints: { type: "array", items: { type: "string" } },
+};
+
+const line = (r: { id: string; format: string; status: string; media: string; review: string }) => {
+  const rv = JSON.parse(r.review || "{}") as { problems?: string[]; offer?: { unverified: number[]; unverifiedDiscounts: number[] } };
+  const probs = rv.problems?.length ? ` Problems: ${rv.problems.join(", ")}${rv.offer && !rv.offer.unverified ? "" : rv.offer?.unverified.length ? ` (prices not in the business's list: ${rv.offer.unverified.join(", ")})` : ""}${rv.offer?.unverifiedDiscounts.length ? ` (discounts the business does not offer: ${rv.offer.unverifiedDiscounts.join("%, ")}%)` : ""}.` : "";
+  return `${r.format} ${r.id}: ${r.status}, ${JSON.parse(r.media).length} file(s).${probs}`;
+};
+
+export function productionTools(ws: string, maker: string, given?: Engines): ToolImpl[] {
+  let made = 0;
+  const engines = () => given ?? currentEngines();
+  return [
+    {
+      name: "plan_production",
+      description:
+        "Build the professional brief for a piece (post, story, carousel, reel, chat film, word film, video ad) from the owner's simple request, before anything is made. " +
+        "Fill what you can as a creative director (goal, audience, insight, promise, concept, art direction, CTA...); the platform adds the business's verified prices, its brand, the constraints and the cost. Free: nothing is made.",
+      schema: BriefInput,
+      inputSchema: { type: "object", properties: briefProps, required: ["request", "format"] },
+      run: async (input: z.infer<typeof BriefInput>) => {
+        const b = await buildBrief(ws, input);
+        return `Brief ready (nothing made yet):\n${JSON.stringify(b)}\nEstimated cost: about $${b.budget?.estimateUsd} (cap $${b.budget?.capUsd} a piece).`;
+      },
+    },
+    {
+      name: "produce_piece",
+      description:
+        "Make one piece from its brief and save it as a DRAFT for the owner, then check it (prices against the business's list, files). Nothing is sent or published: the owner approves first. " +
+        "The same piece asked twice (by you or another agent) is made once: you get the existing draft back.",
+      schema: BriefInput,
+      inputSchema: { type: "object", properties: briefProps, required: ["request", "format"] },
+      run: async (input: z.infer<typeof BriefInput>) => {
+        if (++made > 3) return "Not made: three pieces were already made in this task. Report what was made.";
+        const b = await buildBrief(ws, input);
+        if (b.budget && b.budget.estimateUsd > b.budget.capUsd) return `Not made: it would cost about $${b.budget.estimateUsd}, over the $${b.budget.capUsd} a piece. Ask the owner.`;
+        const { row, reused } = await produce(ws, maker, b, engines());
+        if (reused) return `Already made (not made again): ${line(row)}`;
+        const checked = review(ws, row.id);
+        return `Made a draft: ${line(checked)} It waits for the owner's approval; you cannot send or publish it.`;
+      },
+    },
+    {
+      name: "revise_piece",
+      description: "Make a new version of a piece from notes (fix a price, a word, the look). The old version stays.",
+      schema: z.object({ id: z.string().max(80), notes: z.string().min(3).max(600) }),
+      inputSchema: { type: "object", properties: { id: { type: "string" }, notes: { type: "string" } }, required: ["id", "notes"] },
+      run: async ({ id, notes }: { id: string; notes: string }) => {
+        if (!getProduction(ws, id)) return "No such piece.";
+        if (++made > 3) return "Not made: three pieces were already made in this task.";
+        const { row, reused } = await revise(ws, maker, id, notes, engines());
+        if (reused) return `Already revised: ${line(row)}`;
+        return `New version: ${line(review(ws, row.id))}`;
+      },
+    },
+    {
+      name: "list_pieces",
+      description: "The business's latest pieces and where each stands (draft, in review, needs changes, approved, sent...).",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => listProductions(ws, 10).map(line).join("\n") || "No pieces yet.",
+    },
+  ] as unknown as ToolImpl[];
+}
+
+/** The owner's side: approve, send to their WhatsApp, publish. Only approved pieces leave the business. */
+export function ownerProductionTools(ws: string): ToolImpl[] {
+  return [
+    {
+      name: "approve_piece",
+      description: "Approve a piece exactly as it is, when the owner says so in this conversation (e.g. 'approve', 'looks good, go').",
+      schema: z.object({ id: z.string().max(80) }),
+      inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+      run: async ({ id }: { id: string }) => {
+        try {
+          return `Approved: ${line(approve(ws, id, "owner"))}`;
+        } catch (e) {
+          return `Not approved: ${(e as Error).message}.`;
+        }
+      },
+    },
+    {
+      name: "send_piece_to_my_whatsapp",
+      description: "Send an APPROVED piece to the owner's own WhatsApp (to post or forward). A piece that is not approved is not sent.",
+      schema: z.object({ id: z.string().max(80) }),
+      inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+      run: async ({ id }: { id: string }) => {
+        if (!sendable(ws, id)) return "Not sent: only an approved piece can be sent. Ask the owner to approve it first.";
+        const row = getProduction(ws, id)!;
+        const { sendMediaToOwner, filmLimits } = await import("../ownerTools");
+        const gaps = (JSON.parse(row.review || "{}") as { gaps?: string[] }).gaps ?? [];
+        const outs: string[] = [];
+        const media = JSON.parse(row.media) as string[];
+        for (const [i, m] of media.entries()) outs.push(await sendMediaToOwner(ws, m, i === 0 ? filmLimits(ws, { gaps }) : ""));
+        if (outs.every((o) => o.startsWith("Sent"))) setStatus(ws, id, "sent");
+        return outs.join("\n");
+      },
+    },
+    {
+      name: "export_piece",
+      description: "Mark an approved piece as exported (its files ready to download from the content studio).",
+      schema: z.object({ id: z.string().max(80) }),
+      inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+      run: async ({ id }: { id: string }) => {
+        try {
+          return `Exported: ${line(exportProduction(ws, id))}`;
+        } catch (e) {
+          return `Not exported: ${(e as Error).message}.`;
+        }
+      },
+    },
+  ] as unknown as ToolImpl[];
+}
+
+/**
+ * 7D.2: the owner's make_* tools. The piece is produced once (the same request is not made again), saved
+ * as a draft and checked; nothing is sent. The tool's text tells the agent the next step.
+ */
+export async function makeDraftPiece(ws: string, format: Format, topic: string, what: string, actor = "owner-chat") {
+  const brief = await buildBrief(ws, { request: topic, format });
+  const r = await produce(ws, actor, brief, currentEngines());
+  if (r.reused) return `Already made (not made again): ${line(r.row)} Tell the owner it is in the content studio.`;
+  const row = review(ws, r.row.id);
+  const notes = "notes" in r ? r.notes : "";
+  const next =
+    row.status === "in_review"
+      ? `It is a draft waiting for the owner's approval; nothing was sent. Tell them in one or two lines (the idea first) that it is ready to see in the content studio, and ask whether to send it to their WhatsApp. Only after their yes to this piece: approve_piece with id ${row.id}, then send_piece_to_my_whatsapp.`
+      : `The check found problems, so it must not be sent as it is. Tell the owner plainly what the check found.`;
+  return `Made the ${what} (piece ${row.id}).${notes} ${line(row)} ${next}`;
+}
+
+export type { Format };

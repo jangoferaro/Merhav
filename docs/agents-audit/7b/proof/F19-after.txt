@@ -1,0 +1,11 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:17068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > a failed approval check is recorded, not swallowed (it)
+broadcast approval check: fetch failed
+ ✓ server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > a failed approval check is recorded, not swallowed (it)
+ ✓ server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > still waiting after three days: the owner is told once (he)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:22:02
+   Duration  709ms (transform 327ms, setup 0ms, collect 498ms, tests 58ms, environment 1ms, prepare 31ms)

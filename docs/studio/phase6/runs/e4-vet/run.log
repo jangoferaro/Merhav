@@ -1,0 +1,4 @@
+2026-12-14T10:53:42.218Z v1: not approved (score 72, simulated reviewers): a viewer would not understand the film: נקודת הפתיחה של הסיפור היא הפחד, ובתמונה הכלב לא נראה מפחד: התמונה סותרת את המילה 'רועד' | unclear to the viewer: בשוט הראשון הכלב נראה רגוע: האוזניים והעיניים לא מראות פחד, והפחד נמצא רק במילה | unclear to the viewer: בשוט 'מרחרח' הכלב רחוק מהיד: לא רואים שהוא מרחרח אותה
+2026-12-14T10:53:42.218Z director: revision e4-vet.r1.json
+2026-12-14T10:53:43.296Z v2: approved (score 96, simulated reviewers): unclear to the viewer: בשוט 'מרחרח' עדיין יש רווח בין האף ליד
+2026-12-14T10:54:23.858Z done: approved → /home/user/Merhav/scripts/studio-lab/phase6/out/e4-vet/film.mp4

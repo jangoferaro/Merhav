@@ -4,8 +4,10 @@ import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
-import { queueMessage } from "../approvals";
+import { queueMessageDetailed } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
+import { productionTools } from "./studio/productionTools";
+import { designTools } from "./design/tools";
 import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
@@ -24,6 +26,7 @@ export const TOOL_CATALOG = [
   { key: "invoices", label: "Receipts and invoices", description: "issues a receipt or invoice in the business's own accounting system (Morning / iCount) when the owner asks" },
   { key: "blog", label: "Blog articles", description: "writes an article for the blog on the business page, as a draft the owner publishes" },
   { key: "studio", label: "Content studio", description: "creates ready social posts, stories and short videos as drafts in the content studio" },
+  { key: "design", label: "Design school and critique", description: "draws on the design library, the brand's visual language and its references; proposes directions and critiques rendered work" },
 ] as const;
 export type { ToolKey } from "../../shared/tools";
 // The catalogue and the shared key list must stay identical.
@@ -66,6 +69,8 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         schema: z.object({ query: z.string().min(1) }),
         inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
         run: async ({ query }) => {
+          // 7B F27: a query with no searchable words was never searched: said so, not "no matching documents".
+          if (!/[\p{L}\p{N}]{2,}/u.test(query)) return "Nothing searchable in that query (use words of two letters or more); nothing was searched.";
           const hits = searchKnowledge(workspaceId, query, 6, { customer: Boolean(customer) });
           if (!hits.length) return "No matching documents.";
           // Written by others (a call's other side, an imported website, a staff member): marked, so an
@@ -191,12 +196,12 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           required: ["channel", "to", "body"],
         },
         run: async ({ channel, to, subject, body }) => {
-          const result = await queueMessage(workspaceId, "messages", { channel, recipient: to, subject, body });
+          const result = await queueMessageDetailed(workspaceId, "messages", { channel, recipient: to, subject, body });
           logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
-          return result === "sent"
-            ? "Sent."
-            : result === "failed"
-              ? "Could not be sent automatically; it is waiting in the outbox for the owner."
+          return result.state === "sent"
+            ? "Sent (handed to the provider; delivery is not confirmed yet)."
+            : result.state === "failed"
+              ? `Not sent: ${result.reason ?? "the send failed"}. It is in the outbox marked as failed (#${result.id}); the owner can fix it and send again, or discard it. Tell the owner; do not say it was sent.`
               : "Queued in the outbox; the owner reviews and sends it.";
         },
       })
@@ -210,35 +215,73 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         name: "create_social_content",
         description:
           "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Create exactly the pieces you were asked for, one call per piece: never extra variants, a second format (story, reel) or a retry of a piece that was already created.",
-        schema: z.object({ topic: z.string().min(3).max(1000), format: z.enum(["post", "story", "reel"]) }),
+        schema: z.object({ topic: z.string().min(3).max(1000), format: z.enum(["post", "story", "reel"]), photo_required: z.boolean().optional() }),
         inputSchema: {
           type: "object",
           properties: {
             topic: { type: "string", description: "What the content promotes or says, concrete: the offer, service, event or tip" },
             format: { type: "string", enum: ["post", "story", "reel"] },
+            photo_required: { type: "boolean", description: "true when the owner asked for a photo/picture and a text-only design would not do. Then, if the photo cannot be made, nothing is delivered." },
           },
           required: ["topic", "format"],
         },
-        run: async ({ topic, format }) => {
+        run: async ({ topic, format, photo_required }) => {
           if (++made > 3) return "Not created: three pieces were already made in this task. Report what was created instead of making more.";
+          // 7D.1-D: the same piece is made once, even when two agents of one chain ask for it.
+          const prod = await import("./studio/production");
+          const claimed = prod.claim(workspaceId, actor, await prod.buildBrief(workspaceId, { request: topic, format }));
+          if (!claimed.fresh) return `Already made (not made again): ${format} ${claimed.row.id} is ${claimed.row.status}. Use that one.`;
+          try {
+            return await makeIt();
+          } catch (e) {
+            prod.setStatus(workspaceId, claimed.row.id, "failed", { review: { error: (e as Error).message.slice(0, 300) } });
+            throw e;
+          }
+          async function makeIt() {
           const studio = await import("./studio");
           const { imageGenReady } = await import("./studio/imagegen");
+          const { recordAction } = await import("../actionResults");
           const copy = await studio.writeCopy(workspaceId, topic, format);
           // A photo drawn for this content when an image model is connected; otherwise the brand colour layout.
           let photoIds: string[] = [];
+          let photoError: string | null = null;
           if (imageGenReady() && copy.imagePrompt) {
             try {
               // Shot as an ad: the subject on one side, the other side calm and empty for the words.
               const side = workspaceLocale(workspaceId) === "it" ? "right" : "left";
               const room = format === "reel" ? "" : `\nComposition: the subject in the ${side} half of the frame; the other half a calm, plain, light background with nothing in it, room for a headline.`;
               photoIds = [(await studio.createImageFromScratch(workspaceId, copy.imagePrompt + room, "portrait", "ad")).id];
-            } catch {
-              photoIds = [];
+            } catch (e) {
+              // F05: the failure is kept, never swallowed: the piece is either a marked alternative or not delivered.
+              photoError = (e instanceof Error ? e.message : String(e)).slice(0, 200);
+              console.error("studio photo:", photoError);
             }
+          } else if (photo_required) {
+            photoError = "no image model is connected";
           }
-          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? (format === "reel" ? "photo" : "ad") : "bold", photoIds, copy, title: copy.headline });
-          const music = format === "reel" ? (JSON.parse(m.meta) as { music?: string }).music : undefined;
-          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${music ? " It has original background music made for it (instrumental, the business's own, cleared for ads)." : ""} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
+          if (photoError && photo_required) {
+            recordAction({ workspaceId, kind: "studio.image", status: "BLOCKED", failure: "permanent", reason: `photo could not be made: ${photoError}`, recovery: "nothing delivered; the owner decides: another try later, their own photo, or a text-only design", needsHuman: true });
+            prod.setStatus(workspaceId, claimed.row.id, "failed", { review: { error: `photo: ${photoError}` } });
+            return `Not delivered: the photo this ${format} needs could not be made (${photoError}). Nothing was created. Tell the owner plainly, and offer: try again later, use a photo of their own, or a text-only design instead. Do not present anything as the requested piece.`;
+          }
+          const m = await studio.createContent(workspaceId, {
+            format,
+            layout: photoIds.length ? (format === "reel" ? "photo" : "ad") : "bold",
+            photoIds,
+            copy,
+            title: copy.headline,
+            ...(photoError ? { notes: { alternative: true, photoError } } : {}),
+          });
+          const meta = JSON.parse(m.meta) as { music?: string; musicReused?: boolean };
+          const music = format === "reel" ? meta.music : undefined;
+          if (photoError) recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `photo could not be made: ${photoError}`, recovery: "a text-only design was kept as a marked alternative", proof: { media: m.id }, needsHuman: true });
+          const musicLine =
+            format !== "reel" ? "" : !music ? " It has no background music (music could not be added)." : meta.musicReused ? " Its background music is an earlier track of the business, reused (no new track could be made this time)." : " It has original background music made for it (instrumental, the business's own, cleared for ads).";
+          const alt = photoError ? ` NOTE: the photo could not be made (${photoError}). This is a text-only ALTERNATIVE, not the piece as briefed: tell the owner exactly that.` : "";
+          prod.setStatus(workspaceId, claimed.row.id, "draft", { media: [m.id] });
+          prod.review(workspaceId, claimed.row.id);
+          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${alt}${musicLine} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
+          }
         },
       }),
       tool({
@@ -261,10 +304,23 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             (db().prepare("SELECT id FROM media WHERE workspace_id = ? AND kind = 'video' AND meta LIKE '%\"format\":\"reel\"%' ORDER BY created_at DESC LIMIT 1").get(workspaceId) as { id: string } | undefined)?.id;
           if (!id) return "There is no studio video yet.";
           const m = await studio.changeMusic(workspaceId, id, { brief: direction, none });
-          return none ? `Music removed: the video is now silent (new id ${m.id}).` : `New original music is under the video (new id ${m.id}). It is in the Content Studio.`;
+          const reused = !none && (JSON.parse(m.meta) as { musicReused?: boolean }).musicReused;
+          return none
+            ? `Music removed: the video is now silent (new id ${m.id}).`
+            : reused
+              ? `Other music is under the video (new id ${m.id}): an earlier track of the business, since no new track could be made now. Say so to the owner. It is in the Content Studio.`
+              : `New original music is under the video (new id ${m.id}). It is in the Content Studio.`;
         },
       })
     );
+  }
+  if (has("studio")) {
+    // 7D.1-D: the professional production path (brief -> draft -> review), separate from sending.
+    tools.push(...productionTools(workspaceId, actor));
+  }
+  if (has("design")) {
+    // 7D.2: the designer's method: knowledge, directions, its own render, measured checks and the blind critic.
+    tools.push(...designTools(workspaceId, actor));
   }
   if (has("blog")) {
     tools.push(
@@ -281,7 +337,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         run: async ({ topic }) => {
           const { writePost } = await import("./blog");
           const p = await writePost(workspaceId, topic);
-          return `Draft article saved (id ${p.id}): "${p.title}". Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
+          return `Draft article saved (id ${p.id}): "${p.title}".${p.coverError ? ` It is without a cover photo (the photo could not be made: ${p.coverError}); say so to the owner.` : ""} Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
         },
       })
     );
@@ -296,10 +352,13 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         inputSchema: { type: "object", properties: {} },
         run: async () => {
           const rows = db()
-            .prepare("SELECT id, channel, recipient, subject, body, created_at FROM outbox WHERE workspace_id = ? AND status = 'pending' ORDER BY id LIMIT 30")
-            .all(workspaceId) as { id: number; channel: string; recipient: string; subject: string; body: string }[];
+            .prepare("SELECT id, channel, recipient, subject, body, status, error, created_at FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed') ORDER BY id LIMIT 30")
+            .all(workspaceId) as { id: number; channel: string; recipient: string; subject: string; body: string; status: string; error: string }[];
           if (!rows.length) return "Nothing is waiting for approval.";
-          return rows.map((r) => `#${r.id} · ${r.channel} → ${r.recipient}${r.subject ? ` · ${r.subject}` : ""}\n${r.body}`).join("\n\n---\n\n");
+          // Failed sends are listed too, with why: the owner decides to fix and resend, or discard.
+          return rows
+            .map((r) => `#${r.id} · ${r.channel} → ${r.recipient}${r.subject ? ` · ${r.subject}` : ""}${r.status === "failed" ? ` · FAILED to send: ${r.error || "unknown reason"}` : ""}\n${r.body}`)
+            .join("\n\n---\n\n");
         },
       })
     );
@@ -316,7 +375,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         },
         run: async ({ id, action, editedText }) => {
           const row = db().prepare("SELECT status FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string } | undefined;
-          if (!row || row.status !== "pending") return `Message #${id} is not waiting for approval.`;
+          if (!row || !["pending", "failed"].includes(row.status)) return `Message #${id} is not waiting for approval.`;
           if (action === "discard") {
             db().prepare("UPDATE outbox SET status = 'discarded' WHERE id = ?").run(id);
             return `Message #${id} discarded.`;
@@ -399,12 +458,17 @@ function invoiceTools(workspaceId: string): ToolImpl[] {
           items: { type: "array", items: { type: "object", properties: { description: { type: "string" }, quantity: { type: "number" }, price: { type: "number", description: "price per unit in ILS, VAT included" } }, required: ["description", "price"] } },
           payment: { type: "string", enum: [...PAY_METHODS] },
           remarks: { type: "string" },
+          already_checked: { type: "boolean", description: "Only after an earlier try had no clear answer: true once the OWNER said they checked their system and this document is not there." },
         },
         required: ["client", "items", "payment"],
       },
       run: async (input) => {
-        const d = await issueDocument(workspaceId, input);
-        return `Issued ${d.kind} #${d.number || "?"} for ${d.client}, ₪${d.total} (${d.payment}).${input.client.email ? ` Sent to ${input.client.email}.` : " No e-mail given, so it was not sent."}${d.url ? ` Link: ${d.url}` : ""}`;
+        const d = (await issueDocument(workspaceId, input)) as Awaited<ReturnType<typeof issueDocument>> & { unconfirmed?: boolean };
+        // 7B F21: only what the system confirmed. No number: said plainly; e-mail: asked, not confirmed.
+        if (d.unconfirmed)
+          return `The accounting system accepted the request but returned no document number, so it is not confirmed. It most likely exists: tell the owner to check it in their system, and do NOT issue it again.`;
+        const mail = input.client.email ? ` The system was asked to e-mail it to ${input.client.email} (delivery is not confirmed).` : " No e-mail given, so it was not sent.";
+        return `Issued ${d.kind} #${d.number} for ${d.client}, ₪${d.total} (${d.payment}).${mail}${d.url ? ` Link: ${d.url}` : ""}`;
       },
     }),
   ];

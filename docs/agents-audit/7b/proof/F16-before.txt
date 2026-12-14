@@ -1,0 +1,44 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:14603) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > an event that could not be created is recorded, retried once Google answers, never doubled (he)
+google sync network down
+ × server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > an event that could not be created is recorded, retried once Google answers, never doubled (he)
+   → expected undefined to match object { status: 'FAILED' }
+ × server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > a cancelled booking whose event could not be deleted keeps the link and is retried (it)
+   → expected null to be 'ev123' // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > an event that could not be created is recorded, retried once Google answers, never doubled (he)
+AssertionError: expected undefined to match object { status: 'FAILED' }
+- Expected: 
+Object {
+  "status": "FAILED",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F16.test.ts:56:73
+     54|     google.syncBookingSoon("he1", id);
+     55|     await settle();
+     56|     expect(listActions("he1").find((r) => r.kind === "calendar.event")…
+       |                                                                         ^
+     57|     up = true;
+     58|     await google.retryGoogleEvents();
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > a cancelled booking whose event could not be deleted keeps the link and is retried (it)
+AssertionError: expected null to be 'ev123' // Object.is equality
+- Expected: 
+"ev123"
++ Received: 
+null
+ ❯ server/silent7b/F16.test.ts:69:120
+     67|     google.syncBookingSoon("it1", id);
+     68|     await settle();
+     69|     expect((db().prepare("SELECT google_event_id AS e FROM bookings WH…
+       |                                                                                                                        ^
+     70|     expect(listActions("it1").find((r) => r.kind === "calendar.event")…
+     71|     up = true;
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:19:24
+   Duration  417ms (transform 103ms, setup 0ms, collect 151ms, tests 103ms, environment 0ms, prepare 36ms)

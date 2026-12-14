@@ -85,14 +85,22 @@ export async function launchPosts(workspaceId: string) {
     assertMedia(workspaceId);
     const copy = await studio.writeCopy(workspaceId, `${d.task}\n${d.post}`, "post");
     let photoIds: string[] = [];
+    let photoError: string | null = null;
     if (imageGenReady() && copy.imagePrompt) {
       try {
         photoIds = [(await studio.createImageFromScratch(workspaceId, copy.imagePrompt, "square")).id];
-      } catch {
-        photoIds = [];
+      } catch (e) {
+        // F10: the post is kept as a marked text-only alternative, and the failure recorded.
+        photoError = (e as Error).message.slice(0, 160);
+        console.warn("launch post photo:", photoError);
       }
     }
-    made.push(await studio.createContent(workspaceId, { format: "post", layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline }));
+    const m = await studio.createContent(workspaceId, { format: "post", layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline, ...(photoError ? { notes: { alternative: true, photoError } } : {}) });
+    if (photoError) {
+      const { recordAction } = await import("../actionResults");
+      recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `launch post photo could not be made: ${photoError}`, recovery: "a text-only design was kept as a marked alternative", proof: { media: m.id }, needsHuman: false });
+    }
+    made.push(m);
   }
   return made;
 }

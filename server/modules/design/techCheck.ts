@@ -1,0 +1,85 @@
+/**
+ * 7D.2: technical checks on a rendered design. They measure the page as rendered (inspectPage) and flag;
+ * they never judge taste. Each finding names the check, the text it concerns and the number behind it.
+ *
+ *   overflow     text outside the canvas or cut by its box
+ *   overlap      two different text blocks on top of each other; text over the logo
+ *   legibility   text too small for the format
+ *   contrast     WCAG ratio of the text over what is really under it (4.5 body, 3 for large type)
+ *   rtl          Hebrew set left-to-right, or drawn in a fallback font
+ *   safe_zone    text where the platform's interface covers it (stories/reels top and bottom)
+ *   resolution   an image shown larger than its pixels (blurry), a canvas below the format size
+ *   logo         no logo when the brief needs one, or a logo too small to read
+ *   format       canvas size against the format
+ *   offer        a price or a discount the business does not have
+ */
+import type { Inspection, Box } from "../studio/render";
+import { offerCheck } from "../../precedence";
+import type { Profile } from "../../../shared/profile";
+
+export const FORMAT_SPECS = {
+  post: { w: 1080, h: 1080, margin: 60, safeTop: 0, safeBottom: 0, minText: 22 },
+  portrait: { w: 1080, h: 1350, margin: 60, safeTop: 0, safeBottom: 0, minText: 22 },
+  story: { w: 1080, h: 1920, margin: 64, safeTop: 250, safeBottom: 340, minText: 28 },
+  reel_frame: { w: 1080, h: 1920, margin: 64, safeTop: 220, safeBottom: 420, minText: 28 },
+} as const;
+export type DesignFormat = keyof typeof FORMAT_SPECS;
+
+export type TechFinding = { check: "overflow" | "overlap" | "legibility" | "contrast" | "rtl" | "safe_zone" | "resolution" | "logo" | "format" | "offer"; detail: string; severity: "block" | "warn" };
+
+const HEB = /[֐-׿]/;
+/** Real overlap: line boxes of tight display type touch without the letters touching, so the shared area
+ *  must exceed a third of the smaller box's height band. */
+const meets = (a: Box, b: Box) => {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+  const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  return w > 1 && h > Math.min(a.y1 - a.y0, b.y1 - b.y0) * 0.33;
+};
+/** A range of times or prices whose ends the eye reads in the wrong order (a bidi fault): 13:00–09:00. */
+export function reversedRange(visualLtr: string) {
+  const m = visualLtr.match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+  return Boolean(m && Number(m[1]) * 60 + Number(m[2]) > Number(m[3]) * 60 + Number(m[4]));
+}
+const q = (s: string) => `"${s.slice(0, 32)}"`;
+
+export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean } = {}): TechFinding[] {
+  const spec = FORMAT_SPECS[format];
+  const out: TechFinding[] = [];
+  if (size.w !== spec.w || size.h !== spec.h) out.push({ check: "format", detail: `canvas ${size.w}x${size.h}, ${format} is ${spec.w}x${spec.h}`, severity: "block" });
+  // Measures are in page pixels; the canvas may be drawn at another size than the format.
+  const k = size.w / spec.w;
+  for (const t of ins.runs) {
+    const b = t.box;
+    if (b.x0 < -1 || b.y0 < -1 || b.x1 > size.w + 1 || b.y1 > size.h + 1) out.push({ check: "overflow", detail: `${q(t.text)} runs outside the canvas`, severity: "block" });
+    else if (t.clipped) out.push({ check: "overflow", detail: `${q(t.text)} is cut by its box`, severity: "block" });
+    else if (b.x0 < spec.margin * k - 1 || b.x1 > size.w - spec.margin * k + 1) out.push({ check: "overflow", detail: `${q(t.text)} sits in the side margin (${Math.round(b.x0)}-${Math.round(b.x1)})`, severity: "warn" });
+    // Text drawn as part of an object (a label on a bottle, data-role=art) is artwork: placement is checked, not size or contrast.
+    if (!t.inArt && t.size < spec.minText * k) out.push({ check: "legibility", detail: `${q(t.text)} at ${Math.round(t.size / k)}px is under ${spec.minText}px for a ${format}`, severity: "warn" });
+    if (t.contrast != null && !t.inArt) {
+      const large = t.size / k >= 48 || (t.size / k >= 36 && t.weight >= 700);
+      const need = large ? 3 : 4.5;
+      if (t.contrast < need) out.push({ check: "contrast", detail: `${q(t.text)} contrast ${t.contrast}:1 against what is under it (needs ${need}:1)`, severity: t.contrast < need * 0.7 ? "block" : "warn" });
+    }
+    if (HEB.test(t.text) && t.dir !== "rtl") out.push({ check: "rtl", detail: `${q(t.text)} is Hebrew set left-to-right`, severity: "block" });
+    if (HEB.test(t.text) && !t.font) out.push({ check: "rtl", detail: `${q(t.text)} Hebrew in a fallback font`, severity: "block" });
+    if (spec.safeTop && (b.y0 < spec.safeTop * k || b.y1 > size.h - spec.safeBottom * k)) out.push({ check: "safe_zone", detail: `${q(t.text)} where the app's interface covers it`, severity: "warn" });
+    if (t.visualLtr && reversedRange(t.visualLtr)) out.push({ check: "rtl", detail: `${q(t.text)} reads as "${t.visualLtr.trim().slice(0, 30)}": the range is reversed on screen`, severity: "block" });
+    if (ins.logo && !t.inLogo && meets(b, ins.logo)) out.push({ check: "overlap", detail: `${q(t.text)} on the logo`, severity: "block" });
+  }
+  // Different text blocks on top of each other (runs of one element wrap and may touch: not counted).
+  for (let i = 0; i < ins.runs.length; i++)
+    for (let j = i + 1; j < ins.runs.length; j++) {
+      const a = ins.runs[i], b = ins.runs[j];
+      if (a.el !== b.el && meets(a.flat ?? a.box, b.flat ?? b.box)) out.push({ check: "overlap", detail: `${q(a.text)} and ${q(b.text)} overlap`, severity: "block" });
+    }
+  for (const im of ins.images) if (im.scale > 1.25) out.push({ check: "resolution", detail: `an image${im.role ? ` (${im.role})` : ""} shown at ${im.scale.toFixed(2)}x its pixels: blurry`, severity: im.scale > 2 ? "block" : "warn" });
+  if (opts.needsLogo && !ins.logo) out.push({ check: "logo", detail: "no logo on a piece that needs one", severity: "warn" });
+  if (ins.logo && ins.logo.x1 - ins.logo.x0 < 56 * k) out.push({ check: "logo", detail: `logo ${Math.round(ins.logo.x1 - ins.logo.x0)}px wide: too small to read`, severity: "warn" });
+  if (opts.profile) {
+    const o = offerCheck(ins.runs.map((r) => r.text).join("\n"), opts.profile);
+    if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}`, severity: "block" });
+  }
+  return out;
+}
+
+export const blocking = (fs: TechFinding[]) => fs.filter((f) => f.severity === "block");

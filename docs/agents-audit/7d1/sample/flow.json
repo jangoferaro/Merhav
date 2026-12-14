@@ -1,0 +1,86 @@
+{
+  "totalMs": 1334,
+  "paidCalls": 0,
+  "flow": [
+    {
+      "format": "post",
+      "id": "pr_102e79df-d6da-4c02-b5db-96bd9a6d556f",
+      "steps": [
+        "draft",
+        "in_review",
+        "approved",
+        "exported"
+      ],
+      "files": 1,
+      "ms": 543,
+      "review": {
+        "offer": {
+          "ok": true,
+          "unverified": [],
+          "unverifiedDiscounts": []
+        },
+        "problems": []
+      }
+    },
+    {
+      "format": "story",
+      "id": "pr_eaf21a9d-695e-402d-bdaf-75298d3b33f6",
+      "steps": [
+        "draft",
+        "in_review",
+        "approved",
+        "exported"
+      ],
+      "files": 1,
+      "ms": 121,
+      "review": {
+        "offer": {
+          "ok": true,
+          "unverified": [],
+          "unverifiedDiscounts": []
+        },
+        "problems": []
+      }
+    },
+    {
+      "format": "carousel",
+      "id": "pr_4ea9b5ee-10f2-40c4-ba59-17a2ffff416d",
+      "steps": [
+        "draft",
+        "in_review",
+        "approved",
+        "exported"
+      ],
+      "files": 5,
+      "ms": 560,
+      "review": {
+        "offer": {
+          "ok": true,
+          "unverified": [],
+          "unverifiedDiscounts": []
+        },
+        "problems": []
+      }
+    },
+    {
+      "format": "post (wrong price)",
+      "id": "pr_db012126-82c6-4047-95cd-1b23ca0e3997",
+      "steps": [
+        "draft",
+        "needs_changes"
+      ],
+      "review": {
+        "offer": {
+          "ok": false,
+          "unverified": [
+            80
+          ],
+          "unverifiedDiscounts": []
+        },
+        "problems": [
+          "unverified_offer"
+        ]
+      }
+    }
+  ]
+}

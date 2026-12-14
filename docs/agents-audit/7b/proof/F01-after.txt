@@ -1,0 +1,12 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:1031) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F01.test.ts > F01 errand appointment and the calendar > Google call fails: honest report, temporary failure recorded (it)
+errand calendar: HTTP 503
+ ✓ server/silent7b/F01.test.ts > F01 errand appointment and the calendar > calendar not connected: the report does not claim it was added, and says how to fix it (he)
+ ✓ server/silent7b/F01.test.ts > F01 errand appointment and the calendar > Google call fails: honest report, temporary failure recorded (it)
+ ✓ server/silent7b/F01.test.ts > F01 errand appointment and the calendar > added for real: the line is there and the record has the event id as proof
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  14:53:12
+   Duration  869ms (transform 392ms, setup 0ms, collect 609ms, tests 99ms, environment 0ms, prepare 33ms)

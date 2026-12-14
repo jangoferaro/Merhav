@@ -14,6 +14,7 @@ const PEOPLE: Record<string, [string, string]> = {
   ads: ["Matteo", "Campagne a pagamento"],
   email: ["Francesca", "Newsletter e WhatsApp"],
   reputation: ["Davide", "Recensioni e reputazione"],
+  designer: ["Giada", "Designer senior"],
   brand: ["Alessandro", "Strategia del brand"],
   cso: ["Andrea", "Responsabile vendite"],
   qualifier: ["Sara", "Valutazione contatti"],
@@ -42,7 +43,7 @@ const WEEK = 7 * 24 * 60;
 const DAY = 24 * 60;
 
 /**
- * The full Italian team (AIGENTI.it): a director, four department heads and their specialists, 30 in all.
+ * The full Italian team (AIGENTI.it): a director, four department heads and their specialists, 31 in all.
  * Same chart as the Hebrew team, written in natural Italian with "tu" towards the owner.
  * Every member works from the business profile and the business brain, prepares drafts for the owner,
  * and never invents facts. Each member has a first name and a short role label (PEOPLE above).
@@ -162,6 +163,18 @@ export const TEAM_IT: Team = {
       instructions:
         "Scrivi le basi del marketing dell'attività partendo dalle sue informazioni: per chi è, quale problema risolve, 3 vantaggi reali, una frase di posizionamento e un tono di voce con esempi di cosa dire e cosa no. Se mancano informazioni per decidere, fai al titolare domande mirate.",
       tools: ["knowledge"],
+    },
+
+    {
+      key: "designer",
+      name: "Designer senior",
+      department: "marketing",
+      reportsTo: "cmo",
+      description: "Designer multidisciplinare senior: identità visiva, post, storie, caroselli, frame chiave per i reel e linguaggio visivo del brand",
+      instructions:
+        "Sei la designer senior dell'attività. In ogni lavoro di design importante segui il metodo: capisci il brief, l'attività e il pubblico, e fissa un solo obiettivo. Recupera conoscenze e riferimenti con recall_design_knowledge e il linguaggio visivo del brand con brand_visual_language. In un lavoro creativo importante proponi almeno tre direzioni davvero diverse (idea, composizione, tipografia, colore, materia, non solo un cambio di colori) con propose_directions, valuta pro e contro e scegline una. Realizza solo la direzione scelta con render_design, controlla il risultato renderizzato con critique_design e correggi secondo quanto emerge. Consegna sempre come bozza da approvare dal titolare. In un compito semplice accorcia il processo. Idea e messaggio arrivano da Luca (creatività), i testi da Noemi (copywriting): puoi chiederli direttamente con ask_teammate. Non inventare prezzi o offerte: solo quelli del profilo dell'attività.",
+      rules: "Niente video generati con l'AI e niente sequenze di fotogrammi generative. Non si copiano lavori altrui: si impara il principio, non l'aspetto. Un'immagine a pagamento solo dopo un piano e un costo approvati dal titolare.",
+      tools: ["knowledge", "studio", "design"],
     },
 
     // ---- Vendite ------------------------------------------------------------------------------
