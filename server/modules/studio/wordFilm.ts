@@ -684,7 +684,7 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   if (reviews.length) console.info(`word film ${id}: review ${reviews.map((r) => r.score).join(" -> ")}`);
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), words: f.scenes.map((s) => s.word), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
   const idea = brief ? (brief.concepts[brief.chosen] ?? brief.concepts[0]).idea : f.idea;
   return { id, caption: f.caption, title, idea, score: reviews.at(-1)?.score };

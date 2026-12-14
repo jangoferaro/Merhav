@@ -76,7 +76,11 @@ export type Production = {
   steps: Step[];
   corrections: string[];
   critic: VisionResult[];
+  /** The film as it was before the critic saw it, and after its notes were applied (when there were any). */
+  versions: { before?: Version; after?: Version };
 };
+/** A saved cut and the words it carries (the scene's copy, or the film's own script). */
+export type Version = { file: string; words: unknown };
 
 const findingsText = (f: Finding[]) => f.map((x) => `- frame ${x.frame} (${x.problem}): ${x.evidence} -> ${x.change}`).join("\n");
 
@@ -98,12 +102,13 @@ async function countFrames(file: string) {
   return m ? Number(m[1]) : 0;
 }
 
-export async function produce(ws: string, brief: string, o: { send: Sender | null; outDir: string; maxCorrections?: number }): Promise<Production> {
+export async function produce(ws: string, brief: string, o: { send: Sender | null; outDir: string; maxCorrections?: number; onStep?: (name: string) => void }): Promise<Production> {
   const steps: Step[] = [];
   const corrections: string[] = [];
   const critic: VisionResult[] = [];
   const step = async <T>(name: string, fn: () => Promise<T>, note?: (x: T) => string): Promise<T> => {
     const t0 = Date.now();
+    o.onStep?.(name);
     try {
       const x = await fn();
       steps.push({ step: name, ms: Date.now() - t0, ok: true, note: note?.(x), data: x });
@@ -113,7 +118,12 @@ export async function produce(ws: string, brief: string, o: { send: Sender | nul
       throw e;
     }
   };
-  const out: Production = { business: ws, route: "none", steps, corrections, critic };
+  const out: Production = { business: ws, route: "none", steps, corrections, critic, versions: {} };
+  const keep = (file: string, name: "before" | "after", words: unknown) => {
+    const f = path.join(o.outDir, `${name}.mp4`);
+    fs.copyFileSync(file, f);
+    out.versions[name] = { file: f, words };
+  };
   fs.mkdirSync(o.outDir, { recursive: true });
 
   // 1-3. Crack the brief (with the reference bank and the handbook: the studio's own research), choose the concept.
@@ -168,13 +178,19 @@ export async function produce(ws: string, brief: string, o: { send: Sender | nul
       const r = await renderVectorFilm(scene, { title: copy.headline, service: copy.service, cta: copy.cta, kit: brand.kit, rhythm: brand.kit.rhythm, layout: layout.layout, letter: [...copy.headline.replace(/[^א-ת]/g, "")][0] }, f, ws, { css: brand.css });
       return { f, r };
     };
-    let cut = await step("produce+sound", () => render(set as typeof set & { ok: true }, "cut-1.mp4"), (x) => `frame faults ${x.r.check.faults.length}, events ${x.r.events.length}`);
-    if (cut.r.check.faults.length) {
-      corrections.push(`frame check: ${cut.r.check.faults.map((x) => x.kind).join(", ")} -> type set 12% smaller`);
-      const smaller = await setCopy(scene, copy, brand.css, 0.88);
-      if (smaller.ok) cut = await step("produce+sound (corrected)", () => render(smaller, "cut-2.mp4"), (x) => `frame faults ${x.r.check.faults.length}`);
-    }
+    // Every cut passes the frame check; a cut with faults is set 12% smaller and rendered once more.
+    const checked = async (layout: typeof set & { ok: true }, name: string, label: string) => {
+      let c = await step(label, () => render(layout, `${name}.mp4`), (x) => `frame faults ${x.r.check.faults.length}, events ${x.r.events.length}`);
+      if (c.r.check.faults.length) {
+        corrections.push(`frame check: ${c.r.check.faults.map((x) => x.kind).join(", ")} -> type set 12% smaller`);
+        const smaller = await setCopy(scene, copy, brand.css, 0.88);
+        if (smaller.ok) c = await step(`${label} (corrected)`, () => render(smaller, `${name}-b.mp4`), (x) => `frame faults ${x.r.check.faults.length}`);
+      }
+      return c;
+    };
+    let cut = await checked(set as typeof set & { ok: true }, "cut-1", "produce+sound");
     file = cut.f;
+    keep(file, "before", { ...copy });
     // 9-10. The critic; its findings go back to the writer once, and the critic looks again.
     const text = `Business brief: ${brief}\nPromise: ${crack.promise}\nScene: ${CATALOG[scene].shows}\nCopy: ${words(copy)}`;
     const v = await step("critic", () => review(file, FRAMES, text, o.send), (x) => `${x.status}${"findings" in x ? `: ${x.findings.length}` : ""}`);
@@ -184,8 +200,9 @@ export async function produce(ws: string, brief: string, o: { send: Sender | nul
       copy = await step("copy (critic notes)", () => writeSceneCopy(ws, scene, crackText, brief, findingsText(v.findings)), words);
       const again = await setCopy(scene, copy, brand.css);
       if (again.ok) {
-        cut = await step("produce+sound (after critic)", () => render(again, "cut-3.mp4"), (x) => `frame faults ${x.r.check.faults.length}`);
+        cut = await checked(again, "cut-2", "produce+sound (after critic)");
         file = cut.f;
+        keep(file, "after", { ...copy });
         critic.push(await step("critic (again)", () => review(file, FRAMES, `Business brief: ${brief}\nPromise: ${crack.promise}\nScene: ${CATALOG[scene].shows}\nCopy: ${words(copy)}`, o.send), (x) => x.status));
       }
     }
@@ -203,7 +220,13 @@ export async function produce(ws: string, brief: string, o: { send: Sender | nul
       return makeWordFilm(ws, brief, crack, notes);
     };
     let made = await step(`produce+sound (${format} film, with its own copy and director's review)`, () => make(), (x) => `media ${x.id}`);
+    const wordsOf = (id: string) => {
+      const m = getMedia(ws, id)!;
+      const meta = JSON.parse(m.meta || "{}");
+      return { title: m.title, caption: m.caption, script: meta.script ?? meta.words, reviews: meta.reviews };
+    };
     file = mediaPath(getMedia(ws, made.id)!);
+    keep(file, "before", wordsOf(made.id));
     const total = await countFrames(file);
     const text = `Business brief: ${brief}\nPromise: ${crack.promise}\nIdea: ${(crack.concepts[crack.chosen] ?? crack.concepts[0]).idea}\nFormat: ${format === "chat" ? "a WhatsApp conversation with a customer" : "kinetic words"}`;
     const v = await step("critic", () => review(file, total, text, o.send), (x) => `${x.status}${"findings" in x ? `: ${x.findings.length}` : ""}`);
@@ -212,6 +235,7 @@ export async function produce(ws: string, brief: string, o: { send: Sender | nul
       corrections.push(`critic: ${v.findings.map((x) => x.problem).join(", ")} -> film remade with the critic's notes`);
       made = await step("produce+sound (after critic)", () => make(findingsText(v.findings)), (x) => `media ${x.id}`);
       file = mediaPath(getMedia(ws, made.id)!);
+      keep(file, "after", wordsOf(made.id));
       critic.push(await step("critic (again)", async () => review(file, await countFrames(file), text, o.send), (x) => x.status));
     }
   }

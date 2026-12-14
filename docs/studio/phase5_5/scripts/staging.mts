@@ -1,0 +1,46 @@
+/**
+ * The isolated staging service for phase 5.5 (its own Railway project; never the live sites).
+ *
+ * It does not start the product server: no customers, no WhatsApp, no payments, no scheduled jobs.
+ * It serves only the experiment's output folder, behind a random token, and runs the experiment once,
+ * and only when RUN_EXPERIMENT=go is set on this service. The run itself is run.mts: its budget guard,
+ * its own empty database, one run per folder (a restart never starts it again).
+ *
+ *   start command: npx tsx docs/studio/phase5_5/scripts/staging.mts
+ *   variables: RESULTS_TOKEN (random), OUT_DIR (on the volume), the gates of run.mts, the two AI keys.
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+const token = process.env.RESULTS_TOKEN ?? "";
+if (!/^[A-Za-z0-9_-]{32,}$/.test(token)) throw new Error("RESULTS_TOKEN must be a random string of at least 32 characters");
+const out = path.resolve(process.env.OUT_DIR ?? "/data/phase55");
+fs.mkdirSync(out, { recursive: true });
+
+if (process.env.RUN_EXPERIMENT === "go" && !fs.existsSync(path.join(out, "STARTED"))) {
+  const log = fs.openSync(path.join(out, "run.log"), "a");
+  const child = spawn("npx", ["tsx", "docs/studio/phase5_5/scripts/run.mts", out], { stdio: ["ignore", log, log], env: process.env });
+  child.on("exit", (code) => fs.appendFileSync(path.join(out, "run.log"), `\nexit ${code}\n`));
+}
+
+const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".log": "text/plain; charset=utf-8" };
+http
+  .createServer((req, res) => {
+    const url = new URL(req.url ?? "/", "http://x");
+    const [, t, ...rest] = url.pathname.split("/");
+    if (t !== token) return void res.writeHead(404).end();
+    const rel = decodeURIComponent(rest.join("/"));
+    const file = path.resolve(out, rel);
+    if (!file.startsWith(out)) return void res.writeHead(404).end();
+    if (!rel || (fs.existsSync(file) && fs.statSync(file).isDirectory())) {
+      // A plain list of what the run produced (videos, results, ledger, log).
+      const list = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? list(path.join(dir, d.name)) : [path.relative(out, path.join(dir, d.name))]));
+      return void res.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(list(out).filter((f) => !f.endsWith(".db")).join("\n"));
+    }
+    if (!fs.existsSync(file) || file.endsWith(".db")) return void res.writeHead(404).end();
+    res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+    fs.createReadStream(file).pipe(res);
+  })
+  .listen(Number(process.env.PORT ?? 8080));

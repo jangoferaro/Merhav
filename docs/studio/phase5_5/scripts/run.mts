@@ -1,63 +1,84 @@
 /**
- * Phase 5.5: five new businesses, brief only, through the real producer (server/modules/studio/producer.ts).
- * PAID: calls Claude (the product's agents) and the OpenAI critic. Run only after the budget is approved.
+ * Phase 5.5: five made-up businesses, brief only, through the real producer (server/modules/studio/producer.ts).
+ * PAID: Claude (the product's agents) and the OpenAI critic, under one hard cap for all AI providers together.
  *
  *   STUDIO_VECTOR=on STUDIO_SFX=synth STUDIO_VISION_CRITIC=on STUDIO_VISION_SYNTHETIC=approved \
- *   STUDIO_VISION_BUDGET=approved OPENAI_VISION_MODEL=<model> CAP_USD=10 \
+ *   STUDIO_VISION_BUDGET=approved OPENAI_VISION_MODEL=gpt-5.4-mini \
  *   npx tsx docs/studio/phase5_5/scripts/run.mts <outDir>
  *
- * The gates are set for this one process only (never in env files or server defaults). Its own database
- * file under outDir; no asset passes between businesses (one workspace each). Stops before the next
- * business once the measured spend passes CAP_USD.
+ * - The gates are set for this one process only (never in env files or server defaults).
+ * - Its own empty database under outDir: dummy businesses only, no customer data. One workspace per
+ *   business, so no asset passes between businesses.
+ * - Every request to a paid AI service passes the budget guard first (server/modules/studio/budget.ts),
+ *   retries and correction rounds included. Image generation, music and speech are refused outright.
+ * - The OpenAI key is taken out of the environment at start and given only to the critic's requests.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { db, openDb, setDb } from "../../../../server/db";
-import { produce } from "../../../../server/modules/studio/producer";
+import { openDb, db, setDb } from "../../../../server/db";
+import { installBudgetGuard, type Entry } from "../../../../server/modules/studio/budget";
+import { produce, type Production } from "../../../../server/modules/studio/producer";
 import { openaiSender, type Sender } from "../../../../server/modules/studio/visionCritic";
 
-const outDir = path.resolve(process.argv[2] ?? "phase55-out");
-const CAP = Number(process.env.CAP_USD ?? 10);
-// Prices per million tokens, Claude Opus 5.5: $4 in, $20 out, $0.20 cache read, $5 cache write (5-minute).
-const ANTHROPIC = { in: 4, out: 20, cacheRead: 0.2, cacheWrite: 5 };
-const OPENAI = { in: Number(process.env.OPENAI_IN_PER_M ?? NaN), out: Number(process.env.OPENAI_OUT_PER_M ?? NaN) };
-if (!Number.isFinite(OPENAI.in) || !Number.isFinite(OPENAI.out)) throw new Error("set OPENAI_IN_PER_M and OPENAI_OUT_PER_M from OpenAI's pricing page");
+const CAP_USD = 10;
+// Per million tokens. Claude Opus 5.5 (the product's model): $4 in, $20 out, $0.20 cache read, $5 cache write; web search $10 per 1,000.
+// gpt-5.4-mini (the critic, prices as given by the owner from OpenAI's page): $0.75 in, $4.50 out.
+const PRICES = { anthropic: { in: 4, out: 20, cacheRead: 0.2, cacheWrite: 5, perSearch: 0.01 }, openai: { in: 0.75, out: 4.5 } };
 
+const outDir = path.resolve(process.argv[2] ?? "phase55-out");
+if (process.env.OPENAI_VISION_MODEL !== "gpt-5.4-mini") throw new Error("the approved critic is gpt-5.4-mini");
 fs.mkdirSync(outDir, { recursive: true });
+// One run per output folder: a restart never starts the experiment again on its own.
+const started = path.join(outDir, "STARTED");
+if (fs.existsSync(started)) throw new Error(`this experiment already ran in ${outDir} (remove STARTED by hand to run it again)`);
+fs.writeFileSync(started, new Date().toISOString());
+
+// Keys: OpenAI only for the critic's requests; no music or speech key in this process at all.
+const openaiKey = process.env.OPENAI_API_KEY ?? "";
+for (const k of ["OPENAI_API_KEY", "ELEVENLABS_API_KEY"]) delete process.env[k];
+const openai = openaiSender();
+const critic: Sender = (body, opts) => {
+  process.env.OPENAI_API_KEY = openaiKey; // read while the request is built, before the first await
+  try {
+    return openai(body, opts);
+  } finally {
+    delete process.env.OPENAI_API_KEY;
+  }
+};
+
+const ledgerFile = path.join(outDir, "ledger.jsonl");
+// Whatever an earlier attempt in this folder spent still counts against the cap.
+const spentBefore = fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, "utf8").split("\n").filter(Boolean).reduce((s, l) => s + (JSON.parse(l).chargedUsd ?? 0), 0) : 0;
+const guard = installBudgetGuard({
+  capUsd: CAP_USD,
+  spentBefore,
+  prices: PRICES,
+  allow: { anthropic: ["/v1/messages"], openai: ["/v1/responses"] },
+  hosts: { anthropic: process.env.ANTHROPIC_BASE_URL, openai: process.env.OPENAI_BASE_URL },
+  onEntry: (e: Entry) => fs.appendFileSync(ledgerFile, JSON.stringify(e) + "\n"),
+});
+
 setDb(openDb(path.join(outDir, "experiment.db")));
 const { businesses } = JSON.parse(fs.readFileSync(new URL("../briefs.json", import.meta.url), "utf8")) as { businesses: { id: string; name: string; brief: string }[] };
 
-// The critic's key is read only for the moment its request is built, so nothing else (image generation)
-// sees an OpenAI key in this process.
-const openai = openaiSender();
-const critic: Sender = (body, opts) => {
-  const k = process.env.STUDIO_OPENAI_KEY_FOR_CRITIC ?? "";
-  process.env.OPENAI_API_KEY = k;
-  try { return openai(body, opts); } finally { delete process.env.OPENAI_API_KEY; }
-};
-delete process.env.OPENAI_API_KEY;
+type Row = { business: string; name: string; ms: number; usd: number; production?: Production; failed?: string };
+const rows: Row[] = [];
+const costOf = (id: string) => guard.ledger.filter((e) => e.label.startsWith(`${id}:`)).reduce((s, e) => s + e.chargedUsd, 0);
+const save = () => fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify({ capUsd: CAP_USD, spentUsd: guard.spent(), prices: PRICES, rows, ledger: guard.ledger }, null, 2));
 
-const anthropicUsd = (ws?: string) => {
-  const r = db().prepare(`SELECT SUM(input_tokens) i, SUM(output_tokens) o, SUM(cache_read_tokens) cr, SUM(cache_write_tokens) cw FROM usage ${ws ? "WHERE workspace_id = ?" : ""}`).get(...(ws ? [ws] : [])) as Record<string, number | null>;
-  return ((r.i ?? 0) * ANTHROPIC.in + (r.o ?? 0) * ANTHROPIC.out + (r.cr ?? 0) * ANTHROPIC.cacheRead + (r.cw ?? 0) * ANTHROPIC.cacheWrite) / 1e6;
-};
-let openaiTotal = 0;
-const results: unknown[] = [];
 for (const b of businesses) {
-  const spent = anthropicUsd() + openaiTotal;
-  if (spent >= CAP) { results.push({ business: b.id, skipped: `cap reached ($${spent.toFixed(2)})` }); continue; }
-  db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES (?,?, 'he', 'pro', ?)").run(b.id, b.name, Date.now());
+  // The brief is what the owner wrote about the business at sign-up: its name and description, nothing more.
+  db().prepare("INSERT INTO workspaces (id, name, business_description, locale, plan, created_at) VALUES (?,?,?, 'he', 'pro', ?)").run(b.id, b.name, b.brief, Date.now());
+  guard.setLabel(`${b.id}:start`);
   const t0 = Date.now();
   try {
-    const p = await produce(b.id, b.brief, { send: critic, outDir: path.join(outDir, b.id), maxCorrections: 1 });
-    const oUsd = p.critic.reduce((s, v) => s + ((v.usage?.input_tokens ?? 0) * OPENAI.in + (v.usage?.output_tokens ?? 0) * OPENAI.out) / 1e6, 0);
-    openaiTotal += oUsd;
-    results.push({ ...p, steps: p.steps.map(({ data, ...s }) => ({ ...s, data })), ms: Date.now() - t0, usd: { anthropic: anthropicUsd(b.id), openai: oUsd } });
+    const production = await produce(b.id, b.brief, { send: critic, outDir: path.join(outDir, b.id), maxCorrections: 1, onStep: (s) => guard.setLabel(`${b.id}:${s}`) });
+    await guard.settle();
+    rows.push({ business: b.id, name: b.name, ms: Date.now() - t0, usd: costOf(b.id), production });
   } catch (e) {
-    results.push({ business: b.id, failed: (e as Error).message, ms: Date.now() - t0, usd: { anthropic: anthropicUsd(b.id) } });
+    await guard.settle();
+    rows.push({ business: b.id, name: b.name, ms: Date.now() - t0, usd: costOf(b.id), failed: (e as Error).message });
   }
-  fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 2));
+  save();
 }
-const usage = db().prepare("SELECT workspace_id, feature, SUM(input_tokens) i, SUM(output_tokens) o FROM usage GROUP BY workspace_id, feature").all();
-fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify({ results, usage, totalUsd: anthropicUsd() + openaiTotal }, null, 2));
-console.log(`done: $${(anthropicUsd() + openaiTotal).toFixed(2)}`);
+console.log(`done: spent $${guard.spent().toFixed(4)} of $${CAP_USD}`);
