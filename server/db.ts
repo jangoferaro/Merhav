@@ -464,18 +464,9 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "site_content", "TEXT NOT NULL DEFAULT '{}'");
   // Department of an agent in the full team (ceo, marketing, sales, service, operations), '' for others.
   addColumnIfMissing(d, "agents", "department", "TEXT NOT NULL DEFAULT ''");
-  // The CEO in Hebrew is Maya (the name owners meet on WhatsApp); teams made before keep their CEO, renamed.
-  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('מאיה · מנכ"לית', 'רונה · מנכ"לית');
-  // Then Maya (the owner's choice), for teams made while she was Noa.
-  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('מאיה · מנכ"לית', 'נועה · מנכ"לית');
-  // The Italian director is Chiara (the owner's choice); the copywriter who was Chiara is now Noemi, Giorgia is Ilaria.
-  d.exec(`UPDATE agents SET name = 'Noemi · Copywriter' WHERE name = 'Chiara · Copywriter';
-    UPDATE agents SET name = 'Ilaria · Promemoria e conferme' WHERE name = 'Giorgia · Promemoria e conferme';
-    UPDATE agents SET name = 'Chiara · Direttrice', instructions = replace(replace(instructions, 'Sei il direttore del team', 'Sei Chiara, la direttrice del team'), 'sai rispondere da solo', 'sai rispondere da sola')
-      WHERE department = 'ceo' AND name = 'Marco · Direttore';
-    UPDATE agents SET instructions = replace(replace(instructions, 'Ricevi dal direttore', 'Ricevi dalla direttrice'), 'al direttore un riepilogo', 'alla direttrice un riepilogo')
-      WHERE instructions LIKE '%Ricevi dal direttore%' OR instructions LIKE '%al direttore un riepilogo%';
-    UPDATE routines SET name = 'Il punto settimanale della direttrice' WHERE name = 'Il punto settimanale del direttore';`);
+  // 7D.1: the old renames by name (Rona/Noa -> Maya, Marco -> Chiara, ...) ran here on every start, and
+  // would also rename an agent the owner chose to call that. They now run once per business, only on an
+  // agent identified by content, through the upgrade engine (server/upgrades/migrations.ts "legacy-names").
   // The agent's picture in the brand's set (e.g. "07" for the BEESNESS bee poses), '' for none.
   addColumnIfMissing(d, "agents", "avatar", "TEXT NOT NULL DEFAULT ''");
   // Full token accounting for cost: prompt-cache reads and writes, and web searches.
@@ -610,8 +601,15 @@ export function upgradeTables(d: DB) {
   // Which kind of agent this is in the catalog ('' = unknown or the owner's own agent) and its version.
   addColumnIfMissing(d, "agents", "catalog_key", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "agents", "catalog_version", "INTEGER NOT NULL DEFAULT 0");
+  // 7D.1: where the agent's shared team rules are ('inline' = copied in rules, as before; 'runtime' = added at run time).
+  addColumnIfMissing(d, "agents", "shared_rules", "TEXT NOT NULL DEFAULT 'inline'");
+  // 7D.1: routines know their catalog kind, version and the content they were installed from.
+  addColumnIfMissing(d, "routines", "catalog_key", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "routines", "catalog_version", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing(d, "routines", "base", "TEXT NOT NULL DEFAULT ''");
   // The agent that answers customers in the site chat, phone and video (X7). NULL: the old rule.
   addColumnIfMissing(d, "workspaces", "front_desk_agent_id", "TEXT");
+  d.exec("DROP INDEX IF EXISTS agent_upgrades_once");
   d.exec(`CREATE TABLE IF NOT EXISTS agent_base (
     agent_id TEXT PRIMARY KEY REFERENCES agents(id) ON DELETE CASCADE,
     workspace_id TEXT NOT NULL,
@@ -646,7 +644,7 @@ export function upgradeTables(d: DB) {
     status TEXT NOT NULL DEFAULT 'applied',
     at INTEGER NOT NULL
   );
-  CREATE UNIQUE INDEX IF NOT EXISTS agent_upgrades_once ON agent_upgrades(run_id, workspace_id, agent_id);
+  CREATE UNIQUE INDEX IF NOT EXISTS agent_upgrades_once2 ON agent_upgrades(run_id, workspace_id, agent_id, action);
   CREATE INDEX IF NOT EXISTS agent_upgrades_ws ON agent_upgrades(workspace_id, at);
   CREATE TABLE IF NOT EXISTS agent_conflicts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -689,6 +687,10 @@ export function upgradeTables(d: DB) {
     PRIMARY KEY (rollout_id, workspace_id)
   );
   CREATE INDEX IF NOT EXISTS agent_base_ws ON agent_base(workspace_id);
+  -- 7D.1: platform migrations done per business (shared rules to run time, old names), and the lease
+  -- that lets only one server run a rollout at a time.
+  CREATE TABLE IF NOT EXISTS platform_migrations (workspace_id TEXT NOT NULL, id TEXT NOT NULL, run_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (workspace_id, id));
+  CREATE TABLE IF NOT EXISTS rollout_leases (rollout_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
 }
 

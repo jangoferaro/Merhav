@@ -12,7 +12,8 @@ import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from ".
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { canUseAi, canUseTeam, countAiReply, assertRoom } from "../plans";
 import { UserError } from "../errors";
-import { wsText } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
+import { sharedRulesFor } from "../upgrades/coreRules";
 
 export type AgentRow = {
   id: string;
@@ -30,6 +31,8 @@ export type AgentRow = {
   department: string;
   avatar: string;
   created_at: number;
+  /** 7D.1: 'runtime' = the team's shared rules are added here at run time (upgrades/coreRules.ts). */
+  shared_rules?: string;
 };
 
 export type Agent = Omit<AgentRow, "tools" | "widget_enabled"> & { tools: string[]; widget_enabled: boolean };
@@ -197,7 +200,12 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     personal ? "" : profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
     agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
-    agent.rules ? `Rules you must always follow:\n${agent.rules}` : "",
+    (() => {
+      // The agent's own rules, then the team's shared rules from their one versioned source (7D.1).
+      const shared = agent.shared_rules === "runtime" ? sharedRulesFor(workspaceLocale(agent.workspace_id))?.text ?? "" : "";
+      const all = [agent.rules, shared].filter(Boolean).join("\n");
+      return all ? `Rules you must always follow:\n${all}` : "";
+    })(),
     specialists.length
       ? `You manage a team. Hand work to the right person with delegate_task when their expertise fits (a department head passes it on inside their department), then combine the answers into one clear result for the user. Do quick things yourself; delegate real work:\n${specialists
           .map((s) => `- ${s.name}: ${s.description || "specialist"}`)

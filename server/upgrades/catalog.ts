@@ -11,7 +11,8 @@
  * history) without keeping a copy of every text.
  *
  * Layers and where each one lives (the separation is by storage and by who may write it):
- *   CORE            platform-wide rules every agent obeys: buildSystemPrompt (agents.ts) and team.sharedRules
+ *   CORE            platform-wide rules every agent obeys: buildSystemPrompt (agents.ts), and the team's shared
+ *                   rules, versioned in coreRules.ts and added at run time (7D.1)
  *   PROFESSIONAL    the role itself (description, method, tools): this catalog, per key
  *   MARKET          language, country, local formats: the catalog content per locale (shared/team/<locale>.ts)
  *   INDUSTRY        the vertical's processes and terms: industry.* keys (shared/templates/*)
@@ -121,7 +122,8 @@ function memberContent(team: Team, m: TeamMember): AgentContent {
     name: m.person ? `${m.person} · ${m.roleShort ?? m.name}` : m.name,
     description: m.description,
     instructions: m.instructions,
-    rules: [m.rules, team.sharedRules].filter(Boolean).join("\n"),
+    // Only the role's own rules: the team's shared rules are added at run time (coreRules.ts, 7D.1).
+    rules: m.rules ?? "",
     greeting: m.greeting ?? "",
     tools: [...m.tools],
     department: m.department,
@@ -244,18 +246,51 @@ export function registerAgentKind(entry: Omit<CatalogEntry, "versions"> & { cont
 export function resetCatalog() {
   CATALOG = build();
   CONTENT_OVERRIDES.clear();
+  ROUTINE_VERSIONS.clear();
   GENERATION++;
 }
 
-/** The routines a kind of agent comes with in a market (installed paused, never switched on by an upgrade). */
+/** The routines a kind of agent comes with in a market (installed paused, never switched on by an upgrade).
+ *  Each has a stable key "<agent key>#<n>" (its place among that kind's routines). */
 export function catalogRoutines(key: string, locale: Locale) {
   const e = CATALOG.get(key);
   if (!e) return [];
-  if (e.layer === "team") return (TEAMS[locale]?.routines ?? []).filter((r) => r.member === key).map(({ name, prompt, every_minutes }) => ({ name, prompt, every_minutes }));
-  const t = e.template && TEMPLATES.find((x) => x.key === e.template!.key && x.locale === locale);
-  if (!t) return [];
-  const agentName = t.agents[e.template!.index].name;
-  return (t.routines ?? []).filter((r) => r.agent === agentName).map(({ name, prompt, every_minutes }) => ({ name, prompt, every_minutes }));
+  let list: { name: string; prompt: string; every_minutes: number }[] = [];
+  if (e.layer === "team") list = (TEAMS[locale]?.routines ?? []).filter((r) => r.member === key);
+  else {
+    const t = e.template && TEMPLATES.find((x) => x.key === e.template!.key && x.locale === locale);
+    if (t) list = (t.routines ?? []).filter((r) => r.agent === t.agents[e.template!.index].name);
+  }
+  return list.map(({ name, prompt, every_minutes }, i) => ({ key: `${key}#${i}`, name, prompt, every_minutes }));
+}
+
+/**
+ * 7D.1: versions of routines. Version 1 is the routine as shipped. A later version patches the one before.
+ * An upgrade may change a routine's name and task text only where the owner did not; it never switches a
+ * routine on, never changes its schedule (a new schedule is proposed to the owner), and a version that
+ * adds cost (paid tools, more runs) waits for the owner's yes.
+ */
+export type RoutineContent = { name: string; prompt: string; every_minutes: number };
+export type RoutineVersion = { version: number; date: string; summary: string; addsCost: boolean; demo?: boolean; patch: (r: RoutineContent, locale: Locale) => RoutineContent };
+const ROUTINE_VERSIONS = new Map<string, RoutineVersion[]>();
+
+export function registerRoutineVersion(routineKey: string, v: Omit<RoutineVersion, "version">) {
+  const list = ROUTINE_VERSIONS.get(routineKey) ?? [];
+  list.push({ ...v, version: list.length + 2 });
+  ROUTINE_VERSIONS.set(routineKey, list);
+  GENERATION++;
+  return list.length + 1;
+}
+export const routineVersions = (routineKey: string) => ROUTINE_VERSIONS.get(routineKey) ?? [];
+export const latestRoutineVersion = (routineKey: string) => 1 + routineVersions(routineKey).length;
+
+export function routineContent(routineKey: string, locale: Locale, version: number): RoutineContent | null {
+  const [agentKey, n] = routineKey.split("#");
+  const v1 = catalogRoutines(agentKey, locale)[Number(n)];
+  if (!v1 || version < 1 || version > latestRoutineVersion(routineKey)) return null;
+  let c: RoutineContent = { name: v1.name, prompt: v1.prompt, every_minutes: v1.every_minutes };
+  for (const v of routineVersions(routineKey).slice(0, version - 1)) c = v.patch({ ...c }, locale);
+  return c;
 }
 
 /** The industry keys of a template, in order (for installs that record their keys). */

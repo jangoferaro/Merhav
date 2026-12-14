@@ -6,7 +6,7 @@ import { listAgents, saveAgent, type Agent } from "./agents";
 import { TEAM_HE } from "../../shared/team/he";
 import { TEAM_IT } from "../../shared/team/it";
 import type { Team } from "../../shared/team/types";
-import { recordInstalled } from "../upgrades/install";
+import { recordInstalled, recordRoutinesInstalled } from "../upgrades/install";
 
 /** The full team of each market. A market without one cannot install it. */
 const TEAMS: Partial<Record<string, Team>> = { he: TEAM_HE, it: TEAM_IT };
@@ -44,7 +44,7 @@ export function installTeam(workspaceId: string, opts: { skipFrontDesk?: boolean
       parent_id: parentId,
       description: m.description,
       instructions: m.instructions,
-      rules: [m.rules, team.sharedRules].filter(Boolean).join("\n"),
+      rules: m.rules ?? "", // shared rules come at run time (upgrades/coreRules.ts)
       tools: m.tools,
       widget_enabled: !!m.frontDesk,
       greeting: m.greeting ?? "",
@@ -66,6 +66,7 @@ export function installTeam(workspaceId: string, opts: { skipFrontDesk?: boolean
       .prepare("INSERT INTO routines (id, workspace_id, agent_id, name, prompt, every_minutes, enabled, next_run_at, created_at) VALUES (?,?,?,?,?,?,0,?,?)")
       .run(newId(), workspaceId, agentId, r.name, r.prompt, r.every_minutes, now() + r.every_minutes * 60e3, now());
   }
+  recordRoutinesInstalled(workspaceId);
   logActivity(workspaceId, "team", wsText(workspaceId, "activity.teamInstalled", { n: members.length }), {});
   return { ceo: ids.get("ceo")!, agents: ids.size + existing.length };
 }
@@ -82,7 +83,7 @@ export function addFrontDesk(workspaceId: string) {
     parent_id: parent?.id ?? null,
     description: m.description,
     instructions: m.instructions,
-    rules: [m.rules, team.sharedRules].filter(Boolean).join("\n"),
+    rules: m.rules ?? "",
     tools: m.tools,
     widget_enabled: true,
     greeting: m.greeting ?? "",

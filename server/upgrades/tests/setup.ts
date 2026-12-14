@@ -6,11 +6,13 @@
 import { db, openDb, setDb } from "../../db";
 import { ENV } from "../../env";
 import { registerVersion, resetCatalog } from "../catalog";
+import { resetSharedRules } from "../coreRules";
 import type { Release } from "../engine";
 
 export function fresh(plan = "business") {
   Object.assign(ENV, { publicUrl: "https://app.example" });
   resetCatalog();
+  resetSharedRules();
   setDb(openDb(":memory:"));
   db()
     .prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('he1','מספרת הדגמה','he',?,0), ('it1','Salone Demo','it',?,0)")

@@ -14,6 +14,7 @@ import { db } from "../db";
 import type { Locale } from "../../shared/locale";
 import { workspaceLocale } from "../locale";
 import { catalogContent, catalogEntry, catalogGeneration, catalogKeys, pastNames, type AgentContent } from "./catalog";
+import { splitInlineShared } from "./coreRules";
 
 export type Evidence = "recorded" | "exact" | "strong" | "weak" | "none";
 export type Identified = {
@@ -30,7 +31,17 @@ export type Identified = {
   custom: boolean;
 };
 
-type Row = { id: string; name: string; description: string; instructions: string; rules: string; greeting: string; tools: string; department: string; avatar: string; catalog_key: string; catalog_version: number };
+type Row = { id: string; name: string; description: string; instructions: string; rules: string; greeting: string; tools: string; department: string; avatar: string; catalog_key: string; catalog_version: number; shared_rules?: string };
+
+/**
+ * 7D.1: an agent's rules as the catalog sees them. The catalog no longer holds the shared team rules
+ * (coreRules.ts); an agent from before still carries a copy at the end of its rules. Compared and merged
+ * without that copy, but only when it is word for word (the shared-rules-runtime migration removes it).
+ */
+export function ownRules(row: { rules: string; shared_rules?: string }, locale: Locale) {
+  if (row.shared_rules === "runtime") return row.rules;
+  return splitInlineShared(row.rules, locale)?.own ?? row.rules;
+}
 
 /** The business's market, as the installers see it (one market per server in production). */
 export function workspaceLocaleOf(workspaceId: string): Locale {
@@ -64,7 +75,8 @@ function buildMarketCatalog(locale: Locale) {
  * On a tie, the OLDER version: the upgrade then re-checks every field against the newer one, which errs
  * on the side of keeping what the business has.
  */
-function bestVersion(row: Row, key: string, cat: { key: string; version: number; c: AgentContent }[]) {
+function bestVersion(row: Row, key: string, cat: { key: string; version: number; c: AgentContent }[], locale: Locale) {
+  const rules = ownRules(row, locale);
   let best = { version: 0, score: -1 };
   const tools = JSON.stringify([...(JSON.parse(row.tools) as string[])].sort());
   for (const x of cat) {
@@ -72,7 +84,7 @@ function bestVersion(row: Row, key: string, cat: { key: string; version: number;
     const score =
       Number(row.instructions === x.c.instructions) +
       Number(row.description === x.c.description) +
-      Number(row.rules === x.c.rules) +
+      Number(rules === x.c.rules) +
       Number(row.greeting === x.c.greeting) +
       Number(row.name === x.c.name) +
       Number(tools === JSON.stringify([...x.c.tools].sort()));
@@ -86,7 +98,7 @@ const departmentFits = (row: Row, c: AgentContent) => !row.department || row.dep
 export function identifyAgents(workspaceId: string): Identified[] {
   const locale = workspaceLocaleOf(workspaceId);
   const rows = db()
-    .prepare("SELECT id, name, description, instructions, rules, greeting, tools, department, avatar, catalog_key, catalog_version FROM agents WHERE workspace_id = ? ORDER BY created_at, id")
+    .prepare("SELECT id, name, description, instructions, rules, greeting, tools, department, avatar, catalog_key, catalog_version, shared_rules FROM agents WHERE workspace_id = ? ORDER BY created_at, id")
     .all(workspaceId) as Row[];
   const cat = marketCatalog(locale);
   const avatarOwners = new Map<string, Set<string>>();
@@ -107,13 +119,13 @@ export function identifyAgents(workspaceId: string): Identified[] {
     }
     if (exact.size === 1) {
       const [key] = [...exact][0];
-      const version = bestVersion(r, key, cat);
+      const version = bestVersion(r, key, cat, locale);
       const by = ["instructions", ...(strong.has(key) ? [strong.get(key)!.by] : [])];
       return { agentId: r.id, name: r.name, key, version, evidence: "exact", by, candidates: [], custom: false };
     }
     if (exact.size === 0 && strong.size === 1) {
       const [key, s] = [...strong][0];
-      return { agentId: r.id, name: r.name, key, version: bestVersion(r, key, cat), evidence: "strong", by: [s.by], candidates: [], custom: false };
+      return { agentId: r.id, name: r.name, key, version: bestVersion(r, key, cat, locale), evidence: "strong", by: [s.by], candidates: [], custom: false };
     }
     const candidates = [...new Set([...exact.keys(), ...strong.keys(), ...weak])];
     const res: Identified = { agentId: r.id, name: r.name, key: null, version: 0, evidence: candidates.length ? "weak" : "none", by: weak.size ? ["name"] : [], candidates, custom: candidates.length === 0 };
@@ -128,7 +140,7 @@ export function identifyAgents(workspaceId: string): Identified[] {
   for (const t of twins) {
     const pick = t.keys.filter((k) => anchored.has(catalogEntry(k)?.template?.key ?? ""));
     if (pick.length !== 1) continue;
-    Object.assign(t.res, { key: pick[0], version: bestVersion(t.row, pick[0], cat), evidence: "exact", by: ["instructions", "template"], candidates: [] });
+    Object.assign(t.res, { key: pick[0], version: bestVersion(t.row, pick[0], cat, locale), evidence: "exact", by: ["instructions", "template"], candidates: [] });
   }
 
   // One kind, one agent: when two agents claim a kind, only a single exact (or recorded) claim keeps it.

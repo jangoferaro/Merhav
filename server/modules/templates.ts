@@ -9,7 +9,7 @@ import { ceoOf, joinService } from "./team";
 import { addDocument } from "./brain";
 import { assertRoom } from "../plans";
 import { templateKeys } from "../upgrades/catalog";
-import { recordInstalled } from "../upgrades/install";
+import { recordInstalled, recordRoutinesInstalled } from "../upgrades/install";
 import { frontDeskOf } from "../upgrades/frontDesk";
 
 /** What the picker shows: no full specs, just enough to choose. */
@@ -96,6 +96,7 @@ export function installTemplate(workspaceId: string, key: string) {
     routines.push(id);
   }
 
+  recordRoutinesInstalled(workspaceId);
   logActivity(workspaceId, "template", wsText(workspaceId, "activity.templateInstalled", { name: t.name }), { key });
   return { apps, agents: [...agentIds.values()], docs, routines, placeholders: t.placeholders };
 }

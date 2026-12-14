@@ -8,11 +8,12 @@
  * Only a person starts a stage: nothing here is scheduled.
  */
 import crypto from "node:crypto";
-import { db, newId, now } from "../db";
+import { db, newId, now, tx } from "../db";
 import { asLocale } from "../../shared/locale";
 import { catalogEntry } from "./catalog";
 import { identifyAgents } from "./identify";
 import { applyUpgrade, rollbackUpgrade, type Release } from "./engine";
+import { pendingMigrations } from "./migrations";
 
 export type StageFilter =
   | { kind: "single"; workspaceId: string }
@@ -58,6 +59,11 @@ function verticalsOf(workspaceId: string) {
 function concerns(workspaceId: string, release: Release) {
   const ids = identifyAgents(workspaceId);
   if (ids.some((i) => i.key && release.targets[i.key] && i.version < release.targets[i.key])) return true;
+  if (pendingMigrations(workspaceId).length) return true;
+  if (release.routines && Object.keys(release.routines).length) {
+    const rows = db().prepare("SELECT catalog_key, catalog_version FROM routines WHERE workspace_id = ? AND catalog_key != ''").all(workspaceId) as { catalog_key: string; catalog_version: number }[];
+    if (rows.some((r) => (release.routines![r.catalog_key] ?? 0) > r.catalog_version)) return true;
+  }
   if (ids.some((i) => i.key && i.evidence !== "recorded")) return true; // adoption of a business made before versioning
   return !!release.add?.length && ids.some((i) => i.key === "ceo");
 }
@@ -81,7 +87,38 @@ function matches(rolloutId: string, workspaceId: string, locale: string, f: Stag
   }
 }
 
-export type StageResult = { stage: number; applied: number; nothing: number; skipped: number; failed: number; paused: boolean };
+export type StageResult = { stage: number; applied: number; nothing: number; skipped: number; failed: number; paused: boolean; busy?: boolean };
+
+/**
+ * 7D.1: one server at a time per rollout. Two servers (or two operators) starting the same stage at once
+ * would not upgrade a business twice anyway (one transaction per business, a fixed run id), but they would
+ * race on the stage's bookkeeping. The lease makes the second one stop at once and say so. It expires on its
+ * own (LEASE_MS) if its holder dies, and is renewed after every business.
+ */
+export const LEASE_MS = 60_000;
+const HOLDER = `${process.pid}:${crypto.randomBytes(4).toString("hex")}`;
+export function acquireLease(rolloutId: string, holder = HOLDER, at = now()): boolean {
+  try {
+    return tx(
+      db(),
+      () => {
+        const cur = db().prepare("SELECT holder, expires_at FROM rollout_leases WHERE rollout_id = ?").get(rolloutId) as { holder: string; expires_at: number } | undefined;
+        if (cur && cur.holder !== holder && cur.expires_at > at) return false;
+        db().prepare("INSERT INTO rollout_leases (rollout_id, holder, expires_at) VALUES (?,?,?) ON CONFLICT(rollout_id) DO UPDATE SET holder = excluded.holder, expires_at = excluded.expires_at").run(rolloutId, holder, at + LEASE_MS);
+        return true;
+      },
+      "IMMEDIATE"
+    );
+  } catch (e) {
+    // Another process holds the database's write lock right now: that is "busy" too, not a failure.
+    if (/SQLITE_BUSY|database is locked/i.test((e as Error).message)) return false;
+    throw e;
+  }
+}
+export function releaseLease(rolloutId: string, holder = HOLDER) {
+  db().prepare("DELETE FROM rollout_leases WHERE rollout_id = ? AND holder = ?").run(rolloutId, holder);
+}
+export const leaseHolder = () => HOLDER;
 
 /** Runs the rollout's current stage over every business it selects and that is not done yet. */
 export async function runStage(rolloutId: string, opts: { onBusiness?: (ws: string) => void } = {}): Promise<StageResult> {
@@ -89,8 +126,17 @@ export async function runStage(rolloutId: string, opts: { onBusiness?: (ws: stri
   if (!r) throw new Error("no such rollout");
   if (r.status === "done" || r.status === "rolled_back") throw new Error(`rollout is ${r.status}`);
   const stage = r.stages[r.stage];
-  setStatus(rolloutId, "running");
   const out: StageResult = { stage: r.stage, applied: 0, nothing: 0, skipped: 0, failed: 0, paused: false };
+  if (!acquireLease(rolloutId)) return { ...out, busy: true };
+  try {
+    return await runStageHeld(rolloutId, r, stage, out, opts);
+  } finally {
+    releaseLease(rolloutId);
+  }
+}
+
+async function runStageHeld(rolloutId: string, r: NonNullable<ReturnType<typeof getRollout>>, stage: Stage, out: StageResult, opts: { onBusiness?: (ws: string) => void }) {
+  setStatus(rolloutId, "running");
   const all = db().prepare("SELECT id, locale FROM workspaces ORDER BY id").all() as { id: string; locale: string }[];
   for (const w of all) {
     const st = (db().prepare("SELECT status FROM rollouts WHERE id = ?").get(rolloutId) as { status: RolloutStatus }).status;
@@ -121,6 +167,11 @@ export async function runStage(rolloutId: string, opts: { onBusiness?: (ws: stri
       .prepare("INSERT INTO rollout_items (rollout_id, workspace_id, stage, status, run_id, note, at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(rollout_id, workspace_id) DO UPDATE SET status=excluded.status, note=excluded.note, at=excluded.at")
       .run(rolloutId, w.id, r.stage, status, runId, note, now());
     opts.onBusiness?.(w.id);
+    // Still ours? (A holder that stalled past its lease loses it, and stops rather than race the new one.)
+    if (!acquireLease(rolloutId)) {
+      out.busy = true;
+      return out;
+    }
     await new Promise((res) => setImmediate(res));
   }
   return out;

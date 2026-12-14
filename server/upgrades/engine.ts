@@ -19,12 +19,31 @@ import { ENV } from "../env";
 import { workspacePlan } from "../plans";
 import { wsText } from "../locale";
 import type { Locale } from "../../shared/locale";
-import { catalogContent, catalogEntry, catalogRoutines, isSensitiveTool, type AgentContent, type Risk } from "./catalog";
+import { catalogContent, catalogEntry, catalogRoutines, isSensitiveTool, routineContent, routineVersions, type AgentContent, type RoutineContent, type Risk } from "./catalog";
+import { pendingMigrations, undoChange, type Change } from "./migrations";
 import { identifyAgents, workspaceLocaleOf, type Identified } from "./identify";
 import { legacyBase, mergeAgent, pick, type Base, type Current, type Decision } from "./merge";
 import { frontDeskOf, widgetAgents } from "./frontDesk";
 
-export type Release = { id: string; targets: Record<string, number>; add?: string[] };
+/** targets: catalog key -> version. add: new kinds of agent. routines: routine key ("<agent key>#<n>") -> version. */
+export type Release = { id: string; targets: Record<string, number>; add?: string[]; routines?: Record<string, number> };
+
+export type RoutinePlan = {
+  routineId: string;
+  key: string;
+  name: string;
+  from: number;
+  to: number;
+  changes: string[];
+  kept: string[];
+  conflicts: string[];
+  /** The catalog changed how often it runs: proposed to the owner, never changed by the upgrade. */
+  scheduleProposed: number | null;
+  /** The new version costs more (paid tools, more runs): nothing changes until the owner says yes. */
+  waitsApproval: boolean;
+  /** The routine is on or off as the owner set it; an upgrade never switches it. */
+  enabled: boolean;
+};
 
 export type AgentPlan = {
   agentId: string;
@@ -62,6 +81,9 @@ export type UpgradePlan = {
   adds: AddPlan[];
   frontDesk: { agents: { id: string; name: string; key: string; conversations: number }[]; answering: string | null; pinned: string | null; issue: boolean };
   blocked: string[];
+  /** 7D.1: platform migrations this business has not had yet (they run first, in the same transaction). */
+  migrations: { id: string; summary: string; changes: number }[];
+  routines: RoutinePlan[];
   needsHuman: boolean;
 };
 
@@ -82,11 +104,14 @@ type AgentRow = {
   parent_id: string | null;
   department: string;
   role: string;
+  shared_rules: string;
 };
-const agentRows = (ws: string) => db().prepare("SELECT id, name, description, instructions, rules, greeting, tools, avatar, catalog_key, catalog_version, widget_enabled, parent_id, department, role FROM agents WHERE workspace_id = ?").all(ws) as AgentRow[];
+const AGENT_COLS = "id, name, description, instructions, rules, greeting, tools, avatar, catalog_key, catalog_version, widget_enabled, parent_id, department, role, shared_rules";
+const agentRows = (ws: string) => db().prepare(`SELECT ${AGENT_COLS} FROM agents WHERE workspace_id = ?`).all(ws) as AgentRow[];
+const agentRow = (id: string) => db().prepare(`SELECT ${AGENT_COLS} FROM agents WHERE id = ?`).get(id) as AgentRow | undefined;
 const asCurrent = (r: AgentRow): Current => ({ name: r.name, description: r.description, instructions: r.instructions, rules: r.rules, greeting: r.greeting, tools: JSON.parse(r.tools), avatar: r.avatar });
 /** What rollback compares and restores: everything an upgrade may touch, and the fields it must not. */
-const snapshot = (r: AgentRow) => JSON.stringify({ ...asCurrent(r), catalog_key: r.catalog_key, catalog_version: r.catalog_version, widget_enabled: r.widget_enabled, parent_id: r.parent_id, department: r.department });
+const snapshot = (r: AgentRow) => JSON.stringify({ ...asCurrent(r), catalog_key: r.catalog_key, catalog_version: r.catalog_version, widget_enabled: r.widget_enabled, parent_id: r.parent_id, department: r.department, shared_rules: r.shared_rules });
 
 function storedBase(agentId: string): { base: Base; version: number } | null {
   const r = db().prepare("SELECT base, version FROM agent_base WHERE agent_id = ?").get(agentId) as { base: string; version: number } | undefined;
@@ -107,8 +132,69 @@ function capabilitiesBetween(key: string, from: number, to: number) {
   return (catalogEntry(key)?.versions.slice(from, to) ?? []).flatMap((v) => v.capabilitiesAdded);
 }
 
-/** The dry run: what this release would do to this business. It only reads. */
+/**
+ * The dry run: what this release would do to this business. It changes nothing: the platform migrations
+ * the business has not had yet run inside a savepoint that is rolled back, so the plan sees the business
+ * exactly as the real upgrade will.
+ */
 export function planUpgrade(workspaceId: string, release: Release): UpgradePlan {
+  const d = db();
+  d.exec("SAVEPOINT plan_upgrade");
+  try {
+    return computePlan(workspaceId, release, runMigrations(workspaceId, null));
+  } finally {
+    d.exec("ROLLBACK TO plan_upgrade");
+    d.exec("RELEASE plan_upgrade");
+  }
+}
+
+type MigrationRecord = (c: Change, migrationId: string) => void;
+/** Runs the business's pending platform migrations; with `record`, writes them down (a real upgrade). */
+function runMigrations(workspaceId: string, record: MigrationRecord | null, runId = "", at = now()) {
+  const locale = workspaceLocaleOf(workspaceId);
+  const out: UpgradePlan["migrations"] = [];
+  for (const m of pendingMigrations(workspaceId)) {
+    const changes = m.run(workspaceId, locale, identifyAgents(workspaceId));
+    if (record) {
+      for (const c of changes) record(c, m.id);
+      db().prepare("INSERT OR IGNORE INTO platform_migrations (workspace_id, id, run_id, at) VALUES (?,?,?,?)").run(workspaceId, m.id, runId, at);
+    }
+    out.push({ id: m.id, summary: m.summary, changes: changes.length });
+  }
+  return out;
+}
+
+type RoutineRow = { id: string; agent_id: string; name: string; prompt: string; every_minutes: number; enabled: number; catalog_key: string; catalog_version: number; base: string };
+const ROUTINE_COLS = "id, agent_id, name, prompt, every_minutes, enabled, catalog_key, catalog_version, base";
+const routineSnapshot = (r: RoutineRow) => JSON.stringify({ name: r.name, prompt: r.prompt, every_minutes: r.every_minutes, enabled: r.enabled, catalog_version: r.catalog_version, base: r.base });
+
+function planRoutines(workspaceId: string, locale: Locale, release: Release): RoutinePlan[] {
+  const out: RoutinePlan[] = [];
+  const keys = Object.keys(release.routines ?? {});
+  if (!keys.length) return out;
+  const rows = db().prepare(`SELECT ${ROUTINE_COLS} FROM routines WHERE workspace_id = ? AND catalog_key != ''`).all(workspaceId) as RoutineRow[];
+  for (const r of rows) {
+    const to = release.routines![r.catalog_key];
+    if (!to || to <= r.catalog_version) continue;
+    const incoming = routineContent(r.catalog_key, locale, to);
+    if (!incoming) continue;
+    const base = (r.base ? JSON.parse(r.base) : routineContent(r.catalog_key, locale, r.catalog_version)) as RoutineContent | null;
+    const p: RoutinePlan = { routineId: r.id, key: r.catalog_key, name: r.name, from: r.catalog_version, to, changes: [], kept: [], conflicts: [], scheduleProposed: null, waitsApproval: false, enabled: !!r.enabled };
+    for (const f of ["name", "prompt"] as const) {
+      if (r[f] === incoming[f]) continue;
+      if (base && r[f] === base[f]) p.changes.push(f);
+      else if (base && incoming[f] === base[f]) p.kept.push(f);
+      else p.conflicts.push(f);
+    }
+    // How often it runs is the owner's: a new schedule from the catalog is only proposed.
+    if (base && incoming.every_minutes !== base.every_minutes && incoming.every_minutes !== r.every_minutes) p.scheduleProposed = incoming.every_minutes;
+    p.waitsApproval = routineVersions(r.catalog_key).slice(r.catalog_version - 1, to - 1).some((v) => v.addsCost);
+    out.push(p);
+  }
+  return out;
+}
+
+function computePlan(workspaceId: string, release: Release, migrations: UpgradePlan["migrations"]): UpgradePlan {
   const locale = workspaceLocaleOf(workspaceId);
   const ids = identifyAgents(workspaceId);
   const rows = new Map(agentRows(workspaceId).map((r) => [r.id, r]));
@@ -198,6 +284,7 @@ export function planUpgrade(workspaceId: string, release: Release): UpgradePlan 
     issue: desks.length > 1 && !pinned,
   };
   const unidentified = ids.filter((i) => !i.key);
+  const routines = planRoutines(workspaceId, locale, release);
   return {
     workspaceId,
     locale,
@@ -208,8 +295,11 @@ export function planUpgrade(workspaceId: string, release: Release): UpgradePlan 
     adds,
     frontDesk,
     blocked,
+    migrations,
+    routines,
     needsHuman:
       blocked.length > 0 ||
+      routines.some((r) => r.conflicts.length || r.scheduleProposed !== null || r.waitsApproval) ||
       frontDesk.issue ||
       unidentified.some((u) => !u.custom) ||
       agents.some((a) => a.conflicts.length || a.grantsWaiting.length) ||
@@ -243,6 +333,9 @@ export type ApplyResult = {
   added: number;
   conflicts: number;
   grantsWaiting: number;
+  /** Rows changed by platform migrations, and routines moved to a new version. */
+  migrated: number;
+  routines: number;
   plan: UpgradePlan;
 };
 
@@ -257,9 +350,22 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
     db(),
     () => {
       const done = db().prepare("SELECT 1 FROM agent_upgrades WHERE run_id = ? AND workspace_id = ? LIMIT 1").get(runId, workspaceId);
-      const plan = planUpgrade(workspaceId, release);
-      const res: ApplyResult = { status: "applied", runId, upgraded: 0, adopted: 0, added: 0, conflicts: 0, grantsWaiting: 0, plan };
-      if (done) return { ...res, status: "already_applied" };
+      if (done) return { status: "already_applied", runId, upgraded: 0, adopted: 0, added: 0, conflicts: 0, grantsWaiting: 0, migrated: 0, routines: 0, plan: planUpgrade(workspaceId, release) };
+      // Platform migrations first, recorded, in this same transaction; then the plan sees the result.
+      let migrated = 0;
+      const migrations = runMigrations(
+        workspaceId,
+        (c, id) => {
+          db()
+            .prepare("INSERT INTO agent_upgrades (run_id, rollout_id, workspace_id, agent_id, catalog_key, action, from_version, to_version, before, after, base_before, decisions, at) VALUES (?,?,?,?,?,?,0,0,?,?,NULL,?,?)")
+            .run(runId, opts.rolloutId ?? "", workspaceId, c.id, c.key, `migration:${id}`, JSON.stringify(c.before), JSON.stringify(c.after), JSON.stringify({ table: c.table }), at);
+          migrated++;
+        },
+        runId,
+        at
+      );
+      const plan = computePlan(workspaceId, release, migrations);
+      const res: ApplyResult = { status: "applied", runId, upgraded: 0, adopted: 0, added: 0, conflicts: 0, grantsWaiting: 0, migrated, routines: 0, plan };
       let written = 0;
       const tick = () => {
         written++;
@@ -279,7 +385,7 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
       };
 
       for (const a of plan.agents) {
-        const row = db().prepare("SELECT id, name, description, instructions, rules, greeting, tools, avatar, catalog_key, catalog_version, widget_enabled, parent_id, department, role FROM agents WHERE id = ?").get(a.agentId) as AgentRow;
+        const row = agentRow(a.agentId)!;
         const before = snapshot(row);
         const baseRow = db().prepare("SELECT base, version, identified_by FROM agent_base WHERE agent_id = ?").get(a.agentId) as object | undefined;
         const baseBefore = baseRow ? JSON.stringify(baseRow) : null;
@@ -307,7 +413,7 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
           .run(a.agentId, workspaceId, a.key, a.to, locale, JSON.stringify(base), a.adopt ? a.evidence : "recorded", at);
         for (const d of a.decisions) if (d.action === "conflict") conflict(a.agentId, a.key, d.field, a.to, d.reason);
         for (const t of a.grantsWaiting) grant(a.agentId, t, a.to);
-        const after = snapshot(db().prepare("SELECT id, name, description, instructions, rules, greeting, tools, avatar, catalog_key, catalog_version, widget_enabled, parent_id, department, role FROM agents WHERE id = ?").get(a.agentId) as AgentRow);
+        const after = snapshot(agentRow(a.agentId)!);
         record(a.agentId, a.key, a.to === a.from ? "adopted" : "upgraded", a.from, a.to, before, after, baseBefore, a.decisions);
         if (a.to === a.from) res.adopted++;
         else res.upgraded++;
@@ -320,20 +426,44 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
         const parentId = parentIdFor(workspaceId, content);
         db()
           .prepare(
-            `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, department, avatar, created_at, catalog_key, catalog_version)
-             VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,1)`
+            `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, department, avatar, created_at, catalog_key, catalog_version, shared_rules)
+             VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,1,?)`
           )
-          .run(id, workspaceId, content.name, parentId ? "specialist" : "manager", parentId, content.description, content.instructions, JSON.stringify(add.toolsGranted), content.rules, `t${newId()}`, content.greeting, content.department, content.avatar, at, add.key);
+          .run(id, workspaceId, content.name, parentId ? "specialist" : "manager", parentId, content.description, content.instructions, JSON.stringify(add.toolsGranted), content.rules, `t${newId()}`, content.greeting, content.department, content.avatar, at, add.key, catalogEntry(add.key)?.layer === "team" ? "runtime" : "inline");
         db().prepare("INSERT INTO agent_base (agent_id, workspace_id, catalog_key, version, locale, base, identified_by, updated_at) VALUES (?,?,?,1,?,?,'installed',?)").run(id, workspaceId, add.key, plan.locale, JSON.stringify(pick(content)), at);
         for (const t of add.grantsWaiting) grant(id, t, 1);
         for (const r of catalogRoutines(add.key, plan.locale)) {
           // Paused, and only once per agent and name.
           const has = db().prepare("SELECT 1 FROM routines WHERE workspace_id = ? AND agent_id = ? AND name = ?").get(workspaceId, id, r.name);
-          if (!has) db().prepare("INSERT INTO routines (id, workspace_id, agent_id, name, prompt, every_minutes, enabled, next_run_at, created_at) VALUES (?,?,?,?,?,?,0,?,?)").run(newId(), workspaceId, id, r.name, r.prompt, r.every_minutes, at + r.every_minutes * 60e3, at);
+          if (!has)
+            db()
+              .prepare("INSERT INTO routines (id, workspace_id, agent_id, name, prompt, every_minutes, enabled, next_run_at, created_at, catalog_key, catalog_version, base) VALUES (?,?,?,?,?,?,0,?,?,?,1,?)")
+              .run(newId(), workspaceId, id, r.name, r.prompt, r.every_minutes, at + r.every_minutes * 60e3, at, r.key, JSON.stringify({ name: r.name, prompt: r.prompt, every_minutes: r.every_minutes }));
         }
-        const row = db().prepare("SELECT id, name, description, instructions, rules, greeting, tools, avatar, catalog_key, catalog_version, widget_enabled, parent_id, department, role FROM agents WHERE id = ?").get(id) as AgentRow;
+        const row = agentRow(id)!;
         record(id, add.key, "added", 0, 1, "{}", snapshot(row), null, []);
         res.added++;
+        tick();
+      }
+
+      // Routines: name and task text merge like an agent's fields; on/off and the schedule are never
+      // touched; a version that costs more waits for the owner (agent_grants, tool "routine:<key>").
+      for (const rp of plan.routines) {
+        const r = db().prepare(`SELECT ${ROUTINE_COLS} FROM routines WHERE id = ?`).get(rp.routineId) as RoutineRow;
+        if (rp.waitsApproval) {
+          grant(r.agent_id, `routine:${rp.key}`, rp.to);
+          record(r.id, rp.key, "routine_waits", rp.from, rp.to, "{}", "{}", null, rp);
+          continue;
+        }
+        const incoming = routineContent(rp.key, plan.locale, rp.to)!;
+        const before = routineSnapshot(r);
+        const next = { name: rp.changes.includes("name") ? incoming.name : r.name, prompt: rp.changes.includes("prompt") ? incoming.prompt : r.prompt };
+        db().prepare("UPDATE routines SET name = ?, prompt = ?, catalog_version = ?, base = ? WHERE id = ?").run(next.name, next.prompt, rp.to, JSON.stringify(incoming), r.id);
+        for (const f of rp.conflicts) conflict(r.agent_id, rp.key, `routine.${f}`, rp.to, "both_changed");
+        if (rp.scheduleProposed !== null) conflict(r.agent_id, rp.key, "routine.every_minutes", rp.to, `schedule_proposed:${rp.scheduleProposed}`);
+        const after = routineSnapshot(db().prepare(`SELECT ${ROUTINE_COLS} FROM routines WHERE id = ?`).get(r.id) as RoutineRow);
+        record(r.id, rp.key, "routine", rp.from, rp.to, before, after, null, rp);
+        res.routines++;
         tick();
       }
 
@@ -345,7 +475,7 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
         conflict("", "", "front_desk", 0, "two_front_desks");
       }
 
-      const touched = res.upgraded + res.adopted + res.added;
+      const touched = res.upgraded + res.adopted + res.added + res.migrated + res.routines;
       if (!touched && !plan.frontDesk.issue) return { ...res, status: "nothing_to_do" };
       if (res.upgraded || res.added) logActivity(workspaceId, "team", wsText(workspaceId, "activity.agentsUpgraded", { n: res.upgraded + res.added }), { runId, release: release.id });
       if (res.conflicts + res.grantsWaiting) logActivity(workspaceId, "team", wsText(workspaceId, "activity.agentsUpgradeReview", { n: res.conflicts + res.grantsWaiting }), { runId });
@@ -376,10 +506,48 @@ export function rollbackUpgrade(workspaceId: string, runId: string): RollbackRes
         before: string;
         after: string;
         base_before: string | null;
+        decisions: string;
       }[];
       const out: RollbackResult = { restored: 0, removed: 0, blocked: [] };
+      const blockedMigrations = new Set<string>();
       const mark = (id: number, status: string) => db().prepare("UPDATE agent_upgrades SET status = ? WHERE id = ?").run(status, id);
       for (const r of rows) {
+        if (r.action.startsWith("migration:")) {
+          const table = (JSON.parse(r.decisions || "{}") as { table?: Change["table"] }).table ?? "agents";
+          const done = undoChange({ table, id: r.agent_id, key: r.catalog_key, before: JSON.parse(r.before), after: JSON.parse(r.after) });
+          if (done === "changed_after") {
+            out.blocked.push({ agentId: r.agent_id, reason: "changed_after_upgrade" });
+            blockedMigrations.add(r.action.slice("migration:".length));
+            mark(r.id, "rollback_blocked");
+          } else {
+            if (done === "restored") out.restored++;
+            mark(r.id, "rolled_back");
+          }
+          continue;
+        }
+        if (r.action === "routine_waits") {
+          const owner = db().prepare("SELECT agent_id FROM routines WHERE id = ?").get(r.agent_id) as { agent_id: string } | undefined;
+          if (owner) db().prepare("DELETE FROM agent_grants WHERE agent_id = ? AND tool = ? AND to_version = ? AND status = 'waiting'").run(owner.agent_id, `routine:${r.catalog_key}`, r.to_version);
+          mark(r.id, "rolled_back");
+          continue;
+        }
+        if (r.action === "routine") {
+          const cur = db().prepare(`SELECT ${ROUTINE_COLS} FROM routines WHERE id = ?`).get(r.agent_id) as RoutineRow | undefined;
+          if (cur && routineSnapshot(cur) !== r.after) {
+            out.blocked.push({ agentId: r.agent_id, reason: "changed_after_upgrade" });
+            mark(r.id, "rollback_blocked");
+            continue;
+          }
+          if (cur) {
+            // Name, task text and version back; on/off and schedule were never changed, so they stay as they are now.
+            const b = JSON.parse(r.before) as { name: string; prompt: string; catalog_version: number; base: string };
+            db().prepare("UPDATE routines SET name = ?, prompt = ?, catalog_version = ?, base = ? WHERE id = ?").run(b.name, b.prompt, b.catalog_version, b.base, r.agent_id);
+            db().prepare("UPDATE agent_conflicts SET status = 'void' WHERE workspace_id = ? AND catalog_key = ? AND to_version = ? AND field LIKE 'routine.%' AND status = 'open'").run(workspaceId, r.catalog_key, r.to_version);
+            out.restored++;
+          }
+          mark(r.id, "rolled_back");
+          continue;
+        }
         if (r.action === "front_desk_pinned") {
           const cur = (db().prepare("SELECT front_desk_agent_id AS id FROM workspaces WHERE id = ?").get(workspaceId) as { id: string | null }).id;
           if (cur === JSON.parse(r.after).front_desk_agent_id) db().prepare("UPDATE workspaces SET front_desk_agent_id = NULL WHERE id = ?").run(workspaceId);
@@ -387,7 +555,7 @@ export function rollbackUpgrade(workspaceId: string, runId: string): RollbackRes
           mark(r.id, "rolled_back");
           continue;
         }
-        const row = db().prepare("SELECT id, name, description, instructions, rules, greeting, tools, avatar, catalog_key, catalog_version, widget_enabled, parent_id, department, role FROM agents WHERE id = ? AND workspace_id = ?").get(r.agent_id, workspaceId) as AgentRow | undefined;
+        const row = agentRow(r.agent_id);
         if (!row) {
           mark(r.id, "rolled_back");
           continue;
@@ -415,8 +583,8 @@ export function rollbackUpgrade(workspaceId: string, runId: string): RollbackRes
         }
         const b = JSON.parse(r.before);
         db()
-          .prepare("UPDATE agents SET name=?, description=?, instructions=?, rules=?, greeting=?, tools=?, avatar=?, catalog_key=?, catalog_version=? WHERE id=? AND workspace_id=?")
-          .run(b.name, b.description, b.instructions, b.rules, b.greeting, JSON.stringify(b.tools), b.avatar, b.catalog_key, b.catalog_version, r.agent_id, workspaceId);
+          .prepare("UPDATE agents SET name=?, description=?, instructions=?, rules=?, greeting=?, tools=?, avatar=?, catalog_key=?, catalog_version=?, shared_rules=? WHERE id=? AND workspace_id=?")
+          .run(b.name, b.description, b.instructions, b.rules, b.greeting, JSON.stringify(b.tools), b.avatar, b.catalog_key, b.catalog_version, b.shared_rules ?? row.shared_rules, r.agent_id, workspaceId);
         if (r.base_before) {
           const bb = JSON.parse(r.base_before) as { base: string; version: number; identified_by: string };
           db().prepare("UPDATE agent_base SET base = ?, version = ?, identified_by = ?, updated_at = ? WHERE agent_id = ?").run(bb.base, bb.version, bb.identified_by, now(), r.agent_id);
@@ -426,6 +594,9 @@ export function rollbackUpgrade(workspaceId: string, runId: string): RollbackRes
         out.restored++;
         mark(r.id, "rolled_back");
       }
+      // A migration fully undone may run again on a later upgrade; one the owner changed since stays done.
+      for (const m of db().prepare("SELECT id FROM platform_migrations WHERE workspace_id = ? AND run_id = ?").all(workspaceId, runId) as { id: string }[])
+        if (!blockedMigrations.has(m.id)) db().prepare("DELETE FROM platform_migrations WHERE workspace_id = ? AND id = ?").run(workspaceId, m.id);
       if (out.restored + out.removed) logActivity(workspaceId, "team", wsText(workspaceId, "activity.agentsRolledBack"), { runId });
       return out;
     },
@@ -438,6 +609,7 @@ export function approveGrant(workspaceId: string, agentId: string, tool: string)
   return tx(db(), () => {
     const g = db().prepare("SELECT 1 FROM agent_grants WHERE workspace_id = ? AND agent_id = ? AND tool = ? AND status = 'waiting'").get(workspaceId, agentId, tool);
     if (!g) return false;
+    if (tool.startsWith("routine:")) return applyApprovedRoutine(workspaceId, agentId, tool.slice("routine:".length));
     const a = db().prepare("SELECT tools FROM agents WHERE id = ? AND workspace_id = ?").get(agentId, workspaceId) as { tools: string } | undefined;
     if (!a) return false;
     const tools = JSON.parse(a.tools) as string[];
@@ -448,4 +620,26 @@ export function approveGrant(workspaceId: string, agentId: string, tool: string)
 }
 export function declineGrant(workspaceId: string, agentId: string, tool: string) {
   return Number(db().prepare("UPDATE agent_grants SET status = 'declined' WHERE workspace_id = ? AND agent_id = ? AND tool = ? AND status = 'waiting'").run(workspaceId, agentId, tool).changes) > 0;
+}
+
+/**
+ * The owner said yes to a routine version that costs more. Name and task text merge as in an upgrade;
+ * the schedule and on/off stay the owner's. Recorded under its own run id, so it can be rolled back.
+ */
+function applyApprovedRoutine(workspaceId: string, agentId: string, key: string) {
+  const g = db().prepare("SELECT to_version FROM agent_grants WHERE workspace_id = ? AND agent_id = ? AND tool = ? AND status = 'waiting'").get(workspaceId, agentId, `routine:${key}`) as { to_version: number };
+  const r = db().prepare(`SELECT ${ROUTINE_COLS} FROM routines WHERE workspace_id = ? AND agent_id = ? AND catalog_key = ?`).get(workspaceId, agentId, key) as RoutineRow | undefined;
+  const locale = workspaceLocaleOf(workspaceId);
+  const incoming = routineContent(key, locale, g.to_version);
+  if (!r || !incoming) return false;
+  const base = (r.base ? JSON.parse(r.base) : null) as RoutineContent | null;
+  const before = routineSnapshot(r);
+  const take = (f: "name" | "prompt") => (base && r[f] === base[f] ? incoming[f] : r[f]);
+  db().prepare("UPDATE routines SET name = ?, prompt = ?, catalog_version = ?, base = ? WHERE id = ?").run(take("name"), take("prompt"), g.to_version, JSON.stringify(incoming), r.id);
+  const after = routineSnapshot(db().prepare(`SELECT ${ROUTINE_COLS} FROM routines WHERE id = ?`).get(r.id) as RoutineRow);
+  db()
+    .prepare("INSERT INTO agent_upgrades (run_id, rollout_id, workspace_id, agent_id, catalog_key, action, from_version, to_version, before, after, base_before, decisions, at) VALUES (?,?,?,?,?,'routine',?,?,?,?,NULL,'{}',?)")
+    .run(`approved_${newId()}`, "", workspaceId, r.id, key, r.catalog_version, g.to_version, before, after, now());
+  db().prepare("UPDATE agent_grants SET status = 'granted' WHERE agent_id = ? AND tool = ?").run(agentId, `routine:${key}`);
+  return true;
 }
