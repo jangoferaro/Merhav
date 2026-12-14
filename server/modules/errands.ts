@@ -326,6 +326,19 @@ let twilioCall: Twilio | null = null;
 /** Tests replace the Twilio client. */
 export const setErrandTwilio = (t: Twilio | null) => (twilioCall = t);
 
+/**
+ * A queued call that will not be made after all. The owner was told it was coming, so they hear why,
+ * and it is recorded (BLOCKED, with the kind of reason). Never silent.
+ */
+async function callNotPlaced(e: Errand, why: "notReady" | "quota" | "doNotCall") {
+  const ws = e.workspace_id;
+  db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
+  const failure = why === "notReady" ? "not_connected" : why === "quota" ? "over_budget" : "permanent";
+  recordAction({ workspaceId: ws, kind: "errand.call", status: "BLOCKED", failure, reason: why, needsHuman: why !== "doNotCall", proof: { errand: e.id },
+    recovery: why === "notReady" ? "the assistant calls add-on is not ready" : why === "quota" ? "monthly calls allowance used" : "this number asked not to be called" });
+  await tellOwner(ws, wsText(ws, `errand.report.notPlaced.${why}`, { assistant: wsText(ws, "errand.assistant"), to: e.to_name }));
+}
+
 let busy = false;
 export async function dueErrands(at = now()) {
   if (busy) return 0;
@@ -336,16 +349,16 @@ export async function dueErrands(at = now()) {
     for (const e of rows) {
       const ws = e.workspace_id;
       if (!errandReady(ws)) {
-        db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
+        await callNotPlaced(e, "notReady");
         continue;
       }
       // The allowance again just before dialing (it may have run out while this one waited).
       if (errandsThisMonth(ws, at) >= workspacePlan(ws).addons.assistantCalls.quota) {
-        db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
+        await callNotPlaced(e, "quota");
         continue;
       }
       if (onDoNotCall(e.to_phone)) {
-        db().prepare("UPDATE errands SET status = 'off' WHERE id = ?").run(e.id);
+        await callNotPlaced(e, "doNotCall");
         continue;
       }
       if (!inCallingHours(ws, at)) {
@@ -512,7 +525,14 @@ export function callTools(e: Errand, profile: Record<string, string>, ended: { r
       run: async ({ question }: { question: string }) => {
         waits = 0;
         db().prepare("UPDATE errands SET question = ?, question_at = ?, answer = NULL WHERE id = ?").run(question, now(), e.id);
-        await notifyOwner(ws, wsText(ws, "errand.ask", { assistant: wsText(ws, "errand.assistant"), to: e.to_name, question: maskIn(question, profile) }));
+        const reached = await notifyOwner(ws, wsText(ws, "errand.ask", { assistant: wsText(ws, "errand.assistant"), to: e.to_name, question: maskIn(question, profile) }));
+        if (!reached) {
+          // Nobody will answer: don't keep the other side on hold for a minute.
+          db().prepare("UPDATE errands SET question = '' WHERE id = ?").run(e.id);
+          recordAction({ workspaceId: ws, kind: "errand.ask_owner", status: "FAILED", failure: "not_connected", reason: "the owner's WhatsApp could not be reached", recovery: "verify the owner's WhatsApp number", needsHuman: true, proof: { errand: e.id } });
+          return "Could not reach the owner (their WhatsApp is not reachable). Do not wait and do not call wait_for_owner: take only what is inside the limits, or say kindly that you'll get back to confirm and finish_call with needs_owner.";
+        }
+        recordAction({ workspaceId: ws, kind: "errand.ask_owner", status: "SUCCESS", delivery: "accepted", proof: { errand: e.id } });
         return "Sent to the owner. Tell the other side you're checking (one short line), then call wait_for_owner.";
       },
     },

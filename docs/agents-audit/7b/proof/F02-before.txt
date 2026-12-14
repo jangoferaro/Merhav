@@ -1,0 +1,38 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:1493) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F02.test.ts > F02 queued errand cancelled before dialling > number on the do-not-call list: no call, the owner is told why (he)
+   → expected '' to contain 'ביקשו לא להתקשר'
+ × server/silent7b/F02.test.ts > F02 queued errand cancelled before dialling > assistant add-on not ready: no call, the owner is told (it)
+   → expected '' to contain 'non è partita'
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F02.test.ts > F02 queued errand cancelled before dialling > number on the do-not-call list: no call, the owner is told why (he)
+AssertionError: expected '' to contain 'ביקשו לא להתקשר'
+- Expected
++ Received
+- ביקשו לא להתקשר
+ ❯ server/silent7b/F02.test.ts:39:31
+     37|     expect(placed.length).toBe(0);
+     38|     expect((db().prepare("SELECT status FROM errands WHERE id = ?").ge…
+     39|     expect(told.at(-1) ?? "").toContain("ביקשו לא להתקשר");
+       |                               ^
+     40|     expect(listActions("he1").find((r) => r.kind === "errand.call")).t…
+     41|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F02.test.ts > F02 queued errand cancelled before dialling > assistant add-on not ready: no call, the owner is told (it)
+AssertionError: expected '' to contain 'non è partita'
+- Expected
++ Received
+- non è partita
+ ❯ server/silent7b/F02.test.ts:49:31
+     47|     process.env.ELEVENLABS_API_KEY = "el";
+     48|     expect(placed.length).toBe(0);
+     49|     expect(told.at(-1) ?? "").toContain("non è partita");
+       |                               ^
+     50|     expect(listActions("it1").find((r) => r.kind === "errand.call")).t…
+     51|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  14:54:32
+   Duration  887ms (transform 425ms, setup 0ms, collect 656ms, tests 62ms, environment 0ms, prepare 35ms)
