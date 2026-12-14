@@ -130,7 +130,7 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
       if (/UNIQUE constraint failed: bookings/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
       throw e;
     }
-  });
+  }, "IMMEDIATE");
   if (status === "confirmed") syncBookingSoon(workspaceId, id);
   // Whoever just booked is no longer waiting.
   bookedFromWaitlist(workspaceId, { phone, email: (input.email ?? "").trim(), service: input.service });

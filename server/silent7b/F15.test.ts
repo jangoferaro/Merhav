@@ -73,7 +73,7 @@ describe("F15 the same-start guard and old installs", () => {
     const path = await import("node:path");
     const file = path.join(os.tmpdir(), `7b-old-${Date.now()}.db`);
     const d1 = openDb(file);
-    d1.exec("DROP INDEX bookings_one_active_start");
+    d1.exec("DROP INDEX bookings_one_active_start_res");
     d1.prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('o','x','he','pro',0)").run();
     for (const id of ["b1", "b2"]) d1.prepare("INSERT INTO bookings (id, workspace_id, service, customer_name, phone, email, notes, starts_at, ends_at, status, source, created_at) VALUES (?, 'o','s','n','','','',1000,2000,'confirmed','manual',0)").run(id);
     d1.close();

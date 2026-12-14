@@ -432,8 +432,14 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "broadcast_sends", "state", "TEXT NOT NULL DEFAULT 'sent'");
   addColumnIfMissing(d, "broadcast_sends", "error", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "broadcast_sends", "tries", "INTEGER NOT NULL DEFAULT 1");
+  // 7B check: who or what the booking takes ('' = the business's one shared calendar, as today). A future
+  // staff or room calendar gives each its own value, so two staff can take the same hour; the guard is
+  // per business AND per resource. The overlap check itself (booking.ts busyBetween) runs inside an
+  // IMMEDIATE transaction, so bookings that only partly overlap are refused too.
+  addColumnIfMissing(d, "bookings", "resource", "TEXT NOT NULL DEFAULT ''");
+  d.exec("DROP INDEX IF EXISTS bookings_one_active_start");
   try {
-    d.exec("CREATE UNIQUE INDEX IF NOT EXISTS bookings_one_active_start ON bookings(workspace_id, starts_at) WHERE status IN ('confirmed','pending')");
+    d.exec("CREATE UNIQUE INDEX IF NOT EXISTS bookings_one_active_start_res ON bookings(workspace_id, resource, starts_at) WHERE status IN ('confirmed','pending')");
   } catch (e) {
     console.warn("bookings: same-start guard not added (existing overlapping bookings):", (e as Error).message);
   }
@@ -613,8 +619,9 @@ export function setDb(next: DB) {
 export const newId = () => crypto.randomUUID();
 export const now = () => Date.now();
 
-export function tx<T>(d: DB, fn: () => T): T {
-  d.exec("BEGIN");
+export function tx<T>(d: DB, fn: () => T, mode: "" | "IMMEDIATE" = ""): T {
+  // IMMEDIATE takes the write lock before reading, so a check-then-insert cannot race another process.
+  d.exec(mode ? `BEGIN ${mode}` : "BEGIN");
   try {
     const out = fn();
     d.exec("COMMIT");
