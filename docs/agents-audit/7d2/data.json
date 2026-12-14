@@ -1,0 +1,1365 @@
+{
+ "toolbox": [
+  {
+   "key": "html_css_render",
+   "label": "Layout and rendering (HTML/CSS in Chromium)",
+   "how": "studio/render.ts renderPng, real fonts and RTL",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "studio render tests; 7D.1 production pieces"
+  },
+  {
+   "key": "typography_he_it",
+   "label": "Typography (Hebrew + Latin, embedded fonts)",
+   "how": "design/fonts.ts embeds 30+ open-licence families the page names (Hebrew: Heebo, Rubik, Fredoka, Karantina, Frank Ruhl Libre and more)",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "licensed commercial Hebrew display faces (only open-licence fonts today)",
+   "proof": "7D.2 demos: Karantina, Fredoka, Cormorant rendered and measured"
+  },
+  {
+   "key": "grid_layout",
+   "label": "Grids and layout systems",
+   "how": "CSS grid/flex in the page; safe zones per format in techCheck",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "techCheck tests"
+  },
+  {
+   "key": "color_system",
+   "label": "Colour (palette, contrast, on-colour)",
+   "how": "shared/brandkit paletteOf, contrast, onColor",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "brandkit tests"
+  },
+  {
+   "key": "svg_vector",
+   "label": "SVG and vector parts",
+   "how": "vectorBrand.ts, vectorFilm.ts, director/parts.ts",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "6A vector film tests"
+  },
+  {
+   "key": "canvas_webgl",
+   "label": "Canvas / WebGL 2.5D",
+   "how": "cinema/browser scenes (6C proofs)",
+   "exists": true,
+   "connected": false,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "a still-frame entry for the designer (today only the film path uses it)",
+   "proof": "6C-3 engine proofs"
+  },
+  {
+   "key": "layers_masks",
+   "label": "Layers, masks, blend modes",
+   "how": "CSS mask-image, clip-path, mix-blend-mode in the page",
+   "exists": true,
+   "connected": true,
+   "tested": false,
+   "needsBudget": false,
+   "needsDev": "a test that measures a masked layer",
+   "proof": "used in motionKit/wordFilm"
+  },
+  {
+   "key": "shadows_light",
+   "label": "Shadows and light (drawn)",
+   "how": "CSS box/drop shadows, gradients as light",
+   "exists": true,
+   "connected": true,
+   "tested": false,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": ""
+  },
+  {
+   "key": "textures_grain",
+   "label": "Textures and grain",
+   "how": "SVG feTurbulence noise; paid texture swatches (imagegen style 'texture')",
+   "exists": true,
+   "connected": true,
+   "tested": false,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": ""
+  },
+  {
+   "key": "compositing",
+   "label": "Compositing photo + type + shapes",
+   "how": "layers in one page; 6C-6 composites of paid stills",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "6C-6 directions 1+2 stills"
+  },
+  {
+   "key": "ai_image_generation",
+   "label": "AI image generation (static raw material)",
+   "how": "studio/imagegen.ts generateImage (OpenAI gpt-image)",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": true,
+   "needsDev": "a per-business plan-and-cost approval before each paid image",
+   "proof": "6C-6 paid run ($1.93 cap)"
+  },
+  {
+   "key": "ai_image_editing",
+   "label": "AI image editing (inpaint, change parts)",
+   "how": "",
+   "exists": false,
+   "connected": false,
+   "tested": false,
+   "needsBudget": true,
+   "needsDev": "an edits endpoint wrapper with a mask; not built",
+   "proof": ""
+  },
+  {
+   "key": "background_removal",
+   "label": "Background removal",
+   "how": "only by asking the image model for a transparent background on a new image",
+   "exists": false,
+   "connected": false,
+   "tested": false,
+   "needsBudget": true,
+   "needsDev": "removing the background of an existing photo is not built (no local model, no sharp)",
+   "proof": ""
+  },
+  {
+   "key": "sharp_raster",
+   "label": "Raster processing (sharp)",
+   "how": "",
+   "exists": false,
+   "connected": false,
+   "tested": false,
+   "needsBudget": false,
+   "needsDev": "sharp is not installed; resizing and cropping go through Chromium today. Installing it needs approval (native dependency)",
+   "proof": ""
+  },
+  {
+   "key": "client_assets",
+   "label": "The business's own photos and logo",
+   "how": "media table (uploads), brand kit logoMediaId",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "production buildBrief uses own images"
+  },
+  {
+   "key": "posts",
+   "label": "Feed post 1080x1080",
+   "how": "production format post",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "production tests"
+  },
+  {
+   "key": "carousels",
+   "label": "Carousels",
+   "how": "production format carousel",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "makeDraft tests"
+  },
+  {
+   "key": "stories",
+   "label": "Stories 1080x1920",
+   "how": "production format story",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "production tests"
+  },
+  {
+   "key": "style_frames",
+   "label": "Style frames / reel key frames",
+   "how": "design render of a 1080x1920 still from a direction",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "design tests (7D.2)"
+  },
+  {
+   "key": "animation_ready",
+   "label": "Animation-ready assets (layered SVG/HTML)",
+   "how": "vector parts and scenes the director animates in code (never AI video)",
+   "exists": true,
+   "connected": false,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "a hand-off from a design still to the film director",
+   "proof": "6A director tests"
+  },
+  {
+   "key": "multi_format_export",
+   "label": "Export in several formats",
+   "how": "production exportProduction; render at each format size",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "production export tests"
+  },
+  {
+   "key": "tech_check",
+   "label": "Technical check of the render",
+   "how": "design/techCheck.ts on inspectPage",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "",
+   "proof": "design techCheck tests"
+  },
+  {
+   "key": "blind_art_critic",
+   "label": "Independent art critic (sees the picture)",
+   "how": "design/blindCritic.ts (Claude vision, two steps)",
+   "exists": true,
+   "connected": true,
+   "tested": true,
+   "needsBudget": false,
+   "needsDev": "a real-model calibration run (needs a key and an approved budget)",
+   "proof": "blindCritic tests with a fake model"
+  },
+  {
+   "key": "ai_video",
+   "label": "AI video generation",
+   "how": "",
+   "exists": false,
+   "connected": false,
+   "tested": false,
+   "needsBudget": true,
+   "needsDev": "forbidden by policy: not to be built",
+   "proof": ""
+  }
+ ],
+ "school": [
+  {
+   "key": "graphic_design_foundations",
+   "title": {
+    "en": "Graphic design foundations",
+    "he": "יסודות העיצוב הגרפי",
+    "it": "Fondamenti di graphic design"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "composition",
+   "title": {
+    "en": "Composition",
+    "he": "קומפוזיציה",
+    "it": "Composizione"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "visual_hierarchy",
+   "title": {
+    "en": "Visual hierarchy",
+    "he": "היררכיה חזותית",
+    "it": "Gerarchia visiva"
+   },
+   "principles": 6,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "color_theory",
+   "title": {
+    "en": "Color theory",
+    "he": "תורת הצבע",
+    "it": "Teoria del colore"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "visual_psychology",
+   "title": {
+    "en": "Visual psychology",
+    "he": "פסיכולוגיה חזותית",
+    "it": "Psicologia visiva"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "gestalt",
+   "title": {
+    "en": "Gestalt principles",
+    "he": "עקרונות הגשטלט",
+    "it": "Principi della Gestalt"
+   },
+   "principles": 6,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 4
+  },
+  {
+   "key": "hebrew_typography",
+   "title": {
+    "en": "Hebrew typography",
+    "he": "טיפוגרפיה עברית",
+    "it": "Tipografia ebraica"
+   },
+   "principles": 8,
+   "examples": 4,
+   "exercises": 4,
+   "failures": 6,
+   "assessment": 6
+  },
+  {
+   "key": "latin_typography",
+   "title": {
+    "en": "Latin typography",
+    "he": "טיפוגרפיה לטינית",
+    "it": "Tipografia latina"
+   },
+   "principles": 7,
+   "examples": 5,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "grids_layout",
+   "title": {
+    "en": "Grids and layout",
+    "he": "גרידים ועימוד",
+    "it": "Griglie e impaginazione"
+   },
+   "principles": 6,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "logo_design",
+   "title": {
+    "en": "Logo design",
+    "he": "עיצוב לוגו",
+    "it": "Design del logo"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "visual_identity_branding",
+   "title": {
+    "en": "Visual identity and branding",
+    "he": "זהות חזותית ומיתוג",
+    "it": "Identità visiva e branding"
+   },
+   "principles": 6,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "art_direction",
+   "title": {
+    "en": "Art direction",
+    "he": "ארט דירקשן (ניהול אמנותי)",
+    "it": "Direzione artistica"
+   },
+   "principles": 6,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "ad_design",
+   "title": {
+    "en": "Ad design",
+    "he": "עיצוב מודעות",
+    "it": "Design pubblicitario"
+   },
+   "principles": 6,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "product_photography",
+   "title": {
+    "en": "Product photography (art-directed and composited)",
+    "he": "צילום מוצר",
+    "it": "Fotografia di prodotto"
+   },
+   "principles": 8,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 6,
+   "assessment": 5
+  },
+  {
+   "key": "lifestyle_photography",
+   "title": {
+    "en": "Lifestyle photography (art-directed)",
+    "he": "צילום לייפסטייל",
+    "it": "Fotografia lifestyle"
+   },
+   "principles": 7,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "lighting_shadow",
+   "title": {
+    "en": "Lighting and shadow",
+    "he": "תאורה וצל",
+    "it": "Luce e ombra"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "materiality_textures",
+   "title": {
+    "en": "Materiality and Textures",
+    "he": "חומריות ומרקמים",
+    "it": "Materialità e texture"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "illustration",
+   "title": {
+    "en": "Illustration",
+    "he": "איור",
+    "it": "Illustrazione"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "motion_design",
+   "title": {
+    "en": "Motion Design",
+    "he": "עיצוב תנועה",
+    "it": "Motion design"
+   },
+   "principles": 8,
+   "examples": 4,
+   "exercises": 4,
+   "failures": 6,
+   "assessment": 6
+  },
+  {
+   "key": "kinetic_typography",
+   "title": {
+    "en": "Kinetic Typography",
+    "he": "טיפוגרפיה קינטית",
+    "it": "Tipografia cinetica"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "visual_editing",
+   "title": {
+    "en": "Visual Editing (Photo Correction, Cropping, Retouching)",
+    "he": "עריכה חזותית: תיקון, חיתוך ורטוש תמונות",
+    "it": "Editing visivo: correzione, ritaglio e ritocco"
+   },
+   "principles": 7,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "compositing",
+   "title": {
+    "en": "Compositing",
+    "he": "קומפוזיטינג ושילוב שכבות",
+    "it": "Compositing e fotomontaggio"
+   },
+   "principles": 7,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "collage_mixed_media",
+   "title": {
+    "en": "Collage and Mixed Media",
+    "he": "קולאז׳ ומדיה מעורבת",
+    "it": "Collage e tecnica mista"
+   },
+   "principles": 6,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "design_3d",
+   "title": {
+    "en": "3D and 2.5D Design",
+    "he": "עיצוב תלת־ממדי ו־2.5D",
+    "it": "Design 3D e 2.5D"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "social_design",
+   "title": {
+    "en": "Social Media Design",
+    "he": "עיצוב לרשתות חברתיות",
+    "it": "Design per i social media"
+   },
+   "principles": 7,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 6
+  },
+  {
+   "key": "print_design",
+   "title": {
+    "en": "Print Design",
+    "he": "עיצוב לדפוס",
+    "it": "Design per la stampa"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 6,
+   "assessment": 6
+  },
+  {
+   "key": "accessibility_readability",
+   "title": {
+    "en": "Accessibility and Readability",
+    "he": "נגישות וקריאות",
+    "it": "Accessibilità e leggibilità"
+   },
+   "principles": 7,
+   "examples": 3,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "design_history",
+   "title": {
+    "en": "Design History",
+    "he": "היסטוריה של העיצוב",
+    "it": "Storia del design"
+   },
+   "principles": 6,
+   "examples": 5,
+   "exercises": 3,
+   "failures": 4,
+   "assessment": 4
+  },
+  {
+   "key": "contemporary_visual_culture",
+   "title": {
+    "en": "Contemporary Visual Culture",
+    "he": "תרבות חזותית עכשווית",
+    "it": "Cultura visiva contemporanea"
+   },
+   "principles": 6,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 4
+  },
+  {
+   "key": "ai_design",
+   "title": {
+    "en": "Designing with AI",
+    "he": "עיצוב עם בינה מלאכותית",
+    "it": "Progettare con l'IA"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 6,
+   "assessment": 5
+  },
+  {
+   "key": "visual_concept_development",
+   "title": {
+    "en": "Visual Concept Development",
+    "he": "פיתוח קונספט חזותי",
+    "it": "Sviluppo del concept visivo"
+   },
+   "principles": 7,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  },
+  {
+   "key": "critique",
+   "title": {
+    "en": "Design Critique",
+    "he": "ביקורת עיצוב",
+    "it": "Critica del design"
+   },
+   "principles": 8,
+   "examples": 4,
+   "exercises": 3,
+   "failures": 5,
+   "assessment": 5
+  }
+ ],
+ "refs": {
+  "total": 78,
+  "byOrigin": {
+   "units-6c": 38,
+   "research-7d2": 40
+  },
+  "byStatus": {
+   "analysed": 78
+  },
+  "research": {
+   "checkedOn": "2026-12-14",
+   "sources": [
+    {
+     "name": "It's Nice That",
+     "url": "https://www.itsnicethat.com/",
+     "status": "accessed",
+     "note": "Articles loaded via WebFetch; main source for identity, Hebrew type, advertising, social, photography."
+    },
+    {
+     "name": "The Brand Identity",
+     "url": "https://the-brandidentity.com/",
+     "status": "accessed",
+     "note": "Project and interview pages loaded via WebFetch; main source for identity, packaging and Italian commercial design."
+    },
+    {
+     "name": "D&AD",
+     "url": "https://www.dandad.org/",
+     "status": "accessed",
+     "note": "Awards archive and Insights pages loaded; some archive entries are sparse (no pencil level or agency stated) and videos require login."
+    },
+    {
+     "name": "The One Club / One Show",
+     "url": "https://www.oneclub.org/",
+     "status": "accessed",
+     "note": "Host reachable; search only surfaced archive listing pages without campaign detail, so no works were taken from it this round."
+    },
+    {
+     "name": "Motionographer",
+     "url": "https://motionographer.com/",
+     "status": "accessed",
+     "note": "Reachable; not used this round because motion is already covered in studio/refs/creative/units.json."
+    },
+    {
+     "name": "Stash",
+     "url": "https://www.stashmedia.tv/",
+     "status": "accessed",
+     "note": "Reachable; not used this round (motion already covered)."
+    },
+    {
+     "name": "Art of the Title",
+     "url": "https://www.artofthetitle.com/",
+     "status": "accessed",
+     "note": "Reachable; not used this round (motion already covered)."
+    },
+    {
+     "name": "BUCK",
+     "url": "https://buck.co/",
+     "status": "accessed",
+     "note": "Reachable; not used this round (already represented in units.json)."
+    },
+    {
+     "name": "FutureDeluxe",
+     "url": "https://futuredeluxe.com/",
+     "status": "accessed",
+     "note": "Reachable; not used this round (already represented in units.json)."
+    },
+    {
+     "name": "AIGA Eye on Design",
+     "url": "https://eyeondesign.aiga.org/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. A relevant article on Typotheque's Hebrew programme was found by search but could not be opened; content not described."
+    },
+    {
+     "name": "Brand New (UnderConsideration)",
+     "url": "https://www.underconsideration.com/brandnew/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "BP&O",
+     "url": "https://bpando.org/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Creative Review",
+     "url": "https://www.creativereview.co.uk/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Design Week",
+     "url": "https://www.designweek.co.uk/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Fonts In Use",
+     "url": "https://fontsinuse.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Type Directors Club",
+     "url": "https://www.tdc.org/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Letterform Archive",
+     "url": "https://letterformarchive.org/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "The Futur",
+     "url": "https://www.thefutur.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "School of Motion",
+     "url": "https://www.schoolofmotion.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Pentagram",
+     "url": "https://www.pentagram.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Collins",
+     "url": "https://www.collinsnyc.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Koto",
+     "url": "https://koto.studio/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Wolff Olins",
+     "url": "https://www.wolffolins.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Porto Rocha (studio site)",
+     "url": "https://portorocha.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. Porto Rocha work covered instead via an It's Nice That article."
+    },
+    {
+     "name": "Studio Dumbar",
+     "url": "https://studiodumbar.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "DesignStudio",
+     "url": "https://www.designstudio.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Mucho",
+     "url": "https://wearemucho.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. One Mucho poster covered via a D&AD Insights page."
+    },
+    {
+     "name": "Ragged Edge",
+     "url": "https://raggededge.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "DIA Studio",
+     "url": "https://dia.tv/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Ordinary Folk",
+     "url": "https://ordinaryfolk.co/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "ManvsMachine",
+     "url": "https://mvsm.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Builders Club",
+     "url": "https://buildersclub.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Bezalel Academy",
+     "url": "https://www.bezalel.ac.il/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. A Bezalel graduate-show identity covered via It's Nice That."
+    },
+    {
+     "name": "Shenkar",
+     "url": "https://www.shenkar.ac.il/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. Shenkar student work covered via It's Nice That."
+    },
+    {
+     "name": "AlefAlefAlef (AAA) Hebrew type foundry",
+     "url": "https://alefalefalef.co.il/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. Interview pages found by search (e.g. on Hebrew graphic heritage) but not opened; content not described."
+    },
+    {
+     "name": "Fontbit",
+     "url": "https://www.fontbit.co.il/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "Israeli design archive (israeldesignarchive.org)",
+     "url": "https://www.israeldesignarchive.org/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated; exact archive URL also unverified."
+    },
+    {
+     "name": "Israeli Graphic Designers guild / association",
+     "url": "",
+     "status": "pending",
+     "note": "Not attempted: official URL not verified and Israeli hosts were refused by the session network; to do when access is allowed."
+    },
+    {
+     "name": "Typotheque",
+     "url": "https://typotheque.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated. 'Designing Hebrew Type' article found by search, not opened."
+    },
+    {
+     "name": "ABC Dinamo (Diatype Hebrew)",
+     "url": "https://abcdinamo.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    },
+    {
+     "name": "The Dieline",
+     "url": "https://thedieline.com/",
+     "status": "blocked",
+     "note": "session network allowlist refused the host (proxy 403 / DNS not resolvable); site itself not evaluated"
+    }
+   ],
+   "works": 41,
+   "rejected": [],
+   "inFile": 41
+  }
+ },
+ "demos": [
+  {
+   "key": "cafe",
+   "business": "רעש לבן",
+   "brief": "בית קפה עצמאי בפלורנטין, תל אביב. קהל: 20–35, סטודנטים, מוזיקאים, אנשי תרבות. עמדת תקליטים פתוחה בשישי בבוקר. מטרה: למלא את שישי בבוקר ולבנות זהות שמזוהה ברחוב ובפיד. מחירים רק מהתפריט.",
+   "directions": [
+    {
+     "name": "פוסטר הופעה",
+     "idea": "The café as tonight's venue: the Friday menu billed like a concert lineup, every coffee a band on the bill",
+     "composition": "Stacked full-bleed condensed headline, a big overprinted circle behind, lineup list with prices, a tilted sticker",
+     "typography": "Karantina condensed poster display, very large, tight leading; Heebo bold for lists",
+     "color": "Two riso inks, fluoro pink and electric blue, overprinted on off-white paper with grain",
+     "materiality": "Risograph misregistration, halftone dots, paper grain like a street poster",
+     "imagery": "No photos: type, halftone and the record-cup mark as the only picture",
+     "emotion": "Loud, local, invited",
+     "pros": "Ownable on the street and in the feed; free to make; works for every event",
+     "cons": "Can get busy; needs discipline in hierarchy",
+     "cost": "free"
+    },
+    {
+     "name": "הקבועים",
+     "idea": "Portraits of the neighbourhood regulars each with their usual order written by hand next to them",
+     "composition": "Off-centre portrait with wide empty margin where the order is handwritten, small caption grid at the base",
+     "typography": "Gveret Levin handwritten marker notes plus a small Heebo caption",
+     "color": "Natural daylight photo tones with one green accent for the café",
+     "materiality": "Polaroid frame, marker on paper, tape",
+     "imagery": "Real photos of real customers, with written consent, shot by the owner",
+     "emotion": "Belonging, warmth",
+     "pros": "Human, builds community, very local",
+     "cons": "Needs real photos and consent forms; slower to produce",
+     "cost": "free"
+    },
+    {
+     "name": "גל קול",
+     "idea": "Every coffee drawn as the sound wave of its brewing: the grinder, the steam, the pour as waveforms",
+     "composition": "One horizontal waveform crossing the full frame, tiny label under each peak, vast empty field",
+     "typography": "IBM Plex Sans Hebrew light, small, technical labels like a mixing desk",
+     "color": "Black field, single phosphor green line",
+     "materiality": "Screen glow, oscilloscope lines, no paper",
+     "imagery": "Generated from real audio recorded in the café, drawn in code",
+     "emotion": "Cool, precise, nerdy",
+     "pros": "Unique concept, links coffee and music",
+     "cons": "Cold for a neighbourhood café; abstract for first-time viewers",
+     "cost": "free"
+    }
+   ],
+   "chosen": {
+    "index": 0,
+    "reason": "Fits the Friday goal (an event), the young music crowd and the street; free to make with our tools; the regulars direction stays for later, once the owner has photos and consent."
+   },
+   "madeBy": "code written by Claude (developer) in the 7D.2 session, through the designer's render_still path; not an autonomous agent run; no model, no paid image",
+   "pieces": [
+    {
+     "subject": "post",
+     "format": "post",
+     "file": "post.png",
+     "status": "in_review",
+     "findings": []
+    },
+    {
+     "subject": "story",
+     "format": "story",
+     "file": "story.png",
+     "status": "in_review",
+     "findings": []
+    },
+    {
+     "subject": "reel-key-frame",
+     "format": "reel_frame",
+     "file": "reel-key-frame.png",
+     "status": "in_review",
+     "findings": []
+    }
+   ]
+  },
+  {
+   "key": "perfume",
+   "business": "Ombra di Sale",
+   "brief": "Maison di profumi artigianali, piccola, italiana. Nuovo profumo: Ombra di Sale (sale, fico, pietra calda). Pubblico: 30-55, cerca oggetti rari e silenziosi, non il lusso rumoroso. Obiettivo: far desiderare il campioncino e la visita in atelier. Prezzi solo dal listino.",
+   "directions": [
+    {
+     "name": "Natura morta",
+     "idea": "A single flacon as a museum still life: salt, fig and warm stone told only by material and light, never shown literally",
+     "composition": "One object centred low, vast quiet wall above, the long raking shadow as the second element",
+     "typography": "Cormorant Garamond light italic for one line, wide-tracked small caps for the name; nothing bold",
+     "color": "Travertine, sand and amber; no pure white, no black",
+     "materiality": "Travertine stone texture, thick glass, soft daylight grain",
+     "imagery": "Drawn in code (SVG light and noise); later the owner's real product photographed the same way",
+     "emotion": "Silence, warmth, rarity",
+     "pros": "Unmistakably premium, calm in a loud feed, free to make",
+     "cons": "Slow; depends on light quality; quiet ads need repetition",
+     "cost": "free"
+    },
+    {
+     "name": "Mappa del sale",
+     "idea": "The perfume as a journey along the salt pans of Trapani: each note drawn as a line on an old nautical chart",
+     "composition": "Full-bleed chart, thin coordinates grid, a single red route crossing to the bottle's coordinates",
+     "typography": "Libertinus Serif small with tabular figures for coordinates, like an engraved map legend",
+     "color": "Faded chart blue-grey with one cinnabar red line",
+     "materiality": "Old paper, folds, engraving lines",
+     "imagery": "Vector cartography drawn in code",
+     "emotion": "Curiosity, travel, memory",
+     "pros": "Storytelling, a series is easy (one map per note)",
+     "cons": "Narrative needs reading; risks feeling like tourism",
+     "cost": "free"
+    },
+    {
+     "name": "Pelle e polvere",
+     "idea": "Close skin and powder: the scent on a wrist in hard noon light, grains of salt on skin",
+     "composition": "Extreme macro crop of a wrist, diagonal, hard shadow cutting the frame",
+     "typography": "Very large Bodoni-style display numerals for the year of the formula, tiny sans credits",
+     "color": "Skin tones, harsh white light, deep shadow",
+     "materiality": "Skin, salt crystals, powder",
+     "imagery": "A paid AI still of a wrist (no identifiable person) or a real shoot",
+     "emotion": "Sensual, intimate",
+     "pros": "Strong scroll-stopper, sensual category codes",
+     "cons": "Needs a paid image or a shoot; closer to category clichés",
+     "cost": "paid"
+    }
+   ],
+   "chosen": {
+    "index": 0,
+    "reason": "Matches quiet luxury and the materiality brief exactly, is free, and becomes the shooting guide for the real product later; Pelle e polvere would need a paid image (plan and cost first), the map stays as a series idea."
+   },
+   "madeBy": "code written by Claude (developer) in the 7D.2 session, through the designer's render_still path; not an autonomous agent run; no model, no paid image",
+   "pieces": [
+    {
+     "subject": "post",
+     "format": "portrait",
+     "file": "post.png",
+     "status": "in_review",
+     "findings": []
+    },
+    {
+     "subject": "story",
+     "format": "story",
+     "file": "story.png",
+     "status": "in_review",
+     "findings": []
+    },
+    {
+     "subject": "reel-key-frame",
+     "format": "reel_frame",
+     "file": "reel-key-frame.png",
+     "status": "in_review",
+     "findings": []
+    }
+   ]
+  },
+  {
+   "key": "swim",
+   "business": "מים רכים",
+   "brief": "בית ספר לשחייה לילדים בגילאי 2–8 בנווה שאנן, חיפה. קהל: הורים צעירים, הרבה מהם חוששים מהמים בעצמם. מטרה: למלא שיעורי היכרות. המסר: בטיחות ורוגע, לא תחרות. אין לצלם ילדים אמיתיים. מחירים ועובדות רק מהפרופיל.",
+   "directions": [
+    {
+     "name": "קו המים",
+     "idea": "Split view at the waterline: above, calm air and the parent's world; below, the child afloat in a striped ring",
+     "composition": "Horizontal wavy waterline across the frame, the child crossing it, text in the air above, facts in the water below",
+     "typography": "Fredoka rounded display, large and soft; Rubik medium for facts",
+     "color": "Teal water, sun yellow, coral cap, warm cream air, navy text",
+     "materiality": "Layered paper cut with soft shadows, a caustic light net in the water",
+     "imagery": "Illustrated children as simple shapes, no faces and no photos of real children",
+     "emotion": "Calm, held, safe",
+     "pros": "Answers the parent's fear in one picture; no child privacy issue; free; a series is easy",
+     "cons": "Illustration can read as a kids' brand rather than a professional school; needs real facts beside it",
+     "cost": "free"
+    },
+    {
+     "name": "יומן הצלחות",
+     "idea": "Each child's small wins collected as stickers in a swim passport: first bubble, first float, first jump",
+     "composition": "A notebook page grid of round stamps, one big new stamp being pressed, a handwritten date",
+     "typography": "Playpen Sans Hebrew handwriting for notes, stamp lettering around the circles",
+     "color": "Kraft paper, rubber-stamp blue and red inks",
+     "materiality": "Paper, rubber stamps, pencil",
+     "imagery": "Stamps and doodles drawn in code; later scans of the real passport the school hands out",
+     "emotion": "Pride, progress",
+     "pros": "Shows progress, parents share it, builds retention",
+     "cons": "Speaks to existing families more than to first-time parents",
+     "cost": "free"
+    },
+    {
+     "name": "מתחת לפני המים",
+     "idea": "Real underwater photography of lessons: light rays, bubbles, a child gliding to the instructor",
+     "composition": "Full-bleed underwater photo, the surface as a bright ceiling, one short line of text",
+     "typography": "Rubik bold, white, small",
+     "color": "Natural pool blues, sunlight",
+     "materiality": "Photography, water, light",
+     "imagery": "A professional underwater shoot with signed parental consent for every child shown",
+     "emotion": "Wonder, freedom",
+     "pros": "Beautiful and real, proves the place exists",
+     "cons": "Paid shoot, consent for every child, privacy risk with children's images",
+     "cost": "paid"
+    }
+   ],
+   "chosen": {
+    "index": 0,
+    "reason": "Speaks directly to anxious first-time parents (the goal: trial lessons), avoids photographing children, free to make; the passport is for families already in, the underwater shoot needs a budget and consent forms."
+   },
+   "madeBy": "code written by Claude (developer) in the 7D.2 session, through the designer's render_still path; not an autonomous agent run; no model, no paid image",
+   "pieces": [
+    {
+     "subject": "post",
+     "format": "post",
+     "file": "post.png",
+     "status": "in_review",
+     "findings": []
+    },
+    {
+     "subject": "story",
+     "format": "story",
+     "file": "story.png",
+     "status": "in_review",
+     "findings": []
+    },
+    {
+     "subject": "reel-key-frame",
+     "format": "reel_frame",
+     "file": "reel-key-frame.png",
+     "status": "in_review",
+     "findings": []
+    }
+   ]
+  }
+ ],
+ "tests": {
+  "total": 37,
+  "passed": 37,
+  "tests": [
+   {
+    "file": "acceptance.test.ts",
+    "name": "[he] 7D.2 acceptance CHAIN Maya -> Gal -> designer: copy from the copywriter, brand, knowledge, 3 directions, choice, render: a draft waits for the owner; nothing is sent",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[he] 7D.2 acceptance TOOLS: brand kit in the language; references retrieved; honest tool choice",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[he] 7D.2 acceptance TOOLS: a conflicting price and a picture from another business are blocked; a format change is its own piece",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[he] 7D.2 acceptance TOOLS: a fix after critique keeps before and after; the critic never judges without the picture",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[he] 7D.2 acceptance TOOLS: preferences stay in this business; general rules are not written from one business",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[he] 7D.2 acceptance TOOLS: cost control: renders and critiques per task are capped; a paid direction gets a plan, not an image",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[it] 7D.2 acceptance CHAIN Maya -> Gal -> designer: copy from the copywriter, brand, knowledge, 3 directions, choice, render: a draft waits for the owner; nothing is sent",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[it] 7D.2 acceptance TOOLS: brand kit in the language; references retrieved; honest tool choice",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[it] 7D.2 acceptance TOOLS: a conflicting price and a picture from another business are blocked; a format change is its own piece",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[it] 7D.2 acceptance TOOLS: a fix after critique keeps before and after; the critic never judges without the picture",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[it] 7D.2 acceptance TOOLS: preferences stay in this business; general rules are not written from one business",
+    "status": "passed"
+   },
+   {
+    "file": "acceptance.test.ts",
+    "name": "[it] 7D.2 acceptance TOOLS: cost control: renders and critiques per task are capped; a paid direction gets a plan, not an image",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[he] the designer is a member of marketing under the marketing head, with a human name, and new teams get it",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[he] the designer joins an existing business by upgrade: studio waits for the owner, nothing else changes; rollback removes it",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[he] the designer Maya -> Gal -> designer: the head can hand it work; at depth 2 it cannot delegate but can ask a colleague",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[he] the designer ask_teammate: the colleague answers once, without delegating or asking further (no loops)",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[it] the designer is a member of marketing under the marketing head, with a human name, and new teams get it",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[it] the designer joins an existing business by upgrade: studio waits for the owner, nothing else changes; rollback removes it",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[it] the designer Maya -> Gal -> designer: the head can hand it work; at depth 2 it cannot delegate but can ask a colleague",
+    "status": "passed"
+   },
+   {
+    "file": "agent.test.ts",
+    "name": "[it] the designer ask_teammate: the colleague answers once, without delegating or asking further (no loops)",
+    "status": "passed"
+   },
+   {
+    "file": "critic.test.ts",
+    "name": "blind critic step 1 sees only the picture; step 2 reads the rationale; thin evidence is not a score; the round is stored",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "reference library loads the 6C units and the 7D.2 research, with nothing rejected and no duplicates",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "reference library intake: adds, turns away the same link (any spelling) and the same work elsewhere, and incomplete entries",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "reference library a pending reference (source not opened) is never recalled as analysed",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "learning layers one owner's reaction never becomes a general rule; general belongs to no business",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "learning layers a business reads its own learnings and general ones, never another business's",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "learning layers tested needs a test, a business result needs numbers; promotion keeps the same business",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "directions colour-and-font variants of one idea are sent back; three real directions pass",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "visual language and toolbox each change is a version; an old version can be restored; businesses are separate",
+    "status": "passed"
+   },
+   {
+    "file": "knowledge.test.ts",
+    "name": "visual language and toolbox the toolbox is honest: missing tools are listed as missing and unusable; AI video is never usable",
+    "status": "passed"
+   },
+   {
+    "file": "render.test.ts",
+    "name": "render_still: measured, saved as a draft, fixed in rounds round 1 is blocked by what was measured: Hebrew LTR, low contrast, overlap, cut text, a wrong price",
+    "status": "passed"
+   },
+   {
+    "file": "render.test.ts",
+    "name": "render_still: measured, saved as a draft, fixed in rounds round 2 (the fix) passes, waits for the owner, and both rounds are kept",
+    "status": "passed"
+   },
+   {
+    "file": "render.test.ts",
+    "name": "render_still: measured, saved as a draft, fixed in rounds the critic never judges without a picture, and makes no model call",
+    "status": "passed"
+   },
+   {
+    "file": "render.test.ts",
+    "name": "render_still: measured, saved as a draft, fixed in rounds catches a time range that reads backwards on screen, and spares rotated tight type and product art",
+    "status": "passed"
+   },
+   {
+    "file": "school.test.ts",
+    "name": "design school has all 32 domains, each with principles, examples, exercises, failures and assessment",
+    "status": "passed"
+   },
+   {
+    "file": "school.test.ts",
+    "name": "design school examples carry no links and no invented certainty level",
+    "status": "passed"
+   },
+   {
+    "file": "school.test.ts",
+    "name": "design school retrieval finds the domain the work needs (Hebrew type, contrast, critique), in Hebrew too",
+    "status": "passed"
+   }
+  ]
+ }
+}

@@ -63,6 +63,8 @@
   section.global { padding: 0 32px 40px; }
   section.global .detail { min-height: 0; margin-bottom: 18px; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } .two { grid-template-columns: 1fr; } }
+  .detail { overflow-x: auto; min-width: 0; }
+  @media (max-width: 600px) { header, .kpis, nav, .legend { padding-inline: 12px; } main { padding: 0 12px 30px; } .detail { padding: 16px; } .kpi { min-width: 0; flex: 1 1 140px; } }
   .banner { background: #fff6d6; border: 1px solid #e6c95a; padding: 10px 12px; border-radius: 8px; }
   .demo { background: #e6c95a; color: #3a2e00; font-size: 12px; padding: 1px 6px; border-radius: 6px; font-weight: 600; }
   details summary { cursor: pointer; }
@@ -91,7 +93,7 @@
 <script>
 const D = /*DATA*/null;
 const ST = { tested: "הוכח בבדיקה", wired: "מחובר בקוד", defined: "מוגדר בלבד", none: "חסר" };
-const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"]];
+const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"], ["design", "המעצבת (7D.2)"]];
 const TYPE = { routine: "שגרתית", complex: "מורכבת", missing_info: "מידע חסר", collaboration: "שיתוף פעולה", fault: "תקלה או נתון סותר" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ev = (a) => (a || []).map((x) => `<code>${esc(x)}</code>`).join(" ");
@@ -152,6 +154,7 @@ function detail() {
 function global() {
   const g = document.getElementById("global");
   if (dept === "versions") { versions(g); return; }
+  if (dept === "design") { design(g); return; }
   if (dept !== "global") { g.innerHTML = ""; return; }
   const sev = (s) => `<span class="sev-${s}">${{ high: "גבוהה", medium: "בינונית", low: "נמוכה" }[s] || s}</span>`;
   g.innerHTML = `
@@ -219,9 +222,44 @@ function versions(g) {
   <div class="detail"><h2>בדיקת עומס מקומית (עסקים סינתטיים)</h2><table><thead><tr><th>עסקים</th><th>סוכנים</th><th>הרצה יבשה</th><th>שדרוג מלא</th><th>לכל עסק</th><th>הרצה חוזרת</th><th>חזרה לאחור</th><th>זיכרון שיא</th><th>גודל מסד</th></tr></thead><tbody>${L.map((r) => `<tr><td>${r.businesses}</td><td>${r.agents}</td><td>${r.dry_run_ms} ms</td><td>${r.rollout_ms} ms</td><td>${r.rollout_per_business_ms} ms</td><td>${r.rerun_ms} ms, ${r.rerun.applied} שינויים</td><td>${r.rollback_ms} ms</td><td>${r.peak_rss_mb} MB</td><td>${r.db_mb} MB</td></tr>`).join("")}</tbody></table><p class="note">מסד זמני על הדיסק, נמחק בסוף. הזמן לכל עסק קבוע ככל שהמספר גדל, אחרי הוספת אינדקסים שחסרו (נמצא בבדיקה). מחשב: ${V.load.cpus} ליבות, Node ${esc(V.load.node)}.</p></div>`;
 }
 
+const yes = (b) => (b ? "✓" : "✗");
+function design(g) {
+  const X = D.phase7d2;
+  if (!X) { g.innerHTML = `<div class="detail"><p>אין עדיין נתוני 7D.2.</p></div>`; return; }
+  const tb = X.toolbox, R = X.refs, T = X.tests;
+  const ready = tb.filter((c) => c.exists && c.connected).length;
+  const src = R.research.sources.reduce((m, s) => ((m[s.status] = (m[s.status] || 0) + 1), m), {});
+  const SRC = { accessed: "נקרא", blocked: "חסום ברשת", pending: "ממתין" };
+  g.innerHTML = `
+  <div class="detail"><h2>המעצבת: תמר (ישראל) · Giada (איטליה)</h2>
+  <p class="banner"><b>מה כאן אמיתי ומה לא.</b> הקוד, הכלים, הבדיקות והרינדור אמיתיים. התוצרים החזותיים נבנו בקוד על ידי המפתח (Claude) דרך מסלול הכלים של המעצבת, <b>לא בריצה אוטונומית</b>, בלי מודל ובלי תמונה בתשלום. המבקר העיוור לא הורץ על מודל אמיתי (אין מפתח מקומי).</p>
+  <div class="kpis">${[
+    [`${ready}/${tb.length}`, "יכולות מוכנות ומחוברות"],
+    [X.school.length, "תחומים בבית הספר לעיצוב"],
+    [R.total, "יצירות מנותחות בספרייה"],
+    [`${src.blocked || 0}/${R.research.sources.length}`, "מקורות שנחסמו ברשת (מסומנים, לא הומצאו)"],
+    [`${T.passed}/${T.total}`, "בדיקות 7D.2 עוברות"],
+  ].map(([b, t]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("")}</div></div>
+
+  <div class="detail"><h2>שלושה עסקי דמה</h2>${X.demos.map((d) => `<h3>${esc(d.business)}</h3>
+    <p class="note">כיוון נבחר: <b>${esc(d.directions[d.chosen.index].name)}</b>. ${esc(d.chosen.reason)}</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start" dir="ltr">${d.pieces.map((p) => `<figure style="margin:0;text-align:center"><img src="7d2/demos/${d.key}/${p.file}" alt="${esc(d.business)} ${esc(p.subject)}" style="height:260px;border-radius:8px;border:1px solid var(--line)"><figcaption class="note">${esc(p.subject)} · ${p.status === "in_review" ? "טיוטה לאישור" : esc(p.status)} · ${p.findings.length ? p.findings.length + " הערות" : "נקי"}</figcaption></figure>`).join("")}
+    <figure style="margin:0;text-align:center"><a href="7d2/demos/${d.key}/language-sheet.png"><img src="7d2/demos/${d.key}/language-sheet.png" alt="דף שפה חזותית" style="height:260px;border-radius:8px;border:1px solid var(--line)"></a><figcaption class="note">דף שפה חזותית</figcaption></figure></div>
+    <details><summary>3 הכיוונים</summary><ul>${d.directions.map((x, i) => `<li><b>${esc(x.name)}</b>${i === d.chosen.index ? " (נבחר)" : ""}${x.cost === "paid" ? " · בתשלום" : ""}: <span dir="ltr">${esc(x.idea)}</span></li>`).join("")}</ul></details>`).join("")}</div>
+
+  <div class="detail"><h2>מפת כלים: מה קיים באמת</h2><table><thead><tr><th>יכולת</th><th>קיים</th><th>מחובר</th><th>נבדק</th><th>עולה כסף</th><th>מה חסר</th></tr></thead><tbody>${tb.map((c) => `<tr><td>${esc(c.label)}<br><span class="note">${esc(c.how)}</span></td><td>${yes(c.exists)}</td><td>${yes(c.connected)}</td><td>${yes(c.tested)}</td><td>${c.needsBudget ? "כן" : "-"}</td><td>${esc(c.needsDev) || "-"}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>בית הספר לעיצוב (32 תחומים)</h2><table><thead><tr><th>תחום</th><th>עקרונות</th><th>דוגמאות</th><th>תרגילים</th><th>כשלים</th><th>הערכה</th></tr></thead><tbody>${X.school.map((d) => `<tr><td>${esc(d.title)}</td><td>${d.principles}</td><td>${d.examples}</td><td>${d.exercises}</td><td>${d.failures}</td><td>${d.assessment}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>ספריית רפרנסים</h2><p>${R.total} יצירות מנותחות: ${R.byOrigin["units-6c"] || 0} משלב 6C, ${R.byOrigin["research-7d2"] || 0} ממחקר 7D.2 (אחרי הסרת כפילות). בדיקה: ${esc(R.research.checkedOn)}.</p>
+  <table><thead><tr><th>מקור</th><th>מצב</th><th>הערה</th></tr></thead><tbody>${R.research.sources.map((s) => `<tr><td><span dir="ltr">${esc(s.name)}</span></td><td>${esc(SRC[s.status] || s.status)}</td><td class="note">${esc(s.note || "")}</td></tr>`).join("")}</tbody></table></div>
+
+  <div class="detail"><h2>תוצאות בדיקות</h2><p><b>${T.passed} מתוך ${T.total} עוברות.</b> המודל בבדיקות השרשרת מדומה: זה מוכיח חיווט ומגבלות קוד, לא טעם של מודל אמיתי.</p><details><summary>כל הבדיקות</summary><table><thead><tr><th>בדיקה</th><th>קובץ</th><th>תוצאה</th></tr></thead><tbody>${T.tests.map((t) => `<tr><td>${esc(t.name)}</td><td><code>${esc(t.file)}</code></td><td>${t.status === "passed" ? "✓ עבר" : "✗ " + esc(t.status)}</td></tr>`).join("")}</tbody></table></details></div>`;
+}
+
 function render() {
   nav();
-  const isGlobal = dept === "global" || dept === "versions";
+  const isGlobal = dept === "global" || dept === "versions" || dept === "design";
   document.querySelector("main").style.display = isGlobal ? "none" : "";
   if (!isGlobal) { list(); list(); detail(); }
   global();
