@@ -34,6 +34,8 @@ export type AgentRow = {
   created_at: number;
   /** 7D.1: 'runtime' = the team's shared rules are added here at run time (upgrades/coreRules.ts). */
   shared_rules?: string;
+  /** 7C: the stable professional key ("creative", "designer"...), empty when not identified. */
+  catalog_key?: string;
 };
 
 export type Agent = Omit<AgentRow, "tools" | "widget_enabled"> & { tools: string[]; widget_enabled: boolean };
@@ -284,6 +286,73 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
 }
 
 /**
+ * 7D.2: controlled collaboration between colleagues in the same department (the designer asks the
+ * creative producer for the idea, the copywriter for the words; they can ask the designer for a visual).
+ * Not a reporting line: nobody becomes anybody's manager, so each keeps taking tasks from their head.
+ * Limits, in code: only the professional kinds in PEER_KINDS, only siblings (same manager, same
+ * department), each colleague once per turn, PEER_MAX asks per turn, every ask counted in the chain's
+ * MAX_DELEGATIONS, and the colleague answers with no delegate_task and no ask_teammate of their own
+ * (no loops, no second hand-off). Production is idempotent per brief, so a repeat never makes a piece twice.
+ */
+export const PEER_KINDS = new Set(["designer", "creative", "copywriter", "brand", "social"]);
+export const PEER_MAX = 2;
+export function peersOf(workspaceId: string, agent: Agent): Agent[] {
+  if (!agent.parent_id || !PEER_KINDS.has(agent.catalog_key ?? "")) return [];
+  return listAgents(workspaceId).filter((a) => a.id !== agent.id && a.parent_id === agent.parent_id && a.department === agent.department && PEER_KINDS.has(a.catalog_key ?? ""));
+}
+
+function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void, taint?: Taint): ToolImpl {
+  const names = peers.map((s) => s.name);
+  const asked = new Set<string>();
+  return {
+    name: "ask_teammate",
+    description:
+      "Ask a colleague in your department for their part (the idea, the words, a visual) and get their answer back. They do not become your manager or your report. Each colleague at most once per task; write a complete, self-contained request.",
+    schema: z.object({ teammate: z.string(), request: z.string().min(1) }),
+    inputSchema: {
+      type: "object",
+      properties: { teammate: { type: "string", enum: names }, request: { type: "string" } },
+      required: ["teammate", "request"],
+    },
+    run: async (input: { teammate: string; request: string }) => {
+      const s = peers.find((x) => x.name === input.teammate);
+      if (!s) throw new Error(`Unknown colleague. Choose one of: ${names.join(", ")}`);
+      if (asked.has(s.id)) return `Not asked again: ${s.name} already answered in this task. Use that answer.`;
+      if (asked.size >= PEER_MAX) return `Not asked: ${PEER_MAX} colleagues were already asked in this task. Finish with what you have.`;
+      if (taint) {
+        taint.delegations = (taint.delegations ?? 0) + 1;
+        if (taint.delegations > MAX_DELEGATIONS) return `Not done: this request already handed out ${MAX_DELEGATIONS} tasks. Finish with what you have.`;
+      }
+      asked.add(s.id);
+      logActivity(agent.workspace_id, "delegation", wsText(agent.workspace_id, "activity.delegated", { from: agent.name, to: s.name }), { task: input.request, peer: true }, agent.id);
+      onEvent?.({ type: "agent_start", agentId: s.id, parentId: agent.id, name: s.name, task: input.request.slice(0, 400) });
+      try {
+        const { withAgentRun, resultsBlock } = await import("../actionResults");
+        const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
+          runAgentTurn({
+            agent: s,
+            channel: "web",
+            history: [],
+            userText: input.request,
+            depth: MAX_DEPTH,
+            peer: true,
+            taint,
+            onEvent: (e) => {
+              if (e.type === "tool") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
+            },
+          })
+        );
+        onEvent?.({ type: "agent_done", agentId: s.id, ok: true, preview: res.text.slice(0, 300) });
+        return (res.text || "(no answer)") + resultsBlock(results);
+      } catch (err) {
+        onEvent?.({ type: "agent_done", agentId: s.id, ok: false, preview: (err as Error).message.slice(0, 200) });
+        throw err;
+      }
+    },
+  } as unknown as ToolImpl;
+}
+
+/**
  * The customer's contact when the channel proves it: a WhatsApp number (WhatsApp checks the sender).
  * A phone call's caller ID can be faked, a website visitor or an e-mail "From" can claim to be anyone,
  * so they get no stored customer details and see only bookings made in the same conversation.
@@ -431,6 +500,8 @@ async function runTurn(opts: {
   /** Photos the person sent with the message (customer chat, WhatsApp), shown to the model. */
   images?: { mime: string; base64: string }[];
   depth?: number;
+  /** 7D.2: answering a colleague's ask_teammate: no delegating and no asking further (no loops). */
+  peer?: boolean;
   /** The stored conversation, so a customer-facing agent can hand it to a person. */
   conversationId?: string;
   /** The business owner themselves is asking (signed in as owner, or from their own WhatsApp number): their mailbox may be used. */
@@ -459,11 +530,15 @@ async function runTurn(opts: {
     throw new UserError("err.planAiLimit", undefined, 402);
   }
   // Anyone with reports can delegate: the CEO to department heads, a head to their specialists.
-  const specialists = depth < MAX_DEPTH ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
+  const specialists = depth < MAX_DEPTH && !opts.peer ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   // With a customer, only customer-safe tools (enforced in code, not by the prompt): no other customers'
   // records, no messages to third parties, no outbox approvals, no handing work to internal specialists.
   const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined, Boolean(opts.byOwner));
   if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent, taint));
+  if (!customer && !opts.peer) {
+    const peers = peersOf(ws, opts.agent);
+    if (peers.length) tools.push(peerTool(opts.agent, peers, opts.onEvent, taint));
+  }
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp" || opts.channel === "owner_meeting") && !opts.agent.parent_id;
   const personal = isPersonal(ws);

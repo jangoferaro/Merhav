@@ -194,7 +194,7 @@ export const statusRank = (s: ProductionStatus) => ORDER.indexOf(s);
 /** What the maker hands to an engine for one format. Engines are passed in so tests and the local sample can use the real renderers without a model. */
 export type Engines = {
   /** notes: what the agent must tell the owner (a missing cover, a film's limits); gaps: what a film did without. */
-  copyPiece: (ws: string, b: ProBrief) => Promise<{ mediaIds: string[]; text: string; notes?: string; gaps?: string[] }>;
+  copyPiece: (ws: string, b: ProBrief) => Promise<{ mediaIds: string[]; text: string; notes?: string; gaps?: string[]; review?: { techBlocks?: string[]; tech?: unknown[] } }>;
 };
 
 /** Runs the engine for the format and saves the result as a draft. Nothing is sent. */
@@ -203,7 +203,7 @@ export async function produce(ws: string, agentId: string, brief: ProBrief, engi
   if (!fresh) return { row, reused: true as const };
   try {
     const out = await engines.copyPiece(ws, brief);
-    const review = { offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile)), gaps: out.gaps ?? [] };
+    const review = { ...(out.review ?? {}), offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile)), gaps: out.gaps ?? [] };
     return { row: setStatus(ws, row.id, "draft", { media: out.mediaIds, review }), reused: false as const, notes: out.notes ?? "" };
   } catch (e) {
     setStatus(ws, row.id, "failed", { review: { error: (e as Error).message.slice(0, 300) } });
@@ -221,10 +221,12 @@ export function review(ws: string, id: string) {
   if (row.status !== "draft") return row;
   const media = JSON.parse(row.media) as string[];
   const files = media.length && media.every((m) => db().prepare("SELECT 1 FROM media WHERE workspace_id = ? AND id = ?").get(ws, m));
-  const r = JSON.parse(row.review || "{}") as { offer?: { ok: boolean; unverified: number[]; unverifiedDiscounts: number[] } };
+  const r = JSON.parse(row.review || "{}") as { offer?: { ok: boolean; unverified: number[]; unverifiedDiscounts: number[] }; techBlocks?: string[] };
   const problems: string[] = [];
   if (!files) problems.push("files_missing");
   if (r.offer && !r.offer.ok) problems.push("unverified_offer");
+  // 7D.2: a measured technical fault that blocks (text cut, overlap, unreadable contrast, Hebrew set LTR).
+  if (r.techBlocks?.length) problems.push("technical");
   const inReview = setStatus(ws, id, "in_review", { review: { ...r, problems } });
   return problems.length ? setStatus(ws, inReview.id, "needs_changes") : inReview;
 }

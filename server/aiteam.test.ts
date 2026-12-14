@@ -11,10 +11,10 @@ import { createApp } from "./index";
 setDb(openDb(":memory:"));
 
 describe.each([TEAM_HE, TEAM_IT].map((t) => [t.locale, t] as const))("team data (%s)", (_locale, team) => {
-  it("is one company: a CEO, department heads under it, specialists under the heads, 30 in all", () => {
+  it("is one company: a CEO, department heads under it, specialists under the heads, 31 in all", () => {
     const m = team.members;
-    expect(m).toHaveLength(30);
-    expect(new Set(m.map((x) => x.key)).size).toBe(30);
+    expect(m).toHaveLength(31);
+    expect(new Set(m.map((x) => x.key)).size).toBe(31);
     expect(m.filter((x) => x.reportsTo === null).map((x) => x.key)).toEqual(["ceo"]);
     const level = (key: string): number => {
       const x = m.find((y) => y.key === key)!;
@@ -75,7 +75,7 @@ describe("installing the team", () => {
     expect(r.status).toBe(200);
     const chart = (await call("a", "/api/aiteam")).json;
     expect(chart.installed).toBe(true);
-    expect(chart.agents).toHaveLength(30);
+    expect(chart.agents).toHaveLength(31);
     const byId = new Map(chart.agents.map((x: { id: string }) => [x.id, x]));
     const ceo = byId.get(chart.ceo) as { role: string; department: string };
     expect(ceo).toMatchObject({ role: "manager", department: "ceo" });
@@ -93,7 +93,7 @@ describe("installing the team", () => {
     await call("b", "/api/templates/he-fitness/install", { method: "POST", body: {} });
     await call("b", "/api/aiteam/install", { method: "POST", body: {} });
     const chart = (await call("b", "/api/aiteam")).json;
-    expect(chart.agents).toHaveLength(31); // 29 new (no second front desk) + the template's 2
+    expect(chart.agents).toHaveLength(32); // 30 new (no second front desk) + the template's 2
     const service = chart.agents.find((x: { parent_id: string; department: string }) => x.parent_id === chart.ceo && x.department === "service");
     const coach = chart.agents.find((x: { name: string }) => x.name === "מאמן הקבלה");
     expect(coach).toMatchObject({ role: "specialist", parent_id: service.id, department: "service", widget_enabled: true });
@@ -116,7 +116,7 @@ describe("installing the team", () => {
     await call("it", "/api/templates/it-fitness/install", { method: "POST", body: {} });
     expect((await call("it", "/api/aiteam/install", { method: "POST", body: {} })).status).toBe(200);
     const chart = (await call("it", "/api/aiteam")).json;
-    expect(chart.agents).toHaveLength(31);
+    expect(chart.agents).toHaveLength(32);
     expect(chart.agents.find((x: { id: string }) => x.id === chart.ceo).name).toBe("Chiara · Direttrice");
     const reception = chart.agents.find((x: { name: string }) => x.name === "Accoglienza");
     expect(reception).toMatchObject({ department: "service", widget_enabled: true });
@@ -138,13 +138,13 @@ describe("team names", () => {
   it("every Hebrew member has a first name and a role label, all different", () => {
     const names = TEAM_HE.members.map((m) => m.person);
     expect(names.every(Boolean)).toBe(true);
-    expect(new Set(names).size).toBe(30);
+    expect(new Set(names).size).toBe(31);
   });
 
   it("every Italian member has an Italian first name and a role label, all different", () => {
     const names = TEAM_IT.members.map((m) => m.person);
     expect(names.every((n) => n && /^[A-Z][a-zàèéìòù]+$/.test(n))).toBe(true);
-    expect(new Set(names).size).toBe(30);
+    expect(new Set(names).size).toBe(31);
     expect(TEAM_IT.members.every((m) => m.roleShort && m.roleShort.length <= 32)).toBe(true);
     expect(TEAM_IT.members.find((m) => m.key === "ceo")?.roleShort).toBe("Direttrice");
   });

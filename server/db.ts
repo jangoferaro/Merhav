@@ -699,6 +699,18 @@ export function upgradeTables(d: DB) {
   CREATE INDEX IF NOT EXISTS productions_ws ON productions(workspace_id, created_at);
   -- 7D.1-C: the owner's answers on the decisions screen (approved, declined, or "later" until a date).
   CREATE TABLE IF NOT EXISTS owner_decisions (workspace_id TEXT NOT NULL, item_key TEXT NOT NULL, state TEXT NOT NULL, decided_at INTEGER NOT NULL, later_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (workspace_id, item_key));
+  -- 7D.2: the designer. References taken in (global, analysis text only, never images), learnings in
+  -- separate layers (a business's own layers carry its workspace id and are never read by another),
+  -- each business's visual language (versioned), and the directions proposed for a brief.
+  CREATE TABLE IF NOT EXISTS design_refs (id TEXT PRIMARY KEY, url_key TEXT NOT NULL DEFAULT '', fingerprint TEXT NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+  CREATE UNIQUE INDEX IF NOT EXISTS design_refs_fp ON design_refs(fingerprint);
+  CREATE TABLE IF NOT EXISTS design_learnings (id TEXT PRIMARY KEY, workspace_id TEXT, layer TEXT NOT NULL, statement TEXT NOT NULL, source_kind TEXT NOT NULL, source_ref TEXT NOT NULL DEFAULT '', confidence REAL NOT NULL, retest TEXT NOT NULL, evidence TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS design_learnings_ws ON design_learnings(workspace_id, layer);
+  CREATE TABLE IF NOT EXISTS brand_visual_language (workspace_id TEXT NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, version));
+  CREATE TABLE IF NOT EXISTS design_directions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, brief TEXT NOT NULL, directions TEXT NOT NULL, chosen INTEGER, reason TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS design_critiques (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, subject TEXT NOT NULL, round INTEGER NOT NULL, media_id TEXT NOT NULL DEFAULT '', tech TEXT NOT NULL, blind TEXT, judgement TEXT, created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS design_critiques_subject ON design_critiques(workspace_id, subject, round);
+  CREATE INDEX IF NOT EXISTS design_directions_ws ON design_directions(workspace_id, created_at);
   CREATE TABLE IF NOT EXISTS rollout_leases (rollout_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
 }

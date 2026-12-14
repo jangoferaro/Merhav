@@ -348,3 +348,80 @@ export function measureWords(head: string, family: string, weight: number, words
   chain = job.catch(() => {});
   return job;
 }
+
+// ---- 7D.2: a designed page inspected as the viewer sees it -------------------------------------
+
+export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number };
+export type InspectImg = { box: Box; natural: { w: number; h: number }; scale: number; role: string };
+export type Inspection = { runs: InspectRun[]; images: InspectImg[]; logo: Box | null; image: Buffer };
+
+const INSPECT = `() => {
+  const out = [], els = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const text = n.textContent.trim();
+    const el = n.parentElement;
+    if (!text || !el || el.closest("script,style")) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) continue;
+    const g = document.createRange(); g.selectNodeContents(n);
+    const r = g.getBoundingClientRect();
+    if (!r.width) continue;
+    const family = cs.fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "");
+    let clipped = false;
+    for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.overflow !== "visible") { const b = e.getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1) clipped = true; } }
+    let k = els.indexOf(el); if (k < 0) { els.push(el); k = els.length - 1; }
+    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k });
+  }
+  const images = [...document.querySelectorAll("img")].map((i) => { const b = i.getBoundingClientRect(); return { box: { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }, natural: { w: i.naturalWidth, h: i.naturalHeight }, scale: i.naturalWidth ? b.width / i.naturalWidth : 0, role: i.dataset.role || "" }; });
+  const lg = document.querySelector("[data-role=logo]");
+  const lb = lg ? lg.getBoundingClientRect() : null;
+  return { runs: out, images, logo: lb ? { x0: lb.left, x1: lb.right, y0: lb.top, y1: lb.bottom } : null };
+}`;
+
+/** Worst-case text contrast: each run's colour against the 10th-percentile background under it (text hidden). */
+const CONTRAST = `async ({ png, runs }) => {
+  const img = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = png; });
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+  const sx = img.width / innerWidth, sy = img.height / innerHeight;
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return runs.map((t) => {
+    const m = t.color.match(/[\\d.]+/g); if (!m) return null;
+    const tl = L(+m[0], +m[1], +m[2]);
+    const x0 = Math.max(0, Math.floor(t.box.x0 * sx)), y0 = Math.max(0, Math.floor(t.box.y0 * sy));
+    const w = Math.min(c.width - x0, Math.ceil((t.box.x1 - t.box.x0) * sx)), h = Math.min(c.height - y0, Math.ceil((t.box.y1 - t.box.y0) * sy));
+    if (w < 1 || h < 1) return null;
+    const d = x.getImageData(x0, y0, w, h).data, rs = [];
+    const step = Math.max(1, Math.floor((w * h) / 4000));
+    for (let i = 0; i < w * h; i += step) { const bl = L(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); rs.push((Math.max(tl, bl) + 0.05) / (Math.min(tl, bl) + 0.05)); }
+    rs.sort((a, b) => a - b);
+    return rs[Math.floor(rs.length * 0.1)];
+  });
+}`;
+
+/** Text, images and logo of a designed page with real measures, and a picture of it. Offline: no network. */
+export function inspectPage(html: string, width: number, height: number): Promise<Inspection> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      const got = (await page.evaluate(`(${INSPECT})()`)) as Omit<Inspection, "image">;
+      const image = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height } });
+      const style = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-stroke:0!important;text-shadow:none!important;caret-color:transparent!important}" });
+      const bare = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height } });
+      await style.evaluate((n) => (n as unknown as { remove(): void }).remove());
+      const cs = (await page.evaluate(`(${CONTRAST})(${JSON.stringify({ png: `data:image/png;base64,${bare.toString("base64")}`, runs: got.runs })})`)) as (number | null)[];
+      got.runs.forEach((r, i) => (r.contrast = cs[i] == null ? null : Math.round(cs[i]! * 100) / 100));
+      return { ...got, image };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}

@@ -40,13 +40,13 @@ describe.each(["he1", "it1"])("%s", (ws) => {
     installTeam(ws);
     makeLegacy(ws);
     const ids = identifyAgents(ws);
-    expect(ids.filter((i) => i.evidence === "exact").length).toBe(30);
+    expect(ids.filter((i) => i.evidence === "exact").length).toBe(31);
     const rel = registerDemoV2();
     const dry = planUpgrade(ws, rel);
-    expect(dry.agents.filter((a) => a.adopt).length).toBe(30);
+    expect(dry.agents.filter((a) => a.adopt).length).toBe(31);
     expect(dry.unidentified.length).toBe(0);
     const res = applyUpgrade(ws, rel);
-    expect(res.adopted + res.upgraded).toBe(30);
+    expect(res.adopted + res.upgraded).toBe(31);
     expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(2);
     expect(agentByKey(ws, "ceo")!.catalog_version).toBe(1);
   });

@@ -7,6 +7,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { queueMessageDetailed } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { productionTools } from "./studio/productionTools";
+import { designTools } from "./design/tools";
 import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
@@ -25,6 +26,7 @@ export const TOOL_CATALOG = [
   { key: "invoices", label: "Receipts and invoices", description: "issues a receipt or invoice in the business's own accounting system (Morning / iCount) when the owner asks" },
   { key: "blog", label: "Blog articles", description: "writes an article for the blog on the business page, as a draft the owner publishes" },
   { key: "studio", label: "Content studio", description: "creates ready social posts, stories and short videos as drafts in the content studio" },
+  { key: "design", label: "Design school and critique", description: "draws on the design library, the brand's visual language and its references; proposes directions and critiques rendered work" },
 ] as const;
 export type { ToolKey } from "../../shared/tools";
 // The catalogue and the shared key list must stay identical.
@@ -315,6 +317,10 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
   if (has("studio")) {
     // 7D.1-D: the professional production path (brief -> draft -> review), separate from sending.
     tools.push(...productionTools(workspaceId, actor));
+  }
+  if (has("design")) {
+    // 7D.2: the designer's method: knowledge, directions, its own render, measured checks and the blind critic.
+    tools.push(...designTools(workspaceId, actor));
   }
   if (has("blog")) {
     tools.push(

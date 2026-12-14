@@ -1,0 +1,110 @@
+/**
+ * 7D.2: the independent art critic, in two steps.
+ *
+ *  1. Blind: the critic gets the picture and nothing else (no brief, no rationale, no business) and says
+ *     what it sees: subject, reading order, the words it can read, first impression, problems.
+ *  2. Informed: only then it reads the brief and the designer's rationale, and judges ten art dimensions.
+ *     Every score needs evidence that points at something visible; a score without evidence is dropped
+ *     to "not judged". Where the blind description and the intended idea disagree, that gap is reported.
+ *
+ * Without picture bytes there is no critique: the function returns "not_seen" and makes no call, so the
+ * critic can never claim to have seen an image it only read about. Each round is stored (before and after
+ * a fix) in design_critiques together with the technical findings.
+ */
+import { z } from "zod";
+import { db, newId, now } from "../../db";
+import { generateStructured } from "../../llm";
+import type { TechFinding } from "./techCheck";
+
+export const ART_DIMENSIONS = ["originality", "composition", "hierarchy", "aesthetics", "relevance", "execution", "emotion", "commercial_clarity", "brand_fit", "memorability"] as const;
+export type ArtDimension = (typeof ART_DIMENSIONS)[number];
+
+export const BlindSeen = z.object({
+  subject: z.string(),
+  readingOrder: z.array(z.string()).max(8),
+  textRead: z.array(z.string()).max(12),
+  composition: z.string(),
+  color: z.string(),
+  typography: z.string(),
+  mood: z.string(),
+  firstImpression: z.string(),
+  problemsSeen: z.array(z.string()).max(10),
+});
+export type BlindSeen = z.infer<typeof BlindSeen>;
+
+export const ArtJudgement = z.object({
+  dimensions: z.array(z.object({ dimension: z.enum(ART_DIMENSIONS), score: z.number().int().min(1).max(5).nullable(), evidence: z.string(), fix: z.string() })),
+  intentGap: z.string(),
+  topFixes: z.array(z.string()).max(5),
+  verdict: z.enum(["ready_for_owner", "fix_first", "rethink"]),
+});
+export type ArtJudgement = z.infer<typeof ArtJudgement>;
+
+export type Picture = { mime: "image/png" | "image/jpeg"; data: Buffer };
+export type Critique = { status: "not_seen"; reason: string } | { status: "critiqued"; id: string; round: number; blind: BlindSeen; judgement: ArtJudgement; dropped: ArtDimension[] };
+
+const BLIND_SYSTEM =
+  "You are an independent art director looking at a finished design for the first time. You know nothing about who made it or why. Describe only what is visible in the picture. Quote words exactly as they appear; if a word is not legible, say so instead of guessing. No praise, no judgement of intent.";
+const JUDGE_SYSTEM =
+  "You are the same independent art director. You already described the design blind. Now read the brief and the designer's rationale and judge the design on ten dimensions, 1 (poor) to 5 (excellent). Every score must cite visible evidence (a place, an element, a word in the picture); with no visible evidence set score to null. The rationale is the designer's claim, not evidence. Report where your blind reading differs from the intended idea. Fixes are concrete changes to the picture.";
+
+/** A score stands only with evidence of some substance; otherwise it is "not judged". */
+export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; dropped: ArtDimension[] } {
+  const dropped: ArtDimension[] = [];
+  const dimensions = j.dimensions.map((d) => {
+    if (d.score != null && d.evidence.trim().length < 12) {
+      dropped.push(d.dimension);
+      return { ...d, score: null };
+    }
+    return d;
+  });
+  return { judgement: { ...j, dimensions }, dropped };
+}
+
+export function nextRound(ws: string, subject: string) {
+  const r = db().prepare("SELECT max(round) AS n FROM design_critiques WHERE workspace_id = ? AND subject = ?").get(ws, subject) as { n: number | null };
+  return (r.n ?? 0) + 1;
+}
+
+/** Stores a round's technical findings even when no art critique ran (the before/after record). */
+export function recordRound(ws: string, subject: string, mediaId: string, tech: TechFinding[], blind: BlindSeen | null = null, judgement: ArtJudgement | null = null) {
+  const id = `dc_${newId()}`;
+  const round = nextRound(ws, subject);
+  db().prepare("INSERT INTO design_critiques (id, workspace_id, subject, round, media_id, tech, blind, judgement, created_at) VALUES (?,?,?,?,?,?,?,?,?)").run(id, ws, subject, round, mediaId, JSON.stringify(tech), blind && JSON.stringify(blind), judgement && JSON.stringify(judgement), now());
+  return { id, round };
+}
+
+export function rounds(ws: string, subject: string) {
+  return (db().prepare("SELECT * FROM design_critiques WHERE workspace_id = ? AND subject = ? ORDER BY round").all(ws, subject) as { id: string; round: number; media_id: string; tech: string; blind: string | null; judgement: string | null }[]).map((r) => ({
+    id: r.id,
+    round: r.round,
+    mediaId: r.media_id,
+    tech: JSON.parse(r.tech) as TechFinding[],
+    blind: r.blind ? (JSON.parse(r.blind) as BlindSeen) : null,
+    judgement: r.judgement ? (JSON.parse(r.judgement) as ArtJudgement) : null,
+  }));
+}
+
+export async function blindCritique(ws: string, input: { subject: string; mediaId: string; picture: Picture | null; brief: string; rationale: string; tech: TechFinding[] }): Promise<Critique> {
+  if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
+  const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };
+  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: "Describe this design.", images: [image], effort: "medium", maxTokens: 4000 });
+  const raw = await generateStructured({
+    workspaceId: ws,
+    feature: "design_critic_judge",
+    schema: ArtJudgement,
+    system: JUDGE_SYSTEM,
+    images: [image],
+    effort: "medium",
+    maxTokens: 6000,
+    prompt: [
+      `Your blind description:\n${JSON.stringify(blind)}`,
+      `Brief:\n${input.brief.slice(0, 3000)}`,
+      `Designer's rationale (a claim, not evidence):\n${input.rationale.slice(0, 2000)}`,
+      input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",
+    ].join("\n\n"),
+  });
+  const { judgement, dropped } = withEvidence(raw);
+  const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, judgement);
+  return { status: "critiqued", id, round, blind, judgement, dropped };
+}

@@ -48,3 +48,10 @@ export const RELEASES: { key: string; version: Omit<CatalogVersion, "version"> }
     },
   },
 ];
+
+/**
+ * 7D.2: the designer joins existing teams (Tamar in Hebrew, Giada in Italian), under the marketing head.
+ * Its "studio" permission is sensitive, so it waits for the owner's yes (decisions screen); "knowledge" and
+ * "design" are granted. New teams get the designer at install. A person starts the rollout; nothing is scheduled.
+ */
+export const DESIGNER_RELEASE = { id: "7d2-designer", targets: {} as Record<string, number>, add: ["designer"] };
