@@ -19,7 +19,10 @@ export type Entry = {
   model: string;
   reservedUsd: number;
   chargedUsd: number;
-  status: number | "blocked" | "error";
+  /** "reserve": written before a request is sent (charged at its worst case, so a crash cannot lose it);
+   * "settle": written after the answer, charging the difference to the reported cost. */
+  kind?: "reserve" | "settle";
+  status: number | "blocked" | "error" | "sent";
   usage?: Usage;
   note?: string;
 };
@@ -86,7 +89,6 @@ export function installBudgetGuard(o: {
   const real = globalThis.fetch;
   const ledger: Entry[] = [];
   let label = "";
-  let reservedOpen = 0;
   let pending: Promise<void>[] = [];
   const spent = () => (o.spentBefore ?? 0) + ledger.reduce((s, e) => s + e.chargedUsd, 0);
   const host: Record<Provider, string> = {
@@ -129,18 +131,18 @@ export function installBudgetGuard(o: {
     const searches = ((req.tools ?? []) as any[]).filter((t) => /web_search/.test(t?.type ?? "")).reduce((s, t) => s + (Number(t.max_uses) || 10), 0);
     const reserve = costOf({ ...p, in: Math.max(p.in, p.cacheWrite ?? 0) }, { input: inputBound(body), output: outMax, searches });
     const model = String(req.model ?? "");
-    if (spent() + reservedOpen + reserve > o.capUsd) {
+    if (spent() + reserve > o.capUsd) {
       push({ at: Date.now(), label, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: 0, status: "blocked", note: `would pass the cap: spent ${spent().toFixed(4)} + worst case ${reserve.toFixed(4)} > ${o.capUsd}` });
       throw new BudgetError(`budget: this request could cost up to $${reserve.toFixed(2)}, $${(o.capUsd - spent()).toFixed(2)} is left`);
     }
-    reservedOpen += reserve;
+    // Written down before the request leaves: if the process dies now, the worst case stays charged.
+    push({ at: Date.now(), label, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: reserve, kind: "reserve", status: "sent" });
     let res: Response;
     try {
       res = await real(input, init);
     } catch (e) {
-      reservedOpen -= reserve;
-      // A request that may have reached the service is charged at its worst case.
-      push({ at: Date.now(), label, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: reserve, status: "error", note: (e as Error).message });
+      // A request that may have reached the service stays charged at its worst case.
+      push({ at: Date.now(), label, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: 0, kind: "settle", status: "error", note: (e as Error).message });
       throw e;
     }
     const at = Date.now();
@@ -153,15 +155,13 @@ export function installBudgetGuard(o: {
         .text()
         .then(
           (t) => {
-            reservedOpen -= reserve;
             const u = ok ? readUsage(provider, t) : null;
             // A refused request (4xx/5xx) is not billed; an answer whose usage cannot be read keeps its reservation.
             const charged = !ok ? 0 : u ? costOf(p, u) : reserve;
-            push({ at, label: lbl, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: charged, status, usage: u ?? undefined, note: ok && !u ? "usage unreadable: charged the reservation" : undefined });
+            push({ at, label: lbl, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: charged - reserve, kind: "settle", status, usage: u ?? undefined, note: ok && !u ? "usage unreadable: charged the reservation" : undefined });
           },
           () => {
-            reservedOpen -= reserve;
-            push({ at, label: lbl, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: reserve, status, note: "answer unreadable: charged the reservation" });
+            push({ at, label: lbl, provider, path: url.pathname, model, reservedUsd: reserve, chargedUsd: 0, kind: "settle", status, note: "answer unreadable: charged the reservation" });
           },
         ),
     );

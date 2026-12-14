@@ -6,7 +6,7 @@
  * and only when RUN_EXPERIMENT=go is set on this service. The run itself is run.mts: its budget guard,
  * its own empty database, one run per folder (a restart never starts it again).
  *
- *   start command: npx tsx docs/studio/phase5_5/scripts/staging.mts
+ *   start command: sh scripts/studio-lab/phase55/start-staging.sh
  *   variables: RESULTS_TOKEN (random), OUT_DIR (on the volume), the gates of run.mts, the two AI keys.
  */
 import { spawn } from "node:child_process";
@@ -19,9 +19,16 @@ if (!/^[A-Za-z0-9_-]{32,}$/.test(token)) throw new Error("RESULTS_TOKEN must be 
 const out = path.resolve(process.env.OUT_DIR ?? "/data/phase55");
 fs.mkdirSync(out, { recursive: true });
 
-if (process.env.RUN_EXPERIMENT === "go" && !fs.existsSync(path.join(out, "STARTED"))) {
+// RUN_EXPERIMENT=go starts the run once. After a crash, RUN_EXPERIMENT=resume-<n> (a new n each time)
+// continues it once; a restart or redeploy with the same value starts nothing.
+const order = process.env.RUN_EXPERIMENT ?? "";
+const mark = path.join(out, `order-${order.replace(/[^a-z0-9-]/gi, "")}`);
+const fresh = order === "go" && !fs.existsSync(path.join(out, "STARTED"));
+const resume = /^resume-\d+$/.test(order) && fs.existsSync(path.join(out, "STARTED"));
+if ((fresh || resume) && !fs.existsSync(mark)) {
+  fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
-  const child = spawn("npx", ["tsx", "docs/studio/phase5_5/scripts/run.mts", out], { stdio: ["ignore", log, log], env: process.env });
+  const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase55/run.mts", out, ...(resume ? ["--resume"] : [])], { stdio: ["ignore", log, log], env: process.env });
   child.on("exit", (code) => fs.appendFileSync(path.join(out, "run.log"), `\nexit ${code}\n`));
 }
 
@@ -29,6 +36,7 @@ const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".json": "applicati
 http
   .createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://x");
+    if (url.pathname === "/api/healthz") return void res.writeHead(200).end("ok");
     const [, t, ...rest] = url.pathname.split("/");
     if (t !== token) return void res.writeHead(404).end();
     const rel = decodeURIComponent(rest.join("/"));

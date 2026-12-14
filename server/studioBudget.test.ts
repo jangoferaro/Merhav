@@ -7,7 +7,7 @@ const realFetch = globalThis.fetch;
 let sent: string[] = [];
 
 /** A stand-in for the services: answers with the usage given, never leaves the process. */
-function fake(answer: (url: string) => Response) {
+function fake(answer: (url: string) => Response | Promise<Response>) {
   sent = [];
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -30,7 +30,8 @@ describe("the budget guard", () => {
     await r.text();
     await g.settle();
     expect(g.spent()).toBeCloseTo((1000 * 4 + 500 * 20) / 1e6, 9);
-    expect(g.ledger[0]).toMatchObject({ provider: "anthropic", status: 200, model: "claude-opus-5-5" });
+    expect(g.ledger[0]).toMatchObject({ kind: "reserve", status: "sent" });
+    expect(g.ledger[1]).toMatchObject({ kind: "settle", provider: "anthropic", status: 200, model: "claude-opus-5-5" });
     g.uninstall();
   });
 
@@ -70,9 +71,11 @@ describe("the budget guard", () => {
     await (await fetch("https://api.anthropic.com/v1/messages", claude(1000))).text();
     await (await fetch("https://api.openai.com/v1/responses", { method: "POST", body: JSON.stringify({ model: "gpt-5.4-mini", max_output_tokens: 2500 }) })).text();
     await g.settle();
-    expect(g.ledger[0].chargedUsd).toBe(g.ledger[0].reservedUsd);
+    const settled = g.ledger.filter((e) => e.kind === "settle");
+    expect(settled[0].chargedUsd).toBe(0); // usage unreadable: the reservation stays charged
     expect(g.ledger[0].chargedUsd).toBeGreaterThan(0);
-    expect(g.ledger[1]).toMatchObject({ status: 400, chargedUsd: 0 });
+    expect(settled[1]).toMatchObject({ status: 400 });
+    expect(g.spent()).toBeCloseTo(g.ledger[0].chargedUsd, 9); // the refused one cost nothing
     g.uninstall();
   });
 
@@ -97,6 +100,17 @@ describe("the budget guard", () => {
 });
 
 describe("the budget guard across a restart", () => {
+  it("a request in flight when the process dies stays charged at its worst case", async () => {
+    let entries: { chargedUsd: number }[] = [];
+    fake(() => new Promise<Response>(() => {})); // the answer never comes
+    const g = installBudgetGuard({ capUsd: 10, prices: PRICES, allow: ALLOW, onEntry: (e) => entries.push(e) });
+    void fetch("https://api.anthropic.com/v1/messages", claude(1000));
+    await new Promise((r) => setTimeout(r, 10));
+    // What a new process reads back from the ledger file:
+    const before = entries.reduce((s, e) => s + e.chargedUsd, 0);
+    expect(before).toBeGreaterThanOrEqual((1000 * 20) / 1e6);
+    g.uninstall();
+  });
   it("counts what an earlier process spent", async () => {
     fake(() => json({ usage: { input_tokens: 0, output_tokens: 10 } }));
     const g = installBudgetGuard({ capUsd: 1, spentBefore: 0.9, prices: PRICES, allow: ALLOW });

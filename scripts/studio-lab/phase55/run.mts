@@ -4,7 +4,7 @@
  *
  *   STUDIO_VECTOR=on STUDIO_SFX=synth STUDIO_VISION_CRITIC=on STUDIO_VISION_SYNTHETIC=approved \
  *   STUDIO_VISION_BUDGET=approved OPENAI_VISION_MODEL=gpt-5.4-mini \
- *   npx tsx docs/studio/phase5_5/scripts/run.mts <outDir>
+ *   npx tsx scripts/studio-lab/phase55/run.mts <outDir>
  *
  * - The gates are set for this one process only (never in env files or server defaults).
  * - Its own empty database under outDir: dummy businesses only, no customer data. One workspace per
@@ -15,10 +15,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { openDb, db, setDb } from "../../../../server/db";
-import { installBudgetGuard, type Entry } from "../../../../server/modules/studio/budget";
-import { produce, type Production } from "../../../../server/modules/studio/producer";
-import { openaiSender, type Sender } from "../../../../server/modules/studio/visionCritic";
+import { openDb, db, setDb } from "../../../server/db";
+import { installBudgetGuard, type Entry } from "../../../server/modules/studio/budget";
+import { produce, type Production } from "../../../server/modules/studio/producer";
+import { openaiSender, type Sender } from "../../../server/modules/studio/visionCritic";
 
 const CAP_USD = 10;
 // Per million tokens. Claude Opus 5.5 (the product's model): $4 in, $20 out, $0.20 cache read, $5 cache write; web search $10 per 1,000.
@@ -28,10 +28,13 @@ const PRICES = { anthropic: { in: 4, out: 20, cacheRead: 0.2, cacheWrite: 5, per
 const outDir = path.resolve(process.argv[2] ?? "phase55-out");
 if (process.env.OPENAI_VISION_MODEL !== "gpt-5.4-mini") throw new Error("the approved critic is gpt-5.4-mini");
 fs.mkdirSync(outDir, { recursive: true });
-// One run per output folder: a restart never starts the experiment again on its own.
+// One run per output folder: a restart never starts the experiment again on its own. After a crash it
+// is continued by hand with --resume: finished businesses are kept, and everything spent still counts.
+const resume = process.argv.includes("--resume");
 const started = path.join(outDir, "STARTED");
-if (fs.existsSync(started)) throw new Error(`this experiment already ran in ${outDir} (remove STARTED by hand to run it again)`);
-fs.writeFileSync(started, new Date().toISOString());
+if (fs.existsSync(started) && !resume) throw new Error(`this experiment already started in ${outDir}; continue it with --resume`);
+if (!fs.existsSync(started) && resume) throw new Error("nothing to resume");
+fs.appendFileSync(started, `${resume ? "resumed" : "started"} ${new Date().toISOString()}\n`);
 
 // Keys: OpenAI only for the critic's requests; no music or speech key in this process at all.
 const openaiKey = process.env.OPENAI_API_KEY ?? "";
@@ -59,16 +62,23 @@ const guard = installBudgetGuard({
 });
 
 setDb(openDb(path.join(outDir, "experiment.db")));
-const { businesses } = JSON.parse(fs.readFileSync(new URL("../briefs.json", import.meta.url), "utf8")) as { businesses: { id: string; name: string; brief: string }[] };
+const { businesses } = JSON.parse(fs.readFileSync(new URL("./briefs.json", import.meta.url), "utf8")) as { businesses: { id: string; name: string; brief: string }[] };
 
 type Row = { business: string; name: string; ms: number; usd: number; production?: Production; failed?: string };
-const rows: Row[] = [];
-const costOf = (id: string) => guard.ledger.filter((e) => e.label.startsWith(`${id}:`)).reduce((s, e) => s + e.chargedUsd, 0);
-const save = () => fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify({ capUsd: CAP_USD, spentUsd: guard.spent(), prices: PRICES, rows, ledger: guard.ledger }, null, 2));
+const resultsFile = path.join(outDir, "results.json");
+const rows: Row[] = resume && fs.existsSync(resultsFile) ? (JSON.parse(fs.readFileSync(resultsFile, "utf8")).rows as Row[]).filter((r) => r.production) : [];
+// A business's cost, from the ledger on disk (attempts before a restart included).
+const costOf = (id: string) => (fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Entry) : []).filter((e) => e.label.startsWith(`${id}:`)).reduce((s, e) => s + e.chargedUsd, 0);
+const save = () => {
+  const ledger = fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Entry) : [];
+  fs.writeFileSync(`${resultsFile}.tmp`, JSON.stringify({ capUsd: CAP_USD, spentUsd: guard.spent(), prices: PRICES, rows, ledger }, null, 2));
+  fs.renameSync(`${resultsFile}.tmp`, resultsFile);
+};
 
 for (const b of businesses) {
+  if (rows.some((r) => r.business === b.id)) continue;
   // The brief is what the owner wrote about the business at sign-up: its name and description, nothing more.
-  db().prepare("INSERT INTO workspaces (id, name, business_description, locale, plan, created_at) VALUES (?,?,?, 'he', 'pro', ?)").run(b.id, b.name, b.brief, Date.now());
+  db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, locale, plan, created_at) VALUES (?,?,?, 'he', 'pro', ?)").run(b.id, b.name, b.brief, Date.now());
   guard.setLabel(`${b.id}:start`);
   const t0 = Date.now();
   try {
