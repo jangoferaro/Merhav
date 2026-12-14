@@ -426,6 +426,10 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "errands", "calendar", "TEXT NOT NULL DEFAULT ''");
   // 7B: two active bookings can never start at the same moment in one business, even from two
   // processes. An old install that already holds such a pair keeps working without the index (logged).
+  // 7B: each broadcast send says how it went: sent, refused (one retry) or unknown (never resent).
+  addColumnIfMissing(d, "broadcast_sends", "state", "TEXT NOT NULL DEFAULT 'sent'");
+  addColumnIfMissing(d, "broadcast_sends", "error", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "broadcast_sends", "tries", "INTEGER NOT NULL DEFAULT 1");
   try {
     d.exec("CREATE UNIQUE INDEX IF NOT EXISTS bookings_one_active_start ON bookings(workspace_id, starts_at) WHERE status IN ('confirmed','pending')");
   } catch (e) {

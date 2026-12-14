@@ -1,0 +1,15 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:5779) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F18.test.ts > F18 broadcast failures > a refused send is retried once, an unknown one never; the owner hears the real numbers (he)
+broadcast send: Template not approved for this number
+broadcast send: fetch failed
+stderr | server/silent7b/F18.test.ts > F18 broadcast failures > all refused: not 'sent to 0 people', a failure with the reason (it)
+broadcast send: Template not approved for this number
+broadcast send: Template not approved for this number
+ ✓ server/silent7b/F18.test.ts > F18 broadcast failures > a refused send is retried once, an unknown one never; the owner hears the real numbers (he)
+ ✓ server/silent7b/F18.test.ts > F18 broadcast failures > all refused: not 'sent to 0 people', a failure with the reason (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:03:30
+   Duration  712ms (transform 322ms, setup 0ms, collect 498ms, tests 63ms, environment 0ms, prepare 32ms)

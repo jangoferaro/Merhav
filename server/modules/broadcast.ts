@@ -56,7 +56,9 @@ async function sendTemplate(to: string, from: string, contentSid: string) {
     body: new URLSearchParams({ From: `whatsapp:${from.replace(/^whatsapp:/, "")}`, To: `whatsapp:${to}`, ContentSid: contentSid }),
   });
   const data = (await res.json().catch(() => ({}))) as { sid?: string; message?: string };
-  if (!res.ok || !data.sid) throw new Error(data.message || `Twilio ${res.status}`);
+  // Twilio answered no: nothing went out, so one retry is safe. (A network error before any answer
+  // throws from fetch itself: the message may have gone out, so that one is never retried.)
+  if (!res.ok || !data.sid) throw Object.assign(new Error(data.message || `Twilio ${res.status}`), { refused: true });
   return data.sid;
 }
 
@@ -246,15 +248,28 @@ export async function dueBroadcasts(at = now()) {
          AND NOT EXISTS (SELECT 1 FROM broadcast_sends s WHERE s.broadcast_id = ? AND s.phone = c.phone) ORDER BY consent_at LIMIT ?`
       )
       .all(ws, b.id, Math.min(BATCH, left)) as { phone: string }[];
-    for (const { phone } of to) {
-      let sid = "";
+    const attempt = async (phone: string) => {
       try {
-        sid = await sendTemplate(phone, from, b.content_sid);
+        const sid = await sendTemplate(phone, from, b.content_sid);
+        db().prepare("UPDATE broadcast_sends SET sid = ?, error = '', state = 'sent', sent_at = ? WHERE broadcast_id = ? AND phone = ?").run(sid, at, b.id, phone);
+        sent++;
       } catch (e) {
-        console.error("broadcast send:", (e as Error).message);
+        const err = e as Error & { refused?: boolean };
+        console.error("broadcast send:", err.message);
+        // Refused: may be tried once more. Unknown (no answer): never again, it may have gone out.
+        db().prepare("UPDATE broadcast_sends SET error = ?, state = ?, sent_at = ? WHERE broadcast_id = ? AND phone = ?").run(err.message.slice(0, 200), err.refused ? "refused" : "unknown", at, b.id, phone);
       }
-      db().prepare("INSERT INTO broadcast_sends (broadcast_id, phone, sid, sent_at) VALUES (?,?,?,?)").run(b.id, phone, sid, at);
-      if (sid) sent++;
+    };
+    for (const { phone } of to) {
+      // The row is written before the send: a crash mid-send leaves 'unknown', never a second message.
+      db().prepare("INSERT INTO broadcast_sends (broadcast_id, phone, sid, sent_at, state, tries) VALUES (?,?, '', ?, 'unknown', 1)").run(b.id, phone, at);
+      await attempt(phone);
+    }
+    // One retry for sends Twilio refused, on a later run (not in the same minute).
+    const again = db().prepare("SELECT phone FROM broadcast_sends WHERE broadcast_id = ? AND state = 'refused' AND tries < 2 AND sent_at < ? LIMIT ?").all(b.id, at - 60e3, Math.max(0, allowanceLeft(ws))) as { phone: string }[];
+    for (const { phone } of again) {
+      db().prepare("UPDATE broadcast_sends SET tries = tries + 1 WHERE broadcast_id = ? AND phone = ?").run(b.id, phone);
+      await attempt(phone);
     }
     const done = (db().prepare("SELECT COUNT(*) AS n FROM broadcast_sends WHERE broadcast_id = ? AND sid != ''").get(b.id) as { n: number }).n;
     db().prepare("UPDATE broadcasts SET sent = ? WHERE id = ?").run(done, b.id);
@@ -263,10 +278,24 @@ export async function dueBroadcasts(at = now()) {
         .prepare("SELECT COUNT(*) AS n FROM broadcast_contacts c WHERE workspace_id = ? AND opted_out_at IS NULL AND NOT EXISTS (SELECT 1 FROM broadcast_sends s WHERE s.broadcast_id = ? AND s.phone = c.phone)")
         .get(ws, b.id) as { n: number }
     ).n;
-    if (!remaining || !allowanceLeft(ws)) {
+    const retryable = (db().prepare("SELECT COUNT(*) AS n FROM broadcast_sends WHERE broadcast_id = ? AND state = 'refused' AND tries < 2").get(b.id) as { n: number }).n;
+    if ((!remaining && !retryable) || !allowanceLeft(ws)) {
       db().prepare("UPDATE broadcasts SET status = 'sent' WHERE id = ?").run(b.id);
       logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.sent", { n: done }), { id: b.id });
-      void notifyOwner(ws, wsText(ws, remaining ? "broadcast.owner.partial" : "broadcast.owner.sent", { n: done, left: remaining }));
+      const failed = db().prepare("SELECT state, error FROM broadcast_sends WHERE broadcast_id = ? AND sid = ''").all(b.id) as { state: string; error: string }[];
+      const unknown = failed.filter((f) => f.state === "unknown").length;
+      const reason = failed.find((f) => f.error)?.error ?? "";
+      const total = done + failed.length + remaining;
+      const { recordAction } = await import("../actionResults");
+      recordAction({
+        workspaceId: ws, kind: "broadcast", idemKey: `broadcast:${b.id}`, done, total, delivery: done ? "accepted" : "none", proof: { broadcast: b.id },
+        status: !failed.length && !remaining ? "SUCCESS" : done ? "PARTIAL_SUCCESS" : "FAILED",
+        failure: !failed.length && !remaining ? null : remaining && !failed.length ? "over_budget" : done ? "partial" : "permanent",
+        reason, needsHuman: failed.length > 0,
+        recovery: unknown ? `${unknown} may or may not have gone out (no answer from WhatsApp): not resent, to avoid a double message` : failed.length ? "check the numbers or the template, then send a new broadcast to them" : "",
+      });
+      const key = failed.length ? (done ? "broadcast.owner.someFailed" : "broadcast.owner.allFailed") : remaining ? "broadcast.owner.partial" : "broadcast.owner.sent";
+      void notifyOwner(ws, wsText(ws, key, { n: done, left: remaining, failed: failed.length, reason: reason.slice(0, 120) || "—" }));
     }
   }
   return sent;

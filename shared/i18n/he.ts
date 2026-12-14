@@ -856,6 +856,8 @@ export const he = {
   "broadcast.activity.sent": "הודעת התפוצה נשלחה ל-{n} אנשים",
   "broadcast.owner.sent": "הודעת התפוצה נשלחה ל-{n} אנשים.",
   "broadcast.owner.partial": "הודעת התפוצה נשלחה ל-{n} אנשים. נגמרה מכסת ההודעות של החודש, ולעוד {left} היא לא נשלחה.",
+  "broadcast.owner.someFailed": "הודעת התפוצה נשלחה ל-{n} אנשים. ל-{failed} היא לא נשלחה ({reason}). מי שלא ברור אם קיבל לא קיבל אותה שוב, כדי שלא יקבל פעמיים.",
+  "broadcast.owner.allFailed": "⚠️ הודעת התפוצה לא נשלחה לאף אחד ({reason}). כדאי לבדוק את הנוסח או את המספרים ולנסות שוב.",
   "broadcast.owner.rejected": "וואטסאפ לא אישרו את הודעת התפוצה ({reason}). אפשר לנסח אחרת ולשלוח שוב.",
   "broadcast.err.notReady": "שליחת הודעות תפוצה עוד לא מחוברת.",
   "broadcast.err.noAudience": "אין עדיין אף אחד ברשימה.",

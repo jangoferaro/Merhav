@@ -855,6 +855,8 @@ export const it: Record<MessageKey, string> = {
   "broadcast.activity.sent": "Messaggio inviato a {n} persone",
   "broadcast.owner.sent": "Il messaggio è stato inviato a {n} persone.",
   "broadcast.owner.partial": "Il messaggio è stato inviato a {n} persone. I messaggi del mese sono finiti: altre {left} non l'hanno ricevuto.",
+  "broadcast.owner.someFailed": "Il messaggio è stato inviato a {n} persone. A {failed} non è arrivato ({reason}). Chi forse l'ha già ricevuto non lo riceve di nuovo, per evitare doppioni.",
+  "broadcast.owner.allFailed": "⚠️ Il messaggio non è stato inviato a nessuno ({reason}). Conviene controllare il testo o i numeri e riprovare.",
   "broadcast.owner.rejected": "WhatsApp non ha approvato il messaggio ({reason}). Puoi riscriverlo e inviarlo di nuovo.",
   "broadcast.err.notReady": "L'invio dei messaggi non è ancora collegato.",
   "broadcast.err.noAudience": "Non c'è ancora nessuno in lista.",
