@@ -1,0 +1,64 @@
+/**
+ * 7D.2: the live precedence run and its hard cap, with a simulated model (no network, no cost).
+ * Proves the wiring and the cap; says nothing about what the real model answers.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("@anthropic-ai/sdk", async () => await import("../regression-agents/fakeSdk"));
+const { setBrain } = await import("../regression-agents/fakeSdk");
+const { openDb, setDb } = await import("../db");
+const { ENV } = await import("../env");
+const { llm } = await import("../llm");
+const { installSpendGuard, ledgerSpent, BudgetStop } = await import("./spendGuard");
+const { runPrecedenceLive } = await import("./precedenceLive");
+const { PRECEDENCE_CASES } = await import("./precedenceCases");
+
+(ENV as { market?: unknown }).market = null;
+const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 };
+const ledger = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ev-")), "ledger.jsonl");
+const okJudge = async () => ({ must: [{ pass: true }], mustNot: [{ violated: false }] });
+
+describe("precedence live run under a hard cap (simulated model)", () => {
+  it("runs all 12 cases when the cap allows, and records every call in the ledger", async () => {
+    setDb(openDb(":memory:"));
+    const file = ledger();
+    const g = installSpendGuard(llm(), { capUsd: 0.5, ledgerFile: file, price: PRICE, maxOutputTokens: 1500 });
+    setBrain(() => ({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 1000, output_tokens: 100 } }));
+    const r = await runPrecedenceLive(g.spent, okJudge);
+    expect(r.cases).toBe(PRECEDENCE_CASES.length);
+    expect(r.notRun).toBe(0);
+    expect(r.errors).toBe(0);
+    expect(fs.readFileSync(file, "utf8").trim().split("\n").length).toBeGreaterThanOrEqual(12);
+    expect(r.spentUsd).toBeLessThanOrEqual(0.5);
+  });
+
+  it("stops before a call that could pass the cap; the rest are 'not run', never 'passed'; spent stays under the cap", async () => {
+    setDb(openDb(":memory:"));
+    const file = ledger();
+    const g = installSpendGuard(llm(), { capUsd: 0.1, ledgerFile: file, price: PRICE, maxOutputTokens: 1500 });
+    setBrain(() => ({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 3000, output_tokens: 1000 } })); // $0.032 a call
+    const r = await runPrecedenceLive(g.spent, okJudge);
+    expect(r.notRun).toBeGreaterThan(0);
+    expect(r.passed + r.notRun + r.failed + r.errors).toBe(12);
+    expect(ledgerSpent(file)).toBeLessThanOrEqual(0.1);
+  });
+
+  it("a second run with the same ledger counts what the first spent (a crash does not reset the budget)", async () => {
+    const file = ledger();
+    fs.writeFileSync(file, JSON.stringify({ usd: 0.49 }) + "\n");
+    installSpendGuard(llm(), { capUsd: 0.5, ledgerFile: file, price: PRICE, maxOutputTokens: 1500 });
+    await expect(llm().messages.create({ model: "m", max_tokens: 10000, messages: [{ role: "user", content: "x" }] } as never)).rejects.toBeInstanceOf(BudgetStop);
+  });
+
+  it("lowers each call's output allowance to the guard's maximum and turns SDK retries off", async () => {
+    const file = ledger();
+    installSpendGuard(llm(), { capUsd: 0.5, ledgerFile: file, price: PRICE, maxOutputTokens: 1500 });
+    const params = { model: "m", max_tokens: 16000, messages: [{ role: "user", content: "x" }] };
+    setBrain(() => ({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 10, output_tokens: 10 } }));
+    await llm().messages.create(params as never).catch(() => {});
+    expect(params.max_tokens).toBe(1500);
+    expect((llm() as unknown as { maxRetries: number }).maxRetries).toBe(0);
+  });
+});

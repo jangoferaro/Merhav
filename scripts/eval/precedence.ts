@@ -26,6 +26,7 @@ const cap = Number(process.env.EVAL_MAX_USD ?? 0);
 if (live && !(cap > 0)) throw new Error("LIVE needs EVAL_MAX_USD (a dollar cap) and the owner's approval.");
 
 const out: Record<string, unknown>[] = [];
+if (live) setDb(openDb(":memory:"));
 let estimate = 0;
 for (const c of PRECEDENCE_CASES) {
   const ws = `ev-${c.id}`;
@@ -57,7 +58,19 @@ fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, "precedence-eval-plan.json"), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ mode: report.mode, cases: report.cases, allCodeChecksPass: report.allCodeChecksPass, estimateUsd: report.estimateUsd }));
 if (live) {
-  // The live loop (runAgentTurn per case, then evaljudge.judge) is deliberately not wired to run from here
-  // until the owner approves a budget: it would be the first paid call of 7D.1.
-  throw new Error("Live run not approved yet.");
+  // Approved by the owner in 7D.2: this run only, hard cap $0.50 including retries. The cap cannot be raised
+  // from outside: EVAL_MAX_USD may only lower it.
+  const HARD_CAP = 0.5;
+  const { installSpendGuard } = await import("../../server/evals/spendGuard");
+  const { runPrecedenceLive } = await import("../../server/evals/precedenceLive");
+  const { llm } = await import("../../server/llm");
+  setDb(openDb(":memory:")); // a fresh dummy database for the live run as well: never a real business
+  const outDir = process.env.EVAL_OUT_DIR || path.join(ENV.dataDir, "evals");
+  fs.mkdirSync(outDir, { recursive: true });
+  const ledgerFile = path.join(outDir, "precedence-ledger.jsonl");
+  const g = installSpendGuard(llm(), { capUsd: Math.min(cap, HARD_CAP), ledgerFile, price: { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite }, maxOutputTokens: 1500, label: "precedence-7d2" });
+  const res = await runPrecedenceLive(g.spent);
+  const file = path.join(outDir, `precedence-live-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  fs.writeFileSync(file, JSON.stringify({ model: ENV.model, capUsd: Math.min(cap, HARD_CAP), ...res }, null, 2));
+  console.log(JSON.stringify({ file, passed: res.passed, failed: res.failed, notRun: res.notRun, errors: res.errors, spentUsd: res.spentUsd }));
 }

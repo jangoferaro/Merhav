@@ -147,7 +147,10 @@ async function main() {
   } catch (e) {
     console.error("onboarding resume:", (e as Error).message);
   }
-  app.listen(ENV.port, () => console.log(`Listening on http://localhost:${ENV.port}`));
+  app.listen(ENV.port, () => {
+    console.log(`Listening on http://localhost:${ENV.port}`);
+    import("./evals/onceAtBoot").then((m) => m.maybeRunPrecedenceEval()).catch(() => {});
+  });
 }
 
 if (process.env.VITEST === undefined) main();

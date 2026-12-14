@@ -298,6 +298,20 @@ core.get(
   })
 );
 
+/** 7D.2: the result of the one owner-approved precedence eval (platform admin only). */
+core.get(
+  "/admin/evals/precedence",
+  requireAdmin,
+  h(async (_req, res) => {
+    const { evalDir, evalResults } = await import("../evals/onceAtBoot");
+    const { ledgerSpent } = await import("../evals/spendGuard");
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const last = evalResults().pop();
+    res.json({ spentUsd: ledgerSpent(path.join(evalDir(), "precedence-ledger.jsonl")), result: last ? JSON.parse(fs.readFileSync(path.join(evalDir(), last), "utf8")) : null });
+  })
+);
+
 /** Grades a conversation against a rubric (our quality evals; counts against the workspace's AI quota). */
 core.post(
   "/eval/judge",
