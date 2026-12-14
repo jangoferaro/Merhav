@@ -10,7 +10,7 @@ import { parseProfile } from "../../shared/profile";
 import { normalizePhone } from "../../shared/phone";
 import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
 import type { ToolImpl } from "../llm";
-import { getApprovals, queueMessage } from "../approvals";
+import { getApprovals, queueMessageDetailed } from "../approvals";
 import { addToWaitlist, bookedFromWaitlist, offerFreedTime } from "./waitlist";
 
 export const SettingsSchema = z.object({
@@ -164,16 +164,23 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
   const b = getBooking(workspaceId, id);
   if (!b) throw new UserError("err.notFound", undefined, 404);
   db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+  // F14: what happened to the customer's confirmation comes back with the booking (the page shows it).
+  let customerNotice: { state: "queued" | "sent" | "failed"; reason?: string } | undefined;
   // A request the owner just confirmed: tell the customer (through the message rule).
   if (b.status === "pending" && status === "confirmed" && (b.phone || b.email)) {
     const w = utcToZoned(b.starts_at, tz(workspaceId));
     const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
-    await queueMessage(workspaceId, "messages", {
+    const r = await queueMessageDetailed(workspaceId, "messages", {
       channel: b.phone ? "whatsapp" : "email",
       recipient: b.phone || b.email,
       subject: b.phone ? "" : wsText(workspaceId, "booking.confirmedSubject", { business }),
       body: wsText(workspaceId, "booking.confirmedText", { name: b.customer_name, business, date: w.date, time: w.time, service: b.service }),
     });
+    customerNotice = { state: r.state, ...(r.reason ? { reason: r.reason } : {}) };
+    if (r.state === "failed") {
+      const { recordAction } = await import("../actionResults");
+      recordAction({ workspaceId, kind: "booking.notice", status: "FAILED", failure: "temporary", reason: `the customer's confirmation was not sent: ${r.reason ?? "unknown"}`, recovery: "the booking stays confirmed; the message is in the outbox marked failed, to resend or to tell the customer another way", proof: { booking: id, outbox: String(r.id) }, needsHuman: true });
+    }
   }
   if (status === "confirmed" || status === "cancelled") syncBookingSoon(workspaceId, id);
   if (status === "cancelled") logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCancelled", { name: b.customer_name }), { id });
@@ -182,7 +189,7 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
     const { settings } = getBookingSettings(workspaceId);
     await offerFreedTime(workspaceId, b, settings.enabled && settings.waitlist !== false, settings.minNoticeHours).catch((e) => console.error("waitlist offer:", (e as Error).message));
   }
-  return getBooking(workspaceId, id)!;
+  return { ...getBooking(workspaceId, id)!, ...(customerNotice ? { customerNotice } : {}) };
 }
 
 /** Upcoming confirmed bookings of a customer, found by phone or e-mail. */
@@ -209,12 +216,19 @@ export async function prepareReminders(at = now()) {
     const channel = b.phone ? "whatsapp" : "email";
     // Mark first, so a slow send never produces a second reminder.
     db().prepare("UPDATE bookings SET reminder_at = ? WHERE id = ?").run(at, b.id);
-    await queueMessage(b.workspace_id, "reminders", {
+    const r = await queueMessageDetailed(b.workspace_id, "reminders", {
       channel,
       recipient: b.phone || b.email,
       subject: channel === "email" ? wsText(b.workspace_id, "booking.reminderSubject", { business: b.business }) : "",
       body,
     });
+    // F14: a failed reminder is never silent. Not resent automatically (reminder_at is set): the owner decides.
+    if (r.state === "failed") {
+      const { recordAction } = await import("../actionResults");
+      recordAction({ workspaceId: b.workspace_id, kind: "booking.reminder", status: "FAILED", failure: "temporary", reason: `the day-before reminder was not sent: ${r.reason ?? "unknown"}`, recovery: "in the outbox marked failed: resend it or remind the customer another way", proof: { booking: b.id, outbox: String(r.id) }, needsHuman: true, idemKey: `reminder:${b.id}` });
+      const { notifyOwner } = await import("./ownerline");
+      await notifyOwner(b.workspace_id, wsText(b.workspace_id, "booking.reminderFailed", { name: b.customer_name, date: when.date, time: when.time })).catch(() => false);
+    }
     made++;
   }
   return made;

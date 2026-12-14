@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { confirmDialog } from "../lib/dialogs";
+import { confirmDialog, notify } from "../lib/dialogs";
 import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import type { BookingSettings } from "@shared/booking";
@@ -45,7 +45,9 @@ export default function CalendarPage() {
   const time = (ms: number) => new Date(ms).toLocaleTimeString(info.intl, { hour: "2-digit", minute: "2-digit", timeZone: info.timeZone });
   const setStatus = async (b: Booking, status: Booking["status"]) => {
     if (status === "cancelled" && !(await confirmDialog(t("calendar.cancelConfirm"), { danger: true }))) return;
-    await api(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
+    const r = await api<{ customerNotice?: { state: string; reason?: string } }>(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
+    // 7B F14: the customer's confirmation did not go: say so, never only "confirmed".
+    if (r?.customerNotice?.state === "failed") notify(t("calendar.confirmNotSent", { reason: r.customerNotice.reason ?? "" }));
     load();
   };
 

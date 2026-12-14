@@ -142,6 +142,8 @@ export const it: Record<MessageKey, string> = {
   "booking.done": "Prenotazione confermata!",
   "booking.doneText": "{service}, {date} alle {time}. A presto!",
   "booking.unavailable": "La prenotazione online al momento non è disponibile.",
+  "booking.reminderFailed": "⚠️ Il promemoria a {name} per l'appuntamento di domani ({date} alle {time}) non è stato inviato. È nella posta in uscita, segnato come non riuscito. Puoi reinviarlo o avvisare il cliente in un altro modo.",
+  "calendar.confirmNotSent": "Appuntamento confermato, ma il messaggio di conferma al cliente non è stato inviato: {reason}. Il messaggio è nella posta in uscita, segnato come non riuscito. Conviene reinviarlo o avvisare il cliente in un altro modo.",
   "booking.reminderText": "Ciao {name}, ti ricordiamo l'appuntamento da {business} domani, {date} alle {time} ({service}). Se devi cambiarlo, rispondi pure a questo messaggio.",
   "booking.reminderSubject": "Promemoria appuntamento da {business}",
   "booking.confirmedSubject": "Il tuo appuntamento da {business} è confermato",

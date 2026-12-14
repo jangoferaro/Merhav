@@ -143,6 +143,8 @@ export const he = {
   "booking.done": "התור נקבע!",
   "booking.doneText": "{service}, {date} בשעה {time}. נתראה!",
   "booking.unavailable": "הזמנה אונליין לא זמינה כרגע.",
+  "booking.reminderFailed": "⚠️ התזכורת ל{name} על התור מחר ({date} בשעה {time}) לא נשלחה. היא בתיבת היוצא, מסומנת כנכשלה. אפשר לשלוח שוב או להזכיר ללקוח בדרך אחרת.",
+  "calendar.confirmNotSent": "התור אושר, אבל הודעת האישור ללקוח לא נשלחה: {reason}. ההודעה בתיבת היוצא, מסומנת כנכשלה. כדאי לשלוח שוב או לעדכן את הלקוח בדרך אחרת.",
   "booking.reminderText": "היי {name}, תזכורת לתור שלך ב{business} מחר, {date} בשעה {time} ({service}). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
   "booking.reminderSubject": "תזכורת לתור ב{business}",
   "booking.confirmedSubject": "התור שלך ב{business} אושר",
