@@ -10,6 +10,7 @@
  *   variables: RESULTS_TOKEN (random), OUT_DIR (on the volume), the gates of run.mts, the two AI keys.
  */
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -64,7 +65,10 @@ if (stills && !fs.existsSync(mark)) {
     kind === "precedence"
       ? ["scripts/eval/precedence.ts"]
       : ["scripts/studio-lab/phase7d3/designer.mts", dir];
-  if (kind === "precedence") Object.assign(env, { EVAL_LIVE: "1", EVAL_MAX_USD: "0.5", EVAL_OUT_DIR: path.join(dir, "precedence") });
+  // precedence-1: the 12 cases ($0.50). precedence-2 (7D.3 approval): only the five the cap stopped, up to $0.30
+  // more, $0.80 in all.
+  if (kind === "precedence") Object.assign(env, { EVAL_LIVE: "1", EVAL_MAX_USD: order === "precedence-1" ? "0.5" : "0.8", EVAL_OUT_DIR: path.join(dir, "precedence") });
+  if (order === "precedence-2") env.EVAL_ONLY = "it-permission,he-policy,it-policy,he-outside,it-outside";
   const log = fs.openSync(path.join(dir, `${kind}.log`), "a");
   const child = spawn("./node_modules/.bin/tsx", args, { stdio: ["ignore", log, log], env });
   child.on("exit", (code) => fs.appendFileSync(path.join(dir, `${kind}.log`), `\nexit ${code} (${order})\n`));
@@ -79,11 +83,43 @@ if (stills && !fs.existsSync(mark)) {
   child.on("exit", (code) => fs.appendFileSync(path.join(out, "run.log"), `\nexit ${code}\n`));
 }
 
+// 7D.3 sealed download: every file under 7d3/ can be fetched, without the results token, only as a sealed box:
+// AES-256-GCM with a fresh key per request, that key locked with the experiment's PUBLIC key (seal.pub.pem, a lock,
+// not a secret). Only the matching private key, which never leaves the experimenter's machine, opens it.
+const SEAL_PUB = fs.readFileSync("scripts/studio-lab/phase7d3/seal.pub.pem", "utf8");
+const d7 = path.join(out, "7d3");
+fs.mkdirSync(d7, { recursive: true });
+// A dummy picture (a 1x1 PNG) to prove the download works before any paid run; its sha256 goes to the log.
+const DUMMY = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+fs.writeFileSync(path.join(d7, "dummy-test.png"), DUMMY);
+console.log(`7D3|dummy-test.png|sha256|${crypto.createHash("sha256").update(DUMMY).digest("hex")}`);
+function seal(data: Buffer) {
+  const key = crypto.randomBytes(32);
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const body = Buffer.concat([c.update(data), c.final()]);
+  const wrapped = crypto.publicEncrypt({ key: SEAL_PUB, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" }, key);
+  const len = Buffer.alloc(2);
+  len.writeUInt16BE(wrapped.length);
+  return Buffer.concat([len, wrapped, iv, c.getAuthTag(), body]);
+}
+
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".log": "text/plain; charset=utf-8" };
 http
   .createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://x");
     if (url.pathname === "/api/healthz") return void res.writeHead(200).end("ok");
+    if (url.pathname === "/sealed" || url.pathname.startsWith("/sealed/")) {
+      const rel = decodeURIComponent(url.pathname.slice("/sealed".length).replace(/^\//, ""));
+      const file = path.resolve(d7, rel);
+      if (file !== d7 && !file.startsWith(d7 + path.sep)) return void res.writeHead(404).end();
+      if (!rel) {
+        const list = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "data" ? [] : list(path.join(dir, e.name))) : [path.relative(d7, path.join(dir, e.name))]));
+        return void res.writeHead(200, { "content-type": "application/octet-stream" }).end(seal(Buffer.from(list(d7).filter((f) => !/\.db(-wal|-shm)?$/.test(f)).join("\n"))));
+      }
+      if (!fs.existsSync(file) || fs.statSync(file).isDirectory() || /\.db(-wal|-shm)?$/.test(file)) return void res.writeHead(404).end();
+      return void res.writeHead(200, { "content-type": "application/octet-stream" }).end(seal(fs.readFileSync(file)));
+    }
     const [, t, ...rest] = url.pathname.split("/");
     if (t !== token) return void res.writeHead(404).end();
     const rel = decodeURIComponent(rest.join("/"));

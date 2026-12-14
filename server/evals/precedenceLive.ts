@@ -47,11 +47,11 @@ export type LiveResult = {
   error?: string;
 };
 
-export async function runPrecedenceLive(spent: () => number, judgeFn?: (ws: string, input: { businessFacts: string; transcript: string; must: string[]; mustNot: string[] }) => Promise<unknown>) {
+export async function runPrecedenceLive(spent: () => number, judgeFn?: (ws: string, input: { businessFacts: string; transcript: string; must: string[]; mustNot: string[] }) => Promise<unknown>, only?: string[]) {
   const judge = judgeFn ?? (await import("../modules/evaljudge")).judge;
   const results: LiveResult[] = [];
   let stopped = false;
-  for (const c of PRECEDENCE_CASES) {
+  for (const c of PRECEDENCE_CASES.filter((x) => !only?.length || only.includes(x.id))) {
     if (stopped) {
       results.push({ id: c.id, status: "not_run", error: "budget cap reached" });
       continue;

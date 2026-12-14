@@ -60,7 +60,10 @@ console.log(JSON.stringify({ mode: report.mode, cases: report.cases, allCodeChec
 if (live) {
   // Approved by the owner in 7D.2: this run only, hard cap $0.50 including retries. The cap cannot be raised
   // from outside: EVAL_MAX_USD may only lower it.
-  const HARD_CAP = 0.5;
+  // 7D.3: the owner added up to $0.30 for the five cases the cap stopped, cumulative cap $0.80: the cap is the
+  // smaller of $0.80 and what the ledger already holds plus $0.30. EVAL_ONLY limits the run to those cases.
+  const HARD_CAP = 0.8;
+  const ADDED_MAX = 0.3;
   const { installSpendGuard } = await import("../../server/evals/spendGuard");
   const { runPrecedenceLive } = await import("../../server/evals/precedenceLive");
   const { llm } = await import("../../server/llm");
@@ -68,9 +71,13 @@ if (live) {
   const outDir = process.env.EVAL_OUT_DIR || path.join(ENV.dataDir, "evals");
   fs.mkdirSync(outDir, { recursive: true });
   const ledgerFile = path.join(outDir, "precedence-ledger.jsonl");
-  const g = installSpendGuard(llm(), { capUsd: Math.min(cap, HARD_CAP), ledgerFile, price: { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite }, maxOutputTokens: 3000, label: "precedence-7d3" }); // thinking counts in the allowance: 1,500 could cut an answer short
-  const res = await runPrecedenceLive(g.spent);
+  const { ledgerSpent } = await import("../../server/evals/spendGuard");
+  const before = fs.existsSync(ledgerFile) ? ledgerSpent(ledgerFile) : 0;
+  const capUsd = Math.min(cap, HARD_CAP, Math.round((before + ADDED_MAX) * 10000) / 10000);
+  const only = (process.env.EVAL_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const g = installSpendGuard(llm(), { capUsd, ledgerFile, price: { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite }, maxOutputTokens: 3000, label: "precedence-7d3" }); // thinking counts in the allowance: 1,500 could cut an answer short
+  const res = await runPrecedenceLive(g.spent, undefined, only);
   const file = path.join(outDir, `precedence-live-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  fs.writeFileSync(file, JSON.stringify({ model: ENV.model, capUsd: Math.min(cap, HARD_CAP), ...res }, null, 2));
+  fs.writeFileSync(file, JSON.stringify({ model: ENV.model, capUsd, spentBeforeUsd: before, only, ...res }, null, 2));
   console.log(JSON.stringify({ file, passed: res.passed, failed: res.failed, notRun: res.notRun, errors: res.errors, spentUsd: res.spentUsd }));
 }
