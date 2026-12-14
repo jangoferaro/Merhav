@@ -15,7 +15,7 @@ const { ENV } = await import("../../../env");
 const { installTeam } = await import("../../team");
 const { getAgent, runAgentTurn } = await import("../../agents");
 const { listProductions } = await import("../../studio/production");
-const { designTools, MAX_RENDERS_PER_TURN, MAX_CRITIQUES_PER_TURN } = await import("../tools");
+const { designTools, MAX_RENDERS_PER_TURN, MAX_CRITIQUES_PER_TURN, MAX_ROUNDS_PER_PIECE } = await import("../tools");
 const { learningsFor } = await import("../learnings");
 const { rounds } = await import("../blindCritic");
 const { saveBrandKit } = await import("../../brandkit");
@@ -152,10 +152,18 @@ for (const ws of ["he1", "it1"] as const) {
       const paidIndex = dirs.findIndex((d) => d.cost === "paid");
       if (paidIndex >= 0) expect(await tool(ws, "choose_direction", t).run({ directions_id: id, index: paidIndex, reason: "the owner wants to see the paid one" })).toMatch(/do not make one/);
       expect(await tool(ws, "propose_directions", t).run({ brief: "the same idea three times", directions: [dirs[0], dirs[0], dirs[0]] })).toMatch(/^Not accepted/);
-      for (let i = 0; i < MAX_RENDERS_PER_TURN; i++) await tool(ws, "render_still", t).run({ format: "post", subject: `cap ${i}`, request: "a post", html: page(loc, price), rationale: "cap check round" });
-      expect(await tool(ws, "render_still", t).run({ format: "post", subject: "one too many", request: "a post", html: page(loc, price), rationale: "cap check round" })).toMatch(/^Not rendered/);
-      for (let i = 0; i < MAX_CRITIQUES_PER_TURN; i++) await tool(ws, "critique_design", t).run({ media_id: "none", subject: "x", brief: "brief", rationale: "r" });
-      expect(await tool(ws, "critique_design", t).run({ media_id: "none", subject: "x", brief: "brief", rationale: "r" })).toMatch(/^Not critiqued/);
+      // A full set fits: post, story and reel frame, each a first round and one fix (6 renders).
+      expect(MAX_ROUNDS_PER_PIECE).toBe(2);
+      expect(MAX_RENDERS_PER_TURN).toBe(6);
+      const fmts = ["post", "story", "reel_frame"] as const;
+      for (const f of fmts) for (let r = 0; r < 2; r++) expect(await tool(ws, "render_still", t).run({ format: f, subject: `set ${f}`, request: "a post", html: page(loc, price), rationale: `round ${r + 1} of the set` })).toMatch(/^(Rendered|Already made)/);
+      // A third round of a piece is refused, and so is a seventh render.
+      expect(await tool(ws, "render_still", t).run({ format: "post", subject: "set post", request: "a post", html: page(loc, price), rationale: "a third round" })).toMatch(/^Not rendered: "set post" already has a first round and one fix/);
+      expect(await tool(ws, "render_still", t).run({ format: "post", subject: "one too many", request: "a post", html: page(loc, price), rationale: "cap check round" })).toMatch(/^Not rendered: 6 renders/);
+      for (const f of fmts) for (let r = 0; r < 2; r++) await tool(ws, "critique_design", t).run({ media_id: "none", subject: `set ${f}`, brief: "brief", rationale: "r" });
+      expect(await tool(ws, "critique_design", t).run({ media_id: "none", subject: "set post", brief: "brief", rationale: "r" })).toMatch(/^Not critiqued: "set post"/);
+      expect(await tool(ws, "critique_design", t).run({ media_id: "none", subject: "other", brief: "brief", rationale: "r" })).toMatch(/^Not critiqued: 6 critiques/);
+      expect(MAX_CRITIQUES_PER_TURN).toBe(6);
     }, 120_000);
   });
 }

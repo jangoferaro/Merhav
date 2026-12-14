@@ -658,6 +658,9 @@ async function runTurn(opts: {
     history: [...trimHistory(opts.history, customer ? 40 : 120), userMsg],
     tools,
     webSearch: opts.agent.tools.includes("web_search"),
+    // 7D.3: the design method (brief, knowledge, directions, choice, render, check, critique, one fix) needs
+    // more steps than a chat turn; the design tools cap renders and critiques themselves.
+    maxIterations: opts.agent.tools.includes("design") ? 16 : undefined,
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
     // Live phone calls can run on a faster model (PHONE_MODEL); other customer channels use CUSTOMER_MODEL.
     model: opts.channel === "phone" ? process.env.PHONE_MODEL || ENV.customerModel : CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,

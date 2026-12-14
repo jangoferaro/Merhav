@@ -8,6 +8,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { tokens } from "../studio/refbank.js";
+import { queryTokens } from "./glossary";
 
 const t = z.string().trim().min(3);
 export const Domain = z.object({
@@ -65,7 +66,7 @@ export type SchoolHit = { domain: string; title: string; kind: "principle" | "fa
 
 /** The units that best match a query: principles, failures and checks, each with the domain it came from. */
 export function recallSchool(query: string, k = 6, locale: "he" | "it" = "he"): SchoolHit[] {
-  const q = tokens(query);
+  const q = queryTokens(query);
   if (!q.size) return [];
   const hits: SchoolHit[] = [];
   for (const d of domains()) {

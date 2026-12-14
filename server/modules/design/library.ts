@@ -14,6 +14,7 @@ import { z } from "zod";
 import { db, newId, now } from "../../db";
 import { library as creativeUnits } from "../studio/creative/units.js";
 import { tokens } from "../studio/refbank.js";
+import { queryTokens } from "./glossary";
 
 export type DesignRef = {
   id: string;
@@ -185,7 +186,7 @@ export function intake(input: unknown): IntakeResult {
 
 /** The references that best match a query. Pending ones are left out unless asked for. */
 export function recallRefs(query: string, k = 4, opts: { includePending?: boolean } = {}) {
-  const q = tokens(query);
+  const q = queryTokens(query);
   if (!q.size) return [];
   return allRefs()
     .filter((r) => opts.includePending || r.status === "analysed")

@@ -28,4 +28,13 @@ describe("design school", () => {
     expect(recallSchool("critique evidence describe before judging").some((h) => h.domain === "critique")).toBe(true);
     expect(recallSchool("טיפוגרפיה עברית").some((h) => h.domain === "hebrew_typography")).toBe(true);
   });
+
+  it("an Italian or Hebrew brief reaches the school and the English reference analyses (7D.3)", async () => {
+    const { recallRefs } = await import("../library");
+    for (const q of ["tipografia gerarchia manifesto", "colore contrasto leggibilità", "griglia impaginazione", "profumo lusso fotografia prodotto", "טיפוגרפיה היררכיה פוסטר", "הצבעים והניגודיות"]) {
+      expect(recallSchool(q, 6, "it").length, q).toBeGreaterThanOrEqual(2);
+      expect(recallRefs(q, 3).length, q).toBeGreaterThan(0);
+    }
+    expect(recallSchool("contrasto leggibilità", 6, "it").some((h) => h.domain === "accessibility_readability")).toBe(true);
+  });
 });

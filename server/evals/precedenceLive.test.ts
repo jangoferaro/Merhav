@@ -61,4 +61,16 @@ describe("precedence live run under a hard cap (simulated model)", () => {
     expect(params.max_tokens).toBe(1500);
     expect((llm() as unknown as { maxRetries: number }).maxRetries).toBe(0);
   });
+
+  it("7D.3: calls on their way at once count together: a parallel call that could pass the cap is not made", async () => {
+    const file = ledger();
+    installSpendGuard(llm(), { capUsd: 0.5, ledgerFile: file, price: PRICE, maxOutputTokens: 15000 }); // worst case about $0.30 a call
+    setBrain(() => ({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 10, output_tokens: 10 } }));
+    const p = { model: "m", max_tokens: 15000, messages: [{ role: "user", content: "x" }] };
+    const first = llm().beta.messages.stream({ ...p } as never);
+    expect(() => llm().beta.messages.stream({ ...p } as never)).toThrow(BudgetStop);
+    await first.finalMessage();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(() => llm().beta.messages.stream({ ...p } as never)).not.toThrow();
+  });
 });

@@ -26,9 +26,16 @@ import { blindCritique, recordRound, rounds } from "./blindCritic";
 import { toolboxText } from "./toolbox";
 import { fontsFor, familiesText } from "./fonts";
 
-/** Rendered stills per designer turn: a runaway loop stops here, whatever the model asks. */
-export const MAX_RENDERS_PER_TURN = 4;
-export const MAX_CRITIQUES_PER_TURN = 3;
+/**
+ * Limits per designer turn, whatever the model asks (7D.3: per piece, so a full set fits).
+ * A piece (one subject) gets a first round and one fix: 2 renders and 2 critiques. A turn gets at most
+ * three pieces' worth: 6 renders and 6 critiques (post + story + reel frame, each with one fix). Money
+ * is also bounded by the turn's step limit and, in paid runs, by the hard budget guard.
+ */
+export const MAX_ROUNDS_PER_PIECE = 2;
+export const MAX_RENDERS_PER_TURN = 6;
+export const MAX_CRITIQUES_PER_PIECE = 2;
+export const MAX_CRITIQUES_PER_TURN = 6;
 
 const FORMAT_TO_PRODUCTION: Record<DesignFormat, "post" | "story"> = { post: "post", portrait: "post", story: "story", reel_frame: "story" };
 
@@ -87,6 +94,8 @@ export async function renderStill(ws: string, maker: string, input: { format: De
 export function designTools(ws: string, maker: string): ToolImpl[] {
   let renders = 0;
   let critiques = 0;
+  const perPiece = new Map<string, number>();
+  const critPerPiece = new Map<string, number>();
   const locale = workspaceLocale(ws) === "it" ? "it" : "he";
   return [
     {
@@ -178,7 +187,11 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["format", "subject", "request", "html", "rationale"],
       },
       run: async (i: { format: DesignFormat; subject: string; request: string; html: string; rationale: string; directions_id?: string }) => {
-        if (++renders > MAX_RENDERS_PER_TURN) return `Not rendered: ${MAX_RENDERS_PER_TURN} renders in this task already. Deliver the best round and say what is left.`;
+        const key = i.subject.trim().toLocaleLowerCase();
+        if ((perPiece.get(key) ?? 0) >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${i.subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
+        if (renders >= MAX_RENDERS_PER_TURN) return `Not rendered: ${MAX_RENDERS_PER_TURN} renders in this task already. Deliver the best rounds and say what is left.`;
+        renders++;
+        perPiece.set(key, (perPiece.get(key) ?? 0) + 1);
         const r = await renderStill(ws, maker, { ...i, directionsId: i.directions_id });
         if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
         const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
@@ -193,7 +206,11 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000) }),
       inputSchema: { type: "object", properties: { media_id: { type: "string" }, subject: { type: "string" }, brief: { type: "string" }, rationale: { type: "string" } }, required: ["media_id", "subject", "brief", "rationale"] },
       run: async (i: { media_id: string; subject: string; brief: string; rationale: string }) => {
-        if (++critiques > MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
+        const ck = i.subject.trim().toLocaleLowerCase();
+        if ((critPerPiece.get(ck) ?? 0) >= MAX_CRITIQUES_PER_PIECE) return `Not critiqued: "${i.subject}" was already critiqued ${MAX_CRITIQUES_PER_PIECE} times in this task.`;
+        if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
+        critiques++;
+        critPerPiece.set(ck, (critPerPiece.get(ck) ?? 0) + 1);
         const { getMedia, mediaPath } = await import("../studio");
         const m = getMedia(ws, i.media_id);
         const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;

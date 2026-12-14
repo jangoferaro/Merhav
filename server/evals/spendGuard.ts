@@ -38,15 +38,20 @@ export function ledgerSpent(file: string) {
 /** Wraps the client's call methods in place. Returns a reader of the spend so far. */
 export function installSpendGuard(client: Anthropic, o: GuardOpts) {
   (client as unknown as { maxRetries: number }).maxRetries = 0;
+  // 7D.3: calls already on their way count at their worst case too, so parallel calls cannot pass the cap together.
+  let inFlight = 0;
   const before = (params: { max_tokens?: number; [k: string]: unknown }) => {
     params.max_tokens = Math.min(params.max_tokens ?? o.maxOutputTokens, o.maxOutputTokens);
     // About 3 characters a token for the whole request (system, tools, messages): on the high side.
     const inTok = Math.ceil(JSON.stringify(params).length / 3);
     const worst = (inTok * o.price.input + params.max_tokens * o.price.output) / 1e6;
-    const spent = ledgerSpent(o.ledgerFile);
+    const spent = ledgerSpent(o.ledgerFile) + inFlight;
     if (spent + worst > o.capUsd) throw new BudgetStop(spent, spent + worst, o.capUsd);
+    inFlight += worst;
+    return worst;
   };
-  const after = (u: Usage | undefined, kind: string) => {
+  const after = (u: Usage | undefined, kind: string, worst = 0) => {
+    inFlight = Math.max(0, inFlight - worst);
     const usd = costOf(u ?? {}, o.price);
     fs.appendFileSync(o.ledgerFile, JSON.stringify({ at: new Date().toISOString(), kind, label: o.label ?? "", usd, in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0 }) + "\n");
   };
@@ -59,21 +64,27 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
   const wrapCall = (target: Record<string, unknown>, name: string) => {
     const orig = (original(target, name) as (...a: unknown[]) => Promise<{ usage?: Usage }>).bind(target);
     target[name] = async (params: Record<string, unknown>, ...rest: unknown[]) => {
-      before(params);
-      const res = await orig(params, ...rest);
-      after(res?.usage, name);
+      const worst = before(params);
+      let res: { usage?: Usage };
+      try {
+        res = await orig(params, ...rest);
+      } catch (e) {
+        inFlight = Math.max(0, inFlight - worst); // a refused or failed request is not billed
+        throw e;
+      }
+      after(res?.usage, name, worst);
       return res;
     };
   };
   const wrapStream = (target: Record<string, unknown>, name: string) => {
     const orig = (original(target, name) as (...a: unknown[]) => { finalMessage: () => Promise<{ usage?: Usage }> }).bind(target);
     target[name] = (params: Record<string, unknown>, ...rest: unknown[]) => {
-      before(params);
+      const worst = before(params);
       const s = orig(params, ...rest);
       // A stream that fails mid-way is recorded at the worst case of what it could have cost.
       s.finalMessage().then(
-        (m) => after(m.usage, name),
-        () => after({ input_tokens: Math.ceil(JSON.stringify(params).length / 3), output_tokens: params.max_tokens as number }, `${name}:failed`)
+        (m) => after(m.usage, name, worst),
+        () => after({ input_tokens: Math.ceil(JSON.stringify(params).length / 3), output_tokens: params.max_tokens as number }, `${name}:failed`, worst)
       );
       return s;
     };

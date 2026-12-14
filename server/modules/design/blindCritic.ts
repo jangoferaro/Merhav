@@ -20,6 +20,15 @@ export const ART_DIMENSIONS = ["originality", "composition", "hierarchy", "aesth
 export type ArtDimension = (typeof ART_DIMENSIONS)[number];
 
 export const BlindSeen = z.object({
+  // 7D.3: what a stranger takes from the picture alone (no brief, no direction, no rationale).
+  businessGuess: z.string(),
+  offerSeen: z.string(),
+  audienceGuess: z.string(),
+  messageRead: z.string(),
+  attention: z.string(),
+  actionAsked: z.string(),
+  feeling: z.string(),
+  unclear: z.array(z.string()).max(8),
   subject: z.string(),
   readingOrder: z.array(z.string()).max(8),
   textRead: z.array(z.string()).max(12),
@@ -44,7 +53,8 @@ export type Picture = { mime: "image/png" | "image/jpeg"; data: Buffer };
 export type Critique = { status: "not_seen"; reason: string } | { status: "critiqued"; id: string; round: number; blind: BlindSeen; judgement: ArtJudgement; dropped: ArtDimension[] };
 
 const BLIND_SYSTEM =
-  "You are an independent art director looking at a finished design for the first time. You know nothing about who made it or why. Describe only what is visible in the picture. Quote words exactly as they appear; if a word is not legible, say so instead of guessing. No praise, no judgement of intent.";
+  "You are an independent art director looking at a finished design for the first time. You know nothing about who made it or why. Describe only what is visible in the picture. Quote words exactly as they appear; if a word is not legible, say so instead of guessing. No praise, no judgement of intent. " +
+  "Say, from the picture alone: what kind of business you think this is (businessGuess), what is offered (offerSeen), who it seems to be for (audienceGuess), the message you take away (messageRead), what pulls your eye first (attention), what you are asked to do, 'none' if nothing (actionAsked), the feeling it creates (feeling), and what is unclear (unclear). Where the picture does not tell you, say so plainly.";
 const JUDGE_SYSTEM =
   "You are the same independent art director. You already described the design blind. Now read the brief and the designer's rationale and judge the design on ten dimensions, 1 (poor) to 5 (excellent). Every score must cite visible evidence (a place, an element, a word in the picture); with no visible evidence set score to null. The rationale is the designer's claim, not evidence. Report where your blind reading differs from the intended idea. Fixes are concrete changes to the picture.";
 
@@ -89,6 +99,8 @@ export async function blindCritique(ws: string, input: { subject: string; mediaI
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
   const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };
   const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: "Describe this design.", images: [image], effort: "medium", maxTokens: 4000 });
+  // The blind answer is stored before the critic is shown the brief (it cannot be rewritten by it).
+  const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, null);
   const raw = await generateStructured({
     workspaceId: ws,
     feature: "design_critic_judge",
@@ -105,6 +117,6 @@ export async function blindCritique(ws: string, input: { subject: string; mediaI
     ].join("\n\n"),
   });
   const { judgement, dropped } = withEvidence(raw);
-  const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, judgement);
+  db().prepare("UPDATE design_critiques SET judgement = ? WHERE id = ?").run(JSON.stringify(judgement), id);
   return { status: "critiqued", id, round, blind, judgement, dropped };
 }
