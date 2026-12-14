@@ -104,6 +104,9 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   prompt: string;
   /** Pictures to look at with the prompt (a critic watching frames of a film, say). */
   images?: { mime: "image/jpeg" | "image/png"; data: string }[];
+  /** How hard the model thinks (default high), and its whole output allowance, thinking included (default 16000). */
+  effort?: "low" | "medium" | "high";
+  maxTokens?: number;
 }): Promise<z.infer<T>> {
   assertAi(opts.workspaceId);
   const content = opts.images?.length
@@ -111,10 +114,10 @@ export async function generateStructured<T extends z.ZodType>(opts: {
     : opts.prompt;
   const res = await llm().messages.parse({
     model: ENV.model,
-    max_tokens: 16000,
+    max_tokens: opts.maxTokens ?? 16000,
     system: opts.system,
     messages: [{ role: "user", content }],
-    output_config: { format: zodOutputFormat(opts.schema), effort: "high" },
+    output_config: { format: zodOutputFormat(opts.schema), effort: opts.effort ?? "high" },
   });
   recordUsage(opts.workspaceId, opts.feature, res.usage);
   if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);

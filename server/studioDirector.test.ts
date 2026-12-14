@@ -7,7 +7,9 @@ import { PARTS } from "./modules/studio/director/parts";
 import { DirectorScript, type DirectorScript as Script } from "./modules/studio/director/script";
 import { frameAt, graphemes, timeline, FPS } from "./modules/studio/director/compile";
 import { check, onlyRemovable, removeUnavailableSounds } from "./modules/studio/director/feasibility";
-import { hebrewLint, measuredFaults, samples, type Reviewers } from "./modules/studio/director/gate";
+import { blindFrames, hebrewLint, judge, measuredFaults, moments, samples, type Reviewers } from "./modules/studio/director/gate";
+import { fromLlm, ScriptError, toLlm } from "./modules/studio/director/llmScript";
+import { capabilities, STUDY } from "./modules/studio/director/study";
 import { directFilm, type Director, type Engine } from "./modules/studio/director/director";
 import type { Mark } from "./modules/studio/render";
 
@@ -132,7 +134,7 @@ describe("the gate, measured", () => {
 });
 
 describe("the directed film: authority to stop", () => {
-  const ok = { business: "וטרינר", problem: "כלב מפחד", promise: "לא ממהרים", action: "לקבוע תור", confusing: [] };
+  const ok = { business: "וטרינר", happens: "כלב מפחד ונרגע", emotion: "פחד ואז רוגע", service: "טיפול בכלבים", promise: "לא ממהרים", action: "לקבוע תור", confusing: [] };
   const reviewers = (verdicts: boolean[]): Reviewers & { calls: number } => {
     const r = {
       name: "test",
@@ -149,8 +151,10 @@ describe("the directed film: authority to stop", () => {
       rendered: [] as string[],
       look: async (s: Script) => ({
         marks: samples(s).map((shot, i) => shot.map(() => [...s.shots[i].objects.map((o) => ({ role: `obj:${o.id}`, text: "", box: { x0: 100, x1: 500, y0: 800, y1: 1400 }, ink: null, opacity: 1, font: true })), ...s.shots[i].type.map((t) => ({ role: `type:${t.id}`, text: t.text, box: { x0: 100, x1: 900, y0: 400, y1: 600 }, ink: { x0: 100, x1: 900, y0: 400, y1: 600 }, opacity: 1, font: true }))])),
-        frames: [Buffer.from("x")],
-        times: [1],
+        sheets: [Buffer.from("x")],
+        count: 8,
+        every: 0.5,
+        strips: [],
       }),
       render: async (s: Script, out: string) => {
         e.rendered.push(`${s.title}→${path.basename(out)}`);
@@ -218,5 +222,110 @@ describe("the directed film: authority to stop", () => {
     expect(r.status).toBe("not-made");
     expect(e.rendered).toEqual([]);
     expect(r.explanation.join(" ")).toContain('no part "guitar"');
+  });
+
+  it("stops where a paid step fails and returns what was made as a draft, saying why", async () => {
+    const e = fakeEngine();
+    const d = director();
+    d.revise = async () => {
+      throw new Error("budget cap reached");
+    };
+    const r = await directFilm({ brief: "b", director: d, reviewers: reviewers([false]), outDir: tmp(), engine: e });
+    expect(r.status).toBe("draft");
+    expect(r.stopped).toContain("budget cap reached");
+    expect(r.versions).toHaveLength(1);
+    expect(e.rendered).toEqual([`${vet().title}→draft.mp4`]);
+  });
+
+  it("is not made, with the reason, when the very first script cannot be had", async () => {
+    const d = director();
+    d.write = async () => {
+      throw new Error("service unavailable");
+    };
+    const r = await directFilm({ brief: "b", director: d, reviewers: reviewers([true]), outDir: tmp(), engine: fakeEngine() });
+    expect(r.status).toBe("not-made");
+    expect(r.explanation.join(" ")).toContain("service unavailable");
+  });
+
+  it("stopped before the first verdict, the version that can be drawn comes back as a draft marked not judged", async () => {
+    const e = fakeEngine();
+    const r = await directFilm({ brief: "b", director: director(), reviewers: { ...reviewers([true]), judge: async () => { throw new Error("budget cap reached"); } }, outDir: tmp(), engine: e });
+    expect(r.status).toBe("draft");
+    expect(r.explanation.join(" ")).toContain("never judged");
+    expect(e.rendered).toEqual([`${vet().title}→draft.mp4`]);
+  });
+
+  it("keeps every failed version as a film when asked", async () => {
+    const e = fakeEngine();
+    const r = await directFilm({ brief: "b", director: director(), reviewers: reviewers([false, true]), outDir: tmp(), engine: e, renderVersions: true });
+    expect(r.status).toBe("approved");
+    expect(e.rendered).toEqual([`${vet().title}→version.mp4`, `${vet().title} r1→film.mp4`]);
+    expect(r.versions[0].film).toMatch(/v1\/version\.mp4$/);
+  });
+});
+
+describe("6B: what the reviewers get, and the director's form", () => {
+  it("the blind viewer sees the whole film in order, and is told nothing of the plan or the sound", async () => {
+    let seen: unknown;
+    const r: Reviewers = {
+      name: "t",
+      simulated: true,
+      blindViewer: async (x) => ((seen = x), { business: "", happens: "", emotion: "", service: "", promise: "", action: "", confusing: [] }),
+      judge: async () => ({ understood: true, misleading: false, reasons: [] }),
+      hebrew: async () => ({ faults: [] }),
+    };
+    const s = vet();
+    const v = await judge({ script: s, brief: "b", marks: samples(s).map((x) => x.map(() => [])), sheets: [Buffer.from("a")], count: 3, every: 0.5, strips: [], reviewers: r });
+    expect(Object.keys(seen as object).sort()).toEqual(["count", "every", "sheets"]);
+    expect(v.heard).toBe(false);
+    const f = blindFrames(s, 0.5);
+    expect(f).toEqual([...f].sort((a, b) => a - b));
+    expect(f.length).toBe(Math.floor(timeline(s).seconds / 0.5));
+  });
+
+  it("checks the strongest motion of the shots on dense frames, and a motion that does not read blocks", async () => {
+    const s = vet();
+    const ms = moments(s);
+    expect(ms.length).toBeGreaterThan(0);
+    expect(ms.length).toBeLessThanOrEqual(4);
+    for (const m of ms) expect(m.frames).toHaveLength(8);
+    const r: Reviewers = {
+      name: "t",
+      simulated: true,
+      blindViewer: async () => ({ business: "", happens: "", emotion: "", service: "", promise: "", action: "", confusing: [] }),
+      visual: async ({ strips }) => ({ moments: strips.map((x) => ({ id: x.id, seen: "nothing moves", reads: false, problems: [] })) }),
+      judge: async () => ({ understood: true, misleading: false, reasons: [] }),
+      hebrew: async () => ({ faults: [] }),
+    };
+    const strips = ms.map((m) => ({ ...m, image: Buffer.from("x"), times: m.frames.map((f) => f / 30) }));
+    const v = await judge({ script: s, brief: "b", marks: samples(s).map((x) => x.map(() => [])), sheets: [], count: 0, every: 0.5, strips, reviewers: r });
+    expect(v.faults.some((f) => f.check === "motion" && f.blocking)).toBe(true);
+  });
+
+  it("the model's form goes to the engine and back, and every number brought into range is written down", () => {
+    const s = vet();
+    const back = fromLlm(toLlm(s, ["a cat"]));
+    const { simulated: _, ...orig } = DirectorScript.parse(s);
+    expect(back.script).toEqual(orig);
+    expect(back.notes).toEqual([]);
+    expect(back.wanted).toEqual(["a cat"]);
+    const l = toLlm(s);
+    l.shots[0].objects[0].x = 2;
+    l.shots[0].type[0].size = 600;
+    const r = fromLlm(l);
+    expect(r.notes.length).toBe(2);
+    expect(r.script.shots[0].objects[0].x).toBe(1.5);
+    l.palette.bg = "blue";
+    expect(() => fromLlm(l)).toThrow(ScriptError);
+  });
+
+  it("the director's materials name no business and hold no script of ours", () => {
+    const text = `${STUDY}\n${capabilities()}`;
+    const briefs = JSON.parse(fs.readFileSync(path.join(__dirname, "../scripts/studio-lab/phase6/briefs.json"), "utf8")).briefs as Record<string, { name: string; brief: string }>;
+    for (const b of Object.values(briefs)) {
+      expect(text).not.toContain(b.name);
+      for (const sentence of b.brief.split(/[.,]/).map((x) => x.trim()).filter((x) => x.length > 12)) expect(text).not.toContain(sentence);
+    }
+    expect(text).not.toMatch(/"shots"\s*:/);
   });
 });
