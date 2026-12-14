@@ -1,0 +1,342 @@
+{
+  "source": "/tmp/claude-0/s/753500139127/scratchpad/st5/../st4work/out-03/chat/chat.mp4",
+  "fps": 30,
+  "frames_total": 492,
+  "seconds_film": 16.4,
+  "blank_measured": [
+    387,
+    388,
+    389
+  ],
+  "blank_first_s": 12.9,
+  "blank_last_end_s": 13,
+  "blank_duration_s": 0.1,
+  "timing": {
+    "stage_fade_out": [
+      12.58,
+      12.98
+    ],
+    "mark_fade_in": [
+      12.98,
+      13.68
+    ],
+    "stage_contrast": 231,
+    "mark_contrast": 222
+  },
+  "blank_planned": [
+    387,
+    388,
+    389
+  ],
+  "verdict": {
+    "status": "human-review",
+    "frames": [
+      387,
+      388,
+      389
+    ]
+  },
+  "rows": [
+    {
+      "frame": 372,
+      "t_s": 12.4,
+      "measured_spread": 231,
+      "stage_opacity": 1,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 373,
+      "t_s": 12.433,
+      "measured_spread": 231,
+      "stage_opacity": 1,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 374,
+      "t_s": 12.467,
+      "measured_spread": 231,
+      "stage_opacity": 1,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 375,
+      "t_s": 12.5,
+      "measured_spread": 231,
+      "stage_opacity": 1,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 376,
+      "t_s": 12.533,
+      "measured_spread": 231,
+      "stage_opacity": 1,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 377,
+      "t_s": 12.567,
+      "measured_spread": 231,
+      "stage_opacity": 1,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 378,
+      "t_s": 12.6,
+      "measured_spread": 224,
+      "stage_opacity": 0.967,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 379,
+      "t_s": 12.633,
+      "measured_spread": 197,
+      "stage_opacity": 0.848,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 380,
+      "t_s": 12.667,
+      "measured_spread": 158,
+      "stage_opacity": 0.667,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 381,
+      "t_s": 12.7,
+      "measured_spread": 117,
+      "stage_opacity": 0.487,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 382,
+      "t_s": 12.733,
+      "measured_spread": 85,
+      "stage_opacity": 0.342,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 383,
+      "t_s": 12.767,
+      "measured_spread": 57,
+      "stage_opacity": 0.233,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 384,
+      "t_s": 12.8,
+      "measured_spread": 38,
+      "stage_opacity": 0.152,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 385,
+      "t_s": 12.833,
+      "measured_spread": 23,
+      "stage_opacity": 0.094,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 386,
+      "t_s": 12.867,
+      "measured_spread": 14,
+      "stage_opacity": 0.052,
+      "mark_opacity": 0,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 387,
+      "t_s": 12.9,
+      "measured_spread": 8,
+      "stage_opacity": 0.024,
+      "mark_opacity": 0,
+      "blank_measured": true,
+      "blank_planned": true
+    },
+    {
+      "frame": 388,
+      "t_s": 12.933,
+      "measured_spread": 3,
+      "stage_opacity": 0.008,
+      "mark_opacity": 0,
+      "blank_measured": true,
+      "blank_planned": true
+    },
+    {
+      "frame": 389,
+      "t_s": 12.967,
+      "measured_spread": 1,
+      "stage_opacity": 0.001,
+      "mark_opacity": 0,
+      "blank_measured": true,
+      "blank_planned": true
+    },
+    {
+      "frame": 390,
+      "t_s": 13,
+      "measured_spread": 31,
+      "stage_opacity": 0,
+      "mark_opacity": 0.126,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 391,
+      "t_s": 13.033,
+      "measured_spread": 73,
+      "stage_opacity": 0,
+      "mark_opacity": 0.316,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 392,
+      "t_s": 13.067,
+      "measured_spread": 112,
+      "stage_opacity": 0,
+      "mark_opacity": 0.478,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 393,
+      "t_s": 13.1,
+      "measured_spread": 140,
+      "stage_opacity": 0,
+      "mark_opacity": 0.609,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 394,
+      "t_s": 13.133,
+      "measured_spread": 164,
+      "stage_opacity": 0,
+      "mark_opacity": 0.712,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 395,
+      "t_s": 13.167,
+      "measured_spread": 178,
+      "stage_opacity": 0,
+      "mark_opacity": 0.79,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 396,
+      "t_s": 13.2,
+      "measured_spread": 190,
+      "stage_opacity": 0,
+      "mark_opacity": 0.848,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 397,
+      "t_s": 13.233,
+      "measured_spread": 197,
+      "stage_opacity": 0,
+      "mark_opacity": 0.891,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 398,
+      "t_s": 13.267,
+      "measured_spread": 207,
+      "stage_opacity": 0,
+      "mark_opacity": 0.923,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 399,
+      "t_s": 13.3,
+      "measured_spread": 210,
+      "stage_opacity": 0,
+      "mark_opacity": 0.946,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 400,
+      "t_s": 13.333,
+      "measured_spread": 213,
+      "stage_opacity": 0,
+      "mark_opacity": 0.963,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 401,
+      "t_s": 13.367,
+      "measured_spread": 217,
+      "stage_opacity": 0,
+      "mark_opacity": 0.975,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 402,
+      "t_s": 13.4,
+      "measured_spread": 220,
+      "stage_opacity": 0,
+      "mark_opacity": 0.984,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 403,
+      "t_s": 13.433,
+      "measured_spread": 221,
+      "stage_opacity": 0,
+      "mark_opacity": 0.99,
+      "blank_measured": false,
+      "blank_planned": false
+    },
+    {
+      "frame": 404,
+      "t_s": 13.467,
+      "measured_spread": 221,
+      "stage_opacity": 0,
+      "mark_opacity": 0.994,
+      "blank_measured": false,
+      "blank_planned": false
+    }
+  ],
+  "clips": {
+    "real": "frames 372-404 (1.100 s) at 30 fps",
+    "slow": "same frames, 4x slower (4.400 s)"
+  }
+}

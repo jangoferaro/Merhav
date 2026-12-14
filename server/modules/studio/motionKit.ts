@@ -13,6 +13,8 @@
  * action object and the call-to-action button. Off by default in production (`vectorReady`).
  */
 
+import { mix, onColor } from "../../../shared/brandkit";
+
 export const FPS = 30;
 export const FRAMES = 180;
 export const W = 1080;
@@ -63,12 +65,14 @@ export function label(s: string, y: number, size: number, c: string, latin = fal
 
 type Events = Record<string, number>;
 export type Job = { brand: string; title: string; service: string; cta: string; bg: string; ink: string; accent: string; events: Events };
-export const JOBS: Record<"coffee" | "print" | "book" | "notebook", Job> = {
+export const JOBS: Record<"coffee" | "print" | "book" | "notebook" | "box", Job> = {
   coffee: { brand: "MELT", title: "לב ראשון", service: "סדנת לאטה ארט", cta: "הצטרפו לסדנה", bg: "#043d38", ink: "#fff2d5", accent: "#ffc26f", events: { pour: 21, tip: 93, finish: 123 } },
   print: { brand: "TUTTI", title: "חותם משלך", service: "חותמות לוגו לעסקים", cta: "שלחו לנו לוגו", bg: "#ffb2c9", ink: "#7b0b28", accent: "#a90e31", events: { touch: 46, lift: 61, reveal: 91, finish: 123 } },
   book: { brand: "FOLIO", title: "סיפור בכריכה", service: "כריכת ספרים אישית", cta: "בחרו כריכה", bg: "#e1e5fb", ink: "#191838", accent: "#34359a", events: { turn: 13, spine: 54, front: 99, finish: 123 } },
   // The studio's own scene (a made-up brief): side view, turn to the front, press the letter, reveal.
   notebook: { brand: "דַּף", title: "האות שלך על הכריכה", service: "כריכת מחברות אישיות", cta: "בחרו אות", bg: "#efe6d6", ink: "#20302a", accent: "#b5562c", events: { turn: 8, front: 52, touch: 80, lift: 94, reveal: 106, finish: 126 } },
+  // Phase 5: a flat sheet folds into a branded carton. Its colours, logo, type and rhythm come from the business's brand kit.
+  box: { brand: "", title: "מהדף לקופסה", service: "אריזות במיתוג אישי", cta: "שלחו לנו לוגו", bg: "#f7edda", ink: "#0e453d", accent: "#ce7448", events: { right: 35, left: 52, front: 71, back: 83, seal: 119, offer: 132 } },
 };
 export type SceneId = keyof typeof JOBS;
 
@@ -92,12 +96,21 @@ export function defs() {
 }
 
 // The notebook's own materials (kept out of defs() so the reference frames stay byte-identical).
-function notebookDefs() {
+/** The cloth's shades: the studio's green, or the brand's main colour. */
+function clothOf(kit?: Kit) {
+  const c = kit?.primary ?? "#245744";
+  return kit
+    ? { base: c, dark: mix(c, "#000000", 0.35), mid: mix(c, "#ffffff", 0.12), deep: mix(c, "#000000", 0.5), light: mix(c, "#ffffff", 0.3), band: kit.accent }
+    : { base: "#245744", dark: "#173d31", mid: "#2c6450", deep: "#0c2219", light: "#5d9a80", band: "#b5562c" };
+}
+
+function notebookDefs(kit?: Kit) {
+  const k = clothOf(kit);
   return (
     "<defs>" +
     grad("nbshadow", ["#2a1d1280", "#2a1d1240", "#2a1d1200"], "r") +
-    grad("cloth", ["#1d4a3c", "#2c6450", "#245744", "#173d31"]) +
-    grad("clothside", ["#122f26", "#235442", "#10291f"]) +
+    (kit ? grad("cloth", [mix(k.base, "#000000", 0.18), k.mid, k.base, k.dark]) : grad("cloth", ["#1d4a3c", "#2c6450", "#245744", "#173d31"])) +
+    (kit ? grad("clothside", [k.deep, k.base, k.deep]) : grad("clothside", ["#122f26", "#235442", "#10291f"])) +
     grad("nbpages", ["#cdbfa6", "#fbf4e3", "#e6d9c0"], "y") +
     grad("brass", ["#7a4f18", "#e0b25e", "#fff0c0", "#c48a35", "#8d5c1c"]) +
     grad("brassside", ["#5b3a10", "#a87530", "#5b3a10"], "y") +
@@ -175,6 +188,16 @@ export function stamp() {
   );
 }
 
+/**
+ * A business's identity for a scene, read from its brand kit by the host (never from the brief):
+ * colours, its approved logo (a raster data: URL from its own media, or none), its name, and the
+ * rhythm its films move in. Fonts arrive as CSS under the names "Display" and "Body".
+ */
+export type Kit = { name: string; logo: string | null; paper: string; primary: string; secondary: string; accent: string; ink: string; rhythm: Rhythm };
+export type Rhythm = "lyrical" | "snap";
+/** Only a raster image from the business's own media may be drawn; anything else is dropped. */
+export const safeLogo = (s: string | null | undefined) => (s && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : null);
+
 export type Options = {
   paper?: boolean;
   title?: string;
@@ -184,6 +207,10 @@ export type Options = {
   letter?: string;
   /** Reference scenes: pixels the headline is raised to clear the object (0 = as in the reference). */
   headroom?: number;
+  /** notebook and box: the business's identity. */
+  kit?: Kit;
+  /** box: the motion's timing (defaults to the kit's). Only timing changes with it. */
+  rhythm?: Rhythm;
 };
 
 /** Fall, contact, lift, reveal: the stamp's print appears only once it is lifted. */
@@ -274,16 +301,17 @@ export function notebook(f: number, e: Events, o: Options) {
   const sheen = smooth(f, e.reveal, e.reveal + 26);
   const glyph = (dx: number, dy: number, fill: string, a: number) =>
     `<text x="${dx}" y="${dy + 70}" fill="${fill}" opacity="${n(a)}" font-family="${fonts.he}" font-size="250" font-weight="800" text-anchor="middle" direction="rtl" unicode-bidi="embed">${esc(letter)}</text>`;
-  const deboss = pressed ? glyph(-3, -3, "#0c2219", 0.85) + glyph(3, 3, "#5d9a80", 0.55) + glyph(0, 0, "#1a4436", 1) : "";
+  const cl = clothOf(o.kit);
+  const deboss = pressed ? glyph(-3, -3, cl.deep, 0.85) + glyph(3, 3, cl.light, 0.55) + glyph(0, 0, o.kit ? mix(cl.base, "#000000", 0.22) : "#1a4436", 1) : "";
   const cover =
     rect(-w, -h, 2 * w, 2 * h, 10, "@cloth") +
-    rect(-w + 20, -h, 7, 2 * h, 2, "#123528") +
-    rect(-w + 27, -h, 2 * w - 27, 4, 2, "#3d7a62") +
-    rect(-w, h - 5, 2 * w, 5, 2, "#10291f") +
+    rect(-w + 20, -h, 7, 2 * h, 2, o.kit ? cl.deep : "#123528") +
+    rect(-w + 27, -h, 2 * w - 27, 4, 2, o.kit ? cl.light : "#3d7a62") +
+    rect(-w, h - 5, 2 * w, 5, 2, o.kit ? cl.deep : "#10291f") +
     move(0, -20, deboss) +
     sheenBar(-w - 60 + (2 * w + 120) * sheen, w, h, pressed ? 0.8 * (1 - sheen) * lifted : 0);
-  const spine = rect(-d, -h, 2 * d, 2 * h, 8, "@clothside") + rect(-d, -h + 34, 2 * d, 6, 0, "#b5562c") + rect(-d, h - 40, 2 * d, 6, 0, "#b5562c");
-  const top = rect(-w, -d, 2 * w, 2 * d, 3, "#173d31") + rect(-w + 6, -d + 6, 2 * w - 12, 2 * d - 12, 2, "@nbpages") + list(6, (i) => rect(-w + 8, -d + 10 + i * 9, 2 * w - 16, 1, 0, "#cbbb9d"));
+  const spine = rect(-d, -h, 2 * d, 2 * h, 8, "@clothside") + rect(-d, -h + 34, 2 * d, 6, 0, cl.band) + rect(-d, h - 40, 2 * d, 6, 0, cl.band);
+  const top = rect(-w, -d, 2 * w, 2 * d, 3, cl.dark) + rect(-w + 6, -d + 6, 2 * w - 12, 2 * d - 12, 2, "@nbpages") + list(6, (i) => rect(-w + 8, -d + 10 + i * 9, 2 * w - 16, 1, 0, "#cbbb9d"));
   const book =
     face([0, -h, 0], [1, 0, 0], [0, 0, -1], top) +
     (s > 0.001 ? face([-w, 0, 0], [0, 0, 1], [0, 1, 0], spine) : "") +
@@ -309,13 +337,13 @@ export function frame(id: SceneId, f: number, o: Options = {}, useFonts: Fonts =
   if (!Object.hasOwn(JOBS, id) || !Number.isInteger(f) || f < 0 || f >= FRAMES) throw new RangeError("invalid shot or frame");
   fonts = useFonts;
   try {
-    return id === "notebook" ? notebookFrame(f, o) : referenceFrame(id, f, o);
+    return id === "notebook" ? notebookFrame(f, o) : id === "box" ? boxFrame(f, o) : referenceFrame(id, f, o);
   } finally {
     fonts = REFERENCE_FONTS;
   }
 }
 
-function referenceFrame(id: Exclude<SceneId, "notebook">, f: number, o: Options) {
+function referenceFrame(id: Exclude<SceneId, "notebook" | "box">, f: number, o: Options) {
   const j = JOBS[id],
     e = j.events,
     ink = j.ink,
@@ -335,14 +363,19 @@ function referenceFrame(id: Exclude<SceneId, "notebook">, f: number, o: Options)
 function notebookFrame(f: number, o: Options) {
   const j = JOBS.notebook,
     e = j.events,
-    ink = j.ink;
+    kit = o.kit;
+  const bg = kit?.paper ?? j.bg,
+    ink = kit?.ink ?? j.ink,
+    accent = kit?.primary ?? j.accent;
   const R = 994; // right margin (1080 - 86)
   const fin = smooth(f, e.finish - 14, e.finish);
   const words = (o.title ?? j.title).split(" ");
   const cut = Math.ceil(words.length / 2);
   const lines = [words.slice(0, cut).join(" "), words.slice(cut).join(" ")].filter(Boolean);
-  const field = rect(0, 0, W, H, 0, j.bg) + list(14, (i) => rect(86, 560 + i * 62, 908, 1, 0, "#e2d6c1"));
-  const brand = move(R, 170, label(j.brand, 0, 44, j.accent, false, 800, "start"));
+  const field = rect(0, 0, W, H, 0, bg) + list(14, (i) => rect(86, 560 + i * 62, 908, 1, 0, kit ? mix(bg, ink, 0.08) : "#e2d6c1"));
+  // The business's mark: its approved logo, or its name in its own type. The ordered letter stays on the cover only.
+  const logo = safeLogo(kit?.logo);
+  const brand = logo ? move(R, 140, `<image href="${logo}" x="-300" y="-40" width="300" height="80" preserveAspectRatio="xMaxYMid meet"/>`, 1, 0, 1, "logo") : move(R, 170, label(kit?.name || j.brand, 0, 44, accent, false, 800, "start"));
   const head = move(
     R - 30 * (1 - coast(f, 0, 24)), // enters from inside the margin, settles on it
     300,
@@ -355,11 +388,126 @@ function notebookFrame(f: number, o: Options) {
   const foot =
     move(R, 1560, label(o.service ?? j.service, 0, 58, ink, false, 700, "start"), 1, 0, 1, "service") +
     move(R, 1600, rect(-908, 0, 908, 3, 0, ink)) +
-    move(R, 1700 + 30 * (1 - fin), rect(-420, -62, 420, 124, 6, j.accent) + move(-210, 0, label(o.cta ?? j.cta, 20, 54, "#fff8ee", false, 800)), 1, 0, fin, "button");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${notebookDefs()}${field}${notebook(f, e, o)}${brand}${head}${foot}</svg>`;
+    move(R, 1700 + 30 * (1 - fin), rect(-420, -62, 420, 124, 6, accent) + move(-210, 0, label(o.cta ?? j.cta, 20, 54, kit ? onColor(accent, ink, kit.paper) : "#fff8ee", false, 800)), 1, 0, fin, "button");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${notebookDefs(kit)}${field}${notebook(f, e, o)}${brand}${head}${foot}</svg>`;
+}
+
+// ---- The folding carton (phase 5) ----------------------------------------------------------------
+
+/** When each part folds, the lid locks and the offer appears, per rhythm (frame numbers). */
+export const TRACKS: Record<Rhythm, { right: number; left: number; front: number; back: number; seal: number; offer: number }> = {
+  lyrical: { right: 35, left: 52, front: 71, back: 83, seal: 119, offer: 132 },
+  snap: { right: 22, left: 33, front: 44, back: 55, seal: 86, offer: 109 },
+};
+
+/**
+ * The carton's pose at frame f: each wall turns about its edge on the base, and the lid continues
+ * from the back wall's moving edge, so nothing that is joined floats while it moves.
+ */
+export function pose(f: number, rhythm: Rhythm) {
+  const t = TRACKS[rhythm],
+    fast = rhythm === "snap";
+  if (!t || !Number.isInteger(f) || f < 0 || f >= FRAMES) throw new RangeError("Invalid frame or rhythm");
+  const ease = (x: number) => {
+    x = Math.min(1, Math.max(0, x));
+    return x * x * (3 - 2 * x);
+  };
+  const fold = (end: number, width: number) => {
+    const x = Math.min(1, Math.max(0, 1 + (f - end) / width));
+    return (fast ? x * x * (2 - x) : ease(x)) * (Math.PI / 2);
+  };
+  const orbit = ease((f - 6) / (t.seal + 13)),
+    push = ease((f - t.back + 14) / (t.seal - t.back + 27));
+  const recoil = Math.min(1, Math.max(0, (f - t.seal) / 12));
+  return {
+    right: fold(t.right, fast ? 13 : 30),
+    left: fold(t.left, fast ? 13 : 30),
+    front: fold(t.front, fast ? 13 : 31),
+    back: fold(t.back, fast ? 14 : 34),
+    lid: fold(t.seal, fast ? 23 : 36),
+    yaw: 0.085 - 0.22 * (1 - Math.min(1, Math.max(0, f / 30))) ** 2 + 0.58 * orbit + 0.12 * Math.sin(orbit * Math.PI) - 0.094 * ease((f - t.seal) / 47),
+    tilt: 1.34 - 0.65 * orbit,
+    scale: 0.735 + 0.32 * push,
+    dy: 64 * (1 - ease((f - 16) / (t.back + 19))) + Math.sin(recoil * 2 * Math.PI) * (1 - recoil) * (fast ? 16 : 5),
+    offer: ease((f - t.offer + 13) / 13),
+  };
+}
+
+/** The business's logo on a paper label (so any logo reads on the carton's colour), or its name. */
+function boxMark(kit: Kit, w: number, h: number, ink: string) {
+  const logo = safeLogo(kit.logo);
+  return (
+    rect(-w / 2, -h / 2, w, h, Math.min(w, h) * 0.12, kit.paper) +
+    (logo ? `<image href="${logo}" x="${n(-w * 0.42)}" y="${n(-h * 0.38)}" width="${n(w * 0.84)}" height="${n(h * 0.76)}" preserveAspectRatio="xMidYMid meet"/>` : label(kit.name, h * 0.15, h * 0.42, ink, false, 800))
+  );
+}
+
+function cartonArt(kit: Kit) {
+  const deep = kit.primary,
+    edge = mix(kit.primary, "#000000", 0.25),
+    stripe = mix(kit.primary, kit.accent, 0.55);
+  // A pattern made from the brand's colours only: diagonal bands, the accent along the edges.
+  const bands = list(9, (i) => rect(-300 + i * 75, -200, 22, 400, 0, stripe));
+  const lid = rect(-300, -200, 600, 400, 0, deep) + '<g clip-path="url(#lidEdge)">' + move(0, 0, bands, 1, 0, 0.35) + "</g>" + rect(-300, -200, 600, 14, 0, kit.accent) + rect(-300, 186, 600, 14, 0, kit.accent) + move(0, 0, boxMark(kit, 330, 170, kit.ink));
+  const front = rect(-300, -100, 600, 200, 0, deep) + rect(-300, 86, 600, 14, 0, kit.accent) + move(0, -6, boxMark(kit, 230, 110, kit.ink));
+  const side = rect(-200, -100, 400, 200, 0, edge) + move(0, 0, list(5, (i) => rect(-170 + i * 70, -100, 16, 200, 0, stripe)), 1, 0, 0.4);
+  return { lid, front, side };
+}
+
+export function carton(f: number, kit: Kit, rhythm: Rhythm) {
+  const p = pose(f, rhythm),
+    art = cartonArt(kit);
+  const C = Math.cos,
+    S = Math.sin;
+  const proj = ([x, h, z]: number[]) => [x * C(p.yaw) - z * S(p.yaw), (x * S(p.yaw) + z * C(p.yaw)) * S(p.tilt) - h * C(p.tilt)];
+  const face = (o: number[], u: number[], v: number[], w: number, h: number, inside: string, outside: string, invert = false) => {
+    const [x, y] = proj(o),
+      [a, b] = proj(u),
+      [c, d] = proj(v);
+    const det = a * d - b * c;
+    if (Math.abs(det) < 0.0001) return "";
+    const fill = det > 0 !== invert ? inside : outside;
+    return group(`matrix(${[a, b, c, d, x, y].map(n).join(" ")})`, fill + `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" stroke="#201533" stroke-opacity=".23" fill="none" stroke-width="2"/>`);
+  };
+  const X = [1, 0, 0],
+    Z = [0, 0, 1],
+    w = 300,
+    d = 200,
+    H = 200;
+  const insideC = mix(kit.paper, "#000000", 0.12);
+  const inner = rect(-300, -100, 600, 200, 0, insideC);
+  const side = (sg: number, a: number) => face([sg * (w + (H / 2) * C(a)), (H / 2) * S(a), 0], [0, 0, -1], [-sg * C(a), -S(a), 0], 400, 200, rect(-200, -100, 400, 200, 0, insideC), art.side, sg > 0);
+  const bottom = face([0, 0, 0], X, Z, 600, 400, rect(-300, -200, 600, 400, 0, insideC), "");
+  const back = face([0, 100 * S(p.back), -d - 100 * C(p.back)], X, [0, -S(p.back), C(p.back)], 600, H, inner, art.front);
+  const front = face([0, 100 * S(p.front), d + 100 * C(p.front)], X, [0, -S(p.front), -C(p.front)], 600, H, art.front, inner);
+  const l = p.back + p.lid;
+  const lid = face([0, H * S(p.back) + d * S(l), -d - H * C(p.back) - d * C(l)], X, [0, -S(l), C(l)], 600, 400, rect(-300, -200, 600, 400, 0, insideC), group("scale(1 -1)", art.lid));
+  const shade = oval(25, 165, 467, 216, "url(#floor-shadow)");
+  const folded = back + side(-1, p.left) + bottom + front + side(1, p.right);
+  return move(540, 1035 + p.dy, shade + (l < Math.PI / 2 ? lid + folded : folded + lid), p.scale, 0, 1, "action");
+}
+
+/** The studio's default identity for the carton, when no kit is given (tests and previews only). */
+export const DEMO_KIT: Kit = { name: "דף", logo: null, paper: "#f7edda", primary: "#0e453d", secondary: "#2c6450", accent: "#ce7448", ink: "#14241f", rhythm: "lyrical" };
+
+function boxFrame(f: number, o: Options) {
+  const kit = o.kit ?? DEMO_KIT,
+    rhythm = o.rhythm ?? kit.rhythm,
+    j = JOBS.box,
+    p = pose(f, rhythm);
+  const ink = kit.ink;
+  const logo = safeLogo(kit.logo);
+  const mast = logo ? move(540, 170, `<image href="${logo}" x="-200" y="-55" width="400" height="110" preserveAspectRatio="xMidYMid meet"/>`, 1, 0, 1, "logo") : move(540, 190, label(kit.name, 0, 56, kit.primary, false, 800));
+  const head = move(540, 370, label(o.title ?? j.title, 0, 112, ink, false, 800), 1, 0, 1, "headline");
+  const foot =
+    move(540, 1493, label(o.service ?? j.service, 0, 62, ink, false, 700), 1, 0, 1, "service") +
+    move(540, 1619 + 37 * (1 - p.offer), rect(-250, -58, 500, 116, 58, kit.primary) + label(o.cta ?? j.cta, 16, 45, onColor(kit.primary, ink, kit.paper), false, 800), 1, 0, p.offer, "button");
+  const defsBox = `<defs><clipPath id="lidEdge"><rect x="-300" y="-200" width="600" height="400"/></clipPath><radialGradient id="floor-shadow"><stop stop-color="#15092c" stop-opacity=".32"/><stop offset="1" stop-color="#15092c" stop-opacity="0"/></radialGradient></defs>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${defsBox}${rect(0, 0, W, H, 0, kit.paper)}${mast}${head}${carton(f, kit, rhythm)}${foot}</svg>`;
 }
 
 /** The scene's events on the frame clock: the frame, its second, and its sample at 48 kHz. */
-export function cues(id: SceneId) {
-  return Object.entries(JOBS[id].events).map(([name, frame]) => ({ name, frame, seconds: frame / FPS, sample: (frame * 48000) / FPS }));
+export function cues(id: SceneId, rhythm?: Rhythm) {
+  const events = id === "box" ? TRACKS[rhythm ?? "lyrical"] : JOBS[id].events;
+  return Object.entries(events).map(([name, frame]) => ({ name, frame, seconds: frame / FPS, sample: (frame * 48000) / FPS }));
 }

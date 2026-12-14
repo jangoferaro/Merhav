@@ -1,0 +1,422 @@
+{
+  "runs": {
+    "A1": {
+      "business": "biz-a-32team",
+      "route": {
+        "route": "preview",
+        "scene": "box",
+        "reason": "supported",
+        "owner": "biz-a-32team",
+        "version": "94dbb222489b",
+        "kit": {
+          "logoId": "logo:9b0251f4-d348-41f4-92f3-19cd45feca3f:a60de08bd57e",
+          "fontId": "font:frank-ruhl-libre+assistant",
+          "paletteId": "palette:0cd6506df516",
+          "rhythm": "lyrical"
+        }
+      },
+      "ms": 18537,
+      "assets": [
+        "logo:9b0251f4-d348-41f4-92f3-19cd45feca3f:a60de08bd57e",
+        "font:frank-ruhl-libre+assistant",
+        "palette:0cd6506df516"
+      ],
+      "cacheKey": "60e4a048cebbc79edb25eff915fbe2cc5e4e48ca8bb4b1dd548e43b4ac08d56c",
+      "faults": [],
+      "readable": {
+        "from": 131,
+        "seconds": 1.63,
+        "fault": null
+      },
+      "events": [
+        {
+          "t": 1.1666666666666667,
+          "kind": "land"
+        },
+        {
+          "t": 1.7333333333333334,
+          "kind": "land"
+        },
+        {
+          "t": 2.3666666666666667,
+          "kind": "land"
+        },
+        {
+          "t": 2.7666666666666666,
+          "kind": "land"
+        },
+        {
+          "t": 3.966666666666667,
+          "kind": "press"
+        },
+        {
+          "t": 4.4,
+          "kind": "sig"
+        }
+      ],
+      "file": "box-A1.mp4"
+    },
+    "B": {
+      "business": "biz-b-snb54g",
+      "route": {
+        "route": "preview",
+        "scene": "box",
+        "reason": "supported",
+        "owner": "biz-b-snb54g",
+        "version": "dc6f0960002a",
+        "kit": {
+          "logoId": "logo:64d97ca3-5422-4aad-91fa-0f64c5fdabb7:983ef1dde96a",
+          "fontId": "font:rubik+rubik",
+          "paletteId": "palette:1210ea1a1a1d",
+          "rhythm": "snap"
+        }
+      },
+      "ms": 19835,
+      "assets": [
+        "logo:64d97ca3-5422-4aad-91fa-0f64c5fdabb7:983ef1dde96a",
+        "font:rubik+rubik",
+        "palette:1210ea1a1a1d"
+      ],
+      "cacheKey": "3211a485bb14281ed57280c0f458dba6eaf1853b8723ae06ae1924ac47e5df2f",
+      "faults": [],
+      "readable": {
+        "from": 108,
+        "seconds": 2.4,
+        "fault": null
+      },
+      "events": [
+        {
+          "t": 0.7333333333333333,
+          "kind": "land"
+        },
+        {
+          "t": 1.1,
+          "kind": "land"
+        },
+        {
+          "t": 1.4666666666666666,
+          "kind": "land"
+        },
+        {
+          "t": 1.8333333333333333,
+          "kind": "land"
+        },
+        {
+          "t": 2.8666666666666667,
+          "kind": "press"
+        },
+        {
+          "t": 3.6333333333333333,
+          "kind": "sig"
+        }
+      ],
+      "file": "box-B.mp4"
+    },
+    "A2": {
+      "business": "biz-a-32team",
+      "route": {
+        "route": "preview",
+        "scene": "box",
+        "reason": "supported",
+        "owner": "biz-a-32team",
+        "version": "94dbb222489b",
+        "kit": {
+          "logoId": "logo:9b0251f4-d348-41f4-92f3-19cd45feca3f:a60de08bd57e",
+          "fontId": "font:frank-ruhl-libre+assistant",
+          "paletteId": "palette:0cd6506df516",
+          "rhythm": "lyrical"
+        }
+      },
+      "ms": 18681,
+      "assets": [
+        "logo:9b0251f4-d348-41f4-92f3-19cd45feca3f:a60de08bd57e",
+        "font:frank-ruhl-libre+assistant",
+        "palette:0cd6506df516"
+      ],
+      "cacheKey": "60e4a048cebbc79edb25eff915fbe2cc5e4e48ca8bb4b1dd548e43b4ac08d56c",
+      "faults": [],
+      "readable": {
+        "from": 131,
+        "seconds": 1.63,
+        "fault": null
+      },
+      "events": [
+        {
+          "t": 1.1666666666666667,
+          "kind": "land"
+        },
+        {
+          "t": 1.7333333333333334,
+          "kind": "land"
+        },
+        {
+          "t": 2.3666666666666667,
+          "kind": "land"
+        },
+        {
+          "t": 2.7666666666666666,
+          "kind": "land"
+        },
+        {
+          "t": 3.966666666666667,
+          "kind": "press"
+        },
+        {
+          "t": 4.4,
+          "kind": "sig"
+        }
+      ],
+      "file": "box-A2.mp4"
+    },
+    "C": {
+      "business": "biz-c-glo9za",
+      "route": {
+        "route": "preview",
+        "scene": "box",
+        "reason": "supported",
+        "owner": "biz-c-glo9za",
+        "version": "6e5c292da588",
+        "kit": {
+          "logoId": "logo:2eed1b2d-82e9-4512-93cd-f66ff71a59c3:e255b805b59d",
+          "fontId": "font:ibm-plex-sans-hebrew+ibm-plex-sans-hebrew",
+          "paletteId": "palette:a145f27466ba",
+          "rhythm": "snap"
+        }
+      },
+      "ms": 20554,
+      "assets": [
+        "logo:2eed1b2d-82e9-4512-93cd-f66ff71a59c3:e255b805b59d",
+        "font:ibm-plex-sans-hebrew+ibm-plex-sans-hebrew",
+        "palette:a145f27466ba"
+      ],
+      "cacheKey": "6766a92fac9d6ec6c34a0e59350e320dafd39ad2d81a53db3f77fca3d4191bc9",
+      "faults": [],
+      "readable": {
+        "from": 108,
+        "seconds": 2.4,
+        "fault": null
+      },
+      "events": [
+        {
+          "t": 0.7333333333333333,
+          "kind": "land"
+        },
+        {
+          "t": 1.1,
+          "kind": "land"
+        },
+        {
+          "t": 1.4666666666666666,
+          "kind": "land"
+        },
+        {
+          "t": 1.8333333333333333,
+          "kind": "land"
+        },
+        {
+          "t": 2.8666666666666667,
+          "kind": "press"
+        },
+        {
+          "t": 3.6333333333333333,
+          "kind": "sig"
+        }
+      ],
+      "file": "box-C.mp4"
+    }
+  },
+  "pixels": [
+    {
+      "frame": 0,
+      "A1_vs_A2": 0,
+      "A1_vs_B": 13.425
+    },
+    {
+      "frame": 40,
+      "A1_vs_A2": 0,
+      "A1_vs_B": 14.733
+    },
+    {
+      "frame": 90,
+      "A1_vs_A2": 0,
+      "A1_vs_B": 26.682
+    },
+    {
+      "frame": 125,
+      "A1_vs_A2": 0,
+      "A1_vs_B": 22.197
+    },
+    {
+      "frame": 179,
+      "A1_vs_A2": 0,
+      "A1_vs_B": 19.28
+    }
+  ],
+  "signature": {
+    "A1": {
+      "scores": {
+        "A": 1,
+        "B": -0.0081,
+        "C": 0.3612
+      },
+      "detected": "A",
+      "expected": "A",
+      "ok": true
+    },
+    "B": {
+      "scores": {
+        "A": -0.0081,
+        "B": 1,
+        "C": -0.1428
+      },
+      "detected": "B",
+      "expected": "B",
+      "ok": true
+    },
+    "A2": {
+      "scores": {
+        "A": 1,
+        "B": -0.0081,
+        "C": 0.3612
+      },
+      "detected": "A",
+      "expected": "A",
+      "ok": true
+    },
+    "C": {
+      "scores": {
+        "A": 0.3612,
+        "B": -0.1427,
+        "C": 1
+      },
+      "detected": "C",
+      "expected": "C",
+      "ok": true
+    }
+  },
+  "isolation": {
+    "assets_A1_eq_A2": true,
+    "assets_shared_A_B": [],
+    "cacheKey_A1_eq_A2": true,
+    "cacheKey_A_ne_B": true,
+    "same_words_all": 1
+  },
+  "edge": {
+    "missing_logo": {
+      "route": "original",
+      "reason": "kit-unavailable:no-logo"
+    },
+    "logo_of_other_business": {
+      "route": "original",
+      "reason": "kit-unavailable:no-logo"
+    },
+    "font_unavailable_nofont": {
+      "route": "original",
+      "reason": "kit-unavailable:font-unavailable"
+    },
+    "font_unavailable_latinfont": {
+      "route": "original",
+      "reason": "kit-unavailable:font-unavailable"
+    },
+    "low_contrast": {
+      "route": "original",
+      "reason": "kit-unavailable:low-contrast"
+    },
+    "missing_service_code": {
+      "route": "original",
+      "reason": "uncertain-offer"
+    },
+    "unknown_service_code": "unknown service code",
+    "kit_of_other_business": {
+      "route": "original",
+      "reason": "kit-unavailable"
+    },
+    "agent_declined": {
+      "route": "original",
+      "reason": "agent-declined"
+    },
+    "wrong_scene_for_service": {
+      "route": "original",
+      "reason": "meaning-mismatch"
+    },
+    "evidence_not_in_brief": {
+      "route": "original",
+      "reason": "missing-evidence"
+    },
+    "flag_off": {
+      "route": "original",
+      "reason": "disabled"
+    },
+    "flag_off_makeBrandedFilm": {
+      "route": "original",
+      "reason": "disabled"
+    }
+  },
+  "own": {
+    "brief": "אנחנו מכינים לעסקים קטנים קופסאות מתנה מקרטון שמגיעות שטוחות ומתקפלות בקלות, עם הלוגו של העסק מודפס עליהן. רוצים להראות ללקוחות חדשים מה הם מקבלים.",
+    "decision": {
+      "id": "n1",
+      "scene": "box",
+      "reason": "The business sells cardboard gift boxes that arrive flat, fold easily and carry the customer's logo. The box scene shows exactly that: a flat printed sheet folds into a lidded carton with the brand's mark on it.",
+      "evidence": "קופסאות מתנה מקרטון שמגיעות שטוחות ומתקפלות בקלות, עם הלוגו של העסק מודפס עליהן",
+      "needsClarification": false
+    },
+    "route": {
+      "route": "preview",
+      "scene": "box",
+      "reason": "supported",
+      "owner": "biz-c-glo9za",
+      "version": "6e5c292da588",
+      "kit": {
+        "logoId": "logo:2eed1b2d-82e9-4512-93cd-f66ff71a59c3:e255b805b59d",
+        "fontId": "font:ibm-plex-sans-hebrew+ibm-plex-sans-hebrew",
+        "paletteId": "palette:a145f27466ba",
+        "rhythm": "snap"
+      }
+    },
+    "faults": [],
+    "events": [
+      {
+        "t": 0.7333333333333333,
+        "kind": "land"
+      },
+      {
+        "t": 1.1,
+        "kind": "land"
+      },
+      {
+        "t": 1.4666666666666666,
+        "kind": "land"
+      },
+      {
+        "t": 1.8333333333333333,
+        "kind": "land"
+      },
+      {
+        "t": 2.8666666666666667,
+        "kind": "press"
+      },
+      {
+        "t": 3.6333333333333333,
+        "kind": "sig",
+        "seed": "biz-c-glo9za"
+      }
+    ]
+  },
+  "notebook": {
+    "B": {
+      "faults": [],
+      "ms": 25627
+    },
+    "A": {
+      "faults": []
+    }
+  },
+  "metrics": {
+    "peakRssMB": 2032,
+    "node": "v22.23.5",
+    "cpus": 4,
+    "memGB": 15.7,
+    "method": "one tsx process, shared Chromium, serial queue; synthetic businesses in an in-memory DB; STUDIO_VECTOR set inside this process only; STUDIO_SFX=synth, no keys"
+  }
+}

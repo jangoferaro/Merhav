@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { FPS, FRAMES, H, W, ENGINE_FONTS, JOBS, cues, frame, type Options, type SceneId } from "./motionKit";
+import { FPS, FRAMES, H, W, ENGINE_FONTS, JOBS, cues, frame, type Options, type Rhythm, type SceneId } from "./motionKit";
 import { filmFaults, type Copy } from "./frameCheck";
 import type { SfxEvent, SfxKind } from "./sfx";
 
@@ -28,9 +28,12 @@ export const SOUND_OF: Record<string, SfxKind | "sig" | null> = {
   finish: "sig",
 };
 
-export function soundEvents(id: SceneId, seed: string): SfxEvent[] {
-  return cues(id).flatMap((c): SfxEvent[] => {
-    const kind = SOUND_OF[c.name];
+/** The carton's sounds come from its own moments: each wall that folds lands, the lid locks with a press, the offer carries the signature. */
+export const BOX_SOUND_OF: Record<string, SfxKind | "sig" | null> = { right: "land", left: "land", front: "land", back: "land", seal: "press", offer: "sig" };
+
+export function soundEvents(id: SceneId, seed: string, rhythm?: Rhythm): SfxEvent[] {
+  return cues(id, rhythm).flatMap((c): SfxEvent[] => {
+    const kind = (id === "box" ? BOX_SOUND_OF : SOUND_OF)[c.name];
     if (!kind) return [];
     return kind === "sig" ? [{ t: c.seconds, kind: "sig", seed }] : [{ t: c.seconds, kind }];
   });
@@ -48,17 +51,20 @@ export const copyOf = (id: SceneId, o: Options = {}): Copy => ({ headline: o.tit
  * Renders a scene to `outFile` (MP4, 1080x1920, 30 fps, 6 s): picture, check, then sound.
  * Returns the frame check and the sound events; the marks of every frame are kept for a report.
  */
-export async function renderVectorFilm(id: SceneId, given: Options, outFile: string, seed: string) {
+export async function renderVectorFilm(id: SceneId, given: Options, outFile: string, seed: string, how: { css?: string; silent?: boolean } = {}) {
   const o = { ...SCENE_DEFAULTS[id], ...given };
   const { renderFrameFilm, fontCss } = await import("./render");
   const { mixSfx } = await import("./sfx");
   const silent = outFile.replace(/\.mp4$/, "") + ".silent.mp4";
   const started = Date.now();
-  const marks = await renderFrameFilm({ frame: (f) => frame(id, f, o, ENGINE_FONTS), width: W, height: H, count: FRAMES, fps: FPS, outFile: silent, head: fontCss("he"), measure: true });
+  const marks = await renderFrameFilm({ frame: (f) => frame(id, f, o, ENGINE_FONTS), width: W, height: H, count: FRAMES, fps: FPS, outFile: silent, head: how.css ?? fontCss("he"), measure: true });
   const pictureMs = Date.now() - started;
-  const events = soundEvents(id, seed);
-  await mixSfx(silent, events, outFile, FRAMES / FPS, false);
-  fs.rmSync(silent, { force: true });
+  const events = how.silent ? [] : soundEvents(id, seed, o.rhythm);
+  if (how.silent) fs.renameSync(silent, outFile);
+  else {
+    await mixSfx(silent, events, outFile, FRAMES / FPS, false);
+    fs.rmSync(silent, { force: true });
+  }
   return { check: filmFaults(marks, copyOf(id, o), FPS), events, marks, pictureMs, totalMs: Date.now() - started, bytes: fs.statSync(outFile).size };
 }
 
@@ -109,6 +115,13 @@ export const VECTOR_ASSETS = [
     how: "renderVectorFilm('coffee', {...}, out, businessId)",
     limits: "one heart pattern, top view",
     misleading: "an illustration of the process; it promises no result a course participant will reach",
+  },
+  {
+    name: "folding carton (a flat sheet folds into a branded box)",
+    params: "scene 'box'; the business's own brand kit (logo, palette, fonts, rhythm) is applied by the host; title, service, cta",
+    how: "makeBrandedFilm(businessId, brief, {scene: 'box', reason, evidence}) -> the host checks the verified service 'custom-folding-carton' and the kit",
+    limits: "one carton shape; the walls fold and the lid locks; the logo sits on a label on the lid and the front; lyrical or snap rhythm from the kit",
+    misleading: "a graphic illustration of branded packaging: it shows no tabs, glue, die line or spec, so it does not prove a structural design, a material, a print method or a size",
   },
   {
     name: "easing: spring, smooth, coast",

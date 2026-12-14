@@ -1,0 +1,11 @@
+{
+  "test": "Studio-05 lab/briefs.json, 10 briefs",
+  "code": "HEAD 9c41f44 + server/modules/studio/sceneChoice.ts (sha256 ad14caa7db2a…, committed in this phase unchanged)",
+  "agent": "Claude Code subagents (general-purpose), one per brief, each a fresh context with no tools used (tool_uses: 0). Each received only CHOICE_SYSTEM and choicePrompt(brief) from sceneChoice.ts. No answer key, no score.cjs, no tests in their context.",
+  "not_run": "The product's own chooseScene() calls the paid model API through generateStructured; it was not called (no spending). Autonomous choice inside the product is therefore not verified; the subagent run is a stand-in for the same prompt.",
+  "first_attempt_kept": true,
+  "evidence_check": "every evidence is an exact substring of its brief, length >= 4",
+  "score": { "command": "node lab/score.cjs decisions.json", "exit": 0, "output": { "count": 10, "errors": [], "needsHumanReview": true } },
+  "misses": [],
+  "misleading": []
+}

@@ -168,6 +168,8 @@ export const BrandKitSchema = z.object({
   palette: PaletteSchema.nullable().catch(null).default(null),
   /** A logo the owner uploaded (studio media id); when set it is the logo, and ours is not used. */
   logoMediaId: z.string().max(64).default(""),
+  /** How the brand's drawn films move: "lyrical" (long, eased) or "snap" (quick, with a small bounce). */
+  motion: z.enum(["lyrical", "snap"]).catch("lyrical").default("lyrical"),
   /** A square mark for round crops (profile pictures), when the brand has one (studio media id). */
   iconMediaId: z.string().max(64).default(""),
   /** What we proposed: names, taglines, voices and palettes that fit this business. */
