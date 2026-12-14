@@ -603,6 +603,8 @@ export function upgradeTables(d: DB) {
   addColumnIfMissing(d, "agents", "catalog_version", "INTEGER NOT NULL DEFAULT 0");
   // 7D.1: where the agent's shared team rules are ('inline' = copied in rules, as before; 'runtime' = added at run time).
   addColumnIfMissing(d, "agents", "shared_rules", "TEXT NOT NULL DEFAULT 'inline'");
+  // 7D.1-B: permissions the owner took away from this agent (tool keys). No upgrade or approval re-adds them.
+  addColumnIfMissing(d, "agents", "denied_tools", "TEXT NOT NULL DEFAULT '[]'");
   // 7D.1: routines know their catalog kind, version and the content they were installed from.
   addColumnIfMissing(d, "routines", "catalog_key", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "routines", "catalog_version", "INTEGER NOT NULL DEFAULT 0");

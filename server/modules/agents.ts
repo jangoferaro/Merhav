@@ -14,6 +14,7 @@ import { canUseAi, canUseTeam, countAiReply, assertRoom } from "../plans";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { sharedRulesFor } from "../upgrades/coreRules";
+import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
 
 export type AgentRow = {
   id: string;
@@ -103,6 +104,7 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
   }
   if (id) {
     const prev = getAgent(workspaceId, id);
+    if (prev) noteOwnerPermissionChange(id, prev.tools, a.tools);
     const department = a.department ?? prev?.department ?? "";
     const avatar = a.avatar ?? prev?.avatar ?? "";
     db()
@@ -206,6 +208,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
       const all = [agent.rules, shared].filter(Boolean).join("\n");
       return all ? `Rules you must always follow:\n${all}` : "";
     })(),
+    precedencePrompt(CUSTOMER_CHANNELS.has(channel)),
     specialists.length
       ? `You manage a team. Hand work to the right person with delegate_task when their expertise fits (a department head passes it on inside their department), then combine the answers into one clear result for the user. Do quick things yourself; delegate real work:\n${specialists
           .map((s) => `- ${s.name}: ${s.description || "specialist"}`)
@@ -517,6 +520,13 @@ async function runTurn(opts: {
   if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
     const { handoffTool } = await import("./handoff");
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
+  }
+  // 7D.1-B: a permission the owner took away is gone from every path (precedence.ts), before anything runs.
+  const denied = deniedTools(opts.agent.id);
+  if (denied.length) {
+    const builtNames = new Set(buildTools(ws, denied, "").map((t) => t.name));
+    const kept = enforcePermissions(tools, denied, builtNames);
+    tools.splice(0, tools.length, ...kept);
   }
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
   // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those

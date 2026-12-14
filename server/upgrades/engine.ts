@@ -22,7 +22,8 @@ import type { Locale } from "../../shared/locale";
 import { catalogContent, catalogEntry, catalogRoutines, isSensitiveTool, routineContent, routineVersions, type AgentContent, type RoutineContent, type Risk } from "./catalog";
 import { pendingMigrations, undoChange, type Change } from "./migrations";
 import { identifyAgents, workspaceLocaleOf, type Identified } from "./identify";
-import { legacyBase, mergeAgent, pick, type Base, type Current, type Decision } from "./merge";
+import { legacyBase, mergeAgent, pick, type Base, type Current, type Decision, type MergeResult } from "./merge";
+import { deniedTools } from "../precedence";
 import { frontDeskOf, widgetAgents } from "./frontDesk";
 
 /** targets: catalog key -> version. add: new kinds of agent. routines: routine key ("<agent key>#<n>") -> version. */
@@ -231,7 +232,7 @@ function computePlan(workspaceId: string, release: Release, migrations: UpgradeP
       blocked.push(`${i.key}: needs ${missing.map((d) => `${d.key}≥${d.minVersion}`).join(", ")}`);
       continue;
     }
-    const m = mergeAgent(base, current, pick(incoming), fromContent ? pick(fromContent) : undefined);
+    const m = withDenied(mergeAgent(base, current, pick(incoming), fromContent ? pick(fromContent) : undefined), deniedTools(i.agentId));
     agents.push({
       agentId: i.agentId,
       key: i.key,
@@ -321,6 +322,16 @@ function parentIdFor(ws: string, content: AgentContent): string | null {
   return head?.id ?? ceo.id;
 }
 
+/** 7D.1-B: a permission the owner took away is never added back by an upgrade, nor proposed again. */
+function withDenied(m: MergeResult, denied: readonly string[]): MergeResult {
+  if (!denied.length) return m;
+  return {
+    ...m,
+    next: { ...m.next, tools: m.next.tools.filter((t) => !denied.includes(t)) },
+    decisions: m.decisions.map((d) => ("tool" in d && denied.includes(d.tool) && d.action === "grant_waits" ? { field: "tools" as const, action: "owner_removed_kept_out" as const, tool: d.tool } : d)),
+  };
+}
+
 export function upgradesAllowed() {
   return !ENV.isProd || process.env.AGENT_UPGRADES === "manual";
 }
@@ -399,7 +410,7 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
           const incoming = pick(catalogContent(a.key, locale, a.to)!);
           const known = a.adopt ? legacyBase(next, catalogContent(a.key, locale, a.from)!) : storedBase(a.agentId)?.base ?? null;
           const fromC = catalogContent(a.key, locale, a.from);
-          next = mergeAgent(known, next, incoming, fromC ? pick(fromC) : undefined).next;
+          next = withDenied(mergeAgent(known, next, incoming, fromC ? pick(fromC) : undefined), deniedTools(a.agentId)).next;
           base = incoming;
         }
         db()
@@ -609,6 +620,8 @@ export function approveGrant(workspaceId: string, agentId: string, tool: string)
   return tx(db(), () => {
     const g = db().prepare("SELECT 1 FROM agent_grants WHERE workspace_id = ? AND agent_id = ? AND tool = ? AND status = 'waiting'").get(workspaceId, agentId, tool);
     if (!g) return false;
+    // A permission the owner took away is not given back through an old proposal.
+    if (deniedTools(agentId).includes(tool as never)) return false;
     if (tool.startsWith("routine:")) return applyApprovedRoutine(workspaceId, agentId, tool.slice("routine:".length));
     const a = db().prepare("SELECT tools FROM agents WHERE id = ? AND workspace_id = ?").get(agentId, workspaceId) as { tools: string } | undefined;
     if (!a) return false;
