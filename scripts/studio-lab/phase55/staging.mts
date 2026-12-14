@@ -33,6 +33,21 @@ if (stills && !fs.existsSync(mark)) {
   const log = fs.openSync(path.join(out, "stills.log"), "a");
   const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase6c/stills.mts", out], { stdio: ["ignore", log, log], env: process.env });
   child.on("exit", (code) => fs.appendFileSync(path.join(out, "stills.log"), `\nexit ${code}\n`));
+} else if (/^show-\d+$/.test(order)) {
+  // 7D.3: RUN_EXPERIMENT=show-<n> starts nothing; it prints what the 7D.3 runs left (results, ledgers, logs) to
+  // the service log, so they can be read without the results token. Pictures stay behind the token.
+  const dir = path.join(out, "7d3");
+  const walk = (d: string): string[] => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "data" ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)])) : []);
+  for (const f of walk(dir).sort()) {
+    const rel = path.relative(dir, f);
+    if (/\.(json|jsonl|log)$/.test(f) && fs.statSync(f).size < 2_000_000) {
+      const text = fs.readFileSync(f, "utf8");
+      // One log line per 8,000 characters, numbered, so a long file comes back whole and in order.
+      for (let i = 0, n = 0; i < text.length; i += 8000, n++) console.log(`7D3|${rel}|${n}|${JSON.stringify(text.slice(i, i + 8000))}`);
+      console.log(`7D3|${rel}|end`);
+    } else console.log(`7D3|${rel}|file|${fs.statSync(f).size}`);
+  }
+  console.log("7D3|show|done");
 } else if (/^(precedence|designer)-\d+$/.test(order) && !fs.existsSync(mark)) {
   // 7D.3: RUN_EXPERIMENT=precedence-<n> runs the 12 precedence cases (hard cap $0.50, its own ledger);
   // RUN_EXPERIMENT=designer-<n> runs the designer test (hard cap $1.00 a business, $3.00 in all, its own ledgers).
