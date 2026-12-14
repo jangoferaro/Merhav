@@ -1,0 +1,42 @@
+{
+ "pass": false,
+ "score": 72,
+ "faults": [
+  {
+   "check": "clarity",
+   "detail": "a viewer would not understand the film: נקודת הפתיחה של הסיפור היא הפחד, ובתמונה הכלב לא נראה מפחד: התמונה סותרת את המילה 'רועד'",
+   "blocking": true,
+   "simulated": true
+  },
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: בשוט הראשון הכלב נראה רגוע: האוזניים והעיניים לא מראות פחד, והפחד נמצא רק במילה",
+   "blocking": false,
+   "simulated": true
+  },
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: בשוט 'מרחרח' הכלב רחוק מהיד: לא רואים שהוא מרחרח אותה",
+   "blocking": false,
+   "simulated": true
+  }
+ ],
+ "retelling": {
+  "business": "מרפאה וטרינרית (מרפאת זנב)",
+  "problem": "כלב שמפחד מהביקור: רועד, מתחבא",
+  "promise": "לא ממהרים: מתחילים רק כשהכלב נרגע",
+  "action": "לקבוע תור בטלפון או בוואטסאפ",
+  "confusing": [
+   "בשוט הראשון הכלב נראה רגוע: האוזניים והעיניים לא מראות פחד, והפחד נמצא רק במילה",
+   "בשוט 'מרחרח' הכלב רחוק מהיד: לא רואים שהוא מרחרח אותה"
+  ]
+ },
+ "judgement": {
+  "understood": false,
+  "misleading": false,
+  "reasons": [
+   "נקודת הפתיחה של הסיפור היא הפחד, ובתמונה הכלב לא נראה מפחד: התמונה סותרת את המילה 'רועד'"
+  ]
+ },
+ "simulated": true
+}

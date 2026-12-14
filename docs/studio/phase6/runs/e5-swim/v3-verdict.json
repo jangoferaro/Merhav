@@ -1,0 +1,27 @@
+{
+ "pass": true,
+ "score": 96,
+ "faults": [
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: בשוט השחייה, היד ליד הילד נראית מנותקת מהגוף",
+   "blocking": false,
+   "simulated": true
+  }
+ ],
+ "retelling": {
+  "business": "מורה לשחייה לילדים (רוני)",
+  "problem": "ילד שמפחד מהמים",
+  "promise": "בהדרגה: מהיד של אמא, ליד של רוני, לדופן, עד שהוא שוחה לבד, בקצב שלו",
+  "action": "לקבוע שיעור ראשון",
+  "confusing": [
+   "בשוט השחייה, היד ליד הילד נראית מנותקת מהגוף"
+  ]
+ },
+ "judgement": {
+  "understood": true,
+  "misleading": false,
+  "reasons": []
+ },
+ "simulated": true
+}

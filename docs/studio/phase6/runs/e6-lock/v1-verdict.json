@@ -1,0 +1,40 @@
+{
+ "pass": false,
+ "score": 72,
+ "faults": [
+  {
+   "check": "legibility",
+   "shot": "locked",
+   "detail": "\"הדלת נטרקה. המפתחות בפנים.\" runs outside the safe frame",
+   "blocking": true
+  },
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: השעון הקטן מכסה את תחילת המשפט בשוט הראשון",
+   "blocking": false,
+   "simulated": true
+  },
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: המשפט הראשון נחתך בצדדים",
+   "blocking": false,
+   "simulated": true
+  }
+ ],
+ "retelling": {
+  "business": "מנעולן",
+  "problem": "בלילה הדלת נטרקה והמפתחות בפנים",
+  "promise": "שיחה אחת, תוך חצי שעה הדלת נפתחת בלי נזק",
+  "action": "להתקשר",
+  "confusing": [
+   "השעון הקטן מכסה את תחילת המשפט בשוט הראשון",
+   "המשפט הראשון נחתך בצדדים"
+  ]
+ },
+ "judgement": {
+  "understood": true,
+  "misleading": false,
+  "reasons": []
+ },
+ "simulated": true
+}

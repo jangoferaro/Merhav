@@ -1,0 +1,719 @@
+{
+ "simulated": true,
+ "title": "מרפאת זנב: קודם הוא נרגע",
+ "idea": "הסרט מאט את עצמו בקצב של הכלב: מילים של פחד מתחלפות לאט במילים של רוגע, ורק אז מתחילים.",
+ "story": "כלב מפחד מהביקור אצל הווטרינר: רועד ליד הכלוב, מתחבא מתחת לשמיכה. במרפאה מחכים לו עם יד פתוחה: הוא מרחרח, מתקרב ונרגע. רק אז מתחילים. מרפאת זנב לא ממהרת.",
+ "palette": {
+  "bg": "#F6EBDD",
+  "ink": "#2B1D14",
+  "accent": "#A4512F",
+  "soft": "#E8D3B9",
+  "light": "#FFF8EE"
+ },
+ "shots": [
+  {
+   "id": "trembles",
+   "seconds": 2.0,
+   "purpose": "הצופה מבין מיד: הכלוב יצא מהארון והכלב רועד מפחד.",
+   "emotion": "פחד",
+   "setting": {
+    "kind": "floor",
+    "color": "bg",
+    "color2": "soft",
+    "floorY": 0.8,
+    "place": "סלון בבית, רגע לפני היציאה למרפאה"
+   },
+   "objects": [
+    {
+     "id": "carrier",
+     "part": "carrier",
+     "why": "כלוב הנשיאה: הסימן שהולכים לווטרינר",
+     "essential": true,
+     "x": 0.27,
+     "y": 0.81,
+     "scale": 0.72,
+     "layer": 0,
+     "pose": {
+      "open": 1
+     }
+    },
+    {
+     "id": "dog",
+     "part": "dog",
+     "why": "הכלב, הגיבור, מפחד",
+     "essential": true,
+     "x": 0.7,
+     "y": 0.81,
+     "scale": 1.0,
+     "flip": false,
+     "layer": 1,
+     "pose": {
+      "earDroop": 1,
+      "tailTuck": 1,
+      "crouch": 0.5,
+      "eyes": 1.4
+     }
+    }
+   ],
+   "actions": "הכלב יושב מכווץ ליד הכלוב הפתוח, אוזניים שטוחות וזנב מקופל, וכולו רועד. גם המילה רועדת.",
+   "composition": {
+    "focus": "word",
+    "layout": "המילה למעלה, הכלוב משמאל, הכלב מימין על הרצפה"
+   },
+   "camera": {
+    "move": "shake",
+    "amount": 0.35,
+    "focusX": 0.5,
+    "focusY": 0.6
+   },
+   "type": [
+    {
+     "id": "word",
+     "role": "word",
+     "text": "רועד",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "size": 300,
+     "weight": 800,
+     "color": "ink",
+     "perLetter": true
+    }
+   ],
+   "motion": [
+    {
+     "target": "word",
+     "verb": "tremble",
+     "start": 0,
+     "seconds": 2.0,
+     "intensity": 0.75,
+     "speed": 1.2
+    },
+    {
+     "target": "dog",
+     "verb": "tremble",
+     "start": 0,
+     "seconds": 2.0,
+     "intensity": 0.45,
+     "speed": 1.3
+    },
+    {
+     "target": "dog.ear",
+     "verb": "shiver",
+     "start": 0.2,
+     "seconds": 1.8,
+     "intensity": 0.6
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.35,
+     "sound": "whimper",
+     "describe": "יבבה קצרה ומפוחדת של כלב קטן",
+     "volume": 0.8,
+     "essential": true
+    }
+   ],
+   "transition": {
+    "kind": "cut",
+    "seconds": 0
+   }
+  },
+  {
+   "id": "hides",
+   "seconds": 1.9,
+   "purpose": "הכלב מנסה להיעלם: מתחבא מתחת לשמיכה ורק העיניים מציצות.",
+   "emotion": "פחד, ניסיון לברוח",
+   "setting": {
+    "kind": "floor",
+    "color": "bg",
+    "color2": "soft",
+    "floorY": 0.8,
+    "place": "סלון בבית"
+   },
+   "objects": [
+    {
+     "id": "peek",
+     "part": "ears",
+     "why": "ראש הכלב המציץ מתחת לשמיכה",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.67,
+     "scale": 1.1,
+     "layer": 0,
+     "pose": {
+      "earDroop": 0.9,
+      "eyes": 1.4
+     },
+     "cropBottom": 0.84
+    },
+    {
+     "id": "blanket",
+     "part": "blanket",
+     "why": "השמיכה שתחתיה הוא מתחבא",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.84,
+     "scale": 1.45,
+     "layer": 1,
+     "pose": {
+      "lump": 0.7
+     }
+    }
+   ],
+   "actions": "השמיכה על הרצפה; ראש הכלב יורד מתחתיה ואז מציץ ממנה, רק העיניים והאוזניים בחוץ. המילה שוקעת כמו הכלב.",
+   "composition": {
+    "focus": "peek",
+    "layout": "המילה למעלה, השמיכה במרכז התחתון"
+   },
+   "camera": {
+    "move": "push-in",
+    "amount": 0.35,
+    "focusX": 0.5,
+    "focusY": 0.72
+   },
+   "type": [
+    {
+     "id": "word",
+     "role": "word",
+     "text": "מתחבא",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "size": 280,
+     "weight": 800,
+     "color": "ink",
+     "perLetter": true
+    }
+   ],
+   "motion": [
+    {
+     "target": "peek",
+     "verb": "peek",
+     "start": 0.1,
+     "seconds": 1.5,
+     "intensity": 0.25,
+     "direction": "up"
+    },
+    {
+     "target": "word",
+     "verb": "hide",
+     "start": 0.6,
+     "seconds": 1.1,
+     "intensity": 0.08,
+     "direction": "down"
+    },
+    {
+     "target": "blanket",
+     "verb": "breathe",
+     "start": 0,
+     "seconds": 1.9,
+     "intensity": 0.6,
+     "speed": 2
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.15,
+     "sound": "rustle",
+     "describe": "רשרוש של שמיכה",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "crossfade",
+    "seconds": 0.35
+   }
+  },
+  {
+   "id": "sniffs",
+   "seconds": 2.1,
+   "purpose": "במרפאה לא תופסים אותו: מגישים לו יד פתוחה על הרצפה, והוא מרחרח.",
+   "emotion": "סקרנות זהירה",
+   "setting": {
+    "kind": "floor",
+    "color": "#E4EEF0",
+    "color2": "#C9DCDF",
+    "floorY": 0.8,
+    "place": "רצפת חדר הטיפולים במרפאה"
+   },
+   "objects": [
+    {
+     "id": "dog",
+     "part": "dog",
+     "why": "הכלב, עדיין חושש",
+     "essential": true,
+     "x": 0.28,
+     "y": 0.81,
+     "scale": 0.95,
+     "flip": true,
+     "layer": 1,
+     "pose": {
+      "earDroop": 0.8,
+      "tailTuck": 0.7,
+      "crouch": 0.3,
+      "eyes": 1
+     }
+    },
+    {
+     "id": "hand",
+     "part": "hand",
+     "why": "היד הפתוחה של הווטרינרית, שמחכה ולא תופסת",
+     "essential": true,
+     "x": 0.88,
+     "y": 0.8,
+     "scale": 0.95,
+     "rotate": -90,
+     "layer": 2,
+     "pose": {
+      "grip": 0,
+      "spread": 0.4
+     },
+     "colors": {}
+    }
+   ],
+   "actions": "יד פתוחה מונחת על הרצפה, כף היד מופנית אל הכלב. הכלב מושיט את האף ומרחרח אותה.",
+   "composition": {
+    "focus": "dog",
+    "layout": "הכלב משמאל, היד נכנסת מימין, המילה למעלה"
+   },
+   "camera": {
+    "move": "static",
+    "amount": 0,
+    "focusX": 0.5,
+    "focusY": 0.6
+   },
+   "type": [
+    {
+     "id": "word",
+     "role": "word",
+     "text": "מרחרח",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "size": 280,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "dog.head",
+     "verb": "sniff",
+     "start": 0.3,
+     "seconds": 1.7,
+     "intensity": 0.6,
+     "speed": 1.1,
+     "direction": "left"
+    },
+    {
+     "target": "word",
+     "verb": "sniff",
+     "start": 0.3,
+     "seconds": 1.7,
+     "intensity": 0.4,
+     "speed": 1.1,
+     "direction": "left"
+    },
+    {
+     "target": "hand",
+     "verb": "slide-in",
+     "start": 0,
+     "seconds": 0.6,
+     "intensity": 0.2,
+     "direction": "left"
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.45,
+     "sound": "sniff",
+     "describe": "רחרוח קצר של אף של כלב, פעמיים",
+     "volume": 0.8,
+     "essential": true
+    }
+   ],
+   "transition": {
+    "kind": "crossfade",
+    "seconds": 0.45
+   }
+  },
+  {
+   "id": "nears",
+   "seconds": 2.2,
+   "purpose": "הכלב מתקרב מעצמו, האוזניים עולות והזנב מתחיל לכשכש.",
+   "emotion": "אמון שנבנה",
+   "setting": {
+    "kind": "floor",
+    "color": "#E4EEF0",
+    "color2": "#C9DCDF",
+    "floorY": 0.8,
+    "place": "רצפת חדר הטיפולים"
+   },
+   "objects": [
+    {
+     "id": "dog",
+     "part": "dog",
+     "why": "הכלב מתקרב בעצמו",
+     "essential": true,
+     "x": 0.42,
+     "y": 0.81,
+     "scale": 1.0,
+     "flip": true,
+     "layer": 1,
+     "pose": {
+      "earDroop": 0.7,
+      "tailTuck": 0.5,
+      "crouch": 0.15
+     },
+     "poseTo": [
+      {
+       "at": 0.6,
+       "seconds": 1.2,
+       "pose": {
+        "earDroop": 0.15,
+        "tailTuck": 0,
+        "crouch": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "hand",
+     "part": "hand",
+     "why": "היד הפתוחה מחכה",
+     "essential": true,
+     "x": 0.88,
+     "y": 0.8,
+     "scale": 0.95,
+     "rotate": -90,
+     "layer": 2,
+     "pose": {
+      "spread": 0.4
+     }
+    }
+   ],
+   "actions": "הכלב מתקרב לאט אל היד, בצעדים מהוססים. האוזניים מתרוממות והזנב מתחיל לזוז.",
+   "composition": {
+    "focus": "dog",
+    "layout": "הכלב עובר לכיוון היד"
+   },
+   "camera": {
+    "move": "push-in",
+    "amount": 0.25,
+    "focusX": 0.6,
+    "focusY": 0.7
+   },
+   "type": [
+    {
+     "id": "word",
+     "role": "word",
+     "text": "מתקרב",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "size": 280,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "dog",
+     "verb": "approach",
+     "start": 0,
+     "seconds": 1.8,
+     "intensity": 0.3,
+     "direction": "right"
+    },
+    {
+     "target": "dog.tail",
+     "verb": "wag",
+     "start": 1.0,
+     "seconds": 1.2,
+     "intensity": 0.25,
+     "speed": 0.8
+    },
+    {
+     "target": "word",
+     "verb": "approach",
+     "start": 0,
+     "seconds": 1.6,
+     "intensity": 0.15,
+     "direction": "right"
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.3,
+     "sound": "pawsteps",
+     "describe": "צעדים קלים של כפות על רצפה",
+     "volume": 0.5,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "crossfade",
+    "seconds": 0.6
+   }
+  },
+  {
+   "id": "calms",
+   "seconds": 2.6,
+   "purpose": "הכלב רגוע: עיניים נעצמות, זנב מכשכש, היד מלטפת. רק עכשיו.",
+   "emotion": "רוגע",
+   "setting": {
+    "kind": "spot",
+    "color": "#E8D3B9",
+    "color2": "#FFF8EE",
+    "place": "חדר הטיפולים, אור חם"
+   },
+   "objects": [
+    {
+     "id": "dog",
+     "part": "dog",
+     "why": "הכלב הרגוע",
+     "essential": true,
+     "x": 0.52,
+     "y": 0.83,
+     "scale": 1.1,
+     "flip": true,
+     "layer": 1,
+     "pose": {
+      "earDroop": 0.25,
+      "tailTuck": 0,
+      "eyes": 1,
+      "mouth": 1
+     },
+     "poseTo": [
+      {
+       "at": 0.7,
+       "seconds": 0.8,
+       "pose": {
+        "eyes": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "hand",
+     "part": "hand",
+     "why": "היד מלטפת את הגב",
+     "essential": true,
+     "x": 0.43,
+     "y": 0.6,
+     "scale": 0.72,
+     "rotate": 170,
+     "layer": 2,
+     "pose": {
+      "grip": 0.2,
+      "spread": 0.1
+     }
+    }
+   ],
+   "actions": "היד מלטפת את גב הכלב. העיניים שלו נעצמות, הזנב מכשכש לאט. הכול מאט.",
+   "composition": {
+    "focus": "dog",
+    "layout": "הכלב במרכז, המילה למעלה, הרבה אוויר"
+   },
+   "camera": {
+    "move": "drift",
+    "amount": 0.3,
+    "focusX": 0.5,
+    "focusY": 0.6
+   },
+   "type": [
+    {
+     "id": "word",
+     "role": "word",
+     "text": "נרגע",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "size": 300,
+     "weight": 800,
+     "color": "accent",
+     "perLetter": true
+    }
+   ],
+   "motion": [
+    {
+     "target": "word",
+     "verb": "calm",
+     "start": 0,
+     "seconds": 2.0,
+     "intensity": 0.6
+    },
+    {
+     "target": "dog",
+     "verb": "breathe",
+     "start": 0,
+     "seconds": 2.6,
+     "intensity": 0.7,
+     "speed": 1.2
+    },
+    {
+     "target": "dog.tail",
+     "verb": "wag",
+     "start": 0.4,
+     "seconds": 2.2,
+     "intensity": 0.35,
+     "speed": 0.6
+    },
+    {
+     "target": "hand",
+     "verb": "sway",
+     "start": 0.2,
+     "seconds": 2.4,
+     "intensity": 0.5,
+     "speed": 1.4
+    }
+   ],
+   "sound": [
+    {
+     "at": 1.0,
+     "sound": "sigh",
+     "describe": "אנחת רווחה רכה של כלב",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "dip",
+    "seconds": 0.5
+   }
+  },
+  {
+   "id": "end",
+   "seconds": 2.8,
+   "purpose": "ההבטחה והשם: אצלנו מתחילים רק כשהוא מוכן. ואיך קובעים תור.",
+   "emotion": "ביטחון",
+   "setting": {
+    "kind": "color",
+    "color": "bg",
+    "place": "כרטיס סיום"
+   },
+   "objects": [
+    {
+     "id": "dog",
+     "part": "dog",
+     "why": "הכלב, רגוע ושמח: הסוף הטוב",
+     "essential": false,
+     "x": 0.5,
+     "y": 0.73,
+     "scale": 0.6,
+     "flip": true,
+     "layer": 0,
+     "pose": {
+      "earDroop": 0.2,
+      "tailTuck": 0,
+      "eyes": 1,
+      "mouth": 1
+     }
+    }
+   ],
+   "actions": "המשפט נכנס בשקט, שם המרפאה וטביעת כף, ואז הכפתור.",
+   "composition": {
+    "focus": "line",
+    "layout": "משפט, שם, כפתור, מלמעלה למטה"
+   },
+   "camera": {
+    "move": "static",
+    "amount": 0
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "ורק אז מתחילים.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.33,
+     "size": 120,
+     "weight": 800,
+     "color": "ink"
+    },
+    {
+     "id": "brand",
+     "role": "brand",
+     "text": "מרפאת זנב",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.47,
+     "size": 110,
+     "weight": 700,
+     "color": "accent"
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "text": "קובעים תור בטלפון או בוואטסאפ",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.82,
+     "size": 58,
+     "weight": 700,
+     "color": "light",
+     "box": true
+    }
+   ],
+   "motion": [
+    {
+     "target": "line",
+     "verb": "settle",
+     "start": 0,
+     "seconds": 0.8,
+     "intensity": 0.3
+    },
+    {
+     "target": "line",
+     "verb": "fade-in",
+     "start": 0,
+     "seconds": 0.5
+    },
+    {
+     "target": "brand",
+     "verb": "fade-in",
+     "start": 0.5,
+     "seconds": 0.5
+    },
+    {
+     "target": "cta",
+     "verb": "rise",
+     "start": 1.0,
+     "seconds": 0.6,
+     "intensity": 0.1
+    },
+    {
+     "target": "dog",
+     "verb": "pop-in",
+     "start": 0.7,
+     "seconds": 0.6,
+     "intensity": 0.5
+    },
+    {
+     "target": "dog.tail",
+     "verb": "wag",
+     "start": 1.0,
+     "seconds": 1.8,
+     "intensity": 0.5,
+     "speed": 1.2
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.7,
+     "sound": "chime",
+     "describe": "צליל פעמון חם ורך",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "cut",
+    "seconds": 0
+   }
+  }
+ ]
+}

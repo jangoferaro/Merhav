@@ -1,0 +1,8 @@
+{
+ "simulated": true,
+ "by": "stand-in reviewer: Claude in this session, after looking at version 1's key frames. Not independent: the same session wrote the script.",
+ "retelling": { "business": "מרפאה וטרינרית (מרפאת זנב)", "problem": "כלב שמפחד מהביקור: רועד, מתחבא", "promise": "לא ממהרים: מתחילים רק כשהכלב נרגע", "action": "לקבוע תור בטלפון או בוואטסאפ",
+  "confusing": ["בשוט הראשון הכלב נראה רגוע: האוזניים והעיניים לא מראות פחד, והפחד נמצא רק במילה", "בשוט 'מרחרח' הכלב רחוק מהיד: לא רואים שהוא מרחרח אותה"] },
+ "judgement": { "understood": false, "misleading": false, "reasons": ["נקודת הפתיחה של הסיפור היא הפחד, ובתמונה הכלב לא נראה מפחד: התמונה סותרת את המילה 'רועד'"] },
+ "hebrew": { "faults": [] }
+}

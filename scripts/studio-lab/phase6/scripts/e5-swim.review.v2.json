@@ -1,0 +1,8 @@
+{
+ "simulated": true,
+ "by": "stand-in reviewer: Claude in this session, after looking at version 2's key frames. Not independent.",
+ "retelling": { "business": "שיעורי שחייה לילדים", "problem": "ילד מפחד מהמים", "promise": "ישחה לבד בקצב שלו", "action": "לקבוע שיעור ראשון",
+  "confusing": ["הידיים עדיין לא נוגעות: יש רווח בין קצות האצבעות לאגרוף", "הילד בפתיחה עדיין נראה כועס"] },
+ "judgement": { "understood": false, "misleading": false, "reasons": ["האחיזה, שהיא כל הסיפור, עדיין לא נראית"] },
+ "hebrew": { "faults": [] }
+}

@@ -1,0 +1,8 @@
+{
+ "simulated": true,
+ "by": "stand-in reviewer: Claude in this session, after looking at version 1's key frames. Not independent: the same session wrote the script.",
+ "retelling": { "business": "שיעורי שחייה לילדים", "problem": "ילד מפחד מהמים", "promise": "ילד שפחד מהמים ישחה לבד", "action": "לקבוע שיעור ראשון",
+  "confusing": ["בשוטים 2 ו-3 היד הגדולה והיד הקטנה לא נוגעות: לא ברור שהוא מחזיק ביד", "בשוט האחרון לפני הסיום המשפט נחתך בשני הצדדים", "בפני הילד בשוט הראשון: נראה כועס, לא מפחד"] },
+ "judgement": { "understood": false, "misleading": false, "reasons": ["הרעיון של הסרט הוא היד שהוא מחזיק, והידיים לא נוגעות זו בזו: הצופה לא רואה אחיזה", "הילד בשוט הפתיחה נראה כועס, וזה סותר את 'הוא מפחד מהמים'"] },
+ "hebrew": { "faults": [] }
+}

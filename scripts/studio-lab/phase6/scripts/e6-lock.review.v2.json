@@ -1,0 +1,8 @@
+{
+ "simulated": true,
+ "by": "stand-in reviewer: Claude in this session, after looking at version 2's key frames. Not independent.",
+ "retelling": { "business": "מנעולן שכונתי (מנעולן יוסי)", "problem": "כמעט חצות, הדלת נטרקה והמפתחות בפנים", "promise": "מתקשרים פעם אחת, תוך חצי שעה הוא שם, והדלת נפתחת בלי נזק; זמין 24 שעות", "action": "להתקשר",
+  "confusing": [] },
+ "judgement": { "understood": true, "misleading": false, "reasons": [] },
+ "hebrew": { "faults": [] }
+}

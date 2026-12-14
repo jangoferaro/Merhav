@@ -1,0 +1,486 @@
+{
+ "simulated": true,
+ "title": "מנעולן יוסי: חצי שעה ואתם בבית (r1)",
+ "idea": "הרגע הכי מתסכל בלילה, דלת טרוקה והמפתחות בפנים, נגמר בשיחה אחת: חצי שעה, והדלת נפתחת בלי נזק.",
+ "story": "בלילה הדלת נטרקה והמפתחות נשארו בפנים. מתקשרים פעם אחת, תוך חצי שעה המנעולן שם, והדלת נפתחת בלי נזק. מנעולן יוסי, זמין 24 שעות.",
+ "palette": {
+  "bg": "#1B2340",
+  "ink": "#F5EBDD",
+  "accent": "#E3B23C",
+  "soft": "#2C3866",
+  "light": "#FFFFFF"
+ },
+ "shots": [
+  {
+   "id": "locked",
+   "seconds": 2.3,
+   "purpose": "הבעיה: באמצע הלילה הדלת נטרקה והמפתחות בפנים.",
+   "emotion": "תסכול",
+   "setting": {
+    "kind": "floor",
+    "color": "bg",
+    "color2": "soft",
+    "floorY": 0.82,
+    "place": "מסדרון של בניין, בלילה"
+   },
+   "objects": [
+    {
+     "id": "door",
+     "part": "door",
+     "why": "הדלת הנעולה",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.82,
+     "scale": 1.6,
+     "layer": 1,
+     "colors": {
+      "fill": "#7A4E33",
+      "shade": "#5A3825"
+     }
+    },
+    {
+     "id": "late",
+     "part": "clock",
+     "why": "השעה: כמעט חצות, זה קורה בלילה",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.25,
+     "scale": 0.5,
+     "layer": 0,
+     "pose": {
+      "minutes": 55
+     }
+    }
+   ],
+   "actions": "הדלת נטרקת ברעד קטן ונשארת סגורה.",
+   "composition": {
+    "focus": "door",
+    "layout": "הדלת במרכז, המשפט למעלה"
+   },
+   "camera": {
+    "move": "shake",
+    "amount": 0.25
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "הדלת נטרקה. המפתחות בפנים.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.14,
+     "size": 64,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "door",
+     "verb": "squash",
+     "start": 0,
+     "seconds": 0.5,
+     "intensity": 0.15
+    },
+    {
+     "target": "line",
+     "verb": "drop-in",
+     "start": 0.2,
+     "seconds": 0.6,
+     "intensity": 0.2
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.05,
+     "sound": "click",
+     "describe": "קליק של המנעול שננעל",
+     "volume": 0.8,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "cut",
+    "seconds": 0
+   }
+  },
+  {
+   "id": "call",
+   "seconds": 1.9,
+   "purpose": "הפתרון מתחיל בשיחה אחת.",
+   "emotion": "הקלה",
+   "setting": {
+    "kind": "spot",
+    "color": "bg",
+    "color2": "soft",
+    "place": "בחושך, טלפון ביד"
+   },
+   "objects": [
+    {
+     "id": "phone",
+     "part": "phone",
+     "why": "הטלפון: מתקשרים",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.56,
+     "scale": 1.6,
+     "layer": 1,
+     "pose": {
+      "ring": 1
+     }
+    }
+   ],
+   "actions": "הטלפון מצלצל.",
+   "composition": {
+    "focus": "phone",
+    "layout": "הטלפון במרכז"
+   },
+   "camera": {
+    "move": "push-in",
+    "amount": 0.3
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "שיחה אחת.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.17,
+     "size": 120,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "phone",
+     "verb": "tremble",
+     "start": 0.1,
+     "seconds": 1.6,
+     "intensity": 0.15,
+     "speed": 2
+    },
+    {
+     "target": "line",
+     "verb": "pop-in",
+     "start": 0,
+     "seconds": 0.5
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.1,
+     "sound": "ring",
+     "describe": "טלפון מצלצל",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "push-up",
+    "seconds": 0.35
+   }
+  },
+  {
+   "id": "clock",
+   "seconds": 2.2,
+   "purpose": "תוך חצי שעה הוא שם.",
+   "emotion": "מהירות",
+   "setting": {
+    "kind": "color",
+    "color": "bg",
+    "place": "הזמן עובר"
+   },
+   "objects": [
+    {
+     "id": "clock",
+     "part": "clock",
+     "why": "השעון: חצי שעה עוברת",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.55,
+     "scale": 2.2,
+     "layer": 1,
+     "pose": {
+      "minutes": 0,
+      "speed": 14
+     }
+    }
+   ],
+   "actions": "המחוג רץ חצי סיבוב: שלושים דקות.",
+   "composition": {
+    "focus": "clock",
+    "layout": "שעון גדול במרכז"
+   },
+   "camera": {
+    "move": "static",
+    "amount": 0
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "תוך חצי שעה, אני שם.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.2,
+     "size": 96,
+     "weight": 800,
+     "color": "accent"
+    }
+   ],
+   "motion": [
+    {
+     "target": "clock",
+     "verb": "pulse",
+     "start": 0,
+     "seconds": 2.2,
+     "intensity": 0.4,
+     "speed": 1.4
+    },
+    {
+     "target": "line",
+     "verb": "slide-in",
+     "start": 0,
+     "seconds": 0.5,
+     "intensity": 0.3,
+     "direction": "left"
+    }
+   ],
+   "sound": [
+    {
+     "at": 0,
+     "sound": "tick",
+     "describe": "תקתוק שעון",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "crossfade",
+    "seconds": 0.35
+   }
+  },
+  {
+   "id": "open",
+   "seconds": 2.6,
+   "purpose": "הדלת נפתחת, ובלי נזק.",
+   "emotion": "הקלה",
+   "setting": {
+    "kind": "floor",
+    "color": "bg",
+    "color2": "soft",
+    "floorY": 0.82,
+    "place": "אותו מסדרון"
+   },
+   "objects": [
+    {
+     "id": "door",
+     "part": "door",
+     "why": "אותה דלת, נפתחת שלמה",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.82,
+     "scale": 1.6,
+     "layer": 1,
+     "pose": {
+      "open": 0
+     },
+     "poseTo": [
+      {
+       "at": 0.7,
+       "seconds": 0.9,
+       "pose": {
+        "open": 1
+       }
+      }
+     ],
+     "colors": {
+      "fill": "#7A4E33",
+      "shade": "#5A3825"
+     }
+    },
+    {
+     "id": "key",
+     "part": "key",
+     "why": "המפתח מסתובב במנעול",
+     "essential": true,
+     "x": 0.76,
+     "y": 0.6,
+     "scale": 0.8,
+     "layer": 2
+    }
+   ],
+   "actions": "המפתח מסתובב, הדלת נפתחת לאור החם של הבית.",
+   "composition": {
+    "focus": "door",
+    "layout": "הדלת במרכז, המפתח ליד הידית"
+   },
+   "camera": {
+    "move": "push-in",
+    "amount": 0.25,
+    "focusX": 0.5,
+    "focusY": 0.55
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "נפתחת. בלי נזק.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.14,
+     "size": 104,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "key",
+     "verb": "spin",
+     "start": 0.1,
+     "seconds": 0.6,
+     "intensity": 0.3
+    },
+    {
+     "target": "key",
+     "verb": "fade-out",
+     "start": 0.8,
+     "seconds": 0.4
+    },
+    {
+     "target": "line",
+     "verb": "fade-in",
+     "start": 0.9,
+     "seconds": 0.4
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.6,
+     "sound": "click",
+     "describe": "המנעול נפתח",
+     "volume": 0.8,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "dip",
+    "seconds": 0.5
+   }
+  },
+  {
+   "id": "end",
+   "seconds": 2.8,
+   "purpose": "מי ואיך: מנעולן יוסי, 24 שעות, פשוט מתקשרים.",
+   "emotion": "ביטחון",
+   "setting": {
+    "kind": "color",
+    "color": "bg",
+    "place": "כרטיס סיום"
+   },
+   "objects": [
+    {
+     "id": "key",
+     "part": "key",
+     "why": "המפתח: סימן המנעולן",
+     "essential": false,
+     "x": 0.5,
+     "y": 0.58,
+     "scale": 0.9,
+     "layer": 0
+    }
+   ],
+   "actions": "השם, ההבטחה והכפתור.",
+   "composition": {
+    "focus": "brand",
+    "layout": "שם, הבטחה, מפתח, כפתור"
+   },
+   "camera": {
+    "move": "static",
+    "amount": 0
+   },
+   "type": [
+    {
+     "id": "brand",
+     "role": "brand",
+     "text": "מנעולן יוסי",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.32,
+     "size": 130,
+     "weight": 800,
+     "color": "accent"
+    },
+    {
+     "id": "line",
+     "role": "line",
+     "text": "24 שעות ביממה. תוך חצי שעה. בלי נזק.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.43,
+     "size": 56,
+     "weight": 700,
+     "color": "ink"
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "text": "מתקשרים",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.8,
+     "size": 72,
+     "weight": 800,
+     "color": "bg",
+     "box": true
+    }
+   ],
+   "motion": [
+    {
+     "target": "brand",
+     "verb": "drop-in",
+     "start": 0,
+     "seconds": 0.7,
+     "intensity": 0.2
+    },
+    {
+     "target": "line",
+     "verb": "fade-in",
+     "start": 0.5,
+     "seconds": 0.5
+    },
+    {
+     "target": "key",
+     "verb": "swim",
+     "start": 0.6,
+     "seconds": 2.2,
+     "intensity": 0.05,
+     "direction": "right"
+    },
+    {
+     "target": "cta",
+     "verb": "pulse",
+     "start": 1.2,
+     "seconds": 1.6,
+     "intensity": 0.4
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.7,
+     "sound": "jingle",
+     "describe": "צלצול מפתחות",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "cut",
+    "seconds": 0
+   }
+  }
+ ]
+}

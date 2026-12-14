@@ -1,0 +1,74 @@
+{
+ "pass": false,
+ "score": 0,
+ "faults": [
+  {
+   "check": "legibility",
+   "shot": "mom",
+   "detail": "\"בהתחלה, רק ביד של אמא.\" runs outside the safe frame",
+   "blocking": true
+  },
+  {
+   "check": "legibility",
+   "shot": "roni",
+   "detail": "\"אחר כך, ביד של רוני.\" runs outside the safe frame",
+   "blocking": true
+  },
+  {
+   "check": "legibility",
+   "shot": "alone",
+   "detail": "\"ועכשיו? הוא שוחה לבד.\" runs outside the safe frame",
+   "blocking": true
+  },
+  {
+   "check": "legibility",
+   "shot": "end",
+   "detail": "\"מפחד מהמים לשחייה לבד, בקצב שלו.\" runs outside the safe frame",
+   "blocking": true
+  },
+  {
+   "check": "clarity",
+   "detail": "a viewer would not understand the film: הרעיון של הסרט הוא היד שהוא מחזיק, והידיים לא נוגעות זו בזו: הצופה לא רואה אחיזה; הילד בשוט הפתיחה נראה כועס, וזה סותר את 'הוא מפחד מהמים'",
+   "blocking": true,
+   "simulated": true
+  },
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: בשוטים 2 ו-3 היד הגדולה והיד הקטנה לא נוגעות: לא ברור שהוא מחזיק ביד",
+   "blocking": false,
+   "simulated": true
+  },
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: בשוט האחרון לפני הסיום המשפט נחתך בשני הצדדים",
+   "blocking": false,
+   "simulated": true
+  },
+  {
+   "check": "clarity",
+   "detail": "unclear to the viewer: בפני הילד בשוט הראשון: נראה כועס, לא מפחד",
+   "blocking": false,
+   "simulated": true
+  }
+ ],
+ "retelling": {
+  "business": "שיעורי שחייה לילדים",
+  "problem": "ילד מפחד מהמים",
+  "promise": "ילד שפחד מהמים ישחה לבד",
+  "action": "לקבוע שיעור ראשון",
+  "confusing": [
+   "בשוטים 2 ו-3 היד הגדולה והיד הקטנה לא נוגעות: לא ברור שהוא מחזיק ביד",
+   "בשוט האחרון לפני הסיום המשפט נחתך בשני הצדדים",
+   "בפני הילד בשוט הראשון: נראה כועס, לא מפחד"
+  ]
+ },
+ "judgement": {
+  "understood": false,
+  "misleading": false,
+  "reasons": [
+   "הרעיון של הסרט הוא היד שהוא מחזיק, והידיים לא נוגעות זו בזו: הצופה לא רואה אחיזה",
+   "הילד בשוט הפתיחה נראה כועס, וזה סותר את 'הוא מפחד מהמים'"
+  ]
+ },
+ "simulated": true
+}

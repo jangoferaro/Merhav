@@ -1,0 +1,691 @@
+{
+ "simulated": true,
+ "title": "שחייה עם רוני: היד שהוא מחזיק (r1)",
+ "idea": "ילד מפחד לא משחרר בבת אחת: היד שהוא מחזיק מתחלפת, מאמא לרוני לדופן, עד שהוא שוחה לבד.",
+ "story": "ילד מפחד מהמים. בהתחלה הוא לא עוזב את היד של אמא, אחר כך נכנס למים עם היד של רוני, אחר כך נאחז רק בדופן, ובסוף שוחה לבד. שחייה עם רוני מלמדת ילדים מפחדים בהדרגה, בקצב שלהם.",
+ "palette": {
+  "bg": "#E9F6FB",
+  "ink": "#0E3B4F",
+  "accent": "#1F6F78",
+  "soft": "#BFE6F2",
+  "light": "#FFFFFF"
+ },
+ "shots": [
+  {
+   "id": "afraid",
+   "seconds": 2.2,
+   "purpose": "מי הגיבור ומה הבעיה: ילד שעומד על שפת הבריכה ומפחד מהמים.",
+   "emotion": "פחד",
+   "setting": {
+    "kind": "gradient",
+    "color": "#F4FAFC",
+    "color2": "#DCEFF6",
+    "place": "שפת בריכה מקורה"
+   },
+   "objects": [
+    {
+     "id": "kid",
+     "part": "kid",
+     "why": "הילד, מפחד",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.69,
+     "scale": 1.35,
+     "layer": 1,
+     "pose": {
+      "mood": -1,
+      "goggles": 0,
+      "hair": 1
+     }
+    },
+    {
+     "id": "edge",
+     "part": "pool-edge",
+     "why": "שפת הבריכה: הוא עומד מעל המים",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.7,
+     "scale": 1.0,
+     "layer": 2
+    },
+    {
+     "id": "water",
+     "part": "water",
+     "why": "המים שהוא מפחד מהם",
+     "essential": true,
+     "x": 0.5,
+     "y": 1.02,
+     "scale": 1.0,
+     "layer": 3,
+     "pose": {
+      "calm": 0.4
+     }
+    }
+   ],
+   "actions": "הילד עומד על שפת הבריכה, מסתכל למטה אל המים ורועד.",
+   "composition": {
+    "focus": "kid",
+    "layout": "המשפט למעלה, הילד במרכז, המים למטה"
+   },
+   "camera": {
+    "move": "push-in",
+    "amount": 0.3,
+    "focusX": 0.5,
+    "focusY": 0.6
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "הוא מפחד מהמים.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.2,
+     "size": 110,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "kid",
+     "verb": "tremble",
+     "start": 0.2,
+     "seconds": 2.0,
+     "intensity": 0.25
+    },
+    {
+     "target": "kid",
+     "verb": "shrink",
+     "start": 0.4,
+     "seconds": 1.2,
+     "intensity": 0.12
+    },
+    {
+     "target": "line",
+     "verb": "fade-in",
+     "start": 0,
+     "seconds": 0.4
+    }
+   ],
+   "sound": [
+    {
+     "at": 0,
+     "sound": "water",
+     "describe": "מים שקטים מלקקים את דופן הבריכה",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "cut",
+    "seconds": 0
+   }
+  },
+  {
+   "id": "mom",
+   "seconds": 2.2,
+   "purpose": "השלב הראשון: הוא לא עוזב את היד של אמא.",
+   "emotion": "היאחזות",
+   "setting": {
+    "kind": "color",
+    "color": "#FBEFE9",
+    "place": "שפת הבריכה, תקריב על הידיים"
+   },
+   "objects": [
+    {
+     "id": "momHand",
+     "part": "hand",
+     "why": "היד של אמא",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "scale": 1.3,
+     "rotate": 180,
+     "layer": 1,
+     "pose": {
+      "spread": 0.1
+     },
+     "colors": {
+      "ink": "#E07A8B"
+     }
+    },
+    {
+     "id": "kidHand",
+     "part": "hand",
+     "why": "היד הקטנה של הילד, אוחזת חזק",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.62,
+     "scale": 1.0,
+     "layer": 2,
+     "pose": {
+      "grip": 1,
+      "sleeve": 1
+     },
+     "colors": {
+      "ink": "#FF9F43"
+     }
+    }
+   ],
+   "actions": "יד קטנה לופתת חזק את האצבעות של יד גדולה, של אמא.",
+   "composition": {
+    "focus": "kidHand",
+    "layout": "יד אמא מלמעלה, יד הילד מלמטה, הן נפגשות במרכז"
+   },
+   "camera": {
+    "move": "static",
+    "amount": 0
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "בהתחלה, רק ביד של אמא.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.84,
+     "size": 80,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "kidHand",
+     "verb": "grip",
+     "start": 0.2,
+     "seconds": 1.0,
+     "intensity": 0.9
+    },
+    {
+     "target": "kidHand",
+     "verb": "tremble",
+     "start": 0.3,
+     "seconds": 1.8,
+     "intensity": 0.12
+    }
+   ],
+   "sound": [],
+   "transition": {
+    "kind": "push-left",
+    "seconds": 0.4
+   }
+  },
+  {
+   "id": "roni",
+   "seconds": 2.3,
+   "purpose": "השלב השני: הוא כבר במים, עם היד של רוני.",
+   "emotion": "אמון",
+   "setting": {
+    "kind": "color",
+    "color": "#DFF1F7",
+    "place": "בתוך הבריכה"
+   },
+   "objects": [
+    {
+     "id": "roniHand",
+     "part": "hand",
+     "why": "היד של רוני, המורה",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "scale": 1.3,
+     "rotate": 180,
+     "layer": 1,
+     "pose": {
+      "spread": 0.1
+     },
+     "colors": {
+      "ink": "#1F6F78"
+     }
+    },
+    {
+     "id": "kidHand",
+     "part": "hand",
+     "why": "היד של הילד, עכשיו במים",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.62,
+     "scale": 1.0,
+     "layer": 2,
+     "pose": {
+      "grip": 0.85
+     },
+     "colors": {
+      "ink": "#FF9F43"
+     }
+    },
+    {
+     "id": "water",
+     "part": "water",
+     "why": "הוא כבר בתוך המים",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.86,
+     "scale": 1.0,
+     "layer": 3,
+     "pose": {
+      "calm": 0.6,
+      "front": 1
+     }
+    },
+    {
+     "id": "bubbles",
+     "part": "bubbles",
+     "why": "מים אמיתיים, הוא בתוכם",
+     "essential": false,
+     "x": 0.36,
+     "y": 1.0,
+     "scale": 1.0,
+     "layer": 4,
+     "pose": {
+      "amount": 0.4
+     }
+    }
+   ],
+   "actions": "אותה יד קטנה, עכשיו במים עד מעל פרק היד, אוחזת ביד של רוני.",
+   "composition": {
+    "focus": "kidHand",
+    "layout": "כמו בשוט הקודם, ומים עולים מלמטה"
+   },
+   "camera": {
+    "move": "static",
+    "amount": 0
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "אחר כך, ביד של רוני.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.94,
+     "size": 80,
+     "weight": 800,
+     "color": "light"
+    }
+   ],
+   "motion": [
+    {
+     "target": "kidHand",
+     "verb": "bob",
+     "start": 0,
+     "seconds": 2.3,
+     "intensity": 0.35
+    },
+    {
+     "target": "roniHand",
+     "verb": "bob",
+     "start": 0,
+     "seconds": 2.3,
+     "intensity": 0.3
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.15,
+     "sound": "splash",
+     "describe": "התזה קטנה של כניסה למים",
+     "volume": 0.5,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "push-left",
+    "seconds": 0.4
+   }
+  },
+  {
+   "id": "edge",
+   "seconds": 2.3,
+   "purpose": "השלב השלישי: אין יד של מבוגר. הוא נאחז רק בדופן.",
+   "emotion": "עצמאות זהירה",
+   "setting": {
+    "kind": "color",
+    "color": "#F4FAFC",
+    "place": "דופן הבריכה"
+   },
+   "objects": [
+    {
+     "id": "edge",
+     "part": "pool-edge",
+     "why": "הדופן, הדבר היחיד שהוא מחזיק",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.45,
+     "scale": 1.0,
+     "layer": 1
+    },
+    {
+     "id": "kidHand",
+     "part": "hand",
+     "why": "היד של הילד אוחזת בשפה",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.555,
+     "scale": 0.85,
+     "layer": 2,
+     "pose": {
+      "grip": 0.45
+     },
+     "colors": {
+      "ink": "#FF9F43"
+     }
+    },
+    {
+     "id": "water",
+     "part": "water",
+     "why": "המים מתחת",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.84,
+     "scale": 1.0,
+     "layer": 3,
+     "pose": {
+      "calm": 0.5,
+      "front": 1
+     }
+    },
+    {
+     "id": "bubbles",
+     "part": "bubbles",
+     "why": "הוא נושף בועות, כבר בתוך המים",
+     "essential": false,
+     "x": 0.68,
+     "y": 1.0,
+     "scale": 1.0,
+     "layer": 4,
+     "pose": {
+      "amount": 0.7
+     }
+    }
+   ],
+   "actions": "היד הקטנה נאחזת בשפת הבריכה. מתחתיה מים ובועות.",
+   "composition": {
+    "focus": "kidHand",
+    "layout": "המשפט למעלה, השפה ברוחב המסך, היד עליה"
+   },
+   "camera": {
+    "move": "push-in",
+    "amount": 0.2,
+    "focusX": 0.5,
+    "focusY": 0.5
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "אחר כך, רק בדופן.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.22,
+     "size": 110,
+     "weight": 800,
+     "color": "ink"
+    }
+   ],
+   "motion": [
+    {
+     "target": "kidHand",
+     "verb": "grip",
+     "start": 0.2,
+     "seconds": 0.8,
+     "intensity": 0.5
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.4,
+     "sound": "bubbles",
+     "describe": "בועות מתחת למים",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "crossfade",
+    "seconds": 0.4
+   }
+  },
+  {
+   "id": "alone",
+   "seconds": 2.6,
+   "purpose": "הפואנטה: הוא שוחה לבד, שמח.",
+   "emotion": "שמחה, גאווה",
+   "setting": {
+    "kind": "gradient",
+    "color": "#F4FAFC",
+    "color2": "#DCEFF6",
+    "place": "באמצע הבריכה"
+   },
+   "objects": [
+    {
+     "id": "kid",
+     "part": "kid",
+     "why": "הילד שוחה לבד, עם משקפת",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.72,
+     "scale": 1.05,
+     "layer": 1,
+     "pose": {
+      "mood": 1,
+      "goggles": 0.5,
+      "hair": 1
+     }
+    },
+    {
+     "id": "water",
+     "part": "water",
+     "why": "באמצע הבריכה, בלי דופן",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.92,
+     "scale": 1.0,
+     "layer": 2,
+     "pose": {
+      "calm": 0.3,
+      "front": 1
+     }
+    },
+    {
+     "id": "waves",
+     "part": "waves",
+     "why": "הוא מתקדם במים",
+     "essential": false,
+     "x": 0.2,
+     "y": 0.62,
+     "scale": 0.7,
+     "layer": 3
+    }
+   ],
+   "actions": "הילד חוצה את הבריכה לבד, ראשו מעל המים, מחייך.",
+   "composition": {
+    "focus": "kid",
+    "layout": "המשפט למעלה, הילד חוצה את המסך"
+   },
+   "camera": {
+    "move": "pan-right",
+    "amount": 0.25
+   },
+   "type": [
+    {
+     "id": "line",
+     "role": "line",
+     "text": "ועכשיו? הוא שוחה לבד.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.2,
+     "size": 84,
+     "weight": 800,
+     "color": "accent"
+    }
+   ],
+   "motion": [
+    {
+     "target": "kid",
+     "verb": "swim",
+     "start": 0,
+     "seconds": 2.6,
+     "intensity": 0.3,
+     "direction": "right"
+    },
+    {
+     "target": "waves",
+     "verb": "drift",
+     "start": 0,
+     "seconds": 2.6,
+     "intensity": 0.4,
+     "direction": "left"
+    },
+    {
+     "target": "line",
+     "verb": "pop-in",
+     "start": 0.3,
+     "seconds": 0.6,
+     "intensity": 0.4
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.2,
+     "sound": "splash",
+     "describe": "התזות של חתירה",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "dip",
+    "seconds": 0.5
+   }
+  },
+  {
+   "id": "end",
+   "seconds": 3.0,
+   "purpose": "מי עושה את זה ואיך מתחילים.",
+   "emotion": "ביטחון",
+   "setting": {
+    "kind": "color",
+    "color": "bg",
+    "place": "כרטיס סיום"
+   },
+   "objects": [
+    {
+     "id": "goggles",
+     "part": "goggles",
+     "why": "סימן השחייה",
+     "essential": false,
+     "x": 0.5,
+     "y": 0.6,
+     "scale": 0.9,
+     "layer": 0
+    }
+   ],
+   "actions": "שם המורה, ההבטחה, הפרטים והכפתור.",
+   "composition": {
+    "focus": "brand",
+    "layout": "שם, הבטחה, משקפת, פרטים, כפתור"
+   },
+   "camera": {
+    "move": "static",
+    "amount": 0
+   },
+   "type": [
+    {
+     "id": "brand",
+     "role": "brand",
+     "text": "שחייה עם רוני",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.3,
+     "size": 124,
+     "weight": 800,
+     "color": "accent"
+    },
+    {
+     "id": "line",
+     "role": "line",
+     "text": "מפחד מהמים לשחייה לבד, בקצב שלו.",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.42,
+     "size": 54,
+     "weight": 700,
+     "color": "ink"
+    },
+    {
+     "id": "details",
+     "role": "caption",
+     "text": "ילדים 4–10 · פרטי או עד 3 ילדים · בריכה מחוממת",
+     "essential": false,
+     "x": 0.5,
+     "y": 0.72,
+     "size": 44,
+     "weight": 400,
+     "color": "ink"
+    },
+    {
+     "id": "cta",
+     "role": "cta",
+     "text": "קובעים שיעור ראשון",
+     "essential": true,
+     "x": 0.5,
+     "y": 0.83,
+     "size": 64,
+     "weight": 700,
+     "color": "light",
+     "box": true
+    }
+   ],
+   "motion": [
+    {
+     "target": "brand",
+     "verb": "drop-in",
+     "start": 0,
+     "seconds": 0.7,
+     "intensity": 0.2
+    },
+    {
+     "target": "line",
+     "verb": "fade-in",
+     "start": 0.5,
+     "seconds": 0.5
+    },
+    {
+     "target": "goggles",
+     "verb": "pop-in",
+     "start": 0.7,
+     "seconds": 0.6
+    },
+    {
+     "target": "details",
+     "verb": "fade-in",
+     "start": 1.0,
+     "seconds": 0.5
+    },
+    {
+     "target": "cta",
+     "verb": "rise",
+     "start": 1.2,
+     "seconds": 0.6,
+     "intensity": 0.1
+    }
+   ],
+   "sound": [
+    {
+     "at": 0.7,
+     "sound": "chime",
+     "describe": "צליל פעמון חם",
+     "volume": 0.6,
+     "essential": false
+    }
+   ],
+   "transition": {
+    "kind": "cut",
+    "seconds": 0
+   }
+  }
+ ]
+}

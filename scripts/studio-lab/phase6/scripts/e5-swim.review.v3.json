@@ -1,0 +1,8 @@
+{
+ "simulated": true,
+ "by": "stand-in reviewer: Claude in this session, after looking at version 3's key frames. Not independent.",
+ "retelling": { "business": "מורה לשחייה לילדים (רוני)", "problem": "ילד שמפחד מהמים", "promise": "בהדרגה: מהיד של אמא, ליד של רוני, לדופן, עד שהוא שוחה לבד, בקצב שלו", "action": "לקבוע שיעור ראשון",
+  "confusing": ["בשוט השחייה, היד ליד הילד נראית מנותקת מהגוף"] },
+ "judgement": { "understood": true, "misleading": false, "reasons": [] },
+ "hebrew": { "faults": [] }
+}

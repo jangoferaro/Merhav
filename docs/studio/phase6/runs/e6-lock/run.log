@@ -1,0 +1,7 @@
+2026-12-14T10:55:58.897Z feasibility: 1 issue(s): no part "moon" in the parts library (needed for: ירח: זה קורה בלילה)
+2026-12-14T10:55:58.897Z director: asked to adapt (no part "moon" in the parts library (needed for: ירח: זה קורה בלילה))
+2026-12-14T10:55:58.897Z director: adaptation e6-lock.a1.json
+2026-12-14T10:56:00.242Z v1: not approved (score 72, simulated reviewers): "הדלת נטרקה. המפתחות בפנים." runs outside the safe frame | unclear to the viewer: השעון הקטן מכסה את תחילת המשפט בשוט הראשון | unclear to the viewer: המשפט הראשון נחתך בצדדים
+2026-12-14T10:56:00.242Z director: revision e6-lock.r1.json
+2026-12-14T10:56:01.072Z v2: approved (score 100, simulated reviewers)
+2026-12-14T10:56:31.806Z done: approved → /home/user/Merhav/scripts/studio-lab/phase6/out/e6-lock/film.mp4

@@ -1,0 +1,152 @@
+{
+ "id": "e5-swim",
+ "status": "approved",
+ "file": "film.mp4",
+ "best": 3,
+ "explanation": [],
+ "versions": [
+  {
+   "n": 1,
+   "pass": false,
+   "score": 0,
+   "faults": [
+    {
+     "check": "legibility",
+     "shot": "mom",
+     "detail": "\"בהתחלה, רק ביד של אמא.\" runs outside the safe frame",
+     "blocking": true
+    },
+    {
+     "check": "legibility",
+     "shot": "roni",
+     "detail": "\"אחר כך, ביד של רוני.\" runs outside the safe frame",
+     "blocking": true
+    },
+    {
+     "check": "legibility",
+     "shot": "alone",
+     "detail": "\"ועכשיו? הוא שוחה לבד.\" runs outside the safe frame",
+     "blocking": true
+    },
+    {
+     "check": "legibility",
+     "shot": "end",
+     "detail": "\"מפחד מהמים לשחייה לבד, בקצב שלו.\" runs outside the safe frame",
+     "blocking": true
+    },
+    {
+     "check": "clarity",
+     "detail": "a viewer would not understand the film: הרעיון של הסרט הוא היד שהוא מחזיק, והידיים לא נוגעות זו בזו: הצופה לא רואה אחיזה; הילד בשוט הפתיחה נראה כועס, וזה סותר את 'הוא מפחד מהמים'",
+     "blocking": true,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: בשוטים 2 ו-3 היד הגדולה והיד הקטנה לא נוגעות: לא ברור שהוא מחזיק ביד",
+     "blocking": false,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: בשוט האחרון לפני הסיום המשפט נחתך בשני הצדדים",
+     "blocking": false,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: בפני הילד בשוט הראשון: נראה כועס, לא מפחד",
+     "blocking": false,
+     "simulated": true
+    }
+   ],
+   "removed": []
+  },
+  {
+   "n": 2,
+   "pass": false,
+   "score": 72,
+   "faults": [
+    {
+     "check": "clarity",
+     "detail": "a viewer would not understand the film: האחיזה, שהיא כל הסיפור, עדיין לא נראית",
+     "blocking": true,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: הידיים עדיין לא נוגעות: יש רווח בין קצות האצבעות לאגרוף",
+     "blocking": false,
+     "simulated": true
+    },
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: הילד בפתיחה עדיין נראה כועס",
+     "blocking": false,
+     "simulated": true
+    }
+   ],
+   "removed": []
+  },
+  {
+   "n": 3,
+   "pass": true,
+   "score": 96,
+   "faults": [
+    {
+     "check": "clarity",
+     "detail": "unclear to the viewer: בשוט השחייה, היד ליד הילד נראית מנותקת מהגוף",
+     "blocking": false,
+     "simulated": true
+    }
+   ],
+   "removed": []
+  }
+ ],
+ "sounds": [
+  {
+   "t": 0,
+   "sound": "water",
+   "describe": "מים שקטים מלקקים את דופן הבריכה",
+   "volume": 0.6,
+   "source": "synth"
+  },
+  {
+   "t": 4.15,
+   "sound": "splash",
+   "describe": "התזה קטנה של כניסה למים",
+   "volume": 0.5,
+   "source": "synth"
+  },
+  {
+   "t": 6.300000000000001,
+   "sound": "bubbles",
+   "describe": "בועות מתחת למים",
+   "volume": 0.6,
+   "source": "synth"
+  },
+  {
+   "t": 8,
+   "sound": "splash",
+   "describe": "התזות של חתירה",
+   "volume": 0.6,
+   "source": "synth"
+  },
+  {
+   "t": 10.6,
+   "sound": "chime",
+   "describe": "צליל פעמון חם",
+   "volume": 0.6,
+   "source": "synth"
+  }
+ ],
+ "director": {
+  "name": "stand-in (scripts written in the session, not by the model)",
+  "simulated": true
+ },
+ "reviewers": {
+  "name": "stand-in (answers written after looking at the frames, not by a model)",
+  "simulated": true
+ },
+ "seconds": 29,
+ "paidCalls": 0
+}

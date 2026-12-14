@@ -3,3 +3,5 @@ dist
 data
 .env
 audit-poc/
+scripts/studio-lab/phase6/out/
+docs/studio/phase6/films/*.mp4

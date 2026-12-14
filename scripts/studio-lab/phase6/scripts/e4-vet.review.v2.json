@@ -1,0 +1,8 @@
+{
+ "simulated": true,
+ "by": "stand-in reviewer: Claude in this session, after looking at version 2's key frames. Not independent.",
+ "retelling": { "business": "מרפאה וטרינרית (מרפאת זנב)", "problem": "הכלב מפחד מהביקור: רועד ליד הכלוב, מתחבא מתחת לשמיכה", "promise": "במרפאה מחכים לו עם יד פתוחה עד שהוא מתקרב ונרגע, ורק אז מתחילים", "action": "לקבוע תור בטלפון או בוואטסאפ",
+  "confusing": ["בשוט 'מרחרח' עדיין יש רווח בין האף ליד"] },
+ "judgement": { "understood": true, "misleading": false, "reasons": [] },
+ "hebrew": { "faults": [] }
+}
