@@ -5,6 +5,7 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { PRICES, type PlanKey } from "../../shared/plans";
 import { sendMail } from "../mailer";
+import { billingNotice } from "./billingNotice";
 
 /**
  * Subscriptions through Cardcom (Israel), API v11:
@@ -185,10 +186,10 @@ export async function dueBilling(at = now()) {
     console.error("cardcom renewal failed:", s.workspace_id, reason);
     if (failures >= 3) {
       endSubscription(s.workspace_id);
-      if (owner?.email) await sendMail({ to: owner.email, subject: wsText(s.workspace_id, "billing.endedSubject"), text: wsText(s.workspace_id, "billing.endedText", { url: `${ENV.publicUrl}/plan` }) }).catch(() => {});
+      await billingNotice(s.workspace_id, owner?.email, "ended", `${ENV.publicUrl}/plan`);
     } else {
       db().prepare("UPDATE subscriptions SET failures = ?, next_try = ?, status = 'past_due' WHERE workspace_id = ?").run(failures, at + 864e5, s.workspace_id);
-      if (failures === 1 && owner?.email) await sendMail({ to: owner.email, subject: wsText(s.workspace_id, "billing.failedSubject"), text: wsText(s.workspace_id, "billing.failedText", { url: `${ENV.publicUrl}/plan` }) }).catch(() => {});
+      if (failures === 1) await billingNotice(s.workspace_id, owner?.email, "failed", `${ENV.publicUrl}/plan`);
     }
   }
   return charged;
