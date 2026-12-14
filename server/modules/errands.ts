@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { recordAction } from "../actionResults";
 import { db, now, newId, logActivity } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
@@ -43,6 +44,7 @@ type Errand = {
   outcome: string;
   report: string;
   event: string;
+  calendar?: string;
   created_at: number;
 };
 
@@ -459,7 +461,8 @@ async function reportToOwner(e: Errand) {
       : "";
   }
   const text = wsText(ws, "errand.report.done", { assistant: wsText(ws, "errand.assistant"), to: e.to_name, report: maskIn(report || wsText(ws, "errand.report.empty"), profile) });
-  await tellOwner(ws, e.event ? `${text}\n${wsText(ws, "errand.report.calendar")}` : text);
+  const cal = !e.event ? "" : e.calendar === "added" ? wsText(ws, "errand.report.calendar") : e.calendar === "not_connected" ? wsText(ws, "errand.report.calendarNotConnected") : wsText(ws, "errand.report.calendarFailed");
+  await tellOwner(ws, cal ? `${text}\n${cal}` : text);
   logActivity(ws, "phone", wsText(ws, "errand.activity.done", { assistant: wsText(ws, "errand.assistant"), to: e.to_name }), {});
 }
 
@@ -586,7 +589,8 @@ export function callTools(e: Errand, profile: Record<string, string>, ended: { r
         let event = "";
         if (appointment) event = JSON.stringify({ ...appointment, title: e.to_name });
         db().prepare("UPDATE errands SET outcome = ?, report = ?, event = ? WHERE id = ?").run(outcome, maskIn(summary, profile), event, e.id);
-        if (event) await addToCalendar(e, appointment!).catch((err) => console.warn("errand calendar:", (err as Error).message));
+        // What really happened with the calendar is recorded, so the report never claims it blindly.
+        if (event) db().prepare("UPDATE errands SET calendar = ? WHERE id = ?").run(await calendarStep(e, appointment!), e.id);
         ended.report = summary;
         return "Saved. Now say a short, warm goodbye (one line).";
       },
@@ -594,8 +598,32 @@ export function callTools(e: Errand, profile: Record<string, string>, ended: { r
   ] as unknown as ToolImpl[];
 }
 
-/** The appointment she set goes into the owner's Google Calendar, when it is connected. */
-async function addToCalendar(e: Errand, a: { start: string; minutes?: number; where?: string }) {
+/**
+ * Adds the appointment and records the result (action errand.calendar). Returns 'added',
+ * 'not_connected' or 'failed'. A failed add is not retried by itself: a repeat could make the event
+ * twice, so the owner is told to add it (or to connect the calendar).
+ */
+async function calendarStep(e: Errand, a: { start: string; minutes?: number; where?: string }) {
+  const ws = e.workspace_id;
+  try {
+    const id = await addToCalendar(e, a);
+    if (!id) {
+      recordAction({ workspaceId: ws, kind: "errand.calendar", status: "FAILED", failure: "not_connected", reason: "Google Calendar is not connected", recovery: "connect Google Calendar, or add the appointment by hand", needsHuman: true, proof: { errand: e.id } });
+      return "not_connected";
+    }
+    recordAction({ workspaceId: ws, kind: "errand.calendar", status: "SUCCESS", proof: { errand: e.id, eventId: id } });
+    return "added";
+  } catch (err) {
+    const msg = (err as Error).message;
+    console.warn("errand calendar:", msg);
+    const denied = /\b(401|403)\b|insufficient|permission/i.test(msg);
+    recordAction({ workspaceId: ws, kind: "errand.calendar", status: "FAILED", failure: denied ? "no_permission" : "temporary", reason: msg, recovery: "add the appointment by hand; it was not retried, so it cannot appear twice", needsHuman: true, proof: { errand: e.id } });
+    return "failed";
+  }
+}
+
+/** The appointment she set goes into the owner's Google Calendar, when it is connected. Returns the event id. */
+async function addToCalendar(e: Errand, a: { start: string; minutes?: number; where?: string }): Promise<string | false> {
   const g = await import("./google");
   if (!g.hasGoogleScope(e.workspace_id, "calendar")) return false;
   const { zonedToUtc } = await import("../../shared/booking");
@@ -603,7 +631,7 @@ async function addToCalendar(e: Errand, a: { start: string; minutes?: number; wh
   const start = zonedToUtc(a.start.slice(0, 10), a.start.slice(11, 16), tz);
   const acc = db().prepare("SELECT calendar_id FROM google_accounts WHERE workspace_id = ?").get(e.workspace_id) as { calendar_id: string } | undefined;
   if (!acc) return false;
-  await g.gapi(e.workspace_id, `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(acc.calendar_id)}/events`, {
+  const ev = await g.gapi<{ id?: string }>(e.workspace_id, `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(acc.calendar_id)}/events`, {
     method: "POST",
     body: JSON.stringify({
       summary: e.to_name,
@@ -613,7 +641,8 @@ async function addToCalendar(e: Errand, a: { start: string; minutes?: number; wh
       end: { dateTime: new Date(start + (a.minutes ?? 30) * 60e3).toISOString() },
     }),
   });
-  return true;
+  if (!ev?.id) throw new Error("Google did not return an event id");
+  return ev.id;
 }
 
 export async function errandSystem(e: Errand) {

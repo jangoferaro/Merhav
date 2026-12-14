@@ -422,6 +422,8 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS wa_answering (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, agent_id TEXT NOT NULL, sender TEXT NOT NULL, line TEXT NOT NULL, params TEXT NOT NULL, origin TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   // What Nirit may tell and answer from on a call (the CEO's briefing), beside the task itself.
   addColumnIfMissing(d, "errands", "brief", "TEXT NOT NULL DEFAULT ''");
+  // 7B: what really happened with the calendar for the appointment set on the call ('', added, not_connected, failed).
+  addColumnIfMissing(d, "errands", "calendar", "TEXT NOT NULL DEFAULT ''");
   // Where the business advertises, in the owner's words (asked once by the CEO; social.ts channelsPrompt).
   addColumnIfMissing(d, "workspaces", "owner_channels", "TEXT NOT NULL DEFAULT ''");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.

@@ -1081,6 +1081,8 @@ export const he = {
   "errand.report.done": "{assistant} סיימה את השיחה עם {to}:\n{report}",
   "errand.report.empty": "השיחה הסתיימה בלי סיכום ברור. התמליל נמצא בתיבת השיחות.",
   "errand.report.calendar": "הוספתי את זה ליומן שלך.",
+  "errand.report.calendarNotConnected": "⚠️ התור לא נוסף ליומן: היומן של Google לא מחובר. אפשר לחבר אותו בהגדרות, או לרשום את התור בעצמך.",
+  "errand.report.calendarFailed": "⚠️ התור לא נוסף ליומן בגלל תקלה ביומן של Google, ולא ניסיתי שוב כדי שלא יופיע פעמיים. כדאי לרשום אותו בעצמך.",
   "errand.report.retry": "📵 *{to} לא ענה.* {assistant} תנסה שוב בעצמה ב-{time}.",
   "errand.report.noAnswer": "{assistant} ניסתה פעמיים להשיג את {to} ולא ענו. לנסות שוב מאוחר יותר?",
   "errand.activity.new": "{assistant} מתקשרת אל {to}",
