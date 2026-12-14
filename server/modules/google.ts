@@ -293,7 +293,7 @@ export async function syncBookingToGoogle(ws: string, bookingId: string) {
   const b = db().prepare("SELECT * FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingId, ws) as BookingRow | undefined;
   if (!b) return;
   const cal = `${CAL}/calendars/${encodeURIComponent(a.calendar_id)}/events`;
-  const { recordAction, updateAction } = await import("../actionResults");
+  const { recordAction, updateAction, ensureActionTable } = await import("../actionResults");
   const failed = (what: "create" | "delete", e: unknown) => {
     const msg = String((e as Error)?.message ?? e).slice(0, 200);
     console.warn(`google ${what} event:`, msg);
@@ -301,6 +301,7 @@ export async function syncBookingToGoogle(ws: string, bookingId: string) {
     if (r.status !== "FAILED") updateAction(r.id, ws, { reason: `could not ${what} the event: ${msg}` });
   };
   const done = (what: "create" | "delete", event: string) => {
+    ensureActionTable();
     const old = db().prepare("SELECT id FROM action_results WHERE workspace_id = ? AND idem_key = ? AND status = 'FAILED'").get(ws, `gcal:${b.id}:${what}`) as { id: string } | undefined;
     if (old) updateAction(old.id, ws, { status: "SUCCESS", proof: { event }, needsHuman: false, recovery: "done on a retry" });
   };
@@ -354,6 +355,7 @@ export function syncBookingSoon(ws: string, bookingId: string) {
 
 /** Scheduler: events that could not be created or deleted in the last two days, tried again. */
 export async function retryGoogleEvents(at = now()) {
+  (await import("../actionResults")).ensureActionTable();
   const rows = db()
     .prepare("SELECT workspace_id, proof FROM action_results WHERE kind = 'calendar.event' AND status = 'FAILED' AND created_at > ? LIMIT 20")
     .all(at - 2 * 864e5) as { workspace_id: string; proof: string }[];
