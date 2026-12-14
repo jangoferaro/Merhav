@@ -1,0 +1,4 @@
+# The run's videos and markers stay local (sent to the owner directly).
+*.mp4
+STARTED
+order-*
