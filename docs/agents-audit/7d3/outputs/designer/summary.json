@@ -1,0 +1,117 @@
+{
+  "totalUsd": 1.8201,
+  "results": [
+    {
+      "id": "b01-fuori-orario",
+      "market": "it",
+      "business": "FUORI ORARIO",
+      "designer": "Giada · Designer senior",
+      "costUsd": 0.6507,
+      "capUsd": 1,
+      "turnSeconds": 232,
+      "totalSeconds": 232,
+      "pictures": [
+        {
+          "order": 1,
+          "mediaId": "4087bed8-bfdf-4e72-bffa-83dd68bb601a",
+          "title": "Post esperienza privata - cartellino (portrait, round 1)",
+          "file": "01-4087bed8-bfdf-4e72-bffa-83dd68bb601a.png"
+        },
+        {
+          "order": 2,
+          "mediaId": "f3545961-86a3-4965-bd9e-16c2d12805bb",
+          "title": "Post esperienza privata - cartellino (portrait, round 3)",
+          "file": "02-f3545961-86a3-4965-bd9e-16c2d12805bb.png"
+        }
+      ],
+      "toolsCalled": [
+        "brand_visual_language",
+        "recall_design_knowledge",
+        "search_knowledge",
+        "ask_teammate",
+        "propose_directions",
+        "choose_direction",
+        "render_still",
+        "critique_design",
+        "render_still",
+        "critique_design",
+        "render_still"
+      ],
+      "error": ""
+    },
+    {
+      "id": "b02-akum",
+      "market": "he",
+      "business": "עקום",
+      "designer": "תמר · מעצבת ראשית",
+      "costUsd": 0.5664,
+      "capUsd": 1,
+      "turnSeconds": 199,
+      "totalSeconds": 199,
+      "pictures": [
+        {
+          "order": 1,
+          "mediaId": "8a331bee-2fb8-460a-a229-86d67995b688",
+          "title": "פוסט השקה עקום (portrait, round 1)",
+          "file": "01-8a331bee-2fb8-460a-a229-86d67995b688.png"
+        },
+        {
+          "order": 2,
+          "mediaId": "34294447-ccc9-449e-8973-27990a85368b",
+          "title": "פוסט השקה עקום (portrait, round 2)",
+          "file": "02-34294447-ccc9-449e-8973-27990a85368b.png"
+        }
+      ],
+      "toolsCalled": [
+        "search_knowledge",
+        "brand_visual_language",
+        "recall_design_knowledge",
+        "propose_directions",
+        "choose_direction",
+        "render_still",
+        "render_still",
+        "critique_design",
+        "render_still"
+      ],
+      "error": ""
+    },
+    {
+      "id": "b03-bekol-shelcha",
+      "market": "he",
+      "business": "בקול שלך",
+      "designer": "תמר · מעצבת ראשית",
+      "costUsd": 0.603,
+      "capUsd": 1,
+      "turnSeconds": 199,
+      "totalSeconds": 199,
+      "pictures": [
+        {
+          "order": 1,
+          "mediaId": "8153d96b-e6f9-4261-9127-91b1d8e15aeb",
+          "title": "פוסט היכרות - גל הקול כמתנה (portrait, round 1)",
+          "file": "01-8153d96b-e6f9-4261-9127-91b1d8e15aeb.png"
+        },
+        {
+          "order": 2,
+          "mediaId": "53604fad-d4b9-40aa-bd78-f0f2cb5ec79e",
+          "title": "פוסט היכרות - גל הקול כמתנה (portrait, round 3)",
+          "file": "02-53604fad-d4b9-40aa-bd78-f0f2cb5ec79e.png"
+        }
+      ],
+      "toolsCalled": [
+        "brand_visual_language",
+        "recall_design_knowledge",
+        "search_knowledge",
+        "ask_teammate",
+        "propose_directions",
+        "choose_direction",
+        "render_still",
+        "critique_design",
+        "render_still",
+        "render_still",
+        "brand_visual_language"
+      ],
+      "error": ""
+    }
+  ]
+}

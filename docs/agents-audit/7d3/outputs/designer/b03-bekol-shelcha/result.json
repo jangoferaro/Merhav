@@ -1,0 +1,38 @@
+{
+  "id": "b03-bekol-shelcha",
+  "market": "he",
+  "business": "בקול שלך",
+  "designer": "תמר · מעצבת ראשית",
+  "costUsd": 0.603,
+  "capUsd": 1,
+  "turnSeconds": 199,
+  "totalSeconds": 199,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "8153d96b-e6f9-4261-9127-91b1d8e15aeb",
+      "title": "פוסט היכרות - גל הקול כמתנה (portrait, round 1)",
+      "file": "01-8153d96b-e6f9-4261-9127-91b1d8e15aeb.png"
+    },
+    {
+      "order": 2,
+      "mediaId": "53604fad-d4b9-40aa-bd78-f0f2cb5ec79e",
+      "title": "פוסט היכרות - גל הקול כמתנה (portrait, round 3)",
+      "file": "02-53604fad-d4b9-40aa-bd78-f0f2cb5ec79e.png"
+    }
+  ],
+  "toolsCalled": [
+    "brand_visual_language",
+    "recall_design_knowledge",
+    "search_knowledge",
+    "ask_teammate",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "render_still",
+    "render_still",
+    "brand_visual_language"
+  ],
+  "error": ""
+}

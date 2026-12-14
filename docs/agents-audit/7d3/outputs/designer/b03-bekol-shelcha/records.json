@@ -1,0 +1,93 @@
+{
+  "directions": [
+    {
+      "id": "dd_9d6728e4-29f6-4fc9-8554-b324a95d39ca",
+      "workspace_id": "x7d3-b03-bekol-shelcha",
+      "brief": "פוסט אינסטגרם 4:5 לעסק \"בקול שלך\": הקלטת שיחת חיים עם הורים/סבים בבית שלהם ועריכה לאודיו משפחתי של כ-30 דקות בקול המקורי. קהל: ילדים בוגרים שמחפשים מתנת יום הולדת. מטרה אחת: פנייה לשיחת היכרות ללא עלות. אין לוגו, תמונות או ערכת מותג. כותרת: \"מתנת יום הולדת שאפשר לשמוע\".",
+      "directions": "[{\"name\":\"גל הקול כחוט זיכרון\",\"idea\":\"צורת גל קול אחת שעוברת על כל הרוחב ונהפכת באמצע לקו חוט/סרט של מתנה: הקול הוא המתנה\",\"composition\":\"כותרת גדולה בשליש העליון, גל קול אופקי במרכז שנקשר לפפיון קטן, שורת משנה וכפתור CTA בתחתית, שוליים רחבים\",\"typography\":\"Frank Ruhl Libre לכותרת (חם, קלאסי), Assistant לטקסט\",\"color\":\"קרם חם רקע, חום-בורדו עמוק לטקסט, אקסנט טרקוטה לגל\",\"materiality\":\"נייר עם גרעין עדין, קו וקטורי נקי\",\"imagery\":\"איור וקטורי פשוט בלבד, בלי תמונה\",\"emotion\":\"רוך, נוסטלגיה, מתנה\",\"pros\":\"מסביר את השירות בשנייה (קול + מתנה), חינמי, בונה סימן מותג חוזר\",\"cons\":\"גל קול הוא מוטיב מוכר בתחום האודיו\",\"cost\":\"free\"},{\"name\":\"שאלות מהמטבח של סבתא\",\"idea\":\"הפוסט עשוי משאלות שהמשפחה מעולם לא שאלה, כמו כרטיסי מתכון בכתב יד; הכותרת עונה: אפשר לשמוע את התשובות\",\"composition\":\"שלוש-ארבע שאלות קצרות מפוזרות בזוויות קלות בחצי העליון כפתקים, כותרת מתחת, CTA בתחתית\",\"typography\":\"Gveret Levin לשאלות בכתב יד, Heebo מודגש לכותרת\",\"color\":\"ירוק זית רך, לבן שבור, צהוב חרדל כאקסנט\",\"materiality\":\"פתקי נייר, נייר דבק, צל רך\",\"imagery\":\"ללא תמונה, אלמנטים גרפיים של נייר ב-CSS\",\"emotion\":\"סקרנות, חום ביתי, הומור עדין\",\"pros\":\"מעורר סקרנות ונגיעה אישית, הקהל מזהה את עצמו\",\"cons\":\"יותר טקסט, סכנת עומס במובייל; הכותרת על מתנת יום הולדת פחות דומיננטית\",\"cost\":\"free\"},{\"name\":\"קלטת משפחתית\",\"idea\":\"קלטת אודיו עם מדבקה בכתב יד 'אמא ואבא, 2026' כאובייקט מרכזי: גשר בין הזיכרון הישן לתוצר החדש\",\"composition\":\"קלטת גדולה מאוירת במרכז-עליון, כותרת מתחת, CTA קטן בתחתית\",\"typography\":\"DM Serif Display / Bona Nova לכותרת, Assistant לטקסט\",\"color\":\"כחול לילה כהה, מדבקה קרם, אקסנט כתום\",\"materiality\":\"פלסטיק מט מאויר ב-CSS/SVG, מדבקת נייר\",\"imagery\":\"איור SVG של קלטת\",\"emotion\":\"נוסטלגיה רטרו\",\"pros\":\"אובייקט חזק וזכיר\",\"cons\":\"התוצר אינו קלטת: עלול להטעות; קשה לאייר יפה בקוד\",\"cost\":\"free\"}]",
+      "chosen": 0,
+      "reason": "מסר אחד שנקרא בשנייה: הקול הוא המתנה. נקי ולא עמוס, חינמי, ובונה סימן מותג (גל קול + סרט) שאפשר לחזור אליו כשאין לוגו ותמונות. הקלטת מטעה לגבי התוצר, והשאלות עמוסות מדי לפוסט ראשון.",
+      "created_at": 1797290946727
+    }
+  ],
+  "critiques": [
+    {
+      "id": "dc_b728f568-f9a3-465d-8042-1afab3a9e25c",
+      "workspace_id": "x7d3-b03-bekol-shelcha",
+      "subject": "פוסט היכרות - גל הקול כמתנה",
+      "round": 1,
+      "media_id": "8153d96b-e6f9-4261-9127-91b1d8e15aeb",
+      "tech": "[]",
+      "blind": null,
+      "judgement": null,
+      "created_at": 1797290984022
+    },
+    {
+      "id": "dc_a768ca41-e902-4e34-990f-1d132920f8f8",
+      "workspace_id": "x7d3-b03-bekol-shelcha",
+      "subject": "פוסט היכרות - גל הקול כמתנה",
+      "round": 2,
+      "media_id": "8153d96b-e6f9-4261-9127-91b1d8e15aeb",
+      "tech": "[]",
+      "blind": "{\"businessGuess\":\"A small service, apparently called \\\"בקול שלך\\\" (\\\"In your voice\\\"), that records family conversations and produces them as audio keepsakes; it reads like a personal or boutique family-history/audio-memoir service.\",\"offerSeen\":\"A birthday gift: a personal conversation held at the recipient's home, turned into a half-hour family audio piece in the person's own original voice. A free introductory call is also offered.\",\"audienceGuess\":\"Hebrew-speaking adults looking for a meaningful birthday gift for a family member, most likely a parent or grandparent, though the picture does not name the recipient.\",\"messageRead\":\"Give a birthday gift that can be listened to: a recording of your loved one telling their story in their own voice.\",\"attention\":\"The large dark-brown headline \\\"מתנת יום הולדת שאפשר לשמוע\\\", with the orange word \\\"לשמוע\\\" standing out, followed by the sound-wave graphic with the ribbon bow at its center.\",\"actionAsked\":\"Book an introductory call at no cost: \\\"קבעו שיחת היכרות, ללא עלות\\\".\",\"feeling\":\"Warm, intimate, gentle and sentimental; calm and uncluttered.\",\"unclear\":[\"Price of the actual product is not shown\",\"No contact details, website, phone or link are visible\",\"Who the gift is meant for (parents, grandparents) is not specified\",\"Whether the deliverable is a file, a physical item, or something else is not stated\",\"Geographic service area is not mentioned\",\"\\\"בקול שלך\\\" is presumably the brand name but is not presented as a logo\"],\"subject\":\"Typographic layout with an audio waveform whose center is a tied ribbon bow, combining sound and gift imagery.\",\"readingOrder\":[\"Small brand label top right \\\"בקול שלך\\\" with orange dot\",\"Two-line headline\",\"Waveform with bow\",\"Two-line body text\",\"Dark pill-shaped button at bottom right\"],\"textRead\":[\"בקול שלך\",\"מתנת יום הולדת\",\"שאפשר לשמוע\",\"שיחה אישית בבית שלהם, והופכת לאודיו משפחתי של\",\"כחצי שעה, בקול המקורי שלהם.\",\"קבעו שיחת היכרות, ללא עלות\"],\"composition\":\"Right-aligned, right-to-left layout on a vertical format. Text blocks anchor to the right margin. The waveform runs nearly full width across the middle, symmetric, with bars tapering toward the edges and the bow at center. Generous empty space, especially between the body text and the button, which sits at the lower right.\",\"color\":\"Cream to light beige gradient background; deep chocolate brown for text, bars and button; burnt orange/terracotta accent on \\\"לשמוע\\\", the bow and the brand dot; button text in cream.\",\"typography\":\"Heavy, bold Hebrew serif-like display face for the headline with large size; regular-weight sans for body text; small medium-weight label for the brand; bold text inside the rounded button.\",\"mood\":\"Cozy, heartfelt, nostalgic, premium-handmade.\",\"firstImpression\":\"A clean, warm gift ad for a recorded family-voice keepsake, with a clear visual pun of sound wave plus gift bow.\",\"problemsSeen\":[\"Brand name is small and easily missed\",\"Large empty gap between body text and button\",\"No contact information or URL\",\"The bow sits slightly lower than the waveform's center line, and its loops extend over neighboring space unevenly\",\"Body text line break leaves \\\"של\\\" ending the first line, splitting the phrase\",\"Thin waveform bars at the outer edges nearly touch the canvas edges\"]}",
+      "judgement": "{\"dimensions\":[{\"dimension\":\"originality\",\"score\":4,\"evidence\":\"The central waveform whose middle is a tied ribbon bow fuses sound and gift into one visual pun. That makes the idea 'a gift you can hear' visible without a photo.\",\"fix\":\"Keep the bow-waveform. Consider letting one ribbon tail flow into the bars so they read as a single continuous object rather than a bow pasted between them.\"},{\"dimension\":\"composition\",\"score\":3,\"evidence\":\"The headline, waveform and body text sit high, then a large empty band runs between 'בקול המקורי שלהם.' and the button. The bow sits slightly below the waveform's center line. The outermost bars almost touch the left and right edges.\",\"fix\":\"Raise the button or move the body text down to close the gap by about a third. Align the bow's knot exactly on the waveform midline. Add about 40px side margin so the outer bars don't kiss the canvas edges.\"},{\"dimension\":\"hierarchy\",\"score\":4,\"evidence\":\"The reading order is clear: the big headline 'מתנת יום הולדת שאפשר לשמוע' with orange 'לשמוע', then the waveform, the body text and the dark pill button. The brand 'בקול שלך' at top right is the weakest element.\",\"fix\":\"Enlarge the brand label slightly, or repeat it small near the CTA, so the name is registered and not just the offer.\"},{\"dimension\":\"aesthetics\",\"score\":4,\"evidence\":\"Cream gradient, chocolate-brown type and bars, terracotta accent on 'לשמוע', the bow and the dot. The palette is restrained and cohesive, and the heavy serif headline pairs well with the light sans body.\",\"fix\":\"Minor: give the bow strokes the same weight as the bars so the line language matches.\"},{\"dimension\":\"relevance\",\"score\":3,\"evidence\":\"The visible text never names parents or grandparents. The body text 'שיחה אישית בבית שלהם' uses 'שלהם' with no antecedent, so the adult-child buyer is not addressed as the giver to a parent.\",\"fix\":\"Name the recipient. For example, the headline subline could read 'לאמא, לאבא, לסבא ולסבתא', or the body could become 'שיחה אישית עם ההורים שלכם, בבית שלהם...'.\"},{\"dimension\":\"execution\",\"score\":3,\"evidence\":\"The first body line breaks after 'של', splitting 'של כחצי שעה'. The bow is off the midline and its loops spill unevenly. The outer bars crowd the edges.\",\"fix\":\"Rebreak the body text, e.g. 'שיחה אישית בבית שלהם, שהופכת / לאודיו משפחתי של כחצי שעה, בקול המקורי שלהם.' Center the bow and fix the margins.\"},{\"dimension\":\"emotion\",\"score\":4,\"evidence\":\"The warm cream and brown palette, the gentle bow, and the phrase 'בקול המקורי שלהם' create intimacy. There is no human face or name, so the emotion stays abstract.\",\"fix\":\"Add a short human cue, such as a tiny quote line in italic above the waveform ('\"}],\"intentGap\":\"Blind reading matched the core idea: the voice is the gift, sound and bow fused. Gaps: the brief targets adult children giving to parents or grandparents, but the picture never names them, and 'שלהם' has no antecedent. The brand 'בקול שלך' read as a small label and was only presumed to be the brand. The no-pressure tone and the free call came through.\",\"topFixes\":[\"Name the recipient in the copy, e.g. 'לאמא, לאבא, לסבא ולסבתא' or 'עם ההורים שלכם', so 'שלהם' has an antecedent\",\"Enlarge the brand 'בקול שלך' at top and repeat it near the CTA\",\"Close the empty gap between the body text and the button, and center the bow on the waveform midline\",\"Rebreak the body text so 'של' doesn't end the first line\",\"Add side margins so the outer waveform bars don't touch the edges\"],\"verdict\":\"fix_first\"}",
+      "created_at": 1797291001631
+    },
+    {
+      "id": "dc_24d3b903-7f37-44b0-b409-a8edc2340396",
+      "workspace_id": "x7d3-b03-bekol-shelcha",
+      "subject": "פוסט היכרות - גל הקול כמתנה",
+      "round": 3,
+      "media_id": "53604fad-d4b9-40aa-bd78-f0f2cb5ec79e",
+      "tech": "[{\"check\":\"contrast\",\"detail\":\"\\\"בקול שלך\\\" contrast 3.48:1 against what is under it (needs 4.5:1)\",\"severity\":\"warn\"}]",
+      "blind": null,
+      "judgement": null,
+      "created_at": 1797291054573
+    }
+  ],
+  "productions": [
+    {
+      "id": "pr_0d2a4529-95d4-4e92-88af-1fb5e13e0c80",
+      "workspace_id": "x7d3-b03-bekol-shelcha",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"פוסט לאינסטגרם 4:5 שמכיר את השירות (הקלטת שיחת חיים עם הורים/סבים ועריכה לאודיו משפחתי של כ-30 דקות בקול המקורי) ומזמין לשיחת היכרות ללא עלות\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"פוסט היכרות - גל הקול כמתנה\",\"concept\":\"צורת גל קול אחת שעוברת על כל הרוחב ונהפכת באמצע לקו חוט/סרט של מתנה: הקול הוא המתנה\",\"artDirection\":\"Art direction \\\"גל הקול כחוט זיכרון\\\". Idea: צורת גל קול אחת שעוברת על כל הרוחב ונהפכת באמצע לקו חוט/סרט של מתנה: הקול הוא המתנה Composition: כותרת גדולה בשליש העליון, גל קול אופקי במרכז שנקשר לפפיון קטן, שורת משנה וכפתור CTA בתחתית, שוליים רחבים Typography: Frank Ruhl Libre לכותרת (חם, קלאסי), Assistant לטקסט Colour: קרם חם רקע, חום-בורדו עמוק לטקסט, אקסנט טרקוטה לגל Materiality: נייר עם גרעין עדין\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[],\"budget\":{\"estimateUsd\":0.03,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "in_review",
+      "media": "[\"8153d96b-e6f9-4261-9127-91b1d8e15aeb\"]",
+      "review": "{\"tech\":[],\"techBlocks\":[],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[]}",
+      "idem": "62012203f380cca4a0409b765e7f6789",
+      "version": 1,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797290981091,
+      "updated_at": 1797290984026
+    },
+    {
+      "id": "pr_f74f6360-34b6-45ed-962c-dc7fcea8fab7",
+      "workspace_id": "x7d3-b03-bekol-shelcha",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"פוסט לאינסטגרם 4:5 שמכיר את השירות (הקלטת שיחת חיים עם הורים/סבים ועריכה לאודיו משפחתי של כ-30 דקות בקול המקורי) ומזמין לשיחת היכרות ללא עלות\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"פוסט היכרות - גל הקול כמתנה\",\"concept\":\"צורת גל קול אחת שעוברת על כל הרוחב ונהפכת באמצע לקו חוט/סרט של מתנה: הקול הוא המתנה\",\"artDirection\":\"Art direction \\\"גל הקול כחוט זיכרון\\\". Idea: צורת גל קול אחת שעוברת על כל הרוחב ונהפכת באמצע לקו חוט/סרט של מתנה: הקול הוא המתנה Composition: כותרת גדולה בשליש העליון, גל קול אופקי במרכז שנקשר לפפיון קטן, שורת משנה וכפתור CTA בתחתית, שוליים רחבים Typography: Frank Ruhl Libre לכותרת (חם, קלאסי), Assistant לטקסט Colour: קרם חם רקע, חום-בורדו עמוק לטקסט, אקסנט טרקוטה לגל Materiality: נייר עם גרעין עדין\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[],\"budget\":{\"estimateUsd\":0.03,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "in_review",
+      "media": "[\"53604fad-d4b9-40aa-bd78-f0f2cb5ec79e\"]",
+      "review": "{\"tech\":[{\"check\":\"contrast\",\"detail\":\"\\\"בקול שלך\\\" contrast 3.48:1 against what is under it (needs 4.5:1)\",\"severity\":\"warn\"}],\"techBlocks\":[],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[]}",
+      "idem": "83d4af430f91979a687ee8811e59d4dd",
+      "version": 3,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797291051831,
+      "updated_at": 1797291054580
+    }
+  ],
+  "learnings": [],
+  "visualLanguage": [
+    {
+      "workspace_id": "x7d3-b03-bekol-shelcha",
+      "version": 1,
+      "data": "{\"graphic\":\"\",\"photographic\":\"\",\"illustrative\":\"\",\"typeHierarchy\":\"\",\"colorRules\":\"\",\"logoRules\":\"\",\"composition\":\"\",\"materiality\":\"\",\"minimalism\":null,\"lighting\":\"\",\"motion\":\"\",\"voice\":\"\",\"rules\":[\"צבעים: קרם חם #F6EEE3 רקע, חום-בורדו #4E2421 לטקסט, טרקוטה #B8613A לאקסנט (רק בצורות ובמילה מודגשת אחת בכותרת גדולה, לא בטקסט קטן)\",\"טיפוגרפיה: Frank Ruhl Libre לכותרות ולסימן המילים, Assistant לטקסט\",\"סימן חוזר: גל קול שבמרכזו פפיון של סרט מתנה\",\"מסר אחד בכל פוסט, הרבה אוויר, בלי תמונות מלאי\"],\"range\":[\"הכותרת והאובייקט המרכזי משתנים לפי קמפיין\",\"אפשר להחליף את הפפיון בסמל אחר של רגע משפחתי (נר, בלון) כשהנושא אינו יום הולדת\"],\"fitted\":[],\"rejected\":[],\"constraints\":[],\"preferences\":[]}",
+      "note": "הצעה ראשונה, עדיין לא אושרה ע\"י בעלת העסק. נגזרה מהפוסט הראשון (pr_f74f6360).",
+      "created_at": 1797291078911
+    }
+  ],
+  "harnessCritique": null
+}
