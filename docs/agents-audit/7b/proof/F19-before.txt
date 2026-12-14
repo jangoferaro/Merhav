@@ -1,0 +1,42 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:16677) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > a failed approval check is recorded, not swallowed (it)
+   → expected undefined to match object { status: 'FAILED' }
+ × server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > still waiting after three days: the owner is told once (he)
+   → expected +0 to be 1 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > a failed approval check is recorded, not swallowed (it)
+AssertionError: expected undefined to match object { status: 'FAILED' }
+- Expected: 
+Object {
+  "status": "FAILED",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F19.test.ts:42:77
+     40|     pending("it1", t0);
+     41|     await b.dueBroadcasts(t0 + 3600e3);
+     42|     expect(listActions("it1").find((r) => r.kind === "broadcast.approv…
+       |                                                                             ^
+     43|     expect(sends.length).toBe(0);
+     44|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > still waiting after three days: the owner is told once (he)
+AssertionError: expected +0 to be 1 // Object.is equality
+- Expected
++ Received
+- 1
++ 0
+ ❯ server/silent7b/F19.test.ts:52:25
+     50|     await b.dueBroadcasts(t0 + 3.2 * 864e5);
+     51|     await b.dueBroadcasts(t0 + 3.5 * 864e5);
+     52|     expect(told.length).toBe(1);
+       |                         ^
+     53|     expect(told[0]).toMatch(/אישור/);
+     54|     expect(sends.length).toBe(0);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:21:23
+   Duration  821ms (transform 374ms, setup 0ms, collect 583ms, tests 66ms, environment 0ms, prepare 41ms)

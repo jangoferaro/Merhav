@@ -307,6 +307,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "bookings", "review_asked_at", "INTEGER");
   d.exec(`CREATE TABLE IF NOT EXISTS review_drafts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, review_id TEXT NOT NULL, author TEXT NOT NULL DEFAULT '', stars INTEGER NOT NULL DEFAULT 0, comment TEXT NOT NULL DEFAULT '', draft TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, review_id));
   CREATE TABLE IF NOT EXISTS review_poll (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, at INTEGER NOT NULL);`);
+  // 7B F20: whether the first look at the reviews worked. Rows from before had their first look already (1).
+  if (!(d.prepare("PRAGMA table_info(review_poll)").all() as { name: string }[]).some((c) => c.name === "seeded")) d.exec("ALTER TABLE review_poll ADD COLUMN seeded INTEGER NOT NULL DEFAULT 1");
   // The languages add-on: the business page in more languages, translated and kept current.
   addColumnIfMissing(d, "workspaces", "site_languages", "TEXT NOT NULL DEFAULT '[]'");
   d.exec(`CREATE TABLE IF NOT EXISTS site_translations (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, lang TEXT NOT NULL, data TEXT NOT NULL, source_hash TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, lang))`);

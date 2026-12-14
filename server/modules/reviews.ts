@@ -7,6 +7,7 @@ import { queueMessage } from "../approvals";
 import { hasAddon } from "./addons";
 import { draftReviewReply, gbpChosen, gbpConnected, gbpReply, gbpReviewLink, gbpReviews } from "./gbp";
 import { notifyOwner } from "./ownerline";
+import { recordAction } from "../actionResults";
 
 /**
  * The "reviews" add-on.
@@ -78,16 +79,21 @@ export async function dueReviewReplies(at = now()) {
   let drafted = 0;
   for (const ws of wss) {
     if (!hasAddon(ws, "reviews") || !gbpConnected(ws)) continue;
-    const last = (db().prepare("SELECT at FROM review_poll WHERE workspace_id = ?").get(ws) as { at: number } | undefined)?.at ?? 0;
+    const poll = db().prepare("SELECT at, seeded FROM review_poll WHERE workspace_id = ?").get(ws) as { at: number; seeded: number } | undefined;
+    const last = poll?.at ?? 0;
     if (at - last < POLL_EVERY) continue;
-    db().prepare("INSERT INTO review_poll (workspace_id, at) VALUES (?,?) ON CONFLICT(workspace_id) DO UPDATE SET at = excluded.at").run(ws, at);
-    const first = !last;
+    db().prepare("INSERT INTO review_poll (workspace_id, at, seeded) VALUES (?,?,0) ON CONFLICT(workspace_id) DO UPDATE SET at = excluded.at").run(ws, at);
+    // F20: the first look counts only once it worked (a failed one must not turn old reviews into new ones).
+    const first = !poll?.seeded;
     let reviews;
     try {
       reviews = await gbpReviews(ws);
-    } catch {
+    } catch (e) {
+      console.warn("reviews fetch:", (e as Error).message);
+      recordAction({ workspaceId: ws, kind: "reviews.poll", status: "FAILED", failure: "temporary", reason: `Google reviews could not be read: ${(e as Error).message.slice(0, 120)}`, recovery: "read again on the next run", needsHuman: false, idemKey: `reviews:poll:${new Date(at).toISOString().slice(0, 10)}` });
       continue;
     }
+    if (first) db().prepare("UPDATE review_poll SET seeded = 1 WHERE workspace_id = ?").run(ws);
     for (const r of reviews) {
       if (r.reply || db().prepare("SELECT 1 FROM review_drafts WHERE workspace_id = ? AND review_id = ?").get(ws, r.id)) continue;
       // The first look only records what is already there: the owner isn't flooded with old reviews.
@@ -95,11 +101,17 @@ export async function dueReviewReplies(at = now()) {
         db().prepare("INSERT INTO review_drafts (workspace_id, review_id, author, stars, comment, draft, status, created_at) VALUES (?,?,?,?,?, '', 'skipped', ?)").run(ws, r.id, r.author, r.stars, r.comment, at);
         continue;
       }
-      const draft = await draftReviewReply(ws, r).catch(() => "");
+      const draft = await draftReviewReply(ws, r).catch((e) => {
+        // Not saved: tried again on the next run (the review is still new then). Recorded once per review.
+        console.warn("review draft:", (e as Error).message);
+        recordAction({ workspaceId: ws, kind: "reviews.draft", status: "FAILED", failure: "temporary", reason: `a reply to a new review could not be drafted: ${(e as Error).message.slice(0, 120)}`, recovery: "tried again on the next run", proof: { review: r.id }, needsHuman: false, idemKey: `reviews:draft:${r.id}` });
+        return "";
+      });
       if (!draft) continue;
       db().prepare("INSERT INTO review_drafts (workspace_id, review_id, author, stars, comment, draft, status, created_at) VALUES (?,?,?,?,?,?, 'drafted', ?)").run(ws, r.id, r.author, r.stars, r.comment, draft, at);
       drafted++;
-      await notifyOwner(ws, wsText(ws, "reviews.newReview", { author: r.author || "—", stars: "★".repeat(r.stars), comment: r.comment.slice(0, 500) || "—", draft })).catch(() => false);
+      const told = await notifyOwner(ws, wsText(ws, "reviews.newReview", { author: r.author || "—", stars: "★".repeat(r.stars), comment: r.comment.slice(0, 500) || "—", draft })).catch(() => false);
+      if (!told) recordAction({ workspaceId: ws, kind: "reviews.notice", status: "FAILED", failure: "not_connected", reason: "the owner could not be told about a new review on WhatsApp", recovery: "the drafted reply waits in the reviews list", proof: { review: r.id }, needsHuman: true, idemKey: `reviews:notice:${r.id}` });
     }
   }
   return drafted;

@@ -7,6 +7,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { normalizePhone } from "../../shared/phone";
 import { assertAddon, hasAddon } from "./addons";
 import { notifyOwner } from "./ownerline";
+import { ensureActionTable, recordAction } from "../actionResults";
 import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
 import { whatsappSender } from "../channels";
@@ -230,8 +231,22 @@ export async function dueBroadcasts(at = now()) {
     if (b.status === "pending") {
       if (at - b.checked_at < POLL_EVERY) continue;
       db().prepare("UPDATE broadcasts SET checked_at = ? WHERE id = ?").run(at, b.id);
-      const r = await content<{ whatsapp?: { status?: string; rejection_reason?: string } }>(`/Content/${b.content_sid}/ApprovalRequests`).catch(() => null);
+      // F19: a failed check is recorded (once per broadcast), never swallowed.
+      const r = await content<{ whatsapp?: { status?: string; rejection_reason?: string } }>(`/Content/${b.content_sid}/ApprovalRequests`).catch((e) => {
+        console.warn("broadcast approval check:", (e as Error).message);
+        recordAction({ workspaceId: ws, kind: "broadcast.approval", status: "FAILED", failure: "temporary", reason: `Meta's approval could not be checked: ${(e as Error).message.slice(0, 120)}`, recovery: "checked again on the next run; nothing is sent before approval", proof: { broadcast: b.id }, needsHuman: false, idemKey: `broadcast:${b.id}:check` });
+        return null;
+      });
       const status = r?.whatsapp?.status ?? "";
+      // Still waiting after three days: the owner hears it once, with what they can do.
+      if (status !== "approved" && status !== "rejected" && at - b.created_at > 3 * 864e5) {
+        ensureActionTable();
+        const before = db().prepare("SELECT 1 FROM action_results WHERE workspace_id = ? AND idem_key = ?").get(ws, `broadcast:${b.id}:waiting`);
+        if (!before) {
+          recordAction({ workspaceId: ws, kind: "broadcast.approval", status: "PENDING_APPROVAL", reason: "still waiting for Meta's approval after three days", recovery: "the owner can wait or cancel it; nothing is sent before approval", proof: { broadcast: b.id }, needsHuman: true, idemKey: `broadcast:${b.id}:waiting` });
+          await notifyOwner(ws, wsText(ws, "broadcast.owner.stillWaiting")).catch(() => false);
+        }
+      }
       if (status === "rejected") {
         db().prepare("UPDATE broadcasts SET status = 'rejected', reason = ? WHERE id = ?").run(r?.whatsapp?.rejection_reason ?? "", b.id);
         void notifyOwner(ws, wsText(ws, "broadcast.owner.rejected", { reason: r?.whatsapp?.rejection_reason || "—" }));

@@ -887,6 +887,7 @@ export const he = {
   "action.kind.other": "פעולה",
   "broadcast.owner.someFailed": "הודעת התפוצה נשלחה ל-{n} אנשים. ל-{failed} היא לא נשלחה ({reason}). מי שלא ברור אם קיבל לא קיבל אותה שוב, כדי שלא יקבל פעמיים.",
   "broadcast.owner.allFailed": "⚠️ הודעת התפוצה לא נשלחה לאף אחד ({reason}). כדאי לבדוק את הנוסח או את המספרים ולנסות שוב.",
+  "broadcast.owner.stillWaiting": "📣 ההודעה לרשימת התפוצה עדיין מחכה לאישור של WhatsApp (כבר שלושה ימים). שום דבר לא נשלח עד האישור. אפשר להמשיך לחכות, או לבטל אותה בעמוד ההודעות לרשימה.",
   "broadcast.owner.rejected": "וואטסאפ לא אישרו את הודעת התפוצה ({reason}). אפשר לנסח אחרת ולשלוח שוב.",
   "broadcast.err.notReady": "שליחת הודעות תפוצה עוד לא מחוברת.",
   "broadcast.err.noAudience": "אין עדיין אף אחד ברשימה.",

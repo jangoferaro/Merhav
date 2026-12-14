@@ -886,6 +886,7 @@ export const it: Record<MessageKey, string> = {
   "action.kind.other": "azione",
   "broadcast.owner.someFailed": "Il messaggio è stato inviato a {n} persone. A {failed} non è arrivato ({reason}). Chi forse l'ha già ricevuto non lo riceve di nuovo, per evitare doppioni.",
   "broadcast.owner.allFailed": "⚠️ Il messaggio non è stato inviato a nessuno ({reason}). Conviene controllare il testo o i numeri e riprovare.",
+  "broadcast.owner.stillWaiting": "📣 Il messaggio alla lista è ancora in attesa dell'approvazione di WhatsApp (da tre giorni). Non viene inviato nulla prima dell'approvazione. Puoi aspettare ancora o annullarlo dalla pagina dei messaggi alla lista.",
   "broadcast.owner.rejected": "WhatsApp non ha approvato il messaggio ({reason}). Puoi riscriverlo e inviarlo di nuovo.",
   "broadcast.err.notReady": "L'invio dei messaggi non è ancora collegato.",
   "broadcast.err.noAudience": "Non c'è ancora nessuno in lista.",
