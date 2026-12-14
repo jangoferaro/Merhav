@@ -1,4 +1,4 @@
-import { freshBusy, googleBusyBetween, syncBookingSoon } from "./google";
+import { calendarState, freshBusy, googleBusyBetween, syncBookingSoon } from "./google";
 import { noLinks } from "../../shared/noLinks";
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -98,7 +98,7 @@ export type BookingInput = {
 };
 
 /** Books a slot if it is still free (checked inside a transaction, so two people can't take it). */
-export function createBooking(workspaceId: string, input: BookingInput, opts: { at?: number; ignoreRules?: boolean } = {}) {
+export function createBooking(workspaceId: string, input: BookingInput, opts: { at?: number; ignoreRules?: boolean; needsConfirm?: boolean } = {}) {
   const zone = tz(workspaceId);
   const minutes = minutesFor(workspaceId, input.service);
   const start = zonedToUtc(input.date, input.time, zone);
@@ -110,7 +110,7 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
   input = { ...input, customer_name: name };
   const id = newId();
   // The owner may want to confirm bookings made without them (agents, booking page).
-  const status = input.source !== "manual" && getApprovals(workspaceId).bookings === "approve" ? "pending" : "confirmed";
+  const status = input.source !== "manual" && (opts.needsConfirm || getApprovals(workspaceId).bookings === "approve") ? "pending" : "confirmed";
   tx(db(), () => {
     if (!opts.ignoreRules) {
       const free = availability(workspaceId, { fromDate: input.date, days: 1, service: input.service, at: opts.at }).slots.some((s) => s.start === start);
@@ -118,12 +118,18 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
     } else if (busyBetween(workspaceId, start, end).length) {
       throw new UserError("err.slotTaken", undefined, 409);
     }
-    db()
-      .prepare(
-        `INSERT INTO bookings (id, workspace_id, service, customer_name, phone, email, notes, starts_at, ends_at, status, source, conversation_id, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
-      )
-      .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, status, input.source, input.conversationId ?? null, now());
+    try {
+      db()
+        .prepare(
+          `INSERT INTO bookings (id, workspace_id, service, customer_name, phone, email, notes, starts_at, ends_at, status, source, conversation_id, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+        )
+        .run(id, workspaceId, input.service, input.customer_name.trim(), phone, (input.email ?? "").trim(), (input.notes ?? "").trim(), start, end, status, input.source, input.conversationId ?? null, now());
+    } catch (e) {
+      // Someone else took this start a moment ago (the database guard): the same answer as a taken slot.
+      if (/UNIQUE constraint failed: bookings/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
+      throw e;
+    }
   });
   if (status === "confirmed") syncBookingSoon(workspaceId, id);
   // Whoever just booked is no longer waiting.
@@ -311,8 +317,13 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         if (!g(workspaceId).settings.enabled) return "Online booking is not enabled for this business. Offer to have the team call back (record a lead if you can, or hand off).";
         await freshBusy(workspaceId);
         const r = availability(workspaceId, { fromDate: i.from_date, days: i.days, service: i.service, limit: 40 });
-        if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates${g(workspaceId).settings.waitlist !== false ? ", or offer the waiting list (join_waitlist)" : ""}.`;
-        return `Free times (${r.timeZone}, ${r.minutes} min):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}`).join("\n");
+        // The owner's own calendar could not be read: these times are not verified against it.
+        const unsure =
+          calendarState(workspaceId) === "stale"
+            ? "\nWARNING: could not check the owner's Google Calendar just now, so these times may clash with the owner's own plans. Do not present a time as certain: a booking now is a request the team confirms."
+            : "";
+        if (!r.slots.length) return `No free times in that range (appointment length ${r.minutes} min). Try later dates${g(workspaceId).settings.waitlist !== false ? ", or offer the waiting list (join_waitlist)" : ""}.${unsure}`;
+        return `Free times (${r.timeZone}, ${r.minutes} min):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}`).join("\n") + unsure;
       },
     },
     {
@@ -345,7 +356,9 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           if (offered.length && !match) return `Not booked: choose one of the business's services: ${offered.map((x) => x.name).join(", ")}.`;
           i = { ...i, service: match?.name ?? noLinks(i.service, 60), notes: i.notes ? noLinks(i.notes, 300) : i.notes };
         }
-        const b = createBooking(workspaceId, { ...i, source: "agent", conversationId });
+        await freshBusy(workspaceId);
+        // Unverified against the owner's calendar: held as a request the owner confirms, never "booked".
+        const b = createBooking(workspaceId, { ...i, source: "agent", conversationId }, { needsConfirm: calendarState(workspaceId) === "stale" });
         return b.status === "pending"
           ? `Request recorded (id ${b.id}), ${i.service}, ${i.date} ${i.time}. The time is held, but the team confirms it: tell the customer they will get a confirmation shortly.`
           : `Booked: id ${b.id}, ${i.service}, ${i.date} ${i.time}, ${i.customer_name}.`;

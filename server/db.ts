@@ -424,6 +424,13 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "errands", "brief", "TEXT NOT NULL DEFAULT ''");
   // 7B: what really happened with the calendar for the appointment set on the call ('', added, not_connected, failed).
   addColumnIfMissing(d, "errands", "calendar", "TEXT NOT NULL DEFAULT ''");
+  // 7B: two active bookings can never start at the same moment in one business, even from two
+  // processes. An old install that already holds such a pair keeps working without the index (logged).
+  try {
+    d.exec("CREATE UNIQUE INDEX IF NOT EXISTS bookings_one_active_start ON bookings(workspace_id, starts_at) WHERE status IN ('confirmed','pending')");
+  } catch (e) {
+    console.warn("bookings: same-start guard not added (existing overlapping bookings):", (e as Error).message);
+  }
   // Where the business advertises, in the owner's words (asked once by the CEO; social.ts channelsPrompt).
   addColumnIfMissing(d, "workspaces", "owner_channels", "TEXT NOT NULL DEFAULT ''");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.

@@ -220,11 +220,9 @@ export async function gapi<T>(ws: string, url: string, init: RequestInit = {}): 
 export async function refreshGoogleBusy(ws: string, force = false) {
   const a = account(ws);
   if (!a || !hasScope(a, SCOPES.calendar) || (!force && a.busy_at > now() - BUSY_TTL)) return;
-  // Consent revoked: don't retry on every visit, and don't keep blocking slots with stale times.
-  if (a.error && !force) {
-    db().prepare("DELETE FROM google_busy WHERE workspace_id = ?").run(ws);
-    return;
-  }
+  // Consent revoked: don't retry on every visit. The last busy times are kept (7B, F15): wiping them
+  // made the owner's private meetings look free. Availability says the calendar could not be checked.
+  if (a.error && !force) return;
   const from = now() - 864e5, to = now() + 62 * 864e5;
   const r = await gapi<{ calendars: Record<string, { busy: { start: string; end: string }[] }> }>(ws, `${CAL}/freeBusy`, {
     method: "POST",
@@ -238,9 +236,34 @@ export async function refreshGoogleBusy(ws: string, force = false) {
   db().prepare("UPDATE google_accounts SET busy_at = ? WHERE workspace_id = ?").run(now(), ws);
 }
 
-/** Best effort: a Google hiccup must never stop a booking. */
+/**
+ * A Google hiccup never stops a booking, but it is no longer silent: it is logged and recorded
+ * (calendar.sync, at most once an hour), and calendarState says the busy times are not verified.
+ */
 export async function freshBusy(ws: string) {
-  await refreshGoogleBusy(ws).catch(() => {});
+  try {
+    await refreshGoogleBusy(ws);
+  } catch (e) {
+    const msg = (e as Error).message;
+    console.warn("google busy refresh:", msg);
+    if (!account(ws)?.error) db().prepare("UPDATE google_accounts SET error = ? WHERE workspace_id = ?").run(msg.slice(0, 200), ws);
+    const { recordAction } = await import("../actionResults");
+    recordAction({
+      workspaceId: ws, kind: "calendar.sync", status: "FAILED", failure: /token|401|403|revoked|invalid_grant/i.test(msg) ? "no_permission" : "temporary", reason: msg,
+      recovery: "reconnect Google Calendar in Settings; meanwhile bookings wait for the owner's confirmation", needsHuman: true, idemKey: `calendar.sync:${Math.floor(now() / 3600e3)}`,
+    });
+  }
+}
+
+/**
+ * Can the owner's own calendar be trusted right now? 'none': no Google Calendar (the internal
+ * calendar is the whole truth); 'fresh': busy times were read recently; 'stale': connected, but the
+ * last read failed or is old, so a free time may clash with the owner's own calendar.
+ */
+export function calendarState(ws: string): "none" | "fresh" | "stale" {
+  const a = account(ws);
+  if (!a || !hasScope(a, SCOPES.calendar)) return "none";
+  return !a.error && a.busy_at > now() - 30 * 60e3 ? "fresh" : "stale";
 }
 
 export function googleBusyBetween(ws: string, from: number, to: number) {
