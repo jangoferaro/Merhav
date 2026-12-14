@@ -13,7 +13,7 @@ import { ENV } from "../../env";
  * with a bell when the closing line lands. Placed on the film's own timeline and mixed over its music.
  */
 
-export type SfxKind = "pop" | "type" | "sent" | "hit" | "cut" | "land";
+export type SfxKind = "pop" | "type" | "sent" | "hit" | "cut" | "land" | "press";
 /** `sig`: the business's own sonic signature (see `signature`), keyed by `seed`. */
 export type SfxEvent = { t: number; kind: SfxKind } | { t: number; kind: "sig"; seed: string };
 
@@ -67,6 +67,8 @@ const RECIPES: Record<SfxKind, { seconds: number; expr: string; volume: number }
   cut: { seconds: 0.3, expr: "0.55*(random(0)*2-1)*sin(PI*t/0.3)*sin(PI*t/0.3)", volume: 0.3 },
   // A soft, low landing as an object settles.
   land: { seconds: 0.4, expr: "0.9*sin(2*PI*(120*t-70*t*t))*exp(-13*t)*(1-exp(-300*t))", volume: 0.5 },
+  // A short, dry press: a low thump with a click on contact (a stamp or a die meeting its surface).
+  press: { seconds: 0.35, expr: "0.95*sin(2*PI*(96*t-60*t*t))*exp(-21*t)*(1-exp(-900*t))+0.35*(random(0)*2-1)*exp(-150*t)", volume: 0.6 },
   // A low thump with a bell over it, for the line that closes the film.
   hit: { seconds: 1.6, expr: "0.9*sin(2*PI*62*t)*exp(-9*t)+0.35*sin(2*PI*1568*t)*exp(-3.2*t)+0.18*sin(2*PI*2349*t)*exp(-4*t)", volume: 0.6 },
 };
@@ -90,6 +92,7 @@ const PROMPTS: Record<SfxKind, { text: string; seconds: number; volume: number }
   hit: { text: "Deep warm cinematic bass impact with a short bright shimmering bell tail, a premium logo reveal", seconds: 2, volume: 0.5 },
   cut: { text: "Fast short whoosh transition, a clean air swipe between two shots", seconds: 0.5, volume: 0.28 },
   land: { text: "Soft low thud of a small object landing on a padded table, subtle and satisfying", seconds: 0.5, volume: 0.4 },
+  press: { text: "A single firm press of a hand stamp onto paper, a short dry thump with a tiny click, no echo", seconds: 0.5, volume: 0.45 },
 };
 
 /** The ElevenLabs version of a sound, made once and levelled (-16 LUFS), or null to synthesize. */

@@ -127,6 +127,152 @@ export function renderFrames(html: string, width: number, height: number, times:
   return job;
 }
 
+// ---- Frame-numbered films (the vector kit) ---------------------------------------------------
+
+/** A marked part of a frame (`data-ad`): its box (solid parts only, no shadows), the box of its letters, its words, how visible it is, and whether its font is the one asked for. */
+export type Mark = { role: string; text: string; box: Box; ink: Box | null; opacity: number; font: boolean };
+export type Box = { x0: number; x1: number; y0: number; y1: number };
+
+// Runs in the page as plain source (a bundler would add helpers the page does not have).
+const PLACE_AND_MEASURE = `async (markup, measure) => {
+  const main = document.querySelector("main");
+  main.innerHTML = markup;
+  await document.fonts.ready;
+  if (!measure) return [];
+  const box = (r) => ({ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom });
+  const out = [];
+  for (const el of main.querySelectorAll("[data-ad]")) {
+    let a = 1;
+    for (let e = el; e && e !== main; e = e.parentElement) { const o = e.getAttribute && e.getAttribute("opacity"); if (o !== null && o !== undefined) a *= Number(o); }
+    const texts = [...el.querySelectorAll("text")];
+    // The solid parts only: shadows and parts drawn invisible do not cover anything.
+    let solid = null;
+    {
+      for (const s of el.querySelectorAll("rect,ellipse,circle,path")) {
+        if ((s.getAttribute("fill") || "").includes("shadow")) continue;
+        let o = 1;
+        for (let e = s; e && e !== el; e = e.parentElement) { const v = e.getAttribute("opacity"); if (v !== null) o *= Number(v); }
+        if (o < 0.05) continue;
+        const r = s.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        solid = solid ? { x0: Math.min(solid.x0, r.left), x1: Math.max(solid.x1, r.right), y0: Math.min(solid.y0, r.top), y1: Math.max(solid.y1, r.bottom) } : box(r);
+      }
+    }
+    let ink = null;
+    for (const t of texts) { const r = t.getBoundingClientRect(); ink = ink ? { x0: Math.min(ink.x0, r.left), x1: Math.max(ink.x1, r.right), y0: Math.min(ink.y0, r.top), y1: Math.max(ink.y1, r.bottom) } : box(r); }
+    const font = texts.every((t) => { const fam = (t.getAttribute("font-family") || "").split(",")[0].trim(); const w = t.getAttribute("font-weight") || "400"; return document.fonts.check(w + " 40px " + JSON.stringify(fam), t.textContent || ""); });
+    out.push({ role: el.dataset.ad, text: texts.map((t) => t.textContent).join(" ").trim(), box: solid ?? box(el.getBoundingClientRect()), ink, opacity: +a.toFixed(3), font });
+  }
+  return out;
+}`;
+
+const framePage = (head: string) => `<!doctype html><meta charset="utf-8"><style>${head}body{margin:0;overflow:hidden}svg{display:block}</style><main></main>`;
+
+/**
+ * A film drawn frame by frame from a function of the frame number (an SVG per frame), piped to
+ * ffmpeg as H.264, in the same one-at-a-time queue as every render. With `measure`, the marked parts
+ * of every frame are returned too, for the frame check.
+ */
+export function renderFrameFilm(o: { frame: (f: number) => string; width: number; height: number; count: number; outFile: string; fps?: number; head?: string; measure?: boolean }): Promise<Mark[][]> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
+    const { spawn } = await import("node:child_process");
+    const { ffmpegPath } = await import("./video");
+    const ff = spawn(ffmpegPath(), ["-y", "-f", "image2pipe", "-framerate", String(o.fps ?? 30), "-c:v", "png", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", o.outFile], { stdio: ["pipe", "ignore", "pipe"] });
+    let err = "";
+    ff.stderr.on("data", (d) => (err = (err + d).slice(-3000)));
+    const done = new Promise<void>((resolve, reject) => {
+      ff.on("error", reject);
+      ff.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg failed (${code}): ${err.split("\n").slice(-4).join(" ")}`))));
+    });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(framePage(o.head ?? ""), { waitUntil: "load" });
+      const marks: Mark[][] = [];
+      for (let f = 0; f < o.count; f++) {
+        marks.push((await page.evaluate(`(${PLACE_AND_MEASURE})(${JSON.stringify(o.frame(f))}, ${!!o.measure})`)) as Mark[]);
+        const shot = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: o.width, height: o.height } });
+        if (!ff.stdin.write(shot)) await new Promise((r) => ff.stdin.once("drain", r));
+      }
+      ff.stdin.end();
+      await done;
+      return marks;
+    } catch (e) {
+      ff.kill("SIGKILL");
+      throw e;
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
+/** Still frames (JPEG) of a frame-numbered film, with the marked parts of each, for a critic or a check. */
+export function renderFrameStills(o: { frame: (f: number) => string; width: number; height: number; frames: number[]; head?: string; scale?: number; png?: boolean }): Promise<{ images: Buffer[]; marks: Mark[][] }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: o.scale ?? 0.5 });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(framePage(o.head ?? ""), { waitUntil: "load" });
+      const images: Buffer[] = [];
+      const marks: Mark[][] = [];
+      for (const f of o.frames) {
+        marks.push((await page.evaluate(`(${PLACE_AND_MEASURE})(${JSON.stringify(o.frame(f))}, true)`)) as Mark[]);
+        images.push(await page.screenshot(o.png ? { type: "png", clip: { x: 0, y: 0, width: o.width, height: o.height } } : { type: "jpeg", quality: 85, clip: { x: 0, y: 0, width: o.width, height: o.height } }));
+      }
+      return { images, marks };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
+/** Every run of text on a designed page (a post, a slide): its words, its box, its font, and whether a box cuts it. */
+export type TextRun = { text: string; box: Box; family: string; font: boolean; clipped: boolean };
+const MEASURE_TEXT = `() => {
+  const out = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const text = n.textContent.trim();
+    const el = n.parentElement;
+    if (!text || !el || el.closest("script,style")) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) continue;
+    const g = document.createRange(); g.selectNodeContents(n);
+    const r = g.getBoundingClientRect();
+    if (!r.width) continue;
+    const family = cs.fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "");
+    let clipped = false;
+    for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.overflow !== "visible") { const b = e.getBoundingClientRect(); if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1) clipped = true; } }
+    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped });
+  }
+  return out;
+}`;
+
+/** The text runs of a designed page and a picture of it, in the render queue. */
+export function measureText(html: string, width: number, height: number): Promise<{ runs: TextRun[]; image: Buffer }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 0.5 });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      const runs = (await page.evaluate(`(${MEASURE_TEXT})()`)) as TextRun[];
+      return { runs, image: await page.screenshot({ type: "jpeg", quality: 85, clip: { x: 0, y: 0, width, height } }) };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
 // ---- Fonts, embedded so the page needs no network ------------------------------
 
 const fontCache = new Map<string, string>();

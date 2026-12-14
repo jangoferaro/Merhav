@@ -1,0 +1,38 @@
+{
+  "deliberate": true,
+  "note": "DELIBERATE TEST (in addition to the real faults, which are in real-faults.json): a wrong call to action set on purpose, to prove the check finds it and the recheck clears it.",
+  "source": {
+    "scene": "notebook",
+    "cta": "בחרו את האות שלכם עכשיו",
+    "brief_cta": "בחרו אות"
+  },
+  "frames": [
+    126,
+    150,
+    179
+  ],
+  "before": [
+    [
+      "button: text outside the frame (459-1109, 1663-1743)",
+      "button: words differ from the brief (\"בחרו את האות שלכם עכשיו\" vs \"בחרו אות\")",
+      "button: label too wide for the button (650 in 420)"
+    ],
+    [
+      "button: text outside the frame (459-1109, 1663-1743)",
+      "button: words differ from the brief (\"בחרו את האות שלכם עכשיו\" vs \"בחרו אות\")",
+      "button: label too wide for the button (650 in 420)"
+    ],
+    [
+      "button: text outside the frame (459-1109, 1663-1743)",
+      "button: words differ from the brief (\"בחרו את האות שלכם עכשיו\" vs \"בחרו אות\")",
+      "button: label too wide for the button (650 in 420)"
+    ]
+  ],
+  "fix": "the brief's call to action ('בחרו אות'), set by the person running the check, not by a model",
+  "after": [
+    [],
+    [],
+    []
+  ],
+  "recheck_clear": true
+}

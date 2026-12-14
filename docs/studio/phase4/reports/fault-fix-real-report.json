@@ -1,0 +1,83 @@
+{
+  "source": {
+    "run": "out-01",
+    "print": {
+      "faults": [
+        {
+          "kind": "action covers the headline",
+          "frames": [
+            [
+              0,
+              2
+            ],
+            [
+              84,
+              87
+            ]
+          ]
+        }
+      ],
+      "readable": {
+        "from": 122,
+        "seconds": 1.93,
+        "fault": null
+      },
+      "mixedDirection": []
+    },
+    "notebook": {
+      "faults": [
+        {
+          "kind": "headline: text in the side margin",
+          "frames": [
+            [
+              2,
+              13
+            ]
+          ]
+        }
+      ],
+      "readable": {
+        "from": 125,
+        "seconds": 1.83,
+        "fault": null
+      },
+      "mixedDirection": []
+    }
+  },
+  "faults": [
+    {
+      "scene": "print",
+      "frames": "0-2 and 84-87",
+      "fault": "the stamp enters the headline's line box (at 0 its handle is ~15 px into the line under the final ך; at 84-87 the lifting, fading stamp)",
+      "fix": "engine setting for this scene: headline 34 px higher (24 px left one frame, 87, at 8% opacity; raised again)"
+    },
+    {
+      "scene": "notebook",
+      "frames": "2-13",
+      "fault": "the headline slid in from 30 px inside the right margin while it faded in",
+      "fix": "it now slides in from inside the margin and settles on it"
+    }
+  ],
+  "fix_by": "code change by the studio, checked by the frame check; no model decided it",
+  "recheck": {
+    "run": "out-03",
+    "print": {
+      "faults": [],
+      "readable": {
+        "from": 122,
+        "seconds": 1.93,
+        "fault": null
+      },
+      "mixedDirection": []
+    },
+    "notebook": {
+      "faults": [],
+      "readable": {
+        "from": 125,
+        "seconds": 1.83,
+        "fault": null
+      },
+      "mixedDirection": []
+    }
+  }
+}

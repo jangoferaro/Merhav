@@ -1,0 +1,28 @@
+{
+  "server_gates_now": {
+    "enabled": false,
+    "approvedSynthetic": false,
+    "budgetApproved": false,
+    "delivery": "local-preview",
+    "model": ""
+  },
+  "default_call": {
+    "status": "skipped"
+  },
+  "mocked_call": {
+    "status": "advice",
+    "findings": [
+      {
+        "frame": 46,
+        "problem": "meaning",
+        "evidence": "הדובדבנים נראים כציור על השקית ולא בהכרח כלוגו של לקוח",
+        "change": "להחליף את הסימן בלוגו לדוגמה שמסומן כדוגמה"
+      }
+    ]
+  },
+  "second_call_same_reviewer": {
+    "status": "skipped"
+  },
+  "sender_calls": 1,
+  "note": "Mocked answer. Nothing was sent; no key was read. Advice is shown as text only and changes nothing."
+}

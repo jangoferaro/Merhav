@@ -1,0 +1,13 @@
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import { renderFrameStills, fontCss } from "../../../server/modules/studio/render";
+import { frame, ENGINE_FONTS, type SceneId } from "../../../server/modules/studio/motionKit";
+import { frameFaults } from "../../../server/modules/studio/frameCheck";
+import { copyOf } from "../../../server/modules/studio/vectorFilm";
+const [id, out, ...fs_] = process.argv.slice(2); const frames = fs_.map(Number);
+fs.mkdirSync(out, { recursive: true });
+const { images, marks } = await renderFrameStills({ frame: (f) => frame(id as SceneId, f, {}, ENGINE_FONTS), width: 1080, height: 1920, frames, head: fontCss("he"), scale: 0.5 });
+images.forEach((b, i) => fs.writeFileSync(`${out}/${id}-${String(frames[i]).padStart(3, "0")}.jpg`, b));
+marks.forEach((m, i) => console.log(frames[i], JSON.stringify(frameFaults(m, copyOf(id as SceneId)))));
+execFileSync("ffmpeg", ["-v", "error", "-y", "-pattern_type", "glob", "-i", `${out}/${id}-*.jpg`, "-vf", `scale=270:480,tile=${frames.length}x1:padding=4:color=white`, "-frames:v", "1", `${out}/${id}-sheet.jpg`]);
+process.exit(0);

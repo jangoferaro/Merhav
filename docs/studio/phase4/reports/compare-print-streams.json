@@ -1,0 +1,31 @@
+{
+  "source": [
+    {
+      "codec_type": "video",
+      "duration": "18.000000"
+    },
+    {
+      "codec_type": "audio",
+      "duration": "18.000000"
+    }
+  ],
+  "engine": [
+    {
+      "codec_type": "video",
+      "duration": "6.000000"
+    },
+    {
+      "codec_type": "audio",
+      "duration": "6.000000"
+    }
+  ],
+  "frames": [
+    0,
+    45,
+    46,
+    61,
+    91,
+    123,
+    179
+  ]
+}

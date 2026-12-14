@@ -1,0 +1,25 @@
+{
+  "note": "Made-up conversation (a fictitious brief). Silent: the check reads the picture only.",
+  "seconds": 16.4,
+  "render_s": 26.234,
+  "motion": {
+    "flat": [
+      387,
+      388,
+      389
+    ],
+    "holds": [],
+    "jumps": [],
+    "samples": [
+      0,
+      122,
+      183,
+      245,
+      306,
+      368,
+      429,
+      491
+    ],
+    "meaning": "Flags only, from grey 90x160 frames at 30 fps. Planned cuts, quiet beats, sound and legibility are checked by a person."
+  }
+}

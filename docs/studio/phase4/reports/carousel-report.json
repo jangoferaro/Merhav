@@ -1,0 +1,30 @@
+{
+  "slides": 5,
+  "faults": [
+    {
+      "slide": 1,
+      "faults": []
+    },
+    {
+      "slide": 2,
+      "faults": []
+    },
+    {
+      "slide": 3,
+      "faults": []
+    },
+    {
+      "slide": 4,
+      "faults": []
+    },
+    {
+      "slide": 5,
+      "faults": []
+    }
+  ],
+  "order": [],
+  "order_shuffled_test": [
+    "slide 1: counter reads 2/5",
+    "slide 2: counter reads 1/5"
+  ]
+}
