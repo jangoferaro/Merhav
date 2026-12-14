@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:23119) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F23.test.ts > F23 a morning brief that never reached the owner > is not logged as sent (he1)
+ ✓ server/silent7b/F23.test.ts > F23 a morning brief that never reached the owner > is not logged as sent (it1)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:26:07
+   Duration  947ms (transform 471ms, setup 0ms, collect 712ms, tests 74ms, environment 0ms, prepare 40ms)

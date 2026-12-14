@@ -1840,6 +1840,7 @@ export const it: Record<MessageKey, string> = {
   "brief.trigger": "(punto del mattino)",
   "brief.cardTitle": "Il punto del mattino",
   "brief.toggle": "Un breve punto del mattino alle 8:00, solo da quando i clienti iniziano a scriverti (o se hai chiesto il piano per i primi clienti). Durante il giorno al massimo 2 avvisi, solo per ciò che è davvero urgente (un cliente che aspetta, una richiesta non gestita). Nella Panoramica e su WhatsApp se hai impostato un numero. Mai di notte.",
+  "activity.briefNotSent": "Il punto del mattino è pronto nella dashboard, ma non ti è arrivato su WhatsApp",
   "activity.briefSent": "Inviato il punto del mattino",
   // Content studio
   "err.transcribeNotConfigured": "La trascrizione vocale non è ancora attiva. L'amministratore deve aggiungere una chiave OpenAI sul server.",
