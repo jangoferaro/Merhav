@@ -193,7 +193,8 @@ export const statusRank = (s: ProductionStatus) => ORDER.indexOf(s);
 
 /** What the maker hands to an engine for one format. Engines are passed in so tests and the local sample can use the real renderers without a model. */
 export type Engines = {
-  copyPiece: (ws: string, b: ProBrief) => Promise<{ mediaIds: string[]; text: string }>;
+  /** notes: what the agent must tell the owner (a missing cover, a film's limits); gaps: what a film did without. */
+  copyPiece: (ws: string, b: ProBrief) => Promise<{ mediaIds: string[]; text: string; notes?: string; gaps?: string[] }>;
 };
 
 /** Runs the engine for the format and saves the result as a draft. Nothing is sent. */
@@ -202,8 +203,8 @@ export async function produce(ws: string, agentId: string, brief: ProBrief, engi
   if (!fresh) return { row, reused: true as const };
   try {
     const out = await engines.copyPiece(ws, brief);
-    const review = { offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile)) };
-    return { row: setStatus(ws, row.id, "draft", { media: out.mediaIds, review }), reused: false as const };
+    const review = { offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile)), gaps: out.gaps ?? [] };
+    return { row: setStatus(ws, row.id, "draft", { media: out.mediaIds, review }), reused: false as const, notes: out.notes ?? "" };
   } catch (e) {
     setStatus(ws, row.id, "failed", { review: { error: (e as Error).message.slice(0, 300) } });
     throw e;
@@ -296,7 +297,8 @@ export const realEngines: Engines = {
       const { makeCarousel } = await import("../carousel");
       const c = await makeCarousel(ws, { body: topic });
       const caption = (db().prepare("SELECT caption FROM media WHERE id = ?").get(c.slides[0]?.id) as { caption: string } | undefined)?.caption ?? c.caption;
-      return { mediaIds: c.slides.map((x) => x.id), text: `${c.title}\n${caption}` };
+      const notes = c.coverError ? ` NOTE: the cover photo could not be made (${c.coverError}); the cover is set in type instead. Say so to the owner.` : "";
+      return { mediaIds: c.slides.map((x) => x.id), text: `${c.title}\n${caption}`, notes };
     }
     const film =
       b.format === "chat_film"
@@ -304,8 +306,10 @@ export const realEngines: Engines = {
         : b.format === "word_film"
           ? await (await import("./wordFilm")).makeWordFilm(ws, topic)
           : await (await import("./ad")).makeVideoAd(ws, topic);
-    const f = film as { id: string; title?: string; caption?: string };
-    return { mediaIds: [f.id], text: `${f.title ?? ""}\n${f.caption ?? ""}` };
+    const f = film as { id: string; title?: string; caption?: string; idea?: string; gaps?: string[] };
+    const { filmGaps } = await import("../ownerTools");
+    const notes = (f.idea ? ` The idea behind it: ${f.idea}.` : "") + (await filmGaps(ws, f));
+    return { mediaIds: [f.id], text: `${f.title ?? ""}\n${f.caption ?? ""}`, notes, gaps: f.gaps ?? [] };
   },
 };
 

@@ -118,9 +118,11 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
       run: async ({ id }: { id: string }) => {
         if (!sendable(ws, id)) return "Not sent: only an approved piece can be sent. Ask the owner to approve it first.";
         const row = getProduction(ws, id)!;
-        const send = (await import("../ownerTools")).ownerTools(ws).find((t) => t.name === "send_to_my_whatsapp")!;
+        const { sendMediaToOwner, filmLimits } = await import("../ownerTools");
+        const gaps = (JSON.parse(row.review || "{}") as { gaps?: string[] }).gaps ?? [];
         const outs: string[] = [];
-        for (const m of JSON.parse(row.media) as string[]) outs.push(String(await (send.run as (i: unknown) => Promise<unknown>)({ mediaId: m })));
+        const media = JSON.parse(row.media) as string[];
+        for (const [i, m] of media.entries()) outs.push(await sendMediaToOwner(ws, m, i === 0 ? filmLimits(ws, { gaps }) : ""));
         if (outs.every((o) => o.startsWith("Sent"))) setStatus(ws, id, "sent");
         return outs.join("\n");
       },
@@ -139,6 +141,23 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
       },
     },
   ] as unknown as ToolImpl[];
+}
+
+/**
+ * 7D.2: the owner's make_* tools. The piece is produced once (the same request is not made again), saved
+ * as a draft and checked; nothing is sent. The tool's text tells the agent the next step.
+ */
+export async function makeDraftPiece(ws: string, format: Format, topic: string, what: string, actor = "owner-chat") {
+  const brief = await buildBrief(ws, { request: topic, format });
+  const r = await produce(ws, actor, brief, currentEngines());
+  if (r.reused) return `Already made (not made again): ${line(r.row)} Tell the owner it is in the content studio.`;
+  const row = review(ws, r.row.id);
+  const notes = "notes" in r ? r.notes : "";
+  const next =
+    row.status === "in_review"
+      ? `It is a draft waiting for the owner's approval; nothing was sent. Tell them in one or two lines (the idea first) that it is ready to see in the content studio, and ask whether to send it to their WhatsApp. Only after their yes to this piece: approve_piece with id ${row.id}, then send_piece_to_my_whatsapp.`
+      : `The check found problems, so it must not be sent as it is. Tell the owner plainly what the check found.`;
+  return `Made the ${what} (piece ${row.id}).${notes} ${line(row)} ${next}`;
 }
 
 export type { Format };

@@ -26,7 +26,9 @@ const { ownerTools } = await import("../modules/ownerTools");
 const { listActions } = await import("../actionResults");
 
 type Tool = { name: string; run: (x: object) => Promise<string> };
-const tool = (ws: string, name: string) => (ownerTools(ws) as unknown as Tool[]).find((t) => t.name === name)!;
+const { ownerProductionTools } = await import("../modules/studio/productionTools");
+const { db } = await import("../db");
+const tool = (ws: string, name: string) => ([...ownerTools(ws), ...ownerProductionTools(ws)] as unknown as Tool[]).find((t) => t.name === name)!;
 let fail = false;
 const forms: URLSearchParams[] = [];
 
@@ -63,8 +65,14 @@ describe("F11 owner WhatsApp outside the 24-hour window", () => {
 describe("F12 made, then the send failed", () => {
   it("does not throw; says it is saved and must not be remade (it)", async () => {
     noteInbound("whatsapp:+393331111111", "whatsapp:+97233333333");
+    db().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, created_at) VALUES ('vid1','it1','video','f','video/mp4',1,0)").run();
+    // 7D.2: made as a draft (nothing sent), approved by the owner, then the send fails.
+    const made = await tool("it1", "make_video_ad").run({ topic: "promo" });
+    expect(forms).toHaveLength(0);
+    const id = made.match(/piece (pr_[\w-]+)/)![1];
+    await tool("it1", "approve_piece").run({ id });
     fail = true;
-    const out = await tool("it1", "make_video_ad").run({ topic: "promo" });
+    const out = await tool("it1", "send_piece_to_my_whatsapp").run({ id });
     expect(out).toMatch(/saved in the content studio/i);
     expect(out).toMatch(/do not make it again/i);
     expect(listActions("it1")[0]).toMatchObject({ kind: "owner.whatsapp", status: "FAILED", failure: "temporary", proof: { media: "vid1" } });

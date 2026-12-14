@@ -38,7 +38,7 @@ async function toOwnerWhatsApp(ws: string, phone: string, text: string, mediaUrl
  * F06/F07: what a film had to do without (pictures, brief, review, music, sound). Kept in the action
  * record and said to the agent, so it is never presented as made to the full brief.
  */
-async function filmGaps(ws: string, f: { id: string; gaps?: string[] }) {
+export async function filmGaps(ws: string, f: { id: string; gaps?: string[] }) {
   if (!f.gaps?.length) return "";
   const { recordAction } = await import("../actionResults");
   recordAction({ workspaceId: ws, kind: "studio.video", status: "PARTIAL_SUCCESS", failure: "partial", reason: f.gaps.join("; "), recovery: "delivered as a draft with its limits stated; the owner decides whether to post it", proof: { media: f.id }, needsHuman: true });
@@ -46,7 +46,7 @@ async function filmGaps(ws: string, f: { id: string; gaps?: string[] }) {
 }
 
 /** The note on the owner's WhatsApp that comes with a film made with gaps (localized, no technical detail). */
-const filmLimits = (ws: string, f: { gaps?: string[] }) => (f.gaps?.length ? wsText(ws, "studio.film.limits") : "");
+export const filmLimits = (ws: string, f: { gaps?: string[] }) => (f.gaps?.length ? wsText(ws, "studio.film.limits") : "");
 
 function ownerSendLine(r: { state: "sent" | "held" | "failed"; reason?: string }, sent: string, what: string) {
   if (r.state === "sent") return sent;
@@ -156,104 +156,46 @@ export function ownerTools(ws: string): ToolImpl[] {
         "so they can put it on their WhatsApp Status or forward it in one tap. Use it for businesses without Instagram, or when the owner asks for it on their phone.",
       schema: z.object({ mediaId: z.string().min(1).max(80) }),
       inputSchema: { type: "object", properties: { mediaId: { type: "string", description: "The content studio id of the picture or video" } }, required: ["mediaId"] },
-      run: async ({ mediaId }: { mediaId: string }) => {
-        const { ownerOf, ownerPhones } = await import("./ownerline");
-        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
-        const { publicMediaUrl } = await import("./social");
-        const { getMedia } = await import("./studio");
-        // Only to a number the owner linked with the code, never to any number typed in the settings.
-        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-        if (!phone || !whatsappConfigured()) return "Not possible: the owner's WhatsApp number isn't linked yet (Settings, the WhatsApp card: tap the button and send the message as is).";
-        const m = getMedia(ws, mediaId);
-        if (!m || !/^(image|video)\//.test(m.mime)) return "No such picture or video in the content studio.";
-        const url = await publicMediaUrl(ws, mediaId);
-        const text = [m.caption?.trim(), wsText(ws, "status.howTo")].filter(Boolean).join("\n\n");
-        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), url, mediaId);
-        return ownerSendLine(r, "Sent to the owner's WhatsApp, with how to put it on their Status.", m.mime.startsWith("video/") ? "video" : "picture");
-      },
+      run: async ({ mediaId }: { mediaId: string }) => sendMediaToOwner(ws, mediaId),
     },
     {
       name: "make_instagram_carousel",
       description:
         "Make an Instagram carousel (6-8 slides in the business's brand: colours, fonts, logo) with its caption, from a topic, an idea or an article's text, " +
-        "and send it to the owner's WhatsApp ready to post. Offer it for useful tips, a service explained, a list, or an article from the blog.",
+        "as a DRAFT for the owner's approval (nothing is sent until they say yes). Offer it for useful tips, a service explained, a list, or an article from the blog.",
       schema: z.object({ topic: z.string().min(3).max(8000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What it's about, with the points to make (or the article's text)" } }, required: ["topic"] },
-      run: async ({ topic }: { topic: string }) => {
-        const { makeCarousel, sendCarouselDetailed } = await import("./carousel");
-        const c = await makeCarousel(ws, { body: topic });
-        const r = await sendCarouselDetailed(ws, c.slides.map((x) => x.id), c.caption);
-        const made = `Made ${c.slides.length} slides ("${c.title}").${c.coverError ? ` NOTE: the cover photo could not be made (${c.coverError}); the cover is set in type instead. Say so to the owner.` : ""}`;
-        if (r.state === "none") return `${made} They're in the content studio (the owner's WhatsApp isn't linked, so they weren't sent).`;
-        if (r.state === "partial") return `${made} Only ${r.sent} of ${r.total} reached the owner's WhatsApp; the rest did not go (${String(r.reason ?? "").slice(0, 120)}). All are saved in the content studio. Do not make them again; tell the owner and offer to resend.`;
-        return `${made} ` + ownerSendLine({ state: r.state, reason: r.reason }, "Sent them to the owner's WhatsApp with the caption. Tell them in one line.", "slides");
-      },
+      run: async ({ topic }: { topic: string }) => makeDraft(ws, "carousel", topic, "carousel"),
     },
     {
       name: "make_video_ad",
       description:
         "Make a short video ad (about 10 seconds, feed size, the brand's colours, fonts and sound), the way a top studio does: the brief is cracked first (the customer, their tension, the truth, the one promise), " +
-        "three ideas are judged and the strongest chosen, and the idea picks the format. Sent to the owner's WhatsApp with its caption, ready to post. " +
+        "three ideas are judged and the strongest chosen, and the idea picks the format. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. " +
         "This is the one to use whenever the owner wants a video, a reel or an ad; use make_chat_video or make_word_video only when they ask for that exact format.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the ad is for: the service, the moment, the goal, anything the owner said about it" } }, required: ["topic"] },
-      run: async ({ topic }: { topic: string }) => {
-        const { makeVideoAd } = await import("./studio/ad");
-        const { ownerOf, ownerPhones } = await import("./ownerline");
-        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
-        const { publicMediaUrl } = await import("./social");
-        const f = await makeVideoAd(ws, topic);
-        const about = (f.idea ? ` The idea behind it: ${f.idea}.` : "") + (await filmGaps(ws, f));
-        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}").${about} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
-        const text = [wsText(ws, "chatFilm.waIntro"), filmLimits(ws, f), f.caption].filter(Boolean).join("\n\n");
-        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
-        return `Made the video ("${f.title}").${about} ` + ownerSendLine(r, `Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first.`, "video");
-      },
+      run: async ({ topic }: { topic: string }) => makeDraft(ws, "ad", topic, "video"),
     },
     {
       name: "make_chat_video",
       description:
         "Make a short video ad (about 10 seconds, feed size, the brand's colours and fonts): a WhatsApp conversation in which a customer writes at an hour no one could answer, " +
-        "the business answers at once and books or sends what was asked, then two closing lines. Sent to the owner's WhatsApp with its caption, ready to post. " +
+        "the business answers at once and books or sends what was asked, then two closing lines. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. " +
         "Only when the owner asks for this exact format; otherwise make_video_ad chooses the format from the idea.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the conversation is about: the service, the moment, what the customer asks" } }, required: ["topic"] },
-      run: async ({ topic }: { topic: string }) => {
-        const { makeChatFilm } = await import("./studio/chatFilm");
-        const { ownerOf, ownerPhones } = await import("./ownerline");
-        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
-        const { publicMediaUrl } = await import("./social");
-        const f = await makeChatFilm(ws, topic);
-        const gaps = await filmGaps(ws, f);
-        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}").${gaps} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
-        const text = [wsText(ws, "chatFilm.waIntro"), filmLimits(ws, f), f.caption].filter(Boolean).join("\n\n");
-        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
-        return `Made the video ("${f.title}").${gaps} ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one line.", "video");
-      },
+      run: async ({ topic }: { topic: string }) => makeDraft(ws, "chat_film", topic, "video"),
     },
     {
       name: "make_word_video",
       description:
         "Make a short, punchy video ad (about 9 seconds, feed size). First the brief is cracked (the customer, their tension, the truth, the one promise) and the strongest of three ideas chosen; " +
-        "then fast scenes, each one huge word in a move that carries the idea (struck out, made of a material, an object over it), cut on the beat with sound, then the brand and a closing line. Sent to the owner's WhatsApp with its caption, ready to post. " +
+        "then fast scenes, each one huge word in a move that carries the idea (struck out, made of a material, an object over it), cut on the beat with sound, then the brand and a closing line. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. " +
         "Only when the owner asks for this exact format; otherwise make_video_ad chooses the format from the idea.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the film celebrates: the service, the feeling, the season" } }, required: ["topic"] },
-      run: async ({ topic }: { topic: string }) => {
-        const { makeWordFilm } = await import("./studio/wordFilm");
-        const { ownerOf, ownerPhones } = await import("./ownerline");
-        const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
-        const { publicMediaUrl } = await import("./social");
-        const f = await makeWordFilm(ws, topic);
-        const gaps = await filmGaps(ws, f);
-        const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-        if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"; the idea: ${f.idea}).${gaps} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
-        const text = [wsText(ws, "chatFilm.waIntro"), filmLimits(ws, f), f.caption].filter(Boolean).join("\n\n");
-        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
-        return `Made the video ("${f.title}"). The idea behind it: ${f.idea}.${gaps} ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first.", "video");
-      },
+      run: async ({ topic }: { topic: string }) => makeDraft(ws, "word_film", topic, "video"),
     },
     {
       name: "google_kit",
@@ -287,6 +229,35 @@ export function ownerTools(ws: string): ToolImpl[] {
       },
     },
   ] as unknown as ToolImpl[];
+}
+
+/**
+ * 7D.2: the owner's make_* tools produce through the production flow (one piece once, a draft, the maker's
+ * check) and do not send. Sending is send_piece_to_my_whatsapp, after approve_piece on the owner's yes.
+ */
+async function makeDraft(ws: string, format: "carousel" | "ad" | "chat_film" | "word_film", topic: string, what: string) {
+  const { makeDraftPiece } = await import("./studio/productionTools");
+  try {
+    return await makeDraftPiece(ws, format, topic, what);
+  } catch (e) {
+    return toolError(ws, e);
+  }
+}
+
+/** Sends one studio file to the owner's own WhatsApp (only to the number linked with the code). */
+export async function sendMediaToOwner(ws: string, mediaId: string, note = "") {
+  const { ownerOf, ownerPhones } = await import("./ownerline");
+  const { whatsappConfigured } = await import("../channels");
+  const { publicMediaUrl } = await import("./social");
+  const { getMedia } = await import("./studio");
+  const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+  if (!phone || !whatsappConfigured()) return "Not possible: the owner's WhatsApp number isn't linked yet (Settings, the WhatsApp card: tap the button and send the message as is).";
+  const m = getMedia(ws, mediaId);
+  if (!m || !/^(image|video)\//.test(m.mime)) return "No such picture or video in the content studio.";
+  const url = await publicMediaUrl(ws, mediaId);
+  const text = [note, m.caption?.trim(), wsText(ws, "status.howTo")].filter(Boolean).join("\n\n");
+  const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), url, mediaId);
+  return ownerSendLine(r, "Sent to the owner's WhatsApp, with how to put it on their Status.", m.mime.startsWith("video/") ? "video" : "picture");
 }
 
 /** A plain reason the agent can pass on, e.g. that the add-on isn't active, instead of a failed turn. */
