@@ -39,7 +39,7 @@ describe("review requests", () => {
   });
 
   it("waits for daytime", async () => {
-    book("b6", "r", "+972541116666", 3 * 3600e3);
+    book("b6", "r", "+972541116666", 3 * 3600e3 + 60e3); // its own start: one booking per start time (7B F15)
     const night = Date.UTC(2026, 11, 9, 21, 0); // 23:00 in Israel
     db().prepare("UPDATE bookings SET ends_at = ? WHERE id = 'b6'").run(night - 3 * 3600e3);
     expect(await dueReviewRequests(night)).toBe(0);
