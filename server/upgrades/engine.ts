@@ -145,7 +145,7 @@ export function planUpgrade(workspaceId: string, release: Release): UpgradePlan 
       blocked.push(`${i.key}: needs ${missing.map((d) => `${d.key}≥${d.minVersion}`).join(", ")}`);
       continue;
     }
-    const m = mergeAgent(base, current, pick(incoming));
+    const m = mergeAgent(base, current, pick(incoming), fromContent ? pick(fromContent) : undefined);
     agents.push({
       agentId: i.agentId,
       key: i.key,
@@ -292,7 +292,8 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
         } else {
           const incoming = pick(catalogContent(a.key, locale, a.to)!);
           const known = a.adopt ? legacyBase(next, catalogContent(a.key, locale, a.from)!) : storedBase(a.agentId)?.base ?? null;
-          next = mergeAgent(known, next, incoming).next;
+          const fromC = catalogContent(a.key, locale, a.from);
+          next = mergeAgent(known, next, incoming, fromC ? pick(fromC) : undefined).next;
           base = incoming;
         }
         db()

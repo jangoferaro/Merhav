@@ -7,7 +7,7 @@
  *   current == base   the owner did not touch it, so it takes the new version
  *   incoming == base  the catalog did not change it, so the owner's version stays
  *   both changed      CONFLICT: the owner's version stays and a person reviews it
- *   base unknown      the current version stays; if it differs from the new version, a person reviews it
+ *   base unknown      the current version stays; a person reviews it only if the catalog changed that field
  * Tools are merged one tool at a time. A tool the owner removed is never added back. A new tool that can
  * act outside (SENSITIVE_TOOLS) is not granted: it waits for the owner's yes. A tool the catalog removed
  * is taken away, which only narrows what the agent can do.
@@ -28,7 +28,12 @@ export type Base = Partial<Current> | null;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-export function mergeAgent(base: Base, current: Current, incoming: Current): MergeResult {
+/**
+ * `from`: the catalog content of the version the agent is at, when known. With an unknown base it still
+ * answers one question safely: did the catalog change this field? If not, the business's value stays,
+ * whatever it is, and there is nothing to review.
+ */
+export function mergeAgent(base: Base, current: Current, incoming: Current, from?: Current): MergeResult {
   const next: Current = { ...current, tools: [...current.tools] };
   const decisions: Decision[] = [];
   for (const f of MERGED_FIELDS) {
@@ -37,6 +42,7 @@ export function mergeAgent(base: Base, current: Current, incoming: Current): Mer
     const inc = incoming[f];
     const b = base ? base[f] : undefined;
     if (same(cur, inc)) decisions.push({ field: f, action: "unchanged" });
+    else if (b === undefined && from && same(inc, from[f])) decisions.push({ field: f, action: "keep_owner" });
     else if (b === undefined) decisions.push({ field: f, action: "conflict", reason: "base_unknown" });
     else if (same(cur, b)) {
       (next as Record<string, unknown>)[f] = inc;

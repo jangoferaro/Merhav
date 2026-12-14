@@ -1,0 +1,3201 @@
+{
+  "demo": true,
+  "note": "נתוני דמה בלבד. עסקים מדומים, גרסה 2 מדומה. אין חיבור למערכת הלקוחות.",
+  "generatedAt": "2026-12-14T16:26:07.905Z",
+  "release": {
+    "id": "demo-2",
+    "targets": {
+      "copywriter": 2,
+      "social": 2,
+      "frontdesk": 2,
+      "seo": 2
+    }
+  },
+  "catalog": [
+    {
+      "key": "ceo",
+      "layer": "team",
+      "professional": "ceo",
+      "department": "ceo",
+      "deptHe": "הנהלה",
+      "template": "",
+      "name": "מאיה · מנכ\"לית",
+      "nameIt": "Chiara · Direttrice",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "approvals"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the ceo team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "cmo",
+      "layer": "team",
+      "professional": "cmo",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "גל · ראש השיווק",
+      "nameIt": "Giulia · Responsabile marketing",
+      "tools": [
+        "knowledge",
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the cmo team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "copywriter",
+      "layer": "team",
+      "professional": "copywriter",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "עדי · קופירייטינג",
+      "nameIt": "Noemi · Copywriter",
+      "tools": [
+        "knowledge",
+        "web_search"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the copywriter team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        },
+        {
+          "date": "2026-12-14",
+          "dependsOn": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "reversible": true,
+          "demo": true,
+          "promptChanges": [
+            "DEMO"
+          ],
+          "kind": "professional",
+          "summary": "DEMO: headline method, and research on the web",
+          "capabilitiesAdded": [
+            "headline_method"
+          ],
+          "toolsAdded": [
+            "web_search"
+          ],
+          "toolsRemoved": [],
+          "risk": "medium",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "key": "social",
+      "layer": "team",
+      "professional": "social",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "שירה · סושיאל",
+      "nameIt": "Sofia · Social media",
+      "tools": [
+        "knowledge",
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the social team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        },
+        {
+          "date": "2026-12-14",
+          "dependsOn": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "reversible": true,
+          "demo": true,
+          "promptChanges": [
+            "DEMO"
+          ],
+          "kind": "tool",
+          "summary": "DEMO: reads the business records",
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "toolsAdded": [
+            "read_data"
+          ],
+          "toolsRemoved": [],
+          "risk": "low",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "key": "creative",
+      "layer": "team",
+      "professional": "creative",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "אלון · קריאייטיב וסטודיו",
+      "nameIt": "Luca · Grafica e studio",
+      "tools": [
+        "knowledge",
+        "studio"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the creative team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "seo",
+      "layer": "team",
+      "professional": "seo",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "הדס · תוכן ו-SEO",
+      "nameIt": "Elena · Contenuti e SEO",
+      "tools": [
+        "knowledge",
+        "web_search"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the seo team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        },
+        {
+          "date": "2026-12-14",
+          "dependsOn": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "reversible": true,
+          "demo": true,
+          "promptChanges": [
+            "DEMO"
+          ],
+          "kind": "bugfix",
+          "summary": "DEMO: no longer publishes to the blog by itself",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [
+            "blog"
+          ],
+          "risk": "low",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "key": "ads",
+      "layer": "team",
+      "professional": "ads",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "יואב · קמפיינים ממומנים",
+      "nameIt": "Matteo · Campagne a pagamento",
+      "tools": [
+        "knowledge",
+        "web_search"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the ads team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "email",
+      "layer": "team",
+      "professional": "email",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "מיכל · דיוור ווואטסאפ",
+      "nameIt": "Francesca · Newsletter e WhatsApp",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the email team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "reputation",
+      "layer": "team",
+      "professional": "reputation",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "רוני · מוניטין וביקורות",
+      "nameIt": "Davide · Recensioni e reputazione",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the reputation team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "brand",
+      "layer": "team",
+      "professional": "brand",
+      "department": "marketing",
+      "deptHe": "שיווק",
+      "template": "",
+      "name": "תום · אסטרטגיית מותג",
+      "nameIt": "Alessandro · Strategia del brand",
+      "tools": [
+        "knowledge"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the brand team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "cso",
+      "layer": "team",
+      "professional": "cso",
+      "department": "sales",
+      "deptHe": "מכירות",
+      "template": "",
+      "name": "אורי · ראש המכירות",
+      "nameIt": "Andrea · Responsabile vendite",
+      "tools": [
+        "knowledge",
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the cso team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "qualifier",
+      "layer": "team",
+      "professional": "qualifier",
+      "department": "sales",
+      "deptHe": "מכירות",
+      "template": "",
+      "name": "נטע · סינון לידים",
+      "nameIt": "Sara · Valutazione contatti",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the qualifier team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "setter",
+      "layer": "team",
+      "professional": "setter",
+      "department": "sales",
+      "deptHe": "מכירות",
+      "template": "",
+      "name": "שקד · תיאום פגישות",
+      "nameIt": "Paolo · Appuntamenti",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the setter team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "proposals",
+      "layer": "team",
+      "professional": "proposals",
+      "department": "sales",
+      "deptHe": "מכירות",
+      "template": "",
+      "name": "עידו · הצעות מחיר",
+      "nameIt": "Federica · Preventivi",
+      "tools": [
+        "knowledge",
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the proposals team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "followup",
+      "layer": "team",
+      "professional": "followup",
+      "department": "sales",
+      "deptHe": "מכירות",
+      "template": "",
+      "name": "ליאור · מעקב לידים",
+      "nameIt": "Simone · Solleciti",
+      "tools": [
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the followup team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "closer",
+      "layer": "team",
+      "professional": "closer",
+      "department": "sales",
+      "deptHe": "מכירות",
+      "template": "",
+      "name": "אסף · אימון סגירה",
+      "nameIt": "Roberto · Trattative",
+      "tools": [
+        "knowledge"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the closer team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "retention",
+      "layer": "team",
+      "professional": "retention",
+      "department": "sales",
+      "deptHe": "מכירות",
+      "template": "",
+      "name": "יעל · לקוחות חוזרים",
+      "nameIt": "Martina · Clienti che tornano",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the retention team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "cxo",
+      "layer": "team",
+      "professional": "cxo",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "",
+      "name": "הילה · ראש השירות",
+      "nameIt": "Laura · Responsabile assistenza",
+      "tools": [
+        "knowledge",
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the cxo team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "frontdesk",
+      "layer": "team",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "",
+      "name": "שני · קבלה ומענה",
+      "nameIt": "Anna · Accoglienza",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the frontdesk team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        },
+        {
+          "date": "2026-12-14",
+          "dependsOn": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "reversible": true,
+          "demo": true,
+          "promptChanges": [
+            "DEMO"
+          ],
+          "kind": "instructions",
+          "summary": "DEMO: warmer greeting",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "risk": "low",
+          "version": 2
+        }
+      ]
+    },
+    {
+      "key": "reminders",
+      "layer": "team",
+      "professional": "reminders",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "",
+      "name": "אלה · תזכורות",
+      "nameIt": "Ilaria · Promemoria e conferme",
+      "tools": [
+        "read_data",
+        "booking",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the reminders team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "care",
+      "layer": "team",
+      "professional": "care",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "",
+      "name": "רותם · פניות ותלונות",
+      "nameIt": "Stefano · Richieste e reclami",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the care team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "kb",
+      "layer": "team",
+      "professional": "kb",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "",
+      "name": "אריאל · מאגר הידע",
+      "nameIt": "Valentina · Base di conoscenza",
+      "tools": [
+        "knowledge",
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the kb team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "coo",
+      "layer": "team",
+      "professional": "coo",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "אבי · ראש התפעול והכספים",
+      "nameIt": "Giorgio · Operazioni e amministrazione",
+      "tools": [
+        "knowledge",
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the coo team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "collections",
+      "layer": "team",
+      "professional": "collections",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "סיון · גבייה",
+      "nameIt": "Silvia · Incassi e pagamenti",
+      "tools": [
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the collections team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "analyst",
+      "layer": "team",
+      "professional": "analyst",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "עמרי · אנליזה ונתונים",
+      "nameIt": "Riccardo · Analisi dei dati",
+      "tools": [
+        "read_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the analyst team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "pricing",
+      "layer": "team",
+      "professional": "pricing",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "ענבל · תמחור",
+      "nameIt": "Alessia · Prezzi e margini",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "web_search"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the pricing team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "suppliers",
+      "layer": "team",
+      "professional": "suppliers",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "גיא · ספקים ומלאי",
+      "nameIt": "Fabio · Fornitori e magazzino",
+      "tools": [
+        "read_data",
+        "write_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the suppliers team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "research",
+      "layer": "team",
+      "professional": "research",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "קרן · מחקר שוק",
+      "nameIt": "Beatrice · Ricerca di mercato",
+      "tools": [
+        "knowledge",
+        "web_search"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the research team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "hr",
+      "layer": "team",
+      "professional": "hr",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "אורטל · גיוס",
+      "nameIt": "Lorenzo · Ricerca del personale",
+      "tools": [
+        "knowledge"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the hr team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "quality",
+      "layer": "team",
+      "professional": "quality",
+      "department": "operations",
+      "deptHe": "תפעול וכספים",
+      "template": "",
+      "name": "בן · בקרת איכות",
+      "nameIt": "Elisa · Controllo qualità",
+      "tools": [
+        "knowledge"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: the quality team member as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he",
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-beauty.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-beauty",
+      "name": "עוזרת הקבלה",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the he-beauty template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-beauty.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-beauty",
+      "name": "תזכורות וביקורות",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the he-beauty template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-trades.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-trades",
+      "name": "מוקד הפניות",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the he-trades template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-trades.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-trades",
+      "name": "מעקב הצעות",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the he-trades template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-freelancer.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-freelancer",
+      "name": "העוזר האישי",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the he-freelancer template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-freelancer.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-freelancer",
+      "name": "מעקב וגבייה",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the he-freelancer template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-lessons.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-lessons",
+      "name": "עוזר השיעורים",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the he-lessons template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-lessons.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-lessons",
+      "name": "תזכורות ותשלומים",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the he-lessons template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-fitness.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-fitness",
+      "name": "מאמן הקבלה",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the he-fitness template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-fitness.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-fitness",
+      "name": "שימור מתאמנים",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the he-fitness template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-bnb.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-bnb",
+      "name": "קונסיירז'",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the he-bnb template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-bnb.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-bnb",
+      "name": "הזמנות",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the he-bnb template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-bnb.2",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-bnb",
+      "name": "ביקורות",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 3 of the he-bnb template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-farmstay.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-farmstay",
+      "name": "קונסיירז'",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the he-farmstay template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-farmstay.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-farmstay",
+      "name": "הזמנות",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the he-farmstay template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.he-farmstay.2",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "he-farmstay",
+      "name": "ביקורות",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 3 of the he-farmstay template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "he"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-bnb.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-bnb",
+      "name": "Concierge",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the it-bnb template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-bnb.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-bnb",
+      "name": "Prenotazioni",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the it-bnb template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-bnb.2",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-bnb",
+      "name": "Recensioni",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 3 of the it-bnb template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-agriturismo.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-agriturismo",
+      "name": "Concierge",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the it-agriturismo template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-agriturismo.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-agriturismo",
+      "name": "Prenotazioni",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the it-agriturismo template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-agriturismo.2",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-agriturismo",
+      "name": "Recensioni",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 3 of the it-agriturismo template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-lessons.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-lessons",
+      "name": "Segreteria",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the it-lessons template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-lessons.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-lessons",
+      "name": "Promemoria e pagamenti",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the it-lessons template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-fitness.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-fitness",
+      "name": "Accoglienza",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the it-fitness template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-fitness.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-fitness",
+      "name": "Promemoria e rinnovi",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the it-fitness template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-beauty.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-beauty",
+      "name": "Accoglienza",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the it-beauty template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-beauty.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-beauty",
+      "name": "Promemoria e recensioni",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the it-beauty template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-trades.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-trades",
+      "name": "Centralino",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the it-trades template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-trades.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-trades",
+      "name": "Solleciti preventivi",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the it-trades template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-professional.0",
+      "layer": "industry",
+      "professional": "frontdesk",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-professional",
+      "name": "Assistente",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "booking"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 1 of the it-professional template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    },
+    {
+      "key": "industry.it-professional.1",
+      "layer": "industry",
+      "professional": "specialist",
+      "department": "service",
+      "deptHe": "שירות",
+      "template": "it-professional",
+      "name": "Solleciti e pagamenti",
+      "nameIt": "",
+      "tools": [
+        "knowledge",
+        "read_data",
+        "write_data",
+        "messaging"
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "date": "2026-12-14",
+          "kind": "professional",
+          "summary": "Baseline: agent 2 of the it-professional template as shipped before versioning. Businesses made earlier are matched against it.",
+          "capabilitiesAdded": [],
+          "toolsAdded": [],
+          "toolsRemoved": [],
+          "dependsOn": [],
+          "promptChanges": [],
+          "compat": {
+            "schema": 1,
+            "markets": [
+              "it"
+            ]
+          },
+          "risk": "low",
+          "reversible": true
+        }
+      ]
+    }
+  ],
+  "businesses": [
+    {
+      "id": "demo-old-he",
+      "name": "מספרה ותיקה (דמה)",
+      "locale": "he",
+      "identified": 32,
+      "byEvidence": {
+        "exact": 30,
+        "strong": 2
+      },
+      "unidentified": [
+        {
+          "name": "הבוט של מאור",
+          "custom": true,
+          "candidates": []
+        }
+      ],
+      "agents": [
+        {
+          "name": "שירה · סושיאל",
+          "key": "social",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [
+            "tools"
+          ],
+          "kept": [
+            "instructions"
+          ],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
+        },
+        {
+          "name": "רותם · הכותבת שלנו",
+          "key": "copywriter",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [],
+          "kept": [
+            "name"
+          ],
+          "conflicts": [
+            "instructions"
+          ],
+          "grantsWaiting": [
+            "web_search"
+          ],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "headline_method"
+          ],
+          "risk": "medium"
+        },
+        {
+          "name": "הדס · תוכן ו-SEO",
+          "key": "seo",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [
+            "blog"
+          ],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        },
+        {
+          "name": "שני · קבלה ומענה",
+          "key": "frontdesk",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [
+            "greeting"
+          ],
+          "kept": [
+            "tools:write_data",
+            "tools:booking"
+          ],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        }
+      ],
+      "adopted": 32,
+      "frontDesk": {
+        "agents": [
+          {
+            "id": "383d1998-d16a-4b5c-ac91-2ef1c50d66ae",
+            "name": "שני · קבלה ומענה",
+            "key": "frontdesk",
+            "conversations": 1
+          },
+          {
+            "id": "71f341f8-0b72-4da2-be6c-c42889fd7b53",
+            "name": "עוזרת הקבלה",
+            "key": "industry.he-beauty.0",
+            "conversations": 0
+          }
+        ],
+        "answering": "383d1998-d16a-4b5c-ac91-2ef1c50d66ae",
+        "pinned": null,
+        "issue": true
+      },
+      "blocked": [],
+      "needsHuman": true
+    },
+    {
+      "id": "demo-new-it",
+      "name": "Salone nuovo (demo)",
+      "locale": "it",
+      "identified": 30,
+      "byEvidence": {
+        "recorded": 30
+      },
+      "unidentified": [],
+      "agents": [
+        {
+          "name": "Noemi · Copywriter",
+          "key": "copywriter",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [
+            "instructions"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [
+            "web_search"
+          ],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "headline_method"
+          ],
+          "risk": "medium"
+        },
+        {
+          "name": "Sofia · Social media",
+          "key": "social",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [
+            "tools"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
+        },
+        {
+          "name": "Elena · Contenuti e SEO",
+          "key": "seo",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [
+            "blog"
+          ],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        },
+        {
+          "name": "Anna · Accoglienza",
+          "key": "frontdesk",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [
+            "greeting"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        }
+      ],
+      "adopted": 0,
+      "frontDesk": {
+        "agents": [
+          {
+            "id": "4335e00f-3c6d-4f4c-afc3-58ead6cf17d5",
+            "name": "Anna · Accoglienza",
+            "key": "frontdesk",
+            "conversations": 0
+          }
+        ],
+        "answering": "4335e00f-3c6d-4f4c-afc3-58ead6cf17d5",
+        "pinned": null,
+        "issue": false
+      },
+      "blocked": [],
+      "needsHuman": true
+    },
+    {
+      "id": "demo-old-it",
+      "name": "Studio storico (demo)",
+      "locale": "it",
+      "identified": 30,
+      "byEvidence": {
+        "exact": 30
+      },
+      "unidentified": [],
+      "agents": [
+        {
+          "name": "Sofia · Social media",
+          "key": "social",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [
+            "tools"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
+        },
+        {
+          "name": "Noemi · Copywriter",
+          "key": "copywriter",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [
+            "instructions"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [
+            "web_search"
+          ],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "headline_method"
+          ],
+          "risk": "medium"
+        },
+        {
+          "name": "Elena · Contenuti e SEO",
+          "key": "seo",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [
+            "blog"
+          ],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        },
+        {
+          "name": "Anna · Accoglienza",
+          "key": "frontdesk",
+          "from": 1,
+          "to": 2,
+          "adopt": true,
+          "changes": [
+            "greeting"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        }
+      ],
+      "adopted": 30,
+      "frontDesk": {
+        "agents": [
+          {
+            "id": "57d35cec-1f33-4497-af90-6b9d35515ef6",
+            "name": "Anna · Accoglienza",
+            "key": "frontdesk",
+            "conversations": 0
+          }
+        ],
+        "answering": "57d35cec-1f33-4497-af90-6b9d35515ef6",
+        "pinned": null,
+        "issue": false
+      },
+      "blocked": [],
+      "needsHuman": true
+    },
+    {
+      "id": "demo-small-he",
+      "name": "עסק קטן בלי תבנית (דמה)",
+      "locale": "he",
+      "identified": 30,
+      "byEvidence": {
+        "recorded": 30
+      },
+      "unidentified": [],
+      "agents": [
+        {
+          "name": "שירה · סושיאל",
+          "key": "social",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [
+            "tools"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
+        },
+        {
+          "name": "עדי · קופירייטינג",
+          "key": "copywriter",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [
+            "instructions"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [
+            "web_search"
+          ],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "headline_method"
+          ],
+          "risk": "medium"
+        },
+        {
+          "name": "הדס · תוכן ו-SEO",
+          "key": "seo",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [
+            "blog"
+          ],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        },
+        {
+          "name": "שני · קבלה ומענה",
+          "key": "frontdesk",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "changes": [
+            "greeting"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        }
+      ],
+      "adopted": 0,
+      "frontDesk": {
+        "agents": [
+          {
+            "id": "db4df450-be1d-4a0b-9a82-069756a509c2",
+            "name": "שני · קבלה ומענה",
+            "key": "frontdesk",
+            "conversations": 0
+          }
+        ],
+        "answering": "db4df450-be1d-4a0b-9a82-069756a509c2",
+        "pinned": null,
+        "issue": false
+      },
+      "blocked": [],
+      "needsHuman": true
+    }
+  ],
+  "example": {
+    "business": "demo-old-he",
+    "result": {
+      "upgraded": 4,
+      "adopted": 28,
+      "conflicts": 2,
+      "grantsWaiting": 1
+    },
+    "diff": [
+      {
+        "agent": "מאיה · מנכ\"לית",
+        "key": "ceo",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "גל · ראש השיווק",
+        "key": "cmo",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "רותם · הכותבת שלנו",
+        "key": "copywriter",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "2"
+      },
+      {
+        "agent": "שירה · סושיאל",
+        "key": "social",
+        "field": "tools",
+        "before": "[\"knowledge\"]",
+        "after": "[\"knowledge\",\"read_data\"]"
+      },
+      {
+        "agent": "שירה · סושיאל",
+        "key": "social",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "2"
+      },
+      {
+        "agent": "אלון · קריאייטיב וסטודיו",
+        "key": "creative",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "הדס · תוכן ו-SEO",
+        "key": "seo",
+        "field": "tools",
+        "before": "[\"knowledge\",\"web_search\",\"blog\"]",
+        "after": "[\"knowledge\",\"web_search\"]"
+      },
+      {
+        "agent": "הדס · תוכן ו-SEO",
+        "key": "seo",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "2"
+      },
+      {
+        "agent": "יואב · קמפיינים ממומנים",
+        "key": "ads",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "מיכל · דיוור ווואטסאפ",
+        "key": "email",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "רוני · מוניטין וביקורות",
+        "key": "reputation",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "תום · אסטרטגיית מותג",
+        "key": "brand",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "אורי · ראש המכירות",
+        "key": "cso",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "נטע · סינון לידים",
+        "key": "qualifier",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "שקד · תיאום פגישות",
+        "key": "setter",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "עידו · הצעות מחיר",
+        "key": "proposals",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "ליאור · מעקב לידים",
+        "key": "followup",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "אסף · אימון סגירה",
+        "key": "closer",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "יעל · לקוחות חוזרים",
+        "key": "retention",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "הילה · ראש השירות",
+        "key": "cxo",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "שני · קבלה ומענה",
+        "key": "frontdesk",
+        "field": "greeting",
+        "before": "היי! אני העוזר הדיגיטלי של העסק. איך אפשר לעזור?",
+        "after": "היי, כאן הקבלה. איך אפשר לעזור? (v2 הדגמה)"
+      },
+      {
+        "agent": "שני · קבלה ומענה",
+        "key": "frontdesk",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "2"
+      },
+      {
+        "agent": "אלה · תזכורות",
+        "key": "reminders",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "רותם · פניות ותלונות",
+        "key": "care",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "אריאל · מאגר הידע",
+        "key": "kb",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "אבי · ראש התפעול והכספים",
+        "key": "coo",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "סיון · גבייה",
+        "key": "collections",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "עמרי · אנליזה ונתונים",
+        "key": "analyst",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "ענבל · תמחור",
+        "key": "pricing",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "גיא · ספקים ומלאי",
+        "key": "suppliers",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "קרן · מחקר שוק",
+        "key": "research",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "אורטל · גיוס",
+        "key": "hr",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "בן · בקרת איכות",
+        "key": "quality",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "עוזרת הקבלה",
+        "key": "industry.he-beauty.0",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      },
+      {
+        "agent": "תזכורות וביקורות",
+        "key": "industry.he-beauty.1",
+        "field": "catalog_version",
+        "before": "0",
+        "after": "1"
+      }
+    ],
+    "preserved": [
+      {
+        "what": "שם שבעל העסק נתן לכותבת",
+        "before": "רותם · הכותבת שלנו",
+        "after": "רותם · הכותבת שלנו",
+        "same": true
+      },
+      {
+        "what": "ההנחיות שבעלת העסק הוסיפה לכותבת (גרסה 2 שינתה אותן: נשמרו, ונפתחה התנגשות לבדיקה)",
+        "before": "…ל העסק, בעברית מדוברת ונקייה, בלי קלישאות כמו \"הטוב ביותר\" או \"שירות ברמה הגבוהה ביותר\".\nבעלת העסק: בלי סימני קריאה, ותמיד לחתום בשם המספרה.",
+        "after": "…ל העסק, בעברית מדוברת ונקייה, בלי קלישאות כמו \"הטוב ביותר\" או \"שירות ברמה הגבוהה ביותר\".\nבעלת העסק: בלי סימני קריאה, ותמיד לחתום בשם המספרה.",
+        "same": true
+      },
+      {
+        "what": "ההנחיות שבעלת העסק הוסיפה לסושיאל",
+        "before": "…סום וההאשטגים. את התמונות והסרטונים עצמם יוצר קריאייטיב וסטודיו, כדי שכל פוסט ייווצר פעם אחת בלבד.\nבעלת העסק: פוסט אחד ביום, אף פעם לא בשבת.",
+        "after": "…סום וההאשטגים. את התמונות והסרטונים עצמם יוצר קריאייטיב וסטודיו, כדי שכל פוסט ייווצר פעם אחת בלבד.\nבעלת העסק: פוסט אחד ביום, אף פעם לא בשבת.",
+        "same": true
+      },
+      {
+        "what": "הכלים שהוגבלו לקבלה (בלי יומן ובלי כתיבה)",
+        "before": "[\"knowledge\",\"read_data\"]",
+        "after": "[\"knowledge\",\"read_data\"]",
+        "same": true
+      },
+      {
+        "what": "הגדרות האישור",
+        "before": "{\"messages\":\"approve\",\"bookings\":\"approve\"}",
+        "after": "{\"messages\":\"approve\",\"bookings\":\"approve\"}",
+        "same": true
+      },
+      {
+        "what": "הסוכן שבעל העסק יצר",
+        "before": "הבוט של מאור",
+        "after": "הבוט של מאור",
+        "same": true
+      },
+      {
+        "what": "זיכרונות",
+        "before": "1",
+        "after": "1",
+        "same": true
+      },
+      {
+        "what": "שיחות והודעות",
+        "before": "1 / 1",
+        "after": "1 / 1",
+        "same": true
+      },
+      {
+        "what": "קישורי הצ'אט הציבוריים (שני סוכני הקבלה)",
+        "before": "2 פעילים",
+        "after": "2 פעילים",
+        "same": true
+      }
+    ],
+    "conflicts": [
+      {
+        "agent": null,
+        "catalog_key": "",
+        "field": "front_desk",
+        "reason": "two_front_desks"
+      },
+      {
+        "agent": "רותם · הכותבת שלנו",
+        "catalog_key": "copywriter",
+        "field": "instructions",
+        "reason": "base_unknown"
+      }
+    ],
+    "grants": [
+      {
+        "agent": "רותם · הכותבת שלנו",
+        "tool": "web_search",
+        "status": "waiting"
+      }
+    ],
+    "rollback": {
+      "restored": 32,
+      "removed": 0,
+      "blocked": [],
+      "identical": true
+    }
+  },
+  "rollout": {
+    "id": "ro_c52cfcd3-d25c-4a13-b496-341360a1dbd3",
+    "release": {
+      "id": "demo-2",
+      "targets": {
+        "copywriter": 2,
+        "social": 2,
+        "frontdesk": 2,
+        "seo": 2
+      }
+    },
+    "stages": [
+      {
+        "name": "עסק בדיקה בודד",
+        "filter": {
+          "kind": "single",
+          "workspaceId": "demo-new-it"
+        }
+      },
+      {
+        "name": "קבוצת בדיקה פנימית",
+        "filter": {
+          "kind": "group",
+          "workspaceIds": [
+            "demo-small-he"
+          ]
+        }
+      },
+      {
+        "name": "10% מהעסקים",
+        "filter": {
+          "kind": "percent",
+          "percent": 10
+        }
+      },
+      {
+        "name": "כל העסקים המתאימים",
+        "filter": {
+          "kind": "all"
+        }
+      }
+    ],
+    "stage": 2,
+    "status": "paused",
+    "counts": {
+      "applied": 2
+    },
+    "items": [
+      {
+        "workspace_id": "demo-new-it",
+        "stage": 0,
+        "status": "applied"
+      },
+      {
+        "workspace_id": "demo-small-he",
+        "stage": 1,
+        "status": "applied"
+      }
+    ]
+  }
+}

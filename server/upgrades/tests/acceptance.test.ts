@@ -212,6 +212,29 @@ describe("identification edge cases", () => {
     expect((db().prepare("SELECT instructions, catalog_key FROM agents WHERE id = ?").get(cw.id) as { instructions: string; catalog_key: string })).toEqual({ instructions: "owner rewrote all", catalog_key: "" });
   });
 
+  it("old business: a field only the owner changed is theirs, with nothing to review; a field the catalog also changed is reviewed (he)", () => {
+    installTeam("he1");
+    makeLegacy("he1");
+    const pickBy = (key: string) => db().prepare("SELECT id, instructions FROM agents WHERE workspace_id = 'he1' AND instructions = ?").get(catalogContent(key, "he", 1)!.instructions) as { id: string; instructions: string };
+    const cw = pickBy("copywriter");
+    const so = pickBy("social");
+    db().prepare("UPDATE agents SET name = 'רותם' WHERE id = ?").run(cw.id); // v2 does not change names
+    db().prepare("UPDATE agents SET instructions = ? WHERE id = ?").run(`${so.instructions}\nOWNER`, so.id); // v2 does not change social's text
+    applyUpgrade("he1", registerDemoV2());
+    expect(open("he1")).toEqual([]);
+    expect((db().prepare("SELECT name FROM agents WHERE id = ?").get(cw.id) as { name: string }).name).toBe("רותם");
+    expect((db().prepare("SELECT instructions FROM agents WHERE id = ?").get(so.id) as { instructions: string }).instructions).toMatch(/OWNER$/);
+
+    fresh();
+    installTeam("he1");
+    makeLegacy("he1");
+    const cw2 = pickBy("copywriter");
+    db().prepare("UPDATE agents SET instructions = ? WHERE id = ?").run(`${cw2.instructions}\nOWNER`, cw2.id); // and v2 changes it too
+    applyUpgrade("he1", registerDemoV2());
+    expect(open("he1")).toEqual([{ field: "instructions", reason: "base_unknown", catalog_key: "copywriter" }]);
+    expect((db().prepare("SELECT instructions FROM agents WHERE id = ?").get(cw2.id) as { instructions: string }).instructions).toMatch(/OWNER$/);
+  });
+
   it("an old business on a plan with no room gets no new agent (plan limit)", () => {
     fresh("starter");
     for (let i = 0; i < 8; i++) saveAgent("he1", { name: `a${i}`, role: "specialist", description: "", instructions: "", tools: [], rules: "", widget_enabled: false, greeting: "" });
