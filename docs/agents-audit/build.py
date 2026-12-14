@@ -98,8 +98,35 @@ DATA = {
     "mayaAlon": rt["maya_vs_alon"], "channels": rt["channels"], "testsCount": len(tests),
 }
 
+# ---------- phase 7B: the 27 fixes, with the real proof runs ----------
+import re
+sys.path.insert(0, os.path.join(HERE, "7b"))
+from fixes import FIXES, EXAMPLES, WAS
+ROOT = os.path.dirname(os.path.dirname(HERE))
+he_src = open(os.path.join(ROOT, "shared", "i18n", "he.ts"), encoding="utf-8").read()
+def he_text(key):
+    m = re.search(r'^\s*"' + re.escape(key) + r'":\s*"((?:[^"\\]|\\.)*)"', he_src, re.M)
+    return json.loads('"' + m.group(1) + '"') if m else ""
+def proof(fid, phase):
+    p = os.path.join(HERE, "7b", "proof", f"{fid}-{phase}.txt")
+    if not os.path.exists(p): return ""
+    t = open(p, encoding="utf-8").read()
+    if phase == "before":
+        lines = [l.strip() for l in t.splitlines() if "AssertionError" in l or re.search(r"\bError:", l)]
+        return lines[0][:220] if lines else ""
+    m = re.findall(r"Tests\s+(.*)", t)
+    return m[-1].strip() if m else ""
+SEV = {f["id"]: f for f in fails["findings"]}
+fixes7b = []
+for fid, (test, fix, limits, ext) in FIXES.items():
+    src = test.split(" ")[0]
+    fixes7b.append({"id": fid, "severity": SEV[fid]["severity"], "original": WAS[fid], "fix": fix, "test": f"server/silent7b/{src}.test.ts" + (f" (+{test.split('+',1)[1].strip()})" if "+" in test else ""),
+                    "before": proof(src, "before"), "after": proof(src, "after"), "limits": limits, "external": ext, "deployed": False})
+DATA_7B = {"fixes": fixes7b, "examples": [{"kind": k, "key": key, "text": he_text(key)} for k, key in EXAMPLES]}
+
 # ---------- dashboard ----------
 tpl = open(os.path.join(HERE, "dashboard.template.html"), encoding="utf-8").read()
+DATA["phase7b"] = DATA_7B
 open(os.path.join(HERE, "dashboard.html"), "w", encoding="utf-8").write(tpl.replace("/*DATA*/null", json.dumps(DATA, ensure_ascii=False)))
 
 # ---------- markdown ----------
