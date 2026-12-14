@@ -110,6 +110,8 @@ for (const ws of ["he1", "it1"] as const) {
       const text = renderWhatsApp(ws);
       expect(text.split("\n")[0]).toBe(loc === "he" ? "כמה דברים חדשים בצוות שלך:" : "Qualche novità nel tuo team:");
       expect(text).not.toMatch(ID_LIKE);
+      // Every reply the message suggests is one the parser understands.
+      for (const hint of text.match(/\d[a-e]?(?= =)|\d (?:כן|לא|אחר כך|sì|no|dopo)/g) ?? []) expect(parseWhatsAppReply(ws, hint)).not.toBeNull();
       const items = listDecisions(ws);
       expect(parseWhatsAppReply(ws, loc === "he" ? "1 כן" : "1 sì")).toEqual({ key: items[0].key, action: "approve" });
       expect(parseWhatsAppReply(ws, loc === "he" ? "2 לא" : "2 no")).toEqual({ key: items[1].key, action: "decline" });

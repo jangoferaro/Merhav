@@ -295,7 +295,11 @@ export function renderWhatsApp(ws: string): string {
   items.forEach((d, i) => {
     lines.push(`${i + 1}. ${d.title}`);
     if (d.cost && d.kind !== "choice") lines.push(`   ${d.cost}`);
-    const opts = d.actions.map((a, j) => (a.action === "choose" ? `${i + 1}${String.fromCharCode(97 + j)} ${a.label}` : `${i + 1} ${a.label}`));
+    const word = { approve: T(l, "כן", "sì"), decline: T(l, "לא", "no"), later: T(l, "אחר כך", "dopo") } as const;
+    const meaning = (label: string) => label.replace(/^(כן|לא|sì|no),\s*/i, "");
+    const opts = d.actions.map((a, j) =>
+      a.action === "choose" ? `${i + 1}${String.fromCharCode(97 + j)} = ${a.label}` : a.action === "later" ? `${i + 1} ${word.later}` : `${i + 1} ${word[a.action]} = ${meaning(a.label)}`
+    );
     lines.push(`   ${T(l, "לענות", "Rispondi")}: ${opts.join(" · ")}`);
   });
   return lines.join("\n");
