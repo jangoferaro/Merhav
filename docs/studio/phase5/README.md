@@ -36,4 +36,7 @@ A box film (picture + check + sound) ≈ 18.5–20.5 s. Whole A/B/A/C run with e
 ## Missing
 - The words in the carton film are the scene's defaults; the agent's copy is not wired into this route yet.
 - No film cache (key only).
-- The motion pair and the blank transition await Tal's judgement.
+- The blank transition awaits Tal's judgement.
+
+## Motion pair (judged)
+Tal chose the right side, unequivocally. Key: left = lyrical, right = snap. Kept as hypothesis H-M1, not a rule. The default rhythm stays lyrical; snap also keeps the offer on screen longer (2.40 s vs 1.63 s), so the two effects are not separated yet.

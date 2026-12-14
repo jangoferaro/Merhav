@@ -1,0 +1,24 @@
+{
+  "left": "lyrical",
+  "right": "snap",
+  "checks": {
+    "lyrical": {
+      "faults": [],
+      "readable": {
+        "from": 131,
+        "seconds": 1.63,
+        "fault": null
+      }
+    },
+    "snap": {
+      "faults": [],
+      "readable": {
+        "from": 108,
+        "seconds": 2.4,
+        "fault": null
+      }
+    }
+  },
+  "drawn": "crypto.randomInt(2)",
+  "at": "2026-12-14T00:38:51.217Z"
+}
