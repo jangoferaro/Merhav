@@ -712,6 +712,8 @@ export const it: Record<MessageKey, string> = {
   "addons.payNote": "Addebito mensile separato, con fattura ogni mese.",
   "invoicing.err.badKey": "La chiave non funziona. Controlla di averla copiata per intero dal tuo account.",
   "invoicing.err.notConnected": "Non hai ancora collegato un sistema di fatturazione.",
+  "invoicing.err.unknown": "Nessuna risposta chiara dal sistema di fatturazione: il documento potrebbe essere già stato emesso. Non va emesso di nuovo prima di aver controllato nel tuo sistema.",
+  "invoicing.err.inDoubt": "Un tentativo precedente di emettere proprio questo documento è finito senza una risposta chiara: potrebbe esistere già. Controlla nel tuo sistema di fatturazione; se non c'è, dimmelo e lo emetto.",
   "invoicing.err.failed": "Il tuo sistema non ha emesso il documento: {reason}",
   "invoicing.title": "Ricevute e fatture",
   "invoicing.intro": "Collega una volta il tuo sistema di fatturazione, poi emetti le ricevute da qui o chiedile al team su WhatsApp.",

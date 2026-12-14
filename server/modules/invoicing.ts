@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { z } from "zod";
 import { db, now, logActivity } from "../db";
 import { UserError } from "../errors";
@@ -38,6 +39,8 @@ export const IssueInput = z.object({
   items: z.array(z.object({ description: z.string().trim().min(1).max(200), quantity: z.number().positive().max(10000).default(1), price: z.number().positive().max(1_000_000) })).min(1).max(50),
   payment: z.enum(PAY_METHODS).default("cash"),
   remarks: z.string().trim().max(500).optional(),
+  /** 7B F21: the owner checked their system and this exact document is NOT there (after an unknown outcome). */
+  already_checked: z.boolean().optional(),
 });
 export type IssueInput = z.infer<typeof IssueInput>;
 
@@ -175,6 +178,17 @@ export async function issueDocument(ws: string, input: IssueInput): Promise<Issu
   const email = input.client.email || "";
   const date = ymd(now());
   const remarks = [input.remarks, input.payment === "bit" && r.provider === "icount" ? "שולם בביט" : ""].filter(Boolean).join(" · ");
+  // 7B F21: the same document (client, items, amount, payment, day) whose last try ended with no clear
+  // answer is not issued again until the owner checked their system: a tax document can't be deleted.
+  const { recordAction, ensureActionTable } = await import("../actionResults");
+  ensureActionTable();
+  const key = `invoice:${crypto.createHash("sha256").update(JSON.stringify({ kind, c: input.client.name, i: input.items, total, p: input.payment, date })).digest("hex").slice(0, 24)}`;
+  const doubt = db().prepare("SELECT id FROM action_results WHERE workspace_id = ? AND idem_key = ? AND status = 'UNKNOWN'").get(ws, key) as { id: string } | undefined;
+  if (doubt && !input.already_checked) throw new UserError("invoicing.err.inDoubt");
+  if (doubt) db().prepare("UPDATE action_results SET idem_key = NULL WHERE id = ?").run(doubt.id); // the owner checked: a new try
+  const unknown = (why: string) => {
+    recordAction({ workspaceId: ws, kind: "invoice.issue", status: "UNKNOWN", failure: "unknown_outcome", reason: why, recovery: "check the accounting system for this document before issuing it again; it is not issued again automatically", next: "the owner checks, then says whether it is there", needsHuman: true, idemKey: key });
+  };
   let number = "";
   let url = "";
   let extId = "";
@@ -220,7 +234,20 @@ export async function issueDocument(ws: string, input: IssueInput): Promise<Issu
     const msg = (e as Error).message.slice(0, 300);
     db().prepare("UPDATE invoice_accounts SET error = ? WHERE workspace_id = ?").run(msg, ws);
     if (e instanceof UserError) throw e;
+    // No answer (network cut, timeout) or a server error: the document may exist. Never "failed" then.
+    if (e instanceof TypeError || (e as Error).name === "AbortError" || / 5\d\d\b/.test(msg)) {
+      unknown(`no clear answer from the accounting system: ${msg}`);
+      throw new UserError("invoicing.err.unknown");
+    }
+    recordAction({ workspaceId: ws, kind: "invoice.issue", status: "FAILED", failure: "permanent", reason: msg, recovery: "fix what the accounting system said, then issue again", needsHuman: true });
     throw new UserError("invoicing.err.failed", { reason: msg });
+  }
+  if (!number || !extId) {
+    // The system answered "ok" but gave no number: the document most likely exists. Not issued again.
+    unknown("the accounting system answered without a document number");
+    const id = crypto.randomUUID();
+    db().prepare("INSERT INTO invoice_docs (id, workspace_id, provider, ext_id, kind, number, url, client, total, payment, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)").run(id, ws, r.provider, extId || `unknown:${id}`, kind, "", url, input.client.name, total, input.payment, now());
+    return { id, provider: r.provider, kind, number: "", url, client: input.client.name, total, payment: input.payment, created_at: now(), unconfirmed: true } as IssuedDoc & { unconfirmed: true };
   }
   db().prepare("UPDATE invoice_accounts SET error = '' WHERE workspace_id = ?").run(ws);
   const doc: IssuedDoc = { id: crypto.randomUUID(), provider: r.provider, kind, number, url, client: input.client.name, total, payment: input.payment, created_at: now() };
@@ -228,6 +255,7 @@ export async function issueDocument(ws: string, input: IssueInput): Promise<Issu
     .prepare("INSERT INTO invoice_docs (id, workspace_id, provider, ext_id, kind, number, url, client, total, payment, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
     .run(doc.id, ws, doc.provider, extId, kind, number, url, doc.client, total, input.payment, doc.created_at);
   logActivity(ws, "invoice", `${kind} ${number} · ${doc.client} · ₪${total}`);
+  recordAction({ workspaceId: ws, kind: "invoice.issue", status: "SUCCESS", proof: { document: number, provider: r.provider }, idemKey: key });
   return doc;
 }
 

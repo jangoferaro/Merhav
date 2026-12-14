@@ -430,12 +430,17 @@ function invoiceTools(workspaceId: string): ToolImpl[] {
           items: { type: "array", items: { type: "object", properties: { description: { type: "string" }, quantity: { type: "number" }, price: { type: "number", description: "price per unit in ILS, VAT included" } }, required: ["description", "price"] } },
           payment: { type: "string", enum: [...PAY_METHODS] },
           remarks: { type: "string" },
+          already_checked: { type: "boolean", description: "Only after an earlier try had no clear answer: true once the OWNER said they checked their system and this document is not there." },
         },
         required: ["client", "items", "payment"],
       },
       run: async (input) => {
-        const d = await issueDocument(workspaceId, input);
-        return `Issued ${d.kind} #${d.number || "?"} for ${d.client}, ₪${d.total} (${d.payment}).${input.client.email ? ` Sent to ${input.client.email}.` : " No e-mail given, so it was not sent."}${d.url ? ` Link: ${d.url}` : ""}`;
+        const d = (await issueDocument(workspaceId, input)) as Awaited<ReturnType<typeof issueDocument>> & { unconfirmed?: boolean };
+        // 7B F21: only what the system confirmed. No number: said plainly; e-mail: asked, not confirmed.
+        if (d.unconfirmed)
+          return `The accounting system accepted the request but returned no document number, so it is not confirmed. It most likely exists: tell the owner to check it in their system, and do NOT issue it again.`;
+        const mail = input.client.email ? ` The system was asked to e-mail it to ${input.client.email} (delivery is not confirmed).` : " No e-mail given, so it was not sent.";
+        return `Issued ${d.kind} #${d.number} for ${d.client}, ₪${d.total} (${d.payment}).${mail}${d.url ? ` Link: ${d.url}` : ""}`;
       },
     }),
   ];

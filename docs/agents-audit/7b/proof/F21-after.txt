@@ -1,0 +1,10 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:21807) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F21.test.ts > F21 tax documents > a network cut is UNKNOWN; the same document is not issued again until the owner checked (he)
+ ✓ server/silent7b/F21.test.ts > F21 tax documents > no number back: said plainly, not '#?', and not to be issued again (he)
+ ✓ server/silent7b/F21.test.ts > F21 tax documents > e-mail: the provider was asked to send it; not claimed as sent (he)
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:24:16
+   Duration  737ms (transform 328ms, setup 0ms, collect 489ms, tests 107ms, environment 0ms, prepare 31ms)

@@ -1,0 +1,56 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:21638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F21.test.ts > F21 tax documents > a network cut is UNKNOWN; the same document is not issued again until the owner checked (he)
+   → expected 2 to be 1 // Object.is equality
+ × server/silent7b/F21.test.ts > F21 tax documents > no number back: said plainly, not '#?', and not to be issued again (he)
+   → expected 'ERROR: Provided value cannot be bound…' to match /no document number/i
+ × server/silent7b/F21.test.ts > F21 tax documents > e-mail: the provider was asked to send it; not claimed as sent (he)
+   → expected 'Issued invrec #501 for דנה כהן, ₪250 …' not to match /Sent to dana/
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F21.test.ts > F21 tax documents > a network cut is UNKNOWN; the same document is not issued again until the owner checked (he)
+AssertionError: expected 2 to be 1 // Object.is equality
+- Expected
++ Received
+- 1
++ 2
+ ❯ server/silent7b/F21.test.ts:53:19
+     51|     mode = "ok";
+     52|     const again = await issue();
+     53|     expect(posts).toBe(1);
+       |                   ^
+     54|     expect(again).toMatch(/may already|ייתכן/);
+     55|     expect(listActions("he1").find((r) => r.kind === "invoice.issue"))…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  server/silent7b/F21.test.ts > F21 tax documents > no number back: said plainly, not '#?', and not to be issued again (he)
+AssertionError: expected 'ERROR: Provided value cannot be bound…' to match /no document number/i
+- Expected: 
+/no document number/i
++ Received: 
+"ERROR: Provided value cannot be bound to SQLite parameter 4."
+ ❯ server/silent7b/F21.test.ts:65:17
+     63|     const out = await issue();
+     64|     expect(out).not.toContain("#?");
+     65|     expect(out).toMatch(/no document number/i);
+       |                 ^
+     66|   });
+     67| 
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  server/silent7b/F21.test.ts > F21 tax documents > e-mail: the provider was asked to send it; not claimed as sent (he)
+AssertionError: expected 'Issued invrec #501 for דנה כהן, ₪250 …' not to match /Sent to dana/
+- Expected: 
+/Sent to dana/
++ Received: 
+"Issued invrec #501 for דנה כהן, ₪250 (cash). Sent to dana@example.com. Link: https://m.example/1.pdf"
+ ❯ server/silent7b/F21.test.ts:70:21
+     68|   it("e-mail: the provider was asked to send it; not claimed as sent (…
+     69|     const out = await issue();
+     70|     expect(out).not.toMatch(/Sent to dana/);
+       |                     ^
+     71|     expect(out).toMatch(/asked .* e-mail/i);
+     72|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  15:23:33
+   Duration  855ms (transform 359ms, setup 0ms, collect 570ms, tests 111ms, environment 0ms, prepare 33ms)
