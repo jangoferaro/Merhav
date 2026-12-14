@@ -25,14 +25,26 @@ const order = process.env.RUN_EXPERIMENT ?? "";
 const mark = path.join(out, `order-${order.replace(/[^a-z0-9-]/gi, "")}`);
 const fresh = order === "go" && !fs.existsSync(path.join(out, "STARTED"));
 const resume = /^resume-\d+$/.test(order) && fs.existsSync(path.join(out, "STARTED"));
-if ((fresh || resume) && !fs.existsSync(mark)) {
+// Phase 6C stills: RUN_EXPERIMENT=stills-<n> runs the stills script once per n. It has its own ledger and
+// its own $1.93 cap across all its runs, and never asks again for a still it already made.
+const stills = /^stills-\d+$/.test(order);
+if (stills && !fs.existsSync(mark)) {
+  fs.writeFileSync(mark, new Date().toISOString());
+  const log = fs.openSync(path.join(out, "stills.log"), "a");
+  const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase6c/stills.mts", out], { stdio: ["ignore", log, log], env: process.env });
+  child.on("exit", (code) => fs.appendFileSync(path.join(out, "stills.log"), `\nexit ${code}\n`));
+} else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
-  const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase55/run.mts", out, ...(resume ? ["--resume"] : [])], { stdio: ["ignore", log, log], env: process.env });
+  // Which experiment: phase 5.5 (the default) or phase 6B; nothing else can be started from here.
+  const RUNS: Record<string, string> = { "5.5": "scripts/studio-lab/phase55/run.mts", "6b": "scripts/studio-lab/phase6b/run.mts" };
+  const run = RUNS[process.env.EXPERIMENT ?? "5.5"];
+  if (!run) throw new Error("EXPERIMENT must be 5.5 or 6b");
+  const child = spawn("./node_modules/.bin/tsx", [run, out, ...(resume ? ["--resume"] : [])], { stdio: ["ignore", log, log], env: process.env });
   child.on("exit", (code) => fs.appendFileSync(path.join(out, "run.log"), `\nexit ${code}\n`));
 }
 
-const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".log": "text/plain; charset=utf-8" };
+const TYPES: Record<string, string> = { ".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".log": "text/plain; charset=utf-8" };
 http
   .createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://x");
