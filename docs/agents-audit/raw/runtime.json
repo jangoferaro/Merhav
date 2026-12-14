@@ -1,0 +1,716 @@
+{
+ "tools": [
+  {
+   "key": "knowledge",
+   "functions": [
+    "search_knowledge"
+   ],
+   "conditions": "Any channel. SQLite FTS5 bm25 keyword search over uploaded docs (no embeddings), top 6 chunks. In customer conversations, docs with source 'recording' are excluded. Hits from website/recording/non-owner docs are prefixed with OUTSIDE_MARK, which taints an owner turn (actions blocked until next owner message).",
+   "on_failure": "No hits -> returns 'No matching documents.' (not an error). Empty FTS query -> [] -> same text.",
+   "cost": "No paid API; local SQLite.",
+   "evidence": [
+    "server/modules/tools.ts:44",
+    "server/modules/tools.ts:60-77",
+    "server/modules/brain.ts:114-128",
+    "server/modules/agents.ts:301",
+    "server/modules/agents.ts:346-354"
+   ]
+  },
+  {
+   "key": "read_data",
+   "functions": [
+    "list_apps",
+    "query_records (non-customer only)"
+   ],
+   "conditions": "list_apps for read_data OR write_data; with a customer, list_apps describes only public apps (publicOnly) and query_records is NOT built at all (also read_data is not in CUSTOMER_SAFE). query_records returns up to 200 records (default 50) as JSON. query_records is in OUTSIDE_TEXT: calling it taints the owner turn so acting tools return 'Not done...' until the owner's next message.",
+   "on_failure": "Unknown app/entity -> throws Error -> tool_result is_error with message (model sees it).",
+   "cost": "None (SQLite).",
+   "evidence": [
+    "server/modules/tools.ts:79-117",
+    "server/modules/agents.ts:299",
+    "server/modules/agents.ts:358-364"
+   ]
+  },
+  {
+   "key": "write_data",
+   "functions": [
+    "list_apps",
+    "query_records (non-customer)",
+    "create_record",
+    "update_record"
+   ],
+   "conditions": "Customer-safe. With a customer: new records forced to the board's first stage; update_record only on records created in the same conversation (conversation_records) and the board/status field is stripped. Customer-channel prompt tells the agent to save the request immediately.",
+   "on_failure": "Missing app/entity or foreign record -> thrown Error -> is_error to model ('You can only update a record created in this conversation.').",
+   "cost": "None.",
+   "evidence": [
+    "server/modules/tools.ts:119-169",
+    "server/modules/agents.ts:210-212",
+    "server/security.test.ts:23-36"
+   ]
+  },
+  {
+   "key": "messaging",
+   "functions": [
+    "send_message"
+   ],
+   "conditions": "Not in customer conversations. Inserts into outbox; sent at once only if workspace approval rule messages='auto' AND channel connected (Twilio/mail) AND not paused; default rule is 'approve' (queued). Not tainted-safe: blocked after outside text in owner turn.",
+   "on_failure": "Send failure -> returns 'Could not be sent automatically; it is waiting in the outbox' (no error flag).",
+   "cost": "Twilio WhatsApp / email send only when auto-sent.",
+   "evidence": [
+    "server/modules/tools.ts:171-204",
+    "server/approvals.ts:23-40",
+    "shared/approvals.ts:15-24",
+    "server/approvals.test.ts:32-46"
+   ]
+  },
+  {
+   "key": "web_search",
+   "functions": [
+    "web_search (Anthropic server tool web_search_20260318, max_uses 5 per API call)"
+   ],
+   "conditions": "Not a client tool: runTurn passes webSearch=agent.tools.includes('web_search') to runToolLoop, which appends the server tool. Allowed in customer channels too. In non-customer turns, any web_search_tool_result taints the turn (onWebResults -> mark), so action tools are refused afterwards.",
+   "on_failure": "Handled server-side by Anthropic; no app-level error handling beyond the API error path (friendlyError).",
+   "cost": "Paid: ~$10/1000 searches (PRICE.perSearch 0.01), recorded in usage.web_searches.",
+   "evidence": [
+    "server/modules/agents.ts:545",
+    "server/modules/agents.ts:555",
+    "server/llm.ts:209",
+    "server/llm.ts:241",
+    "server/llm.ts:55",
+    "server/llm.ts:45"
+   ]
+  },
+  {
+   "key": "booking",
+   "functions": [
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "conditions": "Built in agents.ts (not buildTools) whenever agent has 'booking'. Customer: find/cancel only bookings of this conversation or the verified WhatsApp number (verifiedContact only for channel whatsapp); max 2 upcoming bookings / 2 waitlist places per conversation; service must match offered list; cancel_booking removed on email channel. Booking may be 'pending' if approval rule bookings='approve'. check_availability syncs Google busy times (freshBusy) when Google connected.",
+   "on_failure": "Booking disabled -> plain text advice; missing phone/email or wrong booking -> thrown Error (is_error).",
+   "cost": "None paid (Google Calendar API calls when connected).",
+   "evidence": [
+    "server/modules/agents.ts:479-489",
+    "server/modules/agents.ts:271-273",
+    "server/modules/booking.ts:237-400",
+    "server/security.test.ts:39-56",
+    "server/booking.test.ts:69"
+   ]
+  },
+  {
+   "key": "approvals",
+   "functions": [
+    "list_pending_messages",
+    "decide_pending_message",
+    "+ issue_receipt (if byOwner & invoicing connected & invoices add-on)",
+    "+ list_review_replies/publish_review_reply/skip_review_reply (if byOwner & reviews add-on & Google Business Profile scope)"
+   ],
+   "conditions": "Not in customer conversations. decide_pending_message sends via sendOutboxItem. Only the CEO (Maya) has this key in the HE/IT team. After list_pending_messages, sending 'as drafted' is still allowed under taint, edited text is not.",
+   "on_failure": "Not pending -> text; send failure -> returns 'could not be sent: <msg>' (no error flag).",
+   "cost": "Twilio/email on send; Google API on publish.",
+   "evidence": [
+    "server/modules/tools.ts:289-339",
+    "server/modules/agents.ts:309-318",
+    "shared/team/he.ts:67",
+    "server/ownerline.test.ts:29-44",
+    "server/security.test.ts:77-90"
+   ]
+  },
+  {
+   "key": "invoices",
+   "functions": [
+    "issue_receipt"
+   ],
+   "conditions": "Only !customer && byOwner && (keys has 'invoices' OR 'approvals') AND invoicingConnected (Morning/iCount creds) AND hasAddon('invoices') (add-on sold only in HE market). No HE/IT team member has the 'invoices' key; the CEO gets it through 'approvals'. Specialists reached by delegation never get it (delegated turns have no byOwner).",
+   "on_failure": "issueDocument throws UserError (Hebrew message) or provider errors -> is_error to model.",
+   "cost": "Morning/iCount API; add-on price 39 ILS/month.",
+   "evidence": [
+    "server/modules/tools.ts:335-337",
+    "server/modules/tools.ts:384-411",
+    "server/modules/invoicing.ts:58",
+    "server/modules/invoicing.ts:169-172",
+    "shared/addons.ts:71",
+    "server/invoicing.test.ts:58-65"
+   ]
+  },
+  {
+   "key": "blog",
+   "functions": [
+    "write_blog_post"
+   ],
+   "conditions": "Not in customer conversations. writePost -> writeContent (Claude structured draft + lint + one editor pass) and, if OPENAI_API_KEY, a cover image; saved as draft, owner publishes. Only 'seo' (Hadas) has this key.",
+   "on_failure": "LLM/plan errors propagate -> is_error; image failure silently -> no cover.",
+   "cost": "Claude main model 1-2 calls (counted as AI replies, feature 'blog'); OpenAI gpt-image (~$0.05) if configured, counts against media quota.",
+   "evidence": [
+    "server/modules/tools.ts:269-288",
+    "server/modules/blog.ts:74-98",
+    "server/writing.ts:11-33",
+    "shared/team/he.ts:119"
+   ]
+  },
+  {
+   "key": "studio",
+   "functions": [
+    "create_social_content",
+    "change_video_music"
+   ],
+   "conditions": "Not in customer conversations. create_social_content: max 3 pieces per buildTools instance (one turn of that agent); writeCopy (Claude) -> optional OpenAI image (if OPENAI_API_KEY) -> render PNG/MP4 (reel with ElevenLabs music if ELEVENLABS_API_KEY, monthly cap 30 tracks). Draft only, nothing posted. assertMedia enforces plan media quota. change_video_music re-scores a reel. Only 'creative' (Alon) has this key.",
+   "on_failure": "4th piece -> text refusal; image gen failure -> silent fallback to brand 'bold' layout; music failure -> silent video; quota/LLM errors -> is_error; no video -> 'There is no studio video yet.'",
+   "cost": "Claude (writeCopy, possibly editor pass), OpenAI image ~$0.05, ElevenLabs music, ffmpeg/Chromium render CPU.",
+   "evidence": [
+    "server/modules/tools.ts:205-268",
+    "server/modules/studio/index.ts:49-58",
+    "server/modules/studio/index.ts:157-170",
+    "server/modules/studio/index.ts:207-299",
+    "server/modules/studio/music.ts:27-30",
+    "server/modules/studio/music.ts:102-106",
+    "server/plans.ts:145-147",
+    "shared/team/he.ts:109"
+   ]
+  }
+ ],
+ "owner_tools": [
+  {
+   "name": "business_snapshot",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Reads results/brief/meters; read-only, SAFE_AFTER_OUTSIDE but also OUTSIDE_TEXT.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:14-42",
+    "server/ownerTools.test.ts:23"
+   ]
+  },
+  {
+   "name": "draft_customer_broadcast",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Needs 'broadcast' add-on (assertAddon -> 'Not possible: ...'). Claude call.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:44-59",
+    "server/modules/broadcast.ts:170-172"
+   ]
+  },
+  {
+   "name": "send_customer_broadcast",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. ownerApproved must be literal true; broadcast add-on; WhatsApp template approval first.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:61-83",
+    "server/ownerTools.test.ts:32"
+   ]
+  },
+  {
+   "name": "send_profile_picture",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Needs verified owner phone + Twilio configured.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:85-104"
+   ]
+  },
+  {
+   "name": "send_to_my_whatsapp",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Needs verified owner phone + Twilio; media must be image/video.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:106-127",
+    "server/ownerTools.test.ts:39"
+   ]
+  },
+  {
+   "name": "make_instagram_carousel",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. assertAi + assertMedia; Claude text + optional OpenAI cover; sent to owner WhatsApp if linked else kept in studio.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:129-143",
+    "server/modules/carousel.ts:130-145"
+   ]
+  },
+  {
+   "name": "make_video_ad",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. assertAi + assertMedia; crackBrief chooses chat film or word film.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:145-165",
+    "server/modules/studio/ad.ts:8-24",
+    "server/videoAd.test.ts:21"
+   ]
+  },
+  {
+   "name": "make_chat_video",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Script reviewed by a 'director' LLM up to 2 rounds; ElevenLabs music + sfx.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:167-186",
+    "server/modules/studio/chatFilm.ts:161-196"
+   ]
+  },
+  {
+   "name": "make_word_video",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Frames rendered and reviewed by vision LLM up to 2 rounds (score>=8 passes); OpenAI images high quality.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:188-207",
+    "server/modules/studio/wordFilm.ts:609-660"
+   ]
+  },
+  {
+   "name": "google_kit",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Only when no Google profile connected; Claude call.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:209-222",
+    "server/googleKit.test.ts:36"
+   ]
+  },
+  {
+   "name": "meeting_link",
+   "who": "CEO",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Needs videoAgent add-on (marked ready:false/'coming soon') + Tavus.",
+   "evidence": [
+    "server/modules/agents.ts:438",
+    "server/modules/agents.ts:449-457",
+    "server/modules/ownerTools.ts:11",
+    "server/modules/ownerTools.ts:224-238",
+    "shared/addons.ts:62",
+    "server/modules/meeting.ts:29"
+   ]
+  },
+  {
+   "name": "remember_preference / forget_preference",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (memoryTools).",
+   "evidence": [
+    "server/modules/agents.ts:451",
+    "server/modules/memory.ts:37-56"
+   ]
+  },
+  {
+   "name": "save_page_answer / rewrite_site_page",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (interviewTools).",
+   "evidence": [
+    "server/modules/agents.ts:453-454",
+    "server/modules/interview.ts:39-58"
+   ]
+  },
+  {
+   "name": "customers",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (customerTools).",
+   "evidence": [
+    "server/modules/agents.ts:458-459",
+    "server/modules/customers.ts:184-190"
+   ]
+  },
+  {
+   "name": "call_for_me (+errand tools)",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (errandTools, only if assistantCalls add-on active).",
+   "evidence": [
+    "server/modules/agents.ts:461-462",
+    "server/modules/errands.ts:184-190",
+    "server/modules/errands.ts:213"
+   ]
+  },
+  {
+   "name": "first_customers_plan / first_customers_done",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (launchTools).",
+   "evidence": [
+    "server/modules/agents.ts:464-465",
+    "server/modules/launch.ts:153-177"
+   ]
+  },
+  {
+   "name": "save_owner_needs / save_owner_channels / update_business_info / publish_business_page",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (nudgeTools).",
+   "evidence": [
+    "server/modules/agents.ts:467-468",
+    "server/modules/nudges.ts:60-101"
+   ]
+  },
+  {
+   "name": "connect_domain / domain_status",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (domainTools).",
+   "evidence": [
+    "server/modules/agents.ts:470-471",
+    "server/modules/domains.ts:511-546"
+   ]
+  },
+  {
+   "name": "gmail_search / gmail_read / gmail_draft",
+   "who": "CEO (owner-facing lead)",
+   "conditions": "Top-level agent only (no parent_id; CEO Maya/Chiara, or the main manager when no team) at depth 0, channel web/owner_whatsapp/owner_meeting, AND byOwner=true (owner session in dashboard, verified owner WhatsApp number, or owner meeting). Not for staff, API/MCP, routines or delegated specialists. Non-personal workspaces. Added alongside ownerTools (gmailTools, only if Google account has gmail scope; drafts only).",
+   "evidence": [
+    "server/modules/agents.ts:474-477",
+    "server/modules/google.ts:316-323"
+   ]
+  }
+ ],
+ "maya_vs_alon": "Maya (key 'ceo', tools ['knowledge','read_data','approvals'], no parent) and Alon (key 'creative', reportsTo 'cmo', tools ['knowledge','studio']) get tools from two different mechanisms. (1) Per-key tools come from buildTools(agent.tools): 'studio' yields exactly create_social_content and change_video_music (server/modules/tools.ts:205-267), so Alon gets those two plus search_knowledge. Maya has no 'studio' key (shared/team/he.ts:67), so she cannot call create_social_content herself; she can only delegate_task to her department heads (agents.ts:432,436), e.g. Gal (CMO), who delegates to Alon. (2) ownerTools (carousel, video ad, chat/word video, broadcast, snapshot, send_to_my_whatsapp, google_kit, meeting_link) plus memory/interview/customers/launch/nudges/domains/gmail are pushed only when ownerFacing && byOwner, where ownerFacing = depth===0 && channel in {web, owner_whatsapp, owner_meeting} && !agent.parent_id (agents.ts:438, 449-477). Alon always has a parent_id (team.ts:38-42 sets parent for reportsTo), and when he is reached by delegation the turn runs at depth+1 on channel 'web' with no byOwner (agents.ts:242-249), so he can never get ownerTools, even if the owner opens a direct chat with him in the dashboard. Maya is the teamLead (department 'ceo', no parent; ownerline.ts:99-102) that the owner WhatsApp line, the dashboard and the meeting address with byOwner=true (public.ts:477, routes/agents.ts:148, routes/voice.ts:446-453). Net effect: the richer video/carousel pipelines are reachable only through Maya's owner conversation; content requested via delegation ends up in Alon's simpler create_social_content path (max 3 pieces per turn, tools.ts:207,223).",
+ "capabilities": [
+  {
+   "id": "model_per_call",
+   "status": "wired",
+   "detail": "Agent loop: phone -> PHONE_MODEL||CUSTOMER_MODEL; other customer channels -> CUSTOMER_MODEL (default = CLAUDE_MODEL = claude-opus-5-5); team/owner/routine -> ENV.model (claude-opus-5-5). Effort: ENV.chatEffort (default 'medium'), 'low' on phone. Server-side refusal fallback beta for listed models. Structured helper calls (generateStructured: studio copy, blog, editor, film review, tighten, broadcast) always use ENV.model, effort high by default, max 16000 tokens. PDF transcription ENV.model effort low. Non-Claude: OpenAI gpt-image-2 images, gpt-4o-transcribe voice notes, OpenAI TTS, ElevenLabs music.",
+   "evidence": [
+    "server/modules/agents.ts:548-552",
+    "server/env.ts:10-14",
+    "server/llm.ts:22",
+    "server/llm.ts:115-121",
+    "server/llm.ts:213-225",
+    "server/modules/studio/imagegen.ts:30-33",
+    "server/modules/transcribe.ts:34"
+   ]
+  },
+  {
+   "id": "knowledge_sources",
+   "status": "tested",
+   "detail": "System prompt: business description, profile (profilePrompt), agent description/instructions/rules (incl. team sharedRules), owner preferences, productFacts, channelsPrompt, needs/companyMap for owner. Tool: search_knowledge FTS over docs (uploads, PDFs transcribed, website import, recordings excluded for customers). Brain chat uses buildTools(['knowledge','read_data']).",
+   "evidence": [
+    "server/modules/agents.ts:188-219",
+    "server/modules/agents.ts:519-542",
+    "server/modules/brain.ts:114-128",
+    "server/routes/brain.ts:135-141",
+    "server/security3.test.ts:10",
+    "server/profile.test.ts:61"
+   ]
+  },
+  {
+   "id": "memory_conversation_history",
+   "status": "tested",
+   "detail": "Stored per conversation in messages; reused if same external id, updated <24h and <150 messages, else new conversation. Last 40 (customer) / 120 (team) messages sent, starting at a user message, old images replaced by a text note. Delegated specialists start with empty history.",
+   "evidence": [
+    "server/modules/agents.ts:566-589",
+    "server/modules/agents.ts:596-605",
+    "server/modules/agents.ts:543",
+    "server/modules/agents.ts:244",
+    "server/security3.test.ts:17"
+   ]
+  },
+  {
+   "id": "memory_customer",
+   "status": "tested",
+   "detail": "customerContext: bookings and records matching the contact, injected only when contact is verified (WhatsApp only). No per-customer memory writes beyond records/bookings.",
+   "evidence": [
+    "server/modules/agents.ts:271-273",
+    "server/modules/agents.ts:539",
+    "server/modules/memory.ts:66-80",
+    "server/memory.test.ts:22",
+    "server/security.test.ts:58-64"
+   ]
+  },
+  {
+   "id": "memory_owner_preferences",
+   "status": "tested",
+   "detail": "memories table (max 25 in prompt) injected into every agent's system prompt; to customers/non-owner marked internal. remember_preference/forget_preference only for owner-facing lead with byOwner.",
+   "evidence": [
+    "server/modules/memory.ts:17-56",
+    "server/modules/agents.ts:521-526",
+    "server/memory.test.ts:9"
+   ]
+  },
+  {
+   "id": "data_access",
+   "status": "tested",
+   "detail": "Apps/records via list_apps/query_records/create_record/update_record (customer restricted); bookings via booking tools; customers card view (owner); business_snapshot results; Gmail read/draft if connected (owner only). MCP exposes same tools by API key.",
+   "evidence": [
+    "server/modules/tools.ts:79-169",
+    "server/modules/customers.ts:184",
+    "server/mcp.ts:28",
+    "server/security.test.ts:23-36",
+    "server/mcp.test.ts:39"
+   ]
+  },
+  {
+   "id": "web_access",
+   "status": "wired",
+   "detail": "Anthropic server web_search tool only (max_uses 5), for agents with 'web_search' key (seo, ads, pricing, research). No fetch/browse tool for agents. Taints non-customer turns.",
+   "evidence": [
+    "server/llm.ts:209",
+    "server/modules/agents.ts:545",
+    "server/modules/agents.ts:555",
+    "shared/team/he.ts:119,129,334,355"
+   ]
+  },
+  {
+   "id": "file_creation",
+   "status": "tested",
+   "detail": "Studio images/reels (create_social_content), blog drafts, carousels, video ads, chat/word films, profile picture, Gmail drafts, outbox drafts, tax documents (Morning/iCount). All drafts except issue_receipt, publish_review_reply, auto-send messages and broadcasts after approval.",
+   "evidence": [
+    "server/modules/tools.ts:205-288",
+    "server/modules/ownerTools.ts:85-207",
+    "server/studio.test.ts:39",
+    "server/carousel.test.ts:23",
+    "server/chatFilm.test.ts:44",
+    "server/videoAd.test.ts:21"
+   ]
+  },
+  {
+   "id": "image_document_voice_analysis",
+   "status": "tested",
+   "detail": "Vision: photos from website widget and WhatsApp (customer and owner) passed as image blocks. PDFs: transcribed by Claude for the brain upload and owner WhatsApp documents (owner only; customer files wait for a person). Voice notes on WhatsApp transcribed by OpenAI (gpt-4o-transcribe) and answered by TTS voice when short. Film critic uses vision on rendered frames.",
+   "evidence": [
+    "server/routes/public.ts:133-139",
+    "server/routes/public.ts:396-415",
+    "server/routes/public.ts:444-457",
+    "server/modules/agents.ts:507-515",
+    "server/llm.ts:130-152",
+    "server/modules/transcribe.ts:25-41",
+    "server/ownerBurst.test.ts:73",
+    "server/ownerDocs.test.ts:27",
+    "server/voiceOrText.test.ts:8"
+   ]
+  },
+  {
+   "id": "executing_actions",
+   "status": "tested",
+   "detail": "Real side effects: create/update records, bookings/cancellations, outbox send (decide_pending_message or auto rule), issue_receipt, publish_review_reply, broadcasts, WhatsApp sends to owner, connect_domain, call_for_me, publish_business_page. Guard: after outside text (gmail, records, reviews, web, outside notice) only SAFE_AFTER_OUTSIDE tools run in owner turns.",
+   "evidence": [
+    "server/modules/agents.ts:280-368",
+    "server/security.test.ts:66-121",
+    "server/invoicing.test.ts:36",
+    "server/reviews.test.ts:51"
+   ]
+  },
+  {
+   "id": "delegating_tasks",
+   "status": "wired",
+   "detail": "delegate_task for any non-customer agent with direct reports, depth < MAX_DEPTH(2); runs the specialist as a fresh turn (channel 'web', empty history, depth+1, shared taint); max 6 delegations per request (all levels). No direct test of delegate_task runtime; only shared-taint test via guardAfterOutsideText.",
+   "evidence": [
+    "server/modules/agents.ts:221-264",
+    "server/modules/agents.ts:329",
+    "server/modules/agents.ts:432-436",
+    "server/security.test.ts:92-102"
+   ]
+  },
+  {
+   "id": "receiving_tasks",
+   "status": "wired",
+   "detail": "Specialists receive tasks only via delegate_task from their manager, via direct dashboard chat, MCP ask_agent, or routines. They receive no byOwner and are not ownerFacing.",
+   "evidence": [
+    "server/modules/agents.ts:242-255",
+    "server/mcp.ts:44-58",
+    "server/scheduler.ts:17"
+   ]
+  },
+  {
+   "id": "initiating_on_its_own",
+   "status": "wired",
+   "detail": "Routines: team installs 6 routines (CEO weekly brief, CMO weekly content plan, followup daily, reminders daily, analyst weekly, collections weekly) DISABLED (enabled=0); scheduler runs enabled due routines (channel 'routine', no byOwner -> no owner tools). Non-agent proactive jobs: morning brief (incl. LLM content idea), alerts (max 2/day), nudges, review requests/replies drafting, reminders, recalls, broadcasts etc. via scheduler every 60s.",
+   "evidence": [
+    "shared/team/he.ts:379-385",
+    "server/modules/team.ts:59-65",
+    "server/scheduler.ts:9-26",
+    "server/scheduler.ts:31-88",
+    "server/modules/alerts.ts:8-14",
+    "server/modules/brief.ts:175",
+    "server/aiteam.test.ts:71",
+    "server/alerts.test.ts:9",
+    "server/nudges.test.ts:40"
+   ]
+  },
+  {
+   "id": "review_self_correction",
+   "status": "tested",
+   "detail": "writeContent: draft -> lintCopy (clichés, emoji, slash gender) -> one editor pass. tightenForOwner rewrites long owner-WhatsApp replies. Chat film: director LLM reviews script up to 2 rounds. Word film: vision critic on rendered frames up to 2 rounds. No critic for ordinary agent chat answers.",
+   "evidence": [
+    "server/writing.ts:11-33",
+    "server/modules/tighten.ts:14-29",
+    "server/routes/public.ts:485-487",
+    "server/modules/studio/chatFilm.ts:168-186",
+    "server/modules/studio/wordFilm.ts:625-660",
+    "server/tighten.test.ts:14",
+    "server/chatFilm.test.ts:52",
+    "server/wordFilm.test.ts:136"
+   ]
+  },
+  {
+   "id": "learning_from_feedback",
+   "status": "wired",
+   "detail": "Only explicit: owner preferences saved via remember_preference apply to all agents; film 'notes' correction round within one job. No automatic learning from outcomes, ratings, or approval/rejection history found. Studio radar/bench are platform-level creative feeds, not per-agent learning (unsure of any downstream use by agents).",
+   "evidence": [
+    "server/modules/memory.ts:37-56",
+    "server/modules/studio/wordFilm.ts:618-619",
+    "server/scheduler.ts:74-80"
+   ]
+  },
+  {
+   "id": "measuring_results",
+   "status": "tested",
+   "detail": "workspaceResults (inquiries, bookings, after-hours, minutes saved) used by business_snapshot and MCP get_results; usage table records tokens/web searches per feature; usageReport computes $ cost.",
+   "evidence": [
+    "server/modules/ownerTools.ts:14-42",
+    "server/llm.ts:32-84",
+    "server/results.test.ts:24",
+    "server/plans.test.ts:120",
+    "server/ownerTools.test.ts:23"
+   ]
+  },
+  {
+   "id": "limits_and_costs",
+   "status": "tested",
+   "detail": "Loop: max 12 iterations, max_tokens 32000, tool output truncated 60000 chars, 2 retries on unparseable stream. Concurrency per business: team 3, customer 8 (429). Plan quotas: aiReplies/teamTasks/media/phoneMinutes per plan (free 50/5/10/0 ... business 4000/200/400/200); team turns check canUseTeam; customer turn over quota -> handoff + holding reply. Delegated turns count as 'agent:team' (free). owner_meeting turns check teamTasks but are counted as 'agent:owner_meeting' in aiReplies (unsure if intended). generateStructured helper calls count as AI replies. Rate limits: widget 40/h/IP + per-business hourly/daily; WhatsApp 60/h/sender; email 30/h/sender. Owner WhatsApp turn timeout 4 min. Studio: 3 pieces/turn, music 30 tracks/month.",
+   "evidence": [
+    "server/llm.ts:213-238",
+    "server/llm.ts:291",
+    "server/modules/agents.ts:373-392",
+    "server/modules/agents.ts:419-430",
+    "server/modules/agents.ts:558",
+    "shared/plans.ts:35-48",
+    "server/plans.ts:86-130",
+    "server/routes/public.ts:142-153",
+    "server/routes/public.ts:245",
+    "server/routes/public.ts:545",
+    "server/routes/public.ts:321",
+    "server/plans.test.ts:23"
+   ]
+  }
+ ],
+ "channels": [
+  {
+   "channel": "website chat widget",
+   "who": "anonymous visitor (customer)",
+   "agents": "the agent whose public_token is embedded and widget_enabled (team: frontdesk 'Shani')",
+   "tools": "Customer-safe subset only: search_knowledge, list_apps(public), create_record/update_record(own), booking tools (find/cancel restricted), handoff_to_human, web_search if key. No messaging, approvals, studio, blog, invoices, delegation, owner tools. Photos accepted. Model CUSTOMER_MODEL.",
+   "evidence": [
+    "server/routes/public.ts:130-183",
+    "server/modules/agents.ts:186",
+    "server/modules/agents.ts:433-436",
+    "server/modules/agents.ts:490-493",
+    "shared/team/he.ts:253"
+   ]
+  },
+  {
+   "channel": "WhatsApp customer",
+   "who": "customer (number verified by Twilio)",
+   "agents": "agent bound to /hooks/whatsapp/:token",
+   "tools": "Customer-safe subset only: search_knowledge, list_apps(public), create_record/update_record(own), booking tools (find/cancel restricted), handoff_to_human, web_search if key. No messaging, approvals, studio, blog, invoices, delegation, owner tools. verifiedContact enables customerContext and own-booking lookup by number; photos and voice notes (transcribed); documents ignored for customers.",
+   "evidence": [
+    "server/routes/public.ts:233-258",
+    "server/routes/public.ts:498-519",
+    "server/modules/agents.ts:271-273"
+   ]
+  },
+  {
+   "channel": "email",
+   "who": "customer (unverified sender)",
+   "agents": "agent bound to /hooks/email/:token (HMAC key required)",
+   "tools": "Customer-safe subset only: search_knowledge, list_apps(public), create_record/update_record(own), booking tools (find/cancel restricted), handoff_to_human, web_search if key. No messaging, approvals, studio, blog, invoices, delegation, owner tools. cancel_booking removed; reply is queued in outbox for review rather than sent.",
+   "evidence": [
+    "server/routes/public.ts:535-563",
+    "server/modules/agents.ts:484-487"
+   ]
+  },
+  {
+   "channel": "phone",
+   "who": "caller (customer)",
+   "agents": "agent by token on voice routes (Twilio gather or ElevenLabs custom-LLM)",
+   "tools": "Customer-safe subset only: search_knowledge, list_apps(public), create_record/update_record(own), booking tools (find/cancel restricted), handoff_to_human, web_search if key. No messaging, approvals, studio, blog, invoices, delegation, owner tools. PHONE_MODEL, effort low, streaming text; emergency rule; phone minutes quota.",
+   "evidence": [
+    "server/routes/voice.ts:130-160",
+    "server/routes/voice.ts:330-370",
+    "server/modules/agents.ts:548-552",
+    "server/phone.test.ts:76"
+   ]
+  },
+  {
+   "channel": "owner dashboard chat",
+   "who": "owner (session, isOwnerUser) or staff",
+   "agents": "any agent; owner-facing extras only for top-level agent (CEO)",
+   "tools": "Agent's key tools + delegate_task. If CEO and owner (byOwner): ownerTools, memory, interview, customers, errands(add-on), launch, nudges, domains, gmail(if connected), invoices/reviews via approvals. Staff: same agent tools but no byOwner -> no owner tools, no receipts/reviews, no gmail.",
+   "evidence": [
+    "server/routes/agents.ts:130-157",
+    "server/routes/util.ts:65-70",
+    "server/modules/agents.ts:435-478",
+    "server/staffLimits.test.ts:43"
+   ]
+  },
+  {
+   "channel": "owner WhatsApp line",
+   "who": "owner from verified number",
+   "agents": "teamLead = CEO (or main manager without team)",
+   "tools": "As dashboard owner (byOwner=true, channel owner_whatsapp) plus bursts batched, documents read into knowledge, voice notes, long replies tightened, 4-min timeout.",
+   "evidence": [
+    "server/routes/public.ts:266-316",
+    "server/routes/public.ts:436-496",
+    "server/modules/ownerline.ts:99-102",
+    "server/ownerline.test.ts:22",
+    "server/ownerBurst.test.ts:60"
+   ]
+  },
+  {
+   "channel": "owner video meeting",
+   "who": "owner (Tavus)",
+   "agents": "CEO only",
+   "tools": "Same owner tool set (channel owner_meeting, byOwner) ; add-on videoAgent marked not ready.",
+   "evidence": [
+    "server/routes/voice.ts:399-453",
+    "server/meeting.test.ts:76",
+    "shared/addons.ts:62"
+   ]
+  },
+  {
+   "channel": "routines (scheduler)",
+   "who": "no human",
+   "agents": "agent the routine belongs to",
+   "tools": "Agent's key tools + delegate_task; no byOwner -> no owner tools/receipts/reviews. Installed disabled.",
+   "evidence": [
+    "server/scheduler.ts:9-26",
+    "server/modules/team.ts:63"
+   ]
+  },
+  {
+   "channel": "API / MCP",
+   "who": "API key holder",
+   "agents": "any agent via ask_agent (channel web, no byOwner); direct tools",
+   "tools": "Direct: search_knowledge, list_apps, query_records, create_record, update_record, send_message, all booking tools (unrestricted), list_agents, list_bookings, get_business_profile, get_results, list_customer_conversations. ask_agent: agent tools without owner tools.",
+   "evidence": [
+    "server/mcp.ts:22-85",
+    "server/mcp.test.ts:39"
+   ]
+  },
+  {
+   "channel": "business brain chat",
+   "who": "signed-in user",
+   "agents": "none (no agent)",
+   "tools": "search_knowledge, list_apps, query_records via runToolLoop main model.",
+   "evidence": [
+    "server/routes/brain.ts:119-150"
+   ]
+  }
+ ]
+}

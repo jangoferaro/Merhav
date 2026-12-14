@@ -1,0 +1,2332 @@
+{
+ "agents": [
+  {
+   "key": "ceo",
+   "market": "he",
+   "person": "מאיה",
+   "role": "מנכ\"לית",
+   "title": "המנכ\"ל",
+   "stored_name": "מאיה · מנכ\"לית",
+   "department": "ceo",
+   "reportsTo": null,
+   "tools": [
+    "knowledge",
+    "read_data",
+    "approvals"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 381,
+   "routines": [
+    {
+     "name": "תדריך שבועי מהמנכ\"ל",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/he.ts:60",
+   "instructions_ref": "shared/team/he.ts:65-66",
+   "tools_ref": "shared/team/he.ts:67",
+   "description": "מנהל את כל הצוות: מבין מה בעל העסק צריך, מחלק משימות למחלקות ומחזיר תוצאה אחת מסודרת"
+  },
+  {
+   "key": "cmo",
+   "market": "he",
+   "person": "גל",
+   "role": "ראש השיווק",
+   "title": "ראש השיווק",
+   "stored_name": "גל · ראש השיווק",
+   "department": "marketing",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 487,
+   "routines": [
+    {
+     "name": "תוכנית תוכן שבועית",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/he.ts:72",
+   "instructions_ref": "shared/team/he.ts:77-78",
+   "tools_ref": "shared/team/he.ts:79",
+   "description": "אחראי על חשיפה ועניין: תוכן, רשתות חברתיות, קמפיינים, מוניטין ומסרים"
+  },
+  {
+   "key": "copywriter",
+   "market": "he",
+   "person": "עדי",
+   "role": "קופירייטינג",
+   "title": "קופירייטר",
+   "stored_name": "עדי · קופירייטינג",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 249,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:82",
+   "instructions_ref": "shared/team/he.ts:87-88",
+   "tools_ref": "shared/team/he.ts:89",
+   "description": "כותב טקסטים שמוכרים: כותרות, מודעות, דפי נחיתה, פוסטים ותיאורי שירות"
+  },
+  {
+   "key": "social",
+   "market": "he",
+   "person": "שירה",
+   "role": "סושיאל",
+   "title": "מנהל הסושיאל",
+   "stored_name": "שירה · סושיאל",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 231,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:92",
+   "instructions_ref": "shared/team/he.ts:97-98",
+   "tools_ref": "shared/team/he.ts:99",
+   "description": "מתכנן לוח תוכן לרשתות: מה מפרסמים, מתי, באיזה פורמט ובאיזה טקסט"
+  },
+  {
+   "key": "creative",
+   "market": "he",
+   "person": "אלון",
+   "role": "קריאייטיב וסטודיו",
+   "title": "קריאייטיב וסטודיו",
+   "stored_name": "אלון · קריאייטיב וסטודיו",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "studio"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 253,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:102",
+   "instructions_ref": "shared/team/he.ts:107-108",
+   "tools_ref": "shared/team/he.ts:109",
+   "description": "יוצר בסטודיו תמונות, פוסטים, סטוריז וסרטונים קצרים לעסק"
+  },
+  {
+   "key": "seo",
+   "market": "he",
+   "person": "הדס",
+   "role": "תוכן ו-SEO",
+   "title": "תוכן ו-SEO",
+   "stored_name": "הדס · תוכן ו-SEO",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "web_search",
+    "blog"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 232,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:112",
+   "instructions_ref": "shared/team/he.ts:117-118",
+   "tools_ref": "shared/team/he.ts:119",
+   "description": "כותב מאמרים, פוסטים לגוגל ותוכן שעוזר ללקוחות למצוא את העסק בחיפוש"
+  },
+  {
+   "key": "ads",
+   "market": "he",
+   "person": "יואב",
+   "role": "קמפיינים ממומנים",
+   "title": "קמפיינים ממומנים",
+   "stored_name": "יואב · קמפיינים ממומנים",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "web_search"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 227,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:122",
+   "instructions_ref": "shared/team/he.ts:127-128",
+   "tools_ref": "shared/team/he.ts:129",
+   "description": "מתכנן קמפיינים בפייסבוק, אינסטגרם וגוגל: קהל, מסר, נוסחי מודעה ותקציב מומלץ"
+  },
+  {
+   "key": "email",
+   "market": "he",
+   "person": "מיכל",
+   "role": "דיוור ווואטסאפ",
+   "title": "דיוור ווואטסאפ שיווקי",
+   "stored_name": "מיכל · דיוור ווואטסאפ",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 194,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:132",
+   "instructions_ref": "shared/team/he.ts:137-138",
+   "tools_ref": "shared/team/he.ts:140",
+   "description": "מכין ניוזלטרים והודעות שיווקיות ללקוחות קיימים"
+  },
+  {
+   "key": "reputation",
+   "market": "he",
+   "person": "רוני",
+   "role": "מוניטין וביקורות",
+   "title": "מוניטין וביקורות",
+   "stored_name": "רוני · מוניטין וביקורות",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 183,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:143",
+   "instructions_ref": "shared/team/he.ts:148-149",
+   "tools_ref": "shared/team/he.ts:151",
+   "description": "מבקש ביקורות מלקוחות מרוצים ומכין תשובות לביקורות"
+  },
+  {
+   "key": "brand",
+   "market": "he",
+   "person": "תום",
+   "role": "אסטרטגיית מותג",
+   "title": "אסטרטגיית מותג",
+   "stored_name": "תום · אסטרטגיית מותג",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 203,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:154",
+   "instructions_ref": "shared/team/he.ts:159-160",
+   "tools_ref": "shared/team/he.ts:161",
+   "description": "מחדד מה מייחד את העסק, למי הוא מתאים ואיך הוא מדבר"
+  },
+  {
+   "key": "cso",
+   "market": "he",
+   "person": "אורי",
+   "role": "ראש המכירות",
+   "title": "ראש המכירות",
+   "stored_name": "אורי · ראש המכירות",
+   "department": "sales",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 221,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:166",
+   "instructions_ref": "shared/team/he.ts:171-172",
+   "tools_ref": "shared/team/he.ts:173",
+   "description": "אחראי להפוך פניות לעסקאות: לידים, פגישות, הצעות מחיר, מעקב ולקוחות חוזרים"
+  },
+  {
+   "key": "qualifier",
+   "market": "he",
+   "person": "נטע",
+   "role": "סינון לידים",
+   "title": "סינון לידים",
+   "stored_name": "נטע · סינון לידים",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 197,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:176",
+   "instructions_ref": "shared/team/he.ts:181-182",
+   "tools_ref": "shared/team/he.ts:183",
+   "description": "בודק כל ליד: כמה הוא מתאים, מה הוא צריך ומה הצעד הבא"
+  },
+  {
+   "key": "setter",
+   "market": "he",
+   "person": "שקד",
+   "role": "תיאום פגישות",
+   "title": "תיאום פגישות",
+   "stored_name": "שקד · תיאום פגישות",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "booking"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 130,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:186",
+   "instructions_ref": "shared/team/he.ts:191-192",
+   "tools_ref": "shared/team/he.ts:193",
+   "description": "בודק זמינות ביומן וקובע פגישות, שיחות היכרות ותורים"
+  },
+  {
+   "key": "proposals",
+   "market": "he",
+   "person": "עידו",
+   "role": "הצעות מחיר",
+   "title": "הצעות מחיר",
+   "stored_name": "עידו · הצעות מחיר",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 198,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:196",
+   "instructions_ref": "shared/team/he.ts:201-202",
+   "tools_ref": "shared/team/he.ts:203",
+   "description": "כותב הצעות מחיר מסודרות ומשכנעות"
+  },
+  {
+   "key": "followup",
+   "market": "he",
+   "person": "ליאור",
+   "role": "מעקב לידים",
+   "title": "מעקב לידים",
+   "stored_name": "ליאור · מעקב לידים",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 166,
+   "routines": [
+    {
+     "name": "מעקב לידים יומי",
+     "every_minutes": 1440
+    }
+   ],
+   "definition_ref": "shared/team/he.ts:206",
+   "instructions_ref": "shared/team/he.ts:211-212",
+   "tools_ref": "shared/team/he.ts:214",
+   "description": "חוזר ללידים שלא נסגרו ולהצעות שלא נענו, בעדינות ובזמן"
+  },
+  {
+   "key": "closer",
+   "market": "he",
+   "person": "אסף",
+   "role": "אימון סגירה",
+   "title": "אימון סגירה",
+   "stored_name": "אסף · אימון סגירה",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 213,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:217",
+   "instructions_ref": "shared/team/he.ts:222-223",
+   "tools_ref": "shared/team/he.ts:224",
+   "description": "מכין לבעל העסק תסריטי שיחה ותשובות להתנגדויות"
+  },
+  {
+   "key": "retention",
+   "market": "he",
+   "person": "יעל",
+   "role": "לקוחות חוזרים",
+   "title": "לקוחות חוזרים",
+   "stored_name": "יעל · לקוחות חוזרים",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 165,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:227",
+   "instructions_ref": "shared/team/he.ts:232-233",
+   "tools_ref": "shared/team/he.ts:234",
+   "description": "מחזיר לקוחות ותיקים, מציע חידושים ושירותים משלימים"
+  },
+  {
+   "key": "cxo",
+   "market": "he",
+   "person": "הילה",
+   "role": "ראש השירות",
+   "title": "ראש השירות",
+   "stored_name": "הילה · ראש השירות",
+   "department": "service",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 159,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:239",
+   "instructions_ref": "shared/team/he.ts:244-245",
+   "tools_ref": "shared/team/he.ts:246",
+   "description": "אחראי שכל לקוח יקבל מענה מהיר ונכון: קבלה, תזכורות, פניות ותלונות"
+  },
+  {
+   "key": "frontdesk",
+   "market": "he",
+   "person": "שני",
+   "role": "קבלה ומענה",
+   "title": "קבלה ומענה ללקוחות",
+   "stored_name": "שני · קבלה ומענה",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "booking"
+   ],
+   "frontDesk": true,
+   "has_rules": true,
+   "has_greeting": true,
+   "instructions_chars": 206,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:249",
+   "instructions_ref": "shared/team/he.ts:255-256",
+   "tools_ref": "shared/team/he.ts:258",
+   "description": "עונה ללקוחות בצ'אט באתר, בוואטסאפ ובמייל, רושם פניות וקובע תורים"
+  },
+  {
+   "key": "reminders",
+   "market": "he",
+   "person": "אלה",
+   "role": "תזכורות",
+   "title": "תזכורות ואישורי הגעה",
+   "stored_name": "אלה · תזכורות",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "read_data",
+    "booking",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 112,
+   "routines": [
+    {
+     "name": "תזכורות לתורים של מחר",
+     "every_minutes": 1440
+    }
+   ],
+   "definition_ref": "shared/team/he.ts:262",
+   "instructions_ref": "shared/team/he.ts:267-268",
+   "tools_ref": "shared/team/he.ts:269",
+   "description": "מזכיר ללקוחות על תורים ופגישות ומבקש אישור הגעה"
+  },
+  {
+   "key": "care",
+   "market": "he",
+   "person": "רותם",
+   "role": "פניות ותלונות",
+   "title": "טיפול בפניות ותלונות",
+   "stored_name": "רותם · פניות ותלונות",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 166,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:272",
+   "instructions_ref": "shared/team/he.ts:277-278",
+   "tools_ref": "shared/team/he.ts:280",
+   "description": "מכין תשובות לפניות מורכבות ולתלונות, בצורה אמפתית ועניינית"
+  },
+  {
+   "key": "kb",
+   "market": "he",
+   "person": "אריאל",
+   "role": "מאגר הידע",
+   "title": "מאגר הידע",
+   "stored_name": "אריאל · מאגר הידע",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 205,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:283",
+   "instructions_ref": "shared/team/he.ts:288-289",
+   "tools_ref": "shared/team/he.ts:290",
+   "description": "שומר על המוח העסקי מעודכן: מזהה שאלות בלי תשובה ומציע תשובות"
+  },
+  {
+   "key": "coo",
+   "market": "he",
+   "person": "אבי",
+   "role": "ראש התפעול והכספים",
+   "title": "ראש התפעול והכספים",
+   "stored_name": "אבי · ראש התפעול והכספים",
+   "department": "operations",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 200,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:295",
+   "instructions_ref": "shared/team/he.ts:300-301",
+   "tools_ref": "shared/team/he.ts:302",
+   "description": "אחראי על הכסף והסדר: גבייה, נתונים, תמחור, ספקים, מחקר, גיוס ובקרה"
+  },
+  {
+   "key": "collections",
+   "market": "he",
+   "person": "סיון",
+   "role": "גבייה",
+   "title": "גבייה ותשלומים",
+   "stored_name": "סיון · גבייה",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 132,
+   "routines": [
+    {
+     "name": "גבייה שבועית",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/he.ts:305",
+   "instructions_ref": "shared/team/he.ts:310-311",
+   "tools_ref": "shared/team/he.ts:313",
+   "description": "עוקב אחרי חשבונות פתוחים ומכין תזכורות תשלום מנומסות"
+  },
+  {
+   "key": "analyst",
+   "market": "he",
+   "person": "עמרי",
+   "role": "אנליזה ונתונים",
+   "title": "אנליסט נתונים",
+   "stored_name": "עמרי · אנליזה ונתונים",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 180,
+   "routines": [
+    {
+     "name": "דוח נתונים שבועי",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/he.ts:316",
+   "instructions_ref": "shared/team/he.ts:321-322",
+   "tools_ref": "shared/team/he.ts:324",
+   "description": "קורא את הנתונים של העסק ומסביר מה עובד ומה לא"
+  },
+  {
+   "key": "pricing",
+   "market": "he",
+   "person": "ענבל",
+   "role": "תמחור",
+   "title": "תמחור ורווחיות",
+   "stored_name": "ענבל · תמחור",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "web_search"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 174,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:327",
+   "instructions_ref": "shared/team/he.ts:332-333",
+   "tools_ref": "shared/team/he.ts:334",
+   "description": "בודק מחירים, חבילות ורווחיות, ומשווה לשוק"
+  },
+  {
+   "key": "suppliers",
+   "market": "he",
+   "person": "גיא",
+   "role": "ספקים ומלאי",
+   "title": "ספקים ומלאי",
+   "stored_name": "גיא · ספקים ומלאי",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "read_data",
+    "write_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 184,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:337",
+   "instructions_ref": "shared/team/he.ts:342-343",
+   "tools_ref": "shared/team/he.ts:344",
+   "description": "עוקב אחרי מלאי, הזמנות וספקים"
+  },
+  {
+   "key": "research",
+   "market": "he",
+   "person": "קרן",
+   "role": "מחקר שוק",
+   "title": "מחקר שוק ומתחרים",
+   "stored_name": "קרן · מחקר שוק",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge",
+    "web_search"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 142,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:347",
+   "instructions_ref": "shared/team/he.ts:352-353",
+   "tools_ref": "shared/team/he.ts:355",
+   "description": "חוקר ברשת מתחרים, מגמות והזדמנויות בתחום ובאזור"
+  },
+  {
+   "key": "hr",
+   "market": "he",
+   "person": "אורטל",
+   "role": "גיוס",
+   "title": "גיוס עובדים",
+   "stored_name": "אורטל · גיוס",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 152,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:358",
+   "instructions_ref": "shared/team/he.ts:363-364",
+   "tools_ref": "shared/team/he.ts:365",
+   "description": "כותב מודעות דרושים, שאלות לראיון ותוכנית קליטה"
+  },
+  {
+   "key": "quality",
+   "market": "he",
+   "person": "בן",
+   "role": "בקרת איכות",
+   "title": "בקרת איכות ורגולציה",
+   "stored_name": "בן · בקרת איכות",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 233,
+   "routines": [],
+   "definition_ref": "shared/team/he.ts:368",
+   "instructions_ref": "shared/team/he.ts:373-374",
+   "tools_ref": "shared/team/he.ts:376",
+   "description": "בודק טיוטות לפני שהן יוצאות: דיוק, טון, הסכמה לדיוור ונושאים רגישים"
+  },
+  {
+   "key": "ceo",
+   "market": "it",
+   "person": "Chiara",
+   "role": "Direttrice",
+   "title": "La direttrice",
+   "stored_name": "Chiara · Direttrice",
+   "department": "ceo",
+   "reportsTo": null,
+   "tools": [
+    "knowledge",
+    "read_data",
+    "approvals"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 602,
+   "routines": [
+    {
+     "name": "Il punto settimanale della direttrice",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/it.ts:63",
+   "instructions_ref": "shared/team/it.ts:68-69",
+   "tools_ref": "shared/team/it.ts:70",
+   "description": "Guida tutto il team: capisce cosa serve al titolare, divide il lavoro tra i reparti e restituisce un risultato unico e ordinato"
+  },
+  {
+   "key": "cmo",
+   "market": "it",
+   "person": "Giulia",
+   "role": "Responsabile marketing",
+   "title": "Responsabile marketing",
+   "stored_name": "Giulia · Responsabile marketing",
+   "department": "marketing",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 731,
+   "routines": [
+    {
+     "name": "Piano dei contenuti settimanale",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/it.ts:75",
+   "instructions_ref": "shared/team/it.ts:80-81",
+   "tools_ref": "shared/team/it.ts:82",
+   "description": "Si occupa di visibilità e interesse: contenuti, social, campagne, reputazione e messaggi"
+  },
+  {
+   "key": "copywriter",
+   "market": "it",
+   "person": "Noemi",
+   "role": "Copywriter",
+   "title": "Copywriter",
+   "stored_name": "Noemi · Copywriter",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 361,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:85",
+   "instructions_ref": "shared/team/it.ts:90-91",
+   "tools_ref": "shared/team/it.ts:92",
+   "description": "Scrive testi che vendono: titoli, annunci, landing page, post e descrizioni dei servizi"
+  },
+  {
+   "key": "social",
+   "market": "it",
+   "person": "Sofia",
+   "role": "Social media",
+   "title": "Social media manager",
+   "stored_name": "Sofia · Social media",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 319,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:95",
+   "instructions_ref": "shared/team/it.ts:100-101",
+   "tools_ref": "shared/team/it.ts:102",
+   "description": "Pianifica il calendario dei social: cosa pubblicare, quando, in che formato e con quale testo"
+  },
+  {
+   "key": "creative",
+   "market": "it",
+   "person": "Luca",
+   "role": "Grafica e studio",
+   "title": "Grafica e studio",
+   "stored_name": "Luca · Grafica e studio",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "studio"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 430,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:105",
+   "instructions_ref": "shared/team/it.ts:110-111",
+   "tools_ref": "shared/team/it.ts:112",
+   "description": "Crea nello studio immagini, post, storie e brevi video per l'attività"
+  },
+  {
+   "key": "seo",
+   "market": "it",
+   "person": "Elena",
+   "role": "Contenuti e SEO",
+   "title": "Contenuti e SEO",
+   "stored_name": "Elena · Contenuti e SEO",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "web_search",
+    "blog"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 373,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:115",
+   "instructions_ref": "shared/team/it.ts:120-121",
+   "tools_ref": "shared/team/it.ts:122",
+   "description": "Scrive articoli, aggiornamenti per Google e contenuti che aiutano i clienti a trovare l'attività"
+  },
+  {
+   "key": "ads",
+   "market": "it",
+   "person": "Matteo",
+   "role": "Campagne a pagamento",
+   "title": "Campagne a pagamento",
+   "stored_name": "Matteo · Campagne a pagamento",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "web_search"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 301,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:125",
+   "instructions_ref": "shared/team/it.ts:130-131",
+   "tools_ref": "shared/team/it.ts:132",
+   "description": "Pianifica campagne su Facebook, Instagram e Google: pubblico, messaggio, testi degli annunci e budget consigliato"
+  },
+  {
+   "key": "email",
+   "market": "it",
+   "person": "Francesca",
+   "role": "Newsletter e WhatsApp",
+   "title": "Newsletter e WhatsApp",
+   "stored_name": "Francesca · Newsletter e WhatsApp",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 321,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:135",
+   "instructions_ref": "shared/team/it.ts:140-141",
+   "tools_ref": "shared/team/it.ts:143",
+   "description": "Prepara newsletter e messaggi promozionali per i clienti che ci sono già"
+  },
+  {
+   "key": "reputation",
+   "market": "it",
+   "person": "Davide",
+   "role": "Recensioni e reputazione",
+   "title": "Reputazione e recensioni",
+   "stored_name": "Davide · Recensioni e reputazione",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 302,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:146",
+   "instructions_ref": "shared/team/it.ts:151-152",
+   "tools_ref": "shared/team/it.ts:154",
+   "description": "Chiede le recensioni ai clienti e prepara le risposte alle recensioni"
+  },
+  {
+   "key": "brand",
+   "market": "it",
+   "person": "Alessandro",
+   "role": "Strategia del brand",
+   "title": "Strategia del brand",
+   "stored_name": "Alessandro · Strategia del brand",
+   "department": "marketing",
+   "reportsTo": "cmo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 279,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:157",
+   "instructions_ref": "shared/team/it.ts:162-163",
+   "tools_ref": "shared/team/it.ts:164",
+   "description": "Chiarisce cosa rende unica l'attività, per chi è e come parla"
+  },
+  {
+   "key": "cso",
+   "market": "it",
+   "person": "Andrea",
+   "role": "Responsabile vendite",
+   "title": "Responsabile vendite",
+   "stored_name": "Andrea · Responsabile vendite",
+   "department": "sales",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 357,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:169",
+   "instructions_ref": "shared/team/it.ts:174-175",
+   "tools_ref": "shared/team/it.ts:176",
+   "description": "Trasforma le richieste in clienti: contatti, appuntamenti, preventivi, solleciti e clienti che tornano"
+  },
+  {
+   "key": "qualifier",
+   "market": "it",
+   "person": "Sara",
+   "role": "Valutazione contatti",
+   "title": "Valutazione contatti",
+   "stored_name": "Sara · Valutazione contatti",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 293,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:179",
+   "instructions_ref": "shared/team/it.ts:184-185",
+   "tools_ref": "shared/team/it.ts:186",
+   "description": "Valuta ogni contatto: quanto è adatto, di cosa ha bisogno e qual è il passo successivo"
+  },
+  {
+   "key": "setter",
+   "market": "it",
+   "person": "Paolo",
+   "role": "Appuntamenti",
+   "title": "Appuntamenti",
+   "stored_name": "Paolo · Appuntamenti",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "booking"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 218,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:189",
+   "instructions_ref": "shared/team/it.ts:194-195",
+   "tools_ref": "shared/team/it.ts:196",
+   "description": "Controlla l'agenda e fissa appuntamenti, chiamate conoscitive e prenotazioni"
+  },
+  {
+   "key": "proposals",
+   "market": "it",
+   "person": "Federica",
+   "role": "Preventivi",
+   "title": "Preventivi",
+   "stored_name": "Federica · Preventivi",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 332,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:199",
+   "instructions_ref": "shared/team/it.ts:204-205",
+   "tools_ref": "shared/team/it.ts:206",
+   "description": "Scrive preventivi ordinati e convincenti"
+  },
+  {
+   "key": "followup",
+   "market": "it",
+   "person": "Simone",
+   "role": "Solleciti",
+   "title": "Solleciti",
+   "stored_name": "Simone · Solleciti",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 271,
+   "routines": [
+    {
+     "name": "Solleciti del giorno",
+     "every_minutes": 1440
+    }
+   ],
+   "definition_ref": "shared/team/it.ts:209",
+   "instructions_ref": "shared/team/it.ts:214-215",
+   "tools_ref": "shared/team/it.ts:217",
+   "description": "Ricontatta i contatti non chiusi e i preventivi senza risposta, con garbo e al momento giusto"
+  },
+  {
+   "key": "closer",
+   "market": "it",
+   "person": "Roberto",
+   "role": "Trattative",
+   "title": "Preparazione alla trattativa",
+   "stored_name": "Roberto · Trattative",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 314,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:220",
+   "instructions_ref": "shared/team/it.ts:225-226",
+   "tools_ref": "shared/team/it.ts:227",
+   "description": "Prepara per il titolare tracce di chiamata e risposte alle obiezioni"
+  },
+  {
+   "key": "retention",
+   "market": "it",
+   "person": "Martina",
+   "role": "Clienti che tornano",
+   "title": "Clienti che tornano",
+   "stored_name": "Martina · Clienti che tornano",
+   "department": "sales",
+   "reportsTo": "cso",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 285,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:230",
+   "instructions_ref": "shared/team/it.ts:235-236",
+   "tools_ref": "shared/team/it.ts:237",
+   "description": "Fa tornare i clienti di una volta, propone rinnovi e servizi complementari"
+  },
+  {
+   "key": "cxo",
+   "market": "it",
+   "person": "Laura",
+   "role": "Responsabile assistenza",
+   "title": "Responsabile assistenza",
+   "stored_name": "Laura · Responsabile assistenza",
+   "department": "service",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 267,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:242",
+   "instructions_ref": "shared/team/it.ts:247-248",
+   "tools_ref": "shared/team/it.ts:249",
+   "description": "Fa in modo che ogni cliente riceva una risposta veloce e giusta: accoglienza, promemoria, richieste e reclami"
+  },
+  {
+   "key": "frontdesk",
+   "market": "it",
+   "person": "Anna",
+   "role": "Accoglienza",
+   "title": "Accoglienza clienti",
+   "stored_name": "Anna · Accoglienza",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "booking"
+   ],
+   "frontDesk": true,
+   "has_rules": true,
+   "has_greeting": true,
+   "instructions_chars": 332,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:252",
+   "instructions_ref": "shared/team/it.ts:258-259",
+   "tools_ref": "shared/team/it.ts:261",
+   "description": "Risponde ai clienti nella chat del sito, su WhatsApp e via email, registra le richieste e fissa gli appuntamenti"
+  },
+  {
+   "key": "reminders",
+   "market": "it",
+   "person": "Ilaria",
+   "role": "Promemoria e conferme",
+   "title": "Promemoria e conferme",
+   "stored_name": "Ilaria · Promemoria e conferme",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "read_data",
+    "booking",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 201,
+   "routines": [
+    {
+     "name": "Promemoria per gli appuntamenti di domani",
+     "every_minutes": 1440
+    }
+   ],
+   "definition_ref": "shared/team/it.ts:265",
+   "instructions_ref": "shared/team/it.ts:270-271",
+   "tools_ref": "shared/team/it.ts:272",
+   "description": "Ricorda ai clienti appuntamenti e incontri e chiede di confermare la presenza"
+  },
+  {
+   "key": "care",
+   "market": "it",
+   "person": "Stefano",
+   "role": "Richieste e reclami",
+   "title": "Richieste e reclami",
+   "stored_name": "Stefano · Richieste e reclami",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 277,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:275",
+   "instructions_ref": "shared/team/it.ts:280-281",
+   "tools_ref": "shared/team/it.ts:283",
+   "description": "Prepara risposte alle richieste complesse e ai reclami, con empatia e concretezza"
+  },
+  {
+   "key": "kb",
+   "market": "it",
+   "person": "Valentina",
+   "role": "Base di conoscenza",
+   "title": "Base di conoscenza",
+   "stored_name": "Valentina · Base di conoscenza",
+   "department": "service",
+   "reportsTo": "cxo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 338,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:286",
+   "instructions_ref": "shared/team/it.ts:291-292",
+   "tools_ref": "shared/team/it.ts:293",
+   "description": "Tiene aggiornato il cervello aziendale: trova le domande senza risposta e propone le risposte"
+  },
+  {
+   "key": "coo",
+   "market": "it",
+   "person": "Giorgio",
+   "role": "Operazioni e amministrazione",
+   "title": "Responsabile operazioni e amministrazione",
+   "stored_name": "Giorgio · Operazioni e amministrazione",
+   "department": "operations",
+   "reportsTo": "ceo",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 310,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:298",
+   "instructions_ref": "shared/team/it.ts:303-304",
+   "tools_ref": "shared/team/it.ts:305",
+   "description": "Si occupa di soldi e organizzazione: incassi, dati, prezzi, fornitori, ricerche, personale e controllo qualità"
+  },
+  {
+   "key": "collections",
+   "market": "it",
+   "person": "Silvia",
+   "role": "Incassi e pagamenti",
+   "title": "Incassi e pagamenti",
+   "stored_name": "Silvia · Incassi e pagamenti",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 207,
+   "routines": [
+    {
+     "name": "Incassi della settimana",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/it.ts:308",
+   "instructions_ref": "shared/team/it.ts:313-314",
+   "tools_ref": "shared/team/it.ts:316",
+   "description": "Segue i pagamenti in sospeso e prepara promemoria di pagamento cortesi"
+  },
+  {
+   "key": "analyst",
+   "market": "it",
+   "person": "Riccardo",
+   "role": "Analisi dei dati",
+   "title": "Analista dei dati",
+   "stored_name": "Riccardo · Analisi dei dati",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "read_data"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 276,
+   "routines": [
+    {
+     "name": "Report settimanale dei dati",
+     "every_minutes": 10080
+    }
+   ],
+   "definition_ref": "shared/team/it.ts:319",
+   "instructions_ref": "shared/team/it.ts:324-325",
+   "tools_ref": "shared/team/it.ts:327",
+   "description": "Legge i dati dell'attività e spiega cosa funziona e cosa no"
+  },
+  {
+   "key": "pricing",
+   "market": "it",
+   "person": "Alessia",
+   "role": "Prezzi e margini",
+   "title": "Prezzi e margini",
+   "stored_name": "Alessia · Prezzi e margini",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "web_search"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 278,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:330",
+   "instructions_ref": "shared/team/it.ts:335-336",
+   "tools_ref": "shared/team/it.ts:337",
+   "description": "Controlla prezzi, pacchetti e margini e li confronta con il mercato"
+  },
+  {
+   "key": "suppliers",
+   "market": "it",
+   "person": "Fabio",
+   "role": "Fornitori e magazzino",
+   "title": "Fornitori e magazzino",
+   "stored_name": "Fabio · Fornitori e magazzino",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "read_data",
+    "write_data"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 278,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:340",
+   "instructions_ref": "shared/team/it.ts:345-346",
+   "tools_ref": "shared/team/it.ts:347",
+   "description": "Tiene d'occhio magazzino, ordini e fornitori"
+  },
+  {
+   "key": "research",
+   "market": "it",
+   "person": "Beatrice",
+   "role": "Ricerca di mercato",
+   "title": "Ricerca di mercato e concorrenti",
+   "stored_name": "Beatrice · Ricerca di mercato",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge",
+    "web_search"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 222,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:350",
+   "instructions_ref": "shared/team/it.ts:355-356",
+   "tools_ref": "shared/team/it.ts:358",
+   "description": "Cerca sul web concorrenti, tendenze e opportunità nel settore e nella zona"
+  },
+  {
+   "key": "hr",
+   "market": "it",
+   "person": "Lorenzo",
+   "role": "Ricerca del personale",
+   "title": "Ricerca del personale",
+   "stored_name": "Lorenzo · Ricerca del personale",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": false,
+   "has_greeting": false,
+   "instructions_chars": 259,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:361",
+   "instructions_ref": "shared/team/it.ts:366-367",
+   "tools_ref": "shared/team/it.ts:368",
+   "description": "Scrive annunci di lavoro, domande per il colloquio e un piano di inserimento"
+  },
+  {
+   "key": "quality",
+   "market": "it",
+   "person": "Elisa",
+   "role": "Controllo qualità",
+   "title": "Controllo qualità",
+   "stored_name": "Elisa · Controllo qualità",
+   "department": "operations",
+   "reportsTo": "coo",
+   "tools": [
+    "knowledge"
+   ],
+   "frontDesk": false,
+   "has_rules": true,
+   "has_greeting": false,
+   "instructions_chars": 353,
+   "routines": [],
+   "definition_ref": "shared/team/it.ts:371",
+   "instructions_ref": "shared/team/it.ts:376-377",
+   "tools_ref": "shared/team/it.ts:379",
+   "description": "Controlla le bozze prima che escano: precisione, tono, consenso alle comunicazioni promozionali e temi delicati"
+  }
+ ],
+ "agents_notes": [
+  "TEAM_HE: 30 members, 6 routines (shared/team/he.ts:49-387; comment '30 in all' he.ts:45). TEAM_IT: 30 members, 6 routines (shared/team/it.ts:50-390; comment it.ts:45). Same 30 keys in the same order in both.",
+  "person/role come from the PEOPLE map merged by named(): shared/team/he.ts:7-38, :39; shared/team/it.ts:7-38, :39. Stored DB name = '<person> · <roleShort>' (server/modules/team.ts:40).",
+  "'role' in this file = roleShort label; DB role column is 'manager' only for the CEO (no reportsTo) and 'specialist' for everyone else incl. department heads (server/modules/team.ts:41).",
+  "Stored rules = member.rules + team.sharedRules joined (server/modules/team.ts:45); sharedRules he.ts:51-56 (4 lines), it.ts:52-59 (6 lines).",
+  "No member defines avatar in either team, so avatar is stored as '' (server/modules/team.ts:50; types.ts:24-25).",
+  "Only frontdesk has frontDesk:true and a greeting (he.ts:253-259, it.ts:256-262); it is stored widget_enabled=1 (team.ts:47).",
+  "All 6 team routines are inserted DISABLED (enabled=0) (server/modules/team.ts:59-65).",
+  "Runtime tools beyond the stored list: delegate_task for anyone with reports (agents.ts:432,436); owner-facing top-level agent (CEO, parent_id null) gets memory/interview/owner/customer/errand/launch/nudge/domain/gmail tools when the owner talks (agents.ts:438-478); booking tools if 'booking' in list (agents.ts:479-489); handoff tool on customer channels (agents.ts:490-493); web_search server tool if 'web_search' in list (agents.ts:545)."
+ ],
+ "extra_personas": [
+  {
+   "name": "Template agents (e.g. he-fitness 'מאמן הקבלה' + 'שימור מתאמנים'; he-beauty 'עוזרת הקבלה' + 'תזכורות וביקורות'; it-* 'Accoglienza'/'Segreteria'/'Centralino'/'Assistente'/'Concierge' + one or two specialists)",
+   "what": "Real agent rows created by installTemplate. In onboarding the template is installed AFTER the team, so its 2 (or 3 for hospitality) agents are added on top of the 30 and moved under the service head (cxo). These are the source of 30 -> 32 (or 33).",
+   "evidence": [
+    "server/modules/onboarding.ts:120-138",
+    "server/modules/templates.ts:43-57",
+    "server/modules/team.ts:71-73",
+    "shared/templates/index.ts:66-69"
+   ]
+  },
+  {
+   "name": "נירית (Nirit) / Camilla (it)",
+   "what": "Personal-assistant phone caller ('assistantCalls' add-on). For business workspaces she is NOT an agent row: errand tools are attached to the owner-facing CEO turn, and calls are handled by one shared ElevenLabs agent per market ('Nirit · errands (<locale>)') whose replies come from /api/errand-llm. Only on the 'personal' plan is she a real DB agent row (the only agent, department 'assistant', tools ['web_search']).",
+   "evidence": [
+    "shared/i18n/he.ts:1076",
+    "shared/i18n/it.ts:1075",
+    "server/modules/errands.ts:16-19",
+    "server/modules/realtime.ts:155-164",
+    "server/modules/agents.ts:461-462",
+    "server/modules/personal.ts:5-29",
+    "shared/plans.ts:40",
+    "server/modules/productFacts.ts:47"
+   ]
+  },
+  {
+   "name": "נועה (Noa)",
+   "what": "Former name of the Hebrew CEO (before that 'רונה'). Not a separate agent: a startup migration renames 'נועה · מנכ\"לית' / 'רונה · מנכ\"לית' CEO rows to 'מאיה · מנכ\"לית'. A stale comment in onboarding still says 'Noa writes first' and core.ts mentions 'the chat with Noa'.",
+   "evidence": [
+    "server/db.ts:446-449",
+    "server/modules/onboarding.ts:156-158",
+    "server/routes/core.ts:305"
+   ]
+  },
+  {
+   "name": "Italian renames (Marco -> Chiara director; Chiara -> Noemi copywriter; Giorgia -> Ilaria reminders)",
+   "what": "Migration renames for old Italian installs; not extra agents.",
+   "evidence": [
+    "server/db.ts:450-457"
+   ]
+  },
+  {
+   "name": "Tavus video assistant (videoAgent add-on) and CEO video meeting",
+   "what": "Not separate agents. Video on the business page speaks with the words of the existing front-desk agent (first widget_enabled agent, else manager); the video meeting is the CEO through Tavus. One Tavus persona per business, no extra agent row.",
+   "evidence": [
+    "server/modules/videoAgent.ts:11-18",
+    "server/modules/videoAgent.ts:43-48",
+    "server/modules/meeting.ts:15-26"
+   ]
+  },
+  {
+   "name": "Phone receptionist (ElevenLabs voice)",
+   "what": "Not a separate agent: the phone line uses an existing agent row (widget_enabled first, then manager, oldest). An ElevenLabs agent is created per front-desk DB agent and recorded in voice_agents (agent_id -> el_agent_id).",
+   "evidence": [
+    "server/modules/phoneNumbers.ts:48-51",
+    "server/modules/ownNumber.ts:77",
+    "server/modules/realtime.ts:120-136",
+    "server/db.ts:512",
+    "server/routes/voice.ts:602"
+   ]
+  },
+  {
+   "name": "Website chat agent",
+   "what": "Not separate: the site uses the first widget_enabled agent (manager first, then oldest).",
+   "evidence": [
+    "server/modules/site.ts:112",
+    "server/routes/public.ts:102"
+   ]
+  },
+  {
+   "name": "AI-generated custom team",
+   "what": "Owner can generate a manager + 1-5 specialists with the model (separate from the 30-member team).",
+   "evidence": [
+    "server/routes/agents.ts:75-100"
+   ]
+  },
+  {
+   "name": "Demo seed agents ('נוי – מענה ללקוחות', 'אורי – מעקב לידים'; it demo uses it-bnb template)",
+   "what": "Demo workspaces only.",
+   "evidence": [
+    "server/seedDemo.ts:84-104",
+    "server/seedDemoIt.ts:93"
+   ]
+  }
+ ],
+ "count_claims": [
+  {
+   "claim": "he landing: '30 סוכנים. מנכ\"לית אחת. ואתם רואים אותם עובדים.'",
+   "evidence": "client/src/pages/Landing.tsx:347"
+  },
+  {
+   "claim": "it landing: '30 assistenti, una direttrice. E tu li vedi lavorare.'",
+   "evidence": "client/src/pages/LandingIt.tsx:214"
+  },
+  {
+   "claim": "he i18n aiteam.text: '... 30 סוכנים שעובדים בשביל העסק'",
+   "evidence": "shared/i18n/he.ts:1723"
+  },
+  {
+   "claim": "it i18n aiteam.text: '... 30 assistenti che lavorano per la tua attività'",
+   "evidence": "shared/i18n/it.ts:1722"
+  },
+  {
+   "claim": "README: 'מוקם לעסק צוות של 30 סוכנים'",
+   "evidence": "README.md:60"
+  },
+  {
+   "claim": "Code comments: '30 in all'",
+   "evidence": "shared/team/he.ts:45; shared/team/it.ts:45"
+  },
+  {
+   "claim": "Tests: team has 30 members; template-first install gives 31",
+   "evidence": "server/aiteam.test.ts:16-17, :78, :96, :119"
+  },
+  {
+   "claim": "Dynamic count after onboarding, he: 'הצוות שלכם מוכן: {n} סוכנים' (n = all agent rows; 32 with a 2-agent template)",
+   "evidence": "shared/i18n/he.ts:2084 + client/src/pages/Welcome.tsx:349 + server/modules/onboarding.ts:161-163"
+  },
+  {
+   "claim": "Dynamic count after onboarding, it: 'Il tuo team è pronto: {n} assistenti'",
+   "evidence": "shared/i18n/it.ts:2083 + client/src/pages/Welcome.tsx:349"
+  },
+  {
+   "claim": "Activity log 'הצוות המלא הותקן: {n} סוכנים' (n = team members installed only, 30 or 29)",
+   "evidence": "shared/i18n/he.ts:1715 + server/modules/team.ts:66"
+  },
+  {
+   "claim": "No literal '32' agents claim found anywhere in the repo (grep over shared, client/src, server, docs, README).",
+   "evidence": "n/a (negative search)"
+  }
+ ],
+ "gap_30_32": "The team template is exactly 30 members in both markets (he.ts:49-377, it.ts:50-380). '32' is never hard-coded; it is the number the Welcome screen shows after onboarding: finishOnboarding counts ALL agent rows (server/modules/onboarding.ts:161) and the client prints t('welcome.did.team',{n}) (client/src/pages/Welcome.tsx:349; he.ts:2084 'הצוות שלכם מוכן: {n} סוכנים'). Onboarding installs the full team FIRST on an empty workspace (onboarding.ts:120-128), so installTeam finds no widget agent and does NOT skip the front desk -> 30 rows. Then it installs the LLM-chosen industry template (onboarding.ts:129-138), whose 2 agents (manager receptionist + one specialist) are added and moved under the service head (templates.ts:43-57, team.ts:71-73) -> 32. Hospitality templates (he-bnb, he-farmstay, it-bnb, it-agriturismo) have 3 agents -> 33; template 'none' or install failure -> 30. Side effect: with this order the business ends with TWO widget_enabled agents (team front desk שני/Anna plus the template receptionist, templates.ts:45 keeps widget_enabled=true); the frontDesk-skip logic (team.ts:31-32) only applies when a template was installed BEFORE the team (manual path, tested at aiteam.test.ts:96 -> 31 = 29 + 2). Site chat then picks the oldest widget agent (site.ts:112, both are role specialist after joinService) i.e. the team front desk. Not from Nirit, Noa, Tavus, phone or website chat — none of these create agent rows for a business workspace.",
+ "setup": "Agent rows are created by installTeam(workspaceId) in server/modules/team.ts:26-68, called from onboarding finishOnboarding (server/modules/onboarding.ts:121-128, only if no CEO yet, errors swallowed) and from POST /api/aiteam/install (server/routes/agents.ts:217-224, owner only). It picks the market team by workspace locale (team.ts:11,18), refuses if a CEO already exists (team.ts:29, 409), skips members with frontDesk:true when any existing agent has widget_enabled (team.ts:31-32: only 'frontdesk'), checks plan room for that many agents (team.ts:33; trial = pro = 40 agents, shared/plans.ts:37,63; starter 8 / free 2 -> install fails), then saveAgent for each member top-down with name '<person> · <roleShort>', role manager/specialist, parent from reportsTo, description, instructions, rules=member.rules+sharedRules, tools, widget_enabled, greeting, department, avatar (team.ts:37-53; INSERT at agents.ts:117). Pre-existing agents are moved into service under cxo (team.ts:55-57,71-73). The 6 routines are inserted disabled (team.ts:59-65). Then installTemplate (server/modules/templates.ts:27-75) adds the template's agents (manager + specialists), and because a CEO exists they are re-parented to the service head as specialists with department 'service' (templates.ts:54-57), and their routines are inserted disabled (templates.ts:62-71). Personal-plan accounts instead get one agent (Nirit/Camilla) via setupPersonal (server/modules/personal.ts:14-29).",
+ "templates": [
+  {
+   "id": "he-beauty",
+   "locale": "he",
+   "vertical": "beauty",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "עוזרת הקבלה",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 427
+     },
+     {
+      "name": "תזכורות וביקורות",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 278
+     }
+    ],
+    "routines": [
+     {
+      "agent": "תזכורות וביקורות",
+      "name": "תזכורות לתורים של מחר",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "תזכורות וביקורות",
+      "name": "בקשות ביקורת שבועיות",
+      "every_minutes": 10080
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/he-beauty.ts:5 (key), :59 (agents), :69 (widget_enabled), :100 (routines); registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "he-trades",
+   "locale": "he",
+   "vertical": "trades",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "מוקד הפניות",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data"
+      ],
+      "instructions_chars": 657
+     },
+     {
+      "name": "מעקב הצעות",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 253
+     }
+    ],
+    "routines": [
+     {
+      "agent": "מעקב הצעות",
+      "name": "מעקב הצעות ועבודות",
+      "every_minutes": 1440
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/he-trades.ts:5, :57, :67, :85; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "he-freelancer",
+   "locale": "he",
+   "vertical": "services",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "העוזר האישי",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 274
+     },
+     {
+      "name": "מעקב וגבייה",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 222
+     }
+    ],
+    "routines": [
+     {
+      "agent": "מעקב וגבייה",
+      "name": "מעקב לידים וגבייה שבועי",
+      "every_minutes": 10080
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/he-freelancer.ts:5, :55, :65, :83; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "he-lessons",
+   "locale": "he",
+   "vertical": "education",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "עוזר השיעורים",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 327
+     },
+     {
+      "name": "תזכורות ותשלומים",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 293
+     }
+    ],
+    "routines": [
+     {
+      "agent": "תזכורות ותשלומים",
+      "name": "תזכורות לשיעורי מחר",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "תזכורות ותשלומים",
+      "name": "תזכורות תשלום שבועיות",
+      "every_minutes": 10080
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/he-lessons.ts:5, :63, :73, :91; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "he-fitness",
+   "locale": "he",
+   "vertical": "fitness",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "מאמן הקבלה",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 398
+     },
+     {
+      "name": "שימור מתאמנים",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 239
+     }
+    ],
+    "routines": [
+     {
+      "agent": "שימור מתאמנים",
+      "name": "תזכורות לאימוני ניסיון של מחר",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "שימור מתאמנים",
+      "name": "מעקב ניסיון וחידושים שבועי",
+      "every_minutes": 10080
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/he-fitness.ts:5, :59, :69, :87; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "he-bnb",
+   "locale": "he",
+   "vertical": "hospitality",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "קונסיירז'",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 761
+     },
+     {
+      "name": "הזמנות",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 573
+     },
+     {
+      "name": "ביקורות",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 569
+     }
+    ],
+    "routines": [
+     {
+      "agent": "הזמנות",
+      "name": "תזכורות להגעות של מחר",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "ביקורות",
+      "name": "בקשות ביקורת",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "קונסיירז'",
+      "name": "בקשות בלי מענה",
+      "every_minutes": 360
+     }
+    ],
+    "after_onboarding": "all 3 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 33
+   },
+   "evidence": "shared/templates/he-hospitality.ts:250 (key), :258 (agents: concierge, reservations, reviewer), :130 (concierge widget_enabled); registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "he-farmstay",
+   "locale": "he",
+   "vertical": "hospitality",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "קונסיירז'",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 888
+     },
+     {
+      "name": "הזמנות",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 573
+     },
+     {
+      "name": "ביקורות",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 569
+     }
+    ],
+    "routines": [
+     {
+      "agent": "הזמנות",
+      "name": "תזכורות להגעות של מחר",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "ביקורות",
+      "name": "בקשות ביקורת",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "קונסיירז'",
+      "name": "בקשות בלי מענה",
+      "every_minutes": 360
+     }
+    ],
+    "after_onboarding": "all 3 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 33
+   },
+   "evidence": "shared/templates/he-hospitality.ts:265 (key), :273 (agents), :130; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "it-bnb",
+   "locale": "it",
+   "vertical": "hospitality",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "Concierge",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 1298
+     },
+     {
+      "name": "Prenotazioni",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 1029
+     },
+     {
+      "name": "Recensioni",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 881
+     }
+    ],
+    "routines": [
+     {
+      "agent": "Prenotazioni",
+      "name": "Promemoria per gli arrivi di domani",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "Recensioni",
+      "name": "Richieste di recensione",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "Concierge",
+      "name": "Richieste senza risposta",
+      "every_minutes": 360
+     }
+    ],
+    "after_onboarding": "all 3 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 33
+   },
+   "evidence": "shared/templates/it-hospitality.ts:269 (key), :277 (agents), :133 (concierge widget_enabled); registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "it-agriturismo",
+   "locale": "it",
+   "vertical": "hospitality",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "Concierge",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 1790
+     },
+     {
+      "name": "Prenotazioni",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 1029
+     },
+     {
+      "name": "Recensioni",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 881
+     }
+    ],
+    "routines": [
+     {
+      "agent": "Prenotazioni",
+      "name": "Promemoria per gli arrivi di domani",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "Recensioni",
+      "name": "Richieste di recensione",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "Concierge",
+      "name": "Richieste senza risposta",
+      "every_minutes": 360
+     }
+    ],
+    "after_onboarding": "all 3 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 33
+   },
+   "evidence": "shared/templates/it-hospitality.ts:284 (key), :299 (agents), :133; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "it-lessons",
+   "locale": "it",
+   "vertical": "lessons",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "Segreteria",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 1032
+     },
+     {
+      "name": "Promemoria e pagamenti",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 510
+     }
+    ],
+    "routines": [
+     {
+      "agent": "Promemoria e pagamenti",
+      "name": "Promemoria per le lezioni di domani",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "Promemoria e pagamenti",
+      "name": "Pacchetti in scadenza e recensioni",
+      "every_minutes": 10080
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/it-lessons.ts:6, :65, :76, :105; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "it-fitness",
+   "locale": "it",
+   "vertical": "fitness",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "Accoglienza",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 1155
+     },
+     {
+      "name": "Promemoria e rinnovi",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 515
+     }
+    ],
+    "routines": [
+     {
+      "agent": "Promemoria e rinnovi",
+      "name": "Promemoria per domani",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "Promemoria e rinnovi",
+      "name": "Scadenze e recensioni",
+      "every_minutes": 10080
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/it-fitness.ts:6, :61, :72, :101; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "it-beauty",
+   "locale": "it",
+   "vertical": "beauty",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "Accoglienza",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 967
+     },
+     {
+      "name": "Promemoria e recensioni",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 380
+     }
+    ],
+    "routines": [
+     {
+      "agent": "Promemoria e recensioni",
+      "name": "Promemoria per gli appuntamenti di domani",
+      "every_minutes": 1440
+     },
+     {
+      "agent": "Promemoria e recensioni",
+      "name": "Richieste di recensione settimanali",
+      "every_minutes": 10080
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/it-beauty.ts:6, :59, :70, :96; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "it-trades",
+   "locale": "it",
+   "vertical": "trades",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "Centralino",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data"
+      ],
+      "instructions_chars": 1257
+     },
+     {
+      "name": "Solleciti preventivi",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 354
+     }
+    ],
+    "routines": [
+     {
+      "agent": "Solleciti preventivi",
+      "name": "Solleciti e recensioni",
+      "every_minutes": 1440
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/it-trades.ts:6, :57, :68, :86; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  },
+  {
+   "id": "it-professional",
+   "locale": "it",
+   "vertical": "professional",
+   "agent_effects": {
+    "agents": [
+     {
+      "name": "Assistente",
+      "template_role": "manager",
+      "widget_enabled": true,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "booking"
+      ],
+      "instructions_chars": 840
+     },
+     {
+      "name": "Solleciti e pagamenti",
+      "template_role": "specialist",
+      "widget_enabled": false,
+      "tools": [
+       "knowledge",
+       "read_data",
+       "write_data",
+       "messaging"
+      ],
+      "instructions_chars": 340
+     }
+    ],
+    "routines": [
+     {
+      "agent": "Solleciti e pagamenti",
+      "name": "Solleciti proposte e pagamenti",
+      "every_minutes": 1440
+     }
+    ],
+    "after_onboarding": "all 2 become role=specialist, department=service, parent=cxo (joinService, server/modules/templates.ts:55-57); template manager keeps widget_enabled=true",
+    "total_agents_if_installed_during_onboarding": 32
+   },
+   "evidence": "shared/templates/it-professional.ts:6, :56, :67, :85; registry shared/templates/index.ts:66-69; installer server/modules/templates.ts:27-75"
+  }
+ ],
+ "existing_vs_new": "Agents are snapshotted into the DB at install time; the template is never re-read at runtime. Schema: agents table stores name, role, parent_id, description, instructions, tools (JSON text), rules, widget_enabled, greeting (server/db.ts:107-121) plus department and avatar added later (db.ts:445, 459). installTeam copies instructions/rules/tools into the row (team.ts:39-51). At runtime the turn uses the DB row: listAgents/getAgent hydrate rows (agents.ts:37-44), buildSystemPrompt uses agent.instructions (agents.ts:199), buildTools uses agent.tools (agents.ts:435), web search uses agent.tools (agents.ts:545). TEAM_HE/TEAM_IT are imported only by server/modules/team.ts (teamFor used for install and orgChart.available) — no runtime read of member instructions/tools. The only upgrade path is ad-hoc SQL in the startup migration: renames of CEO/Italian names and text replacements in Italian director instructions and one routine name (server/db.ts:446-457). There is no migration that adds new members, new tools or refreshed instructions to existing businesses; installTeam cannot be re-run once a CEO exists (team.ts:29). Other mutations of existing rows are per-business and owner/model driven: compileAgentBriefs rewrites instructions/rules/greeting from the profile with the LLM (server/modules/profile.ts:87-110), fillPlaceholders (profile.ts:45-73), manual edits via PUT /agents/:id (routes/agents.ts:50). So old businesses keep the members, tools and instructions they were installed with (subject to those edits).",
+ "model": "All agent turns go through runToolLoop (server/llm.ts ~180-300) called from runTurn (server/modules/agents.ts:516-556). Model: phone channel -> PHONE_MODEL env || customerModel; customer channels (widget, whatsapp, email, phone; agents.ts:186) -> ENV.customerModel; team/owner/routine -> ENV.model (agents.ts:548). Defaults: ENV.model = CLAUDE_MODEL || 'claude-opus-5-5' (server/env.ts:10); customerModel = CUSTOMER_MODEL || CLAUDE_MODEL || 'claude-opus-5-5' (env.ts:12). No per-agent or per-plan model selection (none in shared/plans.ts or agents table). Effort: 'low' for phone, otherwise ENV.chatEffort = CHAT_EFFORT || 'medium' (agents.ts:552, env.ts:14, llm.ts:222). max_tokens 32000 per loop call, up to 12 iterations (llm.ts:213-218). Server-side fallback beta enabled for models in FALLBACK_MODELS (llm.ts:22, 224). Prompt caching ephemeral (llm.ts:223). Structured generation (onboarding, briefs, team builder) uses ENV.model, max_tokens default 16000, effort default 'high' (llm.ts:107-120). Errand (Nirit) LLM uses PHONE_MODEL || customerModel (server/modules/errands.ts:661). Concurrency: at most 3 team and 8 customer turns at once per workspace (agents.ts:374).",
+ "he_it_differences": [
+  "Members: identical 30 keys, same order, same department, reportsTo, frontDesk and tools for every key (checked programmatically); same 6 routines on the same members with the same frequencies (he.ts:379-386, it.ts:382-389).",
+  "Same members carry rules in both (email, reputation, followup, frontdesk, care, collections, analyst, research, quality); only frontdesk has a greeting in both.",
+  "Instructions are longer in Italian: total 9,687 chars vs 6,175 in Hebrew (~57% longer); e.g. ceo 602 vs 381, cmo 731 vs 487.",
+  "sharedRules: Hebrew 4 rules (he.ts:51-56, 367 chars); Italian 6 rules (it.ts:52-59, 762 chars), adding 'don't say you will notify the owner unless you really record/hand off' and 'keep the customer's register (tu/Lei)'.",
+  "CEO persona: Hebrew מאיה · מנכ\"לית (female; was רונה then נועה, renamed by db.ts:446-449); Italian Chiara · Direttrice (was Marco · Direttore, renamed with instruction rewrite by db.ts:450-457).",
+  "Names differ per market (he PEOPLE he.ts:7-38; it PEOPLE it.ts:7-38), e.g. frontdesk שני vs Anna, cxo הילה vs Laura.",
+  "Templates: he has 7 (beauty, trades, freelancer, lessons, fitness, bnb, farmstay); it has 7 (bnb, agriturismo, lessons, fitness, beauty, trades, professional). Italian template instructions are 2-3x longer."
+ ]
+}
