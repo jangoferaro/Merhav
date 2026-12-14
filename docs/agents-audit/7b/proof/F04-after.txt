@@ -1,0 +1,12 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:7173) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > errand: the call could not be placed (he)
+errand call: Twilio 21215: geo permission
+ ✓ server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > errand: the call could not be placed (he)
+ ✓ server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > lead callback: last try failed technically (it)
+ ✓ server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > a real no-answer keeps its words (he)
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:07:46
+   Duration  770ms (transform 332ms, setup 0ms, collect 515ms, tests 103ms, environment 0ms, prepare 30ms)

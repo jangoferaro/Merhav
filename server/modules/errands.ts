@@ -433,6 +433,13 @@ export async function errandEnded(id: string, status: string, at = now()) {
     return;
   }
   db().prepare("UPDATE errands SET status = ? WHERE id = ?").run(status === "failed" ? "failed" : "no_answer", id);
+  // A call that could not be placed (or that Twilio failed) is a technical failure, not "nobody answered".
+  if (status === "failed") {
+    recordAction({ workspaceId: ws, kind: "errand.call", status: "FAILED", failure: "temporary", reason: "the call could not be placed", recovery: "ask again later; nothing was said on a call", needsHuman: true, proof: { errand: id } });
+    await tellOwner(ws, wsText(ws, "errand.report.callFailed", { assistant: wsText(ws, "errand.assistant"), to: e.to_name }));
+    return;
+  }
+  recordAction({ workspaceId: ws, kind: "errand.call", status: "FAILED", failure: "permanent", reason: `no answer after ${e.attempts} tries`, needsHuman: true, proof: { errand: id } });
   await tellOwner(ws, wsText(ws, "errand.report.noAnswer", { assistant: wsText(ws, "errand.assistant"), to: e.to_name }));
 }
 
