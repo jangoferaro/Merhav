@@ -11,6 +11,7 @@ vi.mock("../../../llm", async (orig) => {
 const { db, openDb, setDb } = await import("../../../db");
 const { ENV } = await import("../../../env");
 const { renderStill } = await import("../tools");
+const { reversedRange } = await import("../techCheck");
 const { rounds, blindCritique } = await import("../blindCritic");
 const { getProduction } = await import("../../studio/production");
 const llm = await import("../../../llm");
@@ -57,4 +58,20 @@ describe("render_still: measured, saved as a draft, fixed in rounds", () => {
     expect(c.status).toBe("not_seen");
     expect(llm.generateStructured).not.toHaveBeenCalled();
   });
+
+  it("catches a time range that reads backwards on screen, and spares rotated tight type and product art", async () => {
+    expect(reversedRange("13:00–09:00")).toBe(true);
+    expect(reversedRange("09:00–13:00")).toBe(false);
+    const html = `<div style="width:1080px;height:1080px;background:#111;color:#fff;position:relative;font-family:Heebo">
+      <p style="position:absolute;top:120px;right:90px;font-size:48px;margin:0">שישי 09:00–13:00</p>
+      <h1 style="position:absolute;top:300px;right:90px;font-weight:800;font-size:110px;line-height:.8;margin:0;transform:rotate(-6deg)">שורה<br>צפופה</h1>
+      <svg data-role="art" width="300" height="300" style="position:absolute;left:90px;top:600px;direction:ltr"><rect width="300" height="300" fill="#c9b37a"/><text x="40" y="160" font-size="20" fill="#d6c48f">EAU DE PARFUM</text></svg>
+    </div>`;
+    const r = await renderStill("cafe", "designer", { format: "post", html, subject: "checker cases", rationale: "checker edge cases", request: "בדיקת מקרי קצה" });
+    const rtl = r.tech.filter((f) => f.check === "rtl");
+    expect(rtl.length).toBe(1);
+    expect(rtl[0].detail).toMatch(/reversed/);
+    expect(r.tech.filter((f) => f.check === "overlap")).toEqual([]);
+    expect(r.tech.filter((f) => f.detail.includes("EAU DE PARFUM"))).toEqual([]);
+  }, 60_000);
 });

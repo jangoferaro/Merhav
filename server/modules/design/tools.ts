@@ -24,6 +24,7 @@ import { DesignDirection, directionProblems, saveDirections, chooseDirection, ge
 import { FORMAT_SPECS, techCheck, blocking, type DesignFormat } from "./techCheck";
 import { blindCritique, recordRound, rounds } from "./blindCritic";
 import { toolboxText } from "./toolbox";
+import { fontsFor, familiesText } from "./fonts";
 
 /** Rendered stills per designer turn: a runaway loop stops here, whatever the model asks. */
 export const MAX_RENDERS_PER_TURN = 4;
@@ -51,7 +52,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const { fontCss, inspectPage } = await import("../studio/render");
   const { html, missing } = await inlineMedia(ws, input.html);
-  const page = `<!doctype html><html lang="${market}" dir="${market === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>${fontCss(market)}html,body{margin:0;width:${spec.w}px;height:${spec.h}px;overflow:hidden}</style></head><body>${html}</body></html>`;
+  const page = `<!doctype html><html lang="${market}" dir="${market === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>${fontCss(market)}${fontsFor(html)}html,body{margin:0;width:${spec.w}px;height:${spec.h}px;overflow:hidden}</style></head><body>${html}</body></html>`;
   const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
   const dir = input.directionsId ? getDirections(ws, input.directionsId) : null;
   const chosen = dir && dir.chosen != null ? dir.directions[dir.chosen] : null;
@@ -161,7 +162,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     {
       name: "render_still",
       description:
-        "Render your design of a still (post 1080x1080, portrait 1080x1350, story or reel key frame 1080x1920) from your own HTML/CSS body: the market's fonts and direction are set, the network is off, the business's own photos are used as src=\"media:<id>\". " +
+        `Render your design of a still (post 1080x1080, portrait 1080x1350, story or reel key frame 1080x1920) from your own HTML/CSS body: the market's fonts and direction are set, these open-licence families are embedded when your CSS names them: ${familiesText()}. The network is off, the business's own photos are used as src="media:<id>". ` +
         "It is measured (overflow, overlaps, contrast over the real background, Hebrew RTL, safe zones, resolution, logo, prices) and saved as a DRAFT piece for the owner. A fix is a new round with the same subject: before and after are both kept.",
       schema: z.object({ format: z.enum(["post", "portrait", "story", "reel_frame"]), subject: z.string().min(3).max(120), request: z.string().min(3).max(1000), html: z.string().min(20).max(120_000), rationale: z.string().min(10).max(2000), directions_id: z.string().optional() }),
       inputSchema: {

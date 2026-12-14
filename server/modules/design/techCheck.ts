@@ -28,7 +28,18 @@ export type DesignFormat = keyof typeof FORMAT_SPECS;
 export type TechFinding = { check: "overflow" | "overlap" | "legibility" | "contrast" | "rtl" | "safe_zone" | "resolution" | "logo" | "format" | "offer"; detail: string; severity: "block" | "warn" };
 
 const HEB = /[֐-׿]/;
-const meets = (a: Box, b: Box) => a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
+/** Real overlap: line boxes of tight display type touch without the letters touching, so the shared area
+ *  must exceed a third of the smaller box's height band. */
+const meets = (a: Box, b: Box) => {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+  const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  return w > 1 && h > Math.min(a.y1 - a.y0, b.y1 - b.y0) * 0.33;
+};
+/** A range of times or prices whose ends the eye reads in the wrong order (a bidi fault): 13:00–09:00. */
+export function reversedRange(visualLtr: string) {
+  const m = visualLtr.match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+  return Boolean(m && Number(m[1]) * 60 + Number(m[2]) > Number(m[3]) * 60 + Number(m[4]));
+}
 const q = (s: string) => `"${s.slice(0, 32)}"`;
 
 export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean } = {}): TechFinding[] {
@@ -42,8 +53,9 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
     if (b.x0 < -1 || b.y0 < -1 || b.x1 > size.w + 1 || b.y1 > size.h + 1) out.push({ check: "overflow", detail: `${q(t.text)} runs outside the canvas`, severity: "block" });
     else if (t.clipped) out.push({ check: "overflow", detail: `${q(t.text)} is cut by its box`, severity: "block" });
     else if (b.x0 < spec.margin * k - 1 || b.x1 > size.w - spec.margin * k + 1) out.push({ check: "overflow", detail: `${q(t.text)} sits in the side margin (${Math.round(b.x0)}-${Math.round(b.x1)})`, severity: "warn" });
-    if (t.size < spec.minText * k) out.push({ check: "legibility", detail: `${q(t.text)} at ${Math.round(t.size / k)}px is under ${spec.minText}px for a ${format}`, severity: "warn" });
-    if (t.contrast != null) {
+    // Text drawn as part of an object (a label on a bottle, data-role=art) is artwork: placement is checked, not size or contrast.
+    if (!t.inArt && t.size < spec.minText * k) out.push({ check: "legibility", detail: `${q(t.text)} at ${Math.round(t.size / k)}px is under ${spec.minText}px for a ${format}`, severity: "warn" });
+    if (t.contrast != null && !t.inArt) {
       const large = t.size / k >= 48 || (t.size / k >= 36 && t.weight >= 700);
       const need = large ? 3 : 4.5;
       if (t.contrast < need) out.push({ check: "contrast", detail: `${q(t.text)} contrast ${t.contrast}:1 against what is under it (needs ${need}:1)`, severity: t.contrast < need * 0.7 ? "block" : "warn" });
@@ -51,13 +63,14 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
     if (HEB.test(t.text) && t.dir !== "rtl") out.push({ check: "rtl", detail: `${q(t.text)} is Hebrew set left-to-right`, severity: "block" });
     if (HEB.test(t.text) && !t.font) out.push({ check: "rtl", detail: `${q(t.text)} Hebrew in a fallback font`, severity: "block" });
     if (spec.safeTop && (b.y0 < spec.safeTop * k || b.y1 > size.h - spec.safeBottom * k)) out.push({ check: "safe_zone", detail: `${q(t.text)} where the app's interface covers it`, severity: "warn" });
-    if (ins.logo && meets(b, ins.logo)) out.push({ check: "overlap", detail: `${q(t.text)} on the logo`, severity: "block" });
+    if (t.visualLtr && reversedRange(t.visualLtr)) out.push({ check: "rtl", detail: `${q(t.text)} reads as "${t.visualLtr.trim().slice(0, 30)}": the range is reversed on screen`, severity: "block" });
+    if (ins.logo && !t.inLogo && meets(b, ins.logo)) out.push({ check: "overlap", detail: `${q(t.text)} on the logo`, severity: "block" });
   }
   // Different text blocks on top of each other (runs of one element wrap and may touch: not counted).
   for (let i = 0; i < ins.runs.length; i++)
     for (let j = i + 1; j < ins.runs.length; j++) {
       const a = ins.runs[i], b = ins.runs[j];
-      if (a.el !== b.el && meets(a.box, b.box)) out.push({ check: "overlap", detail: `${q(a.text)} and ${q(b.text)} overlap`, severity: "block" });
+      if (a.el !== b.el && meets(a.flat ?? a.box, b.flat ?? b.box)) out.push({ check: "overlap", detail: `${q(a.text)} and ${q(b.text)} overlap`, severity: "block" });
     }
   for (const im of ins.images) if (im.scale > 1.25) out.push({ check: "resolution", detail: `an image${im.role ? ` (${im.role})` : ""} shown at ${im.scale.toFixed(2)}x its pixels: blurry`, severity: im.scale > 2 ? "block" : "warn" });
   if (opts.needsLogo && !ins.logo) out.push({ check: "logo", detail: "no logo on a piece that needs one", severity: "warn" });

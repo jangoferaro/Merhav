@@ -1,0 +1,73 @@
+{
+  "business": "מים רכים",
+  "brief": "בית ספר לשחייה לילדים בגילאי 2–8 בנווה שאנן, חיפה. קהל: הורים צעירים, הרבה מהם חוששים מהמים בעצמם. מטרה: למלא שיעורי היכרות. המסר: בטיחות ורוגע, לא תחרות. אין לצלם ילדים אמיתיים. מחירים ועובדות רק מהפרופיל.",
+  "directions": [
+    {
+      "name": "קו המים",
+      "idea": "Split view at the waterline: above, calm air and the parent's world; below, the child held by adult hands",
+      "composition": "Horizontal wavy waterline across the frame, the child crossing it, text in the air above, facts in the water below",
+      "typography": "Fredoka rounded display, large and soft; Rubik medium for facts",
+      "color": "Teal water, sun yellow, coral cap, warm cream air, navy text",
+      "materiality": "Layered paper cut with soft shadows, a caustic light net in the water",
+      "imagery": "Illustrated children as simple shapes, no faces and no photos of real children",
+      "emotion": "Calm, held, safe",
+      "pros": "Answers the parent's fear in one picture; no child privacy issue; free; a series is easy",
+      "cons": "Illustration can read as a kids' brand rather than a professional school; needs real facts beside it",
+      "cost": "free"
+    },
+    {
+      "name": "יומן הצלחות",
+      "idea": "Each child's small wins collected as stickers in a swim passport: first bubble, first float, first jump",
+      "composition": "A notebook page grid of round stamps, one big new stamp being pressed, a handwritten date",
+      "typography": "Playpen Sans Hebrew handwriting for notes, stamp lettering around the circles",
+      "color": "Kraft paper, rubber-stamp blue and red inks",
+      "materiality": "Paper, rubber stamps, pencil",
+      "imagery": "Stamps and doodles drawn in code; later scans of the real passport the school hands out",
+      "emotion": "Pride, progress",
+      "pros": "Shows progress, parents share it, builds retention",
+      "cons": "Speaks to existing families more than to first-time parents",
+      "cost": "free"
+    },
+    {
+      "name": "מתחת לפני המים",
+      "idea": "Real underwater photography of lessons: light rays, bubbles, a child gliding to the instructor",
+      "composition": "Full-bleed underwater photo, the surface as a bright ceiling, one short line of text",
+      "typography": "Rubik bold, white, small",
+      "color": "Natural pool blues, sunlight",
+      "materiality": "Photography, water, light",
+      "imagery": "A professional underwater shoot with signed parental consent for every child shown",
+      "emotion": "Wonder, freedom",
+      "pros": "Beautiful and real, proves the place exists",
+      "cons": "Paid shoot, consent for every child, privacy risk with children's images",
+      "cost": "paid"
+    }
+  ],
+  "chosen": {
+    "index": 0,
+    "reason": "Speaks directly to anxious first-time parents (the goal: trial lessons), avoids photographing children, free to make; the passport is for families already in, the underwater shoot needs a budget and consent forms."
+  },
+  "madeBy": "code written by Claude (developer) in the 7D.2 session, through the designer's render_still path; not an autonomous agent run; no model, no paid image",
+  "pieces": [
+    {
+      "subject": "post",
+      "format": "post",
+      "file": "post.png",
+      "status": "in_review",
+      "findings": []
+    },
+    {
+      "subject": "story",
+      "format": "story",
+      "file": "story.png",
+      "status": "in_review",
+      "findings": []
+    },
+    {
+      "subject": "reel-key-frame",
+      "format": "reel_frame",
+      "file": "reel-key-frame.png",
+      "status": "in_review",
+      "findings": []
+    }
+  ]
+}
