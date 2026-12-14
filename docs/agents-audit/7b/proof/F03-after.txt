@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:1852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F03.test.ts > F03 ask_owner when the owner cannot be reached > does not say sent, tells her not to wait (he)
+ ✓ server/silent7b/F03.test.ts > F03 ask_owner when the owner cannot be reached > when it really went out, it says so and records success with proof (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:54:53
+   Duration  913ms (transform 422ms, setup 0ms, collect 663ms, tests 60ms, environment 0ms, prepare 48ms)
