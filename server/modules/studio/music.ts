@@ -29,7 +29,7 @@ export const musicReady = () =>
 /** New tracks a business may have made in a month (each costs us music minutes); after that, its library is reused. */
 const monthlyCap = () => Number(process.env.STUDIO_MUSIC_MONTHLY || 30);
 
-export type Track = { id: string; workspace_id: string; file: string; brief: string; seconds: number; created_at: number };
+export type Track = { id: string; workspace_id: string; file: string; brief: string; seconds: number; created_at: number; /** Set when an earlier track was used instead of a new one. */ reused?: true };
 
 const musicDir = (ws: string) => {
   const dir = path.join(ENV.dataDir, "media", ws, "music");
@@ -117,10 +117,12 @@ export async function trackFor(ws: string, brief: string, seconds: number, opts:
     }
   }
   // Over the allowance or the model failed: an earlier track of the business (another one, when a change was asked).
-  const rows = db().prepare("SELECT * FROM music_tracks WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as Track[];
+  const rows = db().prepare("SELECT * FROM music_tracks WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as unknown as Track[];
   const usable = rows.filter((t) => fs.existsSync(trackPath(t)));
   if (!usable.length) return null;
-  return opts.fresh && usable.length > 1 ? usable[1 + Math.floor(Math.random() * (usable.length - 1))] : usable[0];
+  const pick = opts.fresh && usable.length > 1 ? usable[1 + Math.floor(Math.random() * (usable.length - 1))] : usable[0];
+  // Marked: an earlier track, not one made for this video (F08: never called "made for it").
+  return { ...pick, reused: true };
 }
 
 function run(args: string[]) {

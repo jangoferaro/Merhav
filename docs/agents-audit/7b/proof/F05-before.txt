@@ -1,0 +1,42 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:7675) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the text design is delivered only as a marked alternative (he)
+   → expected 'Created a post draft in the content s…' to match /ALTERNATIVE/
+ × server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the photo is essential: nothing is delivered, the reason is kept (it)
+   → expected 1 to be +0 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the text design is delivered only as a marked alternative (he)
+AssertionError: expected 'Created a post draft in the content s…' to match /ALTERNATIVE/
+- Expected: 
+/ALTERNATIVE/
++ Received: 
+"Created a post draft in the content studio (id m1): \"מבצע חורף\". Caption:
+כיתוב
+The owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again."
+ ❯ server/silent7b/F05.test.ts:34:17
+     32|   it("the text design is delivered only as a marked alternative (he)",…
+     33|     const out = await create("he1").run({ topic: "מבצע חורף לבריכה", f…
+     34|     expect(out).toMatch(/ALTERNATIVE/);
+       |                 ^
+     35|     expect(out).toMatch(/moderation/);
+     36|     expect(made.inputs[0]).toMatchObject({ layout: "bold", notes: { al…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the photo is essential: nothing is delivered, the reason is kept (it)
+AssertionError: expected 1 to be +0 // Object.is equality
+- Expected
++ Received
+- 0
++ 1
+ ❯ server/silent7b/F05.test.ts:42:32
+     40|   it("the photo is essential: nothing is delivered, the reason is kept…
+     41|     const out = await create("it1").run({ topic: "foto della piscina",…
+     42|     expect(made.inputs.length).toBe(0);
+       |                                ^
+     43|     expect(out).toMatch(/^Not delivered/);
+     44|     expect(listActions("it1").find((r) => r.kind === "studio.image")).…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:08:33
+   Duration  832ms (transform 396ms, setup 0ms, collect 527ms, tests 149ms, environment 0ms, prepare 33ms)

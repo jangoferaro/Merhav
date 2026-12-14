@@ -210,35 +210,58 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         name: "create_social_content",
         description:
           "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Create exactly the pieces you were asked for, one call per piece: never extra variants, a second format (story, reel) or a retry of a piece that was already created.",
-        schema: z.object({ topic: z.string().min(3).max(1000), format: z.enum(["post", "story", "reel"]) }),
+        schema: z.object({ topic: z.string().min(3).max(1000), format: z.enum(["post", "story", "reel"]), photo_required: z.boolean().optional() }),
         inputSchema: {
           type: "object",
           properties: {
             topic: { type: "string", description: "What the content promotes or says, concrete: the offer, service, event or tip" },
             format: { type: "string", enum: ["post", "story", "reel"] },
+            photo_required: { type: "boolean", description: "true when the owner asked for a photo/picture and a text-only design would not do. Then, if the photo cannot be made, nothing is delivered." },
           },
           required: ["topic", "format"],
         },
-        run: async ({ topic, format }) => {
+        run: async ({ topic, format, photo_required }) => {
           if (++made > 3) return "Not created: three pieces were already made in this task. Report what was created instead of making more.";
           const studio = await import("./studio");
           const { imageGenReady } = await import("./studio/imagegen");
+          const { recordAction } = await import("../actionResults");
           const copy = await studio.writeCopy(workspaceId, topic, format);
           // A photo drawn for this content when an image model is connected; otherwise the brand colour layout.
           let photoIds: string[] = [];
+          let photoError: string | null = null;
           if (imageGenReady() && copy.imagePrompt) {
             try {
               // Shot as an ad: the subject on one side, the other side calm and empty for the words.
               const side = workspaceLocale(workspaceId) === "it" ? "right" : "left";
               const room = format === "reel" ? "" : `\nComposition: the subject in the ${side} half of the frame; the other half a calm, plain, light background with nothing in it, room for a headline.`;
               photoIds = [(await studio.createImageFromScratch(workspaceId, copy.imagePrompt + room, "portrait", "ad")).id];
-            } catch {
-              photoIds = [];
+            } catch (e) {
+              // F05: the failure is kept, never swallowed: the piece is either a marked alternative or not delivered.
+              photoError = (e instanceof Error ? e.message : String(e)).slice(0, 200);
+              console.error("studio photo:", photoError);
             }
+          } else if (photo_required) {
+            photoError = "no image model is connected";
           }
-          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? (format === "reel" ? "photo" : "ad") : "bold", photoIds, copy, title: copy.headline });
-          const music = format === "reel" ? (JSON.parse(m.meta) as { music?: string }).music : undefined;
-          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${music ? " It has original background music made for it (instrumental, the business's own, cleared for ads)." : ""} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
+          if (photoError && photo_required) {
+            recordAction({ workspaceId, kind: "studio.image", status: "BLOCKED", failure: "permanent", reason: `photo could not be made: ${photoError}`, recovery: "nothing delivered; the owner decides: another try later, their own photo, or a text-only design", needsHuman: true });
+            return `Not delivered: the photo this ${format} needs could not be made (${photoError}). Nothing was created. Tell the owner plainly, and offer: try again later, use a photo of their own, or a text-only design instead. Do not present anything as the requested piece.`;
+          }
+          const m = await studio.createContent(workspaceId, {
+            format,
+            layout: photoIds.length ? (format === "reel" ? "photo" : "ad") : "bold",
+            photoIds,
+            copy,
+            title: copy.headline,
+            ...(photoError ? { notes: { alternative: true, photoError } } : {}),
+          });
+          const meta = JSON.parse(m.meta) as { music?: string; musicReused?: boolean };
+          const music = format === "reel" ? meta.music : undefined;
+          if (photoError) recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `photo could not be made: ${photoError}`, recovery: "a text-only design was kept as a marked alternative", proof: { media: m.id }, needsHuman: true });
+          const musicLine =
+            format !== "reel" ? "" : !music ? " It has no background music (music could not be added)." : meta.musicReused ? " Its background music is an earlier track of the business, reused (no new track could be made this time)." : " It has original background music made for it (instrumental, the business's own, cleared for ads).";
+          const alt = photoError ? ` NOTE: the photo could not be made (${photoError}). This is a text-only ALTERNATIVE, not the piece as briefed: tell the owner exactly that.` : "";
+          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${alt}${musicLine} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
         },
       }),
       tool({
@@ -261,7 +284,12 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             (db().prepare("SELECT id FROM media WHERE workspace_id = ? AND kind = 'video' AND meta LIKE '%\"format\":\"reel\"%' ORDER BY created_at DESC LIMIT 1").get(workspaceId) as { id: string } | undefined)?.id;
           if (!id) return "There is no studio video yet.";
           const m = await studio.changeMusic(workspaceId, id, { brief: direction, none });
-          return none ? `Music removed: the video is now silent (new id ${m.id}).` : `New original music is under the video (new id ${m.id}). It is in the Content Studio.`;
+          const reused = !none && (JSON.parse(m.meta) as { musicReused?: boolean }).musicReused;
+          return none
+            ? `Music removed: the video is now silent (new id ${m.id}).`
+            : reused
+              ? `Other music is under the video (new id ${m.id}): an earlier track of the business, since no new track could be made now. Say so to the owner. It is in the Content Studio.`
+              : `New original music is under the video (new id ${m.id}). It is in the Content Studio.`;
         },
       })
     );

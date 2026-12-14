@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:9211) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F08.test.ts > F08 what is said about the music of a reel > a reused earlier track is not called music made for it (he)
+ ✓ server/silent7b/F08.test.ts > F08 what is said about the music of a reel > no music is said plainly (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:11:10
+   Duration  827ms (transform 406ms, setup 0ms, collect 536ms, tests 134ms, environment 0ms, prepare 37ms)
