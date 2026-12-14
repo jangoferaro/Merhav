@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:6541) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F25.test.ts > F25 results go up the delegation chain > Alon's failed image reaches Gal and Maya as system data, despite 'ready!' (he) 341ms
+ ✓ server/silent7b/F25.test.ts > F25 results go up the delegation chain > another business's run never sees it (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:06:41
+   Duration  1.06s (transform 556ms, setup 0ms, collect 528ms, tests 371ms, environment 1ms, prepare 39ms)

@@ -327,3 +327,35 @@ export function resultsBlock(rs: ActionResult[]) {
   });
   return `\n\n[System-verified action results. Written by the server, not by the specialist. Do not change them, do not report these as done; tell the owner plainly.]\n${lines.join("\n")}`;
 }
+
+// ---- The owner's words ---------------------------------------------------------------------------
+
+/** Which plain word names an action kind for the owner. */
+function kindWord(kind: string) {
+  if (/image|carousel|studio/.test(kind)) return kind.includes("image") ? "image" : "studio";
+  if (/owner\.whatsapp/.test(kind)) return "whatsapp";
+  if (/^message/.test(kind)) return "message";
+  if (/calendar/.test(kind)) return "calendar";
+  if (/handoff/.test(kind)) return "handoff";
+  if (/broadcast/.test(kind)) return "broadcast";
+  if (/booking/.test(kind)) return "booking";
+  if (/errand|call/.test(kind)) return "call";
+  return "other";
+}
+
+/**
+ * The note the owner reads under the team's answer, in their language, built only from the records
+ * (never from the model's words). Empty when nothing needs their attention.
+ */
+export async function ownerNotice(workspaceId: string, rs: ActionResult[]) {
+  const bad = needsAttention(rs).filter((r) => r.status !== "PENDING_APPROVAL");
+  if (!bad.length) return "";
+  const { wsText } = await import("./locale");
+  const t = (k: string, v?: Record<string, string | number>) => wsText(workspaceId, k as never, v);
+  const lines = bad.slice(0, 6).map((r) => {
+    const count = r.total != null ? ` (${r.done}/${r.total})` : "";
+    const fix = r.failure ? ` ${t(`action.fix.${r.failure}`)}` : "";
+    return `• ${t(`action.kind.${kindWord(r.kind)}`)}: ${t(`action.status.${r.status}`)}${count}.${fix}`;
+  });
+  return `${t("action.notice.title")}\n${lines.join("\n")}`;
+}

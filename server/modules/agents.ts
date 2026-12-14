@@ -239,22 +239,31 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
       logActivity(agent.workspace_id, "delegation", wsText(agent.workspace_id, "activity.delegated", { from: agent.name, to: s.name }), { task: input.task }, agent.id);
       onEvent?.({ type: "agent_start", agentId: s.id, parentId: agent.id, name: s.name, task: input.task.slice(0, 400) });
       try {
-        const res = await runAgentTurn({
-          agent: s,
-          channel: "web",
-          history: [],
-          userText: input.task,
-          depth: depth + 1,
-          // What the specialist reads counts for the whole chain: its answer comes back into this turn.
-          taint,
-          onEvent: (e) => {
-            if (e.type === "tool" && e.name !== "delegate_task") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
-            // Deeper delegations pass straight up, so the live view sees the whole chain.
-            if (e.type === "agent_start" || e.type === "agent_tool" || e.type === "agent_done") onEvent?.(e);
-          },
-        });
+        // The specialist's run keeps its own list of action results (written by the tools' server code,
+        // never by the model). They go up with the answer, as a fixed block the model cannot rewrite,
+        // and on to whoever delegated to this agent (Maya -> head -> specialist). Same business only.
+        const { withAgentRun, recordAction, resultsBlock } = await import("../actionResults");
+        const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
+          runAgentTurn({
+            agent: s,
+            channel: "web",
+            history: [],
+            userText: input.task,
+            depth: depth + 1,
+            // What the specialist reads counts for the whole chain: its answer comes back into this turn.
+            taint,
+            onEvent: (e) => {
+              if (e.type === "tool" && e.name !== "delegate_task") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
+              // A tool that failed outright (it threw) is a failed action, even if the specialist hides it.
+              if (e.type === "tool_result" && !e.ok && e.name !== "delegate_task")
+                recordAction({ workspaceId: agent.workspace_id, kind: `tool.${e.name}`, status: "FAILED", failure: "unknown_outcome", reason: e.preview, recovery: "check what happened before trying again" });
+              // Deeper delegations pass straight up, so the live view sees the whole chain.
+              if (e.type === "agent_start" || e.type === "agent_tool" || e.type === "agent_done") onEvent?.(e);
+            },
+          })
+        );
         onEvent?.({ type: "agent_done", agentId: s.id, ok: true, preview: res.text.slice(0, 300) });
-        return res.text || "(no answer)";
+        return (res.text || "(no answer)") + resultsBlock(results);
       } catch (err) {
         onEvent?.({ type: "agent_done", agentId: s.id, ok: false, preview: (err as Error).message.slice(0, 200) });
         throw err;
@@ -383,7 +392,17 @@ export async function runAgentTurn(opts: TurnOpts) {
   if (n >= MAX_AT_ONCE[kind]) throw new UserError("err.busyTryAgain", undefined, 429);
   inFlight.set(key, n + 1);
   try {
-    return await runTurn(opts);
+    // The owner's own turn: whatever the team did is checked against the action records, and what
+    // did not fully work is added under the answer in plain words (7B), even if the model left it out.
+    if (kind === "customer" || !opts.byOwner) return await runTurn(opts);
+    const { withAgentRun, ownerNotice } = await import("../actionResults");
+    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => runTurn(opts));
+    const note = await ownerNotice(ws, results);
+    if (!note) return res;
+    opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
+    const last = [...res.appended].reverse().find((m) => m.role === "assistant");
+    if (last && Array.isArray(last.content)) (last.content as { type: string; text?: string }[]).push({ type: "text", text: `\n\n${note}` });
+    return { ...res, text: `${res.text}\n\n${note}` };
   } finally {
     const left = (inFlight.get(key) ?? 1) - 1;
     if (left > 0) inFlight.set(key, left);
