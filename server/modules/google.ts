@@ -307,9 +307,9 @@ export async function syncBookingToGoogle(ws: string, bookingId: string) {
   if (b.status === "confirmed" && !b.google_event_id) {
     // Claim it first, so two quick syncs don't both create an event.
     if (!db().prepare("UPDATE bookings SET google_event_id = 'pending' WHERE id = ? AND google_event_id IS NULL").run(b.id).changes) return;
-    const id = eventIdFor(b.id);
+    let id = eventIdFor(b.id);
     try {
-      await gapi<{ id: string }>(ws, cal, {
+      const ev = await gapi<{ id: string }>(ws, cal, {
         method: "POST",
         body: JSON.stringify({
           id,
@@ -323,6 +323,7 @@ export async function syncBookingToGoogle(ws: string, bookingId: string) {
         if (/google 409/.test(String((e as Error).message))) return { id };
         throw e;
       });
+      if (ev?.id) id = ev.id; // the id Google keeps (the one we sent)
     } catch (e) {
       db().prepare("UPDATE bookings SET google_event_id = NULL WHERE id = ?").run(b.id);
       failed("create", e);
