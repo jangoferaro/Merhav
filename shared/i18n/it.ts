@@ -1756,6 +1756,9 @@ export const it: Record<MessageKey, string> = {
   // Content studio
   "tool.studio.label": "Studio contenuti",
   "tool.studio.description": "Crea post, storie e video pronti come bozze nello studio",
+  "activity.agentsUpgraded": "Il team è stato aggiornato: {n} assistenti aggiornati. Le tue modifiche sono rimaste com'erano",
+  "activity.agentsUpgradeReview": "{n} punti dell'aggiornamento del team aspettano una tua decisione e non sono stati cambiati",
+  "activity.agentsRolledBack": "Aggiornamento del team annullato: gli assistenti sono tornati alla versione precedente",
   "activity.teamInstalled": "Team completo attivato: {n} assistenti",
   "dept.ceo": "Direzione",
   "dept.marketing": "Marketing",

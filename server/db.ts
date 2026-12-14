@@ -599,6 +599,89 @@ function migrate(d: DB) {
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS ai_replies_ws ON ai_replies(workspace_id, created_at);`);
+  upgradeTables(d);
+}
+
+/**
+ * 7C: agent versions and upgrades (server/upgrades). Only empty tables and empty columns are added:
+ * nothing here reads or changes an existing agent. Upgrades run only through server/upgrades/engine.ts.
+ */
+export function upgradeTables(d: DB) {
+  // Which kind of agent this is in the catalog ('' = unknown or the owner's own agent) and its version.
+  addColumnIfMissing(d, "agents", "catalog_key", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "agents", "catalog_version", "INTEGER NOT NULL DEFAULT 0");
+  // The agent that answers customers in the site chat, phone and video (X7). NULL: the old rule.
+  addColumnIfMissing(d, "workspaces", "front_desk_agent_id", "TEXT");
+  d.exec(`CREATE TABLE IF NOT EXISTS agent_base (
+    agent_id TEXT PRIMARY KEY REFERENCES agents(id) ON DELETE CASCADE,
+    workspace_id TEXT NOT NULL,
+    catalog_key TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    locale TEXT NOT NULL,
+    base TEXT NOT NULL,
+    identified_by TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS agents_one_catalog_key ON agents(workspace_id, catalog_key) WHERE catalog_key != '';
+  CREATE TABLE IF NOT EXISTS agent_upgrades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    rollout_id TEXT NOT NULL DEFAULT '',
+    workspace_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    catalog_key TEXT NOT NULL,
+    action TEXT NOT NULL,
+    from_version INTEGER NOT NULL,
+    to_version INTEGER NOT NULL,
+    before TEXT NOT NULL,
+    after TEXT NOT NULL,
+    base_before TEXT,
+    decisions TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'applied',
+    at INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS agent_upgrades_once ON agent_upgrades(run_id, workspace_id, agent_id);
+  CREATE INDEX IF NOT EXISTS agent_upgrades_ws ON agent_upgrades(workspace_id, at);
+  CREATE TABLE IF NOT EXISTS agent_conflicts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL DEFAULT '',
+    catalog_key TEXT NOT NULL DEFAULT '',
+    field TEXT NOT NULL,
+    to_version INTEGER NOT NULL DEFAULT 0,
+    reason TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS agent_conflicts_once ON agent_conflicts(workspace_id, agent_id, field, to_version);
+  CREATE TABLE IF NOT EXISTS agent_grants (
+    workspace_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    tool TEXT NOT NULL,
+    to_version INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'waiting',
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (agent_id, tool)
+  );
+  CREATE TABLE IF NOT EXISTS rollouts (
+    id TEXT PRIMARY KEY,
+    release TEXT NOT NULL,
+    stages TEXT NOT NULL,
+    stage INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'ready',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS rollout_items (
+    rollout_id TEXT NOT NULL,
+    workspace_id TEXT NOT NULL,
+    stage INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    run_id TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    at INTEGER NOT NULL,
+    PRIMARY KEY (rollout_id, workspace_id)
+  );`);
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

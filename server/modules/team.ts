@@ -6,6 +6,7 @@ import { listAgents, saveAgent, type Agent } from "./agents";
 import { TEAM_HE } from "../../shared/team/he";
 import { TEAM_IT } from "../../shared/team/it";
 import type { Team } from "../../shared/team/types";
+import { recordInstalled } from "../upgrades/install";
 
 /** The full team of each market. A market without one cannot install it. */
 const TEAMS: Partial<Record<string, Team>> = { he: TEAM_HE, it: TEAM_IT };
@@ -23,12 +24,13 @@ export const ceoOf = (workspaceId: string) => listAgents(workspaceId).find((a) =
  * to the CEO and work flows down. Agents the business already has (from a template) join customer
  * service, and an existing site-chat agent keeps answering customers instead of a new front desk.
  */
-export function installTeam(workspaceId: string) {
+export function installTeam(workspaceId: string, opts: { skipFrontDesk?: boolean } = {}) {
   const team = teamFor(workspaceId);
   if (!team) throw new UserError("err.templateNotFound", undefined, 404);
   if (ceoOf(workspaceId)) throw new UserError("err.teamExists", undefined, 409);
   const existing = listAgents(workspaceId);
-  const hasFrontDesk = existing.some((a) => a.widget_enabled);
+  // X7: an industry receptionist (already here, or coming right after in onboarding) is the front desk.
+  const hasFrontDesk = opts.skipFrontDesk || existing.some((a) => a.widget_enabled);
   const members = team.members.filter((m) => !(m.frontDesk && hasFrontDesk));
   assertRoom(workspaceId, "agents", members.length);
 
@@ -50,6 +52,7 @@ export function installTeam(workspaceId: string) {
       avatar: m.avatar ?? "",
     });
     ids.set(m.key, a.id);
+    recordInstalled(workspaceId, a.id, m.key);
   }
 
   // The agents the business already had now work in customer service.
@@ -65,6 +68,29 @@ export function installTeam(workspaceId: string) {
   }
   logActivity(workspaceId, "team", wsText(workspaceId, "activity.teamInstalled", { n: members.length }), {});
   return { ceo: ids.get("ceo")!, agents: ids.size + existing.length };
+}
+
+/** The team's own front desk, added alone (onboarding, when the industry receptionist could not be installed). */
+export function addFrontDesk(workspaceId: string) {
+  const team = teamFor(workspaceId);
+  const m = team?.members.find((x) => x.frontDesk);
+  if (!team || !m || db().prepare("SELECT 1 FROM agents WHERE workspace_id = ? AND widget_enabled = 1").get(workspaceId)) return null;
+  const parent = m.reportsTo ? (db().prepare("SELECT id FROM agents WHERE workspace_id = ? AND catalog_key = ?").get(workspaceId, m.reportsTo) as { id: string } | undefined) : undefined;
+  const a = saveAgent(workspaceId, {
+    name: m.person ? `${m.person} · ${m.roleShort ?? m.name}` : m.name,
+    role: "specialist",
+    parent_id: parent?.id ?? null,
+    description: m.description,
+    instructions: m.instructions,
+    rules: [m.rules, team.sharedRules].filter(Boolean).join("\n"),
+    tools: m.tools,
+    widget_enabled: true,
+    greeting: m.greeting ?? "",
+    department: m.department,
+    avatar: m.avatar ?? "",
+  });
+  recordInstalled(workspaceId, a.id, m.key);
+  return a.id;
 }
 
 /** An agent from a template becomes a member of customer service, under its head. */

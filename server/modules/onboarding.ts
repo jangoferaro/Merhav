@@ -5,8 +5,9 @@ import { workspaceLocale } from "../locale";
 import { parseProfile } from "../../shared/profile";
 import { saveProfile } from "./profile";
 import { installTemplate, listTemplates } from "./templates";
-import { ceoOf } from "./team";
-import { installTeam } from "./team";
+import { addFrontDesk, ceoOf, installTeam } from "./team";
+import { getTemplate } from "../../shared/templates";
+import { frontDeskOf } from "../upgrades/frontDesk";
 import { notifyOwner, ownerOf, ownerPhones, setOwnerPhones } from "./ownerline";
 import { mailConfigured, sendMail } from "../mailer";
 import { whatsappConfigured, whatsappSender } from "../channels";
@@ -118,16 +119,19 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
   onStage("team");
   const done = { team: false, template: "", phone: false };
   // The full team first, so the template's agents join its service department.
+  const t = templates.find((x) => x.key === plan.template);
+  const hasApps = !!db().prepare("SELECT 1 FROM apps WHERE workspace_id = ? LIMIT 1").get(ws);
+  // X7: one front desk. When the chosen template brings its own receptionist (it knows the trade),
+  // the team is installed without its generic front desk, and the receptionist answers customers.
+  const templateDesk = !!(t && !hasApps && getTemplate(t.key)?.agents.some((a) => a.widget_enabled));
   if (!ceoOf(ws)) {
     try {
-      installTeam(ws);
+      installTeam(ws, { skipFrontDesk: templateDesk });
       done.team = true;
     } catch {
       /* no team for this market, or no room on the plan: the template still helps */
     }
   }
-  const t = templates.find((x) => x.key === plan.template);
-  const hasApps = !!db().prepare("SELECT 1 FROM apps WHERE workspace_id = ? LIMIT 1").get(ws);
   if (t && !hasApps) {
     try {
       installTemplate(ws, t.key);
@@ -136,6 +140,8 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
       /* plan limits: the profile and the team are enough to start */
     }
   }
+  // The template could not be installed after all: the team's own front desk answers instead.
+  if (done.team && templateDesk && !frontDeskOf(ws)) addFrontDesk(ws);
   if (phone.trim()) {
     try {
       done.phone = setOwnerPhones(ws, [phone]).length > 0;

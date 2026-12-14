@@ -14,6 +14,7 @@ import { soundsLikeEmergency } from "../../shared/emergency";
 import { speakHebrewNumbers } from "../../shared/heNumbers";
 import { h, isOwnerUser, serial } from "./util";
 import { rateLimit, requireAuth } from "../auth";
+import { frontDeskOf } from "../upgrades/frontDesk";
 
 /**
  * The phone receptionist (Twilio Voice). Point a Twilio number's "A call comes in" webhook to
@@ -599,7 +600,7 @@ voice.post(
     if (!isOwnerUser(req)) return res.status(403).json({ error: "owner only" });
     const { realtimeReady, ensureVoiceAgent } = await import("../modules/realtime");
     if (!realtimeReady()) return res.status(400).json({ error: "realtime voice not configured" });
-    const front = db().prepare("SELECT public_token FROM agents WHERE workspace_id = ? AND widget_enabled = 1 ORDER BY created_at LIMIT 1").get(req.auth!.workspaceId) as { public_token: string } | undefined;
+    const front = frontDeskOf(req.auth!.workspaceId);
     const agent = front ? getAgentByToken(front.public_token) : null;
     if (!agent) return res.status(404).json({ error: "no front-desk agent" });
     const id = await ensureVoiceAgent(agent, true);

@@ -1757,6 +1757,9 @@ export const he = {
   // Content studio
   "tool.studio.label": "סטודיו תוכן",
   "tool.studio.description": "יוצר פוסטים, סטוריז וסרטונים מוכנים כטיוטות בסטודיו",
+  "activity.agentsUpgraded": "הצוות עודכן לגרסה חדשה: {n} סוכנים עודכנו. מה ששיניתם נשמר כמו שהוא",
+  "activity.agentsUpgradeReview": "{n} דברים בעדכון הצוות מחכים להחלטה שלכם, ולא שונו",
+  "activity.agentsRolledBack": "עדכון הצוות בוטל, והסוכנים חזרו לגרסה הקודמת",
   "activity.teamInstalled": "הצוות המלא הותקן: {n} סוכנים",
   "dept.ceo": "הנהלה",
   "dept.marketing": "שיווק",

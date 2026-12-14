@@ -35,6 +35,7 @@ import { languageAllowance, siteLanguages, siteTranslation } from "./siteLanguag
 import { callbackReady } from "./leadCallback";
 import { videoAgentReady } from "./videoAgent";
 import { SITE_LANGS, type SiteLang } from "../../shared/siteLangs";
+import { frontDeskOf } from "../upgrades/frontDesk";
 
 export function getSiteSettings(workspaceId: string) {
   let w = db().prepare("SELECT id, name, site_slug, site_enabled, custom_domain FROM workspaces WHERE id = ?").get(workspaceId) as SiteRow;
@@ -108,9 +109,7 @@ export function publicSite(workspaceId: string, lang = "") {
   };
   const p = parseProfile(w.profile);
   const booking = getBookingSettings(workspaceId);
-  const widget = db()
-    .prepare("SELECT public_token FROM agents WHERE workspace_id = ? AND widget_enabled = 1 ORDER BY (role = 'manager') DESC, created_at LIMIT 1")
-    .get(workspaceId) as { public_token: string } | undefined;
+  const widget = frontDeskOf(workspaceId);
   const forms = db().prepare("SELECT slug FROM apps WHERE workspace_id = ? AND published = 1 ORDER BY updated_at DESC LIMIT 1").get(workspaceId) as
     | { slug: string }
     | undefined;

@@ -1,0 +1,105 @@
+/**
+ * 7C: which catalog kind is each agent of a business, including businesses made before versioning.
+ *
+ * Never by name alone: owners rename agents, and names changed between releases. Evidence, strongest first:
+ *   recorded  the agent already carries catalog_key (installed or adopted with versioning)
+ *   exact     its instructions are exactly one catalog version's, in its market (and department fits)
+ *   strong    its description is exactly one catalog version's, or its brand picture is unique to one kind;
+ *             and its department fits
+ *   weak      only the name (current or past) fits: reported for a person to decide, never adopted
+ * A kind claimed by two agents of one business is a conflict: neither is adopted on name or description,
+ * only an exact match wins, and only when it is the single exact match.
+ */
+import { db } from "../db";
+import { asLocale, type Locale } from "../../shared/locale";
+import { catalogContent, catalogEntry, catalogKeys, pastNames, type AgentContent } from "./catalog";
+
+export type Evidence = "recorded" | "exact" | "strong" | "weak" | "none";
+export type Identified = {
+  agentId: string;
+  name: string;
+  key: string | null;
+  version: number;
+  evidence: Evidence;
+  /** What matched (for the dry run and the dashboard). */
+  by: string[];
+  /** Other kinds it could be (weak or conflicting evidence). */
+  candidates: string[];
+  /** The owner's own agent: nothing in the catalog looks like it. */
+  custom: boolean;
+};
+
+type Row = { id: string; name: string; description: string; instructions: string; department: string; avatar: string; catalog_key: string; catalog_version: number };
+
+export function workspaceLocaleOf(workspaceId: string): Locale {
+  const r = db().prepare("SELECT locale FROM workspaces WHERE id = ?").get(workspaceId) as { locale?: string } | undefined;
+  return asLocale(r?.locale);
+}
+
+/** Every version's content of every kind that exists in this market. */
+function marketCatalog(locale: Locale) {
+  const out: { key: string; version: number; c: AgentContent }[] = [];
+  for (const key of catalogKeys()) {
+    const e = catalogEntry(key)!;
+    for (const v of e.versions) {
+      const c = catalogContent(key, locale, v.version);
+      if (c) out.push({ key, version: v.version, c });
+    }
+  }
+  return out;
+}
+
+const departmentFits = (row: Row, c: AgentContent) => !row.department || row.department === c.department || (c.department === "service" && row.department === "");
+
+export function identifyAgents(workspaceId: string): Identified[] {
+  const locale = workspaceLocaleOf(workspaceId);
+  const rows = db()
+    .prepare("SELECT id, name, description, instructions, department, avatar, catalog_key, catalog_version FROM agents WHERE workspace_id = ? ORDER BY created_at, id")
+    .all(workspaceId) as Row[];
+  const cat = marketCatalog(locale);
+  const avatarOwners = new Map<string, Set<string>>();
+  for (const x of cat) if (x.c.avatar) avatarOwners.set(x.c.avatar, (avatarOwners.get(x.c.avatar) ?? new Set()).add(x.key));
+
+  const out: Identified[] = rows.map((r) => {
+    if (r.catalog_key) return { agentId: r.id, name: r.name, key: r.catalog_key, version: r.catalog_version, evidence: "recorded", by: ["catalog_key"], candidates: [], custom: false };
+    const exact = new Map<string, number>();
+    const strong = new Map<string, { v: number; by: string }>();
+    const weak = new Set<string>();
+    for (const x of cat) {
+      if (!departmentFits(r, x.c)) continue;
+      if (r.instructions && r.instructions === x.c.instructions) exact.set(x.key, Math.max(exact.get(x.key) ?? 0, x.version));
+      if (r.description && r.description === x.c.description) strong.set(x.key, { v: x.version, by: "description" });
+      if (r.avatar && r.avatar === x.c.avatar && avatarOwners.get(r.avatar)?.size === 1) strong.set(x.key, { v: x.version, by: "avatar" });
+      if (r.name === x.c.name || pastNames(x.key).includes(r.name)) weak.add(x.key);
+    }
+    if (exact.size === 1) {
+      const [key, version] = [...exact][0];
+      const by = ["instructions", ...(strong.has(key) ? [strong.get(key)!.by] : [])];
+      return { agentId: r.id, name: r.name, key, version, evidence: "exact", by, candidates: [], custom: false };
+    }
+    if (exact.size === 0 && strong.size === 1) {
+      const [key, s] = [...strong][0];
+      return { agentId: r.id, name: r.name, key, version: s.v, evidence: "strong", by: [s.by], candidates: [], custom: false };
+    }
+    const candidates = [...new Set([...exact.keys(), ...strong.keys(), ...weak])];
+    return { agentId: r.id, name: r.name, key: null, version: 0, evidence: candidates.length ? "weak" : "none", by: weak.size ? ["name"] : [], candidates, custom: candidates.length === 0 };
+  });
+
+  // One kind, one agent: when two agents claim a kind, only a single exact (or recorded) claim keeps it.
+  const claims = new Map<string, Identified[]>();
+  for (const i of out) if (i.key) claims.set(i.key, [...(claims.get(i.key) ?? []), i]);
+  for (const [key, list] of claims) {
+    if (list.length < 2) continue;
+    const sure = list.filter((i) => i.evidence === "recorded" || i.evidence === "exact");
+    const keep = sure.length === 1 ? sure[0] : null;
+    for (const i of list) {
+      if (i === keep) continue;
+      i.candidates = [key];
+      i.key = null;
+      i.version = 0;
+      i.evidence = "weak";
+      i.by = [...i.by, "duplicate"];
+    }
+  }
+  return out;
+}

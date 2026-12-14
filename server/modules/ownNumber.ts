@@ -7,6 +7,7 @@ import { normalizePhone } from "../../shared/phone";
 import { assertAddon, hasAddon } from "./addons";
 import { notifyOwner } from "./ownerline";
 import { businessNumber, numbersReady } from "./phoneNumbers";
+import { customerAgentOf } from "../upgrades/frontDesk";
 
 /**
  * The business's own WhatsApp number (the "ownNumber" add-on): customers see the business's name and
@@ -73,9 +74,7 @@ export function openRequests() {
     .prepare("SELECT r.*, w.name AS business FROM own_number_requests r JOIN workspaces w ON w.id = r.workspace_id WHERE r.status = 'requested' ORDER BY r.created_at")
     .all() as (Row & { business: string })[];
   return rows.map((r) => {
-    const desk = db()
-      .prepare("SELECT public_token FROM agents WHERE workspace_id = ? ORDER BY widget_enabled DESC, (role = 'manager') DESC, created_at LIMIT 1")
-      .get(r.workspace_id) as { public_token: string } | undefined;
+    const desk = customerAgentOf(r.workspace_id);
     return { workspaceId: r.workspace_id, business: r.business, displayName: r.display_name, source: r.source, number: r.number, at: r.created_at, webhook: desk ? `${ENV.publicUrl}/hooks/whatsapp/${desk.public_token}` : "" };
   });
 }

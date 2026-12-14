@@ -4,6 +4,7 @@ import { ENV } from "../env";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { workspacePlan } from "../plans";
+import { customerAgentOf } from "../upgrades/frontDesk";
 
 /**
  * Phone answering, one click: the platform buys a local number for the business in Twilio (under the
@@ -46,9 +47,7 @@ export function businessNumber(workspaceId: string) {
 
 /** The agent that answers the business's calls: the front desk on the site, else the manager. */
 function receptionist(workspaceId: string) {
-  return db()
-    .prepare("SELECT id, public_token FROM agents WHERE workspace_id = ? ORDER BY widget_enabled DESC, (role = 'manager') DESC, created_at LIMIT 1")
-    .get(workspaceId) as { id: string; public_token: string } | undefined;
+  return customerAgentOf(workspaceId) ?? undefined;
 }
 
 /** What the settings card shows: the number, and whether this business can turn it on. */
