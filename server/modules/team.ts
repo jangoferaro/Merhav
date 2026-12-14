@@ -6,6 +6,8 @@ import { listAgents, saveAgent, type Agent } from "./agents";
 import { TEAM_HE } from "../../shared/team/he";
 import { TEAM_IT } from "../../shared/team/it";
 import type { Team } from "../../shared/team/types";
+import { catalogContent, latestVersion } from "../upgrades/catalog";
+import { workspaceLocaleOf } from "../upgrades/identify";
 import { recordInstalled, recordRoutinesInstalled } from "../upgrades/install";
 
 /** The full team of each market. A market without one cannot install it. */
@@ -38,18 +40,19 @@ export function installTeam(workspaceId: string, opts: { skipFrontDesk?: boolean
   // Parents before children: the list is written top-down, and reportsTo always points up.
   for (const m of members) {
     const parentId = m.reportsTo ? ids.get(m.reportsTo) ?? null : null;
+    const c = latestContent(workspaceId, m);
     const a = saveAgent(workspaceId, {
-      name: m.person ? `${m.person} · ${m.roleShort ?? m.name}` : m.name,
+      name: c.name,
       role: m.reportsTo ? "specialist" : "manager",
       parent_id: parentId,
-      description: m.description,
-      instructions: m.instructions,
-      rules: m.rules ?? "", // shared rules come at run time (upgrades/coreRules.ts)
-      tools: m.tools,
+      description: c.description,
+      instructions: c.instructions,
+      rules: c.rules, // shared rules come at run time (upgrades/coreRules.ts)
+      tools: c.tools as typeof m.tools,
       widget_enabled: !!m.frontDesk,
-      greeting: m.greeting ?? "",
+      greeting: c.greeting,
       department: m.department,
-      avatar: m.avatar ?? "",
+      avatar: c.avatar,
     });
     ids.set(m.key, a.id);
     recordInstalled(workspaceId, a.id, m.key);
@@ -77,18 +80,19 @@ export function addFrontDesk(workspaceId: string) {
   const m = team?.members.find((x) => x.frontDesk);
   if (!team || !m || db().prepare("SELECT 1 FROM agents WHERE workspace_id = ? AND widget_enabled = 1").get(workspaceId)) return null;
   const parent = m.reportsTo ? (db().prepare("SELECT id FROM agents WHERE workspace_id = ? AND catalog_key = ?").get(workspaceId, m.reportsTo) as { id: string } | undefined) : undefined;
+  const c = latestContent(workspaceId, m);
   const a = saveAgent(workspaceId, {
-    name: m.person ? `${m.person} · ${m.roleShort ?? m.name}` : m.name,
+    name: c.name,
     role: "specialist",
     parent_id: parent?.id ?? null,
-    description: m.description,
-    instructions: m.instructions,
-    rules: m.rules ?? "",
-    tools: m.tools,
+    description: c.description,
+    instructions: c.instructions,
+    rules: c.rules,
+    tools: c.tools as typeof m.tools,
     widget_enabled: true,
-    greeting: m.greeting ?? "",
+    greeting: c.greeting,
     department: m.department,
-    avatar: m.avatar ?? "",
+    avatar: c.avatar,
   });
   recordInstalled(workspaceId, a.id, m.key);
   return a.id;
@@ -109,4 +113,11 @@ export function orgChart(workspaceId: string) {
     ceo: ceo?.id ?? null,
     agents: agents.map((a) => ({ id: a.id, name: a.name, role: a.role, parent_id: a.parent_id, department: a.department, avatar: a.avatar, description: a.description, tools: a.tools, widget_enabled: a.widget_enabled })),
   };
+}
+
+/** 7D.1: a new install gets the newest catalog version of each member (the market file is version 1). */
+function latestContent(workspaceId: string, m: { key: string }) {
+  const c = catalogContent(m.key, workspaceLocaleOf(workspaceId), latestVersion(m.key));
+  if (!c) throw new Error(`no catalog content for ${m.key}`);
+  return c;
 }

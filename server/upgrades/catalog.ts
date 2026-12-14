@@ -21,6 +21,7 @@
  *   MEMORY          memories, conversations, feedback: their own tables, never read or written by upgrades
  */
 import type { Locale } from "../../shared/locale";
+import { RELEASES } from "./releases";
 import type { ToolKey } from "../../shared/tools";
 import { TEAM_HE } from "../../shared/team/he";
 import { TEAM_IT } from "../../shared/team/it";
@@ -175,6 +176,11 @@ function build(): Map<string, CatalogEntry> {
         versions: [baselineVersion([t.locale], `agent ${i + 1} of the ${t.key} template`)],
       });
     });
+  }
+  // Real releases after the baseline (releases.ts).
+  for (const r of RELEASES) {
+    const e = out.get(r.key);
+    if (e) e.versions.push({ ...r.version, version: e.versions.length + 1 });
   }
   return out;
 }

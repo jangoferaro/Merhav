@@ -485,6 +485,9 @@ async function runTurn(opts: {
       // Run the business from the chat: real numbers, and a message to the customer list after the owner's yes.
       const { ownerTools } = await import("./ownerTools");
       tools.push(...ownerTools(ws));
+      // 7D.1-D: approve, send and publish produced pieces: the owner's, never the maker's.
+      const { ownerProductionTools } = await import("./studio/productionTools");
+      tools.push(...ownerProductionTools(ws));
       const { customerTools } = await import("./customers");
       tools.push(...customerTools(ws));
       // Calls made for the owner, by their personal assistant (the "assistantCalls" add-on).

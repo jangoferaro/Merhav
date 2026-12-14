@@ -35,6 +35,9 @@ const EXTRA_TOOL_PERMISSION: Record<string, ToolKey> = {
   make_word_video: "studio",
   send_to_my_whatsapp: "studio",
   send_profile_picture: "studio",
+  approve_piece: "studio",
+  send_piece_to_my_whatsapp: "studio",
+  export_piece: "studio",
   draft_customer_broadcast: "messaging",
   send_customer_broadcast: "messaging",
 };

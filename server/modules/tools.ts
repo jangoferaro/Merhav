@@ -6,6 +6,7 @@ import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
 import { queueMessageDetailed } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
+import { productionTools } from "./studio/productionTools";
 import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
@@ -224,6 +225,17 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         },
         run: async ({ topic, format, photo_required }) => {
           if (++made > 3) return "Not created: three pieces were already made in this task. Report what was created instead of making more.";
+          // 7D.1-D: the same piece is made once, even when two agents of one chain ask for it.
+          const prod = await import("./studio/production");
+          const claimed = prod.claim(workspaceId, actor, await prod.buildBrief(workspaceId, { request: topic, format }));
+          if (!claimed.fresh) return `Already made (not made again): ${format} ${claimed.row.id} is ${claimed.row.status}. Use that one.`;
+          try {
+            return await makeIt();
+          } catch (e) {
+            prod.setStatus(workspaceId, claimed.row.id, "failed", { review: { error: (e as Error).message.slice(0, 300) } });
+            throw e;
+          }
+          async function makeIt() {
           const studio = await import("./studio");
           const { imageGenReady } = await import("./studio/imagegen");
           const { recordAction } = await import("../actionResults");
@@ -247,6 +259,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           }
           if (photoError && photo_required) {
             recordAction({ workspaceId, kind: "studio.image", status: "BLOCKED", failure: "permanent", reason: `photo could not be made: ${photoError}`, recovery: "nothing delivered; the owner decides: another try later, their own photo, or a text-only design", needsHuman: true });
+            prod.setStatus(workspaceId, claimed.row.id, "failed", { review: { error: `photo: ${photoError}` } });
             return `Not delivered: the photo this ${format} needs could not be made (${photoError}). Nothing was created. Tell the owner plainly, and offer: try again later, use a photo of their own, or a text-only design instead. Do not present anything as the requested piece.`;
           }
           const m = await studio.createContent(workspaceId, {
@@ -263,7 +276,10 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           const musicLine =
             format !== "reel" ? "" : !music ? " It has no background music (music could not be added)." : meta.musicReused ? " Its background music is an earlier track of the business, reused (no new track could be made this time)." : " It has original background music made for it (instrumental, the business's own, cleared for ads).";
           const alt = photoError ? ` NOTE: the photo could not be made (${photoError}). This is a text-only ALTERNATIVE, not the piece as briefed: tell the owner exactly that.` : "";
+          prod.setStatus(workspaceId, claimed.row.id, "draft", { media: [m.id] });
+          prod.review(workspaceId, claimed.row.id);
           return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${alt}${musicLine} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
+          }
         },
       }),
       tool({
@@ -295,6 +311,10 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         },
       })
     );
+  }
+  if (has("studio")) {
+    // 7D.1-D: the professional production path (brief -> draft -> review), separate from sending.
+    tools.push(...productionTools(workspaceId, actor));
   }
   if (has("blog")) {
     tools.push(

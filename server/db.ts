@@ -11,6 +11,7 @@ const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof
 export type DB = DatabaseSyncT;
 
 const SCHEMA = `
+PRAGMA busy_timeout = 3000;
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 
@@ -692,6 +693,10 @@ export function upgradeTables(d: DB) {
   -- 7D.1: platform migrations done per business (shared rules to run time, old names), and the lease
   -- that lets only one server run a rollout at a time.
   CREATE TABLE IF NOT EXISTS platform_migrations (workspace_id TEXT NOT NULL, id TEXT NOT NULL, run_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (workspace_id, id));
+  -- 7D.1-D: one record per produced piece, its brief and where it is (draft ... approved ... sent).
+  CREATE TABLE IF NOT EXISTS productions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, format TEXT NOT NULL, brief TEXT NOT NULL, status TEXT NOT NULL, media TEXT NOT NULL DEFAULT '[]', review TEXT NOT NULL DEFAULT '{}', idem TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, parent_id TEXT, approved_by TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+  CREATE UNIQUE INDEX IF NOT EXISTS productions_once ON productions(workspace_id, idem);
+  CREATE INDEX IF NOT EXISTS productions_ws ON productions(workspace_id, created_at);
   CREATE TABLE IF NOT EXISTS rollout_leases (rollout_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
 }

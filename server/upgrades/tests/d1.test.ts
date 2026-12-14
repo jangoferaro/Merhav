@@ -250,6 +250,7 @@ describe("7D.1 one server at a time per rollout", () => {
         const p = spawn(tsx, ["scripts/rollout-worker.ts", file, id, "40"], { cwd: process.cwd(), env: { ...process.env, NODE_NO_WARNINGS: "1" } });
         let out = "";
         p.stdout.on("data", (b) => (out += b));
+        p.stderr.on("data", (b) => (out += b));
         p.on("exit", () => {
           try {
             resolve(JSON.parse(out.trim().split("\n").pop()!));
