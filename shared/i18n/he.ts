@@ -678,6 +678,9 @@ export const he = {
   "err.aiService": "שגיאה מול שירות ה-AI ({status}).",
   "err.aiRefused": "ה-AI סירב לבקשה הזו.",
   "err.aiInvalid": "ה-AI החזיר תשובה לא תקינה. נסו לנסח מחדש.",
+  "ai.cutNote": "(הפעולה לא בוצעה: התשובה נקטעה לפני שהספקתי להפעיל אותה. אפשר לבקש שוב.)",
+  "ai.capNote": "(עצרתי באמצע: חלק מהפעולות בוצעו ולא הספקתי לסכם אותן. אפשר לראות ברשימת הפעילות, או לכתוב \"המשך\".)",
+  "ai.capNoteCustomer": "(עצרתי באמצע. אפשר לכתוב שוב ונמשיך מכאן.)",
   "ai.refusalNote": "(לא אוכל לעזור בבקשה הזו.)",
 
   // Activity log and record authors, written in the workspace language

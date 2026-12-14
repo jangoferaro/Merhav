@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:24772) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F24.test.ts > F24 a turn that ended before its action > max_tokens dropped the tool call: the owner is not left with 'doing it now' (he)
+ ✓ server/silent7b/F24.test.ts > F24 a turn that ended before its action > the cap was hit after tools ran: said and recorded (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:28:27
+   Duration  566ms (transform 255ms, setup 0ms, collect 344ms, tests 63ms, environment 0ms, prepare 35ms)

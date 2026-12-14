@@ -1,0 +1,40 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:24484) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F24.test.ts > F24 a turn that ended before its action > max_tokens dropped the tool call: the owner is not left with 'doing it now' (he)
+   → expected 'אני קובעת את התור עכשיו.' to match /לא בוצעה/
+ × server/silent7b/F24.test.ts > F24 a turn that ended before its action > the cap was hit after tools ran: said and recorded (it)
+   → expected 'Ancora una.' to match /interrotto/i
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F24.test.ts > F24 a turn that ended before its action > max_tokens dropped the tool call: the owner is not left with 'doing it now' (he)
+AssertionError: expected 'אני קובעת את התור עכשיו.' to match /לא בוצעה/
+- Expected: 
+/לא בוצעה/
++ Received: 
+"אני קובעת את התור עכשיו."
+ ❯ server/silent7b/F24.test.ts:50:20
+     48|     const r = await runToolLoop({ workspaceId: "he1", feature: "t", sy…
+     49|     expect(ran).toBe(0);
+     50|     expect(r.text).toMatch(/לא בוצעה/);
+       |                    ^
+     51|     expect(listActions("he1").find((x) => x.kind === "agent.turn")).to…
+     52|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F24.test.ts > F24 a turn that ended before its action > the cap was hit after tools ran: said and recorded (it)
+AssertionError: expected 'Ancora una.' to match /interrotto/i
+- Expected: 
+/interrotto/i
++ Received: 
+"Ancora una."
+ ❯ server/silent7b/F24.test.ts:58:20
+     56|     const r = await runToolLoop({ workspaceId: "it1", feature: "t", sy…
+     57|     expect(ran).toBe(2);
+     58|     expect(r.text).toMatch(/interrotto/i);
+       |                    ^
+     59|     expect(listActions("it1").find((x) => x.kind === "agent.turn")).to…
+     60|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:27:37
+   Duration  483ms (transform 206ms, setup 0ms, collect 277ms, tests 59ms, environment 0ms, prepare 31ms)
