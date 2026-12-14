@@ -1,0 +1,9 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:3749) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F13.test.ts > F13 failed automatic send > the agent gets the reason; the message is listed, counted and can be resent or discarded (he)
+ ✓ server/silent7b/F13.test.ts > F13 failed automatic send > a real send is recorded as accepted by the provider, not as delivered (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:58:57
+   Duration  1.05s (transform 515ms, setup 0ms, collect 796ms, tests 76ms, environment 0ms, prepare 39ms)

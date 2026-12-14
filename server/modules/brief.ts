@@ -43,7 +43,8 @@ export function briefNumbers(workspaceId: string) {
     conversations: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND channel IN ('widget','whatsapp','email','phone') AND created_at > ?", since),
     waitingForYou: n("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
     newRecords: n("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND created_at > ? AND created_by != 'user'", since),
-    toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),
+    // Failed sends wait for the owner too (fix and resend, or discard): never hidden from the count.
+    toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed')"),
     todayBookings,
     lapsedRegulars: lapsedRegulars(workspaceId).map((c) => c.name || c.phone),
   };

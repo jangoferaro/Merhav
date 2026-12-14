@@ -4,7 +4,7 @@ import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
-import { queueMessage } from "../approvals";
+import { queueMessageDetailed } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
 import { hasAddon } from "./addons";
@@ -191,12 +191,12 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           required: ["channel", "to", "body"],
         },
         run: async ({ channel, to, subject, body }) => {
-          const result = await queueMessage(workspaceId, "messages", { channel, recipient: to, subject, body });
+          const result = await queueMessageDetailed(workspaceId, "messages", { channel, recipient: to, subject, body });
           logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
-          return result === "sent"
-            ? "Sent."
-            : result === "failed"
-              ? "Could not be sent automatically; it is waiting in the outbox for the owner."
+          return result.state === "sent"
+            ? "Sent (handed to the provider; delivery is not confirmed yet)."
+            : result.state === "failed"
+              ? `Not sent: ${result.reason ?? "the send failed"}. It is in the outbox marked as failed (#${result.id}); the owner can fix it and send again, or discard it. Tell the owner; do not say it was sent.`
               : "Queued in the outbox; the owner reviews and sends it.";
         },
       })
@@ -296,10 +296,13 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         inputSchema: { type: "object", properties: {} },
         run: async () => {
           const rows = db()
-            .prepare("SELECT id, channel, recipient, subject, body, created_at FROM outbox WHERE workspace_id = ? AND status = 'pending' ORDER BY id LIMIT 30")
-            .all(workspaceId) as { id: number; channel: string; recipient: string; subject: string; body: string }[];
+            .prepare("SELECT id, channel, recipient, subject, body, status, error, created_at FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed') ORDER BY id LIMIT 30")
+            .all(workspaceId) as { id: number; channel: string; recipient: string; subject: string; body: string; status: string; error: string }[];
           if (!rows.length) return "Nothing is waiting for approval.";
-          return rows.map((r) => `#${r.id} · ${r.channel} → ${r.recipient}${r.subject ? ` · ${r.subject}` : ""}\n${r.body}`).join("\n\n---\n\n");
+          // Failed sends are listed too, with why: the owner decides to fix and resend, or discard.
+          return rows
+            .map((r) => `#${r.id} · ${r.channel} → ${r.recipient}${r.subject ? ` · ${r.subject}` : ""}${r.status === "failed" ? ` · FAILED to send: ${r.error || "unknown reason"}` : ""}\n${r.body}`)
+            .join("\n\n---\n\n");
         },
       })
     );
@@ -316,7 +319,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         },
         run: async ({ id, action, editedText }) => {
           const row = db().prepare("SELECT status FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string } | undefined;
-          if (!row || row.status !== "pending") return `Message #${id} is not waiting for approval.`;
+          if (!row || !["pending", "failed"].includes(row.status)) return `Message #${id} is not waiting for approval.`;
           if (action === "discard") {
             db().prepare("UPDATE outbox SET status = 'discarded' WHERE id = ?").run(id);
             return `Message #${id} discarded.`;

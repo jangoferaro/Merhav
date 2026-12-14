@@ -1,0 +1,43 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:3634) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F13.test.ts > F13 failed automatic send > the agent gets the reason; the message is listed, counted and can be resent or discarded (he)
+   → expected 'Could not be sent automatically; it i…' to match /not sent/i
+ × server/silent7b/F13.test.ts > F13 failed automatic send > a real send is recorded as accepted by the provider, not as delivered (it)
+   → expected undefined to match object { status: 'SUCCESS', …(1) }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F13.test.ts > F13 failed automatic send > the agent gets the reason; the message is listed, counted and can be resent or discarded (he)
+AssertionError: expected 'Could not be sent automatically; it i…' to match /not sent/i
+- Expected: 
+/not sent/i
++ Received: 
+"Could not be sent automatically; it is waiting in the outbox for the owner."
+ ❯ server/silent7b/F13.test.ts:35:17
+     33|     // A number that never wrote to the business: the shared line refu…
+     34|     const out = await tool("he1", "send_message", ["messaging"]).run({…
+     35|     expect(out).toMatch(/not sent/i);
+       |                 ^
+     36|     expect(out).toContain("היה בקשר עם העסק");
+     37|     const list = await tool("he1", "list_pending_messages", ["approval…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/silent7b/F13.test.ts > F13 failed automatic send > a real send is recorded as accepted by the provider, not as delivered (it)
+AssertionError: expected undefined to match object { status: 'SUCCESS', …(1) }
+- Expected: 
+Object {
+  "delivery": "accepted",
+  "status": "SUCCESS",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F13.test.ts:49:71
+     47|     db().prepare("INSERT INTO conversations (id, workspace_id, channel…
+     48|     expect(await tool("it1", "send_message", ["messaging"]).run({ chan…
+     49|     expect(listActions("it1").find((r) => r.kind === "message.send")).…
+       |                                                                       ^
+     50|   });
+     51| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  14:58:55
+   Duration  946ms (transform 465ms, setup 0ms, collect 711ms, tests 66ms, environment 0ms, prepare 38ms)
