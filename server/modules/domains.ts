@@ -508,6 +508,26 @@ export function domainBuyLink(ws: string) {
 
 // ---- The team's tools ---------------------------------------------------------------------------
 
+/**
+ * 7B F22: whether our side can make the domain live by itself. When it cannot (no Railway token, every
+ * place taken, the attach refused), the owner is not sent to do DNS work as if it will just work.
+ */
+async function sideReady(ws: string, status: string) {
+  const error = (db().prepare("SELECT error FROM site_domains WHERE workspace_id = ?").get(ws) as { error: string } | undefined)?.error ?? "";
+  if (status === "live") return { ok: true as const };
+  const { recordAction } = await import("../actionResults");
+  if (!railwayReady()) {
+    recordAction({ workspaceId: ws, kind: "domain.connect", status: "BLOCKED", failure: "not_connected", reason: "the platform cannot attach domains automatically here (no Railway token)", recovery: "the team attaches it by hand first; only then the owner forwards the message", needsHuman: true, idemKey: `domain:${ws}:manual` });
+    return { ok: false as const, next: "Our side is not ready to connect this domain automatically yet: the team has to attach it first. Do NOT give the owner the message to forward yet and do not promise a time. Tell them the team is setting it up and that you will come back to them when they need to do something." };
+  }
+  if (status === "waiting") {
+    const full = error === "domain limit";
+    recordAction({ workspaceId: ws, kind: "domain.connect", status: "BLOCKED", failure: full ? "over_budget" : "temporary", reason: full ? "every domain place on our side is taken" : "attaching the domain was refused for now", recovery: "tried again automatically; the team is told", needsHuman: full, idemKey: `domain:${ws}:waiting` });
+    return { ok: false as const, next: "Our side is not ready to attach this domain yet (it is waiting and tried again automatically). Do NOT give the owner the message to forward yet; tell them it is waiting on our side, not on them, and that they will be told when they need to do something." };
+  }
+  return { ok: true as const };
+}
+
 export function domainTools(ws: string) {
   return [
     {
@@ -526,6 +546,7 @@ export function domainTools(ws: string) {
       },
       run: async ({ domain, keep_existing_site }: { domain: string; keep_existing_site?: boolean }) => {
         const v = await connectDomain(ws, domain, { keepSite: keep_existing_site });
+        const side = await sideReady(ws, v.status);
         return JSON.stringify({
           address: `https://${v.host}`,
           why:
@@ -537,8 +558,8 @@ export function domainTools(ws: string) {
           domain_buy_link: domainBuyLink(ws) || undefined,
           provider: v.provider || "unknown",
           status: v.status,
-          message_to_forward: v.message,
-          next: "Send the owner the message to forward to their provider, as is, in a separate message. We watch and tell them when it is live (usually within hours).",
+          message_to_forward: side.ok ? v.message : undefined,
+          next: side.ok ? "Send the owner the message to forward to their provider, as is, in a separate message. We watch and tell them when it is live (usually within hours)." : side.next,
         });
       },
     },
@@ -550,7 +571,8 @@ export function domainTools(ws: string) {
       run: async () => {
         const v = await checkDomain(ws);
         if (!v) return "No domain connected yet.";
-        return JSON.stringify({ address: `https://${v.host}`, status: v.status, provider: v.provider, missing: v.records.filter((r) => !r.ok), message_to_forward: v.message || undefined });
+        const side = await sideReady(ws, v.status);
+        return JSON.stringify({ address: `https://${v.host}`, status: v.status, provider: v.provider, missing: v.records.filter((r) => !r.ok), message_to_forward: (side.ok && v.message) || undefined, ...(side.ok ? {} : { next: side.next }) });
       },
     },
   ] as unknown as import("../llm").ToolImpl[];

@@ -1,0 +1,13 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:22680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > does not send the owner to do DNS work for nothing (he)
+domains: no RAILWAY_API_TOKEN; attach www.studio-gal.co.il to the service by hand.
+stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > the same in Italy (it)
+domains: no RAILWAY_API_TOKEN; attach www.pizzeria-demo.it to the service by hand.
+ ✓ server/silent7b/F22.test.ts > F22 a domain our side cannot attach > does not send the owner to do DNS work for nothing (he)
+ ✓ server/silent7b/F22.test.ts > F22 a domain our side cannot attach > the same in Italy (it)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:25:23
+   Duration  947ms (transform 492ms, setup 0ms, collect 726ms, tests 61ms, environment 0ms, prepare 31ms)
