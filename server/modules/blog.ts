@@ -85,14 +85,21 @@ export async function writePost(workspaceId: string, topic: string) {
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nTone: ${p.tone} ${p.toneNotes}\nArticle topic: ${topic}`,
   });
   let cover = "";
+  let coverError: string | null = null;
   if (imageGenReady() && a.imagePrompt) {
     try {
       cover = (await createImageFromScratch(workspaceId, a.imagePrompt, "landscape")).id;
-    } catch {
-      cover = "";
+    } catch (e) {
+      // F10: kept and recorded, never swallowed.
+      console.warn("blog cover:", (e as Error).message);
+      coverError = (e as Error).message.slice(0, 160);
     }
   }
   const post = savePost(workspaceId, { title: a.title, excerpt: a.excerpt, body: a.body, cover_id: cover, status: "draft" });
   logActivity(workspaceId, "blog", wsText(workspaceId, "activity.postDrafted", { title: post.title.slice(0, 80) }), { id: post.id });
-  return post;
+  if (coverError) {
+    const { recordAction } = await import("../actionResults");
+    recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `blog cover photo could not be made: ${coverError}`, recovery: "the draft is saved without a cover; the owner can add one or ask again", proof: { post: post.id }, needsHuman: false });
+  }
+  return { ...post, coverError };
 }

@@ -309,7 +309,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         run: async ({ topic }) => {
           const { writePost } = await import("./blog");
           const p = await writePost(workspaceId, topic);
-          return `Draft article saved (id ${p.id}): "${p.title}". Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
+          return `Draft article saved (id ${p.id}): "${p.title}".${p.coverError ? ` It is without a cover photo (the photo could not be made: ${p.coverError}); say so to the owner.` : ""} Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
         },
       })
     );

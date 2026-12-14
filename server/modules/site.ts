@@ -303,18 +303,35 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const cur = getSiteContent(workspaceId);
   // A design the owner chose stays; otherwise the one that fits the business.
   const next: SiteContent = { ...cur, ...page, style: cur.style || page.style };
+  // F10: every photo that could not be made is counted and recorded, never only dropped.
+  const missing: string[] = [];
   if (opts.images && imageGenReady()) {
     const jobs: Promise<unknown>[] = [];
-    if (!cur.heroId) jobs.push(createImageFromScratch(workspaceId, page.heroPrompt, "landscape").then((m) => (next.heroId = m.id)));
-    if (cur.gallery.length === 0)
+    if (!cur.heroId)
       jobs.push(
-        Promise.allSettled(page.galleryPrompts.slice(0, 3).map((g) => createImageFromScratch(workspaceId, g, "square"))).then((r) => {
+        createImageFromScratch(workspaceId, page.heroPrompt, "landscape").then(
+          (m) => (next.heroId = m.id),
+          (e) => missing.push(`hero (${(e as Error).message.slice(0, 100)})`)
+        )
+      );
+    if (cur.gallery.length === 0) {
+      const want = page.galleryPrompts.slice(0, 3);
+      jobs.push(
+        Promise.allSettled(want.map((g) => createImageFromScratch(workspaceId, g, "square"))).then((r) => {
           next.gallery = r.flatMap((x) => (x.status === "fulfilled" ? [x.value.id] : []));
+          const bad = r.filter((x): x is PromiseRejectedResult => x.status === "rejected");
+          if (bad.length) missing.push(`${bad.length} of ${want.length} gallery photos (${String((bad[0].reason as Error)?.message ?? bad[0].reason).slice(0, 100)})`);
         })
       );
+    }
     await Promise.allSettled(jobs);
   }
   const saved = saveSiteContent(workspaceId, next);
-  logActivity(workspaceId, "site", wsText(workspaceId, "activity.siteWritten"), {});
+  logActivity(workspaceId, "site", wsText(workspaceId, missing.length ? "activity.siteWrittenNoPhotos" : "activity.siteWritten"), {});
+  if (missing.length) {
+    console.warn("site photos:", missing.join("; "));
+    const { recordAction } = await import("../actionResults");
+    recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `site photos could not be made: ${missing.join("; ")}`, recovery: "the site text is saved; the missing photos can be made again from the site page", needsHuman: false });
+  }
   return saved;
 }

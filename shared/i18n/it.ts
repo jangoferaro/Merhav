@@ -1666,6 +1666,7 @@ export const it: Record<MessageKey, string> = {
   "err.imageGenFailed": "Creazione dell'immagine non riuscita: {reason}",
   "err.imageGenBlocked": "Il generatore di immagini ha rifiutato questa descrizione. Prova a riformularla.",
   "activity.photoGenerated": "Immagine creata da zero: {title}",
+  "activity.siteWrittenNoPhotos": "La pagina dell'attività è stata riscritta a partire dal profilo. Alcune foto non sono state create: puoi riprovare dalla pagina del sito",
   "activity.siteWritten": "La pagina dell'attività è stata riscritta a partire dal profilo",
   "studio.generate": "Crea un'immagine da zero",
   "studio.generateHint": "Descrivi l'immagine, oppure lascia vuoto e useremo l'argomento. Se premi \"Scrivi i testi per me\" la descrizione si scrive da sola.",

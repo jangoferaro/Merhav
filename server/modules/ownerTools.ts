@@ -183,7 +183,7 @@ export function ownerTools(ws: string): ToolImpl[] {
         const { makeCarousel, sendCarouselDetailed } = await import("./carousel");
         const c = await makeCarousel(ws, { body: topic });
         const r = await sendCarouselDetailed(ws, c.slides.map((x) => x.id), c.caption);
-        const made = `Made ${c.slides.length} slides ("${c.title}").`;
+        const made = `Made ${c.slides.length} slides ("${c.title}").${c.coverError ? ` NOTE: the cover photo could not be made (${c.coverError}); the cover is set in type instead. Say so to the owner.` : ""}`;
         if (r.state === "none") return `${made} They're in the content studio (the owner's WhatsApp isn't linked, so they weren't sent).`;
         if (r.state === "partial") return `${made} Only ${r.sent} of ${r.total} reached the owner's WhatsApp; the rest did not go (${String(r.reason ?? "").slice(0, 120)}). All are saved in the content studio. Do not make them again; tell the owner and offer to resend.`;
         return `${made} ` + ownerSendLine({ state: r.state, reason: r.reason }, "Sent them to the owner's WhatsApp with the caption. Tell them in one line.", "slides");

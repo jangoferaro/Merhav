@@ -1667,6 +1667,7 @@ export const he = {
   "err.imageGenFailed": "יצירת התמונה נכשלה: {reason}",
   "err.imageGenBlocked": "מחולל התמונות סירב לתיאור הזה. נסו לנסח אותו אחרת.",
   "activity.photoGenerated": "נוצרה תמונה מאפס: {title}",
+  "activity.siteWrittenNoPhotos": "דף הנחיתה נכתב מחדש מפרופיל העסק. חלק מהתמונות לא נוצרו, ואפשר לנסות שוב מדף האתר",
   "activity.siteWritten": "דף הנחיתה נכתב מחדש מפרופיל העסק",
   "studio.generate": "יצירת תמונה מאפס",
   "studio.generateHint": "תארו את התמונה, או השאירו ריק ונשתמש בנושא. אפשר גם ללחוץ \"כתבו לי את הטקסטים\" והתיאור ייכתב לבד.",

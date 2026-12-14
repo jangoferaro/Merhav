@@ -137,6 +137,7 @@ export async function makeCarousel(ws: string, source: { title?: string; body: s
   const slides: { id: string }[] = [];
   // The cover gets a photo drawn for it when an image model is connected; without one it is set in type.
   let cover: string | null = null;
+  let coverError: string | null = null;
   const { imageGenReady } = await import("./studio/imagegen");
   if (imageGenReady() && t.coverImage) {
     try {
@@ -145,6 +146,7 @@ export async function makeCarousel(ws: string, source: { title?: string; body: s
       cover = `data:${m.mime};base64,${(await import("node:fs")).readFileSync(mediaPath(m)).toString("base64")}`;
     } catch (e) {
       console.warn("carousel cover:", (e as Error).message);
+      coverError = (e as Error).message.slice(0, 160);
     }
   }
   for (let i = 0; i < total; i++) {
@@ -154,7 +156,12 @@ export async function makeCarousel(ws: string, source: { title?: string; body: s
     slides.push({ id: m.id });
   }
   logActivity(ws, "studio", wsText(ws, "carousel.activity", { title: t.cover.title.slice(0, 60), n: total }), { group });
-  return { slides, caption: t.caption, title: t.cover.title };
+  // F09: the missing cover photo is recorded and returned, never only logged.
+  if (coverError) {
+    const { recordAction } = await import("../actionResults");
+    recordAction({ workspaceId: ws, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `carousel cover photo could not be made: ${coverError}`, recovery: "the cover is set in type instead (a marked alternative)", proof: { media: slides[0]?.id }, needsHuman: false });
+  }
+  return { slides, caption: t.caption, title: t.cover.title, coverError };
 }
 
 /** Sends the slides to the owner's own WhatsApp, the caption with the first. */
