@@ -532,7 +532,7 @@ export function callTools(e: Errand, profile: Record<string, string>, ended: { r
       run: async ({ question }: { question: string }) => {
         waits = 0;
         db().prepare("UPDATE errands SET question = ?, question_at = ?, answer = NULL WHERE id = ?").run(question, now(), e.id);
-        const reached = await notifyOwner(ws, wsText(ws, "errand.ask", { assistant: wsText(ws, "errand.assistant"), to: e.to_name, question: maskIn(question, profile) }));
+        const reached = await notifyOwner(ws, wsText(ws, "errand.ask", { assistant: wsText(ws, "errand.assistant"), to: e.to_name, question: maskIn(question, profile) }), { recorded: true });
         if (!reached) {
           // Nobody will answer: don't keep the other side on hold for a minute.
           db().prepare("UPDATE errands SET question = '' WHERE id = ?").run(e.id);

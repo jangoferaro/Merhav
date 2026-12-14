@@ -102,10 +102,26 @@ export function teamLead(workspaceId: string): Agent | null {
 }
 
 /** Tells the owner something on WhatsApp, when the line and Twilio are set up. Never throws. */
-export async function notifyOwner(workspaceId: string, text: string) {
+export async function notifyOwner(workspaceId: string, text: string, opts: { recorded?: boolean } = {}) {
   // Only to numbers verified with the code for this business (not someone else's number typed in the settings).
   const phones = ownerPhones(workspaceId).filter((p) => ownerOf(p) === workspaceId);
-  if (!phones.length || !whatsappConfigured()) return false;
+  const sent = phones.length && whatsappConfigured() ? await sendToOwner(workspaceId, phones, text) : false;
+  // 7B F23: a notice that reached no one is never just dropped. Recorded once per notice and day, without
+  // its text (it can hold a customer's details); callers that record their own say so.
+  if (!sent && !opts.recorded) {
+    try {
+      const { recordAction } = await import("../actionResults");
+      const day = new Date().toISOString().slice(0, 10);
+      const h = crypto.createHash("sha256").update(text).digest("hex").slice(0, 12);
+      recordAction({ workspaceId, kind: "owner.notice", status: "FAILED", failure: "not_connected", reason: phones.length ? "a notice to the owner was not taken by WhatsApp" : "a notice to the owner reached no one: no verified WhatsApp number", recovery: "link or check the owner's WhatsApp number in Settings; the same information is on the dashboard", needsHuman: true, idemKey: `notice:${day}:${h}` });
+    } catch (e) {
+      console.error("owner notice record:", (e as Error).message);
+    }
+  }
+  return sent;
+}
+
+async function sendToOwner(workspaceId: string, phones: string[], text: string) {
   let sent = false;
   for (const p of phones) {
     try {

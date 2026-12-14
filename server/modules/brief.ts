@@ -168,7 +168,7 @@ export async function sendBrief(workspaceId: string) {
     ], OUTSIDE_NOTICE);
   }
   // 7B F23: "sent" only when it reached the owner. Otherwise it waits on the dashboard, said and recorded.
-  const sent = await notifyOwner(workspaceId, b.text).catch(() => false);
+  const sent = await notifyOwner(workspaceId, b.text, { recorded: true }).catch(() => false);
   logActivity(workspaceId, "brief", wsText(workspaceId, sent ? "activity.briefSent" : "activity.briefNotSent"), {});
   if (!sent) {
     const { recordAction } = await import("../actionResults");

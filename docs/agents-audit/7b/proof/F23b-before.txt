@@ -1,0 +1,31 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:23378) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F23b.test.ts > F23 an owner notice that reached no one > is recorded once, without the message text (he, it)
+   → expected [] to match object [ { status: 'FAILED', …(2) } ]
+ ✓ server/silent7b/F23b.test.ts > F23 an owner notice that reached no one > a caller that records its own failure is not recorded twice
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F23b.test.ts > F23 an owner notice that reached no one > is recorded once, without the message text (he, it)
+AssertionError: expected [] to match object [ { status: 'FAILED', …(2) } ]
+- Expected
++ Received
+- Array [
+-   Object {
+-     "failure": "not_connected",
+-     "needsHuman": true,
+-     "status": "FAILED",
+-   },
+- ]
++ Array []
+ ❯ server/silent7b/F23b.test.ts:21:17
+     19|       await notifyOwner(ws, "הליד דנה 0501234567 ביקש שיחזרו אליו");
+     20|       const r = listActions(ws).filter((x) => x.kind === "owner.notice…
+     21|       expect(r).toMatchObject([{ status: "FAILED", failure: "not_conne…
+       |                 ^
+     22|       expect(JSON.stringify(r)).not.toContain("0501234567");
+     23|     }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:26:33
+   Duration  734ms (transform 332ms, setup 0ms, collect 515ms, tests 62ms, environment 0ms, prepare 37ms)

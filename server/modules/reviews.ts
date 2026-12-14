@@ -110,7 +110,7 @@ export async function dueReviewReplies(at = now()) {
       if (!draft) continue;
       db().prepare("INSERT INTO review_drafts (workspace_id, review_id, author, stars, comment, draft, status, created_at) VALUES (?,?,?,?,?,?, 'drafted', ?)").run(ws, r.id, r.author, r.stars, r.comment, draft, at);
       drafted++;
-      const told = await notifyOwner(ws, wsText(ws, "reviews.newReview", { author: r.author || "—", stars: "★".repeat(r.stars), comment: r.comment.slice(0, 500) || "—", draft })).catch(() => false);
+      const told = await notifyOwner(ws, wsText(ws, "reviews.newReview", { author: r.author || "—", stars: "★".repeat(r.stars), comment: r.comment.slice(0, 500) || "—", draft }), { recorded: true }).catch(() => false);
       if (!told) recordAction({ workspaceId: ws, kind: "reviews.notice", status: "FAILED", failure: "not_connected", reason: "the owner could not be told about a new review on WhatsApp", recovery: "the drafted reply waits in the reviews list", proof: { review: r.id }, needsHuman: true, idemKey: `reviews:notice:${r.id}` });
     }
   }

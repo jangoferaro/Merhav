@@ -90,7 +90,7 @@ async function noticeOwners(workspaceId: string, conversationId: string, reason:
   }
   // And on the owner's WhatsApp line, when they set one up: a short note with the link.
   const { notifyOwner } = await import("./ownerline");
-  if (await notifyOwner(workspaceId, wsText(workspaceId, "owner.handoffNote", { reason: reason.slice(0, 200), link }))) channels.push("whatsapp");
+  if (await notifyOwner(workspaceId, wsText(workspaceId, "owner.handoffNote", { reason: reason.slice(0, 200), link }), { recorded: true })) channels.push("whatsapp");
   return channels;
 }
 
