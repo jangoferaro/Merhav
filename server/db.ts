@@ -623,6 +623,12 @@ export function upgradeTables(d: DB) {
     updated_at INTEGER NOT NULL
   );
   CREATE UNIQUE INDEX IF NOT EXISTS agents_one_catalog_key ON agents(workspace_id, catalog_key) WHERE catalog_key != '';
+  -- Found by the 7C load test: agents, routines and conversations had no index by business or agent,
+  -- so every list scanned all businesses. Indexes only: no data changes.
+  CREATE INDEX IF NOT EXISTS agents_ws ON agents(workspace_id, created_at);
+  CREATE INDEX IF NOT EXISTS routines_ws_agent ON routines(workspace_id, agent_id);
+  CREATE INDEX IF NOT EXISTS conversations_agent ON conversations(agent_id);
+
   CREATE TABLE IF NOT EXISTS agent_upgrades (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     run_id TEXT NOT NULL,
@@ -681,7 +687,9 @@ export function upgradeTables(d: DB) {
     note TEXT NOT NULL DEFAULT '',
     at INTEGER NOT NULL,
     PRIMARY KEY (rollout_id, workspace_id)
-  );`);
+  );
+  CREATE INDEX IF NOT EXISTS agent_base_ws ON agent_base(workspace_id);
+  CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

@@ -11,8 +11,9 @@
  * only an exact match wins, and only when it is the single exact match.
  */
 import { db } from "../db";
-import { asLocale, type Locale } from "../../shared/locale";
-import { catalogContent, catalogEntry, catalogKeys, pastNames, type AgentContent } from "./catalog";
+import type { Locale } from "../../shared/locale";
+import { workspaceLocale } from "../locale";
+import { catalogContent, catalogEntry, catalogGeneration, catalogKeys, pastNames, type AgentContent } from "./catalog";
 
 export type Evidence = "recorded" | "exact" | "strong" | "weak" | "none";
 export type Identified = {
@@ -31,13 +32,22 @@ export type Identified = {
 
 type Row = { id: string; name: string; description: string; instructions: string; rules: string; greeting: string; tools: string; department: string; avatar: string; catalog_key: string; catalog_version: number };
 
+/** The business's market, as the installers see it (one market per server in production). */
 export function workspaceLocaleOf(workspaceId: string): Locale {
-  const r = db().prepare("SELECT locale FROM workspaces WHERE id = ?").get(workspaceId) as { locale?: string } | undefined;
-  return asLocale(r?.locale);
+  return workspaceLocale(workspaceId);
 }
 
-/** Every version's content of every kind that exists in this market. */
+/** Every version's content of every kind that exists in this market (cached until the catalog changes). */
+const cache = new Map<Locale, { sig: string; list: { key: string; version: number; c: AgentContent }[] }>();
 function marketCatalog(locale: Locale) {
+  const sig = String(catalogGeneration());
+  const hit = cache.get(locale);
+  if (hit && hit.sig === sig) return hit.list;
+  const list = buildMarketCatalog(locale);
+  cache.set(locale, { sig, list });
+  return list;
+}
+function buildMarketCatalog(locale: Locale) {
   const out: { key: string; version: number; c: AgentContent }[] = [];
   for (const key of catalogKeys()) {
     const e = catalogEntry(key)!;

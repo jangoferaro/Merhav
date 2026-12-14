@@ -178,6 +178,9 @@ function build(): Map<string, CatalogEntry> {
 }
 
 let CATALOG = build();
+/** Bumped on every change to the catalog, so caches of its content know when to rebuild. */
+let GENERATION = 0;
+export const catalogGeneration = () => GENERATION;
 /** Version 1 content of kinds added at run time (registerAgentKind), per market. */
 const CONTENT_OVERRIDES = new Map<string, Partial<Record<Locale, AgentContent>>>();
 
@@ -218,6 +221,7 @@ export function registerVersion(key: string, v: Omit<CatalogVersion, "version"> 
   const version = e.versions.length + 1;
   if (v.version && v.version !== version) throw new Error(`version ${v.version} out of order for ${key}`);
   e.versions.push({ ...v, version });
+  GENERATION++;
   return version;
 }
 
@@ -226,6 +230,7 @@ export function registerAgentKind(entry: Omit<CatalogEntry, "versions"> & { cont
   if (CATALOG.has(entry.key)) throw new Error(`catalog key ${entry.key} exists`);
   const markets = Object.keys(entry.content) as Locale[];
   CONTENT_OVERRIDES.set(entry.key, entry.content);
+  GENERATION++;
   CATALOG.set(entry.key, {
     key: entry.key,
     layer: entry.layer,
@@ -239,6 +244,7 @@ export function registerAgentKind(entry: Omit<CatalogEntry, "versions"> & { cont
 export function resetCatalog() {
   CATALOG = build();
   CONTENT_OVERRIDES.clear();
+  GENERATION++;
 }
 
 /** The routines a kind of agent comes with in a market (installed paused, never switched on by an upgrade). */
