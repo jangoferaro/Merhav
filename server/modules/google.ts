@@ -279,6 +279,13 @@ export async function deleteGoogleEvent(ws: string, eventId: string) {
   await gapi(ws, `${CAL}/calendars/${encodeURIComponent(a.calendar_id)}/events/${encodeURIComponent(eventId)}`, { method: "DELETE" });
 }
 
+/**
+ * The Google event id of a booking: derived from the booking (Google accepts ids in base32hex, a-v and
+ * 0-9). Creating the event again after a lost answer is then refused by Google as a duplicate (409)
+ * instead of making a second event (7B F16: a retry never doubles).
+ */
+export const eventIdFor = (bookingId: string) => `bk${bookingId.toLowerCase().replace(/[^a-v0-9]/g, "")}`.slice(0, 1000);
+
 /** Keeps the Google event of a booking in step: confirmed → event, cancelled/no-show → no event. */
 export async function syncBookingToGoogle(ws: string, bookingId: string) {
   const a = account(ws);
@@ -286,31 +293,73 @@ export async function syncBookingToGoogle(ws: string, bookingId: string) {
   const b = db().prepare("SELECT * FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingId, ws) as BookingRow | undefined;
   if (!b) return;
   const cal = `${CAL}/calendars/${encodeURIComponent(a.calendar_id)}/events`;
+  const { recordAction, updateAction } = await import("../actionResults");
+  const failed = (what: "create" | "delete", e: unknown) => {
+    const msg = String((e as Error)?.message ?? e).slice(0, 200);
+    console.warn(`google ${what} event:`, msg);
+    const r = recordAction({ workspaceId: ws, kind: "calendar.event", status: "FAILED", failure: /40[13]/.test(msg) ? "no_permission" : "temporary", reason: `the booking's Google Calendar event could not be ${what === "create" ? "created" : "deleted"}: ${msg}`, recovery: "retried automatically; a retry cannot make a second event", proof: { booking: b.id }, needsHuman: true, idemKey: `gcal:${b.id}:${what}` });
+    if (r.status !== "FAILED") updateAction(r.id, ws, { reason: `could not ${what} the event: ${msg}` });
+  };
+  const done = (what: "create" | "delete", event: string) => {
+    const old = db().prepare("SELECT id FROM action_results WHERE workspace_id = ? AND idem_key = ? AND status = 'FAILED'").get(ws, `gcal:${b.id}:${what}`) as { id: string } | undefined;
+    if (old) updateAction(old.id, ws, { status: "SUCCESS", proof: { event }, needsHuman: false, recovery: "done on a retry" });
+  };
   if (b.status === "confirmed" && !b.google_event_id) {
     // Claim it first, so two quick syncs don't both create an event.
     if (!db().prepare("UPDATE bookings SET google_event_id = 'pending' WHERE id = ? AND google_event_id IS NULL").run(b.id).changes) return;
-    const ev = await gapi<{ id: string }>(ws, cal, {
-      method: "POST",
-      body: JSON.stringify({
-        summary: [b.service, b.customer_name].filter(Boolean).join(" · "),
-        description: [b.phone, b.email, b.notes].filter(Boolean).join("\n"),
-        start: { dateTime: new Date(b.starts_at).toISOString() },
-        end: { dateTime: new Date(b.ends_at).toISOString() },
-      }),
-    }).catch((e) => {
+    const id = eventIdFor(b.id);
+    try {
+      await gapi<{ id: string }>(ws, cal, {
+        method: "POST",
+        body: JSON.stringify({
+          id,
+          summary: [b.service, b.customer_name].filter(Boolean).join(" · "),
+          description: [b.phone, b.email, b.notes].filter(Boolean).join("\n"),
+          start: { dateTime: new Date(b.starts_at).toISOString() },
+          end: { dateTime: new Date(b.ends_at).toISOString() },
+        }),
+      }).catch((e) => {
+        // Already there (an earlier try that lost its answer): the same event, nothing to add.
+        if (/google 409/.test(String((e as Error).message))) return { id };
+        throw e;
+      });
+    } catch (e) {
       db().prepare("UPDATE bookings SET google_event_id = NULL WHERE id = ?").run(b.id);
+      failed("create", e);
       throw e;
-    });
-    db().prepare("UPDATE bookings SET google_event_id = ? WHERE id = ?").run(ev.id, b.id);
+    }
+    db().prepare("UPDATE bookings SET google_event_id = ? WHERE id = ?").run(id, b.id);
+    done("create", id);
   } else if (b.status === "cancelled" && b.google_event_id && b.google_event_id !== "pending") {
-    await gapi(ws, `${cal}/${encodeURIComponent(b.google_event_id)}`, { method: "DELETE" }).catch(() => {});
+    try {
+      await gapi(ws, `${cal}/${encodeURIComponent(b.google_event_id)}`, { method: "DELETE" }).catch((e) => {
+        if (/google (404|410)/.test(String((e as Error).message))) return; // already gone
+        throw e;
+      });
+    } catch (e) {
+      // The link stays, so the scheduler can try again; the owner's calendar still shows it until then.
+      failed("delete", e);
+      throw e;
+    }
     db().prepare("UPDATE bookings SET google_event_id = NULL WHERE id = ?").run(b.id);
+    done("delete", b.google_event_id);
   }
 }
 
 export function syncBookingSoon(ws: string, bookingId: string) {
   if (!account(ws)) return;
-  syncBookingToGoogle(ws, bookingId).catch((e) => console.warn("google sync", (e as Error).message));
+  syncBookingToGoogle(ws, bookingId).catch(() => {}); // recorded and retried inside (F16)
+}
+
+/** Scheduler: events that could not be created or deleted in the last two days, tried again. */
+export async function retryGoogleEvents(at = now()) {
+  const rows = db()
+    .prepare("SELECT workspace_id, proof FROM action_results WHERE kind = 'calendar.event' AND status = 'FAILED' AND created_at > ? LIMIT 20")
+    .all(at - 2 * 864e5) as { workspace_id: string; proof: string }[];
+  for (const r of rows) {
+    const booking = (JSON.parse(r.proof) as { booking?: string }).booking;
+    if (booking) await syncBookingToGoogle(r.workspace_id, booking).catch(() => {}); // recorded inside
+  }
 }
 
 /** Scheduler: keep busy times fresh for connected businesses. */

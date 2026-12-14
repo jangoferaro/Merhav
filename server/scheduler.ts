@@ -57,6 +57,7 @@ export function startScheduler() {
       await step("billing-grow", async () => (await import("./modules/grow")).dueGrow());
       await step("billing-grow-addons", async () => (await import("./modules/grow")).dueGrowAddons());
       await step("google", async () => (await import("./modules/google")).dueGoogle());
+      await step("googleEventsRetry", async () => (await import("./modules/google")).retryGoogleEvents());
       // 7B: handoff notices that reached nobody are tried again (each at most once successfully).
       await step("handoffRetry", async () => (await import("./modules/handoff")).retryHandoffNotices());
       await step("social", async () => (await import("./modules/social")).dueSocial());
