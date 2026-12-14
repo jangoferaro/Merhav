@@ -158,17 +158,49 @@ export async function makeCarousel(ws: string, source: { title?: string; body: s
 }
 
 /** Sends the slides to the owner's own WhatsApp, the caption with the first. */
+/**
+ * Sends the slides to the owner's WhatsApp, one by one, and returns what really went: true only when
+ * every slide went out whole. The detail (sent, waiting for the owner's reply, failed) is in
+ * sendCarouselDetailed and in the action record (owner.whatsapp.carousel).
+ */
 export async function sendCarouselToOwner(ws: string, ids: string[], caption: string) {
+  return (await sendCarouselDetailed(ws, ids, caption)).state === "sent";
+}
+
+export async function sendCarouselDetailed(ws: string, ids: string[], caption: string): Promise<{ state: "none" | "sent" | "held" | "partial" | "failed"; sent: number; total: number; reason?: string }> {
   const { ownerOf, ownerPhones } = await import("./ownerline");
-  const { sendWhatsApp, whatsappConfigured, whatsappSender } = await import("../channels");
+  const { sendWhatsAppDetailed, whatsappConfigured, whatsappSender } = await import("../channels");
   const { publicMediaUrl } = await import("./social");
+  const { recordAction } = await import("../actionResults");
   const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-  if (!phone || !whatsappConfigured()) return false;
+  if (!phone || !whatsappConfigured()) return { state: "none", sent: 0, total: 0 };
   const good = ids.filter((id) => getMedia(ws, id)?.mime.startsWith("image/")).slice(0, 10);
+  let sent = 0;
+  let held = 0;
+  let reason = "";
+  const sids: string[] = [];
   for (const [n, id] of good.entries()) {
     const url = await publicMediaUrl(ws, id);
     const text = n === 0 ? [wsText(ws, "carousel.waIntro", { n: good.length }), caption].filter(Boolean).join("\n\n") : "";
-    await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), url, wsText(ws, "wa.fromTeam"), true);
+    try {
+      const r = await sendWhatsAppDetailed(phone, text.slice(0, 1500), whatsappSender(ws), url, wsText(ws, "wa.fromTeam"), true);
+      sids.push(r.sid);
+      if (r.mediaHeld) held++;
+      else sent++;
+    } catch (e) {
+      reason = (e as Error).message;
+    }
   }
-  return good.length > 0;
+  const total = good.length;
+  const state = !total ? "none" : sent === total ? "sent" : sent + held === total ? "held" : sent + held > 0 ? "partial" : "failed";
+  if (total)
+    recordAction({
+      workspaceId: ws, kind: "owner.whatsapp.carousel", done: sent, total, delivery: sids.length ? "accepted" : "none", proof: sids.length ? { sid: sids[0] } : {},
+      status: state === "sent" ? "SUCCESS" : state === "failed" ? "FAILED" : "PARTIAL_SUCCESS",
+      failure: state === "sent" ? null : state === "failed" ? "temporary" : "partial",
+      reason: state === "held" ? "the owner's 24-hour WhatsApp window is closed: the slides wait for their reply" : reason,
+      recovery: state === "sent" ? "" : "the slides are saved in the content studio: send again, do not make them again",
+      needsHuman: state === "failed" || state === "partial",
+    });
+  return { state, sent, total, ...(reason ? { reason } : {}) };
 }

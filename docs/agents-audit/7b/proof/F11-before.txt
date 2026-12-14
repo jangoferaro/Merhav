@@ -1,0 +1,60 @@
+ RUN  v2.1.9 /home/user/Merhav
+(node:2306) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × server/silent7b/F11.test.ts > F11 owner WhatsApp outside the 24-hour window > the video waits for the owner's reply: the tool does not say it was sent (he) 334ms
+   → expected 'Sent to the owner\'s WhatsApp, with h…' not to match /^Sent to the owner's WhatsApp/
+ × server/silent7b/F11.test.ts > F11 owner WhatsApp outside the 24-hour window > inside the window it really goes, recorded as accepted (not delivered) with the message id
+   → expected undefined to match object { status: 'SUCCESS', …(2) }
+ × server/silent7b/F11.test.ts > F12 made, then the send failed > does not throw; says it is saved and must not be remade (it)
+   → Service unavailable
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/silent7b/F11.test.ts > F11 owner WhatsApp outside the 24-hour window > the video waits for the owner's reply: the tool does not say it was sent (he)
+AssertionError: expected 'Sent to the owner\'s WhatsApp, with h…' not to match /^Sent to the owner's WhatsApp/
+- Expected: 
+/^Sent to the owner's WhatsApp/
++ Received: 
+"Sent to the owner's WhatsApp, with how to put it on their Status."
+ ❯ server/silent7b/F11.test.ts:49:21
+     47|     expect(forms[0].get("ContentSid")).toBe("HXNOA");
+     48|     expect(forms[0].get("MediaUrl")).toBeNull();
+     49|     expect(out).not.toMatch(/^Sent to the owner's WhatsApp/);
+       |                     ^
+     50|     expect(out).toMatch(/waits until they reply/i);
+     51|     expect(listActions("he1")[0]).toMatchObject({ kind: "owner.whatsap…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  server/silent7b/F11.test.ts > F11 owner WhatsApp outside the 24-hour window > inside the window it really goes, recorded as accepted (not delivered) with the message id
+AssertionError: expected undefined to match object { status: 'SUCCESS', …(2) }
+- Expected: 
+Object {
+  "delivery": "accepted",
+  "proof": Object {
+    "sid": "SM1",
+  },
+  "status": "SUCCESS",
+}
++ Received: 
+undefined
+ ❯ server/silent7b/F11.test.ts:59:35
+     57|     expect(forms[0].get("MediaUrl")).toContain("m1");
+     58|     expect(out).toMatch(/^Sent to the owner's WhatsApp/);
+     59|     expect(listActions("he1")[0]).toMatchObject({ status: "SUCCESS", d…
+       |                                   ^
+     60|   });
+     61| });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  server/silent7b/F11.test.ts > F12 made, then the send failed > does not throw; says it is saved and must not be remade (it)
+Error: Service unavailable
+ ❯ twilioMessage server/channels.ts:152:35
+    150|   });
+    151|   const data = (await res.json().catch(() => ({}))) as { sid?: string;…
+    152|   if (!res.ok || !data.sid) throw new Error(data.message || `Twilio ${…
+       |                                   ^
+    153|   return data.sid;
+    154| }
+ ❯ Object.run server/modules/ownerTools.ts:162:9
+ ❯ server/silent7b/F11.test.ts:67:17
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  14:55:55
+   Duration  866ms (transform 402ms, setup 0ms, collect 319ms, tests 392ms, environment 0ms, prepare 34ms)

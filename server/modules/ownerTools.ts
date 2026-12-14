@@ -8,6 +8,39 @@ import { wsText } from "../locale";
  * the business from the chat: see how it is going, and send a message to their customer list. Nothing
  * reaches customers before the owner says yes in the chat to the exact text.
  */
+/**
+ * Sends to the owner's own WhatsApp and records what really happened (action owner.whatsapp):
+ * sent (accepted by WhatsApp; there is no delivery receipt), held (outside the 24-hour window only a
+ * short notice went, the file waits for the owner's reply), or failed (nothing went; the file is
+ * saved, so it must not be made again). The tool's words come from this, not from hope.
+ */
+async function toOwnerWhatsApp(ws: string, phone: string, text: string, mediaUrl: string | undefined, mediaId: string) {
+  const { sendWhatsAppDetailed, whatsappSender } = await import("../channels");
+  const { recordAction } = await import("../actionResults");
+  try {
+    const r = await sendWhatsAppDetailed(phone, text, whatsappSender(ws), mediaUrl, wsText(ws, "wa.fromTeam"), true);
+    if (r.mediaHeld || r.textHeld) {
+      recordAction({ workspaceId: ws, kind: "owner.whatsapp", status: "PARTIAL_SUCCESS", delivery: "accepted", failure: "partial", proof: { sid: r.sid, media: mediaId },
+        reason: "the owner's 24-hour WhatsApp window is closed: only a short notice went", recovery: "the file goes out when the owner replies on WhatsApp (within 7 days); it is also in the content studio", next: "waiting for the owner's reply" });
+      return { state: "held" as const };
+    }
+    recordAction({ workspaceId: ws, kind: "owner.whatsapp", status: "SUCCESS", delivery: "accepted", proof: { sid: r.sid, media: mediaId } });
+    return { state: "sent" as const };
+  } catch (e) {
+    const reason = (e as Error).message;
+    recordAction({ workspaceId: ws, kind: "owner.whatsapp", status: "FAILED", failure: "temporary", proof: { media: mediaId }, reason, recovery: "it is saved in the content studio: resend it, do not make it again", needsHuman: true });
+    return { state: "failed" as const, reason };
+  }
+}
+
+/** The tool's sentence for each outcome. `sent` is the old success sentence. */
+function ownerSendLine(r: { state: "sent" | "held" | "failed"; reason?: string }, sent: string, what: string) {
+  if (r.state === "sent") return sent;
+  if (r.state === "held")
+    return `The ${what} is saved in the content studio. The owner's WhatsApp 24-hour window is closed, so only a short notice went out: the ${what} waits until they reply on WhatsApp. Do not say it was sent; tell them to reply there to get it.`;
+  return `The ${what} is saved in the content studio, but sending it to the owner's WhatsApp failed (${String(r.reason ?? "").slice(0, 120)}). Do not make it again; tell the owner and offer to send it again.`;
+}
+
 export function ownerTools(ws: string): ToolImpl[] {
   return [
     {
@@ -98,8 +131,8 @@ export function ownerTools(ws: string): ToolImpl[] {
         if (!phone || !whatsappConfigured()) return "Not possible: the owner's WhatsApp number isn't linked yet.";
         const png = await renderBrandAsset(ws, "profile");
         const m = saveUpload(ws, wsText(ws, "brand.profilePicture"), png.toString("base64"), { brand: "profile" });
-        await sendWhatsApp(phone, wsText(ws, "brand.profileSent"), whatsappSender(ws), await publicMediaUrl(ws, m.id), wsText(ws, "wa.fromTeam"), true);
-        return "Sent the profile picture to the owner's WhatsApp.";
+        const r = await toOwnerWhatsApp(ws, phone, wsText(ws, "brand.profileSent"), await publicMediaUrl(ws, m.id), m.id);
+        return ownerSendLine(r, "Sent the profile picture to the owner's WhatsApp.", "picture");
       },
     },
     {
@@ -121,8 +154,8 @@ export function ownerTools(ws: string): ToolImpl[] {
         if (!m || !/^(image|video)\//.test(m.mime)) return "No such picture or video in the content studio.";
         const url = await publicMediaUrl(ws, mediaId);
         const text = [m.caption?.trim(), wsText(ws, "status.howTo")].filter(Boolean).join("\n\n");
-        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), url, wsText(ws, "wa.fromTeam"), true);
-        return "Sent to the owner's WhatsApp, with how to put it on their Status.";
+        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), url, mediaId);
+        return ownerSendLine(r, "Sent to the owner's WhatsApp, with how to put it on their Status.", m.mime.startsWith("video/") ? "video" : "picture");
       },
     },
     {
@@ -133,12 +166,13 @@ export function ownerTools(ws: string): ToolImpl[] {
       schema: z.object({ topic: z.string().min(3).max(8000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What it's about, with the points to make (or the article's text)" } }, required: ["topic"] },
       run: async ({ topic }: { topic: string }) => {
-        const { makeCarousel, sendCarouselToOwner } = await import("./carousel");
+        const { makeCarousel, sendCarouselDetailed } = await import("./carousel");
         const c = await makeCarousel(ws, { body: topic });
-        const sent = await sendCarouselToOwner(ws, c.slides.map((x) => x.id), c.caption);
-        return sent
-          ? `Made ${c.slides.length} slides ("${c.title}") and sent them to the owner's WhatsApp with the caption. Tell them in one line.`
-          : `Made ${c.slides.length} slides ("${c.title}"); they're in the content studio (the owner's WhatsApp isn't linked, so they weren't sent).`;
+        const r = await sendCarouselDetailed(ws, c.slides.map((x) => x.id), c.caption);
+        const made = `Made ${c.slides.length} slides ("${c.title}").`;
+        if (r.state === "none") return `${made} They're in the content studio (the owner's WhatsApp isn't linked, so they weren't sent).`;
+        if (r.state === "partial") return `${made} Only ${r.sent} of ${r.total} reached the owner's WhatsApp; the rest did not go (${String(r.reason ?? "").slice(0, 120)}). All are saved in the content studio. Do not make them again; tell the owner and offer to resend.`;
+        return `${made} ` + ownerSendLine({ state: r.state, reason: r.reason }, "Sent them to the owner's WhatsApp with the caption. Tell them in one line.", "slides");
       },
     },
     {
@@ -159,8 +193,8 @@ export function ownerTools(ws: string): ToolImpl[] {
         const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
         if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}").${about} It's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
         const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
-        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), await publicMediaUrl(ws, f.id), wsText(ws, "wa.fromTeam"), true);
-        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption.${about} Tell them in one or two lines, the idea first.`;
+        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
+        return `Made the video ("${f.title}").${about} ` + ownerSendLine(r, `Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first.`, "video");
       },
     },
     {
@@ -180,8 +214,8 @@ export function ownerTools(ws: string): ToolImpl[] {
         const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
         if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
         const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
-        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), await publicMediaUrl(ws, f.id), wsText(ws, "wa.fromTeam"), true);
-        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption. Tell them in one line.`;
+        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
+        return `Made the video ("${f.title}"). ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one line.", "video");
       },
     },
     {
@@ -201,8 +235,8 @@ export function ownerTools(ws: string): ToolImpl[] {
         const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
         if (!phone || !whatsappConfigured()) return `Made the video ("${f.title}"; the idea: ${f.idea}); it's in the content studio (the owner's WhatsApp isn't linked, so it wasn't sent).`;
         const text = [wsText(ws, "chatFilm.waIntro"), f.caption].filter(Boolean).join("\n\n");
-        await sendWhatsApp(phone, text.slice(0, 1500), whatsappSender(ws), await publicMediaUrl(ws, f.id), wsText(ws, "wa.fromTeam"), true);
-        return `Made the video ("${f.title}") and sent it to the owner's WhatsApp with the caption. The idea behind it: ${f.idea}. Tell them in one or two lines, the idea first.`;
+        const r = await toOwnerWhatsApp(ws, phone, text.slice(0, 1500), await publicMediaUrl(ws, f.id), f.id);
+        return `Made the video ("${f.title}"). The idea behind it: ${f.idea}. ` + ownerSendLine(r, "Sent it to the owner's WhatsApp with the caption. Tell them in one or two lines, the idea first.", "video");
       },
     },
     {
