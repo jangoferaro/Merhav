@@ -175,6 +175,55 @@ if (stills && !fs.existsSync(mark)) {
       child.on("exit", (c) => note(`exit ${c} (${order})`));
     });
   });
+} else if (/^harsit7d9-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.9 (approved once): the חרסית fix experiment. One hard cap of $0.40 for every model call together, retries
+  // included (the product's own budget and the spend guard, both at $0.40). No picture is generated (no OpenAI key).
+  // Before any paid call, three free checks inside this service, without keys:
+  //   1. the freeze (designer, fix step, owner message, runner, trimmed inputs) matches freeze.json;
+  //   2. the readiness check (preflight.mts, professional track);
+  //   3. the whole experiment scripted (no key) with measured usage x1.5 under the same $0.40: it must finish
+  //      without error, under the cap, with a critique on record.
+  // Only if all three pass does the one paid run start. Results under 7d3/harsit7d9 (sealed download only).
+  fs.writeFileSync(mark, new Date().toISOString());
+  const dir = path.join(out, "7d3", "harsit7d9");
+  fs.mkdirSync(dir, { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "PLAYWRIGHT_BROWSERS_PATH", "CHROMIUM_PATH", "SAM_MODEL_DIR", "ANTHROPIC_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  Object.assign(env, { STUDIO_TRACK: "professional" });
+  const logFile = path.join(dir, "harsit.log");
+  const log = fs.openSync(logFile, "a");
+  const input = "scripts/studio-lab/phase7d4ad/input/02";
+  const noKeys = Object.fromEntries(Object.entries(env).filter(([k]) => !k.endsWith("_API_KEY")));
+  const note = (m: string) => fs.appendFileSync(logFile, `\n${new Date().toISOString()} ${m}\n`);
+  const tsx = "./node_modules/.bin/tsx";
+  const fc = spawn(tsx, ["scripts/studio-lab/phase7d9/check-freeze.mts", path.join(dir, "freeze-check.json")], { stdio: ["ignore", log, log], env: noKeys });
+  fc.on("exit", (fcode) => {
+    note(`freeze check exit ${fcode}`);
+    if (fcode !== 0) return note("NOT STARTED: the code is not what was frozen; nothing was spent");
+    const pf = spawn(tsx, ["scripts/studio-lab/phase7d5/preflight.mts", "scripts/studio-lab/phase7d4ad/input", path.join(dir, "preflight.json")], { stdio: ["ignore", log, log], env: { ...noKeys, PREFLIGHT_TRACK: "professional", DATA_DIR: path.join(dir, "preflight-data") } });
+    pf.on("exit", (code) => {
+      note(`preflight exit ${code}`);
+      if (code !== 0) return note("NOT STARTED: a central capability is missing (see preflight.json); nothing was spent");
+      const dryDir = path.join(dir, "dry");
+      const dry = spawn(tsx, ["scripts/studio-lab/phase7d8/harsit-fix.mts", input, dryDir, "--dry", "--cap=0.40", "--heavy=1.5"], { stdio: ["ignore", log, log], env: noKeys });
+      dry.on("exit", (dc) => {
+        let ok = false;
+        let why = `dry run exit ${dc}`;
+        try {
+          const r = JSON.parse(fs.readFileSync(path.join(dryDir, "result.json"), "utf8")) as { spentUsd: number; stopped: string | null; critiques: unknown[] };
+          ok = dc === 0 && r.stopped === null && r.spentUsd <= 0.4 && r.critiques.length >= 1;
+          why = `dry experiment x1.5: $${r.spentUsd} of $0.40, ${r.critiques.length} critiques, stopped ${r.stopped}`;
+        } catch (e) {
+          why += `: ${String(e).slice(0, 200)}`;
+        }
+        fs.writeFileSync(path.join(dir, "readiness.json"), JSON.stringify({ ok, why, at: new Date().toISOString() }, null, 2));
+        note(why);
+        if (!ok) return note("NOT STARTED: the experiment did not finish under the cap in the free check; nothing was spent");
+        const child = spawn(tsx, ["scripts/studio-lab/phase7d8/harsit-fix.mts", input, path.join(dir, "run"), "--cap=0.40"], { stdio: ["ignore", log, log], env: { ...env, HARSIT_APPROVED: "yes" } });
+        child.on("exit", (c) => note(`exit ${c} (${order})`));
+      });
+    });
+  });
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
