@@ -1848,6 +1848,7 @@ export const he = {
   "brief.newRecords": "• {n} פניות ורשומות חדשות שהצוות רשם",
   "brief.waitingForYou": "• {n} שיחות מחכות לכם",
   "brief.toApprove": "• {n} הודעות מחכות לאישור שלכם",
+  "brief.bookingRequests": "• {n} בקשות לתור מחכות לאישור שלכם",
   "brief.bookings": "• תורים להיום: {list}",
   "brief.noBookings": "• אין תורים ב-24 השעות הקרובות",
   "brief.idea": "רעיון להיום: {topic} ({why}), ל{where}. להכין? ענו \"כן\".",
