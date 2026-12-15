@@ -1,0 +1,84 @@
+{
+ "width": 1080,
+ "height": 1350,
+ "background": "#0d3b66",
+ "intent": {
+  "noCta": true,
+  "breaksFrame": [
+   "num"
+  ],
+  "note": "split frame; the number crosses the seam with difference blend"
+ },
+ "caption": "קבוצות קטנות, 4 ילדים למדריך. שיעור ניסיון בהודעה.",
+ "layers": [
+  {
+   "id": "ill",
+   "kind": "image",
+   "assetId": "61059156474ab84ade010137",
+   "x": 0,
+   "y": 0,
+   "w": 640,
+   "h": 1350,
+   "fit": "cover",
+   "focal": {
+    "x": 55,
+    "y": 50
+   }
+  },
+  {
+   "id": "field",
+   "kind": "gradient",
+   "x": 640,
+   "w": 440,
+   "h": 1350,
+   "gradient": {
+    "angle": 180,
+    "stops": [
+     {
+      "color": "#0d3b66",
+      "at": 0
+     },
+     {
+      "color": "#082640",
+      "at": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "num",
+   "kind": "text",
+   "lang": "he",
+   "text": "4",
+   "family": "Fraunces Var",
+   "weight": 900,
+   "axes": {
+    "opsz": 144,
+    "SOFT": 50
+   },
+   "size": 820,
+   "x": 400,
+   "y": 170,
+   "w": 680,
+   "h": 1000,
+   "leading": 0.9,
+   "fill": "#f6c445",
+   "blend": "difference"
+  },
+  {
+   "id": "what",
+   "kind": "text",
+   "lang": "he",
+   "text": "ילדים\nלמדריך אחד.",
+   "family": "Heebo Var",
+   "weight": 300,
+   "size": 56,
+   "leading": 1.05,
+   "x": 680,
+   "y": 1080,
+   "w": 360,
+   "h": 160,
+   "fill": "#f4efe4"
+  }
+ ]
+}

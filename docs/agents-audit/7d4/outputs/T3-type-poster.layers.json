@@ -1,0 +1,192 @@
+{
+ "width": 1080,
+ "height": 1350,
+ "background": "#efe8da",
+ "intent": {
+  "typeOnly": true,
+  "noCta": true,
+  "breaksFrame": [
+   "fuori",
+   "orario"
+  ],
+  "lowContrast": [
+   "ring"
+  ],
+  "note": "type only; the date is in the caption too"
+ },
+ "caption": "FUORI ORARIO — Milano. 45 minuti prima dell'apertura, solo su prenotazione in DM.",
+ "layers": [
+  {
+   "id": "paper",
+   "kind": "texture",
+   "texture": "paper",
+   "w": 1080,
+   "h": 1350,
+   "amount": 0.4,
+   "blend": "multiply",
+   "seed": 21
+  },
+  {
+   "id": "fuori",
+   "kind": "text",
+   "lang": "it",
+   "text": "FUORI",
+   "family": "Fraunces Var",
+   "weight": 900,
+   "axes": {
+    "opsz": 144,
+    "SOFT": 0,
+    "WONK": 1
+   },
+   "size": 360,
+   "x": -60,
+   "y": 40,
+   "w": 1300,
+   "h": 380,
+   "leading": 0.82,
+   "tracking": -0.05,
+   "fill": "#e4002b",
+   "blend": "multiply",
+   "effects": [
+    {
+     "type": "print",
+     "style": "misregister",
+     "amount": 0.5,
+     "colors": [
+      "#00a0e9",
+      "#1a1a1a"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "orario",
+   "kind": "text",
+   "lang": "it",
+   "text": "orario",
+   "family": "Fraunces Var",
+   "italic": true,
+   "weight": 200,
+   "axes": {
+    "opsz": 144,
+    "SOFT": 100,
+    "WONK": 1
+   },
+   "size": 420,
+   "x": 120,
+   "y": 330,
+   "w": 1100,
+   "h": 560,
+   "leading": 0.8,
+   "tracking": -0.04,
+   "fill": "#1a1a1a",
+   "blend": "multiply",
+   "glyphs": [
+    {
+     "i": 0,
+     "dy": -40,
+     "rotate": -8
+    },
+    {
+     "i": 3,
+     "dy": 30,
+     "rotate": 6
+    },
+    {
+     "i": 5,
+     "dy": -20,
+     "scale": 1.15
+    }
+   ]
+  },
+  {
+   "id": "ring",
+   "kind": "text",
+   "lang": "it",
+   "text": "45 minuti prima · solo due persone · 45 minuti prima · solo due persone · ",
+   "family": "Inter Var",
+   "weight": 600,
+   "size": 22,
+   "tracking": 0.18,
+   "x": 600,
+   "y": 760,
+   "w": 420,
+   "h": 420,
+   "path": {
+    "d": "M210 10 A200 200 0 1 1 209.9 10"
+   },
+   "fill": "#1a1a1a"
+  },
+  {
+   "id": "dot",
+   "kind": "shape",
+   "shape": "ellipse",
+   "x": 770,
+   "y": 930,
+   "w": 80,
+   "h": 80,
+   "fill": "#e4002b",
+   "blend": "multiply"
+  },
+  {
+   "id": "side",
+   "kind": "text",
+   "lang": "it",
+   "text": "Milano — galleria contemporanea",
+   "family": "Inter Var",
+   "weight": 500,
+   "size": 24,
+   "tracking": 0.3,
+   "case": "upper",
+   "x": -330,
+   "y": 700,
+   "w": 760,
+   "h": 40,
+   "rotate": -90,
+   "fill": "#1a1a1a"
+  },
+  {
+   "id": "price",
+   "kind": "text",
+   "lang": "it",
+   "runs": [
+    {
+     "text": "€120",
+     "family": "Fraunces Var",
+     "weight": 700,
+     "size": 96,
+     "axes": {
+      "opsz": 144
+     }
+    },
+    {
+     "text": "\nper due, su prenotazione in DM",
+     "family": "Inter Var",
+     "weight": 400,
+     "size": 24,
+     "tracking": 0.04
+    }
+   ],
+   "family": "Inter Var",
+   "size": 24,
+   "x": 90,
+   "y": 1080,
+   "w": 520,
+   "h": 200,
+   "fill": "#1a1a1a",
+   "leading": 1.05
+  },
+  {
+   "id": "riso",
+   "kind": "texture",
+   "texture": "risograph",
+   "w": 1080,
+   "h": 1350,
+   "amount": 0.22,
+   "color": "#1a1a1a",
+   "scale": 1,
+   "seed": 3,
+   "blend": "multiply"
+  }
+ ]
+}

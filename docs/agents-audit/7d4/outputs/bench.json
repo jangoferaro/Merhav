@@ -1,0 +1,26 @@
+[
+ {
+  "name": "compose T3 warm, sequential x5",
+  "msEach": 876
+ },
+ {
+  "name": "compose x4 started together",
+  "msTotal": 3668,
+  "nodeCpuMs": 1030,
+  "chromeRssMb": 319,
+  "nodeRssMb": 274
+ },
+ {
+  "name": "animate T1 3s@30fps 1080x1350 (push-in + word drift)",
+  "ms": 36342,
+  "frames": 90,
+  "mp4Bytes": 472303,
+  "chromeRssMb": 325,
+  "nodeRssMb": 262
+ },
+ {
+  "name": "asset store after all tests",
+  "bytes": 82367263,
+  "files": 172
+ }
+]

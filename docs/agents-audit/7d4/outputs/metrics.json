@@ -1,0 +1,219 @@
+[
+ {
+  "name": "cutout:key bottle (plain bg)",
+  "ms": 360,
+  "nodeCpuMs": 403,
+  "nodePeakMb": 186,
+  "chromeRssMb": 0,
+  "status": "ok",
+  "edges": {
+   "grade": "clean",
+   "unsure": 0,
+   "coverage": 0.15,
+   "touchesEdge": false,
+   "reasons": []
+  }
+ },
+ {
+  "name": "cutout:key bottle with soft shadow",
+  "ms": 326,
+  "nodeCpuMs": 351,
+  "nodePeakMb": 210,
+  "chromeRssMb": 0,
+  "status": "ok",
+  "edges": {
+   "grade": "clean",
+   "unsure": 0.2,
+   "coverage": 0.154,
+   "touchesEdge": false,
+   "reasons": []
+  }
+ },
+ {
+  "name": "cutout:key on busy photo (p-grip)",
+  "ms": 45,
+  "nodeCpuMs": 63,
+  "nodePeakMb": 219,
+  "chromeRssMb": 0,
+  "status": "failed",
+  "reason": "the background is not plain (56% of the border differs): this needs the segmentation model"
+ },
+ {
+  "name": "cutout:model path",
+  "ms": 2,
+  "nodeCpuMs": 2,
+  "nodePeakMb": 221,
+  "chromeRssMb": 0,
+  "status": "awaiting_install",
+  "need": "onnxruntime-node (MIT, CPU build ~48 MB on Linux) and the model file"
+ },
+ {
+  "name": "compose:T1-perfume-preserved",
+  "ms": 1411,
+  "nodeCpuMs": 875,
+  "nodePeakMb": 243,
+  "chromeRssMb": 313,
+  "bytes": 800883,
+  "problems": [],
+  "preserved": [
+   "bottle:unchanged:0%"
+  ],
+  "type": [
+   "word:601px/1l",
+   "line:26px/1l"
+  ]
+ },
+ {
+  "name": "plates:T1-perfume-preserved",
+  "ms": 1823,
+  "nodeCpuMs": 200,
+  "nodePeakMb": 268,
+  "chromeRssMb": 313
+ },
+ {
+  "name": "compose:T5-object-over-type",
+  "ms": 728,
+  "nodeCpuMs": 35,
+  "nodePeakMb": 284,
+  "chromeRssMb": 318,
+  "bytes": 1207452,
+  "problems": [],
+  "preserved": [],
+  "type": [
+   "word:399px/1l",
+   "small:30px/1l"
+  ]
+ },
+ {
+  "name": "plates:T5-object-over-type",
+  "ms": 1301,
+  "nodeCpuMs": 105,
+  "nodePeakMb": 293,
+  "chromeRssMb": 318
+ },
+ {
+  "name": "compose:T8-shadows-reflections",
+  "ms": 1082,
+  "nodeCpuMs": 280,
+  "nodePeakMb": 327,
+  "chromeRssMb": 320,
+  "bytes": 1001415,
+  "problems": [],
+  "preserved": [
+   "bottle:minor:1.7%"
+  ],
+  "type": [
+   "cardt:20px/2l"
+  ]
+ },
+ {
+  "name": "plates:T8-shadows-reflections",
+  "ms": 1416,
+  "nodeCpuMs": 159,
+  "nodePeakMb": 333,
+  "chromeRssMb": 320
+ },
+ {
+  "name": "compose:T3-type-poster",
+  "ms": 852,
+  "nodeCpuMs": 65,
+  "nodePeakMb": 315,
+  "chromeRssMb": 320,
+  "bytes": 1945630,
+  "problems": [],
+  "preserved": [],
+  "type": [
+   "fuori:360px/1l",
+   "orario:420px/1l",
+   "side:24px/1l",
+   "price:24px/2l"
+  ]
+ },
+ {
+  "name": "plates:T3-type-poster",
+  "ms": 2115,
+  "nodeCpuMs": 209,
+  "nodePeakMb": 334,
+  "chromeRssMb": 320
+ },
+ {
+  "name": "compose:T4-collage",
+  "ms": 3626,
+  "nodeCpuMs": 445,
+  "nodePeakMb": 498,
+  "chromeRssMb": 345,
+  "bytes": 1655187,
+  "problems": [],
+  "preserved": [],
+  "type": [
+   "hand:120px/3l",
+   "label:40px/1l"
+  ]
+ },
+ {
+  "name": "plates:T4-collage",
+  "ms": 3736,
+  "nodeCpuMs": 547,
+  "nodePeakMb": 498,
+  "chromeRssMb": 345
+ },
+ {
+  "name": "compose:T6-full-photo",
+  "ms": 955,
+  "nodeCpuMs": 81,
+  "nodePeakMb": 374,
+  "chromeRssMb": 345,
+  "bytes": 1945018,
+  "problems": [],
+  "preserved": [],
+  "type": [
+   "line:44px/1l"
+  ]
+ },
+ {
+  "name": "compose:T7-no-button",
+  "ms": 803,
+  "nodeCpuMs": 160,
+  "nodePeakMb": 384,
+  "chromeRssMb": 345,
+  "bytes": 1756024,
+  "problems": [],
+  "preserved": [],
+  "type": [
+   "num:820px/1l",
+   "what:56px/2l"
+  ]
+ },
+ {
+  "name": "plates:T7-no-button",
+  "ms": 1080,
+  "nodeCpuMs": 127,
+  "nodePeakMb": 398,
+  "chromeRssMb": 345
+ },
+ {
+  "name": "ops:6-step film grade 1024x1536→1080x1350",
+  "ms": 993,
+  "nodeCpuMs": 1221,
+  "nodePeakMb": 398,
+  "chromeRssMb": 345,
+  "steps": 6,
+  "bytes": 3645727
+ },
+ {
+  "name": "ops:replay",
+  "ms": 981,
+  "nodeCpuMs": 1316,
+  "nodePeakMb": 390,
+  "chromeRssMb": 345,
+  "identical": true
+ },
+ {
+  "name": "ops:drop_shadow+reflection on cut-out",
+  "ms": 153,
+  "nodeCpuMs": 247,
+  "nodePeakMb": 362,
+  "chromeRssMb": 345,
+  "bytes": 188295
+ }
+]

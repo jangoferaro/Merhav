@@ -93,7 +93,7 @@
 <script>
 const D = /*DATA*/null;
 const ST = { tested: "הוכח בבדיקה", wired: "מחובר בקוד", defined: "מוגדר בלבד", none: "חסר" };
-const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"], ["design", "המעצבת (7D.2)"]];
+const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"], ["design", "המעצבת (7D.2)"], ["visual", "מנוע חזותי (7D.4)"]];
 const TYPE = { routine: "שגרתית", complex: "מורכבת", missing_info: "מידע חסר", collaboration: "שיתוף פעולה", fault: "תקלה או נתון סותר" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ev = (a) => (a || []).map((x) => `<code>${esc(x)}</code>`).join(" ");
@@ -155,6 +155,7 @@ function global() {
   const g = document.getElementById("global");
   if (dept === "versions") { versions(g); return; }
   if (dept === "design") { design(g); return; }
+  if (dept === "visual") { visual(g); return; }
   if (dept !== "global") { g.innerHTML = ""; return; }
   const sev = (s) => `<span class="sev-${s}">${{ high: "גבוהה", medium: "בינונית", low: "נמוכה" }[s] || s}</span>`;
   g.innerHTML = `
@@ -257,9 +258,25 @@ function design(g) {
   <div class="detail"><h2>תוצאות בדיקות</h2><p><b>${T.passed} מתוך ${T.total} עוברות.</b> המודל בבדיקות השרשרת מדומה: זה מוכיח חיווט ומגבלות קוד, לא טעם של מודל אמיתי.</p><details><summary>כל הבדיקות</summary><table><thead><tr><th>בדיקה</th><th>קובץ</th><th>תוצאה</th></tr></thead><tbody>${T.tests.map((t) => `<tr><td>${esc(t.name)}</td><td><code>${esc(t.file)}</code></td><td>${t.status === "passed" ? "✓ עבר" : "✗ " + esc(t.status)}</td></tr>`).join("")}</tbody></table></details></div>`;
 }
 
+function visual(g) {
+  const X = D.phase7d4;
+  if (!X) { g.innerHTML = `<div class="detail"><p>אין עדיין נתוני 7D.4.</p></div>`; return; }
+  const ST = { done: "נבדק", sim: "סימולציה", waiting: "ממתין לחומר גלם" };
+  const img = (f, h) => `<a href="7d4/outputs/${f}.jpg"><img src="7d4/outputs/${f}.jpg" alt="${esc(f)}" style="height:${h}px;max-width:100%;border-radius:8px;border:1px solid var(--line)"></a>`;
+  g.innerHTML = `
+  <div class="detail"><h2>מנוע חזותי היברידי</h2>
+  <p class="banner"><b>מה אמיתי.</b> הקוד, הרינדור והמדידות אמיתיים, והכל מקומי ב-0$. בקבוק הבושם הוא נכס דמה, והסביבות סביבו נבנו במנוע, לא ב-AI. תמונות AI ממתינות לתקציב.</p>
+  <table><tbody>${X.status.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</tbody></table>
+  <p class="note">בדיקות אוטומטיות: ${esc(X.tests_passed)} עוברות.</p></div>
+  <div class="detail"><h2>8 מבחני ביצוע</h2><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">${X.tests.map((t) => `<figure style="margin:0;width:230px">${t.file ? img(t.file, 288) : `<div style="height:288px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:8px">ממתין לחומר גלם</div>`}<figcaption class="note"><b>${t.n}. ${esc(t.name)}</b> · ${esc(ST[t.state])}<br>${esc(t.note)}</figcaption></figure>`).join("")}</div></div>
+  <div class="detail"><h2>דפי שכבות</h2><div style="display:flex;gap:12px;flex-wrap:wrap">${X.tests.filter((t) => t.file && t.n !== 6).map((t) => img(t.file + "-layers", 200)).join("")}</div></div>
+  <div class="detail"><h2>עיבוד תמונה: לפני ואחרי</h2><div style="display:flex;gap:12px;flex-wrap:wrap">${X.before_after.map((f) => img(f, 220)).join("")}${img("T1-motion-stills", 220)}</div></div>
+  <div class="detail"><h2>ביצועים (CPU, מקומי)</h2><table><thead><tr><th>פעולה</th><th>זמן (ms)</th><th>זיכרון Node (MB)</th><th>Chromium (MB)</th><th>גודל</th></tr></thead><tbody>${X.metrics.concat(X.bench).map((r) => `<tr><td dir="ltr">${esc(r.name)}</td><td>${esc(r.ms ?? r.msEach ?? r.msTotal ?? "")}</td><td>${esc(r.nodePeakMb ?? r.nodeRssMb ?? "")}</td><td>${esc(r.chromeRssMb || "")}</td><td>${esc(r.bytes ?? r.mp4Bytes ?? "")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
 function render() {
   nav();
-  const isGlobal = dept === "global" || dept === "versions" || dept === "design";
+  const isGlobal = dept === "global" || dept === "versions" || dept === "design" || dept === "visual";
   document.querySelector("main").style.display = isGlobal ? "none" : "";
   if (!isGlobal) { list(); list(); detail(); }
   global();

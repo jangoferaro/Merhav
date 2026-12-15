@@ -1,0 +1,22 @@
+// A DUMMY product made locally (not a real product photo): a perfume bottle drawn in the browser on a
+// plain backdrop, standing in for "a phone photo of a product on a table". Used only to exercise the
+// pipeline (cut-out, protected layer, preservation check).
+const { renderPng } = await import("/home/user/Merhav/server/modules/studio/render");
+const { fontsFor } = await import("/home/user/Merhav/server/modules/design/fonts");
+import fs from "node:fs";
+const html = (shadow: boolean) => `<!doctype html><html><head><style>${fontsFor('"Cormorant Garamond";"Inter";')}
+body{margin:0;width:900px;height:1200px;background:radial-gradient(circle at 50% 40%,#f3f1ec,#ebe8e1)}
+.b{position:absolute;left:300px;top:330px;width:300px;height:620px}
+.neck{position:absolute;left:115px;top:70px;width:70px;height:60px;background:linear-gradient(90deg,#b9a67a,#efe3bd 40%,#a08850);border-radius:4px}
+.cap{position:absolute;left:85px;top:0;width:130px;height:90px;border-radius:10px;background:linear-gradient(90deg,#2b2620,#6b5d48 30%,#1e1a15 70%,#4a4033)}
+.glass{position:absolute;left:0;top:120px;width:300px;height:500px;border-radius:38px;background:linear-gradient(90deg,rgba(120,70,20,.95),rgba(214,150,70,.92) 30%,rgba(240,190,110,.9) 45%,rgba(190,120,50,.95) 70%,rgba(110,60,20,.97));box-shadow:inset 0 0 0 6px rgba(255,255,255,.35),inset 18px 0 30px rgba(255,255,255,.35)}
+.hl{position:absolute;left:34px;top:150px;width:22px;height:420px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.1))}
+.label{position:absolute;left:60px;top:300px;width:180px;height:200px;background:#f6f1e6;border-radius:4px;text-align:center;color:#2a2219;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.label b{display:block;font:600 64px "Cormorant Garamond";letter-spacing:.06em;margin-top:34px}
+.label i{display:block;font:500 13px "Inter";letter-spacing:.32em;margin-top:6px;font-style:normal}
+.label s{display:block;font:500 15px "Inter";text-decoration:none;margin-top:44px}
+.sh{position:absolute;left:280px;top:930px;width:340px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,50,40,.55),transparent)}
+</style></head><body>${shadow ? '<div class="sh"></div>' : ""}<div class="b"><div class="glass"></div><div class="hl"></div><div class="neck"></div><div class="cap"></div><div class="label"><b>AURA</b><i>EAU DE PARFUM</i><s>50 ml</s></div></div></body></html>`;
+fs.writeFileSync("/tmp/claude-0/s/753500139127/scratchpad/7d4/bottle-plain.png", await renderPng(html(false), 900, 1200));
+fs.writeFileSync("/tmp/claude-0/s/753500139127/scratchpad/7d4/bottle-shadow.png", await renderPng(html(true), 900, 1200));
+process.exit(0);

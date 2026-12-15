@@ -1,0 +1,219 @@
+{
+ "width": 1080,
+ "height": 1350,
+ "background": "#f1ece2",
+ "intent": {
+  "noCta": true,
+  "dense": true,
+  "note": "collage; the booking line is in the caption"
+ },
+ "caption": "שחייה לפעוטות: שיעור ניסיון. הרשמה בהודעה.",
+ "layers": [
+  {
+   "id": "paper",
+   "kind": "texture",
+   "texture": "paper",
+   "w": 1080,
+   "h": 1350,
+   "amount": 0.5,
+   "blend": "multiply",
+   "seed": 2
+  },
+  {
+   "id": "grid",
+   "kind": "texture",
+   "texture": "grid",
+   "w": 1080,
+   "h": 1350,
+   "amount": 0.08,
+   "color": "#2a5d8f",
+   "scale": 1.2
+  },
+  {
+   "id": "a",
+   "kind": "image",
+   "assetId": "674e4bc44a30c03a1ca87745",
+   "x": 60,
+   "y": 90,
+   "w": 560,
+   "h": 760,
+   "rotate": -3,
+   "mask": {
+    "shape": "path",
+    "d": "M8 0 L560 14 L548 742 L0 760 Z"
+   },
+   "effects": [
+    {
+     "type": "drop_shadow",
+     "dx": 8,
+     "dy": 14,
+     "blur": 18,
+     "color": "rgba(40,30,20,0.35)"
+    },
+    {
+     "type": "adjust",
+     "contrast": 1.08,
+     "saturate": 0.9
+    }
+   ],
+   "motion": {
+    "depth": 0.4
+   }
+  },
+  {
+   "id": "b",
+   "kind": "image",
+   "assetId": "e2e7b33fbdfb05dcf2997f69",
+   "x": 520,
+   "y": 40,
+   "w": 500,
+   "h": 500,
+   "mask": {
+    "shape": "ellipse"
+   },
+   "blend": "multiply",
+   "effects": [
+    {
+     "type": "print",
+     "style": "halftone",
+     "amount": 0.25,
+     "size": 7
+    }
+   ],
+   "motion": {
+    "depth": 0.6
+   }
+  },
+  {
+   "id": "c",
+   "kind": "image",
+   "assetId": "76dc55d3413473023bf4d3a9",
+   "x": 560,
+   "y": 560,
+   "w": 460,
+   "h": 600,
+   "rotate": 4,
+   "mask": {
+    "shape": "rect",
+    "inset": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "radius": 0
+   },
+   "effects": [
+    {
+     "type": "drop_shadow",
+     "dx": -6,
+     "dy": 16,
+     "blur": 20,
+     "color": "rgba(40,30,20,0.35)"
+    },
+    {
+     "type": "grain",
+     "amount": 0.3
+    }
+   ],
+   "motion": {
+    "depth": 0.5
+   }
+  },
+  {
+   "id": "tape1",
+   "kind": "shape",
+   "shape": "rect",
+   "x": 470,
+   "y": 530,
+   "w": 190,
+   "h": 54,
+   "rotate": -24,
+   "fill": "rgba(240,220,150,0.75)",
+   "blend": "multiply"
+  },
+  {
+   "id": "tape2",
+   "kind": "shape",
+   "shape": "rect",
+   "x": 900,
+   "y": 1100,
+   "w": 170,
+   "h": 50,
+   "rotate": 18,
+   "fill": "rgba(240,220,150,0.75)",
+   "blend": "multiply"
+  },
+  {
+   "id": "d",
+   "kind": "image",
+   "assetId": "ff680571be50c872b41fa55c",
+   "x": 40,
+   "y": 900,
+   "w": 340,
+   "h": 340,
+   "rotate": -6,
+   "mask": {
+    "shape": "rect",
+    "inset": [
+     6,
+     6,
+     6,
+     6
+    ],
+    "radius": 12
+   },
+   "effects": [
+    {
+     "type": "drop_shadow",
+     "dx": 6,
+     "dy": 10,
+     "blur": 14,
+     "color": "rgba(40,30,20,0.35)"
+    }
+   ]
+  },
+  {
+   "id": "hand",
+   "kind": "text",
+   "lang": "he",
+   "text": "לשחות\nלפני\nללכת",
+   "family": "Gveret Levin",
+   "weight": 400,
+   "size": 120,
+   "x": 340,
+   "y": 860,
+   "w": 300,
+   "h": 420,
+   "leading": 0.9,
+   "fill": "#e4572e",
+   "rotate": -4
+  },
+  {
+   "id": "label",
+   "kind": "text",
+   "lang": "he",
+   "runs": [
+    {
+     "text": "שיעור ניסיון ",
+     "family": "Heebo Var",
+     "weight": 800,
+     "size": 40
+    },
+    {
+     "text": "₪120",
+     "family": "Heebo Var",
+     "weight": 300,
+     "size": 40
+    }
+   ],
+   "family": "Heebo Var",
+   "size": 40,
+   "x": 60,
+   "y": 30,
+   "w": 460,
+   "h": 60,
+   "fill": "#1d3557"
+  }
+ ]
+}

@@ -467,13 +467,15 @@ function underEffects(ctx: Ctx, l: LayerT, imgUrl: string | null) {
       const w = l.w * e.width;
       out.push(`<div data-fx="contact" style="position:absolute;left:${(l.w - w) / 2}px;top:${l.h - e.height / 2 + e.offsetY}px;width:${w}px;height:${e.height}px;border-radius:50%;background:radial-gradient(closest-side,${e.color},transparent);opacity:${e.opacity};filter:blur(${e.blur}px)"></div>`);
     } else if (e.type === "cast_shadow") {
-      // The silhouette (the picture's own alpha) flattened onto the floor and slanted away from the light.
-      const sil = imgUrl ? `-webkit-mask-image:url('${imgUrl}');mask-image:url('${imgUrl}');-webkit-mask-size:100% 100%;mask-size:100% 100%;` : "";
+      // The silhouette (the picture's own alpha, placed the way the picture is) flattened onto the floor and slanted away from the light.
+      const fit = (l as { fit?: string }).fit ?? "contain";
+      const fitMask = fit === "cover" ? "cover" : fit === "fill" ? "100% 100%" : "contain";
+      const sil = imgUrl ? `-webkit-mask-image:url('${imgUrl}');mask-image:url('${imgUrl}');-webkit-mask-size:${fitMask};mask-size:${fitMask};-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;` : "";
       out.push(`<div data-fx="cast" style="position:absolute;left:0;top:0;width:${l.w}px;height:${l.h}px;transform-origin:50% 100%;transform:scaleY(${e.length}) skewX(${-e.angle}deg);background:${e.color};opacity:${e.opacity};filter:blur(${e.blur}px);${sil}"></div>`);
     } else if (e.type === "reflection") {
       const fade = `linear-gradient(180deg,rgba(0,0,0,${e.opacity}) 0%,transparent ${e.height}%)`;
       const body = imgUrl ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:${(l as { fit?: string }).fit ?? "contain"}">` : "";
-      if (body) out.push(`<div data-fx="reflection" style="position:absolute;left:0;top:${l.h + e.gap}px;width:${l.w}px;height:${l.h}px;transform:scaleY(-1);transform-origin:50% 0;filter:blur(${e.blur}px);-webkit-mask-image:${fade.replace("180deg", "0deg")};mask-image:${fade.replace("180deg", "0deg")};pointer-events:none">${body}</div>`);
+      if (body) out.push(`<div data-fx="reflection" style="position:absolute;left:0;top:${l.h + e.gap}px;width:${l.w}px;height:${l.h}px;transform:scaleY(-1);transform-origin:50% 50%;filter:blur(${e.blur}px);-webkit-mask-image:${fade.replace("180deg", "0deg")};mask-image:${fade.replace("180deg", "0deg")};pointer-events:none">${body}</div>`);
     }
   }
   void ctx;
@@ -572,8 +574,11 @@ const FIT_AND_PROBE = `(async () => {
     if (t && e.dataset.kind === "text") {
       const cs = getComputedStyle(t); const fam = cs.fontFamily.split(",")[0].trim();
       const rng = document.createRange(); rng.selectNodeContents(t); const rr = rng.getBoundingClientRect();
-      const lines = new Set([...rng.getClientRects()].map((c) => Math.round(c.top))).size;
-      text = { family: fam.replace(/^["']|["']$/g, ""), loaded: document.fonts.check(cs.fontWeight + " " + cs.fontSize + " " + fam, t.textContent || "a"), size: parseFloat(cs.fontSize), lines,
+      // A new line starts where a box no longer overlaps the line above (moved glyphs and mixed sizes still overlap their own line).
+      const rs = [...rng.getClientRects()].filter((c) => c.height > 0).sort((a, b) => a.top - b.top); let lines = 0, bottom = -1e9;
+      for (const c of rs) { if (c.top >= bottom - 2) { lines++; bottom = c.bottom; } else bottom = Math.max(bottom, c.bottom); }
+      lines = Math.max(1, lines, (t.innerText || "").trimEnd().split(String.fromCharCode(10)).length); // very mixed sizes overlap; hard breaks still count
+      text = { family: fam.replace(/^["']|["']$/g, ""), loaded: document.fonts.check(cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + fam, t.textContent || "a"), size: parseFloat(cs.fontSize), lines,
         overflow: t.scrollWidth > e.clientWidth + 1 || t.scrollHeight > e.clientHeight + 1, ink: { x0: rr.left, x1: rr.right, y0: rr.top, y1: rr.bottom } };
     }
     return { id: e.dataset.layer, kind: e.dataset.kind, protected: e.dataset.protected === "1", box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, text };

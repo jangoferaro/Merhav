@@ -116,6 +116,16 @@ describe("layers", () => {
     expect(word.text!.size).toBeGreaterThan(150); // fitted to the width with the real font
     expect(r.asset.parents.sort()).toEqual([bg.id, obj.id].sort());
     expect(r.asset.width).toBe(540);
+    // The reflection hangs below the object (flipped in place), never over it.
+    expect(L.compile(WS, L.LayerDoc.parse(doc)).html).toMatch(/data-fx="reflection" style="position:absolute;left:0;top:300px;[^"]*transform-origin:50% 50%/);
+    // Italic faces count as loaded; lettering and mixed sizes count real lines.
+    const t2 = await L.compose(WS, { width: 540, height: 400, background: "#fff", layers: [
+      { id: "it", kind: "text", lang: "it", text: "aura", family: "Fraunces Var", italic: true, size: 80, x: 10, y: 10, w: 520, h: 120, fill: "#000", glyphs: [{ i: 1, dy: -12, rotate: 8 }] },
+      { id: "mix", kind: "text", lang: "it", runs: [{ text: "€120", size: 72 }, { text: "\nper due", size: 18 }], family: "Inter Var", size: 18, x: 10, y: 150, w: 520, h: 200, fill: "#000", leading: 1 },
+    ] });
+    expect(t2.problems).toEqual([]);
+    const tx = (id: string) => t2.probe.layers.find((l) => l.id === id)!.text!;
+    expect([tx("it").loaded, tx("it").lines, tx("mix").lines]).toEqual([true, 1, 2]);
     // The same document draws the same picture.
     const again = await L.compose(WS, doc);
     expect(again.asset.id).toBe(r.asset.id);
