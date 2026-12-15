@@ -278,6 +278,9 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["format", "subject", "request", "html", "rationale"],
       },
       run: async (i: { format: DesignFormat; subject: string; request: string; html: string; rationale: string; directions_id?: string }) => {
+        const { deliveryRefusal } = await import("./adJob");
+        const wrong = deliveryRefusal(ws, i.format);
+        if (wrong) return wrong;
         const deny = quota.take(i.subject);
         if (deny) return deny;
         const r = await renderStill(ws, maker, { ...i, directionsId: i.directions_id });

@@ -45,7 +45,8 @@ const stop = (reason: string, extra: Record<string, unknown> = {}) => {
 };
 
 // 1. The input: exactly three businesses, exactly the three files each.
-type Input = { id: string; market: "he" | "it"; name: string; about: string; profile: Record<string, unknown>; brief: string; photo: { file: string; mime: string } };
+type Order = { platform?: string; format?: string };
+type Input = { id: string; market: "he" | "it"; name: string; about: string; profile: Record<string, unknown>; order: Order; brief: string; photo: { file: string; mime: string } };
 const MIME: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 if (!inArg || !fs.existsSync(inDir)) stop("no input folder");
 const folders = fs.readdirSync(inDir).filter((n) => fs.statSync(path.join(inDir, n)).isDirectory()).sort();
@@ -61,10 +62,11 @@ const inputs: Input[] = folders.map((id) => {
   if (!b.name) stop(`${id}: name is missing`);
   const brief = fs.readFileSync(path.join(d, "brief.txt"), "utf8").trim();
   if (brief.length < 3) stop(`${id}: the brief is empty`);
-  const { market, name, about, ...profile } = b;
+  // An optional "delivery" in business.json is the order (platform, format): fixed before the designer starts.
+  const { market, name, about, delivery, ...profile } = b as typeof b & { delivery?: Order };
   const file = path.join(d, photos[0]);
   if (fs.statSync(file).size > 12 * 1024 * 1024) stop(`${id}: the photo is over 12 MB`);
-  return { id, market: market as "he" | "it", name: name as string, about: typeof about === "string" ? about : "", profile, brief, photo: { file, mime: MIME[path.extname(file).toLowerCase()] } };
+  return { id, market: market as "he" | "it", name: name as string, about: typeof about === "string" ? about : "", profile, order: delivery ?? {}, brief, photo: { file, mime: MIME[path.extname(file).toLowerCase()] } };
 });
 
 // 2. The freeze.
@@ -95,7 +97,7 @@ const { installSpendGuard, BudgetStop } = await import("../../../server/evals/sp
 const { llm, PRICE } = await import("../../../server/llm");
 const { getMedia, mediaPath } = await import("../../../server/modules/studio");
 const spend = await import("../../../server/modules/visual/spend");
-const { jobCost } = await import("../../../server/modules/design/adJob");
+const { jobCost, presetDelivery } = await import("../../../server/modules/design/adJob");
 if (dry) {
   if (process.argv.includes("--scripted")) (await import("./scripted")).installScripted(llm());
   else (await import("./fake")).installFake(llm());
@@ -116,6 +118,8 @@ for (const b of inputs) {
   const des = listAgents(ws).find((a) => a.catalog_key === "designer");
   if (!des) throw new Error(`no designer in ${ws}`);
   // The product's own picture allowance: inside it the designer needs no one's yes.
+  // The order fixes the delivery (default: an Instagram feed post, 4:5), so a piece in another format is refused.
+  presetDelivery(ws, { platform: (b.order.platform ?? "instagram_feed") as never, format: (b.order.format ?? "portrait") as never });
   if (!dry && IMAGE_USD > 0) spend.setAllowance(ws, IMAGE_USD, "acceptance run (owner-approved cap)");
   const g = installSpendGuard(llm(), { capUsd: LLM_USD, ledgerFile: path.join(dir, "ledger.jsonl"), price, maxOutputTokens: 12000, label: b.id });
   const events: unknown[] = [];
@@ -155,7 +159,17 @@ for (const b of inputs) {
   const assetDir = path.join(ENV.dataDir, "visual", ws);
   if (fs.existsSync(assetDir)) fs.cpSync(assetDir, path.join(dir, "assets"), { recursive: true });
   const rows = (t: string) => db().prepare(`SELECT * FROM ${t} WHERE workspace_id = ? ORDER BY created_at`).all(ws);
-  const jobs = rows("ad_jobs") as { id: string }[];
+  const jobs = rows("ad_jobs") as { id: string; selected: string; selection: string; delivery: string; status: string }[];
+  // What was delivered: the piece the job selected (never "the last round"), and its own file.
+  const delivered = jobs
+    .filter((j) => j.selected)
+    .map((j) => {
+      const prod = db().prepare("SELECT media FROM productions WHERE workspace_id = ? AND id = ?").get(ws, j.selected) as { media: string } | undefined;
+      const mediaId = prod ? ((JSON.parse(prod.media) as string[])[0] ?? "") : "";
+      const pic = pictures.find((p) => p.mediaId === mediaId);
+      if (pic) fs.copyFileSync(path.join(dir, pic.file), path.join(dir, `DELIVERED-${j.id}${path.extname(pic.file)}`));
+      return { job: j.id, status: j.status, piece: j.selected, mediaId, file: pic?.file ?? null, selection: JSON.parse(j.selection || "null"), delivery: JSON.parse(j.delivery || "{}") };
+    });
   const images = spend.requests(ws);
   fs.writeFileSync(path.join(dir, "turn.json"), JSON.stringify({ request: b.brief, reply, error, events, appended }, null, 2));
   fs.writeFileSync(
@@ -173,6 +187,7 @@ for (const b of inputs) {
     imageUsd: Math.round(imageUsd * 10000) / 10000,
     totalUsd: Math.round((llmUsd + imageUsd) * 10000) / 10000,
     caps: { llmUsd: LLM_USD, imageUsd: IMAGE_USD },
+    delivered,
     byPhase: jobs.map((j) => ({ job: j.id, ...jobCost(ws, j.id) })),
     imageRequestsWaiting: images.filter((r) => r.status === "awaiting_approval").map((r) => ({ id: r.id, usd: r.estimateUsd, for: r.summary })),
     turnSeconds: Math.round(turnMs / 1000),

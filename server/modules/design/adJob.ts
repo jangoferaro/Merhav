@@ -21,6 +21,8 @@ import sharp from "sharp";
 import fs from "node:fs";
 import { db, newId, now } from "../../db";
 import { learn, learningsFor, learningsText } from "./learnings";
+import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
+import type { DesignFormat } from "./techCheck";
 
 export const METHODS = [
   "original_photo",
@@ -57,7 +59,8 @@ export type MethodChoice = { methods: Method[]; reason: string; paidReason: stri
 export type AdJob = {
   id: string;
   workspaceId: string;
-  status: "open" | "ready" | "approved" | "rejected" | "fix_asked";
+  /** ready: delivered and ready for the owner. not_ready: delivered as a draft that still needs work (never shown as ready). */
+  status: "open" | "ready" | "not_ready" | "approved" | "rejected" | "fix_asked";
   request: string;
   mediaId: string;
   brief: AdBrief;
@@ -67,9 +70,13 @@ export type AdJob = {
   pieces: string[];
   phases: { phase: Phase; at: number }[];
   createdAt: number;
+  delivery: DeliverySpec | null;
+  /** The piece delivered (named by the designer, checked); "" until finish. */
+  selected: string;
+  selection: { ready?: boolean; why?: string; file?: { width: number; height: number; mediaId: string } };
 };
 
-type Row = { id: string; workspace_id: string; status: string; request: string; media_id: string; brief: string; photo: string; directions_id: string; method: string; pieces: string; phases: string; created_at: number };
+type Row = { id: string; workspace_id: string; status: string; request: string; media_id: string; brief: string; photo: string; directions_id: string; method: string; pieces: string; phases: string; created_at: number; delivery?: string; selected?: string; selection?: string };
 const fromRow = (r: Row): AdJob => ({
   id: r.id,
   workspaceId: r.workspace_id,
@@ -83,6 +90,9 @@ const fromRow = (r: Row): AdJob => ({
   pieces: JSON.parse(r.pieces),
   phases: JSON.parse(r.phases),
   createdAt: r.created_at,
+  delivery: r.delivery && r.delivery !== "{}" ? JSON.parse(r.delivery) : null,
+  selected: r.selected ?? "",
+  selection: r.selection ? JSON.parse(r.selection) : {},
 });
 
 export function getJob(ws: string, id: string): AdJob | null {
@@ -98,19 +108,27 @@ export function openJob(ws: string): AdJob | null {
 
 const save = (j: AdJob) =>
   db()
-    .prepare("UPDATE ad_jobs SET status = ?, photo = ?, directions_id = ?, method = ?, pieces = ?, phases = ?, updated_at = ? WHERE id = ? AND workspace_id = ?")
-    .run(j.status, j.photo ? JSON.stringify(j.photo) : "{}", j.directionsId, j.method ? JSON.stringify(j.method) : "{}", JSON.stringify(j.pieces), JSON.stringify(j.phases), now(), j.id, j.workspaceId);
+    .prepare("UPDATE ad_jobs SET status = ?, photo = ?, directions_id = ?, method = ?, pieces = ?, phases = ?, delivery = ?, selected = ?, selection = ?, updated_at = ? WHERE id = ? AND workspace_id = ?")
+    .run(j.status, j.photo ? JSON.stringify(j.photo) : "{}", j.directionsId, j.method ? JSON.stringify(j.method) : "{}", JSON.stringify(j.pieces), JSON.stringify(j.phases), j.delivery ? JSON.stringify(j.delivery) : "{}", j.selected, JSON.stringify(j.selection), now(), j.id, j.workspaceId);
 
 /** Fields of the brief the designer could not learn: kept as unknown (to ask), never filled in. */
 const UNKNOWN = /^(unknown|לא ידוע|non noto|\?)/i;
 
-export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns"> }): AdJob {
+/** 7D.5: an order (a runner, a campaign) fixes the delivery before the designer starts; used by the next job. */
+export function presetDelivery(ws: string, spec: { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) {
+  db().prepare("INSERT INTO ad_delivery_presets (workspace_id, spec, created_at) VALUES (?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET spec = excluded.spec, created_at = excluded.created_at").run(ws, JSON.stringify(spec), now());
+}
+
+export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat }): AdJob {
   const unknowns = (Object.entries(i.brief) as [keyof AdBrief, string][]).filter(([, v]) => !v.trim() || UNKNOWN.test(v.trim())).map(([k]) => k);
   const brief: AdBrief = { ...i.brief, unknowns };
   const id = `aj_${newId()}`;
+  const preset = db().prepare("SELECT spec FROM ad_delivery_presets WHERE workspace_id = ?").get(ws) as { spec: string } | undefined;
+  const order = preset ? (JSON.parse(preset.spec) as { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) : {};
+  const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd });
   db()
-    .prepare("INSERT INTO ad_jobs (id, workspace_id, status, request, media_id, brief, phases, created_at, updated_at) VALUES (?,?,'open',?,?,?,?,?,?)")
-    .run(id, ws, i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), now(), now());
+    .prepare("INSERT INTO ad_jobs (id, workspace_id, status, request, media_id, brief, phases, delivery, created_at, updated_at) VALUES (?,?,'open',?,?,?,?,?,?,?)")
+    .run(id, ws, i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), JSON.stringify(delivery), now(), now());
   return getJob(ws, id)!;
 }
 
@@ -167,10 +185,15 @@ export function addPiece(ws: string, id: string, productionId: string) {
   save(j);
 }
 
-export function finishJob(ws: string, id: string) {
+/** Close the job on the piece the designer selected, with what was proven about it (see delivery.ts). */
+export function finishJob(ws: string, id: string, sel?: { pieceId: string; ready: boolean; why: string; file?: { width: number; height: number; mediaId: string } }) {
   const j = getJob(ws, id);
   if (!j) return null;
-  j.status = "ready";
+  j.status = sel && !sel.ready ? "not_ready" : "ready";
+  if (sel) {
+    j.selected = sel.pieceId;
+    j.selection = { ready: sel.ready, why: sel.why, file: sel.file };
+  }
   j.phases.push({ phase: j.phases.at(-1)!.phase, at: now() });
   save(j);
   return j;
@@ -295,4 +318,15 @@ export function contextForJob(ws: string) {
     d.length ? `The owner's recent decisions (newest first):\n${d.map((x) => `- ${x.decision} (${x.reason_kind}): ${x.reason}`).join("\n")}` : "The owner's recent decisions: none yet.",
     own ? `This business's learnings (preferences and hypotheses, kept apart):\n${own}` : "This business's learnings: none yet.",
   ].join("\n\n");
+}
+
+/**
+ * 7D.5: a render in another format than the open job's delivery is refused before it uses a round (in the 7D.4
+ * run the order was 4:5 and every piece was made 1:1). Outside a job, any format.
+ */
+export function deliveryRefusal(ws: string, format: DesignFormat): string | null {
+  const j = openJob(ws);
+  const d = j?.delivery;
+  if (!d || d.format === format) return null;
+  return `Not rendered (no round used): this job is delivered as ${d.format} ${d.width}x${d.height} (${d.aspect}, ${d.platform}; fixed by ${d.lockedBy === "order" ? "the order" : d.lockedBy === "owner" ? "the owner" : "the platform's default"}), and you asked for ${format}. Make it in ${d.format}.`;
 }

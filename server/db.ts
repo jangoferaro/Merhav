@@ -730,6 +730,12 @@ export function upgradeTables(d: DB) {
   CREATE INDEX IF NOT EXISTS ad_decisions_ws ON ad_decisions(workspace_id, created_at);
   CREATE TABLE IF NOT EXISTS rollout_leases (rollout_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
+  // 7D.5: the delivery requirements, the piece actually selected for delivery, and a preset an order (a runner,
+  // a campaign) fixes before the designer starts.
+  addColumnIfMissing(d, "ad_jobs", "delivery", "TEXT NOT NULL DEFAULT '{}'");
+  addColumnIfMissing(d, "ad_jobs", "selected", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "ad_jobs", "selection", "TEXT NOT NULL DEFAULT '{}'");
+  d.exec("CREATE TABLE IF NOT EXISTS ad_delivery_presets (workspace_id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at INTEGER NOT NULL)");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

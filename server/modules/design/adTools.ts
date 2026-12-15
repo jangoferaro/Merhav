@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { ToolImpl } from "../../llm";
 import { chooseMethod, contextForJob, finishJob, getJob, jobCost, METHODS, openJob, PAID_METHODS, setPhoto, startJob, type Method } from "./adJob";
 import { seeAsset } from "../visual/see";
+import { deliveryText, PLATFORMS, type Platform } from "./delivery";
 
 const BRIEF_KEYS = ["sells", "audience", "goal", "stopper", "desire", "unique"] as const;
 
@@ -16,19 +17,20 @@ export function adTools(ws: string): ToolImpl[] {
       name: "start_ad_job",
       description:
         "Start an ad from the owner's photo. Write down what you understood: what the business sells here (sells), for whom (audience), the business goal (goal), what will make a viewer stop scrolling (stopper), what will make them want it (desire), what is unique to this business (unique). Write \"unknown\" for anything the owner did not say and you cannot find in the business's profile: never invent it; ask the owner if it matters. Returns this owner's earlier decisions and this business's learnings to work from. Free.",
-      schema: z.object({ request: z.string().min(3).max(2000), media_id: z.string().min(4).max(64), ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, z.string().min(1).max(400)])) }),
+      schema: z.object({ request: z.string().min(3).max(2000), media_id: z.string().min(4).max(64), platform: z.enum(Object.keys(PLATFORMS) as [Platform, ...Platform[]]).optional(), ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, z.string().min(1).max(400)])) }),
       inputSchema: {
         type: "object",
-        properties: { request: { type: "string", description: "What the owner asked, in their words" }, media_id: { type: "string", description: "The owner's photo" }, ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, { type: "string" }])) },
+        properties: { request: { type: "string", description: "What the owner asked, in their words" }, media_id: { type: "string", description: "The owner's photo" }, platform: { type: "string", enum: Object.keys(PLATFORMS), description: "Where it will be published, when the owner said so (else read from their words; Instagram feed by default)" }, ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, { type: "string" }])) },
         required: ["request", "media_id", ...BRIEF_KEYS],
       },
       run: async (i: Record<string, string>) => {
         const { getMedia } = await import("../studio");
         const m = getMedia(ws, i.media_id);
         if (!m || !/^image\//.test(m.mime)) return "Not started: that photo is not among this business's photos. Ask the owner to send it.";
-        const j = startJob(ws, { request: i.request, mediaId: i.media_id, brief: Object.fromEntries(BRIEF_KEYS.map((k) => [k, i[k]])) as never });
+        const j = startJob(ws, { request: i.request, mediaId: i.media_id, platform: i.platform as Platform | undefined, brief: Object.fromEntries(BRIEF_KEYS.map((k) => [k, i[k]])) as never });
         const ask = j.brief.unknowns.length ? `\nNot known: ${j.brief.unknowns.join(", ")}. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.` : "";
-        return `Job ${j.id} started.${ask}\n\n${contextForJob(ws)}\n\nNext: use_photo on ${i.media_id}, look at it, then assess_photo.`;
+        const { studioStatus } = await import("./studioStatus");
+        return `Job ${j.id} started.${ask}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}\n\nNext: use_photo on ${i.media_id}, look at it, then assess_photo.`;
       },
     },
     {
@@ -95,17 +97,26 @@ export function adTools(ws: string): ToolImpl[] {
     },
     {
       name: "finish_ad_job",
-      description: "The ad is ready for the owner: name the piece to show and say in two lines what the idea is. Returns what the job cost, by phase. Nothing is sent: the owner approves, rejects or asks for a fix.",
-      schema: z.object({ piece_id: z.string().min(4).max(80), summary: z.string().min(10).max(600) }),
-      inputSchema: { type: "object", properties: { piece_id: { type: "string" }, summary: { type: "string" } }, required: ["piece_id", "summary"] },
-      run: async (i: { piece_id: string; summary: string }) => {
+      description:
+        "Deliver the job: name the piece (production id) you choose to show the owner and say in two lines what the idea is. The choice is checked: the file's real size must be the job's format; a piece that failed (blocked, or sent back by the critic) cannot replace an earlier one that passed; a piece the critic sent back (fix_first) is delivered as NOT READY (a draft with what is left), never as ready. Returns the cost by phase. Nothing is sent: the owner approves, rejects or asks for a fix.",
+      schema: z.object({ piece_id: z.string().min(4).max(80), summary: z.string().min(10).max(600), left: z.string().max(600).optional() }),
+      inputSchema: { type: "object", properties: { piece_id: { type: "string" }, summary: { type: "string" }, left: { type: "string", description: "If the piece still needs work: exactly what is left" } }, required: ["piece_id", "summary"] },
+      run: async (i: { piece_id: string; summary: string; left?: string }) => {
         const j = openJob(ws);
         if (!j) return "No open job.";
         if (!j.pieces.includes(i.piece_id)) return `Not finished: piece ${i.piece_id} was not made in this job (made: ${j.pieces.join(", ") || "none"}).`;
-        finishJob(ws, j.id);
+        const D = await import("./delivery");
+        const file = j.delivery ? await D.checkFile(ws, i.piece_id, j.delivery) : null;
+        if (file && !file.ok) return `Not finished: ${file.problem}. A piece in another format is not this job's delivery: make it in ${j.delivery!.format}.`;
+        const vs = await D.versionsOf(ws, j.pieces);
+        const judged = D.judgeSelection(vs, i.piece_id);
+        if (!judged.ok) return `Not finished: ${judged.why}.`;
+        if (!judged.ready && (i.left ?? "").trim().length < 10) return `Not finished as ready: ${judged.why}. Fix it if you still can, or deliver it as a draft that is not ready: call finish_ad_job again with left = exactly what is left.`;
+        finishJob(ws, j.id, { pieceId: i.piece_id, ready: judged.ready, why: judged.ready ? judged.why : `${judged.why}; left: ${(i.left ?? "").trim()}`, file: file ? { width: file.width, height: file.height, mediaId: file.mediaId } : undefined });
         const c = jobCost(ws, j.id)!;
         const done = getJob(ws, j.id)!;
-        return `Job ${j.id} is ready for the owner (piece ${i.piece_id}). Cost so far: $${c.total.toFixed(4)} (planning $${c.by.planning.toFixed(4)}, creative $${c.by.creative.toFixed(4)}, images $${c.by.images.toFixed(4)}, critique $${c.by.critique.toFixed(4)}, fixes $${c.by.fixes.toFixed(4)}). Method: ${done.method?.methods.join(" + ") ?? "not recorded"}. Tell the owner what you made and why, in two lines.`;
+        const state = judged.ready ? "ready for the owner" : `delivered as NOT READY (${judged.why})`;
+        return `Job ${j.id}: piece ${i.piece_id} ${state}${file ? `, file ${file.width}x${file.height} checked` : ""}. Cost so far: $${c.total.toFixed(4)} (planning $${c.by.planning.toFixed(4)}, creative $${c.by.creative.toFixed(4)}, images $${c.by.images.toFixed(4)}, critique $${c.by.critique.toFixed(4)}, fixes $${c.by.fixes.toFixed(4)}). Method: ${done.method?.methods.join(" + ") ?? "not recorded"}. Tell the owner what you made and why, in two lines${judged.ready ? "" : ", and say plainly that it is not ready yet and what is left"}.`;
       },
     },
   ] as unknown as ToolImpl[];

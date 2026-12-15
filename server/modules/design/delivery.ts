@@ -1,0 +1,209 @@
+/**
+ * 7D.5 parts 2-3: what is delivered, and which version.
+ *
+ * DeliverySpec follows an ad job from start to end: platform, format and aspect, pixel size, language and
+ * direction, the business, its verified commercial facts (from the business details, never from a model),
+ * the contact channels that really exist, the owner's own requirements and commitments, and the budget.
+ * Tamar receives it in plain words when the job starts; compose_layers / render_still refuse another format;
+ * finish_ad_job checks the delivered FILE (its real pixels), not the intention.
+ *
+ * Version states: every piece of a job has a state that only moves forward on evidence:
+ *   created → passed_tech (no blocking technical finding) → passed_art (the critic did not say fix_first/rethink)
+ *   → selected (named by the designer in finish_ad_job) → awaiting_owner → approved_for_publish
+ *   rejected: by the designer (a later round replaced it) or by the owner.
+ * Delivery uses the id selected in the job, never "the last round"; a later round that fails never
+ * replaces an earlier one that passed; a piece the critic sent back (fix_first) is never "ready".
+ */
+import sharp from "sharp";
+import fs from "node:fs";
+import { db } from "../../db";
+import { FORMAT_SPECS, type DesignFormat } from "./techCheck";
+import { parseProfile, type Profile } from "../../../shared/profile";
+
+export const PLATFORMS = {
+  instagram_feed: { format: "portrait", aspect: "4:5", note: "Instagram feed: 4:5 portrait shows largest in the feed" },
+  instagram_square: { format: "post", aspect: "1:1", note: "Instagram feed, square" },
+  instagram_story: { format: "story", aspect: "9:16", note: "Instagram/Facebook story" },
+  instagram_reel_cover: { format: "reel_frame", aspect: "9:16", note: "reel cover frame" },
+  facebook_feed: { format: "post", aspect: "1:1", note: "Facebook feed" },
+  whatsapp_status: { format: "story", aspect: "9:16", note: "WhatsApp status" },
+} as const satisfies Record<string, { format: DesignFormat; aspect: string; note: string }>;
+export type Platform = keyof typeof PLATFORMS;
+
+export type DeliverySpec = {
+  platform: Platform;
+  format: DesignFormat;
+  aspect: string;
+  width: number;
+  height: number;
+  language: "he" | "it" | "en";
+  direction: "rtl" | "ltr";
+  business: { name: string; contact: string[] };
+  /** Commercial facts from the business details (source named), the only ones a design may state. */
+  facts: string[];
+  /** What the owner asked for in their own words (format, must-haves, must-nots). */
+  ownerRequirements: string[];
+  /** Constraints and commitments: what may not be promised, policies. */
+  commitments: string[];
+  budgetUsd: number | null;
+  /** Who fixed the format: the owner, the runner (an order), or the platform's default. */
+  lockedBy: "owner" | "order" | "platform_default";
+};
+
+const ASPECTS: Record<DesignFormat, string> = { post: "1:1", portrait: "4:5", story: "9:16", reel_frame: "9:16" };
+
+/** Verified facts and real contact channels, from the business details only. */
+export function businessFacts(p: Profile, platform: Platform) {
+  const facts: string[] = [];
+  for (const s of p.services) facts.push(`${s.name}${s.price ? ` — ${s.price}` : ""}${(s as { duration?: string }).duration ? ` (${(s as { duration?: string }).duration})` : ""} [business details: services]`);
+  if (p.hours.trim()) facts.push(`hours: ${p.hours.trim()} [business details]`);
+  if (p.address.trim()) facts.push(`address: ${p.address.trim()} [business details]`);
+  const contact: string[] = [];
+  if (p.phone.trim()) contact.push(`phone ${p.phone.trim()}`);
+  if (p.website.trim()) contact.push(`website ${p.website.trim()}`);
+  if (p.bookingLink.trim()) contact.push(`booking link ${p.bookingLink.trim()}`);
+  // The platform's own channel always exists for a post published there (a DM, a reply).
+  if (platform.startsWith("instagram")) contact.push("Instagram DM / comments on the post (the publishing channel)");
+  if (platform === "facebook_feed") contact.push("Facebook messages / comments (the publishing channel)");
+  if (platform === "whatsapp_status") contact.push("a WhatsApp reply to the status (the publishing channel)");
+  const commitments: string[] = [];
+  if (p.neverPromise.trim()) commitments.push(`never promise: ${p.neverPromise.trim()}`);
+  if (p.cancellationPolicy.trim()) commitments.push(`cancellation: ${p.cancellationPolicy.trim().slice(0, 200)}`);
+  return { facts, contact, commitments };
+}
+
+/** The platform from the owner's words, when they name one (else Instagram feed, the common case). */
+export function platformFrom(text: string): { platform: Platform; named: boolean } {
+  const t = text.toLowerCase();
+  if (/stor(y|ia|ie)|סטורי/.test(t)) return { platform: /whats|וואטס|ווטס/.test(t) ? "whatsapp_status" : "instagram_story", named: true };
+  if (/reel|ריל/.test(t)) return { platform: "instagram_reel_cover", named: true };
+  if (/facebook|פייסבוק/.test(t)) return { platform: "facebook_feed", named: true };
+  if (/instagram|אינסטגרם|אינסטה|insta/.test(t)) return { platform: /quadrat|square|מרובע/.test(t) ? "instagram_square" : "instagram_feed", named: true };
+  return { platform: "instagram_feed", named: false };
+}
+
+/** A format the owner (or an order) wrote: "4:5", "1:1", "9:16", "1080x1350". */
+export function formatFrom(text: string): DesignFormat | null {
+  if (/\b4\s*[:/x]\s*5\b|1080\s*[x×]\s*1350/.test(text)) return "portrait";
+  if (/\b1\s*[:/x]\s*1\b|1080\s*[x×]\s*1080|מרובע|quadrat/.test(text)) return "post";
+  if (/\b9\s*[:/x]\s*16\b|1080\s*[x×]\s*1920/.test(text)) return "story";
+  return null;
+}
+
+export function buildDelivery(ws: string, i: { request: string; platform?: Platform; format?: DesignFormat; orderFormat?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }): DeliverySpec {
+  const w = db().prepare("SELECT name, locale, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; locale: string; profile: string };
+  const fromText = platformFrom(i.request);
+  const platform = i.platform ?? fromText.platform;
+  const ownerFormat = formatFrom(i.request);
+  const format = i.orderFormat ?? ownerFormat ?? i.format ?? PLATFORMS[platform].format;
+  const lockedBy: DeliverySpec["lockedBy"] = i.orderFormat ? "order" : ownerFormat || i.format ? "owner" : "platform_default";
+  const spec = FORMAT_SPECS[format];
+  const language = w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he";
+  const b = businessFacts(parseProfile(w.profile), platform);
+  return {
+    platform,
+    format,
+    aspect: ASPECTS[format],
+    width: spec.w,
+    height: spec.h,
+    language,
+    direction: language === "he" ? "rtl" : "ltr",
+    business: { name: w.name, contact: b.contact },
+    facts: b.facts,
+    ownerRequirements: [i.request.trim().slice(0, 600), ...(i.ownerRequirements ?? [])].filter(Boolean),
+    commitments: b.commitments,
+    budgetUsd: i.budgetUsd ?? null,
+    lockedBy,
+  };
+}
+
+/** The spec in plain words for the designer (and the production tools' refusals). */
+export function deliveryText(d: DeliverySpec) {
+  return [
+    `Delivery: ${d.platform} · ${d.format} ${d.width}x${d.height} (${d.aspect}) · ${d.language} (${d.direction}) · format fixed by ${d.lockedBy === "order" ? "the order" : d.lockedBy === "owner" ? "the owner" : "the platform's default"}.`,
+    `Business: ${d.business.name}. Contact that really exists: ${d.business.contact.join("; ") || "none in the details"} (never invent a number or a contact).`,
+    `Verified facts you may state: ${d.facts.length ? d.facts.join("; ") : "none in the business details: state no price, date or offer the owner did not give"}.`,
+    d.commitments.length ? `Commitments: ${d.commitments.join("; ")}.` : "",
+    `The owner asked: ${d.ownerRequirements.join(" | ")}`,
+    d.budgetUsd != null ? `Budget for this job: $${d.budgetUsd.toFixed(2)}.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/* --------------------------------- the delivered file --------------------------------- */
+
+/** The real pixels of a piece's picture against the spec. */
+export async function checkFile(ws: string, productionId: string, d: DeliverySpec): Promise<{ ok: boolean; width: number; height: number; mediaId: string; problem?: string }> {
+  const { getProduction } = await import("../studio/production");
+  const { getMedia, mediaPath } = await import("../studio");
+  const p = getProduction(ws, productionId);
+  const mediaId = p ? ((JSON.parse(p.media) as string[])[0] ?? "") : "";
+  const m = mediaId ? getMedia(ws, mediaId) : null;
+  if (!m || !fs.existsSync(mediaPath(m))) return { ok: false, width: 0, height: 0, mediaId, problem: "the piece has no picture file" };
+  const meta = await sharp(mediaPath(m)).metadata();
+  const width = meta.width ?? 0, height = meta.height ?? 0;
+  if (width !== d.width || height !== d.height) {
+    const got = width && height ? `${width}x${height} (${ratioName(width, height)})` : "unreadable";
+    return { ok: false, width, height, mediaId, problem: `the file is ${got}; the job is delivered as ${d.width}x${d.height} (${d.aspect}, ${d.platform})` };
+  }
+  return { ok: true, width, height, mediaId };
+}
+const ratioName = (w: number, h: number) => {
+  const r = w / h;
+  return Math.abs(r - 1) < 0.01 ? "1:1" : Math.abs(r - 0.8) < 0.01 ? "4:5" : Math.abs(r - 9 / 16) < 0.01 ? "9:16" : r.toFixed(3);
+};
+
+/* ----------------------------------- version states ----------------------------------- */
+
+export const VERSION_STATES = ["created", "rejected", "selected", "passed_tech", "passed_art", "awaiting_owner", "approved_for_publish"] as const;
+export type VersionState = (typeof VERSION_STATES)[number];
+export type Version = { productionId: string; mediaId: string; subject: string; round: number; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; score: number | null; states: VersionState[] };
+
+/** Each piece of a job with what is proven about it (measured, critiqued), in the order made. */
+export async function versionsOf(ws: string, pieces: string[], selected = "", owner: Record<string, "approve" | "reject" | "fix"> = {}): Promise<Version[]> {
+  const { getProduction } = await import("../studio/production");
+  const out: Version[] = [];
+  for (const id of pieces) {
+    const p = getProduction(ws, id);
+    if (!p) continue;
+    const mediaId = (JSON.parse(p.media) as string[])[0] ?? "";
+    const row = db().prepare("SELECT subject, round, tech, judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? ORDER BY round DESC LIMIT 1").get(ws, mediaId) as { subject: string; round: number; tech: string; judgement: string | null } | undefined;
+    const tech = (row ? (JSON.parse(row.tech) as { severity: string }[]) : []).some((f) => f.severity === "block") || p.status === "needs_changes" ? "blocked" : "passed";
+    const j = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number> }) : null;
+    const art: Version["art"] = !j?.verdict ? "not_critiqued" : j.verdict === "ready_for_owner" ? "passed" : (j.verdict as "fix_first" | "rethink");
+    const nums = j?.scores ? Object.values(j.scores).filter((x) => typeof x === "number") : [];
+    const states: VersionState[] = ["created"];
+    if (tech === "passed") states.push("passed_tech");
+    if (art === "passed") states.push("passed_art");
+    if (id === selected) states.push("selected");
+    if (id === selected && tech === "passed" && art !== "fix_first" && art !== "rethink") states.push("awaiting_owner");
+    if (owner[id] === "approve") states.push("approved_for_publish");
+    if (owner[id] === "reject") states.push("rejected");
+    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states });
+  }
+  return out;
+}
+
+/** Evidence rank of a version: technical pass, then the critic's verdict, then its mean score. */
+export const rank = (v: Version) => (v.tech === "passed" ? 100 : 0) + (v.art === "passed" ? 50 : v.art === "not_critiqued" ? 20 : v.art === "fix_first" ? 10 : 0) + (v.score ?? 0);
+
+/**
+ * Whether the chosen piece may be delivered: refused when an earlier piece of the job is better on evidence
+ * (a later failed round never replaces a better earlier one). Returns whether it is "ready" or only a draft
+ * (the critic said fix_first/rethink, or it is blocked technically: never shown as ready).
+ */
+export function judgeSelection(vs: Version[], chosen: string): { ok: true; ready: boolean; why: string } | { ok: false; why: string } {
+  const me = vs.find((v) => v.productionId === chosen);
+  if (!me) return { ok: false, why: `piece ${chosen} is not in this job` };
+  // A failed piece (blocked, or sent back by the critic) never replaces one that passed where it failed.
+  const failedArt = me.art === "fix_first" || me.art === "rethink";
+  const strictlyBetter = vs.filter((v) => v.productionId !== chosen && ((me.tech === "blocked" && v.tech === "passed") || (failedArt && v.tech === "passed" && v.art === "passed")));
+  if (strictlyBetter.length) {
+    const b = strictlyBetter.sort((a, c) => rank(c) - rank(a))[0];
+    return { ok: false, why: `piece ${b.productionId} (round ${b.round}) is better on evidence (technical ${b.tech}, critic ${b.art}) than ${chosen} (technical ${me.tech}, critic ${me.art}): deliver it, or fix ${chosen} first` };
+  }
+  if (me.tech === "blocked") return { ok: true, ready: false, why: "it still has blocking technical findings" };
+  if (me.art === "fix_first" || me.art === "rethink") return { ok: true, ready: false, why: `the critic said ${me.art}` };
+  return { ok: true, ready: true, why: me.art === "passed" ? "passed the technical check and the critic" : "passed the technical check (not critiqued)" };
+}

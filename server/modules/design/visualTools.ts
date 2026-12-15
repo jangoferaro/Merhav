@@ -59,6 +59,9 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
     const rep = repairDoc({ ...i.doc, width: size.w, height: size.h });
     const parsed = L.LayerDoc.safeParse(rep.doc);
     if (!parsed.success) return `Not rendered (no round used): the document is not valid.\n${explainIssues(parsed.error.issues, rep.doc)}\nFix those fields and send it again.`;
+    const { deliveryRefusal } = await import("./adJob");
+    const wrong = deliveryRefusal(ws, i.format);
+    if (wrong) return wrong;
     const deny = quota.take(i.subject);
     if (deny) return deny;
     try {
@@ -103,15 +106,15 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       schema: z.object({}),
       inputSchema: { type: "object", properties: {} },
       run: async () => {
-        const { modelCutout } = await import("../visual/cutout");
         const { imageModel } = await import("../visual/provider");
         const { allowance, spentThisMonth } = await import("../visual/spend");
-        const cut = await modelCutout(ws, "0".repeat(24)).catch(() => null);
-        const modelState = cut?.status === "awaiting_install" ? `awaiting install (${cut.need})` : "installed";
+        const { studioStatus } = await import("./studioStatus");
         const key = process.env.OPENAI_API_KEY ? `connected (model ${imageModel()})` : "not connected (no key on this server)";
         return [
           ...VISUAL_TOOL_CATALOG.map((t) => `- ${t.tool}: when ${t.when}. In: ${t.input}. Out: ${t.output}. Cost: ${t.cost}. Limits: ${t.limits}. Fails: ${t.failure} → ${t.recovery}.`),
-          `State: AI pictures ${key}; money this month $${spentThisMonth(ws).toFixed(2)} of an owner allowance of $${allowance(ws).toFixed(2)} (0 = ask every time); segmentation model ${modelState}.`,
+          `State: AI pictures ${key}; money this month $${spentThisMonth(ws).toFixed(2)} of an owner allowance of $${allowance(ws).toFixed(2)} (0 = ask every time).`,
+          // 7D.5: each tool checked on its own (the catalog used to report a model cut_out does not use).
+          await studioStatus(ws),
           "Choose what serves the idea: an existing photo, a new AI picture, illustration, type alone, collage, or a mix. Do not choose type-only or SVG because it is free: if the right option costs money, plan it and ask; until it is approved, say what is waiting.",
         ].join("\n");
       },

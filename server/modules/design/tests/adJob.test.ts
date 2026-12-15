@@ -130,14 +130,21 @@ describe("photo to ad, the designer's own job", () => {
 
     expect(await run(tools, "finish_ad_job", { piece_id: "nope", summary: "the loaf as dawn" })).toMatch(/was not made in this job/);
     const fin = await run(tools, "finish_ad_job", { piece_id: pieceId, summary: "the loaf as the first light of Friday" });
-    expect(fin).toMatch(/ready for the owner/);
+    // The critic said fix_first: never delivered as ready, only as a draft with what is left.
+    expect(fin).toMatch(/Not finished as ready: the critic said fix_first/);
+    expect(J.openJob(WS)).not.toBeNull();
+    const draft = await run(tools, "finish_ad_job", { piece_id: pieceId, summary: "the loaf as the first light of Friday", left: "more light on the crust" });
+    expect(draft).toMatch(/delivered as NOT READY/);
+    expect(draft).toMatch(/file 1080x1350 checked/);
+    expect(J.getJob(WS, job.id)!.selected).toBe(pieceId);
+    expect(J.getJob(WS, job.id)!.selection).toMatchObject({ ready: false, why: expect.stringContaining("left: more light on the crust") });
     const c = J.jobCost(WS, job.id)!;
     expect(c.by.planning).toBeCloseTo(0.02, 6);
     expect(c.by.creative).toBeCloseTo(0.03, 6);
     expect(c.by.critique).toBeCloseTo(0.01, 6); // two critic calls of $0.005
     expect(c.by.fixes).toBeCloseTo(0.004, 6);
     expect(c.by.images).toBeCloseTo(0.04, 6);
-    expect(J.getJob(WS, job.id)!.status).toBe("ready");
+    expect(J.getJob(WS, job.id)!.status).toBe("not_ready");
     expect(J.openJob(WS)).toBeNull();
   }, 90_000);
 
