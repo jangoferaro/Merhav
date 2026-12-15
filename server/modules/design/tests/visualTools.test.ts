@@ -32,7 +32,7 @@ const run = async (tools: { name: string; run: (i: never) => Promise<string> }[]
 describe("visual tools through the agents' wiring", () => {
   it("gives the designer the whole engine and the creative lead only planning", () => {
     const designer = buildTools("box", ["knowledge", "studio", "design"], "designer").map((t) => t.name);
-    for (const n of ["visual_catalog", "use_photo", "process_image", "cut_out", "compose_layers", "plan_ai_image", "make_ai_image", "edit_ai_image", "animation_handoff"]) expect(designer).toContain(n);
+    for (const n of ["visual_catalog", "use_photo", "process_image", "cut_out", "inspect_photo", "compose_layers", "plan_ai_image", "make_ai_image", "edit_ai_image", "animation_handoff"]) expect(designer).toContain(n);
     const creative = buildTools("box", ["knowledge", "studio"], "creative").map((t) => t.name);
     expect(creative).toContain("plan_ai_image");
     expect(creative).not.toContain("compose_layers");
@@ -151,4 +151,56 @@ describe("visual tools through the agents' wiring", () => {
     expect(out.find((o) => o.format === "landscape")!.keptPct).toBeLessThan(70);
     for (const o of out) expect(A.lineage("box", o.id).some((x) => x.id === raw.id)).toBe(true);
   }, 60_000);
+});
+
+describe("photo check and shape cut-out (free, general)", () => {
+  const tools = () => buildTools("box", ["knowledge", "studio", "design"], "designer") as never;
+  // A round "plate" on a busy (noise) background: the colour key must refuse, a named ellipse must work.
+  const plate = async () => {
+    const W = 800, H = 700;
+    const bgRaw = Buffer.alloc(W * H * 3);
+    for (let i = 0; i < bgRaw.length; i++) bgRaw[i] = (i * 7919) % 251;
+    const disc = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><ellipse cx="400" cy="350" rx="300" ry="250" fill="#d9532c"/></svg>`)).png().toBuffer();
+    const img = await sharp(bgRaw, { raw: { width: W, height: H, channels: 3 } }).composite([{ input: disc }]).png().toBuffer();
+    return A.putAsset("box", img, { origin: "upload", parents: [] });
+  };
+
+  it("cuts a named ellipse exactly where the colour key refuses", async () => {
+    const a = await plate();
+    const key = await run(tools(), "cut_out", { asset_id: a.id });
+    expect(key).toMatch(/^Not cut out/);
+    expect(key).toContain("shape + box");
+    const out = await run(tools(), "cut_out", { asset_id: a.id, shape: "ellipse", box: { x: 12.5, y: 14.29, w: 75, h: 71.43 } });
+    expect(out).toMatch(/^Cut-out [a-f0-9]{24} \(60\dx50\dx?/);
+    expect(out).toContain("Edges: clean");
+    const id = out.match(/Cut-out ([a-f0-9]{24})/)![1];
+    const c = A.getAsset("box", id)!;
+    const { data, info } = await sharp(c.data).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const at = (x: number, y: number) => data[(y * info.width + x) * 4 + 3];
+    expect(at(Math.floor(info.width / 2), Math.floor(info.height / 2))).toBe(255); // centre kept
+    expect(at(2, 2)).toBe(0); // corner outside the ellipse is gone
+    expect(await run(tools(), "cut_out", { asset_id: a.id, shape: "ellipse" })).toMatch(/needs its box/);
+  });
+
+  it("says a shape running past the frame is cut straight there", async () => {
+    const a = await plate();
+    const out = await run(tools(), "cut_out", { asset_id: a.id, shape: "ellipse", box: { x: -10, y: 14, w: 80, h: 72 } });
+    expect(out).toContain("acceptable");
+    expect(out).toContain("bleed off the canvas");
+  });
+
+  it("tells a good photo from a blurred, dark or tiny one", async () => {
+    const W = 1400, H = 1700;
+    const raw = Buffer.alloc(W * H * 3);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = ((x >> 3) + (y >> 3)) % 2 ? 190 : 70; raw.set([v, v - 10, v - 20], (y * W + x) * 3); }
+    const good = await sharp(raw, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer();
+    const put = async (b: Buffer) => (await A.putAsset("box", b, { origin: "upload", parents: [] })).id;
+    const ok = await run(tools(), "inspect_photo", { asset_id: await put(good) });
+    expect(ok).toMatch(/usable/);
+    expect(ok).not.toMatch(/not good enough/);
+    expect(await run(tools(), "inspect_photo", { asset_id: await put(await sharp(good).blur(12).png().toBuffer()) })).toMatch(/not good enough[\s\S]*sharpness: bad[\s\S]*another photo/);
+    expect(await run(tools(), "inspect_photo", { asset_id: await put(await sharp(good).linear(0.2, 0).png().toBuffer()) })).toMatch(/exposure: bad/);
+    expect(await run(tools(), "inspect_photo", { asset_id: await put(await sharp(good).resize(400).png().toBuffer()) })).toMatch(/size: bad/);
+    expect(await run(tools(), "inspect_photo", { asset_id: "nope" })).toMatch(/^Not found/);
+  });
 });

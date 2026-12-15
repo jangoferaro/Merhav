@@ -46,3 +46,16 @@ The ONNX sizes marked "rembg mirror" come from HEAD requests on `https://github.
    - Open the HF cards for ZhengPeng7/BiRefNet_lite and onnx-community/BiRefNet_lite-ONNX to confirm the license and file sizes.
    - Get a legal opinion on the DIS5K training-data terms.
    - BEN2 base is a viable MIT alternative to benchmark against BiRefNet_lite.
+
+## Update 2026-12-15: checked on huggingface.co (access allowed)
+
+- **BiRefNet_lite:** card license `mit`. VERIFIED (`ZhengPeng7/BiRefNet_lite` @ aa62cd87ea, `model.safetensors` 177,634,392 B). `onnx-community/BiRefNet_lite-ONNX` @ de15b22ba1: `model.onnx` 224,005,088 B, `model_fp16.onnx` 114,538,221 B. VERIFIED. The DIS5K data terms still apply as a caveat.
+- **BEN2:** `onnx-community/BEN2-ONNX` license `mit`, fp16 219,121,675 B. VERIFIED. It carries the same DIS5K caveat.
+- **SAM 2.1 tiny (Meta), the commercially clean alternative:**
+  - `facebook/sam2.1-hiera-tiny` @ de431c4043: license `apache-2.0`. VERIFIED.
+  - The GitHub README, line 198, says: "The SAM 2 model checkpoints ... are licensed under Apache 2.0". VERIFIED.
+  - `onnx-community/sam2.1-hiera-tiny-ONNX` @ b9034919d2, sizes VERIFIED:
+    - vision encoder int8: 52,573,088 B
+    - decoder int8: 8,662,016 B
+    - fp32: 134,084,864 B + 20,958,208 B
+  - It needs a box or point prompt. The designer already gives boxes for shape cut-outs.

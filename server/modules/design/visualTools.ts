@@ -8,7 +8,9 @@
  *   visual_catalog     what the engine can do now (and what it cannot), with costs
  *   use_photo          bring one of the business's own photos into the engine (free)
  *   process_image      a reproducible recipe of photo operations (free, local)
- *   cut_out            separate the object from its background (free; model path needs install)
+ *   inspect_photo      is the owner's photo good enough: size, sharpness, light, colour, noise (free)
+ *   cut_out            separate the object from its background (free; model path needs install;
+ *                      a simple shape the designer names: ellipse, rect, rounded)
  *   compose_layers     build the design as layers (type, photos, shapes, masks, blend modes, effects),
  *                      check it (technical + product preservation) and save it as a DRAFT piece
  *   plan_ai_image      a shot brief for an AI picture, with its cost: asks the owner for the money
@@ -23,7 +25,8 @@ import type { DesignFormat } from "./techCheck";
 export const VISUAL_TOOL_CATALOG = [
   { tool: "use_photo", when: "the owner sent or has a photo that fits", input: "media id", output: "asset id", cost: "free", limits: "this business's photos only", failure: "not found", recovery: "ask the owner for the photo", permission: "design" },
   { tool: "process_image", when: "a photo needs crop/format, light, colour, grain, vignette, shadow or reflection", input: "asset id + up to 24 steps", output: "one asset per step (nothing overwritten)", cost: "free (~0.1-1.5 s)", limits: "24 steps; shadow/reflection need a cut-out", failure: "a step's reason", recovery: "change that step", permission: "design" },
-  { tool: "cut_out", when: "an object must be separated (product on a new set, object over type)", input: "asset id", output: "cut-out asset + edge grade", cost: "free", limits: "plain backgrounds now; busy backgrounds need the model (awaiting install)", failure: "failed / rough edges / awaiting install", recovery: "use the object as photographed, or plan an AI edit, or ask for a plain-background photo", permission: "design" },
+  { tool: "inspect_photo", when: "before building on an owner's photo", input: "asset id", output: "usable yes / with fixes / no, and per check: what is wrong and whether to fix locally, ask for another photo or plan an AI edit", cost: "free (~0.1 s)", limits: "measures technique only (size, sharpness, light, colour cast, noise); styling, clutter and angle are judged by looking", failure: "asset not found", recovery: "use_photo first", permission: "design" },
+  { tool: "cut_out", when: "an object must be separated (product on a new set, object over type)", input: "asset id; optional shape (ellipse|rect|rounded) + box in % for an object whose outline is that shape", output: "cut-out asset + edge grade", cost: "free", limits: "plain backgrounds, or a simple shape the designer names; irregular objects on busy backgrounds need the model (awaiting install)", failure: "failed / rough edges / awaiting install", recovery: "use the object as photographed, or plan an AI edit, or ask for a plain-background photo", permission: "design" },
   { tool: "compose_layers", when: "every design: free compositions, type as image, objects over type, collage, full-bleed", input: "layer document", output: "rendered draft piece + technical and product checks", cost: "free (~1-3 s)", limits: "6 renders a task, 2 per piece; fonts from the installed list", failure: "schema error / missing picture / unknown font / blocking finding", recovery: "fix the field named and render again", permission: "design" },
   { tool: "revise_layers", when: "a fix after the checks or the critique", input: "subject + only the changed layers (set/add/remove/move)", output: "the next round, same checks", cost: "free to render; costs far fewer words than sending the document again", limits: "pieces composed in this task; counts toward the render limits", failure: "unknown layer id", recovery: "use the ids listed in the answer", permission: "design" },
   { tool: "plan_ai_image", when: "the right idea needs a picture we do not have", input: "shot spec (18 kinds)", output: "brief + cost estimate + spend request", cost: "free to plan", limits: "owner approval (or the owner's monthly allowance)", failure: "estimate out of range", recovery: "lower quality or size", permission: "design" },
@@ -129,15 +132,29 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
     },
     {
       name: "cut_out",
-      description: "Separate the object from its background, locally and free. Plain backgrounds work now; a busy background needs the segmentation model, which may be awaiting install. The answer grades the edges honestly: 'rough' means hair, glass, smoke or a similar-coloured background: do not present it as a clean cut-out.",
-      schema: z.object({ asset_id: z.string() }),
-      inputSchema: { type: "object", properties: { asset_id: { type: "string" } }, required: ["asset_id"] },
-      run: async (i: { asset_id: string }) => {
-        const { cutout } = await import("../visual/cutout");
-        const r = await cutout(ws, i.asset_id);
-        if (r.status === "awaiting_install") return `Not cut out: awaiting install (${r.need}; about ${r.sizeMb} MB; licence: ${r.licence}). Use the photo whole, plan an AI edit, or ask the owner for a photo on a plain background.`;
-        if (r.status === "failed") return `Not cut out: ${r.reason}.`;
-        return `Cut-out ${r.asset.id} (${r.asset.width}x${r.asset.height}, ${r.method}, ${r.ms} ms). Edges: ${r.edges.grade}${r.edges.reasons.length ? ` (${r.edges.reasons.join("; ")})` : ""}.${r.status === "rough" ? " Rough: show it to the owner as rough, or avoid close-ups of the edges." : ""} It is protected: place it with protected:true.`;
+      description: "Separate the object from its background, locally and free. Plain backgrounds work by colour. For an object whose outline IS a simple shape (a plate, pizza, cake or bowl seen from above: ellipse; a box, book or poster: rect; a phone or card: rounded) give shape and box (x,y,w,h in % of the picture, as you see it; the box may run past the edges): the outline is drawn exactly. Anything irregular on a busy background needs the segmentation model, which may be awaiting install. The answer grades the edges honestly: 'rough' means hair, glass, smoke or a similar-coloured background: do not present it as a clean cut-out.",
+      schema: z.object({ asset_id: z.string(), shape: z.enum(["ellipse", "rect", "rounded"]).optional(), box: z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }).optional(), feather: z.number().min(0).max(40).optional(), radius: z.number().min(0).max(50).optional() }),
+      inputSchema: { type: "object", properties: { asset_id: { type: "string" }, shape: { type: "string", enum: ["ellipse", "rect", "rounded"] }, box: { type: "object", properties: { x: { type: "number" }, y: { type: "number" }, w: { type: "number" }, h: { type: "number" } }, required: ["x", "y", "w", "h"] }, feather: { type: "number" }, radius: { type: "number", description: "corner radius for rounded, % of the shorter side" } }, required: ["asset_id"] },
+      run: async (i: { asset_id: string; shape?: "ellipse" | "rect" | "rounded"; box?: { x: number; y: number; w: number; h: number }; feather?: number; radius?: number }) => {
+        const { cutout, shapeCutout } = await import("../visual/cutout");
+        if (i.shape && !i.box) return "Not cut out: a shape needs its box (x, y, w, h in % of the picture).";
+        const r = i.shape ? await shapeCutout(ws, i.asset_id, { shape: i.shape, box: i.box!, feather: i.feather, radius: i.radius }) : await cutout(ws, i.asset_id);
+        if (r.status === "awaiting_install") return `Not cut out: awaiting install (${r.need}; about ${r.sizeMb} MB; licence: ${r.licence}). If the object's outline is a simple shape (round plate, box, phone), cut it with shape + box. Otherwise use the photo whole, plan an AI edit, or ask the owner for a photo on a plain background.`;
+        if (r.status === "failed") return `Not cut out: ${r.reason}.${i.shape ? "" : " If the object's outline is a simple shape (round plate, box, phone), try shape + box."}`;
+        return `Cut-out ${r.asset.id} (${r.asset.width}x${r.asset.height}, ${r.method}, ${r.ms} ms). Edges: ${r.edges.grade}${r.edges.reasons.length ? ` (${r.edges.reasons.join("; ")})` : ""}.${r.status === "rough" ? " Rough: show it to the owner as rough, or avoid close-ups of the edges." : ""}${r.method === "shape" ? " Look at the result: if the shape cut into the object or left background in, adjust the box and cut again." : ""} It is protected: place it with protected:true.`;
+      },
+    },
+    {
+      name: "inspect_photo",
+      description: "Check an owner's photo before building on it: size for the format, sharpness, exposure, colour cast, noise. Free, about 0.1 s. Answers usable yes / with fixes / no, and for each fault whether to fix it locally (process_image), ask the owner for another photo, or plan an AI edit. It measures technique only: clutter, styling and angle you judge by looking at the picture.",
+      schema: z.object({ asset_id: z.string(), format: z.enum(["post", "portrait", "story", "reel_frame"]).default("portrait") }),
+      inputSchema: { type: "object", properties: { asset_id: { type: "string" }, format: { type: "string", enum: ["post", "portrait", "story", "reel_frame"] } }, required: ["asset_id"] },
+      run: async (i: { asset_id: string; format?: DesignFormat }) => {
+        const { inspectPhoto } = await import("../visual/inspect");
+        const r = await inspectPhoto(ws, i.asset_id, FORMATS[i.format ?? "portrait"]);
+        if (!r) return "Not found: bring the photo in with use_photo first.";
+        const word = { yes: "usable as it is", with_fixes: "usable with fixes", no: "not good enough" }[r.usable];
+        return `Photo ${r.width}x${r.height}: ${word}.\n${r.findings.map((f) => `- ${f.check}: ${f.verdict}, ${f.detail}${f.fix !== "none" ? ` (fix: ${{ local: "locally with process_image", reshoot: "ask the owner for another photo", ai_edit: "an AI edit, with approval" }[f.fix]})` : ""}`).join("\n")}`;
       },
     },
     {

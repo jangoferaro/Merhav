@@ -27,8 +27,8 @@ const sharpLib = async () => (await import("sharp")).default;
 
 export type EdgeGrade = { grade: "clean" | "acceptable" | "rough" | "failed"; unsure: number; coverage: number; touchesEdge: boolean; reasons: string[] };
 export type CutoutResult =
-  | { status: "ok"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model"; model?: string; ms: number; edges: EdgeGrade }
-  | { status: "rough"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model"; model?: string; ms: number; edges: EdgeGrade }
+  | { status: "ok"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model" | "shape"; model?: string; ms: number; edges: EdgeGrade }
+  | { status: "rough"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model" | "shape"; model?: string; ms: number; edges: EdgeGrade }
   | { status: "failed"; reason: string; ms: number; edges?: EdgeGrade }
   | { status: "awaiting_install"; need: string; sizeMb: number; licence: string };
 
@@ -58,7 +58,7 @@ export function gradeMask(mask: Uint8Array, w: number, h: number): EdgeGrade {
   return { grade, unsure: Math.round(rim * 10) / 10, coverage: Math.round(coverage * 1000) / 1000, touchesEdge: touches, reasons };
 }
 
-async function finish(ws: string, srcId: string, rgb: Buffer, w: number, h: number, mask: Uint8Array, method: "key" | "model", t0: number, model?: string): Promise<CutoutResult> {
+async function finish(ws: string, srcId: string, rgb: Buffer, w: number, h: number, mask: Uint8Array, method: "key" | "model" | "shape", t0: number, model?: string): Promise<CutoutResult> {
   const sharp = await sharpLib();
   const edges = gradeMask(mask, w, h);
   if (edges.grade === "failed") return { status: "failed", reason: edges.reasons.join("; "), ms: Math.round(performance.now() - t0), edges };
@@ -127,6 +127,51 @@ export async function keyCutout(ws: string, assetId: string, opts: { tolerance?:
     if (nb) mask[i] = Math.max(0, Math.min(255, Math.round(((dist(i) - (tol - soft)) / soft) * 255)));
   }
   return finish(ws, assetId, data, w, h, mask, "key", t0);
+}
+
+/**
+ * Shape cut-out, free and general: the designer looks at the photo and says which simple shape holds the
+ * object (a plate or pizza is an ellipse, a box or book a rectangle, a phone or card a rounded rectangle)
+ * and where it is, in percent of the picture. The mask is drawn in code. It suits objects whose outline IS
+ * that shape; anything irregular (a person, a plant, a bottle) needs the segmentation model.
+ */
+export const SHAPES = ["ellipse", "rect", "rounded"] as const;
+export type ShapeSpec = { shape: (typeof SHAPES)[number]; box: { x: number; y: number; w: number; h: number }; feather?: number; radius?: number };
+export async function shapeCutout(ws: string, assetId: string, spec: ShapeSpec): Promise<CutoutResult> {
+  const t0 = performance.now();
+  const src = getAsset(ws, assetId);
+  if (!src) return { status: "failed", reason: "picture not found in this business", ms: 0 };
+  const b = spec.box;
+  if (![b.x, b.y, b.w, b.h].every((v) => Number.isFinite(v)) || b.w <= 2 || b.h <= 2 || b.w > 200 || b.h > 200) return { status: "failed", reason: "the box must be in percent of the picture (x, y, w, h)", ms: 0 };
+  const sharp = await sharpLib();
+  const { data, info } = await sharp(src.data).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const w = info.width, h = info.height;
+  const X = (b.x / 100) * w, Y = (b.y / 100) * h, W = (b.w / 100) * w, H = (b.h / 100) * h;
+  const f = Math.max(0, Math.min(40, spec.feather ?? 1.5));
+  const r = spec.shape === "rounded" ? Math.min(W, H) * Math.max(0, Math.min(0.5, (spec.radius ?? 12) / 100)) : 0;
+  // Signed distance (px, negative inside) to the shape's outline, then a soft rim of f px.
+  const sd = (px: number, py: number) => {
+    if (spec.shape === "ellipse") {
+      const cx = X + W / 2, cy = Y + H / 2, rx = W / 2, ry = H / 2;
+      const k = Math.hypot((px - cx) / rx, (py - cy) / ry);
+      return (k - 1) * Math.min(rx, ry);
+    }
+    const cx = X + W / 2, cy = Y + H / 2;
+    const qx = Math.abs(px - cx) - (W / 2 - r), qy = Math.abs(py - cy) - (H / 2 - r);
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+  };
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const d = sd(x + 0.5, y + 0.5);
+    mask[y * w + x] = f ? Math.round(255 * Math.max(0, Math.min(1, 0.5 - d / f))) : d <= 0 ? 255 : 0;
+  }
+  const res = await finish(ws, assetId, data, w, h, mask, "shape", t0);
+  if (res.status === "ok" || res.status === "rough") {
+    // A drawn shape is exact by construction: the grade speaks only of where the shape meets the frame.
+    const touches = res.edges.touchesEdge;
+    return { ...res, status: "ok", edges: { ...res.edges, grade: touches ? "acceptable" : "clean", reasons: touches ? ["the shape runs past the picture's edge: that side is cut straight; let it bleed off the canvas"] : [] } };
+  }
+  return res;
 }
 
 // ---- model path --------------------------------------------------------------------------------
