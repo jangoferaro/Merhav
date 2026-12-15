@@ -76,3 +76,28 @@ describe("image model", () => {
     expect(modelGone(400, { code: "invalid_value", message: "Transparent background is not supported for this model." })).toBe(false);
   });
 });
+
+describe("image model tokens (OpenAI's calculator, 7D.4)", async () => {
+  const P = await import("./modules/visual/provider");
+  it("reproduces the 6C measurement and prices 2.6 by its own token counts", () => {
+    expect(P.outputTokens("gpt-image-2", 1024, 1536, "high")).toBe(5488);
+    expect(P.outputTokens("gpt-image-2.6-flare", 1024, 1024, "low")).toBe(824);
+    expect(P.outputTokens("gpt-image-2.6-sunburst", 1024, 1280, "medium")).toBe(1248);
+    expect(P.outputTokens("gpt-image-2.6-sunburst", 1024, 1280, "high")).toBe(1510);
+    const e = P.estimate({ model: "gpt-image-2.6-sunburst", quality: "medium", size: "1024x1280", inputImages: 1, promptChars: 900 });
+    expect(e.usd).toBeGreaterThan(0.06);
+    expect(e.usd).toBeLessThan(0.08);
+  });
+  it("custom sizes stay inside the documented limits", () => {
+    for (const [w, h] of [[1536, 1625], [400, 300], [4000, 5000]]) {
+      const [rw, rh] = P.customSize(w, h).split("x").map(Number);
+      expect(rw % 16 + (rh % 16)).toBe(0);
+      expect(rw * rh).toBeGreaterThanOrEqual(655360);
+      expect(Math.max(rw, rh)).toBeLessThanOrEqual(2560);
+    }
+  });
+  it("the customer default model has not changed", () => {
+    delete process.env.OPENAI_IMAGE_MODEL;
+    expect(P.imageModel()).toBe("gpt-image-2");
+  });
+});

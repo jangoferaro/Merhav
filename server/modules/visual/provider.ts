@@ -4,11 +4,15 @@
  * type); we turn it into the provider's request, ask for money first (spend.ts), store the result with its
  * prompt, model and cost, and never let the model write text or logos (those are set by our compositor).
  *
- * OpenAI facts used here are from its official SDK (docs/agents-audit/7d4/openai-image-api.md): edits take
- * up to 16 images and a same-size PNG mask (transparent = may change); gpt-image-2.5 takes custom sizes in
- * multiples of 16 (so 4:5 is requested as 1088x1360 and resized); gpt-image-2 must not be sent
- * input_fidelity. Prices were NOT verifiable (the pricing page is blocked here): the estimate is the
- * output tokens measured in 6C times a price table that the server can override (OPENAI_IMAGE_PRICES).
+ * OpenAI facts used here are from its official SDK and docs (docs/agents-audit/7d4/openai-image-api.md, checked
+ * again on developers.openai.com on 2026-12-15): edits take up to 16 images and a same-size PNG mask (transparent =
+ * may change; the mask is guidance, not exact); gpt-image-2.5 and 2.6 (Sunburst, Flare) take custom sizes in
+ * multiples of 16, 1:3..3:1, 655,360..8,294,400 pixels; input_fidelity exists only for the gpt-image-1 family;
+ * 2.5/2.6 take `complexity` (low|medium|high, default high; low suits focused edits such as a background).
+ * gpt-image-2 retires on 2027-02-26 (replacements: gpt-image-2.6-sunburst / -flare). Prices (standard, per 1M
+ * tokens, verified for 2.6): image in $8, image out $30, text in $5. Output tokens per image come from OpenAI's
+ * own calculator formula (it reproduces the 5,488 tokens measured in 6C for gpt-image-2 high 1024x1536 exactly).
+ * Equal token prices do NOT mean equal price per image: 2.6 uses different token counts per quality.
  */
 import * as B from "../economy/budget";
 import { z } from "zod";
@@ -92,7 +96,19 @@ export function buildPrompt(s: ShotSpecT): string {
 
 // ---- sizes and money ---------------------------------------------------------------------------
 
-const CUSTOM_SIZES = /^gpt-image-2\.5-/; // documented custom sizes (multiples of 16, 1:3..3:1, <= 3840x2160)
+const CUSTOM_SIZES = /^gpt-image-2\.[56]-/; // documented custom sizes (multiples of 16, 1:3..3:1, 655,360..8,294,400 px)
+/** The image models this code knows. The customer default stays gpt-image-2 until it is changed on purpose (OPENAI_IMAGE_MODEL). */
+export const IMAGE_MODELS = ["gpt-image-2", "gpt-image-2.5-sunburst", "gpt-image-2.5-flare", "gpt-image-2.6-sunburst", "gpt-image-2.6-flare"] as const;
+const family = (model: string): "gpt-image-2" | "gpt-image-2.5" | "gpt-image-2.6" => (/^gpt-image-2\.6-/.test(model) ? "gpt-image-2.6" : /^gpt-image-2\.5-/.test(model) ? "gpt-image-2.5" : "gpt-image-2");
+export const takesComplexity = (model: string) => /^gpt-image-2\.[56]-/.test(model);
+
+/** A documented custom size near w x h: multiples of 16, long side <= 2560, at least 655,360 pixels. */
+export function customSize(w: number, h: number) {
+  let k = Math.min(1, 2560 / Math.max(w, h));
+  if (w * k * h * k < 655_360) k = Math.sqrt(655_360 / (w * h)) * 1.02;
+  const r16 = (v: number) => Math.max(16, Math.round(v / 16) * 16);
+  return `${r16(w * k)}x${r16(h * k)}`;
+}
 
 /** The size to ask the model for, and the final size we resize/crop to. */
 export function sizeFor(format: keyof typeof FORMATS, model: string) {
@@ -117,9 +133,24 @@ export function sizeFor(format: keyof typeof FORMATS, model: string) {
   return { request: ratio > 1.2 ? "1536x1024" : ratio < 0.83 ? "1024x1536" : "1024x1024", final: { w: W, h: H } };
 }
 
-/** Output tokens measured in 6C (gpt-image-2, high, 1024x1536): 5488. Others scaled by area; low/medium by gpt-image-1's published ratios. */
-const MEASURED = { tokens: 5488, area: 1024 * 1536 };
-const QUALITY = { low: 0.07, medium: 0.26, high: 1 };
+/**
+ * Output tokens for one picture: OpenAI's published calculator (developers.openai.com image-generation guide,
+ * GptImageTokenCalculator, read 2026-12-15). Checked: gpt-image-2 high 1024x1536 gives 5,488, as measured in 6C.
+ */
+const BASE = { "gpt-image-2": { low: 16, medium: 48, high: 96 }, "gpt-image-2.5": { low: 16, medium: 24, high: 48 }, "gpt-image-2.6": { low: 16, medium: 24, high: 48 } } as const;
+const SIX_FACTOR = { low: 4.2, medium: 3.3, high: 1 } as const;
+export function outputTokens(model: string, w: number, h: number, quality: "low" | "medium" | "high") {
+  const fam = family(model);
+  const o = BASE[fam][quality];
+  const s = o / (Math.max(w, h) / Math.min(w, h));
+  const c = Math.floor(s);
+  const d = s - c === 0.5 ? c + (c % 2) : Math.round(s);
+  const f = (w >= h ? o : d) * (w >= h ? d : o);
+  const p = Math.ceil((f * (2e6 + w * h)) / 4e6);
+  return fam === "gpt-image-2.6" ? Math.ceil(p * SIX_FACTOR[quality]) : p;
+}
+/** Image input tokens per input picture: 1,536 measured for gpt-image-2 (high fidelity) in 6C; not yet measured for 2.5/2.6, so a wider guess. */
+const IN_PER_IMAGE = { "gpt-image-2": 1600, "gpt-image-2.5": 2500, "gpt-image-2.6": 2500 } as const;
 type Prices = { textIn: number; imageIn: number; out: number };
 const prices = (): Prices => {
   try {
@@ -128,22 +159,38 @@ const prices = (): Prices => {
   } catch {
     /* fall through */
   }
-  return { textIn: 5, imageIn: 8, out: 30 }; // USD per million tokens: 6C's assumption, NOT verified
+  return { textIn: 5, imageIn: 8, out: 30 }; // USD per million tokens, standard tier: verified for gpt-image-2.6 on 2026-12-15
 };
 
 /** Worst-case cost of one call (what must be approved), and how it was worked out. */
-export function estimate(s: { quality: "low" | "medium" | "high"; size: string; inputImages?: number; promptChars?: number }) {
+export function estimate(s: { quality: "low" | "medium" | "high"; size: string; inputImages?: number; promptChars?: number; model?: string }) {
   const [w, h] = s.size.split("x").map(Number);
-  const out = Math.ceil(MEASURED.tokens * ((w * h) / MEASURED.area) * QUALITY[s.quality] * 1.25); // +25% margin
-  const inTok = (s.inputImages ?? 0) * 1600 + Math.ceil((s.promptChars ?? 2000) / 3);
+  const model = s.model ?? imageModel();
+  const out = Math.ceil(outputTokens(model, w, h, s.quality) * 1.25); // +25% margin
+  const imgIn = (s.inputImages ?? 0) * IN_PER_IMAGE[family(model)];
+  const textIn = Math.ceil((s.promptChars ?? 2000) / 3);
   const p = prices();
-  const usd = (out * p.out + inTok * p.imageIn) / 1e6;
-  return { usd: Math.round(usd * 10000) / 10000, outTokens: out, inTokens: inTok, basis: "output tokens measured in 6C x price table (prices unverified)" };
+  const usd = (out * p.out + imgIn * p.imageIn + textIn * p.textIn) / 1e6;
+  return { usd: Math.round(usd * 10000) / 10000, outTokens: out, inTokens: imgIn + textIn, basis: `${model}: OpenAI's token calculator +25%, input pictures ${family(model) === "gpt-image-2" ? "as measured" : "estimated"}, prices $${p.imageIn}/$${p.out}/$${p.textIn} per 1M` };
+}
+
+/** Free check (no picture is made): does this account have the model? GET /v1/models/{id}. */
+export async function modelAvailable(model: string): Promise<{ ok: boolean; status: number; detail: string }> {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) return { ok: false, status: 0, detail: "OPENAI_API_KEY is not set on this server" };
+  const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+  try {
+    const res = await fetch(`${base}/models/${encodeURIComponent(model)}`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20_000) });
+    const j = (await res.json().catch(() => ({}))) as { id?: string; error?: { message?: string } };
+    return { ok: res.ok && j.id === model, status: res.status, detail: res.ok ? `available (${j.id})` : (j.error?.message ?? `HTTP ${res.status}`).slice(0, 200) };
+  } catch (e) {
+    return { ok: false, status: 0, detail: (e as Error).message.slice(0, 200) };
+  }
 }
 
 // ---- providers ---------------------------------------------------------------------------------
 
-export type GenRequest = { prompt: string; size: string; quality: string; transparent: boolean; model: string };
+export type GenRequest = { prompt: string; size: string; quality: string; transparent: boolean; model: string; complexity?: "low" | "medium" | "high" };
 export type EditRequest = GenRequest & { images: { data: Buffer; mime: string }[]; mask?: Buffer; fidelity?: "high" | "low" };
 export type ProviderResult = { png: Buffer; usage?: { input_tokens?: number; output_tokens?: number; input_tokens_details?: { image_tokens?: number; text_tokens?: number } } };
 export interface ImageProvider {
@@ -161,7 +208,7 @@ export class ProviderError extends Error {
 export const openAI: ImageProvider = {
   name: "openai",
   async generate(r) {
-    return call("/images/generations", JSON.stringify({ model: r.model, prompt: r.prompt, size: r.size, quality: r.quality, n: 1, ...(r.transparent ? { background: "transparent", output_format: "png" } : {}) }), { "content-type": "application/json" });
+    return call("/images/generations", JSON.stringify({ model: r.model, prompt: r.prompt, size: r.size, quality: r.quality, n: 1, ...(r.transparent ? { background: "transparent", output_format: "png" } : {}), ...(r.complexity && takesComplexity(r.model) ? { complexity: r.complexity } : {}) }), { "content-type": "application/json" });
   },
   async edit(r) {
     const f = new FormData();
@@ -174,7 +221,8 @@ export const openAI: ImageProvider = {
       f.set("background", "transparent");
       f.set("output_format", "png");
     }
-    if (r.fidelity && !/^gpt-image-2(-\d|$)/.test(r.model)) f.set("input_fidelity", r.fidelity); // gpt-image-2 must not get it
+    if (r.fidelity && /^gpt-image-1/.test(r.model)) f.set("input_fidelity", r.fidelity); // documented only for the gpt-image-1 family
+    if (r.complexity && takesComplexity(r.model)) f.set("complexity", r.complexity);
     r.images.slice(0, 16).forEach((im, i) => f.append("image[]", new Blob([new Uint8Array(im.data)], { type: im.mime }), `image${i}.${im.mime.split("/")[1]}`));
     if (r.mask) f.set("mask", new Blob([new Uint8Array(r.mask)], { type: "image/png" }), "mask.png");
     return call("/images/edits", f, {});
@@ -233,7 +281,7 @@ export async function generate(ws: string, specIn: unknown, spendId: string): Pr
   const model = imageModel();
   const size = sizeFor(spec.format, model);
   const prompt = buildPrompt(spec);
-  const est = estimate({ quality: spec.quality, size: size.request, promptChars: prompt.length });
+  const est = estimate({ quality: spec.quality, size: size.request, promptChars: prompt.length, model });
   const hold = holdBudget(ws, spendId, est.usd, "ai-image", model);
   try {
     reserve(ws, spendId, est.usd);
@@ -316,6 +364,8 @@ export const EditSpec = z.object({
   instruction: z.string().min(3).max(800),
   references: z.array(z.string().regex(/^[a-f0-9]{24}$/)).max(4).default([]),
   quality: z.enum(["low", "medium", "high"]).default("high"),
+  /** gpt-image-2.5/2.6 only: how much the model plans. Low suits a focused edit (a background); ignored by other models. */
+  complexity: z.enum(["low", "medium", "high"]).optional(),
 });
 
 /** The mask an edit needs, same size as the source: alpha 0 where the model may paint. */
@@ -376,12 +426,12 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
   const model = imageModel();
   // The edit is asked at the nearest allowed size for the source's ratio, then brought back to it.
   const ratio = im.width! / im.height!;
-  const size = CUSTOM_SIZES.test(model) ? `${Math.round(Math.min(2560, im.width!) / 16) * 16}x${Math.round(Math.min(2560, im.width!) / ratio / 16) * 16}` : ratio > 1.2 ? "1536x1024" : ratio < 0.83 ? "1024x1536" : "1024x1024";
+  const size = CUSTOM_SIZES.test(model) ? customSize(im.width!, im.height!) : ratio > 1.2 ? "1536x1024" : ratio < 0.83 ? "1024x1536" : "1024x1024";
   const [rw, rh] = size.split("x").map(Number);
   const fit = async (b: Buffer) => sharp(b).resize(rw, rh, { fit: "fill" }).png().toBuffer();
   const refs = e.references.map((id) => getAsset(ws, id)).filter((x): x is NonNullable<typeof x> => !!x);
   const prompt = `${EDITS[e.kind]}\n${e.instruction}\nNo text, no letters, no logos, no watermarks.`;
-  const est = estimate({ quality: e.quality, size, inputImages: 1 + refs.length, promptChars: prompt.length });
+  const est = estimate({ quality: e.quality, size, inputImages: 1 + refs.length, promptChars: prompt.length, model });
   const hold = holdBudget(ws, spendId, est.usd, "ai-edit", model);
   try {
     reserve(ws, spendId, est.usd);
@@ -391,7 +441,7 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
   }
   let r: ProviderResult;
   try {
-    r = await provider.edit({ prompt, size, quality: e.quality, transparent: false, model, images: [{ data: await fit(image), mime: "image/png" }, ...refs.map((x) => ({ data: x.data, mime: x.meta.mime }))], mask: mask ? await fit(mask) : undefined, fidelity: "high" });
+    r = await provider.edit({ prompt, size, quality: e.quality, transparent: false, model, complexity: e.complexity, images: [{ data: await fit(image), mime: "image/png" }, ...refs.map((x) => ({ data: x.data, mime: x.meta.mime }))], mask: mask ? await fit(mask) : undefined, fidelity: "high" });
   } catch (err) {
     const lost = err instanceof ProviderError && err.kind !== "failed" ? 0 : est.usd;
     settle(ws, spendId, lost);
