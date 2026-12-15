@@ -90,7 +90,9 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
       quota.done?.(i.subject, r.tech);
       const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
-      const pres = composed.preserved.length ? `\nProduct check: ${composed.preserved.map((p) => `${p.layer} ${p.verdict} (${p.changedPct}% changed): ${p.note}`).join("; ")}` : "";
+      const { preservationText, rememberPreservation } = await import("../visual/preserve");
+      rememberPreservation(ws, r.mediaId, composed.preserved);
+      const pres = composed.preserved.length ? `\nProduct check:\n${preservationText(composed.preserved)}` : "";
       const fit = composed.probe.layers.filter((l) => l.text).map((l) => `${l.id} ${Math.round(l.text!.size)}px ${l.text!.lines} line(s)${l.text!.overflow ? " OVERFLOWS its box" : ""}${l.text!.loaded ? "" : " FONT NOT LOADED"}`).join("; ");
       const fixedNote = fixed.length ? `\nFixed in code before measuring${stopped} (not a design round; your next patch applies to this fixed document): ${fixed.join("; ")}.` : "";
       const state = r.row.status === "in_review" ? "Draft waiting for the owner's approval; nothing was sent." : "Blocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round).";

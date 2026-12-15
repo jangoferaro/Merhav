@@ -657,7 +657,7 @@ export async function compose(ws: string, input: unknown, note?: string): Promis
   const out: string[] = [];
   for (const l of probe.layers) if (l.text && !l.text.loaded) out.push(`${l.id}: font ${l.text.family} did not load`);
   const preserved = await checkDoc(ws, image, doc);
-  for (const p of preserved) if (p.verdict === "changed") out.push(`${p.layer}: protected product changed (${p.changedPct}% of its pixels): ${p.note}`);
+  for (const p of preserved) if (p.verdict === "changed") out.push(`${p.layer}: protected product changed (${p.change === "light_colour" ? "light/colour" : "structure"}, ${p.changedPct}% of its pixels): ${p.note}`);
   const asset = await putAsset(ws, image, { origin: "composed", parents: used, op: { name: "compose", params: doc as unknown as Record<string, unknown> }, note });
   return { asset, probe, ms: Math.round(performance.now() - t0), problems: out, preserved };
 }

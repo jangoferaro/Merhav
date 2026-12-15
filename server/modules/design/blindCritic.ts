@@ -225,7 +225,7 @@ export async function blindCritique(
             rawImage ? "Picture 1 is the final ad. Picture 2 is the owner's original photo (the raw material)." : "The owner's original photo was not available: say so where it matters.",
             `The business's verified facts (the only ones an ad may state):\n${input.facts?.length ? input.facts.map((f) => `- ${f}`).join("\n") : "- none given"}`,
             `Real contact channels:\n${input.contact?.length ? input.contact.map((c) => `- ${c}`).join("\n") : "- none given"}`,
-            input.preservation ? `Product preservation, measured: ${input.preservation}` : "",
+            input.preservation ? `Product preservation, measured by code:\n${input.preservation}` : "",
           ]
         : []),
     ]

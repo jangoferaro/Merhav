@@ -362,7 +362,9 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const rawMedia = job?.mediaId ? getMedia(ws, job.mediaId) : null;
         const rawMime = rawMedia?.mime === "image/png" || rawMedia?.mime === "image/jpeg" ? (rawMedia.mime as "image/png" | "image/jpeg") : null;
         const raw = rawMedia && rawMime && fs.existsSync(mediaPath(rawMedia)) ? { mime: "image/jpeg" as const, data: await rawForCritic(mediaPath(rawMedia)) } : null;
-        const pro = job ? { raw, facts: job.delivery?.facts ?? [], contact: job.delivery?.business.contact ?? [] } : {};
+        const { preservationFor } = await import("../visual/preserve");
+        const preservation = preservationFor(ws, i.media_id);
+        const pro = job ? { raw, facts: job.delivery?.facts ?? [], contact: job.delivery?.business.contact ?? [], ...(preservation ? { preservation } : {}) } : preservation ? { preservation } : {};
         const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent?.map((x) => (x.length > 60 ? `${x.slice(0, 57)}...` : x)), previous, ...pro })).finally(() => {
           if (job) enterPhase(ws, job.id, "fixes");
         });
