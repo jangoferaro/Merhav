@@ -1,0 +1,62 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a057d5daeb3ef87a9
+
+(node:4175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d12/routineApproval.test.ts (3 tests | 2 failed) 601ms
+   × 7D.12 a routine never carries out the owner's approval > the CEO's weekly routine lists what waits but cannot send it (he) 147ms
+     → expected [ 1 ] to deeply equal []
+   × 7D.12 a routine never carries out the owner's approval > same with other data: two waiting messages, Italian business (it) 81ms
+     → expected [ 1, 2 ] to deeply equal []
+   ✓ 7D.12 a routine never carries out the owner's approval > not weakened: the owner, in their own chat, still approves with one word (he) 373ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d12/routineApproval.test.ts > 7D.12 a routine never carries out the owner's approval > the CEO's weekly routine lists what waits but cannot send it (he)
+AssertionError: expected [ 1 ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   1,
++ ]
+
+ ❯ server/agents7d12/routineApproval.test.ts:68:22
+     66|     ids([id]);
+     67|     await runRoutine(routineOf("he1", "ceo"));
+     68|     expect(sent.ids).toEqual([]);
+       |                      ^
+     69|     expect((db().prepare("SELECT status FROM outbox WHERE id = ?").get…
+     70|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  server/agents7d12/routineApproval.test.ts > 7D.12 a routine never carries out the owner's approval > same with other data: two waiting messages, Italian business (it)
+AssertionError: expected [ 1, 2 ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   1,
++   2,
++ ]
+
+ ❯ server/agents7d12/routineApproval.test.ts:77:22
+     75|     ids([a, b]);
+     76|     await runRoutine(routineOf("it1", "ceo"));
+     77|     expect(sent.ids).toEqual([]);
+       |                      ^
+     78|     expect(db().prepare("SELECT count(*) AS n FROM outbox WHERE worksp…
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  23:31:32
+   Duration  2.35s (transform 1.30s, setup 0ms, collect 1.54s, tests 601ms, environment 0ms, prepare 46ms)
+

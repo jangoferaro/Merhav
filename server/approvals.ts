@@ -1,7 +1,7 @@
 import { db, now } from "./db";
 import { parseApprovals, type ApprovalRules } from "../shared/approvals";
 import { mailConfigured } from "./mailer";
-import { sendOutboxItem, whatsappConfigured } from "./channels";
+import { marketingOptedOut, sendOutboxItem, whatsappConfigured } from "./channels";
 import { isPaused } from "./modules/pause";
 import { recordAction } from "./actionResults";
 import { UserError } from "./errors";
@@ -38,12 +38,14 @@ export async function queueMessage(
 export async function queueMessageDetailed(
   workspaceId: string,
   rule: "messages" | "reminders",
-  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string }
-): Promise<{ state: "queued" | "sent" | "failed"; id: number; reason?: string }> {
+  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; purpose?: "marketing" | "service" }
+): Promise<{ state: "queued" | "sent" | "failed"; id: number; reason?: string; optedOut?: boolean }> {
+  // 7D.12: a marketing message to someone who asked not to get them is not even queued.
+  if (msg.purpose === "marketing" && marketingOptedOut(workspaceId, msg.recipient)) return { state: "failed", id: 0, reason: "opted out of marketing messages", optedOut: true };
   const id = Number(
     db()
-      .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
-      .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, now()).lastInsertRowid
+      .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at, purpose) VALUES (?,?,?,?,?,?,?,?)")
+      .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, now(), msg.purpose ?? "").lastInsertRowid
   );
   const proof = { outbox: String(id) };
   // Paused: what the team prepared waits for the owner, whatever the rule says.

@@ -57,7 +57,17 @@ function ownRecord(conversationId: string, recordId: string) {
 /** A tool result that starts with this carries text written by outsiders (see guardAfterOutsideText). */
 export const OUTSIDE_MARK = "\u2063outside\u2063";
 
-export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }, byOwner = false): ToolImpl[] {
+/** Agents whose messages are marketing by their job, whatever the model writes (7D.12). */
+export const MARKETING_SENDERS = new Set(["email", "retention"]);
+
+export function buildTools(
+  workspaceId: string,
+  keys: string[],
+  actor: string,
+  customer?: { conversationId?: string },
+  byOwner = false,
+  who: { agentId?: string; agentKey?: string | null } = {}
+): ToolImpl[] {
   const tools: ToolImpl[] = [];
   const has = (k: ToolKey) => keys.includes(k) && (!customer || CUSTOMER_SAFE.has(k));
 
@@ -179,12 +189,13 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
       tool({
         name: "send_message",
         description:
-          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text.",
+          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text. purpose: 'marketing' for offers, newsletters, invitations to come back or review requests; 'service' for an answer about the person's own booking, payment or request.",
         schema: z.object({
           channel: z.enum(["email", "whatsapp"]),
           to: z.string().min(3),
           subject: z.string().optional(),
           body: z.string().min(1),
+          purpose: z.enum(["marketing", "service"]).optional(),
         }),
         inputSchema: {
           type: "object",
@@ -193,11 +204,16 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             to: { type: "string", description: "email address or phone number" },
             subject: { type: "string" },
             body: { type: "string" },
+            purpose: { type: "string", enum: ["marketing", "service"] },
           },
           required: ["channel", "to", "body"],
         },
-        run: async ({ channel, to, subject, body }) => {
-          const result = await queueMessageDetailed(workspaceId, "messages", { channel, recipient: to, subject, body });
+        run: async ({ channel, to, subject, body, purpose }) => {
+          // 7D.12: the marketing agents' messages are marketing whatever the model says; an opt-out stops them.
+          const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
+          const result = await queueMessageDetailed(workspaceId, "messages", { agentId: who.agentId ?? null, channel, recipient: to, subject, body, purpose: kind });
+          if (result.optedOut)
+            return `Not queued: ${to} asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.`;
           logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
           return result.state === "sent"
             ? "Sent (handed to the provider; delivery is not confirmed yet)."

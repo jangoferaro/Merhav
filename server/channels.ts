@@ -164,7 +164,7 @@ async function twilioMessage(form: URLSearchParams, mediaUrl?: string): Promise<
   return data.sid;
 }
 
-type OutboxRow = { id: number; workspace_id: string; channel: string; recipient: string; subject: string; body: string; status: string };
+type OutboxRow = { id: number; workspace_id: string; channel: string; recipient: string; subject: string; body: string; status: string; purpose?: string };
 
 /**
  * Sends one outbox message the owner approved. On success it is marked sent with the provider id;
@@ -187,9 +187,35 @@ export function knownContact(workspaceId: string, phone: string) {
   );
 }
 
+/**
+ * 7D.12: the person asked not to get marketing messages from this business: answered "הסרה"/"STOP"
+ * (broadcast_contacts.opted_out_at), or withdrew the marketing consent they gave on a form (consents).
+ * Checked when a marketing message is queued and again right before it goes out.
+ */
+export function marketingOptedOut(workspaceId: string, recipient: string) {
+  const raw = recipient.replace(/^whatsapp:/, "").trim();
+  const d = db();
+  if (raw.includes("@")) {
+    return Boolean(
+      d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.withdrawn_at IS NOT NULL AND instr(lower(r.data), lower(?)) > 0 LIMIT 1").get(workspaceId, `"${raw}"`)
+    );
+  }
+  const phone = normalizePhone(raw, workspaceLocale(workspaceId));
+  const forms = [phone, ...localForms(phone)];
+  return (
+    forms.some((p) => d.prepare("SELECT 1 FROM broadcast_contacts WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NOT NULL").get(workspaceId, p)) ||
+    forms.some((p) => d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.withdrawn_at IS NOT NULL AND instr(r.data, ?) > 0 LIMIT 1").get(workspaceId, `"${p}"`))
+  );
+}
+
 export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
   const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
   if (!item) throw new UserError("err.notFound", undefined, 404);
+  // 7D.12: consent can be withdrawn between the draft and the approval: a marketing message is checked again now.
+  if (item.purpose === "marketing" && item.status !== "sent" && marketingOptedOut(workspaceId, item.recipient)) {
+    db().prepare("UPDATE outbox SET status = 'failed', error = ? WHERE id = ? AND status NOT IN ('sent','sending')").run("opted out of marketing messages: not sent", id);
+    throw new UserError("err.optedOut", undefined, 409);
+  }
   // Claimed before anything is awaited: two approvals pressed together send once.
   if (item.status === "sent" || db().prepare("UPDATE outbox SET status = 'sending' WHERE id = ? AND status NOT IN ('sent','sending')").run(id).changes === 0)
     throw new UserError("err.alreadySent", undefined, 409);
