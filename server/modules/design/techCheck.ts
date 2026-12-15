@@ -16,6 +16,7 @@
 import type { Inspection, Box } from "../studio/render";
 import { offerCheck, pricesIn } from "../../precedence";
 import type { Profile } from "../../../shared/profile";
+import { bidiFaults } from "../visual/bidi";
 
 export const FORMAT_SPECS = {
   post: { w: 1080, h: 1080, margin: 60, safeTop: 0, safeBottom: 0, minText: 22 },
@@ -63,6 +64,8 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
     const out0 = out.length;
     if (b.x0 < -1 || b.y0 < -1 || b.x1 > size.w + 1 || b.y1 > size.h + 1) out.push({ check: "overflow", detail: `${q(t.text)} runs outside the canvas`, severity: "block" });
     else if (t.clipped) out.push({ check: "overflow", detail: `${q(t.text)} is cut by its box`, severity: "block" });
+    // 7D.5: a line that fell out of its own text box (under the box, onto what is below it).
+    else if (t.host && !by(opts.intent?.breaksFrame, t) && (b.y1 > t.host.y1 + t.size * 0.35 || b.y0 < t.host.y0 - t.size * 0.35)) out.push({ check: "overflow", detail: `${q(t.text)} falls out of its text box (${Math.round(Math.max(b.y1 - t.host.y1, t.host.y0 - b.y0))}px)`, severity: "warn" });
     else if (b.x0 < spec.margin * k - 1 || b.x1 > size.w - spec.margin * k + 1) out.push({ check: "overflow", detail: `${q(t.text)} sits in the side margin (${Math.round(b.x0)}-${Math.round(b.x1)})`, severity: "warn" });
     // Text drawn as part of an object (a label on a bottle, data-role=art) is artwork: placement is checked, not size or contrast.
     if (!t.inArt && t.size < spec.minText * k) out.push({ check: "legibility", detail: `${q(t.text)} at ${Math.round(t.size / k)}px is under ${spec.minText}px for a ${format}`, severity: "warn" });
@@ -87,8 +90,11 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
   for (let i = 0; i < ins.runs.length; i++)
     for (let j = i + 1; j < ins.runs.length; j++) {
       const a = ins.runs[i], b = ins.runs[j];
-      if (a.el !== b.el && meets(a.flat ?? a.box, b.flat ?? b.box)) out.push({ check: "overlap", detail: `${q(a.text)} and ${q(b.text)} overlap`, severity: "block" });
+      if (a.el !== b.el && meets(a.ink ?? a.flat ?? a.box, b.ink ?? b.flat ?? b.box)) out.push({ check: "overlap", detail: `${q(a.text)} and ${q(b.text)} overlap`, severity: "block" });
     }
+  // 7D.5: a Latin word, a price, a time or a percentage inside Hebrew that the eye does not see whole.
+  const reversed = ins.runs.filter((t) => t.visualLtr && reversedRange(t.visualLtr)).map((t) => t.text);
+  for (const b of ins.bidi ?? []) for (const f of bidiFaults(b.logical, b.lines)) if (!reversed.some((t) => t.includes(f.unit))) out.push({ check: "rtl", detail: `${q(f.unit)} is not seen whole on screen (reads "${f.seen}"): mixed-direction order is broken`, severity: "block" });
   for (const im of ins.images) if (im.scale > 1.25) out.push({ check: "resolution", detail: `an image${im.role ? ` (${im.role})` : ""} shown at ${im.scale.toFixed(2)}x its pixels: blurry`, severity: im.scale > 2 ? "block" : "warn" });
   if (opts.needsLogo && !ins.logo) out.push({ check: "logo", detail: "no logo on a piece that needs one", severity: "warn" });
   if (ins.logo && ins.logo.x1 - ins.logo.x0 < 56 * k) out.push({ check: "logo", detail: `logo ${Math.round(ins.logo.x1 - ins.logo.x0)}px wide: too small to read`, severity: "warn" });

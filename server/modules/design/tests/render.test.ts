@@ -17,6 +17,8 @@ const { getProduction } = await import("../../studio/production");
 const llm = await import("../../../llm");
 
 (ENV as { market?: unknown }).market = null;
+// These cases measure what a model wrote; the code autofix (on by default since 7D.5) is tested on its own below.
+process.env.DESIGN_AUTOFIX = "0";
 beforeAll(() => {
   setDb(openDb(":memory:"));
   db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at, profile) VALUES ('cafe','קפה שכונה','he','pro',0,?)").run(JSON.stringify({ services: [{ name: "אספרסו", price: "12 ₪" }] }));
@@ -97,7 +99,7 @@ describe("render_still: measured, saved as a draft, fixed in rounds", () => {
       expect(after.tech.filter((f) => ["contrast", "legibility"].includes(f.check))).toEqual([]);
       expect(after.autofixed.join(" ")).toMatch(/font-size:22px.*color:/);
     } finally {
-      delete process.env.DESIGN_AUTOFIX;
+      process.env.DESIGN_AUTOFIX = "0";
     }
   }, 60_000);
 });

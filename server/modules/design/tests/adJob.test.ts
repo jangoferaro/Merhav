@@ -9,11 +9,13 @@ import os from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 const judgePrompts: string[] = [];
+const imagesSeen: Record<string, number[]> = { design_critic_blind: [], design_critic_judge: [] };
 vi.mock("../../../llm", async (orig) => {
   const real = (await orig()) as object;
   return {
     ...real,
-    generateStructured: vi.fn(async (o: { feature: string; prompt: string; workspaceId: string }) => {
+    generateStructured: vi.fn(async (o: { feature: string; prompt: string; workspaceId: string; images?: unknown[] }) => {
+      imagesSeen[o.feature]?.push(o.images?.length ?? 0);
       const B = await import("../../economy/budget");
       const r = B.reserve({ ws: o.workspaceId, kind: "llm", what: o.feature, estUsd: 0.01 });
       if (r.ok) B.settle(r.id, 0.005);
@@ -58,6 +60,13 @@ const spend = (kind: "llm" | "image", usd: number) => {
 };
 
 const dir = (name: string, idea: string, composition: string, typography: string, color: string, materiality: string, imagery: string) => ({ name, idea, composition, typography, color, materiality, imagery, emotion: "warm hunger", pros: "clear and bold", cons: "needs a good crop", cost: "free" });
+// 7D.5: in an ad job each direction is a concept (insight, need, promise, seen, copy's role, execution, cost).
+const concept = (insight: string, need: string, promise: string, seen: string) => ({ insight, need, promise, seen, copyRole: "one word names the moment; the picture does the rest", execution: "the owner's photo relit locally, set in code", costEstimate: "free" });
+const CONCEPTS = [
+  concept("Friday morning starts when the bread arrives", "a ritual for the weekend table", "baked fresh on Friday dawn, order ahead", "the loaf glowing like a sunrise over a dark street"),
+  concept("people trust a baker who counts every loaf by hand", "to know it is made in small honest batches", "a small batch, written down loaf by loaf", "a notebook page with slices pinned into its rows"),
+  concept("the crumb tells you how good bread is before you taste it", "proof of real sourdough, not supermarket bread", "long fermentation you can see in the crumb", "the cut face of the loaf so close it becomes a landscape"),
+];
 const DIRECTIONS = [
   dir("Dawn", "the loaf as the first light of the morning street", "loaf low left, one word high right, wide dark space", "large condensed serif headline", "deep brown night with amber glow", "matte paper grain", "the owner's photo of the loaf, relit"),
   dir("Ledger", "a baker's handwritten ledger of what came out of the oven", "grid of numbered rows like a notebook page", "handwritten script with small mono numbers", "cream paper, graphite and one red tick", "ruled notebook texture", "cut-out slices pinned into the rows"),
@@ -96,14 +105,31 @@ describe("photo to ad, the designer's own job", () => {
     expect(J.getJob(WS, job.id)!.photo!.light).toMatch(/flat window/);
 
     expect(await run(tools, "choose_method", { methods: ["local_processing"], reason: "the loaf is good as photographed, relit locally" })).toMatch(/choose a direction first/);
-    const proposed = await run(tools, "propose_directions", { brief: "loaf ad", directions: DIRECTIONS });
+    // 7D.5: looks without concepts are refused in an ad job; the same idea in another colour is not a new concept.
+    expect(await run(tools, "propose_directions", { brief: "loaf ad", directions: DIRECTIONS })).toMatch(/has no concept/);
+    const withConcepts = DIRECTIONS.map((d, k) => ({ ...d, concept: CONCEPTS[k] }));
+    const recolour = { ...withConcepts[0], name: "Dawn blue", color: "cold blue night with silver light", typography: "thin geometric sans", materiality: "glossy screen", composition: "loaf centred, word bottom", imagery: "the same photo, cooled" };
+    expect(await run(tools, "propose_directions", { brief: "loaf ad", directions: [withConcepts[0], recolour, withConcepts[2]] })).toMatch(/"Dawn" and "Dawn blue" are one concept/);
+    const proposed = await run(tools, "propose_directions", { brief: "loaf ad", directions: withConcepts });
     const ddId = proposed.match(/\((dd_[^)]+)\)/)![1];
+    expect(proposed).toMatch(/shuffled order/);
     expect(J.getJob(WS, job.id)!.directionsId).toBe(ddId);
-    await run(tools, "choose_direction", { directions_id: ddId, index: 0, reason: "the most distinct, and the photo carries it without a paid picture" });
+    const shownDawn = Number(proposed.match(/(\d)\. Dawn:/)![1]);
+    expect(await run(tools, "choose_direction", { directions_id: ddId, index: (shownDawn + 1) % 3, name: "Dawn", reason: "the most distinct, and the photo carries it without a paid picture" })).toMatch(/Not recorded: index \d is ".+", not "Dawn" \(that one is index \d\)/);
+    await run(tools, "choose_direction", { directions_id: ddId, index: shownDawn, name: "Dawn", reason: "the most distinct, and the photo carries it without a paid picture" });
 
     // A paid method needs an artistic reason and why the free tools are not enough.
     expect(await run(tools, "choose_method", { methods: ["ai_environment", "background_removal"], reason: "a new dawn street behind the real loaf" })).toMatch(/paid method needs an artistic reason/);
-    const method = await run(tools, "choose_method", { methods: ["local_processing", "background_removal", "creative_typography"], reason: "the loaf is good as photographed: relight it, cut it out, set it on a dark field with one word" });
+    // 7D.5: no SAM files here, so the cut-out works only in part: the method waits until alternatives are weighed.
+    const choice = { methods: ["local_processing", "background_removal", "creative_typography"], reason: "the loaf is good as photographed: relight it, cut it out, set it on a dark field with one word" };
+    expect(await run(tools, "choose_method", choice)).toMatch(/cut_out works only in part here .*Weigh at least two professional alternatives/);
+    const method = await run(tools, "choose_method", {
+      ...choice,
+      alternatives: [
+        { option: "creative crop", verdict: "keeps the table clutter at the edge: weaker than a clean field" },
+        { option: "shape cut-out (ellipse)", verdict: "the loaf is nearly oval: a soft ellipse holds, used here" },
+      ],
+    });
     expect(method).toMatch(/All free/);
     spend("llm", 0.03); // creative
     await tick();
@@ -123,6 +149,13 @@ describe("photo to ad, the designer's own job", () => {
     expect(crit).toMatch(/The one change that would improve it most: more light on the crust/);
     expect(crit).toMatch(/Publishable as it is: no/);
     expect(judgePrompts.at(-1)).toMatch(/Closest earlier piece of this business \(measured, layout and colour\): similarity 0\.\d+/);
+    // 7D.5 part 8 (proof 7): the blind viewer sees the ad only; the professional critic gets the owner's raw photo,
+    // the verified facts and the real contact channels.
+    expect(imagesSeen.design_critic_blind.at(-1)).toBe(1);
+    expect(imagesSeen.design_critic_judge.at(-1)).toBe(2);
+    expect(judgePrompts.at(-1)).toMatch(/Picture 2 is the owner's original photo \(the raw material\)/);
+    expect(judgePrompts.at(-1)).toMatch(/verified facts[^]*לחם מחמצת — 28 ₪/);
+    expect(judgePrompts.at(-1)).toMatch(/Real contact channels:\n- Instagram DM/);
     await tick();
     spend("llm", 0.004); // fixes
     spend("image", 0.04); // images, whatever the phase
@@ -130,14 +163,21 @@ describe("photo to ad, the designer's own job", () => {
 
     expect(await run(tools, "finish_ad_job", { piece_id: "nope", summary: "the loaf as dawn" })).toMatch(/was not made in this job/);
     const fin = await run(tools, "finish_ad_job", { piece_id: pieceId, summary: "the loaf as the first light of Friday" });
-    expect(fin).toMatch(/ready for the owner/);
+    // The critic said fix_first: never delivered as ready, only as a draft with what is left.
+    expect(fin).toMatch(/Not finished as ready: the critic said fix_first/);
+    expect(J.openJob(WS)).not.toBeNull();
+    const draft = await run(tools, "finish_ad_job", { piece_id: pieceId, summary: "the loaf as the first light of Friday", left: "more light on the crust" });
+    expect(draft).toMatch(/delivered as NOT READY/);
+    expect(draft).toMatch(/file 1080x1350 checked/);
+    expect(J.getJob(WS, job.id)!.selected).toBe(pieceId);
+    expect(J.getJob(WS, job.id)!.selection).toMatchObject({ ready: false, why: expect.stringContaining("left: more light on the crust") });
     const c = J.jobCost(WS, job.id)!;
     expect(c.by.planning).toBeCloseTo(0.02, 6);
     expect(c.by.creative).toBeCloseTo(0.03, 6);
     expect(c.by.critique).toBeCloseTo(0.01, 6); // two critic calls of $0.005
     expect(c.by.fixes).toBeCloseTo(0.004, 6);
     expect(c.by.images).toBeCloseTo(0.04, 6);
-    expect(J.getJob(WS, job.id)!.status).toBe("ready");
+    expect(J.getJob(WS, job.id)!.status).toBe("not_ready");
     expect(J.openJob(WS)).toBeNull();
   }, 90_000);
 

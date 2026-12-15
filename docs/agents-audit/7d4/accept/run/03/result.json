@@ -1,0 +1,82 @@
+{
+  "id": "03",
+  "market": "it",
+  "business": "Scorza",
+  "designer": "Giada · Designer senior",
+  "llmUsd": 0.599,
+  "imageUsd": 0,
+  "totalUsd": 0.599,
+  "caps": {
+    "llmUsd": 1,
+    "imageUsd": 0.1
+  },
+  "byPhase": [
+    {
+      "job": "aj_9b5fc51a-bca8-4caa-a2e9-5eb2ba84869e",
+      "by": {
+        "planning": 0.09455,
+        "creative": 0.200467,
+        "critique": 0.096736,
+        "fixes": 0.067392,
+        "images": 0
+      },
+      "total": 0.459145
+    }
+  ],
+  "imageRequestsWaiting": [],
+  "turnSeconds": 170,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "6769e4de-bdda-4a24-8b3e-a4ff97702481",
+      "title": "owner photo 2026-12-15 1",
+      "meta": {
+        "from": "owner"
+      },
+      "file": "01-6769e4de-bdda-4a24-8b3e-a4ff97702481.jpg"
+    },
+    {
+      "order": 2,
+      "mediaId": "9d43c93c-0780-45ad-8f4e-5fbae5303e21",
+      "title": "Cannoli del sabato - cartellino nuovo (post, round 1)",
+      "meta": {
+        "design": true,
+        "format": "post",
+        "subject": "Cannoli del sabato - cartellino nuovo",
+        "round": 1
+      },
+      "file": "02-9d43c93c-0780-45ad-8f4e-5fbae5303e21.png"
+    },
+    {
+      "order": 3,
+      "mediaId": "3fbe7c81-89b4-471c-8a2e-dc40ec5d528a",
+      "title": "Cannoli del sabato - cartellino nuovo (post, round 2)",
+      "meta": {
+        "design": true,
+        "format": "post",
+        "subject": "Cannoli del sabato - cartellino nuovo",
+        "round": 2
+      },
+      "file": "03-3fbe7c81-89b4-471c-8a2e-dc40ec5d528a.png"
+    }
+  ],
+  "toolsCalled": [
+    "start_ad_job",
+    "use_photo",
+    "brand_visual_language",
+    "assess_photo",
+    "propose_directions",
+    "choose_direction",
+    "choose_method",
+    "process_image",
+    "compose_layers",
+    "compose_layers",
+    "revise_layers",
+    "critique_design",
+    "critique_design",
+    "revise_layers",
+    "revise_layers",
+    "finish_ad_job"
+  ],
+  "error": ""
+}

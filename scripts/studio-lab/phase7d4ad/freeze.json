@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T12:26:50.893Z",
-  "sha256": "842b9cc20a736c7a438865b64d72ad7606b904d15e05529d7d9b7c170cc3d9c8",
+  "takenAt": "2026-12-15T15:23:30.032Z",
+  "sha256": "2f21ae2745044e6efeffa3d508005091e865f859f1f6c646a837ef1eb62d0d24",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -11,12 +11,12 @@
       "sha256": "e8fb767b834d505a1aac533a304d5ae9d3dca7f26330902234e2f46677a5063f"
     },
     "tools": {
-      "files": 16,
-      "sha256": "0b018f5ec0ceb22f93e2b6791e6468dbc804857e9de1743875e980607332ec3e"
+      "files": 19,
+      "sha256": "8947bc7606f1fb2875e1346e33b7f47ee65a7e649a3ca780740ffa5218e2aa94"
     },
     "visual": {
-      "files": 12,
-      "sha256": "f626bc1a4a60c0499c3f1bc0695a835151f047c5e41070c99844ded7b6a7d9ed"
+      "files": 14,
+      "sha256": "f0f22c26485e5a8e310879650f11ea441690a9a2dd75ac09319a4ac338718433"
     },
     "knowledge": {
       "files": 5,
@@ -24,11 +24,11 @@
     },
     "critic": {
       "files": 2,
-      "sha256": "a49e1b7a6b6382d1542c131c29ec7bee5ae0d7a742f2d1f05d1ceefdd5d4a85d"
+      "sha256": "9059a2b50fe004bbc856a1ba7fe8604f3ef16ab8930e99cf03c99a3acb64294c"
     },
     "runtime": {
-      "files": 3,
-      "sha256": "7a9071b32fc1c1263706039a1d7dd6d43f85a7cdda3b8353192820bab3d6b480"
+      "files": 5,
+      "sha256": "512fa46ed6a7bab9212d5079772c473513aca849ce5cd87b21d01bedcbabcd74"
     }
   },
   "designer": {
@@ -66,11 +66,12 @@
         "animation_handoff",
         "start_ad_job",
         "assess_photo",
+        "ask_concept_team",
         "choose_method",
         "finish_ad_job"
       ],
       "systemSha256": "b695482814db7d71eea8420b8c7dddc873d4bbd1717831c68c955c1b1af1a72b",
-      "toolsSha256": "97ddd86319946f7641c740572dd108085626c3ecb333529262d5b472d65c1c2a"
+      "toolsSha256": "7131fc279e22e9262274932fb0087e3c3e367a2f0a51dae212fe4bc7d601176c"
     },
     "it": {
       "name": "Giada · Designer senior",
@@ -106,11 +107,12 @@
         "animation_handoff",
         "start_ad_job",
         "assess_photo",
+        "ask_concept_team",
         "choose_method",
         "finish_ad_job"
       ],
       "systemSha256": "d4d17ad7fe9cfff1abde129eb88bcaefa6e8c89e5955549b98f0517c05452f48",
-      "toolsSha256": "97ddd86319946f7641c740572dd108085626c3ecb333529262d5b472d65c1c2a"
+      "toolsSha256": "7131fc279e22e9262274932fb0087e3c3e367a2f0a51dae212fe4bc7d601176c"
     }
   },
   "files": {
@@ -121,31 +123,36 @@
     "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
-    "server/modules/design/tools.ts": "ed2ad96af848b4d9d5a85e327e3f4ee92122ee68eee0c7e717a0bbee521ff756",
-    "server/modules/design/adTools.ts": "7a17a32a21e89106b3503ade316ffeca60ad883e97773f3ae4a9dada81d17477",
-    "server/modules/design/adJob.ts": "5932cf98bd02bf04da64726e3927aa070b6308f11fe756227dc810f95f3da8d8",
-    "server/modules/design/visualTools.ts": "164c692aab6311b2f91907d774cf10b6039085e0dbd9f2ba289e454fe4205cff",
+    "server/modules/design/tools.ts": "d7da6b3cf138534b6d3f2423f805b6e89765e8528d2b2a2e0fdab565e95f6408",
+    "server/modules/design/adTools.ts": "2b98fa297394af0e3d459e8ee3753eeb9b03d2b84cbd6700e75fba9e8e4fe1cd",
+    "server/modules/design/adJob.ts": "b70b844bcd78e071ac85534ca5d0226b4ec5d40ad88b528be5f47bf8ceb17283",
+    "server/modules/design/visualTools.ts": "b7cda975330c3eb8438f4fff4010e85803910e5f0e8b89c63109d339332ff4d1",
     "server/modules/design/toolbox.ts": "5bd39a3889699632f8f6c668f827be048ef8c17ea5d9875f284bf9a6fbbedac9",
-    "server/modules/design/directions.ts": "424487e463784a852742c7148c95bf5398e737354a9de35b8cf74b05fe7952e0",
+    "server/modules/design/directions.ts": "796ed1d0e7e3b216bee1c1540eac6ce64f341c682ea5e1cb3c86cf260f4a0450",
     "server/modules/design/visualLanguage.ts": "aa04a49c4620c8e6fafb58d06a10a9439d73bc9dda8fae84bd56f61bd7d3884b",
     "server/modules/design/learnings.ts": "7f6d8d785910e6d8fe835ff285459b614747467d069c385f1cd214d4291cb32e",
     "server/modules/design/fonts.ts": "f050704e846ff09b5f47711126b50940184edf885613ef4d58c7ba505eb7e129",
     "server/modules/design/glossary.ts": "93087db8c2f9d3b55a324e97070fb2bb1b69a75de94ecd328d39b18b4e414d97",
-    "server/modules/design/autofix.ts": "942e1d121cafee37f1d499a71e587f3c7541c7a096140c3ee4d8b1c4f8a8dca2",
+    "server/modules/design/autofix.ts": "b006fadbf030adf04ac8233d2377fc833481eda671730e8df4e436f835238dad",
     "server/modules/design/ownerWords.ts": "521362a1b2c6407b6b26d24e230bffd8b2e5958a43497e4c695e12aaf0648577",
+    "server/modules/design/delivery.ts": "bbc629f97c5c272ce69e05a876108ac347b0c21aa36205573547723a2b53ab52",
+    "server/modules/design/concepts.ts": "d7b9ffe3ecab58be3c87b8e5edf6a00f4ef5aed4c17581cd2b5f99c733fc47d4",
+    "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
     "server/modules/tools.ts": "0b19e42287c5b8b451a206c8ff20592d5e3eb51cb0e754e76f3f800c6a7dcde6",
-    "server/modules/studio/render.ts": "01e16c1db091608445e02b67be8013ab7ff4e31d63b0ad5b1dec000e1aff954d",
+    "server/modules/studio/render.ts": "fbb43bde9d20b4db2b42123320afe568a0cd88acc7a7a8c45a19739b435e19cf",
     "server/modules/studio/production.ts": "36bcb02cbe4a9c833865832917a000b51fd22269ac4fe40894793194e5bf991a",
     "server/modules/studio/productionTools.ts": "6b3b2b5f5cc9015cf5da33c131c63b093d7428ec54d490d827cecc1852f0d8c2",
     "server/modules/visual/assets.ts": "8d060cafbbf797dea8e8ba96ac2638fb3b4d188bb33b8969e07a0306d32f5ec4",
+    "server/modules/visual/bidi.ts": "ab9ef66032b16ab883207d2f90b6b1390f113aa7b434be8ee0f510f2ae99b760",
     "server/modules/visual/cutout.ts": "6d122e6e3fce443704a0df3df09b55f654ca633ec69623605bbb680b2a3c3097",
+    "server/modules/visual/docRepair.ts": "9133d33271f74eea9275d5801131d4449df789e54db11597af304ba2ed305a1d",
     "server/modules/visual/inspect.ts": "785016842439519c51d39fc863c6e7cbfbdcb0446f30ee4a6d442416cad02c3e",
-    "server/modules/visual/layers.ts": "621e11a76ef25e596b180882985a07e7a0b7aaa4a4ff405cd8fc1db4ffa85f3e",
+    "server/modules/visual/layers.ts": "ecae2ede8ed4f0d60c50b924f0b8398f44ff15b11d896e27e4c4a5c84838ac47",
     "server/modules/visual/motion.ts": "3438cfd32ae596f335b3b2f387eb29ae5b386ae78c7f61f1afc760ad2ba450b1",
     "server/modules/visual/ops.ts": "b6989b6c099cd424f07e12c5bef39a4d76a7cf68b2c50a7ab0c11b00491c4481",
-    "server/modules/visual/preserve.ts": "73fc3da2300bcc7284955d758e0dad33622897e7576ebbe786c5cc5192e9bd82",
+    "server/modules/visual/preserve.ts": "e49219f990f146935b14c4de6e3376d92cc57263d816e45b8971ec69066ccbea",
     "server/modules/visual/provider.ts": "5eef267bf9bcdc545f321e41e5e4399704e071b63537a688a695c8ecd0cb20e6",
-    "server/modules/visual/sam.ts": "b8fabd6a45a3640a80736cc39b571f32efb2ba5dd22fa44e690002cd3c4f0f85",
+    "server/modules/visual/sam.ts": "de27f461f1488af19d998dfb89535de38abdccc46fc9428c735131d39edde64b",
     "server/modules/visual/see.ts": "0f7ed5d51e290e10ad77623ab28557ed57981b74730b699f171a81c16d1f6633",
     "server/modules/visual/spend.ts": "31442812d5d9c2212b00fc15f99f4c511f4fca297ceecf7896ba2f92419ddccb",
     "server/modules/visual/type.ts": "24adae7677d85007aa6b9dd0023187037d50ec3d09f113687e111a606cc2c33b",
@@ -154,10 +161,12 @@
     "server/modules/design/school/domains-01-16.json": "359ad4913ef203548fd15a3bf05bb974cc735e75d67263724b1870925e9dc64d",
     "server/modules/design/school/domains-17-32.json": "507ed5e398d6cac956d54e0917bc77a98e46a0ec1dbb72a635bd383f77a0e63c",
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
-    "server/modules/design/blindCritic.ts": "4e129c18da52941135376d1817f5dfa170c79e501779a0d1675f6eef8be755c0",
-    "server/modules/design/techCheck.ts": "9a9436cba70d6ee3fd8ed4d76d0c6af56bca2a83717d55fdedaf2776b030c865",
-    "server/llm.ts": "d663b13c501fc56fdd24d8e033a4a61df955855ead3542730f290d29c17cda28",
+    "server/modules/design/blindCritic.ts": "fa0dfd852c467a88b060a8b6b1a277937259bb36b5a766deae278e6ac44ba7db",
+    "server/modules/design/techCheck.ts": "2cf814f372e3e3ab4f8ca5802a044db6fe60ce77c3613e0b03fdf25d2e863089",
+    "server/llm.ts": "46f526492714decf58309ffcb7051d9ce045d460d87eff4c12a014628fecc67d",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",
-    "server/modules/economy/budget.ts": "88b90efe403599999edcf6cd8fc733230e09bec4bbb4e82da31c5b5e6ebf440c"
+    "server/modules/economy/budget.ts": "30f77ec758260182584f9b4503362cef56be8c79d1a6ec2a4a660f514133d713",
+    "server/modules/economy/outputBudget.ts": "d6b07f6e51595851c9c054f73a66f3a1eda0a2393a6cf0ff80e5012196e967ff",
+    "server/evals/spendGuard.ts": "a935dbea9b42ae7edeefeb7f8074016ebd15b147c819bdc864ff24281ea611cb"
   }
 }

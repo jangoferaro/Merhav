@@ -1,0 +1,139 @@
+{
+  "jobs": [
+    {
+      "id": "aj_7d131044-5ff6-4004-9e4e-46ea548a5a5c",
+      "workspace_id": "x7d4ad-02",
+      "status": "open",
+      "request": "אפשר פוסט לאינסטגרם לסדנה שלנו לשניים? אני רוצה שיפנו אלינו גם אנשים שבחיים לא נגעו בחימר. חשוב שיבינו מה עושים יחד וכמה זה עולה לשניהם.",
+      "media_id": "87751145-c3ea-49b6-811b-35651891dcd9",
+      "brief": "{\"sells\":\"סדנת קרמיקה פרטית לשני משתתפים ביפו, שעתיים, 420 ₪ לשניהם כולל חומרים ושריפה. כל אחד מכין בידיים כלי קטן לשני, הסטודיו מזגג ושורף, אוספים כעבור כשלושה שבועות.\",\"audience\":\"זוגות/חברים, כולל מי שמעולם לא נגע בחימר (מתחילים גמורים)\",\"goal\":\"פניות בהודעה פרטית באינסטגרם לתיאום מועד\",\"stopper\":\"החימר הגולמי והחי בצילום, עם עקבות ידיים, במקום תמונת סטודיו מלוטשת\",\"desire\":\"להכין בידיים מתנה לאדם שאיתך, בלי ניסיון, והמחיר ברור לשניים\",\"unique\":\"כל משתתף מכין כלי למשתתף השני; סדנה פרטית לשניים ביפו\",\"unknowns\":[]}",
+      "photo": "{\"assetId\":\"2a234807b9cb3e0753beddb7\",\"composition\":\"אנכי, הכד הגבוה במרכז וממלא כ־70% מהגובה; זווית חזיתית בגובה הגוף, הכד עומד על דיסקית מסתובבת. צוואר ארוך וגוף עגול – צללית חזקה ופשוטה.\",\"light\":\"אור יום רך מהצד, מעט שטוח; נותן נפח עדין לגוף העגול ומבליט את פסי הגירוד בחימר.\",\"colorTexture\":\"חימר טרקוטה כתום־חום חם מול קיר פח אפור־ירקרק קר – ניגוד צבע טבעי טוב. מרקם חי: פסי כלי, טביעות אצבע, פירורי חימר.\",\"productQuality\":\"הכד בתהליך, לא מזוגג – אותנטי ומראה עבודת ידיים. חשוב: זה כלי גדול של הסטודיו, לא מה שמכינים בסדנה (כלי קטן), אז אסור להציג אותו כתוצאת הסדנה.\",\"distractions\":\"בקבוקי פלסטיק ושקית משמאל, ציור דיוקן של אדם מזוהה למעלה (לא מתאים לפרסום), יד מטושטשת מימין, שולחן מלוכלך ועיתונים. הרבה רעש סביב.\",\"commercialPotential\":\"גבוה אם מבודדים את הכד: צללית אייקונית וחומר חי שמספרים 'כאן נוגעים בחימר'. כמו שהוא – הרעש מוריד אמון.\",\"improvements\":\"גזירת הכד מהרקע (חינם, SAM) והנחתו על רקע נקי בצבע חימר/קרם שנבנה בקוד, עם צל מגע. מעט חום וחדות. זה גם מסיר את הדיוקן ואת הבקבוקים.\",\"brandFit\":\"אין עדיין שפה חזותית; הטרקוטה עצמה מציעה פלטה טבעית: חימר, קרם, חום כהה – מתאימה לטון חם וללא לחץ.\",\"measured\":{\"width\":1836,\"height\":3264,\"usable\":\"with_fixes\",\"findings\":[{\"check\":\"size\",\"verdict\":\"good\",\"detail\":\"1836x3264\",\"fix\":\"none\"},{\"check\":\"sharpness\",\"verdict\":\"good\",\"detail\":\"sharp\",\"fix\":\"none\"},{\"check\":\"exposure\",\"verdict\":\"good\",\"detail\":\"balanced (average 123/255)\",\"fix\":\"none\"},{\"check\":\"colour\",\"verdict\":\"weak\",\"detail\":\"a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\",\"fix\":\"local\"},{\"check\":\"noise\",\"verdict\":\"good\",\"detail\":\"clean\",\"fix\":\"none\"}],\"measures\":{\"sharpness\":407,\"noise\":0.7,\"mean\":123,\"clipHiPct\":0,\"clipLoPct\":1.6,\"castMax\":23}}}",
+      "directions_id": "dd_26da25ea-35f0-4378-bb1d-037057af5f85",
+      "method": "{\"methods\":[\"original_photo\",\"local_processing\",\"creative_typography\"],\"reason\":\"הגזירה לא זמינה כרגע, אז חיתוך צר לצללית הכד מוציא את הבקבוקים ואת רוב היד; תיקון קל של חום, ויגנטה, ופס רקע עדין שמכסה את קצה הציור שמאחורי שפת הכד. הטקסט בפאנל קרם.\",\"paidReason\":\"\",\"whyNotFree\":\"\",\"at\":1797340316228}",
+      "pieces": "[\"pr_a0612add-529c-4fca-ac8e-4c09fafcfea1\"]",
+      "phases": "[{\"phase\":\"planning\",\"at\":1797340210739},{\"phase\":\"creative\",\"at\":1797340316235}]",
+      "created_at": 1797340210739,
+      "updated_at": 1797340418353
+    }
+  ],
+  "decisions": [],
+  "directions": [
+    {
+      "id": "dd_26da25ea-35f0-4378-bb1d-037057af5f85",
+      "workspace_id": "x7d4ad-02",
+      "brief": "פוסט אינסטגרם לסדנה הפרטית לשניים בחרסית, יפו. מטרה אחת: שמתחילים גמורים יפנו בהודעה פרטית. חייב להיות ברור: כל אחד מכין בידיים כלי קטן לשני, שעתיים, מתאים למתחילים, 420 ₪ לשניהם כולל חומרים ושריפה. תמונה: כד חימר גבוה בתהליך (עבודת הסטודיו, לא תוצר סדנה) על רקע מבולגן; אין גזירה זמינה.",
+      "directions": "[{\"name\":\"מתנה מהידיים\",\"idea\":\"הסדנה היא החלפת מתנות: כל אחד מכין כלי לשני. הכותרת מספרת את זה, הכד מראה את החומר החי\",\"composition\":\"פורטרט 4:5 מפוצל: עמודת צילום צרה וגבוהה משמאל שמכילה את כל הכד (הצללית האנכית מתאימה בדיוק לעמודה), פאנל טקסט בצבע קרם מימין: כותרת, שלוש שורות 'מה עושים', ומחיר 420 ₪ לשניים כגיבור משני, הנעה לפעולה למטה\",\"typography\":\"Frank Ruhl Libre לכותרת (חם, מלאכת יד), Heebo לפרטים, המחיר גדול ב־Heebo שחור\",\"color\":\"קרם חימר #F3E9DC, טרקוטה כהה #8A3B1F לכותרת ולמחיר, חום כמעט שחור לטקסט\",\"materiality\":\"טקסטורת נייר עדינה על הקרם, צבעי הצילום האמיתיים\",\"imagery\":\"צילום הבעלים, חתוך לכד בלבד, עם מילוי עדין מעל אזור הציור והבקבוקים\",\"emotion\":\"חום, הזמנה בלי לחץ\",\"pros\":\"עונה על כל מה שהבעלים ביקש: מה עושים, למי, כמה; משתמש בצילום האמיתי; חינמי\",\"cons\":\"פחות נועז; עמודת הצילום צרה, הכד קטן יותר\",\"cost\":\"free\"},{\"name\":\"שלושה צעדים על החימר\",\"idea\":\"מוריד את הפחד של המתחיל: התהליך כולו בשלושה צעדים פשוטים, מונחים כמסלול לאורך הכד\",\"composition\":\"צילום מלא מוחשך, שלושה מספרים גדולים 1/2/3 לאורך צוואר הכד וגופו עם משפט קצר לכל צעד (יושבים מול החימר, מכינים כלי זה לזה, אוספים כעבור כשלושה שבועות), מחיר בתג למטה\",\"typography\":\"Karantina דחוס למספרים ענקיים, Assistant לטקסט\",\"color\":\"רקע מוחשך כמעט שחור־חום, טקסט שמנת, תג מחיר טרקוטה\",\"materiality\":\"גרעין צילום, מספרים כמו חרוטים\",\"imagery\":\"הצילום כולו מוחשך, הרעש נבלע בחושך\",\"emotion\":\"סקרנות, 'זה פשוט'\",\"pros\":\"מסביר הכי טוב למתחילים; הכהות מעלימה את הבלגן\",\"cons\":\"צפוף יחסית; הטקסט על הכד מסתיר את החומר\",\"cost\":\"free\"},{\"name\":\"עוד לא נגעת בחימר?\",\"idea\":\"פונה ישירות לפחד: שאלה ענקית ותשובה קצרה, החימר בתוך האותיות\",\"composition\":\"טיפוגרפיה בלבד: 'עוד לא נגעת בחימר?' ענקי, מרקם הכד בתוך האותיות, מתחת 'מעולה. זה בדיוק בשבילך' ופרטים קטנים\",\"typography\":\"Suez One כבד, מילוי צילום באותיות\",\"color\":\"רקע טרקוטה רווי #B5532E, אותיות במרקם חימר, טקסט שמנת\",\"materiality\":\"מרקם חימר אמיתי בתוך האותיות\",\"imagery\":\"רק מרקם מהצילום, בלי הכד עצמו\",\"emotion\":\"הומור, ביטחון\",\"pros\":\"עוצר גלילה, נועז, פותר את בעיית הרקע\",\"cons\":\"לא מראה מה עושים ולא את הסטודיו; מרקם בתוך אותיות על רקע באותו צבע פוגע בקריאות\",\"cost\":\"free\"}]",
+      "chosen": 0,
+      "reason": "הבעלים ביקש שני דברים מפורשים: שיבינו מה עושים יחד וכמה זה עולה לשניים. הכיוון \"מתנה מהידיים\" שם את הרעיון הייחודי (כל אחד מכין כלי לשני) בכותרת ואת 420 ₪ לשניים כגיבור משני, ומשתמש בצילום האמיתי שבונה אמון אצל מתחילים. הכיוון הנועז (שאלה בטיפוגרפיה בלבד) עוצר גלילה אבל לא מראה סטודיו ולא מסביר מה עושים; הכיוון הכהה מסתיר את החימר שהוא הסיבה לעצור. עמודה צרה וגבוהה מתאימה בדיוק לצללית הכד ומאפשרת להשאיר בחוץ את רוב הבלגן. חינם.",
+      "created_at": 1797340286141
+    }
+  ],
+  "critiques": [
+    {
+      "id": "dc_9835b5af-27f7-437c-b1d4-c4653a9cc94a",
+      "workspace_id": "x7d4ad-02",
+      "subject": "סדנה לשניים – מתנה מהידיים",
+      "round": 1,
+      "media_id": "6e1d61de-fded-4c66-8010-f4e8440755fb",
+      "tech": "[{\"check\":\"overflow\",\"detail\":\"\\\"כל אחד מכין\\\" sits in the side margin (663-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"כלי לשני\\\" sits in the side margin (767-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"שעתיים בסטודיו, רק אתם שניים\\\" sits in the side margin (837-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"גם אם בחיים לא נגעתם בחימר\\\" sits in the side margin (681-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"את הזיגוג והשריפה אנחנו עושים\\\" sits in the side margin (811-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"420 ₪\\\" sits in the side margin (780-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"לשניכם, כולל חומרים ושריפה\\\" sits in the side margin (666-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"חרסית · יפו\\\" sits in the side margin (904-1040)\",\"severity\":\"warn\"},{\"check\":\"legibility\",\"detail\":\"\\\"כד מעבודות הסטודיו, בתהליך\\\" at 20px is under 22px for a portrait\",\"severity\":\"warn\"},{\"check\":\"overlap\",\"detail\":\"\\\"420 ₪\\\" and \\\"לשניכם, כולל חומרים ושריפה\\\" overlap\",\"severity\":\"block\"}]",
+      "blind": null,
+      "judgement": null,
+      "created_at": 1797340418342
+    }
+  ],
+  "productions": [
+    {
+      "id": "pr_a0612add-529c-4fca-ac8e-4c09fafcfea1",
+      "workspace_id": "x7d4ad-02",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"פוסט לאינסטגרם לסדנה לשניים, שיפנו גם מי שבחיים לא נגע בחימר; שיבינו מה עושים יחד וכמה זה עולה לשניהם\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"סדנה לשניים – מתנה מהידיים\",\"concept\":\"הסדנה היא החלפת מתנות: כל אחד מכין כלי לשני. הכותרת מספרת את זה, הכד מראה את החומר החי\",\"artDirection\":\"Art direction \\\"מתנה מהידיים\\\". Idea: הסדנה היא החלפת מתנות: כל אחד מכין כלי לשני. הכותרת מספרת את זה, הכד מראה את החומר החי Composition: פורטרט 4:5 מפוצל: עמודת צילום צרה וגבוהה משמאל שמכילה את כל הכד (הצללית האנכית מתאימה בדיוק לעמודה), פאנל טקסט בצבע קרם מימין: כותרת, שלוש שורות 'מה עושים', ומחיר 420 ₪ לשניים כגיבור משני, הנעה לפעולה למטה Typography: Frank Ruhl Libre לכותרת (חם, מלאכת יד), Heebo \",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[{\"service\":\"סדנת קרמיקה פרטית לשני משתתפים\",\"price\":\"420 ₪\"}],\"budget\":{\"estimateUsd\":0.08,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "needs_changes",
+      "media": "[\"6e1d61de-fded-4c66-8010-f4e8440755fb\"]",
+      "review": "{\"tech\":[{\"check\":\"overflow\",\"detail\":\"\\\"כל אחד מכין\\\" sits in the side margin (663-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"כלי לשני\\\" sits in the side margin (767-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"שעתיים בסטודיו, רק אתם שניים\\\" sits in the side margin (837-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"גם אם בחיים לא נגעתם בחימר\\\" sits in the side margin (681-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"את הזיגוג והשריפה אנחנו עושים\\\" sits in the side margin (811-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"420 ₪\\\" sits in the side margin (780-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"לשניכם, כולל חומרים ושריפה\\\" sits in the side margin (666-1040)\",\"severity\":\"warn\"},{\"check\":\"overflow\",\"detail\":\"\\\"חרסית · יפו\\\" sits in the side margin (904-1040)\",\"severity\":\"warn\"},{\"check\":\"legibility\",\"detail\":\"\\\"כד מעבודות הסטודיו, בתהליך\\\" at 20px is under 22px for a portrait\",\"severity\":\"warn\"},{\"check\":\"overlap\",\"detail\":\"\\\"420 ₪\\\" and \\\"לשניכם, כולל חומרים ושריפה\\\" overlap\",\"severity\":\"block\"}],\"techBlocks\":[\"overlap: \\\"420 ₪\\\" and \\\"לשניכם, כולל חומרים ושריפה\\\" overlap\"],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[\"technical\"]}",
+      "idem": "e51b21489394b52606dea504b158c7a4",
+      "version": 1,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797340418312,
+      "updated_at": 1797340418349
+    }
+  ],
+  "learnings": [],
+  "visualLanguage": [],
+  "imageRequests": [],
+  "budget": [
+    {
+      "kind": "llm",
+      "what": "agent:9b9db37f-6f37-48a0-bd2e-055ce8a4cb07",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.65994,
+      "cost_usd": 0.113201,
+      "state": "settled",
+      "at": 1797340201473
+    },
+    {
+      "kind": "llm",
+      "what": "agent:9b9db37f-6f37-48a0-bd2e-055ce8a4cb07",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.686375,
+      "cost_usd": 0.053753,
+      "state": "settled",
+      "at": 1797340210810
+    },
+    {
+      "kind": "llm",
+      "what": "agent:9b9db37f-6f37-48a0-bd2e-055ce8a4cb07",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.69848,
+      "cost_usd": 0.106634,
+      "state": "settled",
+      "at": 1797340229351
+    },
+    {
+      "kind": "llm",
+      "what": "agent:cc96bb6e-2093-45f0-a1ea-0c53f6798068",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.649805,
+      "cost_usd": 0.054796,
+      "state": "settled",
+      "at": 1797340286157
+    },
+    {
+      "kind": "llm",
+      "what": "agent:9b9db37f-6f37-48a0-bd2e-055ce8a4cb07",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.70714,
+      "cost_usd": 0.071042,
+      "state": "settled",
+      "at": 1797340309221
+    },
+    {
+      "kind": "llm",
+      "what": "agent:9b9db37f-6f37-48a0-bd2e-055ce8a4cb07",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.709085,
+      "cost_usd": 0.028764,
+      "state": "settled",
+      "at": 1797340316252
+    },
+    {
+      "kind": "llm",
+      "what": "agent:9b9db37f-6f37-48a0-bd2e-055ce8a4cb07",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.71827,
+      "cost_usd": 0.124191,
+      "state": "settled",
+      "at": 1797340328453
+    },
+    {
+      "kind": "llm",
+      "what": "agent:9b9db37f-6f37-48a0-bd2e-055ce8a4cb07",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.725125,
+      "cost_usd": 0.120487,
+      "state": "settled",
+      "at": 1797340387959
+    }
+  ]
+}

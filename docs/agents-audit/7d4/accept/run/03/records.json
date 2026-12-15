@@ -1,0 +1,238 @@
+{
+  "jobs": [
+    {
+      "id": "aj_9b5fc51a-bca8-4caa-a2e9-5eb2ba84869e",
+      "workspace_id": "x7d4ad-03",
+      "status": "ready",
+      "request": "Post Instagram per far prenotare i cannoli del sabato, con la vecchia foto della vetrina; si devono capire subito il prezzo del vassoio e fino a quando si può ordinare.",
+      "media_id": "6769e4de-bdda-4a24-8b3e-a4ff97702481",
+      "brief": "{\"sells\":\"Vassoio di 6 cannoli assortiti a 18 € totali, solo il sabato, non venduti singolarmente; farciti al momento del ritiro\",\"audience\":\"unknown (presumibilmente clienti di Torino che seguono la pasticceria su Instagram)\",\"goal\":\"Prenotazioni in messaggio privato su Instagram entro le 18 del venerdì; ritiro sabato 10-13 in negozio\",\"stopper\":\"I cannoli in primo piano: granella di nocciole su cioccolato, crema, cocco\",\"desire\":\"Farciti al momento del ritiro, croccanti; vassoio assortito per il sabato\",\"unique\":\"Farcitura al momento del ritiro; vassoio solo del sabato\",\"unknowns\":[\"audience\"]}",
+      "photo": "{\"assetId\":\"793e19ecf46cd7387228b027\",\"composition\":\"Orizzontale, piatto di cannoli in vetrina al centro-basso, una dozzina di cannoli ammucchiati; sfondo con biscotti occhio di bue e sfoglie sfocati. Angolo frontale leggermente dall'alto.\",\"light\":\"Luce calda di vetrina, piuttosto piatta, nessun lampo duro; un po' di riflessi sul vetro in basso.\",\"colorTexture\":\"Toni dorati e ambrati della sfoglia, bianco del cocco, marrone della granella di nocciole, giallo crema: texture molto golosa e leggibile.\",\"productQuality\":\"Cannoli invitanti, granella e crema ben visibili; i due cannoli al cioccolato-nocciole al centro sono il punto più forte.\",\"distractions\":\"Il cartellino \\\"CANNOLI € 1,60\\\" in alto al centro contraddice l'offerta (18 € il vassoio, niente pezzi singoli): va tolto o coperto. Cartellino piccolo in basso a destra, vetro e mensola in basso, bordi sinistro/destro con altri dolci.\",\"commercialPotential\":\"Buono: foto vera della pasticceria, autentica. Serve un taglio quadrato stretto sul piatto e coprire il vecchio prezzo.\",\"improvements\":\"Taglio quadrato centrato sul piatto, leggero calore/contrasto, vignetta lieve; coprire il cartellino da 1,60 € con il nuovo cartellino del vassoio (18 €) e la scadenza venerdì ore 18.\",\"brandFit\":\"Linguaggio visivo non ancora definito; il cartellino color bronzo della vetrina è un indizio di stile reale da riprendere (bronzo/crema, serif classico).\",\"measured\":{\"width\":3379,\"height\":2017,\"usable\":\"with_fixes\",\"findings\":[{\"check\":\"size\",\"verdict\":\"good\",\"detail\":\"3379x2017\",\"fix\":\"none\"},{\"check\":\"sharpness\",\"verdict\":\"good\",\"detail\":\"sharp\",\"fix\":\"none\"},{\"check\":\"exposure\",\"verdict\":\"good\",\"detail\":\"balanced (average 130/255)\",\"fix\":\"none\"},{\"check\":\"colour\",\"verdict\":\"weak\",\"detail\":\"a yellow cast (34 levels): check whether it is the light or the subject's own colour before correcting\",\"fix\":\"local\"},{\"check\":\"noise\",\"verdict\":\"good\",\"detail\":\"clean\",\"fix\":\"none\"}],\"measures\":{\"sharpness\":397,\"noise\":0.5,\"mean\":130,\"clipHiPct\":5.6,\"clipLoPct\":0.9,\"castMax\":34}}}",
+      "directions_id": "dd_0f4cfff4-2a5a-43f9-a44b-a4f690444fe4",
+      "method": "{\"methods\":[\"original_photo\",\"local_processing\",\"creative_typography\"],\"reason\":\"La foto è nitida e golosa: basta taglio quadrato, leggero contrasto/vignetta, e un cartellino disegnato in codice che copre il vecchio prezzo. Niente AI necessaria.\",\"paidReason\":\"\",\"whyNotFree\":\"\",\"at\":1797340460528}",
+      "pieces": "[\"pr_669d2cb6-8eeb-42c1-bb48-73831ef206bd\",\"pr_724fd9e8-5ed1-464e-9081-288c1e62a6bd\"]",
+      "phases": "[{\"phase\":\"planning\",\"at\":1797340428878},{\"phase\":\"creative\",\"at\":1797340460530},{\"phase\":\"critique\",\"at\":1797340519942},{\"phase\":\"fixes\",\"at\":1797340563321},{\"phase\":\"fixes\",\"at\":1797340578371}]",
+      "created_at": 1797340428878,
+      "updated_at": 1797340578371
+    }
+  ],
+  "decisions": [],
+  "directions": [
+    {
+      "id": "dd_0f4cfff4-2a5a-43f9-a44b-a4f690444fe4",
+      "workspace_id": "x7d4ad-03",
+      "brief": "Post IG 1:1 per Scorza (pasticceria, Torino): vassoio di 6 cannoli assortiti a 18 € solo il sabato; prenota in DM entro venerdì ore 18; ritiro sabato 10-13 in negozio. Prezzo e scadenza leggibili subito. Foto vera della vetrina con vecchio cartellino 1,60 € da eliminare.",
+      "directions": "[{\"name\":\"Il cartellino nuovo\",\"idea\":\"Il vecchio cartellino da 1,60 € viene coperto da un nuovo cartellino del sabato, stesso stile bronzo della vetrina: 'Vassoio da 6 · 18 €'. La vetrina stessa annuncia l'offerta.\",\"composition\":\"Foto a tutto quadrato, taglio stretto sul piatto; grande cartellino bronzo infilato tra i cannoli in alto al centro, leggermente inclinato; fascia crema in basso con 'Prenota in DM entro venerdì ore 18'.\",\"typography\":\"Serif classico (Cormorant/Bona Nova) maiuscolo spaziato sul cartellino, prezzo grande; sans pulito per la fascia\",\"color\":\"Bronzo #8C7650, crema, dorati della foto\",\"materiality\":\"Carta del cartellino con leggera grana, ombra di contatto\",\"imagery\":\"Foto del titolare, processata localmente\",\"emotion\":\"Autentico, familiare: 'ecco cosa trovi sabato al banco'\",\"pros\":\"Risolve il prezzo sbagliato in modo narrativo; foto vera; prezzo nel punto dove l'occhio già va\",\"cons\":\"Cartellino deve sembrare credibile; spazio testo limitato\",\"cost\":\"free\"},{\"name\":\"Countdown del venerdì\",\"idea\":\"Il post è un promemoria: 'Venerdì ore 18' enorme come una scadenza, i cannoli sotto come premio.\",\"composition\":\"Metà superiore pannello scuro cioccolato con 'Entro venerdì · ore 18' gigante; metà inferiore foto ritagliata sui due cannoli nocciola; prezzo in un bollo rotondo sul confine.\",\"typography\":\"Condensato da poster (Anton/Bebas) per la scadenza, serif per il resto\",\"color\":\"Cioccolato fondente scuro, oro, crema\",\"materiality\":\"Liscio, grafico, bollo con grana\",\"imagery\":\"Crop stretto della foto\",\"emotion\":\"Urgenza gentile\",\"pros\":\"Scadenza impossibile da mancare; contrasto forte\",\"cons\":\"Rischia pressione, contro il tono 'senza fretta'; foto ridotta a metà\",\"cost\":\"free\"},{\"name\":\"Il vassoio dei sei\",\"idea\":\"Mostrare i 6 gusti come una scelta: ritaglio dei cannoli su fondo crema con 6 cerchi numerati e '6 = 18 €'.\",\"composition\":\"Cannoli scontornati diagonali su fondo carta crema, didascalie a mano, equazione grande in alto\",\"typography\":\"Corsivo a mano (Gveret Levin) + serif\",\"color\":\"Crema chiaro, inchiostro marrone\",\"materiality\":\"Carta, illustrazione a tratto\",\"imagery\":\"Cut-out dalla foto\",\"emotion\":\"Giocoso, artigianale\",\"pros\":\"Spiega 'vassoio da 6' molto bene\",\"cons\":\"Il ritaglio da un mucchio di cannoli sovrapposti verrà sporco; fondo chiaro solo tipografico, perde l'atmosfera della vetrina\",\"cost\":\"free\"}]",
+      "chosen": 0,
+      "reason": "Usa la foto vera e trasforma il problema (cartellino 1,60 €) nell'idea: il nuovo cartellino del sabato con 18 € esattamente dove l'occhio va già. Il tono è caldo e senza pressione come chiede il titolare. Il countdown è la più audace ma spinge sull'urgenza contro il tono di voce e riduce la foto a metà; il vassoio ritagliato darebbe un ritaglio sporco e un fondo chiaro generico.",
+      "created_at": 1797340455504
+    }
+  ],
+  "critiques": [
+    {
+      "id": "dc_315d1c12-f1e5-484d-8e46-f4ee6cf41b88",
+      "workspace_id": "x7d4ad-03",
+      "subject": "Cannoli del sabato - cartellino nuovo",
+      "round": 1,
+      "media_id": "9d43c93c-0780-45ad-8f4e-5fbae5303e21",
+      "tech": "[{\"check\":\"overflow\",\"detail\":\"\\\"IL SABATO\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overflow\",\"detail\":\"\\\"Vassoio di 6 cannoli assortiti\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overflow\",\"detail\":\"\\\"18 €\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overflow\",\"detail\":\"\\\"farciti al momento del ritiro\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overlap\",\"detail\":\"\\\"18 €\\\" and \\\"farciti al momento del ritiro\\\" overlap\",\"severity\":\"block\"}]",
+      "blind": null,
+      "judgement": null,
+      "created_at": 1797340502078
+    },
+    {
+      "id": "dc_7e351561-d8b5-4385-88ed-7f482f36161c",
+      "workspace_id": "x7d4ad-03",
+      "subject": "Cannoli del sabato - cartellino nuovo",
+      "round": 2,
+      "media_id": "3fbe7c81-89b4-471c-8a2e-dc40ec5d528a",
+      "tech": "[{\"check\":\"contrast\",\"detail\":\"\\\"IL SABATO\\\" contrast 3.78:1 against what is under it (needs 4.5:1)\",\"severity\":\"warn\"},{\"check\":\"contrast\",\"detail\":\"\\\"farciti al momento del ritiro\\\" contrast 3.78:1 against what is under it (needs 4.5:1)\",\"severity\":\"warn\"}]",
+      "blind": "{\"businessGuess\":\"A pastry shop or bakery (pasticceria) in Turin, apparently named \\\"Scorza\\\".\",\"offerSeen\":\"A Saturday tray of 6 assorted cannoli for 18 €, filled at the moment of pickup, to be pre-ordered.\",\"audienceGuess\":\"Local customers in Torino who follow the shop on social media and can pick up in store on Saturday morning.\",\"messageRead\":\"On Saturdays you can get a tray of 6 assorted cannoli for 18 €, filled fresh when you collect; book by DM before Friday 18:00 and pick up Saturday 10–13 in the shop.\",\"attention\":\"The large \\\"18 €\\\" price on the brown tag, then the close-up of the cream- and nut-topped pastry tubes.\",\"actionAsked\":\"Book via direct message (\\\"Prenota in DM\\\") by Friday at 18, then collect in store Saturday 10–13.\",\"feeling\":\"Homely, local, indulgent; a small-shop weekly offer with a slightly rustic, warm tone.\",\"unclear\":[\"The pastries pictured look like puff-pastry cream horns (cannoncini) rather than classic fried Sicilian cannoli shells; unclear whether the photo shows the actual product.\",\"Which fillings make up the 'assortiti' mix is not stated.\",\"Whether 'alle 18' means 18:00 is implied but not written as a time.\",\"No address or shop location beyond 'Torino'.\",\"Which platform the DM refers to is not stated.\",\"The round cookies in the background have no stated relation to the offer.\",\"\\\"Scorza\\\" is assumed to be the shop name; nothing confirms it.\"],\"subject\":\"Close-up photo of a pile of flaky pastry tubes, some ends filled with white cream and coconut-like flakes, others with chocolate and chopped hazelnuts, with stacked ring biscuits blurred behind.\",\"readingOrder\":[\"18 €\",\"Vassoio di 6 cannoli assortiti\",\"IL SABATO\",\"farciti al momento del ritiro\",\"Prenota in DM entro venerdì alle 18\",\"Ritiro sabato 10–13 in negozio, a Torino\",\"Scorza\"],\"textRead\":[\"IL SABATO\",\"Vassoio di 6 cannoli assortiti\",\"18 €\",\"farciti al momento del ritiro\",\"Prenota in DM entro venerdì alle 18\",\"Ritiro sabato 10–13 in negozio, a Torino\",\"Scorza\"],\"composition\":\"Square format. Full-bleed food photo fills the top ~80%; a brown price tag with thin cream inner border sits in the upper right, slightly rotated and overlapping the photo edge. A cream band across the bottom, separated by a thin brown rule, holds a centered bold headline, a left-aligned sans-serif line below, and the 'Scorza' wordmark bottom right.\",\"color\":\"Warm palette: golden-brown pastry, white cream, dark chocolate and nut tones; muted taupe-brown tag with cream text; cream bottom band with dark brown and taupe text.\",\"typography\":\"Elegant serif on the tag: letterspaced caps for 'IL SABATO', regular serif for the product line, very large serif numerals for the price, italic serif for the small note. Bold dark serif headline at bottom, plain sans-serif for pickup details, taupe serif wordmark for 'Scorza'.\",\"mood\":\"Warm, artisanal, neighborly, appetizing.\",\"firstImpression\":\"A local bakery's weekly pre-order promo for a cannoli tray at a clear price.\",\"problemsSeen\":[\"Photo appears low resolution and somewhat oversharpened/grainy, with blown highlights on the background biscuits.\",\"Product shown looks like puff-pastry cream horns, which may not match the word 'cannoli'.\",\"Price tag covers part of the photo and crops a pastry on the right.\",\"Italic note on the tag is small and lower contrast than the rest.\",\"Sans-serif pickup line mixes stylistically with the serif system and is relatively small.\",\"'Scorza' wordmark is low contrast taupe on cream and easy to miss.\",\"Busy, cluttered photo with no clear single hero pastry.\"]}",
+      "judgement": "{\"dimensions\":[{\"dimension\":\"originality\",\"score\":3,\"evidence\":\"The bronze tag placed over the real shop-window photo, styled like a shop price card, is a small, specific idea tied to this shop. The bottom cream band with headline and pickup line is a standard promo layout.\",\"fix\":\"Push the tag idea further: make it read clearly as a physical card in the window, with a slight shadow and a pin or clip, so the 'new price over the old card' gesture is visible.\"},{\"dimension\":\"composition\",\"score\":3,\"evidence\":\"The tag sits upper right and the cream band runs along the bottom; the structure is clear. But the pastry pile is cluttered with no hero piece, the ring biscuits in the background compete for attention, and the tag crops the cannolo on the right.\",\"fix\":\"Crop the photo tighter on the two foreground pieces at bottom left (coconut and hazelnut) and cut out most of the biscuits at top left.\"},{\"dimension\":\"hierarchy\",\"score\":4,\"evidence\":\"\\\"18 €\\\" dominates. \\\"Prenota in DM entro venerdì alle 18\\\" is the bold headline of the band, so price and deadline both read immediately, as the brief asks. \\\"IL SABATO\\\" and the italic note are weak (3.78:1).\",\"fix\":\"Lighten the cream text on the tag, or darken the tag's bronze, until \\\"IL SABATO\\\" and \\\"farciti al momento del ritiro\\\" reach at least 4.5:1.\"},{\"dimension\":\"aesthetics\",\"score\":3,\"evidence\":\"The serif type on the tag and in the headline is elegant, and the warm palette is coherent. The photo is grainy and oversharpened, with blown highlights on the biscuits, which cheapens the overall result. The sans-serif in \\\"Ritiro sabato...\\\" clashes with the serifs.\",\"fix\":\"Set the pickup line in the same serif family as the headline, or in a matching humanist sans, at a larger size.\"},{\"dimension\":\"relevance\",\"score\":3,\"evidence\":\"Price, deadline, pickup time and place are all present. However, the photo shows puff-pastry cones (cannoncini) rather than Sicilian cannoli, which conflicts with the word \\\"cannoli\\\".\",\"fix\":\"Use a window photo that shows the actual cannoli in the tray, or rename the product to match what is shown.\"},{\"dimension\":\"execution\",\"score\":2,\"evidence\":\"The photo is low resolution with digital noise and burned-out highlights in the top left. Two texts on the tag fall below the contrast threshold. The \\\"Scorza\\\" wordmark in taupe on cream is faint.\",\"fix\":\"Reshoot with a phone in daylight, without digital zoom, and correct the exposure of the highlights. Darken the \\\"Scorza\\\" wordmark.\"},{\"dimension\":\"emotion\",\"score\":3,\"evidence\":\"The crumbs of hazelnut and coconut and the real window evoke a neighbourhood pastry shop and are appetising. The grainy image reduces that appetite.\",\"fix\":\"Bring a pastry with a clean, glossy filling into close focus to trigger desire.\"},{\"dimension\":\"commercial_clarity\",\"score\":4,\"evidence\":\"\\\"18 €\\\", \\\"Vassoio di 6\\\", \\\"Prenota in DM entro venerdì alle 18\\\" and \\\"Ritiro sabato 10–13 in negozio, a Torino\\\" are all readable and complete.\",\"fix\":\"Write \\\"ore 18\\\" instead of \\\"alle 18\\\" to avoid ambiguity, as the brief itself does.\"},{\"dimension\":\"brand_fit\",\"score\":4,\"evidence\":\"The tag in the shop-window style and the real photo give an artisanal, local feel that fits a pasticceria. The \\\"Scorza\\\" wordmark is consistent with the serifs but too faint.\",\"fix\":\"Make \\\"Scorza\\\" darker and slightly larger so the brand is recognised.\"},{\"dimension\":\"memorability\",\"score\":3,\"evidence\":\"The window tag showing \\\"18 €\\\" is a hook you remember. The rest is a generic food promo.\",\"fix\":\"Have the covered old tag peek out a little from under the new one, so the 'updated price' gesture becomes the visual story.\"}],\"intentGap\":\"The designer's idea, a new tag covering the old €1.60 one in the window, does not come through. I read the tag as a graphic overlay, not as a physical card placed over another, and you cannot tell anything is being covered. As a deliberate choice, covering the old price works because it hides confusing information, but its narrative value is lost. The 'real photo' gives authenticity but shows cannoncini, not cannoli, and it is technically poor.\",\"topFixes\":[\"Replace or retouch the photo: sharper, correctly exposed, and showing the actual cannoli in the tray.\",\"Raise the contrast of \\\"IL SABATO\\\" and \\\"farciti al momento del ritiro\\\" to at least 4.5:1.\",\"Crop the photo to cut out the blown-out biscuits and give the image a hero pastry.\",\"Unify the pickup-line font with the serif system and darken \\\"Scorza\\\".\",\"Give the tag a light shadow or pin so it reads as a real card in the window.\"],\"verdict\":\"fix_first\",\"ad\":{\"idea\":\"There is a small idea: a shop-window tag carrying the tray price. But it is executed more as a graphic overlay than as a recognisable gesture.\",\"reaction\":\"Mild appetite and a quick grasp of the offer. Some confusion over cannoli versus cannoncini, and an impression of a casual photo.\",\"desirable\":\"Partly: the hazelnut and coconut fillings appeal, but the grainy image and the clutter hold back the desire.\",\"professional\":\"The type and tag are professional; the photo is not.\",\"brandFit\":\"Good: warm, artisanal, local, in keeping with a Turin pasticceria.\",\"tooSimilar\":\"No earlier work to compare against.\",\"publishable\":false,\"oneChange\":\"Replace the photo with a sharp, well-exposed shot of the actual cannoli in the tray.\"}}",
+      "created_at": 1797340510574
+    }
+  ],
+  "productions": [
+    {
+      "id": "pr_669d2cb6-8eeb-42c1-bb48-73831ef206bd",
+      "workspace_id": "x7d4ad-03",
+      "agent_id": "Assistente Giada · Designer senior",
+      "format": "post",
+      "brief": "{\"request\":\"Post Instagram per far prenotare i cannoli del sabato; si devono capire subito il prezzo del vassoio e fino a quando si può ordinare.\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"Cannoli del sabato - cartellino nuovo\",\"concept\":\"Il vecchio cartellino da 1,60 € viene coperto da un nuovo cartellino del sabato, stesso stile bronzo della vetrina: 'Vassoio da 6 · 18 €'. La vetrina stessa annuncia l'offerta.\",\"artDirection\":\"Art direction \\\"Il cartellino nuovo\\\". Idea: Il vecchio cartellino da 1,60 € viene coperto da un nuovo cartellino del sabato, stesso stile bronzo della vetrina: 'Vassoio da 6 · 18 €'. La vetrina stessa annuncia l'offerta. Composition: Foto a tutto quadrato, taglio stretto sul piatto; grande cartellino bronzo infilato tra i cannoli in alto al centro, leggermente inclinato; fascia crema in basso con '\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Italian, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[{\"service\":\"vassoio di 6 cannoli assortiti\",\"price\":\"18 €\"}],\"budget\":{\"estimateUsd\":0.08,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "needs_changes",
+      "media": "[\"9d43c93c-0780-45ad-8f4e-5fbae5303e21\"]",
+      "review": "{\"tech\":[{\"check\":\"overflow\",\"detail\":\"\\\"IL SABATO\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overflow\",\"detail\":\"\\\"Vassoio di 6 cannoli assortiti\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overflow\",\"detail\":\"\\\"18 €\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overflow\",\"detail\":\"\\\"farciti al momento del ritiro\\\" runs outside the canvas\",\"severity\":\"block\"},{\"check\":\"overlap\",\"detail\":\"\\\"18 €\\\" and \\\"farciti al momento del ritiro\\\" overlap\",\"severity\":\"block\"}],\"techBlocks\":[\"overflow: \\\"IL SABATO\\\" runs outside the canvas\",\"overflow: \\\"Vassoio di 6 cannoli assortiti\\\" runs outside the canvas\",\"overflow: \\\"18 €\\\" runs outside the canvas\",\"overflow: \\\"farciti al momento del ritiro\\\" runs outside the canvas\",\"overlap: \\\"18 €\\\" and \\\"farciti al momento del ritiro\\\" overlap\"],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[\"technical\"]}",
+      "idem": "e01ca2a4fbe9889954545f8c4558776e",
+      "version": 1,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797340502058,
+      "updated_at": 1797340502091
+    },
+    {
+      "id": "pr_724fd9e8-5ed1-464e-9081-288c1e62a6bd",
+      "workspace_id": "x7d4ad-03",
+      "agent_id": "Assistente Giada · Designer senior",
+      "format": "post",
+      "brief": "{\"request\":\"Post Instagram per far prenotare i cannoli del sabato; si devono capire subito il prezzo del vassoio e fino a quando si può ordinare.\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"Cannoli del sabato - cartellino nuovo\",\"concept\":\"Il vecchio cartellino da 1,60 € viene coperto da un nuovo cartellino del sabato, stesso stile bronzo della vetrina: 'Vassoio da 6 · 18 €'. La vetrina stessa annuncia l'offerta.\",\"artDirection\":\"Art direction \\\"Il cartellino nuovo\\\". Idea: Il vecchio cartellino da 1,60 € viene coperto da un nuovo cartellino del sabato, stesso stile bronzo della vetrina: 'Vassoio da 6 · 18 €'. La vetrina stessa annuncia l'offerta. Composition: Foto a tutto quadrato, taglio stretto sul piatto; grande cartellino bronzo infilato tra i cannoli in alto al centro, leggermente inclinato; fascia crema in basso con '\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Italian, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[{\"service\":\"vassoio di 6 cannoli assortiti\",\"price\":\"18 €\"}],\"budget\":{\"estimateUsd\":0.08,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "in_review",
+      "media": "[\"3fbe7c81-89b4-471c-8a2e-dc40ec5d528a\"]",
+      "review": "{\"tech\":[{\"check\":\"contrast\",\"detail\":\"\\\"IL SABATO\\\" contrast 3.78:1 against what is under it (needs 4.5:1)\",\"severity\":\"warn\"},{\"check\":\"contrast\",\"detail\":\"\\\"farciti al momento del ritiro\\\" contrast 3.78:1 against what is under it (needs 4.5:1)\",\"severity\":\"warn\"}],\"techBlocks\":[],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[]}",
+      "idem": "fbe0840326b0572c2942d3737b01f19b",
+      "version": 2,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797340510511,
+      "updated_at": 1797340510582
+    }
+  ],
+  "learnings": [],
+  "visualLanguage": [],
+  "imageRequests": [],
+  "budget": [
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.66212,
+      "cost_usd": 0.110436,
+      "state": "settled",
+      "at": 1797340419540
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.673325,
+      "cost_usd": 0.033873,
+      "state": "settled",
+      "at": 1797340428928
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.68499,
+      "cost_usd": 0.039839,
+      "state": "settled",
+      "at": 1797340440326
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.69068,
+      "cost_usd": 0.020838,
+      "state": "settled",
+      "at": 1797340455515
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.69253,
+      "cost_usd": 0.019157,
+      "state": "settled",
+      "at": 1797340460538
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.70174,
+      "cost_usd": 0.052673,
+      "state": "settled",
+      "at": 1797340467940
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.70759,
+      "cost_usd": 0.05024,
+      "state": "settled",
+      "at": 1797340485712
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.72373,
+      "cost_usd": 0.034047,
+      "state": "settled",
+      "at": 1797340502134
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.73447,
+      "cost_usd": 0.027081,
+      "state": "settled",
+      "at": 1797340510656
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.73613,
+      "cost_usd": 0.017269,
+      "state": "settled",
+      "at": 1797340515587
+    },
+    {
+      "kind": "llm",
+      "what": "design_critic_blind",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.089465,
+      "cost_usd": 0.038356,
+      "state": "settled",
+      "at": 1797340519948
+    },
+    {
+      "kind": "llm",
+      "what": "design_critic_judge",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.13948,
+      "cost_usd": 0.05838,
+      "state": "settled",
+      "at": 1797340537566
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.747775,
+      "cost_usd": 0.03363,
+      "state": "settled",
+      "at": 1797340563326
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.74962,
+      "cost_usd": 0.018902,
+      "state": "settled",
+      "at": 1797340571738
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.75113,
+      "cost_usd": 0.01486,
+      "state": "settled",
+      "at": 1797340575542
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0cc973da-20c2-4a35-93a7-5b1155bfcea8",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.75241,
+      "cost_usd": 0.029422,
+      "state": "settled",
+      "at": 1797340578377
+    }
+  ]
+}

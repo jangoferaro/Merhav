@@ -51,6 +51,8 @@ let runtimeLoader: () => Promise<Runtime | null> = async () => {
     return null;
   }
 };
+/** Whether the runtime cut_out would use loads here (the studio status asks the same loader, never a second check). */
+export const samRuntimeReady = async () => !!(await runtimeLoader());
 /** Tests swap the runtime for a fake one. */
 export const setSamRuntime = (f: () => Promise<Runtime | null>, o: { filesOk?: boolean } = {}) => {
   runtimeLoader = f;

@@ -1,0 +1,233 @@
+{
+ "directions_id": "dd_0f4cfff4-2a5a-43f9-a44b-a4f690444fe4",
+ "format": "post",
+ "subject": "Cannoli del sabato - cartellino nuovo",
+ "request": "Post Instagram per far prenotare i cannoli del sabato; si devono capire subito il prezzo del vassoio e fino a quando si può ordinare.",
+ "rationale": "Foto vera della vetrina; il vecchio cartellino da 1,60 € è coperto da un nuovo cartellino bronzo nello stesso stile, con il prezzo del vassoio: l'informazione sta dove l'occhio va già. Fascia crema in basso con la scadenza (venerdì ore 18) e il ritiro.",
+ "doc": {
+  "width": 1080,
+  "height": 1080,
+  "background": "#2a1f14",
+  "defaults": {
+   "text": {
+    "lang": "it"
+   }
+  },
+  "intent": {
+   "noHeadline": false
+  },
+  "layers": [
+   {
+    "id": "photo",
+    "kind": "image",
+    "assetId": "361984a08ee51278afe823f9",
+    "box": [
+     0,
+     0,
+     1080,
+     1080
+    ],
+    "fit": "cover"
+   },
+   {
+    "id": "tag",
+    "kind": "group",
+    "rotate": 6,
+    "anchor": {
+     "x": 0.5,
+     "y": 0.5
+    },
+    "box": [
+     560,
+     28,
+     490,
+     400
+    ],
+    "children": [
+     {
+      "id": "tagcard",
+      "kind": "shape",
+      "shape": "rect",
+      "box": [
+       560,
+       28,
+       490,
+       400
+      ],
+      "fill": "#8a7350",
+      "radius": 6,
+      "effects": [
+       {
+        "type": "drop_shadow",
+        "dx": 0,
+        "dy": 10,
+        "blur": 24,
+        "opacity": 0.45,
+        "color": "#000"
+       }
+      ]
+     },
+     {
+      "id": "tagline",
+      "kind": "shape",
+      "shape": "rect",
+      "box": [
+       580,
+       48,
+       450,
+       360
+      ],
+      "fill": "none",
+      "stroke": {
+       "color": "#efe4cc",
+       "width": 2
+      },
+      "radius": 3
+     },
+     {
+      "id": "tagkicker",
+      "kind": "text",
+      "text": "IL SABATO",
+      "box": [
+       580,
+       72,
+       450,
+       40
+      ],
+      "family": "Cormorant Garamond",
+      "weight": 600,
+      "size": 30,
+      "tracking": 0.32,
+      "align": "center",
+      "fill": "#f4ead6"
+     },
+     {
+      "id": "tagtitle",
+      "kind": "text",
+      "text": "Vassoio di 6 cannoli assortiti",
+      "box": [
+       600,
+       118,
+       410,
+       80
+      ],
+      "family": "Cormorant Garamond",
+      "weight": 600,
+      "size": 36,
+      "leading": 1.05,
+      "align": "center",
+      "wrap": "balance",
+      "fill": "#ffffff"
+     },
+     {
+      "id": "tagprice",
+      "kind": "text",
+      "text": "18 €",
+      "box": [
+       580,
+       210,
+       450,
+       150
+      ],
+      "family": "DM Serif Display",
+      "weight": 400,
+      "size": 150,
+      "align": "center",
+      "fill": "#ffffff"
+     },
+     {
+      "id": "tagsub",
+      "kind": "text",
+      "text": "farciti al momento del ritiro",
+      "box": [
+       580,
+       358,
+       450,
+       36
+      ],
+      "family": "Cormorant Garamond",
+      "italic": true,
+      "weight": 500,
+      "size": 28,
+      "align": "center",
+      "fill": "#f4ead6"
+     }
+    ]
+   },
+   {
+    "id": "band",
+    "kind": "shape",
+    "shape": "rect",
+    "box": [
+     0,
+     868,
+     1080,
+     212
+    ],
+    "fill": "#f4ead6"
+   },
+   {
+    "id": "bandrule",
+    "kind": "shape",
+    "shape": "rect",
+    "box": [
+     0,
+     868,
+     1080,
+     6
+    ],
+    "fill": "#8a7350"
+   },
+   {
+    "id": "deadline",
+    "kind": "text",
+    "text": "Prenota in DM entro venerdì alle 18",
+    "box": [
+     60,
+     900,
+     960,
+     64
+    ],
+    "family": "DM Serif Display",
+    "size": 52,
+    "align": "center",
+    "fill": "#3a2a18"
+   },
+   {
+    "id": "pickup",
+    "kind": "text",
+    "text": "Ritiro sabato 10–13 in negozio, a Torino",
+    "box": [
+     60,
+     972,
+     700,
+     44
+    ],
+    "family": "Manrope",
+    "weight": 500,
+    "size": 28,
+    "align": "start",
+    "fill": "#5b4630"
+   },
+   {
+    "id": "logo",
+    "kind": "text",
+    "data-role": "logo",
+    "role": "logo",
+    "text": "Scorza",
+    "box": [
+     780,
+     962,
+     240,
+     60
+    ],
+    "family": "Cormorant Garamond",
+    "weight": 700,
+    "size": 50,
+    "align": "end",
+    "fill": "#8a7350"
+   }
+  ],
+  "caption": ""
+ }
+}

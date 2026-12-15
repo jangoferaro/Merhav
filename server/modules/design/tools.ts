@@ -21,7 +21,7 @@ import { recallSchool } from "./school";
 import { recallRefs, refText } from "./library";
 import { learn, learningsFor, learningsText, LAYERS, SOURCES, LearningRefused, type Layer, type SourceKind } from "./learnings";
 import { visualLanguage, visualLanguageText, updateVisualLanguage, VisualLanguage, PROPOSAL } from "./visualLanguage";
-import { DesignDirection, directionProblems, saveDirections, chooseDirection, getDirections, directionBrief } from "./directions";
+import { DesignDirection, directionProblems, conceptProblems, saveDirections, chooseDirection, getDirections, directionBrief } from "./directions";
 import { FORMAT_SPECS, techCheck, blocking, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
 import type { Inspection } from "../studio/render";
 import { visualTools } from "./visualTools";
@@ -42,6 +42,10 @@ import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from
 export const MAX_ROUNDS_PER_PIECE = 2;
 export const MAX_RENDERS_PER_TURN = 6;
 export const MAX_CRITIQUES_PER_PIECE = 2;
+/** 7D.5: model rounds that only fix blocking technical findings (after the code fixes) do not use the design
+ *  rounds above; they have their own small limit and stop when the same findings come back. */
+export const MAX_TECH_ROUNDS_PER_PIECE = 2;
+export const MAX_TECH_ROUNDS_PER_TURN = 4;
 export const MAX_CRITIQUES_PER_TURN = 6;
 
 const FORMAT_TO_PRODUCTION: Record<DesignFormat, "post" | "story"> = { post: "post", portrait: "post", story: "story", reel_frame: "story" };
@@ -62,7 +66,7 @@ async function inlineMedia(ws: string, html: string) {
 }
 
 /** pre: a page already rendered by the layer engine (7D.4), with its inspection and extra findings. */
-export async function renderStill(ws: string, maker: string, input: { format: DesignFormat; html: string; subject: string; directionsId?: string; rationale: string; request: string; parentId?: string }, pre?: { ins: Inspection; tech: TechFinding[]; intent?: DesignIntent }) {
+export async function renderStill(ws: string, maker: string, input: { format: DesignFormat; html: string; subject: string; directionsId?: string; rationale: string; request: string; parentId?: string }, pre?: { ins: Inspection; tech: TechFinding[]; intent?: DesignIntent; autofixed?: string[] }) {
   const spec = FORMAT_SPECS[input.format];
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const { fontCss, inspectPage } = await import("../studio/render");
@@ -71,9 +75,10 @@ export async function renderStill(ws: string, maker: string, input: { format: De
   let html = inlined.html;
   const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
   // 7D.4: faults with one right answer (text under the minimum size, too little contrast, text out of the canvas)
-  // are fixed in code before measuring, without a model round. Off unless DESIGN_AUTOFIX=1 (measured in E1 first).
-  let autofixed: string[] = [];
-  if (process.env.DESIGN_AUTOFIX === "1" && !pre) {
+  // are fixed in code before measuring, without a model round. 7D.5: on by default (DESIGN_AUTOFIX=0 turns it off);
+  // a layer document arrives already fixed (pre.autofixed).
+  let autofixed: string[] = pre?.autofixed ?? [];
+  if (process.env.DESIGN_AUTOFIX !== "0" && !pre) {
     const { localFix } = await import("./autofix");
     const f = await localFix(market, input.format, html, { profile, ownerText: ownerWords() });
     html = f.html;
@@ -117,26 +122,79 @@ export async function renderStill(ws: string, maker: string, input: { format: De
 /** The critic's answers to the ad questions (7D.4 part 6), when it gave them. */
 function adText(j: import("./blindCritic").ArtJudgement) {
   const a = j.ad;
-  if (!a) return "";
-  return `\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
+  const p = j.professional;
+  const pro = p
+    ? `\nProfessional critic (with the raw photo and the facts):\n- Photo treatment: ${p.photoTreatment}\n- Product preserved: ${p.productPreserved}\n- Brand fit: ${p.brandFit}\n- Idea: ${p.ideaQuality}\n- Credibility: ${p.credibility}\n- Facts: ${p.facts.join("; ") || "none"}\n- Hypotheses (not facts): ${p.hypotheses.join("; ") || "none"}`
+    : "";
+  if (!a) return pro;
+  return `${pro}\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
+}
+
+type PieceQuota = { art: number; tech: number; blocked: string | null; critiqued: boolean; pendingTech: boolean; repeated: boolean };
+const sigOf = (fs: TechFinding[]) => blocking(fs).map((f) => `${f.check}:${f.detail.replace(/\d+(\.\d+)?/g, "#")}`).sort().join("|");
+
+/**
+ * 7D.5 round accounting for one task. A render is a TECHNICAL round when the piece's last round still had
+ * blocking technical findings and was not critiqued since: it fixes faults, not the design, so it does not use
+ * the design rounds (first round + one fix). Technical rounds have their own limit, and stop as soon as the
+ * same blocking findings come back. Fixes made in code (autofix) are not rounds at all.
+ */
+export function makeQuota() {
+  let renders = 0;
+  let techRounds = 0;
+  const st = new Map<string, PieceQuota>();
+  const get = (subject: string) => {
+    const key = subject.trim().toLocaleLowerCase();
+    let s = st.get(key);
+    if (!s) st.set(key, (s = { art: 0, tech: 0, blocked: null, critiqued: false, pendingTech: false, repeated: false }));
+    return s;
+  };
+  return {
+    take(subject: string): string | null {
+      const s = get(subject);
+      if (s.art > 0 && s.blocked && !s.critiqued) {
+        if (s.repeated) return `Not rendered: "${subject}": the last technical fix brought back the same blocking findings. Stop fixing this way: deliver the best round as a draft and say exactly what is left.`;
+        if (s.tech >= MAX_TECH_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already had ${MAX_TECH_ROUNDS_PER_PIECE} technical fix rounds. Deliver the best round as a draft and say what is left.`;
+        if (techRounds >= MAX_TECH_ROUNDS_PER_TURN) return `Not rendered: ${MAX_TECH_ROUNDS_PER_TURN} technical fix rounds in this task already.`;
+        s.tech++;
+        techRounds++;
+        s.pendingTech = true;
+        return null;
+      }
+      if (s.art >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
+      if (renders >= MAX_RENDERS_PER_TURN) return `Not rendered: ${MAX_RENDERS_PER_TURN} renders in this task already. Deliver the best rounds and say what is left.`;
+      renders++;
+      s.art++;
+      s.pendingTech = false;
+      return null;
+    },
+    /** After a render: what blocked it (decides whether the next render is a technical round). */
+    done(subject: string, tech: TechFinding[]) {
+      const s = get(subject);
+      const sig = sigOf(tech);
+      s.repeated = s.pendingTech && !!sig && sig === s.blocked;
+      s.blocked = sig || null;
+      s.critiqued = false;
+      s.pendingTech = false;
+    },
+    critiqued(subject: string) {
+      get(subject).critiqued = true;
+    },
+    state: (subject: string) => ({ ...get(subject) }),
+  };
+}
+
+/** The raw photo as the critic sees it: at most 1568 px on its long side (what the model reads anyway). */
+async function rawForCritic(file: string) {
+  const sharp = (await import("sharp")).default;
+  return sharp(file).rotate().resize(1568, 1568, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
 }
 
 export function designTools(ws: string, maker: string): ToolImpl[] {
-  let renders = 0;
   let critiques = 0;
-  const perPiece = new Map<string, number>();
   const critPerPiece = new Map<string, number>();
   const locale = workspaceLocale(ws) === "it" ? "it" : "he";
-  const quota = {
-    take(subject: string): string | null {
-      const key = subject.trim().toLocaleLowerCase();
-      if ((perPiece.get(key) ?? 0) >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
-      if (renders >= MAX_RENDERS_PER_TURN) return `Not rendered: ${MAX_RENDERS_PER_TURN} renders in this task already. Deliver the best rounds and say what is left.`;
-      renders++;
-      perPiece.set(key, (perPiece.get(key) ?? 0) + 1);
-      return null;
-    },
-  };
+  const quota = makeQuota();
   return [
     {
       name: "recall_design_knowledge",
@@ -147,6 +205,12 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       run: async ({ query }: { query: string }) => {
         const school = recallSchool(query, 6, locale);
         const refs = recallRefs(query, 3);
+        // 7D.5: in an ad job, what was retrieved is kept on the job (a direction that applies one names it).
+        const open = openJob(ws);
+        if (open && refs.length) {
+          const { recordRetrieved } = await import("./concepts");
+          recordRetrieved(ws, open.id, refs.map((r) => ({ id: r.id, facet: "brief" as const, score: 0, principle: r.principle.slice(0, 240), industry: r.industries.join(", ") || r.area, evidence: r.evidence })));
+        }
         const own = learningsText(learningsFor(ws).slice(0, 12));
         return [
           school.length ? `Design school:\n${school.map((h) => `- [${h.title}, ${h.kind}] ${h.text}`).join("\n")}` : "Design school: nothing matched; try other words.",
@@ -183,7 +247,22 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
             type: "array",
             items: {
               type: "object",
-              properties: Object.fromEntries(["name", "idea", "composition", "typography", "color", "materiality", "imagery", "emotion", "pros", "cons"].map((k) => [k, { type: "string" }]).concat([["cost", { type: "string", enum: ["free", "paid"] } as never]])),
+              properties: Object.fromEntries(
+                ["name", "idea", "composition", "typography", "color", "materiality", "imagery", "emotion", "pros", "cons"]
+                  .map((k) => [k, { type: "string" }])
+                  .concat([
+                    ["cost", { type: "string", enum: ["free", "paid"] } as never],
+                    [
+                      "concept",
+                      {
+                        type: "object",
+                        description: "The advertising concept (required in an ad job): the human insight, the customer's need, the promise the business can credibly make (its details only), what is seen, the copy's role, the execution, the estimated cost",
+                        properties: Object.fromEntries(["insight", "need", "promise", "seen", "copyRole", "execution", "costEstimate"].map((k) => [k, { type: "string" }])),
+                        required: ["insight", "need", "promise", "seen", "copyRole", "execution", "costEstimate"],
+                      } as never,
+                    ],
+                  ])
+              ),
               required: ["name", "idea", "composition", "typography", "color", "materiality", "imagery", "emotion", "pros", "cons", "cost"],
             },
           },
@@ -191,22 +270,28 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["brief", "directions"],
       },
       run: async ({ brief, directions }: { brief: string; directions: DesignDirection[] }) => {
-        const problems = directionProblems(directions);
-        if (problems.length) return `Not accepted:\n- ${problems.join("\n- ")}`;
-        const id = saveDirections(ws, brief, directions);
         const job = openJob(ws);
+        // 7D.5: in an ad job the directions are concepts (Alon's method), and a new look is not a new concept.
+        const problems = [...directionProblems(directions), ...(job ? conceptProblems(directions) : [])];
+        if (job) {
+          const got = new Set((JSON.parse((db().prepare("SELECT refs FROM ad_jobs WHERE id = ?").get(job.id) as { refs: string }).refs || "[]") as { id: string }[]).map((r) => r.id));
+          for (const d of directions) if (d.reference && !got.has(d.reference.id)) problems.push(`"${d.name}" applies reference ${d.reference.id}, which was not retrieved in this job (recall_design_knowledge first)`);
+        }
+        if (problems.length) return `Not accepted:\n- ${problems.join("\n- ")}`;
+        const { id, shown } = saveDirections(ws, brief, directions, { source: maker });
         if (job) linkDirections(ws, job.id, id);
-        return `Directions saved (${id}). Weigh them, then choose_direction with the index (0-${directions.length - 1}) and the reason. Only the chosen one is produced.`;
+        return `Directions saved (${id}), in a shuffled order for weighing (the order you wrote them in is kept apart):\n${shown.map((d, k) => `${k}. ${d.name}: ${d.idea}${d.reference ? ` (applies ${d.reference.id}: ${d.reference.principleApplied})` : ""}`).join("\n")}\nWeigh them on their merits, then choose_direction with the index and the name, and the reason. Only the chosen one is produced.`;
       },
     },
     {
       name: "choose_direction",
       description: "Record which direction is produced and why: fit to the goal, the audience and the brand, how distinct it is from what this business and its competitors usually show, and cost. \"Clear\", \"legible\" or \"safe\" are not reasons on their own: every direction must be legible. If you pass over the boldest direction, say what it lacked.",
-      schema: z.object({ directions_id: z.string(), index: z.number().int().min(0), reason: z.string().min(10).max(600) }),
-      inputSchema: { type: "object", properties: { directions_id: { type: "string" }, index: { type: "integer" }, reason: { type: "string" } }, required: ["directions_id", "index", "reason"] },
-      run: async (i: { directions_id: string; index: number; reason: string }) => {
-        const d = chooseDirection(ws, i.directions_id, i.index, i.reason);
+      schema: z.object({ directions_id: z.string(), index: z.number().int().min(0), name: z.string().max(60).optional(), reason: z.string().min(10).max(600) }),
+      inputSchema: { type: "object", properties: { directions_id: { type: "string" }, index: { type: "integer" }, name: { type: "string", description: "The chosen direction's name, as listed" }, reason: { type: "string" } }, required: ["directions_id", "index", "reason"] },
+      run: async (i: { directions_id: string; index: number; name?: string; reason: string }) => {
+        const d = chooseDirection(ws, i.directions_id, i.index, i.reason, i.name);
         if (!d) return "Not found: check the directions id and index.";
+        if ("mismatch" in d) return `Not recorded: ${d.mismatch}. Say which one you mean.`;
         if (d.cost === "paid") return `Chosen "${d.name}". It needs a paid image: do not make one. Write the image plan and its cost for the owner's approval, and render now only what our free tools can make.`;
         return `Chosen "${d.name}". Render it with render_still.`;
       },
@@ -230,10 +315,14 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["format", "subject", "request", "html", "rationale"],
       },
       run: async (i: { format: DesignFormat; subject: string; request: string; html: string; rationale: string; directions_id?: string }) => {
+        const { deliveryRefusal } = await import("./adJob");
+        const wrong = deliveryRefusal(ws, i.format);
+        if (wrong) return wrong;
         const deny = quota.take(i.subject);
         if (deny) return deny;
         const r = await renderStill(ws, maker, { ...i, directionsId: i.directions_id });
         if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
+        quota.done(i.subject, r.tech);
         const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
         const state = r.row.status === "in_review" ? "It is a draft waiting for the owner's approval; nothing was sent." : "The check found blocking problems: fix them and render again with the same subject.";
         const fixed = r.autofixed.length ? `\nFixed in code before measuring (no model round): ${r.autofixed.join("; ")}.` : "";
@@ -244,7 +333,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       name: "critique_design",
       description:
         "The independent critic looks at the rendered picture first without your rationale, then judges ten art dimensions with visible evidence and gives concrete fixes. Only works on a picture that exists; it never judges from a description.",
-      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000), intent: z.array(z.string().max(60)).max(12).optional() }),
+      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000), intent: z.array(z.string().max(400)).max(12).optional() }),
       inputSchema: { type: "object", properties: { media_id: { type: "string" }, subject: { type: "string" }, brief: { type: "string" }, rationale: { type: "string" }, intent: { type: "array", items: { type: "string" }, description: "what you did on purpose (e.g. typeOnly, noCta, a dark palette, a cropped headline), so the critic judges it as a choice" } }, required: ["media_id", "subject", "brief", "rationale"] },
       run: async (i: { media_id: string; subject: string; brief: string; rationale: string; intent?: string[] }) => {
         const ck = i.subject.trim().toLocaleLowerCase();
@@ -259,6 +348,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
         critiques++;
         critPerPiece.set(ck, (critPerPiece.get(ck) ?? 0) + 1);
+        quota.critiqued(i.subject);
         const { getMedia, mediaPath } = await import("../studio");
         const m = getMedia(ws, i.media_id);
         const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;
@@ -267,7 +357,15 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const job = openJob(ws);
         if (job) enterPhase(ws, job.id, "critique");
         const previous = picture ? await similarToPrevious(ws, i.media_id, i.subject).catch(() => null) : null;
-        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent, previous })).finally(() => {
+        // 7D.5: in an ad job the professional critic also gets the owner's original photo, the verified facts and
+        // the real contact channels (the blind viewer still sees only the final picture).
+        const rawMedia = job?.mediaId ? getMedia(ws, job.mediaId) : null;
+        const rawMime = rawMedia?.mime === "image/png" || rawMedia?.mime === "image/jpeg" ? (rawMedia.mime as "image/png" | "image/jpeg") : null;
+        const raw = rawMedia && rawMime && fs.existsSync(mediaPath(rawMedia)) ? { mime: "image/jpeg" as const, data: await rawForCritic(mediaPath(rawMedia)) } : null;
+        const { preservationFor } = await import("../visual/preserve");
+        const preservation = preservationFor(ws, i.media_id);
+        const pro = job ? { raw, facts: job.delivery?.facts ?? [], contact: job.delivery?.business.contact ?? [], ...(preservation ? { preservation } : {}) } : preservation ? { preservation } : {};
+        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent?.map((x) => (x.length > 60 ? `${x.slice(0, 57)}...` : x)), previous, ...pro })).finally(() => {
           if (job) enterPhase(ws, job.id, "fixes");
         });
         if (c.status === "not_seen") return `No critique: ${c.reason}. Nothing was judged.`;

@@ -351,9 +351,10 @@ export function measureWords(head: string, family: string, weight: number, words
 
 // ---- 7D.2: a designed page inspected as the viewer sees it -------------------------------------
 
-export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; inArt: boolean; layer?: string };
+export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; ink?: Box; inArt: boolean; layer?: string; host?: Box | null };
 export type InspectImg = { box: Box; natural: { w: number; h: number }; scale: number; role: string };
-export type Inspection = { runs: InspectRun[]; images: InspectImg[]; logo: Box | null; image: Buffer };
+export type BidiBlock = { layer: string; logical: string; lines: string[] };
+export type Inspection = { runs: InspectRun[]; images: InspectImg[]; logo: Box | null; image: Buffer; bidi?: BidiBlock[] };
 
 const INSPECT = `() => {
   const out = [], els = [];
@@ -375,18 +376,34 @@ const INSPECT = `() => {
     const chars = []; const t0 = n.textContent;
     for (let i = 0; i < t0.length; i++) { const cr = document.createRange(); cr.setStart(n, i); cr.setEnd(n, i + 1); const b = cr.getBoundingClientRect(); if (b.width) chars.push([b.left, t0[i]]); }
     const visualLtr = chars.sort((a, b) => a[0] - b[0]).map((c) => c[1]).join("");
-    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), layer: (el.closest("[data-layer]") || { dataset: {} }).dataset.layer || "", blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
+    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), layer: (el.closest("[data-layer]") || { dataset: {} }).dataset.layer || "", host: (() => { const h = el.closest("[data-layer]"); if (!h || h.dataset.kind !== "text") return null; const b = h.getBoundingClientRect(); return { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }; })(), blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
   }
+  // 7D.5 bidi: each text block's characters as they stand on screen, line by line, left to right, beside
+  // its logical text, so a Latin word or a price that the eye sees broken ("4,MP") is caught.
+  const groups = new Map(); const w3 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w3.nextNode(); n; n = w3.nextNode()) {
+    const el = n.parentElement; if (!el || el.closest("script,style") || !n.textContent.trim()) continue;
+    let host = el.closest("[data-layer]");
+    if (!host) { host = el; while (host.parentElement && host.parentElement !== document.body && getComputedStyle(host).display.startsWith("inline")) host = host.parentElement; }
+    let g = groups.get(host); if (!g) { g = { layer: (host.dataset && host.dataset.layer) || "", logical: host.innerText || host.textContent || "", chars: [] }; groups.set(host, g); }
+    const t0 = n.textContent;
+    for (let i = 0; i < t0.length; i++) { const cr = document.createRange(); cr.setStart(n, i); cr.setEnd(n, i + 1); const b = cr.getBoundingClientRect(); if (b.width) g.chars.push([b.left, (b.top + b.bottom) / 2, b.height, t0[i]]); }
+  }
+  const bidi = [...groups.values()].map((g) => { const cs = g.chars.sort((a, b) => a[1] - b[1]); const lines = []; let cur = null; for (const c of cs) { if (!cur || c[1] - cur.y > c[2] * 0.5) { cur = { y: c[1], c: [] }; lines.push(cur); } cur.c.push(c); } return { layer: g.layer, logical: g.logical, lines: lines.map((l) => l.c.sort((a, b) => a[0] - b[0]).map((c) => c[3]).join("")) }; });
   // Overlaps are judged with every transform removed: a rotated block's bounding box is not where its letters are.
   const nodes = []; const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w2.nextNode(); n; n = w2.nextNode()) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || !el || el.closest("script,style")) continue; const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) continue; const g = document.createRange(); g.selectNodeContents(n); if (!g.getBoundingClientRect().width) continue; nodes.push(n); }
   const flatStyle = document.createElement("style"); flatStyle.textContent = "*{transform:none!important;rotate:none!important}"; document.head.appendChild(flatStyle);
-  nodes.forEach((n, i) => { const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (out[i]) out[i].flat = { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }; });
+  // 7D.5: the letters' own height, not the line box: a 150px numeral's box reaches far below its baseline
+  // (room for descenders it does not have), which is not an overlap with the line underneath.
+  const cv = document.createElement("canvas").getContext("2d");
+  nodes.forEach((n, i) => { const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect(); if (!out[i]) return; out[i].flat = { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom };
+    try { const cs = getComputedStyle(n.parentElement); cv.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; const m = cv.measureText(n.textContent.trim()); const a = m.fontBoundingBoxAscent - m.actualBoundingBoxAscent, d = m.fontBoundingBoxDescent - m.actualBoundingBoxDescent; const lead = Math.max(0, (r.height / Math.max(1, g.getClientRects().length) - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2); if (isFinite(a) && isFinite(d)) out[i].ink = { x0: r.left, x1: r.right, y0: r.top + Math.max(0, a + lead), y1: r.bottom - Math.max(0, d + lead) }; } catch (e) {} });
   flatStyle.remove();
   const images = [...document.querySelectorAll("img")].map((i) => { const b = i.getBoundingClientRect(); return { box: { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }, natural: { w: i.naturalWidth, h: i.naturalHeight }, scale: i.naturalWidth ? b.width / i.naturalWidth : 0, role: i.dataset.role || "" }; });
   const lg = document.querySelector("[data-role=logo]");
   const lb = lg ? lg.getBoundingClientRect() : null;
-  return { runs: out, images, logo: lb ? { x0: lb.left, x1: lb.right, y0: lb.top, y1: lb.bottom } : null };
+  return { runs: out, images, bidi, logo: lb ? { x0: lb.left, x1: lb.right, y0: lb.top, y1: lb.bottom } : null };
 }`;
 
 /** Worst-case text contrast: each run's colour against the 10th-percentile background under it (text hidden). */
@@ -431,7 +448,7 @@ export function inspectPage(html: string, width: number, height: number): Promis
       await page.evaluate(() => document.fonts.ready);
       const got = (await page.evaluate(`(${INSPECT})()`)) as Omit<Inspection, "image">;
       const image = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height } });
-      const style = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-stroke:0!important;text-shadow:none!important;caret-color:transparent!important}" });
+      const style = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:0!important;text-shadow:none!important;caret-color:transparent!important}" });
       const bare = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height } });
       await style.evaluate((n) => (n as unknown as { remove(): void }).remove());
       const cs = (await page.evaluate(`(${CONTRAST})(${JSON.stringify({ png: `data:image/png;base64,${bare.toString("base64")}`, full: `data:image/png;base64,${image.toString("base64")}`, runs: got.runs })})`)) as (number | null)[];

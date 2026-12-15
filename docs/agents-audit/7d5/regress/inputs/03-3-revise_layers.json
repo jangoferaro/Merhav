@@ -1,0 +1,74 @@
+{
+ "subject": "Cannoli del sabato - cartellino nuovo",
+ "rationale": "Le coordinate dei figli del gruppo erano assolute: le rendo relative al cartellino così copre il vecchio prezzo; prezzo con più spazio per non toccare la riga sotto.",
+ "changes": [
+  {
+   "set": {
+    "id": "tagcard",
+    "box": [
+     0,
+     0,
+     490,
+     400
+    ]
+   }
+  },
+  {
+   "set": {
+    "id": "tagline",
+    "box": [
+     18,
+     18,
+     454,
+     364
+    ]
+   }
+  },
+  {
+   "set": {
+    "id": "tagkicker",
+    "box": [
+     20,
+     42,
+     450,
+     40
+    ]
+   }
+  },
+  {
+   "set": {
+    "id": "tagtitle",
+    "box": [
+     30,
+     88,
+     430,
+     50
+    ]
+   }
+  },
+  {
+   "set": {
+    "id": "tagprice",
+    "box": [
+     20,
+     150,
+     450,
+     160
+    ],
+    "size": 140,
+    "leading": 1
+   }
+  },
+  {
+   "set": {
+    "id": "tagsub",
+    "box": [
+     20,
+     322,
+     450,
+     40
+    ]
+   }
+  }
+ ]
+}

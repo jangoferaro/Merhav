@@ -8,6 +8,7 @@
  * Upgrade of an existing business and rollback: agent.test.ts. Nothing here is sent, paid or published.
  */
 import { describe, expect, it, vi } from "vitest";
+process.env.DIRECTIONS_SHUFFLE = "0"; // these cases choose by the written index
 vi.mock("@anthropic-ai/sdk", async () => await import("../../../regression-agents/fakeSdk"));
 const { setBrain, calls } = await import("../../../regression-agents/fakeSdk");
 const { db } = await import("../../../db");
@@ -125,8 +126,17 @@ for (const ws of ["he1", "it1"] as const) {
       setup(ws);
       const t = designTools(ws, "designer") as unknown as Tool[];
       const bad = page(loc, price).replace("color:#f4ece0", "color:#2a2622");
-      await tool(ws, "render_still", t).run({ format: "post", subject: "fix", request: "a post", html: bad, rationale: "first round" });
-      await tool(ws, "render_still", t).run({ format: "post", subject: "fix", request: "a post", html: page(loc, price), rationale: "second round, contrast fixed" });
+      // 7D.5: with the code autofix on, the contrast is fixed before measuring and said so (no model round)...
+      const fixedInCode = await tool(ws, "render_still", t).run({ format: "post", subject: "fix in code", request: "a post", html: bad, rationale: "first round" });
+      expect(fixedInCode).toMatch(/Fixed in code before measuring[^\n]*color:/);
+      // ...and with it off, the model's own fix round keeps before and after.
+      process.env.DESIGN_AUTOFIX = "0";
+      try {
+        await tool(ws, "render_still", t).run({ format: "post", subject: "fix", request: "a post", html: bad, rationale: "first round" });
+        await tool(ws, "render_still", t).run({ format: "post", subject: "fix", request: "a post", html: page(loc, price), rationale: "second round, contrast fixed" });
+      } finally {
+        delete process.env.DESIGN_AUTOFIX;
+      }
       const rs = rounds(ws, "fix");
       expect(rs.map((r) => r.round)).toEqual([1, 2]);
       expect(rs[0].tech.some((f) => f.check === "contrast")).toBe(true);

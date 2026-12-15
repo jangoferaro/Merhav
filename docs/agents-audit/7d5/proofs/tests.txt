@@ -1,0 +1,34 @@
+ ✓ server/concepts.test.ts > references (part 7, proof 9) > are retrieved by facet across industries, and the facet that matched is kept
+ ✓ server/concepts.test.ts > Alon and Adi's concepts (part 6, proof 10) > come in one call, from the brief, the photo reading and the verified facts; the reference used was retrieved
+ ✓ server/concepts.test.ts > Alon and Adi's concepts (part 6, proof 10) > refuses three looks of one concept, and a reference that was not retrieved
+ ✓ server/concepts.test.ts > order (part 6) > the shown order is shuffled and kept apart from the written order; the stats count both
+ ✓ server/preservation.test.ts > product preservation: the same transforms replayed > a turned and scaled product is checked (not cannot_verify) and found unchanged
+ ✓ server/delivery.test.ts > the delivery requirements > are built from the owner's words, the business details and an order, and say who fixed the format
+ ✓ server/delivery.test.ts > the delivery requirements > proof 4: 4:5 ordered, a 1:1 render is refused before any round is spent, and a 1:1 file is not delivered
+ ✓ server/delivery.test.ts > proof 5: the version delivered is the one selected on evidence > a later failed version never replaces a better earlier one; fix_first is never ready
+ ✓ server/preservation.test.ts > product preservation: the same transforms replayed > cover crop and a flip inside a turned group are replayed too
+ ✓ server/outputBudget.test.ts > fitOutput > takes the task's cap, not a fixed 12,000 or 32,000
+ ✓ server/outputBudget.test.ts > fitOutput > lowers the allowance to what is left after the input and the money kept ahead
+ ✓ server/outputBudget.test.ts > fitOutput > refuses with the reason when the step would eat the money of the critique and the finish
+ ✓ server/outputBudget.test.ts > allowance in the product (business budget, open job's phase) > a business near its cap still gets a smaller step instead of a refusal, and the finish is protected
+ ✓ server/preservation.test.ts > product preservation: the same transforms replayed > text laid over a turned product is a structural change
+ ✓ server/studioStatus.test.ts > studio status > without the SAM runtime: cut_out works only in part, and says why
+ ✓ server/studioStatus.test.ts > studio status > with the runtime and the pinned files (sizes checked): cut_out works here
+ ✓ server/studioStatus.test.ts > studio status > paid tools say what they need; with no key here they can only be planned; the alternatives are listed
+ ✓ server/studioStatus.test.ts > studio status > the lab's fetch script pins exactly the files the product checks
+ ✓ server/preservation.test.ts > product preservation: the same transforms replayed > a colour wash over the product is light/colour, not structure (its edges stay where they were)
+ ✓ server/preservation.test.ts > product preservation: the chain back to the photograph > a cut-out alone is the photograph
+ ✓ server/preservation.test.ts > product preservation: the chain back to the photograph > declared light/colour steps are allowed; the drawing is still the photograph's
+ ✓ server/preservation.test.ts > product preservation: the chain back to the photograph > a strong blur in the chain is structural
+ ✓ server/preservation.test.ts > product preservation: the chain back to the photograph > a recolour that no step declares is named, and so is a redraw
+ ✓ server/preservation.test.ts > product preservation: the chain back to the photograph > an AI step or a picture with no photograph behind it stays cannot_verify
+ ✓ server/criticSplit.test.ts > contact guard > removes a fix that would add a phone number the business does not have (Instagram post)
+ ✓ server/criticSplit.test.ts > contact guard > keeps it when the business really has that contact, and in Hebrew and Italian too
+ ✓ server/preservation.test.ts > product preservation: the chain back to the photograph > the check reaches the critic as one line per product
+ ✓ server/modules/design/tests/adJob.test.ts > photo to ad, the designer's own job > runs the whole job with the product's tools, keeps every decision, and splits spend by phase
+ ✓ server/modules/design/tests/adJob.test.ts > photo to ad, the designer's own job > keeps the owner's reasons apart: taste, brand, a quality fault to verify, unsure
+ ✓ server/modules/design/tests/adJob.test.ts > photo to ad, the designer's own job > plans an AI edit at its real cost (input picture included), above a new picture's, and waits for the owner
+ ✓ server/modules/design/tests/adJob.test.ts > photo to ad, the designer's own job > keeps the owner's photo from a message so the team can use it by id
+ ✓ server/modules/design/tests/adJob.test.ts > the owner approves a paid picture from the chat > lists the designer's waiting request and approves it only through the owner's tool
+ Test Files  7 passed (7)
+      Tests  32 passed (32)

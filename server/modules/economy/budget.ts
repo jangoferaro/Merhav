@@ -127,6 +127,24 @@ export function reserve(r: { ws: string; kind: "llm" | "image" | "other"; what: 
   );
 }
 
+/**
+ * 7D.5: what the tightest level still allows a business right now (in the current scope), and which level that
+ * is; null when no level has a cap. The per-call cap counts as a whole remaining amount.
+ */
+export function headroom(ws: string, scope: Scope = {}): { usd: number; level: Level } | null {
+  const s = { ...currentScope(), ...scope };
+  let best: { usd: number; level: Level } | null = null;
+  for (const level of LEVELS) {
+    const sid = scopeId(level, ws, s);
+    if (!sid) continue;
+    const cap = capFor(level, sid);
+    if (cap === null) continue;
+    const left = round(cap - (level === "call" ? 0 : used(level, ws, s)));
+    if (!best || left < best.usd) best = { usd: Math.max(0, left), level };
+  }
+  return best;
+}
+
 /** The call happened: write what it really cost (a failed try that was billed too). */
 export function settle(id: string, costUsd: number, note = "") {
   db().prepare("UPDATE budget_ledger SET state = 'settled', cost_usd = ?, note = ?, settled_at = ? WHERE id = ? AND state = 'reserved'").run(round(Math.max(0, costUsd)), note.slice(0, 200), now(), id);

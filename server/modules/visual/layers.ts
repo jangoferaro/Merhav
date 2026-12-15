@@ -5,6 +5,7 @@
  * network or run code. The same document always gives the same picture, and every layer stays separate
  * (for editing, for the critic, and for the animation hand-off).
  */
+import { isolateLtr, unitSpans } from "./bidi";
 import { z } from "zod";
 import { getAsset, putAsset, dataUri, lineage, type AssetMeta } from "./assets";
 import { renderProbed } from "../studio/render";
@@ -322,16 +323,9 @@ function maskCss(ctx: Ctx, m: z.infer<typeof Mask>, w: number, h: number) {
   return out.join(";");
 }
 
-/** Bidi: numbers, prices, times and dates are isolated LTR inside Hebrew, so "₪49", "09:00–13:00" and "5 ק״ג" read right. */
+/** Bidi: Latin words, numbers, prices, times and percentages are whole LTR units inside Hebrew (7D.5: "MP4," stays "MP4,"). */
 export function isolateNumbers(text: string, lang: string) {
-  const parts = text.split(/(\n)/);
-  return parts
-    .map((p) => {
-      if (p === "\n") return "<br>";
-      if (lang !== "he") return esc(p);
-      return esc(p).replace(/([₪€$]\s?)?\d[\d.,:/]*(\s?[-–]\s?\d[\d.,:/]*)?(\s?[₪€$%])?/g, (m) => `<bdi dir="ltr">${m}</bdi>`);
-    })
-    .join("");
+  return text.split(/(\n)/).map((p) => (p === "\n" ? "<br>" : isolateLtr(p, lang))).join("");
 }
 
 function axesCss(axes?: Record<string, number>) {
@@ -340,6 +334,24 @@ function axesCss(axes?: Record<string, number>) {
 }
 
 function runHtml(l: z.infer<typeof TextLayer>): string {
+  // 7D.5: a price set as several runs ("420" big, " ₪" small) is still one unit: those runs are kept
+  // together on one line, in reading order (the חרסית run: the ₪ fell to the next line, under the note).
+  const unitOf: number[] = [];
+  const unitRuns: number[] = [];
+  if (l.runs?.length) {
+    const spans = unitSpans(l.runs.map((r) => r.text).join(""), l.lang);
+    let at = 0, u = -1, inUnit = -1;
+    for (const r of l.runs) {
+      const s0 = at, s1 = at + r.text.length;
+      at = s1;
+      const hit = spans.findIndex(([a, b]) => a < s1 && b > s0);
+      if (hit >= 0 && hit === inUnit) { unitOf.push(u); unitRuns[u]++; continue; }
+      u++;
+      unitOf.push(u);
+      unitRuns[u] = 1;
+      inUnit = hit;
+    }
+  }
   const base = l.runs?.length
     ? l.runs
         .map((r) => {
@@ -358,6 +370,8 @@ function runHtml(l: z.infer<typeof TextLayer>): string {
             .join(";");
           return `<span style="${s}">${isolateNumbers(r.text, l.lang)}</span>`;
         })
+        .reduce((acc, html, i) => { acc[unitOf[i]] = (acc[unitOf[i]] ?? "") + html; return acc; }, [] as string[])
+        .map((html, u) => (unitRuns[u] > 1 ? `<span style="white-space:nowrap">${html}</span>` : html))
         .join("")
     : isolateNumbers(l.text ?? "", l.lang);
   if (!l.glyphs?.length || l.runs?.length) return base;
@@ -643,7 +657,7 @@ export async function compose(ws: string, input: unknown, note?: string): Promis
   const out: string[] = [];
   for (const l of probe.layers) if (l.text && !l.text.loaded) out.push(`${l.id}: font ${l.text.family} did not load`);
   const preserved = await checkDoc(ws, image, doc);
-  for (const p of preserved) if (p.verdict === "changed") out.push(`${p.layer}: protected product changed (${p.changedPct}% of its pixels): ${p.note}`);
+  for (const p of preserved) if (p.verdict === "changed") out.push(`${p.layer}: protected product changed (${p.change === "light_colour" ? "light/colour" : "structure"}, ${p.changedPct}% of its pixels): ${p.note}`);
   const asset = await putAsset(ws, image, { origin: "composed", parents: used, op: { name: "compose", params: doc as unknown as Record<string, unknown> }, note });
   return { asset, probe, ms: Math.round(performance.now() - t0), problems: out, preserved };
 }

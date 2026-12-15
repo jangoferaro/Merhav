@@ -1,0 +1,344 @@
+{
+ "note": "every picture id mapped to the business's own photo (the run's cut-outs stayed on the lab server)",
+ "report": [
+  {
+   "biz": "01",
+   "call": "01-1-compose_layers.json",
+   "format": "post",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [],
+   "before": [],
+   "autofix": {
+    "applied": [],
+    "rounds": [],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "01",
+   "call": "01-2-revise_layers.json",
+   "format": "post",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [],
+   "before": [],
+   "autofix": {
+    "applied": [],
+    "rounds": [],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "01",
+   "call": "01-3-revise_layers.json",
+   "format": "post",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [],
+   "before": [],
+   "autofix": {
+    "applied": [],
+    "rounds": [],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "02",
+   "call": "02-1-compose_layers.json",
+   "format": "portrait",
+   "sentValid": false,
+   "schemaBefore": "- layers[9].size (text layer \"price\"): \"size\" is required and missing (expected number, received undefined); received nothing (the field is missing)\nA valid example:\n  text: {\"id\":\"price\",\"kind\":\"text\",\"box\":[80,700,920,160],\"text\":\"420 ₪\",\"lang\":\"he\",\"family\":\"Heebo\",\"size\":96,\"weight\":800,\"fill\":\"#141414\"}",
+   "repairs": [
+    "price: size missing beside runs → 160 (the largest run's size)"
+   ],
+   "before": [
+    "[warn] overflow: \"כל אחד מכין\" sits in the side margin (663-1040)",
+    "[warn] overflow: \"כלי לשני\" sits in the side margin (767-1040)",
+    "[warn] overflow: \"שעתיים בסטודיו, רק אתם שניים\" sits in the side margin (837-1040)",
+    "[warn] overflow: \"גם אם בחיים לא נגעתם בחימר\" sits in the side margin (681-1040)",
+    "[warn] overflow: \"את הזיגוג והשריפה אנחנו עושים\" sits in the side margin (811-1040)",
+    "[warn] overflow: \"420\" sits in the side margin (763-1040)",
+    "[warn] overflow: \"לשניכם, כולל חומרים ושריפה\" sits in the side margin (666-1040)",
+    "[warn] overflow: \"חרסית · יפו\" sits in the side margin (904-1040)",
+    "[warn] legibility: \"כד מעבודות הסטודיו, בתהליך\" at 20px is under 22px for a portrait"
+   ],
+   "autofix": {
+    "applied": [
+     "h1: moved inside the 60px margin (x 430→410)",
+     "h2: moved inside the 60px margin (x 660→640)",
+     "i1: moved inside the 60px margin (x 670→650)",
+     "i2: moved inside the 60px margin (x 670→650)",
+     "i3: moved inside the 60px margin (x 670→650)",
+     "price: moved inside the 60px margin (x 660→640)",
+     "priceNote: moved inside the 60px margin (x 660→640)",
+     "logo: moved inside the 60px margin (x 670→650)",
+     "tag: type raised to the 22px minimum (was 20px)"
+    ],
+    "rounds": [
+     {
+      "round": 1,
+      "tried": [
+       "h1: moved inside the 60px margin (x 430→410)",
+       "h2: moved inside the 60px margin (x 660→640)",
+       "i1: moved inside the 60px margin (x 670→650)",
+       "i2: moved inside the 60px margin (x 670→650)",
+       "i3: moved inside the 60px margin (x 670→650)",
+       "price: moved inside the 60px margin (x 660→640)",
+       "priceNote: moved inside the 60px margin (x 660→640)",
+       "logo: moved inside the 60px margin (x 670→650)",
+       "tag: type raised to the 22px minimum (was 20px)"
+      ],
+      "kept": [
+       "h1: moved inside the 60px margin (x 430→410)",
+       "h2: moved inside the 60px margin (x 660→640)",
+       "i1: moved inside the 60px margin (x 670→650)",
+       "i2: moved inside the 60px margin (x 670→650)",
+       "i3: moved inside the 60px margin (x 670→650)",
+       "price: moved inside the 60px margin (x 660→640)",
+       "priceNote: moved inside the 60px margin (x 660→640)",
+       "logo: moved inside the 60px margin (x 670→650)",
+       "tag: type raised to the 22px minimum (was 20px)"
+      ],
+      "blocksBefore": 0,
+      "warnsBefore": 9,
+      "blocksAfter": 0,
+      "warnsAfter": 0
+     }
+    ],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "02",
+   "call": "02-2-compose_layers.json",
+   "format": "portrait",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [],
+   "before": [
+    "[warn] overflow: \"כל אחד מכין\" sits in the side margin (663-1040)",
+    "[warn] overflow: \"כלי לשני\" sits in the side margin (767-1040)",
+    "[warn] overflow: \"שעתיים בסטודיו, רק אתם שניים\" sits in the side margin (837-1040)",
+    "[warn] overflow: \"גם אם בחיים לא נגעתם בחימר\" sits in the side margin (681-1040)",
+    "[warn] overflow: \"את הזיגוג והשריפה אנחנו עושים\" sits in the side margin (811-1040)",
+    "[warn] overflow: \"420\" sits in the side margin (780-1040)",
+    "[warn] contrast: \"₪\" contrast 2.41:1 against what is under it (needs 3:1)",
+    "[warn] overflow: \"לשניכם, כולל חומרים ושריפה\" sits in the side margin (666-1040)",
+    "[warn] overflow: \"חרסית · יפו\" sits in the side margin (904-1040)",
+    "[warn] legibility: \"כד מעבודות הסטודיו, בתהליך\" at 20px is under 22px for a portrait"
+   ],
+   "autofix": {
+    "applied": [
+     "h1: moved inside the 60px margin (x 430→410)",
+     "h2: moved inside the 60px margin (x 660→640)",
+     "i1: moved inside the 60px margin (x 670→650)",
+     "i2: moved inside the 60px margin (x 670→650)",
+     "i3: moved inside the 60px margin (x 670→650)",
+     "price: 150→126px to fit its box (floor 113px keeps the hierarchy)",
+     "price: moved inside the 60px margin (x 660→640)",
+     "price: colour #8A3B1F→#141414 (contrast 2.41:1 → about 5.8:1, needs 3:1)",
+     "priceNote: moved inside the 60px margin (x 660→640)",
+     "logo: moved inside the 60px margin (x 670→650)",
+     "tag: type raised to the 22px minimum (was 20px)"
+    ],
+    "rounds": [
+     {
+      "round": 1,
+      "tried": [
+       "h1: moved inside the 60px margin (x 430→410)",
+       "h2: moved inside the 60px margin (x 660→640)",
+       "i1: moved inside the 60px margin (x 670→650)",
+       "i2: moved inside the 60px margin (x 670→650)",
+       "i3: moved inside the 60px margin (x 670→650)",
+       "price: 150→126px to fit its box (floor 113px keeps the hierarchy)",
+       "price: moved inside the 60px margin (x 660→640)",
+       "price: colour #8A3B1F→#141414 (contrast 2.41:1 → about 5.8:1, needs 3:1)",
+       "priceNote: moved inside the 60px margin (x 660→640)",
+       "logo: moved inside the 60px margin (x 670→650)",
+       "tag: type raised to the 22px minimum (was 20px)"
+      ],
+      "kept": [
+       "h1: moved inside the 60px margin (x 430→410)",
+       "h2: moved inside the 60px margin (x 660→640)",
+       "i1: moved inside the 60px margin (x 670→650)",
+       "i2: moved inside the 60px margin (x 670→650)",
+       "i3: moved inside the 60px margin (x 670→650)",
+       "price: 150→126px to fit its box (floor 113px keeps the hierarchy)",
+       "price: moved inside the 60px margin (x 660→640)",
+       "price: colour #8A3B1F→#141414 (contrast 2.41:1 → about 5.8:1, needs 3:1)",
+       "priceNote: moved inside the 60px margin (x 660→640)",
+       "logo: moved inside the 60px margin (x 670→650)",
+       "tag: type raised to the 22px minimum (was 20px)"
+      ],
+      "blocksBefore": 0,
+      "warnsBefore": 10,
+      "blocksAfter": 0,
+      "warnsAfter": 0
+     }
+    ],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "03",
+   "call": "03-1-compose_layers.json",
+   "format": "post",
+   "sentValid": false,
+   "schemaBefore": "- layers[1].children[1].fill (shape layer \"tagline\"): \"fill\": a colour: #hex, rgb(), rgba(), hsl() or transparent; received \"none\"\nA valid example:\n  shape: {\"id\":\"band\",\"kind\":\"shape\",\"shape\":\"rect\",\"box\":[0,860,1080,220],\"fill\":\"#F4EFE6\"}",
+   "repairs": [
+    "tagline: fill \"none\" → \"transparent\""
+   ],
+   "before": [
+    "[block] overflow: \"IL SABATO\" runs outside the canvas",
+    "[block] overflow: \"Vassoio di\" runs outside the canvas",
+    "[block] overflow: \"6\" runs outside the canvas",
+    "[block] overflow: \"cannoli assortiti\" runs outside the canvas",
+    "[block] overflow: \"18 €\" runs outside the canvas",
+    "[block] overflow: \"farciti al momento del ritiro\" runs outside the canvas"
+   ],
+   "autofix": {
+    "applied": [
+     "tag: children were in canvas coordinates; moved into the group's own (minus 560,28)",
+     "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+     "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+    ],
+    "rounds": [
+     {
+      "round": 1,
+      "tried": [
+       "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+       "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+      ],
+      "kept": [
+       "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+       "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+      ],
+      "blocksBefore": 0,
+      "warnsBefore": 2,
+      "blocksAfter": 0,
+      "warnsAfter": 0
+     }
+    ],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "03",
+   "call": "03-2-compose_layers.json",
+   "format": "post",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [],
+   "before": [
+    "[block] overflow: \"IL SABATO\" runs outside the canvas",
+    "[block] overflow: \"Vassoio di\" runs outside the canvas",
+    "[block] overflow: \"6\" runs outside the canvas",
+    "[block] overflow: \"cannoli assortiti\" runs outside the canvas",
+    "[block] overflow: \"18 €\" runs outside the canvas",
+    "[block] overflow: \"farciti al momento del ritiro\" runs outside the canvas"
+   ],
+   "autofix": {
+    "applied": [
+     "tag: children were in canvas coordinates; moved into the group's own (minus 560,28)",
+     "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+     "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+    ],
+    "rounds": [
+     {
+      "round": 1,
+      "tried": [
+       "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+       "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+      ],
+      "kept": [
+       "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+       "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+      ],
+      "blocksBefore": 0,
+      "warnsBefore": 2,
+      "blocksAfter": 0,
+      "warnsAfter": 0
+     }
+    ],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "03",
+   "call": "03-3-revise_layers.json",
+   "format": "post",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [],
+   "before": [
+    "[warn] contrast: \"IL SABATO\" contrast 3.78:1 against what is under it (needs 4.5:1)",
+    "[warn] contrast: \"farciti al momento del ritiro\" contrast 3.78:1 against what is under it (needs 4.5:1)"
+   ],
+   "autofix": {
+    "applied": [
+     "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+     "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+    ],
+    "rounds": [
+     {
+      "round": 1,
+      "tried": [
+       "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+       "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+      ],
+      "kept": [
+       "tagkicker: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)",
+       "tagsub: colour #f4ead6→#FFFFFF (contrast 3.78:1 → about 4.5:1, needs 4.5:1)"
+      ],
+      "blocksBefore": 0,
+      "warnsBefore": 2,
+      "blocksAfter": 0,
+      "warnsAfter": 0
+     }
+    ],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "03",
+   "call": "03-4-revise_layers.json",
+   "format": "post",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [
+    "change 4: {add:{layer:{...}}} read as {add:{...}}"
+   ],
+   "before": [],
+   "autofix": {
+    "applied": [],
+    "rounds": [],
+    "stopped": "clean"
+   },
+   "after": []
+  },
+  {
+   "biz": "03",
+   "call": "03-5-revise_layers.json",
+   "format": "post",
+   "sentValid": true,
+   "schemaBefore": null,
+   "repairs": [],
+   "before": [],
+   "autofix": {
+    "applied": [],
+    "rounds": [],
+    "stopped": "clean"
+   },
+   "after": []
+  }
+ ]
+}
