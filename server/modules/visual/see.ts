@@ -8,6 +8,7 @@
  */
 import fs from "node:fs";
 import { getAsset } from "./assets";
+import { pictureKey } from "../economy/loopSavings";
 
 export const MAX_SEEN = 2;
 export const SEE_PX = 1024;
@@ -19,12 +20,13 @@ export const seeMedia = (id: string) => `⟦see:media:${id}⟧`;
 export type SeenImage = { type: "image"; source: { type: "base64"; media_type: "image/jpeg"; data: string } };
 
 /** Split a tool result into text (marks removed) and the pictures it marked. */
-export async function resolveSeen(ws: string | undefined, out: string): Promise<{ text: string; images: SeenImage[] }> {
+export async function resolveSeen(ws: string | undefined, out: string): Promise<{ text: string; images: SeenImage[]; keys: string[] }> {
   const marks = [...out.matchAll(MARK)];
-  if (!marks.length) return { text: out, images: [] };
+  if (!marks.length) return { text: out, images: [], keys: [] };
   const text = out.replace(MARK, "").trimEnd();
-  if (!ws || process.env.SEE_DISABLED === "1") return { text, images: [] };
+  if (!ws || process.env.SEE_DISABLED === "1") return { text, images: [], keys: [] };
   const images: SeenImage[] = [];
+  const keys: string[] = []; // the sha256 of each picture's source file: the same file is not sent twice in a turn
   const seen = new Set<string>();
   for (const m of marks) {
     if (images.length >= MAX_SEEN) break;
@@ -43,9 +45,10 @@ export async function resolveSeen(ws: string | undefined, out: string): Promise<
       const sharp = (await import("sharp")).default;
       const jpg = await sharp(data).rotate().resize(SEE_PX, SEE_PX, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#808080" }).jpeg({ quality: 80 }).toBuffer();
       images.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: jpg.toString("base64") } });
+      keys.push(pictureKey(data));
     } catch {
       /* not a picture we can read: the text stands alone */
     }
   }
-  return { text, images };
+  return { text, images, keys };
 }

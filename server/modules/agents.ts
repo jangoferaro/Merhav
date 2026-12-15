@@ -464,6 +464,24 @@ const MAX_AT_ONCE = { team: 3, customer: 8 };
 
 /** Runs one user turn for an agent and returns the new messages to append. */
 /** Saves the owner's photos from a message and returns the line that tells the team their ids. */
+/**
+ * 7D.5-D: the stages of an ad job for the agent loop. Once the job is finished the stage stays where it was, so
+ * the closing answer is written in the conversation that did the work, not in a new one.
+ */
+export async function adStagesFor(ws: string) {
+  const { stageOf, jobCard, STAGE_TOOLS } = await import("./design/adStages");
+  let last: ReturnType<typeof stageOf> = stageOf(ws);
+  return {
+    key: () => {
+      const k = stageOf(ws);
+      if (k !== "open" || last === "open") last = k;
+      return last;
+    },
+    card: () => jobCard(ws),
+    tools: (k: string) => (k === "make" || k === "fix" ? STAGE_TOOLS[k] : null),
+  };
+}
+
 export async function keepOwnerPhotos(ws: string, images: { mime: string; base64: string }[]): Promise<string> {
   const { saveUpload } = await import("./studio");
   const ids: string[] = [];
@@ -680,6 +698,8 @@ async function runTurn(opts: {
     // more steps than a chat turn; the design tools cap renders and critiques themselves.
     // 7D.4 part 6: a photo-to-ad job is about 15 steps (brief, photo, directions, method, image, render, critique, one fix, finish).
     maxIterations: opts.agent.tools.includes("design") ? 20 : undefined,
+    // 7D.5-D: an ad job in short conversations (production, then fixing) with the job card as shared state.
+    stages: opts.agent.tools.includes("design") && process.env.DESIGN_STAGES !== "0" ? await adStagesFor(ws) : undefined,
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
     // Live phone calls can run on a faster model (PHONE_MODEL); other customer channels use CUSTOMER_MODEL.
     model: opts.channel === "phone" ? process.env.PHONE_MODEL || ENV.customerModel : CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,

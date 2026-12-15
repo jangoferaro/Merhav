@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T16:35:02.735Z",
-  "sha256": "0a90500e7bf2bbbbb3ba070623302846476802473d6321867b06e958f939e6a2",
+  "takenAt": "2026-12-15T17:32:08.870Z",
+  "sha256": "b65b49563dc377c832a566ae2c247495fdc2c1ee0fd345965d1c7a55e01bd316",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -8,15 +8,15 @@
   "groups": {
     "agent": {
       "files": 7,
-      "sha256": "e8fb767b834d505a1aac533a304d5ae9d3dca7f26330902234e2f46677a5063f"
+      "sha256": "0a3690da189c136fa68cdb9a80aa289fb6b3262a4c0e90636792af5820c80f51"
     },
     "tools": {
       "files": 19,
-      "sha256": "5ba32b697e8dff26f8673964e31d305a903b711b4826594370e572e9b97cc4eb"
+      "sha256": "3af8c54f2488d158c57224c626a1b790c038b8d99c2f4207b7e9a53a5ff17381"
     },
     "visual": {
       "files": 14,
-      "sha256": "f0f22c26485e5a8e310879650f11ea441690a9a2dd75ac09319a4ac338718433"
+      "sha256": "d6d5807f28ab19414d30ed69b409aa6a780e59ad18370fec3a530731a780e982"
     },
     "knowledge": {
       "files": 5,
@@ -28,7 +28,7 @@
     },
     "runtime": {
       "files": 5,
-      "sha256": "fbbf19ff5ca41a74bcc38765ce5604bbecbf5cd96f51023203c7879295138dd5"
+      "sha256": "4f1eb5355954fe5653c36ecbbe6d6b2d9a02c1c03871a4c92bedec8fa89b195a"
     }
   },
   "designer": {
@@ -57,6 +57,7 @@
         "cut_out",
         "inspect_photo",
         "compose_layers",
+        "read_layers",
         "revise_layers",
         "plan_ai_image",
         "make_ai_image",
@@ -67,11 +68,12 @@
         "start_ad_job",
         "assess_photo",
         "ask_concept_team",
+        "reject_concepts",
         "choose_method",
         "finish_ad_job"
       ],
       "systemSha256": "b695482814db7d71eea8420b8c7dddc873d4bbd1717831c68c955c1b1af1a72b",
-      "toolsSha256": "7131fc279e22e9262274932fb0087e3c3e367a2f0a51dae212fe4bc7d601176c"
+      "toolsSha256": "039903e6aa29587705b289e9910584bd17c26770416625448b316d78c1b691d1"
     },
     "it": {
       "name": "Giada · Designer senior",
@@ -98,6 +100,7 @@
         "cut_out",
         "inspect_photo",
         "compose_layers",
+        "read_layers",
         "revise_layers",
         "plan_ai_image",
         "make_ai_image",
@@ -108,25 +111,26 @@
         "start_ad_job",
         "assess_photo",
         "ask_concept_team",
+        "reject_concepts",
         "choose_method",
         "finish_ad_job"
       ],
       "systemSha256": "d4d17ad7fe9cfff1abde129eb88bcaefa6e8c89e5955549b98f0517c05452f48",
-      "toolsSha256": "7131fc279e22e9262274932fb0087e3c3e367a2f0a51dae212fe4bc7d601176c"
+      "toolsSha256": "039903e6aa29587705b289e9910584bd17c26770416625448b316d78c1b691d1"
     }
   },
   "files": {
     "shared/team/he.ts": "69f5cd8c0eb2ebdd6fa5d069cec3c7d76b1e591e68a45e1a6e4e6fe4f68865a4",
     "shared/team/it.ts": "3ac548481e55a4f096099ac36096ec00a5a54101ea1746b37d16a2f151b78ac3",
     "shared/team/types.ts": "8b4603b2f1e8b740ae1c2ec3a66c0f68dddf9a8be62c5267e41b269a66c44f20",
-    "server/modules/agents.ts": "0d6f006f4907384b9277b4cf427436d9ffd125d3c9a64f7b4345e8840dd862c4",
+    "server/modules/agents.ts": "c92528c09fc34de630a11e6786a5643d932ceff90f3bab8195a9c040d2df8367",
     "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
-    "server/modules/design/tools.ts": "70cb3ce1df2f817fd487eaba088d5a9a78d8ccf1c95169e44ff563bac9304b0d",
-    "server/modules/design/adTools.ts": "2b98fa297394af0e3d459e8ee3753eeb9b03d2b84cbd6700e75fba9e8e4fe1cd",
-    "server/modules/design/adJob.ts": "13b9e7b2e6f61f38279abc43a562f1941495e471d8385f958cf374c84248caee",
-    "server/modules/design/visualTools.ts": "b7cda975330c3eb8438f4fff4010e85803910e5f0e8b89c63109d339332ff4d1",
+    "server/modules/design/tools.ts": "3269762a13bd4db165b11af6ea15d48c3254788e7c50abb864cc414d59aae6da",
+    "server/modules/design/adTools.ts": "2fd3c57e34679119823d362b1b6e8a9ec3a1bcd30e4a54e770080b8938730c3e",
+    "server/modules/design/adJob.ts": "bf9ec7a1bdda4280892d288c493711e43f95879d749da931de2461e035b1d7fd",
+    "server/modules/design/visualTools.ts": "0cbe4d5d06aaf5a61cefd3305e04926fd7eef01502e73af034a9d2f6d12b2c92",
     "server/modules/design/toolbox.ts": "5bd39a3889699632f8f6c668f827be048ef8c17ea5d9875f284bf9a6fbbedac9",
     "server/modules/design/directions.ts": "796ed1d0e7e3b216bee1c1540eac6ce64f341c682ea5e1cb3c86cf260f4a0450",
     "server/modules/design/visualLanguage.ts": "aa04a49c4620c8e6fafb58d06a10a9439d73bc9dda8fae84bd56f61bd7d3884b",
@@ -136,7 +140,7 @@
     "server/modules/design/autofix.ts": "b006fadbf030adf04ac8233d2377fc833481eda671730e8df4e436f835238dad",
     "server/modules/design/ownerWords.ts": "521362a1b2c6407b6b26d24e230bffd8b2e5958a43497e4c695e12aaf0648577",
     "server/modules/design/delivery.ts": "dbe53f11c4365343a376bceabe8fb728fc7f4265680783bf4f30c3832684152a",
-    "server/modules/design/concepts.ts": "d7b9ffe3ecab58be3c87b8e5edf6a00f4ef5aed4c17581cd2b5f99c733fc47d4",
+    "server/modules/design/concepts.ts": "3e7483cfcd470693928bdf28117498faeac56f4b4b183b92c3f874c0d57d9580",
     "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
     "server/modules/tools.ts": "0b19e42287c5b8b451a206c8ff20592d5e3eb51cb0e754e76f3f800c6a7dcde6",
     "server/modules/studio/render.ts": "fbb43bde9d20b4db2b42123320afe568a0cd88acc7a7a8c45a19739b435e19cf",
@@ -147,13 +151,13 @@
     "server/modules/visual/cutout.ts": "6d122e6e3fce443704a0df3df09b55f654ca633ec69623605bbb680b2a3c3097",
     "server/modules/visual/docRepair.ts": "9133d33271f74eea9275d5801131d4449df789e54db11597af304ba2ed305a1d",
     "server/modules/visual/inspect.ts": "785016842439519c51d39fc863c6e7cbfbdcb0446f30ee4a6d442416cad02c3e",
-    "server/modules/visual/layers.ts": "ecae2ede8ed4f0d60c50b924f0b8398f44ff15b11d896e27e4c4a5c84838ac47",
+    "server/modules/visual/layers.ts": "3ac2e7e1ac1c8fe1b85453c9a26bb60d20d3620354d21a9ab5ebbd1bbbddee17",
     "server/modules/visual/motion.ts": "3438cfd32ae596f335b3b2f387eb29ae5b386ae78c7f61f1afc760ad2ba450b1",
     "server/modules/visual/ops.ts": "b6989b6c099cd424f07e12c5bef39a4d76a7cf68b2c50a7ab0c11b00491c4481",
-    "server/modules/visual/preserve.ts": "e49219f990f146935b14c4de6e3376d92cc57263d816e45b8971ec69066ccbea",
+    "server/modules/visual/preserve.ts": "ee0069c737e6ef18fdbc5b1caacfd029f7c3998ac6de4a4989a1038769babcdc",
     "server/modules/visual/provider.ts": "5eef267bf9bcdc545f321e41e5e4399704e071b63537a688a695c8ecd0cb20e6",
     "server/modules/visual/sam.ts": "de27f461f1488af19d998dfb89535de38abdccc46fc9428c735131d39edde64b",
-    "server/modules/visual/see.ts": "0f7ed5d51e290e10ad77623ab28557ed57981b74730b699f171a81c16d1f6633",
+    "server/modules/visual/see.ts": "c757e2d3ad6dc6741c7f25ac3f5d840a9b84980d0b0779778fae2938be1ba164",
     "server/modules/visual/spend.ts": "31442812d5d9c2212b00fc15f99f4c511f4fca297ceecf7896ba2f92419ddccb",
     "server/modules/visual/type.ts": "24adae7677d85007aa6b9dd0023187037d50ec3d09f113687e111a606cc2c33b",
     "server/modules/design/school.ts": "91bc448e675f914b2ae61a5159340792f30aa37f190dd5c9f49edf9d10aa72b5",
@@ -163,7 +167,7 @@
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
     "server/modules/design/blindCritic.ts": "121bf0eb4e84d1a95e9aed97f67cb76cebb71411df2b046e69214c4cf2ef5b23",
     "server/modules/design/techCheck.ts": "2cf814f372e3e3ab4f8ca5802a044db6fe60ce77c3613e0b03fdf25d2e863089",
-    "server/llm.ts": "2e785d1498457c936f4399be1708e6d2bd39b7ba882c81b4d200d23567fa5a7f",
+    "server/llm.ts": "c14b3a3951125a1fdf5f6e8ea2ae38c975d249a3ef9f8b2ea1258186a4cd751c",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",
     "server/modules/economy/budget.ts": "30f77ec758260182584f9b4503362cef56be8c79d1a6ec2a4a660f514133d713",
     "server/modules/economy/outputBudget.ts": "b66bd9f64804c6e23d38a78a2c9c91df54baf5d425fab536d7538f587cbcd246",

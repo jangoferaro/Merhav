@@ -1,0 +1,106 @@
+{
+ "source": "docs/agents-audit/7d5/accept/run/01 (real document and assets)",
+ "cases": [
+  {
+   "label": "as in the 7D.5 run (no cover declared)",
+   "product": {
+    "verdict": "unchanged",
+    "change": "none",
+    "changedPct": 0,
+    "edgeMatch": 0.98,
+    "method": "direct"
+   },
+   "finalChangedPct": 0,
+   "cover": {
+    "kind": "undeclared",
+    "coveredPct": 15.5,
+    "centreCoveredPct": 60.4,
+    "by": [
+     "sticker",
+     "sticker_line",
+     "handwriting"
+    ],
+    "declared": [],
+    "note": "15.5% of the product (60.4% of its centre) is covered by sticker, sticker_line, handwriting and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product"
+   },
+   "refused": [
+    "tape: protected product covered without a declared reason: 15.5% of the product (60.4% of its centre) is covered by sticker, sticker_line, handwriting and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product"
+   ],
+   "text": "- tape: unchanged (0% of its pixels, edges 98%), checked directly before the layers over it · from the photograph: as photographed (cutout) · cover: undeclared (15.5% of the product, 60.4% of its centre; 15.5% of the product (60.4% of its centre) is covered by sticker, sticker_line, handwriting and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product). the product's pixels are as photographed"
+  },
+  {
+   "label": "the same, with the sticker declared as a cover",
+   "product": {
+    "verdict": "unchanged",
+    "change": "none",
+    "changedPct": 0,
+    "edgeMatch": 0.98,
+    "method": "direct"
+   },
+   "finalChangedPct": 0,
+   "cover": {
+    "kind": "owner_review",
+    "coveredPct": 15.5,
+    "centreCoveredPct": 60.4,
+    "by": [
+     "sticker",
+     "sticker_line",
+     "handwriting"
+    ],
+    "declared": [
+     {
+      "layer": "sticker",
+      "product": "tape",
+      "why": "a paper sticker over the cassette's blank label, with the audience's question"
+     },
+     {
+      "layer": "handwriting",
+      "product": "tape",
+      "why": "the question written on that sticker"
+     },
+     {
+      "layer": "sticker_line",
+      "product": "tape",
+      "why": "the ruled line of that sticker"
+     }
+    ],
+    "note": "covered on purpose (sticker: a paper sticker over the cassette's blank label, with the audience's question; handwriting: the question written on that sticker; sticker_line: the ruled line of that sticker), but over 15.5% of the product or 60.4% of its centre: it may hide what matters about it; the owner decides before publishing"
+   },
+   "refused": [],
+   "text": "- tape: unchanged (0% of its pixels, edges 98%), checked directly before the layers over it · from the photograph: as photographed (cutout) · cover: owner_review (15.5% of the product, 60.4% of its centre; covered on purpose (sticker: a paper sticker over the cassette's blank label, with the audience's question; handwriting: the question written on that sticker; sticker_line: the ruled line of that sticker), but over 15.5% of the product or 60.4% of its centre: it may hide what matters about it; the owner decides before publishing). the product's pixels are as photographed"
+  },
+  {
+   "label": "a declared cover over most of the cassette",
+   "product": {
+    "verdict": "changed",
+    "change": "light_colour",
+    "changedPct": 0.3,
+    "edgeMatch": 0.96,
+    "method": "direct"
+   },
+   "finalChangedPct": 0.3,
+   "cover": {
+    "kind": "owner_review",
+    "coveredPct": 82.1,
+    "centreCoveredPct": 100,
+    "by": [
+     "sticker",
+     "sticker_line",
+     "handwriting"
+    ],
+    "declared": [
+     {
+      "layer": "sticker",
+      "product": "tape",
+      "why": "a big sticker over the cassette, as a test"
+     }
+    ],
+    "note": "covered on purpose (sticker: a big sticker over the cassette, as a test), but over 82.1% of the product or 100% of its centre: it may hide what matters about it; the owner decides before publishing"
+   },
+   "refused": [
+    "tape: protected product changed (light/colour, 0.3% of its pixels): the product's light or colours differ from the photograph (its edges are where they were): something tints or lights it. Not for publishing until the owner approves."
+   ],
+   "text": "- tape: changed · light/colour (0.3% of its pixels, edges 96%), checked directly before the layers over it · from the photograph: as photographed (cutout) · cover: owner_review (82.1% of the product, 100% of its centre; covered on purpose (sticker: a big sticker over the cassette, as a test), but over 82.1% of the product or 100% of its centre: it may hide what matters about it; the owner decides before publishing). the product's light or colours differ from the photograph (its edges are where they were): something tints or lights it. Not for publishing until the owner approves."
+  }
+ ]
+}

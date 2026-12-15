@@ -1,0 +1,5 @@
+{
+  "economy": { "target": "≤ $0.15 (development goal, not a proven price)", "team": false, "stages": true, "critiques": 0, "artFixes": 0, "agentLoop": true, "note": "no concept team and no art critique: only the code checks. Shown to measure the floor of the agent loop; not wired to customers." },
+  "professional": { "target": "≤ $0.30 (development goal, not a proven price)", "team": true, "stages": true, "critiques": 1, "artFixes": 1, "agentLoop": true, "note": "concept team once, one critique, one targeted art fix" },
+  "advanced": { "target": "≤ $0.60 (development goal, not a proven price)", "team": true, "stages": true, "critiques": 2, "artFixes": 2, "agentLoop": true, "note": "concept team, two critiques, two targeted fixes (a paid image only with separate approval)" }
+}

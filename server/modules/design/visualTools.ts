@@ -204,6 +204,29 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       run: (i: ComposeIn) => renderDoc(i),
     },
     {
+      // 7D.5-D: the layer documents stay outside the conversation; this fetches only the part that is needed.
+      name: "read_layers",
+      description:
+        "Read a layer document you composed in this task (it is kept outside the conversation): without ids, one line per layer (id, kind, box, text); with ids, those layers in full. Use it before revise_layers to see the ids and fields you change.",
+      schema: z.object({ subject: z.string().min(1).max(120), ids: z.array(z.string().max(80)).max(20).optional() }),
+      inputSchema: { type: "object", properties: { subject: { type: "string" }, ids: { type: "array", items: { type: "string" }, description: "Layer ids to read in full (leave out for the list)" } }, required: ["subject"] },
+      run: async (i: { subject: string; ids?: string[] }) => {
+        const last = lastDoc.get(i.subject.trim().toLocaleLowerCase());
+        if (!last) return `No layer document "${i.subject}" in this task. Subjects: ${[...lastDoc.keys()].join(", ") || "none yet"}.`;
+        const layers = ((last.doc.layers as Record<string, unknown>[]) ?? []);
+        if (i.ids?.length) {
+          const found = layers.filter((l) => i.ids!.includes(String(l.id)));
+          const missing = i.ids.filter((id) => !found.some((l) => l.id === id));
+          return `${JSON.stringify(found)}${missing.length ? `\nNot in the document: ${missing.join(", ")}` : ""}`;
+        }
+        const d = last.doc as { width?: number; height?: number; background?: unknown };
+        return [
+          `"${last.subject}" ${last.format} ${d.width}x${d.height}, background ${JSON.stringify(d.background ?? "")}, ${layers.length} layers (bottom first):`,
+          ...layers.map((l) => `- ${l.id} ${l.kind} [${[l.x, l.y, l.w, l.h].map((n) => Math.round(Number(n ?? 0))).join(",")}]${l.protected ? " protected" : ""}${typeof l.text === "string" ? ` "${String(l.text).slice(0, 60)}"` : ""}${l.hidden ? " hidden" : ""}`),
+        ].join("\n");
+      },
+    },
+    {
       name: "revise_layers",
       description:
         "Fix a piece you composed in this task by sending only what changes, not the whole document again (much cheaper): set{id,...fields} changes fields of a layer, remove 'id', add{layer} with after 'id' (null = at the bottom), move 'id' after 'id' (null = bottom), doc{background,intent,caption}. Renders the new round with the same subject (before and after are both kept) and the same checks. Counts toward the render limits.",

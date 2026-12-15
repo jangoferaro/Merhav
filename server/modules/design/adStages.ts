@@ -1,0 +1,99 @@
+/**
+ * 7D.5-D: an ad job in short conversations with one shared work state.
+ *
+ * Measured in the 7D.5 run (business 01): the designer's turn grew to about 53,000 tokens by its ninth call, and
+ * the hard cap reserves every call as if nothing were cached (the whole input at the cache-write price). Every
+ * concept list, layer document and critique stayed in the conversation to the end, read again on every call.
+ *
+ * Now the turn is split where the work changes: when the method is chosen (production starts) and when the first
+ * critique is in (fixing starts), the conversation starts again from the request (with the owner's photo) and a
+ * job card: the state saved in the job (brief, photo reading, chosen concept, method, references, pieces and their
+ * checks, the last critique's fixes). The layer documents stay outside the conversation: read_layers fetches the
+ * part that is needed. Each stage sees only the tools of its work. Nothing is removed from what is known: the
+ * card is read from the saved job, not summarised by a model, and every tool still checks what it checked.
+ *
+ * Honest trade-off: with a perfect cache, a restart costs one cache write of the shorter prefix (about 8,000
+ * tokens, $0.04 on Opus 5.5) and saves cheap cache reads; it pays off in the worst case (no cache), which is the
+ * case the hard cap must reserve, and it bounds the context. DESIGN_STAGES=0 turns it off.
+ */
+import { db } from "../../db";
+import { openJob, getJob, type AdJob } from "./adJob";
+import { getDirections, directionBrief } from "./directions";
+import { deliveryText, versionsOf } from "./delivery";
+import { CRITIQUES_PER_PIECE } from "../economy/outputBudget";
+
+export type Stage = "open" | "make" | "fix";
+
+/** The stage of the business's open ad job: open (no job, or still planning), make, fix. */
+export function stageOf(ws: string): Stage {
+  const j = openJob(ws);
+  if (!j) return "open";
+  const phase = j.phases.at(-1)?.phase ?? "planning";
+  return phase === "planning" ? "open" : phase === "creative" ? "make" : "fix";
+}
+
+/** The tools each stage works with ("open" keeps every tool: the turn may not be an ad at all). */
+export const STAGE_TOOLS: Record<Exclude<Stage, "open">, string[]> = {
+  make: [
+    "use_photo", "inspect_photo", "cut_out", "process_image", "compose_layers", "revise_layers", "read_layers", "render_still",
+    "plan_ai_image", "make_ai_image", "plan_ai_edit", "edit_ai_image", "critique_design", "brand_visual_language", "design_toolbox",
+    "visual_catalog", "list_pieces", "ask_teammate", "recall_design_knowledge", "finish_ad_job",
+  ],
+  fix: [
+    "inspect_photo", "cut_out", "process_image", "compose_layers", "revise_layers", "read_layers", "critique_design", "list_pieces",
+    "brand_visual_language", "derive_formats", "record_design_learning", "ask_teammate", "finish_ad_job",
+  ],
+};
+
+const short = (s: string | undefined, n: number) => {
+  const t = (s ?? "").replace(/\s+/g, " ").trim();
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+};
+
+/** The job card: the saved state of the open job, in plain lines, for a conversation that starts again. */
+export async function jobCard(ws: string, jobId?: string): Promise<string> {
+  const j: AdJob | null = jobId ? getJob(ws, jobId) : openJob(ws);
+  if (!j) return "";
+  const stage = stageOf(ws);
+  const out: string[] = [`JOB CARD (ad job ${j.id}; the conversation started again for the ${stage === "make" ? "production" : "fixing"} stage; everything below is saved in the job, read from it, not a summary).`];
+  if (j.delivery) out.push(deliveryText(j.delivery));
+  const b = j.brief;
+  out.push(`Brief: sells ${b.sells} · to ${b.audience} · goal ${b.goal} · stopper ${b.stopper} · desire ${b.desire} · unique ${b.unique}${b.unknowns.length ? ` · unknown: ${b.unknowns.join("; ")}` : ""}`);
+  if (j.photo) {
+    const p = j.photo;
+    out.push(`Photo reading (asset ${p.assetId}): composition ${short(p.composition, 220)} · light ${short(p.light, 160)} · product ${short(p.productQuality, 160)} · distractions ${short(p.distractions, 160)} · improvements ${short(p.improvements, 220)}`);
+  }
+  if (j.directionsId) {
+    const d = getDirections(ws, j.directionsId);
+    const c = d && d.chosen != null ? d.directions[d.chosen] : null;
+    if (c) {
+      out.push(`Chosen concept (directions ${j.directionsId}, index ${d!.chosen}): ${directionBrief(c)}`);
+      if (c.concept) out.push(`  insight: ${c.concept.insight} · need: ${c.concept.need} · promise: ${c.concept.promise} · seen: ${c.concept.seen} · copy's role: ${c.concept.copyRole} · execution: ${c.concept.execution}`);
+      if (c.reference) out.push(`  applies reference ${c.reference.id}: ${c.reference.principleApplied}`);
+      out.push(`  why chosen: ${short(d!.reason, 400)}`);
+    }
+  }
+  if (j.method) out.push(`Method: ${j.method.methods.join(" + ")} — ${short(j.method.reason, 300)}${j.method.paidReason ? ` · paid because: ${short(j.method.paidReason, 200)}` : ""}`);
+  const refs = JSON.parse((db().prepare("SELECT refs FROM ad_jobs WHERE id = ?").get(j.id) as { refs?: string } | undefined)?.refs || "[]") as { id: string; title?: string }[];
+  if (refs.length) out.push(`References retrieved in this job: ${refs.map((r) => r.id).join(", ")}`);
+  const vs = await versionsOf(ws, j.pieces, j.selected);
+  if (vs.length) {
+    out.push("Pieces so far (oldest first):");
+    for (const v of vs) out.push(`- piece ${v.productionId} · picture ${v.mediaId} · subject "${v.subject}" round ${v.round} · tech ${v.tech} · art ${v.art}${v.score != null ? ` (${v.score})` : ""}`);
+  }
+  const last = db()
+    .prepare("SELECT subject, round, media_id, judgement FROM design_critiques WHERE workspace_id = ? AND judgement IS NOT NULL AND created_at >= ? ORDER BY created_at DESC LIMIT 1")
+    .get(ws, j.createdAt) as { subject: string; round: number; media_id: string; judgement: string } | undefined;
+  if (last) {
+    const jj = JSON.parse(last.judgement) as { verdict?: string; intentGap?: string; topFixes?: string[] };
+    out.push(`Last critique (picture ${last.media_id}, "${last.subject}" round ${last.round}): verdict ${jj.verdict ?? "?"} · gap: ${short(jj.intentGap, 300)}${jj.topFixes?.length ? `\n  top fixes:\n  - ${jj.topFixes.join("\n  - ")}` : ""}`);
+  }
+  const judged = (db().prepare("SELECT COUNT(*) n FROM design_critiques WHERE workspace_id = ? AND judgement IS NOT NULL AND created_at >= ?").get(ws, j.createdAt) as { n: number }).n;
+  out.push(`Critiques used: ${judged} of ${CRITIQUES_PER_PIECE} for this piece.`);
+  out.push(
+    stage === "make"
+      ? "Now: produce the chosen concept with the chosen method (the layer documents of this task stay outside the conversation: read_layers shows them), then critique_design."
+      : "Now: fix what the critique found with revise_layers (send only what changes; read_layers shows the layer ids and fields you need), critique again if a critique is left, then finish_ad_job with the piece that is best on evidence.",
+  );
+  return out.join("\n");
+}

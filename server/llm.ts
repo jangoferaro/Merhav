@@ -11,6 +11,7 @@ import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import { reserve, settle, release, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
 import { aheadUsd, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { route } from "./modules/economy/routing";
+import { draftStore, fixHint, pictureMemory, REPEATED_NOTE } from "./modules/economy/loopSavings";
 
 let client: Anthropic | null = null;
 export function llm(): Anthropic {
@@ -303,26 +304,43 @@ async function runToolLoopInner(opts: {
   onEvent?: (e: LoopEvent) => void;
   /** Called before any tool of a reply runs when that reply holds web search results (text from strangers). */
   onWebResults?: () => void;
-}): Promise<{ appended: MessageParam[]; text: string }> {
+  /**
+   * 7D.5-D: short conversations with a shared work state. After each step key() is read; when it changes, the
+   * conversation starts again from the history and the request, with card() added to the request, and only the
+   * tools tools(key) names are offered (null: every tool). The whole transcript is still returned in appended.
+   */
+  stages?: { key: () => string; card: () => Promise<string>; tools: (key: string) => string[] | null };
+}): Promise<{ appended: MessageParam[]; text: string; restarts?: { stage: string; atStep: number; cardChars: number; tools: number }[] }> {
   const messages = [...opts.history];
   const appended: MessageParam[] = [];
   const push = (m: MessageParam) => {
     messages.push(m);
     appended.push(m);
   };
-  const toolDefs: Anthropic.Beta.BetaToolUnion[] = opts.tools.map((t) => ({
-    name: t.name,
-    description: t.description,
-    input_schema: t.inputSchema,
-    eager_input_streaming: true,
-  }));
-  if (opts.webSearch) toolDefs.push({ type: "web_search_20260318", name: "web_search", max_uses: 5 });
+  const defsOf = (ts: ToolImpl[]) => {
+    const d: Anthropic.Beta.BetaToolUnion[] = ts.map((t) => ({
+      name: t.name,
+      description: t.description,
+      input_schema: t.inputSchema,
+      eager_input_streaming: true,
+    }));
+    if (opts.webSearch) d.push({ type: "web_search_20260318", name: "web_search", max_uses: 5 });
+    return d;
+  };
+  let tools = opts.tools;
+  const toolDefs = defsOf(tools);
 
   // 7D.5 fix: the input a call reads, for its worst case. Characters alone missed the tool definitions and the
   // thinking carried in the history (the first call of the stopped run read 19,952 tokens, estimated at 3,873),
   // so a reservation could be below what a cache miss would bill. Now the tool definitions are counted, and once a
   // call was billed its measured input and output are the floor of the next one, plus what was added since.
   const toolChars = JSON.stringify(toolDefs).length;
+  let stageKey = opts.stages?.key() ?? "";
+  const restarts: { stage: string; atStep: number; cardChars: number; tools: number }[] = [];
+  // 7D.5-D: refused inputs are kept as drafts (a fix re-sends only the failing fields); a picture already shown is not sent again.
+  let drafts = draftStore();
+  let pictures = pictureMemory();
+  pictures.learn(messages);
   let seen: { tokens: number; chars: number; images: number } | null = null;
   let finalText = "";
   let retries = 0;
@@ -460,23 +478,36 @@ async function runToolLoopInner(opts: {
       push({ role: "assistant", content: message.content });
       const results: Anthropic.Beta.BetaToolResultBlockParam[] = await Promise.all(
         toolUses.map(async (use) => {
-          const impl = opts.tools.find((t) => t.name === use.name);
+          const impl = tools.find((t) => t.name === use.name);
           opts.onEvent?.({ type: "tool", name: use.name, input: use.input });
-          if (!impl) return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: "Unknown tool" };
-          const parsed = impl.schema.safeParse(use.input);
+          if (!impl) {
+            const known = opts.tools.some((t) => t.name === use.name);
+            return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: known ? `Not available at this stage (${stageKey}). Tools here: ${tools.map((t) => t.name).join(", ")}.` : "Unknown tool" };
+          }
+          const fixed = drafts.resolve(use.name, use.input);
+          if ("error" in fixed) return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: fixed.error };
+          const parsed = impl.schema.safeParse(fixed.input);
           if (!parsed.success) {
+            const id = drafts.keep(use.name, fixed.input);
             return {
               type: "tool_result" as const,
               tool_use_id: use.id,
               is_error: true,
-              content: `Invalid input: ${parsed.error.message}`,
+              content: `Invalid input: ${parsed.error.message}${id ? fixHint(use.name, id) : ""}`,
             };
           }
           try {
             const raw = await impl.run(parsed.data);
             // A tool may mark pictures for the model to SEE (its own render, the owner's photo): real image blocks.
             const { resolveSeen } = await import("./modules/visual/see");
-            const { text: out, images } = await resolveSeen(opts.workspaceId, raw);
+            const seenNow = await resolveSeen(opts.workspaceId, raw);
+            const { send: images, repeated } = pictures.filter(seenNow.images, seenNow.keys);
+            let out = repeated ? `${seenNow.text}\n${REPEATED_NOTE(repeated)}` : seenNow.text;
+            // A tool that checked the input and refused it ("Not accepted", "Not rendered ... not valid") keeps it as a draft too.
+            if (/^Not (accepted|rendered \(no round used\): the document is not valid)/.test(out)) {
+              const id = drafts.keep(use.name, fixed.input);
+              if (id) out += fixHint(use.name, id);
+            }
             opts.onEvent?.({ type: "tool_result", name: use.name, ok: true, preview: out.slice(0, 200) });
             if (images.length) return { type: "tool_result" as const, tool_use_id: use.id, content: [{ type: "text" as const, text: out.slice(0, 60000) || "(picture)" }, ...images] };
             return { type: "tool_result" as const, tool_use_id: use.id, content: out.slice(0, 60000) };
@@ -488,6 +519,28 @@ async function runToolLoopInner(opts: {
         })
       );
       push({ role: "user", content: results });
+      if (opts.stages) {
+        const k = opts.stages.key();
+        if (k !== stageKey) {
+          stageKey = k;
+          // The tool definitions stay as they were: they open the cached prefix (tools → system → messages), and
+          // rewriting them would re-bill the whole prefix ($0.06-0.08, measured sizes) to save cents of reads.
+          // The stage limits which tools RUN; a tool outside it answers with the stage's list.
+          const names = opts.stages.tools(k);
+          tools = names ? opts.tools.filter((t) => names.includes(t.name)) : opts.tools;
+          const card = await opts.stages.card();
+          const req = opts.history.at(-1);
+          const reqContent = typeof req?.content === "string" ? [{ type: "text" as const, text: req.content }] : [...((req?.content as unknown[]) ?? [])];
+          messages.length = 0;
+          messages.push(...opts.history.slice(0, -1), { role: "user", content: [...reqContent, { type: "text", text: card }] as Exclude<MessageParam["content"], undefined> } as MessageParam);
+          // A new conversation: its measured size, its pictures and its drafts start again.
+          seen = null;
+          pictures = pictureMemory();
+          pictures.learn(messages);
+          drafts = draftStore();
+          restarts.push({ stage: k, atStep: i + 1, cardChars: card.length, tools: tools.length });
+        }
+      }
     }
   } catch (e) {
     if (e && typeof e === "object") (e as { appended?: MessageParam[] }).appended = appended;
@@ -496,5 +549,5 @@ async function runToolLoopInner(opts: {
   if (ended === "cut") await endNote("ai.cutNote", "FAILED", "the answer was cut off before its action ran; the action was not done");
   else if (ended === "budget") await endNote("ai.budgetNote", "PARTIAL_SUCCESS", "the money left for the turn could not pay another step; it closed with what was done");
   else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");
-  return { appended, text: finalText };
+  return { appended, text: finalText, ...(restarts.length ? { restarts } : {}) };
 }
