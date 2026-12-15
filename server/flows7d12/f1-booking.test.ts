@@ -92,12 +92,12 @@ describe.each(["he1", "it1"] as const)("flow 1 booking journey (%s)", (ws) => {
     evidence(`f1-${ws}-1b-confirm`, { request: req, toolResult: r1, active: active(ws), alternativesForB: alt.split("\n").slice(0, 6) });
   });
 
-  it("1c two staff: a second staff member stays free at 10:15 (per-staff calendars)", async () => {
-    // The product has ONE calendar per business (bookings.resource is always ''): there is no way to
-    // say "with staff X". Recorded as a capability gap, not a defect of the booking guard.
+  it.fails("1c GAP: two staff, a second staff member stays free at 10:15 (no per-staff calendars)", async () => {
+    // The product has ONE calendar per business (bookings.resource is always ''): there is no way to say
+    // "with staff X", so a 2-staff business can serve one customer at a time online. Known gap (it.fails).
     const hasStaffParam = JSON.stringify(tools(ws, "cA").find((x) => x.name === "book_appointment")).includes("staff");
     evidence(`f1-${ws}-1c-staff`, { bookToolHasStaffParameter: hasStaffParam, settingsKeys: Object.keys(booking.getBookingSettings(ws).settings) });
-    expect.soft(hasStaffParam, "GAP-F1-STAFF: no per-staff booking; a 2-staff business can serve one customer at a time online").toBe(false);
+    expect(hasStaffParam, "GAP-F1-STAFF: no per-staff booking").toBe(true);
   });
 
   it.each(["reschedule_booking", "cancel+book"] as const)("1d reminder prepared, then the customer moves to 12:00 via %s: only 12:00 is active and nothing is left for 10:00", async (via) => {
