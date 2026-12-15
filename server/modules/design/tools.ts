@@ -101,7 +101,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
     {
       copyPiece: async () => {
         const ins = pre ? pre.ins : await inspectPage(page, spec.w, spec.h);
-        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: ownerWords() });
+        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: ownerWords(), brandName: (await import("./autofix")).brandNameOf(ws) });
         if (pre) tech.push(...pre.tech);
         if (missing.length) tech.push({ check: "resolution", detail: `pictures not found in this business: ${missing.join(", ")}`, severity: "block" });
         const { saveUpload } = await import("../studio");
@@ -143,7 +143,8 @@ export function compareText(j: import("./blindCritic").ArtJudgement) {
   const v = (l: "A" | "B") => r.versions.find((x) => x.label === l)!;
   const o = v(r.originalLabel);
   const f = v(r.fixLabel);
-  return `\nComparison of the two versions (shown to the critic as ${r.originalLabel} = before, ${r.fixLabel} = after, in a random order):\n- Before: ${o.score}/10, meets the requirements ${o.meetsRequirements ? "yes" : "no"}, publishable ${o.publishable ? "yes" : "no"}. ${o.problems}\n- After the fix: ${f.score}/10, meets the requirements ${f.meetsRequirements ? "yes" : "no"}, publishable ${f.publishable ? "yes" : "no"}. ${f.problems}\n- Goals: ${r.goals.map((g) => `${g.goal}: ${g.met}`).join("; ") || "none"}\n- New problems: ${r.newProblems.join("; ") || "none"}\nOutcome: ${r.outcome} (next: ${r.next}). ${r.why}`;
+  const mat = (x: typeof o) => (x.material?.length ? ` MATERIAL DEFECTS: ${x.material.map((m) => `${m.kind}: ${m.what}`).join("; ")}.` : "");
+  return `\nComparison of the two versions (shown to the critic as ${r.originalLabel} = before, ${r.fixLabel} = after, in a random order):\n- Before: ${o.score}/10, meets the requirements ${o.meetsRequirements ? "yes" : "no"}, publishable ${o.publishable ? "yes" : "no"}. ${o.problems}${mat(o)}\n- After the fix: ${f.score}/10, meets the requirements ${f.meetsRequirements ? "yes" : "no"}, publishable ${f.publishable ? "yes" : "no"}. ${f.problems}${mat(f)}\n- Goals: ${r.goals.map((g) => `${g.goal}: ${g.met}`).join("; ") || "none"}\n- New problems: ${r.newProblems.join("; ") || "none"}\nOutcome: ${r.outcome} (next: ${r.next}). ${r.why}`;
 }
 
 type PieceQuota = { art: number; tech: number; blocked: string | null; critiqued: boolean; pendingTech: boolean; repeated: boolean };

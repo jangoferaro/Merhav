@@ -8,6 +8,7 @@
  * Subjective parts (is it more beautiful, more appetising) stay with the critic, who is given these results.
  */
 import type { LayerChangeT, LayerDocT, Probe } from "./layers";
+import { textSpacing, type TextBlock } from "./textSpacing";
 
 export type FixCheck = { layer: string; what: string; asked: string; drawn: string; ok: boolean };
 export type FixReport = { checks: FixCheck[]; applied: number; notApplied: number; text: string };
@@ -36,6 +37,12 @@ function askedGeometry(set: Record<string, unknown>): Partial<Record<"x" | "y" |
   return out;
 }
 
+/** The text blocks of a render: ink and type size from the probe, words from the document. */
+export function probeBlocks(p: Probe, layers: Map<string, AnyLayer>): TextBlock[] {
+  const words = (l: AnyLayer | undefined) => (typeof l?.text === "string" ? l.text : Array.isArray(l?.runs) ? (l!.runs as { text?: string }[]).map((r) => r.text ?? "").join("") : "");
+  return p.layers.filter((l) => l.text).map((l) => ({ id: l.id, text: words(layers.get(l.id)), size: l.text!.size, ink: l.text!.glyph ?? l.text!.ink }));
+}
+
 /** Text ink overlaps between text layers (px²), from the probe. */
 export function textOverlaps(p: Probe): Map<string, number> {
   const t = p.layers.filter((l) => l.text);
@@ -53,7 +60,7 @@ export function textOverlaps(p: Probe): Map<string, number> {
  * before/after: the documents as drawn (after the code's own automatic fixes), and their probes.
  * notes: what the engine said it could not draw (Composed.notes).
  */
-export function verifyChanges(o: { before: LayerDocT; beforeProbe?: Probe | null; changes: LayerChangeT[]; after: LayerDocT; afterProbe: Probe; notes?: string[]; autofixed?: string[] }): FixReport {
+export function verifyChanges(o: { before: LayerDocT; beforeProbe?: Probe | null; changes: LayerChangeT[]; after: LayerDocT; afterProbe: Probe; notes?: string[]; autofixed?: string[]; brandName?: string }): FixReport {
   const checks: FixCheck[] = [];
   const A = flat(o.after.layers as unknown as AnyLayer[]);
   const B = flat(o.before.layers as unknown as AnyLayer[]);
@@ -115,6 +122,16 @@ export function verifyChanges(o: { before: LayerDocT; beforeProbe?: Probe | null
     const now = textOverlaps(o.afterProbe);
     for (const [k, a] of now) if (!was.has(k) && a > 25) checks.push({ layer: k, what: "text overlap", asked: "none (not asked for)", drawn: `${a} px² new overlap`, ok: false });
     for (const [k, a] of was) if (!now.has(k)) checks.push({ layer: k, what: "text overlap", asked: "removed", drawn: `gone (was ${a} px²)`, ok: true });
+  }
+  // 7D.11: room between separate text blocks: a fix must not squeeze two of them together (Harsit: brand and
+  // call to action went from 25 px to 5 px apart when the type moved up).
+  if (o.beforeProbe) {
+    const lock = (d: LayerDocT) => ((d.intent as { lockups?: string[][] } | undefined)?.lockups ?? []);
+    const was = new Map(textSpacing(probeBlocks(o.beforeProbe, B), { canvasW: o.beforeProbe.width, brandName: o.brandName, lockups: lock(o.before) }).map((f) => [`${f.a}|${f.b}`, f]));
+    for (const f of textSpacing(probeBlocks(o.afterProbe, A), { canvasW: o.afterProbe.width, brandName: o.brandName, lockups: lock(o.after) })) {
+      const before = was.get(`${f.a}|${f.b}`);
+      if (!before || f.gap < before.gap - TOL) checks.push({ layer: `${f.a}×${f.b}`, what: "text spacing", asked: before ? `${before.gap}px (already tight)` : `at least ${f.need}px (not asked to change)`, drawn: `${f.gap}px apart${f.severity === "block" ? ": reads as touching in a phone feed" : ""}`, ok: false });
+    }
   }
   // A layer the fix did not touch must not have moved (an automatic fix may move it; it is said, not hidden).
   const touched = new Set(o.changes.flatMap((c) => ("set" in c ? [c.set.id] : "remove" in c ? [c.remove] : "add" in c ? [c.add.id] : "move" in c ? [c.move] : [])));

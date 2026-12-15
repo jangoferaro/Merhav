@@ -1,0 +1,87 @@
+{
+  "heavy": 1,
+  "capUsd": 1,
+  "ms": 399,
+  "error": "",
+  "status": "no_piece",
+  "stoppedBy": null,
+  "pieceId": null,
+  "costUsd": 0.33216,
+  "modelCalls": 3,
+  "calls": [
+    {
+      "kind": "plan",
+      "in": 3630,
+      "out": 2200,
+      "usd": 0.0585,
+      "basis": "calculated"
+    },
+    {
+      "kind": "concepts",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0.1176,
+      "basis": "measured (run 02) + photo"
+    },
+    {
+      "kind": "produce",
+      "in": 8700,
+      "out": 6061,
+      "usd": 0.156,
+      "basis": "output measured, input calculated"
+    }
+  ],
+  "ledger": [
+    {
+      "what": "design_plan",
+      "usd": 0.05852
+    },
+    {
+      "what": "design_concepts",
+      "usd": 0.11762
+    },
+    {
+      "what": "design_produce",
+      "usd": 0.15602
+    }
+  ],
+  "message": "עוד לא נוצרה מודעה בעבודה הזאת.\nעלות העבודה עד עכשיו: $0.33.",
+  "steps": [
+    {
+      "step": "plan",
+      "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_texture\":\"placeholder (dry run)\",\"product_quality\":\"placeholder (dry run)\",\"distractions\":\"none\",\"commerci"
+    },
+    {
+      "step": "start_ad_job",
+      "out": "Job aj_45ab0bee-012d-42fc-85aa-00d08aca0d27 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: חרסית. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never invent a num"
+    },
+    {
+      "step": "use_photo",
+      "out": "Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:2a234807b9cb3e0753beddb7⟧"
+    },
+    {
+      "step": "assess_photo",
+      "out": "Reading saved. Measured: 1836x3264, usable with fixes.\n- size: good, 1836x3264\n- sharpness: good, sharp\n- exposure: good, balanced (average 123/255)\n- colour: weak, a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, in ONE "
+    },
+    {
+      "step": "ask_concept_team",
+      "out": "Concepts from Alon and Adi saved (dd_04571d47-6a08-43a7-a08d-5616561f4822), in a shuffled order:\n0. Alpha\n   insight: placeholder insight one about mornings\n   need: placeholder need of the audience\n   promise: placeholder promise one for the reader\n   idea: placeholder one: the object alone at dawn\n   seen: the object alone in cold light\n   copy's role: one short line names the promise\n   feeling"
+    },
+    {
+      "step": "produce",
+      "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"ai_environment\",\"background_removal\",\"creative_typography\"],\"method_reason\":\"dry run: a painted studio set behind the real product, then type\",\"prep\":[{\"id\":\"p1\",\"tool\":\"process_image\",\"from\":\"$photo\",\"args_json\":\"{\\\"steps\\\":[{\\\"op\\\":\\\"exposure\\\",\\\"params\\\":{\\\"ev\\\":0.15}}]}\"}],\"subject"
+    },
+    {
+      "step": "choose_direction",
+      "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+    },
+    {
+      "step": "choose_method",
+      "out": "Not recorded: a paid method needs an artistic reason (paid_reason) and why the free methods (the photo itself, local processing, cut-out, a set built in code, type) would not reach it (why_not_free)."
+    },
+    {
+      "step": "ended",
+      "out": "Not recorded: a paid method needs an artistic reason (paid_reason) and why the free methods (the photo itself, local processing, cut-out, a set built in code, type) would not reach it (why_not_free)."
+    }
+  ]
+}

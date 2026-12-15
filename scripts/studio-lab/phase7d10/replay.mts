@@ -70,6 +70,16 @@ const outcome = req.map((s) => {
   return { id: s.id, requested: { x, y, w, h }, drawnTop: d ? Math.round(d.y0) : null, applied: d ? Math.abs(d.y0 - y) < 2 || !!s.rotate : null };
 });
 write(`${label}-fix-4-requested-vs-drawn.json`, outcome);
+// 7D.11: the full measured check on the render (type sizes and the room between text blocks included).
+const V = await import("../../../server/modules/visual/verifyFix");
+const { textSpacing } = await import("../../../server/modules/visual/textSpacing");
+const brandName = process.env.BRAND_NAME || undefined;
+const measured = V.verifyChanges({ before: L.LayerDoc.parse(before.kept), beforeProbe: before.probe, changes: parsed, after: L.LayerDoc.parse(after.kept), afterProbe: after.probe, notes: after.notes, brandName });
+write(`${label}-fix-5-measured.json`, { applied: measured.applied, notApplied: measured.notApplied, checks: measured.checks });
+const flat = (ls: Record<string, unknown>[], m = new Map<string, Record<string, unknown> & { id: string }>()) => { for (const l of ls) { m.set(l.id as string, l as never); if (Array.isArray(l.children)) flat(l.children as never, m); } return m; };
+const spacing = (d: { kept: Record<string, unknown>; probe: typeof after.probe }) => textSpacing(V.probeBlocks(d.probe, flat(d.kept.layers as never) as never), { canvasW: d.probe.width, brandName });
+write(`${label}-fix-6-spacing.json`, { original: spacing(before), fixed: spacing(after) });
+console.log(measured.text);
 console.log(JSON.stringify({ label, problems, outcome: outcome.map((o) => `${o.id}: asked y=${o.requested.y}, drawn ${o.drawnTop}`) }, null, 1));
 void sharp;
 process.exit(0);

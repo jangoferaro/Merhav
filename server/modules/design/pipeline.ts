@@ -29,7 +29,8 @@ import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { listAgents } from "../agents";
 import { buildDelivery, deliveryText, type Platform } from "./delivery";
-import { METHODS, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
+import { METHODS, PAID_METHODS, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
+import { allowance, spentThisMonth } from "../visual/spend";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
 import { photoForTeam } from "./concepts";
@@ -55,7 +56,11 @@ export const ProduceOut = z.object({
   reason: z.string(),
   methods: z.array(z.enum(METHODS)),
   method_reason: z.string(),
-  prep: z.array(z.object({ id: z.string(), tool: z.enum(["process_image", "cut_out"]), from: z.string(), args_json: z.string() })),
+  // 7D.11: a paid method needs these (choose_method refuses it without them: the reduced path ended with no ad).
+  paid_reason: z.string().default(""),
+  why_not_free: z.string().default(""),
+  alternatives: z.array(z.object({ option: z.string(), verdict: z.string() })).max(8).default([]),
+  prep: z.array(z.object({ id: z.string(), tool: z.enum(["process_image", "cut_out", "ai_image", "ai_edit"]), from: z.string(), args_json: z.string() })),
   subject: z.string(),
   rationale: z.string(),
   doc_json: z.string(),
@@ -205,15 +210,49 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
       const byNameIdx = /that one is index (\d+)/.exec(chosen)?.[1];
       if (byNameIdx) chosen = await call("choose_direction", { directions_id: job.directionsId, index: Number(byNameIdx), name: p.name, reason: p.reason });
       if (!/^Chosen/.test(chosen)) return await end("no_piece", chosen);
-      const m = await call("choose_method", { methods: p.methods, reason: p.method_reason });
-      if (!/^Method recorded/.test(m)) return await end("no_piece", m);
+      const m = await call("choose_method", { methods: p.methods, reason: p.method_reason, paid_reason: p.paid_reason, why_not_free: p.why_not_free, alternatives: p.alternatives });
+      if (!/^Method recorded/.test(m)) {
+        // 7D.11: a method that cannot be recorded (a paid one without its reasons, a tool not usable here without
+        // alternatives weighed) no longer ends the job with nothing: the free part of her choice is made, and why is said.
+        // What can be recorded now: no paid method without its reasons, no method whose tool is not fully usable here
+        // (its prep steps still run: a cut-out by shape or colour still works when the model is missing).
+        const { toolStates } = await import("./studioStatus");
+        const states = await toolStates(ws);
+        const NEEDS: Partial<Record<string, string>> = { background_removal: "cut_out", ai_environment: "make_ai_image", ai_still_edit: "edit_ai_image" };
+        const usable = (x: string) => !NEEDS[x] || states.find((t) => t.tool === NEEDS[x])?.installed === true;
+        const free = p.methods.filter((x) => !PAID_METHODS.has(x) && usable(x));
+        const dropped = p.methods.filter((x) => !free.includes(x));
+        const again = free.length ? await call("choose_method", { methods: free, reason: `${p.method_reason} (recorded without ${dropped.join(", ")}: ${m.replace(/^Not recorded: /, "").slice(0, 240)})`, alternatives: p.alternatives }) : m;
+        note("method_narrowed", `${m}\n→ ${again}`);
+        if (!/^Method recorded/.test(again)) return await end("no_piece", again);
+      }
       const ids: Record<string, string> = { photo: assetId };
       for (const s of p.prep) {
         const args = json(fillAssets(s.args_json || "{}", ids)) as Record<string, unknown> | null;
         const from = ids[s.from.replace(/^\$/, "")] ?? s.from;
+        const key = s.id.replace(/^\$/, "");
+        if (s.tool === "ai_image" || s.tool === "ai_edit") {
+          // 7D.11: an AI picture or edit is planned (free), and made only when the owner's standing allowance
+          // approves its cost; otherwise its plan waits for the owner and the step stands in for its source.
+          const spec = ((args?.spec as Record<string, unknown>) ?? {}) as Record<string, unknown>;
+          const purpose = String(args?.purpose ?? "for this ad").slice(0, 300);
+          const edit = s.tool === "ai_edit";
+          const full = edit ? { sourceId: from, ...spec } : spec;
+          const plan = await call(edit ? "plan_ai_edit" : "plan_ai_image", { spec: full, purpose });
+          const had = /Already made for this business with the same brief: asset (\S+) /.exec(plan)?.[1];
+          const req = /Spend request ([a-f0-9]{16}): approved/.exec(plan)?.[1];
+          let made: string | undefined = had;
+          if (!made && req) {
+            const out = await call(edit ? "edit_ai_image" : "make_ai_image", { request_id: req, spec: full });
+            made = (edit ? /final (\S+)\./ : /sized (\S+) \(/).exec(out)?.[1];
+            if (!made) note("ai_not_made", out);
+          } else if (!made) note("ai_awaiting_owner", plan.slice(0, 1200));
+          ids[key] = made ?? from;
+          continue;
+        }
         const out = await call(s.tool, { ...(args ?? {}), asset_id: from });
         const id = s.tool === "cut_out" ? /Cut-out (\S+) \(/.exec(out)?.[1] : /Final asset (\S+) \(/.exec(out)?.[1];
-        if (id) ids[s.id.replace(/^\$/, "")] = id;
+        if (id) ids[key] = id;
       }
       const doc = json(fillAssets(p.doc_json, ids));
       made = await call("compose_layers", { format: delivery.format, subject: p.subject, request: input.request, rationale: p.rationale, doc: doc ?? {}, directions_id: job.directionsId });
@@ -278,7 +317,7 @@ export async function fixOnce(
   const pic = picId ? await photoForTeam(ws, picId) : null;
   // 7D.10 part 6: the kinds of fix open for this job (money left, approvals, keys), decided by code.
   const room = headroom(ws);
-  const open = fixTypesOpen({ roomUsd: room?.usd ?? null, callUsd: 0.14, imageKey: !!process.env.OPENAI_API_KEY, imageApproved: false, roundsLeft: 0 });
+  const open = fixTypesOpen({ roomUsd: room?.usd ?? null, callUsd: 0.14, imageKey: !!process.env.OPENAI_API_KEY, imageApproved: allowance(ws) - spentThisMonth(ws) > 0, roundsLeft: 0 });
   // 7D.10: a fix is paid for only if its comparison can be paid too. A fix nobody can judge cannot be kept as
   // better (it is never delivered as ready), so its money is wasted: 7D.9 paid $0.13 for a fix it could not judge.
   if (room && isRendered) {
@@ -339,6 +378,17 @@ export function verdictOf(out: string): "ready_for_owner" | "fix_first" | "rethi
   return "not_critiqued";
 }
 
+/** What an AI picture can do in this job now (key and the owner's allowance), said to the designer plainly. */
+function aiNow(job: AdJob): string {
+  if (!process.env.OPENAI_API_KEY) return "the picture service is not connected here: an AI step will not be made now";
+  try {
+    const left = allowance(job.workspaceId) - spentThisMonth(job.workspaceId);
+    return left > 0 ? `allowance left this month about $${left.toFixed(2)}` : "no allowance is set: an AI step will wait for the owner";
+  } catch {
+    return "allowance unknown: an AI step will wait for the owner";
+  }
+}
+
 function produceprompt(job: AdJob, assetId: string, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean): string {
   const d = (n: string) => byName.get(n)?.description ?? "";
   return [
@@ -351,8 +401,8 @@ function produceprompt(job: AdJob, assetId: string, assessed: string, concepts: 
     second
       ? "This is the team's second round: choose one (decision choose); a second rejection is not possible."
       : "As the art director: choose one concept (decision choose, its index and name as listed, and why it is right for this brief, not only safe), or reject them all in writing (decision reject, reason: what is wrong with them for this brief); the team then tries once more.",
-    `Then the method: ${METHODS.join(", ")} (one or more). Prefer the photo and free tools; paid methods need the owner's approval and are not made in this step. method_reason: why this way, for this photo and this idea.`,
-    `prep: the photo operations before composing, in order; each has an id you name (p1, p2...), tool, from ($photo or an earlier id) and args_json (the tool's arguments as JSON, without asset_id).\nprocess_image: ${d("process_image")}\ncut_out: ${d("cut_out")}`,
+    `Then the method: ${METHODS.join(", ")} (one or more), chosen for the result this brief needs: the photo, its processing, a cut-out, illustration, collage, type, an AI picture or edit, or a mix. A paid method is not better for costing more, and a free one is not better for being free. method_reason: why this way, for this photo and this idea. For a paid method also paid_reason (what it adds that the ad needs) and why_not_free; alternatives: the options you weighed (option and verdict), needed when a tool is not usable here.`,
+    `prep: the picture operations before composing, in order; each has an id you name (p1, p2...), tool, from ($photo or an earlier id) and args_json (the tool's arguments as JSON, without asset_id).\nprocess_image: ${d("process_image")}\ncut_out: ${d("cut_out")}\nai_image: a new AI picture (args_json {spec, purpose}; spec as plan_ai_image: ${cap(d("plan_ai_image"), 900)})\nai_edit: an AI edit of the step's source (args_json {spec, purpose}; spec as edit_ai_image: ${cap(d("edit_ai_image"), 600)})\nAn AI step is planned with its cost and made only if the owner's standing allowance approves it (${aiNow(job)}); if not, it waits for the owner and the step stands for its source picture, so build the layer document to work either way.`,
     "Then the layer document (doc_json, a JSON text): place the photo or your prepared assets by $photo / $p1 (they are replaced by the real ids); the owner's product stays real (protected:true on its layer). subject: a short name for the piece. rationale: why it looks like this (the critic reads it only after looking).",
   ]
     .filter(Boolean)

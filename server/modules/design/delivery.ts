@@ -230,7 +230,7 @@ export type Version = {
   score: number | null;
   states: VersionState[];
   /** 7D.10: what the comparison after a fix said about this version (it covers both: the original and the fix). */
-  compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; otherMediaId: string; why: string };
+  compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; material: string[]; otherMediaId: string; why: string };
 };
 
 /** Each piece of a job with what is proven about it (measured, critiqued), in the order made. */
@@ -265,7 +265,7 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     for (const [role, media, label] of [["fix", r.fixMediaId, r.fixLabel], ["original", r.originalMediaId, r.originalLabel]] as const) {
       const target = out.find((x) => x.mediaId === media);
       const s = r.versions.find((x) => x.label === label);
-      if (target && s) target.compared = { outcome: r.outcome, next: r.next, role, score10: s.score, publishable: s.publishable, meetsRequirements: s.meetsRequirements, otherMediaId: role === "fix" ? r.originalMediaId : r.fixMediaId, why: r.why };
+      if (target && s) target.compared = { outcome: r.outcome, next: r.next, role, score10: s.score, publishable: s.publishable, meetsRequirements: s.meetsRequirements, material: (s.material ?? []).map((m) => `${m.kind}: ${m.what}`), otherMediaId: role === "fix" ? r.originalMediaId : r.fixMediaId, why: r.why };
     }
   }
   return out;
@@ -283,8 +283,9 @@ export type Choice = { productionId: string; ready: boolean; why: string; outcom
 
 /**
  * 7D.10 part 5: which version to show, decided professionally and checked in code.
- * After a fix the critic compared both versions; its outcome decides, unless its own scores contradict it (then
- * the version with the better score is kept and the contradiction is said). A version is "ready" only with
+ * After a fix the critic compared both versions. 7D.11: material defects decide first (a version with one never wins
+ * over one without, whatever the scores); then the critic's outcome. When its outcome contradicts its own scores the
+ * version before the fix is kept, the contradiction is said and nothing is ready (a number never overrides a reason). A version is "ready" only with
  * evidence: technically clean, the critic's own verdict ready, and in a comparison publishable and meeting the
  * requirements. When no version is ready, the best is shown as a draft and nothing is called ready.
  */
@@ -295,22 +296,35 @@ export function chooseVersion(vs: Version[]): Choice | null {
   const readyOf = (v: Version) => v.tech === "passed" && v.art === "passed" && (!v.compared || (v.compared.publishable && v.compared.meetsRequirements));
   if (fix && orig && fix.compared && orig.compared) {
     const c = fix.compared;
-    const better = fix.compared.score10 > orig.compared.score10 ? fix : orig; // a tie keeps the original
+    // 7D.11: material defects come first. A version with one (a fact, the brand, the offer or action, the product,
+    // words that cannot be read; a measured blocking fault; the brief not met) never wins over one without, whatever
+    // the scores say: a good mean must not hide a defect that makes the ad unfit.
+    const flaws = (v: Version) => [...(v.compared?.material ?? []), ...(v.tech === "blocked" ? ["technical: a blocking measured fault"] : []), ...(v.compared && !v.compared.meetsRequirements ? ["brief: does not meet the requirements"] : [])];
+    const fF = flaws(fix), oF = flaws(orig);
     let pick: Version;
     let inconsistent = false;
-    if (c.outcome === "take_fix") {
-      pick = fix;
-      if (fix.compared.score10 < orig.compared.score10) (pick = orig), (inconsistent = true);
-    } else if (c.outcome === "keep_original" || c.outcome === "fix_new_problems") {
-      pick = orig;
-      if (orig.compared.score10 < fix.compared.score10) (pick = fix), (inconsistent = true);
-    } else pick = better;
-    // a version blocked by the measured check never wins over a clean one
-    const other = pick === fix ? orig : fix;
-    if (pick.tech === "blocked" && other.tech === "passed") pick = other;
-    const ready = readyOf(pick) && (c.outcome === "take_fix" || c.outcome === "keep_original" || c.outcome === "fix_new_problems");
+    let basis: string;
+    if (fF.length && !oF.length) [pick, basis] = [orig, `the fix has a material defect (${fF.join("; ")})`];
+    else if (oF.length && !fF.length) [pick, basis] = [fix, `the version before the fix has a material defect (${oF.join("; ")})`];
+    else {
+      // The critic's reasoned outcome decides, not its numbers. When its words and its numbers disagree the judgement
+      // is not reliable: the version before the fix stays (a change has to prove itself) and nothing is ready.
+      const named = c.outcome === "take_fix" ? fix : c.outcome === "keep_original" || c.outcome === "fix_new_problems" ? orig : null;
+      if (named) {
+        const other = named === fix ? orig : fix;
+        inconsistent = named.compared!.score10 < other.compared!.score10;
+        pick = inconsistent ? orig : named;
+        basis = inconsistent ? `the critic said ${c.outcome} but scored ${fix.compared.score10}/10 after against ${orig.compared.score10}/10 before: a contradiction, so the version before the fix is kept and nothing is ready` : `critic: ${c.outcome}`;
+      } else {
+        // neither_ready, partial_improvement, idea_fails name no version: the one the critic scored higher is shown (a tie keeps the original); none is ready.
+        pick = fix.compared.score10 > orig.compared.score10 ? fix : orig;
+        basis = `critic: ${c.outcome}`;
+      }
+      if (fF.length && oF.length) basis += `; both versions have material defects (before: ${oF.join("; ")}; after: ${fF.join("; ")})`;
+    }
+    const ready = readyOf(pick) && !inconsistent && !flaws(pick).length && (c.outcome === "take_fix" || c.outcome === "keep_original" || c.outcome === "fix_new_problems");
     const role = pick === fix ? "the fix" : "the version before the fix";
-    const why = `${role} (critic: ${c.outcome}, before ${orig.compared.score10}/10, after ${fix.compared.score10}/10)${inconsistent ? "; the critic's outcome contradicted its own scores, so the better-scored version is kept" : ""}${ready ? "" : "; no version is proven ready"}`;
+    const why = `${role} (${basis}; before ${orig.compared.score10}/10, after ${fix.compared.score10}/10)${ready ? "" : "; no version is proven ready"}`;
     return { productionId: pick.productionId, ready, why, outcome: c.outcome, next: c.next, inconsistent };
   }
   const best = [...vs].sort((a, b) => rank(b) - rank(a) || a.round - b.round)[0];

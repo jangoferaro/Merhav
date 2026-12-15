@@ -1,0 +1,19 @@
+{
+  "original": [],
+  "fixed": [
+    {
+      "a": "cta",
+      "b": "wordmark",
+      "gap": 0,
+      "need": 17,
+      "touching": 11,
+      "axis": "horizontal",
+      "roles": [
+        "info",
+        "brand"
+      ],
+      "severity": "block",
+      "detail": "\"כתבו לנו בהודעה פרטית לת\" (info) and \"חרסית\" (brand) are 0px apart side by side; separate units at 34px type need 17px (about 0.0 CSS px in a phone feed: reads as touching). If they are meant as one unit, declare them in intent.lockups"
+    }
+  ]
+}

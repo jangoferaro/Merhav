@@ -214,6 +214,8 @@ export const Intent = z.object({
   breaksFrame: z.array(z.string()).default([]), // layer ids meant to leave the canvas
   textBehind: z.array(z.string()).default([]), // text layer ids meant to be partly hidden by an object
   lowContrast: z.array(z.string()).default([]), // decorative text not meant to be read
+  /** 7D.11: text layer ids set tight on purpose as one typographic unit (a stacked lockup): not a spacing fault. */
+  lockups: z.array(z.array(z.string().max(40)).min(2).max(8)).max(8).default([]),
   dense: z.boolean().default(false),
   note: z.string().max(400).optional(),
   /**
@@ -705,13 +707,23 @@ const FIT_AND_PROBE = `(async () => {
       const badFam = bad ? getComputedStyle(bad[0]).fontFamily.split(",")[0].trim() : fam;
       text = { family: badFam.replace(/^["']|["']$/g, ""), loaded: parts.length ? !bad : document.fonts.check(cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + fam, "a"), size: parseFloat(cs.fontSize), lines,
         overflow: t.scrollWidth > e.clientWidth + 1 || t.scrollHeight > e.clientHeight + 1, ink: { x0: rr.left, x1: rr.right, y0: rr.top, y1: rr.bottom } };
+      // 7D.11: the letters themselves, top and bottom (the line box above carries the font's ascent and descent,
+      // which the eye does not see): what the room between two text blocks is measured on.
+      try {
+        const cv = document.createElement("canvas").getContext("2d"); cv.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+        const words = (t.innerText || "").split(String.fromCharCode(10)).filter((x) => x.trim());
+        const m0 = cv.measureText(words[0] || "a"), m1 = cv.measureText(words[words.length - 1] || "a");
+        const lead = Math.max(0, (rr.height / Math.max(1, lines) - (m0.fontBoundingBoxAscent + m0.fontBoundingBoxDescent)) / 2);
+        const top = m0.fontBoundingBoxAscent - m0.actualBoundingBoxAscent, bot = m1.fontBoundingBoxDescent - m1.actualBoundingBoxDescent;
+        if (isFinite(top) && isFinite(bot)) text.glyph = { x0: rr.left, x1: rr.right, y0: rr.top + Math.max(0, top + lead), y1: rr.bottom - Math.max(0, bot + lead) };
+      } catch (err) {}
     }
     return { id: e.dataset.layer, kind: e.dataset.kind, protected: e.dataset.protected === "1", box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, text };
   });
   return { layers, width: innerWidth, height: innerHeight };
 })()`;
 
-export type Probe = { layers: { id: string; kind: string; protected: boolean; box: { x0: number; x1: number; y0: number; y1: number }; text: null | { family: string; loaded: boolean; size: number; lines: number; overflow: boolean; ink: { x0: number; x1: number; y0: number; y1: number } } }[]; width: number; height: number };
+export type Probe = { layers: { id: string; kind: string; protected: boolean; box: { x0: number; x1: number; y0: number; y1: number }; text: null | { family: string; loaded: boolean; size: number; lines: number; overflow: boolean; ink: { x0: number; x1: number; y0: number; y1: number }; glyph?: { x0: number; x1: number; y0: number; y1: number } } }[]; width: number; height: number };
 
 /** The page for a document (and the asset ids it used). Throws on a missing picture or an unknown font. */
 export function compile(ws: string, doc: LayerDocT, only?: string, opts: { transparent?: boolean } = {}): { html: string; used: string[]; notes: string[] } {

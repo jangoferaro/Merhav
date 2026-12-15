@@ -26,7 +26,7 @@ export const SIZE: Record<string, { in: number; out: number; basis: string }> = 
 };
 
 type Sch = { properties?: Record<string, unknown> };
-export function installScripted8(client: Anthropic, HEAVY: number, PRICE: { input: number; output: number }, opts: { outcome?: string } = {}) {
+export function installScripted8(client: Anthropic, HEAVY: number, PRICE: { input: number; output: number }, opts: { outcome?: string; produce?: (a: Record<string, unknown>) => Record<string, unknown> } = {}) {
 const calls: { kind: string; usage: Record<string, number>; usd: number; images: number }[] = [];
 let judged = 0;
 installFake(client);
@@ -48,6 +48,8 @@ const create = async (p: Record<string, unknown>) => {
     kind = "produce";
     const doc = { background: "#1c120c", layers: [{ id: "photo", kind: "image", assetId: "$p1", x: 0, y: 300, w: 1080, h: 1050, fit: "cover", protected: true }, { id: "w", kind: "text", lang: "he", text: "ניסוי", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }] };
     answer = { decision: "choose", index: 0, name: TEAM[0].name, reason: "dry run: the first concept, to walk the path", methods: ["local_processing", "creative_typography"], method_reason: "dry run: free methods only, to walk the path", prep: [{ id: "p1", tool: "process_image", from: "$photo", args_json: JSON.stringify({ steps: [{ op: "exposure", params: { ev: 0.15 } }] }) }], subject: "dry ad", rationale: "dry run placeholder", doc_json: JSON.stringify(doc) };
+    // 7D.11: a run may script another choice of method (a paid one, to walk that path).
+    if (opts.produce) answer = opts.produce(answer as Record<string, unknown>);
   } else if ("changes_json" in props) {
     kind = "fix";
     // The first text layer of the piece, as the layer list in the prompt names it (a placeholder change only).
@@ -74,8 +76,8 @@ const create = async (p: Record<string, unknown>) => {
       const fixBetter = outcome === "take_fix";
       a.comparison = {
         versions: [
-          { label: origLabel, score: fixBetter ? 5 : 6, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder" },
-          { label: fixLabel, score: fixBetter ? 6 : 5, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder" },
+          { label: origLabel, score: fixBetter ? 5 : 6, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder", material: [] },
+          { label: fixLabel, score: fixBetter ? 6 : 5, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder", material: [] },
         ],
         goals: [{ goal: "the headline 20 px higher", met: "yes", evidence: "placeholder" }],
         newProblems: [],

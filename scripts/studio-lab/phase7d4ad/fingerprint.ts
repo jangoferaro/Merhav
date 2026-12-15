@@ -54,6 +54,8 @@ export const FROZEN = {
     "server/modules/design/fixTypes.ts",
     "scripts/studio-lab/phase7d8/scripted8.ts",
     "scripts/studio-lab/phase7d10/readinessRule.ts",
+    // 7D.11: the model-routing experiment (stages, router, runners) stays as tested until it runs
+    "scripts/studio-lab/phase7d11/routing",
   ],
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],

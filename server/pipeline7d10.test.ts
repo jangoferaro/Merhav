@@ -31,7 +31,7 @@ beforeAll(() => {
 
 let k = 0;
 const photo = async (ws: string) => saveUpload(ws, `p${++k}`, (await sharp({ create: { width: 1080, height: 1350, channels: 3, background: { r: 170, g: 110, b: 70 } } }).png().toBuffer()).toString("base64"));
-type Cmp = { outcome: string; before: number; after: number; pubBefore?: boolean; pubAfter?: boolean; flip?: boolean };
+type Cmp = { outcome: string; before: number; after: number; pubBefore?: boolean; pubAfter?: boolean; flip?: boolean; matBefore?: { kind: string; what: string }[]; matAfter?: { kind: string; what: string }[] };
 /** A job: the original (critiqued fix_first), then a fix whose critique compared both versions. */
 async function fixed(ws: string, c: Cmp, fixVerdict = "ready_for_owner") {
   const m = await photo(ws);
@@ -52,8 +52,8 @@ async function fixed(ws: string, c: Cmp, fixVerdict = "ready_for_owner") {
   const first = { dimensions: dims(3), intentGap: "", topFixes: ["a"], verdict: "fix_first", forOwner: "הקודמת." };
   const resolved = {
     versions: [
-      { label: origL, score: c.before, meetsRequirements: true, publishable: c.pubBefore ?? false, strengths: "", problems: "" },
-      { label: fixL, score: c.after, meetsRequirements: true, publishable: c.pubAfter ?? false, strengths: "", problems: "" },
+      { label: origL, score: c.before, meetsRequirements: true, publishable: c.pubBefore ?? false, strengths: "", problems: "", material: c.matBefore ?? [] },
+      { label: fixL, score: c.after, meetsRequirements: true, publishable: c.pubAfter ?? false, strengths: "", problems: "", material: c.matAfter ?? [] },
     ],
     goals: [],
     newProblems: [],
@@ -104,7 +104,34 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     expect(st.text).toContain("אף אחת מהגרסאות לא מוכנה לפרסום");
     expect(st.text).not.toContain("מוכנה לאישורך");
   });
-  it("an outcome its own scores contradict: the better-scored version is kept, and the contradiction is recorded", async () => {
+  it("7D.11: a material defect is never hidden by a better score (the brand crowded in the fix)", async () => {
+    const { ids } = await fixed("h10", { outcome: "take_fix", before: 6, after: 8, pubAfter: true, matAfter: [{ kind: "brand", what: "the brand name runs into the call to action" }] });
+    const c = D.chooseVersion(await D.versionsOf("h10", ids))!;
+    expect(c.productionId).toBe(ids[0]);
+    expect(c.ready).toBe(false);
+    expect(c.why).toContain("material defect");
+    expect(c.why).toContain("brand");
+  });
+  it("7D.11: a wrong fact in the version before the fix sends the fix forward even with a lower score", async () => {
+    const { ids } = await fixed("h10", { outcome: "keep_original", before: 7, after: 6, matBefore: [{ kind: "facts", what: "price 400 instead of 420" }] });
+    const c = D.chooseVersion(await D.versionsOf("h10", ids))!;
+    expect(c.productionId).toBe(ids[1]);
+    expect(c.why).toContain("facts");
+  });
+  it("7D.11: both versions defective: nothing is ready, both defects are said", async () => {
+    const { ids } = await fixed("h10", { outcome: "take_fix", before: 5, after: 7, pubAfter: true, matBefore: [{ kind: "commercial", what: "no action" }], matAfter: [{ kind: "legibility", what: "price unreadable in feed" }] });
+    const c = D.chooseVersion(await D.versionsOf("h10", ids))!;
+    expect(c.ready).toBe(false);
+    expect(c.why).toContain("both versions have material defects");
+  });
+  it("7D.11: keep_original contradicted by its own scores keeps the original (a number never overrides a reason)", async () => {
+    const { ids } = await fixed("h10", { outcome: "keep_original", before: 5, after: 8 });
+    const c = D.chooseVersion(await D.versionsOf("h10", ids))!;
+    expect(c.productionId).toBe(ids[0]);
+    expect(c.inconsistent).toBe(true);
+    expect(c.ready).toBe(false);
+  });
+  it("an outcome its own scores contradict: the version before the fix is kept, and the contradiction is recorded", async () => {
     const { ids } = await fixed("h10", { outcome: "take_fix", before: 7, after: 5 });
     const c = D.chooseVersion(await D.versionsOf("h10", ids))!;
     expect(c.productionId).toBe(ids[0]);
