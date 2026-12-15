@@ -5,7 +5,7 @@
  *   tsx scripts/studio-lab/phase7d4ad/accept.mts <inDir> <outDir> [--dry]
  *
  * <inDir> holds exactly three folders (b01, b02, b03), each with exactly:
- *   business.json  {"market": "he" | "it", "name": "...", ...the profile a real owner fills in}
+ *   business.json  {"market": "he" | "it", "name": "...", "about": "...", ...the profile a real owner fills in}
  *   brief.txt      the owner's words, as they would write them
  *   photo.jpg|png|webp  the owner's ordinary photo
  * They are given by the owner after the freeze; nothing here was prepared for them.
@@ -45,7 +45,7 @@ const stop = (reason: string, extra: Record<string, unknown> = {}) => {
 };
 
 // 1. The input: exactly three businesses, exactly the three files each.
-type Input = { id: string; market: "he" | "it"; name: string; profile: Record<string, unknown>; brief: string; photo: { file: string; mime: string } };
+type Input = { id: string; market: "he" | "it"; name: string; about: string; profile: Record<string, unknown>; brief: string; photo: { file: string; mime: string } };
 const MIME: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 if (!inArg || !fs.existsSync(inDir)) stop("no input folder");
 const folders = fs.readdirSync(inDir).filter((n) => fs.statSync(path.join(inDir, n)).isDirectory()).sort();
@@ -61,10 +61,10 @@ const inputs: Input[] = folders.map((id) => {
   if (!b.name) stop(`${id}: name is missing`);
   const brief = fs.readFileSync(path.join(d, "brief.txt"), "utf8").trim();
   if (brief.length < 3) stop(`${id}: the brief is empty`);
-  const { market, name, ...profile } = b;
+  const { market, name, about, ...profile } = b;
   const file = path.join(d, photos[0]);
   if (fs.statSync(file).size > 12 * 1024 * 1024) stop(`${id}: the photo is over 12 MB`);
-  return { id, market: market as "he" | "it", name: name as string, profile, brief, photo: { file, mime: MIME[path.extname(file).toLowerCase()] } };
+  return { id, market: market as "he" | "it", name: name as string, about: typeof about === "string" ? about : "", profile, brief, photo: { file, mime: MIME[path.extname(file).toLowerCase()] } };
 });
 
 // 2. The freeze.
@@ -111,7 +111,7 @@ for (const b of inputs) {
   }
   fs.mkdirSync(dir, { recursive: true });
   const ws = `x7d4ad-${b.id}`;
-  db().prepare("INSERT OR IGNORE INTO workspaces (id, name, locale, plan, created_at, profile) VALUES (?,?,?,'business',?,?)").run(ws, b.name, b.market, Date.now(), JSON.stringify(b.profile));
+  db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',?,?)").run(ws, b.name, b.about, b.market, Date.now(), JSON.stringify(b.profile));
   if (!listAgents(ws).length) installTeam(ws);
   const des = listAgents(ws).find((a) => a.catalog_key === "designer");
   if (!des) throw new Error(`no designer in ${ws}`);
@@ -182,6 +182,14 @@ for (const b of inputs) {
   };
   fs.writeFileSync(path.join(dir, "result.json"), JSON.stringify(result, null, 2));
   summary.push(result);
+  // A fault of the system (not of the money cap, not a design choice) stops the run before the next business
+  // spends on the same fault.
+  const made = (db().prepare("SELECT count(*) AS n FROM productions WHERE workspace_id = ?").get(ws) as { n: number }).n;
+  if ((error && !error.startsWith("budget:")) || !made) {
+    write("STOPPED.json", { after: b.id, reason: error || "no piece was produced", at: new Date().toISOString() });
+    log(`stopped after ${b.id}: ${error || "no piece was produced"}`);
+    break;
+  }
   log(`${b.id}: ${pictures.length} pictures, $${result.totalUsd} (model $${result.llmUsd}, pictures $${result.imageUsd}), ${result.turnSeconds}s${error ? `, ${error}` : ""}`);
 }
 write("summary.json", { dry, totalUsd: Math.round(summary.reduce((s, r) => s + ((r.totalUsd as number) ?? 0), 0) * 10000) / 10000, results: summary });
