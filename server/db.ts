@@ -586,6 +586,8 @@ function migrate(d: DB) {
     published_at INTEGER
   );
   CREATE UNIQUE INDEX IF NOT EXISTS posts_slug ON posts(workspace_id, slug);`);
+  // 7D.12: the topic an agent asked for, so the same article is not written twice.
+  addColumnIfMissing(d, "posts", "topic", "TEXT NOT NULL DEFAULT ''");
   d.exec(`CREATE TABLE IF NOT EXISTS ai_replies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     workspace_id TEXT NOT NULL,

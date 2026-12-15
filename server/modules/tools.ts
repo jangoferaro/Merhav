@@ -360,6 +360,7 @@ export function buildTools(
         run: async ({ topic }) => {
           const { writePost } = await import("./blog");
           const p = await writePost(workspaceId, topic);
+          if (p.duplicate) return `This topic was already written: draft article (id ${p.id}) "${p.title}", status ${p.status}. Not written again; use it.`;
           return `Draft article saved (id ${p.id}): "${p.title}".${p.coverError ? ` It is without a cover photo (the photo could not be made: ${p.coverError}); say so to the owner.` : ""} Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
         },
       })
