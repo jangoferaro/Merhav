@@ -25,15 +25,17 @@ export const VISUAL_TOOL_CATALOG = [
   { tool: "process_image", when: "a photo needs crop/format, light, colour, grain, vignette, shadow or reflection", input: "asset id + up to 24 steps", output: "one asset per step (nothing overwritten)", cost: "free (~0.1-1.5 s)", limits: "24 steps; shadow/reflection need a cut-out", failure: "a step's reason", recovery: "change that step", permission: "design" },
   { tool: "cut_out", when: "an object must be separated (product on a new set, object over type)", input: "asset id", output: "cut-out asset + edge grade", cost: "free", limits: "plain backgrounds now; busy backgrounds need the model (awaiting install)", failure: "failed / rough edges / awaiting install", recovery: "use the object as photographed, or plan an AI edit, or ask for a plain-background photo", permission: "design" },
   { tool: "compose_layers", when: "every design: free compositions, type as image, objects over type, collage, full-bleed", input: "layer document", output: "rendered draft piece + technical and product checks", cost: "free (~1-3 s)", limits: "6 renders a task, 2 per piece; fonts from the installed list", failure: "schema error / missing picture / unknown font / blocking finding", recovery: "fix the field named and render again", permission: "design" },
+  { tool: "revise_layers", when: "a fix after the checks or the critique", input: "subject + only the changed layers (set/add/remove/move)", output: "the next round, same checks", cost: "free to render; costs far fewer words than sending the document again", limits: "pieces composed in this task; counts toward the render limits", failure: "unknown layer id", recovery: "use the ids listed in the answer", permission: "design" },
   { tool: "plan_ai_image", when: "the right idea needs a picture we do not have", input: "shot spec (18 kinds)", output: "brief + cost estimate + spend request", cost: "free to plan", limits: "owner approval (or the owner's monthly allowance)", failure: "estimate out of range", recovery: "lower quality or size", permission: "design" },
   { tool: "make_ai_image", when: "after the owner approved", input: "request id + same spec", output: "original + sized asset, with prompt, model and cost", cost: "paid (estimate shown at plan time)", limits: "one picture per approved request", failure: "no key / no access to the model / refused / failed", recovery: "tell the owner; never replace it silently with something worse", permission: "design + approved money" },
+  { tool: "derive_formats", when: "the same picture is needed in several formats (post, story, carousel, reel)", input: "asset id + formats", output: "one asset per format + how much each keeps", cost: "free", limits: "crops only; a much taller format may cut too much", failure: "asset not found", recovery: "use_photo first", permission: "design" },
   { tool: "edit_ai_image", when: "a new set for a real product, remove something, extend a frame, relight", input: "request id + edit spec", output: "AI version + the product laid back on top + preservation report", cost: "paid", limits: "the product is never redrawn", failure: "as make_ai_image; preservation 'changed'", recovery: "keep the draft, show the owner, try another edit", permission: "design + approved money" },
   { tool: "animation_handoff", when: "the design will move (reel, story, film)", input: "the layer document of a rendered piece", output: "plates per layer + depth, anchors, masks, motion options, provenance", cost: "free", limits: "per-layer plates are drawn in place on transparency", failure: "schema error", recovery: "fix the document", permission: "design" },
 ] as const;
 
 const FORMATS: Record<DesignFormat, { w: number; h: number }> = { post: { w: 1080, h: 1080 }, portrait: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, reel_frame: { w: 1080, h: 1920 } };
 
-const LAYER_HELP = `A layer document: {width,height,background,layers:[...],intent,caption}. Layers draw in order (later on top). Every layer: id, x,y,w,h (px, may go outside the canvas), rotate, anchor{x,y 0..1}, scale, flip, opacity, blend (normal multiply screen overlay soft-light hard-light color-burn color-dodge difference exclusion luminosity color saturation hue darken lighten), mask{shape rect|ellipse|path, inset[4%], radius, d, assetId (alpha/luminance), fade{angle,from,to}, invert}, effects[], protected, motion{role, depth 0..1, options[]}.
+const LAYER_HELP = `A layer document: {width,height,background,layers:[...],intent,caption,defaults}. Write short: box:[x,y,w,h] instead of x,y,w,h; defaults:{text:{lang,family,fill,...},shape:{...}} applies to every layer of that kind that does not set the field. Layers draw in order (later on top). Every layer: id, x,y,w,h (px, may go outside the canvas), rotate, anchor{x,y 0..1}, scale, flip, opacity, blend (normal multiply screen overlay soft-light hard-light color-burn color-dodge difference exclusion luminosity color saturation hue darken lighten), mask{shape rect|ellipse|path, inset[4%], radius, d, assetId (alpha/luminance), fade{angle,from,to}, invert}, effects[], protected, motion{role, depth 0..1, options[]}.
 Kinds: image{assetId, fit cover|contain|fill|none, focal{x,y %}} · text{text ("\\n" = your line break) or runs[{text,family,weight,size,italic,color,tracking,axes,case,baseline}], lang he|it|en, family, size, weight, italic, axes{wght,wdth,opsz,SOFT,WONK}, tracking (em), leading, align start|center|end|justify, valign, case, wrap balance|pretty|manual|normal, fit none|width|box (fills the box with the real font), hanging, fill (colour | gradient | {assetId} = photo inside the letters), stroke{color,width}, path{d,startOffset} (text on a path), glyphs[{i,dx,dy,rotate,scale,color}] (lettering)} · shape{shape rect|ellipse|path|line, d, fill (colour|gradient), stroke, radius} · vector{viewBox, paths[{d,fill,stroke,strokeWidth}]} · gradient{gradient{type linear|radial|conic, angle, at, stops[{color,at}]}} · texture{texture noise|paper|halftone|grid|lines|risograph|canvas, color, amount, scale, seed} · group{children[], clip}.
 Effects: contact_shadow, cast_shadow (needs a cut-out), drop_shadow, reflection, directional_light, light_bounce, dof, glow, grain, paper, print{halftone|misregister}, glass, metallic{gold|silver|copper|chrome|bronze}, adjust.
 Intent (declare what is on purpose, so the check reads it as a choice, not a fault): noHeadline, noCta (the action goes in the caption), oneWord, typeOnly, fullBleed, breaksFrame[layer ids], textBehind[text layer ids hidden by an object], lowContrast[decorative text ids], dense. Prices, dates and numbers are always checked in full.
@@ -41,6 +43,35 @@ Variable fonts: Fraunces Var (wght, opsz 9-144, SOFT, WONK), Inter Var (wght, op
 A protected layer (the real product) may be placed, scaled and shadowed; never recoloured, filtered, blended or cut.`;
 
 export function visualTools(ws: string, maker: string, quota: { take(subject: string): string | null }): ToolImpl[] {
+  type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string };
+  /** The last document of each piece in this task, so a fix can be a patch (7D.4 token saving). */
+  const lastDoc = new Map<string, ComposeIn>();
+  const renderDoc = async (i: ComposeIn): Promise<string> => {
+    const L = await import("../visual/layers");
+    const size = FORMATS[i.format];
+    const parsed = L.LayerDoc.safeParse({ ...i.doc, width: size.w, height: size.h });
+    if (!parsed.success) return `Not rendered: the document is not valid: ${parsed.error.issues.slice(0, 6).map((x) => `${x.path.join(".")}: ${x.message}`).join("; ")}.`;
+    const deny = quota.take(i.subject);
+    if (deny) return deny;
+    try {
+      const composed = await L.compose(ws, parsed.data, i.subject);
+      lastDoc.set(i.subject.trim().toLocaleLowerCase(), i);
+      const { inspectPage } = await import("../studio/render");
+      const { html } = L.compile(ws, parsed.data);
+      const ins = await inspectPage(html, size.w, size.h);
+      const extra = composed.problems.map((p) => ({ check: p.includes("protected") ? ("resolution" as const) : ("rtl" as const), detail: p, severity: "block" as const }));
+      const { renderStill } = await import("./tools");
+      const r = await renderStill(ws, maker, { format: i.format, html: "", subject: i.subject, request: i.request, rationale: i.rationale, directionsId: i.directions_id }, { ins, tech: extra, intent: parsed.data.intent });
+      if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
+      const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
+      const pres = composed.preserved.length ? `\nProduct check: ${composed.preserved.map((p) => `${p.layer} ${p.verdict} (${p.changedPct}% changed): ${p.note}`).join("; ")}` : "";
+      const fit = composed.probe.layers.filter((l) => l.text).map((l) => `${l.id} ${Math.round(l.text!.size)}px ${l.text!.lines} line(s)${l.text!.overflow ? " OVERFLOWS its box" : ""}${l.text!.loaded ? "" : " FONT NOT LOADED"}`).join("; ");
+      const state = r.row.status === "in_review" ? "Draft waiting for the owner's approval; nothing was sent." : "Blocking problems: fix them and render again with the same subject.";
+      return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${pres}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.`;
+    } catch (e) {
+      return `Not rendered: ${(e as Error).message}.`;
+    }
+  };
   return [
     {
       name: "visual_catalog",
@@ -125,30 +156,23 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         },
         required: ["format", "subject", "request", "rationale", "doc"],
       },
-      run: async (i: { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string }) => {
+      run: (i: ComposeIn) => renderDoc(i),
+    },
+    {
+      name: "revise_layers",
+      description:
+        "Fix a piece you composed in this task by sending only what changes, not the whole document again (much cheaper): set{id,...fields} changes fields of a layer, remove 'id', add{layer} with after 'id' (null = at the bottom), move 'id' after 'id' (null = bottom), doc{background,intent,caption}. Renders the new round with the same subject (before and after are both kept) and the same checks. Counts toward the render limits.",
+      schema: z.object({ subject: z.string().min(3).max(120), rationale: z.string().min(5).max(2000), changes: z.array(z.record(z.string(), z.unknown())).min(1).max(40) }),
+      inputSchema: { type: "object", properties: { subject: { type: "string" }, rationale: { type: "string", description: "What the fix changes and why" }, changes: { type: "array", items: { type: "object" } } }, required: ["subject", "rationale", "changes"] },
+      run: async (i: { subject: string; rationale: string; changes: Record<string, unknown>[] }) => {
+        const last = lastDoc.get(i.subject.trim().toLocaleLowerCase());
+        if (!last) return `Nothing to revise: "${i.subject}" was not composed with compose_layers in this task. Compose it first.`;
         const L = await import("../visual/layers");
-        const size = FORMATS[i.format];
-        const parsed = L.LayerDoc.safeParse({ ...i.doc, width: size.w, height: size.h });
-        if (!parsed.success) return `Not rendered: the document is not valid: ${parsed.error.issues.slice(0, 6).map((x) => `${x.path.join(".")}: ${x.message}`).join("; ")}.`;
-        const deny = quota.take(i.subject);
-        if (deny) return deny;
-        try {
-          const composed = await L.compose(ws, parsed.data, i.subject);
-          const { inspectPage } = await import("../studio/render");
-          const { html } = L.compile(ws, parsed.data);
-          const ins = await inspectPage(html, size.w, size.h);
-          const extra = composed.problems.map((p) => ({ check: p.includes("protected") ? ("resolution" as const) : ("rtl" as const), detail: p, severity: "block" as const }));
-          const { renderStill } = await import("./tools");
-          const r = await renderStill(ws, maker, { format: i.format, html: "", subject: i.subject, request: i.request, rationale: i.rationale, directionsId: i.directions_id }, { ins, tech: extra, intent: parsed.data.intent });
-          if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
-          const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
-          const pres = composed.preserved.length ? `\nProduct check: ${composed.preserved.map((p) => `${p.layer} ${p.verdict} (${p.changedPct}% changed): ${p.note}`).join("; ")}` : "";
-          const fit = composed.probe.layers.filter((l) => l.text).map((l) => `${l.id} ${Math.round(l.text!.size)}px ${l.text!.lines} line(s)${l.text!.overflow ? " OVERFLOWS its box" : ""}${l.text!.loaded ? "" : " FONT NOT LOADED"}`).join("; ");
-          const state = r.row.status === "in_review" ? "Draft waiting for the owner's approval; nothing was sent." : "Blocking problems: fix them and render again with the same subject.";
-          return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${pres}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}.`;
-        } catch (e) {
-          return `Not rendered: ${(e as Error).message}.`;
-        }
+        const parsed = z.array(L.LayerChange).safeParse(i.changes);
+        if (!parsed.success) return `Not revised: ${parsed.error.issues.slice(0, 4).map((x) => `${x.path.join(".")}: ${x.message}`).join("; ")}.`;
+        const { doc, problems } = L.applyChanges(last.doc, parsed.data);
+        if (problems.length) return `Not revised: ${problems.join("; ")}. Layer ids: ${JSON.stringify(((last.doc.layers as { id: string }[]) ?? []).map((l) => l.id))}.`;
+        return renderDoc({ ...last, doc, rationale: i.rationale });
       },
     },
     {
@@ -164,6 +188,8 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         if (!s.success) return `Not planned: ${s.error.issues.slice(0, 5).map((x) => `${x.path.join(".")}: ${x.message}`).join("; ")}.`;
         const size = P.sizeFor(s.data.format, P.imageModel());
         const prompt = P.buildPrompt(s.data);
+        const had = P.findGenerated(ws, s.data);
+        if (had) return `Already made for this business with the same brief: asset ${had.final.id} (original ${had.raw.id}). Use it: no new picture, no cost. For other formats run derive_formats on it.`;
         const est = P.estimate({ quality: s.data.quality, size: size.request, promptChars: prompt.length });
         const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`);
         return `Brief:\n${prompt}\nSize asked: ${size.request} → ${size.final.w}x${size.final.h}. Up to $${est.usd} (${est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run make_ai_image with it" : "awaiting the owner's approval. Tell the owner what it is for and what it costs; meanwhile do not substitute a weaker picture without saying so"}.`;
@@ -182,6 +208,21 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         } catch (e) {
           const k = e instanceof P.ProviderError ? e.kind : "";
           return `Not made: ${(e as Error).message}.${k === "no_key" || k === "no_access" ? " Tell the owner the picture service is not available; do not hide it behind a weaker design." : ""}`;
+        }
+      },
+    },
+    {
+      name: "derive_formats",
+      description: "One good picture for every format: post 1:1, portrait/carousel 4:5, story 9:16, landscape 16:9, cut from the same original by where the eye goes (no new picture, free). Says how much of the picture each format keeps and whether it was enlarged.",
+      schema: z.object({ asset_id: z.string().regex(/^[a-f0-9]{24}$/), formats: z.array(z.enum(["post", "portrait", "story", "landscape", "carousel"])).min(1).max(5) }),
+      inputSchema: { type: "object", properties: { asset_id: { type: "string" }, formats: { type: "array", items: { type: "string", enum: ["post", "portrait", "story", "landscape", "carousel"] } } }, required: ["asset_id", "formats"] },
+      run: async (i: { asset_id: string; formats: ("post" | "portrait" | "story" | "landscape" | "carousel")[] }) => {
+        const P = await import("../visual/provider");
+        try {
+          const out = await P.deriveFormats(ws, i.asset_id, i.formats);
+          return out.map((o) => `${o.format}: asset ${o.id}, keeps ${o.keptPct}% of the picture${o.upscaled ? ", enlarged" : ""} (${o.note})`).join("\n");
+        } catch (e) {
+          return `Not derived: ${(e as Error).message}.`;
         }
       },
     },

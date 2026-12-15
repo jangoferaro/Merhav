@@ -236,7 +236,11 @@ describe("AI pictures: shot spec, sizes, money, provider", () => {
     expect(r.final.height).toBe(1350);
     expect(r.raw.origin).toBe("generated");
     expect(r.raw.provider?.prompt).toMatch(/carrots/);
-    await expect(P.generate(ws, spec, req.id)).rejects.toThrow(/settled/); // single use
+    const again = await P.generate(ws, spec, req.id); // the same picture: reused, never paid twice
+    expect(again.reused).toBe(true);
+    expect(again.costUsd).toBe(0);
+    expect(calls).toBe(1);
+    await expect(P.generate(ws, { ...spec, subject: spec.subject + " again" }, req.id)).rejects.toThrow(/settled/); // single use
     expect($.requests(ws)[0].status).toBe("settled");
     expect($.spentThisMonth(ws)).toBeGreaterThan(0.1);
   });

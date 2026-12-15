@@ -3,11 +3,13 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
 import { ENV } from "./env";
 import { assertAi, countAiReply } from "./plans";
-import { db, now } from "./db";
+import { db, now, newId } from "./db";
 import { UserError } from "./errors";
 import { wsText } from "./locale";
 import { translate, type MessageKey, type Vars } from "../shared/i18n";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
+import { reserve, settle, release, currentScope, withBudgetScope } from "./modules/economy/budget";
+import { route } from "./modules/economy/routing";
 
 let client: Anthropic | null = null;
 export function llm(): Anthropic {
@@ -65,6 +67,62 @@ export const costOf = (u: { model?: string | null; input: number; output: number
   return (u.input * p.input + u.output * p.output + u.cacheRead * p.cacheRead + u.cacheWrite * p.cacheWrite) / 1e6 + u.searches * PRICE.perSearch;
 };
 
+/** Worst case of one call before it is made: input at the cache-write price, the whole output allowance. */
+export function worstCase(model: string, inputChars: number, images: number, maxTokens: number) {
+  const p = MODEL_PRICES[model] ?? PRICE;
+  const inTok = Math.ceil(inputChars / 2.5) + images * 1600; // Hebrew is token-heavy: 2.5 characters a token is on the safe side
+  return (inTok * p.cacheWrite + maxTokens * p.output) / 1e6;
+}
+const usageCost = (model: string, u: Usage) =>
+  costOf({ model, input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0, searches: u.server_tool_use?.web_search_requests ?? 0 });
+
+/** Characters of a conversation as the model reads them (pictures and files counted apart, not as base64). */
+function walk(x: unknown, f: (b: Record<string, unknown>) => void) {
+  if (Array.isArray(x)) x.forEach((y) => walk(y, f));
+  else if (x && typeof x === "object") {
+    f(x as Record<string, unknown>);
+    for (const [k, v] of Object.entries(x)) if (k !== "source" && typeof v === "object") walk(v, f);
+  }
+}
+export function messagesChars(m: unknown): number {
+  let n = 0;
+  walk(m, (b) => {
+    for (const k of ["text", "content", "input", "thinking"] as const) {
+      const v = b[k];
+      if (typeof v === "string") n += v.length;
+      else if (k === "input" && v && typeof v === "object") n += JSON.stringify(v).length;
+    }
+  });
+  return n;
+}
+export function messagesImages(m: unknown): number {
+  let n = 0;
+  walk(m, (b) => {
+    if (b.type === "image" || b.type === "document") n++;
+  });
+  return n;
+}
+
+/** Reserve the worst case, run the call, settle at the real cost (7D.4 budget control). */
+export async function budgeted<T>(ws: string, feature: string, model: string, estUsd: number, run: () => Promise<T>, usageOf: (t: T) => Usage): Promise<T> {
+  const r = reserve({ ws, kind: "llm", what: feature, model, estUsd });
+  if (!r.ok) {
+    console.warn(`budget: ${ws} ${feature}: ${r.message}`);
+    throw new UserError("err.budgetLimit", undefined, 402);
+  }
+  let out: T;
+  try {
+    out = await run();
+  } catch (e) {
+    // An API error is not billed; anything else (a broken stream after the model wrote) may have been: worst case.
+    if (e instanceof Anthropic.APIError) release(r.id, `api error ${e.status ?? ""}`);
+    else settle(r.id, estUsd, `failed try: ${(e as Error).message?.slice(0, 80)}`);
+    throw e;
+  }
+  settle(r.id, usageCost(model, usageOf(out)));
+  return out;
+}
+
 /** What the AI cost one business, by feature, over the last days. */
 export function usageReport(workspaceId: string, days = 30) {
   const rows = db()
@@ -112,14 +170,25 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   const content = opts.images?.length
     ? [...opts.images.map((i) => ({ type: "image" as const, source: { type: "base64" as const, media_type: i.mime, data: i.data } })), { type: "text" as const, text: opts.prompt }]
     : opts.prompt;
-  const res = await llm().messages.parse({
-    model: ENV.model,
-    max_tokens: opts.maxTokens ?? 16000,
-    system: opts.system,
-    messages: [{ role: "user", content }],
-    output_config: { format: zodOutputFormat(opts.schema), effort: opts.effort ?? "high" },
-  });
-  recordUsage(opts.workspaceId, opts.feature, res.usage);
+  const r = route(opts.feature);
+  const model = r.model;
+  const maxTokens = opts.maxTokens ?? 16000;
+  const res = await budgeted(
+    opts.workspaceId,
+    opts.feature,
+    model,
+    worstCase(model, opts.system.length + opts.prompt.length, opts.images?.length ?? 0, maxTokens),
+    () =>
+      llm().messages.parse({
+        model,
+        max_tokens: maxTokens,
+        system: opts.system,
+        messages: [{ role: "user", content }],
+        output_config: { format: zodOutputFormat(opts.schema), effort: opts.effort ?? r.effort },
+      }),
+    (m) => m.usage
+  );
+  recordUsage(opts.workspaceId, opts.feature, res.usage, model);
   if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);
   if (!res.parsed_output) throw new UserError("err.aiInvalid", undefined, 502);
   countAiReply(opts.workspaceId, opts.feature);
@@ -128,8 +197,9 @@ export async function generateStructured<T extends z.ZodType>(opts: {
 
 /** Extracts the plain text of a PDF so it can be stored in the business brain. */
 export async function pdfToText(workspaceId: string, base64: string): Promise<string> {
+  const model = route("pdf").model;
   const stream = llm().messages.stream({
-    model: ENV.model,
+    model,
     max_tokens: 64000,
     output_config: { effort: "low" },
     messages: [
@@ -146,8 +216,10 @@ export async function pdfToText(workspaceId: string, base64: string): Promise<st
     ],
   });
   stream.on("error", () => {});
-  const msg = await stream.finalMessage();
-  recordUsage(workspaceId, "pdf", msg.usage);
+  // A PDF is read as page images plus text: about one token per 20 bytes of file is on the safe side.
+  const est = worstCase(model, 0, 0, 64000) + ((base64.length * 0.75) / 20) * 5e-6;
+  const msg = await budgeted(workspaceId, "pdf", model, est, () => stream.finalMessage(), (m) => m.usage);
+  recordUsage(workspaceId, "pdf", msg.usage, model);
   return msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
 }
 
@@ -173,7 +245,13 @@ export type LoopEvent =
   | { type: "agent_tool"; agentId: string; tool: string }
   | { type: "agent_done"; agentId: string; ok: boolean; preview: string };
 
-export async function runToolLoop(opts: {
+/** Each agent turn is a budget task (a turn started inside another one, a delegation, counts in the outer). */
+export async function runToolLoop(opts: Parameters<typeof runToolLoopInner>[0]): ReturnType<typeof runToolLoopInner> {
+  if (currentScope().task) return runToolLoopInner(opts);
+  return withBudgetScope({ task: `t_${newId()}` }, () => runToolLoopInner(opts));
+}
+
+async function runToolLoopInner(opts: {
   workspaceId: string;
   feature: string;
   system: string;
@@ -226,7 +304,7 @@ export async function runToolLoop(opts: {
     }
   };
   for (let i = 0; i < max; i++) {
-    const model = opts.model ?? ENV.model;
+    const model = opts.model ?? route(opts.feature).model;
     const stream = llm().beta.messages.stream({
       model,
       max_tokens: 32000,
@@ -243,7 +321,7 @@ export async function runToolLoop(opts: {
 
     let message: Anthropic.Beta.BetaMessage;
     try {
-      message = await stream.finalMessage();
+      message = await budgeted(opts.workspaceId, opts.feature, model, worstCase(model, opts.system.length + messagesChars(messages), messagesImages(messages), 32000), () => stream.finalMessage(), (m) => m.usage);
       retries = 0;
     } catch (err) {
       // Unparseable streamed tool input: re-issue the turn. SDK errors (API, auth, connection) are rethrown.

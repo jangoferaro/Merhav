@@ -217,7 +217,33 @@ export const Intent = z.object({
   note: z.string().max(400).optional(),
 });
 
-export const LayerDoc = z.object({
+/**
+ * 7D.4 shorthand, so the model writes fewer words for the same picture: box [x,y,w,h] for the four
+ * numbers, and defaults{text:{...}, shape:{...}, image:{...}} applied to every layer of that kind that
+ * does not set the field itself. Expanded before checking: the engine sees the full document.
+ */
+export function expandShorthand(input: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
+  const { defaults, ...doc } = input as Record<string, unknown> & { defaults?: Record<string, Record<string, unknown>> };
+  const one = (l: unknown): unknown => {
+    if (!l || typeof l !== "object" || Array.isArray(l)) return l;
+    let o = { ...(l as Record<string, unknown>) };
+    if (Array.isArray(o.box) && o.box.length === 4 && o.box.every((n) => typeof n === "number")) {
+      const [x, y, w, h] = o.box as number[];
+      const { box: _box, ...rest } = o;
+      void _box;
+      o = { x, y, w, h, ...rest };
+    }
+    const d = defaults && typeof o.kind === "string" ? defaults[o.kind] : undefined;
+    if (d && typeof d === "object") o = { ...d, ...o };
+    if (Array.isArray(o.children)) o.children = o.children.map(one);
+    return o;
+  };
+  if (Array.isArray(doc.layers)) doc.layers = doc.layers.map(one);
+  return doc;
+}
+
+const LayerDocBase = z.object({
   version: z.literal(1).default(1),
   width: z.number().int().min(16).max(4096),
   height: z.number().int().min(16).max(4096),
@@ -227,6 +253,7 @@ export const LayerDoc = z.object({
   /** Commercial details that are not on the picture but in the post's text. */
   caption: z.string().max(2200).optional(),
 });
+export const LayerDoc = z.preprocess(expandShorthand, LayerDocBase);
 export type LayerDocT = z.infer<typeof LayerDoc>;
 
 // ---- compiler ----------------------------------------------------------------------------------
@@ -689,4 +716,61 @@ export function handoff(ws: string, input: unknown, probe: Probe, plateList: { i
       };
     }),
   };
+}
+
+
+// ---- 7D.4: a fix is a small patch, not the whole document written again ----------------------
+
+export const LayerChange = z.union([
+  z.object({ set: z.object({ id: z.string() }).catchall(z.unknown()) }),
+  z.object({ remove: z.string() }),
+  z.object({ add: z.object({ id: z.string() }).catchall(z.unknown()), after: z.string().nullable().optional() }),
+  z.object({ move: z.string(), after: z.string().nullable() }),
+  z.object({ doc: z.object({ background: z.string().optional(), intent: z.record(z.string(), z.unknown()).optional(), caption: z.string().optional() }) }),
+]);
+export type LayerChangeT = z.infer<typeof LayerChange>;
+
+type Raw = Record<string, unknown> & { layers?: Raw[]; children?: Raw[]; id?: string };
+function findList(list: Raw[], id: string): { list: Raw[]; i: number } | null {
+  const i = list.findIndex((l) => l.id === id);
+  if (i >= 0) return { list, i };
+  for (const l of list) if (Array.isArray(l.children)) { const f = findList(l.children, id); if (f) return f; }
+  return null;
+}
+
+/** Apply changes to a copy of a document. Unknown ids are reported, never guessed. */
+export function applyChanges(docIn: Record<string, unknown>, changes: LayerChangeT[]): { doc: Record<string, unknown>; problems: string[] } {
+  const doc = structuredClone(docIn) as Raw;
+  const layers = (doc.layers ??= []) as Raw[];
+  const problems: string[] = [];
+  for (const c of changes) {
+    if ("set" in c) {
+      const f = findList(layers, c.set.id);
+      if (!f) problems.push(`no layer "${c.set.id}"`);
+      else f.list[f.i] = { ...f.list[f.i], ...c.set };
+    } else if ("remove" in c) {
+      const f = findList(layers, c.remove);
+      if (!f) problems.push(`no layer "${c.remove}"`);
+      else f.list.splice(f.i, 1);
+    } else if ("add" in c) {
+      if (findList(layers, c.add.id)) { problems.push(`layer "${c.add.id}" exists: use set`); continue; }
+      if (c.after) {
+        const f = findList(layers, c.after);
+        if (!f) problems.push(`no layer "${c.after}" to add after`);
+        else f.list.splice(f.i + 1, 0, c.add);
+      } else if (c.after === null) layers.unshift(c.add);
+      else layers.push(c.add);
+    } else if ("move" in c) {
+      const f = findList(layers, c.move);
+      if (!f) { problems.push(`no layer "${c.move}"`); continue; }
+      const [l] = f.list.splice(f.i, 1);
+      if (c.after === null) f.list.unshift(l);
+      else {
+        const g = findList(layers, c.after);
+        if (!g) { f.list.splice(f.i, 0, l); problems.push(`no layer "${c.after}" to move after`); }
+        else g.list.splice(g.i + 1, 0, l);
+      }
+    } else if ("doc" in c) Object.assign(doc, c.doc);
+  }
+  return { doc, problems };
 }

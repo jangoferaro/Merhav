@@ -104,6 +104,23 @@ export function rounds(ws: string, subject: string) {
   }));
 }
 
+/**
+ * 7D.4 smart critic: the paid critic runs only where it can change something.
+ *  - a picture whose measured check still blocks is fixed first (the measure is free, the critic is not);
+ *  - a picture already critiqued gets that critique back, no new call;
+ *  - after "ready for the owner", the subject is not critiqued again: the next look is the owner's.
+ * A piece is still critiqued before it goes to the owner: nothing here turns the critic off.
+ */
+export function critiquePolicy(ws: string, subject: string, mediaId: string, tech: TechFinding[]): { run: true } | { run: false; reason: string; cached?: ReturnType<typeof rounds>[number] } {
+  if (tech.some((t) => t.severity === "block")) return { run: false, reason: "the measured check still blocks this picture: fix those findings and render again (free); the critic looks at the fixed round" };
+  const all = rounds(ws, subject);
+  const same = all.find((r) => r.mediaId === mediaId && r.blind && r.judgement);
+  if (same) return { run: false, reason: "this exact picture was already critiqued: here is that critique again (no new call)", cached: same };
+  const last = [...all].reverse().find((r) => r.judgement);
+  if (last?.judgement?.verdict === "ready_for_owner") return { run: false, reason: `round ${last.round} was already judged ready for the owner: show it to the owner instead of another paid critique` };
+  return { run: true };
+}
+
 export async function blindCritique(ws: string, input: { subject: string; mediaId: string; picture: Picture | null; brief: string; rationale: string; tech: TechFinding[] }): Promise<Critique> {
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
   const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };

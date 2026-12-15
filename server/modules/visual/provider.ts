@@ -10,8 +10,9 @@
  * input_fidelity. Prices were NOT verifiable (the pricing page is blocked here): the estimate is the
  * output tokens measured in 6C times a price table that the server can override (OPENAI_IMAGE_PRICES).
  */
+import * as B from "../economy/budget";
 import { z } from "zod";
-import { getAsset, putAsset, type AssetMeta } from "./assets";
+import { getAsset, listAssets, putAsset, type AssetMeta } from "./assets";
 import { reserve, settle } from "./spend";
 
 // ---- what can be asked for ---------------------------------------------------------------------
@@ -217,28 +218,79 @@ async function finalSize(png: Buffer, final: { w: number; h: number }, transpare
   return img.resize(final.w, final.h, { fit: "cover", position: sharp.strategy.attention, kernel: "lanczos3" }).png({ compressionLevel: 9 }).toBuffer().then((b) => (transparent ? b : b));
 }
 
+/** 7D.4 budget levels (call, task, piece, campaign, business, system): held before the owner-approved spend goes out. */
+function holdBudget(ws: string, spendId: string, usd: number, what: string, model: string) {
+  const r = B.reserve({ ws, kind: "image", what, model, estUsd: usd, key: `image:${spendId}` });
+  if (!r.ok) throw new B.BudgetDenied(r);
+  return r.id;
+}
+
 /** Make a new picture from a shot spec. Needs an approved spend request. */
-export async function generate(ws: string, specIn: unknown, spendId: string): Promise<{ raw: AssetMeta; final: AssetMeta; costUsd: number; prompt: string }> {
+export async function generate(ws: string, specIn: unknown, spendId: string): Promise<{ raw: AssetMeta; final: AssetMeta; costUsd: number; prompt: string; reused?: boolean }> {
   const spec = ShotSpec.parse(specIn);
+  const had = findGenerated(ws, spec);
+  if (had) return { ...had, costUsd: 0, prompt: had.raw.provider?.prompt ?? "", reused: true }; // made before: never paid twice
   const model = imageModel();
   const size = sizeFor(spec.format, model);
   const prompt = buildPrompt(spec);
   const est = estimate({ quality: spec.quality, size: size.request, promptChars: prompt.length });
-  reserve(ws, spendId, est.usd);
+  const hold = holdBudget(ws, spendId, est.usd, "ai-image", model);
+  try {
+    reserve(ws, spendId, est.usd);
+  } catch (e) {
+    B.release(hold, "not approved");
+    throw e;
+  }
   let r: ProviderResult;
   try {
     r = await provider.generate({ prompt, size: size.request, quality: spec.quality, transparent: spec.transparent, model });
   } catch (e) {
-    settle(ws, spendId, e instanceof ProviderError && e.kind !== "failed" ? 0 : est.usd); // an unclear failure is counted at worst case
+    const lost = e instanceof ProviderError && e.kind !== "failed" ? 0 : est.usd; // an unclear failure is counted at worst case
+    settle(ws, spendId, lost);
+    if (lost) B.settle(hold, lost, "failed try");
+    else B.release(hold, (e as Error).message);
     throw e;
   }
   const cost = actualCost(r.usage, est.usd);
   settle(ws, spendId, cost);
+  B.settle(hold, cost);
   const prov = { name: provider.name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
   const raw = await putAsset(ws, r.png, { origin: "generated", parents: [], provider: prov, op: { name: "generate", params: { spec, size: size.request } }, note: "AI raw material (original, kept apart from the final)" });
   const sized = await finalSize(r.png, size.final, spec.transparent);
   const final = sized === r.png ? raw : await putAsset(ws, sized, { origin: "processed", parents: [raw.id], op: { name: "resize", params: { w: size.final.w, h: size.final.h, fit: "cover" } } });
   return { raw, final, costUsd: cost, prompt };
+}
+
+/** 7D.4 reuse: the same brief, model, size and quality were already made for this business: use that one ($0). */
+export function findGenerated(ws: string, specIn: unknown): { raw: AssetMeta; final: AssetMeta } | null {
+  const spec = ShotSpec.parse(specIn);
+  const model = imageModel();
+  const size = sizeFor(spec.format, model);
+  const prompt = buildPrompt(spec);
+  const all = listAssets(ws);
+  const raw = all.find((a) => a.origin === "generated" && a.provider?.prompt === prompt && a.provider?.model === model && JSON.stringify((a.op?.params as { size?: string })?.size) === JSON.stringify(size.request) && ((a.op?.params as { spec?: { quality?: string } })?.spec?.quality ?? "") === spec.quality);
+  if (!raw) return null;
+  const final = all.find((a) => a.parents.length === 1 && a.parents[0] === raw.id && a.op?.name === "resize") ?? raw;
+  return { raw, final };
+}
+
+/** One picture, every format: smart crops of the same original (no new generation). */
+export const DERIVE_FORMATS = { post: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920], landscape: [1920, 1080], carousel: [1080, 1350] } as const;
+export async function deriveFormats(ws: string, assetId: string, formats: (keyof typeof DERIVE_FORMATS)[]) {
+  const src = getAsset(ws, assetId);
+  if (!src) throw new Error("asset not found");
+  const { runRecipe } = await import("./ops");
+  const out: { format: string; id: string; keptPct: number; upscaled: boolean; note: string }[] = [];
+  for (const f of formats) {
+    const [w, h] = DERIVE_FORMATS[f];
+    const r = w / h, sr = src.meta.width / src.meta.height;
+    const keptPct = Math.round((r > sr ? sr / r : r / sr) * 100); // share of the original's area the crop keeps
+    const cropW = r > sr ? src.meta.width : src.meta.height * r;
+    const upscaled = cropW < w * 0.98;
+    const [a] = (await runRecipe(ws, assetId, [{ op: "smart_crop", params: { w, h, strategy: "attention" } }] as never)).slice(-1);
+    out.push({ format: f, id: a.id, keptPct, upscaled, note: keptPct < 70 ? "much of the picture is cut: consider a layout that places the whole picture (free) or an AI extension (paid)" : upscaled ? "enlarged beyond the original's pixels: check sharpness" : "ok" });
+  }
+  return out;
 }
 
 // ---- AI edits ----------------------------------------------------------------------------------
@@ -330,16 +382,26 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
   const refs = e.references.map((id) => getAsset(ws, id)).filter((x): x is NonNullable<typeof x> => !!x);
   const prompt = `${EDITS[e.kind]}\n${e.instruction}\nNo text, no letters, no logos, no watermarks.`;
   const est = estimate({ quality: e.quality, size, inputImages: 1 + refs.length, promptChars: prompt.length });
-  reserve(ws, spendId, est.usd);
+  const hold = holdBudget(ws, spendId, est.usd, "ai-edit", model);
+  try {
+    reserve(ws, spendId, est.usd);
+  } catch (e) {
+    B.release(hold, "not approved");
+    throw e;
+  }
   let r: ProviderResult;
   try {
     r = await provider.edit({ prompt, size, quality: e.quality, transparent: false, model, images: [{ data: await fit(image), mime: "image/png" }, ...refs.map((x) => ({ data: x.data, mime: x.meta.mime }))], mask: mask ? await fit(mask) : undefined, fidelity: "high" });
   } catch (err) {
-    settle(ws, spendId, err instanceof ProviderError && err.kind !== "failed" ? 0 : est.usd);
+    const lost = err instanceof ProviderError && err.kind !== "failed" ? 0 : est.usd;
+    settle(ws, spendId, lost);
+    if (lost) B.settle(hold, lost, "failed try");
+    else B.release(hold, (err as Error).message);
     throw err;
   }
   const cost = actualCost(r.usage, est.usd);
   settle(ws, spendId, cost);
+  B.settle(hold, cost);
   const back = await sharp(r.png).resize(im.width!, im.height!, { fit: "fill", kernel: "lanczos3" }).png().toBuffer();
   const prov = { name: provider.name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
   const raw = await putAsset(ws, back, { origin: "edit_ai", parents: [e.sourceId, ...e.references, ...(e.productId ? [e.productId] : [])], provider: prov, op: { name: "ai_edit", params: e }, note: `AI edit: ${e.kind}` });

@@ -697,6 +697,17 @@ export function upgradeTables(d: DB) {
   CREATE TABLE IF NOT EXISTS productions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, format TEXT NOT NULL, brief TEXT NOT NULL, status TEXT NOT NULL, media TEXT NOT NULL DEFAULT '[]', review TEXT NOT NULL DEFAULT '{}', idem TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, parent_id TEXT, approved_by TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
   CREATE UNIQUE INDEX IF NOT EXISTS productions_once ON productions(workspace_id, idem);
   CREATE INDEX IF NOT EXISTS productions_ws ON productions(workspace_id, created_at);
+  -- 7D.4: money control. Every paid call reserves its worst case first (one row, unique key so a retry
+  -- never counts twice), then settles at the real cost. Caps per call, task, piece, campaign, business
+  -- per month, and the whole system per day and per month.
+  CREATE TABLE IF NOT EXISTS budget_ledger (id TEXT PRIMARY KEY, key TEXT NOT NULL UNIQUE, workspace_id TEXT NOT NULL, task TEXT NOT NULL DEFAULT '', piece TEXT NOT NULL DEFAULT '', campaign TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, what TEXT NOT NULL, model TEXT NOT NULL DEFAULT '', est_usd REAL NOT NULL, cost_usd REAL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', month TEXT NOT NULL, day TEXT NOT NULL, at INTEGER NOT NULL, settled_at INTEGER);
+  CREATE INDEX IF NOT EXISTS budget_ws_month ON budget_ledger(workspace_id, month);
+  CREATE INDEX IF NOT EXISTS budget_month ON budget_ledger(month);
+  CREATE INDEX IF NOT EXISTS budget_day ON budget_ledger(day);
+  CREATE INDEX IF NOT EXISTS budget_task ON budget_ledger(task);
+  CREATE INDEX IF NOT EXISTS budget_piece ON budget_ledger(workspace_id, piece);
+  CREATE INDEX IF NOT EXISTS budget_campaign ON budget_ledger(workspace_id, campaign);
+  CREATE TABLE IF NOT EXISTS budget_caps (level TEXT NOT NULL, scope TEXT NOT NULL, usd REAL NOT NULL, set_by TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, PRIMARY KEY (level, scope));
   -- 7D.1-C: the owner's answers on the decisions screen (approved, declined, or "later" until a date).
   CREATE TABLE IF NOT EXISTS owner_decisions (workspace_id TEXT NOT NULL, item_key TEXT NOT NULL, state TEXT NOT NULL, decided_at INTEGER NOT NULL, later_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (workspace_id, item_key));
   -- 7D.2: the designer. References taken in (global, analysis text only, never images), learnings in

@@ -93,4 +93,62 @@ describe("visual tools through the agents' wiring", () => {
     const withPrice = techCheck({ ...ins, runs: [{ ...run0, text: "₪49" }] }, { w: 1080, h: 1350 }, "portrait", { intent: { breaksFrame: ["w"] } });
     expect(withPrice.some((f) => f.severity === "block" && f.check === "overflow")).toBe(true);
   });
+
+  it("7D.4 economy: a fix is a patch (revise_layers), shorthand draws the same picture", async () => {
+    const tools = buildTools("box", ["knowledge", "studio", "design"], "designer") as never;
+    const doc = {
+      background: "#1d3b2a",
+      intent: { noCta: true },
+      defaults: { text: { lang: "he", family: "Heebo Var", fill: "#f4e9d8" } },
+      layers: [
+        { id: "word", kind: "text", text: "עקום", weight: 900, size: 300, fit: "width", box: [80, 300, 920, 420] },
+        { id: "price", kind: "text", text: "קופסה 5 ק״ג ב-₪49", weight: 500, size: 40, box: [80, 1180, 920, 70] },
+      ],
+    };
+    const L = await import("../../visual/layers");
+    const full = L.LayerDoc.parse({ ...doc, width: 1080, height: 1350 });
+    expect(full.layers[0]).toMatchObject({ x: 80, y: 300, w: 920, h: 420, lang: "he", family: "Heebo Var", fill: "#f4e9d8" });
+    const first = await run(tools, "compose_layers", { format: "portrait", subject: "patch me", request: "פוסט", rationale: "one word and the price", doc });
+    expect(first).toMatch(/Rendered portrait/);
+    const bad = await run(tools, "revise_layers", { subject: "patch me", rationale: "x", changes: [{ set: { id: "nope", fill: "#000" } }] });
+    expect(bad).toMatch(/Not revised: no layer "nope".*"word","price"/);
+    const fixed = await run(tools, "revise_layers", { subject: "patch me", rationale: "warmer word colour, price higher", changes: [{ set: { id: "word", fill: "#ffd27a" } }, { set: { id: "price", box: [80, 1100, 920, 70] } }, { add: { id: "rule", kind: "shape", shape: "rect", box: [80, 1080, 120, 4], fill: "#ffd27a" }, after: "word" }] });
+    expect(fixed).toMatch(/Rendered portrait/);
+    const { rounds } = await import("../blindCritic");
+    expect(rounds("box", "patch me").length).toBe(2); // before and after both kept
+    expect(await run(tools, "revise_layers", { subject: "never composed", rationale: "x", changes: [{ remove: "a" }] })).toMatch(/Nothing to revise/);
+  }, 60_000);
+
+  it("7D.4 economy: the paid critic is skipped where it cannot help, never turned off", async () => {
+    const { critiquePolicy, recordRound } = await import("../blindCritic");
+    const block = [{ check: "offer" as const, detail: "not in prices", severity: "block" as const }];
+    expect(critiquePolicy("box", "s1", "m1", block)).toMatchObject({ run: false, reason: expect.stringMatching(/measured check still blocks/) });
+    expect(critiquePolicy("box", "s1", "m1", [])).toEqual({ run: true });
+    const blind = { businessGuess: "", offerSeen: "", audienceGuess: "", messageRead: "", attention: "", actionAsked: "", feeling: "", unclear: [], subject: "", readingOrder: [], textRead: [], composition: "", color: "", typography: "", mood: "", firstImpression: "clean", problemsSeen: [] };
+    const j = { dimensions: [], intentGap: "", topFixes: ["bigger price"], verdict: "fix_first" as const };
+    recordRound("box", "s1", "m1", [], blind, j);
+    expect(critiquePolicy("box", "s1", "m1", [])).toMatchObject({ run: false, cached: { mediaId: "m1" } }); // same picture: the stored critique, no call
+    expect(critiquePolicy("box", "s1", "m2", [])).toEqual({ run: true }); // the fixed round is looked at
+    recordRound("box", "s1", "m2", [], blind, { ...j, verdict: "ready_for_owner" });
+    expect(critiquePolicy("box", "s1", "m3", [])).toMatchObject({ run: false, reason: expect.stringMatching(/ready for the owner/) });
+  });
+
+  it("7D.4 economy: a picture already made is reused, and one picture gives every format", async () => {
+    const P = await import("../../visual/provider");
+    const spec = { kind: "food", subject: "a cardboard box of odd carrots", format: "portrait", quality: "high" };
+    expect(P.findGenerated("box", spec)).toBeNull();
+    const s = P.ShotSpec.parse(spec);
+    const size = P.sizeFor(s.format, P.imageModel());
+    const png = await sharp({ create: { width: 1024, height: 1536, channels: 3, background: { r: 200, g: 120, b: 40 } } }).png().toBuffer();
+    const raw = await A.putAsset("box", png, { origin: "generated", parents: [], provider: { name: "openai", model: P.imageModel(), prompt: P.buildPrompt(s), costUsd: 0.17 }, op: { name: "generate", params: { spec: s, size: size.request } } });
+    expect(P.findGenerated("box", spec)?.raw.id).toBe(raw.id);
+    const tools = buildTools("box", ["knowledge", "studio", "design"], "designer") as never;
+    expect(await run(tools, "plan_ai_image", { purpose: "again", spec })).toMatch(/Already made .* no cost/);
+    const made = await P.generate("box", spec, "0000000000000000"); // no approval needed: nothing is paid
+    expect(made).toMatchObject({ reused: true, costUsd: 0 });
+    const out = await P.deriveFormats("box", raw.id, ["post", "portrait", "story", "landscape"]);
+    expect(out.map((o) => o.format)).toEqual(["post", "portrait", "story", "landscape"]);
+    expect(out.find((o) => o.format === "landscape")!.keptPct).toBeLessThan(70);
+    for (const o of out) expect(A.lineage("box", o.id).some((x) => x.id === raw.id)).toBe(true);
+  }, 60_000);
 });

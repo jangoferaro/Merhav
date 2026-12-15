@@ -12,6 +12,7 @@
  */
 import fs from "node:fs";
 import { z } from "zod";
+import { withBudgetScope } from "../economy/budget";
 import type { ToolImpl } from "../../llm";
 import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
@@ -24,7 +25,7 @@ import { DesignDirection, directionProblems, saveDirections, chooseDirection, ge
 import { FORMAT_SPECS, techCheck, blocking, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
 import type { Inspection } from "../studio/render";
 import { visualTools } from "./visualTools";
-import { blindCritique, recordRound, rounds } from "./blindCritic";
+import { blindCritique, critiquePolicy, recordRound, rounds } from "./blindCritic";
 import { toolboxText } from "./toolbox";
 import { fontsFor, familiesText } from "./fonts";
 
@@ -218,6 +219,13 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       inputSchema: { type: "object", properties: { media_id: { type: "string" }, subject: { type: "string" }, brief: { type: "string" }, rationale: { type: "string" } }, required: ["media_id", "subject", "brief", "rationale"] },
       run: async (i: { media_id: string; subject: string; brief: string; rationale: string }) => {
         const ck = i.subject.trim().toLocaleLowerCase();
+        const prior = rounds(ws, i.subject);
+        const pol = critiquePolicy(ws, i.subject, i.media_id, prior.find((r) => r.mediaId === i.media_id)?.tech ?? []);
+        if (!pol.run) {
+          if (!pol.cached) return `Not critiqued: ${pol.reason}.`;
+          const j = pol.cached.judgement!;
+          return `(${pol.reason})\nBlind first impression: ${pol.cached.blind!.firstImpression}\nGap to the intended idea: ${j.intentGap}\nTop fixes:\n- ${j.topFixes.join("\n- ")}\nVerdict: ${j.verdict}`;
+        }
         if ((critPerPiece.get(ck) ?? 0) >= MAX_CRITIQUES_PER_PIECE) return `Not critiqued: "${i.subject}" was already critiqued ${MAX_CRITIQUES_PER_PIECE} times in this task.`;
         if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
         critiques++;
@@ -227,7 +235,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;
         const picture = m && mime && fs.existsSync(mediaPath(m)) ? { mime, data: fs.readFileSync(mediaPath(m)) } : null;
         const last = rounds(ws, i.subject).at(-1);
-        const c = await blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [] });
+        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [] }));
         if (c.status === "not_seen") return `No critique: ${c.reason}. Nothing was judged.`;
         const dims = c.judgement.dimensions.map((d) => `- ${d.dimension}: ${d.score ?? "not judged"}${d.score != null ? ` (${d.evidence})` : ""}${d.fix ? ` → ${d.fix}` : ""}`).join("\n");
         return `Blind first impression: ${c.blind.firstImpression}\nWords the critic could read: ${c.blind.textRead.join(" | ") || "none"}\nGap to the intended idea: ${c.judgement.intentGap}\n${dims}\nTop fixes:\n- ${c.judgement.topFixes.join("\n- ")}\nVerdict: ${c.judgement.verdict}${c.dropped.length ? `\n(Scores without visible evidence dropped: ${c.dropped.join(", ")})` : ""}`;
