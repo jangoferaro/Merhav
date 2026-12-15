@@ -17,11 +17,16 @@ The key's hash matched key.sha256 before it was opened.
 Measured tokens: output 1248 (medium) / 1510 (high), exactly as the calculator predicts.
 Route B input image = 1280 tokens. Route C has text input only (187 tokens).
 
-The owner chose S, then P, then settled on **S as the best**. S and P are close.
+Two separate judgements, kept apart:
+
+- **Owner:** S is the best (after first S, then P). R is the weakest.
+- **External critic (as reported by the owner):** T > Q > P > S > R.
+
+They agree on one thing only: R (local, no AI) is last. The critic prefers high quality (T, Q); the owner prefers medium (S).
+No winning model or fixed quality level is set from one photo.
 
 What this shows (from one experiment, one product, one judge):
-- The owner's final choice is route C at medium quality: the cheapest AI version ($0.038).
-- High quality did not win in either route.
+- The owner's final choice is route C at medium quality: the cheapest AI version ($0.038). The critic ranked high quality first in both routes. One photo is not enough to decide quality.
 - Route C is cheaper than B because it sends no photo in. B keeps the photo's own surroundings and costs more ($0.049).
 - The local route alone was judged weakest. A real AI background is worth about $0.04 per picture here.
-- Cost per owner-approved picture in this experiment: $0.19 (all 4 made to find 1). Next time, route C medium alone: about $0.04.
+- Cost per owner-approved picture in this experiment: $0.19 (all 4 made to find 1). Not yet a rule: one photo, two judges who disagree.
