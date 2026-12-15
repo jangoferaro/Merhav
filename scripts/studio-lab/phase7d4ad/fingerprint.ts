@@ -33,6 +33,10 @@ export const FROZEN = {
     "server/modules/design/glossary.ts",
     "server/modules/design/autofix.ts",
     "server/modules/design/ownerWords.ts",
+    // 7D.5: delivery requirements, concepts and references, real tool availability
+    "server/modules/design/delivery.ts",
+    "server/modules/design/concepts.ts",
+    "server/modules/design/studioStatus.ts",
     "server/modules/tools.ts",
     "server/modules/studio/render.ts",
     "server/modules/studio/production.ts",
@@ -41,7 +45,7 @@ export const FROZEN = {
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],
   critic: ["server/modules/design/blindCritic.ts", "server/modules/design/techCheck.ts"],
-  runtime: ["server/llm.ts", "server/env.ts", "server/modules/economy/budget.ts"],
+  runtime: ["server/llm.ts", "server/env.ts", "server/modules/economy/budget.ts", "server/modules/economy/outputBudget.ts", "server/evals/spendGuard.ts"],
 };
 
 export async function fingerprint(root = process.cwd()) {
