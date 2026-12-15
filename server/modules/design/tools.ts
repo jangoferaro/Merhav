@@ -21,7 +21,9 @@ import { recallRefs, refText } from "./library";
 import { learn, learningsFor, learningsText, LAYERS, SOURCES, LearningRefused, type Layer, type SourceKind } from "./learnings";
 import { visualLanguage, visualLanguageText, updateVisualLanguage, VisualLanguage } from "./visualLanguage";
 import { DesignDirection, directionProblems, saveDirections, chooseDirection, getDirections, directionBrief } from "./directions";
-import { FORMAT_SPECS, techCheck, blocking, type DesignFormat } from "./techCheck";
+import { FORMAT_SPECS, techCheck, blocking, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
+import type { Inspection } from "../studio/render";
+import { visualTools } from "./visualTools";
 import { blindCritique, recordRound, rounds } from "./blindCritic";
 import { toolboxText } from "./toolbox";
 import { fontsFor, familiesText } from "./fonts";
@@ -54,7 +56,8 @@ async function inlineMedia(ws: string, html: string) {
   return { html: out, missing };
 }
 
-export async function renderStill(ws: string, maker: string, input: { format: DesignFormat; html: string; subject: string; directionsId?: string; rationale: string; request: string; parentId?: string }) {
+/** pre: a page already rendered by the layer engine (7D.4), with its inspection and extra findings. */
+export async function renderStill(ws: string, maker: string, input: { format: DesignFormat; html: string; subject: string; directionsId?: string; rationale: string; request: string; parentId?: string }, pre?: { ins: Inspection; tech: TechFinding[]; intent?: DesignIntent }) {
   const spec = FORMAT_SPECS[input.format];
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const { fontCss, inspectPage } = await import("../studio/render");
@@ -74,8 +77,9 @@ export async function renderStill(ws: string, maker: string, input: { format: De
     brief,
     {
       copyPiece: async () => {
-        const ins = await inspectPage(page, spec.w, spec.h);
-        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile });
+        const ins = pre ? pre.ins : await inspectPage(page, spec.w, spec.h);
+        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent });
+        if (pre) tech.push(...pre.tech);
         if (missing.length) tech.push({ check: "resolution", detail: `pictures not found in this business: ${missing.join(", ")}`, severity: "block" });
         const { saveUpload } = await import("../studio");
         const m = saveUpload(ws, `${input.subject.slice(0, 60)} (${input.format}, round ${prior + 1})`, ins.image.toString("base64"), { design: true, format: input.format, subject: input.subject, round: prior + 1 });
@@ -97,6 +101,16 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
   const perPiece = new Map<string, number>();
   const critPerPiece = new Map<string, number>();
   const locale = workspaceLocale(ws) === "it" ? "it" : "he";
+  const quota = {
+    take(subject: string): string | null {
+      const key = subject.trim().toLocaleLowerCase();
+      if ((perPiece.get(key) ?? 0) >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
+      if (renders >= MAX_RENDERS_PER_TURN) return `Not rendered: ${MAX_RENDERS_PER_TURN} renders in this task already. Deliver the best rounds and say what is left.`;
+      renders++;
+      perPiece.set(key, (perPiece.get(key) ?? 0) + 1);
+      return null;
+    },
+  };
   return [
     {
       name: "recall_design_knowledge",
@@ -187,11 +201,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["format", "subject", "request", "html", "rationale"],
       },
       run: async (i: { format: DesignFormat; subject: string; request: string; html: string; rationale: string; directions_id?: string }) => {
-        const key = i.subject.trim().toLocaleLowerCase();
-        if ((perPiece.get(key) ?? 0) >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${i.subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
-        if (renders >= MAX_RENDERS_PER_TURN) return `Not rendered: ${MAX_RENDERS_PER_TURN} renders in this task already. Deliver the best rounds and say what is left.`;
-        renders++;
-        perPiece.set(key, (perPiece.get(key) ?? 0) + 1);
+        const deny = quota.take(i.subject);
+        if (deny) return deny;
         const r = await renderStill(ws, maker, { ...i, directionsId: i.directions_id });
         if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
         const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
@@ -250,6 +261,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       inputSchema: { type: "object", properties: {} },
       run: async () => toolboxText(),
     },
+    ...visualTools(ws, maker, quota),
   ] as unknown as ToolImpl[];
 }
 

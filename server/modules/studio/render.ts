@@ -351,7 +351,7 @@ export function measureWords(head: string, family: string, weight: number, words
 
 // ---- 7D.2: a designed page inspected as the viewer sees it -------------------------------------
 
-export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; inArt: boolean };
+export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; inArt: boolean; layer?: string };
 export type InspectImg = { box: Box; natural: { w: number; h: number }; scale: number; role: string };
 export type Inspection = { runs: InspectRun[]; images: InspectImg[]; logo: Box | null; image: Buffer };
 
@@ -375,7 +375,7 @@ const INSPECT = `() => {
     const chars = []; const t0 = n.textContent;
     for (let i = 0; i < t0.length; i++) { const cr = document.createRange(); cr.setStart(n, i); cr.setEnd(n, i + 1); const b = cr.getBoundingClientRect(); if (b.width) chars.push([b.left, t0[i]]); }
     const visualLtr = chars.sort((a, b) => a[0] - b[0]).map((c) => c[1]).join("");
-    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
+    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), layer: (el.closest("[data-layer]") || { dataset: {} }).dataset.layer || "", blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
   }
   // Overlaps are judged with every transform removed: a rotated block's bounding box is not where its letters are.
   const nodes = []; const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -42,20 +42,37 @@ export function reversedRange(visualLtr: string) {
 }
 const q = (s: string) => `"${s.slice(0, 32)}"`;
 
-export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean } = {}): TechFinding[] {
+/**
+ * 7D.4: choices the designer declared on purpose (a LayerDoc's intent). They change how a finding is read,
+ * never whether it is measured: type that is meant to leave the frame is not "overflow", a word meant to
+ * hide behind an object is not a contrast fault, decorative type is not body text. Any of those that
+ * carries a price, a date or a number is still checked in full (information must stay readable).
+ */
+export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[] };
+const INFO = /\d|₪|€|\$|%/;
+
+export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent } = {}): TechFinding[] {
   const spec = FORMAT_SPECS[format];
   const out: TechFinding[] = [];
   if (size.w !== spec.w || size.h !== spec.h) out.push({ check: "format", detail: `canvas ${size.w}x${size.h}, ${format} is ${spec.w}x${spec.h}`, severity: "block" });
   // Measures are in page pixels; the canvas may be drawn at another size than the format.
   const k = size.w / spec.w;
+  const by = (list: string[] | undefined, t: { layer?: string; text: string }) => !!t.layer && !!list?.includes(t.layer) && !INFO.test(t.text);
   for (const t of ins.runs) {
     const b = t.box;
+    const out0 = out.length;
     if (b.x0 < -1 || b.y0 < -1 || b.x1 > size.w + 1 || b.y1 > size.h + 1) out.push({ check: "overflow", detail: `${q(t.text)} runs outside the canvas`, severity: "block" });
     else if (t.clipped) out.push({ check: "overflow", detail: `${q(t.text)} is cut by its box`, severity: "block" });
     else if (b.x0 < spec.margin * k - 1 || b.x1 > size.w - spec.margin * k + 1) out.push({ check: "overflow", detail: `${q(t.text)} sits in the side margin (${Math.round(b.x0)}-${Math.round(b.x1)})`, severity: "warn" });
     // Text drawn as part of an object (a label on a bottle, data-role=art) is artwork: placement is checked, not size or contrast.
     if (!t.inArt && t.size < spec.minText * k) out.push({ check: "legibility", detail: `${q(t.text)} at ${Math.round(t.size / k)}px is under ${spec.minText}px for a ${format}`, severity: "warn" });
-    if (t.contrast != null && !t.inArt) {
+    if (by(opts.intent?.breaksFrame, t)) {
+      // Declared: this type is cropped by the frame on purpose. Kept as a note, not a fault.
+      for (const f of out.splice(out0)) out.push({ ...f, severity: "warn", detail: `${f.detail} (declared on purpose: type breaking the frame)` });
+    }
+    if (t.contrast != null && !t.inArt && (by(opts.intent?.textBehind, t) || by(opts.intent?.lowContrast, t))) {
+      if (t.contrast < 1.5) out.push({ check: "contrast", detail: `${q(t.text)} contrast ${t.contrast}:1 (declared on purpose: ${by(opts.intent?.textBehind, t) ? "partly hidden behind an object" : "decorative type"}; the critic judges whether it still reads)`, severity: "warn" });
+    } else if (t.contrast != null && !t.inArt) {
       const large = t.size / k >= 48 || (t.size / k >= 36 && t.weight >= 700);
       const need = large ? 3 : 4.5;
       if (t.contrast < need) out.push({ check: "contrast", detail: `${q(t.text)} contrast ${t.contrast}:1 against what is under it (needs ${need}:1)`, severity: t.contrast < need * 0.7 ? "block" : "warn" });
@@ -77,7 +94,7 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
   if (ins.logo && ins.logo.x1 - ins.logo.x0 < 56 * k) out.push({ check: "logo", detail: `logo ${Math.round(ins.logo.x1 - ins.logo.x0)}px wide: too small to read`, severity: "warn" });
   if (opts.profile) {
     const o = offerCheck(ins.runs.map((r) => r.text).join("\n"), opts.profile);
-    if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}`, severity: "block" });
+    if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}. If the owner gave this price in the conversation, ask the owner to add it to the business details (or to confirm it): until then the piece stays a draft`, severity: "block" });
   }
   return out;
 }

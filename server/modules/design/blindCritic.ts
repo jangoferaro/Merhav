@@ -78,6 +78,15 @@ export function nextRound(ws: string, subject: string) {
 
 /** Stores a round's technical findings even when no art critique ran (the before/after record). */
 export function recordRound(ws: string, subject: string, mediaId: string, tech: TechFinding[], blind: BlindSeen | null = null, judgement: ArtJudgement | null = null) {
+  // 7D.4: the critique of a picture whose round was already stored by the render is the same round
+  // (7D.3 counted it twice).
+  if (blind) {
+    const last = db().prepare("SELECT id, round FROM design_critiques WHERE workspace_id = ? AND subject = ? AND media_id = ? AND blind IS NULL ORDER BY round DESC LIMIT 1").get(ws, subject, mediaId) as { id: string; round: number } | undefined;
+    if (last) {
+      db().prepare("UPDATE design_critiques SET tech = ?, blind = ?, judgement = ? WHERE id = ?").run(JSON.stringify(tech), JSON.stringify(blind), judgement && JSON.stringify(judgement), last.id);
+      return { id: last.id, round: last.round };
+    }
+  }
   const id = `dc_${newId()}`;
   const round = nextRound(ws, subject);
   db().prepare("INSERT INTO design_critiques (id, workspace_id, subject, round, media_id, tech, blind, judgement, created_at) VALUES (?,?,?,?,?,?,?,?,?)").run(id, ws, subject, round, mediaId, JSON.stringify(tech), blind && JSON.stringify(blind), judgement && JSON.stringify(judgement), now());

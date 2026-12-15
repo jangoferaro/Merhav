@@ -8,6 +8,7 @@ import { queueMessageDetailed } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { productionTools } from "./studio/productionTools";
 import { designTools } from "./design/tools";
+import { visualTools } from "./design/visualTools";
 import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
@@ -321,6 +322,9 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
   if (has("design")) {
     // 7D.2: the designer's method: knowledge, directions, its own render, measured checks and the blind critic.
     tools.push(...designTools(workspaceId, actor));
+  } else if (has("studio")) {
+    // 7D.4: the creative lead (Alon) plans pictures with their cost; the designer makes them.
+    tools.push(...visualTools(workspaceId, actor, { take: () => "Rendering is the designer's: ask her with ask_teammate." }).filter((t) => t.name === "visual_catalog" || t.name === "plan_ai_image"));
   }
   if (has("blog")) {
     tools.push(
