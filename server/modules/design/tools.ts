@@ -30,6 +30,8 @@ import { blindCritique, critiquePolicy, recordRound, rounds } from "./blindCriti
 import { toolboxText } from "./toolbox";
 import { ownerWords } from "./ownerWords";
 import { fontsFor, familiesText } from "./fonts";
+import { adTools } from "./adTools";
+import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from "./adJob";
 
 /**
  * Limits per designer turn, whatever the model asks (7D.3: per piece, so a full set fits).
@@ -106,7 +108,17 @@ export async function renderStill(ws: string, maker: string, input: { format: De
   if (r.reused) return { reused: true as const, row: r.row, tech: [], mediaId: (JSON.parse(r.row.media) as string[])[0] ?? "" };
   recordRound(ws, input.subject, mediaId, tech);
   const row = prod.review(ws, r.row.id);
+  // 7D.4 part 6: a piece made while an ad job is open belongs to that job.
+  const job = openJob(ws);
+  if (job) addPiece(ws, job.id, row.id);
   return { reused: false as const, row, tech, mediaId, autofixed };
+}
+
+/** The critic's answers to the ad questions (7D.4 part 6), when it gave them. */
+function adText(j: import("./blindCritic").ArtJudgement) {
+  const a = j.ad;
+  if (!a) return "";
+  return `\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
 }
 
 export function designTools(ws: string, maker: string): ToolImpl[] {
@@ -182,6 +194,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const problems = directionProblems(directions);
         if (problems.length) return `Not accepted:\n- ${problems.join("\n- ")}`;
         const id = saveDirections(ws, brief, directions);
+        const job = openJob(ws);
+        if (job) linkDirections(ws, job.id, id);
         return `Directions saved (${id}). Weigh them, then choose_direction with the index (0-${directions.length - 1}) and the reason. Only the chosen one is produced.`;
       },
     },
@@ -250,10 +264,15 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;
         const picture = m && mime && fs.existsSync(mediaPath(m)) ? { mime, data: fs.readFileSync(mediaPath(m)) } : null;
         const last = rounds(ws, i.subject).at(-1);
-        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent }));
+        const job = openJob(ws);
+        if (job) enterPhase(ws, job.id, "critique");
+        const previous = picture ? await similarToPrevious(ws, i.media_id, i.subject).catch(() => null) : null;
+        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent, previous })).finally(() => {
+          if (job) enterPhase(ws, job.id, "fixes");
+        });
         if (c.status === "not_seen") return `No critique: ${c.reason}. Nothing was judged.`;
         const dims = c.judgement.dimensions.map((d) => `- ${d.dimension}: ${d.score ?? "not judged"}${d.score != null ? ` (${d.evidence})` : ""}${d.fix ? ` → ${d.fix}` : ""}`).join("\n");
-        return `Blind first impression: ${c.blind.firstImpression}\nWords the critic could read: ${c.blind.textRead.join(" | ") || "none"}\nGap to the intended idea: ${c.judgement.intentGap}\n${dims}\nTop fixes:\n- ${c.judgement.topFixes.join("\n- ")}\nVerdict: ${c.judgement.verdict}${c.dropped.length ? `\n(Scores without visible evidence dropped: ${c.dropped.join(", ")})` : ""}`;
+        return `Blind first impression: ${c.blind.firstImpression}\nWords the critic could read: ${c.blind.textRead.join(" | ") || "none"}\nGap to the intended idea: ${c.judgement.intentGap}\n${dims}\nTop fixes:\n- ${c.judgement.topFixes.join("\n- ")}\nVerdict: ${c.judgement.verdict}${adText(c.judgement)}${c.dropped.length ? `\n(Scores without visible evidence dropped: ${c.dropped.join(", ")})` : ""}`;
       },
     },
     {
@@ -285,6 +304,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       run: async () => toolboxText(),
     },
     ...visualTools(ws, maker, quota),
+    ...adTools(ws),
   ] as unknown as ToolImpl[];
 }
 

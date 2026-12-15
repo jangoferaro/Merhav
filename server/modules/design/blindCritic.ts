@@ -46,6 +46,19 @@ export const ArtJudgement = z.object({
   intentGap: z.string(),
   topFixes: z.array(z.string()).max(5),
   verdict: z.enum(["ready_for_owner", "fix_first", "rethink"]),
+  // 7D.4 part 6: the questions of an ad, beyond craft. Older stored rounds have none.
+  ad: z
+    .object({
+      idea: z.string(),
+      reaction: z.string(),
+      desirable: z.string(),
+      professional: z.string(),
+      brandFit: z.string(),
+      tooSimilar: z.string(),
+      publishable: z.boolean(),
+      oneChange: z.string(),
+    })
+    .optional(),
 });
 export type ArtJudgement = z.infer<typeof ArtJudgement>;
 
@@ -57,7 +70,8 @@ const BLIND_SYSTEM =
   "Say, from the picture alone: what kind of business you think this is (businessGuess), what is offered (offerSeen), who it seems to be for (audienceGuess), the message you take away (messageRead), what pulls your eye first (attention), what you are asked to do, 'none' if nothing (actionAsked), the feeling it creates (feeling), and what is unclear (unclear). Where the picture does not tell you, say so plainly.";
 const JUDGE_SYSTEM =
   "You are the same independent art director. You already described the design blind. Now read the brief and the designer's rationale and judge the design on ten dimensions, 1 (poor) to 5 (excellent). Every score must cite visible evidence (a place, an element, a word in the picture); with no visible evidence set score to null. The rationale is the designer's claim, not evidence. Report where your blind reading differs from the intended idea. Fixes are concrete changes to the picture. " +
-  "Choices the designer declared on purpose (intent) are judged as choices: say whether they work, do not 'fix' them back to the usual. Being clean and legible is not originality: a familiar layout (headline, explanation, picture, button) that could belong to any business scores low on originality and memorability, however neat. Do not push every design toward more contrast, a bigger button or a safer palette unless the brief needs it.";
+  "Choices the designer declared on purpose (intent) are judged as choices: say whether they work, do not 'fix' them back to the usual. Being clean and legible is not originality: a familiar layout (headline, explanation, picture, button) that could belong to any business scores low on originality and memorability, however neat. Do not push every design toward more contrast, a bigger button or a safer palette unless the brief needs it. " +
+  "Then answer as an ad (ad): is there an idea, or only a layout (idea); does it provoke a reaction, and which (reaction); does the product look desirable (desirable); does it look professional (professional); does it fit the brand (brandFit); is it too close to this business's earlier work, using the measured similarity when given (tooSimilar); could it be published as it is (publishable); and the single change that would improve it most (oneChange).";
 
 /** A score stands only with evidence of some substance; otherwise it is "not judged". */
 export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; dropped: ArtDimension[] } {
@@ -122,7 +136,7 @@ export function critiquePolicy(ws: string, subject: string, mediaId: string, tec
   return { run: true };
 }
 
-export async function blindCritique(ws: string, input: { subject: string; mediaId: string; picture: Picture | null; brief: string; rationale: string; tech: TechFinding[]; intent?: string[] }): Promise<Critique> {
+export async function blindCritique(ws: string, input: { subject: string; mediaId: string; picture: Picture | null; brief: string; rationale: string; tech: TechFinding[]; intent?: string[]; previous?: { similarity: number; mediaId: string } | null }): Promise<Critique> {
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
   const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };
   const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: "Describe this design.", images: [image], effort: "medium", maxTokens: 4000 });
@@ -141,6 +155,7 @@ export async function blindCritique(ws: string, input: { subject: string; mediaI
       `Brief:\n${input.brief.slice(0, 3000)}`,
       `Designer's rationale (a claim, not evidence):\n${input.rationale.slice(0, 2000)}`,
       input.intent?.length ? `Declared on purpose (judge as choices): ${input.intent.join(", ")}` : "Declared on purpose: nothing.",
+      input.previous ? `Closest earlier piece of this business (measured, layout and colour): similarity ${input.previous.similarity} (1 = the same picture; above 0.85 is very close).` : "Earlier pieces of this business: none to compare.",
       input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",
     ].join("\n\n"),
   });

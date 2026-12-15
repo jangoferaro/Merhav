@@ -463,6 +463,20 @@ const inFlight = new Map<string, number>();
 const MAX_AT_ONCE = { team: 3, customer: 8 };
 
 /** Runs one user turn for an agent and returns the new messages to append. */
+/** Saves the owner's photos from a message and returns the line that tells the team their ids. */
+export async function keepOwnerPhotos(ws: string, images: { mime: string; base64: string }[]): Promise<string> {
+  const { saveUpload } = await import("./studio");
+  const ids: string[] = [];
+  for (const [i, im] of images.slice(0, 4).entries()) {
+    try {
+      ids.push(saveUpload(ws, `owner photo ${new Date().toISOString().slice(0, 10)} ${i + 1}`, im.base64, { from: "owner" }).id);
+    } catch {
+      /* not an image we keep (type or size): the turn still sees it */
+    }
+  }
+  return ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "";
+}
+
 export async function runAgentTurn(opts: TurnOpts) {
   if (opts.depth) return runTurn(opts);
   const ws = opts.agent.workspace_id;
@@ -475,6 +489,9 @@ export async function runAgentTurn(opts: TurnOpts) {
     // The owner's own turn: whatever the team did is checked against the action records, and what
     // did not fully work is added under the answer in plain words (7B), even if the model left it out.
     if (kind === "customer" || !opts.byOwner) return await runTurn(opts);
+    // 7D.4 part 6: the owner's photos are kept with the business's photos, so the team can work on them
+    // (the designer brings them in by id); the turn still sees them directly.
+    if (opts.images?.length) opts = { ...opts, userText: opts.userText + (await keepOwnerPhotos(ws, opts.images)) };
     const { withAgentRun, ownerNotice } = await import("../actionResults");
     const { withOwnerWords } = await import("./design/ownerWords");
     const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts)));

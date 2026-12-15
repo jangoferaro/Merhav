@@ -722,6 +722,12 @@ export function upgradeTables(d: DB) {
   CREATE TABLE IF NOT EXISTS design_critiques (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, subject TEXT NOT NULL, round INTEGER NOT NULL, media_id TEXT NOT NULL DEFAULT '', tech TEXT NOT NULL, blind TEXT, judgement TEXT, created_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS design_critiques_subject ON design_critiques(workspace_id, subject, round);
   CREATE INDEX IF NOT EXISTS design_directions_ws ON design_directions(workspace_id, created_at);
+  -- 7D.4 part 6: one ad from an owner's photo, step by step (brief, photo reading, directions, method,
+  -- pieces, critiques, phase times for the cost split), and the owner's decisions with their reasons.
+  CREATE TABLE IF NOT EXISTS ad_jobs (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, status TEXT NOT NULL, request TEXT NOT NULL, media_id TEXT NOT NULL DEFAULT '', brief TEXT NOT NULL, photo TEXT NOT NULL DEFAULT '{}', directions_id TEXT NOT NULL DEFAULT '', method TEXT NOT NULL DEFAULT '{}', pieces TEXT NOT NULL DEFAULT '[]', phases TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS ad_jobs_ws ON ad_jobs(workspace_id, status, created_at);
+  CREATE TABLE IF NOT EXISTS ad_decisions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, job_id TEXT NOT NULL DEFAULT '', production_id TEXT NOT NULL, decision TEXT NOT NULL, reason TEXT NOT NULL, reason_kind TEXT NOT NULL, created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS ad_decisions_ws ON ad_decisions(workspace_id, created_at);
   CREATE TABLE IF NOT EXISTS rollout_leases (rollout_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
 }
