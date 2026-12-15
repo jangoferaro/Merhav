@@ -1,0 +1,46 @@
+[
+ {
+  "name": "source",
+  "w": 1536,
+  "h": 1625
+ },
+ {
+  "name": "grade: 8 steps",
+  "ms": 1506
+ },
+ {
+  "name": "compose: ad-photo",
+  "ms": 1704
+ },
+ {
+  "name": "ad-photo check",
+  "problems": [],
+  "preserved": [
+   "photo:cannot_verify:0%"
+  ]
+ },
+ {
+  "name": "cut-out: key",
+  "ms": 42
+ },
+ {
+  "name": "cut-out result",
+  "status": "failed",
+  "detail": "the background is not plain (69% of the border differs): this needs the segmentation model"
+ },
+ {
+  "name": "shape mask + grade",
+  "ms": 2548
+ },
+ {
+  "name": "compose: ad-shape",
+  "ms": 984
+ },
+ {
+  "name": "ad-shape check",
+  "problems": [],
+  "preserved": [
+   "pizza:cannot_verify:0%"
+  ]
+ }
+]

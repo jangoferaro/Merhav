@@ -45,7 +45,7 @@ const adPhoto = {
     { id: "shade", kind: "gradient", y: 820, w: 1080, h: 530, gradient: { angle: 180, stops: [{ color: "#120c0800", at: 0 }, { color: "#120c08e6", at: 70 }] } },
     { id: "brand", kind: "text", lang: "he", text: "תנור · דוגמה", family: "Heebo Var", weight: 500, size: 30, x: 80, y: 80, w: 920, h: 44, fill: "#f6efe4" },
     { id: "head", kind: "text", lang: "he", text: "מרגריטה.\nבלי יותר מזה.", family: "Noto Serif Hebrew Var", weight: 500, size: 86, leading: 1.02, x: 80, y: 1020, w: 920, h: 200, fill: "#f6efe4" },
-    { id: "sub", kind: "text", lang: "he", text: "עגבניות, מוצרלה, בזיליקום.", family: "Heebo Var", weight: 300, size: 36, x: 80, y: 1232, w: 920, h: 52, fill: "#e9c9a4" },
+    { id: "sub", kind: "text", lang: "he", text: "רוטב עגבניות ומוצרלה.", family: "Heebo Var", weight: 300, size: 36, x: 80, y: 1232, w: 920, h: 52, fill: "#e9c9a4" },
   ],
 };
 const a = await t("compose: ad-photo", () => L.compose(WS, adPhoto));
@@ -68,11 +68,39 @@ if (cut.status === "ok" || cut.status === "rough") {
   save(b.asset.id, "ad-cutout.png");
 }
 
+// 3b. No model needed: a pizza is round. Mask it with an ellipse drawn in code, let the cut edge bleed off the canvas.
+const E = { cx: Number(process.env.FOOD_CX ?? 0.49), cy: Number(process.env.FOOD_CY ?? 0.475), rx: Number(process.env.FOOD_RX ?? 0.505), ry: Number(process.env.FOOD_RY ?? 0.455) };
+const mw = meta.width!, mh = meta.height!;
+const maskPng = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${mw}" height="${mh}"><rect width="100%" height="100%" fill="black"/><ellipse cx="${E.cx * mw}" cy="${E.cy * mh}" rx="${E.rx * mw}" ry="${E.ry * mh}" fill="white"/></svg>`)).png().toBuffer();
+const maskId = (await A.putAsset(WS, maskPng, { origin: "derived", parents: [srcId], note: "ellipse mask drawn in code" } as never)).id;
+const round = await t("shape mask + grade", () => O.runRecipe(WS, srcId, [
+  { op: "mask", params: { maskId, feather: 2 } },
+  { op: "temperature", params: { amount: 0.15 } },
+  { op: "selective_color", params: { hueFrom: 345, hueTo: 20, saturation: 1.2, lightness: -0.03 } },
+  { op: "contrast", params: { amount: 0.12 } },
+  { op: "sharpen", params: { sigma: 1 } },
+  { op: "drop_shadow", params: { dx: 0, dy: 30, blur: 50, opacity: 0.55 } },
+] as never));
+const roundId = round.at(-1)!.id;
+const adShape = {
+  width: 1080, height: 1350, background: "#1b1410",
+  intent: { noCta: true, breaksFrame: ["pizza"], note: "the pizza bleeds off the left edge" },
+  layers: [
+    { id: "pizza", kind: "image", assetId: roundId, x: -330, y: 330, w: 1180, h: 1250, fit: "contain", protected: true },
+    { id: "brand", kind: "text", lang: "he", text: "תנור · דוגמה", family: "Heebo Var", weight: 500, size: 28, x: 80, y: 80, w: 920, h: 40, fill: "#e9c9a4" },
+    { id: "head", kind: "text", lang: "he", text: "מרגריטה.", family: "Noto Serif Hebrew Var", weight: 600, size: 132, x: 80, y: 150, w: 920, h: 170, fill: "#f6efe4" },
+    { id: "sub", kind: "text", lang: "he", text: "רוטב עגבניות\nומוצרלה.\nבלי יותר מזה.", family: "Heebo Var", weight: 300, size: 40, leading: 1.25, x: 700, y: 720, w: 300, h: 170, fill: "#e9c9a4" },
+  ],
+};
+const sh = await t("compose: ad-shape", () => L.compose(WS, adShape));
+save(sh.asset.id, "ad-shape.png");
+metrics.push({ name: "ad-shape check", problems: sh.problems, preserved: sh.preserved.map((p) => `${p.layer}:${p.verdict}:${p.changedPct}%`) });
+
 // 4. Sheet: source | processed | final ad, same height.
 const H = 900;
-const tiles = [fs.readFileSync(src), A.getAsset(WS, gradedId)!.data, A.getAsset(WS, a.asset.id)!.data];
+const tiles = [fs.readFileSync(src), A.getAsset(WS, gradedId)!.data, A.getAsset(WS, a.asset.id)!.data, A.getAsset(WS, roundId)!.data, A.getAsset(WS, sh.asset.id)!.data];
 const resized = await Promise.all(tiles.map((b) => sharp(b).resize({ height: H }).jpeg({ quality: 90 }).toBuffer({ resolveWithObject: true })));
-const W = resized.reduce((s, r) => s + r.info.width, 0) + 40 * 2;
+const W = resized.reduce((s, r) => s + r.info.width, 0) + 40 * (resized.length - 1);
 let x = 0; const comps = resized.map((r) => { const c = { input: r.data, left: x, top: 0 }; x += r.info.width + 40; return c; });
 await sharp({ create: { width: W, height: H, channels: 3, background: "#ffffff" } }).composite(comps).jpeg({ quality: 88 }).toFile(OUT + "/sheet.jpg");
 await sharp(fs.readFileSync(src)).jpeg({ quality: 90 }).toFile(OUT + "/source.jpg");
