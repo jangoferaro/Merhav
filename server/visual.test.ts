@@ -85,8 +85,8 @@ describe("layers", () => {
     for (const l of bad) expect(L.LayerDoc.safeParse({ ...base, layers: [l] }).success).toBe(false);
   });
   it("escapes text and isolates prices and times in Hebrew", () => {
-    expect(L.isolateNumbers("<b>מחיר ₪49 · 09:00–13:00</b>", "he")).toBe('&lt;b&gt;מחיר <bdi dir="ltr">₪49</bdi> · <bdi dir="ltr">09:00–13:00</bdi>&lt;/b&gt;');
-    expect(L.isolateNumbers("€120\nora", "it")).toBe("€120<br>ora");
+    expect(L.isolateNumbers("<i>מחיר ₪49 · 09:00–13:00</i>", "he")).toBe('&lt;<bdi dir="ltr">i</bdi>&gt;מחיר <bdi dir="ltr" style="white-space:nowrap">₪49</bdi> · <bdi dir="ltr" style="white-space:nowrap">09:00–13:00</bdi>&lt;/<bdi dir="ltr">i</bdi>&gt;');
+    expect(L.isolateNumbers("€120\nora", "it")).toBe('<span style="white-space:nowrap">€120</span><br>ora');
   });
   it("blocks pixel changes on a protected product", () => {
     const doc = L.LayerDoc.parse({ width: 100, height: 100, layers: [{ id: "p", kind: "image", assetId: "a".repeat(24), w: 10, h: 10, protected: true, blend: "multiply", effects: [{ type: "adjust", saturate: 2 }, { type: "contact_shadow" }] }] });

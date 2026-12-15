@@ -1,0 +1,46 @@
+{
+ "subject": "Cannoli del sabato - cartellino nuovo",
+ "rationale": "Correzioni dalla critica: bronzo più scuro per il contrasto dei testi del cartellino, 'ore 18', riga del ritiro nella stessa famiglia serif e più grande, logo più scuro e più grande.",
+ "changes": [
+  {
+   "set": {
+    "id": "tagcard",
+    "fill": "#6f5a3a"
+   }
+  },
+  {
+   "set": {
+    "id": "deadline",
+    "text": "Prenota in DM entro venerdì ore 18"
+   }
+  },
+  {
+   "set": {
+    "id": "pickup",
+    "family": "Cormorant Garamond",
+    "weight": 600,
+    "size": 34,
+    "fill": "#4a3722",
+    "box": [
+     60,
+     968,
+     700,
+     48
+    ]
+   }
+  },
+  {
+   "set": {
+    "id": "logo",
+    "fill": "#3a2a18",
+    "size": 58,
+    "box": [
+     760,
+     956,
+     260,
+     66
+    ]
+   }
+  }
+ ]
+}

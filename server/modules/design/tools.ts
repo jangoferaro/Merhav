@@ -42,6 +42,10 @@ import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from
 export const MAX_ROUNDS_PER_PIECE = 2;
 export const MAX_RENDERS_PER_TURN = 6;
 export const MAX_CRITIQUES_PER_PIECE = 2;
+/** 7D.5: model rounds that only fix blocking technical findings (after the code fixes) do not use the design
+ *  rounds above; they have their own small limit and stop when the same findings come back. */
+export const MAX_TECH_ROUNDS_PER_PIECE = 2;
+export const MAX_TECH_ROUNDS_PER_TURN = 4;
 export const MAX_CRITIQUES_PER_TURN = 6;
 
 const FORMAT_TO_PRODUCTION: Record<DesignFormat, "post" | "story"> = { post: "post", portrait: "post", story: "story", reel_frame: "story" };
@@ -62,7 +66,7 @@ async function inlineMedia(ws: string, html: string) {
 }
 
 /** pre: a page already rendered by the layer engine (7D.4), with its inspection and extra findings. */
-export async function renderStill(ws: string, maker: string, input: { format: DesignFormat; html: string; subject: string; directionsId?: string; rationale: string; request: string; parentId?: string }, pre?: { ins: Inspection; tech: TechFinding[]; intent?: DesignIntent }) {
+export async function renderStill(ws: string, maker: string, input: { format: DesignFormat; html: string; subject: string; directionsId?: string; rationale: string; request: string; parentId?: string }, pre?: { ins: Inspection; tech: TechFinding[]; intent?: DesignIntent; autofixed?: string[] }) {
   const spec = FORMAT_SPECS[input.format];
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const { fontCss, inspectPage } = await import("../studio/render");
@@ -71,9 +75,10 @@ export async function renderStill(ws: string, maker: string, input: { format: De
   let html = inlined.html;
   const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
   // 7D.4: faults with one right answer (text under the minimum size, too little contrast, text out of the canvas)
-  // are fixed in code before measuring, without a model round. Off unless DESIGN_AUTOFIX=1 (measured in E1 first).
-  let autofixed: string[] = [];
-  if (process.env.DESIGN_AUTOFIX === "1" && !pre) {
+  // are fixed in code before measuring, without a model round. 7D.5: on by default (DESIGN_AUTOFIX=0 turns it off);
+  // a layer document arrives already fixed (pre.autofixed).
+  let autofixed: string[] = pre?.autofixed ?? [];
+  if (process.env.DESIGN_AUTOFIX !== "0" && !pre) {
     const { localFix } = await import("./autofix");
     const f = await localFix(market, input.format, html, { profile, ownerText: ownerWords() });
     html = f.html;
@@ -121,22 +126,65 @@ function adText(j: import("./blindCritic").ArtJudgement) {
   return `\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
 }
 
-export function designTools(ws: string, maker: string): ToolImpl[] {
+type PieceQuota = { art: number; tech: number; blocked: string | null; critiqued: boolean; pendingTech: boolean; repeated: boolean };
+const sigOf = (fs: TechFinding[]) => blocking(fs).map((f) => `${f.check}:${f.detail.replace(/\d+(\.\d+)?/g, "#")}`).sort().join("|");
+
+/**
+ * 7D.5 round accounting for one task. A render is a TECHNICAL round when the piece's last round still had
+ * blocking technical findings and was not critiqued since: it fixes faults, not the design, so it does not use
+ * the design rounds (first round + one fix). Technical rounds have their own limit, and stop as soon as the
+ * same blocking findings come back. Fixes made in code (autofix) are not rounds at all.
+ */
+export function makeQuota() {
   let renders = 0;
-  let critiques = 0;
-  const perPiece = new Map<string, number>();
-  const critPerPiece = new Map<string, number>();
-  const locale = workspaceLocale(ws) === "it" ? "it" : "he";
-  const quota = {
+  let techRounds = 0;
+  const st = new Map<string, PieceQuota>();
+  const get = (subject: string) => {
+    const key = subject.trim().toLocaleLowerCase();
+    let s = st.get(key);
+    if (!s) st.set(key, (s = { art: 0, tech: 0, blocked: null, critiqued: false, pendingTech: false, repeated: false }));
+    return s;
+  };
+  return {
     take(subject: string): string | null {
-      const key = subject.trim().toLocaleLowerCase();
-      if ((perPiece.get(key) ?? 0) >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
+      const s = get(subject);
+      if (s.art > 0 && s.blocked && !s.critiqued) {
+        if (s.repeated) return `Not rendered: "${subject}": the last technical fix brought back the same blocking findings. Stop fixing this way: deliver the best round as a draft and say exactly what is left.`;
+        if (s.tech >= MAX_TECH_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already had ${MAX_TECH_ROUNDS_PER_PIECE} technical fix rounds. Deliver the best round as a draft and say what is left.`;
+        if (techRounds >= MAX_TECH_ROUNDS_PER_TURN) return `Not rendered: ${MAX_TECH_ROUNDS_PER_TURN} technical fix rounds in this task already.`;
+        s.tech++;
+        techRounds++;
+        s.pendingTech = true;
+        return null;
+      }
+      if (s.art >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
       if (renders >= MAX_RENDERS_PER_TURN) return `Not rendered: ${MAX_RENDERS_PER_TURN} renders in this task already. Deliver the best rounds and say what is left.`;
       renders++;
-      perPiece.set(key, (perPiece.get(key) ?? 0) + 1);
+      s.art++;
+      s.pendingTech = false;
       return null;
     },
+    /** After a render: what blocked it (decides whether the next render is a technical round). */
+    done(subject: string, tech: TechFinding[]) {
+      const s = get(subject);
+      const sig = sigOf(tech);
+      s.repeated = s.pendingTech && !!sig && sig === s.blocked;
+      s.blocked = sig || null;
+      s.critiqued = false;
+      s.pendingTech = false;
+    },
+    critiqued(subject: string) {
+      get(subject).critiqued = true;
+    },
+    state: (subject: string) => ({ ...get(subject) }),
   };
+}
+
+export function designTools(ws: string, maker: string): ToolImpl[] {
+  let critiques = 0;
+  const critPerPiece = new Map<string, number>();
+  const locale = workspaceLocale(ws) === "it" ? "it" : "he";
+  const quota = makeQuota();
   return [
     {
       name: "recall_design_knowledge",
@@ -234,6 +282,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         if (deny) return deny;
         const r = await renderStill(ws, maker, { ...i, directionsId: i.directions_id });
         if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
+        quota.done(i.subject, r.tech);
         const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
         const state = r.row.status === "in_review" ? "It is a draft waiting for the owner's approval; nothing was sent." : "The check found blocking problems: fix them and render again with the same subject.";
         const fixed = r.autofixed.length ? `\nFixed in code before measuring (no model round): ${r.autofixed.join("; ")}.` : "";
@@ -244,7 +293,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       name: "critique_design",
       description:
         "The independent critic looks at the rendered picture first without your rationale, then judges ten art dimensions with visible evidence and gives concrete fixes. Only works on a picture that exists; it never judges from a description.",
-      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000), intent: z.array(z.string().max(60)).max(12).optional() }),
+      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000), intent: z.array(z.string().max(400)).max(12).optional() }),
       inputSchema: { type: "object", properties: { media_id: { type: "string" }, subject: { type: "string" }, brief: { type: "string" }, rationale: { type: "string" }, intent: { type: "array", items: { type: "string" }, description: "what you did on purpose (e.g. typeOnly, noCta, a dark palette, a cropped headline), so the critic judges it as a choice" } }, required: ["media_id", "subject", "brief", "rationale"] },
       run: async (i: { media_id: string; subject: string; brief: string; rationale: string; intent?: string[] }) => {
         const ck = i.subject.trim().toLocaleLowerCase();
@@ -259,6 +308,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
         critiques++;
         critPerPiece.set(ck, (critPerPiece.get(ck) ?? 0) + 1);
+        quota.critiqued(i.subject);
         const { getMedia, mediaPath } = await import("../studio");
         const m = getMedia(ws, i.media_id);
         const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;
@@ -267,7 +317,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const job = openJob(ws);
         if (job) enterPhase(ws, job.id, "critique");
         const previous = picture ? await similarToPrevious(ws, i.media_id, i.subject).catch(() => null) : null;
-        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent, previous })).finally(() => {
+        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent?.map((x) => (x.length > 60 ? `${x.slice(0, 57)}...` : x)), previous })).finally(() => {
           if (job) enterPhase(ws, job.id, "fixes");
         });
         if (c.status === "not_seen") return `No critique: ${c.reason}. Nothing was judged.`;

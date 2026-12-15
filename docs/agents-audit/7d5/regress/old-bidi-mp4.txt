@@ -1,0 +1,19 @@
+t0 ["K4 תוכיאב 4,MP ץבוקל 8Hi-ו VHS םיריבעמ"]
+t1 ["םכינשל 420 ₪ תיגוז הנדס"]
+[
+  {
+    check: 'rtl',
+    detail: '"Hi8" is not seen whole on screen (reads "K4 תוכיאב 4,MP ץבוקל 8Hi-ו VHS םיריבעמ"): mixed-direction order is broken',
+    severity: 'block'
+  },
+  {
+    check: 'rtl',
+    detail: '"MP4" is not seen whole on screen (reads "K4 תוכיאב 4,MP ץבוקל 8Hi-ו VHS םיריבעמ"): mixed-direction order is broken',
+    severity: 'block'
+  },
+  {
+    check: 'rtl',
+    detail: '"4K" is not seen whole on screen (reads "K4 תוכיאב 4,MP ץבוקל 8Hi-ו VHS םיריבעמ"): mixed-direction order is broken',
+    severity: 'block'
+  }
+]
