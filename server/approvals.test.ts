@@ -33,15 +33,24 @@ describe("approval rules", () => {
     const send = buildTools("w", ["messaging"], "סוכן").find((t) => t.name === "send_message")!;
     expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "היי" })).toContain("Queued");
     expect(outbox().at(-1)!.status).toBe("pending");
+    // 7D.12: one waiting message per person; a second one is not queued while the first waits.
+    expect(await send.run({ channel: "whatsapp", to: "+972501234567", body: "היי עוד פעם" })).toMatch(/^Not queued: message #\d+ to this person already waits/);
+    expect(outbox().filter((o) => o.status === "pending")).toHaveLength(1);
+    // The owner discards it (the next steps test the rules on a fresh message to the same person).
+    db().prepare("UPDATE outbox SET status = 'discarded' WHERE status = 'pending'").run();
 
     saveApprovals("w", { messages: "auto", bookings: "auto", reminders: "approve" });
     // Allowed, but WhatsApp isn't connected: still waits.
     expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "היי שוב" })).toContain("Queued");
+    db().prepare("UPDATE outbox SET status = 'discarded' WHERE status = 'pending'").run();
 
     Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+14155238886" });
     setFetch((async () => new Response(JSON.stringify({ sid: "SM1" }), { status: 201 })) as typeof fetch);
     expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "נשלח מיד" })).toBe("Sent (handed to the provider; delivery is not confirmed yet).");
     expect(outbox().at(-1)).toMatchObject({ status: "sent", body: "נשלח מיד" });
+    // 7D.12: a second contact with the same person within a day waits for the owner, even in auto mode.
+    expect(await send.run({ channel: "whatsapp", to: "050-1234567", body: "ועוד אחת" })).toMatch(/already got a message from the team in the last day/);
+    expect(outbox().at(-1)).toMatchObject({ status: "pending", body: "ועוד אחת" });
   });
 
   it("bookings can wait for the owner: the slot is held, and confirming tells the customer", async () => {

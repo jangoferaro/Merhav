@@ -1,0 +1,13 @@
+{
+  "toolResult": "Booked: id 3511a462-5371-4265-82fd-a67721feb868, Visit, 2026-12-21 10:00, Cliente Demo.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Demo follow-up: still interested?",
+      "status": "discarded",
+      "error": "the customer booked after this message was written"
+    }
+  ],
+  "providerSent": []
+}

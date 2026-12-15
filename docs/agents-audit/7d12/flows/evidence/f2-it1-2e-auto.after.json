@@ -1,0 +1,38 @@
+{
+  "leads": [
+    {
+      "id": "29d4b054-02c2-44c3-85b5-7b288c67b7f3",
+      "data": "{\"full_name\":\"Cliente Demo\",\"phone\":\"+393331230001\",\"city\":\"Bologna\",\"problem\":\"Perdita dal boiler\",\"urgency\":\"Questa settimana\",\"status\":\"Nuova\"}"
+    },
+    {
+      "id": "e256e9b4-4a92-4c2e-ba35-33895f57ceb5",
+      "data": "{\"full_name\":\"Cliente Demo\",\"phone\":\"+393331230001\",\"city\":\"Bologna\",\"problem\":\"Perdita dal boiler (2)\",\"urgency\":\"Questa settimana\",\"status\":\"Nuova\"}"
+    }
+  ],
+  "outbox": [
+    {
+      "id": 3,
+      "recipient": "+393331230001",
+      "body": "F1 it1",
+      "status": "sent",
+      "error": ""
+    },
+    {
+      "id": 4,
+      "recipient": "333 1230001",
+      "body": "F2 it1",
+      "status": "discarded",
+      "error": "the customer booked after this message was written"
+    }
+  ],
+  "providerSent": [
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "F1 he1"
+    },
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "F1 it1"
+    }
+  ]
+}

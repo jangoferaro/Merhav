@@ -4,7 +4,7 @@ import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
-import { queueMessageDetailed } from "../approvals";
+import { outreachRef, queueMessageDetailed } from "../approvals";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { productionTools } from "./studio/productionTools";
 import { designTools } from "./design/tools";
@@ -143,7 +143,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             const board = e.fields.find((f) => f.key === e.boardField);
             if (board?.options?.length) data = { ...data, [board.key]: board.options[0] };
           }
-          const rec = createRecord(workspaceId, a.id, e, data, actor);
+          const rec = createRecord(workspaceId, a.id, e, data, actor, customer ? { dedupeMs: 10 * 60e3 } : undefined);
           if (customer?.conversationId) db().prepare("INSERT OR IGNORE INTO conversation_records (conversation_id, record_id) VALUES (?,?)").run(customer.conversationId, rec.id);
           return JSON.stringify({ created: rec.id, data: rec.data });
         },
@@ -185,6 +185,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           to: z.string().min(3),
           subject: z.string().optional(),
           body: z.string().min(1),
+          replaces: z.number().int().optional(),
         }),
         inputSchema: {
           type: "object",
@@ -193,17 +194,30 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             to: { type: "string", description: "email address or phone number" },
             subject: { type: "string" },
             body: { type: "string" },
+            replaces: { type: "integer", description: "only to rewrite a message that still waits for this person: its outbox number; the old one is discarded" },
           },
           required: ["channel", "to", "body"],
         },
-        run: async ({ channel, to, subject, body }) => {
-          const result = await queueMessageDetailed(workspaceId, "messages", { channel, recipient: to, subject, body });
+        run: async ({ channel, to, subject, body, replaces }) => {
+          // 7D.12: one waiting message per person. A second one (a duplicate lead, a retried task, two
+          // agents) is not queued: the same person is never contacted twice for one approval round.
+          const ref = outreachRef(workspaceId, channel, to);
+          const waiting = db().prepare("SELECT id, body FROM outbox WHERE workspace_id = ? AND ref = ? AND status = 'pending' ORDER BY id").all(workspaceId, ref) as { id: number; body: string }[];
+          const keep = waiting.filter((w) => w.id !== replaces);
+          if (keep.length)
+            return `Not queued: message #${keep[0].id} to this person already waits for the owner's approval:\n${keep[0].body}\nDo not contact them twice. If this new text should go instead, call send_message again with replaces: ${keep[0].id}.`;
+          if (replaces && waiting.some((w) => w.id === replaces)) db().prepare("UPDATE outbox SET status = 'discarded', error = 'replaced by a newer draft' WHERE id = ? AND workspace_id = ? AND status = 'pending'").run(replaces, workspaceId);
+          // Sent to this person by an agent in the last day: a second contact waits for the owner, even when messages go out on their own.
+          const recent = db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND ref = ? AND status = 'sent' AND sent_at > ? LIMIT 1").get(workspaceId, ref, now() - 864e5);
+          const result = await queueMessageDetailed(workspaceId, "messages", { channel, recipient: to, subject, body, ref, hold: Boolean(recent) });
           logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
           return result.state === "sent"
             ? "Sent (handed to the provider; delivery is not confirmed yet)."
             : result.state === "failed"
               ? `Not sent: ${result.reason ?? "the send failed"}. It is in the outbox marked as failed (#${result.id}); the owner can fix it and send again, or discard it. Tell the owner; do not say it was sent.`
-              : "Queued in the outbox; the owner reviews and sends it.";
+              : recent
+                ? "Queued in the outbox for the owner's approval: this person already got a message from the team in the last day, so a second contact is the owner's call."
+                : "Queued in the outbox; the owner reviews and sends it.";
         },
       })
     );
@@ -378,8 +392,14 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           required: ["id", "action"],
         },
         run: async ({ id, action, editedText }) => {
-          const row = db().prepare("SELECT status FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string } | undefined;
+          const row = db().prepare("SELECT status, body FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string; body: string } | undefined;
           if (!row || !["pending", "failed"].includes(row.status)) return `Message #${id} is not waiting for approval.`;
+          // 7D.12: the owner's "send" covers the text they saw. A changed text is saved, not sent: the
+          // owner sees the new version and says send again (an approval never carries a different price).
+          if (action === "send" && editedText !== undefined && editedText.trim() !== row.body.trim()) {
+            db().prepare("UPDATE outbox SET body = ?, status = 'pending', error = '' WHERE id = ? AND workspace_id = ? AND status IN ('pending','failed')").run(editedText.trim(), id, workspaceId);
+            return `Not sent yet: message #${id} now has the changed text, which the owner has not seen. Show the owner the exact new text and send it (without editedText) only after they confirm this version:\n${editedText.trim()}`;
+          }
           if (action === "discard") {
             db().prepare("UPDATE outbox SET status = 'discarded' WHERE id = ?").run(id);
             return `Message #${id} discarded.`;

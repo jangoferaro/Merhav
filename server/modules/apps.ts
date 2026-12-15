@@ -141,12 +141,21 @@ export function createRecord(
   appId: string,
   entity: Entity,
   input: Record<string, unknown>,
-  createdBy = "user"
+  createdBy = "user",
+  opts: { dedupeMs?: number } = {}
 ) {
   const v = validateRecord(entity, input, { locale: workspaceLocale(workspaceId) });
   if (!v.ok) throw new ValidationError(v.errors);
-  const id = newId();
   const t = now();
+  // 7D.12: the very same submission again (a double click, a resend, a retried tool call) from the same
+  // source a moment later is the same record, never a second lead.
+  if (opts.dedupeMs) {
+    const same = db()
+      .prepare("SELECT id, data, created_by, created_at, updated_at FROM records WHERE workspace_id = ? AND app_id = ? AND entity = ? AND created_by = ? AND data = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1")
+      .get(workspaceId, appId, entity.key, createdBy, JSON.stringify(v.data), t - opts.dedupeMs) as { id: string; data: string; created_by: string; created_at: number; updated_at: number } | undefined;
+    if (same) return { id: same.id, entity: entity.key, data: JSON.parse(same.data) as Record<string, unknown>, created_by: same.created_by, created_at: same.created_at, updated_at: same.updated_at, duplicate: true as const };
+  }
+  const id = newId();
   db()
     .prepare("INSERT INTO records (id, app_id, workspace_id, entity, data, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)")
     .run(id, appId, workspaceId, entity.key, JSON.stringify(v.data), createdBy, t, t);

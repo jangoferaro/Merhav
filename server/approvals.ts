@@ -5,6 +5,8 @@ import { sendOutboxItem, whatsappConfigured } from "./channels";
 import { isPaused } from "./modules/pause";
 import { recordAction } from "./actionResults";
 import { UserError } from "./errors";
+import { normalizePhone } from "../shared/phone";
+import { workspaceLocale } from "./locale";
 
 export function getApprovals(workspaceId: string): ApprovalRules {
   const w = db().prepare("SELECT approvals FROM workspaces WHERE id = ?").get(workspaceId) as { approvals: string } | undefined;
@@ -38,7 +40,7 @@ export async function queueMessage(
 export async function queueMessageDetailed(
   workspaceId: string,
   rule: "messages" | "reminders",
-  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; ref?: string }
+  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; ref?: string; hold?: boolean }
 ): Promise<{ state: "queued" | "sent" | "failed"; id: number; reason?: string }> {
   const id = Number(
     db()
@@ -47,7 +49,8 @@ export async function queueMessageDetailed(
   );
   const proof = { outbox: String(id) };
   // Paused: what the team prepared waits for the owner, whatever the rule says.
-  if (getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) {
+  // hold: this one waits for the owner whatever the rule says (e.g. a second contact with the same person).
+  if (msg.hold || getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) {
     recordAction({ workspaceId, kind: "message.send", status: "PENDING_APPROVAL", proof, next: "waiting for the owner's approval in the outbox" });
     return { state: "queued", id };
   }
@@ -81,3 +84,13 @@ export function withdrawMessages(workspaceId: string, refPrefix: string, reason:
 
 /** The outbox ref of a message about a booking at its current time (booking:<id>@<starts_at>). */
 export const bookingRef = (b: { id: string; starts_at: number }) => `booking:${b.id}@${b.starts_at}`;
+
+/**
+ * 7D.12: the outbox ref of a message an agent wrote to a person on its own initiative (send_message):
+ * one per person and channel, so a second contact while one still waits is caught, and a message
+ * written before the person booked is withdrawn when they book.
+ */
+export function outreachRef(workspaceId: string, channel: string, recipient: string) {
+  const who = channel === "whatsapp" ? normalizePhone(recipient.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId)) : recipient.trim().toLowerCase();
+  return `outreach:${channel}:${who};`;
+}

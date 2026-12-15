@@ -10,7 +10,7 @@ import { parseProfile } from "../../shared/profile";
 import { normalizePhone } from "../../shared/phone";
 import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
 import type { ToolImpl } from "../llm";
-import { bookingRef, getApprovals, queueMessageDetailed, withdrawMessages } from "../approvals";
+import { bookingRef, getApprovals, outreachRef, queueMessageDetailed, withdrawMessages } from "../approvals";
 import { addToWaitlist, bookedFromWaitlist, offerFreedTime } from "./waitlist";
 
 export const SettingsSchema = z.object({
@@ -133,6 +133,10 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
     }
   }, "IMMEDIATE");
   if (status === "confirmed") syncBookingSoon(workspaceId, id);
+  // 7D.12: a follow-up an agent wrote to this person before they booked is out of date: withdrawn, not sent.
+  const reason = "the customer booked after this message was written";
+  if (phone) withdrawMessages(workspaceId, outreachRef(workspaceId, "whatsapp", phone), reason);
+  if ((input.email ?? "").trim()) withdrawMessages(workspaceId, outreachRef(workspaceId, "email", input.email!), reason);
   // Whoever just booked is no longer waiting.
   bookedFromWaitlist(workspaceId, { phone, email: (input.email ?? "").trim(), service: input.service });
   logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingCreated", { name: input.customer_name, when: `${input.date} ${input.time}`, service: input.service || "" }), { id, source: input.source });
