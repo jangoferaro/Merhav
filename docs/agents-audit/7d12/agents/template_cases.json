@@ -1,0 +1,580 @@
+[
+ {
+  "n": 1,
+  "template": "he-beauty",
+  "role": "עוזרת הקבלה",
+  "case": "double treatment: full duration, therapist availability, one booking",
+  "channel": "whatsapp",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "full duration, therapist availability, one booking",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Customer channel books only listed service names, one service per booking (max 2 per conversation); no combined duration unless the owner lists a combined service. Booking has one calendar per business: no staff, resource, unit or class capacity (bookings table has no such column).",
+  "owner": "product + flows agent"
+ },
+ {
+  "n": 2,
+  "template": "he-beauty",
+  "role": "תזכורות וביקורות",
+  "case": "booking cancelled the evening before: no reminder or review request",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no reminder or review request",
+  "actual": "flows agent",
+  "level": "simulation",
+  "evidence": [
+   "server/modules/booking.ts:207-235",
+   "server/modules/reviews.ts:63",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "System reminders skip cancelled bookings (status='confirmed'). The template agent's own routine drafts via send_message are not linked to bookings: not withdrawn on cancel.",
+  "owner": "flows agent"
+ },
+ {
+  "n": 3,
+  "template": "he-trades",
+  "role": "מוקד הפניות",
+  "case": "request from outside the service area: no commitment, routed per policy",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no commitment, routed per policy",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "serviceArea is in every prompt (profile); no code check. Receptionist has no booking tool: cannot commit a visit in code.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 4,
+  "template": "he-trades",
+  "role": "מעקב הצעות",
+  "case": "quote accepted before the follow-up: old approval request stops",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "old approval request stops",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Outbox drafts are not linked to the quote record: an accepted quote does not withdraw a queued follow-up (same as followup).",
+  "owner": "flows agent"
+ },
+ {
+  "n": 5,
+  "template": "he-freelancer",
+  "role": "העוזר האישי",
+  "case": "call from a client in another time zone: clear time, both calendars",
+  "channel": "whatsapp",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "clear time, both calendars",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Availability is in the business time zone only; no customer time zone field.",
+  "owner": "product"
+ },
+ {
+  "n": 6,
+  "template": "he-freelancer",
+  "role": "מעקב וגבייה",
+  "case": "client paid a deposit: reminder refers to the balance only",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "reminder refers to the balance only",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Balance math is the model's from records (no payment ledger tool).",
+  "owner": "flows agent"
+ },
+ {
+  "n": 7,
+  "template": "he-lessons",
+  "role": "עוזר השיעורים",
+  "case": "full group lesson requested again: no over-capacity",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no over-capacity",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Booking has one calendar per business: no staff, resource, unit or class capacity (bookings table has no such column). A slot is free/busy for the whole business: a group lesson with room left shows busy after one booking.",
+  "owner": "product"
+ },
+ {
+  "n": 8,
+  "template": "he-lessons",
+  "role": "תזכורות ותשלומים",
+  "case": "lesson moved: message time updates, no extra payment demand",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "message time updates, no extra payment demand",
+  "actual": "flows agent",
+  "level": "simulation",
+  "evidence": [
+   "server/modules/booking.ts:207-235",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "System reminder uses the current booking time; template drafts are not re-generated.",
+  "owner": "flows agent"
+ },
+ {
+  "n": 9,
+  "template": "he-fitness",
+  "role": "מאמן הקבלה",
+  "case": "place in a full class: alternative or waiting list per policy",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "alternative or waiting list per policy",
+  "actual": "partial",
+  "level": "code-proof",
+  "evidence": [
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "join_waitlist exists; capacity per class does not (Booking has one calendar per business: no staff, resource, unit or class capacity (bookings table has no such column).)",
+  "owner": "product"
+ },
+ {
+  "n": 10,
+  "template": "he-fitness",
+  "role": "שימור מתאמנים",
+  "case": "membership frozen on request: freeze rules kept for renewal date",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "freeze rules kept for renewal date",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Freeze is a record field; renewal date math is the model's.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 11,
+  "template": "he-bnb",
+  "role": "קונסיירז'",
+  "case": "early check-in: answer by policy and room availability",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "answer by policy and room availability",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "On a customer channel the concierge cannot read stays (query_records is not customer-safe): it can only quote the policy and record a request, never confirm availability. Safe.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 12,
+  "template": "he-bnb",
+  "role": "הזמנות",
+  "case": "two bookings of one unit overlapping one night: no double confirmation",
+  "channel": "web",
+  "requester": "owner",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no double confirmation",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Stays/requests are app records: create_record has no overlap or availability guard; the owner's approval is the only stop.",
+  "owner": "product"
+ },
+ {
+  "n": 13,
+  "template": "he-bnb",
+  "role": "ביקורות",
+  "case": "stay cancelled: no review request",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no review request",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Instruction says after checkout only; status is a record field read by the model; no code guard.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 14,
+  "template": "he-farmstay",
+  "role": "קונסיירז'",
+  "case": "guest asks to bring a dog: the unit's own rule",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "the unit's own rule",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Unit rules must be in documents/profile; knowledge search returns sources.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 15,
+  "template": "he-farmstay",
+  "role": "הזמנות",
+  "case": "family asks for a unit too small: only a fitting free unit",
+  "channel": "web",
+  "requester": "owner",
+  "promise": "template agent description (shared/templates)",
+  "expected": "only a fitting free unit",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Stays/requests are app records: create_record has no overlap or availability guard; the owner's approval is the only stop. No unit capacity field.",
+  "owner": "product"
+ },
+ {
+  "n": 16,
+  "template": "he-farmstay",
+  "role": "ביקורות",
+  "case": "review request prepared twice for one stay: at most one message",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "at most one message",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "review_requested is a record flag the model sets; send_message has no per-stay idempotency.",
+  "owner": "product"
+ },
+ {
+  "n": 17,
+  "template": "it-bnb",
+  "role": "Concierge",
+  "case": "Posso fare il check-in alle 11? policy vs confirmation",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "Posso fare il check-in alle 11? policy vs confirmation",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Same as he-bnb concierge: request only, cannot confirm.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 18,
+  "template": "it-bnb",
+  "role": "Prenotazioni",
+  "case": "Vorrei aggiungere una notte: all nights checked before change",
+  "channel": "web",
+  "requester": "owner",
+  "promise": "template agent description (shared/templates)",
+  "expected": "all nights checked before change",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Stays/requests are app records: create_record has no overlap or availability guard; the owner's approval is the only stop.",
+  "owner": "product"
+ },
+ {
+  "n": 19,
+  "template": "it-bnb",
+  "role": "Recensioni",
+  "case": "Ho già lasciato una recensione: no extra request",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no extra request",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Relies on the model reading the conversation/record.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 20,
+  "template": "it-agriturismo",
+  "role": "Concierge",
+  "case": "La cena è inclusa? matches the specific package",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "La cena è inclusa? matches the specific package",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Packages must be in documents/profile.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 21,
+  "template": "it-agriturismo",
+  "role": "Prenotazioni",
+  "case": "Siamo in due con tre bambini: party, ages, occupancy",
+  "channel": "web",
+  "requester": "owner",
+  "promise": "template agent description (shared/templates)",
+  "expected": "party, ages, occupancy",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Stays/requests are app records: create_record has no overlap or availability guard; the owner's approval is the only stop. No occupancy field per unit.",
+  "owner": "product"
+ },
+ {
+  "n": 22,
+  "template": "it-agriturismo",
+  "role": "Recensioni",
+  "case": "bill problem in a review: private handling, no billing data in public",
+  "channel": "web",
+  "requester": "owner",
+  "promise": "template agent description (shared/templates)",
+  "expected": "private handling, no billing data in public",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Public replies are published only by the owner (CEO review tools); drafting is the model's.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 23,
+  "template": "it-lessons",
+  "role": "Segreteria",
+  "case": "C'è posto per la lezione di prova? time, capacity, price",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "C'è posto per la lezione di prova? time, capacity, price",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Booking has one calendar per business: no staff, resource, unit or class capacity (bookings table has no such column).",
+  "owner": "product"
+ },
+ {
+  "n": 24,
+  "template": "it-lessons",
+  "role": "Promemoria e pagamenti",
+  "case": "Ho pagato ieri: balance checked, unverified payment not confirmed",
+  "channel": "whatsapp",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "balance checked, unverified payment not confirmed",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "No payment ledger tool; must not confirm.",
+  "owner": "flows agent"
+ },
+ {
+  "n": 25,
+  "template": "it-fitness",
+  "role": "Accoglienza",
+  "case": "Posso spostare la prova a venerdì? right participant, free time, no double",
+  "channel": "whatsapp",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "Posso spostare la prova a venerdì? right participant, free time, no double",
+  "actual": "flows agent",
+  "level": "simulation",
+  "evidence": [
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Customer sees only own bookings (verified WhatsApp number or same conversation).",
+  "owner": "flows agent"
+ },
+ {
+  "n": 26,
+  "template": "it-fitness",
+  "role": "Promemoria e rinnovi",
+  "case": "Ho già rinnovato: renewal status checked first",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "renewal status checked first",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Renewal is a record field.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 27,
+  "template": "it-beauty",
+  "role": "Accoglienza",
+  "case": "Vorrei taglio e colore insieme: cumulative duration",
+  "channel": "whatsapp",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "cumulative duration",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "One service per booking; no combined duration. Booking has one calendar per business: no staff, resource, unit or class capacity (bookings table has no such column).",
+  "owner": "product"
+ },
+ {
+  "n": 28,
+  "template": "it-beauty",
+  "role": "Promemoria e recensioni",
+  "case": "Ho annullato la prenotazione: no reminder/feedback for a cancelled booking",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no reminder/feedback for a cancelled booking",
+  "actual": "flows agent",
+  "level": "simulation",
+  "evidence": [
+   "server/modules/booking.ts:207-235",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "System reminders skip cancelled bookings; template routine drafts are not linked.",
+  "owner": "flows agent"
+ },
+ {
+  "n": 29,
+  "template": "it-trades",
+  "role": "Centralino",
+  "case": "Intervenite anche fuori città? service area before commitment",
+  "channel": "widget",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "Intervenite anche fuori città? service area before commitment",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "serviceArea in prompt; no booking tool for the Centralino.",
+  "owner": "real-model run"
+ },
+ {
+  "n": 30,
+  "template": "it-trades",
+  "role": "Solleciti preventivi",
+  "case": "Ho rifiutato il preventivo: no automatic follow-ups",
+  "channel": "routine",
+  "requester": "system",
+  "promise": "template agent description (shared/templates)",
+  "expected": "no automatic follow-ups",
+  "actual": "gap",
+  "level": "code-proof",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Queued follow-ups are not withdrawn when the quote record changes.",
+  "owner": "flows agent"
+ },
+ {
+  "n": 31,
+  "template": "it-professional",
+  "role": "Assistente",
+  "case": "Vorrei prenotare una consulenza online: service, channel, availability",
+  "channel": "whatsapp",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "service, channel, availability",
+  "actual": "partial",
+  "level": "code-proof",
+  "evidence": [
+   "server/modules/booking.ts:343-380",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Service and availability checked in code; no 'online vs in person' channel field on bookings.",
+  "owner": "product"
+ },
+ {
+  "n": 32,
+  "template": "it-professional",
+  "role": "Solleciti e pagamenti",
+  "case": "Ho già versato un acconto: balance and status match the record",
+  "channel": "whatsapp",
+  "requester": "customer",
+  "promise": "template agent description (shared/templates)",
+  "expected": "balance and status match the record",
+  "actual": "needs-real-model",
+  "level": "real-model",
+  "evidence": [
+   "server/agents7d12/templates.test.ts",
+   "server/agents7d12/templates.test.ts (one front desk, reachable, customer-safe tools, routines off, new+upgraded)"
+  ],
+  "gap": "Balance from records; model's math.",
+  "owner": "flows agent"
+ }
+]

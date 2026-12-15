@@ -93,7 +93,7 @@
 <script>
 const D = /*DATA*/null;
 const ST = { tested: "הוכח בבדיקה", wired: "מחובר בקוד", defined: "מוגדר בלבד", none: "חסר" };
-const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"], ["design", "המעצבת (7D.2)"], ["visual", "מנוע חזותי (7D.4)"]];
+const DEPTS = [["all", "כל המחלקות"], ["ceo", "הנהלה"], ["marketing", "שיווק"], ["sales", "מכירות"], ["service", "שירות"], ["operations", "תפעול וכספים"], ["global", "ממצאים רוחביים ותוכנית"], ["versions", "גרסאות סוכנים (7C)"], ["design", "המעצבת (7D.2)"], ["visual", "מנוע חזותי (7D.4)"], ["agents7d12", "קבלת סוכנים (7D.12)"]];
 const TYPE = { routine: "שגרתית", complex: "מורכבת", missing_info: "מידע חסר", collaboration: "שיתוף פעולה", fault: "תקלה או נתון סותר" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ev = (a) => (a || []).map((x) => `<code>${esc(x)}</code>`).join(" ");
@@ -156,6 +156,7 @@ function global() {
   if (dept === "versions") { versions(g); return; }
   if (dept === "design") { design(g); return; }
   if (dept === "visual") { visual(g); return; }
+  if (dept === "agents7d12") { agents7d12(g); return; }
   if (dept !== "global") { g.innerHTML = ""; return; }
   const sev = (s) => `<span class="sev-${s}">${{ high: "גבוהה", medium: "בינונית", low: "נמוכה" }[s] || s}</span>`;
   g.innerHTML = `
@@ -283,9 +284,23 @@ function visual(g) {
   <h3>ניסויים</h3><table><thead><tr><th></th><th>מטרה</th><th>קריאות</th><th>הערכה</th><th>תקרה</th></tr></thead><tbody>${X.economy.experiments.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}`;
 }
 
+let k12 = "role", m12 = "all";
+function agents7d12(g) {
+  const X = D.phase7d12agents;
+  if (!X) { g.innerHTML = `<div class="detail"><p>אין עדיין נתוני 7D.12.</p></div>`; return; }
+  const KIND = { role: "תפקידי ליבה", "7a_needs_capability": "7A: יכולת חסרה", template_role: "תפקידי ענף" };
+  const rows = X.rows.filter((r) => r.kind === k12 && (m12 === "all" || r.market === m12));
+  const reachCell = (r) => r.reach ? Object.entries(r.reach).filter(([, v]) => v).map(([k, v]) => `<b>${esc(k)}</b>: ${v.length}`).join("<br>") : esc(r.path || "");
+  g.innerHTML = `<div class="detail"><h2>קבלת סוכנים: הבטחה מול יכולת בפועל</h2>
+  <p class="note">גרסה ${esc(X.version)} · קומיט ${esc(X.commit)} · ${X.rows.length} שורות ראיה. רמות: code-proof, simulation (מודל מדומה), real-model, real-provider. עלות שלא נמדדה: unknown.</p>
+  <div class="tabs">${Object.entries(KIND).map(([k, l]) => `<button class="${k === k12 ? "on" : ""}" data-k="${k}">${l}</button>`).join("")}${["all", "he", "it"].map((m) => `<button class="${m === m12 ? "on" : ""}" data-m="${m}">${m}</button>`).join("")}</div>
+  <table><thead><tr><th>מזהה</th><th>הבטחה ומקור</th><th>תרחיש</th><th>רמה</th><th>מצופה</th><th>בפועל</th><th>הגעה לכלים</th><th>פער</th><th>אחראי</th><th>ראיה</th><th>עלות</th></tr></thead><tbody>${rows.map((r) => `<tr><td><code>${esc(r.id)}</code><br>${esc(r.name || r.role)}</td><td>${esc(r.promise?.text)}<br><span class="note">${esc(r.promise?.source)}${r.promise_class ? " · " + esc(r.promise_class) : ""}</span></td><td>${esc(r.scenario)}</td><td>${esc(r.level)}</td><td>${esc(r.expected)}</td><td><b>${esc(r.actual)}</b></td><td>${reachCell(r)}</td><td>${esc(r.gap)}</td><td>${esc(r.owner)}</td><td>${ev(r.evidence)}</td><td>${esc(r.cost)}</td></tr>`).join("")}</tbody></table></div>`;
+  g.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { if (b.dataset.k) k12 = b.dataset.k; if (b.dataset.m) m12 = b.dataset.m; agents7d12(g); }));
+}
+
 function render() {
   nav();
-  const isGlobal = dept === "global" || dept === "versions" || dept === "design" || dept === "visual";
+  const isGlobal = dept === "global" || dept === "versions" || dept === "design" || dept === "visual" || dept === "agents7d12";
   document.querySelector("main").style.display = isGlobal ? "none" : "";
   if (!isGlobal) { list(); list(); detail(); }
   global();
