@@ -1,0 +1,10 @@
+2026-12-15T13:06:47.686Z 01: the owner's words and photo to תמר · מעצבת ראשית
+(node:56) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-15T13:10:00.545Z 01: 3 pictures, $0.5912 (model $0.5912, pictures $0), 193s
+2026-12-15T13:10:01.456Z 02: the owner's words and photo to תמר · מעצבת ראשית
+2026-12-15T13:13:38.392Z 02: turn stopped: budget: Budget stop: spent $0.6729, the next call could reach $1.0862, cap $1.
+2026-12-15T13:13:38.410Z 02: 2 pictures, $0.6729 (model $0.6729, pictures $0), 217s, budget: Budget stop: spent $0.6729, the next call could reach $1.0862, cap $1.
+2026-12-15T13:13:39.523Z 03: the owner's words and photo to Giada · Designer senior
+2026-12-15T13:16:29.639Z 03: 3 pictures, $0.599 (model $0.599, pictures $0), 170s
+2026-12-15T13:16:29.639Z done

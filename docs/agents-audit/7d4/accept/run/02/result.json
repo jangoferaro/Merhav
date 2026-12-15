@@ -1,0 +1,67 @@
+{
+  "id": "02",
+  "market": "he",
+  "business": "חרסית",
+  "designer": "תמר · מעצבת ראשית",
+  "llmUsd": 0.6729,
+  "imageUsd": 0,
+  "totalUsd": 0.6729,
+  "caps": {
+    "llmUsd": 1,
+    "imageUsd": 0.1
+  },
+  "byPhase": [
+    {
+      "job": "aj_7d131044-5ff6-4004-9e4e-46ea548a5a5c",
+      "by": {
+        "planning": 0.286225,
+        "creative": 0.273442,
+        "critique": 0,
+        "fixes": 0,
+        "images": 0
+      },
+      "total": 0.559667
+    }
+  ],
+  "imageRequestsWaiting": [],
+  "turnSeconds": 217,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "87751145-c3ea-49b6-811b-35651891dcd9",
+      "title": "owner photo 2026-12-15 1",
+      "meta": {
+        "from": "owner"
+      },
+      "file": "01-87751145-c3ea-49b6-811b-35651891dcd9.jpg"
+    },
+    {
+      "order": 2,
+      "mediaId": "6e1d61de-fded-4c66-8010-f4e8440755fb",
+      "title": "סדנה לשניים – מתנה מהידיים (portrait, round 1)",
+      "meta": {
+        "design": true,
+        "format": "portrait",
+        "subject": "סדנה לשניים – מתנה מהידיים",
+        "round": 1
+      },
+      "file": "02-6e1d61de-fded-4c66-8010-f4e8440755fb.png"
+    }
+  ],
+  "toolsCalled": [
+    "start_ad_job",
+    "use_photo",
+    "brand_visual_language",
+    "recall_design_knowledge",
+    "assess_photo",
+    "cut_out",
+    "propose_directions",
+    "ask_teammate",
+    "choose_direction",
+    "choose_method",
+    "process_image",
+    "compose_layers",
+    "compose_layers"
+  ],
+  "error": "budget: Budget stop: spent $0.6729, the next call could reach $1.0862, cap $1."
+}

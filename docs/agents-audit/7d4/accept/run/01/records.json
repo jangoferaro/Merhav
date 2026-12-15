@@ -1,0 +1,220 @@
+{
+  "jobs": [
+    {
+      "id": "aj_a2767512-f8df-4ca3-8346-185a72d124fc",
+      "workspace_id": "x7d4ad-01",
+      "status": "ready",
+      "request": "תכיני לי פוסט אחד לאינסטגרם שיגרום לאנשים שמצאו קלטות בבית של ההורים ואין להם וידאו לשלוח לנו בוואטסאפ תמונה של הקלטת. בלי מחיר בפוסט.",
+      "media_id": "395af3b2-ac89-4106-bd29-3edd1ac620f4",
+      "brief": "{\"sells\":\"המרת קלטות VHS ביתיות לקובצי MP4, עם החזרת קלטות המקור\",\"audience\":\"אנשים שמצאו קלטות וידאו ישנות בבית ההורים ואין להם מכשיר וידאו לבדוק מה יש עליהן (אזור חיפה)\",\"goal\":\"שישלחו בוואטסאפ תמונה של הקלטת כדי שנזהה את הפורמט\",\"stopper\":\"קלטת VHS שחורה ומוכרת עם תווית ריקה – השאלה 'מה יש עליה?'\",\"desire\":\"לגלות סוף סוף מה מוקלט על הקלטת, בלי צורך במכשיר וידאו\",\"unique\":\"מחזירים את קלטות המקור; זיהוי פורמט מתמונה בוואטסאפ; מסירה ואיסוף בחיפה בתיאום מראש\",\"unknowns\":[]}",
+      "photo": "{\"assetId\":\"294051dbbfd1ee9e544144c5\",\"composition\":\"צילום שטוח מלמעלה, חזיתי לגמרי, הקלטת ממלאת כמעט את כל הפריים ברוחב. יחס 17:10, לכן בפוסט ריבועי יישאר מקום למעלה ולמטה.\",\"light\":\"אור רך ואחיד, בלי צללים קשים. ניגודיות נמוכה בפלסטיק השחור.\",\"colorTexture\":\"שחור-אפור מט עם מרקם נקודות עדין, חלון שקוף עם סליל כהה משמאל וחלון אפור-לבן מימין. רקע אפור-לבן ניטרלי.\",\"productQuality\":\"חדה ונקייה, מזוהה מיד כקלטת VHS. משטח התווית ריק – וזה בדיוק הרגע: לא יודעים מה יש עליה.\",\"distractions\":\"כמעט אין. פס הרקע הבהיר בשוליים, וכיתוב באנגלית מוטבע על השפה העליונה (לא מפריע).\",\"commercialPotential\":\"גבוה: אובייקט מוכר שמעורר זיכרון. התווית הריקה היא מקום טבעי לכתוב עליה כמו בעט – 'מה יש פה?'.\",\"improvements\":\"גזירה של הקלטת מהרקע והנחתה על רקע חם, הבהרה קלה וניגודיות כדי שהפלסטיק לא ייבלע.\",\"brandFit\":\"אין עדיין שפה חזותית. חום ונוסטלגיה מתאימים לטון הידידותי של העסק.\",\"measured\":{\"width\":5652,\"height\":3320,\"usable\":\"yes\",\"findings\":[{\"check\":\"size\",\"verdict\":\"good\",\"detail\":\"5652x3320\",\"fix\":\"none\"},{\"check\":\"sharpness\",\"verdict\":\"good\",\"detail\":\"sharp\",\"fix\":\"none\"},{\"check\":\"exposure\",\"verdict\":\"good\",\"detail\":\"balanced (average 105/255)\",\"fix\":\"none\"},{\"check\":\"colour\",\"verdict\":\"good\",\"detail\":\"no strong cast\",\"fix\":\"none\"},{\"check\":\"noise\",\"verdict\":\"good\",\"detail\":\"clean\",\"fix\":\"none\"}],\"measures\":{\"sharpness\":2156,\"noise\":2.1,\"mean\":105,\"clipHiPct\":0,\"clipLoPct\":0,\"castMax\":3}}}",
+      "directions_id": "dd_d94ff375-a155-4c43-9206-d433701e3d22",
+      "method": "{\"methods\":[\"original_photo\",\"background_removal\",\"code_environment\",\"creative_typography\"],\"reason\":\"הצילום חד ונקי; גזירת הקלטת (צורה מלבנית פשוטה), רקע חם בקוד, תווית נייר וכתב יד מעליה. אין צורך בתמונת AI.\",\"paidReason\":\"\",\"whyNotFree\":\"\",\"at\":1797340078101}",
+      "pieces": "[\"pr_5cdfedb4-784f-4638-995b-68b174593497\",\"pr_90399d38-9894-4c01-a2b5-b2f8d636bf80\"]",
+      "phases": "[{\"phase\":\"planning\",\"at\":1797340017340},{\"phase\":\"creative\",\"at\":1797340078105},{\"phase\":\"critique\",\"at\":1797340121631},{\"phase\":\"fixes\",\"at\":1797340157006},{\"phase\":\"fixes\",\"at\":1797340188538}]",
+      "created_at": 1797340017340,
+      "updated_at": 1797340188538
+    }
+  ],
+  "decisions": [],
+  "directions": [
+    {
+      "id": "dd_d94ff375-a155-4c43-9206-d433701e3d22",
+      "workspace_id": "x7d4ad-01",
+      "brief": "פוסט אינסטגרם ריבועי מצילום קלטת VHS של הבעלים. מטרה אחת: שישלחו תמונה של הקלטת בוואטסאפ. בלי מחיר. כותרת: \"מה יש פה בכלל?\"",
+      "directions": "[{\"name\":\"התווית הריקה\",\"idea\":\"הקלטת האמיתית, והתווית הריקה שלה מקבלת כתב יד בטוש: 'מה יש פה בכלל?' – בדיוק כמו שכתבו פעם על קלטות\",\"composition\":\"קלטת גזורה במרכז, מעט מסובבת, ממלאת כ-85% מהרוחב; כתב יד על התווית; קריאה לפעולה בפס תחתון\",\"typography\":\"Gveret Levin לכתב היד על תווית נייר לבנה, Heebo שחור לקריאה לפעולה\",\"color\":\"רקע חרדל-חם/כתום עמום, קלטת שחורה, תווית שמנת, הדגשה ירוקה-וואטסאפ קטנה\",\"materiality\":\"נייר תווית, צל מגע רך, גרעיניות עדינה\",\"imagery\":\"הצילום של הבעלים, גזור\",\"emotion\":\"סקרנות וחיוך של זיהוי\",\"pros\":\"המוצר האמיתי, הרעיון נקרא בשנייה, משתמש ישירות בתווית הריקה\",\"cons\":\"קומפוזיציה מרכזית צפויה יחסית\",\"cost\":\"free\"},{\"name\":\"מסך כחול\",\"idea\":\"מסך טלוויזיה כחול של וידאו ישן עם הטקסט 'PLAY ▶ ?' – הקלטת נכנסת למסך שאין לו מה להראות\",\"composition\":\"מסגרת מסך מעוגלת בחצי העליון בכחול VCR עם טיפוגרפיה מונוספייס, הקלטת חתוכה בחצי התחתון כאילו נכנסת לחריץ\",\"typography\":\"תצוגה בסגנון OSD, Heebo מונו-מראה בלבן על כחול\",\"color\":\"כחול VCR רווי, לבן, שחור\",\"materiality\":\"קווי סריקה, הילה של CRT\",\"imagery\":\"הצילום חתוך + מסך בנוי בקוד\",\"emotion\":\"נוסטלגיה טכנולוגית\",\"pros\":\"עוצר גלילה בצבע חזק, נוסטלגי מאוד\",\"cons\":\"קר יותר מהטון החם, מדגיש את המכשיר ולא את המשפחה\",\"cost\":\"free\"},{\"name\":\"מהקלטת לטלפון\",\"idea\":\"צד אחד קלטת שחורה, צד שני בועת צ'אט וואטסאפ עם התמונה שלה – מראה את הפעולה עצמה\",\"composition\":\"חלוקה אלכסונית: הקלטת בפינה התחתונה, בועת צ'אט גדולה מעליה עם 'מה זה?' ותשובה 'VHS!'\",\"typography\":\"Rubik מעוגל בבועות, כותרת Secular One\",\"color\":\"ירוק בהיר של צ'אט, לבן, שחור\",\"materiality\":\"ממשק שטוח, דיגיטלי\",\"imagery\":\"הצילום פעמיים: כאובייקט וכתמונה בצ'אט\",\"emotion\":\"קלות, 'זה כל מה שצריך'\",\"pros\":\"מראה בדיוק את הפעולה המבוקשת\",\"cons\":\"נראה כמו פרסומת לאפליקציה, צבעי וואטסאפ לא שלנו, עמוס\",\"cost\":\"free\"}]",
+      "chosen": 0,
+      "reason": "התווית הריקה בצילום של הבעלים היא הרעיון עצמו: השאלה שהקהל שואל כתובה במקום שבו פעם כתבו 'חתונה 94'. חם ומשפחתי כמו הטון של העסק, מבוסס על הקלטת האמיתית, וחינם. 'מסך כחול' הוא הנועז ביותר אבל מדבר על המכשיר ולא על המשפחה ומתנגש עם הטון החם; 'צ'אט' עמוס ונראה כמו פרסומת לאפליקציה.",
+      "created_at": 1797340071347
+    }
+  ],
+  "critiques": [
+    {
+      "id": "dc_da100f84-5367-46ab-b666-2023222da676",
+      "workspace_id": "x7d4ad-01",
+      "subject": "מה יש פה בכלל",
+      "round": 1,
+      "media_id": "9e645124-b1f6-4ec5-a4fb-063cd16760e6",
+      "tech": "[]",
+      "blind": "{\"businessGuess\":\"A video/tape digitization or transfer service, apparently named \\\"פריים חוזר\\\" and located in Haifa (\\\"חיפה\\\").\",\"offerSeen\":\"Identifying what format a cassette is after you send a photo of it via WhatsApp. Digitizing or transfer is implied by the context but not stated anywhere in the picture.\",\"audienceGuess\":\"Hebrew-speaking adults, likely in or near Haifa, who have found old video cassettes at their parents' home and no longer own a VCR.\",\"messageRead\":\"Found tapes at your parents' place and have no VCR to check them? Photograph the tape, send it to us on WhatsApp, and we'll tell you what format it is.\",\"attention\":\"The large black VHS cassette in the center, specifically its cream label with handwritten blue text \\\"מה יש פה בכלל?\\\"; the bold black headline at the top competes closely.\",\"actionAsked\":\"Photograph the cassette and send it via WhatsApp: \\\"צלמו את הקלטת ושלחו לנו בוואטסאפ\\\".\",\"feeling\":\"Nostalgic, casual, friendly and low-pressure; a curious, homey tone.\",\"unclear\":[\"No WhatsApp number, link or QR code is shown, so there is no way to act on the request from the image alone.\",\"The actual service (digitizing, transfer, conversion) is never named; only format identification is stated.\",\"Prices are not shown.\",\"\\\"פריים חוזר\\\" is presumably the business name, but there is no logo to confirm it.\",\"Which formats are supported is not listed.\"],\"subject\":\"A photographed black VHS videocassette, slightly rotated, with a cream paper label hand-lettered in blue, on a flat mustard-yellow background.\",\"readingOrder\":[\"Headline \\\"מצאתם קלטות אצל ההורים?\\\"\",\"Subheadline \\\"ואין כבר וידאו לבדוק מה יש עליהן\\\"\",\"Cassette label \\\"מה יש פה בכלל?\\\"\",\"Black pill button \\\"צלמו את הקלטת ושלחו לנו בוואטסאפ\\\"\",\"Line \\\"נגיד לכם איזה פורמט זה\\\"\",\"Footer \\\"פריים חוזר · חיפה\\\"\"],\"textRead\":[\"מצאתם קלטות אצל ההורים?\",\"ואין כבר וידאו לבדוק מה יש עליהן\",\"מה יש פה בכלל?\",\"צלמו את הקלטת ושלחו לנו בוואטסאפ\",\"נגיד לכם איזה פורמט זה\",\"פריים חוזר · חיפה\",\"Small embossed English text on the cassette, partly legible: \\\"Insert this side into recorder\\\", \\\"Do not touch the tape inside\\\", \\\"VHS\\\"\"],\"composition\":\"Centered, vertical stack in a square format: text block on top, a large cassette filling the middle band, and a CTA pill with supporting text and a footer below. The cassette is slightly tilted for liveliness. Margins are generous and the cassette nearly spans the full width.\",\"color\":\"Mustard/golden yellow background, near-black text and cassette, a cream label with royal-blue handwriting, and a black pill with white/cream text. Limited, warm palette.\",\"typography\":\"Hebrew sans-serif: a heavy bold headline, a lighter regular-weight subheadline, a bold CTA inside the pill, small regular supporting text and a small bold footer. The label uses a handwritten marker-style Hebrew script that contrasts with the clean type.\",\"mood\":\"Retro, nostalgic, approachable, slightly playful.\",\"firstImpression\":\"A clear, friendly social media post for an old-tape service in Haifa, built around a real VHS cassette.\",\"problemsSeen\":[\"The CTA looks like a button but contains no contact detail, and it is not clickable in a static image.\",\"The brand name in the footer is small and easy to miss.\",\"The supporting line under the button is thin and low in emphasis.\",\"The cassette's embossed English text is barely legible and adds visual noise.\",\"The digitization service itself is never stated.\"]}",
+      "judgement": "{\"dimensions\":[{\"dimension\":\"originality\",\"score\":3,\"evidence\":\"The handwritten label \\\"מה יש פה בכלל?\\\" puts the audience's own question on the object itself, which is a real touch. The surrounding structure is the generic stack, though: headline, subhead, picture, black pill \\\"button\\\", support line and footer.\",\"fix\":\"Let the label carry more of the idea. For example, drop the top subheadline and let the cassette plus the label question open the post, so the layout stops reading as a template.\"},{\"dimension\":\"composition\",\"score\":4,\"evidence\":\"The cassette nearly spans the width and is tilted slightly, giving life to an otherwise centered stack. Margins are generous. The top text and the bottom pill balance each other.\",\"fix\":\"Tighten the gap between the pill and \\\"נגיד לכם איזה פורמט זה\\\" so the action and its payoff read as one unit.\"},{\"dimension\":\"hierarchy\",\"score\":3,\"evidence\":\"The headline and the cassette label compete for first read. The reward line \\\"נגיד לכם איזה פורמט זה\\\" is thin and small under the pill. The footer \\\"פריים חוזר · חיפה\\\" is easy to miss.\",\"fix\":\"Make the line under the pill bolder or larger. Raise the footer's weight slightly so the business name registers.\"},{\"dimension\":\"aesthetics\",\"score\":4,\"evidence\":\"The palette is limited and warm: mustard, near-black, cream label and royal-blue handwriting. The marker script contrasts nicely with the clean sans.\",\"fix\":\"None needed beyond hierarchy tweaks.\"},{\"dimension\":\"relevance\",\"score\":4,\"evidence\":\"The headline \\\"מצאתם קלטות אצל ההורים?\\\" names the exact audience in the brief. The CTA \\\"צלמו את הקלטת ושלחו לנו בוואטסאפ\\\" is the single requested action. No price is shown, as the brief asked.\",\"fix\":\"Add a short mention of digitization (e.g., \\\"ונעביר אותן לדיגיטל\\\"), because the service itself is never named.\"},{\"dimension\":\"execution\",\"score\":3,\"evidence\":\"The real photo is cut out cleanly with a soft shadow. However, the pill looks like a button but has no WhatsApp number or link. The faint embossed English on the cassette is part of the declared owner photo and acceptable.\",\"fix\":\"Put the WhatsApp number inside or directly under the pill.\"},{\"dimension\":\"emotion\",\"score\":4,\"evidence\":\"The parents'-house tape and the handwritten label evoke nostalgia and curiosity. The tone is warm and low-pressure, as briefed.\",\"fix\":\"None needed.\"},{\"dimension\":\"commercial_clarity\",\"score\":2,\"evidence\":\"Nothing visible says digitizing or transfer. The only promise is \\\"נגיד לכם איזה פורמט זה\\\". There is no contact detail for the requested WhatsApp action.\",\"fix\":\"State the service in a few words and show the WhatsApp number.\"},{\"dimension\":\"brand_fit\",\"score\":3,\"evidence\":\"The warm, homey retro look suits a local tape service. But the brand appears only as small footer text \\\"פריים חוזר · חיפה\\\", with no logo or mark.\",\"fix\":\"Give the name a slightly stronger presence at the bottom, or a small mark.\"},{\"dimension\":\"memorability\",\"score\":3,\"evidence\":\"The hand-lettered question on the real cassette label is the memorable element. The rest is a familiar post template.\",\"fix\":\"Lean on the label. Reduce the competing headline weight so the cassette question is the image people remember.\"}],\"intentGap\":\"The blind reading matched the intent: the audience, the warm tone and the single WhatsApp action. The declared choices work. The handwritten label reads authentically as an old-school tape label, and the real owner cassette feels genuine. The gaps are in what was read, not in the choices. Digitization was only inferred, never seen. The \\\"action\\\" cannot be carried out because no number is shown. The headline competes with the label for first attention.\",\"topFixes\":[\"Add the WhatsApp number inside or right under the black pill.\",\"Name the service in one short phrase, e.g. \\\"ונעביר אותן לדיגיטל\\\".\",\"Make \\\"נגיד לכם איזה פורמט זה\\\" bolder so the reward for sending a photo is clear.\",\"Strengthen the footer \\\"פריים חוזר · חיפה\\\" slightly so the business is identified.\"],\"verdict\":\"fix_first\",\"ad\":{\"idea\":\"There is a small real idea: the audience's own question, \\\"מה יש פה בכלל?\\\", is written by hand on the tape's label. It is carried by an otherwise standard layout.\",\"reaction\":\"Recognition and a smile, the feeling of \\\"yes, we have a box of those at mom's\\\", plus curiosity.\",\"desirable\":\"Moderately. The tape evokes the value of the memories, but the outcome (saved videos) is never shown or said.\",\"professional\":\"Yes. The cutout is clean, the palette is controlled and the type is tidy.\",\"brandFit\":\"It fits a warm, local, nostalgic service, though the brand itself is underplayed.\",\"tooSimilar\":\"No earlier work to compare.\",\"publishable\":false,\"oneChange\":\"Add the WhatsApp number to the pill so the one requested action can actually be taken.\"}}",
+      "created_at": 1797340116525
+    },
+    {
+      "id": "dc_9a710a46-0bf4-4c53-b266-3c8e4558ae51",
+      "workspace_id": "x7d4ad-01",
+      "subject": "מה יש פה בכלל",
+      "round": 2,
+      "media_id": "0567f46f-0925-4086-9fd2-bda564ef9e40",
+      "tech": "[]",
+      "blind": null,
+      "judgement": null,
+      "created_at": 1797340178002
+    }
+  ],
+  "productions": [
+    {
+      "id": "pr_5cdfedb4-784f-4638-995b-68b174593497",
+      "workspace_id": "x7d4ad-01",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"פוסט אחד לאינסטגרם שיגרום לאנשים שמצאו קלטות אצל ההורים לשלוח לנו בוואטסאפ תמונה של הקלטת. בלי מחיר.\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"מה יש פה בכלל\",\"concept\":\"הקלטת האמיתית, והתווית הריקה שלה מקבלת כתב יד בטוש: 'מה יש פה בכלל?' – בדיוק כמו שכתבו פעם על קלטות\",\"artDirection\":\"Art direction \\\"התווית הריקה\\\". Idea: הקלטת האמיתית, והתווית הריקה שלה מקבלת כתב יד בטוש: 'מה יש פה בכלל?' – בדיוק כמו שכתבו פעם על קלטות Composition: קלטת גזורה במרכז, מעט מסובבת, ממלאת כ-85% מהרוחב; כתב יד על התווית; קריאה לפעולה בפס תחתון Typography: Gveret Levin לכתב היד על תווית נייר לבנה, Heebo שחור לקריאה לפעולה Colour: רקע חרדל-חם/כתום עמום, קלטת שחורה, תווית שמנת, הדגשה ירוקה-וואטסאפ קטנה M\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[],\"budget\":{\"estimateUsd\":0.08,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "in_review",
+      "media": "[\"9e645124-b1f6-4ec5-a4fb-063cd16760e6\"]",
+      "review": "{\"tech\":[],\"techBlocks\":[],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[]}",
+      "idem": "cb00dc14e74896f08ebb3ecaeb0e6da5",
+      "version": 1,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797340116459,
+      "updated_at": 1797340116555
+    },
+    {
+      "id": "pr_90399d38-9894-4c01-a2b5-b2f8d636bf80",
+      "workspace_id": "x7d4ad-01",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"פוסט אחד לאינסטגרם שיגרום לאנשים שמצאו קלטות אצל ההורים לשלוח לנו בוואטסאפ תמונה של הקלטת. בלי מחיר.\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"מה יש פה בכלל\",\"concept\":\"הקלטת האמיתית, והתווית הריקה שלה מקבלת כתב יד בטוש: 'מה יש פה בכלל?' – בדיוק כמו שכתבו פעם על קלטות\",\"artDirection\":\"Art direction \\\"התווית הריקה\\\". Idea: הקלטת האמיתית, והתווית הריקה שלה מקבלת כתב יד בטוש: 'מה יש פה בכלל?' – בדיוק כמו שכתבו פעם על קלטות Composition: קלטת גזורה במרכז, מעט מסובבת, ממלאת כ-85% מהרוחב; כתב יד על התווית; קריאה לפעולה בפס תחתון Typography: Gveret Levin לכתב היד על תווית נייר לבנה, Heebo שחור לקריאה לפעולה Colour: רקע חרדל-חם/כתום עמום, קלטת שחורה, תווית שמנת, הדגשה ירוקה-וואטסאפ קטנה M\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[],\"budget\":{\"estimateUsd\":0.08,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "in_review",
+      "media": "[\"0567f46f-0925-4086-9fd2-bda564ef9e40\"]",
+      "review": "{\"tech\":[],\"techBlocks\":[],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[]}",
+      "idem": "e4af7b8d50912ff21bb07312abe8c776",
+      "version": 2,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797340177962,
+      "updated_at": 1797340178006
+    }
+  ],
+  "learnings": [],
+  "visualLanguage": [],
+  "imageRequests": [],
+  "budget": [
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.659365,
+      "cost_usd": 0.112561,
+      "state": "settled",
+      "at": 1797340007765
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.67012,
+      "cost_usd": 0.038541,
+      "state": "settled",
+      "at": 1797340017421
+    },
+    {
+      "kind": "llm",
+      "what": "agent:fa8b63b7-21c6-422a-86b3-ab35ceee99e2",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.649,
+      "cost_usd": 0.017541,
+      "state": "settled",
+      "at": 1797340033949
+    },
+    {
+      "kind": "llm",
+      "what": "agent:fa8b63b7-21c6-422a-86b3-ab35ceee99e2",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.649225,
+      "cost_usd": 0.032902,
+      "state": "settled",
+      "at": 1797340036896
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.683725,
+      "cost_usd": 0.045185,
+      "state": "settled",
+      "at": 1797340053753
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.68786,
+      "cost_usd": 0.044406,
+      "state": "settled",
+      "at": 1797340071353
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.697865,
+      "cost_usd": 0.053912,
+      "state": "settled",
+      "at": 1797340084586
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.712475,
+      "cost_usd": 0.042183,
+      "state": "settled",
+      "at": 1797340116600
+    },
+    {
+      "kind": "llm",
+      "what": "design_critic_blind",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.089465,
+      "cost_usd": 0.037376,
+      "state": "settled",
+      "at": 1797340121637
+    },
+    {
+      "kind": "llm",
+      "what": "design_critic_judge",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.13877,
+      "cost_usd": 0.05342,
+      "state": "settled",
+      "at": 1797340136557
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.72319,
+      "cost_usd": 0.034521,
+      "state": "settled",
+      "at": 1797340157015
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.733645,
+      "cost_usd": 0.029303,
+      "state": "settled",
+      "at": 1797340178043
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.73441,
+      "cost_usd": 0.017786,
+      "state": "settled",
+      "at": 1797340183899
+    },
+    {
+      "kind": "llm",
+      "what": "agent:4f793d03-5674-4f18-98f3-4e5af799b85d",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.73561,
+      "cost_usd": 0.031515,
+      "state": "settled",
+      "at": 1797340188545
+    }
+  ]
+}

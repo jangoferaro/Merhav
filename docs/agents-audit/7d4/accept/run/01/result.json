@@ -1,0 +1,81 @@
+{
+  "id": "01",
+  "market": "he",
+  "business": "פריים חוזר",
+  "designer": "תמר · מעצבת ראשית",
+  "llmUsd": 0.5912,
+  "imageUsd": 0,
+  "totalUsd": 0.5912,
+  "caps": {
+    "llmUsd": 1,
+    "imageUsd": 0.1
+  },
+  "byPhase": [
+    {
+      "job": "aj_a2767512-f8df-4ca3-8346-185a72d124fc",
+      "by": {
+        "planning": 0.178575,
+        "creative": 0.096095,
+        "critique": 0.090796,
+        "fixes": 0.08161,
+        "images": 0
+      },
+      "total": 0.447076
+    }
+  ],
+  "imageRequestsWaiting": [],
+  "turnSeconds": 193,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "395af3b2-ac89-4106-bd29-3edd1ac620f4",
+      "title": "owner photo 2026-12-15 1",
+      "meta": {
+        "from": "owner"
+      },
+      "file": "01-395af3b2-ac89-4106-bd29-3edd1ac620f4.jpg"
+    },
+    {
+      "order": 2,
+      "mediaId": "9e645124-b1f6-4ec5-a4fb-063cd16760e6",
+      "title": "מה יש פה בכלל (post, round 1)",
+      "meta": {
+        "design": true,
+        "format": "post",
+        "subject": "מה יש פה בכלל",
+        "round": 1
+      },
+      "file": "02-9e645124-b1f6-4ec5-a4fb-063cd16760e6.png"
+    },
+    {
+      "order": 3,
+      "mediaId": "0567f46f-0925-4086-9fd2-bda564ef9e40",
+      "title": "מה יש פה בכלל (post, round 2)",
+      "meta": {
+        "design": true,
+        "format": "post",
+        "subject": "מה יש פה בכלל",
+        "round": 2
+      },
+      "file": "03-0567f46f-0925-4086-9fd2-bda564ef9e40.png"
+    }
+  ],
+  "toolsCalled": [
+    "start_ad_job",
+    "use_photo",
+    "brand_visual_language",
+    "search_knowledge",
+    "assess_photo",
+    "ask_teammate",
+    "propose_directions",
+    "choose_direction",
+    "choose_method",
+    "cut_out",
+    "compose_layers",
+    "critique_design",
+    "revise_layers",
+    "revise_layers",
+    "finish_ad_job"
+  ],
+  "error": ""
+}
