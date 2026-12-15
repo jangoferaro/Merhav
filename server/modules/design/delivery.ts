@@ -267,5 +267,8 @@ export function judgeSelection(vs: Version[], chosen: string): { ok: true; ready
   }
   if (me.tech === "blocked") return { ok: true, ready: false, why: "it still has blocking technical findings" };
   if (me.art === "fix_first" || me.art === "rethink") return { ok: true, ready: false, why: `the critic said ${me.art}` };
+  // 7D.8: a version the critic has not seen, in a job whose critic did look at an earlier version, is not proven
+  // ready (a fix after "fix_first" that could not be critiqued again is a draft, said plainly).
+  if (me.art === "not_critiqued" && vs.some((v) => v.art !== "not_critiqued")) return { ok: true, ready: false, why: "this version was not critiqued after the fix" };
   return { ok: true, ready: true, why: me.art === "passed" ? "passed the technical check and the critic" : "passed the technical check (not critiqued)" };
 }

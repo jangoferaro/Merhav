@@ -34,7 +34,7 @@ const teamC = (name: string, idea: string, composition: string, typography: stri
   name, idea, composition, typography, color, materiality: "matte paper grain", imagery: "the owner's photo relit", emotion: "trust and warmth", pros: "placeholder pros", cons: "placeholder cons", cost: "free",
   concept: { insight, need: "placeholder need of the audience", promise, seen, copyRole: "one short line names the promise", execution: "the owner's photo set in code", costEstimate: "free" }, reference: null,
 });
-const TEAM = [
+export const TEAM = [
   teamC("Alpha", "placeholder one: the object alone at dawn", "object low left, one word high right", "a heavy grotesque numeral", "red and white", "placeholder insight one about mornings", "placeholder promise one for the reader", "the object alone in cold light"),
   teamC("Beta", "placeholder two: a row of hands along the bottom", "a row of silhouettes along the bottom", "small italic serif caption", "cold blue and black", "placeholder insight two about queues", "placeholder promise two for the reader", "silhouettes in a row at the bottom"),
   teamC("Gamma", "placeholder three: texture becomes a landscape", "full bleed macro, tiny caption bottom", "handwritten marker words", "warm white and skin", "placeholder insight three about touch", "placeholder promise three for the reader", "a macro crop of the surface"),

@@ -14,7 +14,7 @@ import fs from "node:fs";
 import { z } from "zod";
 import { withBudgetScope } from "../economy/budget";
 import { critiquesPerPiece } from "../economy/outputBudget";
-import type { ToolImpl } from "../../llm";
+import { isBudgetStop, type ToolImpl } from "../../llm";
 import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { parseProfile } from "../../../shared/profile";
@@ -473,7 +473,14 @@ export function autoCritique(ws: string, list: ToolImpl[]): ToolImpl[] {
         const i = input as { subject?: string; rationale?: string; request?: string };
         if (!i.subject) return out;
         const brief = criticBrief(ws, job) || i.request || job.request;
-        const c = String(await crit.run({ media_id: m[1], subject: i.subject, brief, rationale: i.rationale ?? "(revision)" } as never));
+        // 7D.8: a critique the job's money cannot pay does not lose the render: it is saved, and said plainly.
+        let c: string;
+        try {
+          c = String(await crit.run({ media_id: m[1], subject: i.subject, brief, rationale: i.rationale ?? "(revision)" } as never));
+        } catch (e) {
+          if (!isBudgetStop(e)) throw e;
+          return `${out}\n\nCRITIQUE: not run. The money left for this job cannot pay the critic; the render is saved as an uncritiqued draft.`;
+        }
         return `${out}\n\nCRITIQUE (run by the system on this render, no call of yours was needed):\n${c}\nNext: if the verdict is fix_first, send only the changes with revise_layers (it is critiqued again the same way); if ready_for_owner, finish the job.`;
       },
     } as ToolImpl;

@@ -1,0 +1,329 @@
+/**
+ * 7D.8 part 2: the reduced production path, local and not wired to customers.
+ *
+ * The agent loop (Tamar with tools) re-reads the whole conversation on every step: run 02 made 10 model calls of
+ * the main model for one ad ($0.59). Here code runs the order of the work and the designer is asked only where
+ * judgement is needed, in one structured call each:
+ *
+ *   1. plan     Tamar (main model, with the photo): the brief, her reading of the photo, the question to the team.
+ *               Code: start_ad_job, use_photo, assess_photo (the free measurement), exactly as the tools do.
+ *   2. concepts Alon and Adi (conceptTeam, one call), unchanged.
+ *   3. produce  Tamar: weighs the concepts and chooses one (or rejects them in writing), chooses the method, writes
+ *               the processing recipes and the layer document. Code: choose_direction, choose_method, process_image
+ *               and cut_out, compose_layers (render, measured check, local autofix).
+ *   4-5. critique  the blind viewer and the judge, run by code on the render (autoCritique), unchanged.
+ *   6. fix      only when the critic sent it back: Tamar gets the critique and the layer list and sends the changes;
+ *               code applies them with revise_layers, renders, checks, and the critic looks again if the job's money
+ *               allows it (otherwise the render is kept as an uncritiqued draft).
+ *
+ * So a critiqued first version takes five calls of the main model; a fix is the sixth (and its re-critique two
+ * more). Every mechanism of the tools stays: the same tools run (render limits, the measured check, the critic's
+ * policy and limits, the paid-method permission, delivery checks, the budget reservation of every call). The end
+ * is written by code from the records (ownerMessage.ts), so a job whose money ran out still ends with its pieces
+ * saved and a true status.
+ */
+import { z } from "zod";
+import { generateStructured, isBudgetStop, type ToolImpl } from "../../llm";
+import { db, now } from "../../db";
+import { workspaceLocale } from "../../locale";
+import { memoriesPrompt } from "../memory";
+import { listAgents } from "../agents";
+import { buildDelivery, deliveryText, type Platform } from "./delivery";
+import { METHODS, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
+import { learningsFor, learningsText } from "./learnings";
+import { visualLanguageText } from "./visualLanguage";
+import { photoForTeam } from "./concepts";
+import { designTools } from "./tools";
+import { LAYER_HELP } from "./visualTools";
+import { jobStatusMessage } from "./ownerMessage";
+
+const BRIEF = z.object({ sells: z.string(), audience: z.string(), goal: z.string(), stopper: z.string(), desire: z.string(), unique: z.string() });
+export const PlanOut = z.object({
+  kind: z.enum(["new", "adapt"]),
+  brief: BRIEF,
+  photo: z.object({ composition: z.string(), light: z.string(), color_texture: z.string(), product_quality: z.string(), distractions: z.string(), commercial_potential: z.string(), improvements: z.string(), brand_fit: z.string() }),
+  team_question: z.string(),
+  refs: z.object({ principle: z.string(), emotion: z.string(), composition: z.string(), execution: z.string() }),
+});
+export const ProduceOut = z.object({
+  decision: z.enum(["choose", "reject"]),
+  index: z.number().int(),
+  name: z.string(),
+  reason: z.string(),
+  methods: z.array(z.enum(METHODS)),
+  method_reason: z.string(),
+  prep: z.array(z.object({ id: z.string(), tool: z.enum(["process_image", "cut_out"]), from: z.string(), args_json: z.string() })),
+  subject: z.string(),
+  rationale: z.string(),
+  doc_json: z.string(),
+});
+export const FixOut = z.object({ rationale: z.string(), changes_json: z.string(), doc_json: z.string() });
+
+export type PipelineStep = { step: string; at: number; out: string };
+export type PipelineResult = {
+  jobId: string | null;
+  status: "ready" | "not_ready" | "no_piece" | "stopped";
+  stoppedBy: "budget" | "error" | null;
+  message: string;
+  pieceId: string | null;
+  mediaId: string | null;
+  steps: PipelineStep[];
+  calls: { what: string; usd: number }[];
+  costUsd: number;
+};
+
+const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+
+/** The designer's standing context: who she is in this business, what the owner set, the brand. */
+export function designerSystem(ws: string): string {
+  const a = listAgents(ws).find((x) => x.catalog_key === "designer");
+  const he = workspaceLocale(ws) !== "it";
+  const name = a?.name ?? (he ? "תמר" : "Tamar");
+  const learned = learningsFor(ws, ["owner_pref", "brand_pref", "craft"] as never);
+  const lang = visualLanguageText(ws);
+  return [
+    `You are ${name}, this business's designer and art director. You make ads from the owner's photo: you read the photo, weigh the team's concepts as the art director, choose how to make the piece and build it as a layer document that our engine renders and measures. Code runs the tools in order; you answer each step in one structured answer.`,
+    a?.instructions ? `The owner's standing instructions to you:\n${cap(a.instructions, 3000)}` : "",
+    a?.rules ? `Your rules: ${cap(a.rules, 800)}` : "",
+    memoriesPrompt(ws),
+    learned.length ? `What this business has learned (keep to it unless the brief says otherwise):\n${learningsText(learned)}` : "",
+    lang ? `The brand's visual language:\n${cap(lang, 1500)}` : "",
+    "Never invent a fact, a price, a date or a contact: state only the verified facts. Write the ad's words in the business's language.",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+const json = (s: string): unknown => {
+  try {
+    return JSON.parse(s);
+  } catch {
+    return null;
+  }
+};
+
+/** Replaces $photo and $<prep id> with the real asset ids, everywhere in a JSON text. */
+export function fillAssets(text: string, ids: Record<string, string>): string {
+  return text.replace(/\$([A-Za-z0-9_-]+)/g, (m, k: string) => ids[k] ?? m);
+}
+
+export async function runPipeline(ws: string, input: { request: string; mediaId: string; platform?: Platform; maker?: string; fixes?: number; log?: (s: PipelineStep) => void }): Promise<PipelineResult> {
+  const t0 = now();
+  const steps: PipelineStep[] = [];
+  const tools = designTools(ws, input.maker ?? "designer");
+  const byName = new Map(tools.map((t) => [t.name, t] as [string, ToolImpl]));
+  const call = async (name: string, args: unknown) => {
+    const t = byName.get(name);
+    if (!t) throw new Error(`no tool ${name}`);
+    const parsed = t.schema.safeParse(args);
+    let out = parsed.success ? String(await t.run(parsed.data as never)) : `Not run: the input does not fit ${name}: ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ").slice(0, 400)}`;
+    // The render engine failing (not the document) is retried once: no round was used and nothing was paid.
+    if (parsed.success && /the engine failed/.test(out)) out = String(await t.run(parsed.data as never));
+    const s = { step: name, at: now(), out };
+    steps.push(s);
+    input.log?.(s);
+    return out;
+  };
+  const note = (step: string, out: string) => {
+    const s = { step, at: now(), out };
+    steps.push(s);
+    input.log?.(s);
+  };
+  const system = designerSystem(ws);
+  const delivery = buildDelivery(ws, { request: input.request, platform: input.platform });
+  const photo = await photoForTeam(ws, input.mediaId);
+  let stoppedBy: "budget" | "error" | null = null;
+  let job: AdJob | null = null;
+  const maxFixes = input.fixes ?? Number(process.env.PIPELINE_FIXES ?? 1);
+  let subject = "ad";
+
+  try {
+    // 1. plan
+    const plan = await generateStructured({
+      workspaceId: ws,
+      feature: "design_plan",
+      schema: PlanOut,
+      system,
+      images: photo ? [photo] : undefined,
+      effort: "medium",
+      task: "planning",
+      maxTokens: 6000,
+      minTokens: 3500,
+      prompt: [
+        `The owner asked: ${input.request}`,
+        deliveryText(delivery),
+        photo ? "Picture 1 is the owner's photo." : "The owner's photo could not be shown to you: read it from the measurement that follows the plan, and say so.",
+        "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one.",
+      ].join("\n\n"),
+    });
+    note("plan", JSON.stringify(plan));
+    const started = await call("start_ad_job", { kind: plan.kind, request: input.request, media_id: input.mediaId, platform: delivery.platform, ...plan.brief });
+    job = openJob(ws);
+    if (!job) return await end("no_piece", started);
+    codeClosedJobs.add(job.id);
+    const used = await call("use_photo", { media_id: input.mediaId });
+    const assetId = /Asset (\S+):/.exec(used)?.[1];
+    if (!assetId) return await end("no_piece", used);
+    const assessed = await call("assess_photo", { asset_id: assetId, ...plan.photo });
+
+    // 2. concepts
+    const ask = async (question: string) => call("ask_concept_team", { question, ...Object.fromEntries(Object.entries(plan.refs).filter(([, v]) => v.trim())) });
+    let concepts = await ask(plan.team_question);
+
+    // 3. produce (one written rejection may send the team back once)
+    let made = "";
+    for (let round = 0; round < 2 && !made; round++) {
+      job = getJob(ws, job!.id)!;
+      if (!job.directionsId) return await end("no_piece", concepts);
+      const p = await generateStructured({
+        workspaceId: ws,
+        feature: "design_produce",
+        schema: ProduceOut,
+        system: `${system}\n\n${LAYER_HELP}`,
+        images: photo ? [photo] : undefined,
+        effort: "high",
+        task: "creative",
+        maxTokens: 12000,
+        minTokens: 8000,
+        prompt: produceprompt(job, assetId, assessed, concepts, byName, round > 0),
+      });
+      note("produce", JSON.stringify({ ...p, doc_json: `${p.doc_json.length} chars` }));
+      if (p.decision === "reject" && round === 0) {
+        const r = await call("reject_concepts", { directions_id: job.directionsId, reason: p.reason, next: "ask_team_again" });
+        if (/^Rejected/.test(r)) {
+          concepts = await ask(`${plan.team_question}\n${p.reason}`);
+          continue;
+        }
+      }
+      let chosen = await call("choose_direction", { directions_id: job.directionsId, index: p.index, name: p.name, reason: p.reason });
+      // The index and the name disagree: the name is what she weighed, so the choice follows the name (the check
+      // itself stays; it says which index that name has).
+      const byNameIdx = /that one is index (\d+)/.exec(chosen)?.[1];
+      if (byNameIdx) chosen = await call("choose_direction", { directions_id: job.directionsId, index: Number(byNameIdx), name: p.name, reason: p.reason });
+      if (!/^Chosen/.test(chosen)) return await end("no_piece", chosen);
+      const m = await call("choose_method", { methods: p.methods, reason: p.method_reason });
+      if (!/^Method recorded/.test(m)) return await end("no_piece", m);
+      const ids: Record<string, string> = { photo: assetId };
+      for (const s of p.prep) {
+        const args = json(fillAssets(s.args_json || "{}", ids)) as Record<string, unknown> | null;
+        const from = ids[s.from.replace(/^\$/, "")] ?? s.from;
+        const out = await call(s.tool, { ...(args ?? {}), asset_id: from });
+        const id = s.tool === "cut_out" ? /Cut-out (\S+) \(/.exec(out)?.[1] : /Final asset (\S+) \(/.exec(out)?.[1];
+        if (id) ids[s.id.replace(/^\$/, "")] = id;
+      }
+      const doc = json(fillAssets(p.doc_json, ids));
+      made = await call("compose_layers", { format: delivery.format, subject: p.subject, request: input.request, rationale: p.rationale, doc: doc ?? {}, directions_id: job.directionsId });
+      // A refused document gets one more chance below, as a fix with the whole document.
+      subject = p.subject;
+    }
+
+    // 6. fixes
+    for (let k = 0; k < maxFixes; k++) {
+      const v = verdictOf(made);
+      if (v === "ready_for_owner") break;
+      if (v === "not_critiqued_budget") break;
+      made = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId });
+    }
+    return await end(null, "");
+  } catch (e) {
+    // Whatever stopped it, the job ends with what was made saved and a true status (never an unfinished job).
+    stoppedBy = isBudgetStop(e) ? "budget" : "error";
+    note("stopped", stoppedBy === "budget" ? "the job's money cannot pay the next model call" : `a step failed: ${(e as Error)?.message ?? e}`.slice(0, 600));
+    return await end(null, "");
+  } finally {
+    if (job) codeClosedJobs.delete(job.id);
+  }
+
+  async function end(forced: "no_piece" | null, why: string): Promise<PipelineResult> {
+    if (forced) note("ended", why.slice(0, 600));
+    const j = job ?? openJob(ws);
+    // Every call of this run, the plan included (it is made before the job exists).
+    const rows = db().prepare("SELECT what, coalesce(cost_usd, est_usd) AS usd FROM budget_ledger WHERE workspace_id = ? AND at >= ? AND state != 'released' ORDER BY at").all(ws, t0) as { what: string; usd: number }[];
+    const total = Math.round(rows.reduce((s, r) => s + r.usd, 0) * 1e6) / 1e6;
+    const st = j ? await jobStatusMessage(ws, { jobId: j.id, stopped: stoppedBy, close: true, costUsd: total }) : null;
+    const done = j ? getJob(ws, j.id) : null;
+    const status: PipelineResult["status"] = !st?.pieceId ? (stoppedBy ? "stopped" : "no_piece") : done?.status === "ready" ? "ready" : "not_ready";
+    return {
+      jobId: j?.id ?? null,
+      status,
+      stoppedBy,
+      message: st?.text ?? (workspaceLocale(ws) === "it" ? "Non è stato creato nessun annuncio." : "לא נוצרה מודעה."),
+      pieceId: st?.pieceId ?? null,
+      mediaId: st?.mediaId ?? null,
+      steps,
+      calls: rows.map((r) => ({ what: r.what, usd: Math.round(r.usd * 1e6) / 1e6 })),
+      costUsd: total,
+    };
+  }
+}
+/**
+ * One fix, as the art director: Tamar gets her render (the picture), what the check and the critic said, and the
+ * layer list, and sends only the changes; code applies them with revise_layers (rendered, checked, and critiqued
+ * again by code when the job's money allows). A piece that was not rendered gets its whole document again.
+ * Nothing of ours is added: no notes, no scores, no suggested words; only what the tools returned.
+ */
+export async function fixOnce(
+  ws: string,
+  o: { call: (name: string, args: unknown) => Promise<string>; note?: (step: string, out: string) => void; system: string; subject: string; made: string; format: string; request: string; directionsId?: string }
+): Promise<string> {
+  const isRendered = rendered(o.made);
+  const layers = isRendered ? await o.call("read_layers", { subject: o.subject }) : "";
+  const picId = /\(piece [^,]+, picture ([^,)\s]+)/.exec(o.made)?.[1];
+  const pic = picId ? await photoForTeam(ws, picId) : null;
+  const f = await generateStructured({
+    workspaceId: ws,
+    feature: "design_fix",
+    schema: FixOut,
+    system: `${o.system}\n\n${LAYER_HELP}`,
+    images: pic ? [pic] : undefined,
+    effort: "high",
+    task: "fix",
+    maxTokens: 6000,
+    minTokens: 3000,
+    prompt: [
+      pic ? "Picture 1 is your render, as the critic saw it." : "",
+      `Your piece "${o.subject}" and what came back:\n${cap(o.made.replace(/⟦see:[^⟧]*⟧/g, ""), 9000)}`,
+      layers ? `Its layers now:\n${layers}` : "It was not rendered: send the whole corrected document in doc_json and leave changes_json empty.",
+      "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: what you changed and why.",
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+  });
+  o.note?.("fix", JSON.stringify({ rationale: f.rationale, changes: f.changes_json.length, doc: f.doc_json.length }));
+  const changes = json(f.changes_json);
+  return isRendered && Array.isArray(changes) && changes.length
+    ? o.call("revise_layers", { subject: o.subject, rationale: f.rationale, changes })
+    : o.call("compose_layers", { format: o.format, subject: o.subject, request: o.request, rationale: f.rationale, doc: json(f.doc_json) ?? {}, directions_id: o.directionsId });
+}
+
+const rendered = (out: string) => /\(piece [^,]+, picture /.test(out);
+
+/** The last verdict in a compose/revise result (with its automatic critique). */
+export function verdictOf(out: string): "ready_for_owner" | "fix_first" | "rethink" | "blocked" | "not_rendered" | "not_critiqued_budget" | "not_critiqued" {
+  if (!rendered(out)) return "not_rendered";
+  if (/CRITIQUE: not run\. The money left/.test(out)) return "not_critiqued_budget";
+  const all = [...out.matchAll(/Verdict: (ready_for_owner|fix_first|rethink)/g)];
+  if (all.length) return all.at(-1)![1] as "ready_for_owner" | "fix_first" | "rethink";
+  if (/found blocking problems/.test(out)) return "blocked";
+  return "not_critiqued";
+}
+
+function produceprompt(job: AdJob, assetId: string, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean): string {
+  const d = (n: string) => byName.get(n)?.description ?? "";
+  return [
+    `The job: ${job.request}`,
+    `Brief: sells ${job.brief.sells}; audience ${job.brief.audience}; goal ${job.brief.goal}; stopper ${job.brief.stopper}; desire ${job.brief.desire}; unique ${job.brief.unique}.`,
+    job.delivery ? deliveryText(job.delivery) : "",
+    `Every piece is ${job.delivery?.format ?? "portrait"} ${job.delivery?.width ?? 1080}x${job.delivery?.height ?? 1350}.`,
+    `The owner's photo is asset $photo (${assetId}). Your reading and the measurement:\n${cap(assessed.replace(/The photo again:[\s\S]*$/, ""), 2500)}`,
+    `The team's concepts:\n${cap(concepts.replace(/\nWeigh them yourself[\s\S]*$/, ""), 6000)}`,
+    second
+      ? "This is the team's second round: choose one (decision choose); a second rejection is not possible."
+      : "As the art director: choose one concept (decision choose, its index and name as listed, and why it is right for this brief, not only safe), or reject them all in writing (decision reject, reason: what is wrong with them for this brief); the team then tries once more.",
+    `Then the method: ${METHODS.join(", ")} (one or more). Prefer the photo and free tools; paid methods need the owner's approval and are not made in this step. method_reason: why this way, for this photo and this idea.`,
+    `prep: the photo operations before composing, in order; each has an id you name (p1, p2...), tool, from ($photo or an earlier id) and args_json (the tool's arguments as JSON, without asset_id).\nprocess_image: ${d("process_image")}\ncut_out: ${d("cut_out")}`,
+    "Then the layer document (doc_json, a JSON text): place the photo or your prepared assets by $photo / $p1 (they are replaced by the real ids); the owner's product stays real (protected:true on its layer). subject: a short name for the piece. rationale: why it looks like this (the critic reads it only after looking).",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}

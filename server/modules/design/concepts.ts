@@ -245,7 +245,7 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
     .filter(Boolean)
     .join("\n\n");
   const images = [...(photo ? [photo] : []), ...given.images.map((i) => ({ mime: i.source.media_type as "image/jpeg" | "image/png", data: i.source.data }))];
-  const out = await generateStructured({ workspaceId: ws, feature: "design_concepts", schema: TeamOut, system: conceptSystem(ws, members), prompt, effort: "medium", maxTokens: 6000, ...(images.length ? { images } : {}) });
+  const out = await generateStructured({ workspaceId: ws, feature: "design_concepts", schema: TeamOut, system: conceptSystem(ws, members), prompt, effort: "medium", task: "creative", maxTokens: 9000, minTokens: 6000, ...(images.length ? { images } : {}) });
   const ds: DesignDirection[] = out.concepts.map(({ reference, ...c }) => ({ ...c, ...(reference ? { reference } : {}) }) as DesignDirection);
   const known = new Set(hits.map((h) => h.ref.id));
   const problems = [

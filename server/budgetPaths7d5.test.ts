@@ -57,12 +57,12 @@ describe("what is kept ahead follows the stage", () => {
     expect(L.allowance(ws, M, CHARS, IMG, 32000)).toMatchObject({ ok: true, maxTokens: OB.OUTPUT_CAPS.fix });
   });
 
-  it("artistic fix after one judged critique: a re-critique is still possible, so it stays kept", async () => {
+  it("7D.8: artistic fix after one judged critique: the re-critique is 'if the money allows', so the fix is not held back for it", async () => {
     const ws = workspace(1.0);
     job(ws, "fixes");
     judged(ws, 1);
     OB.setStepResolver(await realResolver());
-    expect(OB.stepOf(ws).reserveAhead).toEqual(["critique", "final"]);
+    expect(OB.stepOf(ws).reserveAhead).toEqual(["final"]);
   });
 
   it("after the job's critiques were used, their money is released to the fixes and the finish", async () => {

@@ -13,8 +13,12 @@
  */
 import { z } from "zod";
 import { db, newId, now } from "../../db";
-import { generateStructured } from "../../llm";
+import { generateStructured, worstCase } from "../../llm";
+import { UserError } from "../../errors";
+import { headroom } from "../economy/budget";
+import { route } from "../economy/routing";
 import type { TechFinding } from "./techCheck";
+import { workspaceLocale } from "../../locale";
 
 export const ART_DIMENSIONS = ["originality", "composition", "hierarchy", "aesthetics", "relevance", "execution", "emotion", "commercial_clarity", "brand_fit", "memorability"] as const;
 export type ArtDimension = (typeof ART_DIMENSIONS)[number];
@@ -85,6 +89,9 @@ export const ArtJudgement = z.object({
       hypotheses: z.array(z.string()).max(10),
     })
     .optional(),
+  // 7D.8: two plain sentences for the business owner, in the owner's language, so the job's closing message can be
+  // written by code from the critique (no model call is needed to tell the owner where the piece stands).
+  forOwner: z.string().optional(),
 });
 export type ArtJudgement = z.infer<typeof ArtJudgement>;
 
@@ -242,7 +249,19 @@ export async function blindCritique(
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
   const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };
   const feed = await feedPicture(input.picture.data).catch(() => null);
-  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: feed ? "Describe this design." : "Describe this design. (Only picture 1 was available: say in feed that the feed size was not shown.)", images: feed ? [image, feed] : [image], effort: "medium", maxTokens: 4000 });
+  // 7D.8: the two calls are one critique. If the money left cannot pay both at their least useful size, neither runs
+  // (a blind description paid for, then a judge refused, is money spent on nothing: seen in the Harsit dry run).
+  const room = headroom(ws);
+  if (room) {
+    const pair =
+      worstCase(route("design_critic_blind").model, BLIND_SYSTEM.length + 40, feed ? 2 : 1, 2000) +
+      worstCase(route("design_critic_judge").model, JUDGE_SYSTEM.length + PRO_SYSTEM.length + 3000 + input.brief.length + input.rationale.length, input.raw?.data?.length ? 2 : 1, 3000);
+    if (room.usd < pair) {
+      console.warn(`budget: ${ws} critique: $${room.usd.toFixed(4)} left, the pair needs $${pair.toFixed(4)}`);
+      throw new UserError("err.budgetLimit", undefined, 402);
+    }
+  }
+  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: feed ? "Describe this design." : "Describe this design. (Only picture 1 was available: say in feed that the feed size was not shown.)", images: feed ? [image, feed] : [image], effort: "medium", maxTokens: 4000, minTokens: 2000 });
   // The blind answer is stored before the critic is shown the brief (it cannot be rewritten by it).
   const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, null);
   const pro = !!(input.raw?.data?.length || input.facts || input.contact);
@@ -255,10 +274,12 @@ export async function blindCritique(
     images: rawImage ? [image, rawImage] : [image],
     effort: "medium",
     maxTokens: 6000,
+    minTokens: 3000,
     prompt: [
       `Your blind description:\n${JSON.stringify(blind)}`,
       `Brief:\n${input.brief.slice(0, 3000)}`,
       `Designer's rationale (a claim, not evidence):\n${input.rationale.slice(0, 2000)}`,
+      `Last, forOwner: two short sentences for the business owner, in ${workspaceLocale(ws) === "it" ? "Italian" : "Hebrew"}, plain words, no design jargon: what works in this picture and the main thing still left. Promise nothing.`,
       input.intent?.length ? `Declared on purpose (judge as choices): ${input.intent.join(", ")}` : "Declared on purpose: nothing.",
       input.previous ? `Closest earlier piece of this business (measured, layout and colour): similarity ${input.previous.similarity} (1 = the same picture; above 0.85 is very close).` : "Earlier pieces of this business: none to compare.",
       input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",

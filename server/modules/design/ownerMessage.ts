@@ -1,0 +1,95 @@
+/**
+ * 7D.8 part 2: the closing message of an ad job, written by code from what is true: the pieces made, the measured
+ * check, the critic's verdict and its note for the owner, the real cost and what was not done. No model call.
+ *
+ * Why: a production that made and critiqued its piece must not end as a failure because the money left could not
+ * pay one more model call to say so (7D.7 simulation at +26% tokens: the piece and its critique were saved, the
+ * closing answer was not). The message never claims more than the records show: "ready" only when the delivered
+ * piece passed the measured check and the critic; otherwise it says plainly that it is a draft and what is left.
+ */
+import { db } from "../../db";
+import { workspaceLocale } from "../../locale";
+import { finishJob, getJob, jobCost, openJob, type AdJob } from "./adJob";
+import type { ArtJudgement } from "./blindCritic";
+
+type Pick = { productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null };
+
+/** The piece to show: the delivered one if the job was finished, else the best on evidence (as finish_ad_job ranks). */
+async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
+  if (!j.pieces.length) return null;
+  const D = await import("./delivery");
+  const vs = await D.versionsOf(ws, j.pieces, j.selected);
+  if (!vs.length) return null;
+  const best = (j.selected && vs.find((v) => v.productionId === j.selected)) || [...vs].sort((a, b) => D.rank(b) - D.rank(a) || b.round - a.round)[0];
+  const row = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC LIMIT 1").get(ws, best.mediaId) as { judgement: string } | undefined;
+  const judgement = row ? (JSON.parse(row.judgement) as ArtJudgement) : null;
+  return { productionId: best.productionId, mediaId: best.mediaId, ready: best.tech === "passed" && best.art === "passed", tech: best.tech, art: best.art, judgement };
+}
+
+const T = {
+  he: {
+    none: "עוד לא נוצרה מודעה בעבודה הזאת.",
+    ready: "המודעה מוכנה לאישורך.",
+    draft: "המודעה עדיין לא מוכנה: זו טיוטה.",
+    blocked: "יש בה בעיה טכנית שעוד לא תוקנה.",
+    notCritiqued: "היא עוד לא עברה ביקורת מקצועית.",
+    fixes: (n: number) => `המבקר ביקש ${n === 1 ? "תיקון אחד" : `${n} תיקונים`} לפני שהיא מוכנה.`,
+    critic: "המבקר:",
+    budget: "עצרתי כי התקציב של העבודה הזאת נגמר. כל מה שנוצר נשמר.",
+    error: "עצרתי כי שלב בעבודה נכשל. כל מה שנוצר נשמר, ואפשר לבקש להמשיך.",
+    cost: (usd: string) => `עלות העבודה עד עכשיו: $${usd}.`,
+    nothingSent: "לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+    left: "מה שנשאר:",
+  },
+  it: {
+    none: "In questo lavoro non è ancora stato creato nessun annuncio.",
+    ready: "L'annuncio è pronto per la tua approvazione.",
+    draft: "L'annuncio non è ancora pronto: è una bozza.",
+    blocked: "Ha un problema tecnico non ancora corretto.",
+    notCritiqued: "Non è ancora passato dalla revisione professionale.",
+    fixes: (n: number) => `Il revisore ha chiesto ${n === 1 ? "una correzione" : `${n} correzioni`} prima che sia pronto.`,
+    critic: "Il revisore:",
+    budget: "Mi sono fermato perché il budget di questo lavoro è finito. Tutto ciò che è stato creato è salvato.",
+    error: "Mi sono fermato perché un passaggio del lavoro non è riuscito. Tutto ciò che è stato creato è salvato e puoi chiedere di continuare.",
+    cost: (usd: string) => `Costo del lavoro finora: $${usd}.`,
+    nothingSent: "Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+    left: "Cosa resta:",
+  },
+};
+
+export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: string | null; mediaId: string | null };
+
+/**
+ * The owner's message for a job (the open one, or the one named). With close, an open job is closed on the best
+ * piece by evidence, as finish_ad_job would (ready only if it passed; otherwise a draft with what is left).
+ */
+export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?: "budget" | "error" | null; left?: string[]; close?: boolean; costUsd?: number; showCost?: boolean } = {}): Promise<JobStatus | null> {
+  let j = o.jobId ? getJob(ws, o.jobId) : openJob(ws);
+  if (!j) return null;
+  const t = T[workspaceLocale(ws) === "it" ? "it" : "he"];
+  const p = await pickPiece(ws, j);
+  if (o.close && j.status === "open" && p) {
+    const why = p.ready ? "passed the technical check and the critic" : p.tech === "blocked" ? "it still has blocking technical findings" : p.art === "not_critiqued" ? "not critiqued" : `the critic said ${p.art}`;
+    finishJob(ws, j.id, { pieceId: p.productionId, ready: p.ready, why: `${why}; closed by the system${o.stopped === "budget" ? " when the job's money ran out" : o.stopped === "error" ? " after a step failed" : ""}` });
+    j = getJob(ws, j.id)!;
+  }
+  const lines: string[] = [];
+  if (!p) lines.push(t.none);
+  else {
+    lines.push(p.ready ? t.ready : t.draft);
+    if (p.tech === "blocked") lines.push(t.blocked);
+    if (p.art === "not_critiqued") lines.push(t.notCritiqued);
+    if (p.judgement?.forOwner?.trim()) lines.push(`${t.critic} ${p.judgement.forOwner.trim()}`);
+    else if (!p.ready && p.judgement?.topFixes.length) lines.push(t.fixes(p.judgement.topFixes.length));
+  }
+  if (o.left?.length) lines.push(`${t.left} ${o.left.join("; ")}`);
+  if (o.stopped === "budget") lines.push(t.budget);
+  if (o.stopped === "error") lines.push(t.error);
+  // The caller may know the whole cost (the pipeline counts its first call, made before the job existed).
+  // In the agent loop the job starts inside the designer's first step, so the job's own ledger misses that step:
+  // there the cost is left out rather than said too low (showCost false).
+  const c = o.showCost === false ? null : (o.costUsd ?? jobCost(ws, j.id)?.total);
+  if (c != null) lines.push(t.cost(c.toFixed(2)));
+  if (p) lines.push(t.nothingSent);
+  return { text: lines.join("\n"), jobId: j.id, ready: !!p?.ready, pieceId: p?.productionId ?? null, mediaId: p?.mediaId ?? null };
+}

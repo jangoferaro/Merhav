@@ -1,0 +1,137 @@
+[
+  {
+    "step": "start+photo",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1083,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 21109
+    }
+  },
+  {
+    "step": "assess",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1296,
+      "cache_read_input_tokens": 21109,
+      "cache_creation_input_tokens": 1992
+    }
+  },
+  {
+    "step": "ask_concept_team",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1469,
+      "cache_read_input_tokens": 23101,
+      "cache_creation_input_tokens": 1250
+    }
+  },
+  {
+    "step": "structured 1",
+    "usage": {
+      "input_tokens": 5175,
+      "output_tokens": 2875,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  {
+    "step": "choose_direction",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 894,
+      "cache_read_input_tokens": 19314,
+      "cache_creation_input_tokens": 4659
+    }
+  },
+  {
+    "step": "choose_method",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 230,
+      "cache_read_input_tokens": 23973,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  {
+    "step": "compose",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6548,
+      "cache_read_input_tokens": 19314,
+      "cache_creation_input_tokens": 2731
+    }
+  },
+  {
+    "step": "structured 2",
+    "usage": {
+      "input_tokens": 3052,
+      "output_tokens": 1539,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  {
+    "step": "structured 3",
+    "usage": {
+      "input_tokens": 5221,
+      "output_tokens": 2027,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  {
+    "step": "technical fix (its cost; read_layers)",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 460,
+      "cache_read_input_tokens": 22045,
+      "cache_creation_input_tokens": 7311
+    }
+  },
+  {
+    "step": "critique",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 644,
+      "cache_read_input_tokens": 19314,
+      "cache_creation_input_tokens": 3155
+    }
+  },
+  {
+    "step": "art fix",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 830,
+      "cache_read_input_tokens": 22469,
+      "cache_creation_input_tokens": 5980
+    }
+  },
+  {
+    "step": "critique again (the track allows one)",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 345,
+      "cache_read_input_tokens": 19314,
+      "cache_creation_input_tokens": 6070
+    }
+  },
+  {
+    "step": "finish",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 398,
+      "cache_read_input_tokens": 25384,
+      "cache_creation_input_tokens": 460
+    }
+  },
+  {
+    "step": "answer",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1183,
+      "cache_read_input_tokens": 19314,
+      "cache_creation_input_tokens": 6502
+    }
+  }
+]

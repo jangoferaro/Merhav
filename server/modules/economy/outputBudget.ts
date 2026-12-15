@@ -72,6 +72,20 @@ export const setStepResolver = (r: Resolver) => {
 export const stepOf = (ws: string) => resolver(ws) ?? { task: "chat" as OutputTask, reserveAhead: [] as ("critique" | "final")[] };
 
 /**
+ * 7D.8: when a turn's money cannot pay another step, the module that knows the work may write the closing message
+ * itself, in code, from its records (the ad job: pieces, checks, critique, cost). Returns null when it has nothing
+ * true to say (then the turn asks the model for its closing answer, as before).
+ */
+type Closer = (ws: string) => Promise<string | null>;
+let closer: Closer = async () => null;
+export const setBudgetCloser = (c: Closer) => {
+  closer = c;
+};
+export const closeInCode = (ws: string) => closer(ws);
+/** On unless DESIGN_CODE_CLOSE=0. */
+export const codeCloseOn = () => process.env.DESIGN_CODE_CLOSE !== "0";
+
+/**
  * 7D.5 fix (after the lab stop of 15.12): what is kept for the steps still ahead is priced as they will really
  * be billed, not at the worst case of the call being made now.
  *

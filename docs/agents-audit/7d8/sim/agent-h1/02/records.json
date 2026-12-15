@@ -1,0 +1,238 @@
+{
+  "jobs": [
+    {
+      "id": "aj_7b049a74-120f-4f71-8266-2e24d0d6b38b",
+      "workspace_id": "x7d4ad-02",
+      "status": "open",
+      "request": "dry run",
+      "media_id": "b3c07716-02c0-48fa-9c32-ef8707e801a0",
+      "brief": "{\"sells\":\"placeholder\",\"audience\":\"placeholder\",\"goal\":\"placeholder\",\"stopper\":\"placeholder\",\"desire\":\"placeholder\",\"unique\":\"unknown\",\"unknowns\":[\"unique\"]}",
+      "photo": "{\"assetId\":\"2a234807b9cb3e0753beddb7\",\"composition\":\"placeholder reading\",\"light\":\"placeholder reading\",\"colorTexture\":\"placeholder reading\",\"productQuality\":\"placeholder reading\",\"distractions\":\"none\",\"commercialPotential\":\"placeholder reading\",\"improvements\":\"placeholder reading\",\"brandFit\":\"placeholder\",\"measured\":{\"width\":1836,\"height\":3264,\"usable\":\"with_fixes\",\"findings\":[{\"check\":\"size\",\"verdict\":\"good\",\"detail\":\"1836x3264\",\"fix\":\"none\"},{\"check\":\"sharpness\",\"verdict\":\"good\",\"detail\":\"sharp\",\"fix\":\"none\"},{\"check\":\"exposure\",\"verdict\":\"good\",\"detail\":\"balanced (average 123/255)\",\"fix\":\"none\"},{\"check\":\"colour\",\"verdict\":\"weak\",\"detail\":\"a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\",\"fix\":\"local\"},{\"check\":\"noise\",\"verdict\":\"good\",\"detail\":\"clean\",\"fix\":\"none\"}],\"measures\":{\"sharpness\":407,\"noise\":0.7,\"mean\":123,\"clipHiPct\":0,\"clipLoPct\":1.6,\"castMax\":23}}}",
+      "directions_id": "dd_402986da-7e18-408b-ab60-e70c0223ca20",
+      "method": "{\"methods\":[\"local_processing\",\"creative_typography\"],\"reason\":\"dry run: free methods only, to walk the path\",\"paidReason\":\"\",\"whyNotFree\":\"\",\"at\":1797365831804}",
+      "pieces": "[\"pr_91e4491c-ecbf-4734-9c40-020633c46dbe\",\"pr_d07db921-cc10-4456-aaa2-2e26ecba6e3a\"]",
+      "phases": "[{\"phase\":\"planning\",\"at\":1797365831130},{\"phase\":\"creative\",\"at\":1797365831805},{\"phase\":\"critique\",\"at\":1797365834927},{\"phase\":\"fixes\",\"at\":1797365835170}]",
+      "created_at": 1797365831130,
+      "updated_at": 1797365837654,
+      "delivery": "{\"platform\":\"instagram_feed\",\"format\":\"portrait\",\"aspect\":\"4:5\",\"width\":1080,\"height\":1350,\"language\":\"he\",\"direction\":\"rtl\",\"business\":{\"name\":\"חרסית\",\"contact\":[\"Instagram DM / comments on the post (the publishing channel)\"],\"channels\":[{\"channel\":\"instagram\",\"exists\":true,\"source\":\"publishing_platform\",\"verifiedDetail\":null,\"canSend\":false}]},\"facts\":[\"סדנת קרמיקה פרטית לשני משתתפים — 420 ₪ (שעתיים) [business details: services]\"],\"ownerRequirements\":[\"dry run\"],\"commitments\":[],\"budgetUsd\":null,\"lockedBy\":\"order\"}",
+      "refs": "[]",
+      "kind": "new",
+      "concepts": "[{\"at\":1797365831754,\"source\":\"team\",\"outcome\":\"offered\",\"directionsId\":\"dd_402986da-7e18-408b-ab60-e70c0223ca20\"},{\"at\":1797365831777,\"source\":\"team\",\"outcome\":\"chosen\",\"directionsId\":\"dd_402986da-7e18-408b-ab60-e70c0223ca20\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\"}]",
+      "selected": "",
+      "selection": "{}",
+      "layer_draft": ""
+    }
+  ],
+  "decisions": [],
+  "directions": [
+    {
+      "id": "dd_402986da-7e18-408b-ab60-e70c0223ca20",
+      "workspace_id": "x7d4ad-02",
+      "brief": "dry run",
+      "directions": "[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"}},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"}},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"}}]",
+      "chosen": 0,
+      "reason": "dry run: the first concept, to walk the path",
+      "created_at": 1797365831753,
+      "written": "[0,1,2]",
+      "source": "אלון · קריאייטיב וסטודיו + עדי · קופירייטינג (one combined call, the business's own agents)"
+    }
+  ],
+  "critiques": [
+    {
+      "id": "dc_f21a24ea-a67c-44d5-8188-a1d968069017",
+      "workspace_id": "x7d4ad-02",
+      "subject": "dry ad",
+      "round": 1,
+      "media_id": "e7da2706-47e5-479f-a25f-614304784f0c",
+      "tech": "[]",
+      "blind": "{\"businessGuess\":\"xxxxxxxxxxxx\",\"offerSeen\":\"xxxxxxxxxxxx\",\"audienceGuess\":\"xxxxxxxxxxxx\",\"messageRead\":\"xxxxxxxxxxxx\",\"attention\":\"xxxxxxxxxxxx\",\"actionAsked\":\"xxxxxxxxxxxx\",\"feeling\":\"xxxxxxxxxxxx\",\"unclear\":[\"xxxxxxxxxxxx\"],\"subject\":\"xxxxxxxxxxxx\",\"readingOrder\":[\"xxxxxxxxxxxx\"],\"textRead\":[\"xxxxxxxxxxxx\"],\"composition\":\"xxxxxxxxxxxx\",\"color\":\"xxxxxxxxxxxx\",\"typography\":\"xxxxxxxxxxxx\",\"mood\":\"xxxxxxxxxxxx\",\"firstImpression\":\"xxxxxxxxxxxx\",\"problemsSeen\":[\"xxxxxxxxxxxx\"],\"feed\":\"xxxxxxxxxxxx\"}",
+      "judgement": "{\"dimensions\":[{\"dimension\":\"originality\",\"score\":5,\"evidence\":\"xxxxxxxxxxxx\",\"fix\":\"xxxxxxxxxxxx\"}],\"intentGap\":\"xxxxxxxxxxxx [verdict moved from ready_for_owner to fix_first by the critic's own answers: it only restates the brief]\",\"topFixes\":[\"xxxxxxxxxxxx\"],\"verdict\":\"fix_first\",\"ad\":{\"idea\":\"xxxxxxxxxxxx\",\"reaction\":\"xxxxxxxxxxxx\",\"desirable\":\"xxxxxxxxxxxx\",\"professional\":\"xxxxxxxxxxxx\",\"brandFit\":\"xxxxxxxxxxxx\",\"tooSimilar\":\"xxxxxxxxxxxx\",\"publishable\":false,\"oneChange\":\"xxxxxxxxxxxx\"},\"commercial\":{\"stopsScroll\":{\"answer\":\"yes\",\"why\":\"xxxxxxxxxxxx\"},\"emotionOrDesire\":{\"answer\":\"yes\",\"why\":\"xxxxxxxxxxxx\"},\"ideaOwnedByBusiness\":{\"answer\":\"yes\",\"why\":\"xxxxxxxxxxxx\"},\"wantsToContact\":{\"answer\":\"yes\",\"why\":\"xxxxxxxxxxxx\"},\"studioWorthy\":{\"answer\":\"yes\",\"why\":\"xxxxxxxxxxxx\"},\"restatesBrief\":{\"answer\":\"yes\",\"why\":\"xxxxxxxxxxxx\"}},\"professional\":{\"photoTreatment\":\"xxxxxxxxxxxx\",\"productPreserved\":\"xxxxxxxxxxxx\",\"brandFit\":\"xxxxxxxxxxxx\",\"ideaQuality\":\"xxxxxxxxxxxx\",\"credibility\":\"xxxxxxxxxxxx\",\"facts\":[\"xxxxxxxxxxxx\"],\"hypotheses\":[\"xxxxxxxxxxxx\"]},\"forOwner\":\"xxxxxxxxxxxx\"}",
+      "created_at": 1797365834924
+    },
+    {
+      "id": "dc_ce089b78-587d-4f26-8db7-4bceb345d490",
+      "workspace_id": "x7d4ad-02",
+      "subject": "dry ad",
+      "round": 2,
+      "media_id": "4a372b20-5ee7-4549-b3f2-8db5d4f07f12",
+      "tech": "[]",
+      "blind": null,
+      "judgement": null,
+      "created_at": 1797365837653
+    }
+  ],
+  "productions": [
+    {
+      "id": "pr_91e4491c-ecbf-4734-9c40-020633c46dbe",
+      "workspace_id": "x7d4ad-02",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"dry run\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"dry ad\",\"concept\":\"\",\"artDirection\":\"\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[],\"budget\":{\"estimateUsd\":0.03,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "in_review",
+      "media": "[\"e7da2706-47e5-479f-a25f-614304784f0c\"]",
+      "review": "{\"tech\":[],\"techBlocks\":[],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[]}",
+      "idem": "6744aeee823a864a785f54831a4346db",
+      "version": 1,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797365834918,
+      "updated_at": 1797365834924
+    },
+    {
+      "id": "pr_d07db921-cc10-4456-aaa2-2e26ecba6e3a",
+      "workspace_id": "x7d4ad-02",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"dry run\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"dry ad\",\"concept\":\"\",\"artDirection\":\"\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[],\"budget\":{\"estimateUsd\":0.03,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "in_review",
+      "media": "[\"4a372b20-5ee7-4549-b3f2-8db5d4f07f12\"]",
+      "review": "{\"tech\":[],\"techBlocks\":[],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[]}",
+      "idem": "507accee5b0e93b13b48753fb899e491",
+      "version": 2,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797365837649,
+      "updated_at": 1797365837653
+    }
+  ],
+  "learnings": [],
+  "visualLanguage": [],
+  "imageRequests": [],
+  "budget": [
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.40759,
+      "cost_usd": 0.124393,
+      "state": "settled",
+      "at": 1797365831123
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.23496,
+      "cost_usd": 0.03543,
+      "state": "settled",
+      "at": 1797365831277
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.24111,
+      "cost_usd": 0.035551,
+      "state": "settled",
+      "at": 1797365831576
+    },
+    {
+      "kind": "llm",
+      "what": "design_concepts",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.19626,
+      "cost_usd": 0.068,
+      "state": "settled",
+      "at": 1797365831744
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.24893,
+      "cost_usd": 0.036769,
+      "state": "settled",
+      "at": 1797365831773
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.26014,
+      "cost_usd": 0.032176,
+      "state": "settled",
+      "at": 1797365831800
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.331315,
+      "cost_usd": 0.131366,
+      "state": "settled",
+      "at": 1797365831837
+    },
+    {
+      "kind": "llm",
+      "what": "design_critic_blind",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.097835,
+      "cost_usd": 0.037376,
+      "state": "settled",
+      "at": 1797365835153
+    },
+    {
+      "kind": "llm",
+      "what": "design_critic_judge",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.145775,
+      "cost_usd": 0.05342,
+      "state": "settled",
+      "at": 1797365835160
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.2123,
+      "cost_usd": 0.0442,
+      "state": "settled",
+      "at": 1797365835263
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.264265,
+      "cost_usd": 0.030806,
+      "state": "settled",
+      "at": 1797365835300
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.23745,
+      "cost_usd": 0.04494,
+      "state": "settled",
+      "at": 1797365835335
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.271455,
+      "cost_usd": 0.040181,
+      "state": "settled",
+      "at": 1797365837730
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.248525,
+      "cost_usd": 0.014003,
+      "state": "settled",
+      "at": 1797365837763
+    },
+    {
+      "kind": "llm",
+      "what": "agent:0ed850b7-34c5-4e19-955c-04e98b691b70",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.251015,
+      "cost_usd": 0.031743,
+      "state": "settled",
+      "at": 1797365837800
+    }
+  ]
+}

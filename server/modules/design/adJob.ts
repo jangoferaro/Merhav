@@ -24,7 +24,7 @@ import { learn, learningsFor, learningsText } from "./learnings";
 import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
 import { getDirections } from "./directions";
-import { critiquesPerPiece, setStepResolver, type OutputTask } from "../economy/outputBudget";
+import { codeCloseOn, critiquesPerPiece, setBudgetCloser, setStepResolver, type OutputTask } from "../economy/outputBudget";
 
 export const METHODS = [
   "original_photo",
@@ -164,6 +164,8 @@ export function startJob(ws: string, i: { request: string; mediaId: string; brie
  * 7D.5: the output allowance of the designer's next step follows the open job's phase, and money is kept for
  * what must still happen: the critique (until a piece was critiqued and no fix is under way) and the final answer.
  */
+/** 7D.8: jobs run by the production pipeline (pipeline.ts): their end is always written by code, never by a model. */
+export const codeClosedJobs = new Set<string>();
 const STEP: Record<Phase, OutputTask> = { planning: "planning", creative: "creative", critique: "fix", fixes: "fix" };
 export const stepFor = (ws: string): { task: OutputTask; reserveAhead: ("critique" | "final")[] } | null => {
   const j = openJob(ws);
@@ -172,10 +174,22 @@ export const stepFor = (ws: string): { task: OutputTask; reserveAhead: ("critiqu
   // 7D.5 fix: the critique is kept only while one can still happen. Once the job used its critiques (judged
   // rounds, not refusals of the measured check), their money is released to the fixes and the finish.
   const judged = (db().prepare("SELECT count(*) AS n FROM design_critiques WHERE workspace_id = ? AND created_at >= ? AND judgement IS NOT NULL").get(ws, j.createdAt) as { n: number }).n;
-  const critiqueAhead = phase !== "critique" && judged < critiquesPerPiece();
-  return { task: STEP[phase], reserveAhead: critiqueAhead ? ["critique", "final"] : ["final"] };
+  // 7D.8: money is kept only for the job's FIRST critique. A critique of a fix is "if the money allows": kept ahead,
+  // it blocked the fix it was meant to judge (Harsit dry run at $0.25: the fix was refused to keep $0.18 for its
+  // own re-critique). A fix that is not critiqued again is never delivered as ready (delivery.judgeSelection).
+  const critiqueAhead = phase !== "critique" && judged < Math.min(1, critiquesPerPiece());
+  // 7D.8: once the job has a piece, its closing message can be written by code (ownerMessage.ts), so no money is
+  // kept for a final model answer: it goes to the fixes. Before the first piece the final answer is still kept.
+  const final: "final"[] = codeCloseOn() && (j.pieces.length || codeClosedJobs.has(j.id)) ? [] : ["final"];
+  return { task: STEP[phase], reserveAhead: critiqueAhead ? ["critique", ...final] : final };
 };
 setStepResolver(stepFor);
+setBudgetCloser(async (ws) => {
+  const j = openJob(ws);
+  if (!codeCloseOn() || !j?.pieces.length) return null;
+  const { jobStatusMessage } = await import("./ownerMessage");
+  return (await jobStatusMessage(ws, { jobId: j.id, stopped: "budget", close: true, showCost: false }))?.text ?? null;
+});
 
 /** A phase starts now (a no-op when it is already the current one). */
 export function enterPhase(ws: string, id: string, phase: Phase) {
