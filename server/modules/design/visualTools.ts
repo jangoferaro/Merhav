@@ -33,6 +33,7 @@ export const VISUAL_TOOL_CATALOG = [
   { tool: "plan_ai_image", when: "the right idea needs a picture we do not have", input: "shot spec (18 kinds)", output: "brief + cost estimate + spend request", cost: "free to plan", limits: "owner approval (or the owner's monthly allowance)", failure: "estimate out of range", recovery: "lower quality or size", permission: "design" },
   { tool: "make_ai_image", when: "after the owner approved", input: "request id + same spec", output: "original + sized asset, with prompt, model and cost", cost: "paid (estimate shown at plan time)", limits: "one picture per approved request", failure: "no key / no access to the model / refused / failed", recovery: "tell the owner; never replace it silently with something worse", permission: "design + approved money" },
   { tool: "derive_formats", when: "the same picture is needed in several formats (post, story, carousel, reel)", input: "asset id + formats", output: "one asset per format + how much each keeps", cost: "free", limits: "crops only; a much taller format may cut too much", failure: "asset not found", recovery: "use_photo first", permission: "design" },
+  { tool: "plan_ai_edit", when: "before an AI edit", input: "edit spec", output: "estimate (input pictures included) + spend request", cost: "free to plan", limits: "owner approval (or the owner's monthly allowance)", failure: "source not found / bad spec", recovery: "use_photo or cut_out first", permission: "design" },
   { tool: "edit_ai_image", when: "a new set for a real product, remove something, extend a frame, relight", input: "request id + edit spec", output: "AI version + the product laid back on top + preservation report", cost: "paid", limits: "the product is never redrawn", failure: "as make_ai_image; preservation 'changed'", recovery: "keep the draft, show the owner, try another edit", permission: "design + approved money" },
   { tool: "animation_handoff", when: "the design will move (reel, story, film)", input: "the layer document of a rendered piece", output: "plates per layer + depth, anchors, masks, motion options, provenance", cost: "free", limits: "per-layer plates are drawn in place on transparency", failure: "schema error", recovery: "fix the document", permission: "design" },
 ] as const;
@@ -243,6 +244,24 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
           return out.map((o) => `${o.format}: asset ${o.id}, keeps ${o.keptPct}% of the picture${o.upscaled ? ", enlarged" : ""} (${o.note})`).join("\n");
         } catch (e) {
           return `Not derived: ${(e as Error).message}.`;
+        }
+      },
+    },
+    {
+      name: "plan_ai_edit",
+      description:
+        "Plan an AI edit (the same spec as edit_ai_image) and ask the owner for its real cost: the estimate counts the input pictures, so it is higher than a new picture of the same size. Free to plan. Returns the estimate and the spend request (usually awaiting the owner's approval); then edit_ai_image with that request id and the same spec.",
+      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300) }),
+      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the edit is for, in the owner's terms" } }, required: ["spec", "purpose"] },
+      run: async (i: { spec: Record<string, unknown>; purpose: string }) => {
+        const P = await import("../visual/provider");
+        const $ = await import("../visual/spend");
+        try {
+          const p = await P.planEdit(ws, i.spec);
+          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`);
+          return `Edit plan: ${p.e.kind} at ${p.size}, ${p.e.quality} quality. Up to $${p.est.usd} (${p.est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run edit_ai_image with it and the same spec" : "awaiting the owner's approval. Tell the owner what it is for and what it costs"}.`;
+        } catch (e) {
+          return `Not planned: ${(e as Error).message}.`;
         }
       },
     },

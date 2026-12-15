@@ -164,6 +164,20 @@ describe("photo to ad, the designer's own job", () => {
     expect(ctx).toMatch(/fix \(taste\)/);
   });
 
+  it("plans an AI edit at its real cost (input picture included), above a new picture's, and waits for the owner", async () => {
+    const tools = buildTools(WS, ["knowledge", "studio", "design"], "designer") as unknown as T[];
+    const A = await import("../../visual/assets");
+    const src = await A.putAsset(WS, await sharp({ create: { width: 1024, height: 1280, channels: 3, background: "#654" } }).png().toBuffer(), { origin: "upload", parents: [] });
+    const planned = await run(tools, "plan_ai_edit", { purpose: "clear the table around the loaf", spec: { kind: "remove_element", sourceId: src.id, box: { x: 100, y: 100, w: 200, h: 200 }, instruction: "remove the crumbs", quality: "medium" } });
+    expect(planned).toMatch(/awaiting the owner's approval/);
+    const editUsd = Number(planned.match(/Up to \$([\d.]+)/)![1]);
+    const P = await import("../../visual/provider");
+    const gen = P.estimate({ quality: "medium", size: P.customSize(1024, 1280) as string, model: P.imageModel() });
+    expect(editUsd).toBeGreaterThan(gen.usd);
+    const id = planned.match(/Spend request ([a-f0-9]{16})/)![1];
+    expect(await run(tools, "edit_ai_image", { request_id: id, spec: { kind: "remove_element", sourceId: src.id, box: { x: 100, y: 100, w: 200, h: 200 }, instruction: "remove the crumbs", quality: "medium" } })).toMatch(/Not edited: spend request is awaiting_approval/);
+  }, 60_000);
+
   it("keeps the owner's photo from a message so the team can use it by id", async () => {
     const { keepOwnerPhotos } = await import("../../agents");
     const jpg = (await sharp({ create: { width: 40, height: 40, channels: 3, background: "#c00" } }).jpeg().toBuffer()).toString("base64");

@@ -416,7 +416,11 @@ export async function buildMask(ws: string, e: z.infer<typeof EditSpec>, src: Bu
 }
 
 /** Run an AI edit. A product edit lays the original product back on top and checks it. */
-export async function edit(ws: string, specIn: unknown, spendId: string) {
+/**
+ * The same size, prompt and estimate the edit will use (7D.4 part 6): an edit is planned and approved for
+ * what it will really cost (its input pictures included), not for a new picture's price.
+ */
+export async function planEdit(ws: string, specIn: unknown) {
   const e = EditSpec.parse(specIn);
   const src = getAsset(ws, e.sourceId);
   if (!src) throw new Error("source not found in this business");
@@ -427,11 +431,17 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
   // The edit is asked at the nearest allowed size for the source's ratio, then brought back to it.
   const ratio = im.width! / im.height!;
   const size = CUSTOM_SIZES.test(model) ? customSize(im.width!, im.height!) : ratio > 1.2 ? "1536x1024" : ratio < 0.83 ? "1024x1536" : "1024x1024";
-  const [rw, rh] = size.split("x").map(Number);
-  const fit = async (b: Buffer) => sharp(b).resize(rw, rh, { fit: "fill" }).png().toBuffer();
   const refs = e.references.map((id) => getAsset(ws, id)).filter((x): x is NonNullable<typeof x> => !!x);
   const prompt = `${EDITS[e.kind]}\n${e.instruction}\nNo text, no letters, no logos, no watermarks.`;
   const est = estimate({ quality: e.quality, size, inputImages: 1 + refs.length, promptChars: prompt.length, model });
+  return { e, image, mask, im, model, size, refs, prompt, est };
+}
+
+export async function edit(ws: string, specIn: unknown, spendId: string) {
+  const { e, image, mask, im, model, size, refs, prompt, est } = await planEdit(ws, specIn);
+  const sharp = (await import("sharp")).default;
+  const [rw, rh] = size.split("x").map(Number);
+  const fit = async (b: Buffer) => sharp(b).resize(rw, rh, { fit: "fill" }).png().toBuffer();
   const hold = holdBudget(ws, spendId, est.usd, "ai-edit", model);
   try {
     reserve(ws, spendId, est.usd);
