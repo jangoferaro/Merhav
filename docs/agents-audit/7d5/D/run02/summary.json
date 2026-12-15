@@ -1,0 +1,62 @@
+{
+  "dry": false,
+  "totalUsd": 0.5903,
+  "results": [
+    {
+      "id": "02",
+      "market": "he",
+      "business": "חרסית",
+      "designer": "תמר · מעצבת ראשית",
+      "llmUsd": 0.5903,
+      "imageUsd": 0,
+      "totalUsd": 0.5903,
+      "caps": {
+        "llmUsd": 1,
+        "imageUsd": 0.1,
+        "oneCapForAll": true
+      },
+      "track": "professional",
+      "delivered": [],
+      "byPhase": [
+        {
+          "job": "aj_ce3e151e-77df-45ba-addc-e8b81f95f9de",
+          "by": {
+            "planning": 0.195842,
+            "creative": 0.272473,
+            "critique": 0,
+            "fixes": 0,
+            "images": 0
+          },
+          "total": 0.468315
+        }
+      ],
+      "imageRequestsWaiting": [],
+      "turnSeconds": 204,
+      "pictures": [
+        {
+          "order": 1,
+          "mediaId": "4298f9a4-0e00-4365-8873-f6df1aefd745",
+          "title": "owner photo 2026-12-15 1",
+          "meta": {
+            "from": "owner"
+          },
+          "file": "01-4298f9a4-0e00-4365-8873-f6df1aefd745.jpg"
+        }
+      ],
+      "toolsCalled": [
+        "start_ad_job",
+        "use_photo",
+        "brand_visual_language",
+        "assess_photo",
+        "ask_concept_team",
+        "choose_direction",
+        "choose_method",
+        "process_image",
+        "process_image",
+        "compose_layers",
+        "compose_layers"
+      ],
+      "error": ""
+    }
+  ]
+}
