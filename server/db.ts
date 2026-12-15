@@ -245,6 +245,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "outbox", "sent_at", "INTEGER");
   addColumnIfMissing(d, "outbox", "provider_id", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "outbox", "error", "TEXT NOT NULL DEFAULT ''");
+  // 7D.12: 'marketing' messages are checked against the person's opt-out when queued and again when sent.
+  addColumnIfMissing(d, "outbox", "purpose", "TEXT NOT NULL DEFAULT ''");
   // Hand-off to a person: who is answering the conversation now (ai | human | closed), and why.
   addColumnIfMissing(d, "conversations", "mode", "TEXT NOT NULL DEFAULT 'ai'");
   addColumnIfMissing(d, "conversations", "handoff_summary", "TEXT NOT NULL DEFAULT ''");
@@ -584,6 +586,8 @@ function migrate(d: DB) {
     published_at INTEGER
   );
   CREATE UNIQUE INDEX IF NOT EXISTS posts_slug ON posts(workspace_id, slug);`);
+  // 7D.12: the topic an agent asked for, so the same article is not written twice.
+  addColumnIfMissing(d, "posts", "topic", "TEXT NOT NULL DEFAULT ''");
   d.exec(`CREATE TABLE IF NOT EXISTS ai_replies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     workspace_id TEXT NOT NULL,

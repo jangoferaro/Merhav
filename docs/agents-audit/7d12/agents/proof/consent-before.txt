@@ -1,0 +1,58 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a057d5daeb3ef87a9
+
+(node:4962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d12/consent.test.ts (3 tests | 2 failed) 191ms
+   × 7D.12 a withdrawn consent is checked again before a marketing message goes out > draft prepared, then the customer answers 'הסרה', then the owner approves: nothing goes out, the row says why (he) 72ms
+     → promise resolved "{ ok: true }" instead of rejecting
+   × 7D.12 a withdrawn consent is checked again before a marketing message goes out > other data: already opted out, the retention agent omits the purpose: not even queued (it) 60ms
+     → expected 'Queued in the outbox; the owner revie…' to match /not queued/i
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d12/consent.test.ts > 7D.12 a withdrawn consent is checked again before a marketing message goes out > draft prepared, then the customer answers 'הסרה', then the owner approves: nothing goes out, the row says why (he)
+AssertionError: promise resolved "{ ok: true }" instead of rejecting
+
+- Expected
++ Received
+
+- [Error: rejected promise]
++ Object {
++   "ok": true,
++ }
+
+ ❯ server/agents7d12/consent.test.ts:51:43
+     49|     const id = lastId("he1");
+     50|     expect(handleOptOut("he1", "whatsapp:+972501234567", "הסרה")).toBe…
+     51|     await expect(sendOutboxItem("he1", id)).rejects.toThrow();
+       |                                           ^
+     52|     expect(calls).toBe(0);
+     53|     expect(row(id).status).toBe("failed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  server/agents7d12/consent.test.ts > 7D.12 a withdrawn consent is checked again before a marketing message goes out > other data: already opted out, the retention agent omits the purpose: not even queued (it)
+AssertionError: expected 'Queued in the outbox; the owner revie…' to match /not queued/i
+
+- Expected: 
+/not queued/i
+
++ Received: 
+"Queued in the outbox; the owner reviews and sends it."
+
+ ❯ server/agents7d12/consent.test.ts:61:17
+     59|     handleOptOut("it1", "whatsapp:+393331234567", "STOP");
+     60|     const out = await send("it1", "retention", { channel: "whatsapp", …
+     61|     expect(out).toMatch(/not queued/i);
+       |                 ^
+     62|     expect(db().prepare("SELECT count(*) AS n FROM outbox WHERE worksp…
+     63|     expect(calls).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  23:32:05
+   Duration  1.81s (transform 913ms, setup 0ms, collect 1.39s, tests 191ms, environment 0ms, prepare 49ms)
+

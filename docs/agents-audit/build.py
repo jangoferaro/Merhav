@@ -142,6 +142,10 @@ if os.path.exists(p7d2):
 p7d4 = os.path.join(HERE, "7d4", "data.json")
 if os.path.exists(p7d4):
     DATA["phase7d4"] = json.load(open(p7d4, encoding="utf-8"))
+# 7D.12: agents acceptance, one evidence row per promise and case (7d12/agents/build_matrix.py).
+p7d12 = os.path.join(HERE, "7d12", "agents", "matrix.json")
+if os.path.exists(p7d12):
+    DATA["phase7d12agents"] = json.load(open(p7d12, encoding="utf-8"))
 open(os.path.join(HERE, "dashboard.html"), "w", encoding="utf-8").write(tpl.replace("/*DATA*/null", json.dumps(DATA, ensure_ascii=False)))
 
 # ---------- markdown ----------

@@ -414,6 +414,9 @@ const mark = (taint: Taint, by: string) => {
   taint.on = true;
 };
 
+/** Tools that carry out a decision only the owner makes (7D.12): never in a run with nobody in the chat. */
+export const OWNER_DECISIONS = new Set(["decide_pending_message", "publish_review_reply", "skip_review_reply", "approve_piece", "decide_piece", "issue_receipt", "send_customer_broadcast"]);
+
 /** Work handed to specialists in one request, all levels together: a request can't fan out without end. */
 export const MAX_DELEGATIONS = 6;
 
@@ -575,7 +578,10 @@ async function runTurn(opts: {
   const specialists = depth < MAX_DEPTH && !opts.peer ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   // With a customer, only customer-safe tools (enforced in code, not by the prompt): no other customers'
   // records, no messages to third parties, no outbox approvals, no handing work to internal specialists.
-  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined, Boolean(opts.byOwner));
+  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined, Boolean(opts.byOwner), {
+    agentId: opts.agent.id,
+    agentKey: opts.agent.catalog_key,
+  });
   if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent, taint));
   if (!customer && !opts.peer) {
     const peers = peersOf(ws, opts.agent);
@@ -648,6 +654,10 @@ async function runTurn(opts: {
     const kept = enforcePermissions(tools, denied, builtNames);
     tools.splice(0, tools.length, ...kept);
   }
+  // 7D.12: a routine runs with nobody in the chat. A decision that is the owner's (send or discard what
+  // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine
+  // may list what waits and report it, never carry it out.
+  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name)));
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
   // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those
   // words are in this turn too, so acting waits for the owner to ask for it in their own words.

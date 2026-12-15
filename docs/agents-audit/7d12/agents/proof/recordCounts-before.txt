@@ -1,0 +1,62 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a057d5daeb3ef87a9
+
+(node:18186) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d12/recordCounts.test.ts (2 tests | 2 failed) 202ms
+   × 7D.12 counts the agents read are the real counts > 60 of 120 requests are closed: the filtered count is 60, not the 50 shown or the 120 total (he) 139ms
+     → expected undefined to be 60 // Object.is equality
+   × 7D.12 counts the agents read are the real counts > other data: 10 leads, 2 converted, nothing cut (it) 63ms
+     → expected { total: 10, returned: 2, …(1) } to match object { total: 10, returned: 2, …(2) }
+(1 matching property omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d12/recordCounts.test.ts > 7D.12 counts the agents read are the real counts > 60 of 120 requests are closed: the filtered count is 60, not the 50 shown or the 120 total (he)
+AssertionError: expected undefined to be 60 // Object.is equality
+
+- Expected: 
+60
+
++ Received: 
+undefined
+
+ ❯ server/agents7d12/recordCounts.test.ts:40:24
+     38|     expect(r.total).toBe(120);
+     39|     expect(r.returned).toBe(50);
+     40|     expect(r.matching).toBe(60);
+       |                        ^
+     41|     expect(r.truncated).toBe(true);
+     42|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  server/agents7d12/recordCounts.test.ts > 7D.12 counts the agents read are the real counts > other data: 10 leads, 2 converted, nothing cut (it)
+AssertionError: expected { total: 10, returned: 2, …(1) } to match object { total: 10, returned: 2, …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  Object {
+-   "matching": 2,
+    "returned": 2,
+    "total": 10,
+-   "truncated": false,
+  }
+
+ ❯ server/agents7d12/recordCounts.test.ts:47:15
+     45|     const app = leads("it1", "requests", Array.from({ length: 10 }, (_…
+     46|     const r = await query("it1", { app, entity: "requests", search: "A…
+     47|     expect(r).toMatchObject({ total: 10, returned: 2, matching: 2, tru…
+       |               ^
+     48|     // Another business's app is not reachable by name or id.
+     49|     await expect(query("he1", { app, entity: "requests" })).rejects.to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  23:37:02
+   Duration  2.89s (transform 1.57s, setup 0ms, collect 2.36s, tests 202ms, environment 0ms, prepare 126ms)
+

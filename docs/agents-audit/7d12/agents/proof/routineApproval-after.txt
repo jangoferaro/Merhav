@@ -1,0 +1,13 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a057d5daeb3ef87a9
+
+(node:4361) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d12/routineApproval.test.ts (3 tests) 861ms
+   ✓ 7D.12 a routine never carries out the owner's approval > not weakened: the owner, in their own chat, still approves with one word (he) 601ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  23:31:43
+   Duration  3.66s (transform 1.97s, setup 0ms, collect 2.43s, tests 861ms, environment 0ms, prepare 102ms)
+

@@ -643,6 +643,7 @@ export const it: Record<MessageKey, string> = {
   "err.siteDomain": "Dominio non valido. Scrivi solo il dominio, es. bbilglicine.it",
   "err.siteTaken": "Indirizzo o dominio già usato da un'altra attività.",
   "err.slotTaken": "Questo orario non è più disponibile. Scegline un altro.",
+  "err.optedOut": "La persona ha chiesto di non ricevere messaggi promozionali: il messaggio non è stato inviato",
   "err.alreadySent": "Il messaggio è già stato inviato",
   "err.whatsappNotConfigured": "L'invio automatico su WhatsApp non è ancora attivo. Nel frattempo puoi aprire il messaggio in WhatsApp e inviarlo.",
   "err.emailNotConfigured": "L'invio email non è ancora collegato. Nel frattempo puoi aprire il messaggio nel programma di posta.",

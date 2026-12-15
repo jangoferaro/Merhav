@@ -57,7 +57,17 @@ function ownRecord(conversationId: string, recordId: string) {
 /** A tool result that starts with this carries text written by outsiders (see guardAfterOutsideText). */
 export const OUTSIDE_MARK = "\u2063outside\u2063";
 
-export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }, byOwner = false): ToolImpl[] {
+/** Agents whose messages are marketing by their job, whatever the model writes (7D.12). */
+export const MARKETING_SENDERS = new Set(["email", "retention"]);
+
+export function buildTools(
+  workspaceId: string,
+  keys: string[],
+  actor: string,
+  customer?: { conversationId?: string },
+  byOwner = false,
+  who: { agentId?: string; agentKey?: string | null } = {}
+): ToolImpl[] {
   const tools: ToolImpl[] = [];
   const has = (k: ToolKey) => keys.includes(k) && (!customer || CUSTOMER_SAFE.has(k));
 
@@ -97,7 +107,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
     tools.push(
       tool({
         name: "query_records",
-        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON.",
+        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON: total (all records of the entity), matching (records that fit the filter), returned (records listed), truncated (the list was cut: count with matching, not with the list).",
         schema: z.object({ app: z.string(), entity: z.string(), search: z.string().optional(), limit: z.number().int().optional() }),
         inputSchema: {
           type: "object",
@@ -114,9 +124,12 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           if (!a) throw new Error(`No app "${app}". Call list_apps.`);
           const e = findEntity(a.spec, entity);
           if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
-          const rows = listRecords(a.id, e.key, { search, limit: Math.min(limit ?? 50, 200) });
-          const total = listRecords(a.id, e.key).length;
-          return JSON.stringify({ total, returned: rows.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+          // 7D.12: counts are what agents report to the owner. `total` is every record of the entity,
+          // `matching` the records that fit the filter, `truncated` whether the list below was cut.
+          const all = listRecords(a.id, e.key, { search });
+          const rows = all.slice(0, Math.min(limit ?? 50, 200));
+          const total = search ? listRecords(a.id, e.key).length : all.length;
+          return JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
         },
       })
     );
@@ -179,12 +192,13 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
       tool({
         name: "send_message",
         description:
-          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text.",
+          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text. purpose: 'marketing' for offers, newsletters, invitations to come back or review requests; 'service' for an answer about the person's own booking, payment or request.",
         schema: z.object({
           channel: z.enum(["email", "whatsapp"]),
           to: z.string().min(3),
           subject: z.string().optional(),
           body: z.string().min(1),
+          purpose: z.enum(["marketing", "service"]).optional(),
         }),
         inputSchema: {
           type: "object",
@@ -193,11 +207,16 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             to: { type: "string", description: "email address or phone number" },
             subject: { type: "string" },
             body: { type: "string" },
+            purpose: { type: "string", enum: ["marketing", "service"] },
           },
           required: ["channel", "to", "body"],
         },
-        run: async ({ channel, to, subject, body }) => {
-          const result = await queueMessageDetailed(workspaceId, "messages", { channel, recipient: to, subject, body });
+        run: async ({ channel, to, subject, body, purpose }) => {
+          // 7D.12: the marketing agents' messages are marketing whatever the model says; an opt-out stops them.
+          const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
+          const result = await queueMessageDetailed(workspaceId, "messages", { agentId: who.agentId ?? null, channel, recipient: to, subject, body, purpose: kind });
+          if (result.optedOut)
+            return `Not queued: ${to} asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.`;
           logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
           return result.state === "sent"
             ? "Sent (handed to the provider; delivery is not confirmed yet)."
@@ -341,6 +360,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         run: async ({ topic }) => {
           const { writePost } = await import("./blog");
           const p = await writePost(workspaceId, topic);
+          if (p.duplicate) return `This topic was already written: draft article (id ${p.id}) "${p.title}", status ${p.status}. Not written again; use it.`;
           return `Draft article saved (id ${p.id}): "${p.title}".${p.coverError ? ` It is without a cover photo (the photo could not be made: ${p.coverError}); say so to the owner.` : ""} Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
         },
       })
