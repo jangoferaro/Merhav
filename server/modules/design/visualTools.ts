@@ -21,6 +21,7 @@
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
 import type { DesignFormat } from "./techCheck";
+import { seeAsset } from "../visual/see";
 
 export const VISUAL_TOOL_CATALOG = [
   { tool: "use_photo", when: "the owner sent or has a photo that fits", input: "media id", output: "asset id", cost: "free", limits: "this business's photos only", failure: "not found", recovery: "ask the owner for the photo", permission: "design" },
@@ -70,7 +71,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const pres = composed.preserved.length ? `\nProduct check: ${composed.preserved.map((p) => `${p.layer} ${p.verdict} (${p.changedPct}% changed): ${p.note}`).join("; ")}` : "";
       const fit = composed.probe.layers.filter((l) => l.text).map((l) => `${l.id} ${Math.round(l.text!.size)}px ${l.text!.lines} line(s)${l.text!.overflow ? " OVERFLOWS its box" : ""}${l.text!.loaded ? "" : " FONT NOT LOADED"}`).join("; ");
       const state = r.row.status === "in_review" ? "Draft waiting for the owner's approval; nothing was sent." : "Blocking problems: fix them and render again with the same subject.";
-      return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${pres}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.`;
+      return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${pres}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.${seeAsset(composed.asset.id)}`;
     } catch (e) {
       return `Not rendered: ${(e as Error).message}.`;
     }
@@ -107,7 +108,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         if (!m || !/^image\//.test(m.mime)) return "Not found among this business's photos. Waiting for raw material: ask the owner for the photo.";
         const { putAsset } = await import("../visual/assets");
         const a = await putAsset(ws, fs.readFileSync(mediaPath(m)), { origin: "upload", parents: [], note: `from the business's library: ${m.title}`.slice(0, 200) });
-        return `Asset ${a.id}: ${a.width}x${a.height}${a.mime === "image/png" ? " png" : ""} (${m.title}).`;
+        return `Asset ${a.id}: ${a.width}x${a.height}${a.mime === "image/png" ? " png" : ""} (${m.title}). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.${seeAsset(a.id)}`;
       },
     },
     {
@@ -124,7 +125,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
           const t0 = performance.now();
           const out = await runRecipe(ws, i.asset_id, i.steps as never);
           const last = out.at(-1)!;
-          return `Done in ${Math.round(performance.now() - t0)} ms: ${out.map((s) => `${s.op?.name} → ${s.id}`).join(", ")}. Final asset ${last.id} (${last.width}x${last.height}).`;
+          return `Done in ${Math.round(performance.now() - t0)} ms: ${out.map((s) => `${s.op?.name} → ${s.id}`).join(", ")}. Final asset ${last.id} (${last.width}x${last.height}). Compare it with the photo you started from.${seeAsset(last.id)}`;
         } catch (e) {
           return `Not done: ${(e as Error).message}. Nothing was changed.`;
         }
@@ -143,7 +144,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         if (r.status === "awaiting_install") return `Not cut out: awaiting install (${r.need}; about ${r.sizeMb} MB; licence: ${r.licence}). If the object's outline is a simple shape (round plate, box, phone), cut it with shape + box. Otherwise use the photo whole, plan an AI edit, or ask the owner for a photo on a plain background.`;
         if (r.status === "failed") return `Not cut out: ${r.reason}.${i.shape ? "" : i.box ? " Try a tighter box, keep/remove points, or shape + box if the outline is a simple shape." : " Give the object's box (x, y, w, h in %) so the segmentation model can find it."}`;
         const q = r.quality ? ` Model confidence ${Math.round(r.quality.score * 100)}%, outline stability ${Math.round(r.quality.stability * 100)}%.` : "";
-        return `Cut-out ${r.asset.id} (${r.asset.width}x${r.asset.height}, ${r.method}, ${r.ms} ms).${q} Edges: ${r.edges.grade}${r.edges.reasons.length ? ` (${r.edges.reasons.join("; ")})` : ""}.${r.status === "rough" ? " Rough: correct it (points, tighter box, grow/shrink), or use the photo whole; do not present it as clean." : ""}${r.method === "shape" || r.method === "sam" ? " Look at the result before building on it." : ""} It is protected: place it with protected:true.`;
+        return `Cut-out ${r.asset.id} (${r.asset.width}x${r.asset.height}, ${r.method}, ${r.ms} ms).${q} Edges: ${r.edges.grade}${r.edges.reasons.length ? ` (${r.edges.reasons.join("; ")})` : ""}.${r.status === "rough" ? " Rough: correct it (points, tighter box, grow/shrink), or use the photo whole; do not present it as clean." : ""}${r.method === "shape" || r.method === "sam" ? " Look at the result before building on it." : ""} It is protected: place it with protected:true.${seeAsset(r.asset.id)}`;
       },
     },
     {

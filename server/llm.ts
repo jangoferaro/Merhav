@@ -381,8 +381,12 @@ async function runToolLoopInner(opts: {
           };
         }
         try {
-          const out = await impl.run(parsed.data);
+          const raw = await impl.run(parsed.data);
+          // A tool may mark pictures for the model to SEE (its own render, the owner's photo): real image blocks.
+          const { resolveSeen } = await import("./modules/visual/see");
+          const { text: out, images } = await resolveSeen(opts.workspaceId, raw);
           opts.onEvent?.({ type: "tool_result", name: use.name, ok: true, preview: out.slice(0, 200) });
+          if (images.length) return { type: "tool_result" as const, tool_use_id: use.id, content: [{ type: "text" as const, text: out.slice(0, 60000) || "(picture)" }, ...images] };
           return { type: "tool_result" as const, tool_use_id: use.id, content: out.slice(0, 60000) };
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);

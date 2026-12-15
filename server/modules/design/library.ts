@@ -207,6 +207,8 @@ export function recallRefs(query: string, k = 4, opts: { includePending?: boolea
 export function refText(r: DesignRef) {
   return [
     `${r.creator}, "${r.work}"${r.year ? ` (${r.year})` : ""}. Source: ${r.source.name} ${r.source.url}. Evidence: ${r.evidence}.`,
+    `What it looks like: ${r.observed}`,
+    `How it is made: ${r.execution}`,
     `Challenge: ${r.challenge}`,
     `Principle: ${r.principle}`,
     `In our engine: ${r.apply}`,

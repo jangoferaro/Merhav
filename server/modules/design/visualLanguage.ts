@@ -37,10 +37,15 @@ export const VisualLanguage = z.object({
 });
 export type VisualLanguage = z.infer<typeof VisualLanguage>;
 
-export function visualLanguage(ws: string): { version: number; data: VisualLanguage } {
-  const r = db().prepare("SELECT version, data FROM brand_visual_language WHERE workspace_id = ? ORDER BY version DESC LIMIT 1").get(ws) as { version: number; data: string } | undefined;
-  return r ? { version: r.version, data: VisualLanguage.parse(JSON.parse(r.data)) } : { version: 0, data: VisualLanguage.parse({}) };
+export function visualLanguage(ws: string): { version: number; data: VisualLanguage; note: string } {
+  const r = db().prepare("SELECT version, data, note FROM brand_visual_language WHERE workspace_id = ? ORDER BY version DESC LIMIT 1").get(ws) as { version: number; data: string; note: string | null } | undefined;
+  return r ? { version: r.version, data: VisualLanguage.parse(JSON.parse(r.data)), note: r.note ?? "" } : { version: 0, data: VisualLanguage.parse({}), note: "" };
 }
+
+/** 7D.4 diagnosis: a designer's own first proposal was read back as the brand's fixed rule (a cream background
+ * locked in after one piece). A version the owner has not agreed to is marked so, and read as a suggestion. */
+export const PROPOSAL = "proposal:";
+export const isProposal = (note: string) => note.trim().toLowerCase().startsWith(PROPOSAL);
 
 /** A new version from a partial change. Lists replace (not append) so a rejected item can be removed. */
 export function updateVisualLanguage(ws: string, patch: Partial<VisualLanguage>, note: string) {
@@ -61,7 +66,7 @@ export function restoreVisualLanguage(ws: string, version: number) {
 /** What the designer reads: the brand kit's facts and the language, empty fields left out. */
 export function visualLanguageText(ws: string) {
   const k = getBrandKit(ws);
-  const { version, data } = visualLanguage(ws);
+  const { version, data, note } = visualLanguage(ws);
   const kit = [
     k.name && `Name in the logo: ${k.name}`,
     k.tagline && `Tagline: ${k.tagline}`,
@@ -75,6 +80,10 @@ export function visualLanguageText(ws: string) {
     .map(([key, v]) => `${key}: ${Array.isArray(v) ? v.join("; ") : v}`);
   return [
     `Brand kit:\n${kit.join("\n")}`,
-    version ? `Visual language (version ${version}):\n${lang.join("\n")}` : "Visual language: not written yet. Propose one from the business and the brand kit, and save it once the owner agrees.",
+    version
+      ? isProposal(note)
+        ? `Visual language (version ${version}): a PROPOSAL by the designer, not yet agreed by the owner. Read it as suggestions, not rules: a new piece may depart from it (colours, layout) when the brief calls for it; say why.\n${lang.join("\n")}`
+        : `Visual language (version ${version}):\n${lang.join("\n")}`
+      : "Visual language: not written yet. Propose one from the business and the brand kit, and save it once the owner agrees.",
   ].join("\n\n");
 }

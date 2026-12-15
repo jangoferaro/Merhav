@@ -20,11 +20,12 @@ import { parseProfile } from "../../../shared/profile";
 import { recallSchool } from "./school";
 import { recallRefs, refText } from "./library";
 import { learn, learningsFor, learningsText, LAYERS, SOURCES, LearningRefused, type Layer, type SourceKind } from "./learnings";
-import { visualLanguage, visualLanguageText, updateVisualLanguage, VisualLanguage } from "./visualLanguage";
+import { visualLanguage, visualLanguageText, updateVisualLanguage, VisualLanguage, PROPOSAL } from "./visualLanguage";
 import { DesignDirection, directionProblems, saveDirections, chooseDirection, getDirections, directionBrief } from "./directions";
 import { FORMAT_SPECS, techCheck, blocking, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
 import type { Inspection } from "../studio/render";
 import { visualTools } from "./visualTools";
+import { seeMedia } from "../visual/see";
 import { blindCritique, critiquePolicy, recordRound, rounds } from "./blindCritic";
 import { toolboxText } from "./toolbox";
 import { ownerWords } from "./ownerWords";
@@ -145,15 +146,16 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     {
       name: "brand_visual_language",
       description:
-        "Read the business's visual language and brand kit (action get), or save a change as a new version (action save; lists replace, so you can remove an item). Save what the owner agreed to, or a first proposal marked as such in the note. Rules are what every piece keeps; range is where campaigns may differ.",
-      schema: z.object({ action: z.enum(["get", "save"]), patch: VisualLanguage.partial().optional(), note: z.string().max(300).optional() }),
-      inputSchema: { type: "object", properties: { action: { type: "string", enum: ["get", "save"] }, patch: { type: "object" }, note: { type: "string" } }, required: ["action"] },
-      run: async (i: { action: "get" | "save"; patch?: Partial<VisualLanguage>; note?: string }) => {
+        "Read the business's visual language and brand kit (action get), or save a change as a new version (action save; lists replace, so you can remove an item). source: owner = the owner agreed to it (it binds every piece); proposal = your own suggestion (it is read as a suggestion until the owner agrees). Do not turn the choices of one piece (its background colour, its layout) into the brand's rules on your own. Rules are what every piece keeps; range is where campaigns may differ.",
+      schema: z.object({ action: z.enum(["get", "save"]), patch: VisualLanguage.partial().optional(), note: z.string().max(280).optional(), source: z.enum(["owner", "proposal"]).optional() }),
+      inputSchema: { type: "object", properties: { action: { type: "string", enum: ["get", "save"] }, patch: { type: "object" }, note: { type: "string" }, source: { type: "string", enum: ["owner", "proposal"], description: "owner = the owner agreed; proposal = your suggestion" } }, required: ["action"] },
+      run: async (i: { action: "get" | "save"; patch?: Partial<VisualLanguage>; note?: string; source?: "owner" | "proposal" }) => {
         if (i.action === "get") return visualLanguageText(ws);
         if (!i.patch || !Object.keys(i.patch).length) return "Nothing saved: no change was given.";
         if (!i.note?.trim()) return "Nothing saved: say in the note why (the owner's words, or 'first proposal').";
-        const v = updateVisualLanguage(ws, i.patch, i.note);
-        return `Saved as version ${v.version} (version ${v.version - 1} can be restored).`;
+        const owner = i.source === "owner";
+        const v = updateVisualLanguage(ws, i.patch, owner ? i.note : `${PROPOSAL} ${i.note}`);
+        return `Saved as version ${v.version}${owner ? "" : ", marked as your proposal until the owner agrees"} (version ${v.version - 1} can be restored).`;
       },
     },
     {
@@ -185,7 +187,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     },
     {
       name: "choose_direction",
-      description: "Record which direction is produced and why (fit to goal, audience and brand; cost).",
+      description: "Record which direction is produced and why: fit to the goal, the audience and the brand, how distinct it is from what this business and its competitors usually show, and cost. \"Clear\", \"legible\" or \"safe\" are not reasons on their own: every direction must be legible. If you pass over the boldest direction, say what it lacked.",
       schema: z.object({ directions_id: z.string(), index: z.number().int().min(0), reason: z.string().min(10).max(600) }),
       inputSchema: { type: "object", properties: { directions_id: { type: "string" }, index: { type: "integer" }, reason: { type: "string" } }, required: ["directions_id", "index", "reason"] },
       run: async (i: { directions_id: string; index: number; reason: string }) => {
@@ -221,16 +223,16 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
         const state = r.row.status === "in_review" ? "It is a draft waiting for the owner's approval; nothing was sent." : "The check found blocking problems: fix them and render again with the same subject.";
         const fixed = r.autofixed.length ? `\nFixed in code before measuring (no model round): ${r.autofixed.join("; ")}.` : "";
-        return `Rendered ${i.format} (piece ${r.row.id}, picture ${r.mediaId}).${fixed} Technical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}.`;
+        return `Rendered ${i.format} (piece ${r.row.id}, picture ${r.mediaId}).${fixed} Technical findings:\n${findings}\n${state} This is your render: look at it yourself, then run critique_design on picture ${r.mediaId}.${seeMedia(r.mediaId)}`;
       },
     },
     {
       name: "critique_design",
       description:
         "The independent critic looks at the rendered picture first without your rationale, then judges ten art dimensions with visible evidence and gives concrete fixes. Only works on a picture that exists; it never judges from a description.",
-      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000) }),
-      inputSchema: { type: "object", properties: { media_id: { type: "string" }, subject: { type: "string" }, brief: { type: "string" }, rationale: { type: "string" } }, required: ["media_id", "subject", "brief", "rationale"] },
-      run: async (i: { media_id: string; subject: string; brief: string; rationale: string }) => {
+      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000), intent: z.array(z.string().max(60)).max(12).optional() }),
+      inputSchema: { type: "object", properties: { media_id: { type: "string" }, subject: { type: "string" }, brief: { type: "string" }, rationale: { type: "string" }, intent: { type: "array", items: { type: "string" }, description: "what you did on purpose (e.g. typeOnly, noCta, a dark palette, a cropped headline), so the critic judges it as a choice" } }, required: ["media_id", "subject", "brief", "rationale"] },
+      run: async (i: { media_id: string; subject: string; brief: string; rationale: string; intent?: string[] }) => {
         const ck = i.subject.trim().toLocaleLowerCase();
         const prior = rounds(ws, i.subject);
         const pol = critiquePolicy(ws, i.subject, i.media_id, prior.find((r) => r.mediaId === i.media_id)?.tech ?? []);
@@ -248,7 +250,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;
         const picture = m && mime && fs.existsSync(mediaPath(m)) ? { mime, data: fs.readFileSync(mediaPath(m)) } : null;
         const last = rounds(ws, i.subject).at(-1);
-        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [] }));
+        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent }));
         if (c.status === "not_seen") return `No critique: ${c.reason}. Nothing was judged.`;
         const dims = c.judgement.dimensions.map((d) => `- ${d.dimension}: ${d.score ?? "not judged"}${d.score != null ? ` (${d.evidence})` : ""}${d.fix ? ` → ${d.fix}` : ""}`).join("\n");
         return `Blind first impression: ${c.blind.firstImpression}\nWords the critic could read: ${c.blind.textRead.join(" | ") || "none"}\nGap to the intended idea: ${c.judgement.intentGap}\n${dims}\nTop fixes:\n- ${c.judgement.topFixes.join("\n- ")}\nVerdict: ${c.judgement.verdict}${c.dropped.length ? `\n(Scores without visible evidence dropped: ${c.dropped.join(", ")})` : ""}`;
