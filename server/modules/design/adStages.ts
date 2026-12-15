@@ -17,7 +17,7 @@
  * case the hard cap must reserve, and it bounds the context. DESIGN_STAGES=0 turns it off.
  */
 import { db } from "../../db";
-import { openJob, getJob, type AdJob } from "./adJob";
+import { openJob, getJob, layerDraft, type AdJob } from "./adJob";
 import { getDirections, directionBrief } from "./directions";
 import { deliveryText, versionsOf } from "./delivery";
 import { critiquesPerPiece } from "../economy/outputBudget";
@@ -87,6 +87,18 @@ export async function jobCard(ws: string, jobId?: string): Promise<string> {
   if (last) {
     const jj = JSON.parse(last.judgement) as { verdict?: string; intentGap?: string; topFixes?: string[] };
     out.push(`Last critique (picture ${last.media_id}, "${last.subject}" round ${last.round}): verdict ${jj.verdict ?? "?"} · gap: ${short(jj.intentGap, 300)}${jj.topFixes?.length ? `\n  top fixes:\n  - ${jj.topFixes.join("\n  - ")}` : ""}`);
+  }
+  const draft = layerDraft(ws);
+  if (draft) {
+    const L = await import("../visual/layers");
+    const { repairAndParse, explainIssues } = await import("../visual/docRepair");
+    const sizes: Record<string, [number, number]> = { post: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920], reel_frame: [1080, 1920] };
+    const [w, h] = sizes[String(draft.format)] ?? [1080, 1080];
+    const r = repairAndParse({ ...(draft.doc as Record<string, unknown>), width: w, height: h }, L.LayerDoc);
+    out.push(
+      `A layer document for "${String(draft.subject)}" was refused before rendering and is saved as draft "job" (${((draft.doc as { layers?: unknown[] })?.layers ?? []).length} layers; no round used).` +
+        (r.ok ? " It passes the check now: send compose_layers {\"fix_of\": \"job\", \"set\": {}} to render it as it is." : ` Still to fix:\n${explainIssues(r.issues, r.doc)}\nSend compose_layers {"fix_of": "job", "set": {"<field.path>": <new value>}} (paths from the top of the input, e.g. doc.layers.4.viewBox).`),
+    );
   }
   const judged = (db().prepare("SELECT COUNT(*) n FROM design_critiques WHERE workspace_id = ? AND judgement IS NOT NULL AND created_at >= ?").get(ws, j.createdAt) as { n: number }).n;
   out.push(`Critiques used: ${judged} of ${critiquesPerPiece()} for this piece.`);

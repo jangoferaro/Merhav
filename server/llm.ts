@@ -309,7 +309,7 @@ async function runToolLoopInner(opts: {
    * conversation starts again from the history and the request, with card() added to the request, and only the
    * tools tools(key) names are offered (null: every tool). The whole transcript is still returned in appended.
    */
-  stages?: { key: () => string; card: () => Promise<string>; tools: (key: string) => string[] | null };
+  stages?: { key: () => string; card: () => Promise<string>; tools: (key: string) => string[] | null; drafts?: () => import("./modules/economy/loopSavings").Draft[] };
 }): Promise<{ appended: MessageParam[]; text: string; restarts?: { stage: string; atStep: number; cardChars: number; tools: number }[] }> {
   const messages = [...opts.history];
   const appended: MessageParam[] = [];
@@ -339,6 +339,23 @@ async function runToolLoopInner(opts: {
   const restarts: { stage: string; atStep: number; cardChars: number; tools: number }[] = [];
   // 7D.5-D: refused inputs are kept as drafts (a fix re-sends only the failing fields); a picture already shown is not sent again.
   let drafts = draftStore();
+  for (const d of opts.stages?.drafts?.() ?? []) drafts.put(d);
+  // 7D.6: a turn that starts inside a job already in production or fixing (the owner resumes after a stop) gets
+  // the job card and the stage's tools, as a restart does; before, it started with neither and the saved work
+  // (concept, method, pieces, the refused layer document) was not in front of the designer.
+  if (opts.stages && stageKey) {
+    const names = opts.stages.tools(stageKey);
+    if (names) {
+      tools = opts.tools.filter((t) => names.includes(t.name));
+      const card = await opts.stages.card();
+      const req = messages.at(-1);
+      if (card && req && req.role === "user") {
+        const reqContent = typeof req.content === "string" ? [{ type: "text" as const, text: req.content }] : [...((req.content as unknown[]) ?? [])];
+        messages[messages.length - 1] = { role: "user", content: [...reqContent, { type: "text", text: card }] as Exclude<MessageParam["content"], undefined> } as MessageParam;
+        restarts.push({ stage: stageKey, atStep: 0, cardChars: card.length, tools: tools.length });
+      }
+    }
+  }
   let pictures = pictureMemory();
   pictures.learn(messages);
   let seen: { tokens: number; chars: number; images: number } | null = null;
@@ -508,6 +525,7 @@ async function runToolLoopInner(opts: {
               const id = drafts.keep(use.name, fixed.input);
               if (id) out += fixHint(use.name, id);
             }
+            if ("notes" in fixed && fixed.notes?.length) out += `\n(Read as a fix: ${fixed.notes.join("; ")}.)`;
             opts.onEvent?.({ type: "tool_result", name: use.name, ok: true, preview: out.slice(0, 200) });
             if (images.length) return { type: "tool_result" as const, tool_use_id: use.id, content: [{ type: "text" as const, text: out.slice(0, 60000) || "(picture)" }, ...images] };
             return { type: "tool_result" as const, tool_use_id: use.id, content: out.slice(0, 60000) };
@@ -538,6 +556,7 @@ async function runToolLoopInner(opts: {
           pictures = pictureMemory();
           pictures.learn(messages);
           drafts = draftStore();
+          for (const d of opts.stages.drafts?.() ?? []) drafts.put(d);
           restarts.push({ stage: k, atStep: i + 1, cardChars: card.length, tools: tools.length });
         }
       }

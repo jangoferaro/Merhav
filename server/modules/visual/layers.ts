@@ -629,7 +629,15 @@ const FIT_AND_PROBE = `(async () => {
       const rs = [...rng.getClientRects()].filter((c) => c.height > 0).sort((a, b) => a.top - b.top); let lines = 0, bottom = -1e9;
       for (const c of rs) { if (c.top >= bottom - 2) { lines++; bottom = c.bottom; } else bottom = Math.max(bottom, c.bottom); }
       lines = Math.max(1, lines, (t.innerText || "").trimEnd().split(String.fromCharCode(10)).length); // very mixed sizes overlap; hard breaks still count
-      text = { family: fam.replace(/^["']|["']$/g, ""), loaded: document.fonts.check(cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + fam, t.textContent || "a"), size: parseFloat(cs.fontSize), lines,
+      // 7D.6: each piece of text is checked in the font it is drawn in. A text of runs (Rubik for "420 ₪", Heebo for
+      // the rest) was checked as a whole in the layer's own font: Heebo's digits face was never needed, so never
+      // loaded, and the check said "Heebo did not load" for a picture drawn correctly (the 02 replay).
+      const own = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("");
+      const parts = [t, ...t.querySelectorAll("*")].map((el) => [el, own(el)]).filter(([, s]) => s.trim());
+      const ok = (el, s) => { const c = getComputedStyle(el); const f = c.fontFamily.split(",")[0].trim(); return document.fonts.check(c.fontStyle + " " + c.fontWeight + " " + c.fontSize + " " + f, s); };
+      const bad = parts.find(([el, s]) => !ok(el, s));
+      const badFam = bad ? getComputedStyle(bad[0]).fontFamily.split(",")[0].trim() : fam;
+      text = { family: badFam.replace(/^["']|["']$/g, ""), loaded: parts.length ? !bad : document.fonts.check(cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + fam, "a"), size: parseFloat(cs.fontSize), lines,
         overflow: t.scrollWidth > e.clientWidth + 1 || t.scrollHeight > e.clientHeight + 1, ink: { x0: rr.left, x1: rr.right, y0: rr.top, y1: rr.bottom } };
     }
     return { id: e.dataset.layer, kind: e.dataset.kind, protected: e.dataset.protected === "1", box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, text };

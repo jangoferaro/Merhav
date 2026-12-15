@@ -151,9 +151,21 @@ export function makeQuota() {
     if (!s) st.set(key, (s = { art: 0, tech: 0, blocked: null, critiqued: false, pendingTech: false, repeated: false }));
     return s;
   };
+  let lastTake: { s: PieceQuota; kind: "art" | "tech" } | null = null;
   return {
+    /**
+     * 7D.6: a render that failed in the engine (a missing picture, a renderer crash) made nothing: the round it
+     * took is given back, so a tool failure in the middle of the work does not cost the designer a round.
+     */
+    refund(subject: string) {
+      const s = get(subject);
+      if (!lastTake || lastTake.s !== s) return;
+      if (lastTake.kind === "art") { s.art--; renders--; } else { s.tech--; techRounds--; s.pendingTech = false; }
+      lastTake = null;
+    },
     take(subject: string): string | null {
       const s = get(subject);
+      lastTake = null;
       if (s.art > 0 && s.blocked && !s.critiqued) {
         if (s.repeated) return `Not rendered: "${subject}": the last technical fix brought back the same blocking findings. Stop fixing this way: deliver the best round as a draft and say exactly what is left.`;
         if (s.tech >= MAX_TECH_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already had ${MAX_TECH_ROUNDS_PER_PIECE} technical fix rounds. Deliver the best round as a draft and say what is left.`;
@@ -161,6 +173,7 @@ export function makeQuota() {
         s.tech++;
         techRounds++;
         s.pendingTech = true;
+        lastTake = { s, kind: "tech" };
         return null;
       }
       if (s.art >= MAX_ROUNDS_PER_PIECE) return `Not rendered: "${subject}" already has a first round and one fix in this task. Deliver the better round as it is and say what is left.`;
@@ -168,6 +181,7 @@ export function makeQuota() {
       renders++;
       s.art++;
       s.pendingTech = false;
+      lastTake = { s, kind: "art" };
       return null;
     },
     /** After a render: what blocked it (decides whether the next render is a technical round). */

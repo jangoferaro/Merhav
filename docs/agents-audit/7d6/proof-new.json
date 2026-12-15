@@ -1,0 +1,11 @@
+{
+ "code": "new (7D.6)",
+ "first": {
+  "valid": true,
+  "repaired": 13
+ },
+ "fix": {
+  "valid": true,
+  "repaired": 1
+ }
+}

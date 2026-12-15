@@ -470,6 +470,7 @@ const MAX_AT_ONCE = { team: 3, customer: 8 };
  */
 export async function adStagesFor(ws: string) {
   const { stageOf, jobCard, STAGE_TOOLS } = await import("./design/adStages");
+  const { layerDraft } = await import("./design/adJob");
   let last: ReturnType<typeof stageOf> = stageOf(ws);
   return {
     key: () => {
@@ -479,6 +480,11 @@ export async function adStagesFor(ws: string) {
     },
     card: () => jobCard(ws),
     tools: (k: string) => (k === "make" || k === "fix" ? STAGE_TOOLS[k] : null),
+    // 7D.6: the open job's refused layer document, as draft "job" (a fix sends only its fields).
+    drafts: () => {
+      const d = layerDraft(ws);
+      return d ? [{ id: "job", tool: "compose_layers", input: d }] : [];
+    },
   };
 }
 

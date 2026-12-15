@@ -41,24 +41,30 @@ export const VISUAL_TOOL_CATALOG = [
 const FORMATS: Record<DesignFormat, { w: number; h: number }> = { post: { w: 1080, h: 1080 }, portrait: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, reel_frame: { w: 1080, h: 1920 } };
 
 const LAYER_HELP = `A layer document: {width,height,background,layers:[...],intent,caption,defaults}. Write short: box:[x,y,w,h] instead of x,y,w,h; defaults:{text:{lang,family,fill,...},shape:{...}} applies to every layer of that kind that does not set the field. Layers draw in order (later on top). Every layer: id, x,y,w,h (px, may go outside the canvas), rotate, anchor{x,y 0..1}, scale, flip, opacity, blend (normal multiply screen overlay soft-light hard-light color-burn color-dodge difference exclusion luminosity color saturation hue darken lighten), mask{shape rect|ellipse|path, inset[4%], radius, d, assetId (alpha/luminance), fade{angle,from,to}, invert}, effects[], protected, motion{role, depth 0..1, options[]}.
-Coordinates: x,y,w,h are pixels on the canvas, [0,0] top-left. Inside a group, a child's x,y are measured from the group's own top-left corner (a group at [560,28] with a child at [0,0] draws the child at 560,28); the group's rotate/scale turn all its children around the group's anchor. A mask's inset and fade are % of its own layer; a mask assetId is stretched over the layer's box. Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").\nKinds: image{assetId, fit cover|contain|fill|none, focal{x,y %}} · text{text ("\\n" = your line break) or runs[{text,family,weight,size,italic,color,tracking,axes,case,baseline}], lang he|it|en, family, size, weight, italic, axes{wght,wdth,opsz,SOFT,WONK}, tracking (em), leading, align start|center|end|justify, valign, case, wrap balance|pretty|manual|normal, fit none|width|box (fills the box with the real font), hanging, fill (colour | gradient | {assetId} = photo inside the letters), stroke{color,width}, path{d,startOffset} (text on a path), glyphs[{i,dx,dy,rotate,scale,color}] (lettering)} · shape{shape rect|ellipse|path|line, d, fill (colour|gradient), stroke, radius} · vector{viewBox, paths[{d,fill,stroke,strokeWidth}]} · gradient{gradient{type linear|radial|conic, angle, at, stops[{color,at}]}} · texture{texture noise|paper|halftone|grid|lines|risograph|canvas, color, amount, scale, seed} · group{children[], clip}.
+Coordinates: x,y,w,h are pixels on the canvas, [0,0] top-left. Inside a group, a child's x,y are measured from the group's own top-left corner (a group at [560,28] with a child at [0,0] draws the child at 560,28); the group's rotate/scale turn all its children around the group's anchor. A mask's inset and fade are % of its own layer; a mask assetId is stretched over the layer's box. Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").\nKinds: image{assetId, fit cover|contain|fill|none, focal{x,y %}} · text{text ("\\n" = your line break) or runs[{text,family,weight,size,italic,color,tracking,axes,case,baseline}], lang he|it|en, family, size, weight, italic, axes{wght,wdth,opsz,SOFT,WONK}, tracking (em), leading, align start|center|end|justify, valign, case, wrap balance|pretty|manual|normal, fit none|width|box (fills the box with the real font), hanging, fill (colour | gradient | {assetId} = photo inside the letters), stroke{color,width}, path{d,startOffset} (text on a path), glyphs[{i,dx,dy,rotate,scale,color}] (lettering)} · shape{shape rect|ellipse|path|line, d, fill (colour|gradient), stroke, radius} · vector{viewBox [minX,minY,w,h], paths[{d,fill,stroke,strokeWidth}]} (a colour may be "none") · gradient{gradient{type linear|radial|conic, angle, at, stops[{color,at}]}} · texture{texture noise|paper|halftone|grid|lines|risograph|canvas, color, amount, scale, seed} · group{children[], clip}.
 Effects: contact_shadow, cast_shadow (needs a cut-out), drop_shadow, reflection, directional_light, light_bounce, dof, glow, grain, paper, print{halftone|misregister}, glass, metallic{gold|silver|copper|chrome|bronze}, adjust.
 Intent (declare what is on purpose, so the check reads it as a choice, not a fault): noHeadline, noCta (the action goes in the caption), oneWord, typeOnly, fullBleed, breaksFrame[layer ids], textBehind[text layer ids hidden by an object], lowContrast[decorative text ids], dense. Prices, dates and numbers are always checked in full.
 Variable fonts: Fraunces Var (wght, opsz 9-144, SOFT, WONK), Inter Var (wght, opsz), Heebo Var, Rubik Var (Hebrew, wght), Noto Serif Hebrew Var (wght, wdth 62.5-100), plus the static families of render_still.
 A protected layer (the real product) may be placed, scaled and shadowed; never recoloured, filtered, blended or cut.`;
 
-export function visualTools(ws: string, maker: string, quota: { take(subject: string): string | null; done?(subject: string, tech: import("./techCheck").TechFinding[]): void }): ToolImpl[] {
+export function visualTools(ws: string, maker: string, quota: { take(subject: string): string | null; done?(subject: string, tech: import("./techCheck").TechFinding[]): void; refund?(subject: string): void }): ToolImpl[] {
   type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string };
   /** The last document of each piece in this task, so a fix can be a patch (7D.4 token saving). */
   const lastDoc = new Map<string, ComposeIn>();
   const renderDoc = async (i: ComposeIn): Promise<string> => {
     const L = await import("../visual/layers");
-    const { repairDoc, explainIssues } = await import("../visual/docRepair");
+    const { repairAndParse, explainIssues } = await import("../visual/docRepair");
     const size = FORMATS[i.format];
     // 7D.5: slips with one right answer are repaired in code; anything else comes back field by field.
-    const rep = repairDoc({ ...i.doc, width: size.w, height: size.h });
-    const parsed = L.LayerDoc.safeParse(rep.doc);
-    if (!parsed.success) return `Not rendered (no round used): the document is not valid.\n${explainIssues(parsed.error.issues, rep.doc)}\nFix those fields and send it again.`;
+    // 7D.6: at every depth and for every layer kind, led by the checker's own findings (repairAndParse).
+    const rep = repairAndParse({ ...i.doc, width: size.w, height: size.h }, L.LayerDoc);
+    const repaired = rep.notes.length ? `\nFixed in code before checking (one right reading each): ${rep.notes.slice(0, 12).join("; ")}${rep.notes.length > 12 ? `; and ${rep.notes.length - 12} more` : ""}.` : "";
+    const { saveLayerDraft } = await import("./adJob");
+    if (!rep.ok) {
+      saveLayerDraft(ws, i as unknown as Record<string, unknown>);
+      return `Not rendered (no round used): the document is not valid.\n${explainIssues(rep.issues, rep.doc)}${repaired}\nFix those fields and send it again.`;
+    }
+    const parsed = { data: rep.data };
     const { deliveryRefusal, productionRefusal } = await import("./adJob");
     const early = productionRefusal(ws);
     if (early) return early;
@@ -82,6 +88,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         stopped = fx.rounds.length ? ` (${fx.rounds.length} local pass${fx.rounds.length > 1 ? "es" : ""}; ${fx.stopped})` : "";
       }
       const composed = await L.compose(ws, doc, i.subject);
+      saveLayerDraft(ws, null);
       // The fixed document is the one a later revise_layers patches.
       lastDoc.set(i.subject.trim().toLocaleLowerCase(), { ...i, doc: doc as unknown as Record<string, unknown> });
       const { inspectPage } = await import("../studio/render");
@@ -100,7 +107,8 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const state = r.row.status === "in_review" ? "Draft waiting for the owner's approval; nothing was sent." : "Blocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round).";
       return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${fixedNote}${pres}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.${seeAsset(composed.asset.id)}`;
     } catch (e) {
-      return `Not rendered: ${(e as Error).message}.`;
+      quota.refund?.(i.subject);
+      return `Not rendered (no round used): the engine failed: ${(e as Error).message}. Nothing was made; fix what it names (or try again) with the same subject.`;
     }
   };
   return [
@@ -245,14 +253,11 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         const bad = checked.map((c, k) => (c.success ? null : `change ${k} ${JSON.stringify(list[k]).slice(0, 80)}: one of {set:{id,...fields}}, {remove:"id"}, {add:{id,kind,...}, after:"id"|null}, {move:"id", after:"id"|null}, {doc:{background,intent,caption}}`)).filter(Boolean);
         if (bad.length) return `Not revised (no round used):\n${bad.join("\n")}`;
         const { doc, problems } = L.applyChanges(last.doc, checked.map((c) => c.data!));
-        const after = L.LayerDoc.safeParse(doc);
-        if (!after.success && !problems.length) {
-          const { repairDoc } = await import("../visual/docRepair");
-          const r2 = repairDoc(doc);
-          const again = L.LayerDoc.safeParse(r2.doc);
-          if (!again.success) return `Not revised (no round used): after the changes the document is not valid.\n${explainIssues(again.error.issues, r2.doc)}`;
+        if (!problems.length) {
+          const { repairAndParse } = await import("../visual/docRepair");
+          const again = repairAndParse(doc, L.LayerDoc);
+          if (!again.ok) return `Not revised (no round used): after the changes the document is not valid.\n${explainIssues(again.issues, again.doc)}`;
         }
-        void explainIssues;
         if (problems.length) return `Not revised: ${problems.join("; ")}. Layer ids: ${JSON.stringify(((last.doc.layers as { id: string }[]) ?? []).map((l) => l.id))}.`;
         return renderDoc({ ...last, doc, rationale: i.rationale });
       },

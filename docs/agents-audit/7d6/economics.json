@@ -1,0 +1,123 @@
+{
+ "rows": [
+  {
+   "step": "תכנון: פתיחת משימה, צילום, שפת מותג",
+   "model": "claude-opus-5-5",
+   "usd": 0.122,
+   "inTok": 4,
+   "outTok": 930,
+   "cacheRead": 0,
+   "cacheWrite": 20682,
+   "outputShare": 0.15
+  },
+  {
+   "step": "תכנון: קריאת הצילום (assess_photo)",
+   "model": "claude-opus-5-5",
+   "usd": 0.029,
+   "inTok": 2,
+   "outTok": 735,
+   "cacheRead": 20682,
+   "cacheWrite": 2024,
+   "outputShare": 0.51
+  },
+  {
+   "step": "תכנון: פנייה לצוות הקונספט",
+   "model": "claude-opus-5-5",
+   "usd": 0.0176,
+   "inTok": 2,
+   "outTok": 413,
+   "cacheRead": 22706,
+   "cacheWrite": 964,
+   "outputShare": 0.47
+  },
+  {
+   "step": "צוות הקונספט: אלון ועדי, קריאה אחת",
+   "model": "claude-opus-5-5",
+   "usd": 0.1151,
+   "inTok": 3558,
+   "outTok": 5043,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "outputShare": 0.88
+  },
+  {
+   "step": "בחירת קונספט ושיטה",
+   "model": "claude-opus-5-5",
+   "usd": 0.0342,
+   "inTok": 2,
+   "outTok": 822,
+   "cacheRead": 23670,
+   "cacheWrite": 2595,
+   "outputShare": 0.48
+  },
+  {
+   "step": "הפקה: עיבוד הצילום 1 (התחלת שלב חדש)",
+   "model": "claude-opus-5-5",
+   "usd": 0.0364,
+   "inTok": 4,
+   "outTok": 884,
+   "cacheRead": 20682,
+   "cacheWrite": 2911,
+   "outputShare": 0.49
+  },
+  {
+   "step": "הפקה: עיבוד הצילום 2",
+   "model": "claude-opus-5-5",
+   "usd": 0.0332,
+   "inTok": 2,
+   "outTok": 868,
+   "cacheRead": 23593,
+   "cacheWrite": 2227,
+   "outputShare": 0.52
+  },
+  {
+   "step": "הפקה: בניית המודעה (compose_layers)",
+   "model": "claude-opus-5-5",
+   "usd": 0.1178,
+   "inTok": 2,
+   "outTok": 5084,
+   "cacheRead": 25820,
+   "cacheWrite": 2185,
+   "outputShare": 0.86
+  },
+  {
+   "step": "התמודדות עם המערכת: תיקון שנדחה",
+   "model": "claude-opus-5-5",
+   "usd": 0.0538,
+   "inTok": 2,
+   "outTok": 481,
+   "cacheRead": 28005,
+   "cacheWrite": 7706,
+   "outputShare": 0.18
+  },
+  {
+   "step": "התמודדות עם המערכת: תשובת סיום על כישלון",
+   "model": "claude-opus-5-5",
+   "usd": 0.0313,
+   "inTok": 4,
+   "outTok": 1024,
+   "cacheRead": 35711,
+   "cacheWrite": 738,
+   "outputShare": 0.65
+  }
+ ],
+ "summary": {
+  "totalUsd": 0.5904,
+  "professionalUsd": 0.5053,
+  "systemConstraintsUsd": 0.0851,
+  "systemShare": 0.144,
+  "byKind": {
+   "outputUsd": 0.3257,
+   "outputTokens": 16284,
+   "cacheWriteUsd": 0.2102,
+   "cacheReadUsd": 0.0402,
+   "uncachedInputUsd": 0.0143
+  },
+  "byPhase": {
+   "planning": 0.3179,
+   "production": 0.1874,
+   "failureHandling": 0.0851
+  },
+  "imagesUsd": 0
+ }
+}

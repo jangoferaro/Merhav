@@ -122,6 +122,23 @@ const save = (j: AdJob) =>
     .prepare("UPDATE ad_jobs SET status = ?, concepts = ?, photo = ?, directions_id = ?, method = ?, pieces = ?, phases = ?, delivery = ?, selected = ?, selection = ?, updated_at = ? WHERE id = ? AND workspace_id = ?")
     .run(j.status, JSON.stringify(j.concepts), j.photo ? JSON.stringify(j.photo) : "{}", j.directionsId, j.method ? JSON.stringify(j.method) : "{}", JSON.stringify(j.pieces), JSON.stringify(j.phases), j.delivery ? JSON.stringify(j.delivery) : "{}", j.selected, JSON.stringify(j.selection), now(), j.id, j.workspaceId);
 
+/**
+ * 7D.6: the last layer document of the open job that was refused before rendering (a compose_layers input), or
+ * null. Saved on a refusal, cleared when a document of the job renders. Read by the job card and by the fix
+ * mechanism of the agent loop (draft "job"), so it survives a stopped turn and a stage restart.
+ */
+export function saveLayerDraft(ws: string, input: Record<string, unknown> | null) {
+  const j = openJob(ws);
+  if (!j) return;
+  db().prepare("UPDATE ad_jobs SET layer_draft = ? WHERE id = ? AND workspace_id = ?").run(input ? JSON.stringify(input) : "", j.id, ws);
+}
+export function layerDraft(ws: string): Record<string, unknown> | null {
+  const j = openJob(ws);
+  if (!j) return null;
+  const r = db().prepare("SELECT layer_draft FROM ad_jobs WHERE id = ?").get(j.id) as { layer_draft?: string } | undefined;
+  return r?.layer_draft ? (JSON.parse(r.layer_draft) as Record<string, unknown>) : null;
+}
+
 /** Fields of the brief the designer could not learn: kept as unknown (to ask), never filled in. */
 const UNKNOWN = /^(unknown|לא ידוע|non noto|\?)/i;
 
