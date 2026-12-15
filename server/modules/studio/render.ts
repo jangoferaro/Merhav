@@ -444,3 +444,26 @@ export function inspectPage(html: string, width: number, height: number): Promis
   chain = job.catch(() => {});
   return job;
 }
+
+/**
+ * 7D.4: render a page and run one of OUR scripts in it first (never page-supplied code): the script fits
+ * and measures after every font has loaded, then the screenshot is taken. Offline, in the render queue.
+ */
+export function renderProbed<T>(html: string, width: number, height: number, script: string, opts: { transparent?: boolean; scale?: number } = {}): Promise<{ image: Buffer; probe: T }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: opts.scale ?? 1 });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      const probe = (await page.evaluate(script)) as T;
+      const image = await page.screenshot({ type: "png", omitBackground: !!opts.transparent, clip: { x: 0, y: 0, width, height } });
+      return { image, probe };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
