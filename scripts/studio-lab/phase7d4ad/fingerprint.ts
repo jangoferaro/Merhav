@@ -50,6 +50,10 @@ export const FROZEN = {
     "server/modules/design/ownerMessage.ts",
     "scripts/studio-lab/phase7d8/harsit-fix.mts",
     "scripts/studio-lab/phase7d9/run02",
+    // 7D.10: the kinds of fix, the scripted model of the dry run, the strict readiness rule
+    "server/modules/design/fixTypes.ts",
+    "scripts/studio-lab/phase7d8/scripted8.ts",
+    "scripts/studio-lab/phase7d10/readinessRule.ts",
   ],
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],

@@ -238,7 +238,10 @@ export function expandShorthand(input: unknown): unknown {
       const [x, y, w, h] = o.box as number[];
       const { box: _box, ...rest } = o;
       void _box;
-      o = { x, y, w, h, ...rest };
+      // 7D.10: a box written is the newest word on where the layer goes. A fix (revise_layers) merges {box} into a
+      // layer the engine already holds as x,y,w,h; the old numbers used to win here, so every move and resize in
+      // the 7D.9 fix was silently dropped (the band asked at 900 stayed at 820). The box now wins.
+      o = { ...rest, x, y, w, h };
     }
     const d = defaults && typeof o.kind === "string" ? defaults[o.kind] : undefined;
     if (d && typeof d === "object") o = { ...d, ...o };
@@ -275,9 +278,23 @@ const fam = (f: string) => {
   return `'${f}'`;
 };
 
+/** A colour that draws nothing (alpha 0). */
+export function clearColour(c: string) {
+  const t = c.trim().toLowerCase();
+  if (t === "transparent") return true;
+  if (/^#([0-9a-f]{4}|[0-9a-f]{8})$/.test(t)) return /^#(...0|......00)$/.test(t);
+  const m = /^(?:rgba?|hsla?)\((.*)\)$/.exec(t);
+  if (!m) return false;
+  const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+  return parts.length === 4 && parseFloat(parts[3]) === 0 && !parts[3].endsWith("%") ? true : parts.length === 4 && parts[3] === "0%";
+}
+
 export function gradientCss(g: GradientT) {
   const stops = g.stops.map((s) => `${s.color} ${s.at}%`).join(",");
-  if (g.type === "radial") return `radial-gradient(circle at ${g.at.x}% ${g.at.y}%,${stops})`;
+  // 7D.10: a radial glow that fades to nothing must vanish inside its own box. Drawn as a circle to the farthest
+  // corner, it was still visible at the box's sides, so the box showed as a rectangle (the 7D.9 "lift" layer).
+  // When the last stop is clear, the glow is the ellipse that fits the box.
+  if (g.type === "radial") return clearColour(g.stops.at(-1)!.color) ? `radial-gradient(ellipse closest-side at ${g.at.x}% ${g.at.y}%,${stops})` : `radial-gradient(circle at ${g.at.x}% ${g.at.y}%,${stops})`;
   if (g.type === "conic") return `conic-gradient(from ${g.angle}deg at ${g.at.x}% ${g.at.y}%,${stops})`;
   return `linear-gradient(${g.angle}deg,${stops})`;
 }
@@ -305,7 +322,7 @@ function noiseUrl(kind: "noise" | "paper" | "canvas", seed: number, scale: numbe
   return `url('data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">${body}</svg>`).toString("base64")}')`;
 }
 
-type Ctx = { ws: string; defs: string[]; used: Set<string>; assets: Map<string, string>; texts: string[] };
+type Ctx = { ws: string; defs: string[]; used: Set<string>; assets: Map<string, string>; texts: string[]; notes: string[] };
 
 function asset(ctx: Ctx, id: string) {
   if (!ctx.assets.has(id)) {
@@ -397,13 +414,14 @@ function runHtml(l: z.infer<typeof TextLayer>): string {
     .join("");
 }
 
-function textInner(ctx: Ctx, l: z.infer<typeof TextLayer>) {
+function textInner(ctx: Ctx, l: z.infer<typeof TextLayer>, paintOverride?: string) {
   ctx.texts.push(l.family, l.lang === "he" ? "Heebo" : "Inter", ...(l.runs ?? []).map((r) => r.family ?? ""));
   const dir = l.dir ?? (l.lang === "he" ? "rtl" : "ltr");
   const fill = l.fill;
   const metal = l.effects.find((e) => e.type === "metallic") as Extract<EffectT, { type: "metallic" }> | undefined;
   let paint = "";
-  if (metal) paint = `background:${metalCss(metal.tone, metal.angle)};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;`;
+  if (paintOverride) paint = paintOverride;
+  else if (metal) paint = `background:${metalCss(metal.tone, metal.angle)};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;`;
   else if (typeof fill === "string") paint = `color:${fill};`;
   else if ("stops" in fill) paint = `background:${gradientCss(fill)};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;`;
   else paint = `background:url('${asset(ctx, fill.assetId)}') ${fill.focal.x}% ${fill.focal.y}%/${fill.fit};-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;`;
@@ -437,12 +455,40 @@ function textInner(ctx: Ctx, l: z.infer<typeof TextLayer>) {
   return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:${jc}">${inner}</div>`;
 }
 
-function vectorInner(l: z.infer<typeof VectorLayer>) {
+function vectorInner(l: z.infer<typeof VectorLayer>, forMask = false) {
   const ps = l.paths
     .map((p) => `<path d="${p.d}" fill="${p.fill ?? "none"}"${p.stroke ? ` stroke="${p.stroke}" stroke-width="${p.strokeWidth ?? 1}"` : ""}${p.opacity != null ? ` opacity="${p.opacity}"` : ""}${p.cap ? ` stroke-linecap="${p.cap}"` : ""}${p.join ? ` stroke-linejoin="${p.join}"` : ""}/>`)
     .join("");
   const par = l.preserve === "none" ? "none" : `xMidYMid ${l.preserve}`;
+  if (forMask) return `<svg xmlns="http://www.w3.org/2000/svg" width="${l.w}" height="${l.h}" viewBox="${l.viewBox.join(" ")}" preserveAspectRatio="${par}">${ps}</svg>`;
   return `<svg width="100%" height="100%" viewBox="${l.viewBox.join(" ")}" preserveAspectRatio="${par}" style="display:block;overflow:visible">${ps}</svg>`;
+}
+
+/**
+ * 7D.10: a CSS mask made of the layer's own drawing (an SVG as a data: URL), so an effect meant for the drawing
+ * lands on the drawing's pixels only. Before, a vector layer had no mask: grain on two outlined cups painted two
+ * translucent rectangles (the 7D.9 fix).
+ */
+function svgMaskCss(svg: string) {
+  // single quotes: this lands inside a style="..." attribute
+  const url = `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/'/g, "%27")}')`;
+  return `-webkit-mask-image:${url};mask-image:${url};-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;`;
+}
+
+/** The layer's own shape as a mask, for every kind whose shape is not simply its box (null: the box is its shape). */
+function shapeMask(l: LayerT): string | null {
+  if (l.kind === "vector") return svgMaskCss(vectorInner(l, true));
+  if (l.kind === "shape") {
+    if (l.shape === "path" || l.shape === "line") return svgMaskCss(shapeInner(l).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+    if (!l.fill && l.stroke) {
+      const sw = l.stroke.width;
+      const body = l.shape === "ellipse" ? `<ellipse cx="${l.w / 2}" cy="${l.h / 2}" rx="${Math.max(0, l.w / 2 - sw / 2)}" ry="${Math.max(0, l.h / 2 - sw / 2)}"` : `<rect x="${sw / 2}" y="${sw / 2}" width="${Math.max(0, l.w - sw)}" height="${Math.max(0, l.h - sw)}" rx="${l.radius}"`;
+      return svgMaskCss(`<svg xmlns="http://www.w3.org/2000/svg" width="${l.w}" height="${l.h}">${body} fill="none" stroke="#000" stroke-width="${sw}"/></svg>`);
+    }
+    return null;
+  }
+  if (l.kind === "gradient") return `-webkit-mask-image:${gradientCss(l.gradient)};mask-image:${gradientCss(l.gradient)};`;
+  return null;
 }
 
 function shapeInner(l: z.infer<typeof ShapeLayer>) {
@@ -487,31 +533,45 @@ function textureInner(l: z.infer<typeof TextureLayer>) {
   }
 }
 
-/** Overlays that sit on the layer and are cut to its own shape (image alpha, or the box). */
+/** Effects painted over the layer's pixels (they must never paint outside them). */
+export const OVERLAY_FX = new Set(["directional_light", "light_bounce", "grain", "paper", "print", "metallic"]);
+
+/**
+ * Overlays that sit on the layer and are cut to its own pixels: an image by its alpha, a drawing (vector, path,
+ * outline) by its own SVG, a gradient by its own alpha, text by its glyphs (a copy of the text painted with the
+ * effect, clipped to the letters), a filled rect/ellipse by its box shape. 7D.10: vector, path, outline, gradient
+ * and text used to get the whole box.
+ */
 function overlayEffects(ctx: Ctx, l: LayerT, selfMask: string) {
   const out: string[] = [];
+  const specs: { fx: string; blend: string; opacity: number; bg: string }[] = [];
   for (const e of l.effects) {
-    if (e.type === "directional_light")
-      out.push(`<div data-fx="light" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:${e.blend};background:linear-gradient(${e.angle}deg,${e.color} 0%,transparent 70%);opacity:${e.intensity};${selfMask}"></div>`);
-    else if (e.type === "light_bounce")
-      out.push(`<div data-fx="bounce" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 70% ${e.size}% at 50% 100%,${e.color},transparent);opacity:${e.intensity};${selfMask}"></div>`);
-    else if (e.type === "grain")
-      out.push(`<div data-fx="grain" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;background:${noiseUrl("noise", e.seed, e.scale)};background-size:${Math.round(256 * e.scale)}px;opacity:${e.amount};${selfMask}"></div>`);
-    else if (e.type === "paper")
-      out.push(`<div data-fx="paper" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:${noiseUrl("paper", e.seed, e.scale)};background-size:${Math.round(512 * e.scale)}px;opacity:${e.amount};${selfMask}"></div>`);
-    else if (e.type === "print" && e.style === "halftone")
-      out.push(`<div data-fx="halftone" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:radial-gradient(circle,rgba(0,0,0,0.9) 30%,transparent 33%) 0 0/${e.size}px ${e.size}px;opacity:${e.amount};${selfMask}"></div>`);
+    if (e.type === "directional_light") specs.push({ fx: "light", blend: e.blend, opacity: e.intensity, bg: `background:linear-gradient(${e.angle}deg,${e.color} 0%,transparent 70%);` });
+    else if (e.type === "light_bounce") specs.push({ fx: "bounce", blend: "screen", opacity: e.intensity, bg: `background:radial-gradient(ellipse 70% ${e.size}% at 50% 100%,${e.color},transparent);` });
+    else if (e.type === "grain") specs.push({ fx: "grain", blend: "overlay", opacity: e.amount, bg: `background:${noiseUrl("noise", e.seed, e.scale)};background-size:${Math.round(256 * e.scale)}px;` });
+    else if (e.type === "paper") specs.push({ fx: "paper", blend: "multiply", opacity: e.amount, bg: `background:${noiseUrl("paper", e.seed, e.scale)};background-size:${Math.round(512 * e.scale)}px;` });
+    else if (e.type === "print" && e.style === "halftone") specs.push({ fx: "halftone", blend: "multiply", opacity: e.amount, bg: `background:radial-gradient(circle,rgba(0,0,0,0.9) 30%,transparent 33%) 0 0/${e.size}px ${e.size}px;` });
     else if (e.type === "glass")
       out.push(`<div data-fx="glass-edge" style="position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,${e.edge}),inset 0 0 0 1px rgba(255,255,255,${e.edge * 0.35});background:linear-gradient(160deg,rgba(255,255,255,${e.edge * 0.35}),transparent 40%)"></div>`);
-    else if (e.type === "metallic" && l.kind !== "text")
-      out.push(`<div data-fx="metal" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:${l.kind === "image" ? "overlay" : "normal"};background:${metalCss(e.tone, e.angle)};${selfMask}"></div>`);
+    else if (e.type === "metallic" && l.kind !== "text") specs.push({ fx: "metal", blend: l.kind === "image" ? "overlay" : "normal", opacity: 1, bg: `background:${metalCss(e.tone, e.angle)};` });
   }
-  void ctx;
+  if (!specs.length) return out.join("");
+  if (l.kind === "text") {
+    if (l.path) {
+      ctx.notes.push(`${l.id}: ${specs.map((x) => x.fx).join(", ")} not drawn: text on a path cannot carry an overlay effect yet`);
+      return out.join("");
+    }
+    for (const x of specs)
+      out.push(`<div data-fx="${x.fx}" class="fxclip" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:${x.blend};opacity:${x.opacity}">${textInner(ctx, l, `${x.bg}-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke-color:transparent;text-shadow:none;`)}</div>`);
+    return out.join("");
+  }
+  const cut = shapeMask(l) ?? selfMask;
+  for (const x of specs) out.push(`<div data-fx="${x.fx}" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:${x.blend};opacity:${x.opacity};${x.bg}${cut}"></div>`);
   return out.join("");
 }
 
 /** Shadows and reflections drawn under/around the layer (siblings in its box, before it). */
-function underEffects(ctx: Ctx, l: LayerT, imgUrl: string | null) {
+function underEffects(ctx: Ctx, l: LayerT, imgUrl: string | null, inner = "") {
   const out: string[] = [];
   for (const e of l.effects) {
     if (e.type === "contact_shadow") {
@@ -521,11 +581,14 @@ function underEffects(ctx: Ctx, l: LayerT, imgUrl: string | null) {
       // The silhouette (the picture's own alpha, placed the way the picture is) flattened onto the floor and slanted away from the light.
       const fit = (l as { fit?: string }).fit ?? "contain";
       const fitMask = fit === "cover" ? "cover" : fit === "fill" ? "100% 100%" : "contain";
-      const sil = imgUrl ? `-webkit-mask-image:url('${imgUrl}');mask-image:url('${imgUrl}');-webkit-mask-size:${fitMask};mask-size:${fitMask};-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;` : "";
-      out.push(`<div data-fx="cast" style="position:absolute;left:0;top:0;width:${l.w}px;height:${l.h}px;transform-origin:50% 100%;transform:scaleY(${e.length}) skewX(${-e.angle}deg);background:${e.color};opacity:${e.opacity};filter:blur(${e.blur}px);${sil}"></div>`);
+      const sil = imgUrl ? `-webkit-mask-image:url('${imgUrl}');mask-image:url('${imgUrl}');-webkit-mask-size:${fitMask};mask-size:${fitMask};-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;` : (shapeMask(l) ?? "");
+      // 7D.10: text throws the shadow of its letters (a copy painted in the shadow colour), not of its box.
+      const body = l.kind === "text" && !l.path ? textInner(ctx, l, `color:${e.color};-webkit-text-fill-color:${e.color};-webkit-text-stroke-color:${e.color};text-shadow:none;`) : "";
+      out.push(`<div data-fx="cast" class="${body ? "fxclip-solid" : ""}" style="position:absolute;left:0;top:0;width:${l.w}px;height:${l.h}px;transform-origin:50% 100%;transform:scaleY(${e.length}) skewX(${-e.angle}deg);${body ? "" : `background:${e.color};`}opacity:${e.opacity};filter:blur(${e.blur}px);${sil}">${body}</div>`);
     } else if (e.type === "reflection") {
       const fade = `linear-gradient(180deg,rgba(0,0,0,${e.opacity}) 0%,transparent ${e.height}%)`;
-      const body = imgUrl ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:${(l as { fit?: string }).fit ?? "contain"}">` : "";
+      // 7D.10: every kind mirrors its own drawing (before, only pictures did; the effect did nothing on the rest).
+      const body = imgUrl ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:${(l as { fit?: string }).fit ?? "contain"}">` : inner ? `<div style="position:absolute;inset:0">${inner}</div>` : "";
       if (body) out.push(`<div data-fx="reflection" style="position:absolute;left:0;top:${l.h + e.gap}px;width:${l.w}px;height:${l.h}px;transform:scaleY(-1);transform-origin:50% 50%;filter:blur(${e.blur}px);-webkit-mask-image:${fade.replace("180deg", "0deg")};mask-image:${fade.replace("180deg", "0deg")};pointer-events:none">${body}</div>`);
     }
   }
@@ -594,17 +657,20 @@ function layerHtml(ctx: Ctx, l: LayerT, z: number): string {
     case "texture":
       inner = textureInner(l);
       break;
-    case "group":
-      inner = l.children.map((c, i) => layerHtml(ctx, c, i + 1)).join("");
+    case "group": {
+      // 7D.10: a group's overlay effects go to each child, cut to that child's own pixels (a group has no shape).
+      const pass = l.effects.filter((e) => OVERLAY_FX.has(e.type) && !(e.type === "print" && e.style !== "halftone"));
+      inner = l.children.map((c, i) => layerHtml(ctx, pass.length ? ({ ...c, effects: [...c.effects, ...pass] } as LayerT) : c, i + 1)).join("");
       break;
+    }
   }
   const glass = l.effects.find((e) => e.type === "glass") as Extract<EffectT, { type: "glass" }> | undefined;
   const glassCss = glass ? `backdrop-filter:blur(${glass.blur}px) saturate(1.2);-webkit-backdrop-filter:blur(${glass.blur}px) saturate(1.2);background:${glass.tint};${l.kind === "shape" ? (l.shape === "ellipse" ? "border-radius:50%;" : `border-radius:${l.radius}px;`) : ""}` : "";
   const misreg = l.effects.find((e) => e.type === "print" && e.style === "misregister") as Extract<EffectT, { type: "print" }> | undefined;
   const misCss = misreg && l.kind === "text" ? `text-shadow:${(misreg.amount * 6).toFixed(1)}px 0 ${misreg.colors[0]},${(-misreg.amount * 6).toFixed(1)}px ${(misreg.amount * 3).toFixed(1)}px ${misreg.colors[1]};` : "";
   const group = l.kind === "group" ? `${l.clip ? "overflow:hidden;" : ""}${l.isolate ? "isolation:isolate;" : ""}` : "";
-  const content = `<div data-content="${l.id}" style="position:absolute;inset:0;${filterCss(l)}${mask}${glassCss}${misCss}${group}">${inner}${overlayEffects(ctx, l, selfMask)}</div>`;
-  return `<div data-layer="${l.id}" data-kind="${l.kind}"${l.protected ? ' data-protected="1"' : ""} style="${box}">${underEffects(ctx, l, imgUrl)}${content}</div>`;
+  const content = `<div data-content="${l.id}" style="position:absolute;inset:0;${filterCss(l)}${mask}${glassCss}${misCss}${group}">${inner}${l.kind === "group" ? overlayEffects(ctx, { ...l, effects: l.effects.filter((e) => !OVERLAY_FX.has(e.type)) } as LayerT, selfMask) : overlayEffects(ctx, l, selfMask)}</div>`;
+  return `<div data-layer="${l.id}" data-kind="${l.kind}"${l.protected ? ' data-protected="1"' : ""} style="${box}">${underEffects(ctx, l, imgUrl, l.kind === "group" ? "" : inner)}${content}</div>`;
 }
 
 const FIT_AND_PROBE = `(async () => {
@@ -648,18 +714,18 @@ const FIT_AND_PROBE = `(async () => {
 export type Probe = { layers: { id: string; kind: string; protected: boolean; box: { x0: number; x1: number; y0: number; y1: number }; text: null | { family: string; loaded: boolean; size: number; lines: number; overflow: boolean; ink: { x0: number; x1: number; y0: number; y1: number } } }[]; width: number; height: number };
 
 /** The page for a document (and the asset ids it used). Throws on a missing picture or an unknown font. */
-export function compile(ws: string, doc: LayerDocT, only?: string, opts: { transparent?: boolean } = {}): { html: string; used: string[] } {
-  const ctx: Ctx = { ws, defs: [], used: new Set(), assets: new Map(), texts: [] };
+export function compile(ws: string, doc: LayerDocT, only?: string, opts: { transparent?: boolean } = {}): { html: string; used: string[]; notes: string[] } {
+  const ctx: Ctx = { ws, defs: [], used: new Set(), assets: new Map(), texts: [], notes: [] };
   const pick = only ? doc.layers.filter((l) => l.id === only) : doc.layers;
   const body = pick.map((l, i) => layerHtml(ctx, l, i + 1)).join("");
   const bg = only ? "transparent" : paintCss(doc.background);
   const fams = [...new Set(ctx.texts.filter(Boolean))];
   const fontCss = fontsFor(fams.map((f) => `"${f}"`).join(";") + ";") + variableFaces(fams);
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${fontCss}html,body{margin:0;padding:0;width:${doc.width}px;height:${doc.height}px;overflow:hidden;background:${only || opts.transparent ? "transparent" : "#fff"}}#c{position:relative;width:${doc.width}px;height:${doc.height}px;overflow:hidden;isolation:isolate;background:${bg}}#c *{box-sizing:border-box}.t{width:100%;margin:0}bdi{unicode-bidi:isolate}</style></head><body><div id="c">${body}</div></body></html>`;
-  return { html, used: [...ctx.used] };
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${fontCss}html,body{margin:0;padding:0;width:${doc.width}px;height:${doc.height}px;overflow:hidden;background:${only || opts.transparent ? "transparent" : "#fff"}}#c{position:relative;width:${doc.width}px;height:${doc.height}px;overflow:hidden;isolation:isolate;background:${bg}}#c *{box-sizing:border-box}.t{width:100%;margin:0}bdi{unicode-bidi:isolate}.fxclip [data-text] *{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important}.fxclip-solid [data-text] *{color:inherit!important;-webkit-text-fill-color:inherit!important;-webkit-text-stroke-color:inherit!important;background:none!important}</style></head><body><div id="c">${body}</div></body></html>`;
+  return { html, used: [...ctx.used], notes: [...new Set(ctx.notes)] };
 }
 
-export type Composed = { asset: AssetMeta; probe: Probe; ms: number; problems: string[]; preserved: PreserveReport[] };
+export type Composed = { asset: AssetMeta; probe: Probe; ms: number; problems: string[]; preserved: PreserveReport[]; /** effects that draw nothing on this kind of layer (7D.10: said, not silent) */ notes: string[] };
 
 /**
  * Draw a document and save the picture as a new asset whose parents are every picture it used and whose
@@ -670,7 +736,7 @@ export async function compose(ws: string, input: unknown, note?: string): Promis
   const problems = protectedProblems(doc.layers);
   if (problems.length) throw new Error(`protected product: ${problems.join("; ")}`);
   const t0 = performance.now();
-  const { html, used } = compile(ws, doc);
+  const { html, used, notes } = compile(ws, doc);
   const { image, probe } = await renderProbed<Probe>(html, doc.width, doc.height, FIT_AND_PROBE);
   const out: string[] = [];
   for (const l of probe.layers) if (l.text && !l.text.loaded) out.push(`${l.id}: font ${l.text.family} did not load`);
@@ -679,7 +745,7 @@ export async function compose(ws: string, input: unknown, note?: string): Promis
   // 7D.5-D: a cover nobody declared is refused (declare it with why, or move the layer); a declared one is reported, not refused.
   for (const p of preserved) if (p.cover?.kind === "undeclared") out.push(`${p.layer}: protected product covered without a declared reason: ${p.cover.note}`);
   const asset = await putAsset(ws, image, { origin: "composed", parents: used, op: { name: "compose", params: doc as unknown as Record<string, unknown> }, note });
-  return { asset, probe, ms: Math.round(performance.now() - t0), problems: out, preserved };
+  return { asset, probe, ms: Math.round(performance.now() - t0), problems: out, preserved, notes };
 }
 
 /** Each layer drawn alone on transparency, in place (the plates an animation moves separately). */

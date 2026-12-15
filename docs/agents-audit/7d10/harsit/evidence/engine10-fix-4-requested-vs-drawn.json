@@ -1,0 +1,123 @@
+[
+  {
+    "id": "bandfade",
+    "requested": {
+      "x": 0,
+      "y": 900,
+      "w": 1080,
+      "h": 450
+    },
+    "drawnTop": 900,
+    "applied": true
+  },
+  {
+    "id": "cup",
+    "requested": {
+      "x": 600,
+      "y": 385,
+      "w": 270,
+      "h": 297
+    },
+    "drawnTop": 371,
+    "applied": true
+  },
+  {
+    "id": "bowl",
+    "requested": {
+      "x": 180,
+      "y": 505,
+      "w": 330,
+      "h": 203
+    },
+    "drawnTop": 489,
+    "applied": true
+  },
+  {
+    "id": "arrows",
+    "requested": {
+      "x": 430,
+      "y": 365,
+      "w": 220,
+      "h": 430
+    },
+    "drawnTop": 365,
+    "applied": true
+  },
+  {
+    "id": "label_cup",
+    "requested": {
+      "x": 585,
+      "y": 735,
+      "w": 300,
+      "h": 80
+    },
+    "drawnTop": 722,
+    "applied": false
+  },
+  {
+    "id": "label_bowl",
+    "requested": {
+      "x": 185,
+      "y": 735,
+      "w": 320,
+      "h": 80
+    },
+    "drawnTop": 721,
+    "applied": false
+  },
+  {
+    "id": "what",
+    "requested": {
+      "x": 70,
+      "y": 945,
+      "w": 940,
+      "h": 52
+    },
+    "drawnTop": 945,
+    "applied": true
+  },
+  {
+    "id": "how",
+    "requested": {
+      "x": 70,
+      "y": 1005,
+      "w": 940,
+      "h": 104
+    },
+    "drawnTop": 1005,
+    "applied": true
+  },
+  {
+    "id": "price",
+    "requested": {
+      "x": 70,
+      "y": 1122,
+      "w": 940,
+      "h": 72
+    },
+    "drawnTop": 1122,
+    "applied": true
+  },
+  {
+    "id": "cta",
+    "requested": {
+      "x": 70,
+      "y": 1224,
+      "w": 720,
+      "h": 56
+    },
+    "drawnTop": 1224,
+    "applied": true
+  },
+  {
+    "id": "wordmark",
+    "requested": {
+      "x": 790,
+      "y": 1220,
+      "w": 220,
+      "h": 60
+    },
+    "drawnTop": 1220,
+    "applied": true
+  }
+]

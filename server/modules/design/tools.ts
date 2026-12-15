@@ -136,6 +136,16 @@ function adText(j: import("./blindCritic").ArtJudgement) {
   return `${pro}${com}\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
 }
 
+/** 7D.10: the comparison after a fix, with the labels resolved to original / fix by code. */
+export function compareText(j: import("./blindCritic").ArtJudgement) {
+  const r = j.resolved;
+  if (!r) return "";
+  const v = (l: "A" | "B") => r.versions.find((x) => x.label === l)!;
+  const o = v(r.originalLabel);
+  const f = v(r.fixLabel);
+  return `\nComparison of the two versions (shown to the critic as ${r.originalLabel} = before, ${r.fixLabel} = after, in a random order):\n- Before: ${o.score}/10, meets the requirements ${o.meetsRequirements ? "yes" : "no"}, publishable ${o.publishable ? "yes" : "no"}. ${o.problems}\n- After the fix: ${f.score}/10, meets the requirements ${f.meetsRequirements ? "yes" : "no"}, publishable ${f.publishable ? "yes" : "no"}. ${f.problems}\n- Goals: ${r.goals.map((g) => `${g.goal}: ${g.met}`).join("; ") || "none"}\n- New problems: ${r.newProblems.join("; ") || "none"}\nOutcome: ${r.outcome} (next: ${r.next}). ${r.why}`;
+}
+
 type PieceQuota = { art: number; tech: number; blocked: string | null; critiqued: boolean; pendingTech: boolean; repeated: boolean };
 const sigOf = (fs: TechFinding[]) => blocking(fs).map((f) => `${f.check}:${f.detail.replace(/\d+(\.\d+)?/g, "#")}`).sort().join("|");
 
@@ -213,6 +223,11 @@ async function rawForCritic(file: string) {
 export function designTools(ws: string, maker: string): ToolImpl[] {
   let critiques = 0;
   const critPerPiece = new Map<string, number>();
+  // 7D.10: the critique of a fix is a comparison with the version it fixed. It has its own count (one per fix the
+  // job allows), so a track that allows one first critique per piece no longer blocks it (7D.9: the fix was never
+  // critiqued because STUDIO_TRACK=professional allowed one critique per piece).
+  const comparePerPiece = new Map<string, number>();
+  const maxComparisons = () => Math.max(0, Number(process.env.PIPELINE_FIXES ?? 1));
   const locale = workspaceLocale(ws) === "it" ? "it" : "he";
   const quota = makeQuota();
   const list = [
@@ -371,9 +386,9 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       name: "critique_design",
       description:
         "The independent critic looks at the rendered picture first without your rationale, then judges ten art dimensions with visible evidence and gives concrete fixes. Only works on a picture that exists; it never judges from a description.",
-      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000), intent: z.array(z.string().max(400)).max(12).optional() }),
+      schema: z.object({ media_id: z.string(), subject: z.string().min(3).max(120), brief: z.string().min(5).max(3000), rationale: z.string().min(5).max(2000), intent: z.array(z.string().max(400)).max(12).optional(), compare_with: z.string().optional(), fix_goals: z.string().max(4000).optional(), measured: z.string().max(4000).optional() }),
       inputSchema: { type: "object", properties: { media_id: { type: "string" }, subject: { type: "string" }, brief: { type: "string" }, rationale: { type: "string" }, intent: { type: "array", items: { type: "string" }, description: "what you did on purpose (e.g. typeOnly, noCta, a dark palette, a cropped headline), so the critic judges it as a choice" } }, required: ["media_id", "subject", "brief", "rationale"] },
-      run: async (i: { media_id: string; subject: string; brief: string; rationale: string; intent?: string[] }) => {
+      run: async (i: { media_id: string; subject: string; brief: string; rationale: string; intent?: string[]; compare_with?: string; fix_goals?: string; measured?: string }) => {
         const ck = i.subject.trim().toLocaleLowerCase();
         const prior = rounds(ws, i.subject);
         const pol = critiquePolicy(ws, i.subject, i.media_id, prior.find((r) => r.mediaId === i.media_id)?.tech ?? []);
@@ -382,15 +397,22 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
           const j = pol.cached.judgement!;
           return `(${pol.reason})\nBlind first impression: ${pol.cached.blind!.firstImpression}\nGap to the intended idea: ${j.intentGap}\nTop fixes:\n- ${j.topFixes.join("\n- ")}\nVerdict: ${j.verdict}${adText(j)}`;
         }
-        if ((critPerPiece.get(ck) ?? 0) >= maxCritiquesPerPiece()) return `Not critiqued: "${i.subject}" was already critiqued ${maxCritiquesPerPiece()} times in this task.`;
+        const { getMedia, mediaPath } = await import("../studio");
+        const readPic = (id: string) => {
+          const m = getMedia(ws, id);
+          const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;
+          return m && mime && fs.existsSync(mediaPath(m)) ? { mime, data: fs.readFileSync(mediaPath(m)) } : null;
+        };
+        const before = i.compare_with ? readPic(i.compare_with) : null;
+        if (i.compare_with && before) {
+          if ((comparePerPiece.get(ck) ?? 0) >= maxComparisons()) return `Not critiqued: "${i.subject}" was already compared ${maxComparisons()} time(s) after a fix in this task.`;
+        } else if ((critPerPiece.get(ck) ?? 0) >= maxCritiquesPerPiece()) return `Not critiqued: "${i.subject}" was already critiqued ${maxCritiquesPerPiece()} times in this task.`;
         if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
         critiques++;
-        critPerPiece.set(ck, (critPerPiece.get(ck) ?? 0) + 1);
+        if (i.compare_with && before) comparePerPiece.set(ck, (comparePerPiece.get(ck) ?? 0) + 1);
+        else critPerPiece.set(ck, (critPerPiece.get(ck) ?? 0) + 1);
         quota.critiqued(i.subject);
-        const { getMedia, mediaPath } = await import("../studio");
-        const m = getMedia(ws, i.media_id);
-        const mime = m?.mime === "image/png" || m?.mime === "image/jpeg" ? (m.mime as "image/png" | "image/jpeg") : null;
-        const picture = m && mime && fs.existsSync(mediaPath(m)) ? { mime, data: fs.readFileSync(mediaPath(m)) } : null;
+        const picture = readPic(i.media_id);
         const last = rounds(ws, i.subject).at(-1);
         const job = openJob(ws);
         if (job) enterPhase(ws, job.id, "critique");
@@ -403,12 +425,12 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const { preservationFor } = await import("../visual/preserve");
         const preservation = preservationFor(ws, i.media_id);
         const pro = job ? { raw, facts: job.delivery?.facts ?? [], contact: job.delivery?.business.contact ?? [], ...(preservation ? { preservation } : {}) } : preservation ? { preservation } : {};
-        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent?.map((x) => (x.length > 60 ? `${x.slice(0, 57)}...` : x)), previous, ...pro })).finally(() => {
+        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent?.map((x) => (x.length > 60 ? `${x.slice(0, 57)}...` : x)), previous, ...pro, ...(before && i.compare_with ? { compare: { before, beforeMediaId: i.compare_with, goals: i.fix_goals ?? i.rationale, measured: i.measured ?? "nothing measured" } } : {}) })).finally(() => {
           if (job) enterPhase(ws, job.id, "fixes");
         });
         if (c.status === "not_seen") return `No critique: ${c.reason}. Nothing was judged.`;
         const dims = c.judgement.dimensions.map((d) => `- ${d.dimension}: ${d.score ?? "not judged"}${d.score != null ? ` (${d.evidence})` : ""}${d.fix ? ` → ${d.fix}` : ""}`).join("\n");
-        return `Blind first impression: ${c.blind.firstImpression}\nWords the critic could read: ${c.blind.textRead.join(" | ") || "none"}\nGap to the intended idea: ${c.judgement.intentGap}\n${dims}\nTop fixes:\n- ${c.judgement.topFixes.join("\n- ")}\nVerdict: ${c.judgement.verdict}${adText(c.judgement)}${c.dropped.length ? `\n(Scores without visible evidence dropped: ${c.dropped.join(", ")})` : ""}`;
+        return `Blind first impression: ${c.blind.firstImpression}\nWords the critic could read: ${c.blind.textRead.join(" | ") || "none"}\nGap to the intended idea: ${c.judgement.intentGap}\n${dims}\nTop fixes:\n- ${c.judgement.topFixes.join("\n- ")}\nVerdict: ${c.judgement.verdict}${adText(c.judgement)}${compareText(c.judgement)}${c.dropped.length ? `\n(Scores without visible evidence dropped: ${c.dropped.join(", ")})` : ""}`;
       },
     },
     {
@@ -476,7 +498,10 @@ export function autoCritique(ws: string, list: ToolImpl[]): ToolImpl[] {
         // 7D.8: a critique the job's money cannot pay does not lose the render: it is saved, and said plainly.
         let c: string;
         try {
-          c = String(await crit.run({ media_id: m[1], subject: i.subject, brief, rationale: i.rationale ?? "(revision)" } as never));
+          // 7D.10: the critique of a fix compares it with the version it fixed, with the goals and what was measured.
+          const { lastFixFor } = await import("../visual/verifyFix");
+          const fx = t.name === "revise_layers" ? lastFixFor(ws, m[1]) : null;
+          c = String(await crit.run({ media_id: m[1], subject: i.subject, brief, rationale: i.rationale ?? "(revision)", ...(fx ? { compare_with: fx.beforeMediaId, fix_goals: fx.rationale, measured: fx.report.text } : {}) } as never));
         } catch (e) {
           if (!isBudgetStop(e)) throw e;
           return `${out}\n\nCRITIQUE: not run. The money left for this job cannot pay the critic; the render is saved as an uncritiqued draft.`;

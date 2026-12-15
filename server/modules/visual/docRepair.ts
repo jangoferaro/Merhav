@@ -51,6 +51,21 @@ export function repairDoc(input: unknown): { doc: unknown; notes: string[] } {
     }
   });
   if (doc.background === "none") { doc.background = "transparent"; notes.push(`background "none" → "transparent"`); }
+  // 7D.10: gradient stops are percents (0-100). Stops written as fractions (0, 0.32, 1) end at 1%: the fade is drawn
+  // as a hard edge (the 7D.9 Harsit band). Stops that all lie in 0-1 and end at exactly 1 can only mean fractions.
+  const stopsAsPercent = (g: unknown, where: string) => {
+    if (!isObj(g) || !Array.isArray(g.stops) || g.stops.length < 2) return;
+    const at = g.stops.map((x) => (isObj(x) ? x.at : undefined));
+    if (!at.every((a) => typeof a === "number" && a >= 0 && a <= 1) || Math.max(...(at as number[])) !== 1) return;
+    g.stops.forEach((x) => { if (isObj(x)) x.at = Math.round((x.at as number) * 1000) / 10; });
+    notes.push(`${where}: gradient stops ${JSON.stringify(at)} read as fractions → ${JSON.stringify(g.stops.map((x) => (isObj(x) ? x.at : null)))} (percent)`);
+  };
+  stopsAsPercent(doc.background, "background");
+  eachLayer(doc.layers, (l, at) => {
+    const id = typeof l.id === "string" ? l.id : at;
+    stopsAsPercent(l.gradient, id);
+    stopsAsPercent(l.fill, `${id} fill`);
+  });
   // 7D.6: a box written as SVG writes it ("0 0 200 220") or with numbers as strings: the same four numbers.
   eachLayer(doc.layers, (l, at) => {
     const nums = numberList(l.box);

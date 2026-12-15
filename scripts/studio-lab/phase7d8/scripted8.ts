@@ -26,8 +26,8 @@ export const SIZE: Record<string, { in: number; out: number; basis: string }> = 
 };
 
 type Sch = { properties?: Record<string, unknown> };
-export function installScripted8(client: Anthropic, HEAVY: number, PRICE: { input: number; output: number }) {
-const calls: { kind: string; usage: Record<string, number>; usd: number }[] = [];
+export function installScripted8(client: Anthropic, HEAVY: number, PRICE: { input: number; output: number }, opts: { outcome?: string } = {}) {
+const calls: { kind: string; usage: Record<string, number>; usd: number; images: number }[] = [];
 let judged = 0;
 installFake(client);
 const base = (client.messages as unknown as { create: (p: Record<string, unknown>) => Promise<{ content: { type: string; text: string }[]; usage: Record<string, number> }> }).create;
@@ -54,7 +54,8 @@ const create = async (p: Record<string, unknown>) => {
     const msg = (p as { messages?: { content: unknown }[] }).messages?.[0]?.content;
     const text = typeof msg === "string" ? msg : JSON.stringify(msg ?? "");
     const id = /- (\S+) text \[/.exec(text)?.[1] ?? "w";
-    answer = { rationale: "dry run: art fix", changes_json: JSON.stringify([{ set: { id, fill: "#f6e3b8" } }]), doc_json: "" };
+    // 7D.10: a move too, so the measured check after the fix has something to measure.
+    answer = { fix_type: "composition", rationale: "dry run: art fix\nthe headline 20 px higher", changes_json: JSON.stringify([{ set: { id, fill: "#f6e3b8", box: [500, 60, 520, 200] } }]), doc_json: "" };
   } else if ("verdict" in props) {
     kind = "judge";
     const a = answer as Record<string, unknown>;
@@ -64,6 +65,25 @@ const create = async (p: Record<string, unknown>) => {
     a.topFixes = ["placeholder fix"];
     a.forOwner = "(ניסוי יבש) משפט לבעלים מהמבקר.";
     a.commercial = { stopsScroll: yes, emotionOrDesire: yes, ideaOwnedByBusiness: yes, wantsToContact: yes, studioWorthy: yes, restatesBrief: no };
+    // 7D.10: the critique of a fix is a comparison of two versions (placeholder values; which wins is set by opts).
+    const prompt = JSON.stringify((p as { messages?: unknown[] }).messages ?? "");
+    if ("comparison" in props && /two versions of the same ad/.test(prompt)) {
+      const fixLabel = /Your blind description was of version (A|B)/.exec(prompt)?.[1] ?? "B";
+      const origLabel = fixLabel === "A" ? "B" : "A";
+      const outcome = opts.outcome ?? "keep_original";
+      const fixBetter = outcome === "take_fix";
+      a.comparison = {
+        versions: [
+          { label: origLabel, score: fixBetter ? 5 : 6, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder" },
+          { label: fixLabel, score: fixBetter ? 6 : 5, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder" },
+        ],
+        goals: [{ goal: "the headline 20 px higher", met: "yes", evidence: "placeholder" }],
+        newProblems: [],
+        outcome,
+        next: "composition",
+        why: "dry run placeholder",
+      };
+    } else delete a.comparison;
     answer = a;
   } else if ("firstImpression" in props) kind = "blind";
   const s = SIZE[kind] ?? { in: 1000, out: 200 };
@@ -77,7 +97,8 @@ const create = async (p: Record<string, unknown>) => {
     (r as unknown as { stop_reason: string }).stop_reason = "max_tokens";
     kind += " (cut)";
   }
-  calls.push({ kind, usage: r.usage, usd: (r.usage.input_tokens * PRICE.input + r.usage.output_tokens * PRICE.output) / 1e6 });
+  const images = JSON.stringify((p as { messages?: unknown[] }).messages ?? "").split('"type":"image"').length - 1;
+  calls.push({ kind, usage: r.usage, usd: (r.usage.input_tokens * PRICE.input + r.usage.output_tokens * PRICE.output) / 1e6, images });
   return r;
 };
 for (const t of [client.messages, client.beta.messages] as unknown as Record<string, unknown>[]) t.create = create;

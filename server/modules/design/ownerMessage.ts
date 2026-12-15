@@ -12,7 +12,7 @@ import { workspaceLocale } from "../../locale";
 import { finishJob, getJob, jobCost, openJob, type AdJob } from "./adJob";
 import type { ArtJudgement } from "./blindCritic";
 
-type Pick = { productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null };
+type Pick = { productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
 
 /** The piece to show: the delivered one if the job was finished, else the best on evidence (as finish_ad_job ranks). */
 async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
@@ -20,10 +20,16 @@ async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
   const D = await import("./delivery");
   const vs = await D.versionsOf(ws, j.pieces, j.selected);
   if (!vs.length) return null;
-  const best = (j.selected && vs.find((v) => v.productionId === j.selected)) || [...vs].sort((a, b) => D.rank(b) - D.rank(a) || b.round - a.round)[0];
-  const row = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC LIMIT 1").get(ws, best.mediaId) as { judgement: string } | undefined;
+  // 7D.10: the version is chosen professionally (chooseVersion: the comparison after a fix decides, checked in code).
+  const c = D.chooseVersion(vs)!;
+  const delivered = j.selected ? vs.find((v) => v.productionId === j.selected) : undefined;
+  const best = delivered ?? vs.find((v) => v.productionId === c.productionId)!;
+  const ready = delivered ? j.status === "ready" : c.ready;
+  // The owner reads the critic's note on the version shown (the comparison is stored with the fix's critique).
+  const media = best.compared?.role === "original" ? best.compared.otherMediaId : best.mediaId;
+  const row = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC LIMIT 1").get(ws, media) as { judgement: string } | undefined;
   const judgement = row ? (JSON.parse(row.judgement) as ArtJudgement) : null;
-  return { productionId: best.productionId, mediaId: best.mediaId, ready: best.tech === "passed" && best.art === "passed", tech: best.tech, art: best.art, judgement };
+  return { productionId: best.productionId, mediaId: best.mediaId, ready, tech: best.tech, art: best.art, judgement, why: c.why, outcome: c.outcome, next: c.next, role: best.compared?.role };
 }
 
 const T = {
@@ -40,6 +46,12 @@ const T = {
     cost: (usd: string) => `עלות העבודה עד עכשיו: $${usd}.`,
     nothingSent: "לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
     left: "מה שנשאר:",
+    noneReady: "אף אחת מהגרסאות לא מוכנה לפרסום. מוצגת הטובה מביניהן, כטיוטה.",
+    keptOriginal: "התיקון לא שיפר את המודעה, ולכן נשארה הגרסה שלפניו.",
+    tookFix: "התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.",
+    ideaFails: "לפי המבקר הרעיון עצמו לא עובד. כדאי להתחיל רעיון חדש.",
+    next: { technical: "תיקון טכני", typography: "תיקון טיפוגרפיה", composition: "שינוי קומפוזיציה", copy_rewrite: "כתיבה מחדש של הטקסט", visual_language: "שינוי השפה החזותית", back_to_team: "חזרה לצוות הקריאייטיב", method_change: "שינוי שיטת העבודה", ai_edit: "עריכה בתמונת AI (בתשלום, באישורך)", reject_restart: "רעיון חדש מההתחלה", none: "" } as Record<string, string>,
+    nextLine: (s: string) => `הצעד הבא המומלץ: ${s}.`,
   },
   it: {
     none: "In questo lavoro non è ancora stato creato nessun annuncio.",
@@ -54,6 +66,12 @@ const T = {
     cost: (usd: string) => `Costo del lavoro finora: $${usd}.`,
     nothingSent: "Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
     left: "Cosa resta:",
+    noneReady: "Nessuna delle versioni è pronta per la pubblicazione. Viene mostrata la migliore, come bozza.",
+    keptOriginal: "La correzione non ha migliorato l'annuncio, quindi resta la versione precedente.",
+    tookFix: "La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.",
+    ideaFails: "Secondo il revisore l'idea stessa non funziona. Conviene partire da un'idea nuova.",
+    next: { technical: "una correzione tecnica", typography: "una correzione tipografica", composition: "un cambio di composizione", copy_rewrite: "riscrivere il testo", visual_language: "cambiare il linguaggio visivo", back_to_team: "tornare al team creativo", method_change: "cambiare metodo di lavoro", ai_edit: "un ritocco con immagine AI (a pagamento, con la tua approvazione)", reject_restart: "una nuova idea da zero", none: "" } as Record<string, string>,
+    nextLine: (s: string) => `Prossimo passo consigliato: ${s}.`,
   },
 };
 
@@ -69,19 +87,24 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
   const t = T[workspaceLocale(ws) === "it" ? "it" : "he"];
   const p = await pickPiece(ws, j);
   if (o.close && j.status === "open" && p) {
-    const why = p.ready ? "passed the technical check and the critic" : p.tech === "blocked" ? "it still has blocking technical findings" : p.art === "not_critiqued" ? "not critiqued" : `the critic said ${p.art}`;
+    const why = p.why;
     finishJob(ws, j.id, { pieceId: p.productionId, ready: p.ready, why: `${why}; closed by the system${o.stopped === "budget" ? " when the job's money ran out" : o.stopped === "error" ? " after a step failed" : ""}` });
     j = getJob(ws, j.id)!;
   }
   const lines: string[] = [];
   if (!p) lines.push(t.none);
   else {
-    lines.push(p.ready ? t.ready : t.draft);
+    if (p.outcome === "idea_fails") lines.push(t.ideaFails);
+    else if (p.outcome && !p.ready && (p.outcome === "neither_ready" || p.outcome === "partial_improvement")) lines.push(t.noneReady);
+    else if (p.outcome && p.role === "original") lines.push(t.keptOriginal);
+    else if (p.outcome && p.role === "fix") lines.push(t.tookFix);
+    if (!(p.outcome && !p.ready && lines.length && lines[lines.length - 1] === t.noneReady)) lines.push(p.ready ? t.ready : t.draft);
     if (p.tech === "blocked") lines.push(t.blocked);
     if (p.art === "not_critiqued") lines.push(t.notCritiqued);
     if (p.judgement?.forOwner?.trim()) lines.push(`${t.critic} ${p.judgement.forOwner.trim()}`);
     else if (!p.ready && p.judgement?.topFixes.length) lines.push(t.fixes(p.judgement.topFixes.length));
   }
+  if (p && !p.ready && p.next && t.next[p.next]) lines.push(t.nextLine(t.next[p.next]));
   if (o.left?.length) lines.push(`${t.left} ${o.left.join("; ")}`);
   if (o.stopped === "budget") lines.push(t.budget);
   if (o.stopped === "error") lines.push(t.error);

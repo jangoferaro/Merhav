@@ -36,6 +36,9 @@ import { photoForTeam } from "./concepts";
 import { designTools } from "./tools";
 import { LAYER_HELP } from "./visualTools";
 import { jobStatusMessage } from "./ownerMessage";
+import { FIX_TYPES } from "./blindCritic";
+import { FIX_TYPE_INFO, fixTypesOpen, fixTypesText } from "./fixTypes";
+import { headroom } from "../economy/budget";
 
 const BRIEF = z.object({ sells: z.string(), audience: z.string(), goal: z.string(), stopper: z.string(), desire: z.string(), unique: z.string() });
 export const PlanOut = z.object({
@@ -57,7 +60,7 @@ export const ProduceOut = z.object({
   rationale: z.string(),
   doc_json: z.string(),
 });
-export const FixOut = z.object({ rationale: z.string(), changes_json: z.string(), doc_json: z.string() });
+export const FixOut = z.object({ fix_type: z.enum(FIX_TYPES), rationale: z.string(), changes_json: z.string(), doc_json: z.string() });
 
 export type PipelineStep = { step: string; at: number; out: string };
 export type PipelineResult = {
@@ -187,7 +190,8 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
         minTokens: 8000,
         prompt: produceprompt(job, assetId, assessed, concepts, byName, round > 0),
       });
-      note("produce", JSON.stringify({ ...p, doc_json: `${p.doc_json.length} chars` }));
+      // 7D.10: the whole answer, the layer document included, is evidence (shortened only where it is displayed).
+      note("produce", JSON.stringify(p));
       if (p.decision === "reject" && round === 0) {
         const r = await call("reject_concepts", { directions_id: job.directionsId, reason: p.reason, next: "ask_team_again" });
         if (/^Rejected/.test(r)) {
@@ -222,7 +226,9 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
       const v = verdictOf(made);
       if (v === "ready_for_owner") break;
       if (v === "not_critiqued_budget") break;
-      made = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId });
+      const next = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId });
+      if (next === made) break; // no fix was run (none chosen, or a kind that needs a new round)
+      made = next;
     }
     return await end(null, "");
   } catch (e) {
@@ -270,6 +276,22 @@ export async function fixOnce(
   const layers = isRendered ? await o.call("read_layers", { subject: o.subject }) : "";
   const picId = /\(piece [^,]+, picture ([^,)\s]+)/.exec(o.made)?.[1];
   const pic = picId ? await photoForTeam(ws, picId) : null;
+  // 7D.10 part 6: the kinds of fix open for this job (money left, approvals, keys), decided by code.
+  const room = headroom(ws);
+  const open = fixTypesOpen({ roomUsd: room?.usd ?? null, callUsd: 0.14, imageKey: !!process.env.OPENAI_API_KEY, imageApproved: false, roundsLeft: 0 });
+  // 7D.10: a fix is paid for only if its comparison can be paid too. A fix nobody can judge cannot be kept as
+  // better (it is never delivered as ready), so its money is wasted: 7D.9 paid $0.13 for a fix it could not judge.
+  if (room && isRendered) {
+    const { critiquePairWorst } = await import("./blindCritic");
+    const { worstCase } = await import("../../llm");
+    const { route } = await import("../economy/routing");
+    const fixWorst = worstCase(route("design_fix").model, o.system.length + LAYER_HELP.length + Math.min(o.made.length, 9000) + layers.length + 3000, pic ? 1 : 0, 3000);
+    const pair = critiquePairWorst({ brief: o.request, rationale: "x".repeat(1200), raw: true, compare: { goals: "x".repeat(600), measured: "x".repeat(1200) } });
+    if (room.usd < fixWorst + pair) {
+      o.note?.("fix_not_run", `the money left ($${room.usd.toFixed(4)}) cannot pay the fix and its comparison (at least $${(fixWorst + pair).toFixed(4)}): a fix that cannot be judged is not paid for`);
+      return o.made;
+    }
+  }
   const f = await generateStructured({
     workspaceId: ws,
     feature: "design_fix",
@@ -284,15 +306,24 @@ export async function fixOnce(
       pic ? "Picture 1 is your render, as the critic saw it." : "",
       `Your piece "${o.subject}" and what came back:\n${cap(o.made.replace(/⟦see:[^⟧]*⟧/g, ""), 9000)}`,
       layers ? `Its layers now:\n${layers}` : "It was not rendered: send the whole corrected document in doc_json and leave changes_json empty.",
-      "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: what you changed and why.",
+      "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: the goals of this fix, one per line, each one checkable in the picture (what changes, where, and why); the critic checks each goal on the new render and compares it with this one.",
+      fixTypesText(open),
+      "Your fix will be measured by code (did every change land where you asked) and compared by the critic with this version, side by side. It is kept only if it is better; a fix that is not better is dropped and this version stays. If the piece needs a kind of fix that is not open, choose the open kind that helps most and say in rationale what it really needs; or fix_type none with empty changes if no open kind would make it better.",
     ]
       .filter(Boolean)
       .join("\n\n"),
   });
-  o.note?.("fix", JSON.stringify({ rationale: f.rationale, changes: f.changes_json.length, doc: f.doc_json.length }));
+  // 7D.10 part 7: the whole answer is kept as evidence (the display may shorten it, the record does not).
+  o.note?.("fix", JSON.stringify(f));
+  const kind = open.find((x) => x.type === f.fix_type);
+  if (f.fix_type === "none" || (kind && !kind.open) || (FIX_TYPE_INFO[f.fix_type] && !FIX_TYPE_INFO[f.fix_type].patch)) {
+    const why = f.fix_type === "none" ? "Tamar chose no fix: no open kind of fix would make it better" : `Tamar chose ${f.fix_type}, which is ${kind && !kind.open ? `not open (${kind.why})` : "a new production round"}: recorded and offered to the owner, not run`;
+    o.note?.("fix_not_run", `${why}. ${f.rationale}`);
+    return o.made;
+  }
   const changes = json(f.changes_json);
   return isRendered && Array.isArray(changes) && changes.length
-    ? o.call("revise_layers", { subject: o.subject, rationale: f.rationale, changes })
+    ? o.call("revise_layers", { subject: o.subject, rationale: f.rationale, changes, fix_type: f.fix_type })
     : o.call("compose_layers", { format: o.format, subject: o.subject, request: o.request, rationale: f.rationale, doc: json(f.doc_json) ?? {}, directions_id: o.directionsId });
 }
 

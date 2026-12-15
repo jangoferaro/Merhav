@@ -48,10 +48,10 @@ Variable fonts: Fraunces Var (wght, opsz 9-144, SOFT, WONK), Inter Var (wght, op
 A protected layer (the real product) may be placed, scaled and shadowed; never recoloured, filtered, blended or cut.`;
 
 export function visualTools(ws: string, maker: string, quota: { take(subject: string): string | null; done?(subject: string, tech: import("./techCheck").TechFinding[]): void; refund?(subject: string): void }): ToolImpl[] {
-  type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string };
+  type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string; probe?: import("../visual/layers").Probe; mediaId?: string };
   /** The last document of each piece in this task, so a fix can be a patch (7D.4 token saving). */
   const lastDoc = new Map<string, ComposeIn>();
-  const renderDoc = async (i: ComposeIn): Promise<string> => {
+  const renderDoc = async (i: ComposeIn, fix?: { before: ComposeIn; changes: import("../visual/layers").LayerChangeT[]; fixType?: string }): Promise<string> => {
     const L = await import("../visual/layers");
     const { repairAndParse, explainIssues } = await import("../visual/docRepair");
     const size = FORMATS[i.format];
@@ -90,13 +90,24 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const composed = await L.compose(ws, doc, i.subject);
       saveLayerDraft(ws, null);
       // The fixed document is the one a later revise_layers patches.
-      lastDoc.set(i.subject.trim().toLocaleLowerCase(), { ...i, doc: doc as unknown as Record<string, unknown> });
+      const kept: ComposeIn = { ...i, doc: doc as unknown as Record<string, unknown>, probe: composed.probe };
+      lastDoc.set(i.subject.trim().toLocaleLowerCase(), kept);
       const { inspectPage } = await import("../studio/render");
       const ins = fixedIns ?? (await inspectPage(L.compile(ws, doc).html, size.w, size.h));
       const extra = composed.problems.map((p) => ({ check: p.includes("protected") ? ("resolution" as const) : ("rtl" as const), detail: p, severity: "block" as const }));
       const { renderStill } = await import("./tools");
       const r = await renderStill(ws, maker, { format: i.format, html: "", subject: i.subject, request: i.request, rationale: i.rationale, directionsId: i.directions_id }, { ins, tech: extra, intent: doc.intent, autofixed: fixed });
       if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
+      kept.mediaId = r.mediaId;
+      // 7D.10 part 3: a fix is measured against what it asked, on the render, before anyone judges it.
+      let measured = "";
+      if (fix) {
+        const { verifyChanges, recordFix } = await import("../visual/verifyFix");
+        const report = verifyChanges({ before: L.LayerDoc.parse(fix.before.doc), beforeProbe: fix.before.probe, changes: fix.changes, after: doc, afterProbe: composed.probe, notes: composed.notes, autofixed: fixed });
+        if (fix.before.mediaId) recordFix(ws, { subject: i.subject, beforeMediaId: fix.before.mediaId, afterMediaId: r.mediaId, rationale: i.rationale, fixType: fix.fixType, report });
+        measured = `\n${report.text}`;
+      }
+      const drawNotes = composed.notes.length ? `\nNot drawn (the engine cannot, said plainly): ${composed.notes.join("; ")}.` : "";
       quota.done?.(i.subject, r.tech);
       const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
       const { preservationText, rememberPreservation } = await import("../visual/preserve");
@@ -105,7 +116,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const fit = composed.probe.layers.filter((l) => l.text).map((l) => `${l.id} ${Math.round(l.text!.size)}px ${l.text!.lines} line(s)${l.text!.overflow ? " OVERFLOWS its box" : ""}${l.text!.loaded ? "" : " FONT NOT LOADED"}`).join("; ");
       const fixedNote = fixed.length ? `\nFixed in code before measuring${stopped} (not a design round; your next patch applies to this fixed document): ${fixed.join("; ")}.` : "";
       const state = r.row.status === "in_review" ? "Draft waiting for the owner's approval; nothing was sent." : "Blocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round).";
-      return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${fixedNote}${pres}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.${seeAsset(composed.asset.id)}`;
+      return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${fixedNote}${pres}${measured}${drawNotes}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.${seeAsset(composed.asset.id)}`;
     } catch (e) {
       quota.refund?.(i.subject);
       return `Not rendered (no round used): the engine failed: ${(e as Error).message}. Nothing was made; fix what it names (or try again) with the same subject.`;
@@ -240,9 +251,9 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       name: "revise_layers",
       description:
         "Fix a piece you composed in this task by sending only what changes, not the whole document again (much cheaper): set{id,...fields} changes fields of a layer, remove 'id', add{layer} with after 'id' (null = at the bottom), move 'id' after 'id' (null = bottom), doc{background,intent,caption}. Renders the new round with the same subject (before and after are both kept) and the same checks. Counts toward the render limits.",
-      schema: z.object({ subject: z.string().min(3).max(120), rationale: z.string().min(5).max(2000), changes: z.array(z.record(z.string(), z.unknown())).min(1).max(40) }),
+      schema: z.object({ subject: z.string().min(3).max(120), rationale: z.string().min(5).max(2000), changes: z.array(z.record(z.string(), z.unknown())).min(1).max(40), fix_type: z.string().max(40).optional() }),
       inputSchema: { type: "object", properties: { subject: { type: "string" }, rationale: { type: "string", description: "What the fix changes and why" }, changes: { type: "array", items: { type: "object" } } }, required: ["subject", "rationale", "changes"] },
-      run: async (i: { subject: string; rationale: string; changes: Record<string, unknown>[] }) => {
+      run: async (i: { subject: string; rationale: string; changes: Record<string, unknown>[]; fix_type?: string }) => {
         const last = lastDoc.get(i.subject.trim().toLocaleLowerCase());
         if (!last) return `Nothing to revise: "${i.subject}" was not composed with compose_layers in this task. Compose it first.`;
         const L = await import("../visual/layers");
@@ -259,7 +270,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
           if (!again.ok) return `Not revised (no round used): after the changes the document is not valid.\n${explainIssues(again.issues, again.doc)}`;
         }
         if (problems.length) return `Not revised: ${problems.join("; ")}. Layer ids: ${JSON.stringify(((last.doc.layers as { id: string }[]) ?? []).map((l) => l.id))}.`;
-        return renderDoc({ ...last, doc, rationale: i.rationale });
+        return renderDoc({ ...last, doc, rationale: i.rationale, probe: undefined, mediaId: undefined }, { before: last, changes: checked.map((c) => c.data!), fixType: i.fix_type });
       },
     },
     {

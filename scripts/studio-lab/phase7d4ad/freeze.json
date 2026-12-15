@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T20:36:17.664Z",
-  "sha256": "ba829fb31248fc7f665a3c2478daa5e78a95aa6d18acd88419960836c933a5f0",
+  "takenAt": "2026-12-15T22:13:59.923Z",
+  "sha256": "2d26d4216c95a84363efb18d3a0de6c018e04c82a9dccf8cecf1abdfd012b124",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -11,12 +11,12 @@
       "sha256": "73f9d6d6c32e2cb24f784c4f73efdb582cd074c247e87b259c5235e9c3543458"
     },
     "tools": {
-      "files": 27,
-      "sha256": "a6a6ac41aea4b5589b5d7fe2cb9fc60ce253dc30802aebfaca3585978c0388da"
+      "files": 30,
+      "sha256": "6541e49116968021121bd082a86d68f50e8755d80c6629f711378d6896626abb"
     },
     "visual": {
-      "files": 14,
-      "sha256": "7f2b0d3fd16b68ec695043f3df6eec6ea39403ad32e8b7fbe5adcde064bcb502"
+      "files": 15,
+      "sha256": "c993535ccb513a5737015d6da803218ca1aa71b290e7bea27fb500c687999d7b"
     },
     "knowledge": {
       "files": 5,
@@ -24,7 +24,7 @@
     },
     "critic": {
       "files": 2,
-      "sha256": "b2e4f11b3743af35a904f98da1a9457b90b51a809b57bae5e43379e7c32f341e"
+      "sha256": "ce72fd0729a7bc8b0631452416f91160d0671fdb8f885943b825d6130867d9ed"
     },
     "runtime": {
       "files": 5,
@@ -127,10 +127,10 @@
     "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
-    "server/modules/design/tools.ts": "28027d707fa9a92ddc29fd86e4063dfdc91d3f4119c70d3050a52d281c16b147",
+    "server/modules/design/tools.ts": "4d07309970ebcf9536a4f9daba7c20770d941891be2a64091082477763fd85d1",
     "server/modules/design/adTools.ts": "2fd3c57e34679119823d362b1b6e8a9ec3a1bcd30e4a54e770080b8938730c3e",
     "server/modules/design/adJob.ts": "3f975fce096b8357892f8813a949aff94a482cf95432d65dab4796b3c588c52b",
-    "server/modules/design/visualTools.ts": "6904aa21c2e810c6733de37c10dee4e0b89ed147643e019b9794867fccbc6170",
+    "server/modules/design/visualTools.ts": "ffad3fc530528487d6af4c21063bbaa1b03e535de1c26fb72909a383d8c28b73",
     "server/modules/design/toolbox.ts": "5bd39a3889699632f8f6c668f827be048ef8c17ea5d9875f284bf9a6fbbedac9",
     "server/modules/design/directions.ts": "796ed1d0e7e3b216bee1c1540eac6ce64f341c682ea5e1cb3c86cf260f4a0450",
     "server/modules/design/visualLanguage.ts": "aa04a49c4620c8e6fafb58d06a10a9439d73bc9dda8fae84bd56f61bd7d3884b",
@@ -139,7 +139,7 @@
     "server/modules/design/glossary.ts": "47237fd385964865ecbc1aa461089a868d2427c8a0968e45b21b90a289c02aa7",
     "server/modules/design/autofix.ts": "b006fadbf030adf04ac8233d2377fc833481eda671730e8df4e436f835238dad",
     "server/modules/design/ownerWords.ts": "521362a1b2c6407b6b26d24e230bffd8b2e5958a43497e4c695e12aaf0648577",
-    "server/modules/design/delivery.ts": "97a2b810adee5e791235e1456275cc42dfb4844a478a02f37b243c0b9c28e0cb",
+    "server/modules/design/delivery.ts": "45e4cd56423854d70a861502a4330a46e2e1c259c900b6686480625ae3f8063d",
     "server/modules/design/concepts.ts": "e94ffd8ce8255857d1220b483aaffcc754e562a74dd66ccad8bd4ce85a9eb9b1",
     "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
     "server/modules/tools.ts": "0b19e42287c5b8b451a206c8ff20592d5e3eb51cb0e754e76f3f800c6a7dcde6",
@@ -149,17 +149,20 @@
     "server/modules/design/adStages.ts": "f000af7ae8ce0ab9abf7d924d1c27336e5ad6cac7f7bacaf60e3c0baf0f8e5ff",
     "server/modules/design/refVisuals.ts": "f78b5489666db16562b8d9ec1d740266b8e6f2db290edf7248ed2f02a4e9e2af",
     "server/modules/economy/loopSavings.ts": "04e394608155b81576d5a60922b25831a4cbdc0bca461f594915a440f65811c9",
-    "server/modules/design/pipeline.ts": "68846ce29c8d14a62fb38ac9424742076148c09637f094c564aba9b86ec0e5ec",
-    "server/modules/design/ownerMessage.ts": "b204e84364a596265e27b71bc42ea16f75974b92a14a52ee834bf992d40a8323",
-    "scripts/studio-lab/phase7d8/harsit-fix.mts": "8ed9110245acab5748a9387c9183f10c94ffe7de2a8f24085eb66c2c77d51aa3",
+    "server/modules/design/pipeline.ts": "e10eaff387e36e47425c0deaa43636efc63d581f1f29b6d9fcc41be133b00bda",
+    "server/modules/design/ownerMessage.ts": "dd02f44e3f3c1d1853e5e5d26fc1387717f137272818f879ee741f9347f19127",
+    "scripts/studio-lab/phase7d8/harsit-fix.mts": "81fe0719503e914ae813a3ad937a09cac9e60ba03599f1cacf074abc105ff8cd",
     "scripts/studio-lab/phase7d9/run02/records.json": "0a893cf7a9b5a09ef60aab892f4bf7abfa4b43c28fdaa673a651d4a8ab52e8b6",
     "scripts/studio-lab/phase7d9/run02/turn.json": "8be1f3562b7d73238bca27364d5b19f3d8ac6c01153495956968d562cbf9b5fa",
+    "server/modules/design/fixTypes.ts": "3156d2aa3d895f2f3b0d2d2df7eb7a19f7ee7421896a77d04c7865aa75937ab8",
+    "scripts/studio-lab/phase7d8/scripted8.ts": "f57c1743244b725623bf1b754114b72256bf4541221010eec34b6957bebbd94d",
+    "scripts/studio-lab/phase7d10/readinessRule.ts": "cba5af7f146dfa7f1981ef07399bf6b4d8eefa508df5b3bf5fdcfa269ad84b5e",
     "server/modules/visual/assets.ts": "8d060cafbbf797dea8e8ba96ac2638fb3b4d188bb33b8969e07a0306d32f5ec4",
     "server/modules/visual/bidi.ts": "ab9ef66032b16ab883207d2f90b6b1390f113aa7b434be8ee0f510f2ae99b760",
     "server/modules/visual/cutout.ts": "6d122e6e3fce443704a0df3df09b55f654ca633ec69623605bbb680b2a3c3097",
-    "server/modules/visual/docRepair.ts": "27623d85e3164ace172270ee347d155161d1a4fc76b7d1104b05716dca9a8781",
+    "server/modules/visual/docRepair.ts": "4afed674f843520312c144a9b9d5666a24828aca430efbe6fd4d272565e551d8",
     "server/modules/visual/inspect.ts": "785016842439519c51d39fc863c6e7cbfbdcb0446f30ee4a6d442416cad02c3e",
-    "server/modules/visual/layers.ts": "8b1e5961a73121227f82e7bd8db123282f2c58ea7c4d587aa6b8be40af3475f5",
+    "server/modules/visual/layers.ts": "fe48cde533fa0290a69db77afffbedfabce5d06cc179eef01e4ac971b8fd8f31",
     "server/modules/visual/motion.ts": "3438cfd32ae596f335b3b2f387eb29ae5b386ae78c7f61f1afc760ad2ba450b1",
     "server/modules/visual/ops.ts": "b6989b6c099cd424f07e12c5bef39a4d76a7cf68b2c50a7ab0c11b00491c4481",
     "server/modules/visual/preserve.ts": "ee0069c737e6ef18fdbc5b1caacfd029f7c3998ac6de4a4989a1038769babcdc",
@@ -168,12 +171,13 @@
     "server/modules/visual/see.ts": "c757e2d3ad6dc6741c7f25ac3f5d840a9b84980d0b0779778fae2938be1ba164",
     "server/modules/visual/spend.ts": "31442812d5d9c2212b00fc15f99f4c511f4fca297ceecf7896ba2f92419ddccb",
     "server/modules/visual/type.ts": "24adae7677d85007aa6b9dd0023187037d50ec3d09f113687e111a606cc2c33b",
+    "server/modules/visual/verifyFix.ts": "9e30d2e8b38d5c46e64a1afac07a9be22bf13c89251de87d75fc1ae2c6e43d12",
     "server/modules/design/school.ts": "91bc448e675f914b2ae61a5159340792f30aa37f190dd5c9f49edf9d10aa72b5",
     "server/modules/design/library.ts": "32340e804d4492cd0dd43b1477cf60c622ae5ed3791e6dd7e11e46d71fa80011",
     "server/modules/design/school/domains-01-16.json": "359ad4913ef203548fd15a3bf05bb974cc735e75d67263724b1870925e9dc64d",
     "server/modules/design/school/domains-17-32.json": "507ed5e398d6cac956d54e0917bc77a98e46a0ec1dbb72a635bd383f77a0e63c",
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
-    "server/modules/design/blindCritic.ts": "1886873f7045d47a77d3e06baa7859b6342e09aaccbb3bc5d6e054be4e532082",
+    "server/modules/design/blindCritic.ts": "1dd1d614c778f71abd27145d6e6813eb293133a5e75d09dad31382025b79a3f1",
     "server/modules/design/techCheck.ts": "2cf814f372e3e3ab4f8ca5802a044db6fe60ce77c3613e0b03fdf25d2e863089",
     "server/llm.ts": "8831ef9871f33b853aa75bfac543120351e2122e44799cc5a6b4d3b7b638ead7",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",

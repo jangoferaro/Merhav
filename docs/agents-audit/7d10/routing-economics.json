@@ -1,0 +1,307 @@
+{
+  "tokens": {
+    "plan": {
+      "in": 3630,
+      "out": 2200,
+      "basis": "calculated"
+    },
+    "concepts": {
+      "in": 4190,
+      "out": 5043,
+      "basis": "measured run 02"
+    },
+    "produce": {
+      "in": 8700,
+      "out": 6061,
+      "basis": "output measured run 02"
+    },
+    "blind": {
+      "in": 3376,
+      "out": 1821,
+      "basis": "measured 7D.9"
+    },
+    "judge": {
+      "in": 10558,
+      "out": 4411,
+      "basis": "measured 7D.9"
+    },
+    "fix": {
+      "in": 6633,
+      "out": 5352,
+      "basis": "measured 7D.9"
+    },
+    "compare": {
+      "in": 13158,
+      "out": 5011,
+      "basis": "calculated from the 7D.9 judge"
+    }
+  },
+  "prices": {
+    "opus-5.5": {
+      "in": 4,
+      "out": 20,
+      "note": "Anthropic list price"
+    },
+    "sonnet-5.5": {
+      "in": 2,
+      "out": 10,
+      "note": "Anthropic list price"
+    },
+    "haiku-5.5": {
+      "in": 0.1,
+      "out": 0.5,
+      "note": "Anthropic list price (prompts up to 100K)"
+    },
+    "gpt-6-luna": {
+      "in": 0.1,
+      "out": 0.5,
+      "note": "OpenAI list price (7D.8 PRICES.md)"
+    },
+    "gpt-5.4-mini": {
+      "in": 0.75,
+      "out": 4.5,
+      "note": "OpenAI list price (7D.8 PRICES.md)"
+    },
+    "gpt-5.4": {
+      "in": 2.5,
+      "out": 15,
+      "note": "OpenAI list price (7D.8 PRICES.md)"
+    }
+  },
+  "aiImage": {
+    "usd": 0.19,
+    "share": 0.25
+  },
+  "architectures": {
+    "A_all_opus": {
+      "why": "today: every call on the main model",
+      "status": "measured in 7D.9 (the critic and fix calls)",
+      "route": {
+        "plan": "opus-5.5",
+        "concepts": "opus-5.5",
+        "produce": "opus-5.5",
+        "blind": "opus-5.5",
+        "judge": "opus-5.5",
+        "fix": "opus-5.5",
+        "compare": "opus-5.5"
+      },
+      "steps": {
+        "plan": 0.0585,
+        "concepts": 0.1176,
+        "produce": 0.156,
+        "blind": 0.0499,
+        "judge": 0.1305,
+        "fix": 0.1336,
+        "compare": 0.1529
+      },
+      "firstCritiqued": 0.5125,
+      "fixCycle": 0.3363,
+      "per": [
+        {
+          "scenario": "every ad fixed once, 80% approved",
+          "attempt": 0.8964,
+          "perApproved": 1.1205
+        },
+        {
+          "scenario": "half fixed, 80% approved",
+          "attempt": 0.7282,
+          "perApproved": 0.9103
+        },
+        {
+          "scenario": "every ad fixed once, 60% approved",
+          "attempt": 0.8964,
+          "perApproved": 1.494
+        },
+        {
+          "scenario": "half fixed, 90% approved",
+          "attempt": 0.7282,
+          "perApproved": 0.8091
+        }
+      ]
+    },
+    "B_premium_for_art": {
+      "why": "premium only for artistic decisions (the idea and its layout, the professional critique, the comparison); description and reading on the middle model",
+      "status": "estimate, not tested",
+      "route": {
+        "plan": "sonnet-5.5",
+        "concepts": "opus-5.5",
+        "produce": "opus-5.5",
+        "blind": "sonnet-5.5",
+        "judge": "opus-5.5",
+        "fix": "sonnet-5.5",
+        "compare": "opus-5.5"
+      },
+      "steps": {
+        "plan": 0.0293,
+        "concepts": 0.1176,
+        "produce": 0.156,
+        "blind": 0.025,
+        "judge": 0.1305,
+        "fix": 0.0668,
+        "compare": 0.1529
+      },
+      "firstCritiqued": 0.4583,
+      "fixCycle": 0.2446,
+      "per": [
+        {
+          "scenario": "every ad fixed once, 80% approved",
+          "attempt": 0.7504,
+          "perApproved": 0.938
+        },
+        {
+          "scenario": "half fixed, 80% approved",
+          "attempt": 0.6281,
+          "perApproved": 0.7851
+        },
+        {
+          "scenario": "every ad fixed once, 60% approved",
+          "attempt": 0.7504,
+          "perApproved": 1.2507
+        },
+        {
+          "scenario": "half fixed, 90% approved",
+          "attempt": 0.6281,
+          "perApproved": 0.6979
+        }
+      ]
+    },
+    "C_premium_judges_only": {
+      "why": "the middle model makes; the premium model only judges and compares",
+      "status": "estimate, not tested",
+      "route": {
+        "plan": "sonnet-5.5",
+        "concepts": "sonnet-5.5",
+        "produce": "sonnet-5.5",
+        "blind": "sonnet-5.5",
+        "judge": "opus-5.5",
+        "fix": "sonnet-5.5",
+        "compare": "opus-5.5"
+      },
+      "steps": {
+        "plan": 0.0293,
+        "concepts": 0.0588,
+        "produce": 0.078,
+        "blind": 0.025,
+        "judge": 0.1305,
+        "fix": 0.0668,
+        "compare": 0.1529
+      },
+      "firstCritiqued": 0.3215,
+      "fixCycle": 0.2446,
+      "per": [
+        {
+          "scenario": "every ad fixed once, 80% approved",
+          "attempt": 0.6136,
+          "perApproved": 0.767
+        },
+        {
+          "scenario": "half fixed, 80% approved",
+          "attempt": 0.4913,
+          "perApproved": 0.6141
+        },
+        {
+          "scenario": "every ad fixed once, 60% approved",
+          "attempt": 0.6136,
+          "perApproved": 1.0227
+        },
+        {
+          "scenario": "half fixed, 90% approved",
+          "attempt": 0.4913,
+          "perApproved": 0.5459
+        }
+      ]
+    },
+    "D_cheap_makers": {
+      "why": "cheap models make (not ruled out for creative work by price: to be tested blind); the premium model judges",
+      "status": "estimate, not tested",
+      "route": {
+        "plan": "haiku-5.5",
+        "concepts": "haiku-5.5",
+        "produce": "sonnet-5.5",
+        "blind": "haiku-5.5",
+        "judge": "opus-5.5",
+        "fix": "sonnet-5.5",
+        "compare": "opus-5.5"
+      },
+      "steps": {
+        "plan": 0.0015,
+        "concepts": 0.0029,
+        "produce": 0.078,
+        "blind": 0.0012,
+        "judge": 0.1305,
+        "fix": 0.0668,
+        "compare": 0.1529
+      },
+      "firstCritiqued": 0.2141,
+      "fixCycle": 0.2209,
+      "per": [
+        {
+          "scenario": "every ad fixed once, 80% approved",
+          "attempt": 0.4825,
+          "perApproved": 0.6031
+        },
+        {
+          "scenario": "half fixed, 80% approved",
+          "attempt": 0.3721,
+          "perApproved": 0.4651
+        },
+        {
+          "scenario": "every ad fixed once, 60% approved",
+          "attempt": 0.4825,
+          "perApproved": 0.8042
+        },
+        {
+          "scenario": "half fixed, 90% approved",
+          "attempt": 0.3721,
+          "perApproved": 0.4134
+        }
+      ]
+    },
+    "E_openai_mix": {
+      "why": "for comparison: OpenAI mini makes, GPT-5.4 judges",
+      "status": "estimate, not tested (token counts differ)",
+      "route": {
+        "plan": "gpt-5.4-mini",
+        "concepts": "gpt-5.4-mini",
+        "produce": "gpt-5.4-mini",
+        "blind": "gpt-6-luna",
+        "judge": "gpt-5.4",
+        "fix": "gpt-5.4-mini",
+        "compare": "gpt-5.4"
+      },
+      "steps": {
+        "plan": 0.0126,
+        "concepts": 0.0258,
+        "produce": 0.0338,
+        "blind": 0.0012,
+        "judge": 0.0926,
+        "fix": 0.0291,
+        "compare": 0.1081
+      },
+      "firstCritiqued": 0.1661,
+      "fixCycle": 0.1384,
+      "per": [
+        {
+          "scenario": "every ad fixed once, 80% approved",
+          "attempt": 0.3519,
+          "perApproved": 0.4399
+        },
+        {
+          "scenario": "half fixed, 80% approved",
+          "attempt": 0.2827,
+          "perApproved": 0.3534
+        },
+        {
+          "scenario": "every ad fixed once, 60% approved",
+          "attempt": 0.3519,
+          "perApproved": 0.5866
+        },
+        {
+          "scenario": "half fixed, 90% approved",
+          "attempt": 0.2827,
+          "perApproved": 0.3142
+        }
+      ]
+    }
+  }
+}

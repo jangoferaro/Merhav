@@ -220,7 +220,18 @@ const ratioName = (w: number, h: number) => {
 
 export const VERSION_STATES = ["created", "rejected", "selected", "passed_tech", "passed_art", "awaiting_owner", "approved_for_publish"] as const;
 export type VersionState = (typeof VERSION_STATES)[number];
-export type Version = { productionId: string; mediaId: string; subject: string; round: number; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; score: number | null; states: VersionState[] };
+export type Version = {
+  productionId: string;
+  mediaId: string;
+  subject: string;
+  round: number;
+  tech: "passed" | "blocked";
+  art: "passed" | "fix_first" | "rethink" | "not_critiqued";
+  score: number | null;
+  states: VersionState[];
+  /** 7D.10: what the comparison after a fix said about this version (it covers both: the original and the fix). */
+  compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; otherMediaId: string; why: string };
+};
 
 /** Each piece of a job with what is proven about it (measured, critiqued), in the order made. */
 export async function versionsOf(ws: string, pieces: string[], selected = "", owner: Record<string, "approve" | "reject" | "fix"> = {}): Promise<Version[]> {
@@ -232,9 +243,11 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     const mediaId = (JSON.parse(p.media) as string[])[0] ?? "";
     const row = db().prepare("SELECT subject, round, tech, judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? ORDER BY round DESC LIMIT 1").get(ws, mediaId) as { subject: string; round: number; tech: string; judgement: string | null } | undefined;
     const tech = (row ? (JSON.parse(row.tech) as { severity: string }[]) : []).some((f) => f.severity === "block") || p.status === "needs_changes" ? "blocked" : "passed";
-    const j = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number> }) : null;
+    const j = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number>; dimensions?: { score: number | null }[] }) : null;
     const art: Version["art"] = !j?.verdict ? "not_critiqued" : j.verdict === "ready_for_owner" ? "passed" : (j.verdict as "fix_first" | "rethink");
-    const nums = j?.scores ? Object.values(j.scores).filter((x) => typeof x === "number") : [];
+    // 7D.10: the mean of the critic's ten dimensions (it read a "scores" field the critic never writes, so every
+    // version had no score and the rank fell back to the verdict alone).
+    const nums = (j?.dimensions ? j.dimensions.map((d) => d.score) : j?.scores ? Object.values(j.scores) : []).filter((x): x is number => typeof x === "number");
     const states: VersionState[] = ["created"];
     if (tech === "passed") states.push("passed_tech");
     if (art === "passed") states.push("passed_art");
@@ -244,11 +257,66 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     if (owner[id] === "reject") states.push("rejected");
     out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states });
   }
+  // 7D.10: the comparison after a fix is stored with the fix's critique; it speaks about both versions.
+  for (const v of out) {
+    const row = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC LIMIT 1").get(ws, v.mediaId) as { judgement: string } | undefined;
+    const r = row ? (JSON.parse(row.judgement) as { resolved?: import("./blindCritic").ResolvedComparison }).resolved : undefined;
+    if (!r) continue;
+    for (const [role, media, label] of [["fix", r.fixMediaId, r.fixLabel], ["original", r.originalMediaId, r.originalLabel]] as const) {
+      const target = out.find((x) => x.mediaId === media);
+      const s = r.versions.find((x) => x.label === label);
+      if (target && s) target.compared = { outcome: r.outcome, next: r.next, role, score10: s.score, publishable: s.publishable, meetsRequirements: s.meetsRequirements, otherMediaId: role === "fix" ? r.originalMediaId : r.fixMediaId, why: r.why };
+    }
+  }
   return out;
 }
 
-/** Evidence rank of a version: technical pass, then the critic's verdict, then its mean score. */
-export const rank = (v: Version) => (v.tech === "passed" ? 100 : 0) + (v.art === "passed" ? 50 : v.art === "not_critiqued" ? 20 : v.art === "fix_first" ? 10 : 0) + (v.score ?? 0);
+/**
+ * Evidence rank of a version: technical pass, then the critic's verdict, then its mean score.
+ * 7D.10: a version the critic never saw no longer outranks one it sent back for a fix (7D.9: the uncritiqued fix
+ * was delivered over the critiqued original only because "not critiqued" ranked above "fix_first"). Unseen is not
+ * evidence of anything: it gets no bonus and no score, so the version with evidence wins.
+ */
+export const rank = (v: Version) => (v.tech === "passed" ? 100 : 0) + (v.art === "passed" ? 50 : 0) + (v.score ?? 0);
+
+export type Choice = { productionId: string; ready: boolean; why: string; outcome?: string; next?: string; inconsistent?: boolean };
+
+/**
+ * 7D.10 part 5: which version to show, decided professionally and checked in code.
+ * After a fix the critic compared both versions; its outcome decides, unless its own scores contradict it (then
+ * the version with the better score is kept and the contradiction is said). A version is "ready" only with
+ * evidence: technically clean, the critic's own verdict ready, and in a comparison publishable and meeting the
+ * requirements. When no version is ready, the best is shown as a draft and nothing is called ready.
+ */
+export function chooseVersion(vs: Version[]): Choice | null {
+  if (!vs.length) return null;
+  const fix = [...vs].reverse().find((v) => v.compared?.role === "fix");
+  const orig = fix ? vs.find((v) => v.mediaId === fix.compared!.otherMediaId) : undefined;
+  const readyOf = (v: Version) => v.tech === "passed" && v.art === "passed" && (!v.compared || (v.compared.publishable && v.compared.meetsRequirements));
+  if (fix && orig && fix.compared && orig.compared) {
+    const c = fix.compared;
+    const better = fix.compared.score10 > orig.compared.score10 ? fix : orig; // a tie keeps the original
+    let pick: Version;
+    let inconsistent = false;
+    if (c.outcome === "take_fix") {
+      pick = fix;
+      if (fix.compared.score10 < orig.compared.score10) (pick = orig), (inconsistent = true);
+    } else if (c.outcome === "keep_original" || c.outcome === "fix_new_problems") {
+      pick = orig;
+      if (orig.compared.score10 < fix.compared.score10) (pick = fix), (inconsistent = true);
+    } else pick = better;
+    // a version blocked by the measured check never wins over a clean one
+    const other = pick === fix ? orig : fix;
+    if (pick.tech === "blocked" && other.tech === "passed") pick = other;
+    const ready = readyOf(pick) && (c.outcome === "take_fix" || c.outcome === "keep_original" || c.outcome === "fix_new_problems");
+    const role = pick === fix ? "the fix" : "the version before the fix";
+    const why = `${role} (critic: ${c.outcome}, before ${orig.compared.score10}/10, after ${fix.compared.score10}/10)${inconsistent ? "; the critic's outcome contradicted its own scores, so the better-scored version is kept" : ""}${ready ? "" : "; no version is proven ready"}`;
+    return { productionId: pick.productionId, ready, why, outcome: c.outcome, next: c.next, inconsistent };
+  }
+  const best = [...vs].sort((a, b) => rank(b) - rank(a) || a.round - b.round)[0];
+  const ready = readyOf(best) && !(best.art === "not_critiqued");
+  return { productionId: best.productionId, ready, why: ready ? "passed the technical check and the critic" : best.tech === "blocked" ? "it still has blocking technical findings" : best.art === "not_critiqued" ? "not critiqued" : `the critic said ${best.art}` };
+}
 
 /**
  * Whether the chosen piece may be delivered: refused when an earlier piece of the job is better on evidence
@@ -258,6 +326,12 @@ export const rank = (v: Version) => (v.tech === "passed" ? 100 : 0) + (v.art ===
 export function judgeSelection(vs: Version[], chosen: string): { ok: true; ready: boolean; why: string } | { ok: false; why: string } {
   const me = vs.find((v) => v.productionId === chosen);
   if (!me) return { ok: false, why: `piece ${chosen} is not in this job` };
+  // 7D.10: after a comparison, the version it chose is the one delivered (the latest is not better for being latest).
+  if (me.compared) {
+    const c = chooseVersion(vs)!;
+    if (c.productionId !== chosen) return { ok: false, why: `the comparison after the fix chose piece ${c.productionId}: ${c.why}` };
+    return { ok: true, ready: c.ready, why: c.why };
+  }
   // A failed piece (blocked, or sent back by the critic) never replaces one that passed where it failed.
   const failedArt = me.art === "fix_first" || me.art === "rethink";
   const strictlyBetter = vs.filter((v) => v.productionId !== chosen && ((me.tech === "blocked" && v.tech === "passed") || (failedArt && v.tech === "passed" && v.art === "passed")));
