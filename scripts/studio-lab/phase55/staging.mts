@@ -133,6 +133,48 @@ if (stills && !fs.existsSync(mark)) {
     const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4ad/accept.mts", input, path.join(dir, "run")], { stdio: ["ignore", log, log], env });
     child.on("exit", (c) => fs.appendFileSync(logFile, `\nexit ${c} (${order})\n`));
   });
+} else if (/^accept7d5d-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.5-D (approved once): business 02 (חרסית) alone, the professional track, one hard cap of $1.00 for every
+  // model call and AI picture together, of which up to $0.10 pictures. The earlier experiment's spend stays where it
+  // is (7d3/accept7d5, untouched). Before any paid call, two free checks inside this service, without keys:
+  //   1. the readiness check (preflight.mts, with the track's own check);
+  //   2. the whole professional path of 02, scripted with the simulation's real-sized usage, through the real turn,
+  //      budget and $1.00 cap: it must end with a delivered piece under the cap.
+  // Only if both pass does the paid run start. Results under 7d3/accept7d5d (sealed download only).
+  fs.writeFileSync(mark, new Date().toISOString());
+  const dir = path.join(out, "7d3", "accept7d5d");
+  fs.mkdirSync(dir, { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "PLAYWRIGHT_BROWSERS_PATH", "CHROMIUM_PATH", "SAM_MODEL_DIR", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  Object.assign(env, { ACCEPT_LLM_USD: "1.00", ACCEPT_IMAGE_USD: "0.10", ACCEPT_ONLY: "02", STUDIO_TRACK: "professional" });
+  const logFile = path.join(dir, "accept.log");
+  const log = fs.openSync(logFile, "a");
+  const input = "scripts/studio-lab/phase7d4ad/input";
+  const noKeys = Object.fromEntries(Object.entries(env).filter(([k]) => !k.endsWith("_API_KEY")));
+  const note = (m: string) => fs.appendFileSync(logFile, `\n${new Date().toISOString()} ${m}\n`);
+  const pf = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d5/preflight.mts", input, path.join(dir, "preflight.json")], { stdio: ["ignore", log, log], env: { ...noKeys, PREFLIGHT_TRACK: "professional", DATA_DIR: path.join(dir, "preflight-data") } });
+  pf.on("exit", (code) => {
+    note(`preflight exit ${code}`);
+    if (code !== 0) return note("NOT STARTED: a central capability is missing (see preflight.json); nothing was spent");
+    const dryDir = path.join(dir, "dry");
+    const dry = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4ad/accept.mts", input, dryDir, "--dry", "--scripted-pro"], { stdio: ["ignore", log, log], env: noKeys });
+    dry.on("exit", (dc) => {
+      let ok = false;
+      let why = `dry run exit ${dc}`;
+      try {
+        const r = JSON.parse(fs.readFileSync(path.join(dryDir, "02", "result.json"), "utf8")) as { llmUsd: number; error: string; delivered: { status: string }[] };
+        ok = dc === 0 && !r.error && r.delivered.length === 1 && r.llmUsd <= 1.0;
+        why = `dry professional path: ${r.delivered.length ? `piece ${r.delivered[0].status}` : "no piece delivered"}, $${r.llmUsd} of $1.00${r.error ? `, ${r.error}` : ""}`;
+      } catch (e) {
+        why += `: ${String(e).slice(0, 200)}`;
+      }
+      fs.writeFileSync(path.join(dir, "readiness.json"), JSON.stringify({ ok, why, at: new Date().toISOString() }, null, 2));
+      note(why);
+      if (!ok) return note("NOT STARTED: the professional path did not finish under the cap in the free check; nothing was spent");
+      const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4ad/accept.mts", input, path.join(dir, "run")], { stdio: ["ignore", log, log], env });
+      child.on("exit", (c) => note(`exit ${c} (${order})`));
+    });
+  });
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
