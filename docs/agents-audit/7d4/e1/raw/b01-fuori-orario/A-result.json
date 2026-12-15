@@ -1,0 +1,49 @@
+{
+  "arm": "A",
+  "id": "b01-fuori-orario",
+  "designer": "Giada · Designer senior",
+  "designerModel": "claude-sonnet-5-5",
+  "turnSeconds": 31,
+  "totalSeconds": 77,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "5d6f6ad2-e953-4a61-94aa-65398dec0a3f",
+      "title": "Post esperienza 45 minuti (portrait, round 1)",
+      "file": "01-5d6f6ad2-e953-4a61-94aa-65398dec0a3f.png"
+    },
+    {
+      "order": 2,
+      "mediaId": "7661da0c-3856-4b0b-a831-93c8f2368fbc",
+      "title": "Post esperienza 45 minuti (portrait, round 2)",
+      "file": "02-7661da0c-3856-4b0b-a831-93c8f2368fbc.png"
+    }
+  ],
+  "toolsCalled": [
+    "brand_visual_language",
+    "search_knowledge",
+    "render_still",
+    "render_still"
+  ],
+  "error": "",
+  "usd": 0.1766,
+  "calls": 6,
+  "in": 42799,
+  "out": 7790,
+  "byRole": {
+    "designer|claude-sonnet-5-5": {
+      "calls": 4,
+      "usd": 0.0688,
+      "in": 35394,
+      "out": 3883,
+      "ms": 30416
+    },
+    "critic|claude-opus-5-5": {
+      "calls": 2,
+      "usd": 0.1078,
+      "in": 7405,
+      "out": 3907,
+      "ms": 45339
+    }
+  }
+}
