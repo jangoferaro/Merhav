@@ -89,5 +89,28 @@ export function forecast(mode: Mode, businesses: number, s: Scenario) {
   const renderers = Math.max(1, Math.ceil((renderSecondsMonth / (30 * 24 * 3600)) * 3 / 0.6));
   const rendererRam = renderers * I.rendererRamGb.v * I.gbMonthRamUsd.v;
   const total = businesses * b.total + rendererRam;
-  return { businesses, scenario: s.name, perBusiness: b.total, renderers, rendererRam, total, perPieceApproved: perPiece(mode).total };
+  return { businesses, scenario: s.name, perBusiness: b.total, renderers, rendererRam, total, perAttemptWithAssumedRedo: perPiece(mode).total };
+}
+
+/**
+ * The 7D.3 funnel as it happened (measured, 3 briefs, Opus 5.5 at effort medium). The per-piece price above is a
+ * cost per ATTEMPT with an ASSUMED 25% redo; it is not a cost per approved piece. Nothing was approved in 7D.3, so a
+ * cost per approved piece cannot be measured yet: it is null here, never a guess.
+ */
+export const FUNNEL_7D3 = {
+  spentUsd: 1.8201,
+  attempts: 3,
+  technicallyPassed: 1, // b03; b01 and b02 were blocked by the check (owner's own price not in the profile: a harness fault)
+  artApprovedByCritic: 0, // every final critic verdict was "fix_first"
+  approvedByOwnerForPublishing: 0, // the owner has not approved any of the three
+  source: "docs/agents-audit/7d3/REPORT-7D3.md and outputs/designer/*/records.json",
+};
+export function funnel(f = FUNNEL_7D3) {
+  const per = (n: number) => (n > 0 ? f.spentUsd / n : null);
+  return {
+    perAttempt: { usd: per(f.attempts), basis: "measured" as const, n: f.attempts },
+    perTechnicalPass: { usd: per(f.technicallyPassed), basis: "measured" as const, n: f.technicallyPassed, note: "one case only: not enough data" },
+    perArtApproved: { usd: per(f.artApprovedByCritic), basis: "measured" as const, n: f.artApprovedByCritic, note: "no piece reached the critic's approval: no data" },
+    perPublishApproved: { usd: per(f.approvedByOwnerForPublishing), basis: "measured" as const, n: f.approvedByOwnerForPublishing, note: "the owner approved none: no data" },
+  };
 }

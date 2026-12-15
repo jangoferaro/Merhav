@@ -476,7 +476,8 @@ export async function runAgentTurn(opts: TurnOpts) {
     // did not fully work is added under the answer in plain words (7B), even if the model left it out.
     if (kind === "customer" || !opts.byOwner) return await runTurn(opts);
     const { withAgentRun, ownerNotice } = await import("../actionResults");
-    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => runTurn(opts));
+    const { withOwnerWords } = await import("./design/ownerWords");
+    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts)));
     const note = await ownerNotice(ws, results);
     if (!note) return res;
     opts.onEvent?.({ type: "text", delta: `\n\n${note}` });

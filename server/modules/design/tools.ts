@@ -27,6 +27,7 @@ import type { Inspection } from "../studio/render";
 import { visualTools } from "./visualTools";
 import { blindCritique, critiquePolicy, recordRound, rounds } from "./blindCritic";
 import { toolboxText } from "./toolbox";
+import { ownerWords } from "./ownerWords";
 import { fontsFor, familiesText } from "./fonts";
 
 /**
@@ -62,9 +63,20 @@ export async function renderStill(ws: string, maker: string, input: { format: De
   const spec = FORMAT_SPECS[input.format];
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const { fontCss, inspectPage } = await import("../studio/render");
-  const { html, missing } = await inlineMedia(ws, input.html);
-  const page = `<!doctype html><html lang="${market}" dir="${market === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>${fontCss(market)}${fontsFor(html)}html,body{margin:0;width:${spec.w}px;height:${spec.h}px;overflow:hidden}</style></head><body>${html}</body></html>`;
+  const inlined = await inlineMedia(ws, input.html);
+  const missing = inlined.missing;
+  let html = inlined.html;
   const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
+  // 7D.4: faults with one right answer (text under the minimum size, too little contrast, text out of the canvas)
+  // are fixed in code before measuring, without a model round. Off unless DESIGN_AUTOFIX=1 (measured in E1 first).
+  let autofixed: string[] = [];
+  if (process.env.DESIGN_AUTOFIX === "1" && !pre) {
+    const { localFix } = await import("./autofix");
+    const f = await localFix(market, input.format, html, { profile, ownerText: ownerWords() });
+    html = f.html;
+    autofixed = f.applied;
+  }
+  const page = `<!doctype html><html lang="${market}" dir="${market === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>${fontCss(market)}${fontsFor(html)}html,body{margin:0;width:${spec.w}px;height:${spec.h}px;overflow:hidden}</style></head><body>${html}</body></html>`;
   const dir = input.directionsId ? getDirections(ws, input.directionsId) : null;
   const chosen = dir && dir.chosen != null ? dir.directions[dir.chosen] : null;
   const prod = await import("../studio/production");
@@ -79,7 +91,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
     {
       copyPiece: async () => {
         const ins = pre ? pre.ins : await inspectPage(page, spec.w, spec.h);
-        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent });
+        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: ownerWords() });
         if (pre) tech.push(...pre.tech);
         if (missing.length) tech.push({ check: "resolution", detail: `pictures not found in this business: ${missing.join(", ")}`, severity: "block" });
         const { saveUpload } = await import("../studio");
@@ -93,7 +105,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
   if (r.reused) return { reused: true as const, row: r.row, tech: [], mediaId: (JSON.parse(r.row.media) as string[])[0] ?? "" };
   recordRound(ws, input.subject, mediaId, tech);
   const row = prod.review(ws, r.row.id);
-  return { reused: false as const, row, tech, mediaId };
+  return { reused: false as const, row, tech, mediaId, autofixed };
 }
 
 export function designTools(ws: string, maker: string): ToolImpl[] {
@@ -208,7 +220,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
         const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
         const state = r.row.status === "in_review" ? "It is a draft waiting for the owner's approval; nothing was sent." : "The check found blocking problems: fix them and render again with the same subject.";
-        return `Rendered ${i.format} (piece ${r.row.id}, picture ${r.mediaId}). Technical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}.`;
+        const fixed = r.autofixed.length ? `\nFixed in code before measuring (no model round): ${r.autofixed.join("; ")}.` : "";
+        return `Rendered ${i.format} (piece ${r.row.id}, picture ${r.mediaId}).${fixed} Technical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}.`;
       },
     },
     {

@@ -14,7 +14,7 @@
  *   offer        a price or a discount the business does not have
  */
 import type { Inspection, Box } from "../studio/render";
-import { offerCheck } from "../../precedence";
+import { offerCheck, pricesIn } from "../../precedence";
 import type { Profile } from "../../../shared/profile";
 
 export const FORMAT_SPECS = {
@@ -51,7 +51,7 @@ const q = (s: string) => `"${s.slice(0, 32)}"`;
 export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[] };
 const INFO = /\d|₪|€|\$|%/;
 
-export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent } = {}): TechFinding[] {
+export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string } = {}): TechFinding[] {
   const spec = FORMAT_SPECS[format];
   const out: TechFinding[] = [];
   if (size.w !== spec.w || size.h !== spec.h) out.push({ check: "format", detail: `canvas ${size.w}x${size.h}, ${format} is ${spec.w}x${spec.h}`, severity: "block" });
@@ -94,6 +94,14 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
   if (ins.logo && ins.logo.x1 - ins.logo.x0 < 56 * k) out.push({ check: "logo", detail: `logo ${Math.round(ins.logo.x1 - ins.logo.x0)}px wide: too small to read`, severity: "warn" });
   if (opts.profile) {
     const o = offerCheck(ins.runs.map((r) => r.text).join("\n"), opts.profile);
+    // A price the owner wrote in this very request is theirs: allowed, and said so (a warning, so it is seen).
+    const said = new Set(opts.ownerText ? pricesIn(opts.ownerText) : []);
+    const fromOwner = o.unverified.filter((n) => said.has(n));
+    if (fromOwner.length) {
+      o.unverified = o.unverified.filter((n) => !said.has(n));
+      o.ok = o.unverified.length === 0 && o.unverifiedDiscounts.length === 0;
+      out.push({ check: "offer", detail: `price ${fromOwner.join(", ")} is from the owner's own message in this request, not from the business details: suggest adding it there`, severity: "warn" });
+    }
     if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}. If the owner gave this price in the conversation, ask the owner to add it to the business details (or to confirm it): until then the piece stays a draft`, severity: "block" });
   }
   return out;

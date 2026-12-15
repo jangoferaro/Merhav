@@ -145,7 +145,7 @@ describe("model routing (7D.4)", () => {
 });
 
 describe("unit economics (7D.4)", () => {
-  it("prices an approved piece from measured parts, and what is built now costs less than the 7D.3 way", async () => {
+  it("prices an attempt (with an assumed redo share) from measured parts, and what is built now costs less than the 7D.3 way", async () => {
     const U = await import("./modules/economy/unitEconomics");
     const base = U.perPiece("baseline"), now = U.perPiece("now"), later = U.perPiece("after_eval");
     expect(base.model).toBeCloseTo((0.473 + 0.1335) * 1.25, 4);
@@ -157,5 +157,13 @@ describe("unit economics (7D.4)", () => {
       expect(f2.renderers).toBeGreaterThanOrEqual(f1.renderers);
     }
     for (const [k, v] of Object.entries(U.INPUTS)) expect(v.source.length, k).toBeGreaterThan(10); // every number says where it came from
+  });
+  it("never shows a cost per approved piece it has not measured", async () => {
+    const U = await import("./modules/economy/unitEconomics");
+    const f = U.funnel();
+    expect(f.perAttempt.usd).toBeCloseTo(0.6067, 3);
+    expect(f.perTechnicalPass.usd).toBeCloseTo(1.8201, 4);
+    expect(f.perArtApproved.usd).toBeNull();
+    expect(f.perPublishApproved.usd).toBeNull();
   });
 });
