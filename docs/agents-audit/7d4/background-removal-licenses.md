@@ -51,7 +51,7 @@ The ONNX sizes marked "rembg mirror" come from HEAD requests on `https://github.
 
 - **BiRefNet_lite:** card license `mit`. VERIFIED (`ZhengPeng7/BiRefNet_lite` @ aa62cd87ea, `model.safetensors` 177,634,392 B). `onnx-community/BiRefNet_lite-ONNX` @ de15b22ba1: `model.onnx` 224,005,088 B, `model_fp16.onnx` 114,538,221 B. VERIFIED. The DIS5K data terms still apply as a caveat.
 - **BEN2:** `onnx-community/BEN2-ONNX` license `mit`, fp16 219,121,675 B. VERIFIED. It carries the same DIS5K caveat.
-- **SAM 2.1 tiny (Meta), the commercially clean alternative:**
+- **SAM 2.1 tiny (Meta), the lower-risk alternative (not proven clean):**
   - `facebook/sam2.1-hiera-tiny` @ de431c4043: license `apache-2.0`. VERIFIED.
   - The GitHub README, line 198, says: "The SAM 2 model checkpoints ... are licensed under Apache 2.0". VERIFIED.
   - `onnx-community/sam2.1-hiera-tiny-ONNX` @ b9034919d2, sizes VERIFIED:
@@ -59,3 +59,20 @@ The ONNX sizes marked "rembg mirror" come from HEAD requests on `https://github.
     - decoder int8: 8,662,016 B
     - fp32: 134,084,864 B + 20,958,208 B
   - It needs a box or point prompt. The designer already gives boxes for shape cut-outs.
+
+## Correction 2026-12-15: SAM 2 training data
+
+- An earlier draft said "Meta owns all the training data, so there is no gap". **That was my inference, not a fact. It is withdrawn.**
+- The weights are released under Apache 2.0 (VERIFIED, README line 198).
+- The official SAM 2 paper also mentions **licensed** training material. Its full terms are not published.
+- So the risk is lower than BiRefNet (whose data terms forbid commercial use), **but it is not zero**. Get a legal check before commercial use with customers.
+
+## Installed for development and the experiment only (2026-12-15, owner approval)
+
+- `onnxruntime-node@1.31.1` (MIT): installed `--no-save`; `package.json` is unchanged.
+- Model `onnx-community/sam2.1-hiera-tiny-ONNX` @ `b9034919d2d898944252ac8984061e0efa48ed21`. The int8 files are pinned by size and sha256 in `server/modules/visual/sam.ts` (`SAM_MODEL`); a file that does not match is not used.
+- Loaded only on the first cut-out with a box, never at server start. CPU only, 2 threads. Freed after 60 s idle (`SAM_IDLE_MS`). `SAM_DISABLED=1` returns to the previous path.
+- Measured on this machine (`outputs/sam/bench.txt`):
+  - load 0.3-0.5 s; encode 1.7-2.7 s per photo; each correction (points) about 0.05 s;
+  - CPU about 4-6 s per photo; process peak memory about 1.0 GB on the first photo.
+- **The lab service is at 0.5 GB, so SAM cannot run there as it is.** It is not installed on any live service.

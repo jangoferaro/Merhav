@@ -25,10 +25,11 @@ import { getAsset, putAsset, type AssetMeta } from "./assets";
 
 const sharpLib = async () => (await import("sharp")).default;
 
+export type SamQuality = { score: number; stability: number; boxFill: number; holesFilled?: number; reasons: string[]; perf: { loadMs: number; encodeMs: number; decodeMs: number; cpuMs: number; peakRssMb: number; cachedEmbedding: boolean } };
 export type EdgeGrade = { grade: "clean" | "acceptable" | "rough" | "failed"; unsure: number; coverage: number; touchesEdge: boolean; reasons: string[] };
 export type CutoutResult =
-  | { status: "ok"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model" | "shape"; model?: string; ms: number; edges: EdgeGrade }
-  | { status: "rough"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model" | "shape"; model?: string; ms: number; edges: EdgeGrade }
+  | { status: "ok"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model" | "shape" | "sam"; model?: string; ms: number; edges: EdgeGrade; quality?: SamQuality }
+  | { status: "rough"; asset: AssetMeta; mask: AssetMeta; method: "key" | "model" | "shape" | "sam"; model?: string; ms: number; edges: EdgeGrade; quality?: SamQuality }
   | { status: "failed"; reason: string; ms: number; edges?: EdgeGrade }
   | { status: "awaiting_install"; need: string; sizeMb: number; licence: string };
 
@@ -58,7 +59,7 @@ export function gradeMask(mask: Uint8Array, w: number, h: number): EdgeGrade {
   return { grade, unsure: Math.round(rim * 10) / 10, coverage: Math.round(coverage * 1000) / 1000, touchesEdge: touches, reasons };
 }
 
-async function finish(ws: string, srcId: string, rgb: Buffer, w: number, h: number, mask: Uint8Array, method: "key" | "model" | "shape", t0: number, model?: string): Promise<CutoutResult> {
+export async function finish(ws: string, srcId: string, rgb: Buffer, w: number, h: number, mask: Uint8Array, method: "key" | "model" | "shape" | "sam", t0: number, model?: string): Promise<CutoutResult> {
   const sharp = await sharpLib();
   const edges = gradeMask(mask, w, h);
   if (edges.grade === "failed") return { status: "failed", reason: edges.reasons.join("; "), ms: Math.round(performance.now() - t0), edges };
@@ -279,10 +280,19 @@ export async function modelCutout(ws: string, assetId: string, name: ModelName =
   }
 }
 
-/** Plain background first (free, fast); the model only when the background is busy. */
-export async function cutout(ws: string, assetId: string): Promise<CutoutResult> {
+/**
+ * Plain background first (free, fast). On a busy background: SAM 2.1 tiny when the designer gives the
+ * object's box (and SAM is installed), else the older full-image model path (awaiting install).
+ * SAM_DISABLED=1 turns the SAM path off (back to the previous behaviour) without touching anything else.
+ */
+export async function cutout(ws: string, assetId: string, opts: { box?: { x: number; y: number; w: number; h: number }; points?: { x: number; y: number; keep: boolean }[]; grow?: number; feather?: number } = {}): Promise<CutoutResult> {
   const k = await keyCutout(ws, assetId);
   if (k.status === "ok") return k;
+  if (opts.box && process.env.SAM_DISABLED !== "1") {
+    const { samCutout } = await import("./sam");
+    const s = await samCutout(ws, assetId, { box: opts.box, points: opts.points, grow: opts.grow, feather: opts.feather });
+    if (s.status !== "awaiting_install") return s;
+  }
   const m = await modelCutout(ws, assetId);
   if (m.status === "awaiting_install" && k.status === "rough") return k;
   return m;

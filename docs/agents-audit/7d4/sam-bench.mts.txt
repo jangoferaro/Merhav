@@ -1,0 +1,41 @@
+import fs from "node:fs";
+import sharp from "sharp";
+const S = "/tmp/claude-0/s/753500139127/scratchpad/";
+process.env.SAM_MODEL_DIR = "/home/user/models/sam2.1-tiny-int8/onnx";
+const { ENV } = await import("/home/user/Merhav/server/env");
+Object.assign(ENV, { dataDir: S + "vis-sam" });
+const A = await import("/home/user/Merhav/server/modules/visual/assets");
+const SAM = await import("/home/user/Merhav/server/modules/visual/sam");
+const out = S + "sam/";
+const put = async (f: string) => (await A.putAsset("t", fs.readFileSync(f), { origin: "upload", parents: [], note: f })).id;
+const show = async (name: string, r: any) => {
+  if (r.status === "ok" || r.status === "rough") {
+    await sharp(r.asset.data ?? A.getAsset("t", r.asset.id)!.data).flatten({ background: "#ff00ff" }).jpeg().toFile(out + name + ".jpg");
+  }
+  console.log(name, r.status, r.reason ?? "", JSON.stringify(r.quality ?? {}), r.edges ? r.edges.grade + " " + r.edges.reasons.join("|") : "");
+};
+const bottle = await put(out + "bottle-busy.jpg");
+const r1 = await SAM.samCutout("t", bottle, { box: { x: 27.8, y: 16.2, w: 44.5, h: 72.3 } });
+await show("t-bottle", r1);
+// IoU vs ground truth
+if (r1.status === "ok" || r1.status === "rough") {
+  const mask = A.getAsset("t", r1.mask.id)!.data;
+  const m = await sharp(mask).extractChannel(0).raw().toBuffer();
+  const g = await sharp(out + "bottle-gt.png").extractChannel(0).raw().toBuffer();
+  let i = 0, u = 0, eb = 0, en = 0;
+  for (let k = 0; k < m.length; k++) { const a = m[k] > 127, b = g[k] > 127; if (a && b) i++; if (a || b) u++; }
+  // boundary error: mean abs alpha diff on pixels where gt is between 10..245 or within 3px of edge -> approx using gt soft pixels and mismatch count
+  for (let k = 0; k < m.length; k++) if ((m[k] > 127) !== (g[k] > 127)) eb++;
+  console.log("bottle IoU", (i / u).toFixed(4), "mismatched px", eb, "of", m.length);
+}
+const r1b = await SAM.samCutout("t", bottle, { box: { x: 27.8, y: 16.2, w: 44.5, h: 72.3 }, grow: -2, feather: 1 });
+console.log("correction (cached):", JSON.stringify(r1b.quality?.perf));
+const pz = await put("/tmp/claude-0/-home-user-Merhav/075a6eae-46c5-5384-ab92-a6a9025fb6fb/images/46.jpg");
+await show("t-pizza", await SAM.samCutout("t", pz, { box: { x: 0, y: 1, w: 100, h: 92 } }));
+await show("t-pizza-pt", await SAM.samCutout("t", pz, { box: { x: 0, y: 1, w: 100, h: 92 }, points: [{ x: 50, y: 45, keep: true }, { x: 95, y: 96, keep: false }] }));
+const grip = await put(S + "stills-dl/p-grip.png");
+await show("t-hand", await SAM.samCutout("t", grip, { box: { x: 15, y: 28, w: 65, h: 70 } }));
+const loose = await SAM.samCutout("t", bottle, { box: { x: 0, y: 0, w: 100, h: 100 } });
+await show("t-bottle-loose", loose);
+console.log("loaded", SAM.samLoaded());
+process.exit(0);
