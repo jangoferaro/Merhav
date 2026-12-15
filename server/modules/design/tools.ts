@@ -21,7 +21,7 @@ import { recallSchool } from "./school";
 import { recallRefs, refText } from "./library";
 import { learn, learningsFor, learningsText, LAYERS, SOURCES, LearningRefused, type Layer, type SourceKind } from "./learnings";
 import { visualLanguage, visualLanguageText, updateVisualLanguage, VisualLanguage, PROPOSAL } from "./visualLanguage";
-import { DesignDirection, directionProblems, saveDirections, chooseDirection, getDirections, directionBrief } from "./directions";
+import { DesignDirection, directionProblems, conceptProblems, saveDirections, chooseDirection, getDirections, directionBrief } from "./directions";
 import { FORMAT_SPECS, techCheck, blocking, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
 import type { Inspection } from "../studio/render";
 import { visualTools } from "./visualTools";
@@ -195,6 +195,12 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       run: async ({ query }: { query: string }) => {
         const school = recallSchool(query, 6, locale);
         const refs = recallRefs(query, 3);
+        // 7D.5: in an ad job, what was retrieved is kept on the job (a direction that applies one names it).
+        const open = openJob(ws);
+        if (open && refs.length) {
+          const { recordRetrieved } = await import("./concepts");
+          recordRetrieved(ws, open.id, refs.map((r) => ({ id: r.id, facet: "brief" as const, score: 0, principle: r.principle.slice(0, 240), industry: r.industries.join(", ") || r.area, evidence: r.evidence })));
+        }
         const own = learningsText(learningsFor(ws).slice(0, 12));
         return [
           school.length ? `Design school:\n${school.map((h) => `- [${h.title}, ${h.kind}] ${h.text}`).join("\n")}` : "Design school: nothing matched; try other words.",
@@ -231,7 +237,22 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
             type: "array",
             items: {
               type: "object",
-              properties: Object.fromEntries(["name", "idea", "composition", "typography", "color", "materiality", "imagery", "emotion", "pros", "cons"].map((k) => [k, { type: "string" }]).concat([["cost", { type: "string", enum: ["free", "paid"] } as never]])),
+              properties: Object.fromEntries(
+                ["name", "idea", "composition", "typography", "color", "materiality", "imagery", "emotion", "pros", "cons"]
+                  .map((k) => [k, { type: "string" }])
+                  .concat([
+                    ["cost", { type: "string", enum: ["free", "paid"] } as never],
+                    [
+                      "concept",
+                      {
+                        type: "object",
+                        description: "The advertising concept (required in an ad job): the human insight, the customer's need, the promise the business can credibly make (its details only), what is seen, the copy's role, the execution, the estimated cost",
+                        properties: Object.fromEntries(["insight", "need", "promise", "seen", "copyRole", "execution", "costEstimate"].map((k) => [k, { type: "string" }])),
+                        required: ["insight", "need", "promise", "seen", "copyRole", "execution", "costEstimate"],
+                      } as never,
+                    ],
+                  ])
+              ),
               required: ["name", "idea", "composition", "typography", "color", "materiality", "imagery", "emotion", "pros", "cons", "cost"],
             },
           },
@@ -239,22 +260,28 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["brief", "directions"],
       },
       run: async ({ brief, directions }: { brief: string; directions: DesignDirection[] }) => {
-        const problems = directionProblems(directions);
-        if (problems.length) return `Not accepted:\n- ${problems.join("\n- ")}`;
-        const id = saveDirections(ws, brief, directions);
         const job = openJob(ws);
+        // 7D.5: in an ad job the directions are concepts (Alon's method), and a new look is not a new concept.
+        const problems = [...directionProblems(directions), ...(job ? conceptProblems(directions) : [])];
+        if (job) {
+          const got = new Set((JSON.parse((db().prepare("SELECT refs FROM ad_jobs WHERE id = ?").get(job.id) as { refs: string }).refs || "[]") as { id: string }[]).map((r) => r.id));
+          for (const d of directions) if (d.reference && !got.has(d.reference.id)) problems.push(`"${d.name}" applies reference ${d.reference.id}, which was not retrieved in this job (recall_design_knowledge first)`);
+        }
+        if (problems.length) return `Not accepted:\n- ${problems.join("\n- ")}`;
+        const { id, shown } = saveDirections(ws, brief, directions, { source: maker });
         if (job) linkDirections(ws, job.id, id);
-        return `Directions saved (${id}). Weigh them, then choose_direction with the index (0-${directions.length - 1}) and the reason. Only the chosen one is produced.`;
+        return `Directions saved (${id}), in a shuffled order for weighing (the order you wrote them in is kept apart):\n${shown.map((d, k) => `${k}. ${d.name}: ${d.idea}${d.reference ? ` (applies ${d.reference.id}: ${d.reference.principleApplied})` : ""}`).join("\n")}\nWeigh them on their merits, then choose_direction with the index and the name, and the reason. Only the chosen one is produced.`;
       },
     },
     {
       name: "choose_direction",
       description: "Record which direction is produced and why: fit to the goal, the audience and the brand, how distinct it is from what this business and its competitors usually show, and cost. \"Clear\", \"legible\" or \"safe\" are not reasons on their own: every direction must be legible. If you pass over the boldest direction, say what it lacked.",
-      schema: z.object({ directions_id: z.string(), index: z.number().int().min(0), reason: z.string().min(10).max(600) }),
-      inputSchema: { type: "object", properties: { directions_id: { type: "string" }, index: { type: "integer" }, reason: { type: "string" } }, required: ["directions_id", "index", "reason"] },
-      run: async (i: { directions_id: string; index: number; reason: string }) => {
-        const d = chooseDirection(ws, i.directions_id, i.index, i.reason);
+      schema: z.object({ directions_id: z.string(), index: z.number().int().min(0), name: z.string().max(60).optional(), reason: z.string().min(10).max(600) }),
+      inputSchema: { type: "object", properties: { directions_id: { type: "string" }, index: { type: "integer" }, name: { type: "string", description: "The chosen direction's name, as listed" }, reason: { type: "string" } }, required: ["directions_id", "index", "reason"] },
+      run: async (i: { directions_id: string; index: number; name?: string; reason: string }) => {
+        const d = chooseDirection(ws, i.directions_id, i.index, i.reason, i.name);
         if (!d) return "Not found: check the directions id and index.";
+        if ("mismatch" in d) return `Not recorded: ${d.mismatch}. Say which one you mean.`;
         if (d.cost === "paid") return `Chosen "${d.name}". It needs a paid image: do not make one. Write the image plan and its cost for the owner's approval, and render now only what our free tools can make.`;
         return `Chosen "${d.name}". Render it with render_still.`;
       },

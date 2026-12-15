@@ -8,6 +8,7 @@
  * Upgrade of an existing business and rollback: agent.test.ts. Nothing here is sent, paid or published.
  */
 import { describe, expect, it, vi } from "vitest";
+process.env.DIRECTIONS_SHUFFLE = "0"; // these cases choose by the written index
 vi.mock("@anthropic-ai/sdk", async () => await import("../../../regression-agents/fakeSdk"));
 const { setBrain, calls } = await import("../../../regression-agents/fakeSdk");
 const { db } = await import("../../../db");

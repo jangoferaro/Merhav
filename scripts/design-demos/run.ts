@@ -24,7 +24,7 @@ export async function runDemo(d: Demo) {
   db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at, profile) VALUES (?,?,?,'pro',0,?)").run(d.key, d.name, d.locale, JSON.stringify(d.profile));
   const problems = directionProblems(d.directions);
   if (problems.length) throw new Error(`directions rejected: ${problems.join("; ")}`);
-  const did = saveDirections(d.key, d.brief, d.directions);
+  const did = saveDirections(d.key, d.brief, d.directions, { seed: 1 }).id;
   chooseDirection(d.key, did, d.choice.index, d.choice.reason);
   const manifest: object[] = [];
   for (const p of d.pieces) {

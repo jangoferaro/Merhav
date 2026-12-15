@@ -733,6 +733,10 @@ export function upgradeTables(d: DB) {
   // 7D.5: the delivery requirements, the piece actually selected for delivery, and a preset an order (a runner,
   // a campaign) fixes before the designer starts.
   addColumnIfMissing(d, "ad_jobs", "delivery", "TEXT NOT NULL DEFAULT '{}'");
+  // 7D.5: directions are weighed in a shuffled order; the order they were written in and who wrote them is kept.
+  addColumnIfMissing(d, "design_directions", "written", "TEXT");
+  addColumnIfMissing(d, "ad_jobs", "refs", "TEXT NOT NULL DEFAULT '[]'");
+  addColumnIfMissing(d, "design_directions", "source", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "ad_jobs", "selected", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "ad_jobs", "selection", "TEXT NOT NULL DEFAULT '{}'");
   d.exec("CREATE TABLE IF NOT EXISTS ad_delivery_presets (workspace_id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at INTEGER NOT NULL)");

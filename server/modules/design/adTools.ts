@@ -72,7 +72,36 @@ export function adTools(ws: string): ToolImpl[] {
           measured,
         });
         const word = { yes: "usable as it is", with_fixes: "usable with fixes", no: "not good enough" }[measured.usable];
-        return `Reading saved. Measured: ${measured.width}x${measured.height}, ${word}.\n${measured.findings.map((f) => `- ${f.check}: ${f.verdict}, ${f.detail}`).join("\n")}\nNext: three directions that differ in substance (propose_directions), then choose one before anything is made. The photo again:${seeAsset(i.asset_id)}`;
+        return `Reading saved. Measured: ${measured.width}x${measured.height}, ${word}.\n${measured.findings.map((f) => `- ${f.check}: ${f.verdict}, ${f.detail}`).join("\n")}\nNext: three CONCEPTS that differ in substance, before anything is made. Two ways, choose by need: write them yourself with propose_directions (free; each with its concept: insight, need, promise, seen, copyRole, execution, costEstimate), or, when the idea is not clear to you, ask_concept_team once (Alon finds the insight and the idea, Adi the copy's role, in ONE call, ~$0.05-0.15). Then choose one. The photo again:${seeAsset(i.asset_id)}`;
+      },
+    },
+    {
+      name: "ask_concept_team",
+      description:
+        "Ask Alon (creative lead) and Adi (copywriter) for three advertising concepts for this job, in ONE combined call (not three agent turns): Alon finds the human insight and the idea, Adi says what the words do. Each concept comes with the craft fields, so you can weigh and choose it like your own directions. Use it once, when the idea is not clear to you; when it is, write the concepts yourself with propose_directions (free). Costs one model call; reads your brief, your photo reading and the business's verified facts.",
+      schema: z.object({ question: z.string().min(10).max(800), principle: z.string().max(200).optional(), emotion: z.string().max(200).optional(), composition: z.string().max(200).optional(), execution: z.string().max(200).optional() }),
+      inputSchema: {
+        type: "object",
+        properties: {
+          question: { type: "string", description: "What you need from them: where the idea is stuck, what the owner cares about" },
+          principle: { type: "string", description: "References by principle (short words, English reaches most of the library)" },
+          emotion: { type: "string", description: "References by the feeling wanted" },
+          composition: { type: "string", description: "References by composition" },
+          execution: { type: "string", description: "References by execution style" },
+        },
+        required: ["question"],
+      },
+      run: async (i: { question: string; principle?: string; emotion?: string; composition?: string; execution?: string }) => {
+        const j = openJob(ws);
+        if (!j) return "No open job: start_ad_job first.";
+        if (!j.photo) return "Read the photo first (assess_photo): the concepts start from what is in it.";
+        if (j.directionsId) return "Not asked: this job already has its concepts. Choose among them, or write new ones yourself with propose_directions.";
+        const C = await import("./concepts");
+        const r = await C.conceptTeam(ws, j, i.question, { principle: i.principle, emotion: i.emotion, composition: i.composition, execution: i.execution });
+        if (!r.ok) return `The team's concepts were not accepted:\n- ${r.problems.join("\n- ")}\nWrite the concepts yourself with propose_directions (they are not asked twice).`;
+        const { linkDirections } = await import("./adJob");
+        linkDirections(ws, j.id, r.id);
+        return `Concepts from Alon and Adi saved (${r.id}), in a shuffled order:\n${r.shown.map((d, k) => `${k}. ${d.name}\n   insight: ${d.concept!.insight}\n   need: ${d.concept!.need}\n   promise: ${d.concept!.promise}\n   idea: ${d.idea}\n   seen: ${d.concept!.seen}\n   copy's role: ${d.concept!.copyRole}\n   feeling: ${d.emotion}\n   execution: ${d.concept!.execution}\n   cost: ${d.concept!.costEstimate}`).join("\n")}\nWeigh them yourself (you are the designer: you may reject all and write your own), then choose_direction with the index and the name.`;
       },
     },
     {
