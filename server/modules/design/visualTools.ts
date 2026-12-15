@@ -59,7 +59,9 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
     const rep = repairDoc({ ...i.doc, width: size.w, height: size.h });
     const parsed = L.LayerDoc.safeParse(rep.doc);
     if (!parsed.success) return `Not rendered (no round used): the document is not valid.\n${explainIssues(parsed.error.issues, rep.doc)}\nFix those fields and send it again.`;
-    const { deliveryRefusal } = await import("./adJob");
+    const { deliveryRefusal, productionRefusal } = await import("./adJob");
+    const early = productionRefusal(ws);
+    if (early) return early;
     const wrong = deliveryRefusal(ws, i.format);
     if (wrong) return wrong;
     const deny = quota.take(i.subject);

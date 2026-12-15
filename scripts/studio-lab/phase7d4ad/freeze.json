@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T17:32:08.870Z",
-  "sha256": "b65b49563dc377c832a566ae2c247495fdc2c1ee0fd345965d1c7a55e01bd316",
+  "takenAt": "2026-12-15T18:17:04.251Z",
+  "sha256": "969ce6e17783a14fd397255e386a4067d52df90d22bb85f433f31f38d5e7e850",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -11,8 +11,8 @@
       "sha256": "0a3690da189c136fa68cdb9a80aa289fb6b3262a4c0e90636792af5820c80f51"
     },
     "tools": {
-      "files": 19,
-      "sha256": "3af8c54f2488d158c57224c626a1b790c038b8d99c2f4207b7e9a53a5ff17381"
+      "files": 22,
+      "sha256": "9554cf670021ddf0e960c97163d2f5329ee7dcfb895d6bc3fd8fcbdb330684aa"
     },
     "visual": {
       "files": 14,
@@ -28,7 +28,7 @@
     },
     "runtime": {
       "files": 5,
-      "sha256": "4f1eb5355954fe5653c36ecbbe6d6b2d9a02c1c03871a4c92bedec8fa89b195a"
+      "sha256": "31501b658b29f5a9da2b1f68fd87f714f9a6b1a3eb5ce7f6aa7e565e1d385ad1"
     }
   },
   "designer": {
@@ -127,10 +127,10 @@
     "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
-    "server/modules/design/tools.ts": "3269762a13bd4db165b11af6ea15d48c3254788e7c50abb864cc414d59aae6da",
+    "server/modules/design/tools.ts": "5184919902de8cdacd32eab3f0bd7a1b13964d51dba509c2c3eaf6266dbe7925",
     "server/modules/design/adTools.ts": "2fd3c57e34679119823d362b1b6e8a9ec3a1bcd30e4a54e770080b8938730c3e",
-    "server/modules/design/adJob.ts": "bf9ec7a1bdda4280892d288c493711e43f95879d749da931de2461e035b1d7fd",
-    "server/modules/design/visualTools.ts": "0cbe4d5d06aaf5a61cefd3305e04926fd7eef01502e73af034a9d2f6d12b2c92",
+    "server/modules/design/adJob.ts": "8b34b511f8f229e900308c9eee0b7d6a58150284381f030b62a7f1d3fe5246d0",
+    "server/modules/design/visualTools.ts": "e41c934dece5aa5abf9cb3c54e7d7de40e9043836b802e30fd38e63d2736d65e",
     "server/modules/design/toolbox.ts": "5bd39a3889699632f8f6c668f827be048ef8c17ea5d9875f284bf9a6fbbedac9",
     "server/modules/design/directions.ts": "796ed1d0e7e3b216bee1c1540eac6ce64f341c682ea5e1cb3c86cf260f4a0450",
     "server/modules/design/visualLanguage.ts": "aa04a49c4620c8e6fafb58d06a10a9439d73bc9dda8fae84bd56f61bd7d3884b",
@@ -146,6 +146,9 @@
     "server/modules/studio/render.ts": "fbb43bde9d20b4db2b42123320afe568a0cd88acc7a7a8c45a19739b435e19cf",
     "server/modules/studio/production.ts": "36bcb02cbe4a9c833865832917a000b51fd22269ac4fe40894793194e5bf991a",
     "server/modules/studio/productionTools.ts": "6b3b2b5f5cc9015cf5da33c131c63b093d7428ec54d490d827cecc1852f0d8c2",
+    "server/modules/design/adStages.ts": "b2553b0b1a3b1194f9d318fc020ccd665abcb6f54b41c088a36906bc27e92b57",
+    "server/modules/design/refVisuals.ts": "f78b5489666db16562b8d9ec1d740266b8e6f2db290edf7248ed2f02a4e9e2af",
+    "server/modules/economy/loopSavings.ts": "5a5be0e10baa6eccabbae88c07960405a88c865da913d149b23dcfdf127ccf9c",
     "server/modules/visual/assets.ts": "8d060cafbbf797dea8e8ba96ac2638fb3b4d188bb33b8969e07a0306d32f5ec4",
     "server/modules/visual/bidi.ts": "ab9ef66032b16ab883207d2f90b6b1390f113aa7b434be8ee0f510f2ae99b760",
     "server/modules/visual/cutout.ts": "6d122e6e3fce443704a0df3df09b55f654ca633ec69623605bbb680b2a3c3097",
@@ -170,7 +173,7 @@
     "server/llm.ts": "c14b3a3951125a1fdf5f6e8ea2ae38c975d249a3ef9f8b2ea1258186a4cd751c",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",
     "server/modules/economy/budget.ts": "30f77ec758260182584f9b4503362cef56be8c79d1a6ec2a4a660f514133d713",
-    "server/modules/economy/outputBudget.ts": "b66bd9f64804c6e23d38a78a2c9c91df54baf5d425fab536d7538f587cbcd246",
-    "server/evals/spendGuard.ts": "a935dbea9b42ae7edeefeb7f8074016ebd15b147c819bdc864ff24281ea611cb"
+    "server/modules/economy/outputBudget.ts": "f7025df1d50affe1e853fae24fa5391328316a9bc87ff14782f47e529f635bf6",
+    "server/evals/spendGuard.ts": "6b407876936a7e997b2c0cf1bcbe293f5d9232e951d2e9a0511ef6e63713c7a3"
   }
 }

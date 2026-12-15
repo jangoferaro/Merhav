@@ -24,7 +24,7 @@ import { learn, learningsFor, learningsText } from "./learnings";
 import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
 import { getDirections } from "./directions";
-import { CRITIQUES_PER_PIECE, setStepResolver, type OutputTask } from "../economy/outputBudget";
+import { critiquesPerPiece, setStepResolver, type OutputTask } from "../economy/outputBudget";
 
 export const METHODS = [
   "original_photo",
@@ -155,7 +155,7 @@ export const stepFor = (ws: string): { task: OutputTask; reserveAhead: ("critiqu
   // 7D.5 fix: the critique is kept only while one can still happen. Once the job used its critiques (judged
   // rounds, not refusals of the measured check), their money is released to the fixes and the finish.
   const judged = (db().prepare("SELECT count(*) AS n FROM design_critiques WHERE workspace_id = ? AND created_at >= ? AND judgement IS NOT NULL").get(ws, j.createdAt) as { n: number }).n;
-  const critiqueAhead = phase !== "critique" && judged < CRITIQUES_PER_PIECE;
+  const critiqueAhead = phase !== "critique" && judged < critiquesPerPiece();
   return { task: STEP[phase], reserveAhead: critiqueAhead ? ["critique", "final"] : ["final"] };
 };
 setStepResolver(stepFor);
@@ -386,6 +386,17 @@ export function contextForJob(ws: string) {
  * 7D.5: a render in another format than the open job's delivery is refused before it uses a round (in the 7D.4
  * run the order was 4:5 and every piece was made 1:1). Outside a job, any format.
  */
+/**
+ * 7D.5-D: inside an open ad job, nothing is rendered before the concept was chosen and the method recorded
+ * (choose_direction, then choose_method): the concept step cannot be skipped by composing straight away.
+ */
+export function productionRefusal(ws: string): string | null {
+  const j = openJob(ws);
+  if (!j || j.method) return null;
+  const chosen = j.directionsId ? getDirections(ws, j.directionsId)?.chosen != null : false;
+  return `Not rendered (no round used): this ad job has ${chosen ? "a chosen concept but no method yet: choose_method first" : "no chosen concept yet: the concept step first (ask_concept_team for a new ad, then choose_direction or reject_concepts), then choose_method"}.`;
+}
+
 export function deliveryRefusal(ws: string, format: DesignFormat): string | null {
   const j = openJob(ws);
   const d = j?.delivery;

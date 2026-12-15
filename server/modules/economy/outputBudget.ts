@@ -86,6 +86,14 @@ export const stepOf = (ws: string) => resolver(ws) ?? { task: "chat" as OutputTa
  * answer (see the agent loop), it never stops with an error.
  */
 export const CRITIQUES_PER_PIECE = 2;
+/**
+ * 7D.5-D experiment tracks (scripts/studio-lab/phase7d5d/tiers.json). Only the lab's run sets STUDIO_TRACK, in the
+ * child process of the approved experiment; the customer path never sets it and keeps CRITIQUES_PER_PIECE. The
+ * professional track: one critique of a piece (then one targeted fix and the finish). Models and routing unchanged.
+ */
+export const STUDIO_TRACKS = { professional: { critiques: 1 } } as const;
+export const studioTrack = () => (process.env.STUDIO_TRACK === "professional" ? "professional" : null);
+export const critiquesPerPiece = () => (studioTrack() === "professional" ? STUDIO_TRACKS.professional.critiques : CRITIQUES_PER_PIECE);
 /** Measured (7D.4 acceptance, the same model): what the steps still ahead really wrote. */
 export const MEASURED_AHEAD = {
   /** the critic's larger call wrote at most 2,000 tokens (pairs cost $0.091 and $0.097) */

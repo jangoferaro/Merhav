@@ -41,6 +41,10 @@ export const FROZEN = {
     "server/modules/studio/render.ts",
     "server/modules/studio/production.ts",
     "server/modules/studio/productionTools.ts",
+    // 7D.5-D: stages and the job card, references passed to the team, the loop's savings
+    "server/modules/design/adStages.ts",
+    "server/modules/design/refVisuals.ts",
+    "server/modules/economy/loopSavings.ts",
   ],
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],

@@ -20,7 +20,7 @@ import { db } from "../../db";
 import { openJob, getJob, type AdJob } from "./adJob";
 import { getDirections, directionBrief } from "./directions";
 import { deliveryText, versionsOf } from "./delivery";
-import { CRITIQUES_PER_PIECE } from "../economy/outputBudget";
+import { critiquesPerPiece } from "../economy/outputBudget";
 
 export type Stage = "open" | "make" | "fix";
 
@@ -89,7 +89,7 @@ export async function jobCard(ws: string, jobId?: string): Promise<string> {
     out.push(`Last critique (picture ${last.media_id}, "${last.subject}" round ${last.round}): verdict ${jj.verdict ?? "?"} · gap: ${short(jj.intentGap, 300)}${jj.topFixes?.length ? `\n  top fixes:\n  - ${jj.topFixes.join("\n  - ")}` : ""}`);
   }
   const judged = (db().prepare("SELECT COUNT(*) n FROM design_critiques WHERE workspace_id = ? AND judgement IS NOT NULL AND created_at >= ?").get(ws, j.createdAt) as { n: number }).n;
-  out.push(`Critiques used: ${judged} of ${CRITIQUES_PER_PIECE} for this piece.`);
+  out.push(`Critiques used: ${judged} of ${critiquesPerPiece()} for this piece.`);
   out.push(
     stage === "make"
       ? "Now: produce the chosen concept with the chosen method (the layer documents of this task stay outside the conversation: read_layers shows them), then critique_design."

@@ -162,5 +162,23 @@ describe("7D.5-D: the concept step: a new ad vs an adaptation", () => {
     J.setPhoto(WS, j.id, { assetId: "a", composition: "", light: "", colorTexture: "", productQuality: "", distractions: "", commercialPotential: "", improvements: "", brandFit: "", measured: null });
     J.linkDirections(WS, j.id, "ddx");
     expect(J.chooseMethod(WS, j.id, { methods: ["original_photo"], reason: "the photo is good as it is, relit locally" })).toMatchObject({ ok: false, problem: expect.stringMatching(/no concept was chosen yet/) });
+    // Nor can a piece be rendered around the concept step.
+    expect(J.productionRefusal(WS)).toMatch(/no chosen concept yet/);
+  });
+  it("no open job: rendering is not gated", () => {
+    db().prepare("UPDATE ad_jobs SET status = 'done' WHERE workspace_id = ?").run(WS);
+    expect(J.productionRefusal(WS)).toBeNull();
+  });
+  it("the professional track (lab only) allows one critique; the customer path keeps two", async () => {
+    const OB = await import("./modules/economy/outputBudget");
+    const was = process.env.STUDIO_TRACK;
+    delete process.env.STUDIO_TRACK;
+    expect(OB.critiquesPerPiece()).toBe(2);
+    process.env.STUDIO_TRACK = "professional";
+    expect(OB.critiquesPerPiece()).toBe(1);
+    process.env.STUDIO_TRACK = "anything else";
+    expect(OB.critiquesPerPiece()).toBe(2);
+    if (was === undefined) delete process.env.STUDIO_TRACK;
+    else process.env.STUDIO_TRACK = was;
   });
 });

@@ -99,14 +99,22 @@ const { getMedia, mediaPath } = await import("../../../server/modules/studio");
 const spend = await import("../../../server/modules/visual/spend");
 const B = await import("../../../server/modules/economy/budget");
 const { jobCost, presetDelivery } = await import("../../../server/modules/design/adJob");
+const scriptLog: { step: string; usage: Record<string, number> }[] = [];
 if (dry) {
-  if (process.argv.includes("--scripted")) (await import("./scripted")).installScripted(llm());
+  // 7D.5-D: --scripted-pro walks the professional track with the simulation's real-sized usage (ACCEPT_HEAVY times).
+  if (process.argv.includes("--scripted-pro")) (await import("../phase7d5d/scripted")).installScriptedPro(llm(), Number(process.env.ACCEPT_HEAVY ?? 1), scriptLog);
+  else if (process.argv.includes("--scripted")) (await import("./scripted")).installScripted(llm());
   else (await import("./fake")).installFake(llm());
 }
 const price = { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite };
 
 const summary: Record<string, unknown>[] = [];
+// 7D.5-D: ACCEPT_ONLY=<id> runs one business of the three (the owner approved 02 alone); the others are not touched.
+const only = process.env.ACCEPT_ONLY;
+if (only && !inputs.some((b) => b.id === only)) stop(`ACCEPT_ONLY=${only}: no such business folder`);
+const track = process.env.STUDIO_TRACK ?? null;
 for (const b of inputs) {
+  if (only && b.id !== only) continue;
   const dir = path.join(out, b.id);
   if (fs.existsSync(path.join(dir, "result.json"))) {
     summary.push(JSON.parse(fs.readFileSync(path.join(dir, "result.json"), "utf8")));
@@ -122,7 +130,9 @@ for (const b of inputs) {
   // The order fixes the delivery (default: an Instagram feed post, 4:5), so a piece in another format is refused.
   presetDelivery(ws, { platform: (b.order.platform ?? "instagram_feed") as never, format: (b.order.format ?? "portrait") as never });
   if (!dry && IMAGE_USD > 0) spend.setAllowance(ws, IMAGE_USD, "acceptance run (owner-approved cap)");
-  const g = installSpendGuard(llm(), { capUsd: LLM_USD, ledgerFile: path.join(dir, "ledger.jsonl"), price, maxOutputTokens: 32000, label: b.id });
+  // 7D.5-D: one hard cap for everything (LLM_USD): AI pictures count inside it, and each call's input is priced at
+  // its dearest (the cache-write rate, about 2 characters a token as measured), so the cap holds on a cache miss too.
+  const g = installSpendGuard(llm(), { capUsd: LLM_USD, ledgerFile: path.join(dir, "ledger.jsonl"), price, maxOutputTokens: 32000, label: b.id, charsPerToken: 2, inputAtCacheWrite: true, otherSpent: () => spend.spentThisMonth(ws) });
   // 7D.5: the product's own budget knows the cap too, so each step's allowance is sized to its task and to what
   // is left, with money kept for the critique and the final answer (no fixed 12,000-token reservation).
   // 7D.5 fix: one cap in both counters. The runner's guard (LLM_USD, real cost) and the product's own cap were
@@ -195,7 +205,8 @@ for (const b of inputs) {
     llmUsd: Math.round(llmUsd * 10000) / 10000,
     imageUsd: Math.round(imageUsd * 10000) / 10000,
     totalUsd: Math.round((llmUsd + imageUsd) * 10000) / 10000,
-    caps: { llmUsd: LLM_USD, imageUsd: IMAGE_USD },
+    caps: { llmUsd: LLM_USD, imageUsd: IMAGE_USD, oneCapForAll: true },
+    track,
     delivered,
     byPhase: jobs.map((j) => ({ job: j.id, ...jobCost(ws, j.id) })),
     imageRequestsWaiting: images.filter((r) => r.status === "awaiting_approval").map((r) => ({ id: r.id, usd: r.estimateUsd, for: r.summary })),
@@ -216,5 +227,6 @@ for (const b of inputs) {
   }
   log(`${b.id}: ${pictures.length} pictures, $${result.totalUsd} (model $${result.llmUsd}, pictures $${result.imageUsd}), ${result.turnSeconds}s${error ? `, ${error}` : ""}`);
 }
+if (scriptLog.length) write("scripted-usage.json", scriptLog);
 write("summary.json", { dry, totalUsd: Math.round(summary.reduce((s, r) => s + ((r.totalUsd as number) ?? 0), 0) * 10000) / 10000, results: summary });
 log("done");

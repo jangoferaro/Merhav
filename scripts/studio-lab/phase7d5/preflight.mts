@@ -193,6 +193,29 @@ await run("budget_replay", true, async () => {
   return `replayed 9 real calls ($${spent.toFixed(4)}); the turn closed with an answer; no reservation open; every reservation ≥ its real worst case`;
 });
 
+// 7D.5-D: the professional track is wired in this lab run only (STUDIO_TRACK in the run's environment), and it
+// changes nothing else: the model of every route is the same with and without it, and without it a piece keeps two
+// critiques (the customer path). Run only when the order asks for the track.
+if (process.env.PREFLIGHT_TRACK) {
+  await run("track_professional", true, async () => {
+    const OB = await import("../../../server/modules/economy/outputBudget");
+    const { ROUTES, route } = await import("../../../server/modules/economy/routing");
+    const was = process.env.STUDIO_TRACK;
+    delete process.env.STUDIO_TRACK;
+    const customer = { critiques: OB.critiquesPerPiece(), routes: Object.keys(ROUTES).map((f) => `${f}:${route(f).model}:${route(f).effort}`) };
+    process.env.STUDIO_TRACK = process.env.PREFLIGHT_TRACK;
+    const lab = { critiques: OB.critiquesPerPiece(), routes: Object.keys(ROUTES).map((f) => `${f}:${route(f).model}:${route(f).effort}`) };
+    if (was === undefined) delete process.env.STUDIO_TRACK;
+    else process.env.STUDIO_TRACK = was;
+    must(customer.critiques === 2, `the customer path has ${customer.critiques} critiques a piece, not 2`);
+    must(lab.critiques === 1, `the professional track has ${lab.critiques} critiques a piece, not 1`);
+    must(JSON.stringify(customer.routes) === JSON.stringify(lab.routes), "the track changed a model route");
+    const { productionRefusal } = await import("../../../server/modules/design/adJob");
+    must(typeof productionRefusal === "function", "the concept gate before rendering is missing");
+    return `customer path: 2 critiques a piece; professional track: 1; ${lab.routes.length} model routes identical with and without the track; rendering waits for a chosen concept and a method`;
+  });
+}
+
 const failed = checks.filter((c) => !c.ok && c.central);
 const res = { ok: !failed.length, at: new Date().toISOString(), memLimitMb: Math.round(memLimit() / 1e6), checks };
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
