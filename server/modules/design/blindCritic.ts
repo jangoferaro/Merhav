@@ -59,6 +59,19 @@ export const ArtJudgement = z.object({
       oneChange: z.string(),
     })
     .optional(),
+  // 7D.5 part 8: the professional critic's reading, with the raw material and the business's facts in hand.
+  // Facts are what is visible or measured; hypotheses (how viewers may react, what may sell) are kept apart.
+  professional: z
+    .object({
+      photoTreatment: z.string(),
+      productPreserved: z.string(),
+      brandFit: z.string(),
+      ideaQuality: z.string(),
+      credibility: z.string(),
+      facts: z.array(z.string()).max(10),
+      hypotheses: z.array(z.string()).max(10),
+    })
+    .optional(),
 });
 export type ArtJudgement = z.infer<typeof ArtJudgement>;
 
@@ -72,6 +85,37 @@ const JUDGE_SYSTEM =
   "You are the same independent art director. You already described the design blind. Now read the brief and the designer's rationale and judge the design on ten dimensions, 1 (poor) to 5 (excellent). Every score must cite visible evidence (a place, an element, a word in the picture); with no visible evidence set score to null. The rationale is the designer's claim, not evidence. Report where your blind reading differs from the intended idea. Fixes are concrete changes to the picture. " +
   "Choices the designer declared on purpose (intent) are judged as choices: say whether they work, do not 'fix' them back to the usual. Being clean and legible is not originality: a familiar layout (headline, explanation, picture, button) that could belong to any business scores low on originality and memorability, however neat. Do not push every design toward more contrast, a bigger button or a safer palette unless the brief needs it. " +
   "Then answer as an ad (ad): is there an idea, or only a layout (idea); does it provoke a reaction, and which (reaction); does the product look desirable (desirable); does it look professional (professional); does it fit the brand (brandFit); is it too close to this business's earlier work, using the measured similarity when given (tooSimilar); could it be published as it is (publishable); and the single change that would improve it most (oneChange).";
+
+const PRO_SYSTEM =
+  " You are also the professional critic: you are given the brief, the owner's original photo (the raw material, picture 2), the business's verified facts and its real contact channels. Judge in professional (facts first, then hypotheses apart): the photo's treatment against the raw photo (crop, light, colour, cut-out edges); whether the product is preserved (shape, proportions, details, colour: say what changed); brand fit; the quality of the idea; credibility (every price, offer and claim must match the verified facts). " +
+  "Contact: an ad published on a platform can be answered there (a message, a comment, a reply): do NOT fault an ad for having no phone number or link when the publishing channel carries the action. Never ask to add a phone number, address or link that is not among the real contact channels. " +
+  "Facts are what you can point at in the pictures or in the given facts; anything about how people will react or what will sell is a hypothesis and goes in hypotheses.";
+
+/**
+ * 7D.5: a fix that asks for a contact the business does not have is dropped (the critic must not lead the
+ * designer to invent one); the reason is kept so the round shows what was removed.
+ */
+export function contactGuard(j: ArtJudgement, contact: string[]): { judgement: ArtJudgement; removed: string[] } {
+  const has = (re: RegExp) => contact.some((c) => re.test(c));
+  const asks: [RegExp, RegExp][] = [
+    [/phone|telephone|call us|number|טלפון|מספר|telefono|numero/i, /phone|טלפון|telefono/i],
+    [/website|url|link|אתר|קישור|sito/i, /website|link|אתר|sito/i],
+    [/address|כתובת|indirizzo/i, /address|כתובת|indirizzo/i],
+  ];
+  const removed: string[] = [];
+  const keep = (t: string) => {
+    for (const [ask, real] of asks)
+      if (ask.test(t) && /add|include|show|הוסיפ|הוסף|aggiung|inser/i.test(t) && !has(real)) {
+        removed.push(t);
+        return false;
+      }
+    return true;
+  };
+  const topFixes = j.topFixes.filter(keep);
+  const dimensions = j.dimensions.map((d) => (d.fix && !keep(d.fix) ? { ...d, fix: "" } : d));
+  const ad = j.ad && !keep(j.ad.oneChange) ? { ...j.ad, oneChange: "(removed: it asked for a contact the business does not have; the publishing channel carries the action)" } : j.ad;
+  return { judgement: { ...j, topFixes, dimensions, ad }, removed };
+}
 
 /** A score stands only with evidence of some substance; otherwise it is "not judged". */
 export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; dropped: ArtDimension[] } {
@@ -136,18 +180,37 @@ export function critiquePolicy(ws: string, subject: string, mediaId: string, tec
   return { run: true };
 }
 
-export async function blindCritique(ws: string, input: { subject: string; mediaId: string; picture: Picture | null; brief: string; rationale: string; tech: TechFinding[]; intent?: string[]; previous?: { similarity: number; mediaId: string } | null }): Promise<Critique> {
+export async function blindCritique(
+  ws: string,
+  input: {
+    subject: string;
+    mediaId: string;
+    picture: Picture | null;
+    brief: string;
+    rationale: string;
+    tech: TechFinding[];
+    intent?: string[];
+    previous?: { similarity: number; mediaId: string } | null;
+    /** 7D.5: the professional critic's material (the blind viewer never gets it). */
+    raw?: Picture | null;
+    facts?: string[];
+    contact?: string[];
+    preservation?: string;
+  }
+): Promise<Critique> {
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
   const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };
   const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: "Describe this design.", images: [image], effort: "medium", maxTokens: 4000 });
   // The blind answer is stored before the critic is shown the brief (it cannot be rewritten by it).
   const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, null);
+  const pro = !!(input.raw?.data?.length || input.facts || input.contact);
+  const rawImage = input.raw?.data?.length ? { mime: input.raw.mime, data: input.raw.data.toString("base64") } : null;
   const raw = await generateStructured({
     workspaceId: ws,
     feature: "design_critic_judge",
     schema: ArtJudgement,
-    system: JUDGE_SYSTEM,
-    images: [image],
+    system: JUDGE_SYSTEM + (pro ? PRO_SYSTEM : ""),
+    images: rawImage ? [image, rawImage] : [image],
     effort: "medium",
     maxTokens: 6000,
     prompt: [
@@ -157,9 +220,22 @@ export async function blindCritique(ws: string, input: { subject: string; mediaI
       input.intent?.length ? `Declared on purpose (judge as choices): ${input.intent.join(", ")}` : "Declared on purpose: nothing.",
       input.previous ? `Closest earlier piece of this business (measured, layout and colour): similarity ${input.previous.similarity} (1 = the same picture; above 0.85 is very close).` : "Earlier pieces of this business: none to compare.",
       input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",
-    ].join("\n\n"),
+      ...(pro
+        ? [
+            rawImage ? "Picture 1 is the final ad. Picture 2 is the owner's original photo (the raw material)." : "The owner's original photo was not available: say so where it matters.",
+            `The business's verified facts (the only ones an ad may state):\n${input.facts?.length ? input.facts.map((f) => `- ${f}`).join("\n") : "- none given"}`,
+            `Real contact channels:\n${input.contact?.length ? input.contact.map((c) => `- ${c}`).join("\n") : "- none given"}`,
+            input.preservation ? `Product preservation, measured: ${input.preservation}` : "",
+          ]
+        : []),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
   });
-  const { judgement, dropped } = withEvidence(raw);
+  const checked = withEvidence(raw);
+  const guarded = input.contact ? contactGuard(checked.judgement, input.contact) : { judgement: checked.judgement, removed: [] };
+  if (guarded.removed.length) guarded.judgement.intentGap += ` [removed fixes that asked for a contact the business does not have: ${guarded.removed.join(" | ")}]`;
+  const { judgement, dropped } = { judgement: guarded.judgement, dropped: checked.dropped };
   db().prepare("UPDATE design_critiques SET judgement = ? WHERE id = ?").run(JSON.stringify(judgement), id);
   return { status: "critiqued", id, round, blind, judgement, dropped };
 }

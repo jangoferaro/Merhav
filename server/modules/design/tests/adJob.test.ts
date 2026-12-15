@@ -9,11 +9,13 @@ import os from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 const judgePrompts: string[] = [];
+const imagesSeen: Record<string, number[]> = { design_critic_blind: [], design_critic_judge: [] };
 vi.mock("../../../llm", async (orig) => {
   const real = (await orig()) as object;
   return {
     ...real,
-    generateStructured: vi.fn(async (o: { feature: string; prompt: string; workspaceId: string }) => {
+    generateStructured: vi.fn(async (o: { feature: string; prompt: string; workspaceId: string; images?: unknown[] }) => {
+      imagesSeen[o.feature]?.push(o.images?.length ?? 0);
       const B = await import("../../economy/budget");
       const r = B.reserve({ ws: o.workspaceId, kind: "llm", what: o.feature, estUsd: 0.01 });
       if (r.ok) B.settle(r.id, 0.005);
@@ -147,6 +149,13 @@ describe("photo to ad, the designer's own job", () => {
     expect(crit).toMatch(/The one change that would improve it most: more light on the crust/);
     expect(crit).toMatch(/Publishable as it is: no/);
     expect(judgePrompts.at(-1)).toMatch(/Closest earlier piece of this business \(measured, layout and colour\): similarity 0\.\d+/);
+    // 7D.5 part 8 (proof 7): the blind viewer sees the ad only; the professional critic gets the owner's raw photo,
+    // the verified facts and the real contact channels.
+    expect(imagesSeen.design_critic_blind.at(-1)).toBe(1);
+    expect(imagesSeen.design_critic_judge.at(-1)).toBe(2);
+    expect(judgePrompts.at(-1)).toMatch(/Picture 2 is the owner's original photo \(the raw material\)/);
+    expect(judgePrompts.at(-1)).toMatch(/verified facts[^]*לחם מחמצת — 28 ₪/);
+    expect(judgePrompts.at(-1)).toMatch(/Real contact channels:\n- Instagram DM/);
     await tick();
     spend("llm", 0.004); // fixes
     spend("image", 0.04); // images, whatever the phase

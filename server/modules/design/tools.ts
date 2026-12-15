@@ -122,8 +122,12 @@ export async function renderStill(ws: string, maker: string, input: { format: De
 /** The critic's answers to the ad questions (7D.4 part 6), when it gave them. */
 function adText(j: import("./blindCritic").ArtJudgement) {
   const a = j.ad;
-  if (!a) return "";
-  return `\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
+  const p = j.professional;
+  const pro = p
+    ? `\nProfessional critic (with the raw photo and the facts):\n- Photo treatment: ${p.photoTreatment}\n- Product preserved: ${p.productPreserved}\n- Brand fit: ${p.brandFit}\n- Idea: ${p.ideaQuality}\n- Credibility: ${p.credibility}\n- Facts: ${p.facts.join("; ") || "none"}\n- Hypotheses (not facts): ${p.hypotheses.join("; ") || "none"}`
+    : "";
+  if (!a) return pro;
+  return `${pro}\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
 }
 
 type PieceQuota = { art: number; tech: number; blocked: string | null; critiqued: boolean; pendingTech: boolean; repeated: boolean };
@@ -178,6 +182,12 @@ export function makeQuota() {
     },
     state: (subject: string) => ({ ...get(subject) }),
   };
+}
+
+/** The raw photo as the critic sees it: at most 1568 px on its long side (what the model reads anyway). */
+async function rawForCritic(file: string) {
+  const sharp = (await import("sharp")).default;
+  return sharp(file).rotate().resize(1568, 1568, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
 }
 
 export function designTools(ws: string, maker: string): ToolImpl[] {
@@ -347,7 +357,13 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const job = openJob(ws);
         if (job) enterPhase(ws, job.id, "critique");
         const previous = picture ? await similarToPrevious(ws, i.media_id, i.subject).catch(() => null) : null;
-        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent?.map((x) => (x.length > 60 ? `${x.slice(0, 57)}...` : x)), previous })).finally(() => {
+        // 7D.5: in an ad job the professional critic also gets the owner's original photo, the verified facts and
+        // the real contact channels (the blind viewer still sees only the final picture).
+        const rawMedia = job?.mediaId ? getMedia(ws, job.mediaId) : null;
+        const rawMime = rawMedia?.mime === "image/png" || rawMedia?.mime === "image/jpeg" ? (rawMedia.mime as "image/png" | "image/jpeg") : null;
+        const raw = rawMedia && rawMime && fs.existsSync(mediaPath(rawMedia)) ? { mime: "image/jpeg" as const, data: await rawForCritic(mediaPath(rawMedia)) } : null;
+        const pro = job ? { raw, facts: job.delivery?.facts ?? [], contact: job.delivery?.business.contact ?? [] } : {};
+        const c = await withBudgetScope({ piece: `design:${ck}` }, () => blindCritique(ws, { subject: i.subject, mediaId: i.media_id, picture, brief: i.brief, rationale: i.rationale, tech: last?.mediaId === i.media_id ? last.tech : [], intent: i.intent?.map((x) => (x.length > 60 ? `${x.slice(0, 57)}...` : x)), previous, ...pro })).finally(() => {
           if (job) enterPhase(ws, job.id, "fixes");
         });
         if (c.status === "not_seen") return `No critique: ${c.reason}. Nothing was judged.`;
