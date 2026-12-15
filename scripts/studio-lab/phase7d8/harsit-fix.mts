@@ -26,11 +26,12 @@ import os from "node:os";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
-const RUNDIR = path.join(ROOT, "docs/agents-audit/7d5/D/run02");
+// 7D.9: only Tamar's recorded tool inputs and the team's concepts of run 02 (trimmed copy; docs/ is not in the lab image).
+const RUNDIR = path.join(ROOT, "scripts/studio-lab/phase7d9/run02");
 const args = process.argv.slice(2);
 const flag = (k: string, d: string) => args.find((a) => a.startsWith(`--${k}=`))?.split("=")[1] ?? d;
 const [inArg, outArg] = args.filter((a) => !a.startsWith("--"));
-const INPUT = path.resolve(inArg ?? "/home/user/Merhav-staging/scripts/studio-lab/phase7d4ad/input/02");
+const INPUT = path.resolve(inArg ?? path.join(ROOT, "scripts/studio-lab/phase7d4ad/input/02"));
 const OUT = path.resolve(outArg ?? path.join(ROOT, "docs/agents-audit/7d8/harsit-dry"));
 const DRY = args.includes("--dry");
 const CAP = Number(flag("cap", "0.25"));

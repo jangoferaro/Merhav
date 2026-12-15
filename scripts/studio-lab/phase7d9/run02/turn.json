@@ -1,0 +1,526 @@
+{
+ "note": "7D.9: only Tamar's recorded tool inputs from run 02, up to her first compose. Nothing else from the run (no critique, no learnings, no human notes).",
+ "events": [
+  {
+   "type": "tool",
+   "name": "start_ad_job",
+   "input": {
+    "request": "אפשר פוסט לאינסטגרם לסדנה שלנו לשניים? אני רוצה שיפנו אלינו גם אנשים שבחיים לא נגעו בחימר. זה הצילום שיש לי מהסטודיו. חשוב שיבינו מה עושים יחד וכמה זה עולה לשניהם.",
+    "media_id": "4298f9a4-0e00-4365-8873-f6df1aefd745",
+    "sells": "סדנת קרמיקה פרטית לשני משתתפים ביפו, שעתיים, כל אחד מכין בידיים כלי קטן לשני; הסטודיו מזגג ושורף; 420 ₪ לשניהם כולל חומרים ושריפה; איסוף כעבור כשלושה שבועות",
+    "audience": "זוגות/חברים, כולל מתחילים גמורים שמעולם לא נגעו בחימר",
+    "goal": "פניות בהודעה פרטית באינסטגרם לתיאום מועד",
+    "stopper": "החומר הגולמי והחם של החימר מקרוב, עקבות אצבעות על כלי בתהליך",
+    "desire": "להכין בידיים משהו קטן בשביל מישהו קרוב, בלי ניסיון, ולקבל אותו מוכן",
+    "unique": "כל משתתף מכין כלי למשתתף השני; פרטי לשניים; מתאים למתחילים; הסטודיו מטפל בזיגוג ובשריפה",
+    "platform": "instagram_feed"
+   }
+  },
+  {
+   "type": "tool",
+   "name": "use_photo",
+   "input": {
+    "media_id": "4298f9a4-0e00-4365-8873-f6df1aefd745"
+   }
+  },
+  {
+   "type": "tool",
+   "name": "brand_visual_language",
+   "input": {
+    "action": "get"
+   }
+  },
+  {
+   "type": "tool",
+   "name": "assess_photo",
+   "input": {
+    "asset_id": "2a234807b9cb3e0753beddb7",
+    "composition": "Vertical phone shot, tall bottle-neck terracotta vase centred, filling ~60% of frame height, on a banding wheel. Neck reaches near top edge; base cut by wheel at bottom. A blurred hand enters from the right at mid-height.",
+    "light": "Soft, flat daylight from front/left; gentle roundness on the belly, no harsh shadows. Slightly dull.",
+    "color_texture": "Warm terracotta orange against cool grey-green corrugated metal — strong natural complementary contrast. Visible throwing/scraping lines and fingerprint marks on the clay: the best asset.",
+    "product_quality": "Clearly handmade, raw, alive, in progress. Honest. But this is a large studio vase, not the small piece participants make, so it must not be presented as what they will make.",
+    "distractions": "Plastic bottles, bag, black plastic and another pot on the left; pencil portrait drawings top; newspaper, red cloth and debris on the right; messy table. The hand is motion-blurred.",
+    "commercial_potential": "Good as texture/atmosphere: tactile clay, real studio. Strong if cropped tight on the vase belly/neck to cut clutter; the hand adds human presence.",
+    "improvements": "Crop tight to the vase (removes bottles and drawings), slight warmth and contrast, mild vignette. Possibly cut-out of vase onto a clean warm field. Ask owner later for a photo of two people's hands working together — the true message.",
+    "brand_fit": "Earthy terracotta fits the name חרסית (clay). Warm, handmade, unpolished – matches the warm, friendly tone."
+   }
+  },
+  {
+   "type": "tool",
+   "name": "ask_concept_team",
+   "input": {
+    "question": "פוסט פיד 4:5 לסדנת זוגית (שני משתתפים) ביפו. היעד: גם מי שמעולם לא נגע בחימר יפנה בהודעה פרטית. חייב להיות ברור מה עושים יחד (כל אחד מכין בידיים כלי קטן לשני, שעתיים, הסטודיו מזגג ושורף, איסוף בעוד כשלושה שבועות) ו-420 ₪ לשניהם. התמונה היחידה: כד גדול עם צוואר ארוך בתהליך, עם הרבה בלגן מסביב ויד מטושטשת – זו עבודה של הסטודיו, לא מה שהמשתתפים יכינו, אז אסור להציג אותה כתוצר שלהם. טון חם, משפטים קצרים, בלי לחץ.",
+    "emotion": "warmth, intimacy, beginner reassurance",
+    "principle": "tactile texture, gift, two people"
+   }
+  },
+  {
+   "type": "tool",
+   "name": "choose_direction",
+   "input": {
+    "directions_id": "dd_91de652c-4a3c-4e16-9c81-12eb2753a0d8",
+    "index": 2,
+    "name": "כל אחד מכין לשני",
+    "reason": "זה הדבר הייחודי באמת לסדנה (כל אחד מכין כלי לשני) והוא עונה ישר על \"מה עושים יחד\". שני קווי המתאר הריקים פותרים את בעיית הכד: הצילום נשאר חומר ורקע אמיתי, ולא מוצג כתוצר של המשתתפים. בשונה מהמתחרים שמראים ידיים על אובניים. התאמות: תוויות ניטרליות מגדרית (\"בשבילך\" / \"בשבילי\") כדי לא להניח זוג מסוים, ושורת הרגעה למתחילים מכיוון 1 (\"גם אם מעולם לא נגעתם בחימר\"). כיוון 1 נועז במסר למתחילים אבל מאקרו מהצילום הזה יוצא רך ולא מסביר מה עושים יחד; כיוון 0 דורש ציור כלים מוכנים שלא קיימים."
+   }
+  },
+  {
+   "type": "tool",
+   "name": "choose_method",
+   "input": {
+    "methods": [
+     "local_processing",
+     "photo_with_illustration",
+     "creative_typography"
+    ],
+    "reason": "החימר בצילום אמיתי ומרקמי: חיתוך הדוק על בטן וצוואר הכד מעלים את הבלגן, תיקון חום/ניגודיות וויניט מקומי. קווי מתאר בווקטור וטיפוגרפיה בקוד. אין צורך בתמונה בתשלום."
+   }
+  },
+  {
+   "type": "tool",
+   "name": "process_image",
+   "input": {
+    "asset_id": "2a234807b9cb3e0753beddb7",
+    "steps": [
+     {
+      "op": "crop",
+      "params": {
+       "x": 400,
+       "y": 1350,
+       "w": 680,
+       "h": 850
+      }
+     },
+     {
+      "op": "resize",
+      "params": {
+       "w": 1080,
+       "h": 1350,
+       "fit": "cover"
+      }
+     },
+     {
+      "op": "temperature",
+      "params": {
+       "amount": 0.15
+      }
+     },
+     {
+      "op": "contrast",
+      "params": {
+       "amount": 0.12
+      }
+     },
+     {
+      "op": "sharpen",
+      "params": {
+       "sigma": 1.2
+      }
+     },
+     {
+      "op": "vignette",
+      "params": {
+       "strength": 0.35,
+       "radius": 0.8
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "tool",
+   "name": "process_image",
+   "input": {
+    "asset_id": "2a234807b9cb3e0753beddb7",
+    "steps": [
+     {
+      "op": "crop",
+      "params": {
+       "x": 500,
+       "y": 1820,
+       "w": 900,
+       "h": 1125
+      }
+     },
+     {
+      "op": "resize",
+      "params": {
+       "w": 1080,
+       "h": 1350,
+       "fit": "cover"
+      }
+     },
+     {
+      "op": "temperature",
+      "params": {
+       "amount": 0.12
+      }
+     },
+     {
+      "op": "contrast",
+      "params": {
+       "amount": 0.12
+      }
+     },
+     {
+      "op": "sharpen",
+      "params": {
+       "sigma": 1
+      }
+     },
+     {
+      "op": "vignette",
+      "params": {
+       "strength": 0.35,
+       "radius": 0.8
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "tool",
+   "name": "compose_layers",
+   "input": {
+    "format": "portrait",
+    "subject": "כל אחד מכין לשני",
+    "request": "אפשר פוסט לאינסטגרם לסדנה שלנו לשניים? אני רוצה שיפנו אלינו גם אנשים שבחיים לא נגעו בחימר. חשוב שיבינו מה עושים יחד וכמה זה עולה לשניהם.",
+    "directions_id": "dd_91de652c-4a3c-4e16-9c81-12eb2753a0d8",
+    "rationale": "חילופי מתנות: על חימר אמיתי מהסטודיו (בטן הכד בלבד, כטקסטורה) שני קווי מתאר ריקים של כלים קטנים, מוטים זה אל זה, עם 'בשבילך' ו'בשבילי' בכתב יד וחיצים מתחלפים. כותרת חמה למעלה, פס חום כהה למטה עם מה עושים, הרגעה למתחילים, 420 ₪ לשניכם וקריאה להודעה פרטית.",
+    "doc": {
+     "width": 1080,
+     "height": 1350,
+     "background": "#2a1710",
+     "defaults": {
+      "text": {
+       "lang": "he",
+       "fill": "#f6ead8",
+       "family": "Heebo"
+      }
+     },
+     "layers": [
+      {
+       "id": "clay",
+       "kind": "image",
+       "assetId": "1db0e1bc1def674c4ad95884",
+       "box": [
+        0,
+        0,
+        1080,
+        1350
+       ],
+       "fit": "cover"
+      },
+      {
+       "id": "shade",
+       "kind": "gradient",
+       "box": [
+        0,
+        0,
+        1080,
+        1000
+       ],
+       "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "stops": [
+         {
+          "color": "rgba(40,18,8,0.62)",
+          "at": 0
+         },
+         {
+          "color": "rgba(40,18,8,0.38)",
+          "at": 0.45
+         },
+         {
+          "color": "rgba(40,18,8,0.30)",
+          "at": 1
+         }
+        ]
+       }
+      },
+      {
+       "id": "bandfade",
+       "kind": "gradient",
+       "box": [
+        0,
+        820,
+        1080,
+        530
+       ],
+       "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "stops": [
+         {
+          "color": "rgba(42,23,16,0)",
+          "at": 0
+         },
+         {
+          "color": "rgba(42,23,16,1)",
+          "at": 0.32
+         },
+         {
+          "color": "rgba(42,23,16,1)",
+          "at": 1
+         }
+        ]
+       }
+      },
+      {
+       "id": "headline",
+       "kind": "text",
+       "box": [
+        70,
+        70,
+        940,
+        230
+       ],
+       "text": "כלי קטן.\nבשבילך. בשבילי.",
+       "family": "Rubik",
+       "weight": 500,
+       "size": 92,
+       "leading": 1.15,
+       "align": "start",
+       "wrap": "manual"
+      },
+      {
+       "id": "cup",
+       "kind": "vector",
+       "box": [
+        610,
+        380,
+        250,
+        275
+       ],
+       "rotate": -7,
+       "viewBox": "0 0 200 220",
+       "paths": [
+        {
+         "d": "M30 22 C 60 35, 141 35, 170 21 C 139 9, 61 8, 30 22 Z",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 5
+        },
+        {
+         "d": "M30 22 C 33 80, 27 150, 51 194 C 71 209, 129 211, 151 195 C 171 151, 167 79, 170 21",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 5
+        }
+       ],
+       "effects": [
+        {
+         "type": "drop_shadow",
+         "dx": 0,
+         "dy": 2,
+         "blur": 6,
+         "opacity": 0.35,
+         "color": "#1a0c06"
+        }
+       ]
+      },
+      {
+       "id": "bowl",
+       "kind": "vector",
+       "box": [
+        195,
+        470,
+        310,
+        190
+       ],
+       "rotate": 7,
+       "viewBox": "0 0 260 160",
+       "paths": [
+        {
+         "d": "M15 41 C 71 61, 189 59, 245 39 C 191 21, 69 23, 15 41 Z",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 4.5
+        },
+        {
+         "d": "M15 41 C 26 109, 79 146, 131 145 C 181 146, 234 111, 245 39",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 4.5
+        },
+        {
+         "d": "M101 143 L 104 156 L 157 155 L 160 143",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 4.5
+        }
+       ],
+       "effects": [
+        {
+         "type": "drop_shadow",
+         "dx": 0,
+         "dy": 2,
+         "blur": 6,
+         "opacity": 0.35,
+         "color": "#1a0c06"
+        }
+       ]
+      },
+      {
+       "id": "arrows",
+       "kind": "vector",
+       "box": [
+        440,
+        340,
+        220,
+        420
+       ],
+       "viewBox": "0 0 220 420",
+       "paths": [
+        {
+         "d": "M190 60 C 140 10, 70 15, 35 70",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 3.5
+        },
+        {
+         "d": "M30 50 L 35 72 L 56 64",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 3.5
+        },
+        {
+         "d": "M35 360 C 80 410, 150 405, 185 350",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 3.5
+        },
+        {
+         "d": "M190 372 L 185 349 L 164 356",
+         "fill": "none",
+         "stroke": "#f6ead8",
+         "strokeWidth": 3.5
+        }
+       ]
+      },
+      {
+       "id": "label_cup",
+       "kind": "text",
+       "box": [
+        580,
+        690,
+        310,
+        80
+       ],
+       "text": "בשבילך",
+       "family": "Gveret Levin",
+       "size": 64,
+       "align": "center",
+       "rotate": -5
+      },
+      {
+       "id": "label_bowl",
+       "kind": "text",
+       "box": [
+        190,
+        690,
+        320,
+        80
+       ],
+       "text": "בשבילי",
+       "family": "Gveret Levin",
+       "size": 64,
+       "align": "center",
+       "rotate": 5
+      },
+      {
+       "id": "what",
+       "kind": "text",
+       "box": [
+        70,
+        975,
+        940,
+        52
+       ],
+       "text": "סדנה פרטית לשניים ביפו · שעתיים",
+       "weight": 700,
+       "size": 40,
+       "align": "start"
+      },
+      {
+       "id": "how",
+       "kind": "text",
+       "box": [
+        70,
+        1035,
+        940,
+        100
+       ],
+       "text": "גם אם מעולם לא נגעתם בחימר. כל אחד מכין בידיים כלי קטן לשני, אנחנו מזגגים ושורפים, ואתם אוספים כעבור כשלושה שבועות.",
+       "weight": 400,
+       "size": 29,
+       "leading": 1.45,
+       "align": "start",
+       "wrap": "balance"
+      },
+      {
+       "id": "price",
+       "kind": "text",
+       "box": [
+        70,
+        1150,
+        940,
+        72
+       ],
+       "runs": [
+        {
+         "text": "420 ₪ לשניכם",
+         "family": "Rubik",
+         "weight": 600,
+         "size": 60
+        },
+        {
+         "text": "  · כולל חומרים ושריפה",
+         "family": "Heebo",
+         "weight": 400,
+         "size": 30
+        }
+       ],
+       "align": "start",
+       "valign": "bottom"
+      },
+      {
+       "id": "cta",
+       "kind": "text",
+       "box": [
+        70,
+        1250,
+        700,
+        50
+       ],
+       "text": "כתבו לנו בהודעה פרטית לתיאום מועד ←",
+       "weight": 500,
+       "size": 31,
+       "align": "start"
+      },
+      {
+       "id": "wordmark",
+       "kind": "text",
+       "box": [
+        790,
+        1250,
+        220,
+        50
+       ],
+       "text": "חרסית",
+       "family": "Rubik",
+       "weight": 500,
+       "size": 34,
+       "tracking": 0.04,
+       "align": "end",
+       "fill": "#e3b494"
+      }
+     ],
+     "intent": {},
+     "caption": "שעתיים בסטודיו ביפו, רק שניכם. כל אחד מכין בידיים כלי קטן בשביל השני, ואנחנו מזגגים ושורפים. אחרי כשלושה שבועות אתם אוספים אותם מוכנים.\nלא צריך שום ניסיון, גם אם מעולם לא נגעתם בחימר.\n420 ₪ לשניכם, כולל חומרים ושריפה.\nכתבו לנו בהודעה פרטית ונתאם מועד 🤍\n#קרמיקה #סדנתקרמיקה #יפו #סדנהזוגית #מתנהבעבודתיד #חרסית"
+    }
+   }
+  }
+ ]
+}
