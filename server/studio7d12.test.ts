@@ -80,4 +80,21 @@ describe("7D.12 a business without a photo, and an AI picture the owner asked fo
     expect(r.pictures).toBe(0);
     expect(r.aiPath.join("\n")).toMatch(/ai_skipped/);
   });
+
+  it("an owner who said to be asked before any spend is asked even inside the allowance; only their answer approves", async () => {
+    const S = await import("./modules/visual/spend");
+    S.setAllowance("w12s", 5, "owner");
+    expect(S.requestSpend("w12s", "generate", 0.05, "inside the allowance").status).toBe("approved");
+    const r = S.requestSpend("w12s", "generate", 0.05, "the owner asked to be asked first", { askFirst: true });
+    expect(r.status).toBe("awaiting_approval");
+    S.decideSpend("w12s", r.id, true, "owner");
+    expect(S.requests("w12s").find((x) => x.id === r.id)!.status).toBe("approved");
+  });
+
+  it("end to end: ask-first with an allowance: the owner is asked; declined, nothing is made and the ad is not ready", { timeout: 180_000 }, () => {
+    const r = runDry(synthetic("it", "Prova sintetica: un'immagine creata con l'AI; prima di qualsiasi spesa chiedimi conferma"), path.join(tmp, "o4"), ["--ai-asked", "--ask-first", "--allowance=5", "--owner=decline", "--approve"]);
+    expect(r.pictures).toBe(0);
+    expect(r.ready).toBe(false);
+    expect(r.aiPath.join("\n")).toMatch(/requirement_unmet/);
+  });
 });

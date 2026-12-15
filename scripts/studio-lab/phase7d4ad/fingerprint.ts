@@ -58,6 +58,7 @@ export const FROZEN = {
     "scripts/studio-lab/phase7d11/routing",
     // 7D.12: the dry runner of the acceptance test (a business with or without a photo, fake picture service)
     "scripts/studio-lab/phase7d12/studio-dry.mts",
+    "scripts/studio-lab/phase7d12/convert-brief.mts",
   ],
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],

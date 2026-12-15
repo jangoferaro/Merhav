@@ -277,9 +277,9 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       name: "plan_ai_image",
       description:
         "Brief an AI picture as a photographer or illustrator would, and ask the owner for its cost. Kinds: product, food, lifestyle, architecture, fashion, conceptual, still_life, macro, cinematic, art_illustration, editorial_illustration, hand_illustration, texture, background, collage, isolated_object, concept_art, surreal. Spec: subject, environment, angle, distance, lens, lighting, palette, materiality, depthOfField, mood, composition, textFree[{zone,share}] (where your type will go), format, brand{colors,avoid,notes}, transparent, quality. The model never writes text or logos: you set them in compose_layers. Returns the brief, the estimate and the request (usually awaiting the owner's approval). Free to plan.",
-      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300) }),
-      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the picture is for, in the owner's terms" } }, required: ["spec", "purpose"] },
-      run: async (i: { spec: Record<string, unknown>; purpose: string }) => {
+      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300), owner_asks_first: z.boolean().optional() }),
+      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the picture is for, in the owner's terms" }, owner_asks_first: { type: "boolean", description: "true when the owner said to be asked before any spend: the request then waits for them even inside their allowance" } }, required: ["spec", "purpose"] },
+      run: async (i: { spec: Record<string, unknown>; purpose: string; owner_asks_first?: boolean }) => {
         const P = await import("../visual/provider");
         const $ = await import("../visual/spend");
         const s = P.ShotSpec.safeParse(i.spec);
@@ -289,7 +289,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         const had = P.findGenerated(ws, s.data);
         if (had) return `Already made for this business with the same brief: asset ${had.final.id} (original ${had.raw.id}). Use it: no new picture, no cost. For other formats run derive_formats on it.`;
         const est = P.estimate({ quality: s.data.quality, size: size.request, promptChars: prompt.length });
-        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`);
+        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
         return `Brief:\n${prompt}\nSize asked: ${size.request} → ${size.final.w}x${size.final.h}. Up to $${est.usd} (${est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run make_ai_image with it" : "awaiting the owner's approval. Tell the owner what it is for and what it costs; meanwhile do not substitute a weaker picture without saying so"}.`;
       },
     },
@@ -328,14 +328,14 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       name: "plan_ai_edit",
       description:
         "Plan an AI edit (the same spec as edit_ai_image) and ask the owner for its real cost: the estimate counts the input pictures, so it is higher than a new picture of the same size. Free to plan. Returns the estimate and the spend request (usually awaiting the owner's approval); then edit_ai_image with that request id and the same spec.",
-      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300) }),
-      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the edit is for, in the owner's terms" } }, required: ["spec", "purpose"] },
-      run: async (i: { spec: Record<string, unknown>; purpose: string }) => {
+      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300), owner_asks_first: z.boolean().optional() }),
+      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the edit is for, in the owner's terms" }, owner_asks_first: { type: "boolean", description: "true when the owner said to be asked before any spend: the request then waits for them even inside their allowance" } }, required: ["spec", "purpose"] },
+      run: async (i: { spec: Record<string, unknown>; purpose: string; owner_asks_first?: boolean }) => {
         const P = await import("../visual/provider");
         const $ = await import("../visual/spend");
         try {
           const p = await P.planEdit(ws, i.spec);
-          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`);
+          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
           return `Edit plan: ${p.e.kind} at ${p.size}, ${p.e.quality} quality. Up to $${p.est.usd} (${p.est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run edit_ai_image with it and the same spec" : "awaiting the owner's approval. Tell the owner what it is for and what it costs"}.`;
         } catch (e) {
           return `Not planned: ${(e as Error).message}.`;

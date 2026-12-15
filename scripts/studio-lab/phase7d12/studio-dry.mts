@@ -11,6 +11,8 @@
  *       [--ai-fails]           the fake picture service fails (the path must end honestly)
  *       [--free]               script a choice of free methods only
  *       [--weak-reasons]       the paid method is given without its reasons (it must not be made or paid)
+ *       [--ask-first]          script the planner reading "ask me before any spend" in the owner's words
+ *       [--owner=approve|decline]  a mock owner answers a spend request put to them (none: it waits)
  *       [--approve]            the scripted critic prefers the fix and calls it publishable
  *
  * <businessDir>: business.json (market, name, about?, delivery?, profile fields), brief.txt (the owner's words),
@@ -87,7 +89,7 @@ const quote = request.replace(/\s+/g, " ").slice(0, 24);
 // code still refuses it when a requirement is unmet).
 const calls = installScripted8(llm(), HEAVY, PRICE, {
   ...(has("approve") ? { outcome: "take_fix", publishable: true } : {}),
-  plan: (a) => ({ ...a, ai_picture: { required: aiAsked, owner_words: aiAsked ? quote : "" } }),
+  plan: (a) => ({ ...a, ai_picture: { required: aiAsked, owner_words: aiAsked ? quote : "" }, ask_before_spend: { required: has("ask-first"), owner_words: has("ask-first") ? quote : "" } }),
   produce: (a) => {
     const text = { id: "w", kind: "text", lang: market === "it" ? "it" : "he", text: market === "it" ? "prova" : "ניסוי", family: market === "it" ? "Inter" : "Heebo", size: 150, x: 200, y: 80, w: 680, h: 200, fill: "#f3d9a4" };
     if (free) {
@@ -118,11 +120,14 @@ if (photoFile) {
   mediaId = (saveUpload(ws, "owner photo", fs.readFileSync(photoFile).toString("base64")) as { id: string }).id;
 }
 
+const owner = flag("owner", "");
+const asked: { requestId: string; summary: string; estimateUsd: number; answer: boolean }[] = [];
+const askOwner = owner ? async (r: { requestId: string; summary: string; estimateUsd: number }) => (asked.push({ ...r, answer: owner === "approve" }), owner === "approve") : undefined;
 const t0 = Date.now();
 let res: Awaited<ReturnType<typeof runPipeline>> | null = null;
 let error = "";
 try {
-  res = await runPipeline(ws, { request, mediaId, log: (s) => console.log(`${s.step}: ${s.out.slice(0, 140).replace(/\n/g, " ")}`) });
+  res = await runPipeline(ws, { request, mediaId, askOwner, log: (s) => console.log(`${s.step}: ${s.out.slice(0, 140).replace(/\n/g, " ")}`) });
 } catch (e) {
   error = (e as Error).stack ?? String(e);
 }
@@ -140,7 +145,8 @@ const summary = {
   stoppedBy: res?.stoppedBy,
   ready: res?.status === "ready",
   fakePictures: pictures,
-  aiPath: steps.filter((s) => /ai_|plan_ai|make_ai|requirement_unmet/.test(s.step)).map((s) => `${s.step}: ${s.out.slice(0, 200)}`),
+  ownerAsked: asked,
+  aiPath: steps.filter((s) => /ai_|plan_ai|make_ai|requirement_unmet|owner_/.test(s.step)).map((s) => `${s.step}: ${s.out.slice(0, 200)}`),
   costUsd: res?.costUsd,
   modelCalls: calls.length,
   calls: calls.map((c) => ({ kind: c.kind, in: c.usage.input_tokens, out: c.usage.output_tokens, usd: Math.round(c.usd * 1e4) / 1e4, basis: SIZE[c.kind]?.basis })),
@@ -159,5 +165,5 @@ if (res?.mediaId) {
     fs.writeFileSync(path.join(out, "summary.json"), JSON.stringify(summary, null, 2));
   }
 }
-console.log(JSON.stringify({ business: summary.business, photo: summary.photo, aiAsked, status: summary.status, ready: summary.ready, file: (summary as { file?: string }).file, cost: summary.costUsd, pictures, aiPath: summary.aiPath.map((x) => x.slice(0, 90)), error: error.slice(0, 300) }));
+console.log(JSON.stringify({ business: summary.business, photo: summary.photo, aiAsked, status: summary.status, ready: summary.ready, file: (summary as { file?: string }).file, cost: summary.costUsd, pictures, ownerAsked: asked.length, aiPath: summary.aiPath.map((x) => x.slice(0, 90)), error: error.slice(0, 300) }));
 process.exit(0);

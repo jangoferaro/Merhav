@@ -50,6 +50,8 @@ export const PlanOut = z.object({
   refs: z.object({ principle: z.string(), emotion: z.string(), composition: z.string(), execution: z.string() }),
   // 7D.12: the owner's words that ask for an AI-made picture, if any (code checks they are really the owner's words).
   ai_picture: z.object({ required: z.boolean(), owner_words: z.string() }).default({ required: false, owner_words: "" }),
+  // 7D.12: the owner's words that ask to be asked before any spend, if any.
+  ask_before_spend: z.object({ required: z.boolean(), owner_words: z.string() }).default({ required: false, owner_words: "" }),
 });
 /** 7D.12: the planner's quote is the owner's only if it is in the request (spacing and case aside). */
 export function ownerAskedForAi(request: string, a: { required: boolean; owner_words: string }): boolean {
@@ -123,7 +125,7 @@ export function fillAssets(text: string, ids: Record<string, string>): string {
   return text.replace(/\$([A-Za-z0-9_-]+)/g, (m, k: string) => ids[k] ?? m);
 }
 
-export async function runPipeline(ws: string, input: { request: string; mediaId?: string | null; platform?: Platform; maker?: string; fixes?: number; log?: (s: PipelineStep) => void }): Promise<PipelineResult> {
+export async function runPipeline(ws: string, input: { request: string; mediaId?: string | null; askOwner?: (r: { requestId: string; summary: string; estimateUsd: number }) => Promise<boolean>; platform?: Platform; maker?: string; fixes?: number; log?: (s: PipelineStep) => void }): Promise<PipelineResult> {
   const t0 = now();
   const steps: PipelineStep[] = [];
   const tools = designTools(ws, input.maker ?? "designer");
@@ -151,6 +153,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
   const photo = mediaId ? await photoForTeam(ws, mediaId) : null;
   const aiMade: string[] = [];
   let aiAsked = false;
+  let askFirst = false;
   let composedDocs = "";
   let stoppedBy: "budget" | "error" | null = null;
   let job: AdJob | null = null;
@@ -173,11 +176,12 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
         `The owner asked: ${input.request}`,
         deliveryText(delivery),
         photo ? "Picture 1 is the owner's photo." : mediaId ? "The owner's photo could not be shown to you: read it from the measurement that follows the plan, and say so." : "The owner gave no photo for this ad. Do not invent one and do not present any picture as the owner's photo or their real product. In every photo field write \"no photo\".",
-        "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied.",
+        "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied. ask_before_spend: required true only when the owner's words ask to be asked before spending money; owner_words: those exact words, copied.",
       ].join("\n\n"),
     });
     note("plan", JSON.stringify(plan));
     const aiPic = plan.ai_picture ?? { required: false, owner_words: "" };
+    askFirst = ownerAskedForAi(input.request, plan.ask_before_spend ?? { required: false, owner_words: "" });
     aiAsked = ownerAskedForAi(input.request, aiPic);
     if (aiPic.required && !aiAsked) note("ai_picture_unverified", `the plan says the owner asked for an AI picture, but "${aiPic.owner_words.slice(0, 200)}" is not in the owner's words: not counted as a requirement`);
     const started = await call("start_ad_job", { kind: plan.kind, request: input.request, ...(mediaId ? { media_id: mediaId } : {}), platform: delivery.platform, ...plan.brief });
@@ -265,9 +269,19 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
           const purpose = String(args?.purpose ?? "for this ad").slice(0, 300);
           const edit = s.tool === "ai_edit";
           const full = edit ? { sourceId: from, ...spec } : spec;
-          const plan = await call(edit ? "plan_ai_edit" : "plan_ai_image", { spec: full, purpose });
+          const plan = await call(edit ? "plan_ai_edit" : "plan_ai_image", { spec: full, purpose, ...(askFirst ? { owner_asks_first: true } : {}) });
           const had = /Already made for this business with the same brief: asset (\S+) /.exec(plan)?.[1];
-          const req = /Spend request ([a-f0-9]{16}): approved/.exec(plan)?.[1];
+          let req = /Spend request ([a-f0-9]{16}): approved/.exec(plan)?.[1];
+          // 7D.12: a request that waits is put to the owner when the caller can ask them now; only their answer approves it.
+          const waiting = /Spend request ([a-f0-9]{16}): awaiting/.exec(plan)?.[1];
+          if (!req && waiting && input.askOwner) {
+            const { requests, decideSpend } = await import("../visual/spend");
+            const r = requests(ws).find((x) => x.id === waiting);
+            const yes = r ? await input.askOwner({ requestId: waiting, summary: r.summary, estimateUsd: r.estimateUsd }) : false;
+            if (r) decideSpend(ws, waiting, yes, "owner");
+            note(yes ? "owner_approved_spend" : "owner_declined_spend", `${waiting}: ${r?.summary ?? ""} (up to $${r?.estimateUsd ?? "?"})`);
+            if (yes) req = waiting;
+          }
           let made: string | undefined = had;
           if (!made && req) {
             const out = await call(edit ? "edit_ai_image" : "make_ai_image", { request_id: req, spec: full });
