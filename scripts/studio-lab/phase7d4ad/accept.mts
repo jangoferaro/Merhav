@@ -97,6 +97,7 @@ const { installSpendGuard, BudgetStop } = await import("../../../server/evals/sp
 const { llm, PRICE } = await import("../../../server/llm");
 const { getMedia, mediaPath } = await import("../../../server/modules/studio");
 const spend = await import("../../../server/modules/visual/spend");
+const B = await import("../../../server/modules/economy/budget");
 const { jobCost, presetDelivery } = await import("../../../server/modules/design/adJob");
 if (dry) {
   if (process.argv.includes("--scripted")) (await import("./scripted")).installScripted(llm());
@@ -121,7 +122,10 @@ for (const b of inputs) {
   // The order fixes the delivery (default: an Instagram feed post, 4:5), so a piece in another format is refused.
   presetDelivery(ws, { platform: (b.order.platform ?? "instagram_feed") as never, format: (b.order.format ?? "portrait") as never });
   if (!dry && IMAGE_USD > 0) spend.setAllowance(ws, IMAGE_USD, "acceptance run (owner-approved cap)");
-  const g = installSpendGuard(llm(), { capUsd: LLM_USD, ledgerFile: path.join(dir, "ledger.jsonl"), price, maxOutputTokens: 12000, label: b.id });
+  const g = installSpendGuard(llm(), { capUsd: LLM_USD, ledgerFile: path.join(dir, "ledger.jsonl"), price, maxOutputTokens: 32000, label: b.id });
+  // 7D.5: the product's own budget knows the cap too, so each step's allowance is sized to its task and to what
+  // is left, with money kept for the critique and the final answer (no fixed 12,000-token reservation).
+  B.setCap("business_month", ws, LLM_USD + IMAGE_USD, "acceptance run (owner-approved cap)");
   const events: unknown[] = [];
   const t0 = Date.now();
   let reply = "";
@@ -143,6 +147,8 @@ for (const b of inputs) {
     reply = res.text;
     appended = res.appended;
   } catch (e) {
+    // 7D.5: the messages of a turn that stopped are kept (the transcript and its cost are not lost with it).
+    appended = (e as { appended?: unknown[] })?.appended ?? [];
     error = (e instanceof BudgetStop ? "budget: " : "") + String((e as Error)?.message ?? e).slice(0, 500);
     log(`${b.id}: turn stopped: ${error}`);
   }

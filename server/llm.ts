@@ -8,7 +8,8 @@ import { UserError } from "./errors";
 import { wsText } from "./locale";
 import { translate, type MessageKey, type Vars } from "../shared/i18n";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
-import { reserve, settle, release, currentScope, withBudgetScope } from "./modules/economy/budget";
+import { reserve, settle, release, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
+import { fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { route } from "./modules/economy/routing";
 
 let client: Anthropic | null = null;
@@ -103,6 +104,31 @@ export function messagesImages(m: unknown): number {
   return n;
 }
 
+/**
+ * 7D.5: the output allowance of one call (see outputBudget): the task's cap, lowered to what the remaining
+ * budget pays after this call's input and after what is kept for the critique and the final answer of an open
+ * job. Refused (the same budget error as a refused reservation) when not even the floor fits.
+ */
+export function allowance(ws: string, model: string, inputChars: number, images: number, asked: number, task?: OutputTask) {
+  const step = stepOf(ws);
+  const t = task ?? step.task;
+  const p = MODEL_PRICES[model] ?? PRICE;
+  const inputUsd = worstCase(model, inputChars, images, 0);
+  let ahead = 0;
+  if (t !== "critique" && t !== "final") {
+    const critic = route("design_critic_judge").model;
+    if (step.reserveAhead.includes("critique")) ahead += worstCase(critic, 9000, 1, 4000) + worstCase(critic, 14000, 1, 6000);
+    if (step.reserveAhead.includes("final")) ahead += inputUsd + worstCase(model, 0, 0, 3000);
+  }
+  const room = headroom(ws);
+  const fit = fitOutput({ task: t, askedTokens: asked, remainingUsd: room?.usd ?? null, inputUsd, outUsdPerToken: p.output / 1e6, reserveAheadUsd: ahead });
+  if (!fit.ok) {
+    console.warn(`budget: ${ws} ${t}: ${fit.why}`);
+    throw new UserError("err.budgetLimit", undefined, 402);
+  }
+  return fit;
+}
+
 /** Reserve the worst case, run the call, settle at the real cost (7D.4 budget control). */
 export async function budgeted<T>(ws: string, feature: string, model: string, estUsd: number, run: () => Promise<T>, usageOf: (t: T) => Usage): Promise<T> {
   const r = reserve({ ws, kind: "llm", what: feature, model, estUsd });
@@ -172,7 +198,7 @@ export async function generateStructured<T extends z.ZodType>(opts: {
     : opts.prompt;
   const r = route(opts.feature);
   const model = r.model;
-  const maxTokens = opts.maxTokens ?? 16000;
+  const maxTokens = allowance(opts.workspaceId, model, opts.system.length + opts.prompt.length, opts.images?.length ?? 0, opts.maxTokens ?? 16000, opts.feature.startsWith("design_critic") ? "critique" : undefined).maxTokens;
   const res = await budgeted(
     opts.workspaceId,
     opts.feature,
@@ -303,99 +329,109 @@ async function runToolLoopInner(opts: {
       console.error("turn record:", (e as Error).message);
     }
   };
-  for (let i = 0; i < max; i++) {
-    const model = opts.model ?? route(opts.feature).model;
-    const stream = llm().beta.messages.stream({
-      model,
-      max_tokens: 32000,
-      system: opts.system,
-      messages,
-      tools: toolDefs.length ? toolDefs : undefined,
-      output_config: { effort: opts.effort ?? ENV.chatEffort },
-      cache_control: { type: "ephemeral" },
-      ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
-    });
-    if (!opts.finalTextOnly) stream.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
-    // finalMessage() below rejects with the same error; this listener only stops an unhandled 'error' event.
-    stream.on("error", () => {});
+  // 7D.5: a turn that stops on an error still hands back what it did (the error carries the messages so far), so
+  // the transcript and its cost are kept, not lost with the turn.
+  try {
+    for (let i = 0; i < max; i++) {
+      const model = opts.model ?? route(opts.feature).model;
+      const inChars = opts.system.length + messagesChars(messages);
+      const inImages = messagesImages(messages);
+      const maxTokens = allowance(opts.workspaceId, model, inChars, inImages, 32000).maxTokens;
+      const stream = llm().beta.messages.stream({
+        model,
+        max_tokens: maxTokens,
+        system: opts.system,
+        messages,
+        tools: toolDefs.length ? toolDefs : undefined,
+        output_config: { effort: opts.effort ?? ENV.chatEffort },
+        cache_control: { type: "ephemeral" },
+        ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+      });
+      if (!opts.finalTextOnly) stream.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
+      // finalMessage() below rejects with the same error; this listener only stops an unhandled 'error' event.
+      stream.on("error", () => {});
 
-    let message: Anthropic.Beta.BetaMessage;
-    try {
-      message = await budgeted(opts.workspaceId, opts.feature, model, worstCase(model, opts.system.length + messagesChars(messages), messagesImages(messages), 32000), () => stream.finalMessage(), (m) => m.usage);
-      retries = 0;
-    } catch (err) {
-      // Unparseable streamed tool input: re-issue the turn. SDK errors (API, auth, connection) are rethrown.
-      if (err instanceof Anthropic.AnthropicError || retries++ >= 2) throw err;
-      i--;
-      continue;
-    }
-    recordUsage(opts.workspaceId, opts.feature, message.usage, model);
-    if (message.content.some((b) => b.type === "web_search_tool_result")) opts.onWebResults?.();
+      let message: Anthropic.Beta.BetaMessage;
+      try {
+        message = await budgeted(opts.workspaceId, opts.feature, model, worstCase(model, inChars, inImages, maxTokens), () => stream.finalMessage(), (m) => m.usage);
+        retries = 0;
+      } catch (err) {
+        // Unparseable streamed tool input: re-issue the turn. SDK errors (API, auth, connection) are rethrown.
+        if (err instanceof Anthropic.AnthropicError || retries++ >= 2) throw err;
+        i--;
+        continue;
+      }
+      recordUsage(opts.workspaceId, opts.feature, message.usage, model);
+      if (message.content.some((b) => b.type === "web_search_tool_result")) opts.onWebResults?.();
 
-    const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-    if (text) finalText = text;
-    const isLast =
-      message.stop_reason === "end_turn" || message.stop_reason === "max_tokens" || message.stop_reason === "refusal" || !message.content.some((b) => b.type === "tool_use");
-    // The answer is usually in the last message; when the model answered first and then used a tool
-    // (e.g. to record the request), the answer is the latest text it wrote.
-    if (opts.finalTextOnly && isLast && finalText) opts.onEvent?.({ type: "text", delta: finalText });
+      const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+      if (text) finalText = text;
+      const isLast =
+        message.stop_reason === "end_turn" || message.stop_reason === "max_tokens" || message.stop_reason === "refusal" || !message.content.some((b) => b.type === "tool_use");
+      // The answer is usually in the last message; when the model answered first and then used a tool
+      // (e.g. to record the request), the answer is the latest text it wrote.
+      if (opts.finalTextOnly && isLast && finalText) opts.onEvent?.({ type: "text", delta: finalText });
 
-    if (message.stop_reason === "refusal") {
+      if (message.stop_reason === "refusal") {
+        push({ role: "assistant", content: message.content });
+        const note = `\n\n${wsText(opts.workspaceId, "ai.refusalNote")}`;
+        opts.onEvent?.({ type: "text", delta: note });
+        finalText += note;
+        ended = "answer";
+        break;
+      }
+      if (message.stop_reason === "pause_turn") {
+        push({ role: "assistant", content: message.content });
+        continue;
+      }
+      const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+      if (toolUses.length === 0 || message.stop_reason === "end_turn") {
+        push({ role: "assistant", content: message.content });
+        ended = "answer";
+        break;
+      }
+      if (message.stop_reason === "max_tokens") {
+        // A tool input cut off by max_tokens must not run.
+        push({ role: "assistant", content: message.content.filter((b) => b.type !== "tool_use") });
+        ended = "cut";
+        break;
+      }
+
       push({ role: "assistant", content: message.content });
-      const note = `\n\n${wsText(opts.workspaceId, "ai.refusalNote")}`;
-      opts.onEvent?.({ type: "text", delta: note });
-      finalText += note;
-      ended = "answer";
-      break;
+      const results: Anthropic.Beta.BetaToolResultBlockParam[] = await Promise.all(
+        toolUses.map(async (use) => {
+          const impl = opts.tools.find((t) => t.name === use.name);
+          opts.onEvent?.({ type: "tool", name: use.name, input: use.input });
+          if (!impl) return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: "Unknown tool" };
+          const parsed = impl.schema.safeParse(use.input);
+          if (!parsed.success) {
+            return {
+              type: "tool_result" as const,
+              tool_use_id: use.id,
+              is_error: true,
+              content: `Invalid input: ${parsed.error.message}`,
+            };
+          }
+          try {
+            const raw = await impl.run(parsed.data);
+            // A tool may mark pictures for the model to SEE (its own render, the owner's photo): real image blocks.
+            const { resolveSeen } = await import("./modules/visual/see");
+            const { text: out, images } = await resolveSeen(opts.workspaceId, raw);
+            opts.onEvent?.({ type: "tool_result", name: use.name, ok: true, preview: out.slice(0, 200) });
+            if (images.length) return { type: "tool_result" as const, tool_use_id: use.id, content: [{ type: "text" as const, text: out.slice(0, 60000) || "(picture)" }, ...images] };
+            return { type: "tool_result" as const, tool_use_id: use.id, content: out.slice(0, 60000) };
+          } catch (e) {
+            const msg = e instanceof Error ? e.message : String(e);
+            opts.onEvent?.({ type: "tool_result", name: use.name, ok: false, preview: msg });
+            return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: msg };
+          }
+        })
+      );
+      push({ role: "user", content: results });
     }
-    if (message.stop_reason === "pause_turn") {
-      push({ role: "assistant", content: message.content });
-      continue;
-    }
-    const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
-    if (toolUses.length === 0 || message.stop_reason === "end_turn") {
-      push({ role: "assistant", content: message.content });
-      ended = "answer";
-      break;
-    }
-    if (message.stop_reason === "max_tokens") {
-      // A tool input cut off by max_tokens must not run.
-      push({ role: "assistant", content: message.content.filter((b) => b.type !== "tool_use") });
-      ended = "cut";
-      break;
-    }
-
-    push({ role: "assistant", content: message.content });
-    const results: Anthropic.Beta.BetaToolResultBlockParam[] = await Promise.all(
-      toolUses.map(async (use) => {
-        const impl = opts.tools.find((t) => t.name === use.name);
-        opts.onEvent?.({ type: "tool", name: use.name, input: use.input });
-        if (!impl) return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: "Unknown tool" };
-        const parsed = impl.schema.safeParse(use.input);
-        if (!parsed.success) {
-          return {
-            type: "tool_result" as const,
-            tool_use_id: use.id,
-            is_error: true,
-            content: `Invalid input: ${parsed.error.message}`,
-          };
-        }
-        try {
-          const raw = await impl.run(parsed.data);
-          // A tool may mark pictures for the model to SEE (its own render, the owner's photo): real image blocks.
-          const { resolveSeen } = await import("./modules/visual/see");
-          const { text: out, images } = await resolveSeen(opts.workspaceId, raw);
-          opts.onEvent?.({ type: "tool_result", name: use.name, ok: true, preview: out.slice(0, 200) });
-          if (images.length) return { type: "tool_result" as const, tool_use_id: use.id, content: [{ type: "text" as const, text: out.slice(0, 60000) || "(picture)" }, ...images] };
-          return { type: "tool_result" as const, tool_use_id: use.id, content: out.slice(0, 60000) };
-        } catch (e) {
-          const msg = e instanceof Error ? e.message : String(e);
-          opts.onEvent?.({ type: "tool_result", name: use.name, ok: false, preview: msg });
-          return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: msg };
-        }
-      })
-    );
-    push({ role: "user", content: results });
+  } catch (e) {
+    if (e && typeof e === "object") (e as { appended?: MessageParam[] }).appended = appended;
+    throw e;
   }
   if (ended === "cut") await endNote("ai.cutNote", "FAILED", "the answer was cut off before its action ran; the action was not done");
   else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");

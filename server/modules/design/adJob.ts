@@ -23,6 +23,7 @@ import { db, newId, now } from "../../db";
 import { learn, learningsFor, learningsText } from "./learnings";
 import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
+import { setStepResolver, type OutputTask } from "../economy/outputBudget";
 
 export const METHODS = [
   "original_photo",
@@ -131,6 +132,18 @@ export function startJob(ws: string, i: { request: string; mediaId: string; brie
     .run(id, ws, i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), JSON.stringify(delivery), now(), now());
   return getJob(ws, id)!;
 }
+
+/**
+ * 7D.5: the output allowance of the designer's next step follows the open job's phase, and money is kept for
+ * what must still happen: the critique (until a piece was critiqued and no fix is under way) and the final answer.
+ */
+const STEP: Record<Phase, OutputTask> = { planning: "planning", creative: "creative", critique: "fix", fixes: "fix" };
+setStepResolver((ws) => {
+  const j = openJob(ws);
+  if (!j) return null;
+  const phase = j.phases.at(-1)?.phase ?? "planning";
+  return { task: STEP[phase], reserveAhead: phase === "critique" ? ["final"] : ["critique", "final"] };
+});
 
 /** A phase starts now (a no-op when it is already the current one). */
 export function enterPhase(ws: string, id: string, phase: Phase) {

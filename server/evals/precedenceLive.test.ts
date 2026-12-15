@@ -62,13 +62,20 @@ describe("precedence live run under a hard cap (simulated model)", () => {
     expect((llm() as unknown as { maxRetries: number }).maxRetries).toBe(0);
   });
 
-  it("7D.3: calls on their way at once count together: a parallel call that could pass the cap is not made", async () => {
+  it("7D.3/7D.5: calls on their way at once count together: a parallel call gets only what is left, and none when too little is", async () => {
     const file = ledger();
     installSpendGuard(llm(), { capUsd: 0.5, ledgerFile: file, price: PRICE, maxOutputTokens: 15000 }); // worst case about $0.30 a call
     setBrain(() => ({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 10, output_tokens: 10 } }));
     const p = { model: "m", max_tokens: 15000, messages: [{ role: "user", content: "x" }] };
     const first = llm().beta.messages.stream({ ...p } as never);
+    // 7D.5: the second call is no longer refused outright: its allowance is lowered to what the $0.20 left pays.
+    const second = { ...p };
+    const s2 = llm().beta.messages.stream(second as never);
+    expect(second.max_tokens).toBeLessThan(10000);
+    expect(second.max_tokens).toBeGreaterThan(9000);
+    // Nothing useful is left for a third: refused before it is made.
     expect(() => llm().beta.messages.stream({ ...p } as never)).toThrow(BudgetStop);
+    await s2.finalMessage();
     await first.finalMessage();
     await new Promise((r) => setTimeout(r, 0));
     expect(() => llm().beta.messages.stream({ ...p } as never)).not.toThrow();

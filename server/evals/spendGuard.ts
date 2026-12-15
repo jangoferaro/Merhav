@@ -20,7 +20,7 @@ export class BudgetStop extends Error {
 
 type Price = { input: number; output: number; cacheRead: number; cacheWrite: number };
 type Usage = { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null; server_tool_use?: { web_search_requests?: number | null } | null };
-export type GuardOpts = { capUsd: number; ledgerFile: string; price: Price; maxOutputTokens: number; label?: string };
+export type GuardOpts = { capUsd: number; ledgerFile: string; price: Price; maxOutputTokens: number; minOutputTokens?: number; label?: string };
 
 export const costOf = (u: Usage, p: Price) =>
   ((u.input_tokens ?? 0) * p.input + (u.output_tokens ?? 0) * p.output + (u.cache_read_input_tokens ?? 0) * p.cacheRead + (u.cache_creation_input_tokens ?? 0) * p.cacheWrite) / 1e6 +
@@ -41,23 +41,32 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
   // 7D.3: calls already on their way count at their worst case too, so parallel calls cannot pass the cap together.
   let inFlight = 0;
   const before = (params: { max_tokens?: number; [k: string]: unknown }) => {
-    params.max_tokens = Math.min(params.max_tokens ?? o.maxOutputTokens, o.maxOutputTokens);
+    const asked = Math.min(params.max_tokens ?? o.maxOutputTokens, o.maxOutputTokens);
     // About 3 characters a token for the whole request (system, tools, messages): on the high side.
     // An image or a PDF is billed by its pixels/pages, not by the length of its base64 text: count each picture as
     // 2,500 tokens (a full story frame is about 1,850) and leave its bytes out of the text estimate.
     let pictures = 0;
     const text = JSON.stringify(params, (k, v) => (k === "data" && typeof v === "string" && v.length > 2000 ? (pictures++, "") : v));
     const inTok = Math.ceil(text.length / 3) + pictures * 2500;
-    const worst = (inTok * o.price.input + params.max_tokens * o.price.output) / 1e6;
     const spent = ledgerSpent(o.ledgerFile) + inFlight;
-    if (spent + worst > o.capUsd) throw new BudgetStop(spent, spent + worst, o.capUsd);
+    // 7D.5: the allowance is no longer fixed. The product already sized it for the task (outputBudget); here it is
+    // lowered to what the run's remaining money pays after the input, never below a useful floor.
+    const inUsd = (inTok * o.price.input) / 1e6;
+    const affordable = Math.floor(((o.capUsd - spent - inUsd) * 1e6) / o.price.output);
+    params.max_tokens = Math.min(asked, affordable);
+    const worst = inUsd + (params.max_tokens * o.price.output) / 1e6;
+    if (params.max_tokens < Math.min(asked, o.minOutputTokens ?? 1500)) throw new BudgetStop(spent, spent + inUsd + ((o.minOutputTokens ?? 1500) * o.price.output) / 1e6, o.capUsd);
     inFlight += worst;
     return worst;
   };
-  const after = (u: Usage | undefined, kind: string, worst = 0) => {
+  const after = (u: Usage | undefined, kind: string, worst = 0, maxTok = 0) => {
     inFlight = Math.max(0, inFlight - worst);
     const usd = costOf(u ?? {}, o.price);
-    fs.appendFileSync(o.ledgerFile, JSON.stringify({ at: new Date().toISOString(), kind, label: o.label ?? "", usd, in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0 }) + "\n");
+    // 7D.5: cache tokens too, and the allowance the call had, so the cost of each part can be read from the ledger.
+    fs.appendFileSync(
+      o.ledgerFile,
+      JSON.stringify({ at: new Date().toISOString(), kind, label: o.label ?? "", usd, in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0, cacheRead: u?.cache_read_input_tokens ?? 0, cacheWrite: u?.cache_creation_input_tokens ?? 0, allowed: maxTok }) + "\n"
+    );
   };
   // Installing again replaces the earlier guard (it wraps the original methods, never a wrapper).
   const original = (target: Record<string, unknown>, name: string) => {
@@ -81,7 +90,7 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
         throw e;
       }
       p.then(
-        (res) => after(res?.usage, name, worst),
+        (res) => after(res?.usage, name, worst, params.max_tokens as number),
         () => (inFlight = Math.max(0, inFlight - worst)) // a refused or failed request is not billed
       );
       return p;
@@ -99,11 +108,11 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
         if (e?.type === "message_start") started = true;
       });
       s.finalMessage().then(
-        (m) => after(m.usage, name, worst),
+        (m) => after(m.usage, name, worst, params.max_tokens as number),
         () =>
           started
-            ? after({ input_tokens: Math.ceil(JSON.stringify(params).length / 3), output_tokens: params.max_tokens as number }, `${name}:failed`, worst)
-            : after({}, `${name}:refused`, worst)
+            ? after({ input_tokens: Math.ceil(JSON.stringify(params).length / 3), output_tokens: params.max_tokens as number }, `${name}:failed`, worst, params.max_tokens as number)
+            : after({}, `${name}:refused`, worst, params.max_tokens as number)
       );
       return s;
     };
