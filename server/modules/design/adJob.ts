@@ -223,7 +223,10 @@ export function linkDirections(ws: string, id: string, directionsId: string) {
 export function chooseMethod(ws: string, id: string, i: { methods: Method[]; reason: string; paidReason?: string; whyNotFree?: string; alternatives?: { option: string; verdict: string }[]; unavailable?: string[] }): { ok: true; job: AdJob; paid: boolean } | { ok: false; problem: string } {
   const j = getJob(ws, id);
   if (!j) return { ok: false, problem: "no such job" };
-  if (!j.photo) return { ok: false, problem: "read the photo first (assess_photo): the method follows from what is in it" };
+  if (!j.photo && j.mediaId) return { ok: false, problem: "read the photo first (assess_photo): the method follows from what is in it" };
+  // 7D.12: without the owner's photo there is nothing to keep, process, cut out or edit.
+  const needPhoto = [...new Set(i.methods)].filter((m) => ["original_photo", "local_processing", "background_removal", "ai_still_edit", "photo_with_illustration"].includes(m));
+  if (!j.mediaId && needPhoto.length) return { ok: false, problem: `there is no owner photo for this job, so ${needPhoto.join(", ")} cannot be used: choose among code_environment, ai_environment, creative_typography, collage` };
   if (!j.directionsId) return { ok: false, problem: "choose a direction first (propose_directions, choose_direction): the method serves the idea" };
   // 7D.5-D: concepts that exist are not a choice: the method follows a concept that was chosen, with its reason.
   if (getDirections(ws, j.directionsId)?.chosen == null) return { ok: false, problem: "no concept was chosen yet: choose_direction with the index, the name and why (or reject_concepts with why)" };

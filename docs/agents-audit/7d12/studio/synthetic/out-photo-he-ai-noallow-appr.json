@@ -1,0 +1,177 @@
+{
+  "business": "photo-he",
+  "photo": true,
+  "aiAsked": true,
+  "allowanceUsd": null,
+  "capUsd": 1,
+  "heavy": 1,
+  "ms": 9495,
+  "error": "",
+  "status": "not_ready",
+  "stoppedBy": null,
+  "ready": false,
+  "fakePictures": 0,
+  "aiPath": [
+    "plan_ai_image: Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame cal",
+    "ai_awaiting_owner: Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame cal",
+    "requirement_unmet: the owner asked for an AI picture and the ad has none: not ready"
+  ],
+  "costUsd": 0.575352,
+  "modelCalls": 8,
+  "calls": [
+    {
+      "kind": "plan",
+      "in": 3630,
+      "out": 2200,
+      "usd": 0.0585,
+      "basis": "calculated"
+    },
+    {
+      "kind": "concepts",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0.1176,
+      "basis": "measured (run 02) + photo"
+    },
+    {
+      "kind": "produce",
+      "in": 8700,
+      "out": 6061,
+      "usd": 0.156,
+      "basis": "output measured, input calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    },
+    {
+      "kind": "fix",
+      "in": 7000,
+      "out": 1500,
+      "usd": 0.058,
+      "basis": "calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    }
+  ],
+  "ledger": [
+    {
+      "what": "design_plan",
+      "usd": 0.05852
+    },
+    {
+      "what": "design_concepts",
+      "usd": 0.11762
+    },
+    {
+      "what": "design_produce",
+      "usd": 0.15602
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    },
+    {
+      "what": "design_fix",
+      "usd": 0.058
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    }
+  ],
+  "message": "התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.\nהמודעה עדיין לא מוכנה: זו טיוטה.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nהצעד הבא המומלץ: שינוי קומפוזיציה.\nמה שנשאר: התבקשה תמונה שנוצרה ב-AI והיא לא נוצרה\nעלות העבודה עד עכשיו: $0.58.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+  "steps": [
+    {
+      "step": "plan",
+      "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_texture\":\"placeholder (dry run)\",\"product_quality\":\"placeholder (dry run)\",\"distractions\":\"none\",\"commerci"
+    },
+    {
+      "step": "start_ad_job",
+      "out": "Job aj_9a15a6da-fe44-4d0c-b0f5-6b78e9f53281 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: עסק סינתטי א. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never inven"
+    },
+    {
+      "step": "use_photo",
+      "out": "Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:2a234807b9cb3e0753beddb7⟧"
+    },
+    {
+      "step": "assess_photo",
+      "out": "Reading saved. Measured: 1836x3264, usable with fixes.\n- size: good, 1836x3264\n- sharpness: good, sharp\n- exposure: good, balanced (average 123/255)\n- colour: weak, a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, in ONE "
+    },
+    {
+      "step": "ask_concept_team",
+      "out": "Concepts from Alon and Adi saved (dd_0563131a-e8ed-41b7-a4f6-fa929e31f2a6), in a shuffled order:\n0. Alpha\n   insight: placeholder insight one about mornings\n   need: placeholder need of the audience\n   promise: placeholder promise one for the reader\n   idea: placeholder one: the object alone at dawn\n   seen: the object alone in cold light\n   copy's role: one short line names the promise\n   feeling"
+    },
+    {
+      "step": "produce",
+      "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"ai_environment\",\"creative_typography\"],\"method_reason\":\"dry run: an AI picture behind type, to walk that path\",\"paid_reason\":\"dry run placeholder for the paid reason (no judgement)\",\"why_not_free\":\"dry run placeholder for why not free (no judgement)\",\"alternatives\":[],\"prep\":[{\"id\":\"p1"
+    },
+    {
+      "step": "choose_direction",
+      "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+    },
+    {
+      "step": "choose_method",
+      "out": "Method recorded: ai_environment + creative_typography. ai_environment costs money: plan_ai_image (or an edit plan) gives the estimate and asks the owner; until approved, build what the free tools can. Now build it with compose_layers, look at your render, then critique_design."
+    },
+    {
+      "step": "plan_ai_image",
+      "out": "Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame calm and uncluttered (type will be placed there later); nothing important there.\nNo text, no letters, no numbers, no logos, no watermarks, no signage, no frames.\nSize asked: 1024x1536 → 1080x1350. Up to "
+    },
+    {
+      "step": "ai_awaiting_owner",
+      "out": "Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame calm and uncluttered (type will be placed there later); nothing important there.\nNo text, no letters, no numbers, no logos, no watermarks, no signage, no frames.\nSize asked: 1024x1536 → 1080x1350. Up to "
+    },
+    {
+      "step": "compose_layers",
+      "out": "Rendered portrait in 760 ms (piece pr_a0004f83-055d-4b7f-aa2b-f203c09d991c, picture 7f927895-be19-412b-9f63-76f8fdca6e55, layered asset 53973982c0fc8a15249190ac). Type as set: w 150px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): w: colour #f3d9a4→#141414 (contrast 1.83:1 → about 7.3:1, needs 3:1).\nTechnical fi"
+    },
+    {
+      "step": "read_layers",
+      "out": "\"dry ad\" portrait 1080x1350, background \"#1c120c\", 2 layers (bottom first):\n- pic image [0,0,1080,1350]\n- w text [200,80,680,200] \"ניסוי\""
+    },
+    {
+      "step": "fix",
+      "out": "{\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60,520,200]}}]\",\"doc_json\":\"\"}"
+    },
+    {
+      "step": "revise_layers",
+      "out": "Rendered portrait in 694 ms (piece pr_fb0649c7-7a65-493f-99bc-49daf192ba83, picture 3d37308f-a168-49a4-9a28-38ec558d42d3, layered asset a0f9ab5e69d6bf7d4d07ddb0). Type as set: w 150px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): w: colour #f6e3b8→#141414 (contrast 1.59:1 → about 9.2:1, needs 3:1).\nMeasured aft"
+    },
+    {
+      "step": "requirement_unmet",
+      "out": "the owner asked for an AI picture and the ad has none: not ready"
+    }
+  ],
+  "file": "1080x1350"
+}

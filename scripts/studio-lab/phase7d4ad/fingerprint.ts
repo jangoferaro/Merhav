@@ -56,6 +56,8 @@ export const FROZEN = {
     "scripts/studio-lab/phase7d10/readinessRule.ts",
     // 7D.11: the model-routing experiment (stages, router, runners) stays as tested until it runs
     "scripts/studio-lab/phase7d11/routing",
+    // 7D.12: the dry runner of the acceptance test (a business with or without a photo, fake picture service)
+    "scripts/studio-lab/phase7d12/studio-dry.mts",
   ],
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],

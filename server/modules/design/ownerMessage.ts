@@ -81,11 +81,13 @@ export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: 
  * The owner's message for a job (the open one, or the one named). With close, an open job is closed on the best
  * piece by evidence, as finish_ad_job would (ready only if it passed; otherwise a draft with what is left).
  */
-export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?: "budget" | "error" | null; left?: string[]; close?: boolean; costUsd?: number; showCost?: boolean } = {}): Promise<JobStatus | null> {
+export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?: "budget" | "error" | null; left?: string[]; close?: boolean; costUsd?: number; showCost?: boolean; unmet?: string[] } = {}): Promise<JobStatus | null> {
   let j = o.jobId ? getJob(ws, o.jobId) : openJob(ws);
   if (!j) return null;
   const t = T[workspaceLocale(ws) === "it" ? "it" : "he"];
-  const p = await pickPiece(ws, j);
+  const picked = await pickPiece(ws, j);
+  // 7D.12: a requirement code verified as unmet (an AI picture asked for and not made) keeps the piece a draft.
+  const p = picked && o.unmet?.length ? { ...picked, ready: false, why: `${picked.why}; not met: ${o.unmet.join("; ")}` } : picked;
   if (o.close && j.status === "open" && p) {
     const why = p.why;
     finishJob(ws, j.id, { pieceId: p.productionId, ready: p.ready, why: `${why}; closed by the system${o.stopped === "budget" ? " when the job's money ran out" : o.stopped === "error" ? " after a step failed" : ""}` });
@@ -105,6 +107,7 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
     else if (!p.ready && p.judgement?.topFixes.length) lines.push(t.fixes(p.judgement.topFixes.length));
   }
   if (p && !p.ready && p.next && t.next[p.next]) lines.push(t.nextLine(t.next[p.next]));
+  if (o.unmet?.length) lines.push(`${t.left} ${o.unmet.join("; ")}`);
   if (o.left?.length) lines.push(`${t.left} ${o.left.join("; ")}`);
   if (o.stopped === "budget") lines.push(t.budget);
   if (o.stopped === "error") lines.push(t.error);

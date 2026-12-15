@@ -26,7 +26,7 @@ export const SIZE: Record<string, { in: number; out: number; basis: string }> = 
 };
 
 type Sch = { properties?: Record<string, unknown> };
-export function installScripted8(client: Anthropic, HEAVY: number, PRICE: { input: number; output: number }, opts: { outcome?: string; produce?: (a: Record<string, unknown>) => Record<string, unknown> } = {}) {
+export function installScripted8(client: Anthropic, HEAVY: number, PRICE: { input: number; output: number }, opts: { outcome?: string; produce?: (a: Record<string, unknown>) => Record<string, unknown>; plan?: (a: Record<string, unknown>) => Record<string, unknown>; publishable?: boolean } = {}) {
 const calls: { kind: string; usage: Record<string, number>; usd: number; images: number }[] = [];
 let judged = 0;
 installFake(client);
@@ -41,6 +41,8 @@ const create = async (p: Record<string, unknown>) => {
     kind = "plan";
     const t = "placeholder (dry run)";
     answer = { kind: "new", brief: { sells: t, audience: t, goal: t, stopper: t, desire: t, unique: "unknown" }, photo: { composition: t, light: t, color_texture: t, product_quality: t, distractions: "none", commercial_potential: t, improvements: t, brand_fit: t }, team_question: "dry run: three concepts for this photo and brief", refs: { principle: "", emotion: "", composition: "", execution: "" } };
+    // 7D.12: a run may script the planner's reading (an AI picture asked for, no photo).
+    if (opts.plan) answer = opts.plan(answer as Record<string, unknown>);
   } else if ("concepts" in props) {
     kind = "concepts";
     answer = { concepts: TEAM };
@@ -77,7 +79,7 @@ const create = async (p: Record<string, unknown>) => {
       a.comparison = {
         versions: [
           { label: origLabel, score: fixBetter ? 5 : 6, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder", material: [] },
-          { label: fixLabel, score: fixBetter ? 6 : 5, meetsRequirements: true, publishable: false, strengths: "placeholder", problems: "placeholder", material: [] },
+          { label: fixLabel, score: fixBetter ? 6 : 5, meetsRequirements: true, publishable: !!opts.publishable && fixBetter, strengths: "placeholder", problems: "placeholder", material: [] },
         ],
         goals: [{ goal: "the headline 20 px higher", met: "yes", evidence: "placeholder" }],
         newProblems: [],

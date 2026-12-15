@@ -234,7 +234,7 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
   const prompt = [
     `The owner asked: ${j.request}`,
     `Brief (the designer's reading; "unknown" means not known): sells ${b.sells}; audience ${b.audience}; goal ${b.goal}; what stops a viewer ${b.stopper}; what makes them want it ${b.desire}; unique ${b.unique}.`,
-    photo ? "Picture 1 is the owner's photo, small. Look at it yourselves: the designer's reading below is hers." : "",
+    photo ? "Picture 1 is the owner's photo, small. Look at it yourselves: the designer's reading below is hers." : !j.mediaId ? "The owner gave no photo for this ad: no idea may rely on the owner's photo or show a picture as their real product." : "",
     j.photo ? `The owner's photo, as the designer read it: composition ${j.photo.composition}; light ${j.photo.light}; product ${j.photo.productQuality}; distractions ${j.photo.distractions}; commercial potential ${j.photo.commercialPotential}.` : "",
     d ? `Delivery: ${d.platform}, ${d.format} ${d.width}x${d.height}, ${d.language}. Verified facts: ${d.facts.join("; ") || "none"}. Real contact: ${d.business.contact.join("; ") || "none"}.` : "",
     `The designer asks: ${question}`,
