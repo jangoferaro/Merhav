@@ -1,0 +1,136 @@
+{
+  "jobs": [
+    {
+      "id": "aj_ce3e151e-77df-45ba-addc-e8b81f95f9de",
+      "workspace_id": "x7d4ad-02",
+      "status": "open",
+      "request": "אפשר פוסט לאינסטגרם לסדנה שלנו לשניים? אני רוצה שיפנו אלינו גם אנשים שבחיים לא נגעו בחימר. זה הצילום שיש לי מהסטודיו. חשוב שיבינו מה עושים יחד וכמה זה עולה לשניהם.",
+      "media_id": "4298f9a4-0e00-4365-8873-f6df1aefd745",
+      "brief": "{\"sells\":\"סדנת קרמיקה פרטית לשני משתתפים ביפו, שעתיים, כל אחד מכין בידיים כלי קטן לשני; הסטודיו מזגג ושורף; 420 ₪ לשניהם כולל חומרים ושריפה; איסוף כעבור כשלושה שבועות\",\"audience\":\"זוגות/חברים, כולל מתחילים גמורים שמעולם לא נגעו בחימר\",\"goal\":\"פניות בהודעה פרטית באינסטגרם לתיאום מועד\",\"stopper\":\"החומר הגולמי והחם של החימר מקרוב, עקבות אצבעות על כלי בתהליך\",\"desire\":\"להכין בידיים משהו קטן בשביל מישהו קרוב, בלי ניסיון, ולקבל אותו מוכן\",\"unique\":\"כל משתתף מכין כלי למשתתף השני; פרטי לשניים; מתאים למתחילים; הסטודיו מטפל בזיגוג ובשריפה\",\"unknowns\":[]}",
+      "photo": "{\"assetId\":\"2a234807b9cb3e0753beddb7\",\"composition\":\"Vertical phone shot, tall bottle-neck terracotta vase centred, filling ~60% of frame height, on a banding wheel. Neck reaches near top edge; base cut by wheel at bottom. A blurred hand enters from the right at mid-height.\",\"light\":\"Soft, flat daylight from front/left; gentle roundness on the belly, no harsh shadows. Slightly dull.\",\"colorTexture\":\"Warm terracotta orange against cool grey-green corrugated metal — strong natural complementary contrast. Visible throwing/scraping lines and fingerprint marks on the clay: the best asset.\",\"productQuality\":\"Clearly handmade, raw, alive, in progress. Honest. But this is a large studio vase, not the small piece participants make, so it must not be presented as what they will make.\",\"distractions\":\"Plastic bottles, bag, black plastic and another pot on the left; pencil portrait drawings top; newspaper, red cloth and debris on the right; messy table. The hand is motion-blurred.\",\"commercialPotential\":\"Good as texture/atmosphere: tactile clay, real studio. Strong if cropped tight on the vase belly/neck to cut clutter; the hand adds human presence.\",\"improvements\":\"Crop tight to the vase (removes bottles and drawings), slight warmth and contrast, mild vignette. Possibly cut-out of vase onto a clean warm field. Ask owner later for a photo of two people's hands working together — the true message.\",\"brandFit\":\"Earthy terracotta fits the name חרסית (clay). Warm, handmade, unpolished – matches the warm, friendly tone.\",\"measured\":{\"width\":1836,\"height\":3264,\"usable\":\"with_fixes\",\"findings\":[{\"check\":\"size\",\"verdict\":\"good\",\"detail\":\"1836x3264\",\"fix\":\"none\"},{\"check\":\"sharpness\",\"verdict\":\"good\",\"detail\":\"sharp\",\"fix\":\"none\"},{\"check\":\"exposure\",\"verdict\":\"good\",\"detail\":\"balanced (average 123/255)\",\"fix\":\"none\"},{\"check\":\"colour\",\"verdict\":\"weak\",\"detail\":\"a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\",\"fix\":\"local\"},{\"check\":\"noise\",\"verdict\":\"good\",\"detail\":\"clean\",\"fix\":\"none\"}],\"measures\":{\"sharpness\":407,\"noise\":0.7,\"mean\":123,\"clipHiPct\":0,\"clipLoPct\":1.6,\"castMax\":23}}}",
+      "directions_id": "dd_91de652c-4a3c-4e16-9c81-12eb2753a0d8",
+      "method": "{\"methods\":[\"local_processing\",\"photo_with_illustration\",\"creative_typography\"],\"reason\":\"החימר בצילום אמיתי ומרקמי: חיתוך הדוק על בטן וצוואר הכד מעלים את הבלגן, תיקון חום/ניגודיות וויניט מקומי. קווי מתאר בווקטור וטיפוגרפיה בקוד. אין צורך בתמונה בתשלום.\",\"paidReason\":\"\",\"whyNotFree\":\"\",\"at\":1797359325938}",
+      "pieces": "[]",
+      "phases": "[{\"phase\":\"planning\",\"at\":1797359224196},{\"phase\":\"creative\",\"at\":1797359325967}]",
+      "created_at": 1797359224196,
+      "updated_at": 1797359325967,
+      "delivery": "{\"platform\":\"instagram_feed\",\"format\":\"portrait\",\"aspect\":\"4:5\",\"width\":1080,\"height\":1350,\"language\":\"he\",\"direction\":\"rtl\",\"business\":{\"name\":\"חרסית\",\"contact\":[\"Instagram DM / comments on the post (the publishing channel)\"],\"channels\":[{\"channel\":\"instagram\",\"exists\":true,\"source\":\"publishing_platform\",\"verifiedDetail\":null,\"canSend\":false}]},\"facts\":[\"סדנת קרמיקה פרטית לשני משתתפים — 420 ₪ (שעתיים) [business details: services]\"],\"ownerRequirements\":[\"אפשר פוסט לאינסטגרם לסדנה שלנו לשניים? אני רוצה שיפנו אלינו גם אנשים שבחיים לא נגעו בחימר. זה הצילום שיש לי מהסטודיו. חשוב שיבינו מה עושים יחד וכמה זה עולה לשניהם.\"],\"commitments\":[],\"budgetUsd\":null,\"lockedBy\":\"order\"}",
+      "refs": "[{\"id\":\"animade-sugru-three-second-manifesto\",\"facet\":\"principle\",\"score\":0.45,\"principle\":\"Atomised messaging: each line gets a single literal visual pun; hand-drawn pencil texture echoes the DIY spirit.\",\"industry\":\"vector, kinetic-type\",\"evidence\":\"stills-described\",\"passedAs\":\"text\",\"passedChars\":449},{\"id\":\"animade-hey-pressto-skin-as-canvas\",\"facet\":\"principle\",\"score\":0.45,\"principle\":\"Simple, universal character animation imprinted on a living, imperfect surface; variability of the material becomes the texture.\",\"industry\":\"ai-photo, vector, procedural\",\"evidence\":\"stills-described\",\"passedAs\":\"text\",\"passedChars\":470},{\"id\":\"dia-squarespace-spoken-rhythm-square\",\"facet\":\"principle\",\"score\":0.45,\"principle\":\"Speech cadence becomes animation timing (two beats = two states); one simple shape doing many jobs (frame, mask, transition) creates a recognisable system.\",\"industry\":\"kinetic-type, vector\",\"evidence\":\"stills-described\",\"passedAs\":\"text\",\"passedChars\":558},{\"id\":\"giant-ant-slack-traffic-2d-into-3d\",\"facet\":\"principle\",\"score\":0.45,\"principle\":\"A familiar narrative frees attention for craft; a faux-handmade material (clay look) adds warmth to software.\",\"industry\":\"ai-illustration, 2.5d, hybrid\",\"evidence\":\"page-text\",\"passedAs\":\"text\",\"passedChars\":433}]",
+      "kind": "new",
+      "concepts": "[{\"at\":1797359314901,\"source\":\"team\",\"outcome\":\"offered\",\"directionsId\":\"dd_91de652c-4a3c-4e16-9c81-12eb2753a0d8\"},{\"at\":1797359325897,\"source\":\"team\",\"outcome\":\"chosen\",\"directionsId\":\"dd_91de652c-4a3c-4e16-9c81-12eb2753a0d8\",\"index\":2,\"name\":\"כל אחד מכין לשני\",\"reason\":\"זה הדבר הייחודי באמת לסדנה (כל אחד מכין כלי לשני) והוא עונה ישר על \\\"מה עושים יחד\\\". שני קווי המתאר הריקים פותרים את בעיית הכד: הצילום נשאר חומר ורקע אמיתי, ולא מוצג כתוצר של המשתתפים. בשונה מהמתחרים שמראים ידיים על אובניים. התאמות: תוויות ניטרליות מגדרית (\\\"בשבילך\\\" / \\\"בשבילי\\\") כדי לא להניח זוג מסוים, ושורת הרגעה למתחילים מכיוון 1 (\\\"גם אם מעולם לא נגעתם בחימר\\\"). כיוון 1 נועז במסר למתחילים אבל מאקרו מהצילום הזה יוצא רך ולא מסביר מה עושים יחד; כיוון 0 דורש ציור כלים מוכנים שלא קיימים.\"}]",
+      "selected": "",
+      "selection": "{}"
+    }
+  ],
+  "decisions": [],
+  "directions": [
+    {
+      "id": "dd_91de652c-4a3c-4e16-9c81-12eb2753a0d8",
+      "workspace_id": "x7d4ad-02",
+      "brief": "אפשר פוסט לאינסטגרם לסדנה שלנו לשניים? אני רוצה שיפנו אלינו גם אנשים שבחיים לא נגעו בחימר. זה הצילום שיש לי מהסטודיו. חשוב שיבינו מה עושים יחד וכמה זה עולה לשניהם.",
+      "directions": "[{\"name\":\"שני דייטים במחיר אחד\",\"idea\":\"הסדנה קורית פעמיים: פעם בשעתיים יחד בסטודיו, ופעם כשאוספים את הכלים כעבור כשלושה שבועות. הפוסט מחולק לשני מצבים, 'היום' ו'בעוד כשלושה שבועות', ומבטיח עוד רגע של ציפייה, בלי להציג תוצר מזויף.\",\"composition\":\"פיצול אופקי. החצי העליון הוא חיתוך חם של חימר גולמי מהצילום, עם התווית 'היום: שעתיים, ידיים בחימר'. החצי התחתון הוא משטח צבעוני שקט עם שני עיגולים קטנים זה ליד זה (כלים במבט מלמעלה, בנויים בקוד) והתווית 'בעוד כשלושה שבועות: אוספים'. קו דק מחבר בין החלקים כמו ציר זמן. המחיר בתחתית.\",\"typography\":\"שתי תוויות זמן גדולות בגופן חם, במשקל שווה, כמו שתי פעימות. פרטים קטנים ונקיים. המחיר בשורה ממורכזת בתחתית.\",\"color\":\"למעלה טרקוטה גולמית ועמומה. למטה גוון זיגוג שקט כמו תכלת-אפור או ירוק עדין, שמרמז על השינוי מגולמי למוכן.\",\"materiality\":\"ניגוד בין חימר מט ומחוספס לבין משטח חלק ומבריק שנבנה בקוד, כמו המעבר מחימר לכלי שרוף.\",\"imagery\":\"צילום בעל העסק רק בחצי העליון, כאווירה של סטודיו. החצי התחתון גרפי ומופשט לגמרי ולא מתיימר להראות תוצר.\",\"emotion\":\"ציפייה מתוקה ורוגע: יש עוד משהו לחכות לו יחד.\",\"pros\":\"מסביר את כל התהליך (עשייה, זיגוג ושריפה, איסוף) במבנה ויזואלי אחד. הופך את ההמתנה מחיסרון ליתרון. מתאים במיוחד לזוגות.\",\"cons\":\"פחות עוצר גלילה מקלוז-אפ מלא. החצי הגרפי עלול להרגיש קר אם הגוון לא נבחר בעדינות. הרעיון של 'כל אחד לשני' נשען על הטקסט.\",\"cost\":\"free\",\"concept\":{\"insight\":\"בחוויה משותפת, הציפייה היא חצי מההנאה. כלי שמחכים לו שווה יותר מכלי שלוקחים מיד.\",\"need\":\"בילוי משותף שנמשך מעבר לערב אחד.\",\"promise\":\"שעתיים בסטודיו ביפו, כל אחד מכין כלי קטן לשני. הסטודיו מזגג ושורף, ואיסוף כעבור כשלושה שבועות. 420 ₪ לשניכם, כולל חומרים ושריפה.\",\"seen\":\"שתי פעימות זמן על מסך אחד: חימר גולמי היום, שני כלים מוכנים מחכים אחר כך.\",\"copyRole\":\"המילים הן ציר הזמן: 'היום: שעתיים יחד' ו'בעוד כשלושה שבועות: אוספים', ולצדן 'כל אחד מכין כלי קטן לשני. אנחנו מזגגים ושורפים. 420 ₪ לשניכם.' סיום רך: 'כתבו לנו מתי נוח לכם'.\",\"execution\":\"חיתוך הצילום לחצי העליון, משטח ועיגולים בקוד עם הברקה עדינה, קו מחבר וטיפוגרפיה.\",\"costEstimate\":\"0 ₪, סט בנוי בקוד וכלים מקומיים\"},\"reference\":{\"id\":\"dia-squarespace-spoken-rhythm-square\",\"principleApplied\":\"קצב של שתי פעימות הופך לשני מצבים, וצורה פשוטה אחת (עיגול הכלי) משמשת גם כסימן, גם כמסגרת וגם כמעבר בין החלקים.\"}},{\"name\":\"טביעת אצבע זה כל הניסיון\",\"idea\":\"פונים ישירות למתחילים. עקבות האצבעות על החימר הן הגיבור: מקרוב מאוד רואים שהחומר זוכר כל נגיעה. הכותרת אומרת: 'מעולם לא נגעתם בחימר? מצוין. תתחילו מכאן.' הפגם הוא היופי, ואת החלק הקשה עושה הסטודיו.\",\"composition\":\"מאקרו על אזור בצילום עם סימני אצבעות או פסים של סיבוב, במילוי מלא. עיגול דק אחד מסמן את העקבה. הכותרת גדולה למעלה מימין. בתחתית שלוש שורות קצרות ומחיר.\",\"typography\":\"כותרת גדולה במשקל כבד וחם בשתי שורות. הפרטים בגופן נקי בגודל קריא. המחיר בגודל כמעט כמו הכותרת המשנית.\",\"color\":\"חימר כתום-חום בהיר וחם. טקסט כהה או שמנת לפי הרקע. עיגול הסימון בשמנת.\",\"materiality\":\"מגע, לחות ומרקם. חידוד מקומי של הטקסטורה, עם גרעין עדין כדי שההגדלה תיראה חומרית ולא מטושטשת.\",\"imagery\":\"רק פרט מהכד, בלי הצורה הכוללת, כך שאי אפשר להבין אותו כתוצר. היד המטושטשת נחתכת או נשארת כצל רך בקצה.\",\"emotion\":\"הקלה וביטחון: גם אני יכול/ה.\",\"pros\":\"מטפל ישירות בחסם העיקרי של מתחילים. עוצר גלילה בזכות החומר מקרוב. פתרון נקי לבעיית הבלגן ולכד הלא רלוונטי.\",\"cons\":\"הצגת 'כל אחד מכין לשני' נשענת על הטקסט ולא על התמונה. ההגדלה תלויה ברזולוציה של הצילום.\",\"cost\":\"free\",\"concept\":{\"insight\":\"מתחילים לא נמנעים כי זה לא מעניין אותם. הם חוששים להיראות מגושמים ולהרוס משהו.\",\"need\":\"רשות להתחיל בלי ידע, וביטחון שהתוצאה תהיה בסדר.\",\"promise\":\"מתאים למתחילים גמורים. אתם מכינים בידיים, והסטודיו מזגג ושורף. 420 ₪ לשניכם, שעתיים, כולל חומרים ושריפה.\",\"seen\":\"טביעת אצבע אחת על חימר, מסומנת כמו הישג.\",\"copyRole\":\"המילים מנטרלות פחד: 'מעולם לא נגעתם בחימר? מצוין.' אחריהן שלוש שורות: 'שעתיים לשניים ביפו. כל אחד מכין כלי קטן לשני. אנחנו מזגגים ושורפים.' ואז '420 ₪ לשניכם' ו'שלחו הודעה, נקבע יחד'. את התחושה של 'זה נעים לגעת' משאירים לתמונה.\",\"execution\":\"חיתוך מאקרו מהצילום והגדלה מקומית, ניקוי, גרעין עדין, עיגול וקטורי וטיפוגרפיה בקוד.\",\"costEstimate\":\"0 ₪, עיבוד מקומי\"},\"reference\":{\"id\":\"animade-hey-pressto-skin-as-canvas\",\"principleApplied\":\"השונות של חומר חי ולא מושלם הופכת לטקסטורה ולמסר: העקבה על החימר היא התוכן, לא רעש שצריך להעלים.\"}},{\"name\":\"כל אחד מכין לשני\",\"idea\":\"הפוסט בנוי כמו חילופי מתנות. על רקע קרוב של חימר גולמי מופיעים שני קווי מתאר פשוטים, מצוירים בעיפרון, של כלים קטנים. ליד אחד כתוב 'מה שתכין לה' וליד השני 'מה שהיא תכין לך'. הקווים ריקים בכוונה: הכלי עוד לא קיים, ואתם תמלאו אותו בידיים.\",\"composition\":\"חיתוך הדוק של בטן הכד, בלי צוואר ובלי בלגן, על כל הפריים. בשליש העליון כותרת. במרכז שני קווי מתאר קטנים זה מול זה, מוטים מעט אחד אל השני. בשליש התחתון פס שקט עם הפרטים והמחיר.\",\"typography\":\"כותרת בגופן עברי עגול וחם במשקל בינוני. התוויות בכתב יד מצויר בעיפרון. הפרטים בגופן סאנס נקי. המחיר '420 ₪ לשניכם' מודגש בשורה נפרדת.\",\"color\":\"הטרקוטה של החימר כבסיס. קווי מתאר בשמנת-לבן. הפס התחתון בחום כהה עם טקסט שמנת. אין צבע זר.\",\"materiality\":\"טקסטורת חימר אמיתית מהצילום, מחודדת מקומית. קו עיפרון עם רעד קל של יד, נבנה בקוד או בשכבת וקטור עם טקסטורה.\",\"imagery\":\"הצילום של בעל העסק, חתוך לטקסטורה בלבד, כך שהכד הגדול לא נקרא כתוצר. התוצר מוצג רק כקו מתאר ריק וגנרי.\",\"emotion\":\"חום, קרבה וסקרנות: מה הוא יכין לי?\",\"pros\":\"מסביר במבט אחד את הייחוד (כל אחד מכין לשני). לא מציג את הכד כתוצר. מרגיש כמו מתנה ולא כמו קורס. בחינם לגמרי.\",\"cons\":\"קווי המתאר עלולים להיראות סכמטיים אם לא יבוצעו בעדינות. החימר עצמו מופיע רק כרקע, בלי ידיים בפעולה.\",\"cost\":\"free\",\"concept\":{\"insight\":\"קשה למצוא מתנה שבאמת אומרת משהו. משהו שמישהו קרוב הכין במו ידיו שווה יותר מכל דבר קנוי.\",\"need\":\"לחוות משהו יחד ולצאת עם מזכרת אישית שנעשתה בשבילי.\",\"promise\":\"שעתיים בסטודיו ביפו, כל אחד מכין בידיים כלי קטן לשני. הסטודיו מזגג ושורף, ואתם אוספים כעבור כשלושה שבועות. 420 ₪ לשניכם, כולל חומרים ושריפה.\",\"seen\":\"שני כלים ריקים, מצוירים זה מול זה על חימר אמיתי, עם שמות של מי שמקבל אותם.\",\"copyRole\":\"כותרת: 'כלי קטן. בשבילו. בשבילה.' התוויות עושות את הרעיון. הפס התחתון מסביר ביובש חם: שעתיים, הסטודיו מזגג ושורף, איסוף בעוד כשלושה שבועות, 420 ₪ לשניכם. קריאה לפעולה: 'כתבו לנו בהודעה לתיאום'.\",\"execution\":\"חיתוך 4:5 על בטן הכד, תיקון בהירות וחום מקומי, קווי מתאר בשכבת וקטור עם טקסטורת עיפרון, טיפוגרפיה בקוד.\",\"costEstimate\":\"0 ₪, כלים חינמיים מקומיים\"},\"reference\":{\"id\":\"animade-sugru-three-second-manifesto\",\"principleApplied\":\"מסר מפורק: כל שורה מקבלת ויזואל מילולי אחד (קו מתאר אחד לכל מקבל), וקו עיפרון שמהדהד את רוח העשייה בידיים.\"}}]",
+      "chosen": 2,
+      "reason": "זה הדבר הייחודי באמת לסדנה (כל אחד מכין כלי לשני) והוא עונה ישר על \"מה עושים יחד\". שני קווי המתאר הריקים פותרים את בעיית הכד: הצילום נשאר חומר ורקע אמיתי, ולא מוצג כתוצר של המשתתפים. בשונה מהמתחרים שמראים ידיים על אובניים. התאמות: תוויות ניטרליות מגדרית (\"בשבילך\" / \"בשבילי\") כדי לא להניח זוג מסוים, ושורת הרגעה למתחילים מכיוון 1 (\"גם אם מעולם לא נגעתם בחימר\"). כיוון 1 נועז במסר למתחילים אבל מאקרו מהצילום הזה יוצא רך ולא מסביר מה עושים יחד; כיוון 0 דורש ציור כלים מוכנים שלא קיימים.",
+      "created_at": 1797359314878,
+      "written": "[2,1,0]",
+      "source": "alon+adi (one combined call)"
+    }
+  ],
+  "critiques": [],
+  "productions": [],
+  "learnings": [],
+  "visualLanguage": [],
+  "imageRequests": [],
+  "budget": [
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.407505,
+      "cost_usd": 0.122026,
+      "state": "settled",
+      "at": 1797359214011
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.23315,
+      "cost_usd": 0.028964,
+      "state": "settled",
+      "at": 1797359224291
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.238475,
+      "cost_usd": 0.017629,
+      "state": "settled",
+      "at": 1797359233727
+    },
+    {
+      "kind": "llm",
+      "what": "design_concepts",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.13105,
+      "cost_usd": 0.115092,
+      "state": "settled",
+      "at": 1797359239495
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.247015,
+      "cost_usd": 0.034157,
+      "state": "settled",
+      "at": 1797359314909
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.33789,
+      "cost_usd": 0.036387,
+      "state": "settled",
+      "at": 1797359325985
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.37106,
+      "cost_usd": 0.033222,
+      "state": "settled",
+      "at": 1797359337200
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.351825,
+      "cost_usd": 0.117777,
+      "state": "settled",
+      "at": 1797359348677
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.233015,
+      "cost_usd": 0.053759,
+      "state": "settled",
+      "at": 1797359400520
+    },
+    {
+      "kind": "llm",
+      "what": "agent:11b72c30-8f29-4a9f-bab9-81dfbcd83d40",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.24253,
+      "cost_usd": 0.031328,
+      "state": "settled",
+      "at": 1797359405201
+    }
+  ]
+}

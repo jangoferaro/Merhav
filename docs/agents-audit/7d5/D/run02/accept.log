@@ -1,0 +1,34 @@
+(node:57) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[0;93m2026-12-15 18:24:40.361117753 [W:onnxruntime:onnxruntime-node, telemetry_1ds.cc:435 Initialize] No readable CA bundle was found; telemetry HTTPS uploads will be unavailable[m
+budget: pf-replay creative: the remaining $0.5149 is kept for the critique and the final answer ($0.2657); this creative step would leave too little for them
+PREFLIGHT|ok|freeze|sha256 969ce6e17783a14fd397255e386a4067d52df90d22bb85f433f31f38d5e7e850 = freeze
+PREFLIGHT|ok|sam_installed|runtime loads, pinned files verified (sha256), studio status: SAM 2.1 tiny installed (box + keep/remove points); colour key and shapes always
+PREFLIGHT|ok|sam_pot_cutout|ok, edges acceptable, coverage 0.286, 3316 ms, peak 1214 MB
+PREFLIGHT|ok|memory|limit 2000 MB, SAM peak 1214 MB (61%)
+PREFLIGHT|ok|render_autofix|rendered 1080x1350; fixed in code: h: 72→54px to fit its box (floor 54px keeps the hierarchy); h: moved inside the 60px margin (x 640→590); s: type raised to the 22px minimum (was 16px); blocks left 0; clean
+PREFLIGHT|ok|alon_adi_wired|תמר · מעצבת ראשית: ask_concept_team and the ad-job tools are offered (35 tools)
+PREFLIGHT|ok|references|4 retrieved: builders-club-baidu-domestic-materiality (composition), giant-ant-cnn-pink-one-dolly-dream (emotion), mvsm-flyknit-single-thread (emotion), anderson-haggadah-reverse-contrast-hebrew (composition)
+PREFLIGHT|ok|critic_split|blind viewer: final only; judge: final + raw photo + verified facts + contact channels + measured product check; contact guard on
+PREFLIGHT|ok|order_4x5|order preset {"platform":"instagram_feed","format":"portrait"} → 1080x1350 (4:5), locked by order
+PREFLIGHT|ok|budget_reserve|cap $1.10 seen as headroom; creative step allowed 12000 tokens; with $0.05 left: refused (the remaining $0.0500 is kept for the critique and the final answer ($0.2000); this creative step would leave too little for them)
+PREFLIGHT|ok|budget_replay|replayed 9 real calls ($0.6141); the turn closed with an answer; no reservation open; every reservation ≥ its real worst case
+PREFLIGHT|ok|track_professional|customer path: 2 critiques a piece; professional track: 1; 39 model routes identical with and without the track; rendering waits for a chosen concept and a method
+PREFLIGHT|READY
+
+2026-12-15T18:24:44.884Z preflight exit 0
+2026-12-15T18:24:47.016Z 02: the owner's words and photo to תמר · מעצבת ראשית
+(node:190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-15T18:24:52.188Z 02: 3 pictures, $0.7764 (model $0.7764, pictures $0), 5s
+2026-12-15T18:24:52.188Z done
+
+2026-12-15T18:26:51.552Z dry professional path: piece ready, $0.7764 of $1.00
+2026-12-15T18:26:53.946Z 02: the owner's words and photo to תמר · מעצבת ראשית
+(node:345) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+budget: x7d4ad-02 creative: the remaining $0.4410 is kept for the critique and the final answer ($0.2623); this creative step would leave too little for them
+2026-12-15T18:30:17.987Z stopped after 02: no piece was produced
+2026-12-15T18:30:17.987Z done
+
+2026-12-15T18:30:18.039Z exit 0 (accept7d5d-1)

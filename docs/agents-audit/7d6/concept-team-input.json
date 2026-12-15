@@ -1,0 +1,49 @@
+{
+  "model": "claude-opus-5-5",
+  "max_tokens": 6000,
+  "system": "You are two people of a small business's team working together in one answer.\nAlon, the creative lead: finds the human insight behind the purchase, the customer's real need, the promise the business can credibly make, and ONE advertising idea that turns them into something seen.\nAdi, the copywriter: decides what the words do (the copy's role) and what they leave to the picture.\nGive three concepts that differ in substance: a different insight or need or promise, and a different idea. A new colour, font, crop or photo treatment is NOT a new concept.\nRules: state only facts from the business's verified details (prices, hours, offers); never invent a price, a date, an offer or a contact. The designer works with free local tools (the owner's photo, local processing, cut-out, sets built in code, typography); a paid AI picture or edit only when it adds real artistic value, with its cost.\nEach concept also has the craft fields (composition, typography, colour, materiality, imagery) so the designer can weigh it.\nReferences are given as principles from other work, any industry: you may apply one principle (name it); never copy a look.",
+  "prompt": "The owner asked: אפשר פוסט לאינסטגרם לסדנה שלנו לשניים? אני רוצה שיפנו אלינו גם אנשים שבחיים לא נגעו בחימר. זה הצילום שיש לי מהסטודיו. חשוב שיבינו מה עושים יחד וכמה זה עולה לשניהם.\n\nBrief (Tamar's reading; \"unknown\" means not known): sells סדנת קרמיקה פרטית לשני משתתפים ביפו, שעתיים, כל אחד מכין בידיים כלי קטן לשני; הסטודיו מזגג ושורף; 420 ₪ לשניהם כולל חומרים ושריפה; איסוף כעבור כשלושה שבועות; audience זוגות/חברים, כולל מתחילים גמורים שמעולם לא נגעו בחימר; goal פניות בהודעה פרטית באינסטגרם לתיאום מועד; what stops a viewer החומר הגולמי והחם של החימר מקרוב, עקבות אצבעות על כלי בתהליך; what makes them want it להכין בידיים משהו קטן בשביל מישהו קרוב, בלי ניסיון, ולקבל אותו מוכן; unique כל משתתף מכין כלי למשתתף השני; פרטי לשניים; מתאים למתחילים; הסטודיו מטפל בזיגוג ובשריפה.\n\nThe owner's photo, as Tamar read it: composition Vertical phone shot, tall bottle-neck terracotta vase centred, filling ~60% of frame height, on a banding wheel. Neck reaches near top edge; base cut by wheel at bottom. A blurred hand enters from the right at mid-height.; light Soft, flat daylight from front/left; gentle roundness on the belly, no harsh shadows. Slightly dull.; product Clearly handmade, raw, alive, in progress. Honest. But this is a large studio vase, not the small piece participants make, so it must not be presented as what they will make.; distractions Plastic bottles, bag, black plastic and another pot on the left; pencil portrait drawings top; newspaper, red cloth and debris on the right; messy table. The hand is motion-blurred.; commercial potential Good as texture/atmosphere: tactile clay, real studio. Strong if cropped tight on the vase belly/neck to cut clutter; the hand adds human presence..\n\nDelivery: instagram_feed, portrait 1080x1350, he. Verified facts: סדנת קרמיקה פרטית לשני משתתפים — 420 ₪ (שעתיים) [business details: services]. Real contact: Instagram DM / comments on the post (the publishing channel).\n\nTamar asks: פוסט פיד 4:5 לסדנת זוגית (שני משתתפים) ביפו. היעד: גם מי שמעולם לא נגע בחימר יפנה בהודעה פרטית. חייב להיות ברור מה עושים יחד (כל אחד מכין בידיים כלי קטן לשני, שעתיים, הסטודיו מזגג ושורף, איסוף בעוד כשלושה שבועות) ו-420 ₪ לשניהם. התמונה היחידה: כד גדול עם צוואר ארוך בתהליך, עם הרבה בלגן מסביב ויד מטושטשת – זו עבודה של הסטודיו, לא מה שהמשתתפים יכינו, אז אסור להציג אותה כתוצר שלהם. טון חם, משפטים קצרים, בלי לחץ.\n\nReferences (principles to learn from: composition, light, idea, type, visual language; never a look to copy):\n- animade-sugru-three-second-manifesto (vector, kinetic-type): Atomised messaging: each line gets a single literal visual pun; hand-drawn pencil texture echoes the DIY spirit. Learn without copying: Use the mechanism, not the look: Atomised messaging: each line gets a single literal visual pun; hand-drawn pencil texture echoes the DIY spirit. Limits: When the audience needs product proof or pricing; manifesto gags build affinity, not conversion.\n- animade-hey-pressto-skin-as-canvas (ai-photo, vector, procedural): Simple, universal character animation imprinted on a living, imperfect surface; variability of the material becomes the texture. Learn without copying: Use the mechanism, not the look: Simple, universal character animation imprinted on a living, imperfect surface; variability of the material becomes the texture. Limits: For conservative audiences; skin close-ups can read as too intimate or medical.\n- dia-squarespace-spoken-rhythm-square (kinetic-type, vector): Speech cadence becomes animation timing (two beats = two states); one simple shape doing many jobs (frame, mask, transition) creates a recognisable system. Learn without copying: Use the mechanism, not the look: Speech cadence becomes animation timing (two beats = two states); one simple shape doing many jobs (frame, mask, transition) creates a recognisable system. Limits: If the name's rhythm is awkward or long; or when the brand needs illustrative storytelling rather than system graphics.\n- giant-ant-slack-traffic-2d-into-3d (ai-illustration, 2.5d, hybrid): A familiar narrative frees attention for craft; a faux-handmade material (clay look) adds warmth to software. Learn without copying: Use the mechanism, not the look: A familiar narrative frees attention for craft; a faux-handmade material (clay look) adds warmth to software. Limits: When the brand needs a precise, premium or serious tone; clay reads as playful.",
+  "pictures": 0,
+  "refsRecorded": [
+    {
+      "id": "animade-sugru-three-second-manifesto",
+      "facet": "principle",
+      "score": 0.45,
+      "principle": "Atomised messaging: each line gets a single literal visual pun; hand-drawn pencil texture echoes the DIY spirit.",
+      "industry": "vector, kinetic-type",
+      "evidence": "stills-described",
+      "passedAs": "text",
+      "passedChars": 449
+    },
+    {
+      "id": "animade-hey-pressto-skin-as-canvas",
+      "facet": "principle",
+      "score": 0.45,
+      "principle": "Simple, universal character animation imprinted on a living, imperfect surface; variability of the material becomes the texture.",
+      "industry": "ai-photo, vector, procedural",
+      "evidence": "stills-described",
+      "passedAs": "text",
+      "passedChars": 470
+    },
+    {
+      "id": "dia-squarespace-spoken-rhythm-square",
+      "facet": "principle",
+      "score": 0.45,
+      "principle": "Speech cadence becomes animation timing (two beats = two states); one simple shape doing many jobs (frame, mask, transition) creates a recognisable system.",
+      "industry": "kinetic-type, vector",
+      "evidence": "stills-described",
+      "passedAs": "text",
+      "passedChars": 558
+    },
+    {
+      "id": "giant-ant-slack-traffic-2d-into-3d",
+      "facet": "principle",
+      "score": 0.45,
+      "principle": "A familiar narrative frees attention for craft; a faux-handmade material (clay look) adds warmth to software.",
+      "industry": "ai-illustration, 2.5d, hybrid",
+      "evidence": "page-text",
+      "passedAs": "text",
+      "passedChars": 433
+    }
+  ]
+}

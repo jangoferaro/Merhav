@@ -132,6 +132,53 @@ describe("7D.5-D: short conversations with a shared work state", () => {
 
 describe("7D.5-D: the concept step: a new ad vs an adaptation", () => {
   const mk = (kind: "new" | "adapt") => J.startJob(WS, { kind, request: "r", mediaId: "m", brief: { sells: "s", audience: "a", goal: "g", stopper: "st", desire: "d", unique: "u" } });
+  it("7D.6: a fix sent INSIDE a required field (the 02 run's shape) is read as the fix, through the loop", async () => {
+    calls.length = 0;
+    const got: unknown[] = [];
+    const t = tool("compose_layers", async (i) => {
+      got.push(i);
+      const ok = (i.doc as { layers?: { viewBox?: unknown }[] }).layers?.[0]?.viewBox;
+      return Array.isArray(ok) ? "Rendered" : "Not rendered (no round used): the document is not valid.\n- layers[0].viewBox";
+    }, z.object({ format: z.string(), subject: z.string(), doc: z.record(z.string(), z.unknown()) }));
+    script([
+      [use("a", "compose_layers", { format: "portrait", subject: "s", doc: { layers: [{ id: "cup", viewBox: "0 0 2 2" }] } })],
+      [use("b", "compose_layers", { format: "portrait", subject: "s", doc: { fix_of: "fix1", set: { "doc.layers.0.viewBox": [0, 0, 2, 2] } } })],
+      [{ type: "text", text: "ok" }],
+    ]);
+    await L.runToolLoop({ workspaceId: WS, feature: "agent:designer", system: "s", history: [{ role: "user", content: "x" }], tools: [t] });
+    expect(got).toHaveLength(2);
+    expect(got[1]).toEqual({ format: "portrait", subject: "s", doc: { layers: [{ id: "cup", viewBox: [0, 0, 2, 2] }] } });
+    expect(JSON.stringify(calls[2].messages.at(-1))).toMatch(/Read as a fix: the fix was sent inside \\"doc\\"/);
+  });
+
+  it("7D.6: a turn that starts inside a job in production (resumed after a stop) gets the card, the stage's tools and the saved draft", async () => {
+    calls.length = 0;
+    const got: unknown[] = [];
+    const t = tool("compose_layers", async (i) => {
+      got.push(i);
+      return "Rendered";
+    });
+    const other = tool("create_social_content", async () => "x");
+    script([[use("a", "compose_layers", { fix_of: "job", set: { "doc.layers.0.viewBox": [0, 0, 2, 2] } })], [{ type: "text", text: "ok" }]]);
+    const res = await L.runToolLoop({
+      workspaceId: WS,
+      feature: "agent:designer",
+      system: "s",
+      history: [{ role: "user", content: "continue the ad" }],
+      tools: [t, other],
+      stages: {
+        key: () => "make",
+        card: async () => "JOB CARD resumed",
+        tools: (k) => (k === "make" ? ["compose_layers"] : null),
+        drafts: () => [{ id: "job", tool: "compose_layers", input: { format: "portrait", subject: "s", doc: { layers: [{ id: "cup", viewBox: "0 0 2 2" }] } } }],
+      },
+    });
+    expect(JSON.stringify(calls[0].messages)).toMatch(/continue the ad/);
+    expect(JSON.stringify(calls[0].messages)).toMatch(/JOB CARD resumed/);
+    expect(got).toEqual([{ format: "portrait", subject: "s", doc: { layers: [{ id: "cup", viewBox: [0, 0, 2, 2] }] } }]);
+    expect(res.restarts?.[0]).toMatchObject({ stage: "make", atStep: 0 });
+  });
+
   it("a new ad: the team first; own concepts only after a failure or a written rejection; two team rounds at most", () => {
     const j = mk("new");
     expect(J.conceptStep(J.getJob(WS, j.id)!)).toMatchObject({ askTeam: true, writeOwn: false });

@@ -9,7 +9,7 @@ import { wsText } from "./locale";
 import { translate, type MessageKey, type Vars } from "../shared/i18n";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import { reserve, settle, release, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
-import { aheadUsd, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
+import { aheadUsd, closeInCode, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { route } from "./modules/economy/routing";
 import { draftStore, fixHint, pictureMemory, REPEATED_NOTE } from "./modules/economy/loopSavings";
 
@@ -198,6 +198,13 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   /** How hard the model thinks (default high), and its whole output allowance, thinking included (default 16000). */
   effort?: "low" | "medium" | "high";
   maxTokens?: number;
+  /** 7D.8: which budgeted task this call is (its output cap), when it is not the agent step's own. */
+  task?: OutputTask;
+  /**
+   * 7D.8: the least output this call can be useful with. When the money left would cut the answer below it, the
+   * call is refused as a budget stop before it is paid for (a cut structured answer is money spent on nothing).
+   */
+  minTokens?: number;
 }): Promise<z.infer<T>> {
   assertAi(opts.workspaceId);
   const content = opts.images?.length
@@ -205,7 +212,11 @@ export async function generateStructured<T extends z.ZodType>(opts: {
     : opts.prompt;
   const r = route(opts.feature);
   const model = r.model;
-  const maxTokens = allowance(opts.workspaceId, model, opts.system.length + opts.prompt.length, opts.images?.length ?? 0, opts.maxTokens ?? 16000, opts.feature.startsWith("design_critic") ? "critique" : undefined).maxTokens;
+  const maxTokens = allowance(opts.workspaceId, model, opts.system.length + opts.prompt.length, opts.images?.length ?? 0, opts.maxTokens ?? 16000, opts.task ?? (opts.feature.startsWith("design_critic") ? "critique" : undefined)).maxTokens;
+  if (opts.minTokens && maxTokens < Math.min(opts.minTokens, opts.maxTokens ?? 16000)) {
+    console.warn(`budget: ${opts.workspaceId} ${opts.feature}: the money left allows ${maxTokens} output tokens, below the ${opts.minTokens} this answer needs`);
+    throw new UserError("err.budgetLimit", undefined, 402);
+  }
   const res = await budgeted(
     opts.workspaceId,
     opts.feature,
@@ -309,7 +320,7 @@ async function runToolLoopInner(opts: {
    * conversation starts again from the history and the request, with card() added to the request, and only the
    * tools tools(key) names are offered (null: every tool). The whole transcript is still returned in appended.
    */
-  stages?: { key: () => string; card: () => Promise<string>; tools: (key: string) => string[] | null };
+  stages?: { key: () => string; card: () => Promise<string>; tools: (key: string) => string[] | null; drafts?: () => import("./modules/economy/loopSavings").Draft[] };
 }): Promise<{ appended: MessageParam[]; text: string; restarts?: { stage: string; atStep: number; cardChars: number; tools: number }[] }> {
   const messages = [...opts.history];
   const appended: MessageParam[] = [];
@@ -339,6 +350,23 @@ async function runToolLoopInner(opts: {
   const restarts: { stage: string; atStep: number; cardChars: number; tools: number }[] = [];
   // 7D.5-D: refused inputs are kept as drafts (a fix re-sends only the failing fields); a picture already shown is not sent again.
   let drafts = draftStore();
+  for (const d of opts.stages?.drafts?.() ?? []) drafts.put(d);
+  // 7D.6: a turn that starts inside a job already in production or fixing (the owner resumes after a stop) gets
+  // the job card and the stage's tools, as a restart does; before, it started with neither and the saved work
+  // (concept, method, pieces, the refused layer document) was not in front of the designer.
+  if (opts.stages && stageKey) {
+    const names = opts.stages.tools(stageKey);
+    if (names) {
+      tools = opts.tools.filter((t) => names.includes(t.name));
+      const card = await opts.stages.card();
+      const req = messages.at(-1);
+      if (card && req && req.role === "user") {
+        const reqContent = typeof req.content === "string" ? [{ type: "text" as const, text: req.content }] : [...((req.content as unknown[]) ?? [])];
+        messages[messages.length - 1] = { role: "user", content: [...reqContent, { type: "text", text: card }] as Exclude<MessageParam["content"], undefined> } as MessageParam;
+        restarts.push({ stage: stageKey, atStep: 0, cardChars: card.length, tools: tools.length });
+      }
+    }
+  }
   let pictures = pictureMemory();
   pictures.learn(messages);
   let seen: { tokens: number; chars: number; images: number } | null = null;
@@ -351,9 +379,16 @@ async function runToolLoopInner(opts: {
   // the model for its closing answer (a final step, nothing kept ahead, no tool runs); if even that cannot be
   // paid, it ends with a written note. A refusal is never retried as if it were a broken stream.
   let closing = false;
-  const onBudgetStop = (e: unknown, i: number): "close" | "end" => {
+  // 7D.8: the closing message written by code from the job's records, when the work's module has one.
+  let codeClose: string | null = null;
+  const onBudgetStop = async (e: unknown, i: number): Promise<"close" | "end"> => {
     if (!isBudgetStop(e) || i === 0) throw e;
     if (closing) return "end";
+    codeClose = await closeInCode(opts.workspaceId).catch((err) => {
+      console.error("code close:", (err as Error).message);
+      return null;
+    });
+    if (codeClose) return "end";
     closing = true;
     const last = messages.at(-1);
     if (last?.role === "user" && Array.isArray(last.content)) (last.content as unknown[]).push({ type: "text", text: CLOSE_NOTE });
@@ -387,7 +422,7 @@ async function runToolLoopInner(opts: {
       try {
         maxTokens = allowance(opts.workspaceId, model, inChars, inImages, 32000, closing ? "final" : undefined).maxTokens;
       } catch (e) {
-        if (onBudgetStop(e, i) === "end") {
+        if ((await onBudgetStop(e, i)) === "end") {
           ended = "budget";
           break;
         }
@@ -414,7 +449,7 @@ async function runToolLoopInner(opts: {
         retries = 0;
       } catch (err) {
         if (isBudgetStop(err)) {
-          if (onBudgetStop(err, i) === "end") {
+          if ((await onBudgetStop(err, i)) === "end") {
             ended = "budget";
             break;
           }
@@ -508,6 +543,7 @@ async function runToolLoopInner(opts: {
               const id = drafts.keep(use.name, fixed.input);
               if (id) out += fixHint(use.name, id);
             }
+            if ("notes" in fixed && fixed.notes?.length) out += `\n(Read as a fix: ${fixed.notes.join("; ")}.)`;
             opts.onEvent?.({ type: "tool_result", name: use.name, ok: true, preview: out.slice(0, 200) });
             if (images.length) return { type: "tool_result" as const, tool_use_id: use.id, content: [{ type: "text" as const, text: out.slice(0, 60000) || "(picture)" }, ...images] };
             return { type: "tool_result" as const, tool_use_id: use.id, content: out.slice(0, 60000) };
@@ -538,6 +574,7 @@ async function runToolLoopInner(opts: {
           pictures = pictureMemory();
           pictures.learn(messages);
           drafts = draftStore();
+          for (const d of opts.stages.drafts?.() ?? []) drafts.put(d);
           restarts.push({ stage: k, atStep: i + 1, cardChars: card.length, tools: tools.length });
         }
       }
@@ -547,7 +584,17 @@ async function runToolLoopInner(opts: {
     throw e;
   }
   if (ended === "cut") await endNote("ai.cutNote", "FAILED", "the answer was cut off before its action ran; the action was not done");
-  else if (ended === "budget") await endNote("ai.budgetNote", "PARTIAL_SUCCESS", "the money left for the turn could not pay another step; it closed with what was done");
+  else if (ended === "budget" && codeClose) {
+    const note = `\n\n${codeClose}`;
+    opts.onEvent?.({ type: "text", delta: note });
+    finalText += note;
+    try {
+      const { recordAction } = await import("./actionResults");
+      recordAction({ workspaceId: opts.workspaceId, kind: "agent.turn", status: "PARTIAL_SUCCESS", failure: "partial", reason: "the job's money ran out; the system closed the job from its records (no model call)", recovery: "the owner can approve, reject or ask for a fix", needsHuman: true });
+    } catch (e) {
+      console.error("turn record:", (e as Error).message);
+    }
+  } else if (ended === "budget") await endNote("ai.budgetNote", "PARTIAL_SUCCESS", "the money left for the turn could not pay another step; it closed with what was done");
   else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");
   return { appended, text: finalText, ...(restarts.length ? { restarts } : {}) };
 }

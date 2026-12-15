@@ -13,8 +13,12 @@
  */
 import { z } from "zod";
 import { db, newId, now } from "../../db";
-import { generateStructured } from "../../llm";
+import { generateStructured, worstCase } from "../../llm";
+import { UserError } from "../../errors";
+import { headroom } from "../economy/budget";
+import { route } from "../economy/routing";
 import type { TechFinding } from "./techCheck";
+import { workspaceLocale } from "../../locale";
 
 export const ART_DIMENSIONS = ["originality", "composition", "hierarchy", "aesthetics", "relevance", "execution", "emotion", "commercial_clarity", "brand_fit", "memorability"] as const;
 export type ArtDimension = (typeof ART_DIMENSIONS)[number];
@@ -38,6 +42,8 @@ export const BlindSeen = z.object({
   mood: z.string(),
   firstImpression: z.string(),
   problemsSeen: z.array(z.string()).max(10),
+  // 7D.7: what still reads at the size a customer meets it, a post in a phone feed (picture 2 of the blind look).
+  feed: z.string().optional(),
 });
 export type BlindSeen = z.infer<typeof BlindSeen>;
 
@@ -59,6 +65,17 @@ export const ArtJudgement = z.object({
       oneChange: z.string(),
     })
     .optional(),
+  // 7D.7 part 5: the commercial questions, each answered yes / partly / no with what in the picture shows it.
+  commercial: z
+    .object({
+      stopsScroll: z.object({ answer: z.enum(["yes", "partly", "no"]), why: z.string() }),
+      emotionOrDesire: z.object({ answer: z.enum(["yes", "partly", "no"]), why: z.string() }),
+      ideaOwnedByBusiness: z.object({ answer: z.enum(["yes", "partly", "no"]), why: z.string() }),
+      wantsToContact: z.object({ answer: z.enum(["yes", "partly", "no"]), why: z.string() }),
+      studioWorthy: z.object({ answer: z.enum(["yes", "partly", "no"]), why: z.string() }),
+      restatesBrief: z.object({ answer: z.enum(["yes", "partly", "no"]), why: z.string() }),
+    })
+    .optional(),
   // 7D.5 part 8: the professional critic's reading, with the raw material and the business's facts in hand.
   // Facts are what is visible or measured; hypotheses (how viewers may react, what may sell) are kept apart.
   professional: z
@@ -72,6 +89,9 @@ export const ArtJudgement = z.object({
       hypotheses: z.array(z.string()).max(10),
     })
     .optional(),
+  // 7D.8: two plain sentences for the business owner, in the owner's language, so the job's closing message can be
+  // written by code from the critique (no model call is needed to tell the owner where the piece stands).
+  forOwner: z.string().optional(),
 });
 export type ArtJudgement = z.infer<typeof ArtJudgement>;
 
@@ -80,11 +100,13 @@ export type Critique = { status: "not_seen"; reason: string } | { status: "criti
 
 const BLIND_SYSTEM =
   "You are an independent art director looking at a finished design for the first time. You know nothing about who made it or why. Describe only what is visible in the picture. Quote words exactly as they appear; if a word is not legible, say so instead of guessing. No praise, no judgement of intent. " +
+  "Picture 1 is the design at full size; picture 2 is the same design at the size a customer meets it, a post in a phone feed. In feed, say what still reads and what is lost at that size. " +
   "Say, from the picture alone: what kind of business you think this is (businessGuess), what is offered (offerSeen), who it seems to be for (audienceGuess), the message you take away (messageRead), what pulls your eye first (attention), what you are asked to do, 'none' if nothing (actionAsked), the feeling it creates (feeling), and what is unclear (unclear). Where the picture does not tell you, say so plainly.";
 const JUDGE_SYSTEM =
   "You are the same independent art director. You already described the design blind. Now read the brief and the designer's rationale and judge the design on ten dimensions, 1 (poor) to 5 (excellent). Every score must cite visible evidence (a place, an element, a word in the picture); with no visible evidence set score to null. The rationale is the designer's claim, not evidence. Report where your blind reading differs from the intended idea. Fixes are concrete changes to the picture. " +
   "Choices the designer declared on purpose (intent) are judged as choices: say whether they work, do not 'fix' them back to the usual. Being clean and legible is not originality: a familiar layout (headline, explanation, picture, button) that could belong to any business scores low on originality and memorability, however neat. Do not push every design toward more contrast, a bigger button or a safer palette unless the brief needs it. " +
-  "Then answer as an ad (ad): is there an idea, or only a layout (idea); does it provoke a reaction, and which (reaction); does the product look desirable (desirable); does it look professional (professional); does it fit the brand (brandFit); is it too close to this business's earlier work, using the measured similarity when given (tooSimilar); could it be published as it is (publishable); and the single change that would improve it most (oneChange).";
+  "Then answer as an ad (ad): is there an idea, or only a layout (idea); does it provoke a reaction, and which (reaction); does the product look desirable (desirable); does it look professional (professional); does it fit the brand (brandFit); is it too close to this business's earlier work, using the measured similarity when given (tooSimilar); could it be published as it is (publishable); and the single change that would improve it most (oneChange). " +
+  "Then the commercial questions (commercial), each yes / partly / no with what in the picture shows it: would a person scrolling a feed stop for it (stopsScroll: judge at feed size); does it raise an emotion or a desire, not only inform (emotionOrDesire); is there an idea that belongs to THIS business, that a competitor could not run as it is (ideaOwnedByBusiness); does it make the viewer want to get in touch (wantsToContact); would the owner pay a professional studio for this piece (studioWorthy); and is its idea only the brief's facts said again, the offer restated with no added tension or twist (restatesBrief: yes means it only restates). A clean, correct layout with the facts is 'partly' at most on studioWorthy.";
 
 const PRO_SYSTEM =
   " You are also the professional critic: you are given the brief, the owner's original photo (the raw material, picture 2), the business's verified facts and its real contact channels. Judge in professional (facts first, then hypotheses apart): the photo's treatment against the raw photo (crop, light, colour, cut-out edges); whether the product is preserved (shape, proportions, details, colour: say what changed); brand fit; the quality of the idea; credibility (every price, offer and claim must match the verified facts). " +
@@ -119,6 +141,19 @@ export function contactGuard(j: ArtJudgement, contact: string[]): { judgement: A
   return { judgement: { ...j, topFixes, dimensions, ad }, removed };
 }
 
+/**
+ * 7D.7: "ready for the owner" needs the commercial answers to hold. A piece the critic itself says only restates the
+ * brief, or would not stop a scroll, or has no idea of this business's own, goes back to fixing: the critic's own
+ * answers decide, read by code (the verdict cannot say ready while its answers say no).
+ */
+export function commercialGate(j: ArtJudgement): ArtJudgement {
+  const c = j.commercial;
+  if (!c || j.verdict !== "ready_for_owner") return j;
+  const why = [c.restatesBrief.answer === "yes" ? "it only restates the brief" : "", c.stopsScroll.answer === "no" ? "it would not stop a scroll" : "", c.ideaOwnedByBusiness.answer === "no" ? "its idea is not this business's own" : ""].filter(Boolean);
+  if (!why.length) return j;
+  return { ...j, verdict: "fix_first", intentGap: `${j.intentGap} [verdict moved from ready_for_owner to fix_first by the critic's own answers: ${why.join("; ")}]` };
+}
+
 /** A score stands only with evidence of some substance; otherwise it is "not judged". */
 export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; dropped: ArtDimension[] } {
   const dropped: ArtDimension[] = [];
@@ -130,6 +165,17 @@ export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; droppe
     return d;
   });
   return { judgement: { ...j, dimensions }, dropped };
+}
+
+/**
+ * 7D.7: the design as a customer meets it: a feed post on a phone is about 390 points wide; seen from arm's length a
+ * 1080 px design reads like this 390 px picture (about 300 image tokens). Kept for the record next to the critique.
+ */
+export const FEED_WIDTH = 390;
+export async function feedPicture(data: Buffer): Promise<{ mime: "image/jpeg"; data: string }> {
+  const sharp = (await import("sharp")).default;
+  const b = await sharp(data).resize({ width: FEED_WIDTH, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+  return { mime: "image/jpeg", data: b.toString("base64") };
 }
 
 export function nextRound(ws: string, subject: string) {
@@ -202,7 +248,20 @@ export async function blindCritique(
 ): Promise<Critique> {
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
   const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };
-  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: "Describe this design.", images: [image], effort: "medium", maxTokens: 4000 });
+  const feed = await feedPicture(input.picture.data).catch(() => null);
+  // 7D.8: the two calls are one critique. If the money left cannot pay both at their least useful size, neither runs
+  // (a blind description paid for, then a judge refused, is money spent on nothing: seen in the Harsit dry run).
+  const room = headroom(ws);
+  if (room) {
+    const pair =
+      worstCase(route("design_critic_blind").model, BLIND_SYSTEM.length + 40, feed ? 2 : 1, 2000) +
+      worstCase(route("design_critic_judge").model, JUDGE_SYSTEM.length + PRO_SYSTEM.length + 3000 + input.brief.length + input.rationale.length, input.raw?.data?.length ? 2 : 1, 3000);
+    if (room.usd < pair) {
+      console.warn(`budget: ${ws} critique: $${room.usd.toFixed(4)} left, the pair needs $${pair.toFixed(4)}`);
+      throw new UserError("err.budgetLimit", undefined, 402);
+    }
+  }
+  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: feed ? "Describe this design." : "Describe this design. (Only picture 1 was available: say in feed that the feed size was not shown.)", images: feed ? [image, feed] : [image], effort: "medium", maxTokens: 4000, minTokens: 2000 });
   // The blind answer is stored before the critic is shown the brief (it cannot be rewritten by it).
   const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, null);
   const pro = !!(input.raw?.data?.length || input.facts || input.contact);
@@ -215,10 +274,12 @@ export async function blindCritique(
     images: rawImage ? [image, rawImage] : [image],
     effort: "medium",
     maxTokens: 6000,
+    minTokens: 3000,
     prompt: [
       `Your blind description:\n${JSON.stringify(blind)}`,
       `Brief:\n${input.brief.slice(0, 3000)}`,
       `Designer's rationale (a claim, not evidence):\n${input.rationale.slice(0, 2000)}`,
+      `Last, forOwner: two short sentences for the business owner, in ${workspaceLocale(ws) === "it" ? "Italian" : "Hebrew"}, plain words, no design jargon: what works in this picture and the main thing still left. Promise nothing.`,
       input.intent?.length ? `Declared on purpose (judge as choices): ${input.intent.join(", ")}` : "Declared on purpose: nothing.",
       input.previous ? `Closest earlier piece of this business (measured, layout and colour): similarity ${input.previous.similarity} (1 = the same picture; above 0.85 is very close).` : "Earlier pieces of this business: none to compare.",
       input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",
@@ -237,7 +298,8 @@ export async function blindCritique(
   const checked = withEvidence(raw);
   const guarded = input.contact ? contactGuard(checked.judgement, input.contact) : { judgement: checked.judgement, removed: [] };
   if (guarded.removed.length) guarded.judgement.intentGap += ` [removed fixes that asked for a contact the business does not have: ${guarded.removed.join(" | ")}]`;
-  const { judgement, dropped } = { judgement: guarded.judgement, dropped: checked.dropped };
+  const gated = commercialGate(guarded.judgement);
+  const { judgement, dropped } = { judgement: gated, dropped: checked.dropped };
   db().prepare("UPDATE design_critiques SET judgement = ? WHERE id = ?").run(JSON.stringify(judgement), id);
   return { status: "critiqued", id, round, blind, judgement, dropped };
 }

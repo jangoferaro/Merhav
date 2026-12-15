@@ -1,0 +1,108 @@
+{
+  "note": "Per-call costs: the dry runs' usage sized from measurements (see scripted8.ts SIZE: concepts output, produce output and the critic pair measured; plan, produce input and fix calculated). Prices Opus 5.5 $4/$20 per 1M, no cache (fresh structured calls).",
+  "perCall": {
+    "plan": 0.0585,
+    "concepts": 0.1176,
+    "produce": 0.156,
+    "critique": 0.0926,
+    "fix": 0.058,
+    "basis": {
+      "plan": "calculated",
+      "concepts": "measured run 02 + photo",
+      "produce": "output measured, input calculated",
+      "critique": "measured 7D.4",
+      "fix": "calculated"
+    }
+  },
+  "perAttempt": {
+    "critiquedFirstVersion": 0.4247,
+    "withFix": 0.4827,
+    "withFixAndRecritique": 0.5753,
+    "basis": "calculated from the above"
+  },
+  "comparison": {
+    "agentPath7D7Sim": 0.7605,
+    "run02Measured": 0.5903,
+    "basis": "7D.7 dry simulation; run 02 measured (stopped before the critique)"
+  },
+  "target": {
+    "perApproved": 0.3,
+    "approval": 0.8,
+    "perAttempt": 0.24,
+    "perApprovedOriginal": 0.7191,
+    "gapPerAttempt": 0.3353,
+    "basis": "approval 80% is an estimate (no owner decisions measured)"
+  },
+  "kinds": {
+    "original": {
+      "usd": 0.5753,
+      "basis": "calculated"
+    },
+    "adaptation_text_or_price": {
+      "usd": 0.2291,
+      "basis": "estimate (not run): no concept call, half the document"
+    },
+    "format_adaptation": {
+      "usd": 0,
+      "basis": "measured: derive_formats is local code"
+    },
+    "fix_round": {
+      "usd": 0.1506,
+      "basis": "calculated (fix + its critique)"
+    },
+    "ai_image": {
+      "usd": 0.19,
+      "basis": "calculated from the provider's token formula (5,488 tokens measured in 6C)"
+    },
+    "reuse": {
+      "usd": 0,
+      "basis": "measured: a picture already made is reused (visualTools test)"
+    }
+  },
+  "monthly": {
+    "all_original": [
+      {
+        "pieces": 10,
+        "usd": 7.6663,
+        "perPiece": 0.7666
+      },
+      {
+        "pieces": 30,
+        "usd": 22.9988,
+        "perPiece": 0.7666
+      },
+      {
+        "pieces": 60,
+        "usd": 45.9975,
+        "perPiece": 0.7666
+      },
+      {
+        "pieces": 100,
+        "usd": 76.6625,
+        "perPiece": 0.7666
+      }
+    ],
+    "mixed": [
+      {
+        "pieces": 10,
+        "usd": 2.106,
+        "perPiece": 0.2106
+      },
+      {
+        "pieces": 30,
+        "usd": 6.318,
+        "perPiece": 0.2106
+      },
+      {
+        "pieces": 60,
+        "usd": 12.636,
+        "perPiece": 0.2106
+      },
+      {
+        "pieces": 100,
+        "usd": 21.06,
+        "perPiece": 0.2106
+      }
+    ]
+  }
+}

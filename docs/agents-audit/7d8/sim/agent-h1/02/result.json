@@ -1,0 +1,81 @@
+{
+  "id": "02",
+  "market": "he",
+  "business": "חרסית",
+  "designer": "תמר · מעצבת ראשית",
+  "llmUsd": 0.7604,
+  "imageUsd": 0,
+  "totalUsd": 0.7604,
+  "caps": {
+    "llmUsd": 1,
+    "imageUsd": 0.1,
+    "oneCapForAll": true
+  },
+  "track": "professional",
+  "delivered": [],
+  "byPhase": [
+    {
+      "job": "aj_7b049a74-120f-4f71-8266-2e24d0d6b38b",
+      "by": {
+        "planning": 0.207926,
+        "creative": 0.131366,
+        "critique": 0.090796,
+        "fixes": 0.205873,
+        "images": 0
+      },
+      "total": 0.635961
+    }
+  ],
+  "imageRequestsWaiting": [],
+  "turnSeconds": 7,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "b3c07716-02c0-48fa-9c32-ef8707e801a0",
+      "title": "owner photo 2026-12-15 1",
+      "meta": {
+        "from": "owner"
+      },
+      "file": "01-b3c07716-02c0-48fa-9c32-ef8707e801a0.jpg"
+    },
+    {
+      "order": 2,
+      "mediaId": "e7da2706-47e5-479f-a25f-614304784f0c",
+      "title": "dry ad (portrait, round 1)",
+      "meta": {
+        "design": true,
+        "format": "portrait",
+        "subject": "dry ad",
+        "round": 1
+      },
+      "file": "02-e7da2706-47e5-479f-a25f-614304784f0c.png"
+    },
+    {
+      "order": 3,
+      "mediaId": "4a372b20-5ee7-4549-b3f2-8db5d4f07f12",
+      "title": "dry ad (portrait, round 2)",
+      "meta": {
+        "design": true,
+        "format": "portrait",
+        "subject": "dry ad",
+        "round": 2
+      },
+      "file": "03-4a372b20-5ee7-4549-b3f2-8db5d4f07f12.png"
+    }
+  ],
+  "toolsCalled": [
+    "start_ad_job",
+    "use_photo",
+    "assess_photo",
+    "ask_concept_team",
+    "choose_direction",
+    "choose_method",
+    "compose_layers",
+    "read_layers",
+    "critique_design",
+    "revise_layers",
+    "critique_design",
+    "finish_ad_job"
+  ],
+  "error": ""
+}

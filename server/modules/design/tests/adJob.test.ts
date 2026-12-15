@@ -180,7 +180,8 @@ describe("photo to ad, the designer's own job", () => {
     expect(judgePrompts.at(-1)).toMatch(/Closest earlier piece of this business \(measured, layout and colour\): similarity 0\.\d+/);
     // 7D.5 part 8 (proof 7): the blind viewer sees the ad only; the professional critic gets the owner's raw photo,
     // the verified facts and the real contact channels.
-    expect(imagesSeen.design_critic_blind.at(-1)).toBe(1);
+    // 7D.7: the ad twice, full size and at phone-feed size (still only the ad, never the raw photo).
+    expect(imagesSeen.design_critic_blind.at(-1)).toBe(2);
     expect(imagesSeen.design_critic_judge.at(-1)).toBe(2);
     expect(judgePrompts.at(-1)).toMatch(/Picture 2 is the owner's original photo \(the raw material\)/);
     expect(judgePrompts.at(-1)).toMatch(/verified facts[^]*לחם מחמצת — 28 ₪/);

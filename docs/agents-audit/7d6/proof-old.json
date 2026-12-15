@@ -1,0 +1,17 @@
+{
+ "code": "old (519c392, the run's engine)",
+ "first": {
+  "valid": false,
+  "why": [
+   "- layers[4].viewBox (vector layer \"cup\"): \"viewBox\": expected tuple, received string; received \"0 0 200 220\"",
+   "- layers[4].paths[0].fill (vector layer \"cup\"): \"fill\": a colour: #hex, rgb(), rgba(), hsl() or transparent; received \"none\"",
+   "- layers[4].paths[1].fill (vector layer \"cup\"): \"fill\": a colour: #hex, rgb(), rgba(), hsl() or transparent; received \"none\""
+  ]
+ },
+ "fix": {
+  "valid": false,
+  "why": [
+   "- layers: \"layers\" is required and missing (expected array, received undefined); received nothing (the field is missing)"
+  ]
+ }
+}

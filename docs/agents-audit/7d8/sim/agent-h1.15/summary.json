@@ -1,0 +1,87 @@
+{
+  "dry": true,
+  "totalUsd": 0.8433,
+  "results": [
+    {
+      "id": "02",
+      "market": "he",
+      "business": "חרסית",
+      "designer": "תמר · מעצבת ראשית",
+      "llmUsd": 0.8433,
+      "imageUsd": 0,
+      "totalUsd": 0.8433,
+      "caps": {
+        "llmUsd": 1,
+        "imageUsd": 0.1,
+        "oneCapForAll": true
+      },
+      "track": "professional",
+      "delivered": [],
+      "byPhase": [
+        {
+          "job": "aj_37d63218-9aa9-42d4-998b-907b51dfc0b8",
+          "by": {
+            "planning": 0.213017,
+            "creative": 0.148486,
+            "critique": 0.104412,
+            "fixes": 0.250207,
+            "images": 0
+          },
+          "total": 0.716122
+        }
+      ],
+      "imageRequestsWaiting": [],
+      "turnSeconds": 7,
+      "pictures": [
+        {
+          "order": 1,
+          "mediaId": "2244173e-2f74-4ea9-8e3a-9ca53d89565f",
+          "title": "owner photo 2026-12-15 1",
+          "meta": {
+            "from": "owner"
+          },
+          "file": "01-2244173e-2f74-4ea9-8e3a-9ca53d89565f.jpg"
+        },
+        {
+          "order": 2,
+          "mediaId": "aa81ce11-c696-431a-97e6-09337684cbe4",
+          "title": "dry ad (portrait, round 1)",
+          "meta": {
+            "design": true,
+            "format": "portrait",
+            "subject": "dry ad",
+            "round": 1
+          },
+          "file": "02-aa81ce11-c696-431a-97e6-09337684cbe4.png"
+        },
+        {
+          "order": 3,
+          "mediaId": "45be343d-33d1-4633-9e3f-4e3d905a4ed6",
+          "title": "dry ad (portrait, round 2)",
+          "meta": {
+            "design": true,
+            "format": "portrait",
+            "subject": "dry ad",
+            "round": 2
+          },
+          "file": "03-45be343d-33d1-4633-9e3f-4e3d905a4ed6.png"
+        }
+      ],
+      "toolsCalled": [
+        "start_ad_job",
+        "use_photo",
+        "assess_photo",
+        "ask_concept_team",
+        "choose_direction",
+        "choose_method",
+        "compose_layers",
+        "read_layers",
+        "critique_design",
+        "revise_layers",
+        "critique_design",
+        "finish_ad_job"
+      ],
+      "error": ""
+    }
+  ]
+}

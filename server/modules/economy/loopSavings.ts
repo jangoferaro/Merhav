@@ -15,31 +15,56 @@ export function draftStore() {
   const drafts = new Map<string, Draft>();
   let n = 0;
   return {
+    /** 7D.6: a draft saved outside the turn (the open ad job's refused layer document), under its own id. */
+    put(d: Draft) {
+      drafts.set(d.id, { ...d, input: structuredClone(d.input) });
+    },
     keep(tool: string, input: unknown): string | null {
       if (!input || typeof input !== "object" || Array.isArray(input)) return null;
       const id = `fix${++n}`;
       drafts.set(id, { id, tool, input: structuredClone(input as Record<string, unknown>) });
       return id;
     },
-    /** The input to run: a fix applied to its draft, or the input as sent. An unknown draft is an error. */
-    resolve(tool: string, input: unknown): { input: unknown; draft?: string } | { error: string } {
-      if (!input || typeof input !== "object" || !("fix_of" in input)) return { input };
-      const { fix_of, set } = input as { fix_of?: unknown; set?: unknown };
+    /**
+     * The input to run: a fix applied to its draft, or the input as sent. An unknown draft is an error.
+     * 7D.6: the fix is read wherever the model put it. A tool whose schema requires fields (compose_layers needs
+     * format, subject, request, rationale, doc) gets the fix written INSIDE one of them: in the 7D.5-D run the
+     * designer sent {format, subject, ..., doc: {fix_of, set}} and the fix was read as an empty document. A
+     * {fix_of, set} found in a top-level field is now the fix; the fields sent beside it are not applied (the
+     * draft keeps its own), and a path written from inside that field ("layers.4.viewBox" in doc) is read there.
+     */
+    resolve(tool: string, input: unknown): { input: unknown; draft?: string; notes?: string[] } | { error: string } {
+      if (!input || typeof input !== "object" || Array.isArray(input)) return { input };
+      const top = input as Record<string, unknown>;
+      let fix: Record<string, unknown> | null = "fix_of" in top ? top : null;
+      let inside = "";
+      if (!fix) {
+        for (const [k, v] of Object.entries(top)) {
+          if (v && typeof v === "object" && !Array.isArray(v) && "fix_of" in v) { fix = v as Record<string, unknown>; inside = k; break; }
+        }
+      }
+      if (!fix) return { input };
+      const { fix_of, set } = fix as { fix_of?: unknown; set?: unknown };
       const d = typeof fix_of === "string" ? drafts.get(fix_of) : undefined;
       if (!d || d.tool !== tool) return { error: `No draft "${String(fix_of)}" of ${tool} in this turn: send the whole input.` };
       if (!set || typeof set !== "object" || Array.isArray(set)) return { error: `"set" must be an object of field paths and their new values, e.g. {"directions.2.concept.promise": "..."}` };
       const out = structuredClone(d.input);
+      const notes: string[] = inside ? [`the fix was sent inside "${inside}"; read as the fix of draft ${d.id}`] : [];
       for (const [path, v] of Object.entries(set as Record<string, unknown>)) {
-        const err = setPath(out, path, v);
+        let err = setPath(out, path, v, true);
+        if (err && inside && !path.startsWith(`${inside}.`)) {
+          const again = setPath(out, `${inside}.${path}`, v, true);
+          if (!again) { err = null; notes.push(`path "${path}" read inside "${inside}"`); }
+        }
         if (err) return { error: err };
       }
-      return { input: out, draft: d.id };
+      return { input: out, draft: d.id, notes };
     },
   };
 }
 
 /** Sets a dotted path ("a.b.0.c") inside an object; numbers index arrays. Only existing containers are walked. */
-export function setPath(obj: Record<string, unknown>, path: string, value: unknown): string | null {
+export function setPath(obj: Record<string, unknown>, path: string, value: unknown, existingOnly = false): string | null {
   const keys = path.split(".").filter(Boolean);
   if (!keys.length) return `empty path`;
   if (keys.some((k) => k === "__proto__" || k === "constructor" || k === "prototype")) return `path "${path}" is not allowed`;
@@ -50,6 +75,9 @@ export function setPath(obj: Record<string, unknown>, path: string, value: unkno
   }
   if (!cur || typeof cur !== "object") return `path "${path}" does not exist in the draft`;
   const last = keys.at(-1)!;
+  // A fix of a draft changes fields the check named; a path that names nothing in the draft is a wrong path,
+  // unless the field is new on an existing object (a missing field the check asked for).
+  if (existingOnly && Array.isArray(cur) && !(Number(last) < cur.length)) return `path "${path}": no index ${last} in the draft`;
   if (Array.isArray(cur)) {
     const i = Number(last);
     if (!Number.isInteger(i) || i < 0 || i > cur.length) return `path "${path}": no index ${last}`;
@@ -60,7 +88,7 @@ export function setPath(obj: Record<string, unknown>, path: string, value: unkno
 
 /** What the model is told after a refused input: what failed, and the short way to fix only that. */
 export const fixHint = (tool: string, id: string) =>
-  `\nYour input is kept as draft "${id}". Fix only the fields above: call ${tool} again with {"fix_of": "${id}", "set": {"<field.path>": <new value>}} (each path from the top of your input, list items by number, e.g. directions.2.concept.promise or doc.layers.6.valign). The rest of the draft is kept as it was.`;
+  `\nYour input is kept as draft "${id}". Fix only the fields above: call ${tool} again with {"fix_of": "${id}", "set": {"<field.path>": <new value>}} as the input (each path from the top of your input, list items by number, e.g. directions.2.concept.promise or doc.layers.6.valign). Other fields you send beside it are not used: the draft keeps its own. The rest of the draft is kept as it was.`;
 
 /**
  * The same picture is known by the bytes it was made from (sha256 of the stored file), never by how it looks:

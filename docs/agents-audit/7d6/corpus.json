@@ -1,0 +1,86 @@
+{
+ "note": "Every compose_layers document from the paid runs, as sent. old = the 7D.5 repair the runs had; new = the 7D.6 repair.",
+ "total": 8,
+ "validOld": 7,
+ "validNew": 8,
+ "rows": [
+  {
+   "source": "7D.4 01-1-compose_layers.json",
+   "layers": 10,
+   "old": "valid",
+   "new": "valid",
+   "repairs": []
+  },
+  {
+   "source": "7D.4 02-1-compose_layers.json",
+   "layers": 16,
+   "old": "valid",
+   "new": "valid after 1 code repair(s)",
+   "repairs": [
+    "price: size missing beside runs → 160 (the largest run's size)"
+   ]
+  },
+  {
+   "source": "7D.4 02-2-compose_layers.json",
+   "layers": 16,
+   "old": "valid",
+   "new": "valid",
+   "repairs": []
+  },
+  {
+   "source": "7D.4 03-1-compose_layers.json",
+   "layers": 7,
+   "old": "valid",
+   "new": "valid after 1 code repair(s)",
+   "repairs": [
+    "tagline: fill \"none\" → \"transparent\""
+   ]
+  },
+  {
+   "source": "7D.4 03-2-compose_layers.json",
+   "layers": 7,
+   "old": "valid",
+   "new": "valid",
+   "repairs": []
+  },
+  {
+   "source": "7D.5 run 01 t=110978",
+   "layers": 11,
+   "old": "valid",
+   "new": "valid after 1 code repair(s)",
+   "repairs": [
+    "logo: size missing beside runs → 40 (the largest run's size)"
+   ]
+  },
+  {
+   "source": "7D.5 run 01 t=137532",
+   "layers": 11,
+   "old": "valid",
+   "new": "valid after 1 code repair(s)",
+   "repairs": [
+    "logo: size missing beside runs → 40 (the largest run's size)"
+   ]
+  },
+  {
+   "source": "7D.5-D run 02 t=186486",
+   "layers": 14,
+   "old": "refused (3 issue groups)",
+   "new": "valid after 13 code repair(s)",
+   "repairs": [
+    "price: size missing beside runs → 60 (the largest run's size)",
+    "layers[4].viewBox: \"0 0 200 220\" → [0,0,200,220]",
+    "layers[4].paths[0].fill: \"none\" → \"transparent\"",
+    "layers[4].paths[1].fill: \"none\" → \"transparent\"",
+    "layers[5].viewBox: \"0 0 260 160\" → [0,0,260,160]",
+    "layers[5].paths[0].fill: \"none\" → \"transparent\"",
+    "layers[5].paths[1].fill: \"none\" → \"transparent\"",
+    "layers[5].paths[2].fill: \"none\" → \"transparent\"",
+    "layers[6].viewBox: \"0 0 220 420\" → [0,0,220,420]",
+    "layers[6].paths[0].fill: \"none\" → \"transparent\"",
+    "layers[6].paths[1].fill: \"none\" → \"transparent\"",
+    "layers[6].paths[2].fill: \"none\" → \"transparent\"",
+    "layers[6].paths[3].fill: \"none\" → \"transparent\""
+   ]
+  }
+ ]
+}

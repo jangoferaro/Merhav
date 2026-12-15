@@ -743,6 +743,9 @@ export function upgradeTables(d: DB) {
   addColumnIfMissing(d, "design_directions", "source", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "ad_jobs", "selected", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "ad_jobs", "selection", "TEXT NOT NULL DEFAULT '{}'");
+  // 7D.6: a layer document refused before rendering is kept with the job, so a turn that stops (budget, error)
+  // and a later turn can fix only its fields instead of losing it.
+  addColumnIfMissing(d, "ad_jobs", "layer_draft", "TEXT NOT NULL DEFAULT ''");
   d.exec("CREATE TABLE IF NOT EXISTS ad_delivery_presets (workspace_id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at INTEGER NOT NULL)");
 }
 

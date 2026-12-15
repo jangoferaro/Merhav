@@ -45,6 +45,11 @@ export const FROZEN = {
     "server/modules/design/adStages.ts",
     "server/modules/design/refVisuals.ts",
     "server/modules/economy/loopSavings.ts",
+    // 7D.8: the reduced pipeline (fix step) and the owner message written by code
+    "server/modules/design/pipeline.ts",
+    "server/modules/design/ownerMessage.ts",
+    "scripts/studio-lab/phase7d8/harsit-fix.mts",
+    "scripts/studio-lab/phase7d9/run02",
   ],
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],

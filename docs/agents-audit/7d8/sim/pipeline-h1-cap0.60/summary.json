@@ -1,0 +1,140 @@
+{
+  "heavy": 1,
+  "capUsd": 0.6,
+  "ms": 59170,
+  "error": "",
+  "status": "not_ready",
+  "stoppedBy": null,
+  "pieceId": "pr_b0bfdf9b-4b67-49c9-a4f4-3fcf185c05d2",
+  "costUsd": 0.482756,
+  "modelCalls": 6,
+  "calls": [
+    {
+      "kind": "plan",
+      "in": 3630,
+      "out": 2200,
+      "usd": 0.0585,
+      "basis": "calculated"
+    },
+    {
+      "kind": "concepts",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0.1176,
+      "basis": "measured (run 02) + photo"
+    },
+    {
+      "kind": "produce",
+      "in": 8700,
+      "out": 6061,
+      "usd": 0.156,
+      "basis": "output measured, input calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    },
+    {
+      "kind": "fix",
+      "in": 7000,
+      "out": 1500,
+      "usd": 0.058,
+      "basis": "calculated"
+    }
+  ],
+  "ledger": [
+    {
+      "what": "design_plan",
+      "usd": 0.05852
+    },
+    {
+      "what": "design_concepts",
+      "usd": 0.11762
+    },
+    {
+      "what": "design_produce",
+      "usd": 0.15602
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    },
+    {
+      "what": "design_fix",
+      "usd": 0.058
+    }
+  ],
+  "message": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nעלות העבודה עד עכשיו: $0.48.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+  "steps": [
+    {
+      "step": "plan",
+      "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_texture\":\"placeholder (dry run)\",\"product_quality\":\"placeholder (dry run)\",\"distractions\":\"none\",\"commerci"
+    },
+    {
+      "step": "start_ad_job",
+      "out": "Job aj_165b15ce-d3b1-4e16-a978-13ae5262c9df started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: חרסית. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never invent a num"
+    },
+    {
+      "step": "use_photo",
+      "out": "Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:2a234807b9cb3e0753beddb7⟧"
+    },
+    {
+      "step": "assess_photo",
+      "out": "Reading saved. Measured: 1836x3264, usable with fixes.\n- size: good, 1836x3264\n- sharpness: good, sharp\n- exposure: good, balanced (average 123/255)\n- colour: weak, a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, in ONE "
+    },
+    {
+      "step": "ask_concept_team",
+      "out": "Concepts from Alon and Adi saved (dd_08f36ad9-bfd9-44cf-a790-178a05713c88), in a shuffled order:\n0. Gamma\n   insight: placeholder insight three about touch\n   need: placeholder need of the audience\n   promise: placeholder promise three for the reader\n   idea: placeholder three: texture becomes a landscape\n   seen: a macro crop of the surface\n   copy's role: one short line names the promise\n   feel"
+    },
+    {
+      "step": "produce",
+      "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"prep\":[{\"id\":\"p1\",\"tool\":\"process_image\",\"from\":\"$photo\",\"args_json\":\"{\\\"steps\\\":[{\\\"op\\\":\\\"exposure\\\",\\\"params\\\":{\\\"ev\\\":0.15}}]}\"}],\"subject\":\"dry ad\",\"rationale\":\"dry run placeho"
+    },
+    {
+      "step": "choose_direction",
+      "out": "Not recorded: index 0 is \"Gamma\", not \"Alpha\" (that one is index 1). Say which one you mean."
+    },
+    {
+      "step": "choose_direction",
+      "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+    },
+    {
+      "step": "choose_method",
+      "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+    },
+    {
+      "step": "process_image",
+      "out": "Done in 404 ms: exposure → 35b50cf2f569bc39e135e1e3. Final asset 35b50cf2f569bc39e135e1e3 (1836x3264). Compare it with the photo you started from.⟦see:asset:35b50cf2f569bc39e135e1e3⟧"
+    },
+    {
+      "step": "compose_layers",
+      "out": "Rendered portrait in 23966 ms (piece pr_d1b6fed6-d33f-4ef4-81a1-45e71f1e9e70, picture 5b18e89b-6198-4fc5-a2a6-85c264bd14c6, layered asset b09bc6df4e0aeb79e866692f). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms replayed · from the photograph: light colour allowed (exposure). the product's pixels are as photographe"
+    },
+    {
+      "step": "read_layers",
+      "out": "\"dry ad\" portrait 1080x1350, background \"#1c120c\", 2 layers (bottom first):\n- photo image [0,300,1080,1050] protected\n- w text [500,80,520,200] \"ניסוי\""
+    },
+    {
+      "step": "fix",
+      "out": "{\"rationale\":\"dry run: art fix\",\"changes\":37,\"doc\":0}"
+    },
+    {
+      "step": "revise_layers",
+      "out": "Rendered portrait in 26363 ms (piece pr_b0bfdf9b-4b67-49c9-a4f4-3fcf185c05d2, picture c1f02158-2dcd-4e1f-a3a0-e8317cdcbedc, layered asset 8f7b95a91a6b73b8e73b42e3). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms replayed · from the photograph: light colour allowed (exposure). the product's pixels are as photographe"
+    }
+  ]
+}

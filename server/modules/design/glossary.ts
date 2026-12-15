@@ -32,6 +32,20 @@ const G: Record<string, string> = {
   חנות: "shop retail", מבצע: "offer promotion", הנחה: "discount promotion", מחיר: "price", סטורי: "story stories",
   פוסט: "post social", אינסטגרם: "instagram social", קמפיין: "campaign advertising", פרסום: "advertising", תנועה: "motion animation",
   אנימציה: "animation motion", טקסטורה: "texture", אור: "light", צל: "shadow", רגש: "emotion", עברית: "hebrew", מסורת: "heritage tradition",
+  // 7D.7: the words of a business brief (trade, material, feeling, goal), so a Hebrew or Italian brief reaches English analyses.
+  חימר: "clay ceramics pottery handmade", קרמיקה: "ceramics pottery clay craft", סדנה: "workshop class hands-on", סדנת: "workshop class hands-on",
+  ידיים: "hands touch handmade", בידיים: "hands touch handmade", יד: "hand touch", מגע: "touch tactile", זוג: "couple two together", זוגות: "couples two together",
+  לשניים: "couple two together", יחד: "together", מתנה: "gift", חום: "warmth warm", קרבה: "closeness intimacy", סקרנות: "curiosity",
+  מאפייה: "bakery bread baking food", לחם: "bread bakery", עוגה: "cake bakery", פיצה: "pizza food restaurant", ספר: "barber", מספרה: "barber hair salon",
+  יוגה: "yoga wellness calm", פרחים: "flowers florist", וטרינר: "veterinary pets animals", כלב: "dog pet", חתול: "cat pet", שחייה: "swimming water pool",
+  ילד: "child kids", יין: "wine", בר: "bar drinks", חשבון: "accounting finance", משרד: "office professional", תכשיטים: "jewellery jewelry craft",
+  פניות: "enquiries contact leads", הזמנה: "booking order", הרשמה: "signup registration", מתחילים: "beginners first-time fear", פחד: "fear courage",
+  טבעי: "natural organic", בעבודת: "handmade craft", עבודת: "craft handmade", טרי: "fresh", ריח: "smell scent", טעם: "taste flavour",
+  ceramica: "ceramics pottery clay craft", argilla: "clay ceramics pottery", laboratorio: "workshop studio hands-on", corso: "course class workshop",
+  mani: "hands touch handmade", coppia: "couple two together", regalo: "gift", calore: "warmth warm", panificio: "bakery bread", pane: "bread bakery",
+  pizzeria: "pizza restaurant food", barbiere: "barber", fiori: "flowers florist", fiorista: "florist flowers", veterinario: "veterinary pets animals",
+  nuoto: "swimming water pool", piscina: "pool swimming water", commercialista: "accountant finance professional", gioielli: "jewellery jewelry craft",
+  principianti: "beginners first-time", prenotazione: "booking", fresco: "fresh",
 };
 
 const PREFIX = /^[הבלושמכ]/;

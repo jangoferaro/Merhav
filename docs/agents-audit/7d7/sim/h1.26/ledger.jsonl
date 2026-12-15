@@ -1,0 +1,12 @@
+{"at":"2026-12-15T19:32:24.568Z","kind":"stream","label":"02","usd":0.129293,"in":2,"out":1187,"cacheRead":0,"cacheWrite":21109,"allowed":16000}
+{"at":"2026-12-15T19:32:24.727Z","kind":"stream","label":"02","usd":0.043539800000000003,"in":2,"out":1420,"cacheRead":21109,"cacheWrite":2182,"allowed":6000}
+{"at":"2026-12-15T19:32:25.168Z","kind":"stream","label":"02","usd":0.0550908,"in":2,"out":1609,"cacheRead":19314,"cacheWrite":3808,"allowed":6000}
+{"at":"2026-12-15T19:32:25.346Z","kind":"create","label":"02","usd":0.08568,"in":5670,"out":3150,"cacheRead":0,"cacheWrite":0,"allowed":6000}
+{"at":"2026-12-15T19:32:25.379Z","kind":"stream","label":"02","usd":0.0449224,"in":2,"out":979,"cacheRead":23122,"cacheWrite":4142,"allowed":6000}
+{"at":"2026-12-15T19:32:25.411Z","kind":"stream","label":"02","usd":0.033215800000000004,"in":2,"out":252,"cacheRead":19314,"cacheWrite":4861,"allowed":6000}
+{"at":"2026-12-15T19:32:25.454Z","kind":"stream","label":"02","usd":0.16098579999999998,"in":2,"out":7174,"cacheRead":19314,"cacheWrite":2727,"allowed":12000}
+{"at":"2026-12-15T19:32:29.504Z","kind":"create","label":"02","usd":0.047096,"in":3344,"out":1686,"cacheRead":0,"cacheWrite":0,"allowed":4000}
+{"at":"2026-12-15T19:32:29.512Z","kind":"create","label":"02","usd":0.0673,"in":5720,"out":2221,"cacheRead":0,"cacheWrite":0,"allowed":6000}
+{"at":"2026-12-15T19:32:29.596Z","kind":"stream","label":"02","usd":0.054546199999999996,"in":2,"out":504,"cacheRead":22041,"cacheWrite":8010,"allowed":6000}
+{"at":"2026-12-15T19:32:29.632Z","kind":"stream","label":"02","usd":0.033750800000000004,"in":2,"out":706,"cacheRead":19314,"cacheWrite":3152,"allowed":2306}
+{"at":"2026-12-15T19:32:29.665Z","kind":"stream","label":"02","usd":0.055461199999999995,"in":2,"out":910,"cacheRead":22466,"cacheWrite":6552,"allowed":2432}

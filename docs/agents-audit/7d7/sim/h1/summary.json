@@ -1,0 +1,137 @@
+{
+  "dry": true,
+  "totalUsd": 0.7605,
+  "results": [
+    {
+      "id": "02",
+      "market": "he",
+      "business": "חרסית",
+      "designer": "תמר · מעצבת ראשית",
+      "llmUsd": 0.7605,
+      "imageUsd": 0,
+      "totalUsd": 0.7605,
+      "caps": {
+        "llmUsd": 1,
+        "imageUsd": 0.1,
+        "oneCapForAll": true
+      },
+      "track": "professional",
+      "delivered": [
+        {
+          "job": "aj_dca645db-a741-4fa3-a20a-bb9899e97f31",
+          "status": "ready",
+          "piece": "pr_4fd9b266-100a-4aed-80fe-a021b953ba12",
+          "mediaId": "511ae168-4e2a-46cb-bb3d-7bad61339bcc",
+          "file": "03-511ae168-4e2a-46cb-bb3d-7bad61339bcc.png",
+          "selection": {
+            "ready": true,
+            "why": "passed the technical check (not critiqued)",
+            "file": {
+              "width": 1080,
+              "height": 1350,
+              "mediaId": "511ae168-4e2a-46cb-bb3d-7bad61339bcc"
+            }
+          },
+          "delivery": {
+            "platform": "instagram_feed",
+            "format": "portrait",
+            "aspect": "4:5",
+            "width": 1080,
+            "height": 1350,
+            "language": "he",
+            "direction": "rtl",
+            "business": {
+              "name": "חרסית",
+              "contact": [
+                "Instagram DM / comments on the post (the publishing channel)"
+              ],
+              "channels": [
+                {
+                  "channel": "instagram",
+                  "exists": true,
+                  "source": "publishing_platform",
+                  "verifiedDetail": null,
+                  "canSend": false
+                }
+              ]
+            },
+            "facts": [
+              "סדנת קרמיקה פרטית לשני משתתפים — 420 ₪ (שעתיים) [business details: services]"
+            ],
+            "ownerRequirements": [
+              "dry run"
+            ],
+            "commitments": [],
+            "budgetUsd": null,
+            "lockedBy": "order"
+          }
+        }
+      ],
+      "byPhase": [
+        {
+          "job": "aj_dca645db-a741-4fa3-a20a-bb9899e97f31",
+          "by": {
+            "planning": 0.207926,
+            "creative": 0.131406,
+            "critique": 0.090796,
+            "fixes": 0.174216,
+            "images": 0
+          },
+          "total": 0.604344
+        }
+      ],
+      "imageRequestsWaiting": [],
+      "turnSeconds": 8,
+      "pictures": [
+        {
+          "order": 1,
+          "mediaId": "8d152fe2-9778-4c9d-820c-d7ab3d44b744",
+          "title": "owner photo 2026-12-15 1",
+          "meta": {
+            "from": "owner"
+          },
+          "file": "01-8d152fe2-9778-4c9d-820c-d7ab3d44b744.jpg"
+        },
+        {
+          "order": 2,
+          "mediaId": "87806f42-fe35-4fac-aa16-bc449d6d8a2b",
+          "title": "dry ad (portrait, round 1)",
+          "meta": {
+            "design": true,
+            "format": "portrait",
+            "subject": "dry ad",
+            "round": 1
+          },
+          "file": "02-87806f42-fe35-4fac-aa16-bc449d6d8a2b.png"
+        },
+        {
+          "order": 3,
+          "mediaId": "511ae168-4e2a-46cb-bb3d-7bad61339bcc",
+          "title": "dry ad (portrait, round 2)",
+          "meta": {
+            "design": true,
+            "format": "portrait",
+            "subject": "dry ad",
+            "round": 2
+          },
+          "file": "03-511ae168-4e2a-46cb-bb3d-7bad61339bcc.png"
+        }
+      ],
+      "toolsCalled": [
+        "start_ad_job",
+        "use_photo",
+        "assess_photo",
+        "ask_concept_team",
+        "choose_direction",
+        "choose_method",
+        "compose_layers",
+        "read_layers",
+        "critique_design",
+        "revise_layers",
+        "critique_design",
+        "finish_ad_job"
+      ],
+      "error": ""
+    }
+  ]
+}

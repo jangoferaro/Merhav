@@ -51,7 +51,103 @@ export function repairDoc(input: unknown): { doc: unknown; notes: string[] } {
     }
   });
   if (doc.background === "none") { doc.background = "transparent"; notes.push(`background "none" → "transparent"`); }
+  // 7D.6: a box written as SVG writes it ("0 0 200 220") or with numbers as strings: the same four numbers.
+  eachLayer(doc.layers, (l, at) => {
+    const nums = numberList(l.box);
+    if (nums && nums.length === 4 && !(Array.isArray(l.box) && l.box.every((x) => typeof x === "number"))) {
+      notes.push(`${typeof l.id === "string" ? l.id : at}: box ${JSON.stringify(l.box)} → [${nums.join(",")}]`);
+      l.box = nums;
+    }
+  });
   return { doc, notes };
+}
+
+/** "0 0 200 220", "0,0,200,220" or ["0","0","200","220"] → [0,0,200,220]; anything else → null. */
+function numberList(v: unknown): number[] | null {
+  const parts = typeof v === "string" ? v.trim().split(/[\s,]+/) : Array.isArray(v) ? v : null;
+  if (!parts || !parts.length) return null;
+  const out: number[] = [];
+  for (const p of parts) {
+    if (typeof p === "number" && Number.isFinite(p)) out.push(p);
+    else if (typeof p === "string" && NUM.test(p.trim())) out.push(Number(p.trim().replace(/px$/i, "")));
+    else return null;
+  }
+  return out;
+}
+const NUM = /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?(px)?$/i;
+
+/** CSS colour keywords (CSS Color 4) that a designer writes as words: one exact value each. */
+const NAMED: Record<string, string> = {
+  none: "transparent", white: "#ffffff", black: "#000000", red: "#ff0000", green: "#008000", blue: "#0000ff", yellow: "#ffff00",
+  orange: "#ffa500", gray: "#808080", grey: "#808080", silver: "#c0c0c0", gold: "#ffd700", brown: "#a52a2a", beige: "#f5f5dc",
+  ivory: "#fffff0", navy: "#000080", teal: "#008080", purple: "#800080", pink: "#ffc0cb", maroon: "#800000", olive: "#808000",
+};
+
+/**
+ * 7D.6: repairs led by the checker's own findings, for every layer kind and every depth (a vector path's fill, a
+ * gradient stop, an effect's colour, a group's child). Only a value with one right reading is changed:
+ *   a list of numbers written as text or as numeric strings → numbers (viewBox "0 0 200 220", box, inset)
+ *   a number written as text ("92", "92px") → the number; "true"/"false" → the boolean
+ *   a colour written as a CSS keyword ("none" → transparent, "white" → #ffffff)
+ *   an option written in another case or with spaces ("Cover" → "cover")
+ * Anything that needs a choice (an unknown colour name, a missing field, a value out of range) is left for the designer.
+ */
+export function repairByIssues(input: unknown, issues: Issue[]): { doc: unknown; notes: string[] } {
+  const doc = structuredClone(input);
+  const notes: string[] = [];
+  for (const { path, issue } of leafIssues(issues, doc)) {
+    if (!path.length) continue;
+    const parent = at(doc, path.slice(0, -1));
+    const key = path[path.length - 1];
+    if (!parent || typeof parent !== "object") continue;
+    const got = (parent as Record<PropertyKey, unknown>)[key as never];
+    const fixed = coerce(issue, got);
+    if (fixed === undefined) continue;
+    (parent as Record<PropertyKey, unknown>)[key as never] = fixed;
+    notes.push(`${fmtPath(path)}: ${JSON.stringify(got)} → ${JSON.stringify(fixed)}`);
+  }
+  return { doc, notes };
+}
+
+function coerce(issue: Issue, got: unknown): unknown {
+  const i = issue as Issue & { expected?: string; values?: unknown[]; format?: string };
+  if (issue.code === "invalid_type") {
+    if ((i.expected === "tuple" || i.expected === "array") && typeof got === "string") return numberList(got) ?? undefined;
+    if (i.expected === "number" && typeof got === "string" && NUM.test(got.trim())) return Number(got.trim().replace(/px$/i, ""));
+    if (i.expected === "boolean" && (got === "true" || got === "false")) return got === "true";
+    return undefined;
+  }
+  if (issue.code === "invalid_format" && typeof got === "string" && /colour/.test(issue.message)) {
+    const v = NAMED[got.trim().toLowerCase()];
+    return v || undefined;
+  }
+  if (issue.code === "invalid_value" && typeof got === "string" && Array.isArray(i.values)) {
+    const want = got.trim().toLowerCase().replace(/[\s_]+/g, "-");
+    const hit = i.values.filter((v) => typeof v === "string" && v.toLowerCase() === want);
+    return hit.length === 1 ? hit[0] : undefined;
+  }
+  return undefined;
+}
+
+/**
+ * 7D.6: the one entry point for a layer document: structural repairs, then up to three passes of repairs led by the
+ * checker's findings, then the final check. Every change is listed (shown to the designer with the render), and a
+ * document that still fails comes back with every field still wrong.
+ */
+export function repairAndParse<T>(raw: unknown, schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Issue[] } } }): { ok: true; data: T; doc: unknown; notes: string[] } | { ok: false; issues: Issue[]; doc: unknown; notes: string[] } {
+  const first = repairDoc(raw);
+  let doc = first.doc;
+  const notes = [...first.notes];
+  for (let pass = 0; pass < 3; pass++) {
+    const r = schema.safeParse(doc);
+    if (r.success) return { ok: true, data: r.data, doc, notes };
+    const fix = repairByIssues(doc, r.error.issues);
+    if (!fix.notes.length) return { ok: false, issues: r.error.issues, doc, notes };
+    doc = fix.doc;
+    notes.push(...fix.notes);
+  }
+  const r = schema.safeParse(doc);
+  return r.success ? { ok: true, data: r.data, doc, notes } : { ok: false, issues: r.error.issues, doc, notes };
 }
 
 /** A revise_layers change in a near-miss shape: {add:{layer:{...}}} or {add:{...}} wrapped once more. */
@@ -108,7 +204,7 @@ function leafIssues(issues: Issue[], root: unknown, prefix: PropertyKey[] = []):
 }
 
 /** Plain, fixable lines: layer and field, what is wrong, the value received, and a valid example. */
-export function explainIssues(issues: Issue[], root: unknown, max = 6): string {
+export function explainIssues(issues: Issue[], root: unknown, max = 12): string {
   const leaves = leafIssues(issues, root);
   const lines: string[] = [];
   const examples = new Set<string>();
