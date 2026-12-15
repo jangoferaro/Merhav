@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T23:49:22.313Z",
-  "sha256": "1916b91ac99190fe516171d7561a443d30508f171291d75276636f37fe1a0b61",
+  "takenAt": "2026-12-15T23:56:21.811Z",
+  "sha256": "d28552adc0923b92e6a5b225e2e1fda20e56c42b01c11ac1f7e572f1262c8a58",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -8,11 +8,11 @@
   "groups": {
     "agent": {
       "files": 7,
-      "sha256": "73f9d6d6c32e2cb24f784c4f73efdb582cd074c247e87b259c5235e9c3543458"
+      "sha256": "a30063c43c7d0edce517572b48e4ba10d07293dfcb4e6511bae4d8ce504659f8"
     },
     "tools": {
       "files": 36,
-      "sha256": "b106b58756c58bfe6f3e0d2b0c09cf5fdd08d9f52d037b989cfc9f00ce0d9244"
+      "sha256": "279c130ea4f36f04b2099accacd7d877620ce9a826746a8019da9c5c4280d13b"
     },
     "visual": {
       "files": 16,
@@ -123,7 +123,7 @@
     "shared/team/he.ts": "69f5cd8c0eb2ebdd6fa5d069cec3c7d76b1e591e68a45e1a6e4e6fe4f68865a4",
     "shared/team/it.ts": "3ac548481e55a4f096099ac36096ec00a5a54101ea1746b37d16a2f151b78ac3",
     "shared/team/types.ts": "8b4603b2f1e8b740ae1c2ec3a66c0f68dddf9a8be62c5267e41b269a66c44f20",
-    "server/modules/agents.ts": "ecc3234fed7534eaa12de138ba45f5b0240455422f740db4eeaf7f2a96920bd2",
+    "server/modules/agents.ts": "d5c09c1494cfd6990cae9be807e01631dc769c607cd4969225ca959d2cdc5215",
     "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
@@ -142,7 +142,7 @@
     "server/modules/design/delivery.ts": "8e82c8377b40ec37c503bc0a8aacdfeb15211c6e6d6518c6ee6ae63d166b4407",
     "server/modules/design/concepts.ts": "17387d3535b4347fc412531ce651ccd0556531f4cda95f04f8a63a86e841bb0b",
     "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
-    "server/modules/tools.ts": "0b19e42287c5b8b451a206c8ff20592d5e3eb51cb0e754e76f3f800c6a7dcde6",
+    "server/modules/tools.ts": "eaf086d81e132cc3807900dbac61af5b32525ed8ac6b0d817d1a02ed455a5d3e",
     "server/modules/studio/render.ts": "fbb43bde9d20b4db2b42123320afe568a0cd88acc7a7a8c45a19739b435e19cf",
     "server/modules/studio/production.ts": "36bcb02cbe4a9c833865832917a000b51fd22269ac4fe40894793194e5bf991a",
     "server/modules/studio/productionTools.ts": "6b3b2b5f5cc9015cf5da33c131c63b093d7428ec54d490d827cecc1852f0d8c2",
