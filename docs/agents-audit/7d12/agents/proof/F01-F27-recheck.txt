@@ -1,0 +1,190 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a057d5daeb3ef87a9
+
+(node:10407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10405) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10409) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/core.test.ts (10 tests) 1340ms
+stderr | server/silent7b/F15.test.ts > F15 Google busy times could not be refreshed > keeps the owner's busy times, warns, and does not book as certain (he)
+google busy refresh: Invalid initialization vector
+
+(node:10540) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F15.test.ts (4 tests) 1521ms
+   ✓ F15 the same-start guard and old installs > an old database that already holds two bookings at one start still opens (the guard is skipped) 832ms
+stderr | server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > an event that could not be created is recorded, retried once Google answers, never doubled (he)
+google create event: network down
+
+stderr | server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > a cancelled booking whose event could not be deleted keeps the link and is retried (it)
+google delete event: network down
+
+ ✓ server/silent7b/F16.test.ts (2 tests) 491ms
+(node:10607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F18.test.ts > F18 broadcast failures > a refused send is retried once, an unknown one never; the owner hears the real numbers (he)
+broadcast send: Template not approved for this number
+broadcast send: fetch failed
+
+stderr | server/silent7b/F18.test.ts > F18 broadcast failures > all refused: not 'sent to 0 people', a failure with the reason (it)
+broadcast send: Template not approved for this number
+broadcast send: Template not approved for this number
+
+ ✓ server/silent7b/F18.test.ts (2 tests) 386ms
+ ✓ server/silent7b/F11.test.ts (3 tests) 4305ms
+   ✓ F11 owner WhatsApp outside the 24-hour window > the video waits for the owner's reply: the tool does not say it was sent (he) 3922ms
+(node:10858) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10833) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F25.test.ts (2 tests) 1863ms
+   ✓ F25 results go up the delegation chain > Alon's failed image reaches Gal and Maya as system data, despite 'ready!' (he) 1673ms
+ ✓ server/silent7b/F15c.test.ts (4 tests) 904ms
+   ✓ partly overlapping bookings at different start times > 10:00-11:00 is held: 10:30 is refused, by the rules and by a manual booking that skips them (he) 310ms
+(node:11002) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11079) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F07.test.ts (2 tests) 1613ms
+   ✓ F07 a film with shortfalls is never delivered as the full brief > make_word_video says what is missing (he); the note goes with the file once approved and sent 1347ms
+(node:11165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F21.test.ts (3 tests) 509ms
+(node:11315) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F01.test.ts > F01 errand appointment and the calendar > Google call fails: honest report, temporary failure recorded (it)
+errand calendar: HTTP 503
+
+ ✓ server/silent7b/F01.test.ts (3 tests) 472ms
+ ✓ server/silent7b/F13.test.ts (2 tests) 372ms
+(node:11411) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11452) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F17.test.ts (2 tests) 338ms
+(node:11607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
+brief: brief model: timeout
+word film picture: image gen: HTTP 429 rate limited
+film review: review model: overloaded
+
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > the same in an Italian business (it)
+brief: brief model: timeout
+word film picture: image gen: HTTP 429 rate limited
+film review: review model: overloaded
+
+ ✓ server/silent7b/F06.test.ts (2 tests) 355ms
+stderr | server/silent7b/matrix.test.ts > 7B matrix > Google refuses (403): recorded as no permission, the owner is needed (it)
+google create event: google 403: forbidden
+
+ ✓ server/silent7b/matrix.test.ts (3 tests) 460ms
+(node:11678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11705) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F14.test.ts (2 tests) 1114ms
+   ✓ F14 the customer was never told > the day-before reminder failed: it is recorded for the owner, and it is not sent twice (he) 818ms
+(node:11900) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > the site: missing photos are recorded and the activity says so (it)
+site photos: hero (image gen: HTTP 500 upstream); 3 of 3 gallery photos (image gen: HTTP 500 upstream)
+
+stderr | server/silent7b/F09.test.ts > F09 the carousel cover photo could not be made > the agent is told the cover is set in type instead, and it is recorded (it)
+carousel cover: image gen: HTTP 500 upstream
+
+stderr | server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > launch posts: kept as marked alternatives and recorded (he)
+launch post photo: image gen: HTTP 500 upstream
+
+ ✓ server/silent7b/F10.test.ts (2 tests) 219ms
+stderr | server/silent7b/F09.test.ts > F10 the blog cover could not be made > the draft is saved and the missing cover is said (he)
+blog cover: image gen: HTTP 500 upstream
+
+ ✓ server/silent7b/F09.test.ts (2 tests) 295ms
+(node:11984) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11997) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F24.test.ts (2 tests) 334ms
+stderr | server/silent7b/F20.test.ts > F20 Google reviews > a failed first look does not flood the owner with old reviews later (it)
+reviews fetch: gbp 503
+reviews fetch: gbp 503
+
+stderr | server/silent7b/F20.test.ts > F20 Google reviews > a reply that could not be drafted is recorded (he)
+review draft: model overloaded
+
+ ✓ server/silent7b/F20.test.ts (2 tests) 416ms
+stderr | server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the text design is delivered only as a marked alternative (he)
+studio photo: image gen: HTTP 400 moderation_blocked
+
+stderr | server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the photo is essential: nothing is delivered, the reason is kept (it)
+studio photo: image gen: HTTP 400 moderation_blocked
+
+ ✓ server/silent7b/F05.test.ts (2 tests) 360ms
+(node:12157) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12177) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12258) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > errand: the call could not be placed (he)
+errand call: Twilio 21215: geo permission
+
+ ✓ server/silent7b/F04.test.ts (3 tests) 345ms
+stderr | server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > a failed approval check is recorded, not swallowed (it)
+broadcast approval check: fetch failed
+
+ ✓ server/silent7b/F19.test.ts (2 tests) 379ms
+ ✓ server/silent7b/F02.test.ts (2 tests) 312ms
+(node:12462) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12503) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+[mail not configured] to=o@x.co subject=המנוי ל-BEESNESS הסתיים
+ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://app.example/plan
+
+(node:12536) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F03.test.ts (2 tests) 212ms
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
+[mail not configured] to=o@x.co subject=L'abbonamento è terminato
+Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
+
+stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > neither reached the owner: FAILED, needs a person (it)
+[mail not configured] to=o@x.co subject=המנוי ל-BEESNESS הסתיים
+ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://app.example/plan
+[mail not configured] to=o@x.co subject=L'abbonamento è terminato
+Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
+
+ ✓ server/silent7b/F26.test.ts (2 tests) 1550ms
+   ✓ F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he) 1280ms
+stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > does not send the owner to do DNS work for nothing (he)
+domains: no RAILWAY_API_TOKEN; attach www.studio-gal.co.il to the service by hand.
+
+stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > the same in Italy (it)
+domains: no RAILWAY_API_TOKEN; attach www.pizzeria-demo.it to the service by hand.
+
+ ✓ server/silent7b/F22.test.ts (2 tests) 273ms
+(node:12745) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12778) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12816) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F08.test.ts (2 tests) 234ms
+ ✓ server/silent7b/F23b.test.ts (2 tests) 254ms
+ ✓ server/silent7b/F23.test.ts (2 tests) 270ms
+(node:12979) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/silent7b/F27.test.ts (3 tests) 175ms
+
+ Test Files  30 passed (30)
+      Tests  78 passed (78)
+   Start at  23:35:47
+   Duration  23.16s (transform 4.93s, setup 0ms, collect 30.09s, tests 21.67s, environment 7ms, prepare 4.76s)
+

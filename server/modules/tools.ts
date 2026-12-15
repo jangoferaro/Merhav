@@ -107,7 +107,7 @@ export function buildTools(
     tools.push(
       tool({
         name: "query_records",
-        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON.",
+        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON: total (all records of the entity), matching (records that fit the filter), returned (records listed), truncated (the list was cut: count with matching, not with the list).",
         schema: z.object({ app: z.string(), entity: z.string(), search: z.string().optional(), limit: z.number().int().optional() }),
         inputSchema: {
           type: "object",
@@ -124,9 +124,12 @@ export function buildTools(
           if (!a) throw new Error(`No app "${app}". Call list_apps.`);
           const e = findEntity(a.spec, entity);
           if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
-          const rows = listRecords(a.id, e.key, { search, limit: Math.min(limit ?? 50, 200) });
-          const total = listRecords(a.id, e.key).length;
-          return JSON.stringify({ total, returned: rows.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+          // 7D.12: counts are what agents report to the owner. `total` is every record of the entity,
+          // `matching` the records that fit the filter, `truncated` whether the list below was cut.
+          const all = listRecords(a.id, e.key, { search });
+          const rows = all.slice(0, Math.min(limit ?? 50, 200));
+          const total = search ? listRecords(a.id, e.key).length : all.length;
+          return JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
         },
       })
     );
