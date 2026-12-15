@@ -1,0 +1,445 @@
+{
+  "note": "Ten businesses, old retrieval (the paid runs') vs new (7D.7). No model call.",
+  "rows": [
+    {
+      "business": "02-pottery",
+      "lang": "he",
+      "medium": "still",
+      "old": [
+        {
+          "id": "nexus-telstra-visible-hands",
+          "score": 0.45,
+          "facet": "brief",
+          "medium": "motion"
+        },
+        {
+          "id": "super-studio-rose-bakery-bread-prints",
+          "score": 0.45,
+          "facet": "brief",
+          "medium": "still"
+        },
+        {
+          "id": "giant-ant-slack-traffic-2d-into-3d",
+          "score": 0.38,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "hadar-state-of-things-bilingual-catalogue",
+          "score": 0.38,
+          "facet": "principle",
+          "medium": "still"
+        }
+      ],
+      "new": [
+        {
+          "id": "nexus-telstra-visible-hands",
+          "score": 1,
+          "medium": "motion",
+          "facets": [
+            "industry",
+            "brief",
+            "emotion"
+          ],
+          "industries": "",
+          "principle": "Breaking the fourth wall of craft: visible hands and process footage turn the making into the message (many hands = collaboration)."
+        },
+        {
+          "id": "figma-push-it-hand-closeups",
+          "score": 0.99,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "materials",
+            "brief"
+          ],
+          "industries": "hair salon, barber, tattoo studio, nail salon, craft workshop, physiotherapy",
+          "principle": "Show the human gesture behind a service: close-up hands signal craft and agency."
+        }
+      ]
+    },
+    {
+      "business": "bakery",
+      "lang": "he",
+      "medium": "still",
+      "old": [
+        {
+          "id": "super-studio-rose-bakery-bread-prints",
+          "score": 0.63,
+          "facet": "emotion",
+          "medium": "still"
+        },
+        {
+          "id": "polar-pac-bakery-typed-logo",
+          "score": 0.32,
+          "facet": "emotion",
+          "medium": "still"
+        },
+        {
+          "id": "emery-okrm-black-isle-coloured-cloth-still-life",
+          "score": 0.32,
+          "facet": "emotion",
+          "medium": "still"
+        },
+        {
+          "id": "peach-blossom-tekes-ligature-per-scent",
+          "score": 0.32,
+          "facet": "emotion",
+          "medium": "still"
+        }
+      ],
+      "new": [
+        {
+          "id": "polar-pac-bakery-typed-logo",
+          "score": 1.33,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "emotion",
+            "brief"
+          ],
+          "industries": "bakery, café, deli, corner shop, food truck",
+          "principle": "For very small businesses, a well-chosen typeface plus consistent usage can be the whole identity; leave room to grow."
+        },
+        {
+          "id": "super-studio-rose-bakery-bread-prints",
+          "score": 1.31,
+          "medium": "still",
+          "facets": [
+            "emotion",
+            "industry",
+            "brief"
+          ],
+          "industries": "bakery, pottery studio, florist, print shop, coffee roaster",
+          "principle": "Process-derived texture: marks made by the craft itself are authentic and impossible to confuse with stock graphics."
+        },
+        {
+          "id": "landor-milano-imperia-pasta-ligatures",
+          "score": 1,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "materials"
+          ],
+          "industries": "kitchenware shop, pasta/food producer, Italian restaurant, bakery equipment retailer",
+          "principle": "Encode what the product does into the identity's behaviour and glyph details; revive a heritage shape in flattened form."
+        },
+        {
+          "id": "over-soon-separate-world-per-perfume",
+          "score": 0.92,
+          "medium": "still",
+          "facets": [
+            "materials",
+            "industry"
+          ],
+          "industries": "niche perfume, candle maker, small-batch food/drink, limited-edition merchandise",
+          "principle": "House-of-worlds: decide the 2-3 constants (material, number, colour) and let everything else vary per product."
+        }
+      ]
+    },
+    {
+      "business": "vet",
+      "lang": "it",
+      "medium": "still",
+      "old": [
+        {
+          "id": "pentagram-bfi-lff-light-projected-letters",
+          "score": 0.63,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "buck-get-an-airbnb-real-mini-world",
+          "score": 0.32,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "giant-ant-cnn-pink-one-dolly-dream",
+          "score": 0.32,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "the-mill-nascar-peel-reveal",
+          "score": 0.32,
+          "facet": "principle",
+          "medium": "motion"
+        }
+      ],
+      "new": []
+    },
+    {
+      "business": "swim",
+      "lang": "he",
+      "medium": "still",
+      "old": [
+        {
+          "id": "lupina-immersion-pool-anxiety-split-screen",
+          "score": 0.67,
+          "facet": "brief",
+          "medium": "motion"
+        },
+        {
+          "id": "buck-get-an-airbnb-real-mini-world",
+          "score": 0.41,
+          "facet": "emotion",
+          "medium": "motion"
+        },
+        {
+          "id": "kind-studio-hatching-dragons-growth-crests",
+          "score": 0.41,
+          "facet": "emotion",
+          "medium": "still"
+        },
+        {
+          "id": "elastic-daredevil-liquid-reveal-miniature",
+          "score": 0.22,
+          "facet": "brief",
+          "medium": "motion"
+        }
+      ],
+      "new": [
+        {
+          "id": "kind-studio-hatching-dragons-growth-crests",
+          "score": 1.84,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "emotion",
+            "materials",
+            "principle"
+          ],
+          "industries": "nursery, kindergarten, children's classes, swimming school, tutoring centre",
+          "principle": "Map brand assets onto the customer's journey stages so the identity becomes a progress system, not just a logo."
+        },
+        {
+          "id": "mouthwash-woset-playable-website",
+          "score": 1.34,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "materials",
+            "brief"
+          ],
+          "industries": "toy shop, children's classes, kids' clothing, family cafés, nurseries",
+          "principle": "Interactive participation (colouring, games) turns a brand site into an experience families return to and share."
+        },
+        {
+          "id": "lupina-immersion-pool-anxiety-split-screen",
+          "score": 1.33,
+          "medium": "motion",
+          "facets": [
+            "industry",
+            "brief",
+            "materials"
+          ],
+          "industries": "",
+          "principle": "Split screens remove a single focal point and create sensory overload; collapsing to one frame gives physical relief. Exaggeration (sweat becomes a pool) extern"
+        }
+      ]
+    },
+    {
+      "business": "pizza",
+      "lang": "it",
+      "medium": "still",
+      "old": [
+        {
+          "id": "oddfellows-spotify-premium-asmr-material",
+          "score": 0.49,
+          "facet": "brief",
+          "medium": "motion"
+        },
+        {
+          "id": "buck-get-an-airbnb-real-mini-world",
+          "score": 0.49,
+          "facet": "brief",
+          "medium": "motion"
+        },
+        {
+          "id": "builders-club-baidu-domestic-materiality",
+          "score": 0.24,
+          "facet": "brief",
+          "medium": "motion"
+        },
+        {
+          "id": "dumbar-dandad-imagine-variable-font",
+          "score": 0.24,
+          "facet": "brief",
+          "medium": "motion"
+        }
+      ],
+      "new": [
+        {
+          "id": "landor-milano-imperia-pasta-ligatures",
+          "score": 1.16,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "materials"
+          ],
+          "industries": "kitchenware shop, pasta/food producer, Italian restaurant, bakery equipment retailer",
+          "principle": "Encode what the product does into the identity's behaviour and glyph details; revive a heritage shape in flattened form."
+        }
+      ]
+    },
+    {
+      "business": "barber",
+      "lang": "he",
+      "medium": "still",
+      "old": [],
+      "new": []
+    },
+    {
+      "business": "yoga",
+      "lang": "it",
+      "medium": "still",
+      "old": [
+        {
+          "id": "pentagram-bfi-lff-light-projected-letters",
+          "score": 0.3,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "the-mill-nascar-peel-reveal",
+          "score": 0.3,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "buck-get-an-airbnb-real-mini-world",
+          "score": 0.3,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "cub-trumpfacts-rig-for-speed",
+          "score": 0.3,
+          "facet": "principle",
+          "medium": "motion"
+        }
+      ],
+      "new": []
+    },
+    {
+      "business": "florist",
+      "lang": "he",
+      "medium": "still",
+      "old": [
+        {
+          "id": "the-mill-paris-olympic-tin-toys-diver",
+          "score": 0.28,
+          "facet": "principle",
+          "medium": "motion"
+        },
+        {
+          "id": "recent-flow-filter-pad-calm",
+          "score": 0.28,
+          "facet": "principle",
+          "medium": "still"
+        },
+        {
+          "id": "gramatica-wooly-organic-restraint-for-kids",
+          "score": 0.28,
+          "facet": "principle",
+          "medium": "still"
+        },
+        {
+          "id": "carla-palette-ke-gusto-question-mark",
+          "score": 0.28,
+          "facet": "principle",
+          "medium": "still"
+        }
+      ],
+      "new": [
+        {
+          "id": "emery-okrm-black-isle-coloured-cloth-still-life",
+          "score": 1.04,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "principle",
+            "materials"
+          ],
+          "industries": "bakery, deli, café, catering, florist",
+          "principle": "Colour-blocked textile backdrops make modest food look considered; consistent backdrop rules create a recognisable photo style."
+        },
+        {
+          "id": "ey-studio-alemagna-postwar-panettone",
+          "score": 1.04,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "principle",
+            "materials"
+          ],
+          "industries": "bakery/pâtisserie, delicatessen, family food producers, gift shops",
+          "principle": "Heritage by era: borrow the design language of a period linked to the brand's origin; ingredient-coded colour lets a range read as one family on shelf and disti"
+        },
+        {
+          "id": "atelier-bingo-avignonesi-collage-label",
+          "score": 1.04,
+          "medium": "still",
+          "facets": [
+            "industry",
+            "principle",
+            "materials"
+          ],
+          "industries": "wineries, gift boxes, bakeries with seasonal boxes, chocolatiers, florists",
+          "principle": "Abstraction over cliché: express place through colour and texture; extend the image across label and box for an unboxing reveal."
+        },
+        {
+          "id": "gramatica-wooly-organic-restraint-for-kids",
+          "score": 0.93,
+          "medium": "still",
+          "facets": [
+            "materials",
+            "principle"
+          ],
+          "industries": "children's clothing, toy shop, baby products, craft studio",
+          "principle": "When the product itself is visually rich, the identity should step back and act as a neutral frame."
+        }
+      ]
+    },
+    {
+      "business": "accountant",
+      "lang": "he",
+      "medium": "still",
+      "old": [],
+      "new": []
+    },
+    {
+      "business": "jewellery",
+      "lang": "it",
+      "medium": "still",
+      "old": [
+        {
+          "id": "animade-hey-pressto-skin-as-canvas",
+          "score": 0.46,
+          "facet": "brief",
+          "medium": "motion"
+        },
+        {
+          "id": "pentagram-paypal-gesture-motion",
+          "score": 0.46,
+          "facet": "brief",
+          "medium": "motion"
+        },
+        {
+          "id": "super-studio-rose-bakery-bread-prints",
+          "score": 0.46,
+          "facet": "brief",
+          "medium": "still"
+        },
+        {
+          "id": "buck-dunkin-packaging-as-stage",
+          "score": 0.35,
+          "facet": "emotion",
+          "medium": "motion"
+        }
+      ],
+      "new": []
+    }
+  ]
+}

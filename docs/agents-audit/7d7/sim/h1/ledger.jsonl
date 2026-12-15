@@ -1,0 +1,15 @@
+{"at":"2026-12-15T19:30:16.087Z","kind":"stream","label":"02","usd":0.124393,"in":2,"out":942,"cacheRead":0,"cacheWrite":21109,"allowed":16000}
+{"at":"2026-12-15T19:30:16.257Z","kind":"stream","label":"02","usd":0.035429800000000004,"in":2,"out":1127,"cacheRead":21109,"cacheWrite":1732,"allowed":6000}
+{"at":"2026-12-15T19:30:16.577Z","kind":"stream","label":"02","usd":0.0355512,"in":2,"out":1277,"cacheRead":22841,"cacheWrite":1087,"allowed":6000}
+{"at":"2026-12-15T19:30:16.709Z","kind":"create","label":"02","usd":0.068,"in":4500,"out":2500,"cacheRead":0,"cacheWrite":0,"allowed":6000}
+{"at":"2026-12-15T19:30:16.733Z","kind":"stream","label":"02","usd":0.0367686,"in":2,"out":777,"cacheRead":23928,"cacheWrite":3287,"allowed":6000}
+{"at":"2026-12-15T19:30:16.759Z","kind":"stream","label":"02","usd":0.0321758,"in":2,"out":200,"cacheRead":19314,"cacheWrite":4861,"allowed":6000}
+{"at":"2026-12-15T19:30:16.795Z","kind":"stream","label":"02","usd":0.1314058,"in":2,"out":5694,"cacheRead":19314,"cacheWrite":2731,"allowed":12000}
+{"at":"2026-12-15T19:30:20.850Z","kind":"create","label":"02","usd":0.037376,"in":2654,"out":1338,"cacheRead":0,"cacheWrite":0,"allowed":4000}
+{"at":"2026-12-15T19:30:20.858Z","kind":"create","label":"02","usd":0.05342,"in":4540,"out":1763,"cacheRead":0,"cacheWrite":0,"allowed":6000}
+{"at":"2026-12-15T19:30:20.953Z","kind":"stream","label":"02","usd":0.044202,"in":2,"out":400,"cacheRead":22045,"cacheWrite":6357,"allowed":6000}
+{"at":"2026-12-15T19:30:20.984Z","kind":"stream","label":"02","usd":0.0308458,"in":2,"out":560,"cacheRead":19314,"cacheWrite":3155,"allowed":6000}
+{"at":"2026-12-15T19:30:21.018Z","kind":"stream","label":"02","usd":0.044941800000000004,"in":2,"out":722,"cacheRead":22469,"cacheWrite":5200,"allowed":6000}
+{"at":"2026-12-15T19:30:23.765Z","kind":"stream","label":"02","usd":0.0402208,"in":2,"out":300,"cacheRead":19314,"cacheWrite":6070,"allowed":4746}
+{"at":"2026-12-15T19:30:23.810Z","kind":"stream","label":"02","usd":0.0140048,"in":2,"out":346,"cacheRead":25384,"cacheWrite":400,"allowed":3928}
+{"at":"2026-12-15T19:30:23.863Z","kind":"stream","label":"02","usd":0.0317448,"in":2,"out":1029,"cacheRead":25784,"cacheWrite":1200,"allowed":6472}

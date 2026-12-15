@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T19:07:09.776Z",
-  "sha256": "711a970813a9b919a389c81b3a3410bf1f472304a8caa3e324a89045c222d1ec",
+  "takenAt": "2026-12-15T19:30:14.426Z",
+  "sha256": "c59b7f682f9950accae20fd0a63e12ad7dcdee4c5accccfd1600c7d8e9ba68b4",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -12,7 +12,7 @@
     },
     "tools": {
       "files": 22,
-      "sha256": "8e11ebd27f648a7d800111b31464cf290bc0e8d2638d88f7da53b26ba2cc27b9"
+      "sha256": "d26264ef661db1685f61bae6a70ade4708c4221285a9657e744bbde9b63bfc94"
     },
     "visual": {
       "files": 14,
@@ -24,7 +24,7 @@
     },
     "critic": {
       "files": 2,
-      "sha256": "87a1d606af5a0078a261804c34f5bbc6351d7df8b17a6dda63a7de23c8c2b365"
+      "sha256": "037e2b123c1c0f4d1686a341bdbdbbf0774011b0768bb4301a9df9765d1d0557"
     },
     "runtime": {
       "files": 5,
@@ -127,7 +127,7 @@
     "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
-    "server/modules/design/tools.ts": "d40a4363ef6763567d3bad8ad717276da97c9f51c7e17a5e35e2c70bf0690595",
+    "server/modules/design/tools.ts": "cb44e38e7c4115da09112a54ef45496575279ad29cf42cf804e6f55496e6ecc1",
     "server/modules/design/adTools.ts": "2fd3c57e34679119823d362b1b6e8a9ec3a1bcd30e4a54e770080b8938730c3e",
     "server/modules/design/adJob.ts": "2a59e247aa915287d2aae30aafff48f67141dddb763850669db8a586c6918db4",
     "server/modules/design/visualTools.ts": "7560cc3b9c5d21c21b99a1bdb1c67c4b0047698f78ec2a32c2b661019480ff26",
@@ -136,11 +136,11 @@
     "server/modules/design/visualLanguage.ts": "aa04a49c4620c8e6fafb58d06a10a9439d73bc9dda8fae84bd56f61bd7d3884b",
     "server/modules/design/learnings.ts": "7f6d8d785910e6d8fe835ff285459b614747467d069c385f1cd214d4291cb32e",
     "server/modules/design/fonts.ts": "f050704e846ff09b5f47711126b50940184edf885613ef4d58c7ba505eb7e129",
-    "server/modules/design/glossary.ts": "93087db8c2f9d3b55a324e97070fb2bb1b69a75de94ecd328d39b18b4e414d97",
+    "server/modules/design/glossary.ts": "47237fd385964865ecbc1aa461089a868d2427c8a0968e45b21b90a289c02aa7",
     "server/modules/design/autofix.ts": "b006fadbf030adf04ac8233d2377fc833481eda671730e8df4e436f835238dad",
     "server/modules/design/ownerWords.ts": "521362a1b2c6407b6b26d24e230bffd8b2e5958a43497e4c695e12aaf0648577",
     "server/modules/design/delivery.ts": "dbe53f11c4365343a376bceabe8fb728fc7f4265680783bf4f30c3832684152a",
-    "server/modules/design/concepts.ts": "3e7483cfcd470693928bdf28117498faeac56f4b4b183b92c3f874c0d57d9580",
+    "server/modules/design/concepts.ts": "db9ad9c2a062116658087259747b3ece1a34c75b1a87555ff1a3c2b6f2079d56",
     "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
     "server/modules/tools.ts": "0b19e42287c5b8b451a206c8ff20592d5e3eb51cb0e754e76f3f800c6a7dcde6",
     "server/modules/studio/render.ts": "fbb43bde9d20b4db2b42123320afe568a0cd88acc7a7a8c45a19739b435e19cf",
@@ -168,7 +168,7 @@
     "server/modules/design/school/domains-01-16.json": "359ad4913ef203548fd15a3bf05bb974cc735e75d67263724b1870925e9dc64d",
     "server/modules/design/school/domains-17-32.json": "507ed5e398d6cac956d54e0917bc77a98e46a0ec1dbb72a635bd383f77a0e63c",
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
-    "server/modules/design/blindCritic.ts": "121bf0eb4e84d1a95e9aed97f67cb76cebb71411df2b046e69214c4cf2ef5b23",
+    "server/modules/design/blindCritic.ts": "d7c322157b355a4a247859d62915c5444dfa9bb7cea802f44ab002e2af8c73be",
     "server/modules/design/techCheck.ts": "2cf814f372e3e3ab4f8ca5802a044db6fe60ce77c3613e0b03fdf25d2e863089",
     "server/llm.ts": "b2564a3ade1b884cea72bb1b6155381c1a5e4e58ecb3b154aac703d1eb07b902",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",

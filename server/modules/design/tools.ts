@@ -128,8 +128,12 @@ function adText(j: import("./blindCritic").ArtJudgement) {
   const pro = p
     ? `\nProfessional critic (with the raw photo and the facts):\n- Photo treatment: ${p.photoTreatment}\n- Product preserved: ${p.productPreserved}\n- Brand fit: ${p.brandFit}\n- Idea: ${p.ideaQuality}\n- Credibility: ${p.credibility}\n- Facts: ${p.facts.join("; ") || "none"}\n- Hypotheses (not facts): ${p.hypotheses.join("; ") || "none"}`
     : "";
-  if (!a) return pro;
-  return `${pro}\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
+  const c = j.commercial;
+  const com = c
+    ? `\nCommercial questions:\n- Stops the scroll (at feed size): ${c.stopsScroll.answer}, ${c.stopsScroll.why}\n- Emotion or desire: ${c.emotionOrDesire.answer}, ${c.emotionOrDesire.why}\n- An idea that belongs to this business: ${c.ideaOwnedByBusiness.answer}, ${c.ideaOwnedByBusiness.why}\n- Makes the viewer want to get in touch: ${c.wantsToContact.answer}, ${c.wantsToContact.why}\n- Worth paying a studio for: ${c.studioWorthy.answer}, ${c.studioWorthy.why}\n- Only restates the brief: ${c.restatesBrief.answer}, ${c.restatesBrief.why}`
+    : "";
+  if (!a) return pro + com;
+  return `${pro}${com}\nAs an ad:\n- Idea: ${a.idea}\n- Reaction: ${a.reaction}\n- Product desirable: ${a.desirable}\n- Professional: ${a.professional}\n- Brand fit: ${a.brandFit}\n- Too close to earlier work: ${a.tooSimilar}\n- Publishable as it is: ${a.publishable ? "yes" : "no"}\n- The one change that would improve it most: ${a.oneChange}`;
 }
 
 type PieceQuota = { art: number; tech: number; blocked: string | null; critiqued: boolean; pendingTech: boolean; repeated: boolean };
@@ -211,7 +215,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
   const critPerPiece = new Map<string, number>();
   const locale = workspaceLocale(ws) === "it" ? "it" : "he";
   const quota = makeQuota();
-  return [
+  const list = [
     {
       name: "recall_design_knowledge",
       description:
@@ -376,7 +380,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         if (!pol.run) {
           if (!pol.cached) return `Not critiqued: ${pol.reason}.`;
           const j = pol.cached.judgement!;
-          return `(${pol.reason})\nBlind first impression: ${pol.cached.blind!.firstImpression}\nGap to the intended idea: ${j.intentGap}\nTop fixes:\n- ${j.topFixes.join("\n- ")}\nVerdict: ${j.verdict}`;
+          return `(${pol.reason})\nBlind first impression: ${pol.cached.blind!.firstImpression}\nGap to the intended idea: ${j.intentGap}\nTop fixes:\n- ${j.topFixes.join("\n- ")}\nVerdict: ${j.verdict}${adText(j)}`;
         }
         if ((critPerPiece.get(ck) ?? 0) >= maxCritiquesPerPiece()) return `Not critiqued: "${i.subject}" was already critiqued ${maxCritiquesPerPiece()} times in this task.`;
         if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
@@ -438,6 +442,57 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     ...visualTools(ws, maker, quota),
     ...adTools(ws),
   ] as unknown as ToolImpl[];
+  return autoCritique(ws, list);
+}
+
+/** On unless DESIGN_AUTO_CRITIQUE=0. */
+export const autoCritiqueOn = () => process.env.DESIGN_AUTO_CRITIQUE !== "0";
+
+/**
+ * 7D.7 part 1: a render that passed the measured check goes to the critic in the same step, by code. Before, the
+ * designer read the render's result and asked for the critique in a separate turn: one more call of the main model
+ * with the whole conversation (about $0.03 to $0.05 measured in 7D.4), only to forward the picture. Now the
+ * compose/revise result carries the critique. Nothing is skipped: the critic's own limits and policy still decide
+ * (a blocked render is not critiqued, a picture already critiqued gets that critique back, the per-piece limit holds);
+ * the brief the critic reads is the job's saved brief and chosen concept, and the rationale is the designer's own,
+ * as sent with the render. Outside an ad job nothing changes.
+ */
+export function autoCritique(ws: string, list: ToolImpl[]): ToolImpl[] {
+  if (!autoCritiqueOn()) return list;
+  const crit = list.find((t) => t.name === "critique_design");
+  if (!crit) return list;
+  return list.map((t) => {
+    if (t.name !== "compose_layers" && t.name !== "revise_layers") return t;
+    return {
+      ...t,
+      run: async (input: unknown) => {
+        const out = String(await t.run(input as never));
+        const job = openJob(ws);
+        const m = /\(piece [^,]+, picture ([^,)\s]+)/.exec(out);
+        if (!job || !m || !/waiting for the owner's approval/.test(out)) return out;
+        const i = input as { subject?: string; rationale?: string; request?: string };
+        if (!i.subject) return out;
+        const brief = criticBrief(ws, job) || i.request || job.request;
+        const c = String(await crit.run({ media_id: m[1], subject: i.subject, brief, rationale: i.rationale ?? "(revision)" } as never));
+        return `${out}\n\nCRITIQUE (run by the system on this render, no call of yours was needed):\n${c}\nNext: if the verdict is fix_first, send only the changes with revise_layers (it is critiqued again the same way); if ready_for_owner, finish the job.`;
+      },
+    } as ToolImpl;
+  });
+}
+
+/** The brief the critic reads in an ad job: the saved brief and the chosen concept, from the job (not a summary). */
+export function criticBrief(ws: string, job: NonNullable<ReturnType<typeof openJob>>): string {
+  const b = job.brief;
+  const d = job.directionsId ? getDirections(ws, job.directionsId) : null;
+  const c = d && d.chosen != null ? d.directions[d.chosen] : null;
+  return [
+    `Owner's request: ${job.request}`,
+    `Brief: sells ${b.sells}; audience ${b.audience}; goal ${b.goal}; what stops a viewer ${b.stopper}; desire ${b.desire}; unique ${b.unique}.`,
+    c ? `Chosen concept: ${directionBrief(c)}${c.concept ? ` · insight ${c.concept.insight} · promise ${c.concept.promise} · copy's role ${c.concept.copyRole}` : ""}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 3000);
 }
 
 export { visualLanguage };
