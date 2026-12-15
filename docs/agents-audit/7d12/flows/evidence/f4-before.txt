@@ -1,0 +1,62 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6d925fa7731b7d28
+
+(node:7499) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/flows7d12/f4-handoff.test.ts (8 tests | 4 failed) 450ms
+   × flow 4 complaint to a person (he1) > 4a notice fails, the tool says so; asked again in the same case: one record, one pending notice 66ms
+     → one handoff record per open case, not one per call: expected [ { …(15) }, { …(15) } ] to have a length of 1 but got 2
+   × flow 4 complaint to a person (he1) > 4c a representative answers before the retry: the case is taken, no late notice, the record says who took it 57ms
+     → the owner is not told about a case a person already took: expected 1 to be +0 // Object.is equality
+   × flow 4 complaint to a person (it1) > 4a notice fails, the tool says so; asked again in the same case: one record, one pending notice 53ms
+     → one handoff record per open case, not one per call: expected [ { …(15) }, { …(15) } ] to have a length of 1 but got 2
+   × flow 4 complaint to a person (it1) > 4c a representative answers before the retry: the case is taken, no late notice, the record says who took it 52ms
+     → the owner is not told about a case a person already took: expected 1 to be +0 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/flows7d12/f4-handoff.test.ts > flow 4 complaint to a person (he1) > 4a notice fails, the tool says so; asked again in the same case: one record, one pending notice
+ FAIL  server/flows7d12/f4-handoff.test.ts > flow 4 complaint to a person (it1) > 4a notice fails, the tool says so; asked again in the same case: one record, one pending notice
+AssertionError: one handoff record per open case, not one per call: expected [ { …(15) }, { …(15) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/flows7d12/f4-handoff.test.ts:55:69
+     53|     const n = notices(ws);
+     54|     evidence(`f4-${ws}-4a-notice-failed`, { toolResults: [out1, out2],…
+     55|     expect(n, "one handoff record per open case, not one per call").to…
+       |                                                                     ^
+     56|     expect(n[0]).toMatchObject({ status: "FAILED", needsHuman: true, d…
+     57|     expect(listInbox(ws, "human")).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/flows7d12/f4-handoff.test.ts > flow 4 complaint to a person (he1) > 4c a representative answers before the retry: the case is taken, no late notice, the record says who took it
+ FAIL  server/flows7d12/f4-handoff.test.ts > flow 4 complaint to a person (it1) > 4c a representative answers before the retry: the case is taken, no late notice, the record says who took it
+AssertionError: the owner is not told about a case a person already took: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ server/flows7d12/f4-handoff.test.ts:83:81
+     81|     const n = notices(ws);
+     82|     evidence(`f4-${ws}-4c-taken`, { teamReply: r, retried, actions: n,…
+     83|     expect(retried, "the owner is not told about a case a person alrea…
+       |                                                                                 ^
+     84|     expect(reach.notes).toEqual([]);
+     85|     expect(n).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  23:34:12
+   Duration  1.98s (transform 849ms, setup 0ms, collect 1.30s, tests 450ms, environment 0ms, prepare 44ms)
+

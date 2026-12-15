@@ -1,0 +1,13 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6d925fa7731b7d28
+
+(node:9247) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/flows7d12/f5-marketing.test.ts (6 tests) 778ms
+   ✓ flow 5 marketing brief (he1) > 5a via the CEO and directly: the specialist has the same making tools, no owner-only tool on either path, and a permission the owner removed stays removed 405ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:46:37
+   Duration  2.17s (transform 1.05s, setup 0ms, collect 1.19s, tests 778ms, environment 0ms, prepare 45ms)
+

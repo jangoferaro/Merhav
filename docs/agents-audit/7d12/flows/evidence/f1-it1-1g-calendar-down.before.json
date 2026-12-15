@@ -1,0 +1,17 @@
+{
+  "toolResult": "Request recorded (id 32279fb4-9ab5-4612-b118-2c6e52fc42f2), Semipermanente, 2027-01-12 10:00. The time is held, but the team confirms it: tell the customer they will get a confirmation shortly.",
+  "active": [
+    {
+      "id": "32279fb4-9ab5-4612-b118-2c6e52fc42f2",
+      "starts_at": 1799744400000,
+      "status": "pending"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "calendar.sync",
+      "status": "FAILED",
+      "reason": "mock calendar down"
+    }
+  ]
+}

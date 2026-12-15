@@ -77,7 +77,9 @@ pub.post(
     // Visitors can't set the internal status: new submissions start at its first stage.
     const board = entity.fields.find((f) => f.key === entity.boardField);
     if (board) data[board.key] = board.options[0];
-    const rec = createRecord(app.workspace_id, app.id, entity, data, "public_form");
+    // 7D.12: the same form sent again a moment later is the same lead (not created or announced twice);
+    // a consent answer given with it is still kept as proof, on that one record.
+    const rec = createRecord(app.workspace_id, app.id, entity, data, "public_form", { dedupeMs: 10 * 60e3 });
     // Proof of consent, only when the box was actually shown (it is off unless the owner turned it on).
     if (workspacePrivacy(app.workspace_id).marketing_consent)
       recordConsent({
@@ -90,7 +92,7 @@ pub.post(
         ip: req.ip,
         userAgent: req.get("user-agent"),
       });
-    logActivity(app.workspace_id, "form", wsText(app.workspace_id, "activity.formReceived", { singular: entity.singular, app: app.name }), { appId: app.id, id: rec.id });
+    if (!("duplicate" in rec)) logActivity(app.workspace_id, "form", wsText(app.workspace_id, "activity.formReceived", { singular: entity.singular, app: app.name }), { appId: app.id, id: rec.id });
     res.json({ ok: true });
   })
 );

@@ -53,6 +53,22 @@ export const conversationMode = (id: string): ConversationMode => {
  * is recorded (handoff.notify): when nobody was reached it needs a person and is retried later.
  */
 export async function handOff(workspaceId: string, conversationId: string, summary: string, reason: string, by: string) {
+  // 7D.12: the same open case handed off again (the customer insists, the tool is called twice) is one
+  // case: the summary is updated, but no second record and no second notice to the owner.
+  const { ensureActionTable } = await import("../actionResults");
+  ensureActionTable();
+  const prev = db().prepare("SELECT mode, handoff_at FROM conversations WHERE id = ? AND workspace_id = ?").get(conversationId, workspaceId) as { mode: string; handoff_at: number | null } | undefined;
+  const open =
+    prev?.mode === "human" && prev.handoff_at
+      ? (db()
+          .prepare("SELECT status, proof FROM action_results WHERE workspace_id = ? AND kind = 'handoff.notify' AND json_extract(proof, '$.conversation') = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1")
+          .get(workspaceId, conversationId, prev.handoff_at) as { status: string; proof: string } | undefined)
+      : undefined;
+  if (open) {
+    db().prepare("UPDATE conversations SET handoff_summary = ? WHERE id = ? AND workspace_id = ?").run(`${reason}\n${summary}`.trim().slice(0, 2000), conversationId, workspaceId);
+    const via = (JSON.parse(open.proof) as { via?: string }).via;
+    return { reached: open.status === "SUCCESS", channels: via ? via.split("+") : [], again: true };
+  }
   db()
     .prepare("UPDATE conversations SET mode = 'human', handoff_summary = ?, handoff_at = ? WHERE id = ? AND workspace_id = ?")
     .run(`${reason}\n${summary}`.trim().slice(0, 2000), now(), conversationId, workspaceId);
@@ -102,7 +118,8 @@ export async function retryHandoffNotices(at = now()) {
   const { ensureActionTable, updateAction } = await import("../actionResults");
   ensureActionTable();
   const rows = db()
-    .prepare("SELECT id, workspace_id, proof FROM action_results WHERE kind = 'handoff.notify' AND status = 'FAILED' AND created_at > ? AND updated_at < ? ORDER BY created_at LIMIT 20")
+    // 7D.12: a case a person already took (answered, closed or given back to the AI) is not notified again.
+    .prepare("SELECT id, workspace_id, proof FROM action_results WHERE kind = 'handoff.notify' AND status = 'FAILED' AND needs_human = 1 AND created_at > ? AND updated_at < ? ORDER BY created_at LIMIT 20")
     .all(at - 864e5, at - 10 * 60e3 + 1) as { id: string; workspace_id: string; proof: string }[];
   let n = 0;
   for (const r of rows) {
@@ -186,13 +203,29 @@ export async function teamReply(workspaceId: string, conversationId: string, tex
       }
     }
   }
+  await settleHandoff(workspaceId, conversationId, `a team member (${(author || "team").slice(0, 40)}) answered in the inbox: the case is taken`);
   return { delivered };
+}
+
+/**
+ * 7D.12: a handoff notice that never got through stops being "waiting for a person" once a person took
+ * the case (answered it, closed it, or gave it back to the AI). Its status stays FAILED: the notice itself
+ * never reached anyone, and that is not rewritten as sent.
+ */
+async function settleHandoff(workspaceId: string, conversationId: string, how: string) {
+  const { ensureActionTable, updateAction } = await import("../actionResults");
+  ensureActionTable();
+  const rows = db()
+    .prepare("SELECT id FROM action_results WHERE workspace_id = ? AND kind = 'handoff.notify' AND status = 'FAILED' AND needs_human = 1 AND json_extract(proof, '$.conversation') = ?")
+    .all(workspaceId, conversationId) as { id: string }[];
+  for (const r of rows) updateAction(r.id, workspaceId, { needsHuman: false, next: "", recovery: how });
 }
 
 export function setMode(workspaceId: string, conversationId: string, mode: ConversationMode) {
   const c = getConversation(workspaceId, conversationId);
   if (!c) throw new UserError("err.conversationNotFound", undefined, 404);
   db().prepare("UPDATE conversations SET mode = ? WHERE id = ?").run(mode, conversationId);
+  if (mode !== "human") void settleHandoff(workspaceId, conversationId, mode === "closed" ? "the case was closed by the team" : "the conversation was given back to the AI");
 }
 
 /** Chat bubbles for the inbox: customer, AI and team messages, with tool calls hidden. */

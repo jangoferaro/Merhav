@@ -495,6 +495,7 @@ export const he = {
   "toolUse.book_appointment": "קובע תור",
   "toolUse.find_booking": "מחפש תור",
   "toolUse.cancel_booking": "מבטל תור",
+  "toolUse.reschedule_booking": "מזיז תור",
   "toolUse.handoff_to_human": "מעביר לנציג",
 
   // Tool activity shown while an agent works (keyed by tool name)
@@ -646,6 +647,7 @@ export const he = {
   "err.slotTaken": "השעה הזו כבר לא פנויה. בחרו שעה אחרת.",
   "err.optedOut": "האדם ביקש לא לקבל הודעות שיווקיות, ולכן ההודעה לא נשלחה",
   "err.alreadySent": "ההודעה כבר נשלחה",
+  "err.messageStale": "ההודעה כבר לא רלוונטית: התור שהיא עוסקת בו בוטל או הוזז. היא הוסרה מתיבת היוצא.",
   "err.whatsappNotConfigured": "שליחה אוטומטית בוואטסאפ עוד לא פעילה. בינתיים אפשר לפתוח את ההודעה בוואטסאפ ולשלוח.",
   "err.emailNotConfigured": "שליחת מיילים עוד לא מחוברת. אפשר בינתיים לפתוח את ההודעה בתוכנת המייל.",
   "err.phoneNotInternational": "המספר {phone} לא בפורמט בינלאומי (+972...). תקנו אותו ונסו שוב.",
@@ -1547,6 +1549,7 @@ export const he = {
   "addons.bundleGrowth.desc": "לקוחות חדשים: מודעות, ביקורות והודעות תפוצה.",
   "activity.bookingCreated": "נקבע תור: {name}, {when} {service}",
   "activity.bookingCancelled": "בוטל תור: {name}",
+  "activity.bookingMoved": "הוזז תור: {name}, ל-{when}",
   "activity.profileSaved": "פרופיל העסק עודכן",
   "activity.placeholdersFilled": "הושלמו פרטים חסרים ב-{n} מקומות",
   "activity.briefsCompiled": "הנחיות {n} סוכנים נכתבו מחדש מפרופיל העסק",
@@ -1846,6 +1849,7 @@ export const he = {
   "brief.newRecords": "• {n} פניות ורשומות חדשות שהצוות רשם",
   "brief.waitingForYou": "• {n} שיחות מחכות לכם",
   "brief.toApprove": "• {n} הודעות מחכות לאישור שלכם",
+  "brief.bookingRequests": "• {n} בקשות לתור מחכות לאישור שלכם",
   "brief.bookings": "• תורים להיום: {list}",
   "brief.noBookings": "• אין תורים ב-24 השעות הקרובות",
   "brief.idea": "רעיון להיום: {topic} ({why}), ל{where}. להכין? ענו \"כן\".",

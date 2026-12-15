@@ -639,7 +639,8 @@ async function runTurn(opts: {
     // An e-mail's sender can be forged: by e-mail a customer can't cancel (the team does it, after a hand-off).
     tools.push(
       ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined).filter(
-        (t) => !(customer && opts.channel === "email" && t.name === "cancel_booking")
+        // 7D.12: moving is changing too, so it is held to the same rule as cancelling.
+        (t) => !(customer && opts.channel === "email" && (t.name === "cancel_booking" || t.name === "reschedule_booking"))
       )
     );
   }

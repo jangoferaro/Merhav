@@ -247,6 +247,9 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "outbox", "error", "TEXT NOT NULL DEFAULT ''");
   // 7D.12: 'marketing' messages are checked against the person's opt-out when queued and again when sent.
   addColumnIfMissing(d, "outbox", "purpose", "TEXT NOT NULL DEFAULT ''");
+  // 7D.12: what a message is about (e.g. booking:<id>), so a message about a booking that was cancelled
+  // or moved is withdrawn instead of waiting for approval with the old time.
+  addColumnIfMissing(d, "outbox", "ref", "TEXT NOT NULL DEFAULT ''");
   // Hand-off to a person: who is answering the conversation now (ai | human | closed), and why.
   addColumnIfMissing(d, "conversations", "mode", "TEXT NOT NULL DEFAULT 'ai'");
   addColumnIfMissing(d, "conversations", "handoff_summary", "TEXT NOT NULL DEFAULT ''");

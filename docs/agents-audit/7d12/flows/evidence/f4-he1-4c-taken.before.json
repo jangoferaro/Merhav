@@ -1,0 +1,41 @@
+{
+  "teamReply": {
+    "delivered": "stored"
+  },
+  "retried": 1,
+  "actions": [
+    {
+      "id": "3f128c12-c259-4d66-95c9-5e4d3f1c7300",
+      "workspaceId": "he1",
+      "kind": "handoff.notify",
+      "agentId": null,
+      "delegatedBy": null,
+      "status": "SUCCESS",
+      "delivery": "accepted",
+      "proof": {
+        "conversation": "c1-he1",
+        "via": "whatsapp"
+      },
+      "failure": null,
+      "reason": "no e-mail or WhatsApp reached the owner",
+      "recovery": "the conversation waits in the inbox (needs a person); the notice is retried",
+      "next": "",
+      "needsHuman": false,
+      "at": 1797377653929,
+      "updatedAt": 1797377653930
+    }
+  ],
+  "ownerNotes": [
+    {
+      "ws": "he1",
+      "text": "לקוח מחכה לך: complaint\nhttps://app.example/inbox/c1-he1"
+    }
+  ],
+  "thread": [
+    {
+      "from": "team",
+      "text": "שלום, כאן דנה מהצוות. אני בודקת את החיוב.",
+      "at": 1797377653929
+    }
+  ]
+}

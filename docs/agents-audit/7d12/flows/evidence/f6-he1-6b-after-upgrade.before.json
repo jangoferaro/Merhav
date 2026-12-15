@@ -1,0 +1,641 @@
+{
+  "upgrade": {
+    "status": "applied",
+    "runId": "f6",
+    "upgraded": 4,
+    "adopted": 0,
+    "added": 0,
+    "conflicts": 1,
+    "grantsWaiting": 1,
+    "migrated": 0,
+    "routines": 0,
+    "plan": {
+      "workspaceId": "he1",
+      "locale": "he",
+      "releaseId": "demo-2",
+      "identified": [
+        {
+          "agentId": "0b6a37fe-52e9-40d8-9f6f-7619c8029b24",
+          "name": "הדס · תוכן ו-SEO",
+          "key": "seo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "154f05c1-a6fb-44ec-89eb-99ea067c90ec",
+          "name": "אבי · ראש התפעול והכספים",
+          "key": "coo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "1d0d1d20-4dfd-432e-955d-1ac16cf55439",
+          "name": "אריאל · מאגר הידע",
+          "key": "kb",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "1d3b0edc-2cce-4829-bc6f-e7b2e7dddbfb",
+          "name": "יואב · קמפיינים ממומנים",
+          "key": "ads",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "2993405f-c503-4d39-a012-8ffa4de4feb8",
+          "name": "עמרי · אנליזה ונתונים",
+          "key": "analyst",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "2b647132-b430-428d-a395-45b0947c34de",
+          "name": "עידו · הצעות מחיר",
+          "key": "proposals",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "35389b58-0c93-4b40-9990-2452123010a8",
+          "name": "יעל · לקוחות חוזרים",
+          "key": "retention",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "3d3d5e93-d773-4c9e-a8f1-b970b80e2934",
+          "name": "נטע · סינון לידים",
+          "key": "qualifier",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "488684bd-ec33-4f7e-a264-6991df552975",
+          "name": "גל · ראש השיווק",
+          "key": "cmo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "48ca49ff-81c6-464f-9d25-8d7f56ee247f",
+          "name": "גיא · ספקים ומלאי",
+          "key": "suppliers",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "52434c28-94e6-431d-ba40-b17a6732a44b",
+          "name": "ענבל · תמחור",
+          "key": "pricing",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "5553e09b-e50f-44b9-9dcc-f859177e669f",
+          "name": "אלון · קריאייטיב וסטודיו",
+          "key": "creative",
+          "version": 2,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "6f8a0330-bc99-40f6-976a-6fab4acac05a",
+          "name": "תום · אסטרטגיית מותג",
+          "key": "brand",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "76c79c1c-ca8c-442b-b9b5-8b12a43eb81a",
+          "name": "תמר · מעצבת ראשית",
+          "key": "designer",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "7aa9d79a-8817-4098-bba5-5646be56fc20",
+          "name": "רוני · מוניטין וביקורות",
+          "key": "reputation",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "80d52080-0485-4ba2-9fc7-56f2d55c71cc",
+          "name": "רותם · פניות ותלונות",
+          "key": "care",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "81b5f007-19b7-46e6-b303-39367dfc8fdb",
+          "name": "מאיה · מנכ\"לית",
+          "key": "ceo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "83ee5071-cedd-459b-9888-290a360f4746",
+          "name": "שקד · תיאום פגישות",
+          "key": "setter",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "8a64f8cb-0b3b-4bd1-b359-b82cdbd2efca",
+          "name": "אלה · תזכורות",
+          "key": "reminders",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "8badabef-b398-4416-a00a-99fd141f17ed",
+          "name": "אסף · אימון סגירה",
+          "key": "closer",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "9345527a-df16-45cf-973b-33d7705dcb94",
+          "name": "שני · קבלה ומענה",
+          "key": "frontdesk",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "a3b98776-5b7c-49c9-864a-67e1d521a3e9",
+          "name": "בן · בקרת איכות",
+          "key": "quality",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "b816c96d-3f29-401b-9208-04911b399e66",
+          "name": "אורטל · גיוס",
+          "key": "hr",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "c9cbe15b-bf7b-433b-b26a-d7c53de10b73",
+          "name": "שירה · סושיאל",
+          "key": "social",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "d2dceb19-470c-47fa-b0e6-cd5efad433fc",
+          "name": "הילה · ראש השירות",
+          "key": "cxo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "e22d6619-4f7e-4f43-9b81-7e877345c0fe",
+          "name": "Mine",
+          "key": "copywriter",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "ed0e02a7-8cd4-400e-8d94-a9037f4100c2",
+          "name": "סיון · גבייה",
+          "key": "collections",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "edc53db8-eb1a-4734-b2b8-d0b4293c0671",
+          "name": "ליאור · מעקב לידים",
+          "key": "followup",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "f02281be-ed33-41a7-822a-4ba445315d9f",
+          "name": "אורי · ראש המכירות",
+          "key": "cso",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "f540ca04-1a78-4610-93a1-0dbb3b2ad0d0",
+          "name": "מיכל · דיוור ווואטסאפ",
+          "key": "email",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "ff990637-bd58-4d0a-907c-0f296335a7af",
+          "name": "קרן · מחקר שוק",
+          "key": "research",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        }
+      ],
+      "unidentified": [],
+      "agents": [
+        {
+          "agentId": "0b6a37fe-52e9-40d8-9f6f-7619c8029b24",
+          "key": "seo",
+          "name": "הדס · תוכן ו-SEO",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "unchanged"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "unchanged"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "unchanged"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            },
+            {
+              "field": "tools",
+              "action": "tool_removed",
+              "tool": "blog"
+            }
+          ],
+          "changes": [],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [
+            "blog"
+          ],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        },
+        {
+          "agentId": "9345527a-df16-45cf-973b-33d7705dcb94",
+          "key": "frontdesk",
+          "name": "שני · קבלה ומענה",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "unchanged"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "unchanged"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "take_new"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            }
+          ],
+          "changes": [
+            "greeting"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        },
+        {
+          "agentId": "c9cbe15b-bf7b-433b-b26a-d7c53de10b73",
+          "key": "social",
+          "name": "שירה · סושיאל",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "unchanged"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "unchanged"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "unchanged"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            },
+            {
+              "field": "tools",
+              "action": "take_new"
+            }
+          ],
+          "changes": [
+            "tools"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
+        },
+        {
+          "agentId": "e22d6619-4f7e-4f43-9b81-7e877345c0fe",
+          "key": "copywriter",
+          "name": "Mine",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "keep_owner"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "conflict",
+              "reason": "both_changed"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "unchanged"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            },
+            {
+              "field": "tools",
+              "action": "owner_removed_kept_out",
+              "tool": "knowledge"
+            },
+            {
+              "field": "tools",
+              "action": "grant_waits",
+              "tool": "web_search"
+            }
+          ],
+          "changes": [],
+          "kept": [
+            "name",
+            "tools:knowledge"
+          ],
+          "conflicts": [
+            "instructions"
+          ],
+          "grantsWaiting": [
+            "web_search"
+          ],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "headline_method"
+          ],
+          "risk": "medium"
+        }
+      ],
+      "adds": [],
+      "frontDesk": {
+        "agents": [
+          {
+            "id": "9345527a-df16-45cf-973b-33d7705dcb94",
+            "name": "שני · קבלה ומענה",
+            "key": "frontdesk",
+            "conversations": 0
+          }
+        ],
+        "answering": "9345527a-df16-45cf-973b-33d7705dcb94",
+        "pinned": null,
+        "issue": false
+      },
+      "blocked": [],
+      "migrations": [
+        {
+          "id": "shared-rules-runtime",
+          "summary": "Shared team rules move from each agent's copy to one versioned source read at run time",
+          "changes": 0
+        },
+        {
+          "id": "legacy-names",
+          "summary": "Old agent names and wording, only on agents identified by content",
+          "changes": 0
+        },
+        {
+          "id": "routines-adopt",
+          "summary": "Routines of identified agents record their catalog kind when their text is exactly the catalog's",
+          "changes": 0
+        }
+      ],
+      "routines": [],
+      "needsHuman": true
+    }
+  },
+  "agent": {
+    "name": "Mine",
+    "tools": [],
+    "denied": [
+      "knowledge"
+    ]
+  }
+}

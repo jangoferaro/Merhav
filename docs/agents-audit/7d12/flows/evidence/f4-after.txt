@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6d925fa7731b7d28
+
+(node:8758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/flows7d12/f4-handoff.test.ts (9 tests) 533ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  23:35:20
+   Duration  2.99s (transform 1.34s, setup 0ms, collect 1.99s, tests 533ms, environment 0ms, prepare 76ms)
+

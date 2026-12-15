@@ -1,0 +1,76 @@
+{
+  "bookingAfterFirstConfirm": {
+    "id": "ffa190ee-e564-413f-9e32-83f53211b758",
+    "workspace_id": "he1",
+    "service": "לק ג'ל",
+    "customer_name": "Demo A",
+    "phone": "+972521110001",
+    "email": "",
+    "notes": "",
+    "starts_at": 1799740800000,
+    "ends_at": 1799743500000,
+    "status": "confirmed",
+    "source": "agent",
+    "conversation_id": "cA",
+    "reminder_at": null,
+    "created_at": 1799564400000,
+    "review_asked_at": null,
+    "resource": "",
+    "google_event_id": null,
+    "customerNotice": {
+      "state": "failed",
+      "reason": "mock provider refused"
+    }
+  },
+  "bookingAfterSecondConfirm": {
+    "id": "ffa190ee-e564-413f-9e32-83f53211b758",
+    "workspace_id": "he1",
+    "service": "לק ג'ל",
+    "customer_name": "Demo A",
+    "phone": "+972521110001",
+    "email": "",
+    "notes": "",
+    "starts_at": 1799740800000,
+    "ends_at": 1799743500000,
+    "status": "confirmed",
+    "source": "agent",
+    "conversation_id": "cA",
+    "reminder_at": null,
+    "created_at": 1799564400000,
+    "review_asked_at": null,
+    "resource": "",
+    "google_event_id": null
+  },
+  "outbox": [
+    {
+      "id": 1,
+      "channel": "whatsapp",
+      "recipient": "+972521110001",
+      "body": "היי Demo A, התור שלך במספרת הדגמה אושר: 2027-01-12 בשעה 10:00 (לק ג'ל). נתראה!",
+      "status": "failed"
+    }
+  ],
+  "actions": [
+    {
+      "id": "cc404e41-4a4d-4a2c-ab46-116fef1bf0d8",
+      "workspaceId": "he1",
+      "kind": "booking.notice",
+      "agentId": null,
+      "delegatedBy": null,
+      "status": "FAILED",
+      "delivery": "none",
+      "proof": {
+        "booking": "ffa190ee-e564-413f-9e32-83f53211b758",
+        "outbox": "1"
+      },
+      "failure": "temporary",
+      "reason": "the customer's confirmation was not sent: mock provider refused",
+      "recovery": "the booking stays confirmed; the message is in the outbox marked failed, to resend or to tell the customer another way",
+      "next": "",
+      "needsHuman": true,
+      "at": 1799564400000,
+      "updatedAt": 1799564400000
+    }
+  ],
+  "providerSent": []
+}

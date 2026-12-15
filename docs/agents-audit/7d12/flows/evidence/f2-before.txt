@@ -1,0 +1,123 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6d925fa7731b7d28
+
+(node:23412) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/flows7d12/f2-lead-quote.test.ts (8 tests | 8 failed) 695ms
+   × flow 2 lead to quote to order (he1) > 2a the same lead submitted twice (double click / resend): one lead record 115ms
+     → the same form sent twice made two leads: expected [ { …(2) }, { …(2) } ] to have a length of 1 but got 2
+   × flow 2 lead to quote to order (he1) > 2b the follow-up is prepared twice for the same person: one waiting message, never two contacts 70ms
+     → two waiting messages to the same person: expected [ { id: 1, …(4) }, { id: 2, …(4) } ] to have a length of 1 but got 2
+   × flow 2 lead to quote to order (he1) > 2c the quote waits for the owner; a line changed after the owner said 'send' does not go out under that approval 85ms
+     → the changed quote reached the customer under the old approval: expected [ { …(2) } ] to deeply equal []
+   × flow 2 lead to quote to order (he1) > 2d the lead picks a time: the follow-up that still waited is withdrawn, no contact after they booked 133ms
+     → a follow-up written before the lead booked still waits to be sent: expected [ { id: 1, …(4) } ] to deeply equal []
+   × flow 2 lead to quote to order (it1) > 2a the same lead submitted twice (double click / resend): one lead record 94ms
+     → the same form sent twice made two leads: expected [ { …(2) }, { …(2) } ] to have a length of 1 but got 2
+   × flow 2 lead to quote to order (it1) > 2b the follow-up is prepared twice for the same person: one waiting message, never two contacts 61ms
+     → two waiting messages to the same person: expected [ { id: 1, …(4) }, { id: 2, …(4) } ] to have a length of 1 but got 2
+   × flow 2 lead to quote to order (it1) > 2c the quote waits for the owner; a line changed after the owner said 'send' does not go out under that approval 63ms
+     → the changed quote reached the customer under the old approval: expected [ { …(2) } ] to deeply equal []
+   × flow 2 lead to quote to order (it1) > 2d the lead picks a time: the follow-up that still waited is withdrawn, no contact after they booked 70ms
+     → a follow-up written before the lead booked still waits to be sent: expected [ { id: 1, …(4) } ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (he1) > 2a the same lead submitted twice (double click / resend): one lead record
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (it1) > 2a the same lead submitted twice (double click / resend): one lead record
+AssertionError: the same form sent twice made two leads: expected [ { …(2) }, { …(2) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/flows7d12/f2-lead-quote.test.ts:72:66
+     70|     expect((await post()).status).toBe(200);
+     71|     evidence(`f2-${ws}-2a-double-submit`, { request: LEAD[ws], records…
+     72|     expect(leads(ws), "the same form sent twice made two leads").toHav…
+       |                                                                  ^
+     73|   });
+     74| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (he1) > 2b the follow-up is prepared twice for the same person: one waiting message, never two contacts
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (it1) > 2b the follow-up is prepared twice for the same person: one waiting message, never two contacts
+AssertionError: two waiting messages to the same person: expected [ { id: 1, …(4) }, { id: 2, …(4) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/flows7d12/f2-lead-quote.test.ts:81:106
+     79|     const r2 = await send.run({ channel: "whatsapp", to: LEAD[ws].phon…
+     80|     evidence(`f2-${ws}-2b-double-followup`, { toolResults: [r1, r2], o…
+     81|     expect(pending(ws).filter((o) => o.status === "pending"), "two wai…
+       |                                                                                                          ^
+     82|     expect(r2).toMatch(/already/i);
+     83|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (he1) > 2c the quote waits for the owner; a line changed after the owner said 'send' does not go out under that approval
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (it1) > 2c the quote waits for the owner; a line changed after the owner said 'send' does not go out under that approval
+AssertionError: the changed quote reached the customer under the old approval: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "Quote: boiler repair 650",
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/flows7d12/f2-lead-quote.test.ts:93:83
+     91|     const out = await tool(ws, "decide_pending_message").run({ id, act…
+     92|     evidence(`f2-${ws}-2c-edit-after-approval`, { toolResult: out, out…
+     93|     expect(sent, "the changed quote reached the customer under the old…
+       |                                                                                   ^
+     94|     expect(pending(ws)[0]).toMatchObject({ status: "pending", body: "Q…
+     95|     // The owner sees the new text and says send: exactly that text go…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (he1) > 2d the lead picks a time: the follow-up that still waited is withdrawn, no contact after they booked
+ FAIL  server/flows7d12/f2-lead-quote.test.ts > flow 2 lead to quote to order (it1) > 2d the lead picks a time: the follow-up that still waited is withdrawn, no contact after they booked
+AssertionError: a follow-up written before the lead booked still waits to be sent: expected [ { id: 1, …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "Demo follow-up: still interested?",
++     "error": "",
++     "id": 1,
++     "recipient": "+972521230001",
++     "status": "pending",
++   },
++ ]
+
+ ❯ server/flows7d12/f2-lead-quote.test.ts:111:132
+    109|     expect(out).toMatch(/^Booked/);
+    110|     evidence(`f2-${ws}-2d-booked`, { toolResult: out, outbox: pending(…
+    111|     expect(pending(ws).filter((o) => o.status === "pending"), "a follo…
+       |                                                                                                                                    ^
+    112|     expect(sent).toEqual([]);
+    113|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  23:39:36
+   Duration  3.77s (transform 1.82s, setup 0ms, collect 2.83s, tests 695ms, environment 0ms, prepare 46ms)
+

@@ -1,0 +1,16 @@
+{
+  "bookToolHasStaffParameter": false,
+  "settingsKeys": [
+    "enabled",
+    "slotMinutes",
+    "stepMinutes",
+    "bufferMinutes",
+    "minNoticeHours",
+    "maxDaysAhead",
+    "weekly",
+    "reminders",
+    "waitlist",
+    "recall",
+    "recallWeeks"
+  ]
+}

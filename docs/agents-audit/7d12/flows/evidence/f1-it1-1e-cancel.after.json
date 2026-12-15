@@ -1,0 +1,14 @@
+{
+  "toolResult": "Cancelled. Tell the customer, and offer to book another time.",
+  "active": [],
+  "outbox": [
+    {
+      "id": 1,
+      "channel": "whatsapp",
+      "recipient": "+393331110001",
+      "body": "Ciao Demo A, ti ricordiamo l'appuntamento da Salone Demo domani, 2027-01-12 alle 12:00 (Semipermanente). Se devi cambiarlo, rispondi pure a questo messaggio.",
+      "status": "discarded"
+    }
+  ],
+  "providerSent": []
+}

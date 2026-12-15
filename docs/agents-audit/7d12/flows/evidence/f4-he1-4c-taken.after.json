@@ -1,0 +1,35 @@
+{
+  "teamReply": {
+    "delivered": "stored"
+  },
+  "retried": 0,
+  "actions": [
+    {
+      "id": "cb4c30a7-2687-4e5e-898e-a471723d3618",
+      "workspaceId": "he1",
+      "kind": "handoff.notify",
+      "agentId": null,
+      "delegatedBy": null,
+      "status": "FAILED",
+      "delivery": "none",
+      "proof": {
+        "conversation": "c1-he1"
+      },
+      "failure": "not_connected",
+      "reason": "no e-mail or WhatsApp reached the owner",
+      "recovery": "a team member (Demo Rep) answered in the inbox: the case is taken",
+      "next": "",
+      "needsHuman": false,
+      "at": 1797377723330,
+      "updatedAt": 1797377723331
+    }
+  ],
+  "ownerNotes": [],
+  "thread": [
+    {
+      "from": "team",
+      "text": "שלום, כאן דנה מהצוות. אני בודקת את החיוב.",
+      "at": 1797377723331
+    }
+  ]
+}

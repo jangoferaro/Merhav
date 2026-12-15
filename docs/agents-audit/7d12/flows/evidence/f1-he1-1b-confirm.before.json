@@ -1,0 +1,25 @@
+{
+  "request": {
+    "service": "לק ג'ל",
+    "date": "2027-01-12",
+    "time": "10:00",
+    "customer_name": "Demo A",
+    "phone": "+972521110001"
+  },
+  "toolResult": "Booked: id 7abbe784-3453-4677-9bab-25166d2aa708, לק ג'ל, 2027-01-12 10:00, Demo A.",
+  "active": [
+    {
+      "id": "7abbe784-3453-4677-9bab-25166d2aa708",
+      "starts_at": 1799740800000,
+      "status": "confirmed"
+    }
+  ],
+  "alternativesForB": [
+    "Free times (Asia/Jerusalem, 45 min):",
+    "Tue 2027-01-12 09:00",
+    "Tue 2027-01-12 09:15",
+    "Tue 2027-01-12 10:45",
+    "Tue 2027-01-12 11:00",
+    "Tue 2027-01-12 11:15"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "rollback": {
+    "restored": 4,
+    "removed": 0,
+    "blocked": []
+  },
+  "tools": [
+    "knowledge"
+  ],
+  "denied": [
+    "web_search"
+  ]
+}
