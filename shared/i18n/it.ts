@@ -679,6 +679,7 @@ export const it: Record<MessageKey, string> = {
   "err.aiRefused": "L'AI ha rifiutato questa richiesta.",
   "err.aiInvalid": "L'AI ha restituito una risposta non valida. Prova a riformulare.",
   "ai.cutNote": "(L'azione non è stata eseguita: la risposta si è interrotta prima. Puoi chiederlo di nuovo.)",
+  "ai.budgetNote": "(Mi sono fermato qui: il budget di questo lavoro non basta per un altro passo. Quanto già fatto è salvato e lo trovi nelle attività.)",
   "ai.capNote": "(Mi sono interrotto a metà: alcune azioni sono state eseguite e non ho fatto in tempo a riassumerle. Le trovi nelle attività, oppure scrivi \"continua\".)",
   "ai.capNoteCustomer": "(Mi sono interrotto a metà. Scrivimi di nuovo e continuiamo da qui.)",
   "ai.refusalNote": "(Non posso aiutarti con questa richiesta.)",

@@ -38,7 +38,7 @@ export type DeliverySpec = {
   height: number;
   language: "he" | "it" | "en";
   direction: "rtl" | "ltr";
-  business: { name: string; contact: string[] };
+  business: { name: string; contact: string[]; channels?: ContactChannel[] };
   /** Commercial facts from the business details (source named), the only ones a design may state. */
   facts: string[];
   /** What the owner asked for in their own words (format, must-haves, must-nots). */
@@ -52,24 +52,86 @@ export type DeliverySpec = {
 
 const ASPECTS: Record<DesignFormat, string> = { post: "1:1", portrait: "4:5", story: "9:16", reel_frame: "9:16" };
 
+/**
+ * 7D.5 fix: a contact channel, with three separate answers that were one before.
+ *   exists          the business really has this channel: a detail field, the owner's own words in the business
+ *                   description, the publishing platform, or a connected integration;
+ *   verifiedDetail  the number / address / link itself, only from a structured detail field or a connected
+ *                   integration (never read out of free text, never derived from another channel);
+ *   canSend         the product can really send and receive on it for this business (a connected integration).
+ * A channel named only in free text exists, with no detail and no sending: the design may name it ("send us a
+ * photo on WhatsApp") and never writes a number for it. Before, a WhatsApp the owner wrote about was not seen at
+ * all, and the designer was told the only channel was the Instagram DM.
+ */
+export type ContactChannel = {
+  channel: "phone" | "whatsapp" | "email" | "website" | "booking_link" | "instagram" | "facebook";
+  exists: true;
+  source: "details_field" | "owner_description" | "publishing_platform" | "connected_integration";
+  verifiedDetail: string | null;
+  canSend: boolean;
+};
+
+/** The owner names WhatsApp in their own words (he / it / en spellings). */
+const WHATSAPP_WORDS = /whats\s?app|וואטסאפ|ווטסאפ|וואצאפ|ווצאפ|wa\.me/i;
+const PHONE_LIKE = /^\+?[\d\s\-()]{7,20}$/;
+
+export function contactChannels(p: Profile, platform: Platform, more: { about?: string; whatsappFrom?: string } = {}): ContactChannel[] {
+  const out: ContactChannel[] = [];
+  const phone = p.phone.trim();
+  if (phone && PHONE_LIKE.test(phone)) out.push({ channel: "phone", exists: true, source: "details_field", verifiedDetail: phone, canSend: false });
+  const email = p.email.trim();
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) out.push({ channel: "email", exists: true, source: "details_field", verifiedDetail: email, canSend: false });
+  if (p.website.trim()) out.push({ channel: "website", exists: true, source: "details_field", verifiedDetail: p.website.trim(), canSend: false });
+  if (p.bookingLink.trim()) out.push({ channel: "booking_link", exists: true, source: "details_field", verifiedDetail: p.bookingLink.trim(), canSend: false });
+  // WhatsApp: a number connected to this business (its own line) is verified and can send; the owner's words alone
+  // say the channel exists, nothing more (the phone field is not assumed to be the WhatsApp number).
+  const wa = (more.whatsappFrom ?? "").replace(/^whatsapp:/, "").trim();
+  if (wa) out.push({ channel: "whatsapp", exists: true, source: "connected_integration", verifiedDetail: wa, canSend: true });
+  else {
+    const said = [more.about ?? "", p.bookingInfo, p.otherPolicies, p.escalation, ...p.faq.map((f) => f.a)].some((t) => WHATSAPP_WORDS.test(t));
+    if (said) out.push({ channel: "whatsapp", exists: true, source: "owner_description", verifiedDetail: null, canSend: false });
+  }
+  // The platform's own channel always exists for a post published there (a DM, a reply).
+  if (platform.startsWith("instagram")) out.push({ channel: "instagram", exists: true, source: "publishing_platform", verifiedDetail: null, canSend: false });
+  if (platform === "facebook_feed") out.push({ channel: "facebook", exists: true, source: "publishing_platform", verifiedDetail: null, canSend: false });
+  if (platform === "whatsapp_status" && !out.some((c) => c.channel === "whatsapp")) out.push({ channel: "whatsapp", exists: true, source: "publishing_platform", verifiedDetail: null, canSend: false });
+  return out;
+}
+
+/** One channel in plain words for the designer and the critic (what may be written on the design). */
+export function channelText(c: ContactChannel): string {
+  switch (c.channel) {
+    case "phone":
+      return `phone ${c.verifiedDetail}`;
+    case "email":
+      return `email ${c.verifiedDetail}`;
+    case "website":
+      return `website ${c.verifiedDetail}`;
+    case "booking_link":
+      return `booking link ${c.verifiedDetail}`;
+    case "instagram":
+      return "Instagram DM / comments on the post (the publishing channel)";
+    case "facebook":
+      return "Facebook messages / comments (the publishing channel)";
+    case "whatsapp":
+      if (c.verifiedDetail) return `WhatsApp ${c.verifiedDetail} (connected: the business receives and answers there)`;
+      if (c.source === "publishing_platform") return "a WhatsApp reply to the status (the publishing channel)";
+      return "WhatsApp (the owner says in the business details that customers can write there; no WhatsApp contact detail is given: name the channel, write no digits)";
+  }
+}
+
 /** Verified facts and real contact channels, from the business details only. */
-export function businessFacts(p: Profile, platform: Platform) {
+export function businessFacts(p: Profile, platform: Platform, more: { about?: string; whatsappFrom?: string } = {}) {
   const facts: string[] = [];
   for (const s of p.services) facts.push(`${s.name}${s.price ? ` — ${s.price}` : ""}${(s as { duration?: string }).duration ? ` (${(s as { duration?: string }).duration})` : ""} [business details: services]`);
   if (p.hours.trim()) facts.push(`hours: ${p.hours.trim()} [business details]`);
   if (p.address.trim()) facts.push(`address: ${p.address.trim()} [business details]`);
-  const contact: string[] = [];
-  if (p.phone.trim()) contact.push(`phone ${p.phone.trim()}`);
-  if (p.website.trim()) contact.push(`website ${p.website.trim()}`);
-  if (p.bookingLink.trim()) contact.push(`booking link ${p.bookingLink.trim()}`);
-  // The platform's own channel always exists for a post published there (a DM, a reply).
-  if (platform.startsWith("instagram")) contact.push("Instagram DM / comments on the post (the publishing channel)");
-  if (platform === "facebook_feed") contact.push("Facebook messages / comments (the publishing channel)");
-  if (platform === "whatsapp_status") contact.push("a WhatsApp reply to the status (the publishing channel)");
+  const channels = contactChannels(p, platform, more);
+  const contact = channels.map(channelText);
   const commitments: string[] = [];
   if (p.neverPromise.trim()) commitments.push(`never promise: ${p.neverPromise.trim()}`);
   if (p.cancellationPolicy.trim()) commitments.push(`cancellation: ${p.cancellationPolicy.trim().slice(0, 200)}`);
-  return { facts, contact, commitments };
+  return { facts, contact, channels, commitments };
 }
 
 /** The platform from the owner's words, when they name one (else Instagram feed, the common case). */
@@ -91,7 +153,7 @@ export function formatFrom(text: string): DesignFormat | null {
 }
 
 export function buildDelivery(ws: string, i: { request: string; platform?: Platform; format?: DesignFormat; orderFormat?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }): DeliverySpec {
-  const w = db().prepare("SELECT name, locale, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; locale: string; profile: string };
+  const w = db().prepare("SELECT name, locale, profile, business_description, whatsapp_from FROM workspaces WHERE id = ?").get(ws) as { name: string; locale: string; profile: string; business_description: string | null; whatsapp_from: string | null };
   const fromText = platformFrom(i.request);
   const platform = i.platform ?? fromText.platform;
   const ownerFormat = formatFrom(i.request);
@@ -99,7 +161,7 @@ export function buildDelivery(ws: string, i: { request: string; platform?: Platf
   const lockedBy: DeliverySpec["lockedBy"] = i.orderFormat ? "order" : ownerFormat || i.format ? "owner" : "platform_default";
   const spec = FORMAT_SPECS[format];
   const language = w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he";
-  const b = businessFacts(parseProfile(w.profile), platform);
+  const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "" });
   return {
     platform,
     format,
@@ -108,7 +170,7 @@ export function buildDelivery(ws: string, i: { request: string; platform?: Platf
     height: spec.h,
     language,
     direction: language === "he" ? "rtl" : "ltr",
-    business: { name: w.name, contact: b.contact },
+    business: { name: w.name, contact: b.contact, channels: b.channels },
     facts: b.facts,
     ownerRequirements: [i.request.trim().slice(0, 600), ...(i.ownerRequirements ?? [])].filter(Boolean),
     commitments: b.commitments,

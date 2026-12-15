@@ -9,6 +9,15 @@ import os from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 const judgePrompts: string[] = [];
+const teamC = (name: string, idea: string, composition: string, insight: string, promise: string, seen: string) => ({
+  name, idea, composition, typography: ({ "Price tag": "a heavy grotesque price numeral", Queue: "small italic serif caption", "Flour hands": "handwritten marker words" } as Record<string, string>)[name], color: ({ "Price tag": "supermarket red and white", Queue: "cold blue dawn and black", "Flour hands": "flour white and warm skin" } as Record<string, string>)[name], materiality: "paper", imagery: "the owner's photo", emotion: "trust", pros: "honest", cons: "quiet", cost: "free",
+  concept: { insight, need: "to know the bread is real", promise, seen, copyRole: "one short line names the promise", execution: "the owner's photo set in code", costEstimate: "free" }, reference: null,
+});
+const TEAM = [
+  teamC("Price tag", "the loaf with a large price tag", "loaf centre, price bottom right", "people compare bread by price", "a fair price for real sourdough", "the loaf and a big price"),
+  teamC("Queue", "a queue of neighbours outside at dawn", "a row of silhouettes along the bottom", "a queue proves the bread is good", "come early, it sells out", "silhouettes queueing in the blue dawn"),
+  teamC("Flour hands", "the baker's floured hands holding the loaf", "hands fill the frame, loaf at the centre", "hands show work done by a person", "made by hand every night", "two floured hands around the crust"),
+];
 const imagesSeen: Record<string, number[]> = { design_critic_blind: [], design_critic_judge: [] };
 vi.mock("../../../llm", async (orig) => {
   const real = (await orig()) as object;
@@ -19,6 +28,8 @@ vi.mock("../../../llm", async (orig) => {
       const B = await import("../../economy/budget");
       const r = B.reserve({ ws: o.workspaceId, kind: "llm", what: o.feature, estUsd: 0.01 });
       if (r.ok) B.settle(r.id, 0.005);
+      // 7D.5-D: the concept step of a new ad (Alon and Adi in one call): three concepts, scripted.
+      if (o.feature === "design_concepts") return { concepts: TEAM };
       if (o.feature === "design_critic_blind")
         return { businessGuess: "a bakery", offerSeen: "a loaf", audienceGuess: "neighbours", messageRead: "fresh bread", attention: "the loaf", actionAsked: "none", feeling: "warm", unclear: [], subject: "bread", readingOrder: ["loaf", "headline"], textRead: ["לחם"], composition: "loaf low left", color: "dark warm", typography: "serif", mood: "warm", firstImpression: "a dark warm bread poster", problemsSeen: [] };
       judgePrompts.push(o.prompt);
@@ -105,6 +116,20 @@ describe("photo to ad, the designer's own job", () => {
     expect(J.getJob(WS, job.id)!.photo!.light).toMatch(/flat window/);
 
     expect(await run(tools, "choose_method", { methods: ["local_processing"], reason: "the loaf is good as photographed, relit locally" })).toMatch(/choose a direction first/);
+    // 7D.5-D: a new ad starts with the concept step: Tamar's own concepts wait for the team (Alon and Adi).
+    expect(await run(tools, "propose_directions", { brief: "loaf ad", directions: DIRECTIONS })).toMatch(/a new ad starts with the concept step: ask_concept_team first/);
+    const team = await run(tools, "ask_concept_team", { question: "what makes a neighbour order ahead for Friday?" });
+    expect(team).toMatch(/Concepts from Alon and Adi saved \((dd_[^)]+)\)/);
+    const teamId = team.match(/\((dd_[^)]+)\)/)![1];
+    // Concepts on the table are not a choice: the method waits for one to be chosen, or for a written rejection.
+    expect(await run(tools, "choose_method", { methods: ["local_processing"], reason: "the loaf is good as photographed, relit locally" })).toMatch(/no concept was chosen yet/);
+    expect(await run(tools, "propose_directions", { brief: "loaf ad", directions: DIRECTIONS })).toMatch(/concepts are on the table/);
+    expect(await run(tools, "ask_concept_team", { question: "again please" })).toMatch(/Not asked: concepts are on the table/);
+    // A rejection is written, not a word: the tool loop checks the schema (30 characters at least) before it runs.
+    expect((tools.find((t) => t.name === "reject_concepts") as unknown as { schema: { safeParse: (x: unknown) => { success: boolean } } }).schema.safeParse({ directions_id: teamId, reason: "too short", next: "write_own" }).success).toBe(false);
+    const rejected = await run(tools, "reject_concepts", { directions_id: teamId, reason: "the price tag and the queue promise what the owner never said (a fair price, selling out); the hands hide the crust, which is what this photo has", next: "write_own" });
+    expect(rejected).toMatch(/Rejected and recorded/);
+    expect(J.getJob(WS, job.id)!.directionsId).toBe("");
     // 7D.5: looks without concepts are refused in an ad job; the same idea in another colour is not a new concept.
     expect(await run(tools, "propose_directions", { brief: "loaf ad", directions: DIRECTIONS })).toMatch(/has no concept/);
     const withConcepts = DIRECTIONS.map((d, k) => ({ ...d, concept: CONCEPTS[k] }));
@@ -117,6 +142,10 @@ describe("photo to ad, the designer's own job", () => {
     const shownDawn = Number(proposed.match(/(\d)\. Dawn:/)![1]);
     expect(await run(tools, "choose_direction", { directions_id: ddId, index: (shownDawn + 1) % 3, name: "Dawn", reason: "the most distinct, and the photo carries it without a paid picture" })).toMatch(/Not recorded: index \d is ".+", not "Dawn" \(that one is index \d\)/);
     await run(tools, "choose_direction", { directions_id: ddId, index: shownDawn, name: "Dawn", reason: "the most distinct, and the photo carries it without a paid picture" });
+    // The concept step is kept in the job: who offered, the written rejection, Tamar's own, the choice and why.
+    expect(J.getJob(WS, job.id)!.concepts.map((c) => `${c.source}:${c.outcome}`)).toEqual(["team:offered", "team:rejected", "designer:offered", "designer:chosen"]);
+    expect(J.getJob(WS, job.id)!.concepts[1].reason).toMatch(/hide the crust/);
+    expect(J.getJob(WS, job.id)!.concepts[3]).toMatchObject({ name: "Dawn", reason: expect.stringContaining("most distinct") });
 
     // A paid method needs an artistic reason and why the free tools are not enough.
     expect(await run(tools, "choose_method", { methods: ["ai_environment", "background_removal"], reason: "a new dawn street behind the real loaf" })).toMatch(/paid method needs an artistic reason/);
@@ -172,7 +201,7 @@ describe("photo to ad, the designer's own job", () => {
     expect(J.getJob(WS, job.id)!.selected).toBe(pieceId);
     expect(J.getJob(WS, job.id)!.selection).toMatchObject({ ready: false, why: expect.stringContaining("left: more light on the crust") });
     const c = J.jobCost(WS, job.id)!;
-    expect(c.by.planning).toBeCloseTo(0.02, 6);
+    expect(c.by.planning).toBeCloseTo(0.025, 6); // with the team's one call ($0.005 here)
     expect(c.by.creative).toBeCloseTo(0.03, 6);
     expect(c.by.critique).toBeCloseTo(0.01, 6); // two critic calls of $0.005
     expect(c.by.fixes).toBeCloseTo(0.004, 6);

@@ -736,6 +736,10 @@ export function upgradeTables(d: DB) {
   // 7D.5: directions are weighed in a shuffled order; the order they were written in and who wrote them is kept.
   addColumnIfMissing(d, "design_directions", "written", "TEXT");
   addColumnIfMissing(d, "ad_jobs", "refs", "TEXT NOT NULL DEFAULT '[]'");
+  // 7D.5-D: a new ad (concept step with Alon and Adi first) or an adaptation (price, size, text, an existing
+  // campaign: no new concept), and the concept step's record (offered, failed, rejected with reason, chosen).
+  addColumnIfMissing(d, "ad_jobs", "kind", "TEXT NOT NULL DEFAULT 'new'");
+  addColumnIfMissing(d, "ad_jobs", "concepts", "TEXT NOT NULL DEFAULT '[]'");
   addColumnIfMissing(d, "design_directions", "source", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "ad_jobs", "selected", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "ad_jobs", "selection", "TEXT NOT NULL DEFAULT '{}'");

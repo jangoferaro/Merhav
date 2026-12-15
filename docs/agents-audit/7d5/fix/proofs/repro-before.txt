@@ -1,0 +1,10 @@
+budget: x7d4ad-01 creative: the remaining $0.5149 is kept for the critique and the final answer ($0.4161); this creative step would leave too little for them
+   × the turn that stopped business 01, replayed > ends with a closing answer to the owner instead of an error, under the cap 32ms
+     → הפעולה נעצרה: היא הייתה עוברת את תקרת התקציב שהוגדרה. לא חויב כסף על הניסיון הזה.
+   × the turn that stopped business 01, replayed > every reservation covered the call's real worst case (input at the cache-write price, the whole allowance) 2ms
+     → expected 0.15033 to be greater than or equal to 0.26253
+   × the turn that stopped business 01, replayed > keeps ahead what the critique and the finish will really cost, not $0.4168 0ms
+     → OB.aheadUsd is not a function
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    126|     console.warn(`budget: ${ws} ${t}: ${fit.why}`);
+      Tests  3 failed (3)

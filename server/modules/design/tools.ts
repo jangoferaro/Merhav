@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import { z } from "zod";
 import { withBudgetScope } from "../economy/budget";
+import { critiquesPerPiece } from "../economy/outputBudget";
 import type { ToolImpl } from "../../llm";
 import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
@@ -41,7 +42,8 @@ import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from
  */
 export const MAX_ROUNDS_PER_PIECE = 2;
 export const MAX_RENDERS_PER_TURN = 6;
-export const MAX_CRITIQUES_PER_PIECE = 2;
+/** Read per call: the lab's professional track (STUDIO_TRACK) allows one; the customer path two. */
+export const maxCritiquesPerPiece = () => critiquesPerPiece();
 /** 7D.5: model rounds that only fix blocking technical findings (after the code fixes) do not use the design
  *  rounds above; they have their own small limit and stop when the same findings come back. */
 export const MAX_TECH_ROUNDS_PER_PIECE = 2;
@@ -271,15 +273,24 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       },
       run: async ({ brief, directions }: { brief: string; directions: DesignDirection[] }) => {
         const job = openJob(ws);
+        // 7D.5-D: in a new ad the concept step comes first (Alon and Adi); writing her own follows a failure or a written rejection.
+        if (job) {
+          const { conceptStep } = await import("./adJob");
+          const step = conceptStep(job);
+          if (!step.writeOwn) return `Not accepted: ${step.why}.`;
+        }
         // 7D.5: in an ad job the directions are concepts (Alon's method), and a new look is not a new concept.
-        const problems = [...directionProblems(directions), ...(job ? conceptProblems(directions) : [])];
+        const problems = [...directionProblems(directions, job?.kind === "adapt" ? 1 : 3), ...(job ? conceptProblems(directions) : [])]; // an adaptation keeps the campaign's idea: one direction is enough
         if (job) {
           const got = new Set((JSON.parse((db().prepare("SELECT refs FROM ad_jobs WHERE id = ?").get(job.id) as { refs: string }).refs || "[]") as { id: string }[]).map((r) => r.id));
           for (const d of directions) if (d.reference && !got.has(d.reference.id)) problems.push(`"${d.name}" applies reference ${d.reference.id}, which was not retrieved in this job (recall_design_knowledge first)`);
         }
         if (problems.length) return `Not accepted:\n- ${problems.join("\n- ")}`;
         const { id, shown } = saveDirections(ws, brief, directions, { source: maker });
-        if (job) linkDirections(ws, job.id, id);
+        if (job) {
+          linkDirections(ws, job.id, id);
+          (await import("./adJob")).logConcept(ws, job.id, { source: "designer", outcome: "offered", directionsId: id });
+        }
         return `Directions saved (${id}), in a shuffled order for weighing (the order you wrote them in is kept apart):\n${shown.map((d, k) => `${k}. ${d.name}: ${d.idea}${d.reference ? ` (applies ${d.reference.id}: ${d.reference.principleApplied})` : ""}`).join("\n")}\nWeigh them on their merits, then choose_direction with the index and the name, and the reason. Only the chosen one is produced.`;
       },
     },
@@ -292,7 +303,14 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const d = chooseDirection(ws, i.directions_id, i.index, i.reason, i.name);
         if (!d) return "Not found: check the directions id and index.";
         if ("mismatch" in d) return `Not recorded: ${d.mismatch}. Say which one you mean.`;
+        const job = openJob(ws);
+        if (job && job.directionsId === i.directions_id) {
+          const from = job.concepts.filter((c) => c.directionsId === i.directions_id).at(-1)?.source ?? "designer";
+          (await import("./adJob")).logConcept(ws, job.id, { source: from, outcome: "chosen", directionsId: i.directions_id, index: i.index, name: d.name, reason: i.reason.trim() });
+        }
         if (d.cost === "paid") return `Chosen "${d.name}". It needs a paid image: do not make one. Write the image plan and its cost for the owner's approval, and render now only what our free tools can make.`;
+        // 7D.5-D: inside an ad job the method comes next (rendering waits for it).
+        if (job && !job.method) return `Chosen "${d.name}". Next: choose_method (how to make it from this photo), then build it.`;
         return `Chosen "${d.name}". Render it with render_still.`;
       },
     },
@@ -315,7 +333,9 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["format", "subject", "request", "html", "rationale"],
       },
       run: async (i: { format: DesignFormat; subject: string; request: string; html: string; rationale: string; directions_id?: string }) => {
-        const { deliveryRefusal } = await import("./adJob");
+        const { deliveryRefusal, productionRefusal } = await import("./adJob");
+        const early = productionRefusal(ws);
+        if (early) return early;
         const wrong = deliveryRefusal(ws, i.format);
         if (wrong) return wrong;
         const deny = quota.take(i.subject);
@@ -344,7 +364,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
           const j = pol.cached.judgement!;
           return `(${pol.reason})\nBlind first impression: ${pol.cached.blind!.firstImpression}\nGap to the intended idea: ${j.intentGap}\nTop fixes:\n- ${j.topFixes.join("\n- ")}\nVerdict: ${j.verdict}`;
         }
-        if ((critPerPiece.get(ck) ?? 0) >= MAX_CRITIQUES_PER_PIECE) return `Not critiqued: "${i.subject}" was already critiqued ${MAX_CRITIQUES_PER_PIECE} times in this task.`;
+        if ((critPerPiece.get(ck) ?? 0) >= maxCritiquesPerPiece()) return `Not critiqued: "${i.subject}" was already critiqued ${maxCritiquesPerPiece()} times in this task.`;
         if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
         critiques++;
         critPerPiece.set(ck, (critPerPiece.get(ck) ?? 0) + 1);

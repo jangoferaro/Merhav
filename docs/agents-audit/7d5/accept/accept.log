@@ -1,0 +1,57 @@
+(node:56) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PREFLIGHT|ok|freeze|sha256 2f21ae2745044e6efeffa3d508005091e865f859f1f6c646a837ef1eb62d0d24 = freeze
+PREFLIGHT|FAIL|sam_installed|onnxruntime-node is not loadable
+PREFLIGHT|FAIL|sam_pot_cutout|cut-out awaiting_install: {"status":"awaiting_install","need":"onnxruntime-node (MIT, ~48 MB) and sam2.1-hiera-tiny (int8 ONNX) (~62 MB)","sizeMb":110,"licence":"checkpoints and code Apache-2.0 (facebookresearch/sam2 README); 
+PREFLIGHT|ok|memory|limit 2000 MB, SAM peak 170 MB (9%)
+PREFLIGHT|ok|render_autofix|rendered 1080x1350; fixed in code: h: 72→54px to fit its box (floor 54px keeps the hierarchy); h: moved inside the 60px margin (x 640→590); s: type raised to the 22px minimum (was 16px); blocks left 0; clean
+PREFLIGHT|ok|alon_adi_wired|תמר · מעצבת ראשית: ask_concept_team and the ad-job tools are offered (33 tools)
+PREFLIGHT|ok|references|4 retrieved: builders-club-baidu-domestic-materiality (composition), giant-ant-cnn-pink-one-dolly-dream (emotion), mvsm-flyknit-single-thread (emotion), anderson-haggadah-reverse-contrast-hebrew (composition)
+PREFLIGHT|ok|critic_split|blind viewer: final only; judge: final + raw photo + verified facts + contact channels + measured product check; contact guard on
+PREFLIGHT|ok|order_4x5|order preset {"platform":"instagram_feed","format":"portrait"} → 1080x1350 (4:5), locked by order
+PREFLIGHT|ok|budget_reserve|cap $1.10 seen as headroom; creative step allowed 12000 tokens; with $0.05 left: refused (the remaining $0.0500 is kept for the critique and the final answer ($0.2000); this creative step would leave too little for them)
+PREFLIGHT|NOT READY: sam_installed, sam_pot_cutout
+
+preflight exit 3
+NOT STARTED: a central capability is missing (see preflight.json); nothing was spent
+(node:57) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PREFLIGHT|ok|freeze|sha256 2f21ae2745044e6efeffa3d508005091e865f859f1f6c646a837ef1eb62d0d24 = freeze
+PREFLIGHT|FAIL|sam_installed|onnxruntime-node is not loadable
+PREFLIGHT|FAIL|sam_pot_cutout|cut-out awaiting_install: {"status":"awaiting_install","need":"onnxruntime-node (MIT, ~48 MB) and sam2.1-hiera-tiny (int8 ONNX) (~62 MB)","sizeMb":110,"licence":"checkpoints and code Apache-2.0 (facebookresearch/sam2 README); 
+PREFLIGHT|ok|memory|limit 2000 MB, SAM peak 168 MB (8%)
+PREFLIGHT|ok|render_autofix|rendered 1080x1350; fixed in code: h: 72→54px to fit its box (floor 54px keeps the hierarchy); h: moved inside the 60px margin (x 640→590); s: type raised to the 22px minimum (was 16px); blocks left 0; clean
+PREFLIGHT|ok|alon_adi_wired|תמר · מעצבת ראשית: ask_concept_team and the ad-job tools are offered (33 tools)
+PREFLIGHT|ok|references|4 retrieved: builders-club-baidu-domestic-materiality (composition), giant-ant-cnn-pink-one-dolly-dream (emotion), mvsm-flyknit-single-thread (emotion), anderson-haggadah-reverse-contrast-hebrew (composition)
+PREFLIGHT|ok|critic_split|blind viewer: final only; judge: final + raw photo + verified facts + contact channels + measured product check; contact guard on
+PREFLIGHT|ok|order_4x5|order preset {"platform":"instagram_feed","format":"portrait"} → 1080x1350 (4:5), locked by order
+PREFLIGHT|ok|budget_reserve|cap $1.10 seen as headroom; creative step allowed 12000 tokens; with $0.05 left: refused (the remaining $0.0500 is kept for the critique and the final answer ($0.2000); this creative step would leave too little for them)
+PREFLIGHT|NOT READY: sam_installed, sam_pot_cutout
+
+preflight exit 3
+NOT STARTED: a central capability is missing (see preflight.json); nothing was spent
+(node:58) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[0;93m2026-12-15 15:50:59.662981005 [W:onnxruntime:onnxruntime-node, telemetry_1ds.cc:435 Initialize] No readable CA bundle was found; telemetry HTTPS uploads will be unavailable[m
+PREFLIGHT|ok|freeze|sha256 2f21ae2745044e6efeffa3d508005091e865f859f1f6c646a837ef1eb62d0d24 = freeze
+PREFLIGHT|ok|sam_installed|runtime loads, pinned files verified (sha256), studio status: SAM 2.1 tiny installed (box + keep/remove points); colour key and shapes always
+PREFLIGHT|ok|sam_pot_cutout|ok, edges acceptable, coverage 0.286, 3869 ms, peak 1225 MB
+PREFLIGHT|ok|memory|limit 2000 MB, SAM peak 1225 MB (61%)
+PREFLIGHT|ok|render_autofix|rendered 1080x1350; fixed in code: h: 72→54px to fit its box (floor 54px keeps the hierarchy); h: moved inside the 60px margin (x 640→590); s: type raised to the 22px minimum (was 16px); blocks left 0; clean
+PREFLIGHT|ok|alon_adi_wired|תמר · מעצבת ראשית: ask_concept_team and the ad-job tools are offered (33 tools)
+PREFLIGHT|ok|references|4 retrieved: builders-club-baidu-domestic-materiality (composition), giant-ant-cnn-pink-one-dolly-dream (emotion), mvsm-flyknit-single-thread (emotion), anderson-haggadah-reverse-contrast-hebrew (composition)
+PREFLIGHT|ok|critic_split|blind viewer: final only; judge: final + raw photo + verified facts + contact channels + measured product check; contact guard on
+PREFLIGHT|ok|order_4x5|order preset {"platform":"instagram_feed","format":"portrait"} → 1080x1350 (4:5), locked by order
+PREFLIGHT|ok|budget_reserve|cap $1.10 seen as headroom; creative step allowed 12000 tokens; with $0.05 left: refused (the remaining $0.0500 is kept for the critique and the final answer ($0.2000); this creative step would leave too little for them)
+PREFLIGHT|READY
+
+preflight exit 0
+2026-12-15T15:51:08.168Z 01: the owner's words and photo to תמר · מעצבת ראשית
+(node:199) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+budget: x7d4ad-01 creative: the remaining $0.5149 is kept for the critique and the final answer ($0.4168); this creative step would leave too little for them
+2026-12-15T15:53:57.317Z 01: turn stopped: הפעולה נעצרה: היא הייתה עוברת את תקרת התקציב שהוגדרה. לא חויב כסף על הניסיון הזה.
+2026-12-15T15:53:57.364Z stopped after 01: הפעולה נעצרה: היא הייתה עוברת את תקרת התקציב שהוגדרה. לא חויב כסף על הניסיון הזה.
+2026-12-15T15:53:57.364Z done
+
+exit 0 (accept7d5-3)

@@ -198,8 +198,9 @@ describe("cut-out and product preservation", () => {
     const ok = await L.compose(WS, doc([]));
     expect(ok.preserved[0].verdict, JSON.stringify(ok.preserved)).toBe("unchanged");
     const bad = await L.compose(WS, doc([{ id: "t", kind: "text", lang: "it", text: "SALDI", family: "Inter", weight: 900, size: 90, x: 150, y: 250, w: 300, h: 120, fill: "#ff2d55" }]));
-    expect(bad.preserved[0].verdict).toBe("changed");
-    expect(bad.problems.join(" ")).toMatch(/protected product changed/);
+    // 7D.5-D: the product itself is intact; the text over it is an undeclared cover, and it is still refused.
+    expect(bad.preserved[0].cover?.kind).toBe("undeclared");
+    expect(bad.problems.join(" ")).toMatch(/protected product covered without a declared reason/);
   }, 60_000);
 });
 

@@ -59,7 +59,9 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
     const rep = repairDoc({ ...i.doc, width: size.w, height: size.h });
     const parsed = L.LayerDoc.safeParse(rep.doc);
     if (!parsed.success) return `Not rendered (no round used): the document is not valid.\n${explainIssues(parsed.error.issues, rep.doc)}\nFix those fields and send it again.`;
-    const { deliveryRefusal } = await import("./adJob");
+    const { deliveryRefusal, productionRefusal } = await import("./adJob");
+    const early = productionRefusal(ws);
+    if (early) return early;
     const wrong = deliveryRefusal(ws, i.format);
     if (wrong) return wrong;
     const deny = quota.take(i.subject);
@@ -202,6 +204,29 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         required: ["format", "subject", "request", "rationale", "doc"],
       },
       run: (i: ComposeIn) => renderDoc(i),
+    },
+    {
+      // 7D.5-D: the layer documents stay outside the conversation; this fetches only the part that is needed.
+      name: "read_layers",
+      description:
+        "Read a layer document you composed in this task (it is kept outside the conversation): without ids, one line per layer (id, kind, box, text); with ids, those layers in full. Use it before revise_layers to see the ids and fields you change.",
+      schema: z.object({ subject: z.string().min(1).max(120), ids: z.array(z.string().max(80)).max(20).optional() }),
+      inputSchema: { type: "object", properties: { subject: { type: "string" }, ids: { type: "array", items: { type: "string" }, description: "Layer ids to read in full (leave out for the list)" } }, required: ["subject"] },
+      run: async (i: { subject: string; ids?: string[] }) => {
+        const last = lastDoc.get(i.subject.trim().toLocaleLowerCase());
+        if (!last) return `No layer document "${i.subject}" in this task. Subjects: ${[...lastDoc.keys()].join(", ") || "none yet"}.`;
+        const layers = ((last.doc.layers as Record<string, unknown>[]) ?? []);
+        if (i.ids?.length) {
+          const found = layers.filter((l) => i.ids!.includes(String(l.id)));
+          const missing = i.ids.filter((id) => !found.some((l) => l.id === id));
+          return `${JSON.stringify(found)}${missing.length ? `\nNot in the document: ${missing.join(", ")}` : ""}`;
+        }
+        const d = last.doc as { width?: number; height?: number; background?: unknown };
+        return [
+          `"${last.subject}" ${last.format} ${d.width}x${d.height}, background ${JSON.stringify(d.background ?? "")}, ${layers.length} layers (bottom first):`,
+          ...layers.map((l) => `- ${l.id} ${l.kind} [${[l.x, l.y, l.w, l.h].map((n) => Math.round(Number(n ?? 0))).join(",")}]${l.protected ? " protected" : ""}${typeof l.text === "string" ? ` "${String(l.text).slice(0, 60)}"` : ""}${l.hidden ? " hidden" : ""}`),
+        ].join("\n");
+      },
     },
     {
       name: "revise_layers",

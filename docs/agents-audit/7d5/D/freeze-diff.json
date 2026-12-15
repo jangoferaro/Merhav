@@ -1,0 +1,46 @@
+{
+ "previous": {
+  "sha256": "2f21ae2745044e6efeffa3d508005091e865f859f1f6c646a837ef1eb62d0d24",
+  "takenAt": "2026-12-15T15:23:30.032Z",
+  "what": "the freeze the lab ran with in the 7D.5 repeat run (claude/studio-staging-55 at 4a30018)"
+ },
+ "now": {
+  "sha256": "969ce6e17783a14fd397255e386a4067d52df90d22bb85f433f31f38d5e7e850",
+  "takenAt": "2026-12-15T18:17:04.251Z",
+  "what": "7D.5-D professional track for the run of business 02"
+ },
+ "changed": {
+  "server/evals/spendGuard.ts": "options: input at the cache-write rate, 2 characters a token, pictures inside the same cap (the lab runner uses them)",
+  "server/llm.ts": "stages (short conversations, tool list kept, stage limits what runs), draft fix of refused inputs, no repeated pictures; earlier: budget reserve at real prices (883ce5a)",
+  "server/modules/agents.ts": "the designer's turn gets the stages (DESIGN_STAGES=0 turns them off)",
+  "server/modules/design/adJob.ts": "job kind new/adapt, concept log, the method waits for a chosen concept, nothing is rendered before concept and method (productionRefusal), critiques per piece read from the track",
+  "server/modules/design/adTools.ts": "start_ad_job kind, ask_concept_team rounds, reject_concepts",
+  "server/modules/design/blindCritic.ts": "7D.5 fix (883ce5a): contact channels",
+  "server/modules/design/concepts.ts": "references passed as text, what was passed recorded",
+  "server/modules/design/delivery.ts": "7D.5 fix (883ce5a)",
+  "server/modules/design/tools.ts": "propose_directions only after the team (new ad), choose_direction logs and points to choose_method, render_still waits for concept and method, critiques per piece from the track",
+  "server/modules/design/visualTools.ts": "read_layers; compose waits for concept and method",
+  "server/modules/economy/outputBudget.ts": "STUDIO_TRACK=professional: one critique a piece (lab run only); earlier: ahead at real prices",
+  "server/modules/visual/layers.ts": "valign/gradient aliases, covers in intent, transparent render for the cover check",
+  "server/modules/visual/preserve.ts": "the product checked before the layers over it; covers measured and classified",
+  "server/modules/visual/see.ts": "picture keys for the no-repeat rule"
+ },
+ "added": {
+  "server/modules/design/adStages.ts": "new in 7D.5-D, now in the freeze",
+  "server/modules/design/refVisuals.ts": "new in 7D.5-D, now in the freeze",
+  "server/modules/economy/loopSavings.ts": "new in 7D.5-D, now in the freeze"
+ },
+ "removed": [],
+ "model": {
+  "previous": {
+   "model": "claude-opus-5-5",
+   "chatEffort": "medium"
+  },
+  "now": {
+   "model": "claude-opus-5-5",
+   "chatEffort": "medium"
+  },
+  "same": true
+ },
+ "notInTheFreeze": "the track itself is switched by STUDIO_TRACK=professional, set only in the lab run's environment (staging.mts); without it every file above behaves as on the customer path"
+}

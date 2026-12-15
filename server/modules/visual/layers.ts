@@ -216,6 +216,11 @@ export const Intent = z.object({
   lowContrast: z.array(z.string()).default([]), // decorative text not meant to be read
   dense: z.boolean().default(false),
   note: z.string().max(400).optional(),
+  /**
+   * 7D.5-D: a layer meant to cover part of a protected product (a sticker on a blank label, a price tag on the
+   * box), with why. Covering is not redrawing: it is checked apart, and an undeclared cover is refused.
+   */
+  covers: z.array(z.object({ layer: z.string().max(40), product: z.string().max(40), why: z.string().min(10).max(200) })).max(10).default([]),
 });
 
 /**
@@ -237,6 +242,11 @@ export function expandShorthand(input: unknown): unknown {
     }
     const d = defaults && typeof o.kind === "string" ? defaults[o.kind] : undefined;
     if (d && typeof d === "object") o = { ...d, ...o };
+    // 7D.5-D: plain synonyms with one meaning are read as meant, not refused (a refusal made the designer
+    // re-send the whole document: 2,371 output tokens in the 7D.5 run, for "center" instead of "middle").
+    if (o.valign === "center") o.valign = "middle";
+    const g = o.gradient as Record<string, unknown> | undefined;
+    if (g && typeof g === "object" && Array.isArray(g.at) && g.at.length === 2 && g.at.every((n) => typeof n === "number")) o.gradient = { ...g, at: { x: g.at[0], y: g.at[1] } };
     if (Array.isArray(o.children)) o.children = o.children.map(one);
     return o;
   };
@@ -630,14 +640,14 @@ const FIT_AND_PROBE = `(async () => {
 export type Probe = { layers: { id: string; kind: string; protected: boolean; box: { x0: number; x1: number; y0: number; y1: number }; text: null | { family: string; loaded: boolean; size: number; lines: number; overflow: boolean; ink: { x0: number; x1: number; y0: number; y1: number } } }[]; width: number; height: number };
 
 /** The page for a document (and the asset ids it used). Throws on a missing picture or an unknown font. */
-export function compile(ws: string, doc: LayerDocT, only?: string): { html: string; used: string[] } {
+export function compile(ws: string, doc: LayerDocT, only?: string, opts: { transparent?: boolean } = {}): { html: string; used: string[] } {
   const ctx: Ctx = { ws, defs: [], used: new Set(), assets: new Map(), texts: [] };
   const pick = only ? doc.layers.filter((l) => l.id === only) : doc.layers;
   const body = pick.map((l, i) => layerHtml(ctx, l, i + 1)).join("");
   const bg = only ? "transparent" : paintCss(doc.background);
   const fams = [...new Set(ctx.texts.filter(Boolean))];
   const fontCss = fontsFor(fams.map((f) => `"${f}"`).join(";") + ";") + variableFaces(fams);
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${fontCss}html,body{margin:0;padding:0;width:${doc.width}px;height:${doc.height}px;overflow:hidden;background:${only ? "transparent" : "#fff"}}#c{position:relative;width:${doc.width}px;height:${doc.height}px;overflow:hidden;isolation:isolate;background:${bg}}#c *{box-sizing:border-box}.t{width:100%;margin:0}bdi{unicode-bidi:isolate}</style></head><body><div id="c">${body}</div></body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>${fontCss}html,body{margin:0;padding:0;width:${doc.width}px;height:${doc.height}px;overflow:hidden;background:${only || opts.transparent ? "transparent" : "#fff"}}#c{position:relative;width:${doc.width}px;height:${doc.height}px;overflow:hidden;isolation:isolate;background:${bg}}#c *{box-sizing:border-box}.t{width:100%;margin:0}bdi{unicode-bidi:isolate}</style></head><body><div id="c">${body}</div></body></html>`;
   return { html, used: [...ctx.used] };
 }
 
@@ -658,6 +668,8 @@ export async function compose(ws: string, input: unknown, note?: string): Promis
   for (const l of probe.layers) if (l.text && !l.text.loaded) out.push(`${l.id}: font ${l.text.family} did not load`);
   const preserved = await checkDoc(ws, image, doc);
   for (const p of preserved) if (p.verdict === "changed") out.push(`${p.layer}: protected product changed (${p.change === "light_colour" ? "light/colour" : "structure"}, ${p.changedPct}% of its pixels): ${p.note}`);
+  // 7D.5-D: a cover nobody declared is refused (declare it with why, or move the layer); a declared one is reported, not refused.
+  for (const p of preserved) if (p.cover?.kind === "undeclared") out.push(`${p.layer}: protected product covered without a declared reason: ${p.cover.note}`);
   const asset = await putAsset(ws, image, { origin: "composed", parents: used, op: { name: "compose", params: doc as unknown as Record<string, unknown> }, note });
   return { asset, probe, ms: Math.round(performance.now() - t0), problems: out, preserved };
 }

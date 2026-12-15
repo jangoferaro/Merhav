@@ -20,7 +20,20 @@ export class BudgetStop extends Error {
 
 type Price = { input: number; output: number; cacheRead: number; cacheWrite: number };
 type Usage = { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null; server_tool_use?: { web_search_requests?: number | null } | null };
-export type GuardOpts = { capUsd: number; ledgerFile: string; price: Price; maxOutputTokens: number; minOutputTokens?: number; label?: string };
+export type GuardOpts = {
+  capUsd: number;
+  ledgerFile: string;
+  price: Price;
+  maxOutputTokens: number;
+  minOutputTokens?: number;
+  label?: string;
+  /** 7D.5-D: characters per token of the input estimate (default 3; the measured Hebrew + tools figure is about 2.05). */
+  charsPerToken?: number;
+  /** 7D.5-D: price the input at the cache-write rate (the dearest way it can be billed) instead of the plain input rate. */
+  inputAtCacheWrite?: boolean;
+  /** 7D.5-D: money spent outside the model calls that counts inside the same cap (AI pictures). */
+  otherSpent?: () => number;
+};
 
 export const costOf = (u: Usage, p: Price) =>
   ((u.input_tokens ?? 0) * p.input + (u.output_tokens ?? 0) * p.output + (u.cache_read_input_tokens ?? 0) * p.cacheRead + (u.cache_creation_input_tokens ?? 0) * p.cacheWrite) / 1e6 +
@@ -47,11 +60,11 @@ export function installSpendGuard(client: Anthropic, o: GuardOpts) {
     // 2,500 tokens (a full story frame is about 1,850) and leave its bytes out of the text estimate.
     let pictures = 0;
     const text = JSON.stringify(params, (k, v) => (k === "data" && typeof v === "string" && v.length > 2000 ? (pictures++, "") : v));
-    const inTok = Math.ceil(text.length / 3) + pictures * 2500;
-    const spent = ledgerSpent(o.ledgerFile) + inFlight;
+    const inTok = Math.ceil(text.length / (o.charsPerToken ?? 3)) + pictures * 2500;
+    const spent = ledgerSpent(o.ledgerFile) + inFlight + (o.otherSpent?.() ?? 0);
     // 7D.5: the allowance is no longer fixed. The product already sized it for the task (outputBudget); here it is
     // lowered to what the run's remaining money pays after the input, never below a useful floor.
-    const inUsd = (inTok * o.price.input) / 1e6;
+    const inUsd = (inTok * (o.inputAtCacheWrite ? o.price.cacheWrite : o.price.input)) / 1e6;
     const affordable = Math.floor(((o.capUsd - spent - inUsd) * 1e6) / o.price.output);
     params.max_tokens = Math.min(asked, affordable);
     const worst = inUsd + (params.max_tokens * o.price.output) / 1e6;

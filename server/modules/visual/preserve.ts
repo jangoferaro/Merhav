@@ -34,7 +34,25 @@ export type PreserveReport = {
   method?: "direct" | "replayed";
   /** How the product picture was made from the photograph, and whether that is allowed. */
   source?: SourceReport;
+  /**
+   * 7D.5-D: what lies over the product, kept apart from the product itself. The numbers above are the product
+   * layer as drawn before anything is put over it (the same engine, the layers above hidden).
+   */
+  cover?: CoverReport;
+  /** The same comparison on the finished picture, covers included (the single number 7D.5 reported). */
+  finalChangedPct?: number;
 };
+
+/**
+ * none: nothing over the product. overlay: a small graphic layer over an edge. declared: a cover the designer
+ * declared with why, within limits. owner_review: a declared cover over much of the product or its centre: it
+ * may hide what matters, so the owner decides. undeclared: a cover nobody declared: refused until it is declared
+ * (intent.covers) or moved.
+ */
+export type CoverKind = "none" | "overlay" | "declared" | "owner_review" | "undeclared";
+export type CoverReport = { kind: CoverKind; coveredPct: number; centreCoveredPct: number; by: string[]; declared: { layer: string; why: string }[]; note: string };
+/** Limits: an overlay is small and off the centre; a declared cover past these needs the owner. */
+export const COVER = { overlayPct: 6, overlayCentrePct: 10, declaredPct: 35, declaredCentrePct: 60 };
 
 /** How a picture step changes a product. */
 export type StepKind = "geometry" | "light_colour" | "finish" | "structural" | "ai" | "unknown";
@@ -115,7 +133,7 @@ type Stats = { verdict: PreserveReport["verdict"]; changedPct: number; meanDiff:
  * Compare a reference (RGBA, w x h, the product as it should look, already softened) with the same box of
  * the final (RGB, softened, whole canvas) at x0,y0. Only the product's solid inside counts.
  */
-function compareBox(ref: Buffer, finAll: Buffer, x0: number, y0: number, w: number, h: number, canvas: { w: number; h: number }): Stats {
+function compareBox(ref: Buffer, finAll: Buffer, x0: number, y0: number, w: number, h: number, canvas: { w: number; h: number }, exclude?: Buffer): Stats {
   // The browser may place the product half a pixel away from our rounding: take the best of 3x3 offsets.
   const at = (ox: number, oy: number) => {
     const b = Buffer.alloc(w * h * 3);
@@ -144,6 +162,11 @@ function compareBox(ref: Buffer, finAll: Buffer, x0: number, y0: number, w: numb
       const i = y * w + x;
       // Only the product's solid inside (its anti-aliased rim mixes with the new background by design).
       if (ref[i * 4 + 3] < 250 || ref[(i - 1) * 4 + 3] < 250 || ref[(i + 1) * 4 + 3] < 250 || ref[(i - w) * 4 + 3] < 250 || ref[(i + w) * 4 + 3] < 250) continue;
+      // 7D.5-D: pixels covered by a layer above (counted apart, as a cover) are not the product's to compare.
+      if (exclude) {
+        const cy = y0 + y, cx = x0 + x;
+        if (cy >= 0 && cy < canvas.h && cx >= 0 && cx < canvas.w && exclude[cy * canvas.w + cx] >= 128) continue;
+      }
       const d = Math.hypot(ref[i * 4] - fin[i * 3], ref[i * 4 + 1] - fin[i * 3 + 1], ref[i * 4 + 2] - fin[i * 3 + 2]);
       diffs.push(d);
       idx.push(i);
@@ -195,7 +218,7 @@ const NOTES = {
 /** Draws one protected layer alone, in place, on transparency (same transforms and mask as in the design). */
 export type SoloRenderer = () => Promise<Buffer>;
 
-export async function checkLayer(ws: string, finalPng: Buffer, l: Extract<LayerT, { kind: "image" }>, canvas: { w: number; h: number }, opts: { solo?: SoloRenderer; transformed?: boolean } = {}): Promise<PreserveReport> {
+export async function checkLayer(ws: string, finalPng: Buffer, l: Extract<LayerT, { kind: "image" }>, canvas: { w: number; h: number }, opts: { solo?: SoloRenderer; transformed?: boolean; exclude?: Buffer } = {}): Promise<PreserveReport> {
   const base = { layer: l.id, assetId: l.assetId, changedPct: 0, meanDiff: 0, p95Diff: 0, worst: [] as PreserveReport["worst"] };
   const src = getAsset(ws, l.assetId);
   if (!src) return { ...base, verdict: "cannot_verify", note: "the product picture is missing" };
@@ -227,7 +250,7 @@ export async function checkLayer(ws: string, finalPng: Buffer, l: Extract<LayerT
     ref = await softRef(await sharp(src.data).ensureAlpha().resize(w, h, { fit: "fill", kernel: "lanczos3" }).png().toBuffer());
     method = "direct";
   }
-  const s = compareBox(ref, finAll, x0, y0, w, h, canvas);
+  const s = compareBox(ref, finAll, x0, y0, w, h, canvas, opts.exclude);
   if (s.verdict === "cannot_verify") return { ...base, verdict: "cannot_verify", note: "the product has almost no solid pixels at this size", method, source };
   const note = (s.verdict === "changed" ? NOTES[s.change === "light_colour" ? "light_colour" : "structural"] : NOTES[s.verdict]) + (outside ? " (only the part inside the picture was checked)" : "");
   return { ...base, verdict: s.verdict, changedPct: s.changedPct, meanDiff: s.meanDiff, p95Diff: s.p95Diff, worst: s.worst, note, change: s.change, edgeMatch: s.edgeMatch, method, source };
@@ -303,9 +326,94 @@ function soloDoc(doc: LayerDocT, path: LayerT[]): LayerDocT {
   return { ...doc, layers: [build(0)] };
 }
 
-/** Every protected image layer of a document, checked against the final picture. */
+/**
+ * 7D.5-D: the document split at one layer in paint order: below = that layer and everything under it (what is
+ * over it hidden); above = only what is painted over it, on transparency.
+ */
+export function splitAt(doc: LayerDocT, id: string): { below: LayerDocT; above: LayerDocT; aboveIds: string[] } {
+  let state: "before" | "target" | "after" = "before";
+  const aboveIds: string[] = [];
+  const mark = (ls: LayerT[], side: "below" | "above"): LayerT[] =>
+    ls.map((l) => {
+      if (l.kind === "group") {
+        const was = state;
+        const children = mark(l.children, side);
+        // A group is kept (its children decide); it is hidden only when all of it is on the other side.
+        const whole = was === state && (side === "below" ? state === "after" : state === "before");
+        return { ...l, children, hidden: l.hidden || whole } as LayerT;
+      }
+      if (l.id === id) {
+        state = "target";
+        const r = { ...l, hidden: l.hidden || side === "above" } as LayerT;
+        state = "after";
+        return r;
+      }
+      if (side === "above" && state === "after" && !l.hidden) aboveIds.push(l.id);
+      const hide = side === "below" ? state === "after" : state !== "after";
+      return { ...l, hidden: l.hidden || hide } as LayerT;
+    });
+  state = "before";
+  const below = { ...doc, layers: mark(doc.layers, "below") };
+  state = "before";
+  const above = { ...doc, background: "rgba(0,0,0,0)", layers: mark(doc.layers, "above") } as LayerDocT;
+  return { below, above, aboveIds };
+}
+
+/** What lies over a product: the share of its solid pixels covered, of its centre, by which layers, and whether declared. */
+export function coverOf(productAlpha: Buffer, aboveAlpha: Buffer, w: number, h: number, by: string[], declared: { layer: string; why: string }[]): CoverReport {
+  let solid = 0, covered = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (productAlpha[i] < 250) continue;
+      solid++;
+      if (aboveAlpha[i] >= 128) covered++;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  if (!solid) return { kind: "none", coveredPct: 0, centreCoveredPct: 0, by: [], declared: [], note: "the product has no solid pixels" };
+  // The centre: the middle half of the product's box, where its face usually is.
+  const cx0 = x0 + (x1 - x0) / 4, cx1 = x1 - (x1 - x0) / 4, cy0 = y0 + (y1 - y0) / 4, cy1 = y1 - (y1 - y0) / 4;
+  let cs = 0, cc = 0;
+  for (let y = Math.ceil(cy0); y <= cy1; y++)
+    for (let x = Math.ceil(cx0); x <= cx1; x++) {
+      const i = y * w + x;
+      if (productAlpha[i] < 250) continue;
+      cs++;
+      if (aboveAlpha[i] >= 128) cc++;
+    }
+  const pct = Math.round((covered / solid) * 1000) / 10;
+  const cpct = cs ? Math.round((cc / cs) * 1000) / 10 : 0;
+  const decl = declared.filter((d) => by.includes(d.layer));
+  let kind: CoverKind;
+  if (pct < 0.5) kind = "none";
+  else if (pct <= COVER.overlayPct && cpct <= COVER.overlayCentrePct) kind = "overlay";
+  else if (!decl.length) kind = "undeclared";
+  else if (pct <= COVER.declaredPct && cpct <= COVER.declaredCentrePct) kind = "declared";
+  else kind = "owner_review";
+  const NOTE: Record<CoverKind, string> = {
+    none: "nothing lies over the product",
+    overlay: "a small graphic layer over an edge of the product (allowed)",
+    declared: `covered on purpose (${decl.map((d) => `${d.layer}: ${d.why}`).join("; ")}): allowed; the owner sees what is covered`,
+    owner_review: `covered on purpose (${decl.map((d) => `${d.layer}: ${d.why}`).join("; ")}), but over ${pct}% of the product or ${cpct}% of its centre: it may hide what matters about it; the owner decides before publishing`,
+    undeclared: `${pct}% of the product (${cpct}% of its centre) is covered by ${by.join(", ") || "a layer above"} and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product`,
+  };
+  return { kind, coveredPct: pct, centreCoveredPct: cpct, by, declared: decl, note: NOTE[kind] };
+}
+
+/** Every protected image layer of a document: the product itself (before anything over it), then what covers it. */
 export async function checkDoc(ws: string, finalPng: Buffer, doc: LayerDocT): Promise<PreserveReport[]> {
   const out: PreserveReport[] = [];
+  const sharp = await sharpLib();
+  const render = async (d: LayerDocT, transparent: boolean) => {
+    const { compile } = await import("./layers");
+    const { renderProbed } = await import("../studio/render");
+    const { html } = compile(ws, d, undefined, { transparent });
+    return (await renderProbed<null>(html, doc.width, doc.height, "null", { transparent })).image;
+  };
+  const alpha = async (png: Buffer) => sharp(png).ensureAlpha().extractChannel(3).raw().toBuffer();
   const walk = async (ls: LayerT[], dx: number, dy: number, path: LayerT[], groupMoved: boolean) => {
     for (const l of ls) {
       if (l.hidden) continue;
@@ -318,7 +426,37 @@ export async function checkDoc(ws: string, finalPng: Buffer, doc: LayerDocT): Pr
           const { html } = compile(ws, d, d.layers[0].id);
           return (await renderProbed<null>(html, doc.width, doc.height, "null", { transparent: true })).image;
         };
-        out.push(await checkLayer(ws, finalPng, { ...l, x: l.x + dx, y: l.y + dy }, { w: doc.width, h: doc.height }, { solo, transformed: groupMoved }));
+        const at = { ...l, x: l.x + dx, y: l.y + dy };
+        const canvas = { w: doc.width, h: doc.height };
+        const { below, above, aboveIds } = splitAt(doc, l.id);
+        if (!aboveIds.length) {
+          out.push({ ...(await checkLayer(ws, finalPng, at, canvas, { solo, transformed: groupMoved })), cover: { kind: "none", coveredPct: 0, centreCoveredPct: 0, by: [], declared: [], note: "nothing lies over the product" } });
+          continue;
+        }
+        // The product layer verified on its own first (everything over it hidden), then what covers it.
+        const own = await checkLayer(ws, await render(below, false), at, canvas, { solo, transformed: groupMoved });
+        const overA = await alpha(await render(above, true));
+        // Named as covering: the layers above whose box meets the product's box (the others only share the canvas).
+        const boxes = new Map<string, { x: number; y: number; w: number; h: number }>();
+        const flat = (xs: LayerT[], ox: number, oy: number) =>
+          xs.forEach((x) => {
+            boxes.set(x.id, { x: x.x + ox, y: x.y + oy, w: x.w, h: x.h });
+            if (x.kind === "group") flat(x.children, ox + x.x, oy + x.y);
+          });
+        flat(doc.layers, 0, 0);
+        const meets = (b?: { x: number; y: number; w: number; h: number }) => !!b && b.x < at.x + at.w && b.x + b.w > at.x && b.y < at.y + at.h && b.y + b.h > at.y;
+        const cover = coverOf(await alpha(await solo()), overA, doc.width, doc.height, aboveIds.filter((id) => meets(boxes.get(id))), doc.intent.covers.filter((c) => c.product === l.id));
+        // The final picture on the part that is not covered: a see-through wash or tint over the product is a
+        // light/colour change of the product as shown (reported as such); what is covered is counted above.
+        // The covered part widened by ~12 px: the shadow a sticker or a tag casts on the product next to it is
+        // part of that cover, not a change of the product.
+        const solid = Buffer.alloc(overA.length);
+        for (let i = 0; i < overA.length; i++) solid[i] = overA[i] >= 128 ? 255 : 0;
+        const wide = await sharp(solid, { raw: { width: doc.width, height: doc.height, channels: 1 } }).blur(6).extractChannel(0).raw().toBuffer();
+        for (let i = 0; i < wide.length; i++) wide[i] = wide[i] >= 8 ? 255 : 0;
+        const fin = await checkLayer(ws, finalPng, at, canvas, { solo, transformed: groupMoved, exclude: wide });
+        const shown = own.verdict === "changed" || fin.verdict !== "changed" ? own : fin;
+        out.push({ ...shown, cover, finalChangedPct: fin.changedPct });
       }
     }
   };
@@ -332,7 +470,8 @@ export function preservationText(rs: PreserveReport[]): string {
     .map((r) => {
       const src = r.source ? ` · from the photograph: ${r.source.verdict.replace(/_/g, " ")}${r.source.chain.length ? ` (${r.source.chain.map((c) => c.op).join(" → ")})` : ""}` : "";
       const kind = r.change && r.change !== "none" ? ` · ${r.change.replace("_", "/")}` : "";
-      return `- ${r.layer}: ${r.verdict}${kind}${r.verdict === "cannot_verify" ? "" : ` (${r.changedPct}% of its pixels, edges ${Math.round((r.edgeMatch ?? 1) * 100)}%)`}, checked ${r.method === "replayed" ? "with the same transforms replayed" : "directly"}${src}. ${r.note}`;
+      const cov = r.cover && r.cover.kind !== "none" ? ` · cover: ${r.cover.kind} (${r.cover.coveredPct}% of the product, ${r.cover.centreCoveredPct}% of its centre; ${r.cover.note})` : "";
+      return `- ${r.layer}: ${r.verdict}${kind}${r.verdict === "cannot_verify" ? "" : ` (${r.changedPct}% of its pixels, edges ${Math.round((r.edgeMatch ?? 1) * 100)}%)`}, checked ${r.method === "replayed" ? "with the same transforms replayed" : "directly"}${r.cover && r.cover.kind !== "none" ? " before the layers over it" : ""}${src}${cov}. ${r.note}`;
     })
     .join("\n");
 }

@@ -57,13 +57,14 @@ describe("product preservation: the same transforms replayed", () => {
     expect(["unchanged", "minor"], JSON.stringify(p)).toContain(p.verdict);
   }, 60_000);
 
-  it("text laid over a turned product is a structural change", async () => {
+  it("text laid over a turned product: the product itself is intact, the undeclared cover is refused", async () => {
     await setup();
     const r = await L.compose(WS, doc({ rotate: 12 }, [{ id: "t", kind: "text", lang: "it", text: "SALDI", family: "Inter", weight: 900, size: 90, x: 150, y: 230, w: 300, h: 120, fill: "#ff2d55" }]));
     const p = r.preserved[0];
-    expect(p.verdict).toBe("changed");
-    expect(p.change).toBe("structural");
-    expect(r.problems.join(" ")).toMatch(/protected product changed \(structure/);
+    expect(["unchanged", "minor"], JSON.stringify(p)).toContain(p.verdict);
+    expect(p.cover?.kind).toBe("undeclared");
+    expect(p.cover?.by).toContain("t");
+    expect(r.problems.join(" ")).toMatch(/protected product covered without a declared reason/);
   }, 60_000);
 
   it("a colour wash over the product is light/colour, not structure (its edges stay where they were)", async () => {

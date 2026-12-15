@@ -29,12 +29,12 @@ describe("the designer sees pictures (7D.4 diagnosis)", () => {
     expect(other.text).toBe("x");
   });
   it("text without marks is untouched; SEE_DISABLED drops the pictures, not the text", async () => {
-    expect(await S.resolveSeen("ws_1", "plain")).toEqual({ text: "plain", images: [] });
+    expect(await S.resolveSeen("ws_1", "plain")).toEqual({ text: "plain", images: [], keys: [] });
     const a = await A.putAsset("ws_1", await pic(402, 400), { origin: "upload", parents: [] });
     process.env.SEE_DISABLED = "1";
     const r = await S.resolveSeen("ws_1", `t${S.seeAsset(a.id)}`);
     delete process.env.SEE_DISABLED;
-    expect(r).toEqual({ text: "t", images: [] });
+    expect(r).toEqual({ text: "t", images: [], keys: [] });
   });
 });
 

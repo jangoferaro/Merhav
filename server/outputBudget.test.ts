@@ -40,9 +40,9 @@ describe("fitOutput", () => {
 
 describe("allowance in the product (business budget, open job's phase)", () => {
   it("a business near its cap still gets a smaller step instead of a refusal, and the finish is protected", () => {
-    B.setCap("business_month", "low", 0.6);
+    B.setCap("business_month", "low", 0.45);
     // Before 7D.5 every agent step reserved 32,000 output tokens ($0.64 at Opus prices, plus its input): under a
-    // $0.60 cap the very first step was refused. Now an ordinary step gets its task's cap.
+    // $0.45 cap the very first step was refused. Now an ordinary step gets its task's cap.
     setStepResolver(() => null);
     expect(allowance("low", "claude-opus-5-5", 20000, 1, 32000)).toEqual({ ok: true, maxTokens: 16000, limitedBy: "task" });
     // In an open job's creative phase, money is kept for the critique and the finish: the step is smaller.

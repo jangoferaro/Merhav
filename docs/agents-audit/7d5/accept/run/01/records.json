@@ -1,0 +1,154 @@
+{
+  "jobs": [
+    {
+      "id": "aj_5c344824-79c8-4217-90b9-f8cda20e2bf3",
+      "workspace_id": "x7d4ad-01",
+      "status": "open",
+      "request": "יש המון אנשים שמצאו קלטות בבית של ההורים ואין להם אפילו וידאו לבדוק מה יש עליהן. פוסט אחד לאינסטגרם שיגרום להם לשלוח לנו בוואטסאפ תמונה של הקלטת שלהם. בלי מחיר בפוסט.",
+      "media_id": "bdc9505e-32d8-42b0-9d7a-570a0377c11c",
+      "brief": "{\"sells\":\"המרת קלטות VHS ביתיות לקובצי MP4, הקלטות המקוריות חוזרות ללקוח\",\"audience\":\"אנשים שמצאו קלטות וידאו בבית של ההורים ואין להם מכשיר וידאו לבדוק מה יש עליהן\",\"goal\":\"שישלחו בוואטסאפ תמונה של הקלטת כדי שנזהה את הפורמט\",\"stopper\":\"קלטת שחורה ללא מדבקה – לא יודעים מה יש עליה\",\"desire\":\"לדעת מה מוקלט על הקלטת ולראות שוב את הזיכרונות המשפחתיים\",\"unique\":\"זיהוי פורמט מתמונה בוואטסאפ, החזרת קלטות המקור, מסירה ואיסוף בחיפה בתיאום מראש\",\"unknowns\":[]}",
+      "photo": "{\"assetId\":\"294051dbbfd1ee9e544144c5\",\"composition\":\"צילום שטוח מלמעלה, חזיתי לגמרי, קלטת VHS ממלאת כ-90% מהרוחב על רקע לבן-אפרפר. סימטרי, אופקי (יחס ~1.7:1) – בפורמט 4:5 תהיה שוליים גדולות מעל ומתחת.\",\"light\":\"אור רך ואחיד, בלי צללים קשים; ניצוץ קל בפלסטיק המחוספס ובחלונות הסלילים. מעט חם/אפור ברקע.\",\"colorTexture\":\"שחור-פחם עם מרקם רשת דקיק, חלונות שקופים: משמאל סליל מלא בסרט כהה, מימין ריק כמעט – רואים שיש הקלטה. רקע אפור-בהיר נייטרלי.\",\"productQuality\":\"חד מאוד וברזולוציה גבוהה (5652px). הקלטת אמיתית ומוכרת מיד. הפרט החזק: אזור המדבקה המרכזי ריק לגמרי – אין שם, אין תאריך. זה בדיוק הרגע של \\\"מה יש עליה?\\\".\",\"distractions\":\"כמעט אין. כיתוב באנגלית מוטבע בחלק העליון (קטן, לא מפריע). הרקע מעט לא אחיד.\",\"commercialPotential\":\"גבוה: המדבקה הריקה היא מקום מושלם לשאלה/לכתב יד, והקלטת עצמה עוצרת גלילה אצל מי שגדל עם וידאו.\",\"improvements\":\"גזירה של הקלטת (צורה מלבנית) והנחה על רקע כהה/חם במקום הלבן, צל מגע, מעט חימום. לכתוב בתוך אזור המדבקה בכתב יד.\",\"brandFit\":\"אין עדיין שפה חזותית; התמונה מתאימה לטון החם והאישי אם מוסיפים כתב יד ורקע חם.\",\"measured\":{\"width\":5652,\"height\":3320,\"usable\":\"yes\",\"findings\":[{\"check\":\"size\",\"verdict\":\"good\",\"detail\":\"5652x3320\",\"fix\":\"none\"},{\"check\":\"sharpness\",\"verdict\":\"good\",\"detail\":\"sharp\",\"fix\":\"none\"},{\"check\":\"exposure\",\"verdict\":\"good\",\"detail\":\"balanced (average 105/255)\",\"fix\":\"none\"},{\"check\":\"colour\",\"verdict\":\"good\",\"detail\":\"no strong cast\",\"fix\":\"none\"},{\"check\":\"noise\",\"verdict\":\"good\",\"detail\":\"clean\",\"fix\":\"none\"}],\"measures\":{\"sharpness\":2156,\"noise\":2.1,\"mean\":105,\"clipHiPct\":0,\"clipLoPct\":0,\"castMax\":3}}}",
+      "directions_id": "dd_dceb10e3-9b28-4fe9-8f82-6b04499796b2",
+      "method": "{\"methods\":[\"background_removal\",\"local_processing\",\"code_environment\",\"creative_typography\"],\"reason\":\"הקלטת מלבנית ומצולמת חזיתית – גזירה בצורת rect מדויקת, חימום קל, הנחה על רקע חום כהה בנוי בקוד עם טקסטורה וצל מגע, ומדבקת נייר בכתב יד מעל אזור המדבקה. אין צורך בתמונה בתשלום.\",\"paidReason\":\"\",\"whyNotFree\":\"\",\"at\":1797349943715}",
+      "pieces": "[\"pr_801f2bc5-f7eb-4308-9f38-2ab38bdcdd8e\"]",
+      "phases": "[{\"phase\":\"planning\",\"at\":1797349878209},{\"phase\":\"creative\",\"at\":1797349943718}]",
+      "created_at": 1797349878209,
+      "updated_at": 1797350027621,
+      "delivery": "{\"platform\":\"instagram_feed\",\"format\":\"portrait\",\"aspect\":\"4:5\",\"width\":1080,\"height\":1350,\"language\":\"he\",\"direction\":\"rtl\",\"business\":{\"name\":\"פריים חוזר\",\"contact\":[\"Instagram DM / comments on the post (the publishing channel)\"]},\"facts\":[],\"ownerRequirements\":[\"יש המון אנשים שמצאו קלטות בבית של ההורים ואין להם אפילו וידאו לבדוק מה יש עליהן. פוסט אחד לאינסטגרם שיגרום להם לשלוח לנו בוואטסאפ תמונה של הקלטת שלהם. בלי מחיר בפוסט.\"],\"commitments\":[],\"budgetUsd\":null,\"lockedBy\":\"order\"}",
+      "refs": "[]",
+      "selected": "",
+      "selection": "{}"
+    }
+  ],
+  "decisions": [],
+  "directions": [
+    {
+      "id": "dd_dceb10e3-9b28-4fe9-8f82-6b04499796b2",
+      "workspace_id": "x7d4ad-01",
+      "brief": "פוסט אינסטגרם 4:5 לאנשים שמצאו קלטות VHS אצל ההורים ואין להם וידאו. מטרה אחת: שישלחו בוואטסאפ תמונה של הקלטת. בלי מחיר. תמונת בעלים: קלטת שחורה מלמעלה עם מדבקה ריקה.",
+      "directions": "[{\"name\":\"צילום בתוך צ'אט\",\"idea\":\"הקלטת מופיעה כתמונה שנשלחה בבועת צ'אט, ותשובה חוזרת מהעסק – מדגים בדיוק את הפעולה המבוקשת\",\"composition\":\"מסך צ'אט מסוגנן אנכי: בועה עם תמונת הקלטת, בועת תשובה, כותרת מעל\",\"typography\":\"Rubik לבועות, Secular One לכותרת\",\"color\":\"ירוק-בקבוק עמוק ולבן\",\"materiality\":\"שטוח, ממשק דיגיטלי\",\"imagery\":\"הצילום של הבעלים בתוך הבועה\",\"emotion\":\"קלות, 'זה כל מה שצריך'\",\"pros\":\"מראה את הפעולה עצמה, ברור מה לעשות\",\"cons\":\"נראה כמו צילום מסך גנרי; מחקה ממשק של מותג אחר; מאבד את הרגש\",\"cost\":\"free\",\"concept\":{\"insight\":\"אנשים לא בטוחים איזה סוג קלטת יש להם\",\"need\":\"תשובה מהירה בלי להתחייב\",\"promise\":\"תמונה אחת, ונגיד לכם מה זה\",\"seen\":\"בועת צ'אט עם תמונת קלטת ותשובה\",\"copyRole\":\"הדיאלוג הוא המודעה\",\"execution\":\"compose_layers עם צורות\",\"costEstimate\":\"חינם\"}},{\"name\":\"ערימה בארגז\",\"idea\":\"קלטות רבות בקרטון מאחסן ישן של ההורים, ואחת מהן מורמת – 'מצאתם ארגז כזה?'\",\"composition\":\"צילום מלמעלה של ארגז קרטון עם קלטות, טקסט על דש הקרטון\",\"typography\":\"Karantina מעובה כמו טוש על קרטון\",\"color\":\"חום קרטון, צהוב\",\"materiality\":\"קרטון, סלוטייפ\",\"imagery\":\"תמונת AI של ארגז עם קלטות\",\"emotion\":\"זיהוי, נוסטלגיה\",\"pros\":\"מדבר ישר לרגע של המציאה בבית ההורים\",\"cons\":\"דורש תמונה בתשלום; פחות מנצל את הצילום של הבעלים\",\"cost\":\"paid\",\"concept\":{\"insight\":\"פינוי דירת ההורים מגלה ארגז קלטות\",\"need\":\"לדעת מה לעשות איתן\",\"promise\":\"נזהה את הפורמט מתמונה אחת בוואטסאפ\",\"seen\":\"ארגז קרטון פתוח מלא קלטות וידאו ישנות\",\"copyRole\":\"כותרת על הקרטון\",\"execution\":\"AI environment\",\"costEstimate\":\"עד 0.10$\"}},{\"name\":\"המדבקה הריקה\",\"idea\":\"אזור המדבקה הריק בקלטת הופך למדבקת נייר שעליה כתוב בכתב יד 'מה יש עליה?' – השאלה שכל מי שמצא קלטת שואל\",\"composition\":\"הקלטת גזורה, גדולה, ממורכזת בשליש העליון-אמצעי; מדבקת נייר שמנת מודבקת על המלבן המרכזי עם הכיתוב בכתב יד; מתחת כותרת קצרה ושורת קריאה לפעולה\",\"typography\":\"Gveret Levin בכתב יד על המדבקה; Heebo מודגש לכותרת ולקריאה לפעולה\",\"color\":\"רקע חום-שוקולד חם כהה, מדבקה שמנת, הדגשה בכתום-ענבר\",\"materiality\":\"נייר מדבקה עם גרעין, צל מגע מתחת לקלטת, טקסטורת נייר עדינה ברקע\",\"imagery\":\"הצילום האמיתי של הבעלים, גזור\",\"emotion\":\"סקרנות וגעגוע\",\"pros\":\"משתמש בפרט הכי חזק בתמונה; השאלה של הקהל היא הכותרת; זול ומקומי\",\"cons\":\"תלוי בכך שהכתב יד יהיה קריא בגודל פיד\",\"cost\":\"free\",\"concept\":{\"insight\":\"מצאת קלטת בלי שם, אין לך וידאו, ואין לך מושג מה יש עליה\",\"need\":\"לדעת מה יש על הקלטת בלי לקנות מכשיר\",\"promise\":\"תשלחו תמונה, נזהה את הפורמט\",\"seen\":\"הקלטת האמיתית עם מדבקה בכתב יד 'מה יש עליה?'\",\"copyRole\":\"המדבקה שואלת, הכותרת עונה בצעד אחד: צלמו ושלחו בוואטסאפ\",\"execution\":\"גזירה מלבנית + compose_layers עם מדבקה וטקסטורה\",\"costEstimate\":\"חינם\"}}]",
+      "chosen": 2,
+      "reason": "הכיוון הנועז והמדויק: הוא בנוי על הפרט האמיתי בצילום של בעל העסק (מדבקה ריקה) והופך אותו לשאלה שהקהל באמת שואל, כך שהתמונה עצמה היא הרעיון. הצ'אט מראה את הפעולה אבל נראה כמו כל מודעת וואטסאפ ושואל ממשק זר; הארגז מדבר לזיכרון אבל דורש תמונה בתשלום וזונח את הצילום האמיתי. חינם, חם ואישי כמו הטון של העסק.",
+      "created_at": 1797349936107,
+      "written": "[1,2,0]",
+      "source": "סוכן תמר · מעצבת ראשית"
+    }
+  ],
+  "critiques": [
+    {
+      "id": "dc_994e710b-3270-453b-8b86-e7f4b01ac720",
+      "workspace_id": "x7d4ad-01",
+      "subject": "מדבקה ריקה - שלחו תמונה של הקלטת",
+      "round": 1,
+      "media_id": "f880ce67-1dd6-4c31-a3ca-743bb4531456",
+      "tech": "[{\"check\":\"resolution\",\"detail\":\"tape: protected product changed (structure, 16.1% of its pixels): the product looks different from the photograph: covered by another layer, redrawn or distorted. Not for publishing until the owner approves.\",\"severity\":\"block\"}]",
+      "blind": null,
+      "judgement": null,
+      "created_at": 1797350027601
+    }
+  ],
+  "productions": [
+    {
+      "id": "pr_801f2bc5-f7eb-4308-9f38-2ab38bdcdd8e",
+      "workspace_id": "x7d4ad-01",
+      "agent_id": "סוכן תמר · מעצבת ראשית",
+      "format": "post",
+      "brief": "{\"request\":\"פוסט אחד לאינסטגרם שיגרום למי שמצא קלטות אצל ההורים לשלוח לנו בוואטסאפ תמונה של הקלטת. בלי מחיר.\",\"format\":\"post\",\"goal\":\"\",\"audience\":\"\",\"insight\":\"\",\"promise\":\"\",\"message\":\"מדבקה ריקה - שלחו תמונה של הקלטת\",\"concept\":\"אזור המדבקה הריק בקלטת הופך למדבקת נייר שעליה כתוב בכתב יד 'מה יש עליה?' – השאלה שכל מי שמצא קלטת שואל\",\"artDirection\":\"Art direction \\\"המדבקה הריקה\\\". Idea: אזור המדבקה הריק בקלטת הופך למדבקת נייר שעליה כתוב בכתב יד 'מה יש עליה?' – השאלה שכל מי שמצא קלטת שואל Composition: הקלטת גזורה, גדולה, ממורכזת בשליש העליון-אמצעי; מדבקת נייר שמנת מודבקת על המלבן המרכזי עם הכיתוב בכתב יד; מתחת כותרת קצרה ושורת קריאה לפעולה Typography: Gveret Levin בכתב יד על המדבקה; Heebo מודגש לכותרת ולקריאה לפעולה Colour: רקע חום-שוקולד חם כהה\",\"visualLanguage\":\"\",\"emotion\":\"\",\"script\":\"\",\"storyboard\":[],\"existingAssets\":[],\"assetsToCreate\":[],\"typography\":\"the platform's type for the market (no brand kit yet)\",\"motion\":\"\",\"sound\":\"\",\"cta\":\"\",\"length\":\"1 image 4:5\",\"constraints\":[\"No AI-generated video and no generative frame sequences: films are rendered motion graphics from our own engines.\",\"Only prices, offers and discounts the business itself lists; anything else is left out or marked for the owner.\",\"The business's brand kit (colours, fonts, logo) when it has one.\",\"Written in Hebrew, for this business's own customers.\",\"Nothing is sent or published by the maker: the owner approves first.\"],\"verifiedOffer\":[],\"budget\":{\"estimateUsd\":0.08,\"paid\":[\"copy (Claude)\",\"photo (OpenAI image, only if connected)\"],\"capUsd\":0.5},\"method\":\"designed post (brand layout, optional photo)\"}",
+      "status": "needs_changes",
+      "media": "[\"f880ce67-1dd6-4c31-a3ca-743bb4531456\"]",
+      "review": "{\"tech\":[{\"check\":\"resolution\",\"detail\":\"tape: protected product changed (structure, 16.1% of its pixels): the product looks different from the photograph: covered by another layer, redrawn or distorted. Not for publishing until the owner approves.\",\"severity\":\"block\"}],\"techBlocks\":[\"resolution: tape: protected product changed (structure, 16.1% of its pixels): the product looks different from the photograph: covered by another layer, redrawn or distorted. Not for publishing until the owner approves.\"],\"offer\":{\"ok\":true,\"unverified\":[],\"unverifiedDiscounts\":[]},\"gaps\":[],\"problems\":[\"technical\"]}",
+      "idem": "74f5ae6d7b7b43f6514b1eaf00d89c18",
+      "version": 1,
+      "parent_id": null,
+      "approved_by": "",
+      "created_at": 1797350027579,
+      "updated_at": 1797350027614
+    }
+  ],
+  "learnings": [],
+  "visualLanguage": [],
+  "imageRequests": [],
+  "budget": [
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.339365,
+      "cost_usd": 0.118616,
+      "state": "settled",
+      "at": 1797349868255
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.153855,
+      "cost_usd": 0.040788,
+      "state": "settled",
+      "at": 1797349878306
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.165205,
+      "cost_usd": 0.052133,
+      "state": "settled",
+      "at": 1797349896601
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.17176,
+      "cost_usd": 0.082109,
+      "state": "settled",
+      "at": 1797349919810
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.17853,
+      "cost_usd": 0.058639,
+      "state": "settled",
+      "at": 1797349936119
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.30037,
+      "cost_usd": 0.017506,
+      "state": "settled",
+      "at": 1797349943726
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.30877,
+      "cost_usd": 0.061498,
+      "state": "settled",
+      "at": 1797349955271
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.270055,
+      "cost_usd": 0.102258,
+      "state": "settled",
+      "at": 1797349979215
+    },
+    {
+      "kind": "llm",
+      "what": "agent:a4c11f19-f41c-403f-a05d-3ef3b6856051",
+      "model": "claude-opus-5-5",
+      "est_usd": 0.15105,
+      "cost_usd": 0.051587,
+      "state": "settled",
+      "at": 1797350027659
+    }
+  ]
+}

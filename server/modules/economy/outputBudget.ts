@@ -70,3 +70,54 @@ export const setStepResolver = (r: Resolver) => {
   resolver = r;
 };
 export const stepOf = (ws: string) => resolver(ws) ?? { task: "chat" as OutputTask, reserveAhead: [] as ("critique" | "final")[] };
+
+/**
+ * 7D.5 fix (after the lab stop of 15.12): what is kept for the steps still ahead is priced as they will really
+ * be billed, not at the worst case of the call being made now.
+ *
+ * Before, the final answer was kept at this call's whole input priced as a cache write, so one conversation was
+ * held twice at the dearest price (once as this call's input, once as the finish's) although the finish reads it
+ * from the cache (1/25 of that price); and the critique was kept at 2.7x its measured cost. In the stopped run
+ * that held $0.4168 for steps that really cost about $0.13, and refused a creative step the business could pay.
+ *
+ * What is kept ahead is a forecast that steers the size of this step. It never replaces a reservation: every call
+ * (the critique and the finish included) still reserves its own full worst case before it runs, so the hard cap
+ * is exactly as strict as before. If a later step cannot be paid when it comes, the turn closes with a written
+ * answer (see the agent loop), it never stops with an error.
+ */
+export const CRITIQUES_PER_PIECE = 2;
+/**
+ * 7D.5-D experiment tracks (scripts/studio-lab/phase7d5d/tiers.json). Only the lab's run sets STUDIO_TRACK, in the
+ * child process of the approved experiment; the customer path never sets it and keeps CRITIQUES_PER_PIECE. The
+ * professional track: one critique of a piece (then one targeted fix and the finish). Models and routing unchanged.
+ */
+export const STUDIO_TRACKS = { professional: { critiques: 1 } } as const;
+export const studioTrack = () => (process.env.STUDIO_TRACK === "professional" ? "professional" : null);
+export const critiquesPerPiece = () => (studioTrack() === "professional" ? STUDIO_TRACKS.professional.critiques : CRITIQUES_PER_PIECE);
+/** Measured (7D.4 acceptance, the same model): what the steps still ahead really wrote. */
+export const MEASURED_AHEAD = {
+  /** the critic's larger call wrote at most 2,000 tokens (pairs cost $0.091 and $0.097) */
+  criticOutTokens: 2000,
+  /** the critic's two calls read about 9,000 and 14,000 characters and one picture each */
+  criticInChars: [9000, 14000],
+  /** closing answers wrote 249 to 1,029 tokens */
+  finalOutTokens: 1100,
+  /** the most a step and its tool results added to the conversation (cache writes per step: 711 to 8,106) */
+  growthTokens: 8000,
+};
+/** Head-room on every measured figure. */
+export const AHEAD_MARGIN = 1.5;
+
+export type Prices = { output: number; cacheRead: number; cacheWrite: number };
+/**
+ * Money kept for what must still happen. conversationTokens: the conversation as it is now (the finish reads it
+ * from the cache). The critique is a fresh call (its input is not cached): priced at the cache-write price.
+ */
+export function aheadUsd(i: { keep: readonly ("critique" | "final")[]; conversationTokens: number; model: Prices; critic: Prices }) {
+  const m = MEASURED_AHEAD;
+  const critique = i.keep.includes("critique")
+    ? (m.criticInChars.reduce((s, c) => s + Math.ceil(c / 2.5) + 1600, 0) * i.critic.cacheWrite + m.criticInChars.length * m.criticOutTokens * AHEAD_MARGIN * i.critic.output) / 1e6
+    : 0;
+  const final = i.keep.includes("final") ? (i.conversationTokens * i.model.cacheRead + m.growthTokens * i.model.cacheWrite + m.finalOutTokens * AHEAD_MARGIN * i.model.output) / 1e6 : 0;
+  return { critique, final, total: critique + final };
+}

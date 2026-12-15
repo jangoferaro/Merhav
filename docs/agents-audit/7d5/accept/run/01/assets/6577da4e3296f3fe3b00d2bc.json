@@ -1,0 +1,429 @@
+{
+ "origin": "composed",
+ "parents": [
+  "41f1db5a68195cb50de97f2e"
+ ],
+ "op": {
+  "name": "compose",
+  "params": {
+   "version": 1,
+   "width": 1080,
+   "height": 1350,
+   "background": "#2a1d16",
+   "layers": [
+    {
+     "id": "bg",
+     "x": 0,
+     "y": 0,
+     "w": 1080,
+     "h": 1350,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "gradient",
+     "gradient": {
+      "type": "radial",
+      "angle": 180,
+      "at": {
+       "x": 50,
+       "y": 44
+      },
+      "stops": [
+       {
+        "color": "#5a3d2a",
+        "at": 0
+       },
+       {
+        "color": "#2a1d16",
+        "at": 65
+       },
+       {
+        "color": "#1c130e",
+        "at": 100
+       }
+      ]
+     }
+    },
+    {
+     "id": "grain",
+     "x": 0,
+     "y": 0,
+     "w": 1080,
+     "h": 1350,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "texture",
+     "texture": "noise",
+     "color": "#000000",
+     "amount": 0.08,
+     "seed": 7
+    },
+    {
+     "id": "headline",
+     "x": 80,
+     "y": 80,
+     "w": 920,
+     "h": 150,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "text",
+     "text": "מצאתם קלטת בבית של ההורים?",
+     "lang": "he",
+     "family": "Heebo",
+     "size": 64,
+     "weight": 800,
+     "italic": false,
+     "opticalSizing": "auto",
+     "kerning": "normal",
+     "ligatures": "normal",
+     "tracking": 0,
+     "leading": 1.1,
+     "align": "center",
+     "valign": "top",
+     "case": "none",
+     "wrap": "balance",
+     "fit": "none",
+     "hanging": false,
+     "fill": "#f3e6cf"
+    },
+    {
+     "id": "tape",
+     "x": 60,
+     "y": 262,
+     "w": 960,
+     "h": 536,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [
+      {
+       "type": "contact_shadow",
+       "opacity": 0.6,
+       "width": 0.9,
+       "height": 28,
+       "blur": 30,
+       "offsetY": 0,
+       "color": "#000000"
+      }
+     ],
+     "protected": true,
+     "hidden": false,
+     "kind": "image",
+     "assetId": "41f1db5a68195cb50de97f2e",
+     "fit": "contain",
+     "focal": {
+      "x": 50,
+      "y": 50
+     }
+    },
+    {
+     "id": "sticker",
+     "x": 360,
+     "y": 425,
+     "w": 370,
+     "h": 206,
+     "rotate": -2.5,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [
+      {
+       "type": "drop_shadow",
+       "dx": 0,
+       "dy": 4,
+       "blur": 8,
+       "color": "rgba(0,0,0,0.45)"
+      },
+      {
+       "type": "paper",
+       "amount": 0.4,
+       "scale": 1,
+       "seed": 5
+      }
+     ],
+     "protected": false,
+     "hidden": false,
+     "kind": "shape",
+     "shape": "rect",
+     "fill": "#f4ead6",
+     "radius": 6
+    },
+    {
+     "id": "sticker_line",
+     "x": 392,
+     "y": 580,
+     "w": 306,
+     "h": 2,
+     "rotate": -2.5,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "shape",
+     "shape": "line",
+     "stroke": {
+      "color": "#c9b48f",
+      "width": 2,
+      "cap": "butt"
+     },
+     "radius": 0
+    },
+    {
+     "id": "handwriting",
+     "x": 370,
+     "y": 445,
+     "w": 350,
+     "h": 160,
+     "rotate": -2.5,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "text",
+     "text": "מה יש עליה?",
+     "lang": "he",
+     "family": "Gveret Levin",
+     "size": 76,
+     "weight": 400,
+     "italic": false,
+     "opticalSizing": "auto",
+     "kerning": "normal",
+     "ligatures": "normal",
+     "tracking": 0,
+     "leading": 1.1,
+     "align": "center",
+     "valign": "middle",
+     "case": "none",
+     "wrap": "balance",
+     "fit": "none",
+     "hanging": false,
+     "fill": "#1f2f5a"
+    },
+    {
+     "id": "sub",
+     "x": 100,
+     "y": 850,
+     "w": 880,
+     "h": 130,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "text",
+     "text": "אין לכם וידאו לבדוק? לא צריך.\nצלמו את הקלטת ושלחו לנו תמונה, נזהה את הפורמט ונחזור אליכם.",
+     "lang": "he",
+     "family": "Heebo",
+     "size": 34,
+     "weight": 400,
+     "italic": false,
+     "opticalSizing": "auto",
+     "kerning": "normal",
+     "ligatures": "normal",
+     "tracking": 0,
+     "leading": 1.35,
+     "align": "center",
+     "valign": "top",
+     "case": "none",
+     "wrap": "balance",
+     "fit": "none",
+     "hanging": false,
+     "fill": "#f3e6cf"
+    },
+    {
+     "id": "cta_bg",
+     "x": 255,
+     "y": 1020,
+     "w": 570,
+     "h": 96,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "shape",
+     "shape": "rect",
+     "fill": "#e9a23b",
+     "radius": 48
+    },
+    {
+     "id": "cta",
+     "x": 255,
+     "y": 1020,
+     "w": 570,
+     "h": 96,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "text",
+     "text": "שלחו תמונה בוואטסאפ",
+     "lang": "he",
+     "family": "Heebo",
+     "size": 40,
+     "weight": 700,
+     "italic": false,
+     "opticalSizing": "auto",
+     "kerning": "normal",
+     "ligatures": "normal",
+     "tracking": 0,
+     "leading": 1.1,
+     "align": "center",
+     "valign": "middle",
+     "case": "none",
+     "wrap": "balance",
+     "fit": "none",
+     "hanging": false,
+     "fill": "#2a1d16"
+    },
+    {
+     "id": "logo",
+     "x": 240,
+     "y": 1210,
+     "w": 600,
+     "h": 70,
+     "rotate": 0,
+     "anchor": {
+      "x": 0.5,
+      "y": 0.5
+     },
+     "scale": 1,
+     "flip": "none",
+     "opacity": 1,
+     "blend": "normal",
+     "effects": [],
+     "protected": false,
+     "hidden": false,
+     "kind": "text",
+     "runs": [
+      {
+       "text": "פריים חוזר",
+       "family": "Frank Ruhl Libre",
+       "weight": 700,
+       "size": 40,
+       "color": "#f3e6cf"
+      },
+      {
+       "text": "  ·  דיגיטציה של סרטים משפחתיים · חיפה",
+       "size": 24,
+       "color": "#c9b48f"
+      }
+     ],
+     "lang": "he",
+     "family": "Heebo",
+     "size": 40,
+     "weight": 400,
+     "italic": false,
+     "opticalSizing": "auto",
+     "kerning": "normal",
+     "ligatures": "normal",
+     "tracking": 0,
+     "leading": 1.1,
+     "align": "center",
+     "valign": "middle",
+     "case": "none",
+     "wrap": "balance",
+     "fit": "none",
+     "hanging": false,
+     "fill": "#f3e6cf"
+    }
+   ],
+   "intent": {
+    "noHeadline": false,
+    "noCta": false,
+    "oneWord": false,
+    "typeOnly": false,
+    "fullBleed": false,
+    "breaksFrame": [],
+    "textBehind": [],
+    "lowContrast": [],
+    "dense": false
+   },
+   "caption": "מצאתם קלטות וידאו בבית של ההורים ואין לכם איך לבדוק מה יש עליהן? 📼\nלא צריך מכשיר וידאו. צלמו את הקלטת ושלחו לנו תמונה בוואטסאפ, ונזהה את הפורמט.\nאנחנו ממירים קלטות VHS ביתיות לקובצי MP4, ומחזירים לכם את קלטות המקור.\nמסירה ואיסוף בחיפה בתיאום מראש.\n#VHS #קלטותוידאו #סרטיםמשפחתיים #דיגיטציה #חיפה #זיכרונות"
+  }
+ },
+ "note": "מדבקה ריקה - שלחו תמונה של הקלטת",
+ "id": "6577da4e3296f3fe3b00d2bc",
+ "workspaceId": "x7d4ad-01",
+ "mime": "image/png",
+ "width": 1080,
+ "height": 1350,
+ "bytes": 1934653,
+ "createdAt": "2026-12-15T15:53:47.566Z"
+}

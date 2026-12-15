@@ -23,7 +23,8 @@ import { db, newId, now } from "../../db";
 import { learn, learningsFor, learningsText } from "./learnings";
 import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
-import { setStepResolver, type OutputTask } from "../economy/outputBudget";
+import { getDirections } from "./directions";
+import { critiquesPerPiece, setStepResolver, type OutputTask } from "../economy/outputBudget";
 
 export const METHODS = [
   "original_photo",
@@ -57,8 +58,15 @@ export type PhotoReading = {
 };
 export type MethodChoice = { methods: Method[]; reason: string; paidReason: string; whyNotFree: string; at: number; alternatives?: { option: string; verdict: string }[]; unavailable?: string[] };
 
+/** 7D.5-D: new = a new campaign or a new original ad (the concept step runs); adapt = a price, size or text change, or an existing campaign adapted (no new concept). */
+export type JobKind = "new" | "adapt";
+/** One event of the concept step: who offered concepts, whether they were rejected (and why) or one was chosen (and why). */
+export type ConceptEvent = { at: number; source: "team" | "designer"; outcome: "offered" | "failed" | "rejected" | "chosen"; directionsId: string; reason?: string; index?: number; name?: string; next?: "ask_team_again" | "write_own" };
+
 export type AdJob = {
   id: string;
+  kind: JobKind;
+  concepts: ConceptEvent[];
   workspaceId: string;
   /** ready: delivered and ready for the owner. not_ready: delivered as a draft that still needs work (never shown as ready). */
   status: "open" | "ready" | "not_ready" | "approved" | "rejected" | "fix_asked";
@@ -77,9 +85,11 @@ export type AdJob = {
   selection: { ready?: boolean; why?: string; file?: { width: number; height: number; mediaId: string } };
 };
 
-type Row = { id: string; workspace_id: string; status: string; request: string; media_id: string; brief: string; photo: string; directions_id: string; method: string; pieces: string; phases: string; created_at: number; delivery?: string; selected?: string; selection?: string };
+type Row = { kind?: string; concepts?: string; id: string; workspace_id: string; status: string; request: string; media_id: string; brief: string; photo: string; directions_id: string; method: string; pieces: string; phases: string; created_at: number; delivery?: string; selected?: string; selection?: string };
 const fromRow = (r: Row): AdJob => ({
   id: r.id,
+  kind: r.kind === "adapt" ? "adapt" : "new",
+  concepts: r.concepts ? JSON.parse(r.concepts) : [],
   workspaceId: r.workspace_id,
   status: r.status as AdJob["status"],
   request: r.request,
@@ -109,8 +119,8 @@ export function openJob(ws: string): AdJob | null {
 
 const save = (j: AdJob) =>
   db()
-    .prepare("UPDATE ad_jobs SET status = ?, photo = ?, directions_id = ?, method = ?, pieces = ?, phases = ?, delivery = ?, selected = ?, selection = ?, updated_at = ? WHERE id = ? AND workspace_id = ?")
-    .run(j.status, j.photo ? JSON.stringify(j.photo) : "{}", j.directionsId, j.method ? JSON.stringify(j.method) : "{}", JSON.stringify(j.pieces), JSON.stringify(j.phases), j.delivery ? JSON.stringify(j.delivery) : "{}", j.selected, JSON.stringify(j.selection), now(), j.id, j.workspaceId);
+    .prepare("UPDATE ad_jobs SET status = ?, concepts = ?, photo = ?, directions_id = ?, method = ?, pieces = ?, phases = ?, delivery = ?, selected = ?, selection = ?, updated_at = ? WHERE id = ? AND workspace_id = ?")
+    .run(j.status, JSON.stringify(j.concepts), j.photo ? JSON.stringify(j.photo) : "{}", j.directionsId, j.method ? JSON.stringify(j.method) : "{}", JSON.stringify(j.pieces), JSON.stringify(j.phases), j.delivery ? JSON.stringify(j.delivery) : "{}", j.selected, JSON.stringify(j.selection), now(), j.id, j.workspaceId);
 
 /** Fields of the brief the designer could not learn: kept as unknown (to ask), never filled in. */
 const UNKNOWN = /^(unknown|לא ידוע|non noto|\?)/i;
@@ -120,7 +130,7 @@ export function presetDelivery(ws: string, spec: { platform?: Platform; format?:
   db().prepare("INSERT INTO ad_delivery_presets (workspace_id, spec, created_at) VALUES (?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET spec = excluded.spec, created_at = excluded.created_at").run(ws, JSON.stringify(spec), now());
 }
 
-export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat }): AdJob {
+export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat; kind?: JobKind }): AdJob {
   const unknowns = (Object.entries(i.brief) as [keyof AdBrief, string][]).filter(([, v]) => !v.trim() || UNKNOWN.test(v.trim())).map(([k]) => k);
   const brief: AdBrief = { ...i.brief, unknowns };
   const id = `aj_${newId()}`;
@@ -128,8 +138,8 @@ export function startJob(ws: string, i: { request: string; mediaId: string; brie
   const order = preset ? (JSON.parse(preset.spec) as { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) : {};
   const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd });
   db()
-    .prepare("INSERT INTO ad_jobs (id, workspace_id, status, request, media_id, brief, phases, delivery, created_at, updated_at) VALUES (?,?,'open',?,?,?,?,?,?,?)")
-    .run(id, ws, i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), JSON.stringify(delivery), now(), now());
+    .prepare("INSERT INTO ad_jobs (id, workspace_id, kind, status, request, media_id, brief, phases, delivery, created_at, updated_at) VALUES (?,?,?,'open',?,?,?,?,?,?,?)")
+    .run(id, ws, i.kind === "adapt" ? "adapt" : "new", i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), JSON.stringify(delivery), now(), now());
   return getJob(ws, id)!;
 }
 
@@ -138,12 +148,17 @@ export function startJob(ws: string, i: { request: string; mediaId: string; brie
  * what must still happen: the critique (until a piece was critiqued and no fix is under way) and the final answer.
  */
 const STEP: Record<Phase, OutputTask> = { planning: "planning", creative: "creative", critique: "fix", fixes: "fix" };
-setStepResolver((ws) => {
+export const stepFor = (ws: string): { task: OutputTask; reserveAhead: ("critique" | "final")[] } | null => {
   const j = openJob(ws);
   if (!j) return null;
   const phase = j.phases.at(-1)?.phase ?? "planning";
-  return { task: STEP[phase], reserveAhead: phase === "critique" ? ["final"] : ["critique", "final"] };
-});
+  // 7D.5 fix: the critique is kept only while one can still happen. Once the job used its critiques (judged
+  // rounds, not refusals of the measured check), their money is released to the fixes and the finish.
+  const judged = (db().prepare("SELECT count(*) AS n FROM design_critiques WHERE workspace_id = ? AND created_at >= ? AND judgement IS NOT NULL").get(ws, j.createdAt) as { n: number }).n;
+  const critiqueAhead = phase !== "critique" && judged < critiquesPerPiece();
+  return { task: STEP[phase], reserveAhead: critiqueAhead ? ["critique", "final"] : ["final"] };
+};
+setStepResolver(stepFor);
 
 /** A phase starts now (a no-op when it is already the current one). */
 export function enterPhase(ws: string, id: string, phase: Phase) {
@@ -179,6 +194,8 @@ export function chooseMethod(ws: string, id: string, i: { methods: Method[]; rea
   if (!j) return { ok: false, problem: "no such job" };
   if (!j.photo) return { ok: false, problem: "read the photo first (assess_photo): the method follows from what is in it" };
   if (!j.directionsId) return { ok: false, problem: "choose a direction first (propose_directions, choose_direction): the method serves the idea" };
+  // 7D.5-D: concepts that exist are not a choice: the method follows a concept that was chosen, with its reason.
+  if (getDirections(ws, j.directionsId)?.chosen == null) return { ok: false, problem: "no concept was chosen yet: choose_direction with the index, the name and why (or reject_concepts with why)" };
   const methods = [...new Set(i.methods)];
   if (!methods.length) return { ok: false, problem: "name at least one method" };
   if (i.reason.trim().length < 20) return { ok: false, problem: "say why these methods suit this photo and this idea" };
@@ -193,6 +210,34 @@ export function chooseMethod(ws: string, id: string, i: { methods: Method[]; rea
   save(j);
   enterPhase(ws, id, "creative");
   return { ok: true, job: getJob(ws, id)!, paid };
+}
+
+/** 7D.5-D: one event of the concept step, kept in the job. */
+export function logConcept(ws: string, id: string, e: Omit<ConceptEvent, "at">) {
+  const j = getJob(ws, id);
+  if (!j) return null;
+  j.concepts.push({ at: now(), ...e });
+  save(j);
+  return j;
+}
+
+/**
+ * 7D.5-D: what the concept step of a new ad allows now. The team (Alon and Adi, one combined call) is asked
+ * first; the designer may write her own concepts only after the team failed or after she rejected theirs in
+ * writing. At most TEAM_ROUNDS team rounds. An adaptation needs no concept step.
+ */
+export const TEAM_ROUNDS = 2;
+export function conceptStep(j: AdJob): { askTeam: boolean; writeOwn: boolean; why: string } {
+  if (j.kind === "adapt") return { askTeam: !j.directionsId, writeOwn: true, why: "an adaptation: no new concept is needed" };
+  const team = j.concepts.filter((c) => c.source === "team" && (c.outcome === "offered" || c.outcome === "failed"));
+  const lastTeam = team.at(-1);
+  const rejected = j.concepts.filter((c) => c.outcome === "rejected");
+  const lastRejection = rejected.at(-1);
+  if (!team.length) return { askTeam: true, writeOwn: false, why: "a new ad starts with the concept step: ask_concept_team first (Alon and Adi, one combined call)" };
+  if (lastTeam!.outcome === "failed") return { askTeam: false, writeOwn: true, why: "the team's concepts did not pass the checks: write them yourself" };
+  if (j.directionsId) return { askTeam: false, writeOwn: false, why: "concepts are on the table: choose one (choose_direction, with why) or reject them (reject_concepts, with why)" };
+  if (lastRejection?.next === "ask_team_again" && team.length < TEAM_ROUNDS) return { askTeam: true, writeOwn: false, why: "you asked the team again: ask_concept_team (your rejection reason goes with it)" };
+  return { askTeam: false, writeOwn: !!lastRejection, why: lastRejection ? "you rejected the team's concepts: write your own (propose_directions)" : "choose a concept" };
 }
 
 export function addPiece(ws: string, id: string, productionId: string) {
@@ -341,6 +386,17 @@ export function contextForJob(ws: string) {
  * 7D.5: a render in another format than the open job's delivery is refused before it uses a round (in the 7D.4
  * run the order was 4:5 and every piece was made 1:1). Outside a job, any format.
  */
+/**
+ * 7D.5-D: inside an open ad job, nothing is rendered before the concept was chosen and the method recorded
+ * (choose_direction, then choose_method): the concept step cannot be skipped by composing straight away.
+ */
+export function productionRefusal(ws: string): string | null {
+  const j = openJob(ws);
+  if (!j || j.method) return null;
+  const chosen = j.directionsId ? getDirections(ws, j.directionsId)?.chosen != null : false;
+  return `Not rendered (no round used): this ad job has ${chosen ? "a chosen concept but no method yet: choose_method first" : "no chosen concept yet: the concept step first (ask_concept_team for a new ad, then choose_direction or reject_concepts), then choose_method"}.`;
+}
+
 export function deliveryRefusal(ws: string, format: DesignFormat): string | null {
   const j = openJob(ws);
   const d = j?.delivery;

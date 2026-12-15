@@ -22,7 +22,7 @@ import { tokens } from "../studio/refbank.js";
 import type { AdJob } from "./adJob";
 
 export type Facet = "brief" | "principle" | "emotion" | "composition" | "execution";
-export type Retrieved = { id: string; facet: Facet; score: number; principle: string; industry: string; evidence: string };
+export type Retrieved = { id: string; facet: Facet; score: number; principle: string; industry: string; evidence: string; /** 7D.5-D: what reached the model: text only, or text and a licensed thumbnail. */ passedAs?: "text" | "text+thumbnail"; passedChars?: number };
 
 /**
  * References for a job, by facet. Each facet reads the fields that carry it; industry is never a filter (a
@@ -80,8 +80,11 @@ References are given as principles from other work, any industry: you may apply 
 
 export async function conceptTeam(ws: string, j: AdJob, question: string, facets: Partial<Record<Exclude<Facet, "brief">, string>> = {}): Promise<{ ok: true; id: string; shown: DesignDirection[] } | { ok: false; problems: string[] }> {
   const b = j.brief;
+  // 7D.5-D: knowledge retrieval as a structured step: by facet, at most 4, what was passed written down per reference.
   const hits = retrieveRefs({ brief: `${b.sells} ${b.audience} ${b.goal}`, emotion: b.desire, principle: `${b.stopper} ${b.unique}`, ...Object.fromEntries(Object.entries(facets).filter(([, v]) => v?.trim())) }, 4);
-  recordRetrieved(ws, j.id, hits.map((h) => h.hit));
+  const { refsForModel } = await import("./refVisuals");
+  const given = await refsForModel(hits.map((h) => h.ref));
+  recordRetrieved(ws, j.id, hits.map((h) => { const p = given.passed.find((x) => x.id === h.hit.id); return { ...h.hit, passedAs: p?.as ?? "text", passedChars: p?.chars ?? 0 }; }));
   const d = j.delivery;
   const prompt = [
     `The owner asked: ${j.request}`,
@@ -89,11 +92,11 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
     j.photo ? `The owner's photo, as Tamar read it: composition ${j.photo.composition}; light ${j.photo.light}; product ${j.photo.productQuality}; distractions ${j.photo.distractions}; commercial potential ${j.photo.commercialPotential}.` : "",
     d ? `Delivery: ${d.platform}, ${d.format} ${d.width}x${d.height}, ${d.language}. Verified facts: ${d.facts.join("; ") || "none"}. Real contact: ${d.business.contact.join("; ") || "none"}.` : "",
     `Tamar asks: ${question}`,
-    hits.length ? `References (principles to learn from, not looks to copy):\n${hits.map((h) => `- ${h.ref.id} (${h.hit.industry}): ${h.ref.principle} Learn without copying: ${h.ref.learnWithoutCopying}`).join("\n")}` : "References: none matched.",
+    hits.length ? `References (principles to learn from: composition, light, idea, type, visual language; never a look to copy):\n${given.text}` : "References: none matched.",
   ]
     .filter(Boolean)
     .join("\n\n");
-  const out = await generateStructured({ workspaceId: ws, feature: "design_concepts", schema: TeamOut, system: SYSTEM, prompt, effort: "medium", maxTokens: 6000 });
+  const out = await generateStructured({ workspaceId: ws, feature: "design_concepts", schema: TeamOut, system: SYSTEM, prompt, effort: "medium", maxTokens: 6000, ...(given.images.length ? { images: given.images.map((i) => ({ mime: i.source.media_type, data: i.source.data })) } : {}) });
   const ds: DesignDirection[] = out.concepts.map(({ reference, ...c }) => ({ ...c, ...(reference ? { reference } : {}) }) as DesignDirection);
   const known = new Set(hits.map((h) => h.ref.id));
   const problems = [
