@@ -1,0 +1,10 @@
+{
+  "productions": [
+    {
+      "id": "pr_802c5380-c6d8-4acd-8217-effe9b650dde",
+      "status": "failed",
+      "review": "{\"error\":\"render engine unavailable (mock)\"}"
+    }
+  ],
+  "toolResultSeenByModel": "[{\"role\":\"user\",\"content\":\"post\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"p1\",\"name\":\"produce_piece\",\"input\":{\"request\":\"Taglio €45\",\"format\":\"post\",\"concept\":\"demo\"}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"p1\",\"is_error\":true,\"content\":\"render engine unavailable (mock)\"}]}]"
+}

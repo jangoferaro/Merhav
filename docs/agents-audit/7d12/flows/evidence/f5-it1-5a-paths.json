@@ -1,0 +1,74 @@
+{
+  "viaChain": [
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+  ],
+  "direct": [
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+  ],
+  "ceo": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message",
+    "delegate_task",
+    "remember_preference",
+    "forget_preference",
+    "save_page_answer",
+    "rewrite_site_page",
+    "business_snapshot",
+    "draft_customer_broadcast",
+    "send_customer_broadcast",
+    "send_profile_picture",
+    "send_to_my_whatsapp",
+    "make_instagram_carousel",
+    "make_video_ad",
+    "make_chat_video",
+    "make_word_video",
+    "google_kit",
+    "meeting_link",
+    "approve_piece",
+    "decide_piece",
+    "picture_spend",
+    "send_piece_to_my_whatsapp",
+    "export_piece",
+    "customers",
+    "call_for_me",
+    "first_customers_plan",
+    "first_customers_done",
+    "save_owner_needs",
+    "save_owner_channels",
+    "update_business_info",
+    "publish_business_page",
+    "connect_domain",
+    "domain_status"
+  ],
+  "cmo": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+  ],
+  "productions": [
+    {
+      "id": "pr_b9af717d-e1ae-492a-9e84-1be22f48d8e4",
+      "status": "in_review"
+    }
+  ]
+}
