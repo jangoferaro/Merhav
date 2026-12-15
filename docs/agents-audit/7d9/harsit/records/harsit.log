@@ -1,0 +1,62 @@
+freeze matches (ba829fb31248)
+
+2026-12-15T20:50:11.786Z freeze check exit 0
+(node:100) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[0;93m2026-12-15 20:50:13.481146184 [W:onnxruntime:onnxruntime-node, telemetry_1ds.cc:435 Initialize] No readable CA bundle was found; telemetry HTTPS uploads will be unavailable[m
+budget: pf-replay creative: the remaining $0.5149 is kept for the critique and the final answer ($0.2657); this creative step would leave too little for them
+PREFLIGHT|ok|freeze|sha256 ba829fb31248fc7f665a3c2478daa5e78a95aa6d18acd88419960836c933a5f0 = freeze
+PREFLIGHT|ok|sam_installed|runtime loads, pinned files verified (sha256), studio status: SAM 2.1 tiny installed (box + keep/remove points); colour key and shapes always
+PREFLIGHT|ok|sam_pot_cutout|ok, edges acceptable, coverage 0.286, 3796 ms, peak 1194 MB
+PREFLIGHT|ok|memory|limit 2000 MB, SAM peak 1194 MB (60%)
+PREFLIGHT|ok|render_autofix|rendered 1080x1350; fixed in code: h: 72→54px to fit its box (floor 54px keeps the hierarchy); h: moved inside the 60px margin (x 640→590); s: type raised to the 22px minimum (was 16px); blocks left 0; clean
+PREFLIGHT|ok|alon_adi_wired|תמר · מעצבת ראשית: ask_concept_team and the ad-job tools are offered (35 tools)
+PREFLIGHT|ok|references|4 retrieved: builders-club-baidu-domestic-materiality (composition), giant-ant-cnn-pink-one-dolly-dream (emotion), mvsm-flyknit-single-thread (emotion), tigrelab-penhaligon-ai-stills-collage (brief)
+PREFLIGHT|ok|critic_split|blind viewer: final only; judge: final + raw photo + verified facts + contact channels + measured product check; contact guard on
+PREFLIGHT|ok|order_4x5|order preset {"platform":"instagram_feed","format":"portrait"} → 1080x1350 (4:5), locked by order
+PREFLIGHT|ok|budget_reserve|cap $1.10 seen as headroom; creative step allowed 12000 tokens; with $0.05 left: refused (the remaining $0.0500 is kept for the critique and the final answer ($0.2000); this creative step would leave too little for them)
+PREFLIGHT|ok|budget_replay|replayed 9 real calls ($0.6141); the turn closed with an answer; no reservation open; every reservation ≥ its real worst case
+PREFLIGHT|ok|track_professional|customer path: 2 critiques a piece; professional track: 1; 39 model routes identical with and without the track; rendering waits for a chosen concept and a method
+PREFLIGHT|READY
+
+2026-12-15T20:50:18.552Z preflight exit 0
+start_ad_job: Job aj_6db24269-9f02-43dd-a70b-7748448d5f85 started.
+(node:234) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+use_photo: Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset
+brand_visual_language: Brand kit:
+assess_photo: Reading saved. Measured: 1836x3264, usable with fixes.
+choose_direction: Chosen "כל אחד מכין לשני". Next: choose_method (how to make it from this photo), then build it.
+choose_method: Method recorded: local_processing + photo_with_illustration + creative_typography. All free. Now build it with compose_layers, look at your render, th
+process_image: Done in 509 ms: crop → 4557ac66dd83f6de70328e5c, resize → 3c91c71ef7f767dcf4d17b4b, temperature → 3adbf06f536aef9d970a35c1, contrast → f029d90601ff0fb
+process_image: Done in 576 ms: crop → 1e2507a4bca800ed7182ee2f, resize → 4f8adfd2efa02e2e5f8361a2, temperature → f5e0f4cb4c7150b99cf4a887, contrast → 55451d50720b2bf
+compose_layers: Rendered portrait in 961 ms (piece pr_e66a4c17-f7f6-47ee-bc08-000008cff5a3, picture 1783a4f6-0eb7-4a8e-ade6-332a72bb1e43, layered asset 22567fd6650e01
+read_layers: "כל אחד מכין לשני" portrait 1080x1350, background "#2a1710", 14 layers (bottom first):
+revise_layers: Rendered portrait in 936 ms (piece pr_828d4069-45db-4b9f-bf0d-59fa2114b2c6, picture dea546f8-7f34-4386-b1d0-0f04c212fcb7, layered asset 53efe2b8dab2ba
+{"cap":0.4,"heavy":1.5,"stopped":null,"spent":0.225904,"critiques":["fix_first","none"],"files":["before-pr_e66a4c17-f7f6-47ee-bc08-000008cff5a3.png","after-1-pr_828d4069-45db-4b9f-bf0d-59fa2114b2c6.png"]}
+המודעה עדיין לא מוכנה: זו טיוטה.
+היא עוד לא עברה ביקורת מקצועית.
+עלות העבודה עד עכשיו: $0.23.
+לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.
+
+2026-12-15T20:50:27.067Z dry experiment x1.5: $0.2259 of $0.40, 2 critiques, stopped null
+start_ad_job: Job aj_f94e4e83-6266-430d-8ab4-0b678bbb0e2f started.
+(node:432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+use_photo: Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset
+brand_visual_language: Brand kit:
+assess_photo: Reading saved. Measured: 1836x3264, usable with fixes.
+choose_direction: Chosen "כל אחד מכין לשני". Next: choose_method (how to make it from this photo), then build it.
+choose_method: Method recorded: local_processing + photo_with_illustration + creative_typography. All free. Now build it with compose_layers, look at your render, th
+process_image: Done in 583 ms: crop → 4557ac66dd83f6de70328e5c, resize → 3c91c71ef7f767dcf4d17b4b, temperature → 3adbf06f536aef9d970a35c1, contrast → f029d90601ff0fb
+process_image: Done in 727 ms: crop → 1e2507a4bca800ed7182ee2f, resize → 4f8adfd2efa02e2e5f8361a2, temperature → f5e0f4cb4c7150b99cf4a887, contrast → 55451d50720b2bf
+compose_layers: Rendered portrait in 1060 ms (piece pr_a5895f03-a4e5-423d-a3a5-ea454c644764, picture daf70109-3c0c-4eb3-86a2-0aa317109652, layered asset 22567fd6650e0
+read_layers: "כל אחד מכין לשני" portrait 1080x1350, background "#2a1710", 14 layers (bottom first):
+revise_layers: Rendered portrait in 910 ms (piece pr_1460e7bf-b6d1-4cb2-9646-9b848912cc36, picture 192ec226-b998-4c6e-a5a3-6592165b6773, layered asset 83616a196cdb9e
+{"cap":0.4,"heavy":1,"stopped":null,"spent":0.313948,"critiques":["fix_first","none"],"files":["before-pr_a5895f03-a4e5-423d-a3a5-ea454c644764.png","after-1-pr_1460e7bf-b6d1-4cb2-9646-9b848912cc36.png"]}
+המודעה עדיין לא מוכנה: זו טיוטה.
+היא עוד לא עברה ביקורת מקצועית.
+עלות העבודה עד עכשיו: $0.31.
+לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.
+
+2026-12-15T20:52:52.192Z exit 0 (harsit7d9-1)
