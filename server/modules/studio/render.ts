@@ -467,3 +467,52 @@ export function renderProbed<T>(html: string, width: number, height: number, scr
   chain = job.catch(() => {});
   return job;
 }
+
+/**
+ * 7D.4: a layered design set in motion by our engine (never by an AI model): the page is loaded once and
+ * each frame only moves its layers (translate, rotate, scale, opacity per [data-layer]), so pictures are
+ * decoded once. Frames go to ffmpeg as H.264. Offline, in the render queue.
+ */
+export type LayerPose = { dx: number; dy: number; rot: number; sx: number; sy: number; opacity: number };
+const POSE_FRAME = `(poses) => { for (const [id, p] of Object.entries(poses)) { const e = document.querySelector('[data-layer="' + id + '"]'); if (!e) continue; if (e.dataset.op === undefined) e.dataset.op = getComputedStyle(e).opacity; e.style.translate = p.dx + "px " + p.dy + "px"; e.style.rotate = p.rot + "deg"; e.style.scale = p.sx + " " + p.sy; e.style.opacity = String(p.opacity * Number(e.dataset.op)); } }`;
+export function renderPosedFilm(o: { html: string; width: number; height: number; frames: Record<string, LayerPose>[]; outFile?: string; fps?: number; stills?: number[] }): Promise<{ stills: Buffer[] }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
+    const { spawn } = await import("node:child_process");
+    const { ffmpegPath } = await import("./video");
+    const ff = o.outFile ? spawn(ffmpegPath(), ["-y", "-f", "image2pipe", "-framerate", String(o.fps ?? 30), "-c:v", "png", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", o.outFile], { stdio: ["pipe", "ignore", "pipe"] }) : null;
+    let err = "";
+    ff?.stderr?.on("data", (d) => (err = (err + d).slice(-3000)));
+    const done = ff
+      ? new Promise<void>((resolve, reject) => {
+          ff.on("error", reject);
+          ff.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg failed (${code}): ${err.split("\n").slice(-4).join(" ")}`))));
+        })
+      : Promise.resolve();
+    const stills: Buffer[] = [];
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(o.html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      for (let f = 0; f < o.frames.length; f++) {
+        await page.evaluate(`(${POSE_FRAME})(${JSON.stringify(o.frames[f])})`);
+        const want = o.stills?.includes(f);
+        if (!ff && !want) continue;
+        const shot = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: o.width, height: o.height } });
+        if (want) stills.push(shot);
+        if (ff && !ff.stdin!.write(shot)) await new Promise((r) => ff.stdin!.once("drain", r));
+      }
+      ff?.stdin?.end();
+      await done;
+      return { stills };
+    } catch (e) {
+      ff?.kill("SIGKILL");
+      throw e;
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}

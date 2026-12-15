@@ -274,3 +274,23 @@ describe("AI pictures: shot spec, sizes, money, provider", () => {
     }
   });
 });
+
+describe("motion hand-off (our engine moves the layers; nothing generated)", () => {
+  it("poses layers by depth and the motion library, and renders a short film", async () => {
+    const M = await import("./modules/visual/motion");
+    const bg = await A.putAsset(WS, await photo(270, 480), { origin: "upload", parents: [] });
+    const doc = { width: 270, height: 480, layers: [
+      { id: "bg", kind: "image", assetId: bg.id, w: 270, h: 480, motion: { depth: 0 } },
+      { id: "word", kind: "text", lang: "it", text: "ORA", family: "Inter", weight: 800, size: 60, x: 20, y: 200, w: 230, h: 80, fill: "#fff", motion: { depth: 0.9 } },
+    ] };
+    const plan = { seconds: 1, fps: 24, camera: { move: "pan_right", amount: 1 }, layers: [{ id: "word", motions: [{ verb: "rise", start: 0, seconds: 1 }] }] };
+    const frames = M.poses(doc, plan);
+    expect(frames).toHaveLength(24);
+    expect(Math.abs(frames[23].word.dx)).toBeGreaterThan(Math.abs(frames[23].bg.dx)); // nearer layers move more
+    expect(() => M.poses(doc, { ...plan, layers: [{ id: "word", motions: [{ verb: "teleport", start: 0, seconds: 1 }] }] })).toThrow(/unknown motion/);
+    const out = path.join(tmp, "f.mp4");
+    const r = await M.animate(WS, doc, plan, out, [0, 0.9]);
+    expect(fs.statSync(out).size).toBeGreaterThan(1000);
+    expect(r.stills).toHaveLength(2);
+  }, 60_000);
+});
