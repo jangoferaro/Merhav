@@ -1,0 +1,20 @@
+[
+ {
+  "name": "A-local",
+  "pizzaVsSource": {
+   "visiblePx": 537131,
+   "meanDiff": 0.94,
+   "changedPct": 0.007,
+   "verdict": "unchanged"
+  },
+  "problems": [],
+  "preserved": [
+   {
+    "layer": "pizza",
+    "verdict": "cannot_verify",
+    "changedPct": 0,
+    "note": "part of the product is outside the picture"
+   }
+  ]
+ }
+]
