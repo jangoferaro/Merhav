@@ -16,7 +16,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CAP_USD = 0.5;
@@ -70,29 +69,21 @@ const NO_TEXT = "No text, no letters, no numbers, no logos, no watermarks.";
 export const PROMPT_B = `Change only the surroundings of this pizza. ${SET} ${KEEP} ${NO_TEXT}`;
 export const PROMPT_C = `${SET} The counter is empty: in the lower left there is a bare round place where a pizza will be set later, about two thirds of the frame wide and running off the left and bottom edges; leave it as plain counter, with no pizza, no plate and no board. ${NO_TEXT}`;
 
-/** Route B's input: the photo in the shared frame (model size) and its mask (transparent = may change; the pizza stays). */
+/**
+ * Route B's input: the photo placed in the shared frame (1024x1280) and its mask (transparent = may change; the
+ * pizza stays). Both were built locally by buildEditInput in the main repo's copy of this script (the lab's frozen
+ * code has no image library) and are committed next to it; their hashes are checked here.
+ */
+export const INPUT_SHA256 = { "b-input.png": "9e1ac988cfa688d0650d0052522070b99ef433fa646f76859abb3639251392ca", "b-mask.png": "3c2c6e0758cf8f7d51f61443396dcff5ca7f32c97ea875b190f998a56db425d4" };
 export async function buildEditInput(dir: string) {
-  const src = fs.readFileSync(path.join(HERE, "source.jpg"));
-  const m = await sharp(src).metadata();
-  const k = (PLACE.w / m.width!) * (W / 1080);
-  const sw = Math.round(m.width! * k), sh = Math.round(m.height! * k);
-  const x = Math.round(PLACE.x * (W / 1080)), y = Math.round(PLACE.y * (W / 1080));
-  const scaled = await sharp(src).resize(sw, sh).png().toBuffer();
-  // What is inside the canvas: crop the scaled photo where it runs off the frame.
-  const left = Math.max(0, -x), top = Math.max(0, -y);
-  const cw = Math.min(sw - left, W - Math.max(0, x)), ch = Math.min(sh - top, H - Math.max(0, y));
-  const part = await sharp(scaled).extract({ left, top, width: cw, height: ch }).toBuffer();
-  const image = await sharp({ create: { width: W, height: H, channels: 3, background: { r: 24, g: 21, b: 19 } } }).composite([{ input: part, left: Math.max(0, x), top: Math.max(0, y) }]).png().toBuffer();
-  // The pizza ellipse in canvas pixels, 6 px inside its rim so the edge can meet the new counter.
-  const cx = x + PIZZA.cx * sw, cy = y + PIZZA.cy * sh, rx = PIZZA.rx * sw - 6, ry = PIZZA.ry * sh - 6;
-  const svg = `<svg width="${W}" height="${H}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/></svg>`;
-  const alpha = await sharp(Buffer.from(svg)).extractChannel(0).raw().toBuffer();
-  const rgba = Buffer.alloc(W * H * 4);
-  for (let i = 0; i < W * H; i++) rgba[i * 4 + 3] = alpha[i] > 127 ? 255 : 0;
-  const mask = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
-  fs.writeFileSync(path.join(dir, "b-input.png"), image);
-  fs.writeFileSync(path.join(dir, "b-mask.png"), mask);
-  return { image, mask };
+  const crypto = await import("node:crypto");
+  const read = (f: keyof typeof INPUT_SHA256) => {
+    const b = fs.readFileSync(path.join(HERE, f));
+    if (crypto.createHash("sha256").update(b).digest("hex") !== INPUT_SHA256[f]) throw new Error(`${f} does not match its hash: nothing was sent`);
+    fs.writeFileSync(path.join(dir, f), b);
+    return b;
+  };
+  return { image: read("b-input.png"), mask: read("b-mask.png") };
 }
 
 type Plate = { id: string; route: "B" | "C"; quality: "medium" | "high" };
@@ -123,9 +114,11 @@ export async function run(outArg: string, o: { dry?: boolean; fetchImpl?: typeof
   const model = o.model ?? (o.dry ? "gpt-image-2.6-sunburst" : await pickModel(key, ledger));
   if (!model) throw new Error("no image model is available to this account: nothing was made");
   const custom = /^gpt-image-2\.[56]-/.test(model);
-  const size: [number, number] = custom ? [W, H] : [1024, 1536];
+  // gpt-image-2 has no 4:5 size and the lab cannot resize: stop rather than send a stretched photo.
+  if (!custom) throw new Error(`only ${model} is available, which cannot make 4:5: nothing was made`);
+  const size: [number, number] = [W, H];
   const { image, mask } = await buildEditInput(dir);
-  const fitIn = async (b: Buffer) => (custom ? b : sharp(b).resize(size[0], size[1], { fit: "fill" }).png().toBuffer());
+  const fitIn = async (b: Buffer) => b;
   fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify({ model, size, cap: CAP_USD, maxPictures: MAX_PICTURES, plates: PLATES, prompts: { B: PROMPT_B, C: PROMPT_C } }, null, 1));
   for (const p of PLATES) {
     const png = path.join(dir, `${p.id}.png`);
