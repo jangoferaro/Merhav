@@ -1,0 +1,16 @@
+(node:46) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:58) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-15T07:01:32.115Z E1 B/b01-fuori-orario: $0.3496, 129s
+2026-12-15T07:01:32.919Z E1 A/b01-fuori-orario: owner request to Giada · Designer senior (designer on claude-sonnet-5-5)
+2026-12-15T07:02:49.638Z E1 A/b01-fuori-orario: 2 pictures, $0.1766, 77s
+2026-12-15T07:05:16.161Z E1 B/b02-akum: $0.1379, 146s
+2026-12-15T07:05:16.750Z E1 A/b02-akum: owner request to תמר · מעצבת ראשית (designer on claude-sonnet-5-5)
+2026-12-15T07:06:27.280Z E1 A/b02-akum: 2 pictures, $0.1651, 71s
+2026-12-15T07:09:31.415Z E1 B/b03-bekol-shelcha: $0.2409, 183s
+2026-12-15T07:09:31.888Z E1 A/b03-bekol-shelcha: owner request to תמר · מעצבת ראשית (designer on claude-sonnet-5-5)
+2026-12-15T07:11:41.750Z E1 A/b03-bekol-shelcha: 2 pictures, $0.3041, 130s
+2026-12-15T07:11:41.751Z E1 done: $1.3742 of $3
+
+exit 0 (e1-2)

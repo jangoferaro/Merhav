@@ -48,6 +48,7 @@ export function startScheduler() {
     };
     try {
       await step("reminders", prepareReminders);
+      await step("budget-stale", async () => (await import("./modules/economy/budget")).expireStale());
       await step("backup", async () => (await import("./modules/backup")).dueBackup());
       await step("briefs", async () => (await import("./modules/brief")).dueBriefs());
       await step("alerts", async () => (await import("./modules/alerts")).dueAlerts());

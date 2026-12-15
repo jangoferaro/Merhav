@@ -79,7 +79,7 @@ function TestChat({ agent }: { agent: Agent }) {
         <Button variant="ghost" onClick={() => setKey((k) => k + 1)}><MessageSquarePlus className="size-4" /> {t("common.newConversation")}</Button>
       </div>
       <div className="min-h-0 flex-1">
-        <Chat key={key} endpoint={`/api/agents/${agent.id}/chat`} placeholder={t("agent.writeTo", { name: agent.name })} emptyState={<p className="text-slate-500">{agent.greeting || t("agent.testHint")}</p>} />
+        <Chat key={key} endpoint={`/api/agents/${agent.id}/chat`} allowPhoto placeholder={t("agent.writeTo", { name: agent.name })} emptyState={<p className="text-slate-500">{agent.greeting || t("agent.testHint")}</p>} />
       </div>
     </div>
   );

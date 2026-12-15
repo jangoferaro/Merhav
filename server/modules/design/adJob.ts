@@ -1,0 +1,298 @@
+/**
+ * 7D.4 part 6: from an owner's ordinary photo to a professional ad, as one job the designer (Tamar) runs
+ * herself with the product's own tools. The job keeps every decision on record:
+ *
+ *   brief       what is sold, to whom, the business goal, what makes a viewer stop, what makes them want it,
+ *               what is unique; anything not known is marked "unknown", never invented
+ *   photo       her own reading of the photo she has seen (composition, light, colour, product, distractions,
+ *               commercial potential, improvements, brand fit) next to the free measurement (inspect_photo)
+ *   directions  the existing propose_directions / choose_direction (three that differ; nothing rendered)
+ *   method      how it will be made, chosen by her for this photo and this idea (never by business type);
+ *               a paid method needs an artistic reason and why the free ones are not enough
+ *   pieces      the drafts made for the job; critiques are on design_critiques
+ *   phases      when each phase started, so real spend is split into planning / creative / critique / fixes,
+ *               with pictures (images) counted apart by their kind
+ *
+ * The owner's decisions on a piece (approve, reject, ask for a fix) are stored with their reason and turned
+ * into this business's learnings, kept apart: the owner's taste, the brand, a professional-quality fault
+ * (a hypothesis to verify, never a general rule from one business) and what is still unsure.
+ */
+import sharp from "sharp";
+import fs from "node:fs";
+import { db, newId, now } from "../../db";
+import { learn, learningsFor, learningsText } from "./learnings";
+
+export const METHODS = [
+  "original_photo",
+  "local_processing",
+  "background_removal",
+  "code_environment",
+  "ai_environment",
+  "ai_still_edit",
+  "photo_with_illustration",
+  "creative_typography",
+  "collage",
+] as const;
+export type Method = (typeof METHODS)[number];
+export const PAID_METHODS = new Set<Method>(["ai_environment", "ai_still_edit"]);
+
+export const PHASES = ["planning", "creative", "critique", "fixes"] as const;
+export type Phase = (typeof PHASES)[number];
+
+export type AdBrief = { sells: string; audience: string; goal: string; stopper: string; desire: string; unique: string; unknowns: string[] };
+export type PhotoReading = {
+  assetId: string;
+  composition: string;
+  light: string;
+  colorTexture: string;
+  productQuality: string;
+  distractions: string;
+  commercialPotential: string;
+  improvements: string;
+  brandFit: string;
+  measured: unknown;
+};
+export type MethodChoice = { methods: Method[]; reason: string; paidReason: string; whyNotFree: string; at: number };
+
+export type AdJob = {
+  id: string;
+  workspaceId: string;
+  status: "open" | "ready" | "approved" | "rejected" | "fix_asked";
+  request: string;
+  mediaId: string;
+  brief: AdBrief;
+  photo: PhotoReading | null;
+  directionsId: string;
+  method: MethodChoice | null;
+  pieces: string[];
+  phases: { phase: Phase; at: number }[];
+  createdAt: number;
+};
+
+type Row = { id: string; workspace_id: string; status: string; request: string; media_id: string; brief: string; photo: string; directions_id: string; method: string; pieces: string; phases: string; created_at: number };
+const fromRow = (r: Row): AdJob => ({
+  id: r.id,
+  workspaceId: r.workspace_id,
+  status: r.status as AdJob["status"],
+  request: r.request,
+  mediaId: r.media_id,
+  brief: JSON.parse(r.brief),
+  photo: r.photo === "{}" ? null : JSON.parse(r.photo),
+  directionsId: r.directions_id,
+  method: r.method === "{}" ? null : JSON.parse(r.method),
+  pieces: JSON.parse(r.pieces),
+  phases: JSON.parse(r.phases),
+  createdAt: r.created_at,
+});
+
+export function getJob(ws: string, id: string): AdJob | null {
+  const r = db().prepare("SELECT * FROM ad_jobs WHERE workspace_id = ? AND id = ?").get(ws, id) as Row | undefined;
+  return r ? fromRow(r) : null;
+}
+
+/** The job the designer is working on now: the latest open one of this business. */
+export function openJob(ws: string): AdJob | null {
+  const r = db().prepare("SELECT * FROM ad_jobs WHERE workspace_id = ? AND status = 'open' ORDER BY created_at DESC, rowid DESC LIMIT 1").get(ws) as Row | undefined;
+  return r ? fromRow(r) : null;
+}
+
+const save = (j: AdJob) =>
+  db()
+    .prepare("UPDATE ad_jobs SET status = ?, photo = ?, directions_id = ?, method = ?, pieces = ?, phases = ?, updated_at = ? WHERE id = ? AND workspace_id = ?")
+    .run(j.status, j.photo ? JSON.stringify(j.photo) : "{}", j.directionsId, j.method ? JSON.stringify(j.method) : "{}", JSON.stringify(j.pieces), JSON.stringify(j.phases), now(), j.id, j.workspaceId);
+
+/** Fields of the brief the designer could not learn: kept as unknown (to ask), never filled in. */
+const UNKNOWN = /^(unknown|לא ידוע|non noto|\?)/i;
+
+export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns"> }): AdJob {
+  const unknowns = (Object.entries(i.brief) as [keyof AdBrief, string][]).filter(([, v]) => !v.trim() || UNKNOWN.test(v.trim())).map(([k]) => k);
+  const brief: AdBrief = { ...i.brief, unknowns };
+  const id = `aj_${newId()}`;
+  db()
+    .prepare("INSERT INTO ad_jobs (id, workspace_id, status, request, media_id, brief, phases, created_at, updated_at) VALUES (?,?,'open',?,?,?,?,?,?)")
+    .run(id, ws, i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), now(), now());
+  return getJob(ws, id)!;
+}
+
+/** A phase starts now (a no-op when it is already the current one). */
+export function enterPhase(ws: string, id: string, phase: Phase) {
+  const j = getJob(ws, id);
+  if (!j || j.status !== "open") return;
+  if (j.phases.at(-1)?.phase === phase) return;
+  j.phases.push({ phase, at: now() });
+  save(j);
+}
+
+export function setPhoto(ws: string, id: string, reading: PhotoReading) {
+  const j = getJob(ws, id);
+  if (!j) return null;
+  j.photo = reading;
+  save(j);
+  return j;
+}
+
+export function linkDirections(ws: string, id: string, directionsId: string) {
+  const j = getJob(ws, id);
+  if (!j) return;
+  j.directionsId = directionsId;
+  save(j);
+}
+
+/**
+ * The production method. Paid methods are checked in code against the economy rule (existing assets, local
+ * code, local models, reuse, and only then paid AI with an artistic reason): a paid choice needs both the
+ * reason and why the free methods would not reach the same result.
+ */
+export function chooseMethod(ws: string, id: string, i: { methods: Method[]; reason: string; paidReason?: string; whyNotFree?: string }): { ok: true; job: AdJob; paid: boolean } | { ok: false; problem: string } {
+  const j = getJob(ws, id);
+  if (!j) return { ok: false, problem: "no such job" };
+  if (!j.photo) return { ok: false, problem: "read the photo first (assess_photo): the method follows from what is in it" };
+  if (!j.directionsId) return { ok: false, problem: "choose a direction first (propose_directions, choose_direction): the method serves the idea" };
+  const methods = [...new Set(i.methods)];
+  if (!methods.length) return { ok: false, problem: "name at least one method" };
+  if (i.reason.trim().length < 20) return { ok: false, problem: "say why these methods suit this photo and this idea" };
+  const paid = methods.some((m) => PAID_METHODS.has(m));
+  if (paid && ((i.paidReason ?? "").trim().length < 20 || (i.whyNotFree ?? "").trim().length < 20))
+    return { ok: false, problem: "a paid method needs an artistic reason (paid_reason) and why the free methods (the photo itself, local processing, cut-out, a set built in code, type) would not reach it (why_not_free)" };
+  j.method = { methods, reason: i.reason.trim(), paidReason: (i.paidReason ?? "").trim(), whyNotFree: (i.whyNotFree ?? "").trim(), at: now() };
+  save(j);
+  enterPhase(ws, id, "creative");
+  return { ok: true, job: getJob(ws, id)!, paid };
+}
+
+export function addPiece(ws: string, id: string, productionId: string) {
+  const j = getJob(ws, id);
+  if (!j || j.pieces.includes(productionId)) return;
+  j.pieces.push(productionId);
+  save(j);
+}
+
+export function finishJob(ws: string, id: string) {
+  const j = getJob(ws, id);
+  if (!j) return null;
+  j.status = "ready";
+  j.phases.push({ phase: j.phases.at(-1)!.phase, at: now() });
+  save(j);
+  return j;
+}
+
+/**
+ * Real spend of a job, split by phase: every settled (or still held) budget line of this business between the
+ * job's start and its end, in the window of the phase it fell in. Pictures (kind image) are counted apart.
+ * The critic's calls are always the critique; the rest is split by time, so it is exact when one job runs at
+ * a time in a business (the acceptance run).
+ */
+export function jobCost(ws: string, id: string) {
+  const j = getJob(ws, id);
+  if (!j) return null;
+  const end = j.status === "open" ? now() + 1 : (j.phases.at(-1)?.at ?? now()) + 1;
+  const rows = db()
+    .prepare("SELECT kind, what, at, coalesce(cost_usd, est_usd) AS usd FROM budget_ledger WHERE workspace_id = ? AND at >= ? AND at < ? AND state != 'released'")
+    .all(ws, j.createdAt, end) as { kind: string; what: string; at: number; usd: number }[];
+  const out: Record<Phase | "images", number> = { planning: 0, creative: 0, critique: 0, fixes: 0, images: 0 };
+  for (const r of rows) {
+    if (r.kind === "image") {
+      out.images += r.usd;
+      continue;
+    }
+    // The critic's own calls are the critique, whatever the clock says; everything else by its time.
+    let phase: Phase = "planning";
+    if (r.what.startsWith("design_critic")) phase = "critique";
+    else for (const p of j.phases) if (p.at <= r.at) phase = p.phase;
+    out[phase] += r.usd;
+  }
+  const round = (x: number) => Math.round(x * 1e6) / 1e6;
+  const by = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, round(v)])) as typeof out;
+  return { by, total: round(Object.values(out).reduce((s, v) => s + v, 0)) };
+}
+
+/**
+ * How close a new design is to this business's earlier pieces (other subjects, not the rounds of the same
+ * piece): a perceptual hash of the layout and a colour histogram, measured locally, free. 1 = the same picture.
+ */
+export async function similarToPrevious(ws: string, mediaId: string, subject: string, limit = 12): Promise<{ similarity: number; mediaId: string } | null> {
+  const { getMedia, mediaPath } = await import("../studio");
+  const me = getMedia(ws, mediaId);
+  if (!me || !fs.existsSync(mediaPath(me))) return null;
+  const rows = db()
+    .prepare("SELECT media_id, subject FROM design_critiques WHERE workspace_id = ? AND media_id != ? AND lower(subject) != lower(?) ORDER BY created_at DESC LIMIT 200")
+    .all(ws, mediaId, subject) as { media_id: string; subject: string }[];
+  const seen = new Set<string>();
+  const others = rows.filter((r) => r.media_id && !seen.has(r.subject.toLowerCase()) && seen.add(r.subject.toLowerCase())).slice(0, limit);
+  if (!others.length) return null;
+  const a = await signature(mediaPath(me));
+  let best: { similarity: number; mediaId: string } | null = null;
+  for (const o of others) {
+    const m = getMedia(ws, o.media_id);
+    if (!m || !fs.existsSync(mediaPath(m))) continue;
+    const s = compare(a, await signature(mediaPath(m)));
+    if (!best || s > best.similarity) best = { similarity: s, mediaId: o.media_id };
+  }
+  return best;
+}
+
+type Sig = { gray: number[]; hist: number[] };
+async function signature(file: string): Promise<Sig> {
+  const g = await sharp(file).flatten({ background: "#ffffff" }).resize(16, 16, { fit: "fill" }).greyscale().raw().toBuffer();
+  const c = await sharp(file).flatten({ background: "#ffffff" }).resize(32, 32, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  const hist = new Array(64).fill(0);
+  for (let i = 0; i < c.length; i += 3) hist[((c[i] >> 6) << 4) | ((c[i + 1] >> 6) << 2) | (c[i + 2] >> 6)]++;
+  const n = c.length / 3;
+  return { gray: [...g], hist: hist.map((x) => x / n) };
+}
+function compare(a: Sig, b: Sig) {
+  const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
+  const ma = mean(a.gray);
+  const mb = mean(b.gray);
+  let same = 0;
+  for (let i = 0; i < a.gray.length; i++) if (a.gray[i] > ma === b.gray[i] > mb) same++;
+  const layout = same / a.gray.length;
+  let inter = 0;
+  for (let i = 0; i < a.hist.length; i++) inter += Math.min(a.hist[i], b.hist[i]);
+  return Math.round((0.5 * layout + 0.5 * inter) * 100) / 100;
+}
+
+/* ------------------------------ the owner's decisions ------------------------------ */
+
+export const DECISIONS = ["approve", "reject", "fix"] as const;
+export type OwnerDecision = (typeof DECISIONS)[number];
+/** What the reason is about, so it is learned in the right place. */
+export const REASON_KINDS = ["taste", "brand", "quality", "unsure"] as const;
+export type ReasonKind = (typeof REASON_KINDS)[number];
+
+export function recordDecision(ws: string, i: { productionId: string; decision: OwnerDecision; reason: string; kind: ReasonKind }) {
+  const job = (db().prepare("SELECT id, pieces FROM ad_jobs WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 200").all(ws) as { id: string; pieces: string }[]).find((r) => (JSON.parse(r.pieces) as string[]).includes(i.productionId));
+  const reason = i.reason.trim().slice(0, 500);
+  db()
+    .prepare("INSERT INTO ad_decisions (id, workspace_id, job_id, production_id, decision, reason, reason_kind, created_at) VALUES (?,?,?,?,?,?,?,?)")
+    .run(`ad_${newId()}`, ws, job?.id ?? "", i.productionId, i.decision, reason, i.kind, now());
+  if (job) {
+    const j = getJob(ws, job.id)!;
+    j.status = i.decision === "approve" ? "approved" : i.decision === "reject" ? "rejected" : "fix_asked";
+    save(j);
+  }
+  if (reason.length < 8) return { learned: null as string | null };
+  const verb = { approve: "approved", reject: "rejected", fix: "asked to change" }[i.decision];
+  const statement = `The owner ${verb} a piece: ${reason}`;
+  const source = i.decision === "approve" ? "approved_version" : i.decision === "reject" ? "rejected_version" : "owner_feedback";
+  // Taste and brand are this business's preferences. A professional-quality fault seen by one owner is a
+  // hypothesis to verify across businesses, never a general rule; so is anything unsure.
+  const layer = i.kind === "taste" ? "owner_pref" : i.kind === "brand" ? "brand_pref" : "hypothesis";
+  const text = i.kind === "quality" ? `Quality fault named by an owner (to verify across businesses before it is a rule): ${reason}` : statement;
+  learn({ workspaceId: ws, layer, statement: text.slice(0, 500), source, sourceRef: i.productionId, confidence: i.kind === "unsure" ? 0.3 : 0.6, retest: "Check it against this owner's next decision." });
+  return { learned: layer };
+}
+
+export function recentDecisions(ws: string, n = 8) {
+  return db().prepare("SELECT decision, reason, reason_kind, created_at FROM ad_decisions WHERE workspace_id = ? ORDER BY created_at DESC LIMIT ?").all(ws, n) as { decision: string; reason: string; reason_kind: string; created_at: number }[];
+}
+
+/** What the designer reads when a job starts: this owner's decisions and this business's learnings. */
+export function contextForJob(ws: string) {
+  const d = recentDecisions(ws);
+  const own = learningsText(learningsFor(ws).filter((l) => l.workspace_id === ws).slice(0, 12));
+  return [
+    d.length ? `The owner's recent decisions (newest first):\n${d.map((x) => `- ${x.decision} (${x.reason_kind}): ${x.reason}`).join("\n")}` : "The owner's recent decisions: none yet.",
+    own ? `This business's learnings (preferences and hypotheses, kept apart):\n${own}` : "This business's learnings: none yet.",
+  ].join("\n\n");
+}

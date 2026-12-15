@@ -1,0 +1,109 @@
+// 7D.4 test 2: food in professional light. Local only, no paid calls.
+// Usage: npx tsx food-test.mts <source-photo> <out-dir>
+// Produces: source.jpg, processed.jpg, ad-photo.png, ad-cutout.png (if the cut-out holds), sheet.jpg, metrics.json
+import fs from "node:fs";
+import sharp from "sharp";
+const [src, OUT] = [process.argv[2], process.argv[3]];
+if (!src || !OUT) throw new Error("usage: food-test <source-photo> <out-dir>");
+fs.mkdirSync(OUT, { recursive: true });
+const S = "/tmp/claude-0/s/753500139127/scratchpad/";
+const { ENV } = await import("/home/user/Merhav/server/env");
+Object.assign(ENV, { dataDir: S + "vis-food" });
+const A = await import("/home/user/Merhav/server/modules/visual/assets");
+const O = await import("/home/user/Merhav/server/modules/visual/ops");
+const L = await import("/home/user/Merhav/server/modules/visual/layers");
+const C = await import("/home/user/Merhav/server/modules/visual/cutout");
+const WS = "food";
+const metrics: Record<string, unknown>[] = [];
+const t = async <T,>(name: string, f: () => Promise<T>) => { const t0 = performance.now(); const r = await f(); metrics.push({ name, ms: Math.round(performance.now() - t0) }); return r; };
+const save = (id: string, f: string) => fs.writeFileSync(OUT + "/" + f, A.getAsset(WS, id)!.data);
+
+const srcId = (await A.putAsset(WS, fs.readFileSync(src), { origin: "upload", parents: [], note: "food photo (CC0, Wikimedia Commons: PizzaMargherita.jpg)" })).id;
+const meta = await sharp(fs.readFileSync(src)).metadata();
+metrics.push({ name: "source", w: meta.width, h: meta.height });
+
+// 1. Processing: crop to 4:5 around the subject, warm restaurant light, deeper tomato red, crisp crust, soft vignette.
+const graded = await t("grade: 8 steps", () => O.runRecipe(WS, srcId, [
+  { op: "aspect", params: { ratio: "4:5", strategy: "attention" } },
+  { op: "resize", params: { w: 1080, h: 1350, fit: "cover" } },
+  { op: "exposure", params: { ev: 0.1 } },
+  { op: "temperature", params: { amount: 0.18 } },
+  { op: "selective_color", params: { hueFrom: 345, hueTo: 20, saturation: 1.25, lightness: -0.03 } },
+  { op: "contrast", params: { amount: 0.14 } },
+  { op: "sharpen", params: { sigma: 1.1 } },
+  { op: "vignette", params: { strength: 0.4, radius: 0.85 } },
+] as never));
+const gradedId = graded.at(-1)!.id;
+save(gradedId, "processed.png");
+
+// 2. Ad A: the photo full-bleed, a dark band for the type.
+const adPhoto = {
+  width: 1080, height: 1350, background: "#120c08",
+  intent: { fullBleed: true, noCta: true },
+  layers: [
+    { id: "photo", kind: "image", assetId: gradedId, w: 1080, h: 1350, protected: true },
+    { id: "shade", kind: "gradient", y: 820, w: 1080, h: 530, gradient: { angle: 180, stops: [{ color: "#120c0800", at: 0 }, { color: "#120c08e6", at: 70 }] } },
+    { id: "brand", kind: "text", lang: "he", text: "תנור · דוגמה", family: "Heebo Var", weight: 500, size: 30, x: 80, y: 80, w: 920, h: 44, fill: "#f6efe4" },
+    { id: "head", kind: "text", lang: "he", text: "מרגריטה.\nבלי יותר מזה.", family: "Noto Serif Hebrew Var", weight: 500, size: 86, leading: 1.02, x: 80, y: 1020, w: 920, h: 200, fill: "#f6efe4" },
+    { id: "sub", kind: "text", lang: "he", text: "רוטב עגבניות ומוצרלה.", family: "Heebo Var", weight: 300, size: 36, x: 80, y: 1232, w: 920, h: 52, fill: "#e9c9a4" },
+  ],
+};
+const a = await t("compose: ad-photo", () => L.compose(WS, adPhoto));
+save(a.asset.id, "ad-photo.png");
+metrics.push({ name: "ad-photo check", problems: a.problems, preserved: a.preserved.map((p) => `${p.layer}:${p.verdict}:${p.changedPct}%`) });
+
+// 3. Ad B: try to lift the pizza off its background (free colour-key method; the heavy model is not installed).
+const cut = await t("cut-out: key", () => C.keyCutout(WS, srcId));
+metrics.push({ name: "cut-out result", status: cut.status, detail: "reason" in cut ? cut.reason : "edges" in cut ? cut.edges : null });
+if (cut.status === "ok" || cut.status === "rough") {
+  const lifted = (await O.runRecipe(WS, cut.asset.id, [{ op: "drop_shadow", params: { dx: 0, dy: 28, blur: 40, opacity: 0.45 } }] as never)).at(-1)!.id;
+  const adCut = {
+    width: 1080, height: 1350, background: "#b8321f",
+    layers: [
+      { id: "pizza", kind: "image", assetId: lifted, x: 90, y: 300, w: 900, h: 900, fit: "contain", protected: true },
+      { id: "head", kind: "text", lang: "he", text: "מרגריטה.", family: "Noto Serif Hebrew Var", weight: 600, size: 120, x: 80, y: 90, w: 920, h: 160, fill: "#fbf3e6" },
+    ],
+  };
+  const b = await t("compose: ad-cutout", () => L.compose(WS, adCut));
+  save(b.asset.id, "ad-cutout.png");
+}
+
+// 3b. No model needed: a pizza is round. Mask it with an ellipse drawn in code, let the cut edge bleed off the canvas.
+const E = { cx: Number(process.env.FOOD_CX ?? 0.49), cy: Number(process.env.FOOD_CY ?? 0.475), rx: Number(process.env.FOOD_RX ?? 0.505), ry: Number(process.env.FOOD_RY ?? 0.455) };
+const mw = meta.width!, mh = meta.height!;
+const maskPng = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${mw}" height="${mh}"><rect width="100%" height="100%" fill="black"/><ellipse cx="${E.cx * mw}" cy="${E.cy * mh}" rx="${E.rx * mw}" ry="${E.ry * mh}" fill="white"/></svg>`)).png().toBuffer();
+const maskId = (await A.putAsset(WS, maskPng, { origin: "derived", parents: [srcId], note: "ellipse mask drawn in code" } as never)).id;
+const round = await t("shape mask + grade", () => O.runRecipe(WS, srcId, [
+  { op: "mask", params: { maskId, feather: 2 } },
+  { op: "temperature", params: { amount: 0.15 } },
+  { op: "selective_color", params: { hueFrom: 345, hueTo: 20, saturation: 1.2, lightness: -0.03 } },
+  { op: "contrast", params: { amount: 0.12 } },
+  { op: "sharpen", params: { sigma: 1 } },
+  { op: "drop_shadow", params: { dx: 0, dy: 30, blur: 50, opacity: 0.55 } },
+] as never));
+const roundId = round.at(-1)!.id;
+const adShape = {
+  width: 1080, height: 1350, background: "#1b1410",
+  intent: { noCta: true, breaksFrame: ["pizza"], note: "the pizza bleeds off the left edge" },
+  layers: [
+    { id: "pizza", kind: "image", assetId: roundId, x: -330, y: 330, w: 1180, h: 1250, fit: "contain", protected: true },
+    { id: "brand", kind: "text", lang: "he", text: "תנור · דוגמה", family: "Heebo Var", weight: 500, size: 28, x: 80, y: 80, w: 920, h: 40, fill: "#e9c9a4" },
+    { id: "head", kind: "text", lang: "he", text: "מרגריטה.", family: "Noto Serif Hebrew Var", weight: 600, size: 132, x: 80, y: 150, w: 920, h: 170, fill: "#f6efe4" },
+    { id: "sub", kind: "text", lang: "he", text: "רוטב עגבניות\nומוצרלה.\nבלי יותר מזה.", family: "Heebo Var", weight: 300, size: 40, leading: 1.25, x: 700, y: 720, w: 300, h: 170, fill: "#e9c9a4" },
+  ],
+};
+const sh = await t("compose: ad-shape", () => L.compose(WS, adShape));
+save(sh.asset.id, "ad-shape.png");
+metrics.push({ name: "ad-shape check", problems: sh.problems, preserved: sh.preserved.map((p) => `${p.layer}:${p.verdict}:${p.changedPct}%`) });
+
+// 4. Sheet: source | processed | final ad, same height.
+const H = 900;
+const tiles = [fs.readFileSync(src), A.getAsset(WS, gradedId)!.data, A.getAsset(WS, a.asset.id)!.data, A.getAsset(WS, roundId)!.data, A.getAsset(WS, sh.asset.id)!.data];
+const resized = await Promise.all(tiles.map((b) => sharp(b).resize({ height: H }).jpeg({ quality: 90 }).toBuffer({ resolveWithObject: true })));
+const W = resized.reduce((s, r) => s + r.info.width, 0) + 40 * (resized.length - 1);
+let x = 0; const comps = resized.map((r) => { const c = { input: r.data, left: x, top: 0 }; x += r.info.width + 40; return c; });
+await sharp({ create: { width: W, height: H, channels: 3, background: "#ffffff" } }).composite(comps).jpeg({ quality: 88 }).toFile(OUT + "/sheet.jpg");
+await sharp(fs.readFileSync(src)).jpeg({ quality: 90 }).toFile(OUT + "/source.jpg");
+fs.writeFileSync(OUT + "/metrics.json", JSON.stringify(metrics, null, 1));
+console.log(JSON.stringify(metrics));
+process.exit(0);

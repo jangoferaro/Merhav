@@ -1,0 +1,57 @@
+{
+  "arm": "A",
+  "id": "b03-bekol-shelcha",
+  "designer": "תמר · מעצבת ראשית",
+  "designerModel": "claude-sonnet-5-5",
+  "turnSeconds": 92,
+  "totalSeconds": 130,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "89940313-9db5-4877-b56c-962b00166d16",
+      "title": "פוסט היכרות בקול שלך (portrait, round 1)",
+      "file": "01-89940313-9db5-4877-b56c-962b00166d16.png"
+    },
+    {
+      "order": 2,
+      "mediaId": "b5887513-3ce3-4e05-93b0-a864c77f5d1b",
+      "title": "הסיפור שלך, בקול שלך",
+      "file": "02-b5887513-3ce3-4e05-93b0-a864c77f5d1b.png"
+    }
+  ],
+  "toolsCalled": [
+    "search_knowledge",
+    "brand_visual_language",
+    "render_still",
+    "critique_design",
+    "revise_piece"
+  ],
+  "error": "",
+  "usd": 0.3041,
+  "calls": 10,
+  "in": 64602,
+  "out": 11808,
+  "byRole": {
+    "designer|claude-sonnet-5-5": {
+      "calls": 5,
+      "usd": 0.0655,
+      "in": 48025,
+      "out": 3193,
+      "ms": 29497
+    },
+    "critic|claude-opus-5-5": {
+      "calls": 4,
+      "usd": 0.1964,
+      "in": 14840,
+      "out": 6854,
+      "ms": 77783
+    },
+    "other|claude-opus-5-5": {
+      "calls": 1,
+      "usd": 0.0422,
+      "in": 1737,
+      "out": 1761,
+      "ms": 21954
+    }
+  }
+}

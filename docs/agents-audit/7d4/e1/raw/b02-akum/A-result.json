@@ -1,0 +1,49 @@
+{
+  "arm": "A",
+  "id": "b02-akum",
+  "designer": "תמר · מעצבת ראשית",
+  "designerModel": "claude-sonnet-5-5",
+  "turnSeconds": 36,
+  "totalSeconds": 71,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "9564e5e5-394d-4674-836f-f1245cfeaf09",
+      "title": "עקום - פוסט הכרות ארגז ראשון (portrait, round 1)",
+      "file": "01-9564e5e5-394d-4674-836f-f1245cfeaf09.png"
+    },
+    {
+      "order": 2,
+      "mediaId": "1399a4a4-6cd5-4f9c-b03d-dfeb5a8ff33f",
+      "title": "עקום - פוסט הכרות ארגז ראשון (portrait, round 2)",
+      "file": "02-1399a4a4-6cd5-4f9c-b03d-dfeb5a8ff33f.png"
+    }
+  ],
+  "toolsCalled": [
+    "brand_visual_language",
+    "search_knowledge",
+    "render_still",
+    "render_still"
+  ],
+  "error": "",
+  "usd": 0.1651,
+  "calls": 6,
+  "in": 43897,
+  "out": 7405,
+  "byRole": {
+    "designer|claude-sonnet-5-5": {
+      "calls": 4,
+      "usd": 0.0761,
+      "in": 36357,
+      "out": 4465,
+      "ms": 35143
+    },
+    "critic|claude-opus-5-5": {
+      "calls": 2,
+      "usd": 0.089,
+      "in": 7540,
+      "out": 2940,
+      "ms": 34432
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{"at":"2026-12-15T08:23:38.909Z","id":"model:gpt-image-2.6-sunburst","kind":"check","usd":0,"status":200,"note":"available (free check, no picture)"}
+{"at":"2026-12-15T08:23:38.920Z","id":"c-medium","kind":"reserve","usd":0.0582,"model":"gpt-image-2.6-sunburst"}
+{"at":"2026-12-15T08:23:56.852Z","id":"c-medium","kind":"settle","usd":-0.019825,"status":200,"usage":{"input_tokens":187,"input_tokens_details":{"image_tokens":0,"text_tokens":187},"output_tokens":1248,"output_tokens_details":{"image_tokens":1248,"text_tokens":0},"total_tokens":1435},"model":"gpt-image-2.6-sunburst"}
+{"at":"2026-12-15T08:23:56.860Z","id":"b-medium","kind":"reserve","usd":0.1063,"model":"gpt-image-2.6-sunburst"}
+{"at":"2026-12-15T08:24:11.410Z","id":"b-medium","kind":"settle","usd":-0.05755,"status":200,"usage":{"input_tokens":1494,"input_tokens_details":{"image_tokens":1280,"text_tokens":214},"output_tokens":1248,"output_tokens_details":{"image_tokens":1248,"text_tokens":0},"total_tokens":2742},"model":"gpt-image-2.6-sunburst"}
+{"at":"2026-12-15T08:24:11.424Z","id":"c-high","kind":"reserve","usd":0.07,"model":"gpt-image-2.6-sunburst"}
+{"at":"2026-12-15T08:24:50.700Z","id":"c-high","kind":"settle","usd":-0.023765,"status":200,"usage":{"input_tokens":187,"input_tokens_details":{"image_tokens":0,"text_tokens":187},"output_tokens":1510,"output_tokens_details":{"image_tokens":1510,"text_tokens":0},"total_tokens":1697},"model":"gpt-image-2.6-sunburst"}
+{"at":"2026-12-15T08:24:50.724Z","id":"b-high","kind":"reserve","usd":0.1181,"model":"gpt-image-2.6-sunburst"}
+{"at":"2026-12-15T08:25:21.956Z","id":"b-high","kind":"settle","usd":-0.06149,"status":200,"usage":{"input_tokens":1494,"input_tokens_details":{"image_tokens":1280,"text_tokens":214},"output_tokens":1510,"output_tokens_details":{"image_tokens":1510,"text_tokens":0},"total_tokens":3004},"model":"gpt-image-2.6-sunburst"}

@@ -122,7 +122,7 @@ export async function buildBrief(ws: string, input: { request: string; format?: 
   });
 }
 
-export type ProductionStatus = "producing" | "draft" | "in_review" | "needs_changes" | "approved" | "exported" | "sent" | "published" | "failed";
+export type ProductionStatus = "producing" | "draft" | "in_review" | "needs_changes" | "approved" | "exported" | "sent" | "published" | "failed" | "rejected";
 export type ProductionRow = {
   id: string;
   workspace_id: string;
@@ -172,13 +172,14 @@ const ORDER: ProductionStatus[] = ["producing", "draft", "in_review", "needs_cha
 const ALLOWED: Record<ProductionStatus, ProductionStatus[]> = {
   producing: ["draft", "failed"],
   draft: ["in_review"],
-  in_review: ["needs_changes", "approved"],
-  needs_changes: ["draft"],
+  in_review: ["needs_changes", "approved", "rejected"],
+  needs_changes: ["draft", "rejected"],
   approved: ["exported", "sent", "published"],
   exported: ["sent", "published"],
   sent: ["published"],
   published: [],
   failed: [],
+  rejected: [],
 };
 export function setStatus(ws: string, id: string, to: ProductionStatus, extra: { media?: string[]; review?: unknown; approvedBy?: string } = {}) {
   const row = getProduction(ws, id);

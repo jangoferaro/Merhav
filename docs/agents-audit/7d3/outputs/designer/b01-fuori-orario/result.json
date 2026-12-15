@@ -1,0 +1,38 @@
+{
+  "id": "b01-fuori-orario",
+  "market": "it",
+  "business": "FUORI ORARIO",
+  "designer": "Giada · Designer senior",
+  "costUsd": 0.6507,
+  "capUsd": 1,
+  "turnSeconds": 232,
+  "totalSeconds": 232,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "4087bed8-bfdf-4e72-bffa-83dd68bb601a",
+      "title": "Post esperienza privata - cartellino (portrait, round 1)",
+      "file": "01-4087bed8-bfdf-4e72-bffa-83dd68bb601a.png"
+    },
+    {
+      "order": 2,
+      "mediaId": "f3545961-86a3-4965-bd9e-16c2d12805bb",
+      "title": "Post esperienza privata - cartellino (portrait, round 3)",
+      "file": "02-f3545961-86a3-4965-bd9e-16c2d12805bb.png"
+    }
+  ],
+  "toolsCalled": [
+    "brand_visual_language",
+    "recall_design_knowledge",
+    "search_knowledge",
+    "ask_teammate",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "render_still",
+    "critique_design",
+    "render_still"
+  ],
+  "error": ""
+}

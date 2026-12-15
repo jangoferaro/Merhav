@@ -31,7 +31,7 @@ export const BlindSeen = z.object({
   unclear: z.array(z.string()).max(8),
   subject: z.string(),
   readingOrder: z.array(z.string()).max(8),
-  textRead: z.array(z.string()).max(12),
+  textRead: z.array(z.string()).max(40),
   composition: z.string(),
   color: z.string(),
   typography: z.string(),
@@ -46,6 +46,19 @@ export const ArtJudgement = z.object({
   intentGap: z.string(),
   topFixes: z.array(z.string()).max(5),
   verdict: z.enum(["ready_for_owner", "fix_first", "rethink"]),
+  // 7D.4 part 6: the questions of an ad, beyond craft. Older stored rounds have none.
+  ad: z
+    .object({
+      idea: z.string(),
+      reaction: z.string(),
+      desirable: z.string(),
+      professional: z.string(),
+      brandFit: z.string(),
+      tooSimilar: z.string(),
+      publishable: z.boolean(),
+      oneChange: z.string(),
+    })
+    .optional(),
 });
 export type ArtJudgement = z.infer<typeof ArtJudgement>;
 
@@ -56,7 +69,9 @@ const BLIND_SYSTEM =
   "You are an independent art director looking at a finished design for the first time. You know nothing about who made it or why. Describe only what is visible in the picture. Quote words exactly as they appear; if a word is not legible, say so instead of guessing. No praise, no judgement of intent. " +
   "Say, from the picture alone: what kind of business you think this is (businessGuess), what is offered (offerSeen), who it seems to be for (audienceGuess), the message you take away (messageRead), what pulls your eye first (attention), what you are asked to do, 'none' if nothing (actionAsked), the feeling it creates (feeling), and what is unclear (unclear). Where the picture does not tell you, say so plainly.";
 const JUDGE_SYSTEM =
-  "You are the same independent art director. You already described the design blind. Now read the brief and the designer's rationale and judge the design on ten dimensions, 1 (poor) to 5 (excellent). Every score must cite visible evidence (a place, an element, a word in the picture); with no visible evidence set score to null. The rationale is the designer's claim, not evidence. Report where your blind reading differs from the intended idea. Fixes are concrete changes to the picture.";
+  "You are the same independent art director. You already described the design blind. Now read the brief and the designer's rationale and judge the design on ten dimensions, 1 (poor) to 5 (excellent). Every score must cite visible evidence (a place, an element, a word in the picture); with no visible evidence set score to null. The rationale is the designer's claim, not evidence. Report where your blind reading differs from the intended idea. Fixes are concrete changes to the picture. " +
+  "Choices the designer declared on purpose (intent) are judged as choices: say whether they work, do not 'fix' them back to the usual. Being clean and legible is not originality: a familiar layout (headline, explanation, picture, button) that could belong to any business scores low on originality and memorability, however neat. Do not push every design toward more contrast, a bigger button or a safer palette unless the brief needs it. " +
+  "Then answer as an ad (ad): is there an idea, or only a layout (idea); does it provoke a reaction, and which (reaction); does the product look desirable (desirable); does it look professional (professional); does it fit the brand (brandFit); is it too close to this business's earlier work, using the measured similarity when given (tooSimilar); could it be published as it is (publishable); and the single change that would improve it most (oneChange).";
 
 /** A score stands only with evidence of some substance; otherwise it is "not judged". */
 export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; dropped: ArtDimension[] } {
@@ -78,6 +93,15 @@ export function nextRound(ws: string, subject: string) {
 
 /** Stores a round's technical findings even when no art critique ran (the before/after record). */
 export function recordRound(ws: string, subject: string, mediaId: string, tech: TechFinding[], blind: BlindSeen | null = null, judgement: ArtJudgement | null = null) {
+  // 7D.4: the critique of a picture whose round was already stored by the render is the same round
+  // (7D.3 counted it twice).
+  if (blind) {
+    const last = db().prepare("SELECT id, round FROM design_critiques WHERE workspace_id = ? AND subject = ? AND media_id = ? AND blind IS NULL ORDER BY round DESC LIMIT 1").get(ws, subject, mediaId) as { id: string; round: number } | undefined;
+    if (last) {
+      db().prepare("UPDATE design_critiques SET tech = ?, blind = ?, judgement = ? WHERE id = ?").run(JSON.stringify(tech), JSON.stringify(blind), judgement && JSON.stringify(judgement), last.id);
+      return { id: last.id, round: last.round };
+    }
+  }
   const id = `dc_${newId()}`;
   const round = nextRound(ws, subject);
   db().prepare("INSERT INTO design_critiques (id, workspace_id, subject, round, media_id, tech, blind, judgement, created_at) VALUES (?,?,?,?,?,?,?,?,?)").run(id, ws, subject, round, mediaId, JSON.stringify(tech), blind && JSON.stringify(blind), judgement && JSON.stringify(judgement), now());
@@ -95,7 +119,24 @@ export function rounds(ws: string, subject: string) {
   }));
 }
 
-export async function blindCritique(ws: string, input: { subject: string; mediaId: string; picture: Picture | null; brief: string; rationale: string; tech: TechFinding[] }): Promise<Critique> {
+/**
+ * 7D.4 smart critic: the paid critic runs only where it can change something.
+ *  - a picture whose measured check still blocks is fixed first (the measure is free, the critic is not);
+ *  - a picture already critiqued gets that critique back, no new call;
+ *  - after "ready for the owner", the subject is not critiqued again: the next look is the owner's.
+ * A piece is still critiqued before it goes to the owner: nothing here turns the critic off.
+ */
+export function critiquePolicy(ws: string, subject: string, mediaId: string, tech: TechFinding[]): { run: true } | { run: false; reason: string; cached?: ReturnType<typeof rounds>[number] } {
+  if (tech.some((t) => t.severity === "block")) return { run: false, reason: "the measured check still blocks this picture: fix those findings and render again (free); the critic looks at the fixed round" };
+  const all = rounds(ws, subject);
+  const same = all.find((r) => r.mediaId === mediaId && r.blind && r.judgement);
+  if (same) return { run: false, reason: "this exact picture was already critiqued: here is that critique again (no new call)", cached: same };
+  const last = [...all].reverse().find((r) => r.judgement);
+  if (last?.judgement?.verdict === "ready_for_owner") return { run: false, reason: `round ${last.round} was already judged ready for the owner: show it to the owner instead of another paid critique` };
+  return { run: true };
+}
+
+export async function blindCritique(ws: string, input: { subject: string; mediaId: string; picture: Picture | null; brief: string; rationale: string; tech: TechFinding[]; intent?: string[]; previous?: { similarity: number; mediaId: string } | null }): Promise<Critique> {
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
   const image = { mime: input.picture.mime, data: input.picture.data.toString("base64") };
   const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: "Describe this design.", images: [image], effort: "medium", maxTokens: 4000 });
@@ -113,6 +154,8 @@ export async function blindCritique(ws: string, input: { subject: string; mediaI
       `Your blind description:\n${JSON.stringify(blind)}`,
       `Brief:\n${input.brief.slice(0, 3000)}`,
       `Designer's rationale (a claim, not evidence):\n${input.rationale.slice(0, 2000)}`,
+      input.intent?.length ? `Declared on purpose (judge as choices): ${input.intent.join(", ")}` : "Declared on purpose: nothing.",
+      input.previous ? `Closest earlier piece of this business (measured, layout and colour): similarity ${input.previous.similarity} (1 = the same picture; above 0.85 is very close).` : "Earlier pieces of this business: none to compare.",
       input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",
     ].join("\n\n"),
   });

@@ -99,7 +99,7 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
   return [
     {
       name: "approve_piece",
-      description: "Approve a piece exactly as it is, when the owner says so in this conversation (e.g. 'approve', 'looks good, go').",
+      description: "Approve a piece exactly as it is, when the owner says so in this conversation (e.g. 'approve', 'looks good, go'). When the owner gave a reason, use decide_piece instead so the reason is kept.",
       schema: z.object({ id: z.string().max(80) }),
       inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
       run: async ({ id }: { id: string }) => {
@@ -107,6 +107,54 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
           return `Approved: ${line(approve(ws, id, "owner"))}`;
         } catch (e) {
           return `Not approved: ${(e as Error).message}.`;
+        }
+      },
+    },
+    {
+      name: "decide_piece",
+      description:
+        "The owner's decision on a piece, with the reason in their words: approve, reject, or fix (ask for a change). Ask why in one short question if they did not say. kind says what the reason is about: taste (what this owner likes), brand (how this brand looks), quality (a professional fault: a typo, unreadable text, a bad cut-out), unsure. The reason is kept and the designer works from it next time. For a fix, then pass the change to the designer.",
+      schema: z.object({ id: z.string().max(80), decision: z.enum(["approve", "reject", "fix"]), reason: z.string().max(500), kind: z.enum(["taste", "brand", "quality", "unsure"]) }),
+      inputSchema: {
+        type: "object",
+        properties: { id: { type: "string" }, decision: { type: "string", enum: ["approve", "reject", "fix"] }, reason: { type: "string", description: "The owner's reason, in their words" }, kind: { type: "string", enum: ["taste", "brand", "quality", "unsure"] } },
+        required: ["id", "decision", "reason", "kind"],
+      },
+      run: async (i: { id: string; decision: "approve" | "reject" | "fix"; reason: string; kind: "taste" | "brand" | "quality" | "unsure" }) => {
+        const row = getProduction(ws, i.id);
+        if (!row) return "Not found: check the piece id with list_pieces.";
+        let state = "";
+        try {
+          if (i.decision === "approve") state = `Approved: ${line(approve(ws, i.id, "owner"))}`;
+          else if (i.decision === "reject") state = `Rejected: ${line(setStatus(ws, i.id, "rejected"))}`;
+          else state = `Change asked: ${line(row.status === "in_review" ? setStatus(ws, i.id, "needs_changes") : row)}`;
+        } catch (e) {
+          return `Not recorded: ${(e as Error).message}.`;
+        }
+        const { recordDecision } = await import("../design/adJob");
+        const r = recordDecision(ws, { productionId: i.id, decision: i.decision, reason: i.reason, kind: i.kind });
+        const kept = r.learned ? ` The reason is kept for this business (${{ owner_pref: "the owner's taste", brand_pref: "the brand", hypothesis: "to verify, not a rule yet" }[r.learned as "owner_pref"]}).` : " No reason given: ask the owner why, so the next piece can use it.";
+        return `${state}${kept}${i.decision === "fix" ? " Now pass the change to the designer (ask_teammate) with the piece id." : ""}`;
+      },
+    },
+    {
+      name: "picture_spend",
+      description:
+        "The designer's requests for paid pictures (an AI picture or an AI edit): list them, or approve / decline one when the owner says so in this conversation, in their own words. Never approve on your own. Say what it is for and what it may cost before asking.",
+      schema: z.object({ action: z.enum(["list", "approve", "decline"]), id: z.string().regex(/^[a-f0-9]{16}$/).optional() }),
+      inputSchema: { type: "object", properties: { action: { type: "string", enum: ["list", "approve", "decline"] }, id: { type: "string" } }, required: ["action"] },
+      run: async (i: { action: "list" | "approve" | "decline"; id?: string }) => {
+        const $ = await import("../visual/spend");
+        if (i.action === "list") {
+          const open = $.requests(ws).filter((r) => r.status === "awaiting_approval");
+          return open.length ? open.map((r) => `${r.id}: ${r.action === "edit" ? "AI edit" : "AI picture"}, up to $${r.estimateUsd}, for: ${r.summary}`).join("\n") : "No picture is waiting for approval.";
+        }
+        if (!i.id) return "Say which request (its id from list).";
+        try {
+          $.decideSpend(ws, i.id, i.action === "approve", "owner");
+          return i.action === "approve" ? `Approved ${i.id}. Tell the designer she may make it (ask_teammate), with this request id.` : `Declined ${i.id}. Tell the designer to keep to the free tools.`;
+        } catch (e) {
+          return `Not changed: ${(e as Error).message}.`;
         }
       },
     },

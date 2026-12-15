@@ -351,7 +351,7 @@ export function measureWords(head: string, family: string, weight: number, words
 
 // ---- 7D.2: a designed page inspected as the viewer sees it -------------------------------------
 
-export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; inArt: boolean };
+export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; inArt: boolean; layer?: string };
 export type InspectImg = { box: Box; natural: { w: number; h: number }; scale: number; role: string };
 export type Inspection = { runs: InspectRun[]; images: InspectImg[]; logo: Box | null; image: Buffer };
 
@@ -375,7 +375,7 @@ const INSPECT = `() => {
     const chars = []; const t0 = n.textContent;
     for (let i = 0; i < t0.length; i++) { const cr = document.createRange(); cr.setStart(n, i); cr.setEnd(n, i + 1); const b = cr.getBoundingClientRect(); if (b.width) chars.push([b.left, t0[i]]); }
     const visualLtr = chars.sort((a, b) => a[0] - b[0]).map((c) => c[1]).join("");
-    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
+    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), layer: (el.closest("[data-layer]") || { dataset: {} }).dataset.layer || "", blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
   }
   // Overlaps are judged with every transform removed: a rotated block's bounding box is not where its letters are.
   const nodes = []; const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -437,6 +437,78 @@ export function inspectPage(html: string, width: number, height: number): Promis
       const cs = (await page.evaluate(`(${CONTRAST})(${JSON.stringify({ png: `data:image/png;base64,${bare.toString("base64")}`, full: `data:image/png;base64,${image.toString("base64")}`, runs: got.runs })})`)) as (number | null)[];
       got.runs.forEach((r, i) => (r.contrast = cs[i] == null ? null : Math.round(cs[i]! * 100) / 100));
       return { ...got, image };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
+/**
+ * 7D.4: render a page and run one of OUR scripts in it first (never page-supplied code): the script fits
+ * and measures after every font has loaded, then the screenshot is taken. Offline, in the render queue.
+ */
+export function renderProbed<T>(html: string, width: number, height: number, script: string, opts: { transparent?: boolean; scale?: number } = {}): Promise<{ image: Buffer; probe: T }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: opts.scale ?? 1 });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      const probe = (await page.evaluate(script)) as T;
+      const image = await page.screenshot({ type: "png", omitBackground: !!opts.transparent, clip: { x: 0, y: 0, width, height } });
+      return { image, probe };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
+/**
+ * 7D.4: a layered design set in motion by our engine (never by an AI model): the page is loaded once and
+ * each frame only moves its layers (translate, rotate, scale, opacity per [data-layer]), so pictures are
+ * decoded once. Frames go to ffmpeg as H.264. Offline, in the render queue.
+ */
+export type LayerPose = { dx: number; dy: number; rot: number; sx: number; sy: number; opacity: number };
+const POSE_FRAME = `(poses) => { for (const [id, p] of Object.entries(poses)) { const e = document.querySelector('[data-layer="' + id + '"]'); if (!e) continue; if (e.dataset.op === undefined) e.dataset.op = getComputedStyle(e).opacity; e.style.translate = p.dx + "px " + p.dy + "px"; e.style.rotate = p.rot + "deg"; e.style.scale = p.sx + " " + p.sy; e.style.opacity = String(p.opacity * Number(e.dataset.op)); } }`;
+export function renderPosedFilm(o: { html: string; width: number; height: number; frames: Record<string, LayerPose>[]; outFile?: string; fps?: number; stills?: number[] }): Promise<{ stills: Buffer[] }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
+    const { spawn } = await import("node:child_process");
+    const { ffmpegPath } = await import("./video");
+    const ff = o.outFile ? spawn(ffmpegPath(), ["-y", "-f", "image2pipe", "-framerate", String(o.fps ?? 30), "-c:v", "png", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart", o.outFile], { stdio: ["pipe", "ignore", "pipe"] }) : null;
+    let err = "";
+    ff?.stderr?.on("data", (d) => (err = (err + d).slice(-3000)));
+    const done = ff
+      ? new Promise<void>((resolve, reject) => {
+          ff.on("error", reject);
+          ff.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg failed (${code}): ${err.split("\n").slice(-4).join(" ")}`))));
+        })
+      : Promise.resolve();
+    const stills: Buffer[] = [];
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(o.html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      for (let f = 0; f < o.frames.length; f++) {
+        await page.evaluate(`(${POSE_FRAME})(${JSON.stringify(o.frames[f])})`);
+        const want = o.stills?.includes(f);
+        if (!ff && !want) continue;
+        const shot = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width: o.width, height: o.height } });
+        if (want) stills.push(shot);
+        if (ff && !ff.stdin!.write(shot)) await new Promise((r) => ff.stdin!.once("drain", r));
+      }
+      ff?.stdin?.end();
+      await done;
+      return { stills };
+    } catch (e) {
+      ff?.kill("SIGKILL");
+      throw e;
     } finally {
       await page.close();
     }

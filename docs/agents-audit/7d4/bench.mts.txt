@@ -1,0 +1,44 @@
+import fs from "node:fs";
+import { execSync } from "node:child_process";
+const S = "/tmp/claude-0/s/753500139127/scratchpad/";
+const OUT = S + "7d4/out/";
+const { ENV } = await import("/home/user/Merhav/server/env");
+Object.assign(ENV, { dataDir: S + "vis7d4" });
+const A = await import("/home/user/Merhav/server/modules/visual/assets");
+const L = await import("/home/user/Merhav/server/modules/visual/layers");
+const M = await import("/home/user/Merhav/server/modules/visual/motion");
+const WS = "bench";
+const chromeRss = () => Math.round(Number(execSync("ps -eo rss=,args= | grep -i -E 'chrom|headless_shell' | grep -v grep | awk '{s+=$1} END {print s+0}'").toString().trim()) / 1024);
+const res: Record<string, unknown>[] = [];
+const T1 = JSON.parse(fs.readFileSync(OUT + "T1-perfume-preserved.json", "utf8"));
+const T3 = JSON.parse(fs.readFileSync(OUT + "T3-type-poster.json", "utf8"));
+const T6 = JSON.parse(fs.readFileSync(OUT + "T6-full-photo.json", "utf8"));
+// warm
+await L.compose(WS, T3);
+// sequential x5
+let t = performance.now();
+for (let i = 0; i < 5; i++) await L.compose(WS, { ...T3, caption: "run " + i });
+res.push({ name: "compose T3 warm, sequential x5", msEach: Math.round((performance.now() - t) / 5) });
+// concurrent x4 (render queue serializes)
+t = performance.now();
+const c0 = process.cpuUsage();
+await Promise.all([T1, T3, T6, T1].map((d, i) => L.compose(WS, { ...d, caption: "par " + i })));
+const cu = process.cpuUsage(c0);
+res.push({ name: "compose x4 started together", msTotal: Math.round(performance.now() - t), nodeCpuMs: Math.round((cu.user + cu.system) / 1000), chromeRssMb: chromeRss(), nodeRssMb: Math.round(process.memoryUsage().rss / 1e6) });
+// motion: 3 s, 30 fps, push-in + parallax on T1
+const plan = { seconds: 3, fps: 30, camera: { move: "push_in", amount: 0.35 }, layers: [{ id: "word", motions: [{ verb: "drift", start: 0, seconds: 3, intensity: 0.4, direction: "left" }] }] };
+let mp: unknown;
+try {
+  t = performance.now();
+  const r = await M.animate(WS, T1, plan, OUT + "T1-motion.mp4", [0, 1.5, 2.9]);
+  const st = fs.statSync(OUT + "T1-motion.mp4");
+  mp = { name: "animate T1 3s@30fps 1080x1350 (push-in + word drift)", ms: Math.round(performance.now() - t), frames: r.frames, mp4Bytes: st.size, chromeRssMb: chromeRss(), nodeRssMb: Math.round(process.memoryUsage().rss / 1e6) };
+  (r.stills ?? []).forEach((b: Buffer, i: number) => fs.writeFileSync(OUT + `T1-motion-still-${i}.png`, b));
+} catch (e) { mp = { name: "animate", failed: (e as Error).message.slice(0, 300) }; }
+res.push(mp as Record<string, unknown>);
+const disk = execSync(`du -sb ${S}vis7d4/visual/${WS} | cut -f1`).toString().trim();
+res.push({ name: "asset store after all tests", bytes: Number(disk), files: fs.readdirSync(`${S}vis7d4/visual/${WS}`).length });
+fs.writeFileSync(OUT + "bench.json", JSON.stringify(res, null, 1));
+console.log(JSON.stringify(res, null, 1));
+void A;
+process.exit(0);

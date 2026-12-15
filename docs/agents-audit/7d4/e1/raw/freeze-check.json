@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "sha256": "b92314a87d58dbe7f18fc6b975e289210535e151985a4c0e6d4e7683ab613eb1",
+  "model": {
+    "model": "claude-opus-5-5",
+    "chatEffort": "medium"
+  },
+  "checkedAt": "2026-12-15T06:59:22.494Z"
+}

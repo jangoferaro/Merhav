@@ -1,0 +1,103 @@
+{
+ "width": 1080,
+ "height": 1350,
+ "background": "#e8501f",
+ "intent": {
+  "noCta": true,
+  "oneWord": true,
+  "textBehind": [
+   "word"
+  ],
+  "breaksFrame": [
+   "word"
+  ]
+ },
+ "caption": "נשימה. בושם AURA, 50 מ״ל.",
+ "layers": [
+  {
+   "id": "bg",
+   "kind": "gradient",
+   "w": 1080,
+   "h": 1350,
+   "gradient": {
+    "angle": 160,
+    "stops": [
+     {
+      "color": "#f0662b",
+      "at": 0
+     },
+     {
+      "color": "#c73a12",
+      "at": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "grain",
+   "kind": "texture",
+   "texture": "noise",
+   "w": 1080,
+   "h": 1350,
+   "amount": 0.12,
+   "blend": "soft-light",
+   "seed": 11
+  },
+  {
+   "id": "word",
+   "kind": "text",
+   "lang": "he",
+   "text": "נשימה",
+   "family": "Heebo Var",
+   "weight": 900,
+   "size": 400,
+   "fit": "width",
+   "x": -30,
+   "y": 330,
+   "w": 1140,
+   "h": 520,
+   "leading": 0.85,
+   "tracking": -0.03,
+   "fill": "#fff4e6"
+  },
+  {
+   "id": "bottle",
+   "kind": "image",
+   "assetId": "d80c999e76159d628f0dfdc9",
+   "fit": "contain",
+   "x": 390,
+   "y": 300,
+   "w": 300,
+   "h": 640,
+   "rotate": -8,
+   "protected": false,
+   "effects": [
+    {
+     "type": "drop_shadow",
+     "dx": 30,
+     "dy": 40,
+     "blur": 40,
+     "color": "rgba(90,20,0,0.45)"
+    }
+   ],
+   "motion": {
+    "depth": 0.8
+   }
+  },
+  {
+   "id": "small",
+   "kind": "text",
+   "lang": "he",
+   "text": "בושם AURA · 50 מ״ל",
+   "family": "Heebo Var",
+   "weight": 500,
+   "size": 30,
+   "tracking": 0.04,
+   "x": 80,
+   "y": 1220,
+   "w": 920,
+   "h": 50,
+   "fill": "#fff4e6"
+  }
+ ]
+}

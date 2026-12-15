@@ -1,0 +1,44 @@
+{
+ "width": 1080,
+ "height": 1350,
+ "background": "#000",
+ "intent": {
+  "fullBleed": true,
+  "noHeadline": true,
+  "noCta": true
+ },
+ "caption": "שיעור ניסיון לפעוטות. הרשמה בהודעה.",
+ "layers": [
+  {
+   "id": "photo",
+   "kind": "image",
+   "assetId": "e3600279c40f0bb017fd7111",
+   "w": 1080,
+   "h": 1350,
+   "motion": {
+    "depth": 0.2,
+    "options": [
+     "push_in"
+    ]
+   }
+  },
+  {
+   "id": "line",
+   "kind": "text",
+   "lang": "he",
+   "text": "להחזיק. ואז לשחרר.",
+   "family": "Noto Serif Hebrew Var",
+   "weight": 400,
+   "axes": {
+    "wdth": 80
+   },
+   "size": 44,
+   "x": 80,
+   "y": 1230,
+   "w": 920,
+   "h": 70,
+   "fill": "#f4efe4",
+   "align": "start"
+  }
+ ]
+}

@@ -1,0 +1,375 @@
+[
+ {
+  "brief": "b01-fuori-orario",
+  "arm": "baseline",
+  "usd": 0.6507,
+  "seconds": 232,
+  "calls": 14,
+  "in": 15142,
+  "out": 21405,
+  "modelRounds": 2,
+  "localFixes": 0,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 3.8,
+   "n": 10
+  }
+ },
+ {
+  "brief": "b01-fuori-orario",
+  "arm": "A",
+  "usd": 0.1766,
+  "seconds": 77,
+  "calls": 6,
+  "in": 42799,
+  "out": 7790,
+  "byRole": {
+   "designer|claude-sonnet-5-5": {
+    "calls": 4,
+    "usd": 0.0688,
+    "in": 35394,
+    "out": 3883,
+    "ms": 30416
+   },
+   "critic|claude-opus-5-5": {
+    "calls": 2,
+    "usd": 0.1078,
+    "in": 7405,
+    "out": 3907,
+    "ms": 45339
+   }
+  },
+  "modelRounds": 2,
+  "localFixes": 0,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 3.6,
+   "n": 10
+  },
+  "error": ""
+ },
+ {
+  "brief": "b01-fuori-orario",
+  "arm": "B-sonnet",
+  "builderModel": "claude-sonnet-5-5",
+  "techPassedInRun": false,
+  "modelRounds": 2,
+  "localFixes": 9,
+  "seconds": 22,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 3.8,
+   "n": 10
+  },
+  "error": null
+ },
+ {
+  "brief": "b01-fuori-orario",
+  "arm": "B-haiku",
+  "builderModel": "claude-haiku-5-5",
+  "techPassedInRun": false,
+  "modelRounds": 2,
+  "localFixes": 0,
+  "seconds": 31,
+  "critic": {
+   "error": "Failed to parse structured output: AnthropicError: Failed to parse structured output: [\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_big\",\n    \"maximum\": 12,\n    \"inclusive\": true,\n    \"path\": [\n      \"textRead\"\n    ],\n    \"message\": \"Too big: expected array to have <=12 items\"\n  }\n]\nValidation issues:\n  - textRead: Too big: expected array to have <=12 items"
+  },
+  "error": null
+ },
+ {
+  "brief": "b01-fuori-orario",
+  "arm": "B-total",
+  "usd": 0.3496,
+  "seconds": 129,
+  "calls": 11,
+  "in": 44470,
+  "out": 24612,
+  "byRole": {
+   "director|claude-opus-5-5": {
+    "calls": 1,
+    "usd": 0.1127,
+    "in": 6418,
+    "out": 4353,
+    "ms": 51617
+   },
+   "implementer|claude-sonnet-5-5": {
+    "calls": 4,
+    "usd": 0.0847,
+    "in": 15855,
+    "out": 5296,
+    "ms": 35757
+   },
+   "implementer|claude-haiku-5-5": {
+    "calls": 3,
+    "usd": 0.006,
+    "in": 11469,
+    "out": 9803,
+    "ms": 47200
+   },
+   "critic|claude-opus-5-5": {
+    "calls": 3,
+    "usd": 0.1461,
+    "in": 10728,
+    "out": 5160,
+    "ms": 56441
+   }
+  },
+  "directionProblems": [],
+  "chosen": "La didascalia",
+  "specChars": 3368,
+  "directorReused": true,
+  "reuse": {
+   "techPassed": null,
+   "modelRounds": null,
+   "localFixes": null,
+   "error": "browser.newPage: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-ph"
+  },
+  "error": null
+ },
+ {
+  "brief": "b02-akum",
+  "arm": "baseline",
+  "usd": 0.5664,
+  "seconds": 199,
+  "calls": 10,
+  "in": 7642,
+  "out": 18290,
+  "modelRounds": 2,
+  "localFixes": 0,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 4.1,
+   "n": 10
+  }
+ },
+ {
+  "brief": "b02-akum",
+  "arm": "A",
+  "usd": 0.1651,
+  "seconds": 71,
+  "calls": 6,
+  "in": 43897,
+  "out": 7405,
+  "byRole": {
+   "designer|claude-sonnet-5-5": {
+    "calls": 4,
+    "usd": 0.0761,
+    "in": 36357,
+    "out": 4465,
+    "ms": 35143
+   },
+   "critic|claude-opus-5-5": {
+    "calls": 2,
+    "usd": 0.089,
+    "in": 7540,
+    "out": 2940,
+    "ms": 34432
+   }
+  },
+  "modelRounds": 2,
+  "localFixes": 0,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 4,
+   "n": 10
+  },
+  "error": ""
+ },
+ {
+  "brief": "b02-akum",
+  "arm": "B-claude-sonnet-5-5",
+  "builderModel": "claude-sonnet-5-5",
+  "techPassedInRun": null,
+  "modelRounds": null,
+  "localFixes": null,
+  "seconds": 0,
+  "critic": null,
+  "error": "browser.newPage: Target page, context or browser has been closed"
+ },
+ {
+  "brief": "b02-akum",
+  "arm": "B-claude-haiku-5-5",
+  "builderModel": "claude-haiku-5-5",
+  "techPassedInRun": null,
+  "modelRounds": null,
+  "localFixes": null,
+  "seconds": 0,
+  "critic": null,
+  "error": "browser.newPage: Target page, context or browser has been closed"
+ },
+ {
+  "brief": "b02-akum",
+  "arm": "B-total",
+  "usd": 0.1379,
+  "seconds": 146,
+  "calls": 5,
+  "in": 20757,
+  "out": 20477,
+  "byRole": {
+   "director|claude-opus-5-5": {
+    "calls": 1,
+    "usd": 0.1078,
+    "in": 6543,
+    "out": 4082,
+    "ms": 52239
+   },
+   "implementer|claude-sonnet-5-5": {
+    "calls": 1,
+    "usd": 0.0215,
+    "in": 3297,
+    "out": 1495,
+    "ms": 10357
+   },
+   "implementer|claude-haiku-5-5": {
+    "calls": 3,
+    "usd": 0.0085,
+    "in": 10917,
+    "out": 14900,
+    "ms": 71903
+   }
+  },
+  "directionProblems": [],
+  "chosen": "גזר על שתי רגליים",
+  "specChars": 2183,
+  "directorReused": null,
+  "reuse": {
+   "techPassed": false,
+   "modelRounds": 2,
+   "localFixes": 0,
+   "error": null
+  },
+  "error": null
+ },
+ {
+  "brief": "b03-bekol-shelcha",
+  "arm": "baseline",
+  "usd": 0.603,
+  "seconds": 199,
+  "calls": 13,
+  "in": 7289,
+  "out": 18914,
+  "modelRounds": 2,
+  "localFixes": 0,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 3.57,
+   "n": 7
+  }
+ },
+ {
+  "brief": "b03-bekol-shelcha",
+  "arm": "A",
+  "usd": 0.3041,
+  "seconds": 130,
+  "calls": 10,
+  "in": 64602,
+  "out": 11808,
+  "byRole": {
+   "designer|claude-sonnet-5-5": {
+    "calls": 5,
+    "usd": 0.0655,
+    "in": 48025,
+    "out": 3193,
+    "ms": 29497
+   },
+   "critic|claude-opus-5-5": {
+    "calls": 4,
+    "usd": 0.1964,
+    "in": 14840,
+    "out": 6854,
+    "ms": 77783
+   },
+   "other|claude-opus-5-5": {
+    "calls": 1,
+    "usd": 0.0422,
+    "in": 1737,
+    "out": 1761,
+    "ms": 21954
+   }
+  },
+  "modelRounds": 1,
+  "localFixes": 0,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 2.8,
+   "n": 10
+  },
+  "error": ""
+ },
+ {
+  "brief": "b03-bekol-shelcha",
+  "arm": "B-sonnet",
+  "builderModel": "claude-sonnet-5-5",
+  "techPassedInRun": true,
+  "modelRounds": 1,
+  "localFixes": 4,
+  "seconds": 15,
+  "critic": {
+   "verdict": "fix_first",
+   "mean": 4,
+   "n": 7
+  },
+  "error": null
+ },
+ {
+  "brief": "b03-bekol-shelcha",
+  "arm": "B-claude-haiku-5-5",
+  "builderModel": "claude-haiku-5-5",
+  "techPassedInRun": null,
+  "modelRounds": null,
+  "localFixes": null,
+  "seconds": 0,
+  "critic": null,
+  "error": "Failed to parse structured output: AnthropicError: Failed to parse structured output as JSON: Unterminated string in JSON at position 2393 (line 1 column 2394)"
+ },
+ {
+  "brief": "b03-bekol-shelcha",
+  "arm": "B-total",
+  "usd": 0.2409,
+  "seconds": 183,
+  "calls": 6,
+  "in": 25507,
+  "out": 24700,
+  "byRole": {
+   "director|claude-opus-5-5": {
+    "calls": 1,
+    "usd": 0.1096,
+    "in": 6453,
+    "out": 4188,
+    "ms": 53896
+   },
+   "implementer|claude-sonnet-5-5": {
+    "calls": 1,
+    "usd": 0.0251,
+    "in": 3676,
+    "out": 1772,
+    "ms": 12294
+   },
+   "implementer|claude-haiku-5-5": {
+    "calls": 2,
+    "usd": 0.0085,
+    "in": 7408,
+    "out": 15443,
+    "ms": 74299
+   },
+   "critic|claude-opus-5-5": {
+    "calls": 2,
+    "usd": 0.0978,
+    "in": 7970,
+    "out": 3297,
+    "ms": 39442
+   }
+  },
+  "directionProblems": [],
+  "chosen": "קו חיים של קול",
+  "specChars": 2786,
+  "directorReused": null,
+  "reuse": {
+   "techPassed": true,
+   "modelRounds": 1,
+   "localFixes": 4,
+   "error": null
+  },
+  "error": null
+ }
+]

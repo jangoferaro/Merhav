@@ -1,0 +1,17 @@
+{
+  "b01-fuori-orario": {
+    "A": "B: hybrid, art spec claude-opus-5-5, built by claude-haiku-5-5",
+    "B": "A: same designer, claude-sonnet-5-5 (effort medium)",
+    "C": "B: hybrid, art spec claude-opus-5-5, built by claude-sonnet-5-5",
+    "D": "baseline: 7D.3 designer, claude-opus-5-5 (effort medium)"
+  },
+  "b02-akum": {
+    "A": "A: same designer, claude-sonnet-5-5 (effort medium)",
+    "B": "baseline: 7D.3 designer, claude-opus-5-5 (effort medium)"
+  },
+  "b03-bekol-shelcha": {
+    "A": "A: same designer, claude-sonnet-5-5 (effort medium)",
+    "B": "B: hybrid, art spec claude-opus-5-5, built by claude-sonnet-5-5",
+    "C": "baseline: 7D.3 designer, claude-opus-5-5 (effort medium)"
+  }
+}

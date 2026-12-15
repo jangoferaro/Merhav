@@ -1,0 +1,178 @@
+{
+ "width": 1080,
+ "height": 1350,
+ "background": "#dcd6cc",
+ "intent": {
+  "noCta": true,
+  "note": "side light: cast shadow to the right, mirror floor"
+ },
+ "layers": [
+  {
+   "id": "wall",
+   "kind": "gradient",
+   "w": 1080,
+   "h": 900,
+   "gradient": {
+    "angle": 100,
+    "stops": [
+     {
+      "color": "#efe9df",
+      "at": 0
+     },
+     {
+      "color": "#c9c0b2",
+      "at": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "floor",
+   "kind": "gradient",
+   "y": 900,
+   "w": 1080,
+   "h": 450,
+   "gradient": {
+    "angle": 180,
+    "stops": [
+     {
+      "color": "#b7ab98",
+      "at": 0
+     },
+     {
+      "color": "#8c8071",
+      "at": 100
+     }
+    ]
+   }
+  },
+  {
+   "id": "window",
+   "kind": "shape",
+   "shape": "rect",
+   "x": -80,
+   "y": 120,
+   "w": 520,
+   "h": 700,
+   "fill": {
+    "type": "linear",
+    "angle": 120,
+    "stops": [
+     {
+      "color": "rgba(255,250,235,0.55)",
+      "at": 0
+     },
+     {
+      "color": "rgba(255,250,235,0)",
+      "at": 100
+     }
+    ]
+   },
+   "rotate": -12,
+   "effects": [
+    {
+     "type": "dof",
+     "blur": 30
+    }
+   ],
+   "blend": "screen"
+  },
+  {
+   "id": "paper",
+   "kind": "texture",
+   "texture": "paper",
+   "w": 1080,
+   "h": 1350,
+   "amount": 0.25,
+   "blend": "multiply",
+   "seed": 8
+  },
+  {
+   "id": "bottle",
+   "kind": "image",
+   "assetId": "d80c999e76159d628f0dfdc9",
+   "fit": "contain",
+   "x": 300,
+   "y": 470,
+   "w": 300,
+   "h": 580,
+   "protected": true,
+   "effects": [
+    {
+     "type": "cast_shadow",
+     "angle": -50,
+     "length": 0.35,
+     "opacity": 0.3,
+     "blur": 10
+    },
+    {
+     "type": "contact_shadow",
+     "opacity": 0.7,
+     "width": 1.05,
+     "height": 26,
+     "blur": 8
+    },
+    {
+     "type": "reflection",
+     "opacity": 0.28,
+     "height": 30,
+     "gap": 0,
+     "blur": 1.5
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "kind": "shape",
+   "shape": "rect",
+   "x": 640,
+   "y": 980,
+   "w": 360,
+   "h": 210,
+   "radius": 18,
+   "effects": [
+    {
+     "type": "glass",
+     "blur": 16,
+     "tint": "rgba(255,255,255,0.22)",
+     "edge": 0.7
+    },
+    {
+     "type": "drop_shadow",
+     "dx": 0,
+     "dy": 16,
+     "blur": 30,
+     "color": "rgba(60,40,20,0.25)"
+    }
+   ]
+  },
+  {
+   "id": "cardt",
+   "kind": "text",
+   "lang": "it",
+   "runs": [
+    {
+     "text": "AURA\n",
+     "family": "Cormorant Garamond",
+     "weight": 600,
+     "size": 56
+    },
+    {
+     "text": "eau de parfum · 50 ml",
+     "family": "Inter Var",
+     "weight": 400,
+     "size": 20,
+     "tracking": 0.12
+    }
+   ],
+   "family": "Inter Var",
+   "size": 20,
+   "x": 670,
+   "y": 1010,
+   "w": 300,
+   "h": 160,
+   "fill": "#2b241b",
+   "leading": 1.15
+  }
+ ]
+}

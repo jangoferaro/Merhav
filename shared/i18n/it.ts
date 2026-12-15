@@ -635,6 +635,7 @@ export const it: Record<MessageKey, string> = {
   "err.versionNotFound": "Versione non trovata",
   "err.appNotFound": "App non trovata",
   "err.planAiLimit": "Hai esaurito le risposte AI del mese incluse nel tuo piano. Puoi passare a un piano superiore nella pagina \"Piano\".",
+  "err.budgetLimit": "Operazione fermata: avrebbe superato il tetto di spesa impostato. Questo tentativo non è stato addebitato.",
   "err.planLimit": "Hai raggiunto il limite del piano ({limit}). Puoi passare a un piano superiore nella pagina \"Piano\".",
   "err.planFeature": "Questa funzione non è inclusa nel tuo piano. Puoi passare a un piano superiore nella pagina \"Piano\".",
   "err.billingNotConfigured": "Il pagamento online non è ancora collegato. Contattaci e ti cambiamo piano.",

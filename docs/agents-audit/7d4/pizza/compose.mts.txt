@@ -1,0 +1,108 @@
+// 7D.4 pizza experiment: the shared frame for every route, made by our engine locally (free).
+// Same 4:5 (1080x1350), same copy, same place, the same REAL pizza as a protected layer (unchanged pixels,
+// checked against the source after scaling), only the setting differs:
+//   A: a setting made in code (no AI);  B: the AI edit of the photo's surroundings;  C: the AI's new setting.
+// Usage: npx tsx compose.mts <source.jpg> <raw-dir with b-*.png / c-*.png> <out-dir>
+import fs from "node:fs";
+import crypto from "node:crypto";
+import sharp from "sharp";
+const [src, RAW, OUT] = process.argv.slice(2);
+if (!src || !RAW || !OUT) throw new Error("usage: compose <source> <raw-dir> <out-dir>");
+fs.mkdirSync(OUT, { recursive: true });
+const { ENV } = await import("/home/user/Merhav/server/env");
+Object.assign(ENV, { dataDir: "/tmp/claude-0/s/753500139127/scratchpad/vis-pizza" });
+const A = await import("/home/user/Merhav/server/modules/visual/assets");
+const O = await import("/home/user/Merhav/server/modules/visual/ops");
+const L = await import("/home/user/Merhav/server/modules/visual/layers");
+const WS = "pizza";
+const PIZZA = { cx: 0.49, cy: 0.475, rx: 0.505, ry: 0.455 };
+const PLACE = { x: -150, y: 420, w: 900 };
+
+const srcBuf = fs.readFileSync(src);
+const srcId = (await A.putAsset(WS, srcBuf, { origin: "upload", parents: [], note: "PizzaMargherita.jpg (CC0, Wikimedia Commons)" })).id;
+const m = await sharp(srcBuf).metadata();
+const mw = m.width!, mh = m.height!;
+const maskPng = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${mw}" height="${mh}"><rect width="100%" height="100%" fill="black"/><ellipse cx="${PIZZA.cx * mw}" cy="${PIZZA.cy * mh}" rx="${PIZZA.rx * mw}" ry="${PIZZA.ry * mh}" fill="white"/></svg>`)).png().toBuffer();
+const maskId = (await A.putAsset(WS, maskPng, { origin: "derived", parents: [srcId], note: "the pizza's outline (ellipse)" } as never)).id;
+// The pizza as photographed: only an outline, no colour or light change.
+const pizzaId = (await O.runRecipe(WS, srcId, [{ op: "mask", params: { maskId, feather: 2 } }] as never)).at(-1)!.id;
+const ph = Math.round((mh * PLACE.w) / mw);
+
+const copy = [
+  { id: "brand", kind: "text", lang: "he", text: "תנור · דוגמה", family: "Heebo Var", weight: 500, size: 28, x: 80, y: 80, w: 920, h: 40, fill: "#e9c9a4" },
+  { id: "head", kind: "text", lang: "he", text: "מרגריטה.", family: "Noto Serif Hebrew Var", weight: 600, size: 132, x: 80, y: 150, w: 920, h: 170, fill: "#f6efe4" },
+  { id: "sub", kind: "text", lang: "he", text: "רוטב עגבניות\nומוצרלה.\nבלי יותר מזה.", family: "Heebo Var", weight: 300, size: 40, leading: 1.25, x: 760, y: 700, w: 260, h: 170, fill: "#e9c9a4" },
+];
+const pizza = (shadow: boolean) => ({ id: "pizza", kind: "image", assetId: pizzaId, x: PLACE.x, y: PLACE.y, w: PLACE.w, h: ph, fit: "contain", protected: true, effects: shadow ? [{ type: "drop_shadow", dx: 0, dy: 22, blur: 40, color: "rgba(0,0,0,0.55)" }] : [] });
+
+async function bgAsset(file: string) {
+  const b = await sharp(file).resize(1080, 1350, { fit: "cover" }).png().toBuffer();
+  return (await A.putAsset(WS, b, { origin: "generated", parents: [], note: file.split("/").pop() } as never)).id;
+}
+
+const variants: { name: string; doc: Record<string, unknown> }[] = [];
+// A: local only. A charcoal counter in code: dark base, warm light from the upper right, fine grain.
+variants.push({
+  name: "A-local",
+  doc: {
+    width: 1080, height: 1350, background: "#15110f",
+    intent: { noCta: true, breaksFrame: ["pizza"] },
+    layers: [
+      { id: "light", kind: "gradient", w: 1080, h: 1350, gradient: { type: "radial", at: { x: 82, y: 18 }, stops: [{ color: "#4a3426", at: 0 }, { color: "#1d1613", at: 55 }, { color: "#0d0a09", at: 100 }] } },
+      { id: "stone", kind: "texture", w: 1080, h: 1350, texture: "noise", color: "#ffffff", amount: 0.06, scale: 1.4, seed: 7 },
+      pizza(true),
+      ...copy,
+    ],
+  },
+});
+for (const f of ["b-medium", "b-high", "c-medium", "c-high"]) {
+  const file = `${RAW}/${f}.png`;
+  if (!fs.existsSync(file)) continue;
+  variants.push({
+    name: f,
+    doc: { width: 1080, height: 1350, background: "#111", intent: { noCta: true, breaksFrame: ["pizza"] }, layers: [{ id: "set", kind: "image", assetId: await bgAsset(file), w: 1080, h: 1350, fit: "cover" }, pizza(f.startsWith("c")), ...copy] },
+  });
+}
+
+/** The visible part of the pizza in the final picture vs the source after the same resize: pixels inside the outline (3 px in from the rim). */
+async function pizzaCheck(finalPng: Buffer) {
+  const exp = await sharp(srcBuf).resize(PLACE.w, ph, { kernel: "lanczos3" }).removeAlpha().raw().toBuffer();
+  const fin = await sharp(finalPng).removeAlpha().raw().toBuffer();
+  let n = 0, changed = 0, sum = 0;
+  const cx = PIZZA.cx * PLACE.w, cy = PIZZA.cy * ph, rx = PIZZA.rx * PLACE.w - 3, ry = PIZZA.ry * ph - 3;
+  for (let y = 0; y < ph; y++) for (let x = 0; x < PLACE.w; x++) {
+    if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1) continue;
+    const X = x + PLACE.x, Y = y + PLACE.y;
+    if (X < 0 || Y < 0 || X >= 1080 || Y >= 1350) continue;
+    const e = (y * PLACE.w + x) * 3, f = (Y * 1080 + X) * 3;
+    const d = (Math.abs(exp[e] - fin[f]) + Math.abs(exp[e + 1] - fin[f + 1]) + Math.abs(exp[e + 2] - fin[f + 2])) / 3;
+    n++; sum += d; if (d > 12) changed++;
+  }
+  return { visiblePx: n, meanDiff: +(sum / n).toFixed(2), changedPct: +((100 * changed) / n).toFixed(3), verdict: changed / n < 0.005 && sum / n < 3 ? "unchanged" : "CHANGED" };
+}
+
+const results: Record<string, unknown>[] = [];
+for (const v of variants) {
+  const r = await L.compose(WS, v.doc as never, v.name);
+  fs.writeFileSync(`${OUT}/${v.name}.png`, A.getAsset(WS, r.asset.id)!.data);
+  results.push({ name: v.name, pizzaVsSource: await pizzaCheck(A.getAsset(WS, r.asset.id)!.data), problems: r.problems, preserved: r.preserved.map((p) => ({ layer: p.layer, verdict: p.verdict, changedPct: p.changedPct, note: p.note })) });
+}
+
+// Blind sheet: letters in a random order, the key sealed with its hash (opened only after judging).
+const order = [...variants.map((v) => v.name)].sort(() => crypto.randomInt(3) - 1);
+const letters = "PQRSTU";
+const key = Object.fromEntries(order.map((n, i) => [letters[i], n]));
+const H = 800;
+const tiles = await Promise.all(order.map((n) => sharp(`${OUT}/${n}.png`).resize({ height: H }).jpeg({ quality: 88 }).toBuffer({ resolveWithObject: true })));
+const W = tiles.reduce((s, t) => s + t.info.width, 0) + 40 * (tiles.length - 1);
+const label = (l: string, x: number) => ({ input: Buffer.from(`<svg width="80" height="80"><rect width="80" height="80" fill="#fff"/><text x="40" y="58" font-size="52" font-family="sans-serif" text-anchor="middle">${l}</text></svg>`), left: x + 10, top: H + 10 });
+let x = 0;
+const comps: sharp.OverlayOptions[] = [];
+tiles.forEach((t, i) => { comps.push({ input: t.data, left: x, top: 0 }, label(letters[i], x)); x += t.info.width + 40; });
+await sharp({ create: { width: W, height: H + 100, channels: 3, background: "#ffffff" } }).composite(comps).jpeg({ quality: 88 }).toFile(`${OUT}/blind-sheet.jpg`);
+const keyJson = JSON.stringify(key, null, 1);
+fs.writeFileSync(`${OUT}/KEY-open-after-judging.json`, keyJson);
+fs.writeFileSync(`${OUT}/key.sha256`, crypto.createHash("sha256").update(keyJson).digest("hex"));
+fs.writeFileSync(`${OUT}/checks.json`, JSON.stringify(results, null, 1));
+console.log(JSON.stringify(results));
+process.exit(0);

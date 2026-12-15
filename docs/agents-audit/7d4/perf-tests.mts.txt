@@ -1,0 +1,184 @@
+import fs from "node:fs";
+import { execSync } from "node:child_process";
+const S = "/tmp/claude-0/s/753500139127/scratchpad/";
+const OUT = S + "7d4/out/";
+fs.mkdirSync(OUT, { recursive: true });
+const { ENV } = await import("/home/user/Merhav/server/env");
+Object.assign(ENV, { dataDir: S + "vis7d4" });
+const A = await import("/home/user/Merhav/server/modules/visual/assets");
+const O = await import("/home/user/Merhav/server/modules/visual/ops");
+const L = await import("/home/user/Merhav/server/modules/visual/layers");
+const C = await import("/home/user/Merhav/server/modules/visual/cutout");
+const WS = "bench";
+const only = process.argv[2];
+const metrics: Record<string, unknown>[] = fs.existsSync(OUT + "metrics.json") ? JSON.parse(fs.readFileSync(OUT + "metrics.json", "utf8")) : [];
+const chromeRss = () => { try { return Math.round(Number(execSync("ps -eo rss=,args= | grep -i -E 'chrom|headless_shell' | grep -v grep | awk '{s+=$1} END {print s+0}'").toString().trim() || 0) / 1024); } catch { return 0; } };
+async function measure<T>(name: string, f: () => Promise<T>, extra: (r: T) => Record<string, unknown> = () => ({})) {
+  const c0 = process.cpuUsage(); const t0 = performance.now(); let peak = process.memoryUsage().rss;
+  const iv = setInterval(() => (peak = Math.max(peak, process.memoryUsage().rss)), 20);
+  try {
+    const r = await f();
+    const c = process.cpuUsage(c0);
+    const m = { name, ms: Math.round(performance.now() - t0), nodeCpuMs: Math.round((c.user + c.system) / 1000), nodePeakMb: Math.round(peak / 1e6), chromeRssMb: chromeRss(), ...extra(r) };
+    metrics.push(m); console.log(JSON.stringify(m));
+    return r;
+  } catch (e) { metrics.push({ name, failed: (e as Error).message }); console.log("FAILED", name, (e as Error).message); throw e; }
+  finally { clearInterval(iv); fs.writeFileSync(OUT + "metrics.json", JSON.stringify(metrics, null, 1)); }
+}
+const put = async (file: string, note: string, origin: "fixture" | "upload" = "fixture") => (await A.putAsset(WS, fs.readFileSync(file), { origin, parents: [], note })).id;
+const save = (id: string, f: string) => fs.writeFileSync(OUT + f, A.getAsset(WS, id)!.data);
+const still = (n: string) => put(`${S}stills-dl/${n}.png`, `6C still ${n} (gpt-image-2, made in 6C)`);
+const grade = async (id: string, steps: unknown[]) => (await O.runRecipe(WS, id, steps as never)).at(-1)!.id;
+async function compose(name: string, doc: Record<string, unknown>) {
+  const r = await measure(`compose:${name}`, () => L.compose(WS, doc), (r) => ({ bytes: r.asset.bytes, problems: r.problems, preserved: r.preserved.map((p) => `${p.layer}:${p.verdict}:${p.changedPct}%`), type: r.probe.layers.filter((l) => l.text).map((l) => `${l.id}:${Math.round(l.text!.size)}px/${l.text!.lines}l${l.text!.overflow ? "/OVER" : ""}${l.text!.loaded ? "" : "/NOFONT"}`) }));
+  save(r.asset.id, `${name}.png`);
+  fs.writeFileSync(OUT + `${name}.json`, JSON.stringify(doc, null, 1));
+  return r;
+}
+async function sheet(name: string, doc: Record<string, unknown>, finalId: string) {
+  const plates = await measure(`plates:${name}`, () => L.plates(WS, doc));
+  fs.writeFileSync(OUT + `${name}-layers.png`, await L.layerSheet(WS, doc, finalId, plates));
+}
+
+// ---- raw material ----
+const bottleSrc = await put(S + "7d4/bottle-plain.png", "DUMMY perfume bottle drawn locally (stand-in for a phone photo)", "upload");
+const cut = await measure("cutout:key bottle (plain bg)", () => C.keyCutout(WS, bottleSrc), (r) => ({ status: r.status, edges: "edges" in r ? r.edges : null }));
+if (cut.status !== "ok" && cut.status !== "rough") throw new Error("bottle cut-out failed");
+const bottle = cut.asset.id;
+save(bottle, "bottle-cutout.png");
+const cutSh = await measure("cutout:key bottle with soft shadow", async () => C.keyCutout(WS, await put(S + "7d4/bottle-shadow.png", "DUMMY bottle with a contact shadow", "upload")), (r) => ({ status: r.status, edges: "edges" in r ? r.edges : null }));
+if (cutSh.status === "ok" || cutSh.status === "rough") save(cutSh.asset.id, "bottle-shadow-cutout.png");
+const busy = await measure("cutout:key on busy photo (p-grip)", async () => C.keyCutout(WS, await still("p-grip")), (r) => ({ status: r.status, reason: "reason" in r ? r.reason : null }));
+void busy;
+const model = await measure("cutout:model path", async () => C.modelCutout(WS, bottleSrc), (r) => ({ status: r.status, need: "need" in r ? r.need : null }));
+void model;
+
+const run = (k: string) => !only || only === k;
+
+// ---- T1: preserve the original bottle, new environment (engine-made set; AI set awaits budget) ----
+const T1 = {
+  width: 1080, height: 1350, background: "#0e1512",
+  intent: { noCta: true, textBehind: ["word"], note: "the product is the original pixels; the set is drawn by the engine" },
+  caption: "AURA, eau de parfum 50 ml.",
+  layers: [
+    { id: "set", kind: "gradient", w: 1080, h: 1350, gradient: { type: "radial", at: { x: 58, y: 42 }, stops: [{ color: "#3c4a3e", at: 0 }, { color: "#16201b", at: 45 }, { color: "#070b09", at: 100 }] }, motion: { depth: 0, role: "background" } },
+    { id: "floor", kind: "gradient", y: 1010, w: 1080, h: 340, gradient: { angle: 180, stops: [{ color: "#1a211d", at: 0 }, { color: "#050706", at: 100 }] }, motion: { depth: 0.1 } },
+    { id: "paper", kind: "texture", texture: "noise", w: 1080, h: 1350, amount: 0.07, blend: "overlay", seed: 4 },
+    { id: "rim", kind: "gradient", w: 1080, h: 1350, blend: "screen", opacity: 0.55, gradient: { type: "radial", at: { x: 70, y: 40 }, stops: [{ color: "rgba(255,214,150,0.35)", at: 0 }, { color: "rgba(0,0,0,0)", at: 40 }] }, motion: { depth: 0.8, role: "light" } },
+    { id: "word", kind: "text", lang: "it", text: "aura", family: "Fraunces Var", italic: true, weight: 300, axes: { opsz: 144, SOFT: 100 }, size: 520, fit: "box", x: 40, y: 120, w: 1000, h: 640, fill: "#c9b48a", opacity: 0.92, tracking: -0.04, leading: 0.9, motion: { depth: 0.3, role: "text", options: ["parallax"] } },
+    { id: "bottle", kind: "image", assetId: bottle, fit: "contain", x: 405, y: 400, w: 330, h: 620, protected: true, effects: [{ type: "contact_shadow", opacity: 0.85, width: 1.25, height: 46, blur: 18 }, { type: "reflection", opacity: 0.22, height: 32, gap: 0, blur: 2 }], motion: { depth: 0.6, role: "product", options: ["push_in"] } },
+    { id: "line", kind: "text", lang: "it", text: "Eau de parfum · 50 ml", family: "Inter Var", weight: 400, size: 26, tracking: 0.28, case: "upper", x: 80, y: 1230, w: 920, h: 40, fill: "#9c937f" },
+  ],
+};
+if (run("t1")) { const r = await compose("T1-perfume-preserved", T1); await sheet("T1-perfume-preserved", T1, r.asset.id); }
+
+// ---- T5: an object hides part of the type ----
+const T5 = {
+  width: 1080, height: 1350, background: "#e8501f",
+  intent: { noCta: true, oneWord: true, textBehind: ["word"], breaksFrame: ["word"] },
+  caption: "נשימה. בושם AURA, 50 מ״ל.",
+  layers: [
+    { id: "bg", kind: "gradient", w: 1080, h: 1350, gradient: { angle: 160, stops: [{ color: "#f0662b", at: 0 }, { color: "#c73a12", at: 100 }] } },
+    { id: "grain", kind: "texture", texture: "noise", w: 1080, h: 1350, amount: 0.12, blend: "soft-light", seed: 11 },
+    { id: "word", kind: "text", lang: "he", text: "נשימה", family: "Heebo Var", weight: 900, size: 400, fit: "width", x: -30, y: 330, w: 1140, h: 520, leading: 0.85, tracking: -0.03, fill: "#fff4e6" },
+    { id: "bottle", kind: "image", assetId: bottle, fit: "contain", x: 390, y: 300, w: 300, h: 640, rotate: -8, protected: false, effects: [{ type: "drop_shadow", dx: 30, dy: 40, blur: 40, color: "rgba(90,20,0,0.45)" }], motion: { depth: 0.8 } },
+    { id: "small", kind: "text", lang: "he", text: "בושם AURA · 50 מ״ל", family: "Heebo Var", weight: 500, size: 30, tracking: 0.04, x: 80, y: 1220, w: 920, h: 50, fill: "#fff4e6" },
+  ],
+};
+if (run("t5")) { const r = await compose("T5-object-over-type", T5); await sheet("T5-object-over-type", T5, r.asset.id); }
+
+// ---- T8: shadows and reflections ----
+const T8 = {
+  width: 1080, height: 1350, background: "#dcd6cc",
+  intent: { noCta: true, note: "side light: cast shadow to the right, mirror floor" },
+  layers: [
+    { id: "wall", kind: "gradient", w: 1080, h: 900, gradient: { angle: 100, stops: [{ color: "#efe9df", at: 0 }, { color: "#c9c0b2", at: 100 }] } },
+    { id: "floor", kind: "gradient", y: 900, w: 1080, h: 450, gradient: { angle: 180, stops: [{ color: "#b7ab98", at: 0 }, { color: "#8c8071", at: 100 }] } },
+    { id: "window", kind: "shape", shape: "rect", x: -80, y: 120, w: 520, h: 700, fill: { type: "linear", angle: 120, stops: [{ color: "rgba(255,250,235,0.55)", at: 0 }, { color: "rgba(255,250,235,0)", at: 100 }] }, rotate: -12, effects: [{ type: "dof", blur: 30 }], blend: "screen" },
+    { id: "paper", kind: "texture", texture: "paper", w: 1080, h: 1350, amount: 0.25, blend: "multiply", seed: 8 },
+    { id: "bottle", kind: "image", assetId: bottle, fit: "contain", x: 300, y: 470, w: 300, h: 580, protected: true, effects: [{ type: "cast_shadow", angle: -50, length: 0.35, opacity: 0.3, blur: 10 }, { type: "contact_shadow", opacity: 0.7, width: 1.05, height: 26, blur: 8 }, { type: "reflection", opacity: 0.28, height: 30, gap: 0, blur: 1.5 }] },
+    { id: "card", kind: "shape", shape: "rect", x: 640, y: 980, w: 360, h: 210, radius: 18, effects: [{ type: "glass", blur: 16, tint: "rgba(255,255,255,0.22)", edge: 0.7 }, { type: "drop_shadow", dx: 0, dy: 16, blur: 30, color: "rgba(60,40,20,0.25)" }] },
+    { id: "cardt", kind: "text", lang: "it", runs: [{ text: "AURA\n", family: "Cormorant Garamond", weight: 600, size: 56 }, { text: "eau de parfum · 50 ml", family: "Inter Var", weight: 400, size: 20, tracking: 0.12 }], family: "Inter Var", size: 20, x: 670, y: 1010, w: 300, h: 160, fill: "#2b241b", leading: 1.15 },
+  ],
+};
+if (run("t8")) { const r = await compose("T8-shadows-reflections", T8); await sheet("T8-shadows-reflections", T8, r.asset.id); }
+
+// ---- T3: experimental typographic poster (type only) ----
+const T3 = {
+  width: 1080, height: 1350, background: "#efe8da",
+  intent: { typeOnly: true, noCta: true, breaksFrame: ["fuori", "orario"], lowContrast: ["ring"], note: "type only; the date is in the caption too" },
+  caption: "FUORI ORARIO — Milano. 45 minuti prima dell'apertura, solo su prenotazione in DM.",
+  layers: [
+    { id: "paper", kind: "texture", texture: "paper", w: 1080, h: 1350, amount: 0.4, blend: "multiply", seed: 21 },
+    { id: "fuori", kind: "text", lang: "it", text: "FUORI", family: "Fraunces Var", weight: 900, axes: { opsz: 144, SOFT: 0, WONK: 1 }, size: 360, x: -60, y: 40, w: 1300, h: 380, leading: 0.82, tracking: -0.05, fill: "#e4002b", blend: "multiply", effects: [{ type: "print", style: "misregister", amount: 0.5, colors: ["#00a0e9", "#1a1a1a"] }] },
+    { id: "orario", kind: "text", lang: "it", text: "orario", family: "Fraunces Var", italic: true, weight: 200, axes: { opsz: 144, SOFT: 100, WONK: 1 }, size: 420, x: 120, y: 330, w: 1100, h: 560, leading: 0.8, tracking: -0.04, fill: "#1a1a1a", blend: "multiply", glyphs: [{ i: 0, dy: -40, rotate: -8 }, { i: 3, dy: 30, rotate: 6 }, { i: 5, dy: -20, scale: 1.15 }] },
+    { id: "ring", kind: "text", lang: "it", text: "45 minuti prima · solo due persone · 45 minuti prima · solo due persone · ", family: "Inter Var", weight: 600, size: 22, tracking: 0.18, x: 600, y: 760, w: 420, h: 420, path: { d: "M210 10 A200 200 0 1 1 209.9 10" }, fill: "#1a1a1a" },
+    { id: "dot", kind: "shape", shape: "ellipse", x: 770, y: 930, w: 80, h: 80, fill: "#e4002b", blend: "multiply" },
+    { id: "side", kind: "text", lang: "it", text: "Milano — galleria contemporanea", family: "Inter Var", weight: 500, size: 24, tracking: 0.3, case: "upper", x: -330, y: 700, w: 760, h: 40, rotate: -90, fill: "#1a1a1a" },
+    { id: "price", kind: "text", lang: "it", runs: [{ text: "€120", family: "Fraunces Var", weight: 700, size: 96, axes: { opsz: 144 } }, { text: "\nper due, su prenotazione in DM", family: "Inter Var", weight: 400, size: 24, tracking: 0.04 }], family: "Inter Var", size: 24, x: 90, y: 1080, w: 520, h: 200, fill: "#1a1a1a", leading: 1.05 },
+    { id: "riso", kind: "texture", texture: "risograph", w: 1080, h: 1350, amount: 0.22, color: "#1a1a1a", scale: 1, seed: 3, blend: "multiply" },
+  ],
+};
+if (run("t3")) { const r = await compose("T3-type-poster", T3); await sheet("T3-type-poster", T3, r.asset.id); }
+
+// ---- T4: multi-layer commercial collage (6C stills) ----
+const ids = { pmom: await still("p-mom"), icoach: await still("i-coach"), prel: await still("p-release"), iwall: await still("i-wall") };
+const T4 = {
+  width: 1080, height: 1350, background: "#f1ece2",
+  intent: { noCta: true, dense: true, note: "collage; the booking line is in the caption" },
+  caption: "שחייה לפעוטות: שיעור ניסיון. הרשמה בהודעה.",
+  layers: [
+    { id: "paper", kind: "texture", texture: "paper", w: 1080, h: 1350, amount: 0.5, blend: "multiply", seed: 2 },
+    { id: "grid", kind: "texture", texture: "grid", w: 1080, h: 1350, amount: 0.08, color: "#2a5d8f", scale: 1.2 },
+    { id: "a", kind: "image", assetId: ids.pmom, x: 60, y: 90, w: 560, h: 760, rotate: -3, mask: { shape: "path", d: "M8 0 L560 14 L548 742 L0 760 Z" }, effects: [{ type: "drop_shadow", dx: 8, dy: 14, blur: 18, color: "rgba(40,30,20,0.35)" }, { type: "adjust", contrast: 1.08, saturate: 0.9 }], motion: { depth: 0.4 } },
+    { id: "b", kind: "image", assetId: ids.icoach, x: 520, y: 40, w: 500, h: 500, mask: { shape: "ellipse" }, blend: "multiply", effects: [{ type: "print", style: "halftone", amount: 0.25, size: 7 }], motion: { depth: 0.6 } },
+    { id: "c", kind: "image", assetId: ids.prel, x: 560, y: 560, w: 460, h: 600, rotate: 4, mask: { shape: "rect", inset: [0, 0, 0, 0], radius: 0 }, effects: [{ type: "drop_shadow", dx: -6, dy: 16, blur: 20, color: "rgba(40,30,20,0.35)" }, { type: "grain", amount: 0.3 }], motion: { depth: 0.5 } },
+    { id: "tape1", kind: "shape", shape: "rect", x: 470, y: 530, w: 190, h: 54, rotate: -24, fill: "rgba(240,220,150,0.75)", blend: "multiply" },
+    { id: "tape2", kind: "shape", shape: "rect", x: 900, y: 1100, w: 170, h: 50, rotate: 18, fill: "rgba(240,220,150,0.75)", blend: "multiply" },
+    { id: "d", kind: "image", assetId: ids.iwall, x: 40, y: 900, w: 340, h: 340, rotate: -6, mask: { shape: "rect", inset: [6, 6, 6, 6], radius: 12 }, effects: [{ type: "drop_shadow", dx: 6, dy: 10, blur: 14, color: "rgba(40,30,20,0.35)" }] },
+    { id: "hand", kind: "text", lang: "he", text: "לשחות\nלפני\nללכת", family: "Gveret Levin", weight: 400, size: 120, x: 340, y: 860, w: 300, h: 420, leading: 0.9, fill: "#e4572e", rotate: -4 },
+    { id: "label", kind: "text", lang: "he", runs: [{ text: "שיעור ניסיון ", family: "Heebo Var", weight: 800, size: 40 }, { text: "₪120", family: "Heebo Var", weight: 300, size: 40 }], family: "Heebo Var", size: 40, x: 60, y: 30, w: 460, h: 60, fill: "#1d3557" },
+  ],
+};
+if (run("t4")) { const r = await compose("T4-collage", T4); await sheet("T4-collage", T4, r.asset.id); }
+
+// ---- T6: full photo, very little text ----
+const grip = await grade(await still("p-grip"), [{ op: "aspect", params: { ratio: "4:5" } }, { op: "resize", params: { w: 1080, h: 1350, fit: "cover" } }, { op: "exposure", params: { ev: -0.15 } }, { op: "contrast", params: { amount: 0.12 } }, { op: "temperature", params: { amount: -0.15 } }, { op: "vignette", params: { strength: 0.35 } }, { op: "grain", params: { amount: 0.12 } }]);
+const T6 = {
+  width: 1080, height: 1350, background: "#000",
+  intent: { fullBleed: true, noHeadline: true, noCta: true },
+  caption: "שיעור ניסיון לפעוטות. הרשמה בהודעה.",
+  layers: [
+    { id: "photo", kind: "image", assetId: grip, w: 1080, h: 1350, motion: { depth: 0.2, options: ["push_in"] } },
+    { id: "line", kind: "text", lang: "he", text: "להחזיק. ואז לשחרר.", family: "Noto Serif Hebrew Var", weight: 400, axes: { wdth: 80 }, size: 44, x: 80, y: 1230, w: 920, h: 70, fill: "#f4efe4", align: "start" },
+  ],
+};
+if (run("t6")) await compose("T6-full-photo", T6);
+
+// ---- T7: no button, no generic ad structure ----
+const rel = await still("i-release");
+const T7 = {
+  width: 1080, height: 1350, background: "#0d3b66",
+  intent: { noCta: true, breaksFrame: ["num"], note: "split frame; the number crosses the seam with difference blend" },
+  caption: "קבוצות קטנות, 4 ילדים למדריך. שיעור ניסיון בהודעה.",
+  layers: [
+    { id: "ill", kind: "image", assetId: rel, x: 0, y: 0, w: 640, h: 1350, fit: "cover", focal: { x: 55, y: 50 } },
+    { id: "field", kind: "gradient", x: 640, w: 440, h: 1350, gradient: { angle: 180, stops: [{ color: "#0d3b66", at: 0 }, { color: "#082640", at: 100 }] } },
+    { id: "num", kind: "text", lang: "he", text: "4", family: "Fraunces Var", weight: 900, axes: { opsz: 144, SOFT: 50 }, size: 820, x: 400, y: 170, w: 680, h: 1000, leading: 0.9, fill: "#f6c445", blend: "difference" },
+    { id: "what", kind: "text", lang: "he", text: "ילדים\nלמדריך אחד.", family: "Heebo Var", weight: 300, size: 56, leading: 1.05, x: 680, y: 1080, w: 360, h: 160, fill: "#f4efe4" },
+  ],
+};
+if (run("t7")) { const r = await compose("T7-no-button", T7); await sheet("T7-no-button", T7, r.asset.id); }
+
+// ---- before/after processing samples ----
+if (run("ba")) {
+  const m = await still("p-mom");
+  const recipe = [{ op: "smart_crop", params: { w: 1080, h: 1350, strategy: "attention" } }, { op: "exposure", params: { ev: 0.2 } }, { op: "color_balance", params: { r: 1.06, g: 1, b: 0.92 } }, { op: "selective_color", params: { hueFrom: 170, hueTo: 210, saturation: 0.6, lightness: 0.03 } }, { op: "contrast", params: { amount: -0.08 } }, { op: "grain", params: { amount: 0.2, size: 2 } }];
+  const out = await measure("ops:6-step film grade 1024x1536→1080x1350", () => O.runRecipe(WS, m, recipe as never), (r) => ({ steps: r.length, bytes: r.at(-1)!.bytes }));
+  save(out.at(-1)!.id, "BA-pmom-after.png");
+  const back = await measure("ops:replay", () => O.replay(WS, out.at(-1)!.id), (b) => ({ identical: b.equals(A.getAsset(WS, out.at(-1)!.id)!.data) }));
+  void back;
+  const sh = await measure("ops:drop_shadow+reflection on cut-out", () => O.runRecipe(WS, bottle, [{ op: "drop_shadow", params: { dx: 20, dy: 30, blur: 30, opacity: 0.4 } }, { op: "reflection", params: { height: 0.35, opacity: 0.3 } }]), (r) => ({ bytes: r.at(-1)!.bytes }));
+  save(sh.at(-1)!.id, "BA-bottle-after.png");
+}
+process.exit(0);

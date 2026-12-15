@@ -1,0 +1,92 @@
+[
+ {
+  "name": "A-local",
+  "pizzaVsSource": {
+   "visiblePx": 537131,
+   "meanDiff": 0.94,
+   "changedPct": 0.007,
+   "verdict": "unchanged"
+  },
+  "problems": [],
+  "preserved": [
+   {
+    "layer": "pizza",
+    "verdict": "cannot_verify",
+    "changedPct": 0,
+    "note": "part of the product is outside the picture"
+   }
+  ]
+ },
+ {
+  "name": "b-medium",
+  "pizzaVsSource": {
+   "visiblePx": 537131,
+   "meanDiff": 0.94,
+   "changedPct": 0.007,
+   "verdict": "unchanged"
+  },
+  "problems": [],
+  "preserved": [
+   {
+    "layer": "pizza",
+    "verdict": "cannot_verify",
+    "changedPct": 0,
+    "note": "part of the product is outside the picture"
+   }
+  ]
+ },
+ {
+  "name": "b-high",
+  "pizzaVsSource": {
+   "visiblePx": 537131,
+   "meanDiff": 0.94,
+   "changedPct": 0.007,
+   "verdict": "unchanged"
+  },
+  "problems": [],
+  "preserved": [
+   {
+    "layer": "pizza",
+    "verdict": "cannot_verify",
+    "changedPct": 0,
+    "note": "part of the product is outside the picture"
+   }
+  ]
+ },
+ {
+  "name": "c-medium",
+  "pizzaVsSource": {
+   "visiblePx": 537131,
+   "meanDiff": 0.94,
+   "changedPct": 0.007,
+   "verdict": "unchanged"
+  },
+  "problems": [],
+  "preserved": [
+   {
+    "layer": "pizza",
+    "verdict": "cannot_verify",
+    "changedPct": 0,
+    "note": "part of the product is outside the picture"
+   }
+  ]
+ },
+ {
+  "name": "c-high",
+  "pizzaVsSource": {
+   "visiblePx": 537131,
+   "meanDiff": 0.94,
+   "changedPct": 0.007,
+   "verdict": "unchanged"
+  },
+  "problems": [],
+  "preserved": [
+   {
+    "layer": "pizza",
+    "verdict": "cannot_verify",
+    "changedPct": 0,
+    "note": "part of the product is outside the picture"
+   }
+  ]
+ }
+]

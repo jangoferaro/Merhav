@@ -1,0 +1,204 @@
+{
+  "directions": [
+    {
+      "name": "La sala vuota",
+      "idea": "Il lusso è il vuoto: la galleria senza nessuno. Il post è quasi tutto spazio libero, con due piccoli punti che indicano le due persone in una stanza enorme.",
+      "composition": "Pianta di una sala disegnata a linea sottile e vista dall'alto, che occupa il 70% del formato. Due puntini neri al centro della pianta. Il testo è raccolto in un piccolo blocco in basso a sinistra.",
+      "typography": "Sans geometrica leggera e piccola, quasi da disegno tecnico. Nessun titolo grande: il vuoto fa da titolo.",
+      "color": "Bianco caldo, grafite per le linee e i punti, nessun accento.",
+      "materiality": "Carta da architetto, linea a 1 px, nessuna texture.",
+      "imagery": "Solo il disegno della pianta, astratto e non la pianta reale della galleria.",
+      "emotion": "Calma, silenzio, spazio per respirare.",
+      "pros": "Molto riconoscibile nel feed e coerente con l'arte contemporanea. Comunica l'idea di 'nessun altro' senza bisogno di parole.",
+      "cons": "Prezzo e invito a scrivere restano piccoli e la proposta si capisce più lentamente. Si rischia di inventare una pianta che non esiste.",
+      "cost": "free"
+    },
+    {
+      "name": "La didascalia",
+      "idea": "L'esperienza presentata come un'opera esposta: una grande didascalia da museo su una parete vuota, con il bollino rosso di 'riservato' che in galleria segna un'opera già presa.",
+      "composition": "Una parete chiara con un titolo breve in alto. Al centro un cartellino bianco sovradimensionato con i campi di una didascalia: titolo, durata, persone, condizioni, prezzo. In un angolo del cartellino c'è un bollino rosso. La firma del brand sta in basso.",
+      "typography": "Serif editoriale per il titolo e per il 'titolo dell'opera'. Sans neutra e precisa per i campi della didascalia, con le etichette in grigio.",
+      "color": "Bianco parete, nero inchiostro, grigio caldo per le etichette e un solo rosso per il bollino.",
+      "materiality": "Cartellino bianco opaco appoggiato alla parete con un'ombra minima. Parete liscia.",
+      "imagery": "Nessuna foto. Gli unici segni grafici sono il cartellino e il bollino rosso.",
+      "emotion": "Esclusività tranquilla e complicità con chi frequenta le gallerie.",
+      "pros": "Fa nascere un segno del brand riutilizzabile (didascalia e bollino rosso) per tutta una serie di post. Le informazioni pratiche restano leggibili e ordinate. Funziona senza logo e senza foto.",
+      "cons": "Serve disciplina per non riempire troppo il cartellino. Chi non frequenta le gallerie potrebbe non cogliere il significato del bollino, ma il messaggio resta chiaro.",
+      "cost": "free"
+    },
+    {
+      "name": "Il cartello sulla porta",
+      "idea": "Il gioco del nome FUORI ORARIO: il cartello appeso alla porta che dice 'Chiuso' al pubblico e 'Aperto' per te.",
+      "composition": "Un cartello rettangolare appeso a un cordino, centrato e grande, con la parola CHIUSO barrata e sotto, scritto a mano, 'aperto solo per te'. Le informazioni stanno su una fascia in basso.",
+      "typography": "Bastone condensato molto nero per CHIUSO e un corsivo calligrafico per la frase a mano.",
+      "color": "Nero pieno di fondo, cartello crema e un accento giallo.",
+      "materiality": "Cartoncino un po' consumato e cordino disegnato.",
+      "imagery": "Il cartello illustrato in modo piatto.",
+      "emotion": "Giocosa, da complici, un piccolo segreto.",
+      "pros": "Si capisce subito, è simpatico e valorizza il nome dell'attività.",
+      "cons": "Il tono è più da bar o negozio che da galleria contemporanea. Il cartello è un'immagine molto vista e difficile da far diventare un sistema.",
+      "cost": "free"
+    }
+  ],
+  "chosen": 1,
+  "reason": "La didascalia con il bollino rosso parla la lingua della galleria, tiene leggibili prezzo e condizioni e diventa un segno del brand riutilizzabile, utile visto che FUORI ORARIO non ha ancora un'identità visiva.",
+  "spec": {
+    "concept": "La visita privata presentata come un'opera esposta: una grande didascalia su una parete vuota, con il bollino rosso del 'riservato'. Il messaggio è uno solo: tutta la galleria, solo per te, prima dell'apertura.",
+    "palette": [
+      {
+        "role": "background (parete)",
+        "hex": "#F2EFEA"
+      },
+      {
+        "role": "cartellino",
+        "hex": "#FFFFFF"
+      },
+      {
+        "role": "ink (testi principali)",
+        "hex": "#1A1A1A"
+      },
+      {
+        "role": "etichette e testi secondari",
+        "hex": "#8A847B"
+      },
+      {
+        "role": "accent (solo bollino rosso)",
+        "hex": "#C8102E"
+      }
+    ],
+    "type": [
+      {
+        "role": "headline",
+        "family": "Playfair Display",
+        "weight": 400,
+        "sizePx": 84,
+        "notes": "interlinea 1.05, allineato a sinistra"
+      },
+      {
+        "role": "titolo nel cartellino",
+        "family": "Playfair Display",
+        "weight": 400,
+        "sizePx": 46,
+        "notes": "in corsivo, come il titolo di un'opera"
+      },
+      {
+        "role": "etichette dei campi",
+        "family": "Inter",
+        "weight": 500,
+        "sizePx": 20,
+        "notes": "maiuscolo, spaziatura +8%, grigio"
+      },
+      {
+        "role": "valori dei campi",
+        "family": "Inter",
+        "weight": 400,
+        "sizePx": 30,
+        "notes": "nero, interlinea 1.3"
+      },
+      {
+        "role": "firma e invito a scrivere",
+        "family": "Inter",
+        "weight": 600,
+        "sizePx": 24,
+        "notes": "maiuscolo, spaziatura +10%"
+      }
+    ],
+    "layout": [
+      {
+        "element": "Margini",
+        "where": "96 px su tutti i lati; headline e cartellino dentro l'area centrale 1080×1080 (y 135–1215)",
+        "notes": "sono la griglia fissa della serie"
+      },
+      {
+        "element": "Headline",
+        "where": "x 96, y 170, larghezza max 820 px, su 2 righe",
+        "notes": "unico testo grande"
+      },
+      {
+        "element": "Cartellino didascalia",
+        "where": "rettangolo bianco 760×620 px, x 160, y 430",
+        "notes": "ombra 0 2px 12px al 6% di nero, padding interno 56 px"
+      },
+      {
+        "element": "Contenuto del cartellino",
+        "where": "dall'alto: titolo in corsivo, filetto grigio di 1 px largo 120 px, poi 4 coppie etichetta/valore con 28 px di distanza tra loro",
+        "notes": "il prezzo è l'ultima riga, nel peso dei valori, senza evidenziarlo"
+      },
+      {
+        "element": "Bollino rosso",
+        "where": "cerchio pieno di 34 px, angolo in alto a destra del cartellino, 40 px dai bordi",
+        "notes": "unico elemento rosso, accanto la parola RISERVATO in grigio da 18 px"
+      },
+      {
+        "element": "Invito a scrivere",
+        "where": "centrato sotto il cartellino, y 1110",
+        "notes": "nero, con una freccia sottile → prima del testo"
+      },
+      {
+        "element": "Firma",
+        "where": "in basso a sinistra x 96, y 1250; città allineata a destra sulla stessa linea",
+        "notes": "FUORI ORARIO in nero, Milano in grigio"
+      }
+    ],
+    "copy": [
+      {
+        "role": "headline",
+        "text": "Tutta la galleria. Solo per te."
+      },
+      {
+        "role": "titolo nel cartellino",
+        "text": "Prima dell'apertura"
+      },
+      {
+        "role": "etichetta",
+        "text": "DURATA"
+      },
+      {
+        "role": "valore",
+        "text": "45 minuti"
+      },
+      {
+        "role": "etichetta",
+        "text": "PERSONE"
+      },
+      {
+        "role": "valore",
+        "text": "Una o due"
+      },
+      {
+        "role": "etichetta",
+        "text": "CONDIZIONI"
+      },
+      {
+        "role": "valore",
+        "text": "Nessun altro visitatore. Nessuna visita guidata."
+      },
+      {
+        "role": "etichetta",
+        "text": "PREZZO"
+      },
+      {
+        "role": "valore",
+        "text": "120 euro in totale · solo su prenotazione"
+      },
+      {
+        "role": "accanto al bollino",
+        "text": "RISERVATO"
+      },
+      {
+        "role": "call to action",
+        "text": "→ Scrivici in DM per prenotare"
+      },
+      {
+        "role": "firma",
+        "text": "FUORI ORARIO"
+      },
+      {
+        "role": "città",
+        "text": "Milano"
+      }
+    ],
+    "materiality": "Parete liscia e opaca, cartellino bianco pieno con un'ombra appena visibile. Niente grana, niente carta invecchiata, niente cornici.",
+    "avoid": "Niente foto o opere inventate e nessun orario, data o indirizzo non forniti dal titolare. Niente sconti o promesse in più. Il rosso si usa solo per il bollino. Niente gradienti o icone e nessun logo inventato. Non aggiungere testo oltre quello indicato."
+  }
+}

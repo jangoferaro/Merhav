@@ -1,0 +1,36 @@
+{
+  "id": "b02-akum",
+  "market": "he",
+  "business": "עקום",
+  "designer": "תמר · מעצבת ראשית",
+  "costUsd": 0.5664,
+  "capUsd": 1,
+  "turnSeconds": 199,
+  "totalSeconds": 199,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "8a331bee-2fb8-460a-a229-86d67995b688",
+      "title": "פוסט השקה עקום (portrait, round 1)",
+      "file": "01-8a331bee-2fb8-460a-a229-86d67995b688.png"
+    },
+    {
+      "order": 2,
+      "mediaId": "34294447-ccc9-449e-8973-27990a85368b",
+      "title": "פוסט השקה עקום (portrait, round 2)",
+      "file": "02-34294447-ccc9-449e-8973-27990a85368b.png"
+    }
+  ],
+  "toolsCalled": [
+    "search_knowledge",
+    "brand_visual_language",
+    "recall_design_knowledge",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "render_still",
+    "critique_design",
+    "render_still"
+  ],
+  "error": ""
+}

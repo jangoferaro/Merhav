@@ -1,0 +1,12 @@
+{
+ "model": "gpt-image-2.6-sunburst",
+ "spentUsd": 0.19,
+ "cap": 0.5,
+ "pictures": 4,
+ "made": [
+  "c-medium",
+  "b-medium",
+  "c-high",
+  "b-high"
+ ]
+}

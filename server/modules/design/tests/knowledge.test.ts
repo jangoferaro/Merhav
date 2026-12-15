@@ -131,7 +131,9 @@ describe("visual language and toolbox", () => {
   });
 
   it("the toolbox is honest: missing tools are listed as missing and unusable; AI video is never usable", () => {
-    for (const k of ["sharp_raster", "background_removal", "ai_image_editing", "ai_video"]) expect(usable(k)).toBe(false);
+    expect(usable("ai_video")).toBe(false);
+    // 7D.4 built these; listed as usable only now that code, wiring and a test exist.
+    for (const k of ["sharp_raster", "background_removal", "layers_masks"]) expect(usable(k)).toBe(true);
     expect(usable("html_css_render")).toBe(true);
     for (const c of TOOLBOX) if (!c.exists) expect(c.connected).toBe(false);
   });

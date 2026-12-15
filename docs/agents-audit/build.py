@@ -139,6 +139,9 @@ if os.path.exists(os.path.join(p7c, "demo.json")):
 p7d2 = os.path.join(HERE, "7d2", "data.json")
 if os.path.exists(p7d2):
     DATA["phase7d2"] = json.load(open(p7d2, encoding="utf-8"))
+p7d4 = os.path.join(HERE, "7d4", "data.json")
+if os.path.exists(p7d4):
+    DATA["phase7d4"] = json.load(open(p7d4, encoding="utf-8"))
 open(os.path.join(HERE, "dashboard.html"), "w", encoding="utf-8").write(tpl.replace("/*DATA*/null", json.dumps(DATA, ensure_ascii=False)))
 
 # ---------- markdown ----------

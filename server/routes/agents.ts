@@ -130,7 +130,9 @@ agents.get(
 agents.post(
   "/agents/:id/chat",
   h(async (req, res) => {
-    const { message, conversationId } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional() }).parse(req.body);
+    const { message, conversationId, image } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional(), image: z.object({ base64: z.string().min(1).max(11_000_000) }).optional() }).parse(req.body);
+    // 7D.4 part 6: the owner can attach a photo (resized to JPEG in the browser); it is kept for the team.
+    const images = image && isOwnerUser(req) ? [{ mime: "image/jpeg", base64: image.base64 }] : undefined;
     const agent = getAgent(ws(req), req.params.id);
     if (!agent) return res.status(404).json({ error: tr(req, "err.notFound") });
     let convId = conversationId;
@@ -145,7 +147,7 @@ agents.post(
     out.send({ type: "conversation", id: convId });
     try {
       await serial(convId, async () => {
-        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, byOwner: isOwnerUser(req), onEvent: (e) => out.send(e) });
+        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, images, byOwner: isOwnerUser(req), onEvent: (e) => out.send(e) });
         appendMessages(convId!, result.appended);
       });
       out.send({ type: "done" });

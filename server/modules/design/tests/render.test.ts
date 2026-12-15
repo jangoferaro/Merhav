@@ -74,4 +74,30 @@ describe("render_still: measured, saved as a draft, fixed in rounds", () => {
     expect(r.tech.filter((f) => f.check === "overlap")).toEqual([]);
     expect(r.tech.filter((f) => f.detail.includes("EAU DE PARFUM"))).toEqual([]);
   }, 60_000);
+
+  it("7D.3 fault: a price from the owner's own message is allowed and named; one a model wrote is still blocked", async () => {
+    const { withOwnerWords } = await import("../ownerWords");
+    const html = `<div style="width:1080px;height:1080px;background:#1d1a16;position:relative"><p style="position:absolute;top:400px;right:90px;font:700 64px Heebo;color:#f4eee4;margin:0">ארגז ב-49 ₪</p></div>`;
+    const byModel = await renderStill("cafe", "designer", { format: "post", html, subject: "box 49 model", rationale: "x".repeat(12), request: "ארגז ב-49 ₪" });
+    expect(byModel.tech.some((f) => f.check === "offer" && f.severity === "block")).toBe(true); // the tool input is not the owner
+    const owner = await withOwnerWords('ארגז של 5 ק"ג ב-49 ש"ח', () => renderStill("cafe", "designer", { format: "post", html, subject: "box 49 owner", rationale: "x".repeat(12), request: "box" }));
+    expect(owner.tech.filter((f) => f.check === "offer" && f.severity === "block")).toEqual([]);
+    expect(owner.tech.find((f) => f.check === "offer")?.detail).toMatch(/owner's own message/);
+  }, 60_000);
+
+  it("DESIGN_AUTOFIX: too small and too faint text is fixed in code, without a model, and said so", async () => {
+    const html = `<div style="width:1080px;height:1080px;background:#f4eee4;position:relative"><p style="position:absolute;top:400px;right:90px;font:400 16px Heebo;color:#c9c2b8;margin:0">פתוח כל בוקר משבע</p></div>`;
+    const before = await renderStill("cafe", "designer", { format: "post", html, subject: "autofix off", rationale: "x".repeat(12), request: "פוסט שעות" });
+    expect(before.tech.some((f) => f.check === "contrast" && f.severity === "block")).toBe(true);
+    process.env.DESIGN_AUTOFIX = "1";
+    try {
+      const after = await renderStill("cafe", "designer", { format: "post", html, subject: "autofix on", rationale: "x".repeat(12), request: "פוסט שעות" });
+      expect(after.reused).toBe(false);
+      if (after.reused) return;
+      expect(after.tech.filter((f) => ["contrast", "legibility"].includes(f.check))).toEqual([]);
+      expect(after.autofixed.join(" ")).toMatch(/font-size:22px.*color:/);
+    } finally {
+      delete process.env.DESIGN_AUTOFIX;
+    }
+  }, 60_000);
 });

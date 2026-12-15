@@ -1,0 +1,188 @@
+{
+ "width": 1080,
+ "height": 1350,
+ "background": "#0e1512",
+ "intent": {
+  "noCta": true,
+  "textBehind": [
+   "word"
+  ],
+  "note": "the product is the original pixels; the set is drawn by the engine"
+ },
+ "caption": "AURA, eau de parfum 50 ml.",
+ "layers": [
+  {
+   "id": "set",
+   "kind": "gradient",
+   "w": 1080,
+   "h": 1350,
+   "gradient": {
+    "type": "radial",
+    "at": {
+     "x": 58,
+     "y": 42
+    },
+    "stops": [
+     {
+      "color": "#3c4a3e",
+      "at": 0
+     },
+     {
+      "color": "#16201b",
+      "at": 45
+     },
+     {
+      "color": "#070b09",
+      "at": 100
+     }
+    ]
+   },
+   "motion": {
+    "depth": 0,
+    "role": "background"
+   }
+  },
+  {
+   "id": "floor",
+   "kind": "gradient",
+   "y": 1010,
+   "w": 1080,
+   "h": 340,
+   "gradient": {
+    "angle": 180,
+    "stops": [
+     {
+      "color": "#1a211d",
+      "at": 0
+     },
+     {
+      "color": "#050706",
+      "at": 100
+     }
+    ]
+   },
+   "motion": {
+    "depth": 0.1
+   }
+  },
+  {
+   "id": "paper",
+   "kind": "texture",
+   "texture": "noise",
+   "w": 1080,
+   "h": 1350,
+   "amount": 0.07,
+   "blend": "overlay",
+   "seed": 4
+  },
+  {
+   "id": "rim",
+   "kind": "gradient",
+   "w": 1080,
+   "h": 1350,
+   "blend": "screen",
+   "opacity": 0.55,
+   "gradient": {
+    "type": "radial",
+    "at": {
+     "x": 70,
+     "y": 40
+    },
+    "stops": [
+     {
+      "color": "rgba(255,214,150,0.35)",
+      "at": 0
+     },
+     {
+      "color": "rgba(0,0,0,0)",
+      "at": 40
+     }
+    ]
+   },
+   "motion": {
+    "depth": 0.8,
+    "role": "light"
+   }
+  },
+  {
+   "id": "word",
+   "kind": "text",
+   "lang": "it",
+   "text": "aura",
+   "family": "Fraunces Var",
+   "italic": true,
+   "weight": 300,
+   "axes": {
+    "opsz": 144,
+    "SOFT": 100
+   },
+   "size": 520,
+   "fit": "box",
+   "x": 40,
+   "y": 120,
+   "w": 1000,
+   "h": 640,
+   "fill": "#c9b48a",
+   "opacity": 0.92,
+   "tracking": -0.04,
+   "leading": 0.9,
+   "motion": {
+    "depth": 0.3,
+    "role": "text",
+    "options": [
+     "parallax"
+    ]
+   }
+  },
+  {
+   "id": "bottle",
+   "kind": "image",
+   "assetId": "d80c999e76159d628f0dfdc9",
+   "fit": "contain",
+   "x": 405,
+   "y": 400,
+   "w": 330,
+   "h": 620,
+   "protected": true,
+   "effects": [
+    {
+     "type": "contact_shadow",
+     "opacity": 0.85,
+     "width": 1.25,
+     "height": 46,
+     "blur": 18
+    },
+    {
+     "type": "reflection",
+     "opacity": 0.22,
+     "height": 32,
+     "gap": 0,
+     "blur": 2
+    }
+   ],
+   "motion": {
+    "depth": 0.6,
+    "role": "product",
+    "options": [
+     "push_in"
+    ]
+   }
+  },
+  {
+   "id": "line",
+   "kind": "text",
+   "lang": "it",
+   "text": "Eau de parfum · 50 ml",
+   "family": "Inter Var",
+   "weight": 400,
+   "size": 26,
+   "tracking": 0.28,
+   "case": "upper",
+   "x": 80,
+   "y": 1230,
+   "w": 920,
+   "h": 40,
+   "fill": "#9c937f"
+  }
+ ]
+}

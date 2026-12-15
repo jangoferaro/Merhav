@@ -1,0 +1,131 @@
+[
+  {
+    "key": "baseline/b01-fuori-orario",
+    "raw": {
+      "pass": false,
+      "block": [
+        "offer: not in the business's prices: 120"
+      ],
+      "warn": 1
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 1
+    }
+  },
+  {
+    "key": "A/b01-fuori-orario",
+    "raw": {
+      "pass": false,
+      "block": [
+        "offer: not in the business's prices: 120"
+      ],
+      "warn": 0
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    }
+  },
+  {
+    "key": "B-sonnet/b01-fuori-orario",
+    "raw": {
+      "pass": false,
+      "block": [
+        "offer: not in the business's prices: 120"
+      ],
+      "warn": 0
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    }
+  },
+  {
+    "key": "B-haiku/b01-fuori-orario",
+    "raw": {
+      "pass": false,
+      "block": [
+        "offer: not in the business's prices: 120"
+      ],
+      "warn": 0
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    }
+  },
+  {
+    "key": "baseline/b02-akum",
+    "raw": {
+      "pass": false,
+      "block": [
+        "offer: not in the business's prices: 49"
+      ],
+      "warn": 0
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    }
+  },
+  {
+    "key": "A/b02-akum",
+    "raw": {
+      "pass": false,
+      "block": [
+        "offer: not in the business's prices: 49"
+      ],
+      "warn": 0
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    }
+  },
+  {
+    "key": "baseline/b03-bekol-shelcha",
+    "raw": {
+      "pass": true,
+      "block": [],
+      "warn": 1
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 1
+    }
+  },
+  {
+    "key": "A/b03-bekol-shelcha",
+    "raw": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    }
+  },
+  {
+    "key": "B-sonnet/b03-bekol-shelcha",
+    "raw": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    },
+    "fair": {
+      "pass": true,
+      "block": [],
+      "warn": 0
+    }
+  }
+]

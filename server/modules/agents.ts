@@ -463,6 +463,20 @@ const inFlight = new Map<string, number>();
 const MAX_AT_ONCE = { team: 3, customer: 8 };
 
 /** Runs one user turn for an agent and returns the new messages to append. */
+/** Saves the owner's photos from a message and returns the line that tells the team their ids. */
+export async function keepOwnerPhotos(ws: string, images: { mime: string; base64: string }[]): Promise<string> {
+  const { saveUpload } = await import("./studio");
+  const ids: string[] = [];
+  for (const [i, im] of images.slice(0, 4).entries()) {
+    try {
+      ids.push(saveUpload(ws, `owner photo ${new Date().toISOString().slice(0, 10)} ${i + 1}`, im.base64, { from: "owner" }).id);
+    } catch {
+      /* not an image we keep (type or size): the turn still sees it */
+    }
+  }
+  return ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "";
+}
+
 export async function runAgentTurn(opts: TurnOpts) {
   if (opts.depth) return runTurn(opts);
   const ws = opts.agent.workspace_id;
@@ -475,8 +489,12 @@ export async function runAgentTurn(opts: TurnOpts) {
     // The owner's own turn: whatever the team did is checked against the action records, and what
     // did not fully work is added under the answer in plain words (7B), even if the model left it out.
     if (kind === "customer" || !opts.byOwner) return await runTurn(opts);
+    // 7D.4 part 6: the owner's photos are kept with the business's photos, so the team can work on them
+    // (the designer brings them in by id); the turn still sees them directly.
+    if (opts.images?.length) opts = { ...opts, userText: opts.userText + (await keepOwnerPhotos(ws, opts.images)) };
     const { withAgentRun, ownerNotice } = await import("../actionResults");
-    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => runTurn(opts));
+    const { withOwnerWords } = await import("./design/ownerWords");
+    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts)));
     const note = await ownerNotice(ws, results);
     if (!note) return res;
     opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
@@ -660,7 +678,8 @@ async function runTurn(opts: {
     webSearch: opts.agent.tools.includes("web_search"),
     // 7D.3: the design method (brief, knowledge, directions, choice, render, check, critique, one fix) needs
     // more steps than a chat turn; the design tools cap renders and critiques themselves.
-    maxIterations: opts.agent.tools.includes("design") ? 16 : undefined,
+    // 7D.4 part 6: a photo-to-ad job is about 15 steps (brief, photo, directions, method, image, render, critique, one fix, finish).
+    maxIterations: opts.agent.tools.includes("design") ? 20 : undefined,
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
     // Live phone calls can run on a faster model (PHONE_MODEL); other customer channels use CUSTOMER_MODEL.
     model: opts.channel === "phone" ? process.env.PHONE_MODEL || ENV.customerModel : CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,
