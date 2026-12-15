@@ -111,6 +111,28 @@ if (stills && !fs.existsSync(mark)) {
   const log = fs.openSync(path.join(dir, "accept.log"), "a");
   const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4ad/accept.mts", "scripts/studio-lab/phase7d4ad/input", path.join(dir, "run")], { stdio: ["ignore", log, log], env });
   child.on("exit", (code) => fs.appendFileSync(path.join(dir, "accept.log"), `\nexit ${code} (${order})\n`));
+} else if (/^accept7d5-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.5 repeat run (approved once: hard cap $3.30 in all, up to $1.10 per business of which up to $0.10 pictures).
+  // First the readiness check inside this service (free, no model call); only if every central capability is there
+  // does the run start. Same runner, same three businesses, same inputs; results under 7d3/accept7d5 (sealed only).
+  fs.writeFileSync(mark, new Date().toISOString());
+  const dir = path.join(out, "7d3", "accept7d5");
+  fs.mkdirSync(dir, { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "PLAYWRIGHT_BROWSERS_PATH", "CHROMIUM_PATH", "SAM_MODEL_DIR", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  Object.assign(env, { ACCEPT_LLM_USD: "1.00", ACCEPT_IMAGE_USD: "0.10" });
+  const logFile = path.join(dir, "accept.log");
+  const log = fs.openSync(logFile, "a");
+  const input = "scripts/studio-lab/phase7d4ad/input";
+  // The readiness check gets no key at all: it cannot spend.
+  const pfEnv = Object.fromEntries(Object.entries(env).filter(([k]) => !k.endsWith("_API_KEY")));
+  const pf = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d5/preflight.mts", input, path.join(dir, "preflight.json")], { stdio: ["ignore", log, log], env: { ...pfEnv, DATA_DIR: path.join(dir, "preflight-data") } });
+  pf.on("exit", (code) => {
+    fs.appendFileSync(logFile, `\npreflight exit ${code}\n`);
+    if (code !== 0) return void fs.appendFileSync(logFile, "NOT STARTED: a central capability is missing (see preflight.json); nothing was spent\n");
+    const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4ad/accept.mts", input, path.join(dir, "run")], { stdio: ["ignore", log, log], env });
+    child.on("exit", (c) => fs.appendFileSync(logFile, `\nexit ${c} (${order})\n`));
+  });
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
