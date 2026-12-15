@@ -98,6 +98,19 @@ if (stills && !fs.existsSync(mark)) {
   const log = fs.openSync(path.join(dir, "pizza", "pizza.log"), "a");
   const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4pizza/pizza.mts", dir], { stdio: ["ignore", log, log], env });
   child.on("exit", (code) => fs.appendFileSync(path.join(dir, "pizza", "pizza.log"), `\nexit ${code} (${order})\n`));
+} else if (/^accept-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.4 part 6 acceptance (approved: hard cap $3.30 in all, up to $1.10 per business of which up to $0.10 pictures):
+  // RUN_EXPERIMENT=accept-<n> runs it once per n. The runner checks the freeze, gives each business its own clean
+  // workspace and its own spend guard, and stops on a system fault. Results go under 7d3/accept (sealed download only).
+  fs.writeFileSync(mark, new Date().toISOString());
+  const dir = path.join(out, "7d3", "accept");
+  fs.mkdirSync(dir, { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "PLAYWRIGHT_BROWSERS_PATH", "CHROMIUM_PATH", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  Object.assign(env, { ACCEPT_LLM_USD: "1.00", ACCEPT_IMAGE_USD: "0.10" });
+  const log = fs.openSync(path.join(dir, "accept.log"), "a");
+  const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4ad/accept.mts", "scripts/studio-lab/phase7d4ad/input", path.join(dir, "run")], { stdio: ["ignore", log, log], env });
+  child.on("exit", (code) => fs.appendFileSync(path.join(dir, "accept.log"), `\nexit ${code} (${order})\n`));
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");

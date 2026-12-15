@@ -1,0 +1,11 @@
+{
+  "market": "it",
+  "name": "Scorza",
+  "about": "Pasticceria artigianale · Torino\nIl sabato proponiamo un vassoio di 6 cannoli assortiti a 18 € in totale. Per questa offerta non vendiamo i cannoli singolarmente.\nFarciamo i cannoli al momento del ritiro.\nPrenotazioni con messaggio privato su Instagram entro le 18 del venerdì.\nRitiro il sabato dalle 10 alle 13 in negozio a Torino. Non effettuiamo consegne.",
+  "services": [
+    {
+      "name": "vassoio di 6 cannoli assortiti",
+      "price": "18 €"
+    }
+  ]
+}
