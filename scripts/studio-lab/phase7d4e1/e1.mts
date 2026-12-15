@@ -295,8 +295,12 @@ async function armB(b: Brief) {
     ].join("\n\n");
     const system = buildSystemPrompt(getAgent(ws, des.id)!, "web", []) + "\n\n[This task] You are the art director only. Do not write HTML. Give three directions that differ in substance, choose one, and write a SHORT art spec that a production designer can build exactly: concept, palette (hex), type (families from the embedded list), layout (where each element sits on 1080x1350), every word of copy exactly, materiality, and what to avoid. Free directions only: there is no photo and no paid picture.";
     const td = Date.now();
-    const d = await structured(OPUS, "director", Director, system, `The owner's request:\n${b.request}\n\nDesign knowledge for this brief:\n${knowledge}`, 8000);
-    const directorMs = Date.now() - td;
+    // After a stop, the art spec already paid for is used again: never bought twice.
+    const specFile = path.join(out, unit, "art-spec.json");
+    const had = fs.existsSync(specFile) ? (JSON.parse(fs.readFileSync(specFile, "utf8")) as z.infer<typeof Director>) : null;
+    const d = had ?? (await structured(OPUS, "director", Director, system, `The owner's request:\n${b.request}\n\nDesign knowledge for this brief:\n${knowledge}`, 8000));
+    const directorMs = had ? 0 : Date.now() - td;
+    if (had) result.directorReused = true;
     const dirs = d.directions.map(toDirection);
     const chosen = Math.min(Math.max(0, d.chosen), dirs.length - 1);
     const problems = directionProblems(dirs);

@@ -33,7 +33,7 @@ const snippet = (f: TechFinding) => (f.detail.match(/^"([^"]*)"/)?.[1] ?? "").tr
 
 let browser: Browser | null = null;
 async function edit(market: "he" | "it", format: DesignFormat, body: string, changes: { text: string; css: Record<string, string>; shrink?: number }[]) {
-  browser ??= await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--no-sandbox", "--font-render-hinting=none"] });
+  browser ??= await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--no-sandbox", "--font-render-hinting=none", "--disable-dev-shm-usage", "--single-process", "--no-zygote", "--renderer-process-limit=1"] });
   const s = FORMAT_SPECS[format];
   const p = await browser.newPage({ viewport: { width: s.w, height: s.h } });
   try {
@@ -95,5 +95,7 @@ export async function localFix(market: "he" | "it", format: DesignFormat, body: 
     applied.push(...changes.filter((c) => r.hits.includes(c.text.replace(/\s+/g, " ").trim())).map((c) => `${c.shrink ? "smaller" : Object.entries(c.css).map(([k, v]) => `${k}:${v}`)[0]} "${c.text}"`));
     tech = (await measure(market, format, html, opts.profile)).tech;
   }
+  // The lab has little memory: never keep a second browser open next to the renderer's.
+  await closeFixer();
   return { html, applied, tech, left: tech.filter((f) => !localKind(f) || f.severity === "block") };
 }
