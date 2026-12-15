@@ -25,7 +25,7 @@ const connected = (channel: string) => (channel === "whatsapp" ? whatsappConfigu
 export async function queueMessage(
   workspaceId: string,
   rule: "messages" | "reminders",
-  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string }
+  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; ref?: string }
 ): Promise<"queued" | "sent" | "failed"> {
   return (await queueMessageDetailed(workspaceId, rule, msg)).state;
 }
@@ -38,12 +38,12 @@ export async function queueMessage(
 export async function queueMessageDetailed(
   workspaceId: string,
   rule: "messages" | "reminders",
-  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string }
+  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; ref?: string }
 ): Promise<{ state: "queued" | "sent" | "failed"; id: number; reason?: string }> {
   const id = Number(
     db()
-      .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, created_at) VALUES (?,?,?,?,?,?,?)")
-      .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, now()).lastInsertRowid
+      .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, ref, created_at) VALUES (?,?,?,?,?,?,?,?)")
+      .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, msg.ref ?? "", now()).lastInsertRowid
   );
   const proof = { outbox: String(id) };
   // Paused: what the team prepared waits for the owner, whatever the rule says.
@@ -64,3 +64,20 @@ export async function queueMessageDetailed(
     return { state: "failed", id, reason };
   }
 }
+
+/**
+ * 7D.12: messages about something that changed (a booking cancelled or moved) are withdrawn: what still
+ * waits for approval, or failed and could be resent, is discarded with the reason. Sent ones stay as they
+ * were (history). Returns how many were withdrawn.
+ */
+export function withdrawMessages(workspaceId: string, refPrefix: string, reason: string) {
+  if (!refPrefix) return 0;
+  return Number(
+    db()
+      .prepare("UPDATE outbox SET status = 'discarded', error = ? WHERE workspace_id = ? AND substr(ref, 1, length(?)) = ? AND status IN ('pending','failed')")
+      .run(reason.slice(0, 300), workspaceId, refPrefix, refPrefix).changes
+  );
+}
+
+/** The outbox ref of a message about a booking at its current time (booking:<id>@<starts_at>). */
+export const bookingRef = (b: { id: string; starts_at: number }) => `booking:${b.id}@${b.starts_at}`;

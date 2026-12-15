@@ -10,7 +10,7 @@ import { parseProfile } from "../../shared/profile";
 import { normalizePhone } from "../../shared/phone";
 import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
 import type { ToolImpl } from "../llm";
-import { getApprovals, queueMessageDetailed } from "../approvals";
+import { bookingRef, getApprovals, queueMessageDetailed, withdrawMessages } from "../approvals";
 import { addToWaitlist, bookedFromWaitlist, offerFreedTime } from "./waitlist";
 
 export const SettingsSchema = z.object({
@@ -66,22 +66,23 @@ function minutesFor(workspaceId: string, service?: string) {
   return s?.minutes ?? settings.slotMinutes;
 }
 
-function busyBetween(workspaceId: string, from: number, to: number) {
+function busyBetween(workspaceId: string, from: number, to: number, excludeId = "") {
+  // excludeId: the booking being moved does not block its own new time.
   const own = db()
-    .prepare("SELECT starts_at AS start, ends_at AS end FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND ends_at > ? AND starts_at < ?")
-    .all(workspaceId, from, to) as { start: number; end: number }[];
+    .prepare("SELECT starts_at AS start, ends_at AS end FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND ends_at > ? AND starts_at < ? AND id != ?")
+    .all(workspaceId, from, to, excludeId) as { start: number; end: number }[];
   // The owner's own Google Calendar (private meetings, days off), when connected.
   return [...own, ...googleBusyBetween(workspaceId, from, to)];
 }
 
-export function availability(workspaceId: string, opts: { fromDate?: string; days?: number; service?: string; limit?: number; at?: number }) {
+export function availability(workspaceId: string, opts: { fromDate?: string; days?: number; service?: string; limit?: number; at?: number; excludeId?: string }) {
   const at = opts.at ?? now();
   const { settings } = getBookingSettings(workspaceId);
   const zone = tz(workspaceId);
   const fromDate = opts.fromDate ?? utcToZoned(at, zone).date;
   const toDate = addDays(fromDate, Math.max(0, (opts.days ?? 7) - 1));
   const minutes = minutesFor(workspaceId, opts.service);
-  const busy = busyBetween(workspaceId, zonedToUtc(fromDate, "00:00", zone) - 864e5, zonedToUtc(toDate, "23:59", zone) + 864e5);
+  const busy = busyBetween(workspaceId, zonedToUtc(fromDate, "00:00", zone) - 864e5, zonedToUtc(toDate, "23:59", zone) + 864e5, opts.excludeId);
   return { minutes, timeZone: zone, slots: freeSlots({ settings, timeZone: zone, fromDate, toDate, minutes, busy, now: at, limit: opts.limit }) };
 }
 
@@ -163,7 +164,11 @@ export function listBookings(workspaceId: string, from: number, to: number) {
 export async function setBookingStatus(workspaceId: string, id: string, status: Booking["status"]) {
   const b = getBooking(workspaceId, id);
   if (!b) throw new UserError("err.notFound", undefined, 404);
+  // 7D.12: the same event twice (a retried tool call, two clicks) changes nothing and sends nothing again.
+  if (b.status === status) return getBooking(workspaceId, id)!;
   db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+  // No longer happening: what still waits to go out about it (the reminder, a confirmation) is withdrawn.
+  if (status === "cancelled" || status === "no_show") withdrawMessages(workspaceId, `booking:${id}@`, `the booking was ${status === "cancelled" ? "cancelled" : "marked no-show"}`);
   // F14: what happened to the customer's confirmation comes back with the booking (the page shows it).
   let customerNotice: { state: "queued" | "sent" | "failed"; reason?: string } | undefined;
   // A request the owner just confirmed: tell the customer (through the message rule).
@@ -175,6 +180,7 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
       recipient: b.phone || b.email,
       subject: b.phone ? "" : wsText(workspaceId, "booking.confirmedSubject", { business }),
       body: wsText(workspaceId, "booking.confirmedText", { name: b.customer_name, business, date: w.date, time: w.time, service: b.service }),
+      ref: bookingRef(b),
     });
     customerNotice = { state: r.state, ...(r.reason ? { reason: r.reason } : {}) };
     if (r.state === "failed") {
@@ -201,6 +207,43 @@ export function findCustomerBookings(workspaceId: string, contact: string) {
 }
 
 /**
+ * 7D.12: moves a booking to a new time in one step (the same booking id, never a second booking): the new
+ * time must be free (the booking's own old time does not count), the old reminder or confirmation that
+ * still waits is withdrawn, the reminder is prepared again for the new time, the calendar follows, and
+ * the freed time is offered to the waiting list. Unverified against the owner's calendar: the moved
+ * booking becomes a request the team confirms.
+ */
+export async function moveBooking(workspaceId: string, id: string, date: string, time: string, opts: { at?: number; ignoreRules?: boolean; needsConfirm?: boolean; by?: "agent" | "manual" } = {}) {
+  const b = getBooking(workspaceId, id);
+  if (!b || !["confirmed", "pending"].includes(b.status)) throw new UserError("err.notFound", undefined, 404);
+  const zone = tz(workspaceId);
+  const start = zonedToUtc(date, time, zone);
+  const end = start + (b.ends_at - b.starts_at);
+  if (start === b.starts_at) return getBooking(workspaceId, id)!;
+  const status = opts.needsConfirm ? "pending" : b.status;
+  tx(db(), () => {
+    if (!opts.ignoreRules) {
+      const free = availability(workspaceId, { fromDate: date, days: 1, service: b.service, at: opts.at, excludeId: id }).slots.some((s) => s.start === start);
+      if (!free) throw new UserError("err.slotTaken", undefined, 409);
+    } else if (busyBetween(workspaceId, start, end, id).length) {
+      throw new UserError("err.slotTaken", undefined, 409);
+    }
+    try {
+      db().prepare("UPDATE bookings SET starts_at = ?, ends_at = ?, status = ?, reminder_at = NULL, review_asked_at = NULL WHERE id = ? AND workspace_id = ?").run(start, end, status, id, workspaceId);
+    } catch (e) {
+      if (/UNIQUE constraint failed: bookings/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
+      throw e;
+    }
+  }, "IMMEDIATE");
+  withdrawMessages(workspaceId, `booking:${id}@`, "the booking was moved to another time");
+  syncBookingSoon(workspaceId, id);
+  logActivity(workspaceId, "booking", wsText(workspaceId, "activity.bookingMoved", { name: b.customer_name, when: `${date} ${time}` }), { id, from: b.starts_at, by: opts.by ?? "agent" });
+  const { settings } = getBookingSettings(workspaceId);
+  await offerFreedTime(workspaceId, b, settings.enabled && settings.waitlist !== false, settings.minNoticeHours).catch((e) => console.error("waitlist offer:", (e as Error).message));
+  return getBooking(workspaceId, id)!;
+}
+
+/**
  * Day-before reminders: for confirmed bookings starting in the next 18–30 hours, prepare a
  * message in the outbox (the owner approves it). Runs from the scheduler.
  */
@@ -221,6 +264,7 @@ export async function prepareReminders(at = now()) {
       recipient: b.phone || b.email,
       subject: channel === "email" ? wsText(b.workspace_id, "booking.reminderSubject", { business: b.business }) : "",
       body,
+      ref: bookingRef(b),
     });
     // F14: a failed reminder is never silent. Not resent automatically (reminder_at is set): the owner decides.
     if (r.state === "failed") {
@@ -267,6 +311,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
     notes: z.string().optional(),
   });
   const find = z.object({ contact: z.string().min(3) });
+  const move = z.object({ booking_id: z.string(), contact: z.string().min(3), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().regex(/^\d{2}:\d{2}$/) });
   const cancel = z.object({ booking_id: z.string(), contact: z.string().min(3) });
   const wait = z.object({
     customer_name: z.string().min(1).max(120),
@@ -399,6 +444,31 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         if (!lookup(i.contact).some((b) => b.id === i.booking_id)) throw new Error("No upcoming booking with that id for this contact.");
         await setBookingStatus(workspaceId, i.booking_id, "cancelled");
         return "Cancelled. Tell the customer, and offer to book another time.";
+      },
+    },
+    {
+      name: "reschedule_booking",
+      description:
+        "Move a customer's appointment to another free time, only when the customer asks. The same booking moves (never book a second one and never cancel first): call check_availability, then this with the booking id (from find_booking), the same contact it was booked with, and the new date and time.",
+      schema: move,
+      inputSchema: {
+        type: "object",
+        properties: {
+          booking_id: { type: "string" },
+          contact: { type: "string" },
+          date: { type: "string", description: "YYYY-MM-DD, local" },
+          time: { type: "string", description: "HH:MM, local, exactly as listed by check_availability" },
+        },
+        required: ["booking_id", "contact", "date", "time"],
+      },
+      run: async (i: z.infer<typeof move>) => {
+        if (!lookup(i.contact).some((b) => b.id === i.booking_id)) throw new Error("No upcoming booking with that id for this contact.");
+        await freshBusy(workspaceId);
+        const b = await moveBooking(workspaceId, i.booking_id, i.date, i.time, { needsConfirm: calendarState(workspaceId) === "stale" });
+        const w = utcToZoned(b.starts_at, tz(workspaceId));
+        return b.status === "pending"
+          ? `Moved as a request (id ${b.id}) to ${w.date} ${w.time}: the team confirms it. The old time is released. Tell the customer they will get a confirmation shortly.`
+          : `Moved: id ${b.id}, ${b.service}, now ${w.date} ${w.time}. The old time is released and nothing will be sent about it.`;
       },
     },
     waitlistTool,

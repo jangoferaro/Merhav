@@ -164,7 +164,7 @@ async function twilioMessage(form: URLSearchParams, mediaUrl?: string): Promise<
   return data.sid;
 }
 
-type OutboxRow = { id: number; workspace_id: string; channel: string; recipient: string; subject: string; body: string; status: string };
+type OutboxRow = { id: number; workspace_id: string; channel: string; recipient: string; subject: string; body: string; status: string; ref?: string };
 
 /**
  * Sends one outbox message the owner approved. On success it is marked sent with the provider id;
@@ -190,6 +190,16 @@ export function knownContact(workspaceId: string, phone: string) {
 export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
   const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
   if (!item) throw new UserError("err.notFound", undefined, 404);
+  // 7D.12: a message about a booking goes out only while that booking still stands (a reminder for a
+  // cancelled appointment, or for its old time, is withdrawn and never sent).
+  const bookingRef = /^booking:([^@]+)@(\d+)$/.exec(item.ref ?? "");
+  if (bookingRef && item.status !== "sent") {
+    const b = db().prepare("SELECT status, starts_at FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingRef[1], workspaceId) as { status: string; starts_at: number } | undefined;
+    if (!b || !["confirmed", "pending"].includes(b.status) || b.starts_at !== Number(bookingRef[2])) {
+      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the booking was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(id);
+      throw new UserError("err.messageStale", undefined, 409);
+    }
+  }
   // Claimed before anything is awaited: two approvals pressed together send once.
   if (item.status === "sent" || db().prepare("UPDATE outbox SET status = 'sending' WHERE id = ? AND status NOT IN ('sent','sending')").run(id).changes === 0)
     throw new UserError("err.alreadySent", undefined, 409);

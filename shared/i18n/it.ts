@@ -494,6 +494,7 @@ export const it: Record<MessageKey, string> = {
   "toolUse.book_appointment": "Prenota",
   "toolUse.find_booking": "Cerca la prenotazione",
   "toolUse.cancel_booking": "Annulla la prenotazione",
+  "toolUse.reschedule_booking": "Sposta la prenotazione",
   "toolUse.handoff_to_human": "Passa a una persona",
 
   // Tool activity
@@ -644,6 +645,7 @@ export const it: Record<MessageKey, string> = {
   "err.siteTaken": "Indirizzo o dominio già usato da un'altra attività.",
   "err.slotTaken": "Questo orario non è più disponibile. Scegline un altro.",
   "err.alreadySent": "Il messaggio è già stato inviato",
+  "err.messageStale": "Il messaggio non è più attuale: la prenotazione a cui si riferisce è stata annullata o spostata. È stato tolto dalla posta in uscita.",
   "err.whatsappNotConfigured": "L'invio automatico su WhatsApp non è ancora attivo. Nel frattempo puoi aprire il messaggio in WhatsApp e inviarlo.",
   "err.emailNotConfigured": "L'invio email non è ancora collegato. Nel frattempo puoi aprire il messaggio nel programma di posta.",
   "err.phoneNotInternational": "Il numero {phone} non è in formato internazionale (+39...). Correggilo e riprova.",
@@ -1545,6 +1547,7 @@ export const it: Record<MessageKey, string> = {
   "addons.bundleGrowth.desc": "Nuovi clienti: annunci, recensioni e messaggi broadcast.",
   "activity.bookingCreated": "Prenotazione: {name}, {when} {service}",
   "activity.bookingCancelled": "Prenotazione annullata: {name}",
+  "activity.bookingMoved": "Prenotazione spostata: {name}, a {when}",
   "activity.profileSaved": "Profilo dell'attività aggiornato",
   "activity.placeholdersFilled": "Dettagli mancanti completati in {n} punti",
   "activity.briefsCompiled": "Istruzioni di {n} assistenti riscritte dal profilo",

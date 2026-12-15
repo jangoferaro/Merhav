@@ -1,0 +1,21 @@
+{
+  "rescheduleTool": false,
+  "toolResult": "Booked: id 0ad516a8-6adc-41f6-99aa-ccefecc52743, לק ג'ל, 2027-01-12 12:00, Demo A. | Cancelled. Tell the customer, and offer to book another time.",
+  "active": [
+    {
+      "id": "0ad516a8-6adc-41f6-99aa-ccefecc52743",
+      "starts_at": 1799748000000,
+      "status": "confirmed"
+    }
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "channel": "whatsapp",
+      "recipient": "+972521110001",
+      "body": "היי Demo A, תזכורת לתור שלך במספרת הדגמה מחר, 2027-01-12 בשעה 10:00 (לק ג'ל). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+      "status": "discarded"
+    }
+  ],
+  "providerSent": []
+}

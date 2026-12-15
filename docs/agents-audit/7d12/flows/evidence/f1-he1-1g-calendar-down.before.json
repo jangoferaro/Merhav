@@ -1,0 +1,17 @@
+{
+  "toolResult": "Request recorded (id 6226fe90-e655-4339-9806-f68863fe0e70), לק ג'ל, 2027-01-12 10:00. The time is held, but the team confirms it: tell the customer they will get a confirmation shortly.",
+  "active": [
+    {
+      "id": "6226fe90-e655-4339-9806-f68863fe0e70",
+      "starts_at": 1799740800000,
+      "status": "pending"
+    }
+  ],
+  "actions": [
+    {
+      "kind": "calendar.sync",
+      "status": "FAILED",
+      "reason": "mock calendar down"
+    }
+  ]
+}

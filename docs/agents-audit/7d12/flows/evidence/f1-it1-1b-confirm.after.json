@@ -1,0 +1,25 @@
+{
+  "request": {
+    "service": "Semipermanente",
+    "date": "2027-01-12",
+    "time": "10:00",
+    "customer_name": "Demo A",
+    "phone": "+393331110001"
+  },
+  "toolResult": "Booked: id 9cb6f5a3-b016-4ea1-9498-6768bf52d073, Semipermanente, 2027-01-12 10:00, Demo A.",
+  "active": [
+    {
+      "id": "9cb6f5a3-b016-4ea1-9498-6768bf52d073",
+      "starts_at": 1799744400000,
+      "status": "confirmed"
+    }
+  ],
+  "alternativesForB": [
+    "Free times (Europe/Rome, 45 min):",
+    "Tue 2027-01-12 09:00",
+    "Tue 2027-01-12 09:15",
+    "Tue 2027-01-12 10:45",
+    "Tue 2027-01-12 11:00",
+    "Tue 2027-01-12 11:15"
+  ]
+}
