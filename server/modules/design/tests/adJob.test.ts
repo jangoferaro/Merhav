@@ -1,0 +1,175 @@
+/**
+ * 7D.4 part 6: an owner's photo to an ad, through the designer's real tool wiring, with a scripted critic
+ * (no model, no money): the brief keeps unknowns, the photo is read before the method, a paid method needs a
+ * reason, pieces and directions belong to the job, the critic answers as an ad with the measured similarity
+ * to earlier work, spend is split by phase, and the owner's reasons become separate learnings.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+const judgePrompts: string[] = [];
+vi.mock("../../../llm", async (orig) => {
+  const real = (await orig()) as object;
+  return {
+    ...real,
+    generateStructured: vi.fn(async (o: { feature: string; prompt: string; workspaceId: string }) => {
+      const B = await import("../../economy/budget");
+      const r = B.reserve({ ws: o.workspaceId, kind: "llm", what: o.feature, estUsd: 0.01 });
+      if (r.ok) B.settle(r.id, 0.005);
+      if (o.feature === "design_critic_blind")
+        return { businessGuess: "a bakery", offerSeen: "a loaf", audienceGuess: "neighbours", messageRead: "fresh bread", attention: "the loaf", actionAsked: "none", feeling: "warm", unclear: [], subject: "bread", readingOrder: ["loaf", "headline"], textRead: ["לחם"], composition: "loaf low left", color: "dark warm", typography: "serif", mood: "warm", firstImpression: "a dark warm bread poster", problemsSeen: [] };
+      judgePrompts.push(o.prompt);
+      return {
+        dimensions: [{ dimension: "composition", score: 4, evidence: "the loaf low left balances the word top right", fix: "" }],
+        intentGap: "none",
+        topFixes: ["let the crust catch more light"],
+        verdict: "fix_first",
+        ad: { idea: "bread as the morning's first light", reaction: "hunger", desirable: "yes, the crust", professional: "mostly", brandFit: "fits the warm palette", tooSimilar: "no", publishable: false, oneChange: "more light on the crust" },
+      };
+    }),
+  };
+});
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "adjob-"));
+process.env.DATA_DIR = tmp;
+const { db, openDb, setDb } = await import("../../../db");
+const { ENV } = await import("../../../env");
+ENV.dataDir = tmp;
+const { buildTools } = await import("../../tools");
+const { saveUpload, getMedia } = await import("../../studio");
+const { ownerProductionTools } = await import("../../studio/productionTools");
+const J = await import("../adJob");
+const B = await import("../../economy/budget");
+const sharp = (await import("sharp")).default;
+
+(ENV as { market?: unknown }).market = null;
+const WS = "bake";
+beforeAll(() => {
+  setDb(openDb(":memory:"));
+  db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at, profile) VALUES (?,'מאפייה','he','pro',0,?)").run(WS, JSON.stringify({ services: [{ name: "לחם מחמצת", price: "28 ₪" }] }));
+});
+
+type T = { name: string; run: (i: never) => Promise<string> };
+const run = async (tools: T[], name: string, input: unknown) => tools.find((t) => t.name === name)!.run(input as never);
+const tick = () => new Promise((r) => setTimeout(r, 5));
+const spend = (kind: "llm" | "image", usd: number) => {
+  const r = B.reserve({ ws: WS, kind, what: "test", estUsd: usd });
+  if (r.ok) B.settle(r.id, usd);
+};
+
+const dir = (name: string, idea: string, composition: string, typography: string, color: string, materiality: string, imagery: string) => ({ name, idea, composition, typography, color, materiality, imagery, emotion: "warm hunger", pros: "clear and bold", cons: "needs a good crop", cost: "free" });
+const DIRECTIONS = [
+  dir("Dawn", "the loaf as the first light of the morning street", "loaf low left, one word high right, wide dark space", "large condensed serif headline", "deep brown night with amber glow", "matte paper grain", "the owner's photo of the loaf, relit"),
+  dir("Ledger", "a baker's handwritten ledger of what came out of the oven", "grid of numbered rows like a notebook page", "handwritten script with small mono numbers", "cream paper, graphite and one red tick", "ruled notebook texture", "cut-out slices pinned into the rows"),
+  dir("Crumb", "extreme close crop where the crumb becomes a landscape", "full bleed macro, tiny caption bottom centre", "tiny sans caption only", "golden yellows and shadow", "photographic texture of the crumb itself", "macro crop of the loaf's cut face"),
+];
+
+describe("photo to ad, the designer's own job", () => {
+  it("runs the whole job with the product's tools, keeps every decision, and splits spend by phase", async () => {
+    const tools = buildTools(WS, ["knowledge", "studio", "design"], "designer") as unknown as T[];
+    for (const n of ["start_ad_job", "assess_photo", "choose_method", "finish_ad_job"]) expect(tools.map((t) => t.name)).toContain(n);
+
+    // An earlier piece of this business (another subject), for the similarity check.
+    const older = await run(tools, "compose_layers", { format: "portrait", subject: "older post", request: "פוסט ישן", rationale: "an earlier piece", doc: { background: "#f3ead8", layers: [{ id: "t", kind: "text", lang: "he", text: "בוקר", family: "Heebo", size: 120, x: 100, y: 200, w: 880, h: 200, fill: "#222" }] } });
+    expect(older).toMatch(/Rendered portrait/);
+
+    const png = await sharp({ create: { width: 1200, height: 1500, channels: 3, background: { r: 90, g: 80, b: 70 } } })
+      .composite([{ input: Buffer.from('<svg width="1200" height="1500"><ellipse cx="600" cy="800" rx="420" ry="260" fill="#b5651d"/></svg>'), top: 0, left: 0 }])
+      .jpeg()
+      .toBuffer();
+    const photo = saveUpload(WS, "loaf", png.toString("base64"), { from: "owner" });
+
+    const start = await run(tools, "start_ad_job", { request: "תעשי מזה פרסומת", media_id: photo.id, sells: "לחם מחמצת", audience: "שכנים בשכונה", goal: "יותר הזמנות מראש לשישי", stopper: "הקרום הכהה באור חם", desire: "הריח של בוקר שישי", unique: "unknown" });
+    expect(start).toMatch(/Job aj_/);
+    expect(start).toMatch(/Not known: unique/);
+    const job = J.openJob(WS)!;
+    expect(job.brief.unknowns).toEqual(["unique"]);
+    spend("llm", 0.02); // planning
+    await tick();
+
+    expect(await run(tools, "choose_method", { methods: ["original_photo"], reason: "the loaf is good as photographed, relit locally" })).toMatch(/read the photo first/);
+
+    const used = await run(tools, "use_photo", { media_id: photo.id });
+    const assetId = used.match(/Asset ([a-f0-9]{24})/)![1];
+    const assessed = await run(tools, "assess_photo", { asset_id: assetId, composition: "loaf centred, eye level, too much floor", light: "flat window light from the left", color_texture: "brown crust, grey table", product_quality: "crust looks good, crumb hidden", distractions: "none", commercial_potential: "high if the crust is lit", improvements: "crop tighter, warm the light, darken the background", brand_fit: "warm, fits" });
+    expect(assessed).toMatch(/Reading saved/);
+    expect(J.getJob(WS, job.id)!.photo!.light).toMatch(/flat window/);
+
+    expect(await run(tools, "choose_method", { methods: ["local_processing"], reason: "the loaf is good as photographed, relit locally" })).toMatch(/choose a direction first/);
+    const proposed = await run(tools, "propose_directions", { brief: "loaf ad", directions: DIRECTIONS });
+    const ddId = proposed.match(/\((dd_[^)]+)\)/)![1];
+    expect(J.getJob(WS, job.id)!.directionsId).toBe(ddId);
+    await run(tools, "choose_direction", { directions_id: ddId, index: 0, reason: "the most distinct, and the photo carries it without a paid picture" });
+
+    // A paid method needs an artistic reason and why the free tools are not enough.
+    expect(await run(tools, "choose_method", { methods: ["ai_environment", "background_removal"], reason: "a new dawn street behind the real loaf" })).toMatch(/paid method needs an artistic reason/);
+    const method = await run(tools, "choose_method", { methods: ["local_processing", "background_removal", "creative_typography"], reason: "the loaf is good as photographed: relight it, cut it out, set it on a dark field with one word" });
+    expect(method).toMatch(/All free/);
+    spend("llm", 0.03); // creative
+    await tick();
+
+    const made = await run(tools, "compose_layers", {
+      format: "portrait", subject: "loaf dawn", request: "תעשי מזה פרסומת", rationale: "the loaf as first light",
+      doc: { background: "#1c120c", layers: [{ id: "loaf", kind: "image", assetId, x: 0, y: 300, w: 1080, h: 1050, fit: "cover", protected: true }, { id: "w", kind: "text", lang: "he", text: "שישי.", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }] },
+    });
+    expect(made, made).toMatch(/Rendered portrait/);
+    const pieceId = made.match(/piece (pr_[0-9a-f-]+)/)![1];
+    const mediaId = made.match(/picture ([0-9a-f-]{36})/)![1];
+    expect(J.getJob(WS, job.id)!.pieces).toEqual([pieceId]);
+    await tick();
+
+    const crit = await run(tools, "critique_design", { media_id: mediaId, subject: "loaf dawn", brief: "loaf ad", rationale: "first light" });
+    expect(crit).toMatch(/As an ad:/);
+    expect(crit).toMatch(/The one change that would improve it most: more light on the crust/);
+    expect(crit).toMatch(/Publishable as it is: no/);
+    expect(judgePrompts.at(-1)).toMatch(/Closest earlier piece of this business \(measured, layout and colour\): similarity 0\.\d+/);
+    await tick();
+    spend("llm", 0.004); // fixes
+    spend("image", 0.04); // images, whatever the phase
+    await tick();
+
+    expect(await run(tools, "finish_ad_job", { piece_id: "nope", summary: "the loaf as dawn" })).toMatch(/was not made in this job/);
+    const fin = await run(tools, "finish_ad_job", { piece_id: pieceId, summary: "the loaf as the first light of Friday" });
+    expect(fin).toMatch(/ready for the owner/);
+    const c = J.jobCost(WS, job.id)!;
+    expect(c.by.planning).toBeCloseTo(0.02, 6);
+    expect(c.by.creative).toBeCloseTo(0.03, 6);
+    expect(c.by.critique).toBeCloseTo(0.01, 6); // two critic calls of $0.005
+    expect(c.by.fixes).toBeCloseTo(0.004, 6);
+    expect(c.by.images).toBeCloseTo(0.04, 6);
+    expect(J.getJob(WS, job.id)!.status).toBe("ready");
+    expect(J.openJob(WS)).toBeNull();
+  }, 90_000);
+
+  it("keeps the owner's reasons apart: taste, brand, a quality fault to verify, unsure", async () => {
+    const owner = ownerProductionTools(WS) as unknown as T[];
+    const job = db().prepare("SELECT id, pieces FROM ad_jobs WHERE workspace_id = ?").get(WS) as { id: string; pieces: string };
+    const pieceId = (JSON.parse(job.pieces) as string[])[0];
+    const fix = await run(owner, "decide_piece", { id: pieceId, decision: "fix", reason: "אני לא אוהב שחור, תעשי חם יותר", kind: "taste" });
+    expect(fix).toMatch(/Change asked/);
+    expect(fix).toMatch(/the owner's taste/);
+    expect(J.getJob(WS, job.id)!.status).toBe("fix_asked");
+
+    const rows = () => db().prepare("SELECT layer, statement FROM design_learnings WHERE workspace_id = ? ORDER BY created_at, rowid").all(WS) as { layer: string; statement: string }[];
+    expect(rows().at(-1)).toEqual({ layer: "owner_pref", statement: expect.stringContaining("תעשי חם יותר") });
+
+    J.recordDecision(WS, { productionId: pieceId, decision: "reject", reason: "the price text is unreadable on the crust", kind: "quality" });
+    const q = rows().at(-1)!;
+    expect(q.layer).toBe("hypothesis");
+    expect(q.statement).toMatch(/to verify across businesses before it is a rule/);
+    expect(db().prepare("SELECT count(*) AS n FROM design_learnings WHERE workspace_id IS NULL").get()).toEqual({ n: 0 });
+
+    const ctx = J.contextForJob(WS);
+    expect(ctx).toMatch(/reject \(quality\): the price text is unreadable/);
+    expect(ctx).toMatch(/fix \(taste\)/);
+  });
+
+  it("keeps the owner's photo from a message so the team can use it by id", async () => {
+    const { keepOwnerPhotos } = await import("../../agents");
+    const jpg = (await sharp({ create: { width: 40, height: 40, channels: 3, background: "#c00" } }).jpeg().toBuffer()).toString("base64");
+    const note = await keepOwnerPhotos(WS, [{ mime: "image/jpeg", base64: jpg }, { mime: "image/jpeg", base64: "bm90IGFuIGltYWdl" }]);
+    const id = note.match(/media:([0-9a-f-]{36})/)![1];
+    expect(note).toMatch(/The owner's photo is saved/);
+    expect(JSON.parse(getMedia(WS, id)!.meta)).toEqual({ from: "owner" });
+  });
+});

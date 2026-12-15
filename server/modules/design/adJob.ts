@@ -179,23 +179,26 @@ export function finishJob(ws: string, id: string) {
 /**
  * Real spend of a job, split by phase: every settled (or still held) budget line of this business between the
  * job's start and its end, in the window of the phase it fell in. Pictures (kind image) are counted apart.
- * The split is by time, so it is exact when one job runs at a time in a business (the acceptance run).
+ * The critic's calls are always the critique; the rest is split by time, so it is exact when one job runs at
+ * a time in a business (the acceptance run).
  */
 export function jobCost(ws: string, id: string) {
   const j = getJob(ws, id);
   if (!j) return null;
   const end = j.status === "open" ? now() + 1 : (j.phases.at(-1)?.at ?? now()) + 1;
   const rows = db()
-    .prepare("SELECT kind, at, coalesce(cost_usd, est_usd) AS usd FROM budget_ledger WHERE workspace_id = ? AND at >= ? AND at < ? AND state != 'released'")
-    .all(ws, j.createdAt, end) as { kind: string; at: number; usd: number }[];
+    .prepare("SELECT kind, what, at, coalesce(cost_usd, est_usd) AS usd FROM budget_ledger WHERE workspace_id = ? AND at >= ? AND at < ? AND state != 'released'")
+    .all(ws, j.createdAt, end) as { kind: string; what: string; at: number; usd: number }[];
   const out: Record<Phase | "images", number> = { planning: 0, creative: 0, critique: 0, fixes: 0, images: 0 };
   for (const r of rows) {
     if (r.kind === "image") {
       out.images += r.usd;
       continue;
     }
+    // The critic's own calls are the critique, whatever the clock says; everything else by its time.
     let phase: Phase = "planning";
-    for (const p of j.phases) if (p.at <= r.at) phase = p.phase;
+    if (r.what.startsWith("design_critic")) phase = "critique";
+    else for (const p of j.phases) if (p.at <= r.at) phase = p.phase;
     out[phase] += r.usd;
   }
   const round = (x: number) => Math.round(x * 1e6) / 1e6;
@@ -258,7 +261,7 @@ export const REASON_KINDS = ["taste", "brand", "quality", "unsure"] as const;
 export type ReasonKind = (typeof REASON_KINDS)[number];
 
 export function recordDecision(ws: string, i: { productionId: string; decision: OwnerDecision; reason: string; kind: ReasonKind }) {
-  const job = db().prepare("SELECT id FROM ad_jobs WHERE workspace_id = ? AND pieces LIKE ? ORDER BY created_at DESC LIMIT 1").get(ws, `%"${i.productionId.replace(/["%_]/g, "")}"%`) as { id: string } | undefined;
+  const job = (db().prepare("SELECT id, pieces FROM ad_jobs WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 200").all(ws) as { id: string; pieces: string }[]).find((r) => (JSON.parse(r.pieces) as string[]).includes(i.productionId));
   const reason = i.reason.trim().slice(0, 500);
   db()
     .prepare("INSERT INTO ad_decisions (id, workspace_id, job_id, production_id, decision, reason, reason_kind, created_at) VALUES (?,?,?,?,?,?,?,?)")
