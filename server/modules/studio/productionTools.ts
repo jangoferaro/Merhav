@@ -138,6 +138,27 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
       },
     },
     {
+      name: "picture_spend",
+      description:
+        "The designer's requests for paid pictures (an AI picture or an AI edit): list them, or approve / decline one when the owner says so in this conversation, in their own words. Never approve on your own. Say what it is for and what it may cost before asking.",
+      schema: z.object({ action: z.enum(["list", "approve", "decline"]), id: z.string().regex(/^[a-f0-9]{16}$/).optional() }),
+      inputSchema: { type: "object", properties: { action: { type: "string", enum: ["list", "approve", "decline"] }, id: { type: "string" } }, required: ["action"] },
+      run: async (i: { action: "list" | "approve" | "decline"; id?: string }) => {
+        const $ = await import("../visual/spend");
+        if (i.action === "list") {
+          const open = $.requests(ws).filter((r) => r.status === "awaiting_approval");
+          return open.length ? open.map((r) => `${r.id}: ${r.action === "edit" ? "AI edit" : "AI picture"}, up to $${r.estimateUsd}, for: ${r.summary}`).join("\n") : "No picture is waiting for approval.";
+        }
+        if (!i.id) return "Say which request (its id from list).";
+        try {
+          $.decideSpend(ws, i.id, i.action === "approve", "owner");
+          return i.action === "approve" ? `Approved ${i.id}. Tell the designer she may make it (ask_teammate), with this request id.` : `Declined ${i.id}. Tell the designer to keep to the free tools.`;
+        } catch (e) {
+          return `Not changed: ${(e as Error).message}.`;
+        }
+      },
+    },
+    {
       name: "send_piece_to_my_whatsapp",
       description: "Send an APPROVED piece to the owner's own WhatsApp (to post or forward). A piece that is not approved is not sent.",
       schema: z.object({ id: z.string().max(80) }),

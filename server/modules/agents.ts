@@ -678,7 +678,8 @@ async function runTurn(opts: {
     webSearch: opts.agent.tools.includes("web_search"),
     // 7D.3: the design method (brief, knowledge, directions, choice, render, check, critique, one fix) needs
     // more steps than a chat turn; the design tools cap renders and critiques themselves.
-    maxIterations: opts.agent.tools.includes("design") ? 16 : undefined,
+    // 7D.4 part 6: a photo-to-ad job is about 15 steps (brief, photo, directions, method, image, render, critique, one fix, finish).
+    maxIterations: opts.agent.tools.includes("design") ? 20 : undefined,
     // Customers are answered by the customer model (possibly a cheaper one); the team keeps the main model.
     // Live phone calls can run on a faster model (PHONE_MODEL); other customer channels use CUSTOMER_MODEL.
     model: opts.channel === "phone" ? process.env.PHONE_MODEL || ENV.customerModel : CUSTOMER_CHANNELS.has(opts.channel) ? ENV.customerModel : ENV.model,

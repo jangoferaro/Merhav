@@ -187,3 +187,18 @@ describe("photo to ad, the designer's own job", () => {
     expect(JSON.parse(getMedia(WS, id)!.meta)).toEqual({ from: "owner" });
   });
 });
+
+describe("the owner approves a paid picture from the chat", () => {
+  it("lists the designer's waiting request and approves it only through the owner's tool", async () => {
+    const $ = await import("../../visual/spend");
+    const r = $.requestSpend(WS, "generate", 0.05, "food: a dawn street for the loaf");
+    expect(r.status).toBe("awaiting_approval");
+    const owner = ownerProductionTools(WS) as unknown as T[];
+    expect(await run(owner, "picture_spend", { action: "list" })).toMatch(new RegExp(`${r.id}: AI picture, up to \\$0.05`));
+    expect(await run(owner, "picture_spend", { action: "approve", id: r.id })).toMatch(/Approved/);
+    expect($.requests(WS).find((x) => x.id === r.id)!.status).toBe("approved");
+    expect(await run(owner, "picture_spend", { action: "approve", id: r.id })).toMatch(/Not changed: request is approved/);
+    // The designer has no such tool.
+    expect((buildTools(WS, ["knowledge", "studio", "design"], "designer") as unknown as T[]).map((t) => t.name)).not.toContain("picture_spend");
+  });
+});
