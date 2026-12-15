@@ -1,0 +1,36 @@
+{
+ "origin": "cutout",
+ "parents": [
+  "294051dbbfd1ee9e544144c5"
+ ],
+ "op": {
+  "name": "cutout",
+  "params": {
+   "method": "key",
+   "model": null,
+   "box": {
+    "x": 174,
+    "y": 203,
+    "w": 5270,
+    "h": 2940
+   }
+  }
+ },
+ "protected": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 5270,
+   "h": 2940,
+   "label": "object as photographed"
+  }
+ ],
+ "note": "cut-out, edges clean",
+ "id": "41f1db5a68195cb50de97f2e",
+ "workspaceId": "x7d4ad-01",
+ "mime": "image/png",
+ "width": 5270,
+ "height": 2940,
+ "bytes": 27733425,
+ "createdAt": "2026-12-15T15:52:34.944Z"
+}

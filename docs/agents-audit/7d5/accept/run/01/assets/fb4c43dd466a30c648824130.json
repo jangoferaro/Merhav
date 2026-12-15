@@ -1,0 +1,27 @@
+{
+ "origin": "cutout",
+ "parents": [
+  "294051dbbfd1ee9e544144c5"
+ ],
+ "op": {
+  "name": "cutout_mask",
+  "params": {
+   "method": "key",
+   "model": null,
+   "box": {
+    "x": 174,
+    "y": 203,
+    "w": 5270,
+    "h": 2940
+   }
+  }
+ },
+ "note": "mask (clean)",
+ "id": "fb4c43dd466a30c648824130",
+ "workspaceId": "x7d4ad-01",
+ "mime": "image/png",
+ "width": 5652,
+ "height": 3320,
+ "bytes": 45830,
+ "createdAt": "2026-12-15T15:52:34.861Z"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "01",
+  "market": "he",
+  "business": "פריים חוזר",
+  "designer": "תמר · מעצבת ראשית",
+  "llmUsd": 0.5851,
+  "imageUsd": 0,
+  "totalUsd": 0.5851,
+  "caps": {
+    "llmUsd": 1,
+    "imageUsd": 0.1
+  },
+  "delivered": [],
+  "byPhase": [
+    {
+      "job": "aj_5c344824-79c8-4217-90b9-f8cda20e2bf3",
+      "by": {
+        "planning": 0.233669,
+        "creative": 0.232849,
+        "critique": 0,
+        "fixes": 0,
+        "images": 0
+      },
+      "total": 0.466518
+    }
+  ],
+  "imageRequestsWaiting": [],
+  "turnSeconds": 169,
+  "pictures": [
+    {
+      "order": 1,
+      "mediaId": "bdc9505e-32d8-42b0-9d7a-570a0377c11c",
+      "title": "owner photo 2026-12-15 1",
+      "meta": {
+        "from": "owner"
+      },
+      "file": "01-bdc9505e-32d8-42b0-9d7a-570a0377c11c.jpg"
+    },
+    {
+      "order": 2,
+      "mediaId": "f880ce67-1dd6-4c31-a3ca-743bb4531456",
+      "title": "מדבקה ריקה - שלחו תמונה של הקלטת (portrait, round 1)",
+      "meta": {
+        "design": true,
+        "format": "portrait",
+        "subject": "מדבקה ריקה - שלחו תמונה של הקלטת",
+        "round": 1
+      },
+      "file": "02-f880ce67-1dd6-4c31-a3ca-743bb4531456.png"
+    }
+  ],
+  "toolsCalled": [
+    "start_ad_job",
+    "use_photo",
+    "brand_visual_language",
+    "search_knowledge",
+    "assess_photo",
+    "propose_directions",
+    "propose_directions",
+    "choose_direction",
+    "choose_method",
+    "cut_out",
+    "compose_layers",
+    "compose_layers",
+    "critique_design"
+  ],
+  "error": "הפעולה נעצרה: היא הייתה עוברת את תקרת התקציב שהוגדרה. לא חויב כסף על הניסיון הזה."
+}
