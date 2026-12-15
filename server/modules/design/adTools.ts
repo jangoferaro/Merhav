@@ -80,16 +80,40 @@ export function adTools(ws: string): ToolImpl[] {
       description:
         `How this ad will be made, chosen for this photo and this idea (not by the kind of business). Methods (one or a combination): ${METHODS.join(", ")}. ` +
         "Prefer what we have and free tools: the photo itself, local processing, cut-out, a set built in code, type. ai_environment and ai_still_edit cost money: choose them only when they add real artistic value, with paid_reason and why_not_free; then plan_ai_image (the owner approves the cost). After choose_direction.",
-      schema: z.object({ methods: z.array(z.enum(METHODS)).min(1).max(6), reason: z.string().min(20).max(800), paid_reason: z.string().max(600).optional(), why_not_free: z.string().max(600).optional() }),
+      schema: z.object({
+        methods: z.array(z.enum(METHODS)).min(1).max(6),
+        reason: z.string().min(20).max(800),
+        paid_reason: z.string().max(600).optional(),
+        why_not_free: z.string().max(600).optional(),
+        alternatives: z.array(z.object({ option: z.string().min(2).max(120), verdict: z.string().min(8).max(300) })).max(8).optional(),
+      }),
       inputSchema: {
         type: "object",
-        properties: { methods: { type: "array", items: { type: "string", enum: [...METHODS] } }, reason: { type: "string" }, paid_reason: { type: "string" }, why_not_free: { type: "string" } },
+        properties: {
+          methods: { type: "array", items: { type: "string", enum: [...METHODS] } },
+          reason: { type: "string" },
+          paid_reason: { type: "string" },
+          why_not_free: { type: "string" },
+          alternatives: {
+            type: "array",
+            description: "The professional alternatives you weighed (needed when a method's tool is not fully usable here): option and your verdict on it",
+            items: { type: "object", properties: { option: { type: "string" }, verdict: { type: "string" } }, required: ["option", "verdict"] },
+          },
+        },
         required: ["methods", "reason"],
       },
-      run: async (i: { methods: Method[]; reason: string; paid_reason?: string; why_not_free?: string }) => {
+      run: async (i: { methods: Method[]; reason: string; paid_reason?: string; why_not_free?: string; alternatives?: { option: string; verdict: string }[] }) => {
         const j = openJob(ws);
         if (!j) return "No open job: start_ad_job first.";
-        const r = chooseMethod(ws, j.id, { methods: i.methods, reason: i.reason, paidReason: i.paid_reason, whyNotFree: i.why_not_free });
+        // 7D.5: what the chosen methods need, checked in this environment now (not assumed).
+        const { toolStates } = await import("./studioStatus");
+        const states = await toolStates(ws);
+        const NEEDS: Partial<Record<Method, string>> = { background_removal: "cut_out", ai_environment: "make_ai_image", ai_still_edit: "edit_ai_image" };
+        const unavailable = i.methods
+          .map((m) => ({ m, s: states.find((x) => x.tool === NEEDS[m]) }))
+          .filter((x) => x.s && x.s.installed !== true)
+          .map((x) => `${x.m}: ${x.s!.tool} ${x.s!.installed === "partly" ? "works only in part here" : "is not usable here"} (${x.s!.note || "not installed"})`);
+        const r = chooseMethod(ws, j.id, { methods: i.methods, reason: i.reason, paidReason: i.paid_reason, whyNotFree: i.why_not_free, alternatives: i.alternatives, unavailable });
         if (!r.ok) return `Not recorded: ${r.problem}.`;
         const paid = r.job.method!.methods.filter((m) => PAID_METHODS.has(m));
         return `Method recorded: ${r.job.method!.methods.join(" + ")}.${paid.length ? ` ${paid.join(", ")} costs money: plan_ai_image (or an edit plan) gives the estimate and asks the owner; until approved, build what the free tools can.` : " All free."} Now build it with compose_layers, look at your render, then critique_design.`;

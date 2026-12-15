@@ -16,18 +16,6 @@ import { VISUAL_TOOL_CATALOG } from "./visualTools";
 
 export type ToolState = { tool: string; implemented: boolean; installed: boolean | "partly"; available: boolean; tested: string; needs: string; note: string };
 
-let ortCache: Promise<boolean> | null = null;
-const ort = () =>
-  (ortCache ??= (async () => {
-    try {
-      const mod = "onnxruntime-node";
-      await import(/* @vite-ignore */ mod);
-      return true;
-    } catch {
-      return false;
-    }
-  })());
-
 /** Evidence that a tool works (tests in this repository, measured runs). Kept next to the tools it names. */
 export const TESTED: Record<string, string> = {
   use_photo: "server/modules/design/tests/visualTools.test.ts",
@@ -45,10 +33,10 @@ export const TESTED: Record<string, string> = {
 };
 
 export async function toolStates(ws: string): Promise<ToolState[]> {
-  const { samFilesProblem } = await import("../visual/sam");
+  const { samFilesProblem, samRuntimeReady } = await import("../visual/sam");
   const { modelPath } = await import("../visual/cutout");
   const { allowance, spentThisMonth } = await import("../visual/spend");
-  const hasOrt = await ort();
+  const hasOrt = await samRuntimeReady();
   const samProblem = await samFilesProblem({ skipHash: true });
   const birefnet = fs.existsSync(modelPath("birefnet-lite"));
   const key = !!process.env.OPENAI_API_KEY;

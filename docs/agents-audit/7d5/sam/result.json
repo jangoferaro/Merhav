@@ -1,0 +1,108 @@
+{
+  "model": "sam2.1-hiera-tiny (int8 ONNX)",
+  "revision": "b9034919d2d898944252ac8984061e0efa48ed21",
+  "photo": {
+    "width": 1836,
+    "height": 3264,
+    "bytes": 778793,
+    "source": "the חרסית owner's photo of the 7D.4 run (input/02/photo.jpg)"
+  },
+  "prompt": {
+    "box": {
+      "x": 18,
+      "y": 6,
+      "w": 66,
+      "h": 84
+    },
+    "points": [
+      {
+        "x": 51,
+        "y": 65,
+        "keep": true
+      },
+      {
+        "x": 44,
+        "y": 30,
+        "keep": true
+      },
+      {
+        "x": 91,
+        "y": 50,
+        "keep": false
+      },
+      {
+        "x": 50,
+        "y": 95,
+        "keep": false
+      }
+    ]
+  },
+  "machine": {
+    "cpus": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "totalMemMb": 16869,
+    "node": "v22.23.5"
+  },
+  "rssBeforeMb": 111,
+  "runs": [
+    {
+      "label": "cold (model loaded)",
+      "status": "ok",
+      "ms": 5177,
+      "edges": {
+        "grade": "acceptable",
+        "unsure": 4.8,
+        "coverage": 0.286,
+        "touchesEdge": false,
+        "reasons": []
+      },
+      "quality": {
+        "score": 0.985,
+        "stability": 0.975,
+        "boxFill": 0.514,
+        "holesFilled": 0,
+        "reasons": [],
+        "perf": {
+          "loadMs": 483,
+          "encodeMs": 2053,
+          "decodeMs": 54,
+          "cpuMs": 5437,
+          "peakRssMb": 1026,
+          "cachedEmbedding": false
+        }
+      },
+      "cutout": "a14b4132de3f8f86ad369823",
+      "mask": "4cf6777b8628a349cca5e591"
+    },
+    {
+      "label": "warm (embedding reused)",
+      "status": "ok",
+      "ms": 2856,
+      "edges": {
+        "grade": "acceptable",
+        "unsure": 4.8,
+        "coverage": 0.286,
+        "touchesEdge": false,
+        "reasons": []
+      },
+      "quality": {
+        "score": 0.985,
+        "stability": 0.975,
+        "boxFill": 0.514,
+        "holesFilled": 0,
+        "reasons": [],
+        "perf": {
+          "loadMs": 0,
+          "encodeMs": 0,
+          "decodeMs": 48,
+          "cpuMs": 955,
+          "peakRssMb": 1256,
+          "cachedEmbedding": true
+        }
+      },
+      "cutout": "a14b4132de3f8f86ad369823",
+      "mask": "4cf6777b8628a349cca5e591"
+    }
+  ],
+  "at": "2026-12-15T14:58:39.846Z"
+}

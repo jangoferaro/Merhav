@@ -55,7 +55,7 @@ export type PhotoReading = {
   brandFit: string;
   measured: unknown;
 };
-export type MethodChoice = { methods: Method[]; reason: string; paidReason: string; whyNotFree: string; at: number };
+export type MethodChoice = { methods: Method[]; reason: string; paidReason: string; whyNotFree: string; at: number; alternatives?: { option: string; verdict: string }[]; unavailable?: string[] };
 
 export type AdJob = {
   id: string;
@@ -174,7 +174,7 @@ export function linkDirections(ws: string, id: string, directionsId: string) {
  * code, local models, reuse, and only then paid AI with an artistic reason): a paid choice needs both the
  * reason and why the free methods would not reach the same result.
  */
-export function chooseMethod(ws: string, id: string, i: { methods: Method[]; reason: string; paidReason?: string; whyNotFree?: string }): { ok: true; job: AdJob; paid: boolean } | { ok: false; problem: string } {
+export function chooseMethod(ws: string, id: string, i: { methods: Method[]; reason: string; paidReason?: string; whyNotFree?: string; alternatives?: { option: string; verdict: string }[]; unavailable?: string[] }): { ok: true; job: AdJob; paid: boolean } | { ok: false; problem: string } {
   const j = getJob(ws, id);
   if (!j) return { ok: false, problem: "no such job" };
   if (!j.photo) return { ok: false, problem: "read the photo first (assess_photo): the method follows from what is in it" };
@@ -185,7 +185,11 @@ export function chooseMethod(ws: string, id: string, i: { methods: Method[]; rea
   const paid = methods.some((m) => PAID_METHODS.has(m));
   if (paid && ((i.paidReason ?? "").trim().length < 20 || (i.whyNotFree ?? "").trim().length < 20))
     return { ok: false, problem: "a paid method needs an artistic reason (paid_reason) and why the free methods (the photo itself, local processing, cut-out, a set built in code, type) would not reach it (why_not_free)" };
-  j.method = { methods, reason: i.reason.trim(), paidReason: (i.paidReason ?? "").trim(), whyNotFree: (i.whyNotFree ?? "").trim(), at: now() };
+  // 7D.5: a method whose tool is not fully usable here is chosen only after weighing the alternatives, in writing.
+  const alts = (i.alternatives ?? []).filter((a) => a.option.trim() && a.verdict.trim().length >= 8);
+  if (i.unavailable?.length && alts.length < 2)
+    return { ok: false, problem: `${i.unavailable.join("; ")}. Weigh at least two professional alternatives first (alternatives: option + verdict): a creative crop, another composition, another way to separate the object, local treatment, another of the business's pictures, asking the owner for a better photo, an AI edit with the owner's approval` };
+  j.method = { methods, reason: i.reason.trim(), paidReason: (i.paidReason ?? "").trim(), whyNotFree: (i.whyNotFree ?? "").trim(), at: now(), ...(alts.length ? { alternatives: alts } : {}), ...(i.unavailable?.length ? { unavailable: i.unavailable } : {}) };
   save(j);
   enterPhase(ws, id, "creative");
   return { ok: true, job: getJob(ws, id)!, paid };

@@ -103,7 +103,16 @@ describe("photo to ad, the designer's own job", () => {
 
     // A paid method needs an artistic reason and why the free tools are not enough.
     expect(await run(tools, "choose_method", { methods: ["ai_environment", "background_removal"], reason: "a new dawn street behind the real loaf" })).toMatch(/paid method needs an artistic reason/);
-    const method = await run(tools, "choose_method", { methods: ["local_processing", "background_removal", "creative_typography"], reason: "the loaf is good as photographed: relight it, cut it out, set it on a dark field with one word" });
+    // 7D.5: no SAM files here, so the cut-out works only in part: the method waits until alternatives are weighed.
+    const choice = { methods: ["local_processing", "background_removal", "creative_typography"], reason: "the loaf is good as photographed: relight it, cut it out, set it on a dark field with one word" };
+    expect(await run(tools, "choose_method", choice)).toMatch(/cut_out works only in part here .*Weigh at least two professional alternatives/);
+    const method = await run(tools, "choose_method", {
+      ...choice,
+      alternatives: [
+        { option: "creative crop", verdict: "keeps the table clutter at the edge: weaker than a clean field" },
+        { option: "shape cut-out (ellipse)", verdict: "the loaf is nearly oval: a soft ellipse holds, used here" },
+      ],
+    });
     expect(method).toMatch(/All free/);
     spend("llm", 0.03); // creative
     await tick();
