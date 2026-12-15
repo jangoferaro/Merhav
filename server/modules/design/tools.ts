@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import { z } from "zod";
 import { withBudgetScope } from "../economy/budget";
+import { CRITIQUES_PER_PIECE } from "../economy/outputBudget";
 import type { ToolImpl } from "../../llm";
 import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
@@ -41,7 +42,7 @@ import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from
  */
 export const MAX_ROUNDS_PER_PIECE = 2;
 export const MAX_RENDERS_PER_TURN = 6;
-export const MAX_CRITIQUES_PER_PIECE = 2;
+export const MAX_CRITIQUES_PER_PIECE = CRITIQUES_PER_PIECE;
 /** 7D.5: model rounds that only fix blocking technical findings (after the code fixes) do not use the design
  *  rounds above; they have their own small limit and stop when the same findings come back. */
 export const MAX_TECH_ROUNDS_PER_PIECE = 2;

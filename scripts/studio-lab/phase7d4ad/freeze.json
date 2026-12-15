@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T15:23:30.032Z",
-  "sha256": "2f21ae2745044e6efeffa3d508005091e865f859f1f6c646a837ef1eb62d0d24",
+  "takenAt": "2026-12-15T16:35:02.735Z",
+  "sha256": "0a90500e7bf2bbbbb3ba070623302846476802473d6321867b06e958f939e6a2",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -12,7 +12,7 @@
     },
     "tools": {
       "files": 19,
-      "sha256": "8947bc7606f1fb2875e1346e33b7f47ee65a7e649a3ca780740ffa5218e2aa94"
+      "sha256": "5ba32b697e8dff26f8673964e31d305a903b711b4826594370e572e9b97cc4eb"
     },
     "visual": {
       "files": 14,
@@ -24,11 +24,11 @@
     },
     "critic": {
       "files": 2,
-      "sha256": "9059a2b50fe004bbc856a1ba7fe8604f3ef16ab8930e99cf03c99a3acb64294c"
+      "sha256": "87a1d606af5a0078a261804c34f5bbc6351d7df8b17a6dda63a7de23c8c2b365"
     },
     "runtime": {
       "files": 5,
-      "sha256": "512fa46ed6a7bab9212d5079772c473513aca849ce5cd87b21d01bedcbabcd74"
+      "sha256": "fbbf19ff5ca41a74bcc38765ce5604bbecbf5cd96f51023203c7879295138dd5"
     }
   },
   "designer": {
@@ -123,9 +123,9 @@
     "server/upgrades/releases.ts": "dceb50a8e1b40a064f2195f84a2d9fbce5ee285da66045cd0ca4c55d1e6f0694",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
-    "server/modules/design/tools.ts": "d7da6b3cf138534b6d3f2423f805b6e89765e8528d2b2a2e0fdab565e95f6408",
+    "server/modules/design/tools.ts": "70cb3ce1df2f817fd487eaba088d5a9a78d8ccf1c95169e44ff563bac9304b0d",
     "server/modules/design/adTools.ts": "2b98fa297394af0e3d459e8ee3753eeb9b03d2b84cbd6700e75fba9e8e4fe1cd",
-    "server/modules/design/adJob.ts": "b70b844bcd78e071ac85534ca5d0226b4ec5d40ad88b528be5f47bf8ceb17283",
+    "server/modules/design/adJob.ts": "13b9e7b2e6f61f38279abc43a562f1941495e471d8385f958cf374c84248caee",
     "server/modules/design/visualTools.ts": "b7cda975330c3eb8438f4fff4010e85803910e5f0e8b89c63109d339332ff4d1",
     "server/modules/design/toolbox.ts": "5bd39a3889699632f8f6c668f827be048ef8c17ea5d9875f284bf9a6fbbedac9",
     "server/modules/design/directions.ts": "796ed1d0e7e3b216bee1c1540eac6ce64f341c682ea5e1cb3c86cf260f4a0450",
@@ -135,7 +135,7 @@
     "server/modules/design/glossary.ts": "93087db8c2f9d3b55a324e97070fb2bb1b69a75de94ecd328d39b18b4e414d97",
     "server/modules/design/autofix.ts": "b006fadbf030adf04ac8233d2377fc833481eda671730e8df4e436f835238dad",
     "server/modules/design/ownerWords.ts": "521362a1b2c6407b6b26d24e230bffd8b2e5958a43497e4c695e12aaf0648577",
-    "server/modules/design/delivery.ts": "bbc629f97c5c272ce69e05a876108ac347b0c21aa36205573547723a2b53ab52",
+    "server/modules/design/delivery.ts": "dbe53f11c4365343a376bceabe8fb728fc7f4265680783bf4f30c3832684152a",
     "server/modules/design/concepts.ts": "d7b9ffe3ecab58be3c87b8e5edf6a00f4ef5aed4c17581cd2b5f99c733fc47d4",
     "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
     "server/modules/tools.ts": "0b19e42287c5b8b451a206c8ff20592d5e3eb51cb0e754e76f3f800c6a7dcde6",
@@ -161,12 +161,12 @@
     "server/modules/design/school/domains-01-16.json": "359ad4913ef203548fd15a3bf05bb974cc735e75d67263724b1870925e9dc64d",
     "server/modules/design/school/domains-17-32.json": "507ed5e398d6cac956d54e0917bc77a98e46a0ec1dbb72a635bd383f77a0e63c",
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
-    "server/modules/design/blindCritic.ts": "fa0dfd852c467a88b060a8b6b1a277937259bb36b5a766deae278e6ac44ba7db",
+    "server/modules/design/blindCritic.ts": "121bf0eb4e84d1a95e9aed97f67cb76cebb71411df2b046e69214c4cf2ef5b23",
     "server/modules/design/techCheck.ts": "2cf814f372e3e3ab4f8ca5802a044db6fe60ce77c3613e0b03fdf25d2e863089",
-    "server/llm.ts": "46f526492714decf58309ffcb7051d9ce045d460d87eff4c12a014628fecc67d",
+    "server/llm.ts": "2e785d1498457c936f4399be1708e6d2bd39b7ba882c81b4d200d23567fa5a7f",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",
     "server/modules/economy/budget.ts": "30f77ec758260182584f9b4503362cef56be8c79d1a6ec2a4a660f514133d713",
-    "server/modules/economy/outputBudget.ts": "d6b07f6e51595851c9c054f73a66f3a1eda0a2393a6cf0ff80e5012196e967ff",
+    "server/modules/economy/outputBudget.ts": "b66bd9f64804c6e23d38a78a2c9c91df54baf5d425fab536d7538f587cbcd246",
     "server/evals/spendGuard.ts": "a935dbea9b42ae7edeefeb7f8074016ebd15b147c819bdc864ff24281ea611cb"
   }
 }

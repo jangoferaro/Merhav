@@ -1,0 +1,12 @@
+01 פריים חוזר    measured      $0.5728 of $1 (a full job needs $1.08) · 8 calls · 0 critiques · steps 7/15 · closed by the budget note (written) · under cap true · open 0
+01 פריים חוזר    measured      $1.2801 of $10 (a full job needs $1.93) · 19 calls · 2 critiques · steps 14/15 · closed by the final answer · under cap true · open 0
+01 פריים חוזר    heavy (1.5x)  $0.5509 of $1 (a full job needs $1.11) · 5 calls · 0 critiques · steps 4/15 · closed by the budget note (written) · under cap true · open 0
+01 פריים חוזר    heavy (1.5x)  $1.8603 of $10 (a full job needs $2.71) · 19 calls · 2 critiques · steps 14/15 · closed by the final answer · under cap true · open 0
+02 עכו           measured      $0.5508 of $1 (a full job needs $1.04) · 7 calls · 0 critiques · steps 6/13 · closed by the budget note (written) · under cap true · open 0
+02 עכו           measured      $1.2538 of $10 (a full job needs $1.85) · 17 calls · 2 critiques · steps 12/13 · closed by the final answer · under cap true · open 0
+02 עכו           heavy (1.5x)  $0.3824 of $1 (a full job needs $0.80) · 3 calls · 0 critiques · steps 2/13 · closed by a step cut at its task's output cap (not money) · under cap true · open 0
+02 עכו           heavy (1.5x)  $0.3824 of $10 (a full job needs $0.80) · 3 calls · 0 critiques · steps 2/13 · closed by a step cut at its task's output cap (not money) · under cap true · open 0
+03 Fuori Orario  measured      $0.4826 of $1 (a full job needs $1.04) · 9 calls · 0 critiques · steps 8/14 · closed by the budget note (written) · under cap true · open 0
+03 Fuori Orario  measured      $0.8984 of $10 (a full job needs $1.41) · 18 calls · 2 critiques · steps 13/14 · closed by the final answer · under cap true · open 0
+03 Fuori Orario  heavy (1.5x)  $0.5777 of $1 (a full job needs $1.09) · 7 calls · 0 critiques · steps 6/14 · closed by the budget note (written) · under cap true · open 0
+03 Fuori Orario  heavy (1.5x)  $1.2893 of $10 (a full job needs $1.94) · 18 calls · 2 critiques · steps 13/14 · closed by the final answer · under cap true · open 0

@@ -98,7 +98,9 @@ const PRO_SYSTEM =
 export function contactGuard(j: ArtJudgement, contact: string[]): { judgement: ArtJudgement; removed: string[] } {
   const has = (re: RegExp) => contact.some((c) => re.test(c));
   const asks: [RegExp, RegExp][] = [
-    [/phone|telephone|call us|number|טלפון|מספר|telefono|numero/i, /phone|טלפון|telefono/i],
+    // 7D.5 fix: a WhatsApp number only when a verified one exists (a channel the owner named is not a number).
+    [/(whats\s?app|וואטסאפ|ווטסאפ).{0,40}(number|מספר|numero)|(number|מספר|numero).{0,40}(whats\s?app|וואטסאפ|ווטסאפ)/i, /^WhatsApp \+?\d/],
+    [/^(?!.*(whats\s?app|וואטסאפ|ווטסאפ)).*(phone|telephone|call us|number|טלפון|מספר|telefono|numero)/is, /phone|טלפון|telefono/i],
     [/website|url|link|אתר|קישור|sito/i, /website|link|אתר|sito/i],
     [/address|כתובת|indirizzo/i, /address|כתובת|indirizzo/i],
   ];

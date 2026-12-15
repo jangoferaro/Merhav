@@ -9,7 +9,7 @@ import { wsText } from "./locale";
 import { translate, type MessageKey, type Vars } from "../shared/i18n";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import { reserve, settle, release, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
-import { fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
+import { aheadUsd, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { route } from "./modules/economy/routing";
 
 let client: Anthropic | null = null;
@@ -114,12 +114,13 @@ export function allowance(ws: string, model: string, inputChars: number, images:
   const t = task ?? step.task;
   const p = MODEL_PRICES[model] ?? PRICE;
   const inputUsd = worstCase(model, inputChars, images, 0);
-  let ahead = 0;
-  if (t !== "critique" && t !== "final") {
-    const critic = route("design_critic_judge").model;
-    if (step.reserveAhead.includes("critique")) ahead += worstCase(critic, 9000, 1, 4000) + worstCase(critic, 14000, 1, 6000);
-    if (step.reserveAhead.includes("final")) ahead += inputUsd + worstCase(model, 0, 0, 3000);
-  }
+  // 7D.5 fix: what is kept ahead is priced as it will be billed (the finish reads this conversation from the
+  // cache; the critique at its measured size). This call's own worst case is still reserved in full.
+  const critic = route("design_critic_judge").model;
+  const ahead =
+    t === "critique" || t === "final"
+      ? 0
+      : aheadUsd({ keep: step.reserveAhead, conversationTokens: Math.ceil(inputChars / 2.5) + images * 1600, model: MODEL_PRICES[model] ?? PRICE, critic: MODEL_PRICES[critic] ?? PRICE }).total;
   const room = headroom(ws);
   const fit = fitOutput({ task: t, askedTokens: asked, remainingUsd: room?.usd ?? null, inputUsd, outUsdPerToken: p.output / 1e6, reserveAheadUsd: ahead });
   if (!fit.ok) {
@@ -128,6 +129,11 @@ export function allowance(ws: string, model: string, inputChars: number, images:
   }
   return fit;
 }
+
+/** A refusal of the budget (a reservation or an allowance that does not fit): never a fault of the system. */
+export const isBudgetStop = (e: unknown) => e instanceof UserError && e.key === "err.budgetLimit";
+const CLOSE_NOTE =
+  "Budget note from the system: the money left for this task cannot pay another working step. No tool will run now. Write your closing answer to the owner: what is ready, what is a draft and what still needs doing. Never say something was done that was not.";
 
 /** Reserve the worst case, run the call, settle at the real cost (7D.4 budget control). */
 export async function budgeted<T>(ws: string, feature: string, model: string, estUsd: number, run: () => Promise<T>, usageOf: (t: T) => Usage): Promise<T> {
@@ -312,12 +318,30 @@ async function runToolLoopInner(opts: {
   }));
   if (opts.webSearch) toolDefs.push({ type: "web_search_20260318", name: "web_search", max_uses: 5 });
 
+  // 7D.5 fix: the input a call reads, for its worst case. Characters alone missed the tool definitions and the
+  // thinking carried in the history (the first call of the stopped run read 19,952 tokens, estimated at 3,873),
+  // so a reservation could be below what a cache miss would bill. Now the tool definitions are counted, and once a
+  // call was billed its measured input and output are the floor of the next one, plus what was added since.
+  const toolChars = JSON.stringify(toolDefs).length;
+  let seen: { tokens: number; chars: number; images: number } | null = null;
   let finalText = "";
   let retries = 0;
   const max = opts.maxIterations ?? 12;
   // 7B F24: how the turn ended, so a turn that stopped before its action is never left looking done.
-  let ended: "answer" | "cut" | "cap" = "cap";
-  const endNote = async (key: "ai.cutNote" | "ai.capNote", status: "FAILED" | "PARTIAL_SUCCESS", reason: string) => {
+  let ended: "answer" | "cut" | "cap" | "budget" = "cap";
+  // 7D.5 fix: when the money left cannot pay another working step, the turn does not die with an error: it asks
+  // the model for its closing answer (a final step, nothing kept ahead, no tool runs); if even that cannot be
+  // paid, it ends with a written note. A refusal is never retried as if it were a broken stream.
+  let closing = false;
+  const onBudgetStop = (e: unknown, i: number): "close" | "end" => {
+    if (!isBudgetStop(e) || i === 0) throw e;
+    if (closing) return "end";
+    closing = true;
+    const last = messages.at(-1);
+    if (last?.role === "user" && Array.isArray(last.content)) (last.content as unknown[]).push({ type: "text", text: CLOSE_NOTE });
+    return "close";
+  };
+  const endNote = async (key: "ai.cutNote" | "ai.capNote" | "ai.budgetNote", status: "FAILED" | "PARTIAL_SUCCESS", reason: string) => {
     // A customer (finalTextOnly) gets the short version: no talk of activity lists.
     const note = `\n\n${wsText(opts.workspaceId, opts.finalTextOnly && key === "ai.capNote" ? "ai.capNoteCustomer" : key)}`;
     opts.onEvent?.({ type: "text", delta: note });
@@ -334,9 +358,24 @@ async function runToolLoopInner(opts: {
   try {
     for (let i = 0; i < max; i++) {
       const model = opts.model ?? route(opts.feature).model;
-      const inChars = opts.system.length + messagesChars(messages);
-      const inImages = messagesImages(messages);
-      const maxTokens = allowance(opts.workspaceId, model, inChars, inImages, 32000).maxTokens;
+      const rawChars = opts.system.length + toolChars + messagesChars(messages);
+      const rawImages = messagesImages(messages);
+      const byChars = Math.ceil(rawChars / 2.5) + rawImages * 1600;
+      const byUsage = seen ? seen.tokens + Math.ceil(Math.max(0, rawChars - seen.chars) / 2.5) + Math.max(0, rawImages - seen.images) * 1600 : 0;
+      // In token terms (2.5 characters a token, as worstCase reads them); pictures are already inside.
+      const inChars = Math.max(byChars, byUsage) * 2.5;
+      const inImages = 0;
+      let maxTokens: number;
+      try {
+        maxTokens = allowance(opts.workspaceId, model, inChars, inImages, 32000, closing ? "final" : undefined).maxTokens;
+      } catch (e) {
+        if (onBudgetStop(e, i) === "end") {
+          ended = "budget";
+          break;
+        }
+        i--;
+        continue;
+      }
       const stream = llm().beta.messages.stream({
         model,
         max_tokens: maxTokens,
@@ -356,12 +395,26 @@ async function runToolLoopInner(opts: {
         message = await budgeted(opts.workspaceId, opts.feature, model, worstCase(model, inChars, inImages, maxTokens), () => stream.finalMessage(), (m) => m.usage);
         retries = 0;
       } catch (err) {
+        if (isBudgetStop(err)) {
+          if (onBudgetStop(err, i) === "end") {
+            ended = "budget";
+            break;
+          }
+          i--;
+          continue;
+        }
         // Unparseable streamed tool input: re-issue the turn. SDK errors (API, auth, connection) are rethrown.
         if (err instanceof Anthropic.AnthropicError || retries++ >= 2) throw err;
         i--;
         continue;
       }
       recordUsage(opts.workspaceId, opts.feature, message.usage, model);
+      {
+        const u = message.usage;
+        const read = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+        const next = [...messages, { role: "assistant" as const, content: message.content }];
+        seen = { tokens: read + (u.output_tokens ?? 0), chars: opts.system.length + toolChars + messagesChars(next), images: messagesImages(next) };
+      }
       if (message.content.some((b) => b.type === "web_search_tool_result")) opts.onWebResults?.();
 
       const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
@@ -385,6 +438,13 @@ async function runToolLoopInner(opts: {
         continue;
       }
       const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+      if (closing) {
+        // The closing step: whatever tool it still asked for is not run (and not left unanswered in the history).
+        push({ role: "assistant", content: message.content.filter((b) => b.type !== "tool_use") });
+        if (opts.finalTextOnly && !isLast && finalText) opts.onEvent?.({ type: "text", delta: finalText });
+        ended = text ? "answer" : "budget";
+        break;
+      }
       if (toolUses.length === 0 || message.stop_reason === "end_turn") {
         push({ role: "assistant", content: message.content });
         ended = "answer";
@@ -434,6 +494,7 @@ async function runToolLoopInner(opts: {
     throw e;
   }
   if (ended === "cut") await endNote("ai.cutNote", "FAILED", "the answer was cut off before its action ran; the action was not done");
+  else if (ended === "budget") await endNote("ai.budgetNote", "PARTIAL_SUCCESS", "the money left for the turn could not pay another step; it closed with what was done");
   else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");
   return { appended, text: finalText };
 }

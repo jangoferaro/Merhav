@@ -125,7 +125,10 @@ for (const b of inputs) {
   const g = installSpendGuard(llm(), { capUsd: LLM_USD, ledgerFile: path.join(dir, "ledger.jsonl"), price, maxOutputTokens: 32000, label: b.id });
   // 7D.5: the product's own budget knows the cap too, so each step's allowance is sized to its task and to what
   // is left, with money kept for the critique and the final answer (no fixed 12,000-token reservation).
-  B.setCap("business_month", ws, LLM_USD + IMAGE_USD, "acceptance run (owner-approved cap)");
+  // 7D.5 fix: one cap in both counters. The runner's guard (LLM_USD, real cost) and the product's own cap were
+  // $1.00 and $1.10, so the product planned with $0.10 the guard would never give. Now the product's cap is the
+  // guard's, and pictures (their own allowance, IMAGE_USD) count inside it too: stricter, never looser.
+  B.setCap("business_month", ws, LLM_USD, "acceptance run (owner-approved cap)");
   const events: unknown[] = [];
   const t0 = Date.now();
   let reply = "";

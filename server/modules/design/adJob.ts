@@ -23,7 +23,7 @@ import { db, newId, now } from "../../db";
 import { learn, learningsFor, learningsText } from "./learnings";
 import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
-import { setStepResolver, type OutputTask } from "../economy/outputBudget";
+import { CRITIQUES_PER_PIECE, setStepResolver, type OutputTask } from "../economy/outputBudget";
 
 export const METHODS = [
   "original_photo",
@@ -138,12 +138,17 @@ export function startJob(ws: string, i: { request: string; mediaId: string; brie
  * what must still happen: the critique (until a piece was critiqued and no fix is under way) and the final answer.
  */
 const STEP: Record<Phase, OutputTask> = { planning: "planning", creative: "creative", critique: "fix", fixes: "fix" };
-setStepResolver((ws) => {
+export const stepFor = (ws: string): { task: OutputTask; reserveAhead: ("critique" | "final")[] } | null => {
   const j = openJob(ws);
   if (!j) return null;
   const phase = j.phases.at(-1)?.phase ?? "planning";
-  return { task: STEP[phase], reserveAhead: phase === "critique" ? ["final"] : ["critique", "final"] };
-});
+  // 7D.5 fix: the critique is kept only while one can still happen. Once the job used its critiques (judged
+  // rounds, not refusals of the measured check), their money is released to the fixes and the finish.
+  const judged = (db().prepare("SELECT count(*) AS n FROM design_critiques WHERE workspace_id = ? AND created_at >= ? AND judgement IS NOT NULL").get(ws, j.createdAt) as { n: number }).n;
+  const critiqueAhead = phase !== "critique" && judged < CRITIQUES_PER_PIECE;
+  return { task: STEP[phase], reserveAhead: critiqueAhead ? ["critique", "final"] : ["final"] };
+};
+setStepResolver(stepFor);
 
 /** A phase starts now (a no-op when it is already the current one). */
 export function enterPhase(ws: string, id: string, phase: Phase) {

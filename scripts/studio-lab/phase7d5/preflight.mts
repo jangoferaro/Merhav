@@ -159,6 +159,40 @@ await run("budget_reserve", true, async () => {
   return `cap $1.10 seen as headroom; creative step allowed ${ok.ok ? ok.maxTokens : 0} tokens; with $0.05 left: refused (${low.ok ? "" : low.why})`;
 });
 
+// 7D.5 fix: the check above uses small synthetic numbers (it is why the stop of 15.12 passed it). This one replays
+// the stopped turn of business 01 with its real billed usage, through the real agent loop, with a scripted model
+// (this process has no key; nothing leaves it): the turn must end with an answer, under the cap, nothing held open,
+// and every reservation at least the call's real worst case.
+await run("budget_replay", true, async () => {
+  process.env.ANTHROPIC_API_KEY ||= "preflight-not-a-key";
+  const B = await import("../../../server/modules/economy/budget");
+  const OB = await import("../../../server/modules/economy/outputBudget");
+  const L = await import("../../../server/llm");
+  const { z } = await import("zod");
+  const ws = "pf-replay";
+  db().prepare("INSERT OR IGNORE INTO workspaces (id, name, locale, plan, created_at) VALUES (?,?,?,?,0)").run(ws, "replay", "he", "pro");
+  B.setCap("business_month", ws, 1.1, "preflight");
+  const REAL: [number, number, number][] = [[942, 0, 19952], [1127, 19952, 2850], [1827, 22802, 2205], [1905, 25007, 7800], [577, 32807, 8106], [288, 40913, 711], [2371, 41624, 1149], [3554, 42773, 4523], [804, 47296, 5208]];
+  let n = 0;
+  OB.setStepResolver(() => (n === 0 ? null : { task: n < 5 ? "planning" : "creative", reserveAhead: ["critique", "final"] }));
+  (L.llm().beta.messages as unknown as { stream: unknown }).stream = () => {
+    const r = REAL[n++];
+    const content = r ? [{ type: "tool_use", id: `t${n}`, name: "step", input: {} }] : [{ type: "text", text: "closing" }];
+    const usage = r ? { input_tokens: 2, output_tokens: r[0], cache_read_input_tokens: r[1], cache_creation_input_tokens: r[2] } : { input_tokens: 2, output_tokens: 700, cache_read_input_tokens: 52506, cache_creation_input_tokens: 900 };
+    return { on: () => undefined, finalMessage: async () => ({ id: `m${n}`, type: "message", role: "assistant", model: "claude-opus-5-5", content, stop_reason: r ? "tool_use" : "end_turn", usage }) };
+  };
+  const tools = [{ name: "step", description: "d", schema: z.object({}), inputSchema: { type: "object" as const, properties: {} }, run: async () => "done" }];
+  const r = await L.runToolLoop({ workspaceId: ws, feature: "agent", system: "s".repeat(47000), history: [{ role: "user", content: "brief" }], tools, maxIterations: 20 });
+  OB.setStepResolver(() => null);
+  const rows = db().prepare("SELECT est_usd, cost_usd, state FROM budget_ledger WHERE workspace_id = ? ORDER BY at, rowid").all(ws) as { est_usd: number; cost_usd: number; state: string }[];
+  const spent = rows.filter((x) => x.state === "settled").reduce((s, x) => s + x.cost_usd, 0);
+  must(r.text.includes("closing"), `the turn did not end with an answer: ${r.text.slice(0, 120)}`);
+  must(spent <= 1.1, `spent $${spent} over the cap`);
+  must(!rows.some((x) => x.state === "reserved"), "a reservation was left open");
+  REAL.forEach(([, read, write], k) => must(rows[k].est_usd >= ((read + write) * 5) / 1e6, `call ${k + 1} reserved $${rows[k].est_usd}, below its input's worst case`));
+  return `replayed 9 real calls ($${spent.toFixed(4)}); the turn closed with an answer; no reservation open; every reservation ≥ its real worst case`;
+});
+
 const failed = checks.filter((c) => !c.ok && c.central);
 const res = { ok: !failed.length, at: new Date().toISOString(), memLimitMb: Math.round(memLimit() / 1e6), checks };
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
