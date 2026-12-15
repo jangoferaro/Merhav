@@ -72,6 +72,19 @@ if (stills && !fs.existsSync(mark)) {
   const log = fs.openSync(path.join(dir, `${kind}.log`), "a");
   const child = spawn("./node_modules/.bin/tsx", args, { stdio: ["ignore", log, log], env });
   child.on("exit", (code) => fs.appendFileSync(path.join(dir, `${kind}.log`), `\nexit ${code} (${order})\n`));
+} else if (/^e1-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.4 E1 (approved alone, hard cap $3.00 in all): RUN_EXPERIMENT=e1-<n> runs it once per n. Its ledger sums every
+  // run, so running again can never raise what is spent. Only the Anthropic key goes to the child. Results go under
+  // 7d3/e1, so they come back only through the sealed download.
+  fs.writeFileSync(mark, new Date().toISOString());
+  const dir = path.join(out, "7d3", "e1");
+  fs.mkdirSync(dir, { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "PLAYWRIGHT_BROWSERS_PATH", "CHROMIUM_PATH", "ANTHROPIC_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  Object.assign(env, { DATA_DIR: path.join(dir, "data") });
+  const log = fs.openSync(path.join(dir, "e1.log"), "a");
+  const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4e1/e1.mts", dir], { stdio: ["ignore", log, log], env });
+  child.on("exit", (code) => fs.appendFileSync(path.join(dir, "e1.log"), `\nexit ${code} (${order})\n`));
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
