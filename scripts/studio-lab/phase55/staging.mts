@@ -85,6 +85,19 @@ if (stills && !fs.existsSync(mark)) {
   const log = fs.openSync(path.join(dir, "e1.log"), "a");
   const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4e1/e1.mts", dir], { stdio: ["ignore", log, log], env });
   child.on("exit", (code) => fs.appendFileSync(path.join(dir, "e1.log"), `\nexit ${code} (${order})\n`));
+} else if (/^pizza-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.4 pizza experiment (approved alone, hard cap $0.50 in all, at most 4 pictures): RUN_EXPERIMENT=pizza-<n> runs it
+  // once per n. Its ledger sums every run, so running again can never raise what is spent, and a picture already made
+  // is never asked for again. Only the OpenAI key goes to the child (no Anthropic call is made). Results go under
+  // 7d3/pizza, so they come back only through the sealed download.
+  fs.writeFileSync(mark, new Date().toISOString());
+  const dir = path.join(out, "7d3");
+  fs.mkdirSync(path.join(dir, "pizza"), { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "OPENAI_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  const log = fs.openSync(path.join(dir, "pizza", "pizza.log"), "a");
+  const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d4pizza/pizza.mts", dir], { stdio: ["ignore", log, log], env });
+  child.on("exit", (code) => fs.appendFileSync(path.join(dir, "pizza", "pizza.log"), `\nexit ${code} (${order})\n`));
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
