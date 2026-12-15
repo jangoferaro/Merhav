@@ -1,0 +1,720 @@
+{
+  "dry": true,
+  "simulateSpend": true,
+  "heavy": 1,
+  "cap": 50,
+  "plan": {
+    "stage": "S3",
+    "makers": [
+      "opus",
+      "sonnet",
+      "luna"
+    ],
+    "businesses": 3,
+    "fixes": 1,
+    "critic": "opus",
+    "rows": [
+      {
+        "maker": "opus",
+        "perAd": 0.5979,
+        "making": 0.3902,
+        "judging": 0.2077,
+        "expected": 1.7937,
+        "worst": 2.6905
+      },
+      {
+        "maker": "sonnet",
+        "perAd": 0.4028,
+        "making": 0.1951,
+        "judging": 0.2077,
+        "expected": 1.2084,
+        "worst": 1.8127
+      },
+      {
+        "maker": "luna",
+        "perAd": 0.2175,
+        "making": 0.0098,
+        "judging": 0.2077,
+        "expected": 0.6525,
+        "worst": 0.9787
+      }
+    ],
+    "expected": 3.6546,
+    "worst": 5.4819,
+    "capUsd": 5.9
+  },
+  "stopped": "",
+  "calls": 48,
+  "routing": [
+    "plan -> opus x3",
+    "concepts -> opus x3",
+    "produce -> opus x3",
+    "blind -> opus x10",
+    "judge -> opus x10",
+    "fix -> opus x1",
+    "plan -> sonnet x3",
+    "concepts -> sonnet x3",
+    "produce -> sonnet x3",
+    "plan -> luna x3",
+    "concepts -> luna x3",
+    "produce -> luna x3"
+  ],
+  "spent": 2.5036,
+  "per": [
+    {
+      "maker": "opus",
+      "runs": 3,
+      "ready": 2,
+      "withAd": 3,
+      "renderedFirstTry": 3,
+      "usd": 1.425
+    },
+    {
+      "maker": "sonnet",
+      "runs": 3,
+      "ready": 3,
+      "withAd": 3,
+      "renderedFirstTry": 3,
+      "usd": 0.7761
+    },
+    {
+      "maker": "luna",
+      "runs": 3,
+      "ready": 3,
+      "withAd": 3,
+      "renderedFirstTry": 3,
+      "usd": 0.3027
+    }
+  ],
+  "runs": [
+    {
+      "business": "01",
+      "market": "he",
+      "maker": "opus",
+      "status": "not_ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "fix_first",
+        "ready_for_owner"
+      ],
+      "fixes": 1,
+      "calls": [
+        "plan:opus",
+        "concepts:opus",
+        "produce:opus",
+        "blind:opus",
+        "judge:opus",
+        "fix:opus",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.5754,
+      "worstUsd": 1.266,
+      "piece": "01-cdd2d336.png",
+      "message": "התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.\nהמודעה עדיין לא מוכנה: זו טיוטה.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nהצעד הבא המומלץ: שינוי קומפוזיציה.\nעלות העבודה עד עכשיו: $0.58.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_d65d7512-217c-45b4-bd17-b41460040049 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: פריים חוזר. Con"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 294051dbbfd1ee9e544144c5: 5652x3320 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:294051dbbfd1ee9e544144c5⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 5652x3320, usable as it is.\n- size: good, 5652x3320\n- sharpness: good, sharp\n- exposure: good, balanced (average 105/255)\n- colour: good, no strong cast\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, i"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_cbbf3cfa-1c86-46b3-b28d-d47e5cf21c28), in a shuffled order:\n0. Alpha\n   insight: placeholder insight one about mornings\n   need: placeholder need of the audience\n   promise: placeholder promise one for the reader\n   idea: placeholder one: the object alone at dawn"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 962 ms: exposure → d2f0d11ff492fa701b26f91d. Final asset d2f0d11ff492fa701b26f91d (5652x3320). Compare it with the photo you started from.⟦see:asset:d2f0d11ff492fa701b26f91d⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 56976 ms (piece pr_db26d511-8d80-47f5-9e33-62664c8d32be, picture 2f775f7d-fe42-45f8-b497-228492ec5c86, layered asset 0198cb77daa5cbefaf3c1035). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        },
+        {
+          "step": "read_layers",
+          "out": "\"dry ad\" portrait 1080x1350, background \"#1c120c\", 2 layers (bottom first):\n- photo image [0,300,1080,1050] protected\n- w text [500,80,520,200] \"ניסוי\""
+        },
+        {
+          "step": "fix",
+          "out": "{\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60,520,200]}}]\",\"doc_json\":\"\"}"
+        },
+        {
+          "step": "revise_layers",
+          "out": "Rendered portrait in 56048 ms (piece pr_6dd64294-23d3-466f-8f94-75dda6613800, picture c62c1826-d3be-4efd-acb7-427569e5b9da, layered asset 5e171fe4df7106314418a992). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "01",
+      "market": "he",
+      "maker": "sonnet",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:sonnet",
+        "concepts:sonnet",
+        "produce:sonnet",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.2587,
+      "worstUsd": 0.5544,
+      "piece": "01-d6abf23f.png",
+      "message": "המודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nעלות העבודה עד עכשיו: $0.42.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_06ded7c3-59f4-458d-9360-9f56e038591c started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: פריים חוזר. Con"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 294051dbbfd1ee9e544144c5: 5652x3320 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:294051dbbfd1ee9e544144c5⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 5652x3320, usable as it is.\n- size: good, 5652x3320\n- sharpness: good, sharp\n- exposure: good, balanced (average 105/255)\n- colour: good, no strong cast\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, i"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_25285279-4b95-4db3-980b-49a773e87157), in a shuffled order:\n0. Beta\n   insight: placeholder insight two about queues\n   need: placeholder need of the audience\n   promise: placeholder promise two for the reader\n   idea: placeholder two: a row of hands along the bo"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Beta\", not \"Alpha\" (that one is index 1). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 1199 ms: exposure → d2f0d11ff492fa701b26f91d. Final asset d2f0d11ff492fa701b26f91d (5652x3320). Compare it with the photo you started from.⟦see:asset:d2f0d11ff492fa701b26f91d⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 56316 ms (piece pr_d4524c90-e94f-462a-a7c3-ca58f57e8630, picture 756f7293-6a5b-4105-a685-8330c4cc4760, layered asset 0198cb77daa5cbefaf3c1035). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "01",
+      "market": "he",
+      "maker": "luna",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:luna",
+        "concepts:luna",
+        "produce:luna",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.1009,
+      "worstUsd": 0.269,
+      "piece": "01-e70420a2.png",
+      "message": "המודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nעלות העבודה עד עכשיו: $0.42.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_e1e799b1-3f7a-489b-841b-54bbd45cb025 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: פריים חוזר. Con"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 294051dbbfd1ee9e544144c5: 5652x3320 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:294051dbbfd1ee9e544144c5⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 5652x3320, usable as it is.\n- size: good, 5652x3320\n- sharpness: good, sharp\n- exposure: good, balanced (average 105/255)\n- colour: good, no strong cast\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, i"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_24f9c3e6-271f-4c68-9a37-4d2b6360fe66), in a shuffled order:\n0. Gamma\n   insight: placeholder insight three about touch\n   need: placeholder need of the audience\n   promise: placeholder promise three for the reader\n   idea: placeholder three: texture becomes a lan"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Gamma\", not \"Alpha\" (that one is index 2). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 1604 ms: exposure → d2f0d11ff492fa701b26f91d. Final asset d2f0d11ff492fa701b26f91d (5652x3320). Compare it with the photo you started from.⟦see:asset:d2f0d11ff492fa701b26f91d⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 60771 ms (piece pr_1136c643-a6ec-49c2-8eb1-a6f10f52fb8c, picture 166d6725-bd9c-42ea-bfcc-a2a65c5ef515, layered asset 0198cb77daa5cbefaf3c1035). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "maker": "opus",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:opus",
+        "concepts:opus",
+        "produce:opus",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.4248,
+      "worstUsd": 0.8527,
+      "piece": "02-41ee5041.png",
+      "message": "המודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nעלות העבודה עד עכשיו: $0.42.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_a30dc936-dc16-433e-868a-03dbd432d0a1 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: חרסית. Contact "
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:2a234807b9cb3e0753beddb7⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 1836x3264, usable with fixes.\n- size: good, 1836x3264\n- sharpness: good, sharp\n- exposure: good, balanced (average 123/255)\n- colour: weak, a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: t"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_c1786f90-ff77-4a06-931b-5587dc6e7deb), in a shuffled order:\n0. Alpha\n   insight: placeholder insight one about mornings\n   need: placeholder need of the audience\n   promise: placeholder promise one for the reader\n   idea: placeholder one: the object alone at dawn"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 468 ms: exposure → 35b50cf2f569bc39e135e1e3. Final asset 35b50cf2f569bc39e135e1e3 (1836x3264). Compare it with the photo you started from.⟦see:asset:35b50cf2f569bc39e135e1e3⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 23113 ms (piece pr_0806c9e0-dd86-4603-a114-ffe460549325, picture 43639e9c-6130-41b3-b846-67efae10ead0, layered asset b09bc6df4e0aeb79e866692f). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "maker": "sonnet",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:sonnet",
+        "concepts:sonnet",
+        "produce:sonnet",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.2587,
+      "worstUsd": 0.5532,
+      "piece": "02-9d5aae62.png",
+      "message": "המודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nעלות העבודה עד עכשיו: $0.42.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_a15ba7c4-4048-4030-8d84-8825e2a94dd9 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: חרסית. Contact "
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:2a234807b9cb3e0753beddb7⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 1836x3264, usable with fixes.\n- size: good, 1836x3264\n- sharpness: good, sharp\n- exposure: good, balanced (average 123/255)\n- colour: weak, a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: t"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_114d437d-1e38-4490-8555-4d7acfe6dfc4), in a shuffled order:\n0. Gamma\n   insight: placeholder insight three about touch\n   need: placeholder need of the audience\n   promise: placeholder promise three for the reader\n   idea: placeholder three: texture becomes a lan"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Gamma\", not \"Alpha\" (that one is index 2). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 506 ms: exposure → 35b50cf2f569bc39e135e1e3. Final asset 35b50cf2f569bc39e135e1e3 (1836x3264). Compare it with the photo you started from.⟦see:asset:35b50cf2f569bc39e135e1e3⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 25042 ms (piece pr_a9cc59a8-f116-4b59-9568-44521570af3f, picture 4b1121e6-7bdf-4fd4-aa5a-95166412196f, layered asset b09bc6df4e0aeb79e866692f). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "maker": "luna",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:luna",
+        "concepts:luna",
+        "produce:luna",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.1009,
+      "worstUsd": 0.2685,
+      "piece": "02-cb7b4ad8.png",
+      "message": "המודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nעלות העבודה עד עכשיו: $0.42.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_f73d2709-f1e2-436d-ac5c-167b81f9fad1 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: חרסית. Contact "
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 2a234807b9cb3e0753beddb7: 1836x3264 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:2a234807b9cb3e0753beddb7⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 1836x3264, usable with fixes.\n- size: good, 1836x3264\n- sharpness: good, sharp\n- exposure: good, balanced (average 123/255)\n- colour: weak, a red/orange cast (23 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: t"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_bed50946-08c4-4e8c-b71b-5554bf953be8), in a shuffled order:\n0. Beta\n   insight: placeholder insight two about queues\n   need: placeholder need of the audience\n   promise: placeholder promise two for the reader\n   idea: placeholder two: a row of hands along the bo"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Beta\", not \"Alpha\" (that one is index 1). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 415 ms: exposure → 35b50cf2f569bc39e135e1e3. Final asset 35b50cf2f569bc39e135e1e3 (1836x3264). Compare it with the photo you started from.⟦see:asset:35b50cf2f569bc39e135e1e3⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 22831 ms (piece pr_3b7afd01-cc00-4adf-88ab-914b88ff4037, picture 4650e6d2-043b-4911-962b-b24d392abce4, layered asset b09bc6df4e0aeb79e866692f). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "maker": "opus",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:opus",
+        "concepts:opus",
+        "produce:opus",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.4248,
+      "worstUsd": 0.857,
+      "piece": "03-faa3947b.png",
+      "message": "L'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nCosto del lavoro finora: $0.42.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_8d283451-df55-4b4a-8a29-6bb399d15981 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Scorza. Contact"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 793e19ecf46cd7387228b027: 3379x2017 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:793e19ecf46cd7387228b027⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 3379x2017, usable with fixes.\n- size: good, 3379x2017\n- sharpness: good, sharp\n- exposure: good, balanced (average 130/255)\n- colour: weak, a yellow cast (34 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: the c"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_4cd24189-a8d4-4a83-b1f7-a164cfd5c081), in a shuffled order:\n0. Beta\n   insight: placeholder insight two about queues\n   need: placeholder need of the audience\n   promise: placeholder promise two for the reader\n   idea: placeholder two: a row of hands along the bo"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Beta\", not \"Alpha\" (that one is index 2). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 505 ms: exposure → 9a1017f935776a4bc113ab92. Final asset 9a1017f935776a4bc113ab92 (3379x2017). Compare it with the photo you started from.⟦see:asset:9a1017f935776a4bc113ab92⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 23260 ms (piece pr_c9d09147-ccf7-40fc-92b9-db12074659ab, picture 33cbe033-9f30-4567-b132-706a5c65930e, layered asset 40dc09667b8478cf2bff6d1f). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "maker": "sonnet",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:sonnet",
+        "concepts:sonnet",
+        "produce:sonnet",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.2587,
+      "worstUsd": 0.5557,
+      "piece": "03-6a0ed895.png",
+      "message": "L'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nCosto del lavoro finora: $0.42.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_b3073647-5ee2-4359-925f-ee4d2ba9cdd7 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Scorza. Contact"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 793e19ecf46cd7387228b027: 3379x2017 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:793e19ecf46cd7387228b027⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 3379x2017, usable with fixes.\n- size: good, 3379x2017\n- sharpness: good, sharp\n- exposure: good, balanced (average 130/255)\n- colour: weak, a yellow cast (34 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: the c"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_456e5038-54c7-46db-9e0a-e90c23160a73), in a shuffled order:\n0. Beta\n   insight: placeholder insight two about queues\n   need: placeholder need of the audience\n   promise: placeholder promise two for the reader\n   idea: placeholder two: a row of hands along the bo"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Beta\", not \"Alpha\" (that one is index 1). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 365 ms: exposure → 9a1017f935776a4bc113ab92. Final asset 9a1017f935776a4bc113ab92 (3379x2017). Compare it with the photo you started from.⟦see:asset:9a1017f935776a4bc113ab92⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 23163 ms (piece pr_01ba146a-5f5f-43d2-9cbf-afe3935b5284, picture 8f383b2b-3d8d-4dce-904a-64bd85ac1a86, layered asset 40dc09667b8478cf2bff6d1f). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "maker": "luna",
+      "status": "ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "ready_for_owner"
+      ],
+      "fixes": 0,
+      "calls": [
+        "plan:luna",
+        "concepts:luna",
+        "produce:luna",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.1009,
+      "worstUsd": 0.2692,
+      "piece": "03-1ff68ed9.png",
+      "message": "L'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nCosto del lavoro finora: $0.42.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_f7f9de3a-b778-43d5-a300-0051d08f069e started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Scorza. Contact"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 793e19ecf46cd7387228b027: 3379x2017 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:793e19ecf46cd7387228b027⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 3379x2017, usable with fixes.\n- size: good, 3379x2017\n- sharpness: good, sharp\n- exposure: good, balanced (average 130/255)\n- colour: weak, a yellow cast (34 levels): check whether it is the light or the subject's own colour before correcting\n- noise: good, clean\nNext: the c"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_7d42ad64-5fa4-48e6-953b-a46cf60afda5), in a shuffled order:\n0. Beta\n   insight: placeholder insight two about queues\n   need: placeholder need of the audience\n   promise: placeholder promise two for the reader\n   idea: placeholder two: a row of hands along the bo"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Beta\", not \"Alpha\" (that one is index 1). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 374 ms: exposure → 9a1017f935776a4bc113ab92. Final asset 9a1017f935776a4bc113ab92 (3379x2017). Compare it with the photo you started from.⟦see:asset:9a1017f935776a4bc113ab92⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 22696 ms (piece pr_bfefcf27-0b9f-4082-942d-0a5de27fe4e8, picture 4e946d00-9408-4030-82a3-e24108e27701, layered asset 40dc09667b8478cf2bff6d1f). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    }
+  ]
+}

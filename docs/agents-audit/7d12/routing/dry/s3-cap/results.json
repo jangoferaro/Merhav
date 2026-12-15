@@ -1,0 +1,211 @@
+{
+  "dry": true,
+  "simulateSpend": true,
+  "heavy": 1,
+  "cap": 0.7,
+  "plan": {
+    "stage": "S3",
+    "makers": [
+      "opus",
+      "sonnet",
+      "luna"
+    ],
+    "businesses": 1,
+    "fixes": 1,
+    "critic": "opus",
+    "rows": [
+      {
+        "maker": "opus",
+        "perAd": 0.5979,
+        "making": 0.3902,
+        "judging": 0.2077,
+        "expected": 0.5979,
+        "worst": 0.8968
+      },
+      {
+        "maker": "sonnet",
+        "perAd": 0.4028,
+        "making": 0.1951,
+        "judging": 0.2077,
+        "expected": 0.4028,
+        "worst": 0.6042
+      },
+      {
+        "maker": "luna",
+        "perAd": 0.2175,
+        "making": 0.0098,
+        "judging": 0.2077,
+        "expected": 0.2175,
+        "worst": 0.3262
+      }
+    ],
+    "expected": 1.2182,
+    "worst": 1.8272,
+    "capUsd": 2.2
+  },
+  "stopped": "a step failed: cap $0.7: spent $0.6046, this concepts call by sonnet could cost up to $0.0979",
+  "calls": 9,
+  "routing": [
+    "plan -> opus x1",
+    "concepts -> opus x1",
+    "produce -> opus x1",
+    "blind -> opus x2",
+    "judge -> opus x2",
+    "fix -> opus x1",
+    "plan -> sonnet x1"
+  ],
+  "spent": 0.6046,
+  "per": [
+    {
+      "maker": "opus",
+      "runs": 1,
+      "ready": 0,
+      "withAd": 1,
+      "renderedFirstTry": 1,
+      "usd": 0.5754
+    },
+    {
+      "maker": "sonnet",
+      "runs": 1,
+      "ready": 0,
+      "withAd": 0,
+      "renderedFirstTry": 1,
+      "usd": 0.0293
+    },
+    {
+      "maker": "luna",
+      "runs": 0,
+      "ready": 0,
+      "withAd": 0,
+      "renderedFirstTry": 0,
+      "usd": 0
+    }
+  ],
+  "runs": [
+    {
+      "business": "01",
+      "market": "he",
+      "maker": "opus",
+      "status": "not_ready",
+      "stoppedBy": null,
+      "renderedFirstTry": true,
+      "verdicts": [
+        "fix_first",
+        "ready_for_owner"
+      ],
+      "fixes": 1,
+      "calls": [
+        "plan:opus",
+        "concepts:opus",
+        "produce:opus",
+        "blind:opus",
+        "judge:opus",
+        "fix:opus",
+        "blind:opus",
+        "judge:opus"
+      ],
+      "usd": 0.5754,
+      "worstUsd": 1.266,
+      "piece": "01-c66d013e.png",
+      "message": "התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.\nהמודעה עדיין לא מוכנה: זו טיוטה.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nהצעד הבא המומלץ: שינוי קומפוזיציה.\nעלות העבודה עד עכשיו: $0.58.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_1e6f86ae-e126-4b9d-805a-7857805cfb20 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: פריים חוזר. Con"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 294051dbbfd1ee9e544144c5: 5652x3320 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:294051dbbfd1ee9e544144c5⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 5652x3320, usable as it is.\n- size: good, 5652x3320\n- sharpness: good, sharp\n- exposure: good, balanced (average 105/255)\n- colour: good, no strong cast\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, i"
+        },
+        {
+          "step": "ask_concept_team",
+          "out": "Concepts from Alon and Adi saved (dd_a69fffa2-4cce-4fba-88c8-4337798b7fd7), in a shuffled order:\n0. Gamma\n   insight: placeholder insight three about touch\n   need: placeholder need of the audience\n   promise: placeholder promise three for the reader\n   idea: placeholder three: texture becomes a lan"
+        },
+        {
+          "step": "produce",
+          "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"pr"
+        },
+        {
+          "step": "choose_direction",
+          "out": "Not recorded: index 0 is \"Gamma\", not \"Alpha\" (that one is index 1). Say which one you mean."
+        },
+        {
+          "step": "choose_direction",
+          "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+        },
+        {
+          "step": "choose_method",
+          "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+        },
+        {
+          "step": "process_image",
+          "out": "Done in 941 ms: exposure → d2f0d11ff492fa701b26f91d. Final asset d2f0d11ff492fa701b26f91d (5652x3320). Compare it with the photo you started from.⟦see:asset:d2f0d11ff492fa701b26f91d⟧"
+        },
+        {
+          "step": "compose_layers",
+          "out": "Rendered portrait in 53010 ms (piece pr_6883d5a4-48d1-4943-84bf-320b1cc1a274, picture 706e6acc-891a-4cf2-bb62-a6752402b2ed, layered asset 0198cb77daa5cbefaf3c1035). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        },
+        {
+          "step": "read_layers",
+          "out": "\"dry ad\" portrait 1080x1350, background \"#1c120c\", 2 layers (bottom first):\n- photo image [0,300,1080,1050] protected\n- w text [500,80,520,200] \"ניסוי\""
+        },
+        {
+          "step": "fix",
+          "out": "{\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60,520,200]}}]\",\"doc_json\":\"\"}"
+        },
+        {
+          "step": "revise_layers",
+          "out": "Rendered portrait in 58652 ms (piece pr_8f04a859-2ea1-4ffe-8e1f-74c97112ec9f, picture 64e00127-48f7-4aaa-9a58-15696b69734c, layered asset 5e171fe4df7106314418a992). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms repl"
+        }
+      ]
+    },
+    {
+      "business": "01",
+      "market": "he",
+      "maker": "sonnet",
+      "status": "stopped",
+      "stoppedBy": "error",
+      "capStop": "a step failed: cap $0.7: spent $0.6046, this concepts call by sonnet could cost up to $0.0979",
+      "renderedFirstTry": true,
+      "verdicts": [],
+      "fixes": 0,
+      "calls": [
+        "plan:sonnet"
+      ],
+      "usd": 0.0293,
+      "worstUsd": 0.0663,
+      "piece": null,
+      "message": "עוד לא נוצרה מודעה בעבודה הזאת.\nעצרתי כי שלב בעבודה נכשל. כל מה שנוצר נשמר, ואפשר לבקש להמשיך.\nעלות העבודה עד עכשיו: $0.26.",
+      "steps": [
+        {
+          "step": "plan",
+          "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_textur"
+        },
+        {
+          "step": "start_ad_job",
+          "out": "Job aj_3cb020e1-5402-4ed1-b585-87498c70be87 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: פריים חוזר. Con"
+        },
+        {
+          "step": "use_photo",
+          "out": "Asset 294051dbbfd1ee9e544144c5: 5652x3320 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:294051dbbfd1ee9e544144c5⟧"
+        },
+        {
+          "step": "assess_photo",
+          "out": "Reading saved. Measured: 5652x3320, usable as it is.\n- size: good, 5652x3320\n- sharpness: good, sharp\n- exposure: good, balanced (average 105/255)\n- colour: good, no strong cast\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, i"
+        },
+        {
+          "step": "stopped",
+          "out": "a step failed: cap $0.7: spent $0.6046, this concepts call by sonnet could cost up to $0.0979"
+        }
+      ]
+    }
+  ]
+}
