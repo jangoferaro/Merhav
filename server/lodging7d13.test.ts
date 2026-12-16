@@ -191,3 +191,27 @@ describe("7D.13-B stays kept as app records (he-bnb template) respect the units'
     expect(JSON.parse(await rec("חדר זוגי", "2027-07-01", "2027-07-03")).created).toBeTruthy();
   });
 });
+
+describe("7D.13-B a stay request the owner confirms", () => {
+  it("bookings need the owner: the agent's stay is a request; confirming tells the guest once; cancelling withdraws what waits", async () => {
+    const ws = "it1";
+    const { saveApprovals } = await import("./approvals");
+    saveApprovals(ws, { messages: "approve", bookings: "approve", reminders: "approve" });
+    lodging.saveUnit(ws, { name: "Camera Glicine", max_adults: 2 });
+    const out = await t(ws, "c1", "book_stay").run({ unit: "Camera Glicine", guest_name: "Rossi", phone: "+393331110001", adults: 2, check_in: "2027-07-01", check_out: "2027-07-03" });
+    expect(out).toMatch(/^Request recorded .*the owner confirms it/);
+    const id = lodging.findGuestStays(ws, "+393331110001")[0].id;
+    // The request already holds its nights.
+    expect(await t(ws, "c2", "book_stay").run({ unit: "Camera Glicine", guest_name: "Bianchi", phone: "+393331110002", adults: 1, check_in: "2027-07-02", check_out: "2027-07-03" })).toMatch(/^Not booked/);
+    const c1 = await lodging.confirmStay(ws, id);
+    const c2 = await lodging.confirmStay(ws, id);
+    expect(c1.status).toBe("confirmed");
+    expect(c2.guestNotice).toBeUndefined();
+    const ob = db().prepare("SELECT body, status, ref FROM outbox WHERE workspace_id = ?").all(ws) as { body: string; status: string; ref: string }[];
+    expect(ob).toHaveLength(1);
+    expect(ob[0].body).toContain("Camera Glicine, arrivo 2027-07-01, partenza 2027-07-03 (2 notti)");
+    expect(ob[0].ref).toBe(`stay:${id}@2027-07-01`);
+    lodging.setStayStatus(ws, id, "cancelled");
+    expect((db().prepare("SELECT status FROM outbox WHERE workspace_id = ?").get(ws) as { status: string }).status).toBe("discarded");
+  });
+});

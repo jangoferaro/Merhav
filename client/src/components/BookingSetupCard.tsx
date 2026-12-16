@@ -249,6 +249,7 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
                 <span dir="ltr" className="text-slate-500">{x.check_in} → {x.check_out}</span>
                 <span className="text-xs text-slate-400">{t("setup.nights", { n: nightsBetween(x.check_in, x.check_out) })} · {x.adults}+{x.children}</span>
                 {x.status === "pending" && <Badge color="amber">{t("calendar.status.pending")}</Badge>}
+                {x.status === "pending" && <Button className="px-2 py-1 text-xs" onClick={() => run(() => api(`/api/calendar/stays/${x.id}`, { method: "PATCH", body: { status: "confirmed" } }))}>{t("calendar.confirm")}</Button>}
                 <Button
                   variant="ghost"
                   className="px-2 py-1 text-xs text-red-600"

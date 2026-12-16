@@ -162,13 +162,14 @@ calendar.post("/calendar/stays", requireAuth, h((req, res) => res.json(lodging.c
 calendar.patch(
   "/calendar/stays/:id",
   requireAuth,
-  h((req, res) => {
+  h(async (req, res) => {
     const b = z
       .object({ status: z.enum(["confirmed", "cancelled", "completed"]).optional(), check_in: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), check_out: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), unit: z.string().optional(), adults: z.number().int().min(1).max(40).optional(), children: z.number().int().min(0).max(40).optional() })
       .parse(req.body);
     let s = lodging.getStay(ws(req), idParam(req));
     if (!s) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (b.check_in || b.check_out || b.unit || b.adults || b.children !== undefined) s = lodging.changeStay(ws(req), s.id, b, { allowPast: true });
+    if (b.status === "confirmed") return res.json(await lodging.confirmStay(ws(req), s.id));
     if (b.status) s = lodging.setStayStatus(ws(req), s.id, b.status);
     res.json(s);
   })

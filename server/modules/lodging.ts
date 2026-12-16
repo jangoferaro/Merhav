@@ -14,7 +14,8 @@ import { localeInfo } from "../../shared/locale";
 import { normalizePhone } from "../../shared/phone";
 import { noLinks } from "../../shared/noLinks";
 import { addDays, utcToZoned } from "../../shared/booking";
-import { getApprovals, withdrawMessages } from "../approvals";
+import { getApprovals, queueMessageDetailed, withdrawMessages } from "../approvals";
+import { wsText } from "../locale";
 import type { ToolImpl } from "../llm";
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -186,6 +187,28 @@ export function changeStay(ws: string, id: string, change: { check_in?: string; 
   if (checkIn !== s.check_in || checkOut !== s.check_out || unit.id !== s.unit_id) withdrawMessages(ws, stayRef(s), "the stay was changed");
   logActivity(ws, "booking", `Stay changed: ${s.guest_name}, ${unit.name}, ${checkIn} → ${checkOut}`, { stay: id });
   return getStay(ws, id)!;
+}
+
+/**
+ * The owner confirmed a stay request: the guest is told (through the message rule, bound to the stay so a
+ * later change or cancellation withdraws it). Idempotent like the status itself.
+ */
+export async function confirmStay(ws: string, id: string): Promise<Stay & { guestNotice?: { state: string; reason?: string } }> {
+  const before = getStay(ws, id);
+  if (!before) throw new UserError("err.notFound", undefined, 404);
+  const s = setStayStatus(ws, id, "confirmed");
+  if (before.status !== "pending" || !(s.phone || s.email)) return s;
+  const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string }).name;
+  const unit = listUnits(ws, true).find((u) => u.id === s.unit_id)?.name ?? "";
+  const r = await queueMessageDetailed(ws, "messages", {
+    channel: s.phone ? "whatsapp" : "email",
+    recipient: s.phone || s.email,
+    subject: s.phone ? "" : wsText(ws, "stay.confirmedSubject", { business }),
+    body: wsText(ws, "stay.confirmedText", { name: s.guest_name, business, unit, check_in: s.check_in, check_out: s.check_out, nights: String(nightsOf(s.check_in, s.check_out).length) }),
+    purpose: "service",
+    ref: `${stayRef(s)}${s.check_in}`,
+  });
+  return { ...s, guestNotice: { state: r.state, ...(r.reason ? { reason: r.reason } : {}) } };
 }
 
 /** Status changes are idempotent; a cancelled stay frees its nights and withdraws what waits about it. */

@@ -260,3 +260,25 @@ describe("7D.13-B the owner's Google Calendar and staff", () => {
     expect(b.owner_calendar).toBe(false);
   });
 });
+
+describe("7D.13-B moving a class seat", () => {
+  it("he-lessons: a seat moves to another session with room (same booking, old reminder withdrawn); never into a full one", async () => {
+    vi.setSystemTime(new Date(at("he1", "2027-01-10", "09:00")));
+    const a = sched.saveStaff("he1", { name: "מורה" });
+    const session_times = [{ day: 2, time: "10:00" }, { day: 2, time: "16:00" }, { day: 4, time: "10:00" }];
+    sched.saveService("he1", { name: "שיעור קבוצתי", minutes: 60, capacity: 2, staff_ids: [a.id], session_times });
+    const book = (n: number, time: string, date = DAY) => booking.createBooking("he1", { service: "שיעור קבוצתי", date, time, customer_name: `S${n}`, phone: `+97252111000${n}`, source: "agent" });
+    const mine = book(1, "10:00");
+    book(2, "16:00");
+    book(3, "16:00");
+    db().prepare("INSERT INTO outbox (workspace_id, channel, recipient, subject, body, status, created_at, ref) VALUES ('he1','whatsapp','+972521110001','','reminder','pending',0,?)").run(`booking:${mine.id}@${mine.starts_at}`);
+    const tool = t("he1", "c", "reschedule_booking", "+972521110001");
+    expect(await tool.run({ booking_id: mine.id, contact: "+972521110001", date: DAY, time: "16:00" })).toMatch(/^Not moved/);
+    expect(await tool.run({ booking_id: mine.id, contact: "+972521110001", date: "2027-01-14", time: "10:00" })).toMatch(/^Moved/);
+    const after = booking.getBooking("he1", mine.id)!;
+    expect(utcToZoned(after.starts_at, "Asia/Jerusalem")).toMatchObject({ date: "2027-01-14", time: "10:00" });
+    expect(after.seats).toBe(1);
+    expect((db().prepare("SELECT status FROM outbox WHERE workspace_id = 'he1'").get() as { status: string }).status).toBe("discarded");
+    expect(active("he1")).toHaveLength(3);
+  });
+});

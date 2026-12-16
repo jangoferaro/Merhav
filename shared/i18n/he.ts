@@ -189,6 +189,8 @@ export const he = {
   "calendar.confirmNotSent": "התור אושר, אבל הודעת האישור ללקוח לא נשלחה: {reason}. ההודעה בתיבת היוצא, מסומנת כנכשלה. כדאי לשלוח שוב או לעדכן את הלקוח בדרך אחרת.",
   "booking.reminderText": "היי {name}, תזכורת לתור שלך ב{business} מחר, {date} בשעה {time} ({service}). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
   "booking.reminderSubject": "תזכורת לתור ב{business}",
+  "stay.confirmedSubject": "השהייה שלך ב{business} אושרה",
+  "stay.confirmedText": "היי {name}, השהייה שלך ב{business} אושרה: {unit}, כניסה {check_in}, יציאה {check_out} ({nights} לילות). נתראה!",
   "booking.confirmedSubject": "התור שלך ב{business} אושר",
   "booking.confirmedText": "היי {name}, התור שלך ב{business} אושר: {date} בשעה {time} ({service}). נתראה!",
   "booking.pending": "קיבלנו את הבקשה!",
