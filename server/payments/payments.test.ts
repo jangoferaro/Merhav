@@ -232,6 +232,16 @@ describe("reminders", () => {
     expect(await P.prepareReminder("he1", id)).toMatchObject({ state: "blocked", reason: expect.stringMatching(/booking .* cancelled/) });
   });
 
+  it("send_message can't carry an amount to a customer with a payment request; other messages pass (he)", async () => {
+    const id = req("he1", 500);
+    const send = tool("he1", "send_message");
+    expect(await send.run({ channel: "whatsapp", to: "052-1239999", body: "תזכורת: נותרו 500 ₪ לתשלום" })).toMatch(/send_payment_reminder/);
+    P.recordOwnerPayment("he1", id, { amount: 500 });
+    expect(await send.run({ channel: "whatsapp", to: "+972521239999", body: "נא לשלם 500 ש\"ח" })).toMatch(/settled or closed/);
+    expect(await send.run({ channel: "whatsapp", to: "+972521239999", body: "תודה! נתראה ביום שלישי" })).toMatch(/Queued/);
+    expect(await send.run({ channel: "whatsapp", to: "+972521230000", body: "ההצעה: 300 ₪" })).toMatch(/Queued/);
+  });
+
   it("one waiting reminder per request; none without a contact", async () => {
     const id = req("he1", 500);
     expect((await P.prepareReminder("he1", id)).state).toBe("queued");

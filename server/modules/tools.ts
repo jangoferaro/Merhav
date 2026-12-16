@@ -13,7 +13,7 @@ import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument }
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
-import { customerPaymentTool, paymentTools } from "./paymentTools";
+import { customerPaymentTool, moneyMessageCheck, paymentTools } from "./paymentTools";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -216,6 +216,9 @@ export function buildTools(
         },
         run: async ({ channel, to, subject, body, purpose, replaces }) => {
           // 7D.12: the marketing agents' messages are marketing whatever the model says; an opt-out stops them.
+          // 7D.13: money to a customer with a payment request is written by the ledger, not by the model.
+          const money = moneyMessageCheck(workspaceId, channel, to, body);
+          if (money) return money;
           const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
           // 7D.12: one waiting message per person. A second one (a duplicate lead, a retried task, two
           // agents) is not queued: the same person is never contacted twice for one approval round.

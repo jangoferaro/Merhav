@@ -313,3 +313,24 @@ export function customerPaymentTool(ws: string, conversationId: string): ToolImp
     },
   });
 }
+
+const MONEY = /\d[\d.,]*\s*(₪|€|ש"ח|ש״ח|שח|שקל|nis|ils|eur\b|euro)|(₪|€)\s*\d/i;
+
+/**
+ * send_message guard: an amount of money written by the model to a customer who has a payment request
+ * is refused; the reminder tool writes the amount from the ledger (the current balance) instead.
+ * "" when the message may go on.
+ */
+export function moneyMessageCheck(ws: string, channel: string, to: string, body: string): string {
+  if (!MONEY.test(body)) return "";
+  const loc = workspaceLocale(ws);
+  const key = (c: string) => (c.includes("@") ? c.trim().toLowerCase() : normalizePhone(c.replace(/^whatsapp:/, ""), loc));
+  const who = key(to);
+  if (!who) return "";
+  const theirs = P.listRequests(ws).filter((r) => r.customer_contact && key(r.customer_contact) === who && (channel === "email") === r.customer_contact.includes("@"));
+  if (!theirs.length) return "";
+  const open = theirs.filter((r) => r.balance > 0 && !r.cancelled);
+  return open.length
+    ? `Not queued: this person has a payment request (${open.map((r) => r.id).join(", ")}). A message about what they owe goes with send_payment_reminder, which writes the amount from the current balance; don't write amounts yourself.`
+    : `Not queued: this person's payment requests are settled or closed (${theirs.map((r) => `${r.id} ${r.status}`).join(", ")}). Don't ask them for money; check get_payment_balance and tell the owner if something looks wrong.`;
+}
