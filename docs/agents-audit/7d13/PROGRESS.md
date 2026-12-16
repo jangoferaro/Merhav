@@ -12,7 +12,7 @@
 | B booking system (staff/rooms/capacity/stays) | agent | merged |
 | C payments ledger | agent | merged |
 | D agents professional upgrade | agent | merged |
-| E unit economics routing + metering + forecasts | agent | started 02:22 |
+| E unit economics routing + metering + forecasts | agent | merged |
 | F deprecation adapters (mock) | agent | merged 8ad688d |
 | G studio prep (measured vs estimated, caps) | me | done aa2109d |
 
@@ -23,3 +23,4 @@
 - 02:42 F merged (8ad688d): continuity adapters, 26 tests pass, freeze still matches.
 - 02:49 D merged (9 agents v2, 31 promise), C merged (payments ledger). Freeze: designer prompt/tools + engine unchanged; agent/tools file groups changed -> refreeze at integration. C2 launched (wire coo/collections to ledger, staff menu, read-only tools). Routine-draft defect sent to A.
 - 02:53 B merged (booking: staff/services/rooms/classes/lodging, race-safe). 47 targeted tests pass. H (QA) launched.
+- 02:57 E merged (3 conflicts with F resolved: transcribe/tts metering inside F's provider loop; db.ts both migrations). Targeted 113 tests pass.
