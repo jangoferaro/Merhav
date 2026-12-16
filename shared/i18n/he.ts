@@ -1852,6 +1852,7 @@ export const he = {
   "brief.waitingForYou": "• {n} שיחות מחכות לכם",
   "brief.toApprove": "• {n} הודעות מחכות לאישור שלכם",
   "brief.bookingRequests": "• {n} בקשות לתור מחכות לאישור שלכם",
+  "brief.paymentClaims": "• {n} לקוחות אומרים ששילמו וזה עוד לא נבדק. רק אתם מאשרים תשלום (בעמוד התשלומים).",
   "brief.bookings": "• תורים להיום: {list}",
   "brief.noBookings": "• אין תורים ב-24 השעות הקרובות",
   "brief.idea": "רעיון להיום: {topic} ({why}), ל{where}. להכין? ענו \"כן\".",

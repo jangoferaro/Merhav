@@ -288,6 +288,15 @@ describe("\"I paid yesterday\"", () => {
     expect(await web.find((x) => x.name === "customer_says_paid")!.run({ said: "pagato" })).toMatch(/can't be checked/);
   });
 
+  it("the owner's morning brief says how many customers say they paid and wait for a check (he, it)", async () => {
+    const { composeBrief } = await import("../modules/brief");
+    for (const ws of ["he1", "it1"]) {
+      P.noteClaim(ws, req(ws, 50), "paid");
+      const text = (await composeBrief(ws)).text;
+      expect(text).toMatch(ws === "it1" ? /1 clienti dicono di aver pagato/ : /1 לקוחות אומרים ששילמו/);
+    }
+  });
+
   it("a verified provider payment clears the claim", () => {
     const id = req("he1", 200);
     P.noteClaim("he1", id, "שילמתי אתמול");

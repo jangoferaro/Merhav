@@ -1851,6 +1851,7 @@ export const it: Record<MessageKey, string> = {
   "brief.waitingForYou": "• {n} conversazioni aspettano una tua risposta",
   "brief.toApprove": "• {n} messaggi aspettano la tua approvazione",
   "brief.bookingRequests": "• {n} richieste di prenotazione aspettano la tua conferma",
+  "brief.paymentClaims": "• {n} clienti dicono di aver pagato e non è ancora verificato. Solo tu confermi un pagamento (pagina Pagamenti).",
   "brief.bookings": "• Appuntamenti di oggi: {list}",
   "brief.noBookings": "• Nessun appuntamento nelle prossime 24 ore",
   "brief.idea": "Idea per oggi: {topic} ({why}), per {where}. La preparo? Rispondi \"sì\".",
