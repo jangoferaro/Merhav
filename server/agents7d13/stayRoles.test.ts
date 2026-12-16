@@ -144,6 +144,30 @@ describe.each(CASES)("7D.13-D2 lodging roles: $tpl", (c) => {
     expect(await lodging.prepareStayMessage(c.ws, { stay_id: tomorrow.id, kind: "review" })).toMatch(/^Not prepared: the stay is cancelled/);
   });
 
+  it("a stay kept as a record (the older instructions) on a unit named like its room holds its nights for book_stay and changes too", async () => {
+    installTemplate(c.ws, c.tpl);
+    const room = c.ws === "he1" ? "סוויטה" : "Camera tripla"; // a room option of the template, used as the unit's name
+    lodging.saveUnit(c.ws, { name: room, max_adults: 3 });
+    lodging.saveUnit(c.ws, { name: c.other, max_adults: 4 });
+    const app = (db().prepare("SELECT id FROM apps WHERE workspace_id = ? ORDER BY created_at LIMIT 1").get(c.ws) as { id: string }).id;
+    const confirmed = c.ws === "he1" ? "מאושרת" : "Confermato";
+    const r = await ownerAsks(c.ws, res, [() => use("r1", "create_record", { app, entity: "stays", data: { guest: c.guest, phone: c.phone, room, check_in: "2027-06-10", check_out: "2027-06-12", status: confirmed } })]);
+    expect(r.got[0]).not.toMatch(/error|refused|already/i);
+    const book = (lodging.stayTools(c.ws, "cv9", { verifiedContact: c.phone2 }) as unknown as { name: string; run: (x: object) => Promise<string> }[]).find((t) => t.name === "book_stay")!;
+    const refused = await book.run({ unit: room, guest_name: c.guest2, phone: c.phone2, adults: 2, check_in: "2027-06-11", check_out: "2027-06-13" });
+    expect(refused).toMatch(/^Not booked/);
+    expect(refused).toContain(c.other);
+    expect(() => lodging.createStay(c.ws, { unit: room, guest_name: "Direct", phone: c.phone2, adults: 1, check_in: "2027-06-09", check_out: "2027-06-11", source: "manual" })).toThrow();
+    expect(await book.run({ unit: room, guest_name: c.guest2, phone: c.phone2, adults: 2, check_in: "2027-06-12", check_out: "2027-06-14" })).toMatch(/^Booked/);
+    const s = lodging.findGuestStays(c.ws, c.phone2)[0];
+    expect(() => lodging.changeStay(c.ws, s.id, { check_in: "2027-06-11" })).toThrow();
+    expect(lodging.getStay(c.ws, s.id)).toMatchObject({ check_in: "2027-06-12" });
+    // A cancelled record holds nothing.
+    const rec = db().prepare("SELECT id, data FROM records WHERE workspace_id = ? AND entity = 'stays'").get(c.ws) as { id: string; data: string };
+    db().prepare("UPDATE records SET data = json_set(data, '$.status', ?) WHERE id = ?").run(c.ws === "he1" ? "בוטלה" : "Annullato", rec.id);
+    expect(lodging.changeStay(c.ws, s.id, { check_in: "2027-06-11" })).toMatchObject({ check_in: "2027-06-11" });
+  });
+
   it("a business with no lodging units keeps working from its records: no stay tools appear", async () => {
     installTemplate(c.ws, c.tpl);
     const { tools } = await ownerAsks(c.ws, res, []);

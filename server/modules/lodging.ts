@@ -96,10 +96,38 @@ function validDates(ws: string, checkIn: string, checkOut: string, allowPast = f
   if (!allowPast && checkIn < today(ws)) throw new UserError("err.invalidInput", undefined, 400);
 }
 
-/** Nights of the unit already held (by another stay than `excludeStay`). */
-function takenNights(ws: string, unitId: string, nights: string[], excludeStay = "") {
+/** Nights of the unit already held (by another stay than `excludeStay`, or by a stay kept as an app record). */
+function takenNights(ws: string, unitId: string, nights: string[], excludeStay = "", withRecords = true) {
   if (!nights.length) return [];
-  return (db().prepare(`SELECT night FROM stay_nights WHERE workspace_id = ? AND unit_id = ? AND stay_id != ? AND night IN (${nights.map(() => "?").join(",")})`).all(ws, unitId, excludeStay, ...nights) as { night: string }[]).map((r) => r.night);
+  const held = (db().prepare(`SELECT night FROM stay_nights WHERE workspace_id = ? AND unit_id = ? AND stay_id != ? AND night IN (${nights.map(() => "?").join(",")})`).all(ws, unitId, excludeStay, ...nights) as { night: string }[]).map((r) => r.night);
+  if (!withRecords) return held;
+  const fromRecords = recordNights(ws, unitId, nights);
+  return [...new Set([...held, ...fromRecords])].sort();
+}
+
+/**
+ * 7D.13-D2: the other direction of recordStayConflict. A stay written as an app record (the hospitality
+ * templates' "stays", by the owner or by an agent following its older instructions) whose room is named
+ * exactly like a unit holds that unit's nights too: book_stay, the public page and changes never sell them.
+ * A room TYPE that is not a unit ("double room") holds nothing (unknown how many there are).
+ */
+function recordNights(ws: string, unitId: string, nights: string[]) {
+  const unit = listUnits(ws, true).find((u) => u.id === unitId);
+  if (!unit) return [];
+  const rows = db()
+    .prepare(
+      `SELECT entity, json_extract(data, '$.check_in') AS ci, json_extract(data, '$.check_out') AS co, json_extract(data, '$.status') AS st FROM records
+       WHERE workspace_id = ? AND lower(trim(coalesce(json_extract(data, '$.room'), json_extract(data, '$.unit'), ''))) = lower(trim(?)) AND json_extract(data, '$.check_in') IS NOT NULL`
+    )
+    .all(ws, unit.name) as { entity: string; ci: unknown; co: unknown; st: unknown }[];
+  const out: string[] = [];
+  for (const r of rows) {
+    if (/request|richiest|בקש/i.test(r.entity) || INACTIVE.test(String(r.st ?? ""))) continue;
+    const ci = String(r.ci ?? ""), co = String(r.co ?? "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ci) || !/^\d{4}-\d{2}-\d{2}$/.test(co)) continue;
+    out.push(...nights.filter((n) => n >= ci && n < co));
+  }
+  return out;
 }
 
 export type UnitOption = { unit: Unit; fits: string; taken: string[]; earlyCheckIn: boolean };
@@ -156,6 +184,7 @@ export function createStay(ws: string, input: z.infer<typeof StayInput> & { sour
     db()
       .prepare("INSERT INTO stays (id, workspace_id, unit_id, guest_name, phone, email, adults, children, check_in, check_out, status, source, conversation_id, notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
       .run(id, ws, unit.id, name, phone, email, i.adults, i.children ?? 0, i.check_in, i.check_out, status, input.source, input.conversationId ?? null, (i.notes ?? "").trim(), now(), now());
+    if (recordNights(ws, unit.id, nightsOf(i.check_in, i.check_out)).length) throw new UserError("err.slotTaken", undefined, 409);
     holdNights(ws, unit.id, id, nightsOf(i.check_in, i.check_out));
   }, "IMMEDIATE");
   if (same) return getStay(ws, same)!;
@@ -181,6 +210,7 @@ export function changeStay(ws: string, id: string, change: { check_in?: string; 
   if (partyProblem(unit, adults, children)) throw new UserError("err.invalidInput", undefined, 400);
   tx(db(), () => {
     db().prepare("DELETE FROM stay_nights WHERE stay_id = ? AND workspace_id = ?").run(id, ws);
+    if (recordNights(ws, unit.id, nightsOf(checkIn, checkOut)).length) throw new UserError("err.slotTaken", undefined, 409);
     holdNights(ws, unit.id, id, nightsOf(checkIn, checkOut)); // a taken night throws: the whole change rolls back
     db().prepare("UPDATE stays SET check_in = ?, check_out = ?, unit_id = ?, adults = ?, children = ?, updated_at = ? WHERE id = ? AND workspace_id = ?").run(checkIn, checkOut, unit.id, adults, children, now(), id, ws);
   }, "IMMEDIATE");
@@ -417,7 +447,7 @@ export function recordStayConflict(ws: string, appId: string, entity: { key: str
   const unit = findUnit(ws, room);
   if (!unit) return "";
   const nights = nightsOf(checkIn, checkOut).slice(0, MAX_NIGHTS * 2);
-  const held = takenNights(ws, unit.id, nights);
+  const held = takenNights(ws, unit.id, nights, "", false); // other records are checked below, this one excluded
   if (held.length) return `${unit.name} is already booked on ${held.join(", ")}.`;
   const others = db().prepare("SELECT id, data FROM records WHERE workspace_id = ? AND app_id = ? AND entity = ? AND id != ?").all(ws, appId, entity.key, excludeRecordId) as { id: string; data: string }[];
   for (const r of others) {
