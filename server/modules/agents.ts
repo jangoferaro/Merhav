@@ -648,6 +648,16 @@ async function runTurn(opts: {
         (t) => !(customer && opts.channel === "email" && ["cancel_booking", "reschedule_booking", "cancel_stay", "change_stay"].includes(t.name))
       )
     );
+  } else if (opts.agent.tools.includes("write_data") && !deniedTools(opts.agent.id).includes("booking" as never)) {
+    // 7D.13-B: the hospitality roles (concierge, reservations) write stays as records (write_data). Once the
+    // owner set up lodging units, they get the stay tools too: a narrower, checked way to do what
+    // write_data already allows (every night checked, the party fits), with the same rules on e-mail.
+    const { stayTools } = await import("./lodging");
+    tools.push(
+      ...stayTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined).filter(
+        (t) => !(customer && opts.channel === "email" && ["cancel_stay", "change_stay"].includes(t.name))
+      )
+    );
   }
   if (opts.conversationId && CUSTOMER_CHANNELS.has(opts.channel)) {
     const { handoffTool } = await import("./handoff");

@@ -370,3 +370,38 @@ export function stayTools(ws: string, conversationId?: string, customer?: { veri
     },
   ] as unknown as ToolImpl[];
 }
+
+// ---- Stays kept as app records (the hospitality templates' "stays" table) -----------------------------
+
+const INACTIVE = /בוטל|לא הגיע|annullat|non arrivat|cancel|no.?show/i;
+
+/**
+ * 7D.13-B: a stay written as an app record (create_record / update_record on an entity with check_in,
+ * check_out and room) whose room is one of the business's lodging units: refused when any of its nights
+ * is already held, by a stay (stay_nights) or by another active record for the same unit. Returns the
+ * reason, or '' when it may be written. A room TYPE that is not a unit ("double room") is not checked:
+ * the business has not said how many there are.
+ */
+export function recordStayConflict(ws: string, appId: string, entity: { key: string; fields: { key: string }[] }, data: Record<string, unknown>, excludeRecordId = ""): string {
+  const keys = new Set(entity.fields.map((f) => f.key));
+  if (!keys.has("check_in") || !keys.has("check_out") || !(keys.has("room") || keys.has("unit"))) return "";
+  if (/request|richiest|בקש/i.test(entity.key)) return ""; // a request, not a stay
+  const room = String(data.room ?? data.unit ?? "").trim();
+  const checkIn = String(data.check_in ?? "");
+  const checkOut = String(data.check_out ?? "");
+  if (!room || !/^\d{4}-\d{2}-\d{2}$/.test(checkIn) || !/^\d{4}-\d{2}-\d{2}$/.test(checkOut) || checkOut <= checkIn) return "";
+  if (INACTIVE.test(String(data.status ?? ""))) return "";
+  const unit = findUnit(ws, room);
+  if (!unit) return "";
+  const nights = nightsOf(checkIn, checkOut).slice(0, MAX_NIGHTS * 2);
+  const held = takenNights(ws, unit.id, nights);
+  if (held.length) return `${unit.name} is already booked on ${held.join(", ")}.`;
+  const others = db().prepare("SELECT id, data FROM records WHERE workspace_id = ? AND app_id = ? AND entity = ? AND id != ?").all(ws, appId, entity.key, excludeRecordId) as { id: string; data: string }[];
+  for (const r of others) {
+    const d = JSON.parse(r.data) as Record<string, unknown>;
+    if (INACTIVE.test(String(d.status ?? ""))) continue;
+    if (String(d.room ?? d.unit ?? "").trim().toLowerCase() !== room.toLowerCase()) continue;
+    if (String(d.check_in ?? "") < checkOut && checkIn < String(d.check_out ?? "")) return `${unit.name} is already booked from ${d.check_in} to ${d.check_out} (record ${r.id}).`;
+  }
+  return "";
+}

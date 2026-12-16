@@ -165,3 +165,29 @@ describe("7D.13-B right to erasure across the new booking tables", () => {
     expect(zonedToUtc("2027-06-08", "10:00", "Asia/Jerusalem")).toBe(seat.starts_at);
   });
 });
+
+describe("7D.13-B stays kept as app records (he-bnb template) respect the units' nights", () => {
+  it("create_record / update_record on 'stays' for a lodging unit: an overlapping night is refused, a room type that is not a unit is not checked", async () => {
+    const ws = "he1";
+    const { heBnb } = await import("../shared/templates/he-hospitality");
+    const { insertApp } = await import("./modules/apps");
+    const { buildTools } = await import("./modules/tools");
+    const app = insertApp(ws, heBnb.apps[0], "template") as { id: string };
+    lodging.saveUnit(ws, { name: "סוויטה", max_adults: 2 });
+    const tools = buildTools(ws, ["knowledge", "read_data", "write_data"], "Agent הזמנות") as unknown as Tool[];
+    const create = tools.find((x) => x.name === "create_record")!;
+    const update = tools.find((x) => x.name === "update_record")!;
+    const rec = (room: string, check_in: string, check_out: string, status = "מאושרת") => create.run({ app: app.id, entity: "stays", data: { guest: "G", room, check_in, check_out, status } });
+    const first = JSON.parse(await rec("סוויטה", "2027-07-01", "2027-07-03")) as { created: string };
+    await expect(rec("סוויטה", "2027-07-02", "2027-07-04")).rejects.toThrow(/already booked from 2027-07-01 to 2027-07-03/);
+    expect(JSON.parse(await rec("סוויטה", "2027-07-03", "2027-07-05")).created).toBeTruthy(); // check-out day is free
+    await expect(update.run({ record_id: first.created, data: { check_out: "2027-07-04" } })).rejects.toThrow(/already booked/);
+    // A stay booked through the stay tools holds its nights for records too.
+    lodging.createStay(ws, { unit: "סוויטה", guest_name: "T", phone: "+972521110005", adults: 1, check_in: "2027-07-10", check_out: "2027-07-12", source: "manual" });
+    await expect(rec("סוויטה", "2027-07-11", "2027-07-13")).rejects.toThrow(/already booked on 2027-07-11/);
+    // A cancelled record does not hold; a room type that is not one of the units is not checked.
+    expect(JSON.parse(await rec("סוויטה", "2027-07-02", "2027-07-03", "בוטלה")).created).toBeTruthy();
+    expect(JSON.parse(await rec("חדר זוגי", "2027-07-01", "2027-07-03")).created).toBeTruthy();
+    expect(JSON.parse(await rec("חדר זוגי", "2027-07-01", "2027-07-03")).created).toBeTruthy();
+  });
+});
