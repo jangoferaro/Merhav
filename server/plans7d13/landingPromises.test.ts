@@ -63,6 +63,14 @@ describe("landing promises match the code (he, it)", () => {
     expect(IT).not.toMatch(/Provi tutto gratis/);
   });
 
+  it("the platform's sales assistant (productFacts) says the same", async () => {
+    const { productFacts } = await import("../modules/productFacts");
+    const f = productFacts();
+    expect(f).not.toMatch(/כל תור[^\n]*מחכים לאישור/);
+    expect(f).toMatch(/תורים נקבעים מיד/);
+    expect(f).toContain(`סוכנים פעילים: ${PLANS.starter.agents}`);
+  });
+
   it("the first-run tour does not say nothing goes out without the owner's ok", () => {
     expect(he["tour.3.text"]).not.toMatch(/שום דבר לא יוצא בלי/);
     expect(itText["tour.3.text"]).not.toMatch(/Niente esce senza/);
