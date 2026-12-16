@@ -3,7 +3,7 @@ import { Router, type Request } from "express";
 import { noLinks as stripLinks } from "../../shared/noLinks";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { APPROVAL_KINDS, grantApproval, listGrants, revokeApproval } from "../authority";
+import { actorFromRequest, APPROVAL_KINDS, canApprove, grantApproval, listGrants, revokeApproval } from "../authority";
 import { db, now } from "../db";
 import { ENV } from "../env";
 import { createUserWithMembership, hashPassword, passwordContext, ipBucket, rateLimit, requireAdmin, requireAuth, endSession, resolveAuth, sha256, startSession } from "../auth";
@@ -268,6 +268,15 @@ team.delete(
 // time; every change is kept. Only a signed-in owner (never staff, never an API key) changes them.
 const GrantInput = z.object({ userId: z.string().min(1).max(80), kinds: z.array(z.enum(APPROVAL_KINDS)).min(1).max(APPROVAL_KINDS.length) });
 const ownerSession = (req: Request) => req.auth?.via === "session" && Boolean(req.auth.user) && roleOf(req) === "owner";
+/** What the signed-in person may approve (the owner: everything; staff: what the owner granted; a key: nothing). */
+team.get(
+  "/team/my-approvals",
+  requireAuth,
+  h((req, res) => {
+    const actor = actorFromRequest(req);
+    res.json({ kinds: APPROVAL_KINDS.filter((k) => canApprove(ws(req), actor, k)) });
+  })
+);
 team.get(
   "/team/approval-grants",
   requireAuth,

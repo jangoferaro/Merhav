@@ -12,10 +12,13 @@ export default function Outbox() {
   const [items, setItems] = useState<Item[]>([]);
   const [filter, setFilter] = useState<"pending" | "all">("pending");
   const [channels, setChannels] = useState<Channels>({ whatsapp: false, email: false });
+  // 7D.13: approving is the owner's (or a staff member's with the owner's permission).
+  const [mayApprove, setMayApprove] = useState(true);
   const load = () => api<Item[]>("/api/outbox").then(setItems);
   useEffect(() => {
     load();
     api<Channels>("/api/channels").then(setChannels).catch(() => {});
+    api<{ kinds: string[] }>("/api/team/my-approvals").then((r) => setMayApprove(r.kinds.includes("messages"))).catch(() => {});
   }, []);
   const shown = filter === "pending" ? items.filter((i) => i.status === "pending" || i.status === "failed") : items;
   const setStatus = async (i: Item, status: string, body?: string) => {
@@ -38,12 +41,13 @@ export default function Outbox() {
           </div>
         }
       />
+      {!mayApprove && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t("outbox.notAllowed")}</p>}
       {shown.length === 0 ? (
         <Empty icon={<Send className="size-7" />} title={t("outbox.emptyTitle")} text={t("outbox.emptyText")} />
       ) : (
         <div className="space-y-4">
           {shown.map((i) => (
-            <OutboxItem key={i.id} item={i} connected={i.channel === "whatsapp" ? channels.whatsapp : channels.email} onStatus={setStatus} onOpen={openSend} onSent={load} />
+            <OutboxItem key={i.id} item={i} mayApprove={mayApprove} connected={i.channel === "whatsapp" ? channels.whatsapp : channels.email} onStatus={setStatus} onOpen={openSend} onSent={load} />
           ))}
         </div>
       )}
@@ -53,12 +57,14 @@ export default function Outbox() {
 
 function OutboxItem({
   item,
+  mayApprove,
   connected,
   onStatus,
   onOpen,
   onSent,
 }: {
   item: Item;
+  mayApprove: boolean;
   connected: boolean;
   onStatus: (i: Item, s: string, b?: string) => void;
   onOpen: (i: Item, b: string) => void;
@@ -95,7 +101,7 @@ function OutboxItem({
       </div>
       <Textarea rows={Math.min(10, body.split("\n").length + 1)} value={body} onChange={(e) => setBody(e.target.value)} disabled={!open} />
       <ErrorText error={error} />
-      {open && (
+      {open && mayApprove && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {connected ? (
             <Button loading={busy} onClick={send}>
