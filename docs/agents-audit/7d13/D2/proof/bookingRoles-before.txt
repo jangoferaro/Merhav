@@ -1,0 +1,39 @@
+   × 7D.13-D2 setter on a calendar with staff, services and a class ('he1') > knows the calendar's services from its tools (length, who does them, class seats) 119ms
+   × 7D.13-D2 setter on a calendar with staff, services and a class ('he1') > a service name the calendar does not have is refused with the real list, never booked as a generic slot 101ms
+   × 7D.13-D2 setter on a calendar with staff, services and a class ('he1') > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 51ms
+   × 7D.13-D2 setter on a calendar with staff, services and a class ('it1') > knows the calendar's services from its tools (length, who does them, class seats) 64ms
+   × 7D.13-D2 setter on a calendar with staff, services and a class ('it1') > a service name the calendar does not have is refused with the real list, never booked as a generic slot 80ms
+   × 7D.13-D2 setter on a calendar with staff, services and a class ('it1') > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 50ms
+   × 7D.13-D2 'he-beauty' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 128ms
+   × 7D.13-D2 'he-beauty' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 50ms
+   × 7D.13-D2 'he-lessons' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 58ms
+   × 7D.13-D2 'he-lessons' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 49ms
+   × 7D.13-D2 'he-fitness' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 60ms
+   × 7D.13-D2 'he-fitness' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 49ms
+   × 7D.13-D2 'he-freelancer' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 58ms
+   × 7D.13-D2 'he-freelancer' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 50ms
+   × 7D.13-D2 'it-beauty' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 59ms
+   × 7D.13-D2 'it-beauty' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 57ms
+   × 7D.13-D2 'it-lessons' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 60ms
+   × 7D.13-D2 'it-lessons' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 49ms
+   × 7D.13-D2 'it-fitness' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 58ms
+   × 7D.13-D2 'it-fitness' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 55ms
+   × 7D.13-D2 'it-professional' front desk on a professional calendar (customer chat) > is shown the calendar's services, and a name it guessed gets the real list instead of generic free times 62ms
+   × 7D.13-D2 'it-professional' front desk on a professional calendar (customer chat) > the newest instructions name staff choice, the combined visit, class seats and the waiting list (text; behaviour needs a real model) 49ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '' to contain 'צבע (90 min; דנה)'
+AssertionError: expected 'Free times (Asia/Jerusalem, 30 min):\…' to contain 'No service "צביעת שיער"'
+AssertionError: expected 'בדוק שעות פנויות ביומן העסק והצע מועד…' to contain 'staff'
+AssertionError: expected '' to contain 'Colore (90 min; Giulia)'
+AssertionError: expected 'Free times (Europe/Rome, 30 min):\nMo…' to contain 'No service "Colorazione capelli"'
+AssertionError: expected 'Controlla gli orari liberi nell\'agen…' to contain 'staff'
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+AssertionError: expected 'דברי בחום, בקצרה ובגובה העיניים. כשמי…' to contain 'staff'
+AssertionError: expected 'ענו לתלמידים ולהורים בחום ובבהירות, ר…' to contain 'staff'
+AssertionError: expected 'ענו באנרגיה טובה ובפשטות, רק מתוך המו…' to contain 'staff'
+AssertionError: expected 'ענו בצורה מקצועית ונעימה על שאלות לגב…' to contain 'staff'
+AssertionError: expected 'Rispondi con calore, in modo breve e …' to contain 'staff'
+AssertionError: expected 'Rispondi in modo cordiale, chiaro e b…' to contain 'staff'
+AssertionError: expected 'Rispondi con energia ma in modo sempl…' to contain 'staff'
+AssertionError: expected 'Rispondi in modo professionale ma sem…' to contain 'staff'
+      Tests  22 failed | 12 passed (34)

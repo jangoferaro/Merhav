@@ -1,0 +1,28 @@
+   × 7D.13-D2 lodging roles: 'he-bnb' > the reservations role sees tomorrow's arrivals booked outside the records (book_stay / public page) 161ms
+   × 7D.13-D2 lodging roles: 'he-bnb' > a pre-arrival reminder bound to the stay: once, waits for the owner, withdrawn when the stay moves or is cancelled 72ms
+   × 7D.13-D2 lodging roles: 'he-bnb' > after reading the stays (guest text), a reminder goes only as the fixed text; added words wait for the owner's next message 62ms
+   × 7D.13-D2 lodging roles: 'he-bnb' > the reviews role: one review request per stay after check-out; never before check-out or for a cancelled stay 81ms
+   × 7D.13-D2 lodging roles: 'he-bnb' > the newest instructions point the roles at the checked stay tools when units exist (text; behaviour needs a real model) 64ms
+   × 7D.13-D2 lodging roles: 'it-bnb' > the reservations role sees tomorrow's arrivals booked outside the records (book_stay / public page) 62ms
+   × 7D.13-D2 lodging roles: 'it-bnb' > a pre-arrival reminder bound to the stay: once, waits for the owner, withdrawn when the stay moves or is cancelled 66ms
+   × 7D.13-D2 lodging roles: 'it-bnb' > after reading the stays (guest text), a reminder goes only as the fixed text; added words wait for the owner's next message 63ms
+   × 7D.13-D2 lodging roles: 'it-bnb' > the reviews role: one review request per stay after check-out; never before check-out or for a cancelled stay 60ms
+   × 7D.13-D2 lodging roles: 'it-bnb' > the newest instructions point the roles at the checked stay tools when units exist (text; behaviour needs a real model) 82ms
+   × 7D.13-D2 lodging roles: 'he-farmstay' > the reservations role sees tomorrow's arrivals booked outside the records (book_stay / public page) 78ms
+   × 7D.13-D2 lodging roles: 'he-farmstay' > a pre-arrival reminder bound to the stay: once, waits for the owner, withdrawn when the stay moves or is cancelled 63ms
+   × 7D.13-D2 lodging roles: 'he-farmstay' > after reading the stays (guest text), a reminder goes only as the fixed text; added words wait for the owner's next message 64ms
+   × 7D.13-D2 lodging roles: 'he-farmstay' > the reviews role: one review request per stay after check-out; never before check-out or for a cancelled stay 63ms
+   × 7D.13-D2 lodging roles: 'he-farmstay' > the newest instructions point the roles at the checked stay tools when units exist (text; behaviour needs a real model) 56ms
+   × 7D.13-D2 lodging roles: 'it-agriturismo' > the reservations role sees tomorrow's arrivals booked outside the records (book_stay / public page) 63ms
+   × 7D.13-D2 lodging roles: 'it-agriturismo' > a pre-arrival reminder bound to the stay: once, waits for the owner, withdrawn when the stay moves or is cancelled 63ms
+   × 7D.13-D2 lodging roles: 'it-agriturismo' > after reading the stays (guest text), a reminder goes only as the fixed text; added words wait for the owner's next message 61ms
+   × 7D.13-D2 lodging roles: 'it-agriturismo' > the reviews role: one review request per stay after check-out; never before check-out or for a cancelled stay 63ms
+   × 7D.13-D2 lodging roles: 'it-agriturismo' > the newest instructions point the roles at the checked stay tools when units exist (text; behaviour needs a real model) 57ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 'search_knowledge', …(20) ] to include 'list_stays'
+AssertionError: expected 'Unknown tool' to match /^Prepared \(outbox \d+, waits for the…/
+AssertionError: expected 'Unknown tool' to match /^Not done: text written by people out…/
+AssertionError: expected [ 'search_knowledge', …(20) ] to deeply equal ArrayContaining{…}
+AssertionError: expected 'עובדים על "בקשות הזמנה" ו"שהיות".\n- …' to contain 'book_stay'
+AssertionError: expected 'Lavori sulle app "Richieste di prenot…' to contain 'book_stay'
+      Tests  20 failed | 12 passed (32)
