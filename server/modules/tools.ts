@@ -444,7 +444,7 @@ export function buildTools(
   // conversation only (not staff, not an API key, not a routine); reading, requests and reminders follow
   // the agent's read/write/messaging permissions.
   if (!customer) {
-    const can = { read: has("read_data"), write: has("write_data"), message: has("messaging"), owner: byOwner && (keys.includes("approvals") || keys.includes("invoices") || keys.includes("write_data")) };
+    const can = { read: has("read_data"), write: has("write_data"), message: has("messaging"), owner: byOwner && (keys.includes("approvals") || keys.includes("invoices")) };
     if (can.read || can.write || can.message || can.owner) tools.push(...paymentTools(workspaceId, can, { actor, agentId: who.agentId ?? null }));
   }
   // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
