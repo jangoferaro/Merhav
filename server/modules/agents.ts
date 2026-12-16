@@ -381,13 +381,18 @@ const SAFE_AFTER_OUTSIDE = new Set([
   "first_customers_plan",
   "meeting_link",
   "draft_customer_broadcast",
+  // 7D.13-C2: the payments ledger, read only (balances and the period summary; never a write or a send).
+  "list_open_balances",
+  "payments_summary",
 ]);
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
  * specialist brings back after reading any of these. */
 const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
-const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
+// get_payment_balance (read only, so it also works after outside text) marks its result when it quotes what a
+// customer said ("I paid yesterday..."): their words can't steer record_payment in the same request (7D.13-C2).
+const MAYBE_OUTSIDE = new Set(["search_knowledge", "get_payment_balance"]);
 /**
  * After outside text, some actions still work in the form that only carries out what is already there,
  * depending on what was read. Listing the waiting messages (drafts the team wrote) still lets them go out
