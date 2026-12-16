@@ -177,6 +177,7 @@ export const it: Record<MessageKey, string> = {
   "calendar.saved": "Salvato",
   "booking.title": "Prenota",
   "booking.chooseService": "Scegli il servizio",
+  "booking.chooseStaff": "Scegli con chi",
   "booking.chooseDay": "Scegli il giorno",
   "booking.chooseTime": "Scegli l'orario",
   "booking.details": "I tuoi dati",

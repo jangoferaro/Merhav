@@ -178,6 +178,7 @@ export const he = {
   "calendar.saved": "נשמר",
   "booking.title": "קביעת תור",
   "booking.chooseService": "בחרו שירות",
+  "booking.chooseStaff": "בחרו איש צוות",
   "booking.chooseDay": "בחרו יום",
   "booking.chooseTime": "בחרו שעה",
   "booking.details": "הפרטים שלכם",

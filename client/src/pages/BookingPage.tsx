@@ -11,6 +11,8 @@ type Info = {
   locale: string;
   enabled: boolean;
   services: { name: string; price: string; minutes: number }[];
+  /** 7D.13-B: the staff a customer may choose (names only); absent or empty = one calendar. */
+  staff?: { id: string; name: string }[];
   maxDaysAhead: number;
   privacy: { controller: string; url: string };
   branding?: boolean;
@@ -30,6 +32,7 @@ export default function BookingPage({ token }: { token: string }) {
   const [date, setDate] = useState(/^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= today ? asked : today);
   const [slots, setSlots] = useState<string[] | null>(null);
   const [time, setTime] = useState("");
+  const [staff, setStaff] = useState("");
   const [form, setForm] = useState({ customer_name: "", phone: "", email: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,8 +53,8 @@ export default function BookingPage({ token }: { token: string }) {
     if (!info?.enabled) return;
     setSlots(null);
     setTime("");
-    api<{ slots: string[] }>(`/api/public/booking/${token}/slots?date=${date}&service=${encodeURIComponent(service)}`).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
-  }, [info, date, service]);
+    api<{ slots: string[] }>(`/api/public/booking/${token}/slots?date=${date}&service=${encodeURIComponent(service)}${staff ? `&staff=${encodeURIComponent(staff)}` : ""}`).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
+  }, [info, date, service, staff]);
 
   if (missing) return <div className="p-10 text-center text-slate-500">{t("booking.unavailable")}</div>;
   if (!info) return <Spinner />;
@@ -81,6 +84,18 @@ export default function BookingPage({ token }: { token: string }) {
                   {info.services.map((s) => (
                     <button key={s.name} onClick={() => setService(s.name)} className={cn("rounded-lg border px-3 py-2 text-sm", s.name === service ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200")}>
                       {s.name} {s.price && <span className="text-slate-500">· {s.price}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {(info.staff?.length ?? 0) > 1 && (
+              <div>
+                <Label>{t("booking.chooseStaff")}</Label>
+                <div className="flex flex-wrap gap-2">
+                  {[{ id: "", name: t("setup.anyStaff") }, ...info.staff!].map((s) => (
+                    <button key={s.id} onClick={() => setStaff(s.id)} className={cn("rounded-lg border px-3 py-2 text-sm", s.id === staff ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200")}>
+                      {s.name}
                     </button>
                   ))}
                 </div>
@@ -119,7 +134,7 @@ export default function BookingPage({ token }: { token: string }) {
                   setBusy(true);
                   setError(null);
                   try {
-                    const r = await api<{ pending?: boolean }>(`/api/public/booking/${token}`, { body: { service, date, time, ...form } });
+                    const r = await api<{ pending?: boolean }>(`/api/public/booking/${token}`, { body: { service, date, time, ...form, ...(staff ? { staff } : {}) } });
                     setDone(r.pending ? "pending" : "confirmed");
                   } catch (err) {
                     setError((err as Error).message);

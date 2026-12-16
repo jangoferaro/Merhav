@@ -52,4 +52,25 @@ describe("calendar set-up API (7D.13-B)", () => {
     expect((await call("owner", `/api/calendar/staff/${st.json.id}`, "DELETE")).status).toBe(200);
     expect((await call("owner", "/api/calendar/setup")).json.staff[0].active).toBe(false);
   });
+
+  it("public booking page: lists staff names, slots per staff member, books with the chosen one", async () => {
+    const a = (await call("owner", "/api/calendar/staff", "POST", { name: "Anna" })).json;
+    const b = (await call("owner", "/api/calendar/staff", "POST", { name: "Bea" })).json;
+    await call("owner", "/api/calendar/services", "POST", { name: "Piega", minutes: 30 });
+    const cal = (await call("owner", "/api/calendar")).json;
+    const weekly = [0, 1, 2, 3, 4, 5, 6].map(() => [{ start: "09:00", end: "18:00" }]);
+    await call("owner", "/api/calendar/settings", "PUT", { ...cal.settings, enabled: true, weekly, minNoticeHours: 0, maxDaysAhead: 60 });
+    const pub = (await call("anon", `/api/public/booking/${cal.publicToken}`)).json;
+    expect(pub.staff.map((s: { name: string }) => s.name)).toEqual(["Anna", "Bea"]);
+    const date = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+    const slots = (await call("anon", `/api/public/booking/${cal.publicToken}/slots?date=${date}&service=Piega&staff=${a.id}`)).json.slots as string[];
+    expect(slots).toContain("10:00");
+    expect((await call("anon", `/api/public/booking/${cal.publicToken}/slots?date=${date}&service=Piega&staff=nope`)).status).toBe(400);
+    const r1 = await call("anon", `/api/public/booking/${cal.publicToken}`, "POST", { service: "Piega", date, time: "10:00", customer_name: "C1", phone: "3331110001", staff: a.id });
+    expect(r1.status).toBe(200);
+    expect((await call("anon", `/api/public/booking/${cal.publicToken}`, "POST", { service: "Piega", date, time: "10:00", customer_name: "C2", phone: "3331110002", staff: a.id })).status).toBe(409);
+    expect((await call("anon", `/api/public/booking/${cal.publicToken}`, "POST", { service: "Piega", date, time: "10:00", customer_name: "C2", phone: "3331110002" })).status).toBe(200);
+    const rows = db().prepare("SELECT staff_id FROM bookings ORDER BY created_at").all() as { staff_id: string }[];
+    expect(rows.map((r) => r.staff_id)).toEqual([a.id, b.id]);
+  });
 });

@@ -198,6 +198,8 @@ calendar.get(
       locale: workspaceLocale(w),
       enabled: settings.enabled,
       services: bookableServices(w),
+      // 7D.13-B: who the customer may ask for (names only).
+      staff: sched.listStaff(w).map((x) => ({ id: x.id, name: x.name })),
       maxDaysAhead: settings.maxDaysAhead,
       branding: !workspacePlan(w).limits.removeBranding,
       waitlist: settings.waitlist !== false,
@@ -213,7 +215,9 @@ calendar.get(
     if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
     await freshBusy(w);
     const date = String(req.query.date ?? "");
-    const r = availability(w, { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined });
+    const staffId = String(req.query.staff ?? "");
+    if (staffId && !sched.listStaff(w).some((x) => x.id === staffId)) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
+    const r = availability(w, { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined, staff: staffId || undefined });
     res.json({ minutes: r.minutes, slots: r.slots.map((s) => s.time) });
   })
 );
