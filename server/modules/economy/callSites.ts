@@ -86,7 +86,7 @@ export const SITES: Site[] = [
   S("film-blind-viewer", "server/modules/studio/director/gate.ts", "anthropic", "structured", "film blind viewer (lab)", [], "cheap", BU),
   S("film-judge", "server/modules/studio/director/gate.ts", "anthropic", "structured", "film judges (lab)", ["judgement"], "advanced", BU, ["film-visual-critic", "film-judge", "film-hebrew"]),
   S("twin-script", "server/modules/twin.ts", "anthropic", "structured", "script in the owner's voice", ["customer-words", "public"], "advanced", BU),
-  S("wa-tighten", "server/modules/tighten.ts", "anthropic", "structured", "shorten a written reply for WhatsApp (meaning given)", ["customer-words"], "advanced", BU),
+  S("wa-tighten", "server/modules/tighten.ts", "anthropic", "structured", "shorten a long reply to the OWNER on WhatsApp (meaning given; the original goes out on failure)", [], "cheap", BU),
   S("pdf", "server/llm.ts", "anthropic", "text", "transcribe a PDF (owner docs, brain)", [], "cheap", BU),
   // --- direct SDK calls outside budgeted(): usage row only, no reservation ---
   S("niqqud", "server/modules/niqqud.ts", "anthropic", "text", "Hebrew vowel points before speech (letters checked in code)", [], "cheap", ["usage"]),
