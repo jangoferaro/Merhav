@@ -7,21 +7,21 @@
   ],
   "seats": [
     {
-      "id": "4840a364-281a-4a46-9b1c-44b409ce7fb2",
+      "id": "18ab4738-8f2b-47e8-ae40-8dc95742c8c6",
       "starts_at": 1799769600000,
       "ends_at": 1799773200000,
-      "staff_id": "ca280b70-cd57-490f-9d94-f87ea8f66817",
-      "room_id": "4facd667-f409-4911-b68d-5ed9e9103ae5",
+      "staff_id": "5125fd55-fcf1-472c-8327-97d3f05511c9",
+      "room_id": "37621af6-d015-475c-a146-197a7d812562",
       "service": "Yoga di gruppo",
       "seats": 2,
       "status": "confirmed"
     },
     {
-      "id": "d968f370-ba9b-4923-9135-8526c0e744db",
+      "id": "ab436be2-0509-4c8b-a111-efb4f1c676dd",
       "starts_at": 1799769600000,
       "ends_at": 1799773200000,
-      "staff_id": "ca280b70-cd57-490f-9d94-f87ea8f66817",
-      "room_id": "4facd667-f409-4911-b68d-5ed9e9103ae5",
+      "staff_id": "5125fd55-fcf1-472c-8327-97d3f05511c9",
+      "room_id": "37621af6-d015-475c-a146-197a7d812562",
       "service": "Yoga di gruppo",
       "seats": 1,
       "status": "confirmed"

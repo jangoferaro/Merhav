@@ -5,12 +5,12 @@
     "Tue 2027-01-12 09:15 (Marta)",
     "Tue 2027-01-12 09:30 (Marta)"
   ],
-  "r": "Booked: id b42191bc-d736-4e81-aaff-96226e803e9d, Taglio + Colore with Marta, 2027-01-12 09:00 (90 min), Demo.",
+  "r": "Booked: id 68aab6fb-07b9-4100-aa98-771767517c15, Taglio + Colore with Marta, 2027-01-12 09:00 (90 min), Demo.",
   "row": {
-    "id": "b42191bc-d736-4e81-aaff-96226e803e9d",
+    "id": "68aab6fb-07b9-4100-aa98-771767517c15",
     "starts_at": 1799740800000,
     "ends_at": 1799746200000,
-    "staff_id": "cf10b5fa-42b5-4519-8c62-e111eecbd137",
+    "staff_id": "5a058df1-f97a-425f-8160-3cd05d3fe163",
     "room_id": "",
     "service": "Taglio + Colore",
     "seats": 1,
