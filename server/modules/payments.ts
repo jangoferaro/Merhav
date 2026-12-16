@@ -701,7 +701,7 @@ export function renderReminder(ws: string, r: RequestRow, balance: number, note 
         paidSome ? `תודה על התשלום שכבר התקבל${what}. נותרה יתרה לתשלום: ${amount}.` : `תזכורת לתשלום של ${amount}${what}.`,
         r.checkout_url ? `אפשר לשלם כאן: ${r.checkout_url}` : "",
         note,
-        `אם כבר שילמת, סליחה על ההודעה ונשמח שתעדכן אותנו כדי שנבדוק. ${businessName(ws)}`,
+        `אם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. ${businessName(ws)}`,
       ];
   return lines.filter(Boolean).join("\n");
 }
