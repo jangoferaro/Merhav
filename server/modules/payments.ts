@@ -681,18 +681,17 @@ export function renderReminder(ws: string, r: RequestRow, balance: number, note 
   const amount = fmtMoney(ws, balance, r.currency);
   const what = r.description ? (it ? ` per ${r.description}` : ` עבור ${r.description}`) : "";
   const paidSome = balance < r.amount_minor;
-  const total = fmtMoney(ws, r.amount_minor, r.currency);
   const lines = it
     ? [
         `Gentile ${r.customer_name},`,
-        paidSome ? `grazie per il pagamento già ricevuto${what}. Resta da saldare ${amount} (su ${total}).` : `le ricordiamo il pagamento di ${amount}${what}.`,
+        paidSome ? `grazie per il pagamento già ricevuto${what}. Resta da saldare: ${amount}.` : `le ricordiamo il pagamento di ${amount}${what}.`,
         r.checkout_url ? `Può pagare qui: ${r.checkout_url}` : "",
         note,
         `Se ha già pagato, ci scusi e ce lo faccia sapere: lo verifichiamo. ${businessName(ws)}`,
       ]
     : [
         `שלום ${r.customer_name},`,
-        paidSome ? `תודה על התשלום שכבר התקבל${what}. נותרה יתרה של ${amount} (מתוך ${total}).` : `תזכורת לתשלום של ${amount}${what}.`,
+        paidSome ? `תודה על התשלום שכבר התקבל${what}. נותרה יתרה לתשלום: ${amount}.` : `תזכורת לתשלום של ${amount}${what}.`,
         r.checkout_url ? `אפשר לשלם כאן: ${r.checkout_url}` : "",
         note,
         `אם כבר שילמת, סליחה על ההודעה ונשמח שתעדכן אותנו כדי שנבדוק. ${businessName(ws)}`,
