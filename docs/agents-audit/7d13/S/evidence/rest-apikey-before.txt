@@ -1,0 +1,44 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-acbc6a02d9ee27d58
+
+(node:24458) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/security7d13S/authority.test.ts (14 tests | 2 failed | 12 skipped) 270ms
+   × 7D.13-S authority on the new paths (he1) > S5 an API key over REST (not only MCP) never makes a message go out: cancelling a booking offers the freed time to the waiting list as a draft; the owner's cancel sends it 176ms
+     → an API key's cancel sent the waiting-list offer (2026-12-20): expected [ { …(2) } ] to deeply equal []
+   × 7D.13-S authority on the new paths (it1) > S5 an API key over REST (not only MCP) never makes a message go out: cancelling a booking offers the freed time to the waiting list as a draft; the owner's cancel sends it 91ms
+     → an API key's cancel sent the waiting-list offer (2026-12-20): expected [ { …(2) } ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (he1) > S5 an API key over REST (not only MCP) never makes a message go out: cancelling a booking offers the freed time to the waiting list as a draft; the owner's cancel sends it
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (it1) > S5 an API key over REST (not only MCP) never makes a message go out: cancelling a booking offers the freed time to the waiting list as a draft; the owner's cancel sends it
+AssertionError: an API key's cancel sent the waiting-list offer (2026-12-20): expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "היי Waiting, התפנה מקום בצימר הדגמה: 2026-12-20 בשעה 03:16. רוצים אותו? אפשר לקבוע כאן: https://app.example/b/AaAyKdlWehHp?date=2026-12-20
++ מי שקובע ראשון מקבל את המקום.",
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/security7d13S/authority.test.ts:246:79
+    244|     const r = await call("PATCH", `/calendar/bookings/bk1-${ws}`, bear…
+    245|     expect(r.status).toBe(200);
+    246|     expect(sent, `an API key's cancel sent the waiting-list offer (${d…
+       |                                                                               ^
+    247|     expect(outbox(ws).map((o) => o.status)).toEqual(["pending"]);
+    248|     // The owner's own cancel, same rule: goes out at once (not over-b…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 skipped (14)
+   Start at  01:16:38
+   Duration  4.99s (transform 2.70s, setup 0ms, collect 4.29s, tests 270ms, environment 0ms, prepare 88ms)
+
