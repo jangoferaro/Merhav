@@ -317,7 +317,8 @@ export function createRequest(ws: string, input: NewRequest): { request: Request
   if (!name) throw new PaymentError("bad_amount", "The customer's name is missing.");
   const link_kind = input.link_kind ?? "";
   const link_id = (input.link_id ?? "").trim().slice(0, 120);
-  const day = new Date(now()).toISOString().slice(0, 10);
+  // 7D.13-R2: "the same day" is the business's local day, not UTC's.
+  const day = localDate(ws, now());
   const key =
     input.idem_key?.trim() ||
     (link_kind && link_id ? `link:${link_kind}:${link_id}` : `auto:${crypto.createHash("sha256").update([name.toLowerCase(), amount, currency, (input.description ?? "").trim().toLowerCase(), day].join("|")).digest("hex").slice(0, 32)}`);
@@ -815,6 +816,13 @@ export function monthRange(ws: string, at: number) {
 }
 /** The local date of an instant, for the summary's labels. */
 export const localDate = (ws: string, at: number) => utcToZoned(at, zoneOf(ws)).date;
+/**
+ * 7D.13-R2: a due date's instant: the start of that local day. Overdue only once the whole due day has
+ * ended where the business is (DST-safe; also right for due dates stored earlier as UTC midnight, which
+ * fall on the same local date in Israel and Italy).
+ */
+export const dueAtOf = (ws: string, date: string) => localDayStart(ws, date);
+export const isOverdue = (ws: string, dueAt: number, at = now()) => !!dueAt && localDate(ws, at) > localDate(ws, dueAt);
 
 /**
  * A period's money, separated: what was really collected (by source), refunded, credited and written off
@@ -842,7 +850,7 @@ export function periodSummary(ws: string, from: number, to: number) {
     const b = cur(r.currency);
     b.outstanding += r.balance;
     b.open_requests++;
-    if (r.due_at && r.due_at < now()) b.overdue += r.balance;
+    if (isOverdue(ws, r.due_at)) b.overdue += r.balance;
   }
   const missing: string[] = [];
   // 7D.13-H: the same lines as codes, so the owner's screen can say them in the business's language.

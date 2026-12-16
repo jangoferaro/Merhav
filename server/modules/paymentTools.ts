@@ -33,7 +33,7 @@ export function describeRequest(ws: string, id: string) {
   const m = (n: number) => money(ws, n, v.currency);
   const lines = [
     `${v.id} · ${v.customer_name}${v.customer_contact ? ` (${v.customer_contact})` : ""}${v.description ? ` · ${v.description}` : ""}${v.link_kind ? ` · linked to ${v.link_kind} ${v.link_id}` : ""}`,
-    `status: ${v.status}`,
+    `status: ${v.status}${v.due_at ? ` · due ${P.localDate(ws, v.due_at)}${P.isOverdue(ws, v.due_at) && v.balance > 0 ? " (overdue)" : ""}` : ""}`,
     `amount ${m(v.amount_minor)} · paid ${m(v.paid)} · refunded ${m(v.refunded)} · credited ${m(v.credited)} · written off ${m(v.written_off)} · BALANCE ${m(Math.max(v.balance, 0))}${v.balance < 0 ? ` (overpaid by ${m(-v.balance)}: tell the owner)` : ""}`,
     v.claim ? `the customer SAYS they paid ("${v.claim}"): NOT verified, not counted; the owner checks it` : "",
     v.checkout_state !== "none" ? `payment link: ${v.checkout_state}${v.checkout_url ? ` ${v.checkout_url}` : ""}${v.checkout_error ? ` (${v.checkout_error})` : ""}` : "",
@@ -170,7 +170,9 @@ export function paymentTools(
         },
         run: async (i) => {
           try {
-            const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: i.due_date ? Date.parse(i.due_date + "T00:00:00Z") : 0, actor: who.actor + (currentActor()?.kind === "api_key" ? API_MARK : "") });
+            const due = i.due_date ? String(i.due_date).trim() : "";
+            if (due && !(/^\d{4}-\d{2}-\d{2}$/.test(due) && new Date(due + "T00:00:00Z").toISOString().slice(0, 10) === due)) return `Not created: due_date "${due}" is not a calendar date (YYYY-MM-DD).`;
+            const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: due ? P.dueAtOf(ws, due) : 0, actor: who.actor + (currentActor()?.kind === "api_key" ? API_MARK : "") });
             return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}`;
           } catch (e) {
             return fail(e);
