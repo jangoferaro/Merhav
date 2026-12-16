@@ -1,0 +1,2 @@
+ ✓ server/flows7d12/f3-payment.test.ts (6 tests) 273ms
+      Tests  6 passed (6)

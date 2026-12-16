@@ -1,0 +1,14 @@
+{
+  "first": {
+    "state": "applied",
+    "reason": ""
+  },
+  "again": {
+    "state": "duplicate",
+    "reason": "event already applied"
+  },
+  "other": {
+    "state": "rejected",
+    "reason": "the event's account is not the request's business"
+  }
+}

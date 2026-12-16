@@ -24,7 +24,9 @@ describe("customer conversations get customer-safe tools only", () => {
   const all = ["knowledge", "read_data", "write_data", "messaging", "approvals", "studio", "blog", "booking", "web_search"];
   it("no reading records, no messages, no approvals, no content", () => {
     const t = names(buildTools("s", all, "agent", { conversationId: "c1" }));
-    expect(t).toEqual(["create_record", "list_apps", "search_knowledge", "update_record"]);
+    // 7D.13: customer_says_paid only notes a claim on the customer's own request (verified WhatsApp number)
+    // for the owner to check; it marks nothing paid and reads nothing about others (payments.test.ts).
+    expect(t).toEqual(["create_record", "customer_says_paid", "list_apps", "search_knowledge", "update_record"]);
     expect(names(buildTools("s", all, "agent"))).toContain("query_records");
   });
   it("updates only the records it created in this conversation", async () => {
