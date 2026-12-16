@@ -75,8 +75,13 @@ const findUnit = (ws: string, nameOrId: string) => {
   return listUnits(ws).find((u) => u.id === nameOrId || u.name.trim().toLowerCase() === key) ?? null;
 };
 
-/** The nights from check-in to the night before check-out. */
+/** A date that is on the calendar (not "2027-06-31", which date arithmetic would read as July 1). */
+export const realDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && addDays(d, 0) === d;
+
+/** The nights from check-in to the night before check-out (none when a date is not on the calendar). */
 export function nightsOf(checkIn: string, checkOut: string): string[] {
+  // 7D.13-R: "2027-06-31" -> 07-02 would skip the night of July 1, which could then be sold twice.
+  if (!realDate(checkIn) || !realDate(checkOut)) return [];
   const out: string[] = [];
   for (let d = checkIn; d < checkOut; d = addDays(d, 1)) out.push(d);
   return out;
@@ -322,6 +327,7 @@ export function stayTools(ws: string, conversationId?: string, customer?: { veri
         required: ["check_in", "check_out", "adults"],
       },
       run: async (i: z.infer<typeof check>) => {
+        if (!realDate(i.check_in) || !realDate(i.check_out)) return "Those dates are not on the calendar (check the day of the month): ask the guest again.";
         if (i.check_out <= i.check_in) return "check_out must be after check_in.";
         if (nightsOf(i.check_in, i.check_out).length > MAX_NIGHTS) return `At most ${MAX_NIGHTS} nights in one stay.`;
         if (i.check_in < today(ws)) return "Those dates are in the past.";
@@ -353,8 +359,9 @@ export function stayTools(ws: string, conversationId?: string, customer?: { veri
           return "Not booked: this conversation already has two stays. Offer to change one instead.";
         const unit = findUnit(ws, i.unit);
         const q = { check_in: i.check_in, check_out: i.check_out, adults: i.adults, children: i.children, unit: i.unit };
+        const n = nightsOf(i.check_in, i.check_out).length;
+        if (n < 1 || i.check_in < today(ws) || n > MAX_NIGHTS) return "Not booked: check the dates (real calendar dates, check-out after check-in, not in the past, at most 60 nights).";
         if (!unit || partyProblem(unit, i.adults, i.children ?? 0)) return `Not booked. ${optionsText(q)}`;
-        if (i.check_out <= i.check_in || i.check_in < today(ws) || nightsOf(i.check_in, i.check_out).length > MAX_NIGHTS) return "Not booked: check the dates (check-out after check-in, not in the past, at most 60 nights).";
         let s: Stay;
         try {
           s = createStay(ws, { ...i, notes: i.notes ? noLinks(i.notes, 300) : i.notes, source: "agent", conversationId });
@@ -362,7 +369,6 @@ export function stayTools(ws: string, conversationId?: string, customer?: { veri
           if ((e as { status?: number }).status === 409) return `Not booked: a night was just taken. ${optionsText(q)}`;
           throw e;
         }
-        const n = nightsOf(s.check_in, s.check_out).length;
         return s.status === "pending"
           ? `Request recorded (id ${s.id}): ${unit.name}, ${s.check_in} → ${s.check_out} (${n} nights), ${s.adults} adults${s.children ? ` + ${s.children} children` : ""}. The nights are held; the owner confirms it: tell the guest they will get a confirmation.`
           : `Booked: id ${s.id}, ${unit.name}, ${s.check_in} → ${s.check_out} (${n} nights), ${s.adults} adults${s.children ? ` + ${s.children} children` : ""}, ${s.guest_name}.`;
