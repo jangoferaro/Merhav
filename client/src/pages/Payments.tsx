@@ -147,6 +147,7 @@ const AMOUNT_ACTIONS = new Set(["payment", "refund", "credit", "write-off"]);
 export default function Payments() {
   const { locale } = useI18n();
   const L = locale === "it" ? T.it : T.he;
+  const symbol = (c: string) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "he-IL", { style: "currency", currency: c }).formatToParts(0).find((p) => p.type === "currency")?.value ?? c;
   const money = (minor: number, c: string) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "he-IL", { style: "currency", currency: c }).format(minor / 100);
   const [data, setData] = useState<{ requests: Req[]; summary: Sum; provider: boolean; currency: string } | null>(null);
   const [open, setOpen] = useState<{ request: Req; history: Hist[] } | null>(null);
@@ -211,7 +212,7 @@ export default function Payments() {
         <div className="grid gap-2 sm:grid-cols-5">
           <Input placeholder={L.customer} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} />
           <Input placeholder={L.contact} dir="ltr" value={form.customer_contact} onChange={(e) => setForm({ ...form, customer_contact: e.target.value })} />
-          <Input placeholder={`${L.amount} (${data.currency})`} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
+          <Input placeholder={`${L.amount} (${symbol(data.currency)})`} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
           <Input placeholder={L.what} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <Button onClick={create} disabled={!form.customer_name || !form.amount}>{L.create}</Button>
         </div>
