@@ -1,0 +1,26 @@
+{
+  "optedOut": true,
+  "toolOutput": "Not queued: +972521230001 asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+972521230001",
+      "body": "מבצע: 10% הנחה השבוע",
+      "status": "sent",
+      "error": "",
+      "purpose": "marketing"
+    }
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "מבצע: 10% הנחה השבוע",
+      "template": false
+    },
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "הוסרת מרשימת התפוצה. לא נשלח לך יותר הודעות כאלה.",
+      "template": false
+    }
+  ]
+}

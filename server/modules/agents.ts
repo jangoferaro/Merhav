@@ -1,3 +1,4 @@
+import { APPROVAL_TOOLS, canApprove, currentActor, notAllowedText, withActor, type Actor } from "../authority";
 import { ENV } from "../env";
 import { isPersonal, personalPrompt } from "./personal";
 import crypto from "node:crypto";
@@ -386,9 +387,9 @@ const SAFE_AFTER_OUTSIDE = new Set([
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
  * specialist brings back after reading any of these. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
-const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
+const MAYBE_OUTSIDE = new Set(["search_knowledge", "query_records"]);
 /**
  * After outside text, some actions still work in the form that only carries out what is already there,
  * depending on what was read. Listing the waiting messages (drafts the team wrote) still lets them go out
@@ -505,8 +506,19 @@ export async function keepOwnerPhotos(ws: string, images: { mime: string; base64
   return ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "";
 }
 
-export async function runAgentTurn(opts: TurnOpts) {
+export async function runAgentTurn(opts: TurnOpts & { actor?: Actor }) {
   if (opts.depth) return runTurn(opts);
+  // 7D.13: who is behind this request, from the session or the verified line (never from the message
+  // text). Everything the turn does, its delegations included, runs as this actor (authority.ts).
+  const actor: Actor = CUSTOMER_CHANNELS.has(opts.channel)
+    ? { kind: "customer" }
+    : opts.channel === "routine"
+      ? { kind: "routine" }
+      : (opts.actor ?? (opts.byOwner ? { kind: "owner", via: opts.channel === "owner_whatsapp" ? "owner_whatsapp" : opts.channel === "owner_meeting" ? "owner_meeting" : "session" } : { kind: "unknown" }));
+  return withActor(actor, () => runAgentTurnAs(opts));
+}
+
+async function runAgentTurnAs(opts: TurnOpts) {
   const ws = opts.agent.workspace_id;
   const kind = CUSTOMER_CHANNELS.has(opts.channel) ? "customer" : "team";
   const key = `${ws}:${kind}`;
@@ -675,6 +687,23 @@ async function runTurn(opts: {
   // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine
   // may list what waits and report it, never carry it out.
   if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name)));
+  // 7D.13: every tool that carries out an approval checks, when it runs, that the person behind this
+  // request may approve that kind (the owner, or staff with the owner's explicit grant; never an API key
+  // or a routine). Checked at run time: a grant revoked in the middle of the turn stops the action.
+  for (const t of tools) {
+    const kind = APPROVAL_TOOLS[t.name];
+    if (!kind) continue;
+    const run = t.run;
+    t.run = async (input: unknown) => {
+      const actor = currentActor();
+      if (!canApprove(ws, actor, kind)) {
+        const { recordAction } = await import("../actionResults");
+        recordAction({ workspaceId: ws, kind: `approval.${t.name}`, status: "BLOCKED", failure: "no_permission", reason: `refused: ${actor?.kind ?? "unknown"} may not approve ${kind}`, recovery: "waits for the owner" });
+        return notAllowedText(actor, kind);
+      }
+      return run(input);
+    };
+  }
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
   // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those
   // words are in this turn too, so acting waits for the owner to ask for it in their own words.

@@ -1,0 +1,219 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:9139) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/approvals7d13/drafts.test.ts (18 tests | 16 failed) 1559ms
+   × 7D.13 one reminder per booking and time (he1) > R1 system reminder first, then the reminders agent's routine: one reminder 107ms
+     → the customer would get two reminders: expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 one reminder per booking and time (he1) > R2 other data: e-mail customer, the agent's routine first (no booking id given), then the system: one reminder 61ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 one reminder per booking and time (he1) > R3 both at once, twice (routine run twice in parallel with the system): still one 73ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 one reminder per booking and time (he1) > R4 a moved booking gets one reminder for the new time, none for the old one 59ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 one reminder per booking and time (it1) > R1 system reminder first, then the reminders agent's routine: one reminder 58ms
+     → the customer would get two reminders: expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 one reminder per booking and time (it1) > R2 other data: e-mail customer, the agent's routine first (no booking id given), then the system: one reminder 57ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 one reminder per booking and time (it1) > R3 both at once, twice (routine run twice in parallel with the system): still one 85ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 one reminder per booking and time (it1) > R4 a moved booking gets one reminder for the new time, none for the old one 59ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D1 the reminders agent's draft is withdrawn when the booking is cancelled; sending it is refused 60ms
+     → promise resolved "{ ok: true }" instead of rejecting
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D2 a follow-up drafted before the lead answered is withdrawn when the lead writes in 132ms
+     → expected 'pending' to be 'discarded' // Object.is equality
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D3 other data: a quote follow-up is withdrawn when the quote is marked rejected 68ms
+     → expected 'pending' to be 'discarded' // Object.is equality
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D4 not over-withdrawn: the reminder for tomorrow stays when the person books another time 59ms
+     → expected 'discarded' to be 'pending' // Object.is equality
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D1 the reminders agent's draft is withdrawn when the booking is cancelled; sending it is refused 71ms
+     → promise resolved "{ ok: true }" instead of rejecting
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D2 a follow-up drafted before the lead answered is withdrawn when the lead writes in 151ms
+     → expected 'pending' to be 'discarded' // Object.is equality
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D3 other data: a quote follow-up is withdrawn when the quote is marked rejected 56ms
+     → expected 'pending' to be 'discarded' // Object.is equality
+   × 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D4 not over-withdrawn: the reminder for tomorrow stays when the person books another time 62ms
+     → expected 'discarded' to be 'pending' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (he1) > R1 system reminder first, then the reminders agent's routine: one reminder
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (it1) > R1 system reminder first, then the reminders agent's routine: one reminder
+AssertionError: the customer would get two reminders: expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/approvals7d13/drafts.test.ts:113:62
+    111|     await runRoutine(routineOf(ws, "reminders"));
+    112|     evidence(`R1-${ws}-system-then-agent`, { agentToolOutput: script.o…
+    113|     expect(live(ws), "the customer would get two reminders").toHaveLen…
+       |                                                              ^
+    114|   });
+    115| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (he1) > R2 other data: e-mail customer, the agent's routine first (no booking id given), then the system: one reminder
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (it1) > R2 other data: e-mail customer, the agent's routine first (no booking id given), then the system: one reminder
+AssertionError: expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/approvals7d13/drafts.test.ts:122:22
+    120|     await booking.prepareReminders(at);
+    121|     evidence(`R2-${ws}-agent-then-system`, { agentToolOutput: script.o…
+    122|     expect(live(ws)).toHaveLength(1);
+       |                      ^
+    123|     // The agent's draft is the reminder of that booking at that time.
+    124|     expect(live(ws)[0].ref).toMatch(new RegExp(`^booking:b2-${ws}@`));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (he1) > R3 both at once, twice (routine run twice in parallel with the system): still one
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (it1) > R3 both at once, twice (routine run twice in parallel with the system): still one
+AssertionError: expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/approvals7d13/drafts.test.ts:132:22
+    130|     await Promise.all([runRoutine(routineOf(ws, "reminders")), booking…
+    131|     evidence(`R3-${ws}-parallel`, { outbox: outbox(ws) });
+    132|     expect(live(ws)).toHaveLength(1);
+       |                      ^
+    133|   });
+    134| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (he1) > R4 a moved booking gets one reminder for the new time, none for the old one
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 one reminder per booking and time (it1) > R4 a moved booking gets one reminder for the new time, none for the old one
+AssertionError: expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/approvals7d13/drafts.test.ts:146:21
+    144|     evidence(`R4-${ws}-moved`, { outbox: outbox(ws), agentToolOutput: …
+    145|     const waiting = live(ws);
+    146|     expect(waiting).toHaveLength(1);
+       |                     ^
+    147|     expect(waiting[0].ref).toBe(`booking:b4-${ws}@${start + 2 * 3600e3…
+    148|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D1 the reminders agent's draft is withdrawn when the booking is cancelled; sending it is refused
+AssertionError: promise resolved "{ ok: true }" instead of rejecting
+
+- Expected
++ Received
+
+- [Error: rejected promise]
++ Object {
++   "ok": true,
++ }
+
+ ❯ server/approvals7d13/drafts.test.ts:160:40
+    158|     const st = outbox(ws).find((o) => o.id === id)!;
+    159|     db().prepare("UPDATE outbox SET status = 'pending' WHERE id = ?").…
+    160|     await expect(sendOutboxItem(ws, id)).rejects.toThrow();
+       |                                        ^
+    161|     evidence(`D1-${ws}-cancelled`, { afterCancel: st, provider: sent }…
+    162|     expect(st.status).toBe("discarded");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D2 a follow-up drafted before the lead answered is withdrawn when the lead writes in
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D2 a follow-up drafted before the lead answered is withdrawn when the lead writes in
+AssertionError: expected 'pending' to be 'discarded' // Object.is equality
+
+Expected: "discarded"
+Received: "pending"
+
+ ❯ server/approvals7d13/drafts.test.ts:181:23
+    179|     const st = outbox(ws).find((o) => o.id === id)!;
+    180|     evidence(`D2-${ws}-lead-replied`, { followup: st });
+    181|     expect(st.status).toBe("discarded");
+       |                       ^
+    182|   });
+    183| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D3 other data: a quote follow-up is withdrawn when the quote is marked rejected
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D3 other data: a quote follow-up is withdrawn when the quote is marked rejected
+AssertionError: expected 'pending' to be 'discarded' // Object.is equality
+
+Expected: "discarded"
+Received: "pending"
+
+ ❯ server/approvals7d13/drafts.test.ts:196:23
+    194|     const st = outbox(ws).find((o) => o.id === id)!;
+    195|     evidence(`D3-${ws}-quote-rejected`, { followup: st });
+    196|     expect(st.status).toBe("discarded");
+       |                       ^
+    197|   });
+    198| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (he1) > D4 not over-withdrawn: the reminder for tomorrow stays when the person books another time
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D4 not over-withdrawn: the reminder for tomorrow stays when the person books another time
+AssertionError: expected 'discarded' to be 'pending' // Object.is equality
+
+Expected: "pending"
+Received: "discarded"
+
+ ❯ server/approvals7d13/drafts.test.ts:206:63
+    204|     const w = utcToZoned(at + 7 * 864e5, TZ[ws]);
+    205|     booking.createBooking(ws, { service: "x", date: w.date, time: w.ti…
+    206|     expect(outbox(ws).find((o) => o.id === reminder)!.status).toBe("pe…
+       |                                                               ^
+    207|   });
+    208| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 the team's drafts are withdrawn when they no longer apply (it1) > D1 the reminders agent's draft is withdrawn when the booking is cancelled; sending it is refused
+AssertionError: promise resolved "{ ok: true }" instead of rejecting
+
+- Expected
++ Received
+
+- [Error: rejected promise]
++ Object {
++   "ok": true,
++ }
+
+ ❯ server/approvals7d13/drafts.test.ts:160:40
+    158|     const st = outbox(ws).find((o) => o.id === id)!;
+    159|     db().prepare("UPDATE outbox SET status = 'pending' WHERE id = ?").…
+    160|     await expect(sendOutboxItem(ws, id)).rejects.toThrow();
+       |                                        ^
+    161|     evidence(`D1-${ws}-cancelled`, { afterCancel: st, provider: sent }…
+    162|     expect(st.status).toBe("discarded");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ Test Files  1 failed (1)
+      Tests  16 failed | 2 passed (18)
+   Start at  00:26:08
+   Duration  4.28s (transform 1.62s, setup 0ms, collect 2.46s, tests 1.56s, environment 0ms, prepare 89ms)
+

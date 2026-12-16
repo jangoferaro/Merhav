@@ -1,0 +1,12 @@
+{
+  "queued": 1,
+  "outbox": [
+    {
+      "recipient": "+972521239001",
+      "status": "sent"
+    }
+  ],
+  "provider": [
+    "whatsapp:+972521239001"
+  ]
+}

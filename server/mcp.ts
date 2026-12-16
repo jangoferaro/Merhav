@@ -6,7 +6,7 @@ import { resolveAuth } from "./auth";
 import { db, now } from "./db";
 import { brandFor } from "../shared/brand";
 import { ENV } from "./env";
-import { buildTools } from "./modules/tools";
+import { buildTools, OUTSIDE_MARK } from "./modules/tools";
 import { bookingTools, listBookings } from "./modules/booking";
 import { stayTools } from "./modules/lodging";
 import { getAgent, listAgents, runAgentTurn } from "./modules/agents";
@@ -14,6 +14,7 @@ import { getProfile } from "./modules/profile";
 import { workspaceResults } from "./modules/results";
 import { listInbox } from "./modules/handoff";
 import type { ToolImpl } from "./llm";
+import { withActor } from "./authority";
 
 /**
  * MCP server (Streamable HTTP, stateless): lets AI assistants and automation tools work with a
@@ -31,7 +32,10 @@ function serverFor(workspaceId: string) {
     const shape = (t.schema as unknown as z.ZodObject<z.ZodRawShape>).shape ?? {};
     server.registerTool(t.name, { description: t.description, inputSchema: shape }, async (args: unknown) => {
       try {
-        return text(await t.run(args as never));
+        // 7D.13: an API key is never the owner: it approves nothing and its messages wait as drafts.
+        const out = await withActor({ kind: "api_key" }, () => t.run(args as never));
+        // The agents' internal marker for outside text is not part of the answer.
+        return text(typeof out === "string" && out.startsWith(OUTSIDE_MARK) ? out.slice(OUTSIDE_MARK.length) : out);
       } catch (e) {
         return fail(e);
       }
@@ -52,7 +56,7 @@ function serverFor(workspaceId: string) {
       const agent = getAgent(workspaceId, agent_id);
       if (!agent) return fail(new Error("No such agent. Call list_agents."));
       try {
-        return text((await runAgentTurn({ agent, channel: "web", history: [], userText: message })).text);
+        return text((await runAgentTurn({ agent, channel: "web", history: [], userText: message, actor: { kind: "api_key" } })).text);
       } catch (e) {
         return fail(e);
       }

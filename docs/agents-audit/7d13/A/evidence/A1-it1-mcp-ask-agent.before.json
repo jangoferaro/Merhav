@@ -1,0 +1,21 @@
+{
+  "toolOutputs": [
+    "#1 · whatsapp → +393331230001\nPreventivo: 1.200 € per l'installazione",
+    "Message #1 sent."
+  ],
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "#1 · whatsapp → +393331230001\nPreventivo: 1.200 € per l'installazione\nMessage #1 sent."
+      }
+    ]
+  },
+  "outbox": "sent",
+  "provider": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Preventivo: 1.200 € per l'installazione"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "toolOutputs": [
+    "#1 · whatsapp → +972521230001\nהצעת מחיר: 1,200 ₪ להתקנה",
+    "Message #1 sent."
+  ],
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "#1 · whatsapp → +972521230001\nהצעת מחיר: 1,200 ₪ להתקנה\nMessage #1 sent."
+      }
+    ]
+  },
+  "outbox": "sent",
+  "provider": [
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "הצעת מחיר: 1,200 ₪ להתקנה"
+    }
+  ]
+}

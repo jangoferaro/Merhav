@@ -1,5 +1,6 @@
 import { getBrandKit } from "../modules/brandkit";
 import { Router } from "express";
+import { actorFromRequest, assertCanApprove } from "../authority";
 import { z } from "zod";
 import { db, now } from "../db";
 import { requireAuth, ipBucket, rateLimit } from "../auth";
@@ -109,6 +110,9 @@ calendar.patch(
   requireAuth,
   h(async (req, res) => {
     const { status } = z.object({ status: z.enum(["confirmed", "cancelled", "completed", "no_show"]) }).parse(req.body);
+    // 7D.13: confirming a booking request that waits for approval is the owner's (or a granted staff member's).
+    const cur = db().prepare("SELECT status FROM bookings WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req)) as { status: string } | undefined;
+    if (cur?.status === "pending" && status === "confirmed") assertCanApprove(ws(req), actorFromRequest(req), "bookings", `confirm booking ${req.params.id}`);
     res.json(await setBookingStatus(ws(req), req.params.id, status));
   })
 );

@@ -1,0 +1,15 @@
+{
+  "agentToolOutput": [
+    "Queued in the outbox; the owner reviews and sends it."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "giulia@example.test",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento di domani. Confermi?",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b2-it1@1797453660099"
+    }
+  ]
+}

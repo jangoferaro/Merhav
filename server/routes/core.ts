@@ -28,8 +28,9 @@ import {
 } from "../auth";
 import { passwordProblem } from "../../shared/password";
 import { h, isOwnerUser, ownerOnly, ws } from "./util";
-import { channelsStatus, sendOutboxItem } from "../channels";
-import { getApprovals, saveApprovals } from "../approvals";
+import { channelsStatus } from "../channels";
+import { approveOutboxItem, decideOutboxItem, getApprovals, saveApprovals } from "../approvals";
+import { actorFromRequest } from "../authority";
 import { isPaused, pausedAt, setPaused } from "../modules/pause";
 import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
@@ -268,11 +269,8 @@ core.patch(
   requireAuth,
   h((req, res) => {
     const input = z.object({ status: z.enum(["pending", "sent", "discarded", "failed"]), body: z.string().optional() }).parse(req.body);
-    // What already went out (or is going out) stays as it was: it can't be reopened, rewritten and sent again.
-    db()
-      .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ? AND coalesce(status, 'pending') NOT IN ('sent','sending')")
-      .run(input.status, input.body ?? null, Number(req.params.id), ws(req));
-    res.json({ ok: true });
+    // 7D.13: deciding about a waiting message is the owner's (or a granted staff member's), never an API key's.
+    res.json(decideOutboxItem(ws(req), Number(req.params.id), actorFromRequest(req), input.status, input.body));
   })
 );
 
@@ -282,7 +280,7 @@ core.post(
   requireAuth,
   h(async (req, res) => {
     const { body } = z.object({ body: z.string().min(1).max(5000).optional() }).parse(req.body ?? {});
-    res.json(await sendOutboxItem(ws(req), Number(req.params.id), body));
+    res.json(await approveOutboxItem(ws(req), Number(req.params.id), actorFromRequest(req), body));
   })
 );
 

@@ -1,0 +1,23 @@
+{
+  "agentToolOutput": [
+    "Queued in the outbox; the owner reviews and sends it."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "dana@example.test",
+      "body": "היי דנה, תזכורת לתור שלך מחר. נא לאשר הגעה 🙏",
+      "status": "pending",
+      "error": "",
+      "ref": "outreach:email:dana@example.test;"
+    },
+    {
+      "id": 2,
+      "recipient": "dana@example.test",
+      "body": "היי דנה, תזכורת לתור שלך במספרת הדגמה מחר, 2026-12-16 בשעה 22:26 (תספורת). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b2-he1@1797452775927"
+    }
+  ]
+}

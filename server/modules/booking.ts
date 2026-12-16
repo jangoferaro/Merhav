@@ -10,7 +10,7 @@ import { parseProfile } from "../../shared/profile";
 import { normalizePhone } from "../../shared/phone";
 import { defaultSettings, freeSlots, parseDuration, utcToZoned, zonedToUtc, addDays, type BookingSettings } from "../../shared/booking";
 import type { ToolImpl } from "../llm";
-import { bookingRef, getApprovals, outreachRef, queueMessageDetailed, withdrawMessages } from "../approvals";
+import { bookingRef, getApprovals, outreachRef, queueMessageDetailed, reminderKey, withdrawMessages } from "../approvals";
 import { addToWaitlist, bookedFromWaitlist, offerFreedTime } from "./waitlist";
 import { assign, bookingContext, findStaff, listServices, listStaff, planFor, proMode, proSlots, type ProSlot } from "./schedule";
 
@@ -236,7 +236,7 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
   // No longer happening: what still waits to go out about it (the reminder, a confirmation) is withdrawn.
   if (status === "cancelled" || status === "no_show") withdrawMessages(workspaceId, `booking:${id}@`, `the booking was ${status === "cancelled" ? "cancelled" : "marked no-show"}`);
   // F14: what happened to the customer's confirmation comes back with the booking (the page shows it).
-  let customerNotice: { state: "queued" | "sent" | "failed"; reason?: string } | undefined;
+  let customerNotice: { state: "queued" | "sent" | "failed" | "duplicate"; reason?: string } | undefined;
   // A request the owner just confirmed: tell the customer (through the message rule).
   if (b.status === "pending" && status === "confirmed" && (b.phone || b.email)) {
     const w = utcToZoned(b.starts_at, tz(workspaceId));
@@ -356,7 +356,10 @@ export async function prepareReminders(at = now()) {
       subject: channel === "email" ? wsText(b.workspace_id, "booking.reminderSubject", { business: b.business }) : "",
       body,
       ref: bookingRef(b),
+      // 7D.13: one reminder per booking and time, whoever drafts it (the reminders agent may have already).
+      dedupeKey: reminderKey(b),
     });
+    if (r.state === "duplicate") continue;
     // F14: a failed reminder is never silent. Not resent automatically (reminder_at is set): the owner decides.
     if (r.state === "failed") {
       const { recordAction } = await import("../actionResults");

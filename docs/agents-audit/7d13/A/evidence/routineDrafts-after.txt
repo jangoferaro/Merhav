@@ -1,0 +1,15 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:14663) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d13/routineDrafts.test.ts (4 tests) 343ms
+ ✓ server/approvals7d13/routineDrafts.test.ts (4 tests) 353ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  00:55:23
+   Duration  2.05s (transform 1.14s, setup 0ms, collect 2.94s, tests 696ms, environment 0ms, prepare 114ms)
+
