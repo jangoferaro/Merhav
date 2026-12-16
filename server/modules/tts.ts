@@ -86,7 +86,13 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
     const { addNiqqud } = await import("./niqqud");
     input = await addNiqqud(input, { workspaceId: choice.workspaceId, context: choice.context });
   }
-  if (engine === "elevenlabs") return elevenlabs(input, locale, choice);
+  // 7D.13 E: the speech is metered (an estimate from its characters; see economy/serviceMeter.ts).
+  const meter = async (model: string) => (await import("./economy/serviceMeter")).recordService({ ws: choice.workspaceId, route: "tts", model, units: input.length });
+  if (engine === "elevenlabs") {
+    const audio = await elevenlabs(input, locale, choice);
+    await meter(choice.model || process.env.ELEVENLABS_MODEL || "eleven_v3");
+    return audio;
+  }
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.transcribeNotConfigured");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
@@ -112,6 +118,7 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
     const j = (await res.json().catch(() => ({}))) as { choices?: { message?: { audio?: { data?: string } } }[]; error?: { message?: string } };
     const data = j.choices?.[0]?.message?.audio?.data;
     if (!res.ok || !data) throw new UserError("err.transcribeFailed", { reason: `audio ${res.status} ${j.error?.message ?? ""}`.trim() }, 502);
+    await meter(process.env.OPENAI_AUDIO_MODEL || "gpt-audio");
     return Buffer.from(data, "base64");
   }
   const res = await fetch(`${base}/audio/speech`, {
@@ -127,7 +134,9 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
     signal: AbortSignal.timeout(60_000),
   });
   if (!res.ok) throw new UserError("err.transcribeFailed", { reason: `TTS HTTP ${res.status}` }, 502);
-  return Buffer.from(await res.arrayBuffer());
+  const audio = Buffer.from(await res.arrayBuffer());
+  await meter(process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts");
+  return audio;
 }
 
 async function elevenlabs(input: string, locale: Locale, choice: VoiceChoice) {

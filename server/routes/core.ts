@@ -428,7 +428,7 @@ core.post(
     if (!canUseTeam(ws(req))) return res.status(402).json({ error: tr(req, "err.planTeamLimit") });
     if (!rateLimit(`stt:${ws(req)}`, 60, 3600e3) || !rateLimit(`stt-day:${ws(req)}`, voicePerDay(ws(req)), 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { transcribe } = await import("../modules/transcribe");
-    res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req))) });
+    res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req)), ws(req)) });
   })
 );
 

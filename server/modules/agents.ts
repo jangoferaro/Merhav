@@ -683,7 +683,7 @@ async function runTurn(opts: {
       }
     : { role: "user", content: opts.userText };
   // 7D.13 E: every call of this turn (and of the tools it runs) is metered to this agent; a delegation sets its own.
-  const res = await withMeter({ agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
+  const res = await withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
     workspaceId: opts.agent.workspace_id,
     feature: `agent:${opts.agent.id}`,
     system: [

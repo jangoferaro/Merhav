@@ -22,7 +22,7 @@ const EXT: Record<string, string> = {
   "video/mp4": "mp4",
 };
 
-export async function transcribe(audio: Buffer, mime: string, language?: string): Promise<string> {
+export async function transcribe(audio: Buffer, mime: string, language?: string, workspaceId?: string): Promise<string> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.transcribeNotConfigured");
   if (audio.length > 25 * 1024 * 1024) throw new UserError("err.audioTooBig");
@@ -39,5 +39,8 @@ export async function transcribe(audio: Buffer, mime: string, language?: string)
   });
   const data = (await res.json().catch(() => ({}))) as { text?: string; error?: { message?: string } };
   if (!res.ok || typeof data.text !== "string") throw new UserError("err.transcribeFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
+  // 7D.13 E: metered as an estimate of minutes from the file's size (economy/serviceMeter.ts).
+  const { recordService, audioMinutes } = await import("./economy/serviceMeter");
+  recordService({ ws: workspaceId, route: "stt", model: process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-4o-transcribe", units: audioMinutes(audio.length) });
   return data.text.trim();
 }

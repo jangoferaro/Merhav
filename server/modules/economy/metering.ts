@@ -14,7 +14,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { routeOf } from "./routing";
 
-export type Meter = { agentId?: string; agentKey?: string; channel?: string; taskType?: string };
+export type Meter = { workspaceId?: string; agentId?: string; agentKey?: string; channel?: string; taskType?: string };
 const meterScope = new AsyncLocalStorage<Meter>();
 
 export function withMeter<T>(m: Meter, fn: () => T): T {
@@ -42,4 +42,7 @@ export const USAGE_METER_COLUMNS: [string, string][] = [
   // NULL on rows written before 7D.13: the report prices those from their tokens.
   ["cost_usd", "REAL"],
   ["basis", "TEXT NOT NULL DEFAULT ''"],
+  // Paid services without tokens (serviceMeter.ts): how many units (characters, minutes, pictures) were billed.
+  ["service_units", "REAL NOT NULL DEFAULT 0"],
+  ["service_unit", "TEXT NOT NULL DEFAULT ''"],
 ];

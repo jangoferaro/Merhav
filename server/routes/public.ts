@@ -402,7 +402,7 @@ async function answerWhatsApp(
   if (media?.kind === "audio") {
     try {
       const { transcribe } = await import("../modules/transcribe");
-      const heard = await transcribe(media.data, media.mime, workspaceLocale(ws));
+      const heard = await transcribe(media.data, media.mime, workspaceLocale(ws), ws);
       body = [body, wsText(ws, "server.voiceNote", { text: heard })].filter(Boolean).join("\n");
       spoke = true;
     } catch (e) {

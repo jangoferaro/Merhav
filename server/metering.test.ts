@@ -165,3 +165,37 @@ describe("the monthly report: measured vs estimated, nothing counted twice", () 
     expect(ledgerBasis({ kind: "image", state: "settled", note: "", est_usd: 0.05, cost_usd: 0.04 })).toBe("measured");
   });
 });
+
+describe("paid services without tokens are metered as estimates", () => {
+  it("speech: a usage row with characters, the estimated price, the agent in scope; the report counts it as estimated", async () => {
+    const ws = workspace();
+    const realFetch = globalThis.fetch;
+    const saved = process.env.OPENAI_API_KEY;
+    process.env.OPENAI_API_KEY = "test-not-a-key";
+    globalThis.fetch = (async () => new Response(new Uint8Array([1, 2, 3]))) as typeof fetch;
+    try {
+      const { speak } = await import("./modules/tts");
+      const audio = await withMeter({ workspaceId: ws, agentId: "agV", channel: "whatsapp" }, () => speak("Buongiorno, a domani alle dieci.", "it", { workspaceId: ws, engine: "openai-tts" }));
+      expect(audio.length).toBe(3);
+    } finally {
+      globalThis.fetch = realFetch;
+      if (saved === undefined) delete process.env.OPENAI_API_KEY;
+      else process.env.OPENAI_API_KEY = saved;
+    }
+    const [u] = usage(ws);
+    expect(u).toMatchObject({ route: "tts", model: "gpt-4o-mini-tts", basis: "estimated_service", service_unit: "char", agent_id: "agV", input_tokens: 0 });
+    expect(u.cost_usd as number).toBeCloseTo((u.service_units as number) * 15e-6, 9);
+    const r = costReport({ month, ws });
+    expect(r.measuredUsd).toBe(0);
+    expect(r.estimatedUsd).toBeCloseTo(u.cost_usd as number, 4);
+  });
+
+  it("a picture made inside an agent's turn is the business's, from the scope; with no business at all it is kept as unattributed", async () => {
+    const { recordService } = await import("./modules/economy/serviceMeter");
+    const ws = workspace();
+    withMeter({ workspaceId: ws, agentId: "agD" }, () => recordService({ route: "image-generate", model: "gpt-image-2", units: 1 }));
+    expect(usage(ws)[0]).toMatchObject({ agent_id: "agD", cost_usd: 0.05, service_unit: "image" });
+    recordService({ route: "stt", model: "gpt-4o-transcribe", units: 2 });
+    expect(usage("_unattributed").at(-1)).toMatchObject({ route: "stt", cost_usd: 0.012 });
+  });
+});

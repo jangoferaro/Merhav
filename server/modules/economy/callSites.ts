@@ -92,10 +92,10 @@ export const SITES: Site[] = [
   S("niqqud", "server/modules/niqqud.ts", "anthropic", "text", "Hebrew vowel points before speech (letters checked in code)", [], "cheap", ["usage"]),
   S("site-check", "server/modules/siteCheck.ts", "anthropic", "structured", "public site check (no workspace: '_public')", ["public"], "cheap", ["usage"]),
   // --- paid services, not text models ---
-  S("tts", "server/modules/tts.ts", "openai", "tts", "voice answers (OpenAI TTS / gpt-audio / ElevenLabs)", ["customer-words"], "advanced", ["none"]),
-  S("stt", "server/modules/transcribe.ts", "openai", "stt", "voice notes, dictation, meetings", [], "cheap", ["none"]),
+  S("tts", "server/modules/tts.ts", "openai", "tts", "voice answers (OpenAI TTS / gpt-audio / ElevenLabs); usage row, estimated from characters", ["customer-words"], "advanced", ["usage"]),
+  S("stt", "server/modules/transcribe.ts", "openai", "stt", "voice notes, dictation, meetings; usage row, estimated from minutes", [], "cheap", ["usage"]),
   S("stt-subtitles", "server/modules/studio/clips.ts", "elevenlabs", "stt", "word-timed subtitles (whisper-1 fallback)", [], "cheap", ["none"]),
-  S("image-generate", "server/modules/studio/imagegen.ts", "openai", "image", "AI picture (studio, site, blog)", ["public"], "advanced", ["none"]),
+  S("image-generate", "server/modules/studio/imagegen.ts", "openai", "image", "AI picture (studio, site, blog); usage row, estimated per picture", ["public"], "advanced", ["usage"]),
   S("image-edit", "server/modules/visual/provider.ts", "openai", "image", "AI picture/edit for the designer (budgeted as kind image)", ["public"], "advanced", ["ledger-image"]),
   S("music", "server/modules/studio/music.ts", "elevenlabs", "music", "film music", ["public"], "advanced", ["none"]),
   S("sfx", "server/modules/studio/sfx.ts", "elevenlabs", "sfx", "film sound effects (also director/sound.ts)", [], "cheap", ["none"]),

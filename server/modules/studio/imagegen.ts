@@ -100,5 +100,7 @@ export async function generateImage(description: string, aspect: Aspect, style: 
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new UserError("err.imageGenBlocked", undefined, 400);
     throw new UserError("err.imageGenFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
   }
+  // 7D.13 E: metered as an estimate per picture, for the business in the metering scope (economy/serviceMeter.ts).
+  (await import("../economy/serviceMeter")).recordService({ route: "image-generate", model, units: 1 });
   return Buffer.from(data.data[0].b64_json, "base64");
 }
