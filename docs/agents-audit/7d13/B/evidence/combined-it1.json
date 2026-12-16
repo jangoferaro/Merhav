@@ -1,0 +1,19 @@
+{
+  "avail": [
+    "Free times (Europe/Rome, 90 min, Taglio + Colore in one visit):",
+    "Tue 2027-01-12 09:00 (Marta)",
+    "Tue 2027-01-12 09:15 (Marta)",
+    "Tue 2027-01-12 09:30 (Marta)"
+  ],
+  "r": "Booked: id 984de7b5-a602-441c-95bb-3ecb5321c4e0, Taglio + Colore with Marta, 2027-01-12 09:00 (90 min), Demo.",
+  "row": {
+    "id": "984de7b5-a602-441c-95bb-3ecb5321c4e0",
+    "starts_at": 1799740800000,
+    "ends_at": 1799746200000,
+    "staff_id": "e80e8595-2ebd-496d-b959-0cfcd17f8e7e",
+    "room_id": "",
+    "service": "Taglio + Colore",
+    "seats": 1,
+    "status": "confirmed"
+  }
+}
