@@ -38,6 +38,16 @@ kept all 31 answering, taking tasks and running routines.
 Tests: `server/plans7d13/agentLimit.test.ts` (he Starter after trial, it Free after trial, routines,
 delegation, customer hand-off, owner choice, upgrade return, WhatsApp/e-mail on Free). Level: code-proof.
 
+**Template duplicates (QA, `proof/templateDuplicate-before.txt`):** team first, then a template from the
+picker, gave two front desks; the same template twice failed halfway (apps created, then a duplicate key).
+Now `installTemplate` maps a role the business already has to its agent: the same industry role to its
+agent, the template's receptionist to the desk already answering (team's or the owner's own). The existing
+agent is not changed (owner edits kept), the template's routines for that role go to it, and the plan check
+counts only the agents really created. Tests: `plans7d13/templateDuplicate.test.ts` (he-beauty, it-fitness).
+`upgrades/tests/x7.test.ts` changed to the new rule (a template added later makes no second desk; the
+"old business with two desks" case is rebuilt by hand); D2's `bookingUpgrade` uses onboarding's order.
+Still open: installing the same template twice adds its apps and documents again.
+
 ## 2. Demo fixture and the 5 agents
 
 - `registerDemoV2` now registers each demo version on top of the newest real version (`DEMO_TARGETS`, id
@@ -74,6 +84,12 @@ Kept (true, or already marked): phone answering (plan page shows minutes; it mar
 ("can"), AI images (work when the provider is configured), Gmail drafts, backups, encryption. Test:
 `server/plans7d13/landingPromises.test.ts`: each claim is checked against the code fact it depends on.
 
+## Runs
+
+`npx tsc --noEmit -p .` clean before each commit. Full `npx vitest run` after merging the branch (QA +
+security): 268 files, 2075/2076. The one failure is `upgrades/tests/d1.test.ts` "two processes…", which
+spawns `node_modules/.bin/tsx` that this worktree does not have (environmental, as in C2/D2).
+
 ## Owner decisions
 
 1. Paused agents: auto-choice order (lead, customer desks, heads, oldest) until you choose; plan-paused agents come back on upgrade. Keep?
@@ -81,3 +97,4 @@ Kept (true, or already marked): phone answering (plan page shows minutes; it mar
 3. Default `bookings: auto` vs the old promise "every appointment waits": the texts now follow the code. Or switch the default to "approve"?
 4. Free plan: customer WhatsApp and e-mail now go to the owner with no AI answer (plan page promise). Keep?
 5. Start the `7d13-promises` rollout (nothing is scheduled).
+6. A template's receptionist added to a business with a desk now maps onto that desk (its trade text is not added; the template's documents are). Before (X7) a second desk was made and you were asked. Keep?
