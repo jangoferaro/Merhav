@@ -399,6 +399,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
   const offeredNames = catalog.length ? bookableServices(workspaceId).map((x) => x.name) : [];
   const serviceHint = catalog.length
     ? bookableServices(workspaceId)
+        .slice(0, 40)
         .map((x) => {
           const c = catalog.find((s) => s.name.trim().toLowerCase() === x.name.trim().toLowerCase());
           const who = c?.staff_ids.length ? listStaff(workspaceId).filter((s) => c.staff_ids.includes(s.id)).map((s) => s.name).join(", ") : "";

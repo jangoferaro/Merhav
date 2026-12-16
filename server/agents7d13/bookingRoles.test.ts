@@ -185,3 +185,13 @@ describe.each(FRONT)("7D.13-D2 $tpl front desk on a professional calendar (custo
     for (const w of ["staff", "add_services", "seats", "join_waitlist"]) expect(t).toContain(w);
   });
 });
+
+describe.each(SETTER)("7D.13-D2 the team front desk gets the same calendar knowledge (no release: the general tool fix) ($ws)", (c) => {
+  it("site chat: the calendar's services are listed; a guessed name gets the real list", async () => {
+    installTeam(c.ws);
+    calendar(c.ws, c.d);
+    const { tools, got } = await turn(c.ws, "frontdesk", [() => use("c1", "check_availability", { service: c.guess, from_date: DAY, days: 1 })], true);
+    expect(tools.find((t) => t.name === "check_availability")!.input_schema!.properties!.service!.description).toContain(c.d.colour);
+    expect(got[0]).toContain(`No service "${c.guess}"`);
+  });
+});

@@ -124,6 +124,30 @@ describe.each(CASES)("7D.13-D2 lodging roles: $tpl", (c) => {
     expect(outbox(c.ws)[0].body).not.toContain("555");
   });
 
+  it("the daily arrivals routine (nobody in the chat): reads tomorrow's arrivals and prepares each reminder once, fixed text only", async () => {
+    const { tomorrow } = setUp();
+    const routine = db().prepare("SELECT id, prompt FROM routines WHERE agent_id = ?").get(agentOf(c.ws, res).id) as { id: string; prompt: string };
+    expect(routine).toBeTruthy();
+    const day = async () => {
+      let got: string[] = [];
+      setBrain((req) => {
+        got = results(req);
+        if (!got.length) return use("l1", "list_stays", { from_date: "2027-06-02", status: "active" });
+        const due = (json(got[0]).stays as { id: string; status: string; reminder_prepared: boolean }[]).filter((x) => x.status === "confirmed" && !x.reminder_prepared);
+        if (got.length === 1 && due.length) return use("p1", "prepare_stay_message", { stay_id: due[0].id, kind: "reminder" });
+        return end("done");
+      });
+      await runAgentTurn({ agent: agentOf(c.ws, res), channel: "routine", history: [], userText: routine.prompt } as never);
+      return got;
+    };
+    const first = await day();
+    expect(first[1]).toMatch(/^Prepared/);
+    // The routine runs again the same day: nothing twice.
+    const second = await day();
+    expect(second).toHaveLength(1);
+    expect(outbox(c.ws)).toEqual([expect.objectContaining({ ref: `stay:${tomorrow.id}@2027-06-02#reminder`, status: "pending" })]);
+  });
+
   it("the reviews role: one review request per stay after check-out; never before check-out or for a cancelled stay", async () => {
     const { tomorrow, past } = setUp();
     const r = await ownerAsks(c.ws, rev, [
