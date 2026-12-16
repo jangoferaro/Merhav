@@ -34,7 +34,7 @@ function guard<R extends GenRequest>(r: R, now?: () => number): R {
 export function continuityImageProvider(inner: ImageProvider, opts: { now?: () => number } = {}): ImageProvider {
   return {
     name: inner.name,
-    generate: (r: GenRequest) => inner.generate(guard(r, opts.now)),
-    edit: (r: EditRequest) => inner.edit(guard(r, opts.now)),
+    generate: async (r: GenRequest) => inner.generate(guard(r, opts.now)),
+    edit: async (r: EditRequest) => inner.edit(guard(r, opts.now)),
   };
 }

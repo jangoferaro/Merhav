@@ -185,7 +185,7 @@ async function whisper(audio: Buffer, locale: string, model = "whisper-1"): Prom
 
 export const clipsReady = () => Boolean(process.env.ELEVENLABS_API_KEY || process.env.OPENAI_API_KEY);
 
-async function transcribeWords(file: string, locale: string): Promise<Word[]> {
+export async function transcribeWords(file: string, locale: string): Promise<Word[]> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stt-"));
   try {
     const mp3 = path.join(tmp, "a.mp3");
