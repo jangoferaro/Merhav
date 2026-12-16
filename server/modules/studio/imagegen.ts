@@ -5,6 +5,7 @@
  * Read at call time so a key added on the server works without a code change.
  */
 import { UserError } from "../../errors";
+import { resolveModel, tryResolveModel } from "../continuity/retirements";
 
 export type Aspect = "square" | "portrait" | "landscape";
 const SIZE: Record<Aspect, string> = { square: "1024x1024", portrait: "1024x1536", landscape: "1536x1024" };
@@ -62,7 +63,9 @@ export const modelGone = (status: number, err?: { code?: string; message?: strin
 /** For tests only. */
 export const _resetImageModelMemory = () => refusedTransparency.clear();
 
-export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut?: boolean, quality?: "medium" | "high", model = imageModel()): Promise<Buffer> {
+export async function generateImage(description: string, aspect: Aspect, style: "photo" | "ad" | "object" | "texture" = "photo", cutOut?: boolean, quality?: "medium" | "high", asked = imageModel()): Promise<Buffer> {
+  // 7D.13 F: a shut-down model is never called: its configured successor (OPENAI_IMAGE_SUCCESSOR_MODEL), else a clear error.
+  const model = resolveModel(asked).model;
   cutOut ??= style === "object" && asksTransparency(model);
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.imageGenNotConfigured");
@@ -93,9 +96,11 @@ export async function generateImage(description: string, aspect: Aspect, style: 
       return generateImage(description, aspect, style, false, quality, model);
     }
     // A model OpenAI has shut down: the server's setting is out of date. Our default draws it instead.
-    if (model !== DEFAULT_IMAGE_MODEL && modelGone(res.status, data.error)) {
-      console.error(`image gen: model "${model}" is no longer served; using ${DEFAULT_IMAGE_MODEL}. Update OPENAI_IMAGE_MODEL.`);
-      return generateImage(description, aspect, style, cutOut, quality, DEFAULT_IMAGE_MODEL);
+    // From the default's own shutdown date the default is its configured successor (or a clear error).
+    const fallback = modelGone(res.status, data.error) ? tryResolveModel(DEFAULT_IMAGE_MODEL)?.model : undefined;
+    if (fallback && model !== fallback) {
+      console.error(`image gen: model "${model}" is no longer served; using ${fallback}. Update OPENAI_IMAGE_MODEL.`);
+      return generateImage(description, aspect, style, cutOut, quality, fallback);
     }
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new UserError("err.imageGenBlocked", undefined, 400);
     throw new UserError("err.imageGenFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
