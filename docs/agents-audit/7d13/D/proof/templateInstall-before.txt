@@ -1,0 +1,49 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a304b21c52307f212
+
+(node:26106) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d13/templateInstall.test.ts (2 tests | 2 failed) 91ms
+   × 7D.13-D a template business gets the newest template agent version (he1) > installed content = newest catalog content; recorded version and base match; nothing to upgrade 50ms
+     → expected 'בדקי בתורים: לכל תור של מחר בסטטוס \'…' to be 'בדקי בתורים: לכל תור של מחר בסטטוס \'…' // Object.is equality
+   × 7D.13-D a template business gets the newest template agent version (it1) > installed content = newest catalog content; recorded version and base match; nothing to upgrade 40ms
+     → expected 'Lavori sull\'app "Appuntamenti".\n- P…' to be 'Lavori sull\'app "Appuntamenti".\n- P…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d13/templateInstall.test.ts > 7D.13-D a template business gets the newest template agent version (he1) > installed content = newest catalog content; recorded version and base match; nothing to upgrade
+AssertionError: expected 'בדקי בתורים: לכל תור של מחר בסטטוס \'…' to be 'בדקי בתורים: לכל תור של מחר בסטטוס \'…' // Object.is equality
+
+- Expected
++ Received
+
+  בדקי בתורים: לכל תור של מחר בסטטוס 'נקבע' או 'אושר' הכיני תזכורת וואטסאפ קצרה עם השעה והכתובת. לכל תור שהסתיים ב'הגיע' בשבוע האחרון ועוד לא נשלחה לו בקשת ביקורת – הכיני הודעה קצרה ואישית עם קישור הביקורת מהמוח העסקי, וסמני 'נשלחה בקשת ביקורת'. ההודעות נכנסות לדואר היוצא לאישור.
+- [דמו v2] לבדוק שהתור לא בוטל לפני בקשת ביקורת.
+
+ ❯ server/agents7d13/templateInstall.test.ts:36:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  server/agents7d13/templateInstall.test.ts > 7D.13-D a template business gets the newest template agent version (it1) > installed content = newest catalog content; recorded version and base match; nothing to upgrade
+AssertionError: expected 'Lavori sull\'app "Appuntamenti".\n- P…' to be 'Lavori sull\'app "Appuntamenti".\n- P…' // Object.is equality
+
+- Expected
++ Received
+
+  Lavori sull'app "Appuntamenti".
+  - Per ogni appuntamento di domani "Fissato" o "Confermato" prepara un promemoria WhatsApp breve con ora e indirizzo.
+  - Per ogni appuntamento "Venuto" dell'ultima settimana senza richiesta di recensione prepara un messaggio breve e personale con il link dei documenti e segna il campo.
+  Ogni messaggio va in uscita come bozza: lo approva il titolare.
+- [demo v2] Controlla che l'appuntamento non sia annullato prima di chiedere la recensione.
+
+ ❯ server/agents7d13/templateInstall.test.ts:36:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  00:35:04
+   Duration  1.32s (transform 739ms, setup 0ms, collect 1.09s, tests 91ms, environment 0ms, prepare 31ms)
+

@@ -8,7 +8,7 @@ import { getAgent, listAgents, saveAgent } from "./agents";
 import { ceoOf, joinService } from "./team";
 import { addDocument } from "./brain";
 import { assertRoom } from "../plans";
-import { templateKeys } from "../upgrades/catalog";
+import { catalogContent, latestVersion, templateKeys } from "../upgrades/catalog";
 import { recordInstalled, recordRoutinesInstalled } from "../upgrades/install";
 import { frontDeskOf } from "../upgrades/frontDesk";
 
@@ -43,14 +43,23 @@ export function installTemplate(workspaceId: string, key: string) {
 
   const apps = t.apps.map((spec) => insertApp(workspaceId, normalizeSpec(spec, locale), wsText(workspaceId, "activity.templateNote", { name: t.name })).id);
 
+  // 7D.13-D: each agent is installed at its newest catalog version (as installTeam does), so the recorded
+  // version and base below match what the agent really holds. The template's own name stays the key that
+  // its routines use.
+  const keys = templateKeys(t);
+  const newest = (a: (typeof t.agents)[number]) => {
+    const i = t.agents.indexOf(a);
+    const c = catalogContent(keys[i], locale, latestVersion(keys[i]));
+    return c ? { ...a, name: c.name, description: c.description, instructions: c.instructions, rules: c.rules, greeting: c.greeting, tools: c.tools as typeof a.tools } : a;
+  };
   const managerDraft = t.agents.find((a) => a.role === "manager");
   const manager = managerDraft
-    ? saveAgent(workspaceId, { ...managerDraft, role: "manager", parent_id: null, widget_enabled: managerDraft.widget_enabled ?? false })
+    ? saveAgent(workspaceId, { ...newest(managerDraft), role: "manager", parent_id: null, widget_enabled: managerDraft.widget_enabled ?? false })
     : null;
   const agentIds = new Map<string, string>();
   if (manager && managerDraft) agentIds.set(managerDraft.name, manager.id);
   for (const a of t.agents.filter((x) => x !== managerDraft)) {
-    const saved = saveAgent(workspaceId, { ...a, role: "specialist", parent_id: manager?.id ?? null, widget_enabled: a.widget_enabled ?? false });
+    const saved = saveAgent(workspaceId, { ...newest(a), role: "specialist", parent_id: manager?.id ?? null, widget_enabled: a.widget_enabled ?? false });
     agentIds.set(a.name, saved.id);
   }
 
@@ -60,7 +69,6 @@ export function installTemplate(workspaceId: string, key: string) {
   if (serviceHead) for (const id of agentIds.values()) joinService(workspaceId, getAgent(workspaceId, id)!, serviceHead.id);
 
   // 7C: each agent records its catalog kind (industry.<template>.<n>), matched by its place in the template.
-  const keys = templateKeys(t);
   t.agents.forEach((a, i) => {
     const id = agentIds.get(a.name);
     if (id) recordInstalled(workspaceId, id, keys[i]);
