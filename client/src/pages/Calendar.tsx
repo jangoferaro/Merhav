@@ -75,7 +75,7 @@ export default function CalendarPage() {
                           <span className="font-medium">{b.customer_name}</span>
                           {b.service && <span className="text-slate-500"> · {b.service}</span>}
                           {b.staff_id && setup && <span className="text-slate-500"> · {setup.staff.find((s) => s.id === b.staff_id)?.name}</span>}
-                          {b.phone && <span dir="ltr" className="ms-2 text-xs text-slate-400">{b.phone}</span>}
+                          {b.phone && <span className="ms-2 text-xs text-slate-400"><bdi dir="ltr">{b.phone}</bdi></span>}
                         </span>
                         <Badge color={b.status === "pending" ? "amber" : b.status === "confirmed" ? "brand" : b.status === "completed" ? "green" : b.status === "no_show" ? "red" : "slate"}>
                           {t(`calendar.status.${b.status}` as MessageKey)}

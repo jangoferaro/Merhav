@@ -305,15 +305,22 @@ function StaffHours({ staff, businessWeekly, onSave }: { staff: Staff; businessW
   return (
     <div className="mt-2 space-y-1">
       {rows.map((r, d) => (
-        <div key={d} className="flex flex-wrap items-center gap-2 text-xs" dir="ltr">
+        <div key={d} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           <label className="flex w-20 items-center gap-1"><input type="checkbox" className="size-3.5" checked={r.on} onChange={(e) => set(d, "on", e.target.checked)} />{t(`calendar.day.${d}` as MessageKey)}</label>
           {r.on && (
             <>
-              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("calendar.from")}`} value={r.start} onChange={(e) => set(d, "start", e.target.value)} className="rounded border border-slate-200 px-1" />–
-              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("calendar.to")}`} value={r.end} onChange={(e) => set(d, "end", e.target.value)} className="rounded border border-slate-200 px-1" />
-              <span className="text-slate-400">{t("setup.break")}</span>
-              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("setup.break")} ${t("calendar.from")}`} value={r.bStart} onChange={(e) => set(d, "bStart", e.target.value)} className="rounded border border-slate-200 px-1" />–
-              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("setup.break")} ${t("calendar.to")}`} value={r.bEnd} onChange={(e) => set(d, "bEnd", e.target.value)} className="rounded border border-slate-200 px-1" />
+              {/* Each from–to pair wraps as one piece; times read left to right in every language. */}
+              <span dir="ltr" className="flex items-center gap-1 whitespace-nowrap">
+                <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("calendar.from")}`} value={r.start} onChange={(e) => set(d, "start", e.target.value)} className="rounded border border-slate-200 px-1" />–
+                <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("calendar.to")}`} value={r.end} onChange={(e) => set(d, "end", e.target.value)} className="rounded border border-slate-200 px-1" />
+              </span>
+              <span className="flex items-center gap-1 whitespace-nowrap">
+                <span className="text-slate-400">{t("setup.break")}</span>
+                <span dir="ltr" className="flex items-center gap-1">
+                  <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("setup.break")} ${t("calendar.from")}`} value={r.bStart} onChange={(e) => set(d, "bStart", e.target.value)} className="rounded border border-slate-200 px-1" />–
+                  <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("setup.break")} ${t("calendar.to")}`} value={r.bEnd} onChange={(e) => set(d, "bEnd", e.target.value)} className="rounded border border-slate-200 px-1" />
+                </span>
+              </span>
             </>
           )}
         </div>
