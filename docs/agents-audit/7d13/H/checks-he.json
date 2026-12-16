@@ -1,0 +1,261 @@
+[
+ {
+  "extra": [
+   "he-mobile-calendar-salon-setup.png 48KB",
+   "he-mobile-calendar-salon-units.png 31KB"
+  ],
+  "file": "he-mobile-calendar-salon.png",
+  "kb": 41,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "BUTTON:תפריט",
+   "BUTTON:חזרה",
+   "BUTTON:תור חדש",
+   "BUTTON:הגיע"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [
+   "he-mobile-calendar-bnb-setup.png 45KB",
+   "he-mobile-calendar-bnb-units.png 45KB"
+  ],
+  "file": "he-mobile-calendar-bnb.png",
+  "kb": 50,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "BUTTON:תפריט",
+   "BUTTON:חזרה",
+   "BUTTON:שלחו לי שוב את הקישו",
+   "BUTTON:תור חדש"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-mobile-payments.png",
+  "kb": 42,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "BUTTON:תפריט",
+   "BUTTON:חזרה",
+   "INPUT:לקוח",
+   "INPUT:טלפון או מייל"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-mobile-office.png",
+  "kb": 45,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "BUTTON:תפריט",
+   "BUTTON:חזרה",
+   "BUTTON:הקראת התשובות בקול",
+   "BUTTON:תכין לי תוכנית שיווק"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-mobile-agents.png",
+  "kb": 51,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "BUTTON:תפריט",
+   "BUTTON:חזרה",
+   "BUTTON:מתבנית",
+   "BUTTON:סוכן ריק"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-mobile-public-booking.png",
+  "kb": 48,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [
+   "offscreen BUTTON: יום ו׳, 18 בדצמ׳",
+   "offscreen BUTTON: שבת, 19 בדצמ׳",
+   "offscreen BUTTON: יום א׳, 20 בדצמ׳",
+   "offscreen BUTTON: יום ב׳, 21 בדצמ׳",
+   "offscreen BUTTON: יום ג׳, 22 בדצמ׳",
+   "offscreen BUTTON: יום ד׳, 23 בדצמ׳",
+   "offscreen BUTTON: יום ה׳, 24 בדצמ׳",
+   "offscreen BUTTON: יום ו׳, 25 בדצמ׳",
+   "offscreen BUTTON: שבת, 26 בדצמ׳",
+   "offscreen BUTTON: יום א׳, 27 בדצמ׳"
+  ],
+  "leaks": [],
+  "money": [],
+  "title": "קביעת תור · סלון דנה",
+  "focus": [
+   "BUTTON:תספורת · ‏120 ‏₪",
+   "BUTTON:צבע · ‏350 ‏₪",
+   "BUTTON:סדנת צמות",
+   "BUTTON:מי שפנוי"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [
+   "he-desktop-calendar-salon-setup.png 127KB",
+   "he-desktop-calendar-salon-units.png 96KB"
+  ],
+  "file": "he-desktop-calendar-salon.png",
+  "kb": 220,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "A:סקירה",
+   "A:המשרד החי",
+   "A:לקוחות ראשונים",
+   "A:פרופיל העסק"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [
+   "he-desktop-calendar-bnb-setup.png 107KB",
+   "he-desktop-calendar-bnb-units.png 135KB"
+  ],
+  "file": "he-desktop-calendar-bnb.png",
+  "kb": 154,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "A:סקירה",
+   "A:המשרד החי",
+   "A:לקוחות ראשונים",
+   "A:פרופיל העסק"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-desktop-payments.png",
+  "kb": 92,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "A:סקירה",
+   "A:המשרד החי",
+   "A:לקוחות ראשונים",
+   "A:פרופיל העסק"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-desktop-office.png",
+  "kb": 192,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "A:סקירה",
+   "A:המשרד החי",
+   "A:לקוחות ראשונים",
+   "A:פרופיל העסק"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-desktop-agents.png",
+  "kb": 157,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [],
+  "title": "BEESNESS.ai",
+  "focus": [
+   "A:סקירה",
+   "A:המשרד החי",
+   "A:לקוחות ראשונים",
+   "A:פרופיל העסק"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "he-desktop-public-booking.png",
+  "kb": 119,
+  "dir": "rtl",
+  "lang": "he",
+  "docOverflow": 0,
+  "clipped": [
+   "offscreen BUTTON: יום ד׳, 23 בדצמ׳",
+   "offscreen BUTTON: יום ה׳, 24 בדצמ׳",
+   "offscreen BUTTON: יום ו׳, 25 בדצמ׳",
+   "offscreen BUTTON: שבת, 26 בדצמ׳",
+   "offscreen BUTTON: יום א׳, 27 בדצמ׳",
+   "offscreen BUTTON: יום ב׳, 28 בדצמ׳",
+   "offscreen BUTTON: יום ג׳, 29 בדצמ׳"
+  ],
+  "leaks": [],
+  "money": [],
+  "title": "קביעת תור · סלון דנה",
+  "focus": [
+   "BUTTON:תספורת · ‏120 ‏₪",
+   "BUTTON:צבע · ‏350 ‏₪",
+   "BUTTON:סדנת צמות",
+   "BUTTON:מי שפנוי"
+  ],
+  "errors": []
+ }
+]

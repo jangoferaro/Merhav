@@ -2,7 +2,7 @@ import { db, now } from "./db";
 import { parseApprovals, type ApprovalRules } from "../shared/approvals";
 import { mailConfigured } from "./mailer";
 import { assertStillSendable, marketingOptedOut, sendOutboxItem, whatsappConfigured } from "./channels";
-import { assertCanApprove, auditApproved, type Actor } from "./authority";
+import { assertCanApprove, auditApproved, currentActor, type Actor } from "./authority";
 import { isPaused } from "./modules/pause";
 import { recordAction } from "./actionResults";
 import { UserError } from "./errors";
@@ -64,7 +64,9 @@ export async function queueMessageDetailed(
   const proof = { outbox: String(id) };
   // Paused: what the team prepared waits for the owner, whatever the rule says.
   // hold: this one waits for the owner whatever the rule says (e.g. a second contact with the same person).
-  if (msg.hold || getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) {
+  // 7D.13-S: an API key (REST or MCP, and every agent turn it started) only prepares: whatever path
+  // queues the message (a payment reminder, a booking or stay notice, send_message), it waits for the owner.
+  if (msg.hold || currentActor()?.kind === "api_key" || getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) {
     recordAction({ workspaceId, kind: "message.send", status: "PENDING_APPROVAL", proof, next: "waiting for the owner's approval in the outbox" });
     return { state: "queued", id };
   }

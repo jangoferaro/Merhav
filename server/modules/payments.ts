@@ -407,7 +407,7 @@ function ownerEntry(ws: string, id: string, kind: EntryKind, input: EntryInput &
         throw new PaymentError("over_refund", `Only ${fmtMoney(ws, t.paid - t.refunded, r.currency)} was collected on this request and not refunded yet; a refund of ${fmtMoney(ws, minor, r.currency)} was refused.`);
       insertEntry(ws, r, kind, minor, { source: "owner", method: input.method, note: input.note, actor: input.actor, idem_key: input.idem_key, occurred_at: input.occurred_at });
       if (kind === "payment" && r.claim) pdb().prepare("UPDATE biz_pay_requests SET claim = '', claim_at = 0 WHERE id = ?").run(id);
-      log(ws, id, kind, "recorded", `${fmtMoney(ws, minor, r.currency)}${input.method ? ` (${input.method})` : ""}${input.note ? ` – ${input.note}` : ""} by the owner`, input.actor);
+      log(ws, id, kind, "recorded", `${fmtMoney(ws, minor, r.currency)}${input.method ? ` (${input.method})` : ""}${input.note ? ` – ${input.note}` : ""}`, input.actor);
       return { duplicate: false as const, ...settle(ws, id) };
     },
     "IMMEDIATE"
@@ -826,16 +826,19 @@ export function periodSummary(ws: string, from: number, to: number) {
     if (r.due_at && r.due_at < now()) b.overdue += r.balance;
   }
   const missing: string[] = [];
+  // 7D.13-H: the same lines as codes, so the owner's screen can say them in the business's language.
+  const missing_codes: { code: string; n: number }[] = [];
+  const miss = (code: string, n: number, text: string) => (missing.push(text), missing_codes.push({ code, n }));
   const claims = open.filter((r) => r.claim).length;
-  if (claims) missing.push(`${claims} request(s) where the customer says they paid and nobody checked it yet (not counted as collected)`);
+  if (claims) miss("claims", claims, `${claims} request(s) where the customer says they paid and nobody checked it yet (not counted as collected)`);
   const disputed = (d.prepare("SELECT count(*) AS n FROM biz_pay_requests WHERE workspace_id = ? AND disputed = 1").get(ws) as { n: number }).n;
-  if (disputed) missing.push(`${disputed} disputed request(s) (not counted as outstanding)`);
+  if (disputed) miss("disputed", disputed, `${disputed} disputed request(s) (not counted as outstanding)`);
   const parked = (d.prepare("SELECT count(*) AS n FROM biz_pay_events WHERE workspace_id = ? AND state = 'parked'").get(ws) as { n: number }).n;
-  if (parked) missing.push(`${parked} provider event(s) waiting for an earlier event (a refund whose payment has not arrived)`);
+  if (parked) miss("parked", parked, `${parked} provider event(s) waiting for an earlier event (a refund whose payment has not arrived)`);
   const unknownLinks = (d.prepare("SELECT count(*) AS n FROM biz_pay_requests WHERE workspace_id = ? AND checkout_state = 'unknown'").get(ws) as { n: number }).n;
-  if (unknownLinks) missing.push(`${unknownLinks} payment link(s) whose creation is not confirmed`);
+  if (unknownLinks) miss("link_unconfirmed", unknownLinks, `${unknownLinks} payment link(s) whose creation is not confirmed`);
   const noContact = open.filter((r) => !r.customer_contact).length;
-  if (noContact) missing.push(`${noContact} open request(s) without the customer's phone or e-mail (no reminder can be sent)`);
+  if (noContact) miss("no_contact", noContact, `${noContact} open request(s) without the customer's phone or e-mail (no reminder can be sent)`);
   // Money the business tracks elsewhere: the "payments" records of its apps and its tax documents.
   // Rows already brought in (paymentImport.ts, linked to their record) are in the figures above (7D.13-C2).
   const appPayments = (
@@ -843,20 +846,20 @@ export function periodSummary(ws: string, from: number, to: number) {
       .prepare("SELECT count(*) AS n FROM records r WHERE r.workspace_id = ? AND r.entity = 'payments' AND NOT EXISTS (SELECT 1 FROM biz_pay_requests q WHERE q.workspace_id = r.workspace_id AND q.link_kind = 'record' AND q.link_id = r.id)")
       .get(ws) as { n: number }
   ).n;
-  if (appPayments) missing.push(`${appPayments} record(s) in the app's "payments" table are not in this ledger: their amounts are not included`);
+  if (appPayments) miss("app_payments", appPayments, `${appPayments} record(s) in the app's "payments" table are not in this ledger: their amounts are not included`);
   let openInvoices = 0;
   try {
     openInvoices = (d.prepare("SELECT count(*) AS n FROM invoice_docs WHERE workspace_id = ? AND kind = 'invoice' AND created_at >= ? AND created_at < ?").get(ws, from, to) as { n: number }).n;
   } catch {
     /* no invoicing table */
   }
-  if (!entries.length && !open.length) missing.push("no payment requests or payments are recorded for this period");
+  if (!entries.length && !open.length) miss("empty", 0, "no payment requests or payments are recorded for this period");
   const sources = [
     `ledger: ${entries.filter((e) => e.kind === "payment" && e.source === "provider").length} payment(s) confirmed by the payment provider, ${entries.filter((e) => e.kind === "payment" && e.source === "owner").length} recorded by the owner`,
     `requests: ${open.length} open now`,
     `tax documents: ${openInvoices} tax invoice(s) (not receipts) issued here in the period; whether they were paid is known only if a payment request is linked to them`,
   ];
-  return { from, to, by_currency: byCurrency, open_invoices: openInvoices, sources, missing };
+  return { from, to, by_currency: byCurrency, open_invoices: openInvoices, sources, missing, missing_codes };
 }
 
 // ---- privacy ---------------------------------------------------------------------------------

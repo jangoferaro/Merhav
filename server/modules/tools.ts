@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ToolImpl } from "../llm";
 import { searchKnowledge } from "./brain";
-import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
+import { createRecord, describeApps, findApp, findEntity, listRecords, TRUSTED_EDIT, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
 import { approveOutboxItem, bookingRef, decideOutboxItem, FOLLOWUP_TAG, outreachRef, queueMessageDetailed, reminderKey } from "../approvals";
@@ -174,7 +174,8 @@ export function buildTools(
           const total = search ? listRecords(a.id, e.key).length : all.length;
           // 7D.13: the business's own records (entered by the owner or staff in the app) are not outside text;
           // a record from a public form, an import, the API or a customer conversation is (marked).
-          const outside = rows.some((r) => r.created_by !== "user");
+          // 7D.13-S: and a record of the business's own that a customer conversation or an API key edited since is outside again.
+          const outside = rows.some((r) => r.created_by !== "user" || !TRUSTED_EDIT.has(r.updated_by ?? ""));
           return (outside ? OUTSIDE_MARK : "") + JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
         },
       })
@@ -292,7 +293,8 @@ export function buildTools(
             const clash = (await import("./lodging")).recordStayConflict(workspaceId, cur.app_id, curEntity, { ...JSON.parse(cur.data), ...data }, record_id);
             if (clash) throw new Error(`Not saved: ${clash}`);
           }
-          return JSON.stringify(updateRecord(workspaceId, record_id, data, actor));
+          // 7D.13-S: who edits, by kind: a customer conversation or an API key make the record outside text again.
+          return JSON.stringify(updateRecord(workspaceId, record_id, data, actor, customer ? "customer" : currentActor()?.kind === "api_key" ? "api" : "agent"));
         },
       })
     );

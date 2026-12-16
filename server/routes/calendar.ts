@@ -172,6 +172,9 @@ calendar.patch(
       .parse(req.body);
     let s = lodging.getStay(ws(req), idParam(req));
     if (!s) return res.status(404).json({ error: tr(req, "err.notFound") });
+    // 7D.13-S: confirming a stay request that waits for approval (it sends the guest a confirmation) is the
+    // owner's, or a staff member's with the owner's grant for bookings; never an API key's. Same rule as bookings.
+    if (s.status === "pending" && b.status === "confirmed") assertCanApprove(ws(req), actorFromRequest(req), "bookings", `confirm stay ${s.id}`);
     if (b.check_in || b.check_out || b.unit || b.adults || b.children !== undefined) s = lodging.changeStay(ws(req), s.id, b, { allowPast: true });
     if (b.status === "confirmed") return res.json(await lodging.confirmStay(ws(req), s.id));
     if (b.status) s = lodging.setStayStatus(ws(req), s.id, b.status);

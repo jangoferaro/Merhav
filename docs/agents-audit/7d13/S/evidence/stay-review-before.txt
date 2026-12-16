@@ -1,0 +1,38 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-acbc6a02d9ee27d58
+
+(node:14048) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/security7d13S/optout.test.ts (6 tests | 2 failed | 4 skipped) 1071ms
+   × 7D.13-S opt-out, outbox and erasure on the new paths (he1) > O3 (D2) a stay's review request is marketing like every review request: not to a guest who opted out, nor during their open complaint; the pre-arrival reminder (service) still goes 1014ms
+     → expected 'Prepared (outbox 1, waits for the own…' to match /^Not prepared/
+   × 7D.13-S opt-out, outbox and erasure on the new paths (it1) > O3 (D2) a stay's review request is marketing like every review request: not to a guest who opted out, nor during their open complaint; the pre-arrival reminder (service) still goes 56ms
+     → expected 'Prepared (outbox 1, waits for the own…' to match /^Not prepared/
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/security7d13S/optout.test.ts > 7D.13-S opt-out, outbox and erasure on the new paths (he1) > O3 (D2) a stay's review request is marketing like every review request: not to a guest who opted out, nor during their open complaint; the pre-arrival reminder (service) still goes
+ FAIL  server/security7d13S/optout.test.ts > 7D.13-S opt-out, outbox and erasure on the new paths (it1) > O3 (D2) a stay's review request is marketing like every review request: not to a guest who opted out, nor during their open complaint; the pre-arrival reminder (service) still goes
+AssertionError: expected 'Prepared (outbox 1, waits for the own…' to match /^Not prepared/
+
+- Expected: 
+/^Not prepared/
+
++ Received: 
+"Prepared (outbox 1, waits for the owner's approval): review request for Opted Out, A, 2026-12-13 → 2026-12-15, by whatsapp. If the stay changes or is cancelled it is withdrawn."
+
+ ❯ server/security7d13S/optout.test.ts:75:15
+     73|     db().prepare("INSERT INTO marketing_optouts (workspace_id, contact…
+     74|     const r = await lodging.prepareStayMessage(ws, { stay_id: past.id,…
+     75|     expect(r).toMatch(/^Not prepared/);
+       |               ^
+     76|     expect(box(ws)).toEqual([]);
+     77|     expect(await lodging.prepareStayMessage(ws, { stay_id: next.id, ki…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 skipped (6)
+   Start at  01:23:46
+   Duration  1.78s (transform 985ms, setup 0ms, collect 520ms, tests 1.07s, environment 0ms, prepare 40ms)
+

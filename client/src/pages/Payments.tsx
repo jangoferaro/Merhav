@@ -29,7 +29,7 @@ type Req = {
 };
 type ImportRes = { imported: number; existing: number; skipped_paid: number; invalid: number; changed_in_app: string[]; paid_in_app_open_here: string[] };
 type Hist = { action: string; state: string; detail: string; at: number };
-type Sum = { by_currency: Record<string, { collected: number; refunded: number; credited: number; written_off: number; outstanding: number; overdue: number; open_requests: number }>; sources: string[]; missing: string[] };
+type Sum = { by_currency: Record<string, { collected: number; refunded: number; credited: number; written_off: number; outstanding: number; overdue: number; open_requests: number }>; sources: string[]; missing: string[]; missing_codes?: { code: string; n: number }[] };
 
 const T = {
   he: {
@@ -71,7 +71,25 @@ const T = {
       disputed: "במחלוקת",
       failed: "נכשל",
     } as Record<string, string>,
+    ownerOnly: "רק בעלי העסק רואים את התשלומים מלקוחות.",
     missing: "לא כלול בחישוב",
+    missingCodes: {
+      claims: "דרישות שהלקוח אומר ששילם ועוד לא נבדקו (לא נספרו כגבייה): {n}",
+      disputed: "דרישות במחלוקת (לא נספרו כפתוחות): {n}",
+      parked: "אירועים מספק התשלומים שמחכים לאירוע קודם: {n}",
+      link_unconfirmed: "קישורי תשלום שיצירתם לא אושרה: {n}",
+      no_contact: "דרישות פתוחות בלי טלפון או מייל של הלקוח (אי אפשר לשלוח תזכורת): {n}",
+      app_payments: "רשומות בטבלת \"גבייה\" של האפליקציה שלא נספרו כאן: {n}",
+      empty: "אין דרישות תשלום או תשלומים בתקופה הזאת",
+    } as Record<string, string>,
+    hist: {
+      requested: "דרישה נוצרה", payment: "תשלום", refund: "החזר", credit: "זיכוי", write_off: "מחיקת יתרה", cancel: "ביטול", dispute: "מחלוקת", dispute_closed: "מחלוקת נסגרה",
+      customer_claim: "הלקוח אומר ששילם", claim_dismissed: "התשלום לא הגיע", link: "קישור לתשלום", reminder: "תזכורת",
+      recorded: "נרשם על ידכם", cancelled: "בוטל", disputed: "במחלוקת", resolved: "נפתר", unverified: "לא אומת", "not received": "לא התקבל", created: "נוצר",
+      "confirmed by the provider": "אושר על ידי ספק התשלומים", "failed at the provider": "נכשל אצל ספק התשלומים", "needs the owner": "צריך את אישורכם",
+      "disputed at the provider": "במחלוקת אצל ספק התשלומים", "dispute closed": "המחלוקת נסגרה", refused: "נדחה", blocked: "לא הוכנה", withdrawn: "בוטלה", rewritten: "עודכנה",
+      sent: "נשלחה", queued: "ממתינה לאישור", "waiting for approval": "ממתינה לאישורכם", failed: "נכשל", unknown: "לא ידוע",
+    } as Record<string, string>,
   },
   it: {
     title: "Pagamenti dei clienti",
@@ -108,7 +126,25 @@ const T = {
       disputed: "Contestato",
       failed: "Non riuscito",
     } as Record<string, string>,
+    ownerOnly: "Solo il titolare vede i pagamenti dei clienti.",
     missing: "Non incluso nel calcolo",
+    missingCodes: {
+      claims: "Richieste che il cliente dice di aver pagato, non ancora verificate (non contate come incassate): {n}",
+      disputed: "Richieste contestate (non contate come da incassare): {n}",
+      parked: "Eventi del servizio di pagamento in attesa di un evento precedente: {n}",
+      link_unconfirmed: "Link di pagamento non confermati: {n}",
+      no_contact: "Richieste aperte senza telefono o e-mail del cliente (nessun promemoria possibile): {n}",
+      app_payments: "Record della tabella \"pagamenti\" dell'app non inclusi qui: {n}",
+      empty: "Nessuna richiesta o pagamento registrato in questo periodo",
+    } as Record<string, string>,
+    hist: {
+      requested: "Richiesta creata", payment: "Pagamento", refund: "Rimborso", credit: "Nota di credito", write_off: "Stralcio", cancel: "Annullamento", dispute: "Contestazione", dispute_closed: "Contestazione chiusa",
+      customer_claim: "Il cliente dice di aver pagato", claim_dismissed: "Pagamento non arrivato", link: "Link di pagamento", reminder: "Promemoria",
+      recorded: "registrato da te", cancelled: "annullata", disputed: "contestata", resolved: "risolta", unverified: "non verificato", "not received": "non ricevuto", created: "creato",
+      "confirmed by the provider": "confermato dal servizio di pagamento", "failed at the provider": "non riuscito presso il servizio di pagamento", "needs the owner": "serve la tua verifica",
+      "disputed at the provider": "contestato presso il servizio di pagamento", "dispute closed": "contestazione chiusa", refused: "rifiutato", blocked: "non preparato", withdrawn: "ritirato", rewritten: "aggiornato",
+      sent: "inviato", queued: "in attesa di approvazione", "waiting for approval": "in attesa della tua approvazione", failed: "non riuscito", unknown: "sconosciuto",
+    } as Record<string, string>,
     importTitle: (n: number) => `${n} righe non pagate della tabella Pagamenti dell'app non sono ancora qui`,
     importText: "Importazione in un solo senso: ogni riga non segnata come pagata diventa una richiesta di pagamento, una volta sola. Le righe dell'app non vengono modificate né cancellate.",
     importDo: "Importa",
@@ -122,6 +158,7 @@ const AMOUNT_ACTIONS = new Set(["payment", "refund", "credit", "write-off"]);
 export default function Payments() {
   const { locale } = useI18n();
   const L = locale === "it" ? T.it : T.he;
+  const symbol = (c: string) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "he-IL", { style: "currency", currency: c }).formatToParts(0).find((p) => p.type === "currency")?.value ?? c;
   const money = (minor: number, c: string) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "he-IL", { style: "currency", currency: c }).format(minor / 100);
   const [data, setData] = useState<{ requests: Req[]; summary: Sum; provider: boolean; currency: string; app_payments?: number } | null>(null);
   const [imported, setImported] = useState<ImportRes | null>(null);
@@ -129,7 +166,7 @@ export default function Payments() {
   const [form, setForm] = useState({ customer_name: "", customer_contact: "", amount: "", description: "" });
   const [entry, setEntry] = useState({ action: "payment", amount: "", method: "" });
   const [error, setError] = useState<string | null>(null);
-  const load = () => api("/api/payments").then(setData).catch((e) => setError(e.message));
+  const load = () => api("/api/payments").then(setData).catch((e) => setError((e as { status?: number }).status === 403 ? L.ownerOnly : e.message));
   useEffect(() => {
     load();
   }, []);
@@ -184,7 +221,10 @@ export default function Payments() {
         ))}
         {data.summary.missing.length > 0 && (
           <Card className="p-4 text-xs text-slate-600 sm:col-span-3">
-            <b>{L.missing}:</b> <span dir="ltr">{data.summary.missing.join(" · ")}</span>
+            <b>{L.missing}:</b>{" "}
+            {data.summary.missing_codes
+              ? data.summary.missing_codes.map((m) => (L.missingCodes[m.code] ?? m.code).replace("{n}", String(m.n))).join(" · ")
+              : <span dir="ltr">{data.summary.missing.join(" · ")}</span>}
           </Card>
         )}
       </div>
@@ -207,7 +247,7 @@ export default function Payments() {
         <div className="grid gap-2 sm:grid-cols-5">
           <Input placeholder={L.customer} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} />
           <Input placeholder={L.contact} dir="ltr" value={form.customer_contact} onChange={(e) => setForm({ ...form, customer_contact: e.target.value })} />
-          <Input placeholder={`${L.amount} (${data.currency})`} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
+          <Input placeholder={`${L.amount} (${symbol(data.currency)})`} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
           <Input placeholder={L.what} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <Button onClick={create} disabled={!form.customer_name || !form.amount}>{L.create}</Button>
         </div>
@@ -261,7 +301,7 @@ export default function Payments() {
               <ul className="space-y-1 text-xs text-slate-700">
                 {open.history.map((h, i) => (
                   <li key={i}>
-                    {fmtDate(h.at)} · <b>{h.action}</b> · {h.state}
+                    {fmtDate(h.at)} · <b>{L.hist[h.action] ?? L.status[h.action] ?? h.action}</b> · {L.hist[h.state] ?? L.status[h.state] ?? h.state}
                     {h.detail ? <span dir="auto"> · {h.detail}</span> : null}
                   </li>
                 ))}

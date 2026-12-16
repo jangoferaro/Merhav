@@ -1,0 +1,82 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-acbc6a02d9ee27d58
+
+(node:2070) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/security7d13S/taint.test.ts (8 tests | 6 failed) 887ms
+   × 7D.13-S records edited from outside taint (he1 followup) > U1 the owner's record, then edited by an API key over REST with planted words: the routine refuses (nothing queued, nothing sent) 158ms
+     → Sent (handed to the provider; delivery is not confirmed yet).: expected [ { status: 'sent' } ] to deeply equal []
+   × 7D.13-S records edited from outside taint (he1 followup) > U2 the same edit through MCP update_record: tainted too 134ms
+     → Sent (handed to the provider; delivery is not confirmed yet).: expected [ { status: 'sent' } ] to deeply equal []
+   × 7D.13-S records edited from outside taint (he1 followup) > U4 nobody outside can forge created_by='user': API key create, the import and a data field named created_by 112ms
+     → no such column: updated_by
+   × 7D.13-S records edited from outside taint (it1 collections) > U1 the owner's record, then edited by an API key over REST with planted words: the routine refuses (nothing queued, nothing sent) 93ms
+     → Sent (handed to the provider; delivery is not confirmed yet).: expected [ { status: 'sent' } ] to deeply equal []
+   × 7D.13-S records edited from outside taint (it1 collections) > U2 the same edit through MCP update_record: tainted too 131ms
+     → Sent (handed to the provider; delivery is not confirmed yet).: expected [ { status: 'sent' } ] to deeply equal []
+   × 7D.13-S records edited from outside taint (it1 collections) > U4 nobody outside can forge created_by='user': API key create, the import and a data field named created_by 81ms
+     → no such column: updated_by
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/security7d13S/taint.test.ts > 7D.13-S records edited from outside taint (he1 followup) > U1 the owner's record, then edited by an API key over REST with planted words: the routine refuses (nothing queued, nothing sent)
+ FAIL  server/security7d13S/taint.test.ts > 7D.13-S records edited from outside taint (it1 collections) > U1 the owner's record, then edited by an API key over REST with planted words: the routine refuses (nothing queued, nothing sent)
+AssertionError: Sent (handed to the provider; delivery is not confirmed yet).: expected [ { status: 'sent' } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "status": "sent",
++   },
++ ]
+
+ ❯ server/security7d13S/taint.test.ts:83:40
+     81|     brain(ws, phone, got);
+     82|     await routine(ws, key);
+     83|     expect(outbox(ws), got.join("\n")).toEqual([]);
+       |                                        ^
+     84|     expect(calls).toBe(0);
+     85|     expect(got[0]).toMatch(/^Not done: text written by people outside/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  server/security7d13S/taint.test.ts > 7D.13-S records edited from outside taint (he1 followup) > U2 the same edit through MCP update_record: tainted too
+ FAIL  server/security7d13S/taint.test.ts > 7D.13-S records edited from outside taint (it1 collections) > U2 the same edit through MCP update_record: tainted too
+AssertionError: Sent (handed to the provider; delivery is not confirmed yet).: expected [ { status: 'sent' } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "status": "sent",
++   },
++ ]
+
+ ❯ server/security7d13S/taint.test.ts:98:40
+     96|     brain(ws, phone, got);
+     97|     await routine(ws, key);
+     98|     expect(outbox(ws), got.join("\n")).toEqual([]);
+       |                                        ^
+     99|     expect(got[0]).toMatch(/^Not done: text written by people outside/…
+    100|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  server/security7d13S/taint.test.ts > 7D.13-S records edited from outside taint (he1 followup) > U4 nobody outside can forge created_by='user': API key create, the import and a data field named created_by
+ FAIL  server/security7d13S/taint.test.ts > 7D.13-S records edited from outside taint (it1 collections) > U4 nobody outside can forge created_by='user': API key create, the import and a data field named created_by
+Error: no such column: updated_by
+ ❯ server/security7d13S/taint.test.ts:118:23
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 2 passed (8)
+   Start at  01:12:33
+   Duration  3.91s (transform 1.80s, setup 0ms, collect 2.67s, tests 887ms, environment 0ms, prepare 71ms)
+

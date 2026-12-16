@@ -10,13 +10,15 @@ import { z } from "zod";
 import { requireAuth } from "../auth";
 import { h, ownerOnly, ws } from "./util";
 import * as P from "../modules/payments";
+import { wsText } from "../locale";
 import { appPaymentsOutside, importAppPayments } from "../modules/paymentImport";
 
 export const payments = Router();
 const json = express.json({ limit: "64kb" });
 
-const fail = (res: express.Response, e: unknown) => {
-  if (e instanceof P.PaymentError) return res.status(e.code === "not_found" ? 404 : 409).json({ error: e.message, code: e.code });
+// The owner reads the refusal in the business's language (7D.13-H); the English text stays for agents and logs.
+const fail = (res: express.Response, e: unknown, w?: string) => {
+  if (e instanceof P.PaymentError) return res.status(e.code === "not_found" ? 404 : 409).json({ error: w ? wsText(w, `payErr.${e.code}`) : e.message, code: e.code });
   throw e;
 };
 const actor = (req: express.Request) => `owner:${req.auth?.user?.id ?? ""}`;
@@ -50,7 +52,7 @@ payments.get(
     try {
       res.json({ request: P.view(ws(req), req.params.id as string), history: P.history(ws(req), req.params.id as string) });
     } catch (e) {
-      fail(res, e);
+      fail(res, e, ws(req));
     }
   })
 );
@@ -76,7 +78,7 @@ payments.post(
       const r = P.createRequest(ws(req), { ...NewReq.parse(req.body), actor: actor(req) });
       res.status(r.created ? 201 : 200).json({ request: P.view(ws(req), r.request.id), created: r.created });
     } catch (e) {
-      fail(res, e);
+      fail(res, e, ws(req));
     }
   })
 );
@@ -121,7 +123,7 @@ payments.post(
           break;
         case "remind": {
           const r = await P.prepareReminder(w, id, { channel: Note.parse(req.body ?? {}).channel, actor: a });
-          if (r.state === "blocked") return res.status(409).json({ error: r.reason, code: "blocked" });
+          if (r.state === "blocked") return res.status(409).json({ error: wsText(w, "payErr.blocked"), reason: r.reason, code: "blocked" });
           break;
         }
         default:
@@ -129,7 +131,7 @@ payments.post(
       }
       res.json({ request: P.view(w, id), history: P.history(w, id) });
     } catch (e) {
-      if (e instanceof P.PaymentError) return fail(res, e);
+      if (e instanceof P.PaymentError) return fail(res, e, w);
       if (req.params.action === "link") return res.status(502).json({ error: (e as Error).message, request: P.view(w, id) });
       throw e;
     }

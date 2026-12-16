@@ -123,11 +123,11 @@ export function findEntity(spec: AppSpec, ref: string): Entity | null {
   return spec.entities.find((e) => e.key === ref || e.name.toLowerCase() === r || e.singular.toLowerCase() === r) ?? null;
 }
 
-export type RecordRow = { id: string; entity: string; data: Record<string, unknown>; created_by: string; created_at: number; updated_at: number };
+export type RecordRow = { id: string; entity: string; data: Record<string, unknown>; created_by: string; created_at: number; updated_at: number; updated_by?: string };
 
 export function listRecords(appId: string, entity: string, opts: { search?: string; limit?: number } = {}): RecordRow[] {
   const rows = db()
-    .prepare("SELECT id, entity, data, created_by, created_at, updated_at FROM records WHERE app_id = ? AND entity = ? ORDER BY created_at DESC")
+    .prepare("SELECT id, entity, data, created_by, created_at, updated_at, updated_by FROM records WHERE app_id = ? AND entity = ? ORDER BY created_at DESC")
     .all(appId, entity) as (Omit<RecordRow, "data"> & { data: string })[];
   let out = rows.map((r) => ({ ...r, data: JSON.parse(r.data) as Record<string, unknown> }));
   if (opts.search) {
@@ -168,7 +168,16 @@ export function createRecord(
   return { id, entity: entity.key, data: v.data, created_by: createdBy, created_at: t, updated_at: t };
 }
 
-export function updateRecord(workspaceId: string, recordId: string, input: Record<string, unknown>, by = "user") {
+/**
+ * Who changes a record's data, by kind (records.updated_by): "user" (the owner or staff in the app), "agent"
+ * (a team agent; its turn can't write after outside text), "customer" (an agent in a customer conversation),
+ * "api" (an API key, REST or MCP, and agent turns it started). 7D.13-S.
+ */
+export type EditSource = "user" | "agent" | "customer" | "api";
+/** Edits that keep a record the business's own (not outside text). */
+export const TRUSTED_EDIT = new Set(["", "user", "agent"]);
+
+export function updateRecord(workspaceId: string, recordId: string, input: Record<string, unknown>, by = "user", source: EditSource = by === "user" ? "user" : "agent") {
   const row = db().prepare("SELECT * FROM records WHERE id = ? AND workspace_id = ?").get(recordId, workspaceId) as
     | { app_id: string; entity: string; data: string }
     | undefined;
@@ -180,7 +189,7 @@ export function updateRecord(workspaceId: string, recordId: string, input: Recor
   if (!v.ok) throw new ValidationError(v.errors);
   const before = JSON.parse(row.data) as Record<string, unknown>;
   const merged = { ...before, ...v.data };
-  db().prepare("UPDATE records SET data = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(merged), now(), recordId);
+  db().prepare("UPDATE records SET data = ?, updated_at = ?, updated_by = ? WHERE id = ? AND workspace_id = ?").run(JSON.stringify(merged), now(), source, recordId, workspaceId);
   // 7D.13: a lead or quote that is settled (accepted, rejected, closed, lost) needs no more chasing: the
   // follow-ups and quote messages the team drafted to that person and that still wait are withdrawn.
   const statusKey = entity.boardField || (entity.fields.some((f) => f.key === "status") ? "status" : "");

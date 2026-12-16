@@ -7,6 +7,7 @@ import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
 import { withMeter } from "./economy/metering";
 import { buildTools, OUTSIDE_MARK } from "./tools";
+import { OWNER_PAYMENT_TOOLS } from "./paymentTools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
@@ -393,12 +394,13 @@ const SAFE_AFTER_OUTSIDE = new Set([
 ]);
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
- * specialist brings back after reading any of these. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking", "list_stays"]);
+ * specialist brings back after reading any of these. 7D.13-S: find_stay too (the guest's own name and notes, as find_booking). */
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking", "list_stays", "find_stay"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
 // get_payment_balance (read only, so it also works after outside text) marks its result when it quotes what a
 // customer said ("I paid yesterday..."): their words can't steer record_payment in the same request (7D.13-C2).
-const MAYBE_OUTSIDE = new Set(["search_knowledge", "query_records", "get_payment_balance"]);
+// 7D.13-S: list_open_balances too (names written through an API key or from an outside record); still read only.
+const MAYBE_OUTSIDE = new Set(["search_knowledge", "query_records", "get_payment_balance", "list_open_balances"]);
 /**
  * After outside text, some actions still work in the form that only carries out what is already there,
  * depending on what was read. Listing the waiting messages (drafts the team wrote) still lets them go out
@@ -712,7 +714,7 @@ async function runTurn(opts: {
   // 7D.12: a routine runs with nobody in the chat. A decision that is the owner's (send or discard what
   // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine
   // may list what waits and report it, never carry it out.
-  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name)));
+  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name) && !OWNER_PAYMENT_TOOLS.has(t.name)));
   // 7D.13: every tool that carries out an approval checks, when it runs, that the person behind this
   // request may approve that kind (the owner, or staff with the owner's explicit grant; never an API key
   // or a routine). Checked at run time: a grant revoked in the middle of the turn stops the action.

@@ -28,3 +28,5 @@
 - 03:02 A merged (authority.ts central approval, reminders once per slot, opt-out on all paths, routine drafts fixed). Full suite on merged head: 246 files, 1870 tests pass; tsc clean.
 - 03:07 C2 merged (agents.ts MAYBE_OUTSIDE conflict: kept both query_records (A) and get_payment_balance (C2)). 186 targeted tests pass.
 - 03:18 D2 merged (releases.ts both releases kept, no overlapping roles; OUTSIDE_TEXT kept A's query_records rule + list_stays; upgrade test combined). 366 targeted tests pass.
+- 03:27 S merged (8 cross-track security defects fixed: API-key sends wait for owner, REST identity, stay confirm needs grant, money tools re-check at run, records.updated_by, outside-text marks, stay review = marketing).
+- 03:42 H merged (a9bbf57): install/upgrade/load/crash pass; UI fixes he/it/mobile. Open: double front desk (team+template), B&B public page hourly slots, time grid LTR.

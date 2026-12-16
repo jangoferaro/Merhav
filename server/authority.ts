@@ -86,6 +86,15 @@ export function canApprove(workspaceId: string, actor: Actor | undefined, kind: 
   return false;
 }
 
+/**
+ * 7D.13-S: is this actor the business owner right now (read live)? For what is the owner's alone, with no
+ * grant to staff: recording money received, refunds, credits, write-offs, cancelling or disputing a request.
+ */
+export function isOwnerNow(workspaceId: string, actor: Actor | undefined): boolean {
+  if (actor?.kind !== "owner") return false;
+  return actor.userId ? role(workspaceId, actor.userId) === "owner" : true;
+}
+
 /** The words an agent's tool returns when the person behind the turn may not approve. */
 export function notAllowedText(actor: Actor | undefined, kind: ApprovalKind) {
   const who =

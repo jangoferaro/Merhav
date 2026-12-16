@@ -145,7 +145,7 @@ core.get(
     const workspace = db().prepare("SELECT id, name, kind, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
     const owner = isOwnerUser(Object.assign(req, { auth }));
     // The decisions and the business's money are the owner's only (the APIs refuse staff too; 7D.13-C2 hides the menu item).
-    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && owner, payments: owner } });
+    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && owner, payments: owner }, isOwner: owner }); // isOwner: 7D.13-H (calendar set-up controls)
   })
 );
 

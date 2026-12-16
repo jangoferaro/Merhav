@@ -157,7 +157,8 @@ apps.patch(
   "/records/:id",
   h((req, res) => {
     const data = z.record(z.string(), z.unknown()).parse(req.body);
-    res.json(updateRecord(ws(req), req.params.id, data));
+    // 7D.13-S: an API key's edit makes the record outside text again for the agents (records.updated_by).
+    res.json(updateRecord(ws(req), req.params.id, data, "user", req.auth!.via === "api_key" ? "api" : "user"));
   })
 );
 

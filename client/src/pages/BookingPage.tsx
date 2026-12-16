@@ -3,6 +3,8 @@ import { CheckCircle2 } from "lucide-react";
 import { isLocale } from "@shared/locale";
 import { addDays } from "@shared/booking";
 import { api } from "../lib/api";
+import { todayIn } from "../lib/dates";
+import { priceLabel } from "../lib/money";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label, Spinner, cn } from "../components/ui";
 
@@ -25,7 +27,7 @@ export default function BookingPage({ token }: { token: string }) {
   const [info, setInfo] = useState<Info | null>(null);
   const [missing, setMissing] = useState(false);
   const [service, setService] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(loc.timeZone);
   // A link from a waiting-list message opens on the day that was freed, for the service asked.
   const query = new URLSearchParams(window.location.search);
   const asked = query.get("date") ?? "";
@@ -83,7 +85,7 @@ export default function BookingPage({ token }: { token: string }) {
                 <div className="flex flex-wrap gap-2">
                   {info.services.map((s) => (
                     <button key={s.name} onClick={() => setService(s.name)} className={cn("rounded-lg border px-3 py-2 text-sm", s.name === service ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200")}>
-                      {s.name} {s.price && <span className="text-slate-500">· {s.price}</span>}
+                      {s.name} {s.price && <span className="text-slate-500">· {priceLabel(loc.intl, loc.currency, s.price)}</span>}
                     </button>
                   ))}
                 </div>

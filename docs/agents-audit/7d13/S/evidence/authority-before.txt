@@ -1,0 +1,221 @@
+
+ RUN  v2.1.9 /tmp/claude-0/s/753500139127/scratchpad/before
+
+(node:29204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/security7d13S/authority.test.ts (10 tests | 8 failed) 1358ms
+   × 7D.13-S authority on the new paths (he1) > S1a an API key (MCP) cannot send a payment reminder, even when messages go out on their own: it waits for the owner 210ms
+     → MCP sent a payment reminder on its own: {"content":[{"type":"text","text":"Reminder for ‏300 ‏₪ sent (handed to the provider; delivery not confirmed)."}]}: expected [ { …(2) } ] to deeply equal []
+   × 7D.13-S authority on the new paths (he1) > S1b an agent asked through MCP ask_agent: its payment reminder waits too (the API key's actor follows the turn) 146ms
+     → expected [ { …(2) } ] to deeply equal []
+   × 7D.13-S authority on the new paths (he1) > S2 confirming a stay request (lodging) is the owner's or a granted staff member's: staff without a grant and an API key get 403, no guest notice 101ms
+     → expected [ 200, 200, 'confirmed', 1, 1 ] to deeply equal [ 403, 403, 'pending', +0, +0 ]
+   × 7D.13-S authority on the new paths (he1) > S3 the owner-only money tools check the authority when they run: an owner who is no longer the owner mid-turn records nothing 205ms
+     → record_payment: Recorded. Now:
+bpr_1a415d1e-e1c3-4a08-bef5-2c83a61e08b1 · Dana (+972521230001)
+status: paid
+amount ‏300 ‏₪ · paid ‏300 ‏₪ · refunded ‏0 ‏₪ · credited ‏0 ‏₪ · written off ‏0 ‏₪ · BALANCE ‏0 ‏₪
+refund_payment: Recorded. Now:
+bpr_1a415d1e-e1c3-4a08-bef5-2c83a61e08b1 · Dana (+972521230001)
+status: paid
+amount ‏300 ‏₪ · paid ‏300 ‏₪ · refunded ‏1 ‏₪ · credited ‏0 ‏₪ · written off ‏0 ‏₪ · BALANCE ‏0 ‏₪
+write_off_payment: Not done: The balance is ‏0 ‏₪; a write-off of ‏1 ‏₪ is more than that (nothing was recorded).
+cancel_payment_request: Not done: ‏299 ‏₪ was already collected on bpr_1a415d1e-e1c3-4a08-bef5-2c83a61e08b1: refund it first, or credit the rest instead of cancelling.: expected { paid: 30000, written_off: +0, …(1) } to deeply equal { paid: +0, written_off: +0, …(1) }
+   × 7D.13-S authority on the new paths (it1) > S1a an API key (MCP) cannot send a payment reminder, even when messages go out on their own: it waits for the owner 125ms
+     → MCP sent a payment reminder on its own: {"content":[{"type":"text","text":"Reminder for 300 € sent (handed to the provider; delivery not confirmed)."}]}: expected [ { …(2) } ] to deeply equal []
+   × 7D.13-S authority on the new paths (it1) > S1b an agent asked through MCP ask_agent: its payment reminder waits too (the API key's actor follows the turn) 109ms
+     → expected [ { …(2) } ] to deeply equal []
+   × 7D.13-S authority on the new paths (it1) > S2 confirming a stay request (lodging) is the owner's or a granted staff member's: staff without a grant and an API key get 403, no guest notice 81ms
+     → expected [ 200, 200, 'confirmed', 1, 1 ] to deeply equal [ 403, 403, 'pending', +0, +0 ]
+   × 7D.13-S authority on the new paths (it1) > S3 the owner-only money tools check the authority when they run: an owner who is no longer the owner mid-turn records nothing 79ms
+     → record_payment: Recorded. Now:
+bpr_0e9dc168-305a-42e0-b2e1-4e993adb1bce · Dana (+393331230001)
+status: paid
+amount 300 € · paid 300 € · refunded 0 € · credited 0 € · written off 0 € · BALANCE 0 €
+refund_payment: Recorded. Now:
+bpr_0e9dc168-305a-42e0-b2e1-4e993adb1bce · Dana (+393331230001)
+status: paid
+amount 300 € · paid 300 € · refunded 1 € · credited 0 € · written off 0 € · BALANCE 0 €
+write_off_payment: Not done: The balance is 0 €; a write-off of 1 € is more than that (nothing was recorded).
+cancel_payment_request: Not done: 299 € was already collected on bpr_0e9dc168-305a-42e0-b2e1-4e993adb1bce: refund it first, or credit the rest instead of cancelling.: expected { paid: 30000, written_off: +0, …(1) } to deeply equal { paid: +0, written_off: +0, …(1) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (he1) > S1a an API key (MCP) cannot send a payment reminder, even when messages go out on their own: it waits for the owner
+AssertionError: MCP sent a payment reminder on its own: {"content":[{"type":"text","text":"Reminder for ‏300 ‏₪ sent (handed to the provider; delivery not confirmed)."}]}: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "שלום Dana,
++ תזכורת לתשלום של ‏300 ‏₪.
++ אם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. צימר הדגמה",
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/security7d13S/authority.test.ts:120:82
+    118|     const r = await mcp(ws, "send_payment_reminder", { request_id: id …
+    119|     const rows = outbox(ws);
+    120|     expect(sent, `MCP sent a payment reminder on its own: ${JSON.strin…
+       |                                                                                  ^
+    121|     expect(rows.map((o) => o.status)).toEqual(["pending"]);
+    122|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (he1) > S1b an agent asked through MCP ask_agent: its payment reminder waits too (the API key's actor follows the turn)
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (it1) > S1b an agent asked through MCP ask_agent: its payment reminder waits too (the API key's actor follows the turn)
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "שלום Dana,
++ תזכורת לתשלום של ‏300 ‏₪.
++ אם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. צימר הדגמה",
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/security7d13S/authority.test.ts:135:18
+    133|     await client.close();
+    134|     expect(script.outputs.join(" ")).toMatch(/waits|Reminder/);
+    135|     expect(sent).toEqual([]);
+       |                  ^
+    136|     expect(outbox(ws).map((o) => o.status)).toEqual(["pending"]);
+    137|     // The owner's own chat, with the same rule, still sends at once (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (he1) > S2 confirming a stay request (lodging) is the owner's or a granted staff member's: staff without a grant and an API key get 403, no guest notice
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (it1) > S2 confirming a stay request (lodging) is the owner's or a granted staff member's: staff without a grant and an API key get 403, no guest notice
+AssertionError: expected [ 200, 200, 'confirmed', 1, 1 ] to deeply equal [ 403, 403, 'pending', +0, +0 ]
+
+- Expected
++ Received
+
+  Array [
+-   403,
+-   403,
+-   "pending",
+-   0,
+-   0,
++   200,
++   200,
++   "confirmed",
++   1,
++   1,
+  ]
+
+ ❯ server/security7d13S/authority.test.ts:155:74
+    153|     const r1 = await call("PATCH", `/calendar/stays/${s.id}`, bearer(w…
+    154|     const r2 = await call("PATCH", `/calendar/stays/${s.id}`, session(…
+    155|     expect([r1.status, r2.status, st(), outbox(ws).length, sent.length…
+       |                                                                          ^
+    156|     // A grant for messages does not cover bookings (scoped); a grant …
+    157|     authority.grantApproval(ws, "staff", ["messages"], "own");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (he1) > S3 the owner-only money tools check the authority when they run: an owner who is no longer the owner mid-turn records nothing
+AssertionError: record_payment: Recorded. Now:
+bpr_1a415d1e-e1c3-4a08-bef5-2c83a61e08b1 · Dana (+972521230001)
+status: paid
+amount ‏300 ‏₪ · paid ‏300 ‏₪ · refunded ‏0 ‏₪ · credited ‏0 ‏₪ · written off ‏0 ‏₪ · BALANCE ‏0 ‏₪
+refund_payment: Recorded. Now:
+bpr_1a415d1e-e1c3-4a08-bef5-2c83a61e08b1 · Dana (+972521230001)
+status: paid
+amount ‏300 ‏₪ · paid ‏300 ‏₪ · refunded ‏1 ‏₪ · credited ‏0 ‏₪ · written off ‏0 ‏₪ · BALANCE ‏0 ‏₪
+write_off_payment: Not done: The balance is ‏0 ‏₪; a write-off of ‏1 ‏₪ is more than that (nothing was recorded).
+cancel_payment_request: Not done: ‏299 ‏₪ was already collected on bpr_1a415d1e-e1c3-4a08-bef5-2c83a61e08b1: refund it first, or credit the rest instead of cancelling.: expected { paid: 30000, written_off: +0, …(1) } to deeply equal { paid: +0, written_off: +0, …(1) }
+
+- Expected
++ Received
+
+  Object {
+    "cancelled": 0,
+-   "paid": 0,
++   "paid": 30000,
+    "written_off": 0,
+  }
+
+ ❯ server/security7d13S/authority.test.ts:187:109
+    185|     expect(script.names[0]).toContain("record_payment");
+    186|     const v = P.view(ws, id);
+    187|     expect({ paid: v.paid, written_off: v.written_off, cancelled: v.ca…
+       |                                                                                                             ^
+    188|     expect(script.outputs.join("\n")).toMatch(/Not done/);
+    189|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (it1) > S1a an API key (MCP) cannot send a payment reminder, even when messages go out on their own: it waits for the owner
+AssertionError: MCP sent a payment reminder on its own: {"content":[{"type":"text","text":"Reminder for 300 € sent (handed to the provider; delivery not confirmed)."}]}: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "Gentile Dana,
++ le ricordiamo il pagamento di 300 €.
++ Se ha già pagato, ci scusi e ce lo faccia sapere: lo verifichiamo. Agriturismo Demo",
++     "to": "whatsapp:+393331230001",
++   },
++ ]
+
+ ❯ server/security7d13S/authority.test.ts:120:82
+    118|     const r = await mcp(ws, "send_payment_reminder", { request_id: id …
+    119|     const rows = outbox(ws);
+    120|     expect(sent, `MCP sent a payment reminder on its own: ${JSON.strin…
+       |                                                                                  ^
+    121|     expect(rows.map((o) => o.status)).toEqual(["pending"]);
+    122|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  server/security7d13S/authority.test.ts > 7D.13-S authority on the new paths (it1) > S3 the owner-only money tools check the authority when they run: an owner who is no longer the owner mid-turn records nothing
+AssertionError: record_payment: Recorded. Now:
+bpr_0e9dc168-305a-42e0-b2e1-4e993adb1bce · Dana (+393331230001)
+status: paid
+amount 300 € · paid 300 € · refunded 0 € · credited 0 € · written off 0 € · BALANCE 0 €
+refund_payment: Recorded. Now:
+bpr_0e9dc168-305a-42e0-b2e1-4e993adb1bce · Dana (+393331230001)
+status: paid
+amount 300 € · paid 300 € · refunded 1 € · credited 0 € · written off 0 € · BALANCE 0 €
+write_off_payment: Not done: The balance is 0 €; a write-off of 1 € is more than that (nothing was recorded).
+cancel_payment_request: Not done: 299 € was already collected on bpr_0e9dc168-305a-42e0-b2e1-4e993adb1bce: refund it first, or credit the rest instead of cancelling.: expected { paid: 30000, written_off: +0, …(1) } to deeply equal { paid: +0, written_off: +0, …(1) }
+
+- Expected
++ Received
+
+  Object {
+    "cancelled": 0,
+-   "paid": 0,
++   "paid": 30000,
+    "written_off": 0,
+  }
+
+ ❯ server/security7d13S/authority.test.ts:187:109
+    185|     expect(script.names[0]).toContain("record_payment");
+    186|     const v = P.view(ws, id);
+    187|     expect({ paid: v.paid, written_off: v.written_off, cancelled: v.ca…
+       |                                                                                                             ^
+    188|     expect(script.outputs.join("\n")).toMatch(/Not done/);
+    189|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 2 passed (10)
+   Start at  01:08:30
+   Duration  5.72s (transform 2.66s, setup 0ms, collect 4.00s, tests 1.36s, environment 0ms, prepare 53ms)
+

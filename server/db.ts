@@ -638,6 +638,9 @@ function approvalTables(d: DB) {
   addColumnIfMissing(d, "wa_pending", "purpose", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "wa_pending", "workspace_id", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "outbox", "dedupe_key", "TEXT NOT NULL DEFAULT ''");
+  // 7D.13-S: who last changed a record's data, by kind (user, agent, customer, api): a record the owner
+  // entered and someone outside later edited counts as outside text again (tools.ts query_records).
+  addColumnIfMissing(d, "records", "updated_by", "TEXT NOT NULL DEFAULT ''");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS outbox_dedupe ON outbox(workspace_id, dedupe_key) WHERE dedupe_key <> '' AND status IN ('pending','sending','sent','failed')");
 }
 
