@@ -668,6 +668,11 @@ export function reminderBlock(r: RequestRow, t: Totals): string {
   if (r.cancelled) return "the request was cancelled";
   if (r.disputed) return "the request is disputed";
   if (t.balance <= 0) return "nothing is left to pay";
+  if (r.link_kind === "booking" && r.link_id) {
+    // Read only: the booking module owns bookings. A cancelled booking is not chased for payment.
+    const b = pdb().prepare("SELECT status FROM bookings WHERE id = ? AND workspace_id = ?").get(r.link_id, r.workspace_id) as { status: string } | undefined;
+    if (b && b.status === "cancelled") return "the booking it is for was cancelled";
+  }
   if (r.claim) return `the customer says they paid ("${r.claim}"), which nobody has checked yet: the owner checks it first`;
   return "";
 }

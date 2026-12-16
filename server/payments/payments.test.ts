@@ -217,6 +217,21 @@ describe("reminders", () => {
     expect(outbox("he1")[0].body).toMatch(/300/);
   });
 
+  it("a request for a booking that was cancelled is not chased; a moved booking keeps the same request (he-lessons)", async () => {
+    const t = Date.now() + 864e5;
+    db().prepare("INSERT INTO bookings (id, workspace_id, service, customer_name, phone, starts_at, ends_at, status, created_at) VALUES ('bk1','he1','שיעור','דנה','+972521239999',?,?,'confirmed',0)").run(t, t + 3600e3);
+    const id = req("he1", 150, { link_kind: "booking", link_id: "bk1" });
+    await P.prepareReminder("he1", id);
+    // The lesson moved: asking again for the same booking gives the same request, no second demand.
+    db().prepare("UPDATE bookings SET starts_at = starts_at + 864e5 WHERE id = 'bk1'").run();
+    expect(P.createRequest("he1", { customer_name: "Demo", amount: 150, link_kind: "booking", link_id: "bk1" }).created).toBe(false);
+    expect(db().prepare("SELECT count(*) AS n FROM biz_pay_requests").get()).toEqual({ n: 1 });
+    db().prepare("UPDATE bookings SET status = 'cancelled' WHERE id = 'bk1'").run();
+    await expect(sendOutboxItem("he1", outbox("he1")[0].id)).rejects.toMatchObject({ key: "err.paymentReminderStale" });
+    expect(outbox("he1")[0]).toMatchObject({ status: "discarded" });
+    expect(await P.prepareReminder("he1", id)).toMatchObject({ state: "blocked", reason: expect.stringMatching(/booking .* cancelled/) });
+  });
+
   it("one waiting reminder per request; none without a contact", async () => {
     const id = req("he1", 500);
     expect((await P.prepareReminder("he1", id)).state).toBe("queued");
@@ -291,6 +306,9 @@ describe("who may do what", () => {
     for (const o of ownerNames) expect(owner).toContain(o);
     const customer = tools("he1", { customer: true, owner: true }).map((t) => t.name);
     expect(customer.filter((x) => /payment|balance/.test(x))).toEqual([]);
+    // An API key (mcp.ts builds exactly this) is not the owner.
+    const api = (buildTools("he1", ["knowledge", "read_data", "write_data", "messaging"], "API") as unknown as Tool[]).map((t) => t.name);
+    for (const o of ownerNames) expect(api).not.toContain(o);
     // A read-only analyst reads, writes nothing.
     const analyst = tools("he1", { keys: ["read_data"] }).map((t) => t.name);
     expect(analyst.filter((x) => /payment|balance/.test(x)).sort()).toEqual(["get_payment_balance", "list_open_balances", "payments_summary"]);
