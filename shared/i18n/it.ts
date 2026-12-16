@@ -105,6 +105,7 @@ export const it: Record<MessageKey, string> = {
   "setup.inactive": "Non attivo",
   "setup.services": "Servizi a calendario",
   "setup.minutes": "Minuti",
+  "setup.minutesShort": "min",
   "setup.buffer": "Pausa dopo (min)",
   "setup.price": "Prezzo",
   "setup.capacity": "Posti (lezione di gruppo)",

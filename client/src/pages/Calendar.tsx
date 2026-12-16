@@ -57,7 +57,7 @@ export default function CalendarPage() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("calendar.title")} subtitle={t("calendar.subtitle")} actions={<Button onClick={() => setNewOpen(true)}><Plus className="size-4" /> {t("calendar.new")}</Button>} />
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
           <Card className="p-5">
             <h2 className="mb-3 flex items-center gap-2 font-semibold"><CalendarDays className="size-4 text-brand-600" /> {t("calendar.upcoming")}</h2>
@@ -108,7 +108,7 @@ export default function CalendarPage() {
             <h2 className="font-semibold">{t("calendar.publicLink")}</h2>
             <p className="text-xs text-slate-500">{t("calendar.publicLinkHint")}</p>
             <div className="flex gap-2">
-              <code dir="ltr" className="flex-1 truncate rounded-lg bg-slate-100 px-2 py-1.5 text-xs">{link}</code>
+              <code dir="ltr" className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-1.5 text-xs">{link}</code>
               <Button variant="secondary" className="px-2" onClick={() => navigator.clipboard.writeText(link)} aria-label={t("common.copied")}><Copy className="size-4" /></Button>
             </div>
           </Card>

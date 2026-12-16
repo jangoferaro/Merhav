@@ -106,6 +106,7 @@ export const he = {
   "setup.inactive": "לא פעיל",
   "setup.services": "שירותים ביומן",
   "setup.minutes": "דקות",
+  "setup.minutesShort": "דק'",
   "setup.buffer": "הפסקה אחרי (דק')",
   "setup.price": "מחיר",
   "setup.capacity": "מקומות (שיעור קבוצתי)",
