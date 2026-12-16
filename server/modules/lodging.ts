@@ -543,8 +543,12 @@ export async function prepareStayMessage(ws: string, input: { stay_id: string; k
     // The pre-arrival reminder is about their booking (service).
     purpose: input.kind === "review" ? "marketing" : "service",
     ref,
+    // 7D.13-R: once per stay and dates even when asked twice at the same moment (the check above runs
+    // before the awaits of a review request): the database keeps one.
+    dedupeKey: ref,
     hold: true,
   });
+  if (r.state === "duplicate") return `Already prepared for this stay (${input.kind}): nothing new. It waits in the outbox or was sent.`;
   if (r.optedOut) return "Not prepared: this guest asked not to receive marketing messages (a review request is one). Leave them out and tell the owner.";
   if (r.state === "failed") return `Not prepared: ${r.reason ?? "the message could not be queued"}.`;
   return `Prepared (outbox ${r.id}, waits for the owner's approval): ${input.kind === "review" ? "review request" : "pre-arrival reminder"} for ${s.guest_name}, ${unit}, ${s.check_in} → ${s.check_out}, by ${channel}. If the stay changes or is cancelled it is withdrawn.`;
