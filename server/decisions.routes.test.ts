@@ -34,15 +34,15 @@ describe("decisions screen access", () => {
 
   it("off by default: nobody sees it, and the API answers 404", async () => {
     delete process.env.OWNER_DECISIONS;
-    expect((await call("owner", "/api/me")).json.features).toEqual({ decisions: false });
+    expect((await call("owner", "/api/me")).json.features).toEqual({ decisions: false, payments: true });
     expect((await call("owner", "/api/decisions")).status).toBe(404);
   });
 
   it("on: the owner sees it; a staff member neither sees it in the menu nor can open it", async () => {
     process.env.OWNER_DECISIONS = "on";
-    expect((await call("owner", "/api/me")).json.features).toEqual({ decisions: true });
+    expect((await call("owner", "/api/me")).json.features).toEqual({ decisions: true, payments: true });
     expect((await call("owner", "/api/decisions")).status).toBe(200);
-    expect((await call("staff", "/api/me")).json.features).toEqual({ decisions: false });
+    expect((await call("staff", "/api/me")).json.features).toEqual({ decisions: false, payments: false });
     expect((await call("staff", "/api/decisions")).status).toBe(403);
   });
 });

@@ -1,0 +1,354 @@
+{
+ "version": "7d13-C2",
+ "release": "7d13-payments (not rolled out: a person starts it)",
+ "rows": [
+  {
+   "id": "coo.he",
+   "market": "he",
+   "key": "coo",
+   "name": "אבי · ראש התפעול והכספים",
+   "version": 2,
+   "promise": "אחראי על הכסף והסדר: גבייה, נתונים, תמחור, ספקים, מחקר, גיוס ובקרה",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (coo), ledgerUpgrade.test.ts",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "coo.it",
+   "market": "it",
+   "key": "coo",
+   "name": "Giorgio · Operazioni e amministrazione",
+   "version": 2,
+   "promise": "Si occupa di soldi e organizzazione: incassi, dati, prezzi, fornitori, ricerche, personale e controllo qualità",
+   "tools": [
+    "knowledge",
+    "read_data"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (coo), ledgerUpgrade.test.ts",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "collections.he",
+   "market": "he",
+   "key": "collections",
+   "name": "סיון · גבייה",
+   "version": 3,
+   "promise": "עוקב אחרי חשבונות פתוחים ומכין תזכורות תשלום מנומסות",
+   "tools": [
+    "read_data",
+    "write_data",
+    "messaging",
+    "knowledge"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (collections), ledgerUpgrade.test.ts",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "collections.it",
+   "market": "it",
+   "key": "collections",
+   "name": "Silvia · Incassi e pagamenti",
+   "version": 3,
+   "promise": "Segue i pagamenti in sospeso e prepara promemoria di pagamento cortesi",
+   "tools": [
+    "read_data",
+    "write_data",
+    "messaging",
+    "knowledge"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (collections), ledgerUpgrade.test.ts",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "industry.he-freelancer.1.he",
+   "market": "he",
+   "key": "industry.he-freelancer.1",
+   "name": "מעקב וגבייה",
+   "version": 2,
+   "promise": "מזכיר על לידים שצריך לחזור אליהם וחשבונות שלא שולמו",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (industry), ledgerUpgrade.test.ts (he-freelancer, it-professional)",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "industry.he-lessons.1.he",
+   "market": "he",
+   "key": "industry.he-lessons.1",
+   "name": "תזכורות ותשלומים",
+   "version": 2,
+   "promise": "מזכיר על שיעורים של מחר ועל שיעורים שלא שולמו",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (industry), ledgerUpgrade.test.ts (he-freelancer, it-professional)",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "industry.he-fitness.1.he",
+   "market": "he",
+   "key": "industry.he-fitness.1",
+   "name": "שימור מתאמנים",
+   "version": 2,
+   "promise": "מזכיר על אימוני ניסיון, עוקב אחרי מי שלא נרשם ומזכיר על חידוש מנוי",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (industry), ledgerUpgrade.test.ts (he-freelancer, it-professional)",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "industry.it-lessons.1.it",
+   "market": "it",
+   "key": "industry.it-lessons.1",
+   "name": "Promemoria e pagamenti",
+   "version": 2,
+   "promise": "Prepara i promemoria delle lezioni di domani, gli avvisi di pacchetto in scadenza e le richieste di recensione",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (industry), ledgerUpgrade.test.ts (he-freelancer, it-professional)",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "industry.it-fitness.1.it",
+   "market": "it",
+   "key": "industry.it-fitness.1",
+   "name": "Promemoria e rinnovi",
+   "version": 2,
+   "promise": "Prepara i promemoria delle prove e dei corsi, gli avvisi di scadenza e le richieste di recensione",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (industry), ledgerUpgrade.test.ts (he-freelancer, it-professional)",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  },
+  {
+   "id": "industry.it-professional.1.it",
+   "market": "it",
+   "key": "industry.it-professional.1",
+   "name": "Solleciti e pagamenti",
+   "version": 2,
+   "promise": "Segue le proposte senza risposta e i pagamenti in ritardo, con messaggi cortesi",
+   "tools": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "state": "upgraded (ledger)",
+   "ledger_tools": [
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "send_payment_reminder",
+    "note_payment_claim",
+    "create_payment_request (instructions: only when the owner asked)",
+    "create_payment_link"
+   ],
+   "owner_only_not_given": [
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim"
+   ],
+   "level": "code-proof + simulation (scripted model)",
+   "evidence": "server/agents7d13/ledger.test.ts (industry), ledgerUpgrade.test.ts (he-freelancer, it-professional)",
+   "open": "needs-real-model (wording; whether a real model picks the ledger tools)"
+  }
+ ]
+}

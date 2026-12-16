@@ -143,7 +143,9 @@ core.get(
     if (!site) touchSession(res, auth);
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
     const workspace = db().prepare("SELECT id, name, kind, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
-    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && isOwnerUser(Object.assign(req, { auth })) } }); // the decisions are the owner's only
+    const owner = isOwnerUser(Object.assign(req, { auth }));
+    // The decisions and the business's money are the owner's only (the APIs refuse staff too; 7D.13-C2 hides the menu item).
+    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && owner, payments: owner } });
   })
 );
 

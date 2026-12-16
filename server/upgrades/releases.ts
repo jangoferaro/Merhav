@@ -219,3 +219,64 @@ RELEASES.push(...RELEASES_7D13);
 
 /** The release that brings existing businesses to the 7D.13-D versions (a person starts it; nothing is scheduled). */
 export const RELEASE_7D13 = { id: "7d13-agents", targets: Object.fromEntries(RELEASES_7D13.map((r) => [r.key, 2])) as Record<string, number> };
+
+/**
+ * 7D.13-C2: the agents that promise money work, wired to the payments ledger (payments.ts, track C). Before,
+ * their instructions never named it: the coo summed money from records or memory, collections and the
+ * industry payment roles wrote reminders with amounts of their own (refused by send_message for a customer
+ * with a request) or did nothing (server/agents7d13/ledger.test.ts failed on c2 base).
+ *   coo         period summary and open balances from the ledger (read_data, which it has): read only
+ *   collections balances from the ledger, reminders with send_payment_reminder (the current balance, waiting
+ *               for the owner), a customer's "I paid" noted, a new request only when the owner asked
+ *   industry    the 6 template roles that promise payment or renewal reminders: the same
+ * No tool is added or removed (each already has the permissions its promise needs; recording money stays
+ * the owner's own conversation, in code: paymentTools OWNER_PAYMENT_TOOLS). Owner edits are kept by the
+ * merge; every version is reversible.
+ */
+const T7D13C2 = {
+  coo: {
+    he: "לתמונת הכסף השתמש ביומן התשלומים: payments_summary לתקופה (מה שנגבה דרך ספק התשלומים ומה שבעל העסק רשם, בנפרד; החזרים, זיכויים, מחיקות חוב ומה שעדיין פתוח) ו-list_open_balances לחובות הפתוחים. כל סכום מגיע מהכלים האלה, עם התקופה והמקור, ולא מחישוב שלך מרשומות או מהזיכרון; מה שהסיכום מציין כחסר (למשל תשלומים שרשומים רק בטבלה של אפליקציה) כתוב במפורש. אתה לא רושם תשלום, החזר, זיכוי או מחיקת חוב: את זה עושה רק בעל העסק בשיחה שלו.",
+    it: "Per il quadro dei soldi usa il registro dei pagamenti: payments_summary per il periodo (incassato tramite il fornitore dei pagamenti e registrato dal titolare, tenuti separati; rimborsi, note di credito, stralci e quanto resta da incassare) e list_open_balances per i saldi aperti. Ogni importo viene da questi strumenti, con periodo e fonte, mai da calcoli tuoi sui record o dalla memoria; quello che il riepilogo indica come mancante (per esempio pagamenti annotati solo in una tabella di un'app) va scritto esplicitamente. Non registri pagamenti, rimborsi, note di credito o stralci: lo fa solo il titolare, nella sua conversazione.",
+  },
+  collections: {
+    he: "החובות הפתוחים נמצאים ביומן התשלומים: list_open_balances לרשימה, get_payment_balance ליתרה המדויקת של לקוח (אחרי מקדמה, תשלום חלקי, החזר וזיכוי). תזכורת על כסף מכינים רק עם send_payment_reminder: המערכת כותבת בה את היתרה הנוכחית, לא כותבים סכום בעצמך ולא שולחים אותה עם send_message, והיא ממתינה לאישור בעל העסק. יתרה 0, בקשה מבוטלת או במחלוקת, או לקוח שאמר ששילם ועוד לא נבדק: אין תזכורת. לקוח שאומר ששילם: note_payment_claim ודיווח לבעל העסק, בלי לאשר. חוב שרשום רק ברשומה של אפליקציה ולא ביומן: ציין אותו בסיכום לבעל העסק. בקשת תשלום חדשה (create_payment_request) רק כשבעל העסק ביקש. רישום תשלום, החזר, זיכוי או מחיקת חוב: רק בעל העסק.",
+    it: "I saldi aperti sono nel registro dei pagamenti: list_open_balances per l'elenco, get_payment_balance per il saldo esatto di un cliente (dopo acconto, pagamenti parziali, rimborsi e note di credito). Il promemoria sui soldi si prepara solo con send_payment_reminder: il sistema scrive il saldo attuale, non scrivi importi tu e non lo mandi con send_message, e aspetta l'approvazione del titolare. Saldo zero, richiesta annullata o contestata, o cliente che dice di aver pagato e non ancora verificato: nessun promemoria. Il cliente dice di aver pagato: note_payment_claim e segnalazione al titolare, senza confermare. Un debito annotato solo in un record di un'app e non nel registro: indicalo nel riepilogo al titolare. Una nuova richiesta di pagamento (create_payment_request) solo quando l'ha chiesta il titolare. Registrare pagamenti, rimborsi, note di credito o stralci: solo il titolare.",
+  },
+  industry: {
+    he: "יומן התשלומים: לפני תזכורת או הודעה על תשלום, חידוש או חוב, בדקו את הלקוח ביומן עם get_payment_balance (שם, טלפון או מייל); את כל החובות הפתוחים מוצאים עם list_open_balances. כשיש ללקוח בקשת תשלום ביומן, תזכורת על כסף מכינים רק עם send_payment_reminder: המערכת כותבת בה את היתרה הנוכחית (אחרי מקדמה ותשלום חלקי), לא כותבים סכום בעצמכם, והיא ממתינה לאישור בעל העסק. יתרה 0, בקשה מבוטלת או במחלוקת, או לקוח שאמר ששילם ועוד לא נבדק: אין תזכורת. לקוח שאומר ששילם: note_payment_claim ודיווח לבעל העסק, בלי לאשר. תשלום שרשום רק בטבלה של האפליקציה ולא ביומן: מציינים אותו בסיכום לבעל העסק. בקשת תשלום חדשה (create_payment_request) רק כשבעל העסק ביקש. רישום תשלום, החזר, זיכוי או מחיקת חוב: רק בעל העסק.",
+    it: "Registro dei pagamenti: prima di un promemoria o di un messaggio su un pagamento, un rinnovo o un debito, controlla il cliente nel registro con get_payment_balance (nome, telefono o email); tutti i saldi aperti si trovano con list_open_balances. Se il cliente ha una richiesta di pagamento nel registro, il promemoria sui soldi si prepara solo con send_payment_reminder: il sistema scrive il saldo attuale (dopo acconto e pagamenti parziali), non scrivi importi tu, e aspetta l'approvazione del titolare. Saldo zero, richiesta annullata o contestata, o cliente che dice di aver pagato e non ancora verificato: nessun promemoria. Il cliente dice di aver pagato: note_payment_claim e segnalazione al titolare, senza confermare. Un pagamento annotato solo nella tabella dell'app e non nel registro: indicalo nel riepilogo al titolare. Una nuova richiesta di pagamento (create_payment_request) solo quando l'ha chiesta il titolare. Registrare pagamenti, rimborsi, note di credito o stralci: solo il titolare.",
+  },
+} satisfies Record<string, Text>;
+
+/** The 6 industry template roles that promise payment or renewal reminders (D/matrix.json "waits for track C"). */
+export const PAYMENT_TEMPLATE_ROLES = ["industry.he-freelancer.1", "industry.he-lessons.1", "industry.he-fitness.1", "industry.it-lessons.1", "industry.it-fitness.1", "industry.it-professional.1"];
+
+const META_C2 = { date: "2026-12-16", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], promptChanges: ["instructions"], risk: "low" as const };
+const ledgerVersion = (summary: string, text: Text, markets: Locale[], capabilitiesAdded: string[]): Omit<CatalogVersion, "version"> => ({
+  ...META_C2,
+  kind: "capability",
+  summary,
+  capabilitiesAdded,
+  compat: { schema: 2, markets },
+  patch: appendText(text),
+});
+
+export const RELEASES_7D13C2: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  { key: "coo", version: ledgerVersion("Money from the payments ledger (period summary, open balances), read only; recording stays the owner's", T7D13C2.coo, ["he", "it"], ["payments_ledger_read", "period_summary"]) },
+  {
+    key: "collections",
+    version: ledgerVersion("Balances from the payments ledger; reminders with send_payment_reminder (current balance, waits for the owner); a customer's claim noted", T7D13C2.collections, ["he", "it"], ["payments_ledger_read", "ledger_reminders", "payment_claims"]),
+  },
+  ...PAYMENT_TEMPLATE_ROLES.map((key) => ({
+    key,
+    version: ledgerVersion("Payment and renewal reminders from the payments ledger (current balance, waits for the owner)", T7D13C2.industry, [key.split(".")[1].startsWith("it") ? "it" : "he"] as Locale[], ["payments_ledger_read", "ledger_reminders"]),
+  })),
+];
+RELEASES.push(...RELEASES_7D13C2);
+
+/** The release that brings existing businesses to the ledger-wired versions (a person starts it; nothing is scheduled). */
+export const RELEASE_7D13C2 = {
+  id: "7d13-payments",
+  // The newest version of each kind (collections: 3, after its 7D.13-D version 2; the others: 2).
+  targets: Object.fromEntries(RELEASES_7D13C2.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
+};

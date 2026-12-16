@@ -14,6 +14,7 @@ import * as P from "./payments";
 import { db, logActivity } from "../db";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
+import { OUTSIDE_MARK } from "./tools";
 
 function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
   return t as unknown as ToolImpl;
@@ -60,17 +61,20 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80).optional(), customer: z.string().max(120).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, customer: { type: "string" } } },
         run: async ({ request_id, customer }) => {
+          // A customer's own words ("I paid...") are outside text: marked, so the guard (agents.ts) keeps
+          // them from steering an action in this request (7D.13-C2).
+          const quoted = (ids: string[]) => (ids.some((x) => P.getRequest(ws, x)?.claim) ? OUTSIDE_MARK : "");
           if (request_id) {
             try {
-              return describeRequest(ws, request_id);
+              return quoted([request_id]) + describeRequest(ws, request_id);
             } catch (e) {
               return fail(e);
             }
           }
           if (!customer) return "Give request_id or customer.";
-          const rows = P.listRequests(ws, { customer });
+          const rows = P.listRequests(ws, { customer }).slice(0, 10);
           if (!rows.length) return `No payment request for "${customer}". (Payments noted only in an app table are not here.)`;
-          return rows.slice(0, 10).map((r) => describeRequest(ws, r.id)).join("\n\n");
+          return quoted(rows.map((r) => r.id)) + rows.map((r) => describeRequest(ws, r.id)).join("\n\n");
         },
       }),
       tool({

@@ -27,6 +27,7 @@ type Req = {
   balance: number;
   created_at: number;
 };
+type ImportRes = { imported: number; existing: number; skipped_paid: number; invalid: number; changed_in_app: string[]; paid_in_app_open_here: string[] };
 type Hist = { action: string; state: string; detail: string; at: number };
 type Sum = { by_currency: Record<string, { collected: number; refunded: number; credited: number; written_off: number; outstanding: number; overdue: number; open_requests: number }>; sources: string[]; missing: string[] };
 
@@ -51,6 +52,10 @@ const T = {
     paid: "שולם",
     claim: "הלקוח אומר ששילם (לא אומת)",
     history: "מה קרה",
+    importTitle: (n: number) => `${n} שורות שלא שולמו בטבלת הגבייה של האפליקציה עדיין לא כאן`,
+    importText: "ייבוא חד-כיווני: כל שורה שלא סומנה 'שולם' נפתחת כדרישת תשלום, פעם אחת בלבד. השורות באפליקציה לא משתנות ולא נמחקות.",
+    importDo: "ייבוא",
+    importDone: (r: ImportRes) => `יובאו ${r.imported}. כבר כאן: ${r.existing}. שולמו (לא יובאו): ${r.skipped_paid}. חסרים פרטים: ${r.invalid}.${r.changed_in_app.length ? ` השתנו באפליקציה אחרי הייבוא (לבדיקה): ${r.changed_in_app.length}.` : ""}${r.paid_in_app_open_here.length ? ` סומנו 'שולם' באפליקציה ופתוחים כאן (לרשום תשלום אם התקבל): ${r.paid_in_app_open_here.length}.` : ""}`,
     method: "אמצעי",
     actions: { payment: "רישום תשלום", refund: "החזר", credit: "זיכוי", "write-off": "מחיקת יתרה", cancel: "ביטול", remind: "הכנת תזכורת", link: "קישור לתשלום", "dismiss-claim": "התשלום לא הגיע" },
     status: {
@@ -104,6 +109,10 @@ const T = {
       failed: "Non riuscito",
     } as Record<string, string>,
     missing: "Non incluso nel calcolo",
+    importTitle: (n: number) => `${n} righe non pagate della tabella Pagamenti dell'app non sono ancora qui`,
+    importText: "Importazione in un solo senso: ogni riga non segnata come pagata diventa una richiesta di pagamento, una volta sola. Le righe dell'app non vengono modificate né cancellate.",
+    importDo: "Importa",
+    importDone: (r: ImportRes) => `Importate ${r.imported}. Già presenti: ${r.existing}. Pagate (non importate): ${r.skipped_paid}. Dati mancanti: ${r.invalid}.${r.changed_in_app.length ? ` Modificate nell'app dopo l'importazione (da controllare): ${r.changed_in_app.length}.` : ""}${r.paid_in_app_open_here.length ? ` Pagate nell'app ma aperte qui (registra il pagamento se è arrivato): ${r.paid_in_app_open_here.length}.` : ""}`,
   },
 };
 
@@ -114,7 +123,8 @@ export default function Payments() {
   const { locale } = useI18n();
   const L = locale === "it" ? T.it : T.he;
   const money = (minor: number, c: string) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "he-IL", { style: "currency", currency: c }).format(minor / 100);
-  const [data, setData] = useState<{ requests: Req[]; summary: Sum; provider: boolean; currency: string } | null>(null);
+  const [data, setData] = useState<{ requests: Req[]; summary: Sum; provider: boolean; currency: string; app_payments?: number } | null>(null);
+  const [imported, setImported] = useState<ImportRes | null>(null);
   const [open, setOpen] = useState<{ request: Req; history: Hist[] } | null>(null);
   const [form, setForm] = useState({ customer_name: "", customer_contact: "", amount: "", description: "" });
   const [entry, setEntry] = useState({ action: "payment", amount: "", method: "" });
@@ -131,6 +141,15 @@ export default function Payments() {
       setForm({ customer_name: "", customer_contact: "", amount: "", description: "" });
       await load();
       show(r.request.id);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const importApps = async () => {
+    setError(null);
+    try {
+      setImported(await api<ImportRes>("/api/payments/import-apps", { method: "POST", body: {} }));
+      load();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -169,6 +188,20 @@ export default function Payments() {
           </Card>
         )}
       </div>
+      {(Boolean(data.app_payments) || imported) && (
+        <Card className="mb-4 p-4 text-sm">
+          {Boolean(data.app_payments) && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="font-semibold">{L.importTitle(data.app_payments!)}</div>
+                <div className="text-slate-600">{L.importText}</div>
+              </div>
+              <Button variant="secondary" onClick={importApps}>{L.importDo}</Button>
+            </div>
+          )}
+          {imported && <div role="status" className="mt-2 text-slate-700">{L.importDone(imported)}</div>}
+        </Card>
+      )}
       <Card className="mb-4 p-4">
         <div className="mb-2 font-semibold">{L.new}</div>
         <div className="grid gap-2 sm:grid-cols-5">

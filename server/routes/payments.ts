@@ -10,6 +10,7 @@ import { z } from "zod";
 import { requireAuth } from "../auth";
 import { h, ownerOnly, ws } from "./util";
 import * as P from "../modules/payments";
+import { appPaymentsOutside, importAppPayments } from "../modules/paymentImport";
 
 export const payments = Router();
 const json = express.json({ limit: "64kb" });
@@ -29,8 +30,16 @@ payments.get(
     const d = new Date();
     const from = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
     const to = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
-    res.json({ requests: P.listRequests(w), summary: P.periodSummary(w, from, to), provider: Boolean(P.bizPayProvider()), currency: P.defaultCurrency(w) });
+    res.json({ requests: P.listRequests(w), summary: P.periodSummary(w, from, to), provider: Boolean(P.bizPayProvider()), currency: P.defaultCurrency(w), app_payments: appPaymentsOutside(w) });
   })
+);
+
+/** 7D.13-C2: the app's own "payments" rows into the ledger: one way, once per row, the rows untouched. */
+payments.post(
+  "/api/payments/import-apps",
+  requireAuth,
+  ownerOnly,
+  h((req, res) => res.json(importAppPayments(ws(req), actor(req))))
 );
 
 payments.get(
