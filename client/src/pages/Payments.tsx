@@ -57,6 +57,7 @@ const T = {
     importDo: "ייבוא",
     importDone: (r: ImportRes) => `יובאו ${r.imported}. כבר כאן: ${r.existing}. שולמו (לא יובאו): ${r.skipped_paid}. חסרים פרטים: ${r.invalid}.${r.changed_in_app.length ? ` השתנו באפליקציה אחרי הייבוא (לבדיקה): ${r.changed_in_app.length}.` : ""}${r.paid_in_app_open_here.length ? ` סומנו 'שולם' באפליקציה ופתוחים כאן (לרשום תשלום אם התקבל): ${r.paid_in_app_open_here.length}.` : ""}`,
     method: "אמצעי",
+    action: "פעולה",
     actions: { payment: "רישום תשלום", refund: "החזר", credit: "זיכוי", "write-off": "מחיקת יתרה", cancel: "ביטול", remind: "הכנת תזכורת", link: "קישור לתשלום", "dismiss-claim": "התשלום לא הגיע" },
     status: {
       requested: "נדרש",
@@ -112,6 +113,7 @@ const T = {
     claim: "Il cliente dice di aver pagato (non verificato)",
     history: "Cosa è successo",
     method: "Metodo",
+    action: "Azione",
     actions: { payment: "Registra pagamento", refund: "Rimborso", credit: "Nota di credito", "write-off": "Stralcio", cancel: "Annulla", remind: "Prepara promemoria", link: "Link di pagamento", "dismiss-claim": "Pagamento non arrivato" },
     status: {
       requested: "Richiesto",
@@ -151,6 +153,21 @@ const T = {
     importDone: (r: ImportRes) => `Importate ${r.imported}. Già presenti: ${r.existing}. Pagate (non importate): ${r.skipped_paid}. Dati mancanti: ${r.invalid}.${r.changed_in_app.length ? ` Modificate nell'app dopo l'importazione (da controllare): ${r.changed_in_app.length}.` : ""}${r.paid_in_app_open_here.length ? ` Pagate nell'app ma aperte qui (registra il pagamento se è arrivato): ${r.paid_in_app_open_here.length}.` : ""}`,
   },
 };
+
+/**
+ * 7D.13-R2: what of a history line's detail the owner sees. Details that are the owner's or the customer's
+ * own words, amounts, contacts and links are shown; the server's own explanations (in English: why a
+ * reminder was not prepared or was withdrawn, a provider's refusal) are not: the action and state,
+ * translated above, already say what happened.
+ */
+const SERVER_WORDS = new Set(["blocked", "withdrawn", "refused", "needs the owner", "failed at the provider", "failed", "unknown"]);
+export function historyDetail(h: { action: string; state: string; detail: string }): string {
+  if (!h.detail || SERVER_WORDS.has(h.state)) return "";
+  if (h.action === "link" && h.state !== "created") return "";
+  // A reminder line: "₪300.00 → +972…", with the server's note in brackets dropped.
+  if (h.action === "reminder") return h.detail.includes("→") || h.state === "rewritten" ? h.detail.replace(/\s*\([^)]*\)\s*$/, "") : "";
+  return h.detail;
+}
 
 const COLOR: Record<string, "slate" | "green" | "amber" | "brand" | "red"> = { paid: "green", credited: "green", partially_paid: "amber", sent: "brand", overpaid: "amber", disputed: "red", failed: "red", cancelled: "slate", refunded: "slate", written_off: "slate", requested: "slate" };
 const AMOUNT_ACTIONS = new Set(["payment", "refund", "credit", "write-off"]);
@@ -246,10 +263,10 @@ export default function Payments() {
       <Card className="mb-4 p-4">
         <div className="mb-2 font-semibold">{L.new}</div>
         <div className="grid gap-2 sm:grid-cols-5">
-          <Input placeholder={L.customer} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} />
-          <Input placeholder={L.contact} dir="ltr" value={form.customer_contact} onChange={(e) => setForm({ ...form, customer_contact: e.target.value })} />
-          <Input placeholder={`${L.amount} (${symbol(data.currency)})`} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
-          <Input placeholder={L.what} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <Input aria-label={L.customer} placeholder={L.customer} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} />
+          <Input aria-label={L.contact} placeholder={L.contact} dir="ltr" value={form.customer_contact} onChange={(e) => setForm({ ...form, customer_contact: e.target.value })} />
+          <Input aria-label={`${L.amount} (${symbol(data.currency)})`} placeholder={`${L.amount} (${symbol(data.currency)})`} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
+          <Input aria-label={L.what} placeholder={L.what} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <Button onClick={create} disabled={!form.customer_name || !form.amount}>{L.create}</Button>
         </div>
       </Card>
@@ -259,7 +276,7 @@ export default function Payments() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             {data.requests.map((r) => (
-              <button key={r.id} onClick={() => show(r.id)} className={`block w-full rounded-xl border p-3 text-start ${open?.request.id === r.id ? "border-brand-500" : "border-slate-200"} bg-white`}>
+              <button key={r.id} onClick={() => show(r.id)} aria-pressed={open?.request.id === r.id} className={`block w-full rounded-xl border p-3 text-start ${open?.request.id === r.id ? "border-brand-500" : "border-slate-200"} bg-white`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{r.customer_name}</span>
                   <Badge color={COLOR[r.status] ?? "slate"}>{L.status[r.status] ?? r.status}</Badge>
@@ -283,13 +300,13 @@ export default function Payments() {
               </div>
               {open.request.checkout_url && <div className="mb-2 text-xs" dir="ltr">{open.request.checkout_url}</div>}
               <div className="mb-2 flex flex-wrap gap-2">
-                <Select value={entry.action} onChange={(e) => setEntry({ ...entry, action: e.target.value })} className="w-auto">
+                <Select aria-label={L.action} value={entry.action} onChange={(e) => setEntry({ ...entry, action: e.target.value })} className="w-auto">
                   {[...AMOUNT_ACTIONS].map((a) => (
                     <option key={a} value={a}>{L.actions[a as keyof typeof L.actions]}</option>
                   ))}
                 </Select>
-                <Input className="w-28" inputMode="decimal" placeholder={L.amount} value={entry.amount} onChange={(e) => setEntry({ ...entry, amount: e.target.value })} />
-                <Input className="w-28" placeholder={L.method} value={entry.method} onChange={(e) => setEntry({ ...entry, method: e.target.value })} />
+                <Input className="w-28" inputMode="decimal" aria-label={L.amount} placeholder={L.amount} value={entry.amount} onChange={(e) => setEntry({ ...entry, amount: e.target.value })} />
+                <Input className="w-28" aria-label={L.method} placeholder={L.method} value={entry.method} onChange={(e) => setEntry({ ...entry, method: e.target.value })} />
                 <Button onClick={() => act(entry.action)} disabled={!entry.amount}>{L.actions[entry.action as keyof typeof L.actions]}</Button>
               </div>
               <div className="mb-3 flex flex-wrap gap-2">
@@ -303,7 +320,7 @@ export default function Payments() {
                 {open.history.map((h, i) => (
                   <li key={i}>
                     {fmtDate(h.at)} · <b>{L.hist[h.action] ?? L.status[h.action] ?? h.action}</b> · {L.hist[h.state] ?? L.status[h.state] ?? h.state}
-                    {h.detail ? <span dir="auto"> · {h.detail}</span> : null}
+                    {historyDetail(h) ? <span dir="auto"> · {historyDetail(h)}</span> : null}
                   </li>
                 ))}
               </ul>

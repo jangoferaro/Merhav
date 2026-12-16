@@ -41,13 +41,17 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
   const owner = me?.isOwner !== false;
   const [hoursFor, setHoursFor] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // 7D.13-R2: true when it worked, so a form is cleared (or the hours editor closed) only then, never
+  // after a refusal (the owner's typing was lost with the error).
   const run = async (fn: () => Promise<unknown>) => {
     setError(null);
     try {
       await fn();
       reload();
+      return true;
     } catch (e) {
       setError((e as Error).message);
+      return false;
     }
   };
   const staff = setup.staff.filter((s) => s.active);
@@ -83,11 +87,11 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
                 {owner && <button className="text-xs text-brand-600" onClick={() => setHoursFor(hoursFor === s.id ? "" : s.id)}>{t("setup.hours")}</button>}
                 {owner && <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/staff/${s.id}`)}><Trash2 className="size-3.5" /></button>}
               </div>
-              {hoursFor === s.id && <StaffHours staff={s} businessWeekly={businessWeekly} onSave={(body) => run(() => api(`/api/calendar/staff/${s.id}`, { method: "PUT", body: { name: s.name, ...body } })).then(() => setHoursFor(""))} />}
+              {hoursFor === s.id && <StaffHours staff={s} businessWeekly={businessWeekly} onSave={(body) => run(() => api(`/api/calendar/staff/${s.id}`, { method: "PUT", body: { name: s.name, ...body } })).then((ok) => ok && setHoursFor(""))} />}
             </li>
           ))}
         </ul>
-        {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (staffName.trim()) run(() => api("/api/calendar/staff", { body: { name: staffName } })).then(() => setStaffName("")); }}>
+        {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (staffName.trim()) run(() => api("/api/calendar/staff", { body: { name: staffName } })).then((ok) => ok && setStaffName("")); }}>
           <Input aria-label={t("setup.staffName")} placeholder={t("setup.staffName")} value={staffName} onChange={(e) => setStaffName(e.target.value)} />
           <Button type="submit" variant="secondary">{t("setup.add")}</Button>
         </form>}
@@ -103,7 +107,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
             </li>
           ))}
         </ul>
-        {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (roomName.trim()) run(() => api("/api/calendar/rooms", { body: { name: roomName } })).then(() => setRoomName("")); }}>
+        {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (roomName.trim()) run(() => api("/api/calendar/rooms", { body: { name: roomName } })).then((ok) => ok && setRoomName("")); }}>
           <Input aria-label={t("setup.roomName")} placeholder={t("setup.roomName")} value={roomName} onChange={(e) => setRoomName(e.target.value)} />
           <Button type="submit" variant="secondary">{t("setup.add")}</Button>
         </form>}
@@ -131,7 +135,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
               api("/api/calendar/services", {
                 body: { name: svc.name, minutes: Number(svc.minutes), buffer_minutes: Number(svc.buffer_minutes), price: svc.price, capacity: Number(svc.capacity), staff_ids: svc.staff_ids, room_ids: svc.room ? [svc.room] : [] },
               })
-            ).then(() => setSvc({ ...svc, name: "", price: "" }));
+            ).then((ok) => ok && setSvc({ ...svc, name: "", price: "" }));
           }}
         >
           <div className="col-span-2 sm:col-span-3"><Input aria-label={t("setup.serviceName")} placeholder={t("setup.serviceName")} value={svc.name} onChange={(e) => setSvc({ ...svc, name: e.target.value })} /></div>
@@ -180,7 +184,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
           onSubmit={(e) => {
             e.preventDefault();
             if (!off.from_date) return;
-            run(() => api("/api/calendar/timeoff", { body: { ...off, staff_id: off.staff_id || undefined, to_date: off.to_date || undefined } })).then(() => setOff({ staff_id: "", from_date: "", to_date: "", reason: "" }));
+            run(() => api("/api/calendar/timeoff", { body: { ...off, staff_id: off.staff_id || undefined, to_date: off.to_date || undefined } })).then((ok) => ok && setOff({ staff_id: "", from_date: "", to_date: "", reason: "" }));
           }}
         >
           <div className="col-span-2">

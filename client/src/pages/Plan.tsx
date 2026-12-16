@@ -49,9 +49,15 @@ function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () =
     }
   };
   const startPicking = async () => {
-    const all = await api<{ id: string; name: string; paused?: string }[]>("/api/agents");
-    setKeep(new Set(all.filter((a) => !a.paused).map((a) => a.id)));
-    setPicking(all.map((a) => ({ id: a.id, name: a.name })));
+    setError(null);
+    // 7D.13-R2: a failed load says so (it was an unhandled rejection: the button did nothing).
+    try {
+      const all = await api<{ id: string; name: string; paused?: string }[]>("/api/agents");
+      setKeep(new Set(all.filter((a) => !a.paused).map((a) => a.id)));
+      setPicking(all.map((a) => ({ id: a.id, name: a.name })));
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
   return (
     <Card className="mb-6 space-y-3 border-amber-300 p-5">
