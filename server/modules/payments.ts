@@ -716,6 +716,9 @@ const WEEK = 7 * 864e5;
  * when one already waits, or when one went out in the last week.
  */
 export async function prepareReminder(ws: string, id: string, opts: { channel?: "whatsapp" | "email"; to?: string; note?: string; agentId?: string | null; actor?: string } = {}) {
+  // 7D.13-R: loaded first, so nothing is awaited from the checks below to the outbox insert: two calls at
+  // once write one reminder, with the balance as it is then.
+  const { queueMessageDetailed } = await import("../approvals");
   const r = mustGet(ws, id);
   const t = totals(id, r.amount_minor);
   const block = reminderBlock(r, t);
@@ -723,9 +726,12 @@ export async function prepareReminder(ws: string, id: string, opts: { channel?: 
     log(ws, id, "reminder", "blocked", block, opts.actor);
     return { state: "blocked" as const, reason: block };
   }
+  // 7D.13-R: the check reads the outbox itself by the request's ref, which exists the moment the reminder
+  // is queued (biz_pay_reminders is written only after the queueing returns).
+  const prefix = `payreq:${id}#`;
   const recent = pdb()
-    .prepare("SELECT o.id, o.status, o.created_at FROM biz_pay_reminders m JOIN outbox o ON o.id = m.outbox_id WHERE m.request_id = ? AND m.workspace_id = ? AND (o.status IN ('pending','sending') OR (o.status = 'sent' AND o.created_at > ?)) ORDER BY o.id DESC LIMIT 1")
-    .get(id, ws, now() - WEEK) as { id: number; status: string } | undefined;
+    .prepare("SELECT o.id, o.status, o.created_at FROM outbox o WHERE o.workspace_id = ? AND substr(o.ref, 1, length(?)) = ? AND (o.status IN ('pending','sending') OR (o.status = 'sent' AND o.created_at > ?)) ORDER BY o.id DESC LIMIT 1")
+    .get(ws, prefix, prefix, now() - WEEK) as { id: number; status: string } | undefined;
   if (recent)
     return { state: "blocked" as const, reason: recent.status === "sent" ? "a reminder for this request already went out in the last 7 days" : `reminder #${recent.id} for this request already waits for the owner's approval` };
   const to = (opts.to ?? r.customer_contact).trim();
@@ -733,7 +739,6 @@ export async function prepareReminder(ws: string, id: string, opts: { channel?: 
   const channel = opts.channel ?? (to.includes("@") ? "email" : "whatsapp");
   const note = (opts.note ?? "").trim().slice(0, 300);
   const body = renderReminder(ws, r, t.balance, note);
-  const { queueMessageDetailed } = await import("../approvals");
   const res = await queueMessageDetailed(ws, "messages", { agentId: opts.agentId ?? null, channel, recipient: to, subject: workspaceLocale(ws) === "it" ? "Promemoria di pagamento" : "תזכורת לתשלום", body, purpose: "service", ref: reminderRef(id, t.balance) });
   if (res.id) pdb().prepare("INSERT OR REPLACE INTO biz_pay_reminders (outbox_id, workspace_id, request_id, note, created_at) VALUES (?,?,?,?,?)").run(res.id, ws, id, note, now());
   if (res.state === "sent") pdb().prepare("UPDATE biz_pay_requests SET sent_at = ? WHERE id = ?").run(now(), id);
