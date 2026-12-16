@@ -1,0 +1,34 @@
+   × 7D.13-C2 coo: money from the ledger, read only > its instructions name the ledger summary; it can read, never record (he1) 120ms
+     → expected 'You are "אבי · ראש התפעול והכספים", a…' to contain 'payments_summary'
+   × 7D.13-C2 coo: money from the ledger, read only > its instructions name the ledger summary; it can read, never record (it1) 55ms
+     → expected 'You are "Giorgio · Operazioni e ammin…' to contain 'payments_summary'
+   × 7D.13-C2 collections: balances and reminders from the ledger > routine: finds the open balance, prepares ONE reminder for what is still due, waiting for the owner (he1) 68ms
+     → expected 'You are "סיון · גבייה", an AI agent w…' to contain 'send_payment_reminder'
+   × 7D.13-C2 collections: balances and reminders from the ledger > routine: finds the open balance, prepares ONE reminder for what is still due, waiting for the owner (it1) 51ms
+     → expected 'You are "Silvia · Incassi e pagamenti…' to contain 'send_payment_reminder'
+   × 7D.13-C2 collections: balances and reminders from the ledger > other data: the customer says they paid (not checked yet): no reminder; nothing marked paid (he1) 69ms
+     → expected 'מצא חשבונות ותשלומים שעבר מועדם. הכן …' to contain 'note_payment_claim'
+   × 7D.13-C2 collections: balances and reminders from the ledger > other data: the customer says they paid (not checked yet): no reminder; nothing marked paid (it1) 55ms
+     → expected 'Trova i conti e i pagamenti scaduti. …' to contain 'note_payment_claim'
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > he-freelancer: instructions name the ledger; reading and reminder tools present; recording money absent 68ms
+     → expected 'You are "מעקב וגבייה", an AI agent wo…' to contain 'get_payment_balance'
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > he-lessons: instructions name the ledger; reading and reminder tools present; recording money absent 46ms
+     → expected 'You are "תזכורות ותשלומים", an AI age…' to contain 'get_payment_balance'
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > he-fitness: instructions name the ledger; reading and reminder tools present; recording money absent 44ms
+     → expected 'You are "שימור מתאמנים", an AI agent …' to contain 'get_payment_balance'
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > it-lessons: instructions name the ledger; reading and reminder tools present; recording money absent 45ms
+     → expected 'You are "Promemoria e pagamenti", an …' to contain 'get_payment_balance'
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > it-fitness: instructions name the ledger; reading and reminder tools present; recording money absent 43ms
+     → expected 'You are "Promemoria e rinnovi", an AI…' to contain 'get_payment_balance'
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > it-professional: instructions name the ledger; reading and reminder tools present; recording money absent 44ms
+     → expected 'You are "Solleciti e pagamenti", an A…' to contain 'get_payment_balance'
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > he-freelancer routine: a reminder for the current balance only, waiting for the owner 48ms
+     → expected [] to have a length of 1 but got +0
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > it-professional routine: a reminder for the current balance only, waiting for the owner 44ms
+     → expected [] to have a length of 1 but got +0
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > he-lessons routine: a reminder for the current balance only, waiting for the owner 50ms
+     → expected [] to have a length of 1 but got +0
+   × 7D.13-C2 industry roles that promise payment or renewal reminders > it-fitness routine: a reminder for the current balance only, waiting for the owner 45ms
+     → expected [] to have a length of 1 but got +0
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  16 failed (16)
