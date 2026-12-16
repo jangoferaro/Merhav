@@ -31,6 +31,10 @@ import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveS
 import { getMedia, mediaPath } from "../modules/studio";
 import { freshBusy } from "../modules/google";
 import { imageGenReady } from "../modules/studio/imagegen";
+import { UserError } from "../errors";
+import { noLinks } from "../../shared/noLinks";
+import { addDays, utcToZoned } from "../../shared/booking";
+import { localeInfo } from "../../shared/locale";
 
 export const calendar = Router();
 
@@ -193,6 +197,23 @@ calendar.post(
 
 // ---- Public booking page ----------------------------------------------------
 
+/** How far ahead a visitor may ask for a stay (B&Bs are booked months ahead, unlike appointments). */
+const STAY_DAYS_AHEAD = 365;
+
+/**
+ * 7D.13-H2: what the public page offers. A business with lodging units offers stays; it offers hourly times
+ * only for the services the owner set up in the calendar (a restaurant, a tour): the profile's price list of
+ * a B&B names rooms and packages, not appointments.
+ */
+function publicOffer(w: string) {
+  const units = lodging.listUnits(w);
+  const services = bookableServices(w);
+  if (!units.length) return { units, services, hourly: true };
+  const own = new Set(sched.listServices(w).map((x) => x.name.trim().toLowerCase()));
+  const timed = services.filter((x) => own.has(x.name.trim().toLowerCase()));
+  return { units, services: timed, hourly: timed.length > 0 };
+}
+
 calendar.get(
   "/public/booking/:token",
   h((req, res) => {
@@ -200,11 +221,17 @@ calendar.get(
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
     const { settings } = getBookingSettings(w);
     const info = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(w) as { name: string };
+    const offer = publicOffer(w);
     res.json({
       business: info.name,
       locale: workspaceLocale(w),
       enabled: settings.enabled,
-      services: bookableServices(w),
+      services: offer.hourly ? offer.services : [],
+      // 7D.13-H2: a B&B / agriturismo offers stays (its units); hourly times only when it has them too.
+      hourly: offer.hourly,
+      units: offer.units.map((u) => ({ id: u.id, name: u.name, max_adults: u.max_adults, max_children: u.max_children, max_guests: u.max_guests, pets: u.pets, price_night: u.price_night, notes: u.notes })),
+      maxStayNights: lodging.MAX_NIGHTS,
+      stayDaysAhead: STAY_DAYS_AHEAD,
       // 7D.13-B: who the customer may ask for (names only).
       staff: sched.listStaff(w).map((x) => ({ id: x.id, name: x.name })),
       maxDaysAhead: settings.maxDaysAhead,
@@ -219,7 +246,7 @@ calendar.get(
   "/public/booking/:token/slots",
   h(async (req, res) => {
     const w = workspaceByBookingToken(req.params.token);
-    if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (!w || !getBookingSettings(w).settings.enabled || !publicOffer(w).hourly) return res.status(404).json({ error: tr(req, "err.notFound") });
     await freshBusy(w);
     const date = String(req.query.date ?? "");
     const staffId = String(req.query.staff ?? "");
@@ -233,7 +260,7 @@ calendar.post(
   "/public/booking/:token",
   h((req, res) => {
     const w = workspaceByBookingToken(req.params.token);
-    if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (!w || !getBookingSettings(w).settings.enabled || !publicOffer(w).hourly) return res.status(404).json({ error: tr(req, "err.notFound") });
     if (!rateLimit(`book:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
     // A cap per business too, so many addresses can't fill the calendar or message strangers through it.
     if (!rateLimit(`book-ws:${w}`, Number(process.env.PUBLIC_BOOKINGS_PER_DAY) || 40, 864e5)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
@@ -241,6 +268,79 @@ calendar.post(
     if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
     const booking = createBooking(w, { ...b, source: "public" });
     res.json({ ok: true, id: booking.id, pending: booking.status === "pending" });
+  })
+);
+
+// ---- 7D.13-H2: stays on the public booking page ----------------------------------
+// The same lodging code as the agents and the owner (lodging.ts): every night held in stay_nights (never sold
+// twice), the party must fit the unit. A visitor only ever makes a REQUEST: always pending, whatever the
+// approval rules say; confirming it (and the one guest notice) stays the owner's, on /calendar/stays/:id.
+
+const StaySearch = z.object({
+  check_in: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  check_out: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  adults: z.coerce.number().int().min(1).max(40),
+  children: z.coerce.number().int().min(0).max(40).default(0),
+});
+const StayBody = StaySearch.extend({
+  adults: z.number().int().min(1).max(40),
+  children: z.number().int().min(0).max(40).default(0),
+  unit: z.string().min(1).max(80),
+  guest_name: z.string().trim().min(1).max(120),
+  phone: z.string().max(40).default(""),
+  email: z.string().max(120).default(""),
+  notes: z.string().max(1000).default(""),
+});
+
+/** A workspace whose online booking is on and that lets units, or null. */
+function stayWorkspace(token: string) {
+  const w = workspaceByBookingToken(token);
+  return w && getBookingSettings(w).settings.enabled && lodging.hasLodging(w) ? w : null;
+}
+/** Dates a visitor may ask for: check-out after check-in, not in the past, within the stay window. */
+function stayDatesOk(w: string, q: { check_in: string; check_out: string }) {
+  const today = utcToZoned(Date.now(), localeInfo(workspaceLocale(w)).timeZone).date;
+  const n = lodging.nightsOf(q.check_in, q.check_out).length;
+  return n >= 1 && n <= lodging.MAX_NIGHTS && q.check_in >= today && q.check_in <= addDays(today, STAY_DAYS_AHEAD);
+}
+
+calendar.get(
+  "/public/booking/:token/stays",
+  h((req, res) => {
+    const w = stayWorkspace(req.params.token);
+    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
+    const q = StaySearch.safeParse(req.query);
+    if (!q.success || !stayDatesOk(w, q.data)) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
+    // Only units that fit the party and are free for every night: never who holds the others, or when.
+    const units = lodging
+      .stayOptions(w, q.data)
+      .filter((o) => !o.fits && !o.taken.length)
+      .map((o) => ({ id: o.unit.id, name: o.unit.name, max_adults: o.unit.max_adults, max_children: o.unit.max_children, max_guests: o.unit.max_guests, pets: o.unit.pets, price_night: o.unit.price_night, notes: o.unit.notes, earlyCheckIn: o.earlyCheckIn }));
+    res.json({ nights: lodging.nightsOf(q.data.check_in, q.data.check_out).length, units });
+  })
+);
+
+calendar.post(
+  "/public/booking/:token/stay",
+  h((req, res) => {
+    const w = stayWorkspace(req.params.token);
+    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
+    // The same caps as hourly bookings: per address and per business.
+    if (!rateLimit(`book:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    if (!rateLimit(`book-ws:${w}`, Number(process.env.PUBLIC_BOOKINGS_PER_DAY) || 40, 864e5)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
+    const p = StayBody.safeParse(req.body);
+    if (!p.success || (!p.data.phone && !p.data.email) || !stayDatesOk(w, p.data)) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
+    const b = p.data;
+    // Only this business's own units, by id (a name typed by a visitor is not a unit).
+    if (!lodging.listUnits(w).some((u) => u.id === b.unit)) return res.status(404).json({ error: wsText(w, "err.notFound") });
+    try {
+      // Outside text: the guest's notes reach the owner and the team, never as a link.
+      const s = lodging.createStay(w, { unit: b.unit, guest_name: b.guest_name, phone: b.phone, email: b.email, adults: b.adults, children: b.children, check_in: b.check_in, check_out: b.check_out, notes: b.notes ? noLinks(b.notes, 300) : "", source: "public" }, { needsConfirm: true });
+      res.json({ ok: true, id: s.id, pending: s.status === "pending", nights: lodging.nightsOf(s.check_in, s.check_out).length });
+    } catch (e) {
+      if (e instanceof UserError) return res.status(e.status).json({ error: wsText(w, e.key === "err.slotTaken" ? "err.nightsTaken" : e.key, e.vars) });
+      throw e;
+    }
   })
 );
 
