@@ -1,0 +1,31 @@
+{
+  "refused": "Not changed (the stay stays as it was). צימר הגפן is taken on 2027-07-04.\nOther units free for all 4 nights that fit 2 adults:\n- סוויטת הזית: up to 2 adults, 3 children, 5 guests in all; pets not allowed\n- בקתת האלון: up to 4 adults, 2 children, 4 guests in all; pets allowed; dogs up to 15 kg",
+  "ok": "Changed: id b1977f60-135d-4771-9e79-1588c0d2d28d, צימר הגפן, 2027-07-01 → 2027-07-04 (3 nights), 2 adults.",
+  "nights": [
+    {
+      "unit_id": "784a5f01-f9c1-4377-a0a9-d11c4e0eed6d",
+      "night": "2027-07-01",
+      "stay_id": "b1977f60-135d-4771-9e79-1588c0d2d28d"
+    },
+    {
+      "unit_id": "784a5f01-f9c1-4377-a0a9-d11c4e0eed6d",
+      "night": "2027-07-02",
+      "stay_id": "b1977f60-135d-4771-9e79-1588c0d2d28d"
+    },
+    {
+      "unit_id": "784a5f01-f9c1-4377-a0a9-d11c4e0eed6d",
+      "night": "2027-07-03",
+      "stay_id": "b1977f60-135d-4771-9e79-1588c0d2d28d"
+    },
+    {
+      "unit_id": "784a5f01-f9c1-4377-a0a9-d11c4e0eed6d",
+      "night": "2027-07-04",
+      "stay_id": "640d74c8-510d-42f4-bf57-8e50dcbe7320"
+    },
+    {
+      "unit_id": "784a5f01-f9c1-4377-a0a9-d11c4e0eed6d",
+      "night": "2027-07-05",
+      "stay_id": "640d74c8-510d-42f4-bf57-8e50dcbe7320"
+    }
+  ]
+}

@@ -6,17 +6,17 @@
     "Tue 2027-01-12 09:30 (דנה, נועה)",
     "Tue 2027-01-12 09:45 (דנה, נועה)"
   ],
-  "r1": "Booked: id bbc1da0f-03c0-4279-9a7d-3feddbd0dd20, לק ג'ל with דנה, 2027-01-12 10:00 (45 min), Demo A.",
+  "r1": "Booked: id 7d5e9d6c-e7a1-4359-935c-ad63cbc2cc1b, לק ג'ל with דנה, 2027-01-12 10:00 (45 min), Demo A.",
   "r2": "Not booked: 2027-01-12 10:15 is not free with דנה. Nearest free times with דנה: 2027-01-12 09:15 (דנה); 2027-01-12 10:45 (דנה); 2027-01-12 11:00 (דנה); 2027-01-12 11:15 (דנה). Same day with another staff member: 2027-01-12 10:00 (נועה); 2027-01-12 10:15 (נועה); 2027-01-12 10:30 (נועה). Offer these; never a time that isn't listed.",
-  "r3": "Booked: id 5009f73e-303a-47fa-add1-4f6cca803f11, לק ג'ל with נועה, 2027-01-12 10:15 (45 min), Demo B.",
-  "moved": "Moved: id bbc1da0f-03c0-4279-9a7d-3feddbd0dd20, לק ג'ל, now 2027-01-12 12:00. The old time is released and nothing will be sent about it.",
+  "r3": "Booked: id 71dd6a64-7f6b-4ff0-87b0-90d9442e93a4, לק ג'ל with נועה, 2027-01-12 10:15 (45 min), Demo B.",
+  "moved": "Moved: id 7d5e9d6c-e7a1-4359-935c-ad63cbc2cc1b, לק ג'ל, now 2027-01-12 12:00. The old time is released and nothing will be sent about it.",
   "clash": "Not moved (the booking stays as it was): 2027-01-12 10:30 is not free. Nearest free times with נועה: 2027-01-12 09:30 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה); 2027-01-12 11:30 (נועה). Same day with another staff member: 2027-01-12 10:15 (דנה); 2027-01-12 10:30 (דנה); 2027-01-12 10:45 (דנה). Offer these; never a time that isn't listed.",
   "active": [
     {
-      "id": "5009f73e-303a-47fa-add1-4f6cca803f11",
+      "id": "71dd6a64-7f6b-4ff0-87b0-90d9442e93a4",
       "starts_at": 1799741700000,
       "ends_at": 1799744400000,
-      "staff_id": "f3a93765-0352-433f-ad97-b61c579ffd8b",
+      "staff_id": "a2d31606-6284-440d-b71f-672ef4fc2f25",
       "room_id": "",
       "service": "לק ג'ל",
       "seats": 1,
@@ -26,12 +26,12 @@
   "outbox": [
     {
       "id": 1,
-      "ref": "booking:bbc1da0f-03c0-4279-9a7d-3feddbd0dd20@1799740800000",
+      "ref": "booking:7d5e9d6c-e7a1-4359-935c-ad63cbc2cc1b@1799740800000",
       "status": "discarded"
     },
     {
       "id": 2,
-      "ref": "booking:5009f73e-303a-47fa-add1-4f6cca803f11@1799741700000",
+      "ref": "booking:71dd6a64-7f6b-4ff0-87b0-90d9442e93a4@1799741700000",
       "status": "pending"
     }
   ]

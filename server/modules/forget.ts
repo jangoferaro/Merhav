@@ -36,6 +36,13 @@ export async function forgetCustomer(ws: string, opts: { conversationId?: string
   const bookingIds: string[] = [];
 
   tx(d, () => {
+    // A stay goes with the nights it held (free again), and what still waits to be sent about it.
+    const forgetStay = (id: string) => {
+      bookingIds.push(id);
+      d.prepare("DELETE FROM stay_nights WHERE workspace_id = ? AND stay_id = ?").run(ws, id);
+      count.other += d.prepare("DELETE FROM outbox WHERE workspace_id = ? AND substr(ref, 1, length(?)) = ?").run(ws, `stay:${id}@`, `stay:${id}@`).changes as number;
+      count.bookings += d.prepare("DELETE FROM stays WHERE id = ? AND workspace_id = ?").run(id, ws).changes as number;
+    };
     const collect = (rows: { id: string; google_event_id: string | null }[]) => {
       for (const b of rows) {
         bookingIds.push(b.id);
@@ -53,6 +60,8 @@ export async function forgetCustomer(ws: string, opts: { conversationId?: string
       d.prepare("DELETE FROM conversation_records WHERE conversation_id = ?").run(id);
       collect(d.prepare("SELECT id, google_event_id FROM bookings WHERE workspace_id = ? AND conversation_id = ?").all(ws, id) as never);
       count.bookings += d.prepare("DELETE FROM bookings WHERE workspace_id = ? AND conversation_id = ?").run(ws, id).changes as number;
+      // 7D.13-B: lodging stays the conversation made (guest, party, dates); their nights are freed.
+      for (const st of d.prepare("SELECT id FROM stays WHERE workspace_id = ? AND conversation_id = ?").all(ws, id) as { id: string }[]) forgetStay(st.id);
       count.other += d.prepare("DELETE FROM activity WHERE workspace_id = ? AND instr(detail, ?) > 0").run(ws, id).changes as number;
       try {
         d.prepare("DELETE FROM video_calls WHERE workspace_id = ? AND conversation_id = ?").run(ws, id);
@@ -68,6 +77,9 @@ export async function forgetCustomer(ws: string, opts: { conversationId?: string
     );
     collect(theirs);
     for (const b of theirs) count.bookings += d.prepare("DELETE FROM bookings WHERE id = ? AND workspace_id = ?").run(b.id, ws).changes as number;
+    // 7D.13-B: their lodging stays, however the number or address was typed (a class seat is a booking, above).
+    for (const st of d.prepare("SELECT id, phone, email FROM stays WHERE workspace_id = ?").all(ws) as { id: string; phone: string; email: string }[])
+      if ((st.phone && sameNumber(st.phone)) || (mail && st.email.toLowerCase() === mail)) forgetStay(st.id);
     for (const r of d.prepare("SELECT id, data FROM records WHERE workspace_id = ?").all(ws) as { id: string; data: string }[])
       if (holds(r.data)) count.records += d.prepare("DELETE FROM records WHERE id = ? AND workspace_id = ?").run(r.id, ws).changes as number;
     // Messages to them, sent or not.
@@ -77,7 +89,10 @@ export async function forgetCustomer(ws: string, opts: { conversationId?: string
     }
     // The waiting list, by number or address.
     for (const w of d.prepare("SELECT id, phone, email FROM waitlist WHERE workspace_id = ?").all(ws) as { id: string; phone: string; email: string }[])
-      if ((phone && w.phone && sameNumber(w.phone)) || (mail && w.email.toLowerCase() === mail)) count.other += d.prepare("DELETE FROM waitlist WHERE id = ?").run(w.id).changes as number;
+      if ((phone && w.phone && sameNumber(w.phone)) || (mail && w.email.toLowerCase() === mail)) {
+        bookingIds.push(w.id); // 7D.13-B: the log line "added to the waiting list: <name>" goes too
+        count.other += d.prepare("DELETE FROM waitlist WHERE id = ?").run(w.id).changes as number;
+      }
     if (phone) {
       d.prepare("DELETE FROM recalls WHERE workspace_id = ? AND phone = ?").run(ws, phone);
       for (const c of d.prepare("SELECT id, phone FROM lead_callbacks WHERE workspace_id = ?").all(ws) as { id: string; phone: string }[])

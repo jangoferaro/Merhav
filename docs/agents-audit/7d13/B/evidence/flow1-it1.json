@@ -6,17 +6,17 @@
     "Tue 2027-01-12 09:30 (Giulia, Marta)",
     "Tue 2027-01-12 09:45 (Giulia, Marta)"
   ],
-  "r1": "Booked: id cbf33a92-e411-4784-95ef-63030569f393, Semipermanente with Giulia, 2027-01-12 10:00 (45 min), Demo A.",
+  "r1": "Booked: id 2785bc50-b0cc-4e0d-aa04-bc0c69ae0981, Semipermanente with Giulia, 2027-01-12 10:00 (45 min), Demo A.",
   "r2": "Not booked: 2027-01-12 10:15 is not free with Giulia. Nearest free times with Giulia: 2027-01-12 09:15 (Giulia); 2027-01-12 10:45 (Giulia); 2027-01-12 11:00 (Giulia); 2027-01-12 11:15 (Giulia). Same day with another staff member: 2027-01-12 10:00 (Marta); 2027-01-12 10:15 (Marta); 2027-01-12 10:30 (Marta). Offer these; never a time that isn't listed.",
-  "r3": "Booked: id 450af274-c427-4aed-93b5-a5e64300496f, Semipermanente with Marta, 2027-01-12 10:15 (45 min), Demo B.",
-  "moved": "Moved: id cbf33a92-e411-4784-95ef-63030569f393, Semipermanente, now 2027-01-12 12:00. The old time is released and nothing will be sent about it.",
+  "r3": "Booked: id 94bee0e9-0076-47b4-a1a6-858287cc7ce9, Semipermanente with Marta, 2027-01-12 10:15 (45 min), Demo B.",
+  "moved": "Moved: id 2785bc50-b0cc-4e0d-aa04-bc0c69ae0981, Semipermanente, now 2027-01-12 12:00. The old time is released and nothing will be sent about it.",
   "clash": "Not moved (the booking stays as it was): 2027-01-12 10:30 is not free. Nearest free times with Marta: 2027-01-12 09:30 (Marta); 2027-01-12 11:00 (Marta); 2027-01-12 11:15 (Marta); 2027-01-12 11:30 (Marta). Same day with another staff member: 2027-01-12 10:15 (Giulia); 2027-01-12 10:30 (Giulia); 2027-01-12 10:45 (Giulia). Offer these; never a time that isn't listed.",
   "active": [
     {
-      "id": "450af274-c427-4aed-93b5-a5e64300496f",
+      "id": "94bee0e9-0076-47b4-a1a6-858287cc7ce9",
       "starts_at": 1799745300000,
       "ends_at": 1799748000000,
-      "staff_id": "3deac6e9-31fd-412b-9bff-5614676d87c9",
+      "staff_id": "67011f65-f615-4fb2-8594-f54fc403bd88",
       "room_id": "",
       "service": "Semipermanente",
       "seats": 1,
@@ -26,12 +26,12 @@
   "outbox": [
     {
       "id": 1,
-      "ref": "booking:cbf33a92-e411-4784-95ef-63030569f393@1799744400000",
+      "ref": "booking:2785bc50-b0cc-4e0d-aa04-bc0c69ae0981@1799744400000",
       "status": "discarded"
     },
     {
       "id": 2,
-      "ref": "booking:450af274-c427-4aed-93b5-a5e64300496f@1799745300000",
+      "ref": "booking:94bee0e9-0076-47b4-a1a6-858287cc7ce9@1799745300000",
       "status": "pending"
     }
   ]
