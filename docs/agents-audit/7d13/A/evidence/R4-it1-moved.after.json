@@ -6,15 +6,15 @@
       "body": "Ciao Giulia, ti ricordiamo l'appuntamento di domani. Confermi?",
       "status": "discarded",
       "error": "the booking was moved to another time",
-      "ref": "booking:b4-it1@1797467365618"
+      "ref": "booking:b4-it1@1797468060099"
     },
     {
       "id": 2,
       "recipient": "+393331230001",
-      "body": "Ciao Giulia, ti ricordiamo l'appuntamento da Salone Demo domani, 2026-12-17 alle 03:29 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento da Salone Demo domani, 2026-12-17 alle 03:41 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
       "status": "pending",
       "error": "",
-      "ref": "booking:b4-it1@1797474540000"
+      "ref": "booking:b4-it1@1797475260000"
     }
   ],
   "agentToolOutput": [

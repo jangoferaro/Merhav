@@ -1,0 +1,38 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:11121) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/approvals7d13/drafts.test.ts (22 tests | 2 failed | 18 skipped) 314ms
+   × 7D.13 an industry template's reminders agent and the system: one reminder (he1, he-beauty) > R5 the template's reminders routine and the system reminder for the same booking: one 105ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+   × 7D.13 an industry template's reminders agent and the system: one reminder (it1, it-lessons) > R5 the template's reminders routine and the system reminder for the same booking: one 76ms
+     → expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 an industry template's reminders agent and the system: one reminder (he1, he-beauty) > R5 the template's reminders routine and the system reminder for the same booking: one
+ FAIL  server/approvals7d13/drafts.test.ts > 7D.13 an industry template's reminders agent and the system: one reminder (it1, it-lessons) > R5 the template's reminders routine and the system reminder for the same booking: one
+AssertionError: expected [ { id: 1, …(5) }, { id: 2, …(5) } ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/approvals7d13/drafts.test.ts:166:22
+    164|     await runRoutine(routine);
+    165|     evidence(`R5-${ws}-${template}`, { agentToolOutput: script.outputs…
+    166|     expect(live(ws)).toHaveLength(1);
+       |                      ^
+    167|   });
+    168| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed | 18 skipped (22)
+   Start at  00:40:16
+   Duration  2.29s (transform 1.16s, setup 0ms, collect 1.79s, tests 314ms, environment 0ms, prepare 34ms)
+

@@ -8,6 +8,7 @@ import { approveOutboxItem, bookingRef, decideOutboxItem, FOLLOWUP_TAG, outreach
 import { canApprove, currentActor, notAllowedText, type Actor } from "../authority";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { normalizePhone } from "../../shared/phone";
+import { TEMPLATES } from "../../shared/templates";
 import { productionTools } from "./studio/productionTools";
 import { designTools } from "./design/tools";
 import { visualTools } from "./design/visualTools";
@@ -65,18 +66,22 @@ export const MARKETING_SENDERS = new Set(["email", "retention"]);
 /** 7D.13: agents whose own messages to a person are follow-ups by their job (checking in, chasing). */
 export const FOLLOWUP_SENDERS = new Set(["followup", "closer", "retention", "email", "collections"]);
 
-/** Did this person write to the business in the last two days (WhatsApp or e-mail)? */
-function wroteLately(workspaceId: string, channel: string, to: string) {
-  const since = now() - 2 * 864e5;
-  if (channel === "whatsapp") {
-    const phone = normalizePhone(to.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId));
-    return Boolean(
-      db().prepare("SELECT 1 FROM wa_inbound WHERE contact = ? AND at > ? LIMIT 1").get(phone, since) ||
-        db().prepare("SELECT 1 FROM conversations c JOIN messages m ON m.conversation_id = c.id WHERE c.workspace_id = ? AND c.external_id = ? AND m.role = 'user' AND m.created_at > ? LIMIT 1").get(workspaceId, `whatsapp:${phone}`, since)
-    );
-  }
-  return Boolean(db().prepare("SELECT 1 FROM conversations c JOIN messages m ON m.conversation_id = c.id WHERE c.workspace_id = ? AND c.channel = 'email' AND lower(c.external_id) = lower(?) AND m.role = 'user' AND m.created_at > ? LIMIT 1").get(workspaceId, to.trim(), since));
-}
+/**
+ * 7D.13: industry-template specialists that write to customers (their routines prepare follow-ups,
+ * reminders, payment and renewal notices): what they write on their own is a follow-up; those whose job
+ * includes appointment reminders prepare THE reminder of a booking (one per booking, as the system's).
+ */
+const TEMPLATE_SENDERS = new Set<string>();
+const TEMPLATE_REMINDERS = new Set<string>();
+for (const t of TEMPLATES)
+  t.agents.forEach((a, i) => {
+    if (a.role !== "specialist" || !a.tools.includes("messaging")) return;
+    const key = `industry.${t.key}.${i}`;
+    TEMPLATE_SENDERS.add(key);
+    if (/תזכור|promemoria/i.test(`${a.name} ${a.description}`)) TEMPLATE_REMINDERS.add(key);
+  });
+const isFollowupSender = (key: string) => FOLLOWUP_SENDERS.has(key) || TEMPLATE_SENDERS.has(key);
+const isReminderSender = (key: string) => key === "reminders" || TEMPLATE_REMINDERS.has(key);
 
 /**
  * 7D.13: the booking a message is about: the id the agent gave (it must be this person's active booking),
@@ -257,15 +262,17 @@ export function buildTools(
           // 7D.13: a message about a booking is tied to it (withdrawn when it moves or is cancelled). The
           // reminders agent's messages are about the person's next booking even when the model gives no id,
           // and are that booking's one reminder: never a second one next to the system's.
-          const about = bookingAbout(workspaceId, channel, to, booking_id, who.agentKey === "reminders");
+          // A review request or an offer (marketing) is never a booking's reminder.
+          const reminderSender = isReminderSender(who.agentKey ?? "") && kind !== "marketing";
+          const about = bookingAbout(workspaceId, channel, to, booking_id, reminderSender);
           if (about === "mismatch") return "Not queued: that booking is not this person's (or it is no longer active). Check the booking id with find_booking.";
-          const isReminder = Boolean(about) && who.agentKey === "reminders";
+          const isReminder = Boolean(about) && reminderSender;
           // 7D.12: one waiting message per person. A second one (a duplicate lead, a retried task, two
           // agents) is not queued: the same person is never contacted twice for one approval round.
           const person = outreachRef(workspaceId, channel, to);
-          // 7D.13: a contact the team starts on its own (the person has not written lately), or a marketing
-          // one, is a follow-up: withdrawn when the person writes in. An answer to what they wrote is not.
-          const followup = FOLLOWUP_SENDERS.has(who.agentKey ?? "") || kind === "marketing" || !wroteLately(workspaceId, channel, to);
+          // 7D.13: what a follow-up agent writes on its own (checking in, chasing a quote or a payment), or a
+          // marketing message, is a follow-up: withdrawn when the person writes in. An answer is not.
+          const followup = isFollowupSender(who.agentKey ?? "") || kind === "marketing";
           const ref = about ? bookingRef(about) : person + (followup ? FOLLOWUP_TAG : "");
           const waiting = db()
             .prepare("SELECT id, body FROM outbox WHERE workspace_id = ? AND status = 'pending' AND (substr(ref, 1, length(?)) = ? OR ref = ?) ORDER BY id")

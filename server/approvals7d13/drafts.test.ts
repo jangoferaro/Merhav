@@ -150,6 +150,36 @@ describe.each(["he1", "it1"] as const)("7D.13 one reminder per booking and time 
   });
 });
 
+describe.each([["he1", "he-beauty"], ["it1", "it-lessons"]] as const)("7D.13 an industry template's reminders agent and the system: one reminder (%s, %s)", (ws, template) => {
+  it("R5 the template's reminders routine and the system reminder for the same booking: one", async () => {
+    installTemplate(ws, template);
+    const tplAgent = db()
+      .prepare("SELECT a.id FROM agents a JOIN routines r ON r.agent_id = a.id WHERE a.workspace_id = ? AND a.catalog_key LIKE 'industry.%' AND a.tools LIKE '%messaging%' LIMIT 1")
+      .get(ws) as { id: string };
+    db().prepare("UPDATE routines SET enabled = 1 WHERE agent_id = ?").run(tplAgent.id);
+    book(ws, `t1-${ws}`, { phone: PHONE[ws], hours: 26 });
+    await booking.prepareReminders(at);
+    script.sends = [agentReminder(ws, PHONE[ws])];
+    const routine = (db().prepare("SELECT id FROM routines WHERE agent_id = ?").get(tplAgent.id) as { id: string }).id;
+    await runRoutine(routine);
+    evidence(`R5-${ws}-${template}`, { agentToolOutput: script.outputs, outbox: outbox(ws) });
+    expect(live(ws)).toHaveLength(1);
+  });
+
+  it("R6 not over-matched: the same agent's review request (marketing) to someone with a booking tomorrow is not taken for the reminder", async () => {
+    installTemplate(ws, template);
+    const tplAgent = db()
+      .prepare("SELECT a.id FROM agents a JOIN routines r ON r.agent_id = a.id WHERE a.workspace_id = ? AND a.catalog_key LIKE 'industry.%' AND a.tools LIKE '%messaging%' LIMIT 1")
+      .get(ws) as { id: string };
+    db().prepare("UPDATE routines SET enabled = 1 WHERE agent_id = ?").run(tplAgent.id);
+    book(ws, `t2-${ws}`, { phone: PHONE[ws], hours: 26 });
+    await booking.prepareReminders(at);
+    script.sends = [{ channel: "whatsapp", to: PHONE[ws], body: ws === "he1" ? "נשמח לביקורת על הביקור הקודם" : "Ci lasci una recensione?", purpose: "marketing" }];
+    await runRoutine((db().prepare("SELECT id FROM routines WHERE agent_id = ?").get(tplAgent.id) as { id: string }).id);
+    expect(live(ws)).toHaveLength(2);
+  });
+});
+
 describe.each(["he1", "it1"] as const)("7D.13 the team's drafts are withdrawn when they no longer apply (%s)", (ws) => {
   it("D1 the reminders agent's draft is withdrawn when the booking is cancelled; sending it is refused", async () => {
     book(ws, `c1-${ws}`, { phone: PHONE[ws] });
