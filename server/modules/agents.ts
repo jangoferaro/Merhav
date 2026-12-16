@@ -386,7 +386,7 @@ const SAFE_AFTER_OUTSIDE = new Set([
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
  * specialist brings back after reading any of these. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking", "list_stays"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
 const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
 /**
@@ -400,11 +400,14 @@ const asDrafted = {
   decide_pending_message: (i: Record<string, unknown>) => i.editedText === undefined || i.editedText === "",
   publish_review_reply: (i: Record<string, unknown>) => i.text === undefined || i.text === "",
   skip_review_reply: () => true,
+  // 7D.13-D2: the stay message in its fixed text, to the contact the stay was booked with; added words wait.
+  prepare_stay_message: (i: Record<string, unknown>) => i.details === undefined || i.details === "",
 } as const;
 type Drafted = keyof typeof asDrafted;
 const STILL_ALLOWED: Record<string, Drafted[]> = {
   list_pending_messages: ["decide_pending_message", "publish_review_reply", "skip_review_reply"],
   list_review_replies: ["publish_review_reply", "skip_review_reply"],
+  list_stays: ["prepare_stay_message"],
 };
 
 /** Shared by a turn and the specialists it hands work to: outside text read anywhere in the chain counts. */

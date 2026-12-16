@@ -428,3 +428,130 @@ export function recordStayConflict(ws: string, appId: string, entity: { key: str
   }
   return "";
 }
+
+// ---- The back office: arrivals, pre-arrival reminders and review requests (7D.13-D2) -----------------
+
+/** The outbox ref of a message about one stay at its current dates: withdrawn when the stay changes or is cancelled. */
+export const stayMessageRef = (s: Pick<Stay, "id" | "check_in">, kind: "reminder" | "review") => `${stayRef(s)}${s.check_in}#${kind}`;
+const prepared = (ws: string, ref: string) => !!db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND ref = ? AND status != 'discarded' LIMIT 1").get(ws, ref);
+
+/**
+ * 7D.13-D2: the stays, read only, for the team (never customers). The reservations and reviews roles of the
+ * hospitality templates promise pre-arrival reminders and review requests, and worked only from records:
+ * a stay booked with book_stay or on the public page was invisible to them. reminder_prepared /
+ * review_asked say what was already prepared for the stay at its current dates.
+ */
+export function listStaysForTeam(ws: string, opts: { from_date: string; to_date?: string; by?: "check_in" | "check_out"; status?: "active" | "all" }) {
+  const to = opts.to_date && opts.to_date >= opts.from_date ? opts.to_date : opts.from_date;
+  if (nightsOf(opts.from_date, to).length > 92) throw new Error("Give from_date and to_date as YYYY-MM-DD, at most 92 days apart.");
+  const col = opts.by === "check_out" ? "check_out" : "check_in";
+  const rows = db().prepare(`SELECT * FROM stays WHERE workspace_id = ? AND ${col} >= ? AND ${col} <= ? ORDER BY ${col} LIMIT 300`).all(ws, opts.from_date, to) as Stay[];
+  const unitName = (id: string) => listUnits(ws, true).find((u) => u.id === id)?.name ?? "?";
+  return rows
+    .filter((s) => opts.status !== "active" || ["pending", "confirmed", "completed"].includes(s.status))
+    .map((s) => ({
+      id: s.id,
+      unit: unitName(s.unit_id),
+      guest: s.guest_name,
+      phone: s.phone,
+      email: s.email,
+      adults: s.adults,
+      children: s.children,
+      check_in: s.check_in,
+      check_out: s.check_out,
+      nights: nightsOf(s.check_in, s.check_out).length,
+      status: s.status,
+      reminder_prepared: prepared(ws, stayMessageRef(s, "reminder")),
+      review_asked: prepared(ws, stayMessageRef(s, "review")),
+    }));
+}
+
+/**
+ * A pre-arrival reminder or a review request for one stay, to the contact the stay was booked with. It
+ * always waits for the owner in the outbox (the roles promise "everything passes through the owner"), is
+ * bound to the stay at its dates (a change or a cancellation withdraws it), and is prepared once.
+ */
+export async function prepareStayMessage(ws: string, input: { stay_id: string; kind: "reminder" | "review"; details?: string }, agentId: string | null = null): Promise<string> {
+  const s = getStay(ws, input.stay_id);
+  if (!s) return "No stay with that id (list_stays).";
+  if (!s.phone && !s.email) return "Not prepared: the stay has no phone or e-mail. Tell the owner.";
+  const day = today(ws);
+  if (input.kind === "reminder") {
+    if (s.status !== "confirmed") return `Not prepared: the stay is ${s.status}; a reminder only goes for a confirmed stay.`;
+    if (s.check_in < day) return "Not prepared: the guest already arrived.";
+  } else {
+    if (!["confirmed", "completed"].includes(s.status)) return `Not prepared: the stay is ${s.status}; a review request only goes after a stay that took place.`;
+    if (s.check_out > day) return `Not prepared: the guest leaves on ${s.check_out}; ask for a review only after check-out.`;
+    if (nightsOf(s.check_out, day).length > 30) return "Not prepared: the stay ended more than 30 days ago.";
+  }
+  const ref = stayMessageRef(s, input.kind);
+  if (prepared(ws, ref)) return `Already prepared for this stay (${input.kind}): nothing new. It waits in the outbox or was sent.`;
+  const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string }).name;
+  const unit = listUnits(ws, true).find((u) => u.id === s.unit_id)?.name ?? "";
+  const vars = { name: s.guest_name.split(" ")[0], business, unit, check_in: s.check_in, check_out: s.check_out };
+  let body: string;
+  if (input.kind === "review") {
+    const { reviewLink } = await import("./reviews");
+    const link = await reviewLink(ws);
+    if (!link) return "Not prepared: the business has no review link yet (business profile). Tell the owner.";
+    body = wsText(ws, "stay.reviewText", { ...vars, link });
+  } else body = wsText(ws, "stay.reminderText", vars);
+  const details = input.details ? noLinks(input.details, 600) : "";
+  if (details) body = `${body}\n${details}`;
+  const channel = s.phone ? "whatsapp" : "email";
+  const r = await queueMessageDetailed(ws, "reminders", {
+    agentId,
+    channel,
+    recipient: s.phone || s.email,
+    subject: channel === "email" ? wsText(ws, input.kind === "review" ? "stay.reviewSubject" : "stay.reminderSubject", vars) : "",
+    body,
+    purpose: "service",
+    ref,
+    hold: true,
+  });
+  if (r.state === "failed") return `Not prepared: ${r.reason ?? "the message could not be queued"}.`;
+  return `Prepared (outbox ${r.id}, waits for the owner's approval): ${input.kind === "review" ? "review request" : "pre-arrival reminder"} for ${s.guest_name}, ${unit}, ${s.check_in} → ${s.check_out}, by ${channel}. If the stay changes or is cancelled it is withdrawn.`;
+}
+
+/** The team's stay tools (owner side only): reading the stays (read_data) and the stay messages (messaging). */
+export function stayTeamTools(ws: string, can: { read: boolean; message: boolean }, agentId: string | null = null): ToolImpl[] {
+  if (!hasLodging(ws)) return [];
+  const out: ToolImpl[] = [];
+  const list = z.object({ from_date: DATE, to_date: DATE.optional(), by: z.enum(["check_in", "check_out"]).optional(), status: z.enum(["active", "all"]).optional() });
+  const msg = z.object({ stay_id: z.string().min(1), kind: z.enum(["reminder", "review"]), details: z.string().max(600).optional() });
+  if (can.read)
+    out.push({
+      name: "list_stays",
+      description:
+        "Read the business's stays (lodging units) by check-in date (default) or check-out date, local YYYY-MM-DD, at most 92 days: unit, guest and contact, party, nights, status (pending = waits for the owner, confirmed, completed, cancelled), reminder_prepared and review_asked (already prepared for these dates: do not prepare another). status 'active' leaves out cancelled ones. Read only: to book or change a stay use the stay tools.",
+      schema: list,
+      inputSchema: {
+        type: "object",
+        properties: {
+          from_date: { type: "string" },
+          to_date: { type: "string", description: "default: from_date" },
+          by: { type: "string", enum: ["check_in", "check_out"], description: "default check_in (arrivals); check_out for departures" },
+          status: { type: "string", enum: ["active", "all"], description: "default all" },
+        },
+        required: ["from_date"],
+      },
+      run: async (i: z.infer<typeof list>) => {
+        const stays = listStaysForTeam(ws, i);
+        return JSON.stringify({ count: stays.length, stays });
+      },
+    } as unknown as ToolImpl);
+  if (can.message)
+    out.push({
+      name: "prepare_stay_message",
+      description:
+        "Prepare the pre-arrival reminder (kind reminder: confirmed stays not yet arrived) or the review request (kind review: after check-out, within 30 days) for one stay, to the contact it was booked with. It always waits for the owner's approval, is prepared once per stay and dates, and is withdrawn if the stay changes or is cancelled. details: optional lines copied from the business documents (check-in time, how to get there, parking); never invented.",
+      schema: msg,
+      inputSchema: {
+        type: "object",
+        properties: { stay_id: { type: "string" }, kind: { type: "string", enum: ["reminder", "review"] }, details: { type: "string", description: "only facts found in the business documents" } },
+        required: ["stay_id", "kind"],
+      },
+      run: async (i: z.infer<typeof msg>) => prepareStayMessage(ws, i, agentId),
+    } as unknown as ToolImpl);
+  return out;
+}

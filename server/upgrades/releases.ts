@@ -219,3 +219,64 @@ RELEASES.push(...RELEASES_7D13);
 
 /** The release that brings existing businesses to the 7D.13-D versions (a person starts it; nothing is scheduled). */
 export const RELEASE_7D13 = { id: "7d13-agents", targets: Object.fromEntries(RELEASES_7D13.map((r) => [r.key, 2])) as Record<string, number> };
+
+/**
+ * 7D.13-D2: the roles whose promise is booking, wired to the staff/services/classes calendar and the lodging
+ * units of 7D.13-B (docs/agents-audit/7d13/D2). The tools themselves are general (booking.ts, lodging.ts);
+ * these versions only add the instruction lines that say when to use them. Proven gaps it closes:
+ *   setter and the eight template front desks with "booking": the calendar's real service names (a guessed
+ *     name used to be booked as a generic slot), staff choice, one visit for several services, class seats,
+ *     the waiting list;
+ *   reservations (he-bnb.1, he-farmstay.1, it-bnb.1, it-agriturismo.1): stays booked with the checked tools
+ *     (a record holds no night), arrivals from list_stays, the pre-arrival reminder bound to the stay;
+ *   reviews (the same templates, .2): guests who left, from list_stays; one review request per stay.
+ * No tool permission is added or removed: nothing waits for the owner. A business with no staff, services
+ * or units keeps working as before (each line says so). The owner's own edits and removed permissions are
+ * kept by the merge; rollbackUpgrade restores the snapshot. Separate from the payments release on purpose.
+ */
+const T7D13B = {
+  setter: {
+    he: "כשביומן מוגדרים אנשי צוות ושירותים: את שם השירות לוקחים רק מהרשימה שבכלי check_availability. לקוח שביקש איש צוות מסוים: staff. כמה שירותים באותו ביקור (למשל תספורת וצבע): תור אחד עם add_services, לא שני תורים. שיעור או סדנה קבוצתית: seats לפי מספר המשתתפים. מועד תפוס או שיעור מלא: מציעים רק את החלופות שהכלי החזיר, או רשימת המתנה (join_waitlist) בהסכמת הלקוח, ואומרים שזה לא תור. עסק בלי צוות ושירותים ביומן עובד כמו קודם.",
+    it: "Quando l'agenda ha personale e servizi: il nome del servizio si prende solo dall'elenco dello strumento check_availability. Il cliente chiede una persona precisa: staff. Più servizi nella stessa visita (per esempio taglio e colore): un solo appuntamento con add_services, non due. Lezione o corso di gruppo: seats con il numero di partecipanti. Orario occupato o corso pieno: proponi solo le alternative restituite dallo strumento, oppure la lista d'attesa (join_waitlist) con il consenso del cliente, dicendo che non è una prenotazione. Un'attività senza personale e servizi in agenda lavora come prima.",
+  },
+  front: {
+    he: "כשביומן מוגדרים אנשי צוות ושירותים: את שם השירות לוקחים רק מהרשימה שבכלי check_availability. לקוח שמבקש איש צוות מסוים: staff. כמה שירותים באותו ביקור: תור אחד עם add_services. שיעור, אימון או סדנה קבוצתית: seats לפי מספר המשתתפים (עד 4; יותר מזה הצוות חוזר ללקוח). שיעור מלא או מועד תפוס: מציעים רק את החלופות שהכלי החזיר, או רשימת המתנה (join_waitlist) בהסכמה, ואומרים בבירור שזה לא תור. עסק בלי צוות ושירותים ביומן עובד כמו קודם.",
+    it: "Quando l'agenda ha personale e servizi: il nome del servizio si prende solo dall'elenco dello strumento check_availability. Il cliente chiede una persona precisa: staff. Più servizi nella stessa visita: un solo appuntamento con add_services. Lezione, allenamento o corso di gruppo: seats con il numero di partecipanti (fino a 4; per di più il team ricontatta il cliente). Corso pieno o orario occupato: proponi solo le alternative restituite dallo strumento, oppure la lista d'attesa (join_waitlist) con il consenso, dicendo chiaramente che non è una prenotazione. Un'attività senza personale e servizi in agenda lavora come prima.",
+  },
+  reservations: {
+    he: "כשבעל המקום הגדיר יחידות ביומן: זמינות בודקים עם check_stay_availability (כל לילה, וההרכב נכנס ליחידה). שהייה שבעל המקום אישר רושמים עם book_stay ולא כרשומה, כי רשומה לא שומרת את הלילות; שינוי עם change_stay וביטול עם cancel_stay. את ההגעות מוצאים עם list_stays. תזכורת לפני הגעה מכינים עם prepare_stay_message (kind reminder): פעם אחת לשהייה, היא ממתינה לאישור בעל המקום ויורדת לבד אם השהייה זזה או בוטלה; ב-details רק פרטים מהמסמכים (שעת צ'ק-אין, הגעה, חניה). שהייה עם reminder_prepared לא מקבלת תזכורת נוספת. בלי יחידות ביומן עובדים על הרשומות כמו קודם.",
+    it: "Quando il titolare ha impostato le unità in agenda: la disponibilità si controlla con check_stay_availability (ogni notte, e il gruppo deve entrare nell'unità). Un soggiorno confermato dal titolare si registra con book_stay e non come record, perché un record non tiene le notti; modifiche con change_stay e cancellazioni con cancel_stay. Gli arrivi si trovano con list_stays. Il promemoria pre-arrivo si prepara con prepare_stay_message (kind reminder): una volta per soggiorno, aspetta l'approvazione del titolare e viene ritirato da solo se il soggiorno cambia o viene annullato; in details solo dati dei documenti (orario di check-in, come arrivare, parcheggio). Un soggiorno con reminder_prepared non riceve un altro promemoria. Senza unità in agenda si lavora sui record come prima.",
+  },
+  reviews: {
+    he: "כשבעל המקום הגדיר יחידות ביומן: את האורחים שעזבו מוצאים עם list_stays (by check_out), ובקשת ביקורת מכינים עם prepare_stay_message (kind review): אחת לשהייה, רק אחרי צ'ק-אאוט, ולא לשהייה שבוטלה. שהייה עם review_asked לא מקבלת בקשה נוספת. בלי יחידות ביומן עובדים על הרשומות כמו קודם.",
+    it: "Quando il titolare ha impostato le unità in agenda: gli ospiti partiti si trovano con list_stays (by check_out) e la richiesta di recensione si prepara con prepare_stay_message (kind review): una per soggiorno, solo dopo il check-out e mai per un soggiorno annullato. Un soggiorno con review_asked non riceve un'altra richiesta. Senza unità in agenda si lavora sui record come prima.",
+  },
+} satisfies Record<string, Text>;
+
+const META_7D13B = { date: "2026-12-16", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], kind: "instructions" as const, risk: "low" as const, promptChanges: ["instructions"] };
+const forMarket = (l: Locale) => ({ compat: { schema: 2, markets: [l] } });
+const templateRole = (tpl: string, i: number, text: Text, summary: string, capabilitiesAdded: string[]) => ({
+  key: `industry.${tpl}.${i}`,
+  version: { ...META_7D13B, ...forMarket(tpl.startsWith("it-") ? "it" : "he"), summary, capabilitiesAdded, patch: appendText(text) },
+});
+const FRONT_SUMMARY = "Books on the professional calendar: the calendar's own service names, staff choice, one visit for several services, class seats and the waiting list";
+
+export const RELEASES_7D13_BOOKING: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  {
+    key: "setter",
+    version: { ...META_7D13B, compat: { schema: 2, markets: ["he", "it"] }, summary: FRONT_SUMMARY, capabilitiesAdded: ["calendar_services", "staff_choice", "combined_visit", "class_seats", "waitlist"], patch: appendText(T7D13B.setter) },
+  },
+  ...["he-beauty", "he-freelancer", "he-lessons", "he-fitness", "it-beauty", "it-lessons", "it-fitness", "it-professional"].map((t) =>
+    templateRole(t, 0, T7D13B.front, FRONT_SUMMARY, ["calendar_services", "staff_choice", "combined_visit", "class_seats", "waitlist"])
+  ),
+  ...["he-bnb", "he-farmstay", "it-bnb", "it-agriturismo"].map((t) =>
+    templateRole(t, 1, T7D13B.reservations, "Stays on the lodging units: checked booking (every night held), arrivals from list_stays, a pre-arrival reminder bound to the stay (withdrawn on change or cancellation)", ["lodging_units", "arrivals", "stay_reminder"])
+  ),
+  ...["he-bnb", "he-farmstay", "it-bnb", "it-agriturismo"].map((t) =>
+    templateRole(t, 2, T7D13B.reviews, "Review requests for stays on the lodging units: departures from list_stays, one request per stay, never for a cancelled stay", ["lodging_units", "stay_review_request"])
+  ),
+];
+RELEASES.push(...RELEASES_7D13_BOOKING);
+
+/** The release that brings existing businesses to the 7D.13-D2 versions (a person starts it; nothing is scheduled). */
+export const RELEASE_7D13_BOOKING = { id: "7d13-booking-agents", targets: Object.fromEntries(RELEASES_7D13_BOOKING.map((r) => [r.key, 2])) as Record<string, number> };

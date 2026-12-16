@@ -14,7 +14,7 @@ const { installTeam } = await import("../modules/team");
 const { saveAgent, getAgent, runAgentTurn } = await import("../modules/agents");
 const { catalogContent, latestVersion } = await import("../upgrades/catalog");
 const { applyUpgrade, planUpgrade, rollbackUpgrade } = await import("../upgrades/engine");
-const { RELEASE_7D13, RELEASES_7D13 } = await import("../upgrades/releases");
+const { RELEASE_7D13, RELEASES_7D13, RELEASE_7D13_BOOKING } = await import("../upgrades/releases");
 const { pick } = await import("../upgrades/merge");
 const { deniedTools } = await import("../precedence");
 const { fresh, makeLegacy, snapshotBusiness, agentByKey } = await import("../upgrades/tests/setup");
@@ -67,9 +67,11 @@ describe("7D.13-D release on old businesses", () => {
     const before = snapshotBusiness("he1");
 
     const plan = planUpgrade("he1", RELEASE_7D13);
-    // Made before versioning: every agent is adopted at its version (creative was already at its 7D.1 v2); only the targeted kinds move to 2.
-    expect(plan.agents.filter((a) => a.to === 2 && a.key !== "creative").map((a) => a.key).sort()).toEqual([...KEYS].sort());
-    expect(plan.agents.filter((a) => a.to !== 2 || a.key === "creative").every((a) => a.to === a.from || a.to === 1 || a.key === "creative")).toBe(true);
+    // Made before versioning: every agent is adopted at its version (creative was already at its 7D.1 v2, the
+    // setter at its 7D.13-D2 v2: installed at the newest); only the targeted kinds move to 2.
+    const elsewhere = new Set(["creative", ...Object.keys(RELEASE_7D13_BOOKING.targets)]);
+    expect(plan.agents.filter((a) => a.to === 2 && !elsewhere.has(a.key)).map((a) => a.key).sort()).toEqual([...KEYS].sort());
+    expect(plan.agents.filter((a) => a.to !== 2 || elsewhere.has(a.key)).every((a) => a.to === a.from || a.to === 1 || a.key === "creative")).toBe(true);
     for (const a of plan.agents) expect(a.grantsWaiting).toEqual([]);
     const res = applyUpgrade("he1", RELEASE_7D13, { runId: "7d13-he1" });
     expect(res.upgraded).toBeGreaterThanOrEqual(KEYS.length);

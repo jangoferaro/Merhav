@@ -14,6 +14,7 @@ import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
 import { customerPaymentTool, moneyMessageCheck, paymentTools } from "./paymentTools";
+import { stayTeamTools } from "./lodging";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -516,6 +517,8 @@ export function buildTools(
     const can = { read: has("read_data"), write: has("write_data"), message: has("messaging"), owner: byOwner && (keys.includes("approvals") || keys.includes("invoices")) };
     if (can.read || can.write || can.message || can.owner) tools.push(...paymentTools(workspaceId, can, { actor, agentId: who.agentId ?? null }));
   }
+  // 7D.13-D2: lodging units set up: the team reads the stays and prepares the messages bound to one stay.
+  if (!customer && (has("read_data") || has("messaging"))) tools.push(...stayTeamTools(workspaceId, { read: has("read_data"), message: has("messaging") }, who.agentId ?? null));
   // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
   if (!customer && byOwner && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
   return tools;
