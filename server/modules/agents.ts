@@ -12,7 +12,8 @@ import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
 import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from "./memory";
 import { parseProfile, profilePrompt } from "../../shared/profile";
-import { canUseAi, canUseTeam, countAiReply, assertRoom } from "../plans";
+import { canUseAi, canUseTeam, countAiReply, assertRoom, workspacePlan } from "../plans";
+import { agentActive } from "./agentLimit";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { sharedRulesFor } from "../upgrades/coreRules";
@@ -38,6 +39,8 @@ export type AgentRow = {
   shared_rules?: string;
   /** 7C: the stable professional key ("creative", "designer"...), empty when not identified. */
   catalog_key?: string;
+  /** 7D.13-P: '' = active; 'plan' / 'owner' = paused (kept, doesn't work). See agentLimit.ts. */
+  paused?: string;
 };
 
 export type Agent = Omit<AgentRow, "tools" | "widget_enabled"> & { tools: string[]; widget_enabled: boolean };
@@ -149,7 +152,8 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
 
 /** The agents who report directly to this one. */
 export function specialistsOf(workspaceId: string, managerId: string): Agent[] {
-  return listAgents(workspaceId).filter((a) => a.parent_id === managerId);
+  // 7D.13-P: a paused agent takes no tasks.
+  return listAgents(workspaceId).filter((a) => a.parent_id === managerId && !a.paused);
 }
 
 function workspaceInfo(workspaceId: string) {
@@ -300,7 +304,7 @@ export const PEER_KINDS = new Set(["designer", "creative", "copywriter", "brand"
 export const PEER_MAX = 2;
 export function peersOf(workspaceId: string, agent: Agent): Agent[] {
   if (!agent.parent_id || !PEER_KINDS.has(agent.catalog_key ?? "")) return [];
-  return listAgents(workspaceId).filter((a) => a.id !== agent.id && a.parent_id === agent.parent_id && a.department === agent.department && PEER_KINDS.has(a.catalog_key ?? ""));
+  return listAgents(workspaceId).filter((a) => a.id !== agent.id && !a.paused && a.parent_id === agent.parent_id && a.department === agent.department && PEER_KINDS.has(a.catalog_key ?? ""));
 }
 
 function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void, taint?: Taint): ToolImpl {
@@ -582,6 +586,20 @@ async function runTurn(opts: {
   const depth = opts.depth ?? 0;
   const ws = opts.agent.workspace_id;
   const customer = CUSTOMER_CHANNELS.has(opts.channel);
+  // 7D.13-P: an agent over the plan's allowance of active agents is paused: it does no work. A customer
+  // is never left without an answer: the conversation goes to the team with a short holding reply.
+  // The same for a customer channel the plan doesn't include (WhatsApp, e-mail answering): the plan page
+  // promises them only from Starter, so on Free the message goes to the owner, not to the AI.
+  const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel];
+  if (offPlan || !agentActive(ws, opts.agent.id)) {
+    if (customer && opts.conversationId) {
+      const { handOff } = await import("./handoff");
+      await handOff(ws, opts.conversationId, opts.userText.slice(0, 500), wsText(ws, offPlan ? "err.planFeature" : "err.agentPaused", { name: opts.agent.name }), opts.agent.name);
+      const text = wsText(ws, "server.limitReached");
+      return { appended: [{ role: "user", content: opts.userText } as MessageParam, { role: "assistant", content: [{ type: "text", text }] } as MessageParam], text };
+    }
+    throw new UserError(offPlan ? "err.planFeature" : "err.agentPaused", { name: opts.agent.name }, 402);
+  }
   // A request to the team counts against the team allowance, not against customer replies.
   if (depth === 0 && !customer && !canUseTeam(ws)) throw new UserError("err.planTeamLimit", undefined, 402);
   if (depth === 0 && customer && !canUseAi(ws)) {

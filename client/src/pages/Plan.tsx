@@ -21,7 +21,90 @@ type Data = {
   channels?: { whatsapp: boolean; phone: boolean };
   payer: { fullName: string; phone: string; email: string } | null;
   subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number } | null;
+  /** 7D.13-P: active agents within the plan; paused ones are kept, never deleted. */
+  agentsActive?: AgentsActive;
 };
+
+type AgentsActive = { limit: number | null; active: number; total: number; paused: { id: string; name: string; by: "plan" | "owner" }[] };
+
+/**
+ * 7D.13-P: agents over the plan's allowance are paused, not deleted. The owner sees which, and picks who
+ * works (at most the allowance), or brings one back when there is room.
+ */
+function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () => void }) {
+  const { t, num } = useI18n();
+  const [picking, setPicking] = useState<{ id: string; name: string }[] | null>(null);
+  const [keep, setKeep] = useState<Set<string>>(new Set());
+  const [error, setError] = useState<string | null>(null);
+  if (!state.paused.length) return null;
+  const limit = state.limit;
+  const run = async (f: () => Promise<unknown>) => {
+    setError(null);
+    try {
+      await f();
+      setPicking(null);
+      onChange();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const startPicking = async () => {
+    const all = await api<{ id: string; name: string; paused?: string }[]>("/api/agents");
+    setKeep(new Set(all.filter((a) => !a.paused).map((a) => a.id)));
+    setPicking(all.map((a) => ({ id: a.id, name: a.name })));
+  };
+  return (
+    <Card className="mb-6 space-y-3 border-amber-300 p-5">
+      <h3 className="font-semibold">{t("plan.paused.title")}</h3>
+      <p className="text-sm text-slate-600">{t("plan.paused.text", { limit: limit === null ? t("plan.unlimited") : num(limit) })}</p>
+      {!picking && (
+        <ul className="space-y-1.5 text-sm">
+          {state.paused.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center gap-2">
+              <span>{a.name}</span>
+              {a.by === "owner" && <Badge>{t("plan.paused.byOwner")}</Badge>}
+              {(limit === null || state.active < limit) && (
+                <button className="text-brand-700 underline" onClick={() => run(() => api(`/api/agents/${a.id}/resume`, { method: "POST", body: {} }))}>
+                  {t("plan.paused.resume")}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {picking ? (
+        <div className="space-y-2">
+          <p className="text-xs text-slate-500">{t("plan.paused.picked", { n: num(keep.size), limit: limit === null ? t("plan.unlimited") : num(limit) })}</p>
+          <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+            {picking.map((a) => (
+              <label key={a.id} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={keep.has(a.id)}
+                  disabled={!keep.has(a.id) && limit !== null && keep.size >= limit}
+                  onChange={(e) => {
+                    const next = new Set(keep);
+                    if (e.target.checked) next.add(a.id);
+                    else next.delete(a.id);
+                    setKeep(next);
+                  }}
+                />
+                {a.name}
+              </label>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={() => run(() => api("/api/agents-limit/choose", { body: { keep: [...keep] } }))}>{t("plan.paused.save")}</Button>
+            <Button variant="ghost" onClick={() => setPicking(null)}>{t("common.cancel")}</Button>
+          </div>
+        </div>
+      ) : (
+        <Button variant="ghost" onClick={startPicking}>{t("plan.paused.choose")}</Button>
+      )}
+      <ErrorText error={error} />
+    </Card>
+  );
+}
 
 const UNLIMITED = 1_000_000;
 
@@ -112,13 +195,14 @@ export default function Plan() {
         <h3 className="text-sm font-medium text-slate-500">{t("meters.title")}</h3>
         <Meters showMore={false} />
         <div className="grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
-          {bar("plan.agents", d.usage.agents, d.limits.agents)}
+          {bar("plan.activeAgents", d.usage.agents, d.limits.agents)}
           {bar("plan.apps", d.usage.apps, d.limits.apps)}
           {bar("plan.docs", d.usage.docs, d.limits.docs)}
         </div>
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
         </>}
       </Card>
+      {!personal && d.agentsActive && <PausedAgents state={d.agentsActive} onChange={load} />}
       <ErrorText error={error} />
       {asking && (
         <Card className="mb-4 space-y-3 p-5">

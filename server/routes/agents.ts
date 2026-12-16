@@ -19,6 +19,7 @@ import { TOOL_CATALOG } from "../modules/tools";
 import { installTemplate, listTemplates } from "../modules/templates";
 import { installTeam, orgChart } from "../modules/team";
 import { assertRoom } from "../plans";
+import { agentLimitState, chooseActiveAgents, pauseAgent, resumeAgent } from "../modules/agentLimit";
 import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
@@ -42,6 +43,23 @@ agents.get(
 );
 
 agents.post("/agents", ownerOnly, h((req, res) => res.json(saveAgent(ws(req), AgentInput.parse(req.body)))));
+
+// 7D.13-P: active agents within the plan. Paused agents are kept; the owner chooses who works.
+agents.get("/agents-limit", h((req, res) => res.json(agentLimitState(ws(req)))));
+agents.post(
+  "/agents-limit/choose",
+  ownerOnly,
+  h((req, res) => res.json(chooseActiveAgents(ws(req), z.object({ keep: z.array(z.string()).max(500) }).parse(req.body).keep)))
+);
+agents.post(
+  "/agents/:id/pause",
+  ownerOnly,
+  h((req, res) => {
+    if (!getAgent(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.json(pauseAgent(ws(req), req.params.id));
+  })
+);
+agents.post("/agents/:id/resume", ownerOnly, h((req, res) => res.json(resumeAgent(ws(req), req.params.id))));
 
 agents.put(
   "/agents/:id",
@@ -93,6 +111,8 @@ Available tools (give each agent only what its job needs): ${TOOL_CATALOG.map((t
 Write names, instructions and rules in the language of the request; if that is unclear, in ${languageName(locale)}. The agents will answer customers in that language by default. Instructions should be concrete and practical.`,
       prompt: `${biz ? `About the business: ${biz}\n\n` : ""}Team request:\n${description}`,
     });
+    // 7D.13-P: room for the whole drafted team, before the first one is saved (never half a team).
+    assertRoom(w, "agents", 1 + team.specialists.length);
     const manager = saveAgent(w, { ...team.manager, role: "manager", widget_enabled: false, parent_id: null });
     const specialists = team.specialists.map((s) =>
       saveAgent(w, { ...s, role: "specialist", parent_id: manager.id, widget_enabled: false })

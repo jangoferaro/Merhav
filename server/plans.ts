@@ -130,7 +130,8 @@ export function countAiReply(workspaceId: string, kind: string) {
 }
 
 const COUNTS = {
-  agents: "SELECT count(*) AS n FROM agents WHERE workspace_id = ?",
+  // 7D.13-P: the allowance is about active agents; paused ones are kept and don't count (modules/agentLimit.ts).
+  agents: "SELECT count(*) AS n FROM agents WHERE workspace_id = ? AND paused = ''",
   apps: "SELECT count(*) AS n FROM apps WHERE workspace_id = ?",
   docs: "SELECT count(*) AS n FROM docs WHERE workspace_id = ?",
 } as const;

@@ -2329,6 +2329,19 @@ export const he = {
   "decisions.details": "פרטים",
   "decisions.less": "פחות",
   "decisions.stale": "ההחלטה הזאת כבר לא פתוחה. רעננו את הרשימה.",
+  "err.agentPaused": "{name} מושהה: המסלול כולל פחות סוכנים פעילים. אפשר לבחור מי פעיל או לשדרג בעמוד \"מסלול\".",
+  "plan.agentsPausedLog": "{n} סוכנים הושהו כי המסלול כולל {limit} סוכנים פעילים: {names}. הם לא נמחקו, ואפשר לבחור מי פעיל בעמוד \"מסלול\".",
+  "plan.agentsResumedLog": "{n} סוכנים חזרו לעבודה כי יש מקום במסלול: {names}.",
+  "plan.agentsChosenLog": "בחרתם {n} סוכנים פעילים. השאר מושהים ונשמרים.",
+  "plan.activeAgents": "סוכנים פעילים",
+  "plan.paused.title": "סוכנים מושהים",
+  "plan.paused.text": "המסלול כולל {limit} סוכנים פעילים. הסוכנים האלה מושהים: הם לא נמחקו, ההוראות והשיחות שלהם נשמרות, אבל הם לא עונים, לא מקבלים משימות ולא מריצים שגרות. מסמנים מי יעבוד, או משדרגים.",
+  "plan.paused.byOwner": "הושהה על ידיכם",
+  "plan.paused.choose": "לבחור מי פעיל",
+  "plan.paused.save": "שמירת הבחירה",
+  "plan.paused.resume": "להחזיר לעבודה",
+  "plan.paused.picked": "נבחרו {n} מתוך {limit}",
+  "agents.paused": "מושהה",
 } as const;
 
 export type MessageKey = keyof typeof he;

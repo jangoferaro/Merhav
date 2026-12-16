@@ -12,6 +12,13 @@ export async function runRoutine(id: string): Promise<string> {
   db().prepare("UPDATE routines SET last_run_at = ?, next_run_at = ? WHERE id = ?").run(now(), now() + r.every_minutes * 60e3, id);
   const agent = getAgent(r.workspace_id, r.agent_id);
   if (!agent) return "agent missing";
+  // 7D.13-P: a paused agent (over the plan's active agents) runs no routine; the routine stays as it is.
+  const { agentActive } = await import("./modules/agentLimit");
+  if (!agentActive(r.workspace_id, agent.id)) {
+    const msg = wsText(r.workspace_id, "err.agentPaused", { name: agent.name });
+    logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineFailed", { name: r.name, error: msg }), { routineId: id, paused: true }, agent.id);
+    return msg;
+  }
   try {
     const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", wsText(r.workspace_id, "activity.routineTitle", { name: r.name }));
     // 7D.13 E: the routine's calls are metered under its name as the task type.

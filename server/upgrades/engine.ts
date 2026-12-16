@@ -120,7 +120,8 @@ function storedBase(agentId: string): { base: Base; version: number } | null {
 }
 
 function agentCount(ws: string) {
-  return (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ?").get(ws) as { n: number }).n;
+  // 7D.13-P: room in the plan = room for active agents (paused ones are kept and don't count).
+  return (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ? AND paused = ''").get(ws) as { n: number }).n;
 }
 
 function riskOf(key: string, from: number, to: number): Risk {

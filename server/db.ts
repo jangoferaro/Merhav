@@ -653,6 +653,11 @@ export function upgradeTables(d: DB) {
   addColumnIfMissing(d, "agents", "shared_rules", "TEXT NOT NULL DEFAULT 'inline'");
   // 7D.1-B: permissions the owner took away from this agent (tool keys). No upgrade or approval re-adds them.
   addColumnIfMissing(d, "agents", "denied_tools", "TEXT NOT NULL DEFAULT '[]'");
+  // 7D.13-P: '' = active; 'plan' = paused because the plan includes fewer active agents (comes back by
+  // itself when there is room again); 'owner' = the owner paused it. Paused agents are kept, never deleted.
+  addColumnIfMissing(d, "agents", "paused", "TEXT NOT NULL DEFAULT ''");
+  // The agent allowance last seen (agentLimit.ts): agents paused by the plan come back only when it grows.
+  addColumnIfMissing(d, "workspaces", "agents_limit_seen", "INTEGER");
   // 7D.1: routines know their catalog kind, version and the content they were installed from.
   addColumnIfMissing(d, "routines", "catalog_key", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "routines", "catalog_version", "INTEGER NOT NULL DEFAULT 0");

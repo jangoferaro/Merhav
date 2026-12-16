@@ -18,6 +18,8 @@ export type Agent = {
   tools: string[];
   public_token: string;
   widget_enabled: boolean;
+  /** 7D.13-P: '' = active; 'plan' / 'owner' = paused (kept, see the plan page). */
+  paused?: string;
   greeting: string;
   avatar?: string;
 };
@@ -118,6 +120,7 @@ function AgentLine({ agent }: { agent: Agent }) {
           <span className="font-semibold hover:text-brand-700">{agent.name}</span>
           {agent.role === "manager" ? <Badge color="brand">{t("agents.manager")}</Badge> : <Badge>{t("agents.specialist")}</Badge>}
           {agent.widget_enabled && <Badge color="green">{t("agents.onSite")}</Badge>}
+          {!!agent.paused && <Badge color="amber">{t("agents.paused")}</Badge>}
         </div>
         <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{agent.description}</p>
       </div>
