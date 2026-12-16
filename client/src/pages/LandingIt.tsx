@@ -211,7 +211,7 @@ export default function LandingIt() {
 
       <section className="bg-crema/50 py-20">
         <div className="mx-auto max-w-5xl px-6">
-          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">30 assistenti, una direttrice. E tu li vedi lavorare.</h2>
+          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">31 assistenti, una direttrice. E tu li vedi lavorare.</h2>
           <p data-reveal className="mx-auto mt-4 max-w-2xl text-center text-nero/80">
             Chiara, la direttrice, guida 4 reparti: marketing, vendite, assistenza e amministrazione, ognuno con i suoi specialisti. Tu parli con Chiara, lei distribuisce il lavoro, e nell'ufficio dal vivo vedi chi sta facendo cosa. Tutto quello che va ai clienti aspetta il tuo ok.
           </p>

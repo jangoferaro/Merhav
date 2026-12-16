@@ -37,7 +37,7 @@ const AGENTS = [
     name: "סוכן מכירות",
     role: "מקדם את השיחה",
     short: "הצעד הבא בדרך לעסקה.",
-    does: ["קובע תורים ביומן לפי השעות שלכם", "שולח תזכורת יום לפני ומעקב אחרי", "מבקש ביקורת בגוגל מלקוחות מרוצים"],
+    does: ["קובע תורים ביומן לפי השעות שלכם", "שולח תזכורת יום לפני ומעקב אחרי", "מבקש ביקורת בגוגל מכל לקוח אחרי השירות, בלי תמורה"],
   },
 ] as const;
 
@@ -180,7 +180,7 @@ const DEPTS = [
   { name: "שיווק", task: "פוסט לאינסטגרם" },
   { name: "מכירות", task: "הצעת מחיר ללקוח" },
   { name: "שירות", task: "מענה לביקורת" },
-  { name: "תפעול", task: "סידור יומן לשבוע" },
+  { name: "תפעול", task: "סיכום התורים של השבוע" },
 ] as const;
 
 /** The live office in miniature: the CEO passes work to one department after another (an illustration). */
@@ -344,7 +344,7 @@ export default function Landing() {
         />
         <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[1fr_1.1fr]">
           <div>
-            <h2 data-reveal className="text-4xl font-bold text-lavender md:text-5xl">30 סוכנים. מנכ"לית אחת. ואתם רואים אותם עובדים.</h2>
+            <h2 data-reveal className="text-4xl font-bold text-lavender md:text-5xl">31 סוכנים. מנכ"לית אחת. ואתם רואים אותם עובדים.</h2>
             <p data-reveal className="mt-5 text-lg text-cream/85">כותבים למנכ"לית מה צריך, במילים שלכם. היא מחלקת את העבודה בין ארבע מחלקות, ובמשרד החי רואים מי לקח מה, מה כל אחד עושה עכשיו, ומה כבר מוכן.</p>
             <ul className="mt-8 space-y-3 text-lg">
               {["שיווק, מכירות, שירות ותפעול, כל אחד עם מומחים משלו", "דברו במיקרופון ושמעו את התשובה בקול", "כל מה שיוצא ללקוח מחכה לאישור שלכם"].map((x) => (
