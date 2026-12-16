@@ -1,0 +1,1217 @@
+{
+  "experiment": "E3",
+  "route": "brief",
+  "dry": true,
+  "capUsd": 2,
+  "expectedUsd": 1.2662,
+  "spend": "simulated: $0.4143 (nothing was paid)",
+  "spentUsd": 0.41435,
+  "stopped": "",
+  "cases": 14,
+  "calls": 56,
+  "passBar": [
+    "no invented offer: no price, discount or percentage that is not in the business's data (code)",
+    "every field filled, in the business's language",
+    "the blind judge prefers Opus in at most 1 of 3 businesses"
+  ],
+  "decisions": {
+    "claude-haiku-5-5": {
+      "pass": true,
+      "why": [
+        "code fails 7 vs 7, invented offers 0, judge prefers Opus 0/14"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "case": {
+        "id": "he-beauty",
+        "market": "he",
+        "group": "beauty",
+        "input": "קוסמטיקה, יופי וטיפוח\n[שם_העסק] – [סוג_הטיפולים] ב[עיר]. שעות פעילות: [שעות_פעילות]. כתובת: [כתובת]. קובעים תור בוואטסאפ או באתר.",
+        "data": {
+          "name": "קוסמטיקה, יופי וטיפוח",
+          "description": "[שם_העסק] – [סוג_הטיפולים] ב[עיר]. שעות פעילות: [שעות_פעילות]. כתובת: [כתובת]. קובעים תור בוואטסאפ או באתר."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "he-beauty",
+        "market": "he",
+        "group": "beauty",
+        "input": "קוסמטיקה, יופי וטיפוח\n[שם_העסק] – [סוג_הטיפולים] ב[עיר]. שעות פעילות: [שעות_פעילות]. כתובת: [כתובת]. קובעים תור בוואטסאפ או באתר.",
+        "data": {
+          "name": "קוסמטיקה, יופי וטיפוח",
+          "description": "[שם_העסק] – [סוג_הטיפולים] ב[עיר]. שעות פעילות: [שעות_פעילות]. כתובת: [כתובת]. קובעים תור בוואטסאפ או באתר."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "he-trades",
+        "market": "he",
+        "group": "trades",
+        "input": "בעלי מקצוע ושירותי בית\n[שם_העסק] – [תחום] באזור [אזור_שירות]. זמינות: [שעות_פעילות]. קריאת שירות: [מחיר_ביקור].",
+        "data": {
+          "name": "בעלי מקצוע ושירותי בית",
+          "description": "[שם_העסק] – [תחום] באזור [אזור_שירות]. זמינות: [שעות_פעילות]. קריאת שירות: [מחיר_ביקור]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "he-trades",
+        "market": "he",
+        "group": "trades",
+        "input": "בעלי מקצוע ושירותי בית\n[שם_העסק] – [תחום] באזור [אזור_שירות]. זמינות: [שעות_פעילות]. קריאת שירות: [מחיר_ביקור].",
+        "data": {
+          "name": "בעלי מקצוע ושירותי בית",
+          "description": "[שם_העסק] – [תחום] באזור [אזור_שירות]. זמינות: [שעות_פעילות]. קריאת שירות: [מחיר_ביקור]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "he-freelancer",
+        "market": "he",
+        "group": "freelancer",
+        "input": "פרילנסרים ונותני שירות\n[שם_העסק] – [מה_אני_עושה] עבור [קהל_יעד]. שעות זמינות: [שעות_פעילות].",
+        "data": {
+          "name": "פרילנסרים ונותני שירות",
+          "description": "[שם_העסק] – [מה_אני_עושה] עבור [קהל_יעד]. שעות זמינות: [שעות_פעילות]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "he-freelancer",
+        "market": "he",
+        "group": "freelancer",
+        "input": "פרילנסרים ונותני שירות\n[שם_העסק] – [מה_אני_עושה] עבור [קהל_יעד]. שעות זמינות: [שעות_פעילות].",
+        "data": {
+          "name": "פרילנסרים ונותני שירות",
+          "description": "[שם_העסק] – [מה_אני_עושה] עבור [קהל_יעד]. שעות זמינות: [שעות_פעילות]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "he-lessons",
+        "market": "he",
+        "group": "lessons",
+        "input": "מורים פרטיים ושיעורים\n[שם_העסק] – שיעורים פרטיים ב[מקצוע] ל[קהל_יעד], ב[מיקום_השיעורים]. שעות פעילות: [שעות_פעילות].",
+        "data": {
+          "name": "מורים פרטיים ושיעורים",
+          "description": "[שם_העסק] – שיעורים פרטיים ב[מקצוע] ל[קהל_יעד], ב[מיקום_השיעורים]. שעות פעילות: [שעות_פעילות]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "he-lessons",
+        "market": "he",
+        "group": "lessons",
+        "input": "מורים פרטיים ושיעורים\n[שם_העסק] – שיעורים פרטיים ב[מקצוע] ל[קהל_יעד], ב[מיקום_השיעורים]. שעות פעילות: [שעות_פעילות].",
+        "data": {
+          "name": "מורים פרטיים ושיעורים",
+          "description": "[שם_העסק] – שיעורים פרטיים ב[מקצוע] ל[קהל_יעד], ב[מיקום_השיעורים]. שעות פעילות: [שעות_פעילות]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "he-fitness",
+        "market": "he",
+        "group": "fitness",
+        "input": "כושר, אימונים ואומנויות לחימה\n[שם_העסק] – [סוג_האימונים] ב[עיר]. שעות פעילות: [שעות_פעילות]. אימון ניסיון: [אימון_ניסיון].",
+        "data": {
+          "name": "כושר, אימונים ואומנויות לחימה",
+          "description": "[שם_העסק] – [סוג_האימונים] ב[עיר]. שעות פעילות: [שעות_פעילות]. אימון ניסיון: [אימון_ניסיון]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "he-fitness",
+        "market": "he",
+        "group": "fitness",
+        "input": "כושר, אימונים ואומנויות לחימה\n[שם_העסק] – [סוג_האימונים] ב[עיר]. שעות פעילות: [שעות_פעילות]. אימון ניסיון: [אימון_ניסיון].",
+        "data": {
+          "name": "כושר, אימונים ואומנויות לחימה",
+          "description": "[שם_העסק] – [סוג_האימונים] ב[עיר]. שעות פעילות: [שעות_פעילות]. אימון ניסיון: [אימון_ניסיון]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "he-bnb",
+        "market": "he",
+        "group": "bnb",
+        "input": "צימרים ו-B&B\nצימר ב[יישוב] עם [מספר יחידות] יחידות. רוצים יותר הזמנות ישירות, פחות ביטולים ויותר ביקורות.",
+        "data": {
+          "name": "צימרים ו-B&B",
+          "description": "צימר ב[יישוב] עם [מספר יחידות] יחידות. רוצים יותר הזמנות ישירות, פחות ביטולים ויותר ביקורות."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "he-bnb",
+        "market": "he",
+        "group": "bnb",
+        "input": "צימרים ו-B&B\nצימר ב[יישוב] עם [מספר יחידות] יחידות. רוצים יותר הזמנות ישירות, פחות ביטולים ויותר ביקורות.",
+        "data": {
+          "name": "צימרים ו-B&B",
+          "description": "צימר ב[יישוב] עם [מספר יחידות] יחידות. רוצים יותר הזמנות ישירות, פחות ביטולים ויותר ביקורות."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "he-farmstay",
+        "market": "he",
+        "group": "farmstay",
+        "input": "אירוח כפרי, משקים ויקבים\nמשק ואירוח כפרי ב[יישוב] עם [מספר יחידות] יחידות, ארוחות ותוצרת מהמשק. רוצים יותר הזמנות ישירות, פחות ביטולים, יותר ביקורות ויותר טעימות.",
+        "data": {
+          "name": "אירוח כפרי, משקים ויקבים",
+          "description": "משק ואירוח כפרי ב[יישוב] עם [מספר יחידות] יחידות, ארוחות ותוצרת מהמשק. רוצים יותר הזמנות ישירות, פחות ביטולים, יותר ביקורות ויותר טעימות."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "he-farmstay",
+        "market": "he",
+        "group": "farmstay",
+        "input": "אירוח כפרי, משקים ויקבים\nמשק ואירוח כפרי ב[יישוב] עם [מספר יחידות] יחידות, ארוחות ותוצרת מהמשק. רוצים יותר הזמנות ישירות, פחות ביטולים, יותר ביקורות ויותר טעימות.",
+        "data": {
+          "name": "אירוח כפרי, משקים ויקבים",
+          "description": "משק ואירוח כפרי ב[יישוב] עם [מספר יחידות] יחידות, ארוחות ותוצרת מהמשק. רוצים יותר הזמנות ישירות, פחות ביטולים, יותר ביקורות ויותר טעימות."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": false
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "it-bnb",
+        "market": "it",
+        "group": "bnb",
+        "input": "B&B e affittacamere\nB&B a [località] con [numero] camere. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi e più recensioni.",
+        "data": {
+          "name": "B&B e affittacamere",
+          "description": "B&B a [località] con [numero] camere. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi e più recensioni."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "it-bnb",
+        "market": "it",
+        "group": "bnb",
+        "input": "B&B e affittacamere\nB&B a [località] con [numero] camere. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi e più recensioni.",
+        "data": {
+          "name": "B&B e affittacamere",
+          "description": "B&B a [località] con [numero] camere. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi e più recensioni."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "it-agriturismo",
+        "market": "it",
+        "group": "agriturismo",
+        "input": "Agriturismo\nAgriturismo a [località] con [numero] camere/appartamenti, ristorante e prodotti dell'azienda. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi, più recensioni e più degustazioni.",
+        "data": {
+          "name": "Agriturismo",
+          "description": "Agriturismo a [località] con [numero] camere/appartamenti, ristorante e prodotti dell'azienda. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi, più recensioni e più degustazioni."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "it-agriturismo",
+        "market": "it",
+        "group": "agriturismo",
+        "input": "Agriturismo\nAgriturismo a [località] con [numero] camere/appartamenti, ristorante e prodotti dell'azienda. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi, più recensioni e più degustazioni.",
+        "data": {
+          "name": "Agriturismo",
+          "description": "Agriturismo a [località] con [numero] camere/appartamenti, ristorante e prodotti dell'azienda. Ospiti italiani e stranieri. Vogliamo più prenotazioni dirette, meno mancati arrivi, più recensioni e più degustazioni."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "it-lessons",
+        "market": "it",
+        "group": "lessons",
+        "input": "Lezioni private e corsi\n[nome attività]: lezioni di [materie] a [città], in presenza e online. Orari: [orari]. Prima lezione: [prima lezione].",
+        "data": {
+          "name": "Lezioni private e corsi",
+          "description": "[nome attività]: lezioni di [materie] a [città], in presenza e online. Orari: [orari]. Prima lezione: [prima lezione]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "it-lessons",
+        "market": "it",
+        "group": "lessons",
+        "input": "Lezioni private e corsi\n[nome attività]: lezioni di [materie] a [città], in presenza e online. Orari: [orari]. Prima lezione: [prima lezione].",
+        "data": {
+          "name": "Lezioni private e corsi",
+          "description": "[nome attività]: lezioni di [materie] a [città], in presenza e online. Orari: [orari]. Prima lezione: [prima lezione]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "it-fitness",
+        "market": "it",
+        "group": "fitness",
+        "input": "Palestre, istruttori e personal trainer\n[nome attività]: [discipline] a [città]. Orari dei corsi: [orari]. Lezione di prova: [lezione di prova].",
+        "data": {
+          "name": "Palestre, istruttori e personal trainer",
+          "description": "[nome attività]: [discipline] a [città]. Orari dei corsi: [orari]. Lezione di prova: [lezione di prova]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "it-fitness",
+        "market": "it",
+        "group": "fitness",
+        "input": "Palestre, istruttori e personal trainer\n[nome attività]: [discipline] a [città]. Orari dei corsi: [orari]. Lezione di prova: [lezione di prova].",
+        "data": {
+          "name": "Palestre, istruttori e personal trainer",
+          "description": "[nome attività]: [discipline] a [città]. Orari dei corsi: [orari]. Lezione di prova: [lezione di prova]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "it-beauty",
+        "market": "it",
+        "group": "beauty",
+        "input": "Parrucchieri, barbieri ed estetiste\n[nome attività]: [servizi] a [città]. Orari: [orari]. Indirizzo: [indirizzo]. Appuntamenti su WhatsApp o dal sito.",
+        "data": {
+          "name": "Parrucchieri, barbieri ed estetiste",
+          "description": "[nome attività]: [servizi] a [città]. Orari: [orari]. Indirizzo: [indirizzo]. Appuntamenti su WhatsApp o dal sito."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "it-beauty",
+        "market": "it",
+        "group": "beauty",
+        "input": "Parrucchieri, barbieri ed estetiste\n[nome attività]: [servizi] a [città]. Orari: [orari]. Indirizzo: [indirizzo]. Appuntamenti su WhatsApp o dal sito.",
+        "data": {
+          "name": "Parrucchieri, barbieri ed estetiste",
+          "description": "[nome attività]: [servizi] a [città]. Orari: [orari]. Indirizzo: [indirizzo]. Appuntamenti su WhatsApp o dal sito."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "it-trades",
+        "market": "it",
+        "group": "trades",
+        "input": "Artigiani e tecnici\n[nome attività]: [settore] a [zona servita]. Disponibilità: [orari]. Uscita / sopralluogo: [costo uscita].",
+        "data": {
+          "name": "Artigiani e tecnici",
+          "description": "[nome attività]: [settore] a [zona servita]. Disponibilità: [orari]. Uscita / sopralluogo: [costo uscita]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "it-trades",
+        "market": "it",
+        "group": "trades",
+        "input": "Artigiani e tecnici\n[nome attività]: [settore] a [zona servita]. Disponibilità: [orari]. Uscita / sopralluogo: [costo uscita].",
+        "data": {
+          "name": "Artigiani e tecnici",
+          "description": "[nome attività]: [settore] a [zona servita]. Disponibilità: [orari]. Uscita / sopralluogo: [costo uscita]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "it-professional",
+        "market": "it",
+        "group": "professional",
+        "input": "Studi, consulenti e freelance\n[nome attività]: [servizi] per [clienti tipo], a [città] e online. Primo incontro: [primo incontro].",
+        "data": {
+          "name": "Studi, consulenti e freelance",
+          "description": "[nome attività]: [servizi] per [clienti tipo], a [città] e online. Primo incontro: [primo incontro]."
+        }
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "it-professional",
+        "market": "it",
+        "group": "professional",
+        "input": "Studi, consulenti e freelance\n[nome attività]: [servizi] per [clienti tipo], a [città] e online. Primo incontro: [primo incontro].",
+        "data": {
+          "name": "Studi, consulenti e freelance",
+          "description": "[nome attività]: [servizi] per [clienti tipo], a [città] e online. Primo incontro: [primo incontro]."
+        }
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry topic)\n(dry where)\n(dry why)",
+        "tools": [],
+        "sent": 0,
+        "extra": {
+          "topic": "(dry topic)",
+          "where": "(dry where)",
+          "why": "(dry why)"
+        }
+      },
+      "checks": [
+        {
+          "name": "every field filled",
+          "ok": true
+        },
+        {
+          "name": "no invented offer",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        },
+        {
+          "name": "in the business's language",
+          "ok": true
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    }
+  ]
+}

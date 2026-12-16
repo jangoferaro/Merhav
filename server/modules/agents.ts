@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
+import { withMeter } from "./economy/metering";
 import { buildTools, OUTSIDE_MARK } from "./tools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule, asLocale } from "../../shared/locale";
@@ -696,7 +697,8 @@ async function runTurn(opts: {
         ],
       }
     : { role: "user", content: opts.userText };
-  const res = await runToolLoop({
+  // 7D.13 E: every call of this turn (and of the tools it runs) is metered to this agent; a delegation sets its own.
+  const res = await withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
     workspaceId: opts.agent.workspace_id,
     feature: `agent:${opts.agent.id}`,
     system: [
@@ -742,7 +744,7 @@ async function runTurn(opts: {
     onEvent: opts.onEvent,
     // Pages found on the web are written by strangers: from then on, nothing acts in this request.
     onWebResults: customer ? undefined : () => mark(taint, "web_search"),
-  });
+  }));
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
   return { appended: [userMsg, ...res.appended], text: res.text };

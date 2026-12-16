@@ -102,7 +102,10 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
     // A voice is engine-specific: an OpenAI voice name means nothing to ElevenLabs and the reverse.
     const voice = step.engine === engine ? choice.voice : undefined;
     try {
-      return await PROVIDERS[step.engine](choice).synthesize(input, step.model, locale, voice);
+      const audio = await PROVIDERS[step.engine](choice).synthesize(input, step.model, locale, voice);
+      // 7D.13 E: the speech is metered (an estimate from its characters; see economy/serviceMeter.ts).
+      (await import("./economy/serviceMeter")).recordService({ ws: choice.workspaceId, route: "tts", model: step.model, units: input.length });
+      return audio;
     } catch (e) {
       if (i === steps.length - 1) throw e;
       console.error(`voice: ${step.engine} (${step.model}) failed, trying ${steps[i + 1].engine}: ${(e as Error).message}`);

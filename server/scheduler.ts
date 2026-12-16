@@ -14,7 +14,9 @@ export async function runRoutine(id: string): Promise<string> {
   if (!agent) return "agent missing";
   try {
     const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", wsText(r.workspace_id, "activity.routineTitle", { name: r.name }));
-    const res = await runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt });
+    // 7D.13 E: the routine's calls are metered under its name as the task type.
+    const { withMeter } = await import("./modules/economy/metering");
+    const res = await withMeter({ taskType: `routine:${r.name}` }, () => runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt }));
     appendMessages(convId, res.appended);
     logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineRan", { name: r.name, text: res.text.slice(0, 200) }), { routineId: id, conversationId: convId }, agent.id);
     return res.text;

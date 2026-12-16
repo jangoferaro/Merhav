@@ -1,0 +1,38 @@
+{
+  "t1": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t2": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t3": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t4": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t5": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t6": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "t7": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "t8": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t9": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  }
+}
