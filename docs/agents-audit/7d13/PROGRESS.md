@@ -26,3 +26,4 @@
 - 02:57 E merged (3 conflicts with F resolved: transcribe/tts metering inside F's provider loop; db.ts both migrations). Targeted 113 tests pass.
 - 02:58 Studio regression after all merges: dry 01-ai, 02-owner-yes, 02-free-instead identical to 7D.12 (status + cost 0.608532/0.608532/0.575352). D2 launched (booking roles).
 - 03:02 A merged (authority.ts central approval, reminders once per slot, opt-out on all paths, routine drafts fixed). Full suite on merged head: 246 files, 1870 tests pass; tsc clean.
+- 03:07 C2 merged (agents.ts MAYBE_OUTSIDE conflict: kept both query_records (A) and get_payment_balance (C2)). 186 targeted tests pass.
