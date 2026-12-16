@@ -8,6 +8,7 @@ import { recordAction } from "./actionResults";
 import { UserError } from "./errors";
 import { normalizePhone } from "../shared/phone";
 import { workspaceLocale } from "./locale";
+import { reminderAtSend, reminderSent } from "./modules/payments";
 
 export function getApprovals(workspaceId: string): ApprovalRules {
   const w = db().prepare("SELECT approvals FROM workspaces WHERE id = ?").get(workspaceId) as { approvals: string } | undefined;
@@ -152,10 +153,15 @@ export function decideOutboxItem(workspaceId: string, id: number, actor: Actor |
   if (!item) return { ok: true as const };
   // Marked sent by hand (sent from the owner's own phone or mail): the same rules as a real send.
   if (status === "sent") assertStillSendable(workspaceId, item);
+  // 7D.13-R2: a payment reminder marked sent by hand passes the same balance check as a real send (nothing
+  // to ask for -> withdrawn; amount changed -> rewritten and held), and is recorded on the request.
+  const payReminder = status === "sent" && item.status !== "sent" && (item.ref ?? "").startsWith("payreq:");
+  if (payReminder && reminderAtSend(workspaceId, item.ref!)) throw new UserError("err.paymentReminderStale", undefined, 409);
   // What already went out (or is going out) stays as it was: it can't be reopened, rewritten and sent again.
-  db()
+  const changed = db()
     .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ? AND coalesce(status, 'pending') NOT IN ('sent','sending')")
-    .run(status, body ?? null, id, workspaceId);
+    .run(status, body ?? null, id, workspaceId).changes;
+  if (payReminder && changed) reminderSent(workspaceId, item.ref!, "marked sent by hand");
   auditApproved(workspaceId, actor, "messages", `${status} outbox #${id}`);
   return { ok: true as const };
 }

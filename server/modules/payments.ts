@@ -797,11 +797,11 @@ export function reminderAtSend(ws: string, ref: string): string {
 }
 
 /** Called after a reminder was really handed to the provider. */
-export function reminderSent(ws: string, ref: string) {
+export function reminderSent(ws: string, ref: string, how = "handed to the provider (delivery not confirmed)") {
   const m = /^payreq:([^#]+)#/.exec(ref);
   if (!m) return;
   pdb().prepare("UPDATE biz_pay_requests SET sent_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ?").run(now(), now(), m[1], ws);
-  log(ws, m[1], "reminder", "sent", "handed to the provider (delivery not confirmed)");
+  log(ws, m[1], "reminder", "sent", how);
   settle(ws, m[1]);
 }
 
