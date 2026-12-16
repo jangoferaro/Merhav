@@ -106,7 +106,7 @@ export default function BookingPage({ token }: { token: string }) {
                 <Label>{t("booking.chooseService")}</Label>
                 <div className="flex flex-wrap gap-2">
                   {info.services.map((s) => (
-                    <button key={s.name} onClick={() => setService(s.name)} className={cn("rounded-lg border px-3 py-2 text-sm", s.name === service ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200")}>
+                    <button key={s.name} aria-pressed={s.name === service} onClick={() => setService(s.name)} className={cn("rounded-lg border px-3 py-2 text-sm", s.name === service ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200")}>
                       {s.name} {s.price && <span className="text-slate-500">· {priceLabel(loc.intl, loc.currency, s.price)}</span>}
                     </button>
                   ))}
@@ -118,7 +118,7 @@ export default function BookingPage({ token }: { token: string }) {
                 <Label>{t("booking.chooseStaff")}</Label>
                 <div className="flex flex-wrap gap-2">
                   {[{ id: "", name: t("setup.anyStaff") }, ...info.staff!].map((s) => (
-                    <button key={s.id} onClick={() => setStaff(s.id)} className={cn("rounded-lg border px-3 py-2 text-sm", s.id === staff ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200")}>
+                    <button key={s.id} aria-pressed={s.id === staff} onClick={() => setStaff(s.id)} className={cn("rounded-lg border px-3 py-2 text-sm", s.id === staff ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200")}>
                       {s.name}
                     </button>
                   ))}
@@ -146,7 +146,7 @@ export default function BookingPage({ token }: { token: string }) {
                 // The grid follows the page (in Hebrew the earliest time is on the right); each time reads as a number.
                 <div className="grid grid-cols-4 gap-2" data-slots>
                   {slots.map((s) => (
-                    <button key={s} dir="ltr" onClick={() => setTime(s)} className={cn("rounded-lg border py-2 text-sm tabular-nums", s === time ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200")}>{s}</button>
+                    <button key={s} dir="ltr" aria-pressed={s === time} onClick={() => setTime(s)} className={cn("rounded-lg border py-2 text-sm tabular-nums", s === time ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200")}>{s}</button>
                   ))}
                 </div>
               )}

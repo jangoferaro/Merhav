@@ -1,0 +1,22 @@
+{
+ "he": {
+  "loadingSpinner": true,
+  "loadingLabel": "טוען…",
+  "historyEnglish": false,
+  "dir": "rtl",
+  "unnamedInputs": 0,
+  "keptTyping": "דנה",
+  "errorShown": 1,
+  "errors": []
+ },
+ "it": {
+  "loadingSpinner": true,
+  "loadingLabel": "Caricamento…",
+  "historyEnglish": false,
+  "dir": "ltr",
+  "unnamedInputs": 0,
+  "keptTyping": "Marco",
+  "errorShown": 1,
+  "errors": []
+ }
+}
