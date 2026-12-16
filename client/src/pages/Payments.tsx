@@ -66,6 +66,7 @@ const T = {
       disputed: "במחלוקת",
       failed: "נכשל",
     } as Record<string, string>,
+    ownerOnly: "רק בעלי העסק רואים את התשלומים מלקוחות.",
     missing: "לא כלול בחישוב",
     missingCodes: {
       claims: "דרישות שהלקוח אומר ששילם ועוד לא נבדקו (לא נספרו כגבייה): {n}",
@@ -120,6 +121,7 @@ const T = {
       disputed: "Contestato",
       failed: "Non riuscito",
     } as Record<string, string>,
+    ownerOnly: "Solo il titolare vede i pagamenti dei clienti.",
     missing: "Non incluso nel calcolo",
     missingCodes: {
       claims: "Richieste che il cliente dice di aver pagato, non ancora verificate (non contate come incassate): {n}",
@@ -154,7 +156,7 @@ export default function Payments() {
   const [form, setForm] = useState({ customer_name: "", customer_contact: "", amount: "", description: "" });
   const [entry, setEntry] = useState({ action: "payment", amount: "", method: "" });
   const [error, setError] = useState<string | null>(null);
-  const load = () => api("/api/payments").then(setData).catch((e) => setError(e.message));
+  const load = () => api("/api/payments").then(setData).catch((e) => setError((e as { status?: number }).status === 403 ? L.ownerOnly : e.message));
   useEffect(() => {
     load();
   }, []);

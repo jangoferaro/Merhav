@@ -46,7 +46,9 @@ export function Shell({ children }: { children: ReactNode }) {
   // A personal account has the assistant only: her page, the plan, the settings.
   const base = me?.workspace?.kind === "personal" ? PERSONAL_NAV : NAV;
   const withDecisions = me?.features?.decisions && base === NAV ? [base[0], { href: "/decisions", label: "nav.decisions" as MessageKey, icon: ListChecks }, ...base.slice(1)] : base;
-  const nav = me?.user?.isAdmin ? [...withDecisions, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : withDecisions;
+  // The business's money is the owner's: a team member doesn't get a menu item that only says "forbidden".
+  const forRole = me?.isOwner === false ? withDecisions.filter((n) => n.href !== "/payments") : withDecisions;
+  const nav = me?.user?.isAdmin ? [...forRole, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : forRole;
 
   const sidebar = (
     <aside className="flex h-full w-64 shrink-0 flex-col overflow-y-auto border-e border-slate-200 bg-white">

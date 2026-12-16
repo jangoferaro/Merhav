@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { useAuth } from "../lib/auth";
 import { confirmDialog } from "../lib/dialogs";
 import { stayRange } from "../lib/dates";
 import { Badge, Button, Card, ErrorText, Input, Label, Select } from "./ui";
@@ -34,6 +35,9 @@ const nightsBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:
 
 export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Setup; reload: () => void; businessWeekly: Range[][] }) {
   const { t, info } = useI18n();
+  // 7D.13-H: the set-up is the owner's (the server refuses the team); the team sees it and adds time off.
+  const { me } = useAuth();
+  const owner = me?.isOwner !== false;
   const [hoursFor, setHoursFor] = useState("");
   const [error, setError] = useState<string | null>(null);
   const run = async (fn: () => Promise<unknown>) => {
@@ -62,6 +66,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
         <p className="text-xs text-slate-500">{t("setup.hint")}</p>
       </div>
       <ErrorText error={error} />
+      {!owner && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{t("setup.ownerOnly")}</p>}
 
       <section>
         <Label>{t("setup.staff")}</Label>
@@ -71,20 +76,20 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
               <div className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 font-medium">{s.name}</span>
                 <label className="flex items-center gap-1 text-xs text-slate-500">
-                  <input type="checkbox" className="size-3.5 accent-brand-600" checked={s.owner_calendar} onChange={(e) => run(() => api(`/api/calendar/staff/${s.id}`, { method: "PUT", body: { name: s.name, owner_calendar: e.target.checked } }))} />
+                  <input type="checkbox" disabled={!owner} className="size-3.5 accent-brand-600" checked={s.owner_calendar} onChange={(e) => run(() => api(`/api/calendar/staff/${s.id}`, { method: "PUT", body: { name: s.name, owner_calendar: e.target.checked } }))} />
                   {t("setup.ownerCalendar")}
                 </label>
-                <button className="text-xs text-brand-600" onClick={() => setHoursFor(hoursFor === s.id ? "" : s.id)}>{t("setup.hours")}</button>
-                <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/staff/${s.id}`)}><Trash2 className="size-3.5" /></button>
+                {owner && <button className="text-xs text-brand-600" onClick={() => setHoursFor(hoursFor === s.id ? "" : s.id)}>{t("setup.hours")}</button>}
+                {owner && <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/staff/${s.id}`)}><Trash2 className="size-3.5" /></button>}
               </div>
               {hoursFor === s.id && <StaffHours staff={s} businessWeekly={businessWeekly} onSave={(body) => run(() => api(`/api/calendar/staff/${s.id}`, { method: "PUT", body: { name: s.name, ...body } })).then(() => setHoursFor(""))} />}
             </li>
           ))}
         </ul>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (staffName.trim()) run(() => api("/api/calendar/staff", { body: { name: staffName } })).then(() => setStaffName("")); }}>
+        {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (staffName.trim()) run(() => api("/api/calendar/staff", { body: { name: staffName } })).then(() => setStaffName("")); }}>
           <Input aria-label={t("setup.staffName")} placeholder={t("setup.staffName")} value={staffName} onChange={(e) => setStaffName(e.target.value)} />
           <Button type="submit" variant="secondary">{t("setup.add")}</Button>
-        </form>
+        </form>}
       </section>
 
       <section>
@@ -93,14 +98,14 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
           {rooms.map((r) => (
             <li key={r.id} className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm">
               {r.name}
-              <button aria-label={`${t("setup.retire")} ${r.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/rooms/${r.id}`)}><Trash2 className="size-3.5" /></button>
+              {owner && <button aria-label={`${t("setup.retire")} ${r.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/rooms/${r.id}`)}><Trash2 className="size-3.5" /></button>}
             </li>
           ))}
         </ul>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (roomName.trim()) run(() => api("/api/calendar/rooms", { body: { name: roomName } })).then(() => setRoomName("")); }}>
+        {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (roomName.trim()) run(() => api("/api/calendar/rooms", { body: { name: roomName } })).then(() => setRoomName("")); }}>
           <Input aria-label={t("setup.roomName")} placeholder={t("setup.roomName")} value={roomName} onChange={(e) => setRoomName(e.target.value)} />
           <Button type="submit" variant="secondary">{t("setup.add")}</Button>
-        </form>
+        </form>}
       </section>
 
       <section>
@@ -112,11 +117,11 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
               <span className="text-slate-500">{s.minutes} {t("setup.minutesShort")}{s.price && ` · ${s.price}`}{s.capacity > 1 && ` · ${t("setup.seats", { n: s.capacity })}`}</span>
               {s.staff_ids.length > 0 && <span className="text-xs text-slate-400">{s.staff_ids.map(nameOf).join(", ")}</span>}
               {s.room_ids.length > 0 && <Badge>{s.room_ids.map(nameOf).join(", ")}</Badge>}
-              <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/services/${s.id}`)}><Trash2 className="size-3.5" /></button>
+              {owner && <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/services/${s.id}`)}><Trash2 className="size-3.5" /></button>}
             </li>
           ))}
         </ul>
-        <form
+        {owner && (<form
           className="grid grid-cols-2 items-end gap-2 sm:grid-cols-3"
           onSubmit={(e) => {
             e.preventDefault();
@@ -156,7 +161,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
             </fieldset>
           )}
           <div className="col-span-2 sm:col-span-3"><Button type="submit" variant="secondary">{t("setup.add")}</Button></div>
-        </form>
+        </form>)}
       </section>
 
       <section>
@@ -196,6 +201,8 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
 /** Lodging: units (who they sleep, pets, rules) and the stays booked on them. */
 export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => void }) {
   const { t, info } = useI18n();
+  const { me } = useAuth();
+  const owner = me?.isOwner !== false;
   const [error, setError] = useState<string | null>(null);
   const [u, setU] = useState({ name: "", max_adults: "2", max_children: "0", pets: false, notes: "" });
   const units = setup.units.filter((x) => x.active);
@@ -221,11 +228,11 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
           <li key={x.id} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
             <span className="flex-1 font-medium">{x.name}</span>
             <span className="text-slate-500">{x.max_adults} {t("setup.adults")}{x.max_children > 0 && ` · ${x.max_children} ${t("setup.children")}`}{x.pets && ` · ${t("setup.pets")}`}</span>
-            <button aria-label={`${t("setup.retire")} ${x.name}`} className="text-slate-400 hover:text-red-600" onClick={() => run(() => api(`/api/calendar/units/${x.id}`, { method: "DELETE" }))}><Trash2 className="size-3.5" /></button>
+            {owner && <button aria-label={`${t("setup.retire")} ${x.name}`} className="text-slate-400 hover:text-red-600" onClick={() => run(() => api(`/api/calendar/units/${x.id}`, { method: "DELETE" }))}><Trash2 className="size-3.5" /></button>}
           </li>
         ))}
       </ul>
-      <form
+      {owner && (<form
         className="grid grid-cols-2 gap-2"
         onSubmit={async (e) => {
           e.preventDefault();
@@ -238,7 +245,7 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
         <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand-600" checked={u.pets} onChange={(e) => setU({ ...u, pets: e.target.checked })} />{t("setup.pets")}</label>
         <div className="col-span-2"><Input aria-label={t("setup.notes")} placeholder={t("setup.notes")} value={u.notes} onChange={(e) => setU({ ...u, notes: e.target.value })} /></div>
         <div className="col-span-2"><Button type="submit" variant="secondary">{t("setup.add")}</Button></div>
-      </form>
+      </form>)}
 
       {units.length > 0 && (
         <>

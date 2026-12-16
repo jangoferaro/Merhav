@@ -142,7 +142,9 @@ core.get(
     if (!site) touchSession(res, auth);
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
     const workspace = db().prepare("SELECT id, name, kind, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
-    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && isOwnerUser(Object.assign(req, { auth })) } }); // the decisions are the owner's only
+    // The decisions are the owner's only; `isOwner` lets the screens hide what only the owner may do (7D.13-H).
+    const owner = isOwnerUser(Object.assign(req, { auth }));
+    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && owner }, isOwner: owner });
   })
 );
 
