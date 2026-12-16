@@ -180,7 +180,7 @@ const DEPTS = [
   { name: "שיווק", task: "פוסט לאינסטגרם" },
   { name: "מכירות", task: "הצעת מחיר ללקוח" },
   { name: "שירות", task: "מענה לביקורת" },
-  { name: "תפעול", task: "סידור יומן לשבוע" },
+  { name: "תפעול", task: "סיכום התורים של השבוע" },
 ] as const;
 
 /** The live office in miniature: the CEO passes work to one department after another (an illustration). */
