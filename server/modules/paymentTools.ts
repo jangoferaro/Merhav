@@ -15,6 +15,7 @@ import { db, logActivity } from "../db";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
 import { OUTSIDE_MARK } from "./tools";
+import { currentActor, isOwnerNow } from "../authority";
 
 function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
   return t as unknown as ToolImpl;
@@ -217,6 +218,12 @@ export function paymentTools(
     );
   }
   if (can.owner) {
+    // 7D.13-S: built only for the owner's own conversation, and checked again when it runs (authority.ts):
+    // the person behind the turn must still be the owner (not staff, an API key, a routine or a customer).
+    const notOwner = () => {
+      const actor = currentActor() ?? { kind: "owner" as const };
+      return isOwnerNow(ws, actor) ? "" : "Not done: recording money (a payment, refund, credit, write-off, cancellation, dispute or dismissed claim) is the business owner's alone, and the person behind this request is not the owner now. Leave it for the owner and say so.";
+    };
     const entry = (name: string, kind: "payment" | "refund" | "credit" | "write_off", description: string) =>
       tool({
         name,
@@ -228,6 +235,7 @@ export function paymentTools(
           required: ["request_id", "amount"],
         },
         run: async ({ request_id, amount, currency, method, note }) => {
+          if (notOwner()) return notOwner();
           try {
             const input = { amount, currency, method, note, actor: `${who.actor} (owner's instruction)` };
             const r = kind === "payment" ? P.recordOwnerPayment(ws, request_id, input) : kind === "refund" ? P.refund(ws, request_id, input) : kind === "credit" ? P.credit(ws, request_id, input) : P.writeOff(ws, request_id, input);
@@ -249,6 +257,7 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80), reason: z.string().max(200).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, reason: { type: "string" } }, required: ["request_id"] },
         run: async ({ request_id, reason }) => {
+          if (notOwner()) return notOwner();
           try {
             P.cancelRequest(ws, request_id, who.actor, reason ?? "");
             return `Cancelled.\n${describeRequest(ws, request_id)}`;
@@ -263,6 +272,7 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80), open: z.boolean(), note: z.string().max(200).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, open: { type: "boolean" }, note: { type: "string" } }, required: ["request_id", "open"] },
         run: async ({ request_id, open, note }) => {
+          if (notOwner()) return notOwner();
           try {
             P.setDispute(ws, request_id, open, who.actor, note ?? "");
             return describeRequest(ws, request_id);
@@ -277,6 +287,7 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80), note: z.string().max(200).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, note: { type: "string" } }, required: ["request_id"] },
         run: async ({ request_id, note }) => {
+          if (notOwner()) return notOwner();
           try {
             P.dismissClaim(ws, request_id, who.actor, note ?? "");
             return describeRequest(ws, request_id);

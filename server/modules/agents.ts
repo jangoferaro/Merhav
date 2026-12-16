@@ -7,6 +7,7 @@ import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
 import { withMeter } from "./economy/metering";
 import { buildTools, OUTSIDE_MARK } from "./tools";
+import { OWNER_PAYMENT_TOOLS } from "./paymentTools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
@@ -691,7 +692,7 @@ async function runTurn(opts: {
   // 7D.12: a routine runs with nobody in the chat. A decision that is the owner's (send or discard what
   // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine
   // may list what waits and report it, never carry it out.
-  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name)));
+  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name) && !OWNER_PAYMENT_TOOLS.has(t.name)));
   // 7D.13: every tool that carries out an approval checks, when it runs, that the person behind this
   // request may approve that kind (the owner, or staff with the owner's explicit grant; never an API key
   // or a routine). Checked at run time: a grant revoked in the middle of the turn stops the action.
