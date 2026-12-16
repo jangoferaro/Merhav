@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEESNESS תוספות בתשלום</title>
+<meta name="claude:search" content="A proposal page in Hebrew for paid add-on products to a small-business AI platform: AI phone answering, a live video avatar, a digital twin for videos, voice cloning, managed ads, reviews, WhatsApp broadcasts and more. A table shows which plan gets each add-on and at what price, followed by cards with our cost and margin, three bundles, and a cost check of the top plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a pricing proposal for the founder to decide on
+   IDEA the price sheet a product team pins on the wall: tiers across, add-ons down
+   PICTURE the tier matrix: every add-on, its price in Starter and Pro, "כלול" in Business
+   COLOUR white ground, forest ink #193D33, lavender #D8C9EE surfaces, orange #FF693B for what is new
+   TYPE Rubik 800 titles + Rubik text
+   LAYOUT title and finding across the top, matrix full width; cards in two columns; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a16);--ink:light-dark(#10261f,#eef3ef);--soft:light-dark(#5b6b64,#a9b8b0);--forest:light-dark(#193D33,#7fc3a8);--lav:light-dark(#efe8f8,#241f30);--lav2:light-dark(#D8C9EE,#3a3150);--org:#FF693B;--line:light-dark(#e3e0e8,#2a3a33);--card:light-dark(#ffffff,#13221c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:19px;margin:0;font-weight:700;line-height:1.25}
+p{margin:0 0 10px}
+.lead{font-size:18px;max-width:68ch;color:var(--soft)}
+.head{background:var(--lav);border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;color:var(--forest);white-space:nowrap}
+.kpi span{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.matrix{margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.matrix th,.matrix td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+.matrix thead th{background:var(--forest);color:#fff;font-weight:700;font-size:15px}
+.matrix thead th small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.matrix tbody tr:last-child td{border-bottom:0}
+.matrix td.n{font-weight:600}
+.matrix td.n small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.price{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.price small{font-weight:400;color:var(--soft)}
+.inc{display:inline-block;background:var(--forest);color:var(--bg);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.part{display:inline-block;background:var(--lav2);color:var(--ink);border-radius:999px;padding:3px 12px;font-size:14px;white-space:nowrap}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.st.ready{background:light-dark(#dff3e9,#173b2c);color:light-dark(#0f5a3a,#9fe0c0)}
+.st.partial{background:light-dark(#fff1d6,#3b2f14);color:light-dark(#7a4b00,#f5cf7a)}
+.st.new{background:light-dark(#ffe3d9,#40221a);color:light-dark(#a8330e,#ffb49b)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:10px;align-content:start}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+.card dt{color:var(--soft)}
+.card dd{margin:0}
+.bar{height:8px;border-radius:99px;background:var(--lav);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--forest);border-radius:99px}
+.mg{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.mg .bar{flex:1}
+.mg b{color:var(--ink);white-space:nowrap}
+.bundles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.bundle{border-radius:16px;padding:20px;background:var(--forest);color:#fff;display:grid;gap:8px;align-content:start}
+.bundle .big{font-size:34px;font-weight:800;line-height:1;white-space:nowrap}
+.bundle s{opacity:.7}
+.bundle ul{margin:4px 0 0;padding-inline-start:18px}
+.save{display:inline-block;background:var(--org);color:#1b0b05;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;justify-self:start}
+.risk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
+.rows{display:grid;gap:14px}
+.row label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px;gap:10px}
+.row .bar{height:22px;border-radius:6px;background:var(--lav)}
+.row .bar i{border-radius:6px}
+.row .bar i.o{background:var(--org)}
+.note{background:var(--lav);border-radius:14px;padding:16px 18px;font-size:15px}
+ol.dec{margin:12px 0 0;padding-inline-start:22px;display:grid;gap:10px;max-width:80ch}
+.src{font-size:14px;color:var(--soft)}
+.src a{color:inherit}
+a{color:var(--forest)}
+@media(max-width:860px){.cards,.bundles,.risk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.matrix th,.matrix td{padding:9px 8px;font-size:14px}.matrix td.n small{display:none}}
+</style>
+</head>
+<body>
+<header class="band head"><div class="wrap">
+  <h1>13 תוספות בתשלום למסלולים הקטנים, והכול כלול ב-Business</h1>
+  <p class="lead">רעיונות למוצרים משלימים, מבוססים על מה שהטכנולוגיה יודעת לעשות היום: מענה טלפוני, עוזרת וידאו חיה, תאום דיגיטלי ועוד. לכל תוספת: מה היא עושה, על מה היא נשענת, כמה היא עולה לנו, מחיר מוצע והרווח. המחירים כוללים מע"מ, כמו המסלולים.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>מי מקבל מה</h2>
+  <p class="lead">Starter (₪169) ו-Pro (₪399) קונים תוספות לפי הצורך. Business (₪949) מקבל את כולן, עם מכסה חודשית הוגנת.</p>
+  <div class="scroll matrix"><table>
+    <thead><tr><th>תוספת</th><th>Starter<small>₪169</small></th><th>Pro<small>₪399</small></th><th>Business<small>₪949</small></th><th>מצב</th></tr></thead>
+    <tbody id="mx"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" style="background:var(--lav)"><div class="wrap">
+  <h2>כל תוספת, לעומק</h2>
+  <p class="lead">העלות היא הערכה לחודש במכסה המלאה של התוספת, לפי מחירי הספקים בדצמבר 2026 ושער של ₪3.7 לדולר. הרווח מחושב אחרי מע"מ.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>שלוש חבילות, כדי שיהיה קל לבחור</h2>
+  <p class="lead">בעל עסק לא רוצה לבחור מתוך 13. שלוש חבילות לפי מטרה, בהנחה של כ-20%.</p>
+  <div class="bundles" id="bundles"></div>
+</div></section>
+
+<section class="band" style="background:var(--lav)"><div class="wrap">
+  <h2>Business עם הכול כלול: מחזיק, אבל רק עם מכסות</h2>
+  <div class="risk">
+    <div class="rows" id="risk"></div>
+    <div class="note">
+      <p><b>מה הגרף אומר:</b> בשימוש רגיל (כ-40% מהמכסות, כמו שמדדנו במסלולים) Business ב-₪949 נשאר רווחי גם עם כל התוספות. בשימוש מלא של הכול, העלות עוברת את המחיר.</p>
+      <p><b>ההמלצה:</b> "הכול כלול" ב-Business, אבל עם מכסה לכל תוספת (המספרים בטבלה למעלה). מעבר למכסה, אותו מחיר יחידה כמו ב-Pro. ככה אין לקוח אחד שמוחק את הרווח של החודש.</p>
+      <p style="margin:0">עלות הבסיס של Business נלקחה מ-docs/pricing-proposal-he.md (מודל Sonnet ללקוחות).</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>מה צריך להחליט</h2>
+  <ol class="dec">
+    <li><b>הרשימה והמחירים:</b> לאשר, להוריד או להוסיף תוספות. אפשר להתחיל ב-4 הראשונות ולהוסיף בהדרגה.</li>
+    <li><b>המכסות ב-Business:</b> לאשר את המכסות המוצעות, או להעלות את המחיר של Business.</li>
+    <li><b>מה בונים קודם:</b> ההמלצה שלי לפי ערך ומאמץ: ביקורות בגוגל ושיבוט קול (קצר, חלק כבר בנוי), אחר כך עוזרת הווידאו החיה (הכי "וואו" בדמו), ואז התאום הדיגיטלי.</li>
+    <li><b>מענה טלפוני:</b> הקוד מוכן, אבל צריך מספר ישראלי עם אישור רגולטורי. בלי זה התוספת לא נמכרת בישראל.</li>
+    <li><b>תאום דיגיטלי ושיבוט קול:</b> רק של בעל העסק עצמו, עם הקלטת הסכמה. צריך סעיף בתקנון לפני שמשיקים.</li>
+  </ol>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap src">
+  <p>המחירים של הספקים מתוך סקירות ומדריכים פומביים (חלקם של הספקים עצמם), צריך לאמת מול דף המחירים הרשמי לפני השקה:
+  <a href="https://www.activepieces.com/blog/tavus-pricing-plans-per-minute-rates-2026-guide.md">Tavus, מחירים לדקה</a> ·
+  <a href="https://www.forasoft.com/blog/article/heygen-alternatives">HeyGen וחלופות (Fora Soft)</a> ·
+  <a href="https://developers.heygen.com/docs/pricing.md">HeyGen API</a> ·
+  <a href="https://www.stork.ai/blog/elevenlabs-agents-pricing-2026">ElevenLabs Agents</a> ·
+  <a href="https://elevenlabs.io/pricing/agents">ElevenLabs, דף מחירים</a> ·
+  <a href="https://www.cloudtalk.io/blog/how-much-does-ai-answering-service-cost/">מחירי מענה טלפוני AI בשוק</a> ·
+  <a href="https://getvoip.com/blog/ai-receptionist-pricing/">AI receptionist pricing</a>.
+  עלות דקת טלפון (כ-15 סנט) ותמונה (5 סנט) מתוך המדידות שלנו.</p>
+</div></footer>
+
+<script>
+{
+const USD = 3.7, VAT = 1.18;
+// price: ₪/month incl. VAT for Starter; pro: text for Pro; biz: Business quota; cost: our ₪/month at the add-on's full quota; bc: at Business's quota when it differs.
+const A = [
+ {n:"מענה טלפוני AI", s:"עונה לכל שיחה בעברית, קובע תורים ומעביר אליכם כשצריך.", tech:"Twilio Voice ומודל קול בזמן אמת, מספר ישראלי", gets:"100 דקות ומספר", price:199, pro:"60 דק' כלולות, +150 דק' ב-₪99", biz:"200 דקות", cost:15*USD+45, bc:30*USD+45, st:"partial", stt:"בנוי, מחכה למספר"},
+ {n:"עוזרת וידאו חיה באתר", s:"פנים מדברות באתר שעונות למבקרים בזמן אמת, בקול ובשפה של העסק.", tech:"Tavus, HeyGen LiveAvatar או Anam, כ-$0.25–0.35 לדקה", gets:"60 דקות שיחה", price:249, pro:"₪249", biz:"120 דקות", cost:60*0.32*USD, bc:120*0.32*USD, st:"new", stt:"חדש"},
+ {n:"התאום הדיגיטלי", s:"מקליטים 2 דקות פעם אחת, ומקבלים סרטונים עם הפנים והקול שלכם לרילס ולסטוריז.", tech:"HeyGen Digital Twin או Synthesia, ושיבוט קול; כ-$1–5 לדקת וידאו", gets:"8 סרטונים עד דקה", price:229, pro:"₪229", biz:"15 סרטונים", cost:8*3*USD, bc:15*3*USD, st:"new", stt:"חדש"},
+ {n:"הקול שלכם", s:"הודעות קוליות בוואטסאפ ומענה טלפוני בקול של בעל העסק.", tech:"שיבוט קול ElevenLabs (הקראה כבר קיימת)", gets:"ללא הגבלה סבירה", price:49, pro:"₪49", biz:"כלול", cost:15, st:"partial", stt:"חלקי"},
+ {n:"קמפיינים ממומנים", s:"מודעות בפייסבוק, אינסטגרם וגוגל: קריאייטיב, קהל, תקציב ודוח שבועי.", tech:"Meta Marketing API ו-Google Ads API", gets:"ניהול; תקציב פרסום בנפרד", price:199, pro:"₪199", biz:"כלול", cost:25, st:"new", stt:"חדש"},
+ {n:"ביקורות בגוגל", s:"מבקש ביקורת מלקוחות מרוצים אחרי ביקור, ומכין תשובה לכל ביקורת.", tech:"Google Business Profile (חיבור חלקי קיים)", gets:"ללא הגבלה", price:69, pro:"₪69", biz:"כלול", cost:8, st:"partial", stt:"חלקי"},
+ {n:"הודעות תפוצה בוואטסאפ", s:"מבצעים, ברכות לחג ותזכורות לרשימת הלקוחות שאישרו קבלה.", tech:"תבניות שיווק של וואטסאפ; עלות מטא לכל הודעה", gets:"ניהול; הודעות לפי עלות מטא", price:79, pro:"₪79", biz:"500 הודעות", cost:15, bc:15+500*0.15, st:"new", stt:"חדש"},
+ {n:"מספר וואטסאפ משלכם", s:"הלקוחות רואים את השם והמספר של העסק, לא של BEESNESS.", tech:"WhatsApp Embedded Signup דרך Twilio", gets:"מספר ושם תצוגה", price:49, pro:"₪49", biz:"כלול", cost:20, st:"partial", stt:"מתוכנן"},
+ {n:"צוות רב-לשוני", s:"מענה ודף עסק באנגלית, ערבית ורוסית, לתיירים ולקהלים נוספים.", tech:"אותם מודלים, תרגום הדף והסוכנים", gets:"3 שפות", price:49, pro:"₪49", biz:"כלול", cost:10, st:"partial", stt:"חלקי"},
+ {n:"סטודיו מורחב", s:"עוד 100 תמונות וסרטונים בחודש, ברזולוציה גבוהה ובמותג שלכם.", tech:"יצירת תמונות ורינדור וידאו (קיים)", gets:"+100 בחודש", price:89, pro:"₪89", biz:"+100", cost:100*0.05*USD+10, bc:100*0.05*USD+10, st:"ready", stt:"מוכן"},
+ {n:"קבלות וחשבוניות", s:"אחרי תשלום, קבלה או חשבונית יוצאות לבד ללקוח.", tech:"API של iCount או Morning (חשבונית ירוקה)", gets:"ללא הגבלה", price:39, pro:"₪39", biz:"כלול", cost:5, st:"new", stt:"חדש"},
+ {n:"חזרה ללידים בטלפון", s:"מי שהשאיר פרטים מקבל שיחה תוך 2 דקות. רק מי שביקש שיחזרו אליו.", tech:"Twilio ומודל קול; כפוף לחוק התקשורת", gets:"60 דקות", price:149, pro:"₪149", biz:"60 דקות", cost:60*0.15*USD+10, st:"new", stt:"חדש"},
+ {n:"סיכום שיחות ופגישות", s:"מעלים הקלטה, ומקבלים סיכום, משימות ומסמך מסודר.", tech:"תמלול וסיכום (קיים)", gets:"20 הקלטות", price:39, pro:"₪39", biz:"כלול", cost:10, st:"ready", stt:"מוכן"},
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ils = n => "₪" + Math.round(n).toLocaleString("he-IL");
+const margin = a => Math.max(0, 1 - a.cost / (a.price / VAT));
+
+const sumAll = A.reduce((s, a) => s + a.price, 0);
+const avgM = A.reduce((s, a) => s + margin(a), 0) / A.length;
+document.getElementById("kpis").innerHTML = [
+  [A.length, "תוספות לבחירה"],
+  [ils(sumAll), "אם לקוח קונה את כולן, בחודש"],
+  [Math.round(avgM * 100) + "%", "רווח ממוצע, במכסה מלאה"],
+  [A.filter(a => a.st !== "new").length, "כבר בנויות, מלא או חלקית"],
+].map(([b, s]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+document.getElementById("mx").innerHTML = A.map(a => `<tr>
+  <td class="n">${esc(a.n)}<small>${esc(a.s)}</small></td>
+  <td><span class="price">${ils(a.price)}<small> לחודש</small></span></td>
+  <td>${a.pro.startsWith("₪") ? `<span class="price">${esc(a.pro)}</span>` : `<span class="part">${esc(a.pro)}</span>`}</td>
+  <td><span class="inc">${a.biz === "כלול" ? "כלול" : "כלול · " + esc(a.biz)}</span></td>
+  <td><span class="st ${a.st}">${esc(a.stt)}</span></td></tr>`).join("");
+
+document.getElementById("cards").innerHTML = A.map(a => {
+  const m = margin(a);
+  return `<article class="card">
+    <div class="top"><h3>${esc(a.n)}</h3><span class="st ${a.st}">${esc(a.stt)}</span></div>
+    <p style="margin:0">${esc(a.s)}</p>
+    <dl><dt>על מה זה נשען</dt><dd>${esc(a.tech)}</dd><dt>מה מקבלים</dt><dd>${esc(a.gets)}</dd>
+    <dt>מחיר</dt><dd><span class="price">${ils(a.price)}</span> לחודש</dd><dt>עלות לנו</dt><dd><span class="price">כ-${ils(a.cost)}</span> במכסה מלאה</dd></dl>
+    <div class="mg"><span>רווח</span><div class="bar"><i style="width:${Math.round(m * 100)}%"></i></div><b>${Math.round(m * 100)}%</b></div>
+  </article>`;
+}).join("");
+
+const B = [
+  {n:"חבילת קול", d:"הטלפון עונה, חוזר ללידים, ובקול שלכם.", items:[0, 11, 3], price:319},
+  {n:"חבילת וידאו", d:"פנים לעסק: באתר, ברשתות ובסטוריז.", items:[1, 2], price:389},
+  {n:"חבילת צמיחה", d:"לקוחות חדשים: מודעות, ביקורות והודעות תפוצה.", items:[4, 5, 6], price:279},
+];
+document.getElementById("bundles").innerHTML = B.map(b => {
+  const full = b.items.reduce((s, i) => s + A[i].price, 0);
+  return `<div class="bundle"><h3>${esc(b.n)}</h3><p style="margin:0;opacity:.9">${esc(b.d)}</p>
+    <div class="big">${ils(b.price)} <s style="font-size:18px;font-weight:400">${ils(full)}</s></div>
+    <span class="save">חיסכון של ${Math.round((1 - b.price / full) * 100)}%</span>
+    <ul>${b.items.map(i => `<li>${esc(A[i].n)}</li>`).join("")}</ul></div>`;
+}).join("");
+
+// Business: net price vs. base cost (Sonnet for customers) plus every add-on, at typical and at full use.
+const net = 949 / VAT, baseFull = net * 0.70, baseTyp = baseFull * 0.4;
+const bizCost = a => a.bc ?? a.cost;
+const addFull = A.reduce((s, a) => s + bizCost(a), 0), addTyp = addFull * 0.4;
+const rows = [
+  ["מחיר Business, אחרי מע\"מ", net, ""],
+  ["עלות בשימוש רגיל (40%), כולל כל התוספות", baseTyp + addTyp, ""],
+  ["עלות בשימוש מלא של הכול", baseFull + addFull, "o"],
+];
+const max = Math.max(...rows.map(r => r[1]));
+document.getElementById("risk").innerHTML = rows.map(([l, v, c]) => `<div class="row"><label><span>${esc(l)}</span><b class="price">${ils(v)}</b></label><div class="bar"><i class="${c}" style="width:${(v / max * 100).toFixed(1)}%"></i></div></div>`).join("");
+}
+</script>
+</body>
+</html>

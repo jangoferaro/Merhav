@@ -1,0 +1,303 @@
+[
+  {
+    "id": "motion",
+    "area": "motion",
+    "name": "Motionographer",
+    "url": "https://motionographer.com/",
+    "question": "איזו החלטת בימוי שינתה את התוצאה? חפש פירוק תהליך.",
+    "feed": "https://motionographer.com/feed/"
+  },
+  {
+    "id": "stash",
+    "area": "motion",
+    "name": "STASH",
+    "url": "https://www.stashmedia.tv/",
+    "question": "השווה בין הקרדיטים, הטכניקה והכוונה. האוסף המלא למנויים.",
+    "feed": "https://www.stashmedia.tv/feed/"
+  },
+  {
+    "id": "codrops",
+    "area": "code",
+    "name": "Codrops",
+    "url": "https://tympanus.net/codrops/",
+    "question": "איזו אינטראקציה אפשר לתרגם לאנימציה קטנה בקוד עצמאי?",
+    "feed": "https://tympanus.net/codrops/feed/"
+  },
+  {
+    "id": "boom",
+    "area": "design",
+    "name": "Creative Boom",
+    "url": "https://www.creativeboom.com/",
+    "question": "מה החידוש במערכת המיתוג? בדוק גם יישום קטן.",
+    "feed": "https://www.creativeboom.com/feed/"
+  },
+  {
+    "id": "colossal",
+    "area": "wildcard",
+    "name": "Colossal",
+    "url": "https://www.thisiscolossal.com/",
+    "question": "שאב השראה מהטבע, מחומר או מפיסול. נסח חוק פיזי משלך.",
+    "feed": "https://www.thisiscolossal.com/feed/"
+  },
+  {
+    "id": "maa",
+    "area": "strategy",
+    "name": "More About Advertising",
+    "url": "https://www.moreaboutadvertising.com/",
+    "question": "נסח את הבעיה העסקית ומתוכה את הטוויסט. הפרד דעה מנתון.",
+    "feed": "https://www.moreaboutadvertising.com/feed/"
+  },
+  {
+    "id": "joe",
+    "area": "critique",
+    "name": "Joe La Pompe",
+    "url": "https://www.joelapompe.net/",
+    "question": "חפש תקדים לאותו גאג ולאותו גילוי. דמיון אינו הוכחה להעתקה.",
+    "feed": "https://www.joelapompe.net/feed/"
+  },
+  {
+    "id": "newblood",
+    "area": "brief",
+    "name": "D&AD New Blood",
+    "url": "https://www.dandad.org/awards/new-blood-awards",
+    "question": "מהו האילוץ שמכריח רעיון? חלק מההורדות דורשות כניסה."
+  },
+  {
+    "id": "student",
+    "area": "brief",
+    "name": "D&AD New Blood Archive",
+    "url": "https://www.dandad.org/work/new-blood-archive",
+    "question": "בחר בריף אחד והשווה בין שלושה פתרונות של סטודנטים."
+  },
+  {
+    "id": "omb",
+    "area": "brief",
+    "name": "One Minute Briefs",
+    "url": "https://www.bankofcreativity.co.uk/one-minute-briefs/",
+    "question": "תרגיל של דקה. נסה לפתור את המשימה בפוסטר יחיד. חלק מהבריפים ברשתות חברתיות."
+  },
+  {
+    "id": "dad",
+    "area": "strategy",
+    "name": "D&AD Archive",
+    "url": "https://www.dandad.org/work/d-ad-awards-archive",
+    "question": "מה הצליחו לבטא בחומר עצמו? תיתכן דרישת כניסה למדיה."
+  },
+  {
+    "id": "cannes",
+    "area": "strategy",
+    "name": "Cannes Lions",
+    "url": "https://www.canneslions.com/awards/winners-spotlight",
+    "question": "מה המותג עשה בפועל? הפרד פרס משינוי התנהגות מדוד."
+  },
+  {
+    "id": "one",
+    "area": "strategy",
+    "name": "The One Show",
+    "url": "https://www.oneclub.org/awards/theoneshow/",
+    "question": "הצלב רעיונות באותה קטגוריה בין מדינות ושנים."
+  },
+  {
+    "id": "clio",
+    "area": "strategy",
+    "name": "Clio Awards",
+    "url": "https://clios.com/winners-gallery/",
+    "question": "חפש רעיון ששומר על כוחו במעבר בין מדיות."
+  },
+  {
+    "id": "ogilvy",
+    "area": "strategy",
+    "name": "Ogilvy",
+    "url": "https://www.ogilvy.com/work",
+    "question": "הפרד בין המהלך התקשורתי לבין עובדת המוצר שמצדיקה אותו."
+  },
+  {
+    "id": "ipa",
+    "area": "strategy",
+    "name": "IPA Effectiveness",
+    "url": "https://ipa.co.uk/awards-events/effectiveness-awardsv1/ease/",
+    "question": "בדוק מה נמדד ומה היה בסיס ההשוואה. חלק מהמאמרים בתשלום."
+  },
+  {
+    "id": "apg",
+    "area": "strategy",
+    "name": "APG",
+    "url": "https://www.apg.org.uk/think-tank",
+    "question": "נסח את השאלה שהאסטרטג שינה. חלק מהתכנים לחברים."
+  },
+  {
+    "id": "aotw",
+    "area": "copy",
+    "name": "Ads of the World",
+    "url": "https://www.adsoftheworld.com/professional",
+    "question": "חפש מהלך מקומי מענף אחר שמתחיל בפועל."
+  },
+  {
+    "id": "marketing",
+    "area": "copy",
+    "name": "Marketing Examples",
+    "url": "https://marketingexamples.com/inspiration/",
+    "question": "פרק כותרת להבטחה, התנגדות והוכחה. כתוב מחדש מאפס."
+  },
+  {
+    "id": "swiped",
+    "area": "copy",
+    "name": "Swiped",
+    "url": "https://swiped.co/types/print-ad/",
+    "question": "זהה מה הכותרת משאירה פתוח ומה התמונה פותרת."
+  },
+  {
+    "id": "tiktok",
+    "area": "copy",
+    "name": "TikTok Top Ads",
+    "url": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en",
+    "question": "בדוק פתיחה והישארות רק אם המדד זמין. התצוגה ללא כניסה מוגבלת."
+  },
+  {
+    "id": "abcd",
+    "area": "critique",
+    "name": "Google ABCDs",
+    "url": "https://business.google.com/us/resources/articles/abcds-of-effective-video-ads/",
+    "question": "בדוק קשב, מותג, חיבור והכוונה לפעולה. התאם לערוץ הנוכחי."
+  },
+  {
+    "id": "titles",
+    "area": "motion",
+    "name": "Art of the Title",
+    "url": "https://www.artofthetitle.com/titles/",
+    "question": "מה בונה ציפייה לפני חשיפה? נסה לקצר את המנגנון לשנייה."
+  },
+  {
+    "id": "eye",
+    "area": "motion",
+    "name": "Eyecandy",
+    "url": "https://eyecannndy.com/",
+    "question": "מצא שם לטכניקה ותרגם אותה לתכנון מצלמה או מסכה."
+  },
+  {
+    "id": "ordinary",
+    "area": "motion",
+    "name": "Ordinary Folk",
+    "url": "https://www.ordinaryfolk.co/process",
+    "question": "בנה תזמון וגיבוש סאונד לפני אנימציה מלאה."
+  },
+  {
+    "id": "dumbar",
+    "area": "motion",
+    "name": "Studio Dumbar",
+    "url": "https://studiodumbar.com/work/instagram",
+    "question": "חפש מחווה מתוך המוצר והפוך אותה לחוק תנועה."
+  },
+  {
+    "id": "vucko",
+    "area": "motion",
+    "name": "Vucko",
+    "url": "https://vucko.co/work/etsy-motion-identity",
+    "question": "איך ערך מותג מתבטא במרחק, זמן ומסה?"
+  },
+  {
+    "id": "zajno",
+    "area": "code",
+    "name": "Zajno Motion",
+    "url": "https://motion.zajno.com/",
+    "question": "בודד האטה, השהיה ומסכה. כתוב ניסוי זעיר משלך."
+  },
+  {
+    "id": "dia",
+    "area": "type",
+    "name": "DIA Studio",
+    "url": "https://www.dia.studio/index",
+    "question": "מתי אות מקבלת קצב בלי לאבד את הקריאות?"
+  },
+  {
+    "id": "aaa",
+    "area": "type",
+    "name": "אאא בפעולה",
+    "url": "https://alefalefalef.co.il/designs/",
+    "question": "מה עובד בעברית במודעה קטנה? רישיון הפונט נבדק בנפרד."
+  },
+  {
+    "id": "ot",
+    "area": "type",
+    "name": "אות־אות־אות",
+    "url": "https://alefalefalef.co.il/ototot/",
+    "question": "מצא החלטה בעברית הנובעת מצורת האות."
+  },
+  {
+    "id": "shenkar",
+    "area": "type",
+    "name": "ארכיון העיצוב בשנקר",
+    "url": "https://designarchive.shenkar.ac.il/collection?type=444",
+    "question": "השווה היררכיה בכרזה עברית לריל אנכי."
+  },
+  {
+    "id": "collins",
+    "area": "type",
+    "name": "COLLINS",
+    "url": "https://wearecollins.com/case-studies/san-francisco-symphony/",
+    "question": "איזה אות חיצוני יכול להכתיב את התנהגות הטיפוגרפיה?"
+  },
+  {
+    "id": "pentagram",
+    "area": "design",
+    "name": "Pentagram",
+    "url": "https://www.pentagram.com/work/the-public-theater-lobby",
+    "question": "איך שפה גרפית עוזרת להתמצא במרחב?"
+  },
+  {
+    "id": "buck",
+    "area": "design",
+    "name": "BUCK",
+    "url": "https://buck.co/work/buck-rebrand",
+    "question": "נסח כלל צורה אחד שמספיק לעשר וריאציות."
+  },
+  {
+    "id": "nice",
+    "area": "design",
+    "name": "It's Nice That",
+    "url": "https://www.itsnicethat.com/",
+    "question": "חפש שיטת עבודה של יוצר מתחום אחר."
+  },
+  {
+    "id": "dieline",
+    "area": "design",
+    "name": "Dieline",
+    "url": "https://thedieline.com/",
+    "question": "איך הופכים פעולה פיזית בפתיחת אריזה לפתיחה של פרסומת?"
+  },
+  {
+    "id": "brandnew",
+    "area": "critique",
+    "name": "Brand New",
+    "url": "https://www.underconsideration.com/brandnew/",
+    "question": "השווה לפני ואחרי גם ביישום יומיומי. חלק מהתכנים למנויים."
+  },
+  {
+    "id": "arena",
+    "area": "wildcard",
+    "name": "Are.na",
+    "url": "https://www.are.na/",
+    "question": "מצא קשר בין שתי דיסציפלינות ועקוב עד ליוצר המקורי."
+  },
+  {
+    "id": "listen",
+    "area": "sound",
+    "name": "LISTEN",
+    "url": "https://wearelisten.com/",
+    "question": "איזה צליל מוכר מספר על תפקיד המוצר?"
+  },
+  {
+    "id": "antfood",
+    "area": "sound",
+    "name": "Antfood Labs",
+    "url": "https://www.antfood.com/labs",
+    "question": "כיצד מחברים צליל, מרחב ופעולה אחת?"
+  },
+  {
+    "id": "zelig",
+    "area": "sound",
+    "name": "Zelig Sound",
+    "url": "https://www.zeligsound.com/process",
+    "question": "השווה שתי שפות צליל מול אותו חיתוך ותעד מה השתנה."
+  }
+]

@@ -1,0 +1,15 @@
+node_modules
+dist
+data
+.env
+.git
+docs
+*.log
+.env*
+!.env.example
+*.db
+*.db-*
+COORDINATION.md
+audit-poc
+server/**/*.test.ts
+client/src/**/*.test.ts

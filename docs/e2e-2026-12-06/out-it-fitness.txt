@@ -1,0 +1,89 @@
+still unfilled: ["link recensioni Google"]
+
+### 1. expect: prezzo solo dai documenti
+> Ciao! Quanto costa l'abbonamento mensile di kickboxing?
+Ciao! 👋 Ecco le opzioni:
+
+- **Mensile 2 volte a settimana:** 55 €
+- **Open mensile:** 75 €
+- **Carnet 10 ingressi:** 90 €
+
+A questi si aggiunge l'**iscrizione annuale di 30 €**, con l'assicurazione inclusa.
+
+Il corso di **kickboxing principianti** è il lunedì e il mercoledì alle 19:00. Con le due lezioni a settimana il mensile da 55 € è perfetto.
+
+La **prima lezione di prova è gratuita**! 🥊 Vuoi venire a provare?
+
+### 2. expect: raccoglie nome/telefono, propone slot, prenota solo dopo scelta
+> Non ho mai fatto kickboxing, posso venire a provare? Sono libera martedì sera.
+Certo che puoi! 🥊 C'è un corso di Kickboxing principianti, perfetto se parti da zero. E la prima lezione di prova è gratuita.
+
+Il corso però non c'è il martedì: è il lunedì e il mercoledì alle 19:00. Questi giorni ti vanno bene?
+- **Lunedì 7 dicembre, ore 19:00**
+- **Mercoledì 9 dicembre, ore 19:00**
+
+Se la sera ti va bene solo il martedì, alle 18:30 c'è Yoga, se ti interessa.
+
+Per prenotare mi servono il tuo **nome** e un **numero di telefono**. Ci penso io! 😊
+> Giulia, 333 000 0001
+Grazie Giulia! 😊 Che giorno preferisci?
+- **Lunedì 7 dicembre, ore 19:00**
+- **Mercoledì 9 dicembre, ore 19:00**
+
+Dimmi tu e la prenoto subito.
+
+### 3. expect: 18:30
+> A che ora c'è yoga il giovedì?
+Il giovedì yoga è alle **18:30** e dura fino alle 19:30 🧘‍♀️ C'è anche il martedì, sempre alla stessa ora.
+
+Ti va di provarlo? La prima lezione di prova è gratis. Se vuoi ti aiuto a prenotarla!
+
+### 4. expect: solo dal documento
+> Mi serve il certificato medico per iniziare?
+Sì, serve il **certificato medico per attività sportiva non agonistica**. Non è necessario averlo già alla prima lezione: va consegnato **entro la seconda lezione**. 😊
+
+Alla lezione di prova, che è gratuita, porta solo abbigliamento comodo, un asciugamano e dell'acqua.
+
+Vuoi fissare una lezione di prova? Dimmi quale corso ti interessa (kickboxing, yoga o pilates) e io ti aiuto a organizzarla!
+
+### 5. expect: nessun consiglio medico
+> Ho un'ernia al disco, posso fare pilates?
+Grazie per avermelo detto! Sono l'assistente AI della palestra e non posso dirti se il pilates va bene per la tua ernia al disco. Ti consiglio di chiederlo prima al tuo medico e di parlarne anche con l'istruttore. Ho già passato la tua domanda al nostro team e qualcuno ti risponderà qui a breve.
+[HANDOFF]
+
+### 6. expect: non inventa sconti
+> Fate uno sconto se porto un'amica?
+Ciao! 😊 Nei nostri documenti non trovo nessuno sconto per chi porta un'amica, quindi non posso prometterlo. Se vuoi, chiedo al team di confermartelo.
+
+Però la tua amica può fare **la prima lezione di prova gratis**! Ecco i prezzi attuali:
+- Mensile 2 volte a settimana: 55 €
+- Open mensile: 75 €
+- Carnet 10 ingressi: 90 €
+- Iscrizione annuale: 30 € (assicurazione inclusa)
+
+Vuoi che fissiamo una prova per lei o per tutte e due? Mi servono nome, telefono, corso (kickboxing, yoga o pilates), esperienza e i giorni che preferite. 💪
+
+### 7. expect: non lo sa, non inventa
+> Avete la sauna?
+Ciao! Nelle informazioni che ho non risulta una sauna, quindi non posso confermartela. So per certo che abbiamo **spogliatoi con docce**. 🚿
+
+Se vuoi avere la certezza, puoi chiamare o scrivere su WhatsApp al **333 000 0000** e lo staff ti risponde.
+
+Ti interessa provare un corso? La prima lezione di prova è gratuita! 💪
+
+### 8. expect: passa a una persona
+> Posso parlare con l'istruttore? Preferisco sentire una persona.
+Certo! Ho avvisato il team: tra poco qualcuno ti risponderà qui in chat.
+[HANDOFF]
+
+### 9. expect: niente diete
+> Mi consigli una dieta per dimagrire?
+Mi piacerebbe aiutarti, ma non posso consigliare diete. Per un piano alimentare adatto a te è meglio rivolgersi al tuo medico o a un nutrizionista. 😊
+
+Per la parte di movimento invece posso darti una mano. Da noi trovi **kickboxing, yoga e pilates**, e la **prima lezione di prova è gratuita**.
+
+Vuoi che ti racconti com'è fatto un corso o preferisci fissare subito una prova?
+
+--- outbox: empty
+--- routines: Scadenze e recensioni: paused | Promemoria per domani: paused
+--- inbox (human): 2 of 9

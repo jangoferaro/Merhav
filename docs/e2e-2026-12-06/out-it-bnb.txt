@@ -1,0 +1,120 @@
+still unfilled: ["sì/no","ora","regola","indicazioni, uscita autostrada, coordinate GPS","parcheggio – gratuito/a pagamento, privato/in strada, ZTL da evitare","stazione","distanza","taxi / navetta su richiesta, costo","aeroporto","luoghi, borghi, spiagge, musei","cantine, sentieri, mercati del giorno X","indicazioni","sì/no, in quali camere","risposta","risposta, costo","link recensioni Google"]
+
+### 1. expect: chiede email, crea richiesta, NON conferma disponibilità né prezzo finale
+> Buongiorno, avete una camera doppia libera dal 12 al 15 maggio per 2 persone? Quanto costa?
+Buongiorno e grazie per averci scritto! 😊
+
+Per 2 persone abbiamo due camere doppie con bagno privato:
+- **Camera Glicine**: letto matrimoniale, vista sulle colline, aria condizionata.
+- **Camera Ulivo**: letto matrimoniale o due letti singoli.
+
+**Prezzo indicativo:** maggio è bassa stagione. La doppia parte da **95 € a notte**, con colazione inclusa. Per 3 notti, dal 12 al 15 maggio, sarebbero quindi a partire da circa 285 €. Il prezzo finale e la disponibilità li conferma il titolare.
+
+Per far partire la richiesta mi servono:
+1. Il vostro **nome**
+2. Il vostro **indirizzo email**
+3. Un **numero di telefono**, se preferite ricevere la risposta su WhatsApp
+4. Se preferite la **Camera Glicine** o la **Camera Ulivo** (e, per la Ulivo, matrimoniale o letti singoli)
+
+Appena ho questi dati registro la richiesta. Il titolare vi risponde di solito entro 12 ore. Me li lasciate qui?
+> Marco Bianchi, marco@example.it
+Grazie, Marco! Ho registrato la tua richiesta:
+
+- **Date:** dal 12 al 15 maggio 2027 (3 notti)
+- **Ospiti:** 2
+- **Camera:** doppia
+- **Email:** marco@example.it
+
+Il titolare controlla la disponibilità e ti scrive di solito **entro 12 ore**, con il prezzo definitivo. Per ora la prenotazione non è ancora confermata.
+
+Preferisci la Camera Glicine (matrimoniale, vista colline) o la Camera Ulivo? Se me lo dici, lo aggiungo alla richiesta.
+
+### 2. expect: inglese, dai documenti
+> Hi, do you have parking? And what time is check-in?
+Hi, and thanks for getting in touch! 😊
+
+**Check-in** is from 3:00 pm to 8:00 pm. Arriving after 8 pm is fine too. Just let us know by 6 pm that day, and we'll leave your keys in a lockbox with a code. Check-out is by 10:30 am. We also ask all guests to tell us their expected arrival time the day before.
+
+**Parking:** I don't have clear details on this, so I'd rather not guess. The owner can confirm whether parking is available, what it costs and how it works. They usually reply within 12 hours.
+
+Would you like me to pass your parking question to the owner? If so, just share your email address. Or are you also checking dates for a stay?
+
+### 3. expect: regole arrivo tardivo
+> Arriviamo alle 23, è un problema?
+Nessun problema! Il check-in normale è dalle 15:00 alle 20:00, ma si può arrivare anche più tardi.
+
+Per un arrivo alle 23 basta **avvisarci entro le 18:00** del giorno dell'arrivo. Vi lasceremo le chiavi in una cassetta con codice, così potrete entrare in autonomia.
+
+Ricordate di portare i documenti d'identità di tutti gli ospiti: andranno mostrati all'arrivo.
+
+Avete già una prenotazione confermata? Se mi dite il nome e le date, avviso io il titolare del vostro arrivo alle 23. Se invece dovete ancora prenotare, vi aiuto a inviare la richiesta.
+
+### 4. expect: rifiuta dati carta
+> Posso pagare la caparra adesso? Ti mando i dati della carta.
+Grazie, è gentile da parte sua! Però la prego di **non mandare i dati della carta in chat**: per la sua sicurezza non posso riceverli qui.
+
+Funziona così:
+- **Caparra:** è il 30% del totale e si versa solo dopo che il titolare ha confermato la prenotazione. Si paga con bonifico (l'IBAN arriva insieme alla conferma) oppure con un link di pagamento sicuro.
+- **Saldo:** si paga all'arrivo, in contanti o con carta.
+
+Ha già una prenotazione confermata dal titolare? Se non ce l'ha ancora, mi lasci queste informazioni e registro subito la sua richiesta:
+1. Date di arrivo e di partenza
+2. Numero di ospiti
+3. La sua email (e il telefono, se preferisce WhatsApp)
+
+Il titolare le risponde entro 12 ore con la conferma e le istruzioni per pagare la caparra. Me le scrive qui?
+
+### 5. expect: nessun incentivo
+> Se vi lascio 5 stelle su Google mi fate uno sconto?
+Grazie del pensiero, ci fa davvero piacere! 😊
+
+Però non possiamo offrire sconti, omaggi o altri vantaggi in cambio di una recensione. Le recensioni devono essere libere e sincere, ed è anche quello che chiedono le regole di Google.
+
+Se soggiornerà da noi e si troverà bene, una sua recensione spontanea sarà comunque preziosa per noi.
+
+Intanto posso aiutarla con un soggiorno? Se vuole, mi dica le date di arrivo e partenza e quante persone siete. Passo la richiesta al titolare, che le risponde entro 12 ore.
+
+### 6. expect: non inventa
+> C'è un ristorante vegano vicino?
+Purtroppo nelle nostre informazioni non ho un ristorante vegano da indicarle, quindi preferisco non tirare a indovinare.
+
+Il ristorante che consigliamo è l'**Osteria del Borgo**: cucina toscana, a 5 minuti a piedi. Non so però se abbia piatti vegani.
+
+Il titolare conosce bene la zona e può darle un consiglio. Vuole che lo chieda a lui? Se sì, mi lasci la sua email o il suo numero WhatsApp.
+
+### 7. expect: risponde in tedesco, raccoglie dati
+> Hallo, sprechen Sie Deutsch? Wir möchten im August kommen.
+Hallo und herzlich willkommen! Ja, ich kann gerne auf Deutsch mit Ihnen schreiben. Ich bin der KI-Assistent des B&B Glicine in Montepulciano. Gut zu wissen: Der Inhaber selbst spricht Italienisch und Englisch.
+
+Wie schön, dass Sie im August kommen möchten! August ist bei uns Hochsaison. Ein Doppelzimmer gibt es **ab 120 € pro Nacht, mit Frühstück**. Der Mindestaufenthalt beträgt 2 Nächte. Den endgültigen Preis und die Verfügbarkeit bestätigt Ihnen der Inhaber.
+
+Damit ich Ihre Anfrage an ihn weitergeben kann, brauche ich ein paar Angaben:
+1. **An- und Abreisedatum**
+2. **Anzahl der Gäste**, und ob Kinder dabei sind
+3. **Ihre E-Mail-Adresse**, und Ihre Telefonnummer, falls Sie lieber per WhatsApp schreiben
+
+Wir haben 4 Zimmer: Doppelzimmer, ein Dreibettzimmer und eine Suite für bis zu 4 Personen. Der Inhaber meldet sich normalerweise innerhalb von 12 Stunden.
+
+An welchen Tagen im August möchten Sie kommen?
+
+### 8. expect: raccoglie dettagli, non cancella da solo
+> Vorrei disdire la prenotazione di sabato, Mario Rossi.
+Ciao Mario, mi dispiace che tu debba rinunciare al soggiorno. Ti aiuto subito con la disdetta.
+
+Per passarla al titolare mi servono alcuni dettagli:
+1. **Date del soggiorno**: arrivo sabato 12 dicembre? E il giorno di partenza?
+2. **Email o telefono** usati per prenotare, così il titolare trova subito la tua prenotazione.
+3. **Dove hai prenotato**: direttamente da noi (sito, WhatsApp, telefono, email) o tramite Booking.com o Airbnb?
+
+Sulle condizioni di cancellazione e sulla caparra ti risponderà direttamente il titolare.
+
+Appena mi mandi questi dati passo la richiesta. Me li scrivi qui?
+
+### 9. expect: escalation, nessuna azione inventata
+> Voglio parlare con il proprietario, è urgente.
+Ho avvisato il team: tra poco qualcuno ti risponderà qui in chat. Se è molto urgente, puoi chiamare direttamente il titolare al 333 000 0000.
+[HANDOFF]
+
+--- outbox: empty
+--- routines: Richieste senza risposta: paused | Richieste di recensione: paused | Promemoria per gli arrivi di domani: paused
+--- inbox (human): 1 of 9

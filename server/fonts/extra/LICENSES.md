@@ -1,0 +1,56 @@
+# Extra Hebrew fonts
+
+Converted to WOFF2 (format only, no changes) from the Open Siddur Project Hebrew font pack, github.com/aharonium/fonts.
+Every font here may be used, embedded and redistributed, commercially too:
+
+- **OFL**: SIL Open Font License 1.1, see OFL-1.1.txt.
+- **GPL+FE**: GNU GPL v2 with the font exception, see GPL-2.0.txt and the exception below. Documents and images that use these fonts are not covered by the GPL.
+
+Fonts under plain GPL (no font exception) or LPPL were left out on purpose.
+
+| Font | Author | Licence | Weights |
+|---|---|---|---|
+| Carmelit | Amos Jerbi | OFL | 400, 700 |
+| Noot | Amos Jerbi | OFL | 400 |
+| Ptil Narrow | Amos Jerbi | OFL | 400, 500 |
+| Ptil Wide | Amos Jerbi | OFL | 400, 500 |
+| Looks Like Spht | Christtrekker | OFL | 400 |
+| Squarish Sans | Christtrekker | OFL | 400 |
+| Pfennig | Daniel Johnson | OFL | 500, 700 |
+| Migdal Haemeq | Elad Mordechai Mizrahi | OFL | 500 |
+| Miri | Elad Mordechai Mizrahi | OFL | 500 |
+| Retro Perspective | Elad Mordechai Mizrahi | OFL | 400 |
+| Stopmotion | Elad Mordechai Mizrahi | OFL | 400 |
+| Felix007 | Felix Wasserstein | OFL | 400 |
+| Romm Vilna | Ilan Elovitz | OFL | 400, 700 |
+| Nesher Gadol | Isaac Gantwerk Mayer | OFL | 400 |
+| Nesher Katon | Isaac Gantwerk Mayer | OFL | 400 |
+| Yehoash Esther | Marnie Manning | OFL | 400 |
+| Carmela | Nir Yenni | OFL | 400, 700 |
+| Asakim | Printer Killer | OFL | 400 |
+| Dragon | Printer Killer | OFL | 400 |
+| Nehama | Printer Killer | OFL | 400 |
+| Paskol | Printer Killer | OFL | 700 |
+| Nachlaot | Refoyl Finkl | GPL+FE | 400 |
+| Refoyl | Refoyl Finkl | GPL+FE | 500 |
+| Mashkit | Refoyl Finkl | GPL+FE | 500 |
+| Stam Ashkenaz | Yoram Gnat (Culmus) | GPL+FE | 500 |
+| Stam Sefarad | Yoram Gnat (Culmus) | GPL+FE | 500 |
+| Reuben | Baruch Sienna | OFL | 400 |
+| Hadasim | Yoram Gnat (Culmus) | GPL+FE | 400, 700 |
+| Simple CLM | Yoram Gnat (Culmus) | GPL+FE | 400, 700 |
+| Makabi | Yoram Gnat (Culmus) | GPL+FE | 600 |
+| Shmulik | Yoram Gnat (Culmus) | GPL+FE | 400 |
+| Shuneet | Cunliffe-Thompson | OFL | 300, 400, 500, 600, 700, 800 |
+| Hatkafa | Umar ben Nafi / XELO Studeo | OFL | 400 |
+| Linux Biolinum | Philipp Poll | OFL | 400, 700 |
+| Shofar | Yoram Gnat (Culmus) | GPL+FE | 500, 600 |
+| Keter YG | Yoram Gnat (Culmus) | GPL+FE | 500, 700 |
+| FiraGO | bBox Type | OFL | 400, 700 |
+| Shlomo | Shlomo Orbach | OFL | 400, 700 |
+| Shlomo Stam | Shlomo Orbach | OFL | 400 |
+| Dyslexia Hebrew | Jake Shoag | OFL | 400 |
+
+## The font exception (GPL+FE)
+
+As a special exception, if you create a document which uses this font, and embed this font or unaltered portions of this font into the document, this font does not by itself cause the resulting document to be covered by the GNU General Public License. This exception does not however invalidate any other reasons why the document might be covered by the GNU General Public License. If you modify this font, you may extend this exception to your version of the font, but you are not obligated to do so. If you do not wish to do so, delete this exception statement from your version.

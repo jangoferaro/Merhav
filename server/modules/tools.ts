@@ -1,0 +1,411 @@
+import { z } from "zod";
+import type { ToolImpl } from "../llm";
+import { searchKnowledge } from "./brain";
+import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
+import { db, now, logActivity } from "../db";
+import { workspaceLocale, wsText } from "../locale";
+import { queueMessage } from "../approvals";
+import type { ToolKey as ToolKeyShared } from "../../shared/tools";
+import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument } from "./invoicing";
+import { hasAddon } from "./addons";
+import { gbpConnected } from "./gbp";
+import { pendingDrafts, publishReply, skipReply } from "./reviews";
+type ToolKey = ToolKeyShared;
+
+/** Tool keys an agent can be given in its settings. */
+export const TOOL_CATALOG = [
+  { key: "knowledge", label: "Business brain search", description: "reads the documents and information the business uploaded" },
+  { key: "read_data", label: "Read app data", description: "sees the records in the business apps" },
+  { key: "write_data", label: "Create and update records", description: "adds and updates leads, bookings, tasks, etc." },
+  { key: "messaging", label: "Messages", description: "prepares e-mails / WhatsApp messages to customers (outbox, owner approves)" },
+  { key: "web_search", label: "Web search", description: "looks up current information on the web" },
+  { key: "booking", label: "Bookings", description: "checks free times, books and cancels appointments in the calendar" },
+  { key: "approvals", label: "Approvals", description: "lists the messages waiting for the owner's approval and sends or discards them when the owner says so" },
+  { key: "invoices", label: "Receipts and invoices", description: "issues a receipt or invoice in the business's own accounting system (Morning / iCount) when the owner asks" },
+  { key: "blog", label: "Blog articles", description: "writes an article for the blog on the business page, as a draft the owner publishes" },
+  { key: "studio", label: "Content studio", description: "creates ready social posts, stories and short videos as drafts in the content studio" },
+] as const;
+export type { ToolKey } from "../../shared/tools";
+// The catalogue and the shared key list must stay identical.
+type CatalogKey = (typeof TOOL_CATALOG)[number]["key"];
+const _sameKeys: [CatalogKey, ToolKeyShared] extends [ToolKeyShared, CatalogKey] ? true : never = true;
+void _sameKeys;
+
+function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
+  return t as unknown as ToolImpl;
+}
+
+/**
+ * Tools a CUSTOMER conversation (website chat, WhatsApp, e-mail, phone) may use. The person on the other
+ * side is a stranger who can try to talk the agent into anything, so this is enforced here, in code:
+ * they can search the business's documents and leave their own request, never read other customers'
+ * records, send messages to third parties, approve the outbox or write content.
+ */
+const CUSTOMER_SAFE = new Set<string>(["knowledge", "write_data", "web_search", "booking"]);
+
+/** Records a customer conversation created; it may update only these. */
+function ownRecord(conversationId: string, recordId: string) {
+  return Boolean(db().prepare("SELECT 1 FROM conversation_records WHERE conversation_id = ? AND record_id = ?").get(conversationId, recordId));
+}
+
+/** byOwner: the owner is the one asking (their session, their verified WhatsApp line): only then can the
+ * team issue tax documents or publish to Google in the business's name. Staff and API keys can't. */
+/** A tool result that starts with this carries text written by outsiders (see guardAfterOutsideText). */
+export const OUTSIDE_MARK = "\u2063outside\u2063";
+
+export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }, byOwner = false): ToolImpl[] {
+  const tools: ToolImpl[] = [];
+  const has = (k: ToolKey) => keys.includes(k) && (!customer || CUSTOMER_SAFE.has(k));
+
+  if (has("knowledge")) {
+    tools.push(
+      tool({
+        name: "search_knowledge",
+        description:
+          "Search the business's own documents (policies, prices, FAQs, procedures, notes). Use short keyword queries; call several times with different words if the first search misses.",
+        schema: z.object({ query: z.string().min(1) }),
+        inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+        run: async ({ query }) => {
+          const hits = searchKnowledge(workspaceId, query, 6, { customer: Boolean(customer) });
+          if (!hits.length) return "No matching documents.";
+          // Written by others (a call's other side, an imported website, a staff member): marked, so an
+          // owner turn that read it can't act on what it says without the owner's next message.
+          return (hits.some((h) => h.outside) ? OUTSIDE_MARK : "") + hits.map((h, i) => `[${i + 1}] Source: "${h.title}"\n${h.text}`).join("\n\n---\n\n");
+        },
+      })
+    );
+  }
+
+  if (has("read_data") || has("write_data")) {
+    tools.push(
+      tool({
+        name: "list_apps",
+        description: "List the business's apps, their entities, fields and record counts.",
+        schema: z.object({}),
+        inputSchema: { type: "object", properties: {} },
+        run: async () => describeApps(workspaceId, { publicOnly: Boolean(customer) }),
+      })
+    );
+  }
+  if (!customer && (has("read_data") || has("write_data"))) {
+    tools.push(
+      tool({
+        name: "query_records",
+        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON.",
+        schema: z.object({ app: z.string(), entity: z.string(), search: z.string().optional(), limit: z.number().int().optional() }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            app: { type: "string", description: "app id or name" },
+            entity: { type: "string", description: "entity key or name" },
+            search: { type: "string" },
+            limit: { type: "integer", description: "default 50" },
+          },
+          required: ["app", "entity"],
+        },
+        run: async ({ app, entity, search, limit }) => {
+          const a = findApp(workspaceId, app);
+          if (!a) throw new Error(`No app "${app}". Call list_apps.`);
+          const e = findEntity(a.spec, entity);
+          if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
+          const rows = listRecords(a.id, e.key, { search, limit: Math.min(limit ?? 50, 200) });
+          const total = listRecords(a.id, e.key).length;
+          return JSON.stringify({ total, returned: rows.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+        },
+      })
+    );
+  }
+
+  if (has("write_data")) {
+    tools.push(
+      tool({
+        name: "create_record",
+        description: "Create a record in an app entity. `data` keys are field keys (see list_apps). Select fields must use one of the listed options.",
+        schema: z.object({ app: z.string(), entity: z.string(), data: z.record(z.string(), z.unknown()) }),
+        inputSchema: {
+          type: "object",
+          properties: { app: { type: "string" }, entity: { type: "string" }, data: { type: "object", additionalProperties: true } },
+          required: ["app", "entity", "data"],
+        },
+        run: async ({ app, entity, data }) => {
+          const a = findApp(workspaceId, app);
+          if (!a) throw new Error(`No app "${app}". Call list_apps.`);
+          const e = findEntity(a.spec, entity);
+          if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
+          // A customer can't set the internal status (as on the public form): new records start at its first stage.
+          if (customer) {
+            const board = e.fields.find((f) => f.key === e.boardField);
+            if (board?.options?.length) data = { ...data, [board.key]: board.options[0] };
+          }
+          const rec = createRecord(workspaceId, a.id, e, data, actor);
+          if (customer?.conversationId) db().prepare("INSERT OR IGNORE INTO conversation_records (conversation_id, record_id) VALUES (?,?)").run(customer.conversationId, rec.id);
+          return JSON.stringify({ created: rec.id, data: rec.data });
+        },
+      }),
+      tool({
+        name: "update_record",
+        description: customer
+          ? "Update fields of a record YOU created in this conversation (by its id). Only the given fields change."
+          : "Update fields of an existing record by id. Only the given fields change.",
+        schema: z.object({ record_id: z.string(), data: z.record(z.string(), z.unknown()) }),
+        inputSchema: {
+          type: "object",
+          properties: { record_id: { type: "string" }, data: { type: "object", additionalProperties: true } },
+          required: ["record_id", "data"],
+        },
+        run: async ({ record_id, data }) => {
+          if (customer && !(customer.conversationId && ownRecord(customer.conversationId, record_id))) throw new Error("You can only update a record created in this conversation.");
+          if (customer) {
+            // The status (the board's column) is the business's to move, not the customer's.
+            const r = db().prepare("SELECT app_id, entity FROM records WHERE id = ? AND workspace_id = ?").get(record_id, workspaceId) as { app_id: string; entity: string } | undefined;
+            const app = r ? db().prepare("SELECT spec FROM apps WHERE id = ? AND workspace_id = ?").get(r.app_id, workspaceId) as { spec: string } | undefined : undefined;
+            const board = app ? (JSON.parse(app.spec) as { entities: { key: string; boardField?: string }[] }).entities.find((e) => e.key === r!.entity)?.boardField : "";
+            if (board && board in data) data = Object.fromEntries(Object.entries(data).filter(([k]) => k !== board));
+          }
+          return JSON.stringify(updateRecord(workspaceId, record_id, data, actor));
+        },
+      })
+    );
+  }
+
+  if (has("messaging")) {
+    tools.push(
+      tool({
+        name: "send_message",
+        description:
+          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text.",
+        schema: z.object({
+          channel: z.enum(["email", "whatsapp"]),
+          to: z.string().min(3),
+          subject: z.string().optional(),
+          body: z.string().min(1),
+        }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            channel: { type: "string", enum: ["email", "whatsapp"] },
+            to: { type: "string", description: "email address or phone number" },
+            subject: { type: "string" },
+            body: { type: "string" },
+          },
+          required: ["channel", "to", "body"],
+        },
+        run: async ({ channel, to, subject, body }) => {
+          const result = await queueMessage(workspaceId, "messages", { channel, recipient: to, subject, body });
+          logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
+          return result === "sent"
+            ? "Sent."
+            : result === "failed"
+              ? "Could not be sent automatically; it is waiting in the outbox for the owner."
+              : "Queued in the outbox; the owner reviews and sends it.";
+        },
+      })
+    );
+  }
+  if (has("studio")) {
+    // Each piece costs an image from the monthly allowance: no extra variants in one turn.
+    let made = 0;
+    tools.push(
+      tool({
+        name: "create_social_content",
+        description:
+          "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Create exactly the pieces you were asked for, one call per piece: never extra variants, a second format (story, reel) or a retry of a piece that was already created.",
+        schema: z.object({ topic: z.string().min(3).max(1000), format: z.enum(["post", "story", "reel"]) }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            topic: { type: "string", description: "What the content promotes or says, concrete: the offer, service, event or tip" },
+            format: { type: "string", enum: ["post", "story", "reel"] },
+          },
+          required: ["topic", "format"],
+        },
+        run: async ({ topic, format }) => {
+          if (++made > 3) return "Not created: three pieces were already made in this task. Report what was created instead of making more.";
+          const studio = await import("./studio");
+          const { imageGenReady } = await import("./studio/imagegen");
+          const copy = await studio.writeCopy(workspaceId, topic, format);
+          // A photo drawn for this content when an image model is connected; otherwise the brand colour layout.
+          let photoIds: string[] = [];
+          if (imageGenReady() && copy.imagePrompt) {
+            try {
+              // Shot as an ad: the subject on one side, the other side calm and empty for the words.
+              const side = workspaceLocale(workspaceId) === "it" ? "right" : "left";
+              const room = format === "reel" ? "" : `\nComposition: the subject in the ${side} half of the frame; the other half a calm, plain, light background with nothing in it, room for a headline.`;
+              photoIds = [(await studio.createImageFromScratch(workspaceId, copy.imagePrompt + room, "portrait", "ad")).id];
+            } catch {
+              photoIds = [];
+            }
+          }
+          const m = await studio.createContent(workspaceId, { format, layout: photoIds.length ? (format === "reel" ? "photo" : "ad") : "bold", photoIds, copy, title: copy.headline });
+          const music = format === "reel" ? (JSON.parse(m.meta) as { music?: string }).music : undefined;
+          return `Created a ${format} draft in the content studio (id ${m.id}): "${copy.headline}".${music ? " It has original background music made for it (instrumental, the business's own, cleared for ads)." : ""} Caption:\n${m.caption}\nThe owner downloads it from the Content Studio page and publishes it. This piece is done: do not create it again.`;
+        },
+      }),
+      tool({
+        name: "change_video_music",
+        description:
+          "Change the background music of a video the studio made (a reel): new original music, optionally in a direction the owner gave (calmer, more energetic, more festive...), or no music at all. Use only when the owner asks about the music of a video. The video becomes a new draft (new id).",
+        schema: z.object({ media_id: z.string().max(64).optional(), direction: z.string().max(300).optional(), none: z.boolean().optional() }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            media_id: { type: "string", description: "The video's id; leave out for the latest video" },
+            direction: { type: "string", description: "In English, a few words: mood, instruments, tempo, as the owner asked. Never name an artist, band, song or film." },
+            none: { type: "boolean", description: "true to remove the music" },
+          },
+        },
+        run: async ({ media_id, direction, none }) => {
+          const studio = await import("./studio");
+          const id =
+            media_id ||
+            (db().prepare("SELECT id FROM media WHERE workspace_id = ? AND kind = 'video' AND meta LIKE '%\"format\":\"reel\"%' ORDER BY created_at DESC LIMIT 1").get(workspaceId) as { id: string } | undefined)?.id;
+          if (!id) return "There is no studio video yet.";
+          const m = await studio.changeMusic(workspaceId, id, { brief: direction, none });
+          return none ? `Music removed: the video is now silent (new id ${m.id}).` : `New original music is under the video (new id ${m.id}). It is in the Content Studio.`;
+        },
+      })
+    );
+  }
+  if (has("blog")) {
+    tools.push(
+      tool({
+        name: "write_blog_post",
+        description:
+          "Write a full article for the blog on the business's own page, saved as a draft that the owner reviews and publishes. Use for SEO and trust-building content. One call per article.",
+        schema: z.object({ topic: z.string().min(3).max(1000) }),
+        inputSchema: {
+          type: "object",
+          properties: { topic: { type: "string", description: "What the article is about and who it is for" } },
+          required: ["topic"],
+        },
+        run: async ({ topic }) => {
+          const { writePost } = await import("./blog");
+          const p = await writePost(workspaceId, topic);
+          return `Draft article saved (id ${p.id}): "${p.title}". Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
+        },
+      })
+    );
+  }
+  if (has("approvals")) {
+    // Only for the owner's own conversation with the team: the owner approves in plain words.
+    tools.push(
+      tool({
+        name: "list_pending_messages",
+        description: "List the messages to customers that are waiting for the owner's approval (id, channel, recipient, text).",
+        schema: z.object({}),
+        inputSchema: { type: "object", properties: {} },
+        run: async () => {
+          const rows = db()
+            .prepare("SELECT id, channel, recipient, subject, body, created_at FROM outbox WHERE workspace_id = ? AND status = 'pending' ORDER BY id LIMIT 30")
+            .all(workspaceId) as { id: number; channel: string; recipient: string; subject: string; body: string }[];
+          if (!rows.length) return "Nothing is waiting for approval.";
+          return rows.map((r) => `#${r.id} · ${r.channel} → ${r.recipient}${r.subject ? ` · ${r.subject}` : ""}\n${r.body}`).join("\n\n---\n\n");
+        },
+      })
+    );
+    tools.push(
+      tool({
+        name: "decide_pending_message",
+        description:
+          "Act on one waiting message, ONLY after the owner clearly told you to in this conversation: send it (optionally with the owner's edited text) or discard it.",
+        schema: z.object({ id: z.number().int(), action: z.enum(["send", "discard"]), editedText: z.string().max(5000).optional() }),
+        inputSchema: {
+          type: "object",
+          properties: { id: { type: "integer" }, action: { type: "string", enum: ["send", "discard"] }, editedText: { type: "string" } },
+          required: ["id", "action"],
+        },
+        run: async ({ id, action, editedText }) => {
+          const row = db().prepare("SELECT status FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string } | undefined;
+          if (!row || row.status !== "pending") return `Message #${id} is not waiting for approval.`;
+          if (action === "discard") {
+            db().prepare("UPDATE outbox SET status = 'discarded' WHERE id = ?").run(id);
+            return `Message #${id} discarded.`;
+          }
+          const { sendOutboxItem } = await import("../channels");
+          try {
+            await sendOutboxItem(workspaceId, id, editedText);
+            return `Message #${id} sent.`;
+          } catch (e) {
+            return `Message #${id} could not be sent: ${(e as Error).message}`;
+          }
+        },
+      })
+    );
+  }
+  // Receipts and invoices: never in a customer conversation. The owner's team lead (the agent that
+  // handles approvals) gets it too, so "send Dana a receipt for 250 cash" just works on WhatsApp.
+  if (!customer && byOwner && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
+  // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
+  if (!customer && byOwner && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
+  return tools;
+}
+
+function reviewTools(workspaceId: string): ToolImpl[] {
+  return [
+    tool({
+      name: "list_review_replies",
+      description: "List new Google reviews that have a drafted reply waiting for the owner (review id, author, stars, review text, drafted reply).",
+      schema: z.object({}),
+      inputSchema: { type: "object", properties: {} },
+      run: async () => {
+        const d = pendingDrafts(workspaceId);
+        if (!d.length) return "No review replies are waiting.";
+        return d.map((r) => `${r.review_id} · ${r.author} · ${r.stars}/5\nReview: ${r.comment || "(no text)"}\nDrafted reply: ${r.draft}`).join("\n\n---\n\n");
+      },
+    }),
+    tool({
+      name: "publish_review_reply",
+      description:
+        "Publish a reply to a Google review, ONLY after the owner clearly said so in this conversation. Without `text` the drafted reply is published; with `text`, the owner's own words. Omit review_id for the most recent waiting review.",
+      schema: z.object({ review_id: z.string().optional(), text: z.string().max(4000).optional() }),
+      inputSchema: { type: "object", properties: { review_id: { type: "string" }, text: { type: "string" } } },
+      run: async ({ review_id, text }) => {
+        const id = review_id ?? pendingDrafts(workspaceId)[0]?.review_id;
+        if (!id) return "No review reply is waiting.";
+        const body = await publishReply(workspaceId, id, text);
+        return `Published on Google: "${body}"`;
+      },
+    }),
+    tool({
+      name: "skip_review_reply",
+      description: "The owner doesn't want to answer this review: drop the drafted reply.",
+      schema: z.object({ review_id: z.string().optional() }),
+      inputSchema: { type: "object", properties: { review_id: { type: "string" } } },
+      run: async ({ review_id }) => {
+        const id = review_id ?? pendingDrafts(workspaceId)[0]?.review_id;
+        if (!id) return "No review reply is waiting.";
+        skipReply(workspaceId, id);
+        return "Dropped.";
+      },
+    }),
+  ];
+}
+
+function invoiceTools(workspaceId: string): ToolImpl[] {
+  if (!invoicingConnected(workspaceId) || !hasAddon(workspaceId, "invoices")) return [];
+  return [
+    tool({
+      name: "issue_receipt",
+      description:
+        "Issue a real tax document (receipt / invoice-receipt / invoice) in the business's accounting system and e-mail it to the customer. " +
+        "ONLY when the owner clearly asked for it in this conversation, with the customer's name, what was paid for, the amount the customer paid (VAT included) and how they paid. " +
+        "If any of these is missing, ask the owner first. A document can't be deleted afterwards, so repeat the details back in your answer.",
+      schema: IssueInput,
+      inputSchema: {
+        type: "object",
+        properties: {
+          kind: { type: "string", enum: [...DOC_KINDS], description: "invrec = tax invoice-receipt, receipt = receipt, invoice = tax invoice (not paid yet). Omit for the business's default." },
+          client: { type: "object", properties: { name: { type: "string" }, email: { type: "string" }, phone: { type: "string" } }, required: ["name"] },
+          items: { type: "array", items: { type: "object", properties: { description: { type: "string" }, quantity: { type: "number" }, price: { type: "number", description: "price per unit in ILS, VAT included" } }, required: ["description", "price"] } },
+          payment: { type: "string", enum: [...PAY_METHODS] },
+          remarks: { type: "string" },
+        },
+        required: ["client", "items", "payment"],
+      },
+      run: async (input) => {
+        const d = await issueDocument(workspaceId, input);
+        return `Issued ${d.kind} #${d.number || "?"} for ${d.client}, ₪${d.total} (${d.payment}).${input.client.email ? ` Sent to ${input.client.email}.` : " No e-mail given, so it was not sent."}${d.url ? ` Link: ${d.url}` : ""}`;
+      },
+    }),
+  ];
+}

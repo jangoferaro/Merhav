@@ -1,0 +1,316 @@
+import { backupHealth } from "../modules/backup";
+import { Router, type Request } from "express";
+import { noLinks as stripLinks } from "../../shared/noLinks";
+import crypto from "node:crypto";
+import { z } from "zod";
+import { db, now } from "../db";
+import { ENV } from "../env";
+import { createUserWithMembership, hashPassword, passwordContext, ipBucket, rateLimit, requireAdmin, requireAuth, endSession, resolveAuth, sha256, startSession } from "../auth";
+import { linkBase, mailConfigured, sendMail } from "../mailer";
+import { brandFor } from "../../shared/brand";
+import { translate } from "../../shared/i18n";
+import {reqLocale, tr, workspaceLocale } from "../locale";
+import { h, ws } from "./util";
+import { passwordProblem } from "../../shared/password";
+import { needVerified, takeBack, useVerification } from "../modules/emailVerify";
+import { onEmailVerified } from "../modules/trial";
+
+export const team = Router();
+
+const origin = (req: Request) => linkBase(`${req.protocol}://${req.get("host")}`);
+const newToken = () => crypto.randomBytes(32).toString("base64url");
+// Names typed by a user go into mail we send: as names, never as links someone could be sent to.
+const noLinks = (s: string) => stripLinks(s, 80) || "—";
+
+function createResetLink(req: Request, userId: string) {
+  const token = newToken();
+  db().prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(token), userId, now() + 3600e3);
+  return `${origin(req)}/reset/${token}`;
+}
+
+// ---- E-mail verification (modules/emailVerify.ts) -------------------------
+// Opening the link shows one button; the press verifies. Mail scanners that open every link (Safe
+// Links and the like) don't press buttons, so they can't verify an address for someone else.
+team.get("/auth/verify/:token", (req, res) => {
+  const loc = reqLocale(req);
+  const he = loc === "he";
+  res
+    .type("html")
+    .set("Cache-Control", "no-store")
+    .send(
+      `<!doctype html><html lang="${loc}" dir="${he ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${translate(loc, "verify.title")}</title>` +
+        `<body style="font-family:system-ui,sans-serif;max-width:420px;margin:4rem auto;padding:0 1rem;text-align:center;color:#1d201c"><h1 style="font-size:1.4rem">${translate(loc, "verify.title")}</h1>` +
+        `<form method="post"><button style="font-size:1.05rem;padding:.8rem 1.6rem;border:0;border-radius:10px;background:#1d201c;color:#fff;cursor:pointer">${translate(loc, "verify.button")}</button></form></body></html>`
+    );
+});
+team.post("/auth/verify/:token", (req, res) => {
+  // Only the button on our own page: a form on another site can't press it for a visitor (and so sign
+  // them out and into an account it controls).
+  const site = req.get("sec-fetch-site");
+  const origin = req.get("origin");
+  if ((site && site !== "same-origin" && site !== "none") || (origin && origin !== "null" && new URL(origin).host !== req.get("host"))) return res.status(403).type("text").send("Forbidden");
+  const auth = resolveAuth(req);
+  const token = req.params.token;
+  const row = db().prepare("SELECT user_id FROM email_verify WHERE token_hash = ?").get(sha256(token)) as { user_id: string } | undefined;
+  const r = useVerification(token, Boolean(row && auth?.via === "session" && auth.user?.id === row.user_id));
+  if (!r) return res.redirect(303, "/settings?verified=0");
+  // Pressed outside the account's own session: the mailbox's owner picks the password from here.
+  if (r.resetToken) {
+    endSession(req, res);
+    return res.redirect(303, `/reset/${r.resetToken}`);
+  }
+  res.redirect(303, "/dashboard?verified=1");
+});
+team.post(
+  "/auth/verify/resend",
+  requireAuth,
+  h(async (req, res) => {
+    if (!req.auth!.user) return res.status(403).json({ error: tr(req, "err.uiOnly") });
+    const { sendVerification } = await import("../modules/emailVerify");
+    res.json({ sent: await sendVerification(req, req.auth!.user.id, req.auth!.workspaceId) });
+  })
+);
+
+// ---- Password reset -------------------------------------------------------
+
+team.post(
+  "/auth/forgot",
+  h(async (req, res) => {
+    const { email } = z.object({ email: z.string().email() }).parse(req.body);
+    if (!rateLimit(`forgot:${ipBucket(req.ip)}`, 5, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    const user = db().prepare("SELECT id, name FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string; name: string } | undefined;
+    // A few reset mails an hour per address, whoever asks from wherever (the answer stays the same).
+    if (user && rateLimit(`forgot-acct:${user.id}`, 3, 3600e3)) {
+      const link = createResetLink(req, user.id);
+      const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
+      const loc = m ? workspaceLocale(m.workspace_id) : "he";
+      // Not awaited: the answer comes as fast whether or not the e-mail is registered.
+      sendMail({
+        to: email,
+        subject: translate(loc, "mail.resetSubject", { brand: brandFor(loc).name }),
+        text: translate(loc, "mail.resetBody", { name: noLinks(user.name), link }),
+      }).catch((e) => console.error("reset mail:", (e as Error).message));
+    }
+    // Same answer either way, so the form doesn't reveal which e-mails are registered.
+    res.json({ ok: true, mailConfigured: mailConfigured() });
+  })
+);
+
+team.post(
+  "/auth/reset",
+  h((req, res) => {
+    const { token, password } = z.object({ token: z.string().min(10), password: z.string() }).parse(req.body);
+    const row = db().prepare("SELECT user_id, expires_at, used_at FROM password_resets WHERE token_hash = ?").get(sha256(token)) as
+      | { user_id: string; expires_at: number; used_at: number | null }
+      | undefined;
+    if (!row || row.used_at || row.expires_at < now()) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
+    const ws0 = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(row.user_id) as { workspace_id: string } | undefined;
+    if (!ws0) return res.status(409).json({ error: tr(req, "err.noWorkspace") });
+    const problem = passwordProblem(password, passwordContext(row.user_id, ws0?.workspace_id));
+    if (problem) return res.status(400).json({ error: tr(req, problem) });
+    // The link reached their inbox, so the e-mail is theirs.
+    const wasVerified = (db().prepare("SELECT email_verified FROM users WHERE id = ?").get(row.user_id) as { email_verified: number }).email_verified;
+    db().prepare("UPDATE users SET password_hash = ?, email_verified = 1, weak_password = 0 WHERE id = ?").run(hashPassword(password), row.user_id);
+    if (!wasVerified) takeBack(row.user_id);
+    onEmailVerified(row.user_id);
+    db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
+    // Log out every existing session of this user, then start a fresh one.
+    db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);
+    db().prepare("DELETE FROM password_resets WHERE user_id = ?").run(row.user_id);
+    // Taking the account back may have moved them out of a business someone else let them into.
+    const ws1 = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? AND workspace_id = ?").get(row.user_id, ws0.workspace_id)
+      ? ws0
+      : (db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(row.user_id) as { workspace_id: string });
+    startSession(res, row.user_id, ws1.workspace_id, req);
+    res.json({ ok: true });
+  })
+);
+
+/** For the platform admin, when e-mail isn't configured: a reset link to hand to a client. */
+team.post(
+  "/admin/users/reset-link",
+  requireAdmin,
+  h((req, res) => {
+    const { email } = z.object({ email: z.string().email() }).parse(req.body);
+    const user = db().prepare("SELECT id FROM users WHERE email = ?").get(email.toLowerCase().trim()) as { id: string } | undefined;
+    if (!user) return res.status(404).json({ error: tr(req, "err.userNotFound") });
+    res.json({ link: createResetLink(req, user.id) });
+  })
+);
+
+// ---- Workspaces a user belongs to -----------------------------------------
+
+team.get(
+  "/workspaces",
+  requireAuth,
+  h((req, res) => {
+    if (!req.auth!.user) return res.json([]);
+    res.json(
+      db()
+        .prepare("SELECT w.id, w.name, m.role FROM members m JOIN workspaces w ON w.id = m.workspace_id WHERE m.user_id = ? ORDER BY w.name")
+        .all(req.auth!.user.id)
+    );
+  })
+);
+
+team.post(
+  "/workspaces/switch",
+  requireAuth,
+  h((req, res) => {
+    const { id } = z.object({ id: z.string() }).parse(req.body);
+    const user = req.auth!.user;
+    if (!user) return res.status(403).json({ error: tr(req, "err.uiOnly") });
+    const m = db().prepare("SELECT 1 FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, id);
+    if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
+    startSession(res, user.id, id, req, true);
+    res.json({ ok: true });
+  })
+);
+
+// ---- Team members & invites -------------------------------------------------
+
+/** The business's primary owner: the one who opened it (see db.ts). */
+const primaryOf = (ws: string) => (db().prepare("SELECT primary_owner FROM workspaces WHERE id = ?").get(ws) as { primary_owner: string } | undefined)?.primary_owner ?? "";
+export const isPrimaryOwner = (req: Request) => req.auth?.via === "session" && Boolean(req.auth.user) && primaryOf(ws(req)) === req.auth!.user!.id;
+
+const roleOf = (req: Request) =>
+  req.auth!.user
+    ? ((db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(req.auth!.user.id, ws(req)) as { role: string } | undefined)?.role ?? null)
+    : null;
+
+team.get(
+  "/team",
+  requireAuth,
+  h((req, res) => {
+    res.json({
+      myRole: roleOf(req),
+      members: db()
+        .prepare("SELECT u.id, u.name, u.email, m.role, (u.id = w.primary_owner) AS primary_owner FROM members m JOIN users u ON u.id = m.user_id JOIN workspaces w ON w.id = m.workspace_id WHERE m.workspace_id = ? ORDER BY (u.id = w.primary_owner) DESC, m.role DESC, u.name")
+        .all(ws(req)),
+      invites: db()
+        .prepare("SELECT substr(token_hash, 1, 12) AS id, email, role, expires_at, created_at FROM invites WHERE workspace_id = ? AND accepted_at IS NULL AND expires_at > ? ORDER BY created_at DESC")
+        .all(ws(req), now()),
+    });
+  })
+);
+
+team.post(
+  "/team/invites",
+  requireAuth,
+  h(async (req, res) => {
+    if (roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.ownerOnlyInvite") });
+    if (!(await needVerified(req, res))) return;
+    if (!rateLimit(`invite:${ws(req)}`, 20, 864e5) || !rateLimit(`invite-ip:${ipBucket(req.ip)}`, 30, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    const { email, role } = z.object({ email: z.string().email().or(z.literal("")).default(""), role: z.enum(["owner", "member"]).default("member") }).parse(req.body);
+    // Another owner is the primary owner's decision alone.
+    if (role === "owner" && !isPrimaryOwner(req)) return res.status(403).json({ error: tr(req, "err.primaryOnly") });
+    const token = newToken();
+    db()
+      .prepare("INSERT INTO invites (token_hash, workspace_id, email, role, created_by, expires_at, created_at) VALUES (?,?,?,?,?,?,?)")
+      .run(sha256(token), ws(req), email.toLowerCase(), role, req.auth!.user!.id, now() + 7 * 864e5, now());
+    const link = `${origin(req)}/invite/${token}`;
+    let mailed = false;
+    if (email) {
+      const w = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws(req)) as { name: string };
+      const loc = workspaceLocale(ws(req));
+      mailed = await sendMail({
+        to: email,
+        subject: translate(loc, "mail.inviteSubject", { workspace: noLinks(w.name), brand: brandFor(loc).name }),
+        text: translate(loc, "mail.inviteBody", { inviter: noLinks(req.auth!.user!.name), workspace: noLinks(w.name), link }),
+      });
+    }
+    res.json({ link, mailed });
+  })
+);
+
+team.delete(
+  "/team/invites/:id",
+  requireAuth,
+  h((req, res) => {
+    if (roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    db().prepare("DELETE FROM invites WHERE workspace_id = ? AND substr(token_hash, 1, 12) = ?").run(ws(req), req.params.id);
+    res.json({ ok: true });
+  })
+);
+
+team.delete(
+  "/team/members/:userId",
+  requireAuth,
+  h((req, res) => {
+    const me = req.auth!.user;
+    if (!me) return res.status(403).json({ error: tr(req, "err.uiOnly") });
+    const leaving = req.params.userId === me.id;
+    // Leaving one's only business would leave an account that can't sign in: delete the account instead.
+    if (leaving && (db().prepare("SELECT count(*) AS n FROM members WHERE user_id = ?").get(me.id) as { n: number }).n <= 1) return res.status(400).json({ error: tr(req, "err.lastWorkspace") });
+    if (!leaving && roleOf(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const owners = (db().prepare("SELECT count(*) AS n FROM members WHERE workspace_id = ? AND role = 'owner'").get(ws(req)) as { n: number }).n;
+    const target = db().prepare("SELECT role FROM members WHERE workspace_id = ? AND user_id = ?").get(ws(req), req.params.userId) as { role: string } | undefined;
+    if (!target) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (target.role === "owner" && owners <= 1) return res.status(400).json({ error: tr(req, "err.lastOwner") });
+    // One master: the primary owner can't be removed (nor leave; they delete the business instead),
+    // and only they remove another owner.
+    if (req.params.userId === primaryOf(ws(req))) return res.status(400).json({ error: tr(req, "err.primaryOwner") });
+    if (target.role === "owner" && !leaving && !isPrimaryOwner(req)) return res.status(403).json({ error: tr(req, "err.primaryOnly") });
+    db().prepare("DELETE FROM members WHERE workspace_id = ? AND user_id = ?").run(ws(req), req.params.userId);
+    db().prepare("DELETE FROM sessions WHERE user_id = ? AND workspace_id = ?").run(req.params.userId, ws(req));
+    // What they made to get back in goes with them: their API keys and invites nobody used yet.
+    db().prepare("DELETE FROM api_keys WHERE workspace_id = ? AND created_by = ?").run(ws(req), req.params.userId);
+    db().prepare("DELETE FROM invites WHERE workspace_id = ? AND created_by = ? AND accepted_at IS NULL").run(ws(req), req.params.userId);
+    res.json({ ok: true });
+  })
+);
+
+function findInvite(token: string) {
+  return db()
+    .prepare(
+      `SELECT i.token_hash, i.workspace_id, i.email, i.role, w.name AS workspace FROM invites i JOIN workspaces w ON w.id = i.workspace_id
+       WHERE i.token_hash = ? AND i.accepted_at IS NULL AND i.expires_at > ?`
+    )
+    .get(sha256(token), now()) as { token_hash: string; workspace_id: string; email: string; role: string; workspace: string } | undefined;
+}
+
+team.get(
+  "/invites/:token",
+  h((req, res) => {
+    const inv = findInvite(req.params.token);
+    if (!inv) return res.status(404).json({ error: tr(req, "err.inviteInvalid") });
+    res.json({ workspace: inv.workspace, email: inv.email, loggedIn: !!resolveAuth(req)?.user });
+  })
+);
+
+/** Accepts an invite: as the logged-in user, or by creating a new account (works even when sign-up is closed). */
+team.post(
+  "/invites/:token/accept",
+  h((req, res) => {
+    if (!rateLimit(`accept:${ipBucket(req.ip)}`, 10, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    const inv = findInvite(req.params.token);
+    if (!inv) return res.status(404).json({ error: tr(req, "err.inviteInvalid") });
+    const signedIn = resolveAuth(req)?.user;
+    // An invite addressed to someone is for them only, also when another account opens the link.
+    if (signedIn && inv.email && inv.email !== signedIn.email.toLowerCase().trim()) return res.status(400).json({ error: tr(req, "err.inviteOtherEmail", { email: inv.email }) });
+    let userId = signedIn?.id;
+    if (!userId) {
+      const input = z
+        .object({ name: z.string().min(1).max(80), email: z.string().email(), password: z.string() })
+        .parse(req.body);
+      const business = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(inv.workspace_id) as { name: string } | undefined)?.name;
+      const problem = passwordProblem(input.password, { email: input.email, name: input.name, business });
+      if (problem) return res.status(400).json({ error: tr(req, problem) });
+      if (inv.email && inv.email !== input.email.toLowerCase().trim()) return res.status(400).json({ error: tr(req, "err.inviteOtherEmail", { email: inv.email }) });
+      if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(input.email.toLowerCase().trim()))
+        return res.status(409).json({ error: tr(req, "err.inviteEmailTaken") });
+      userId = createUserWithMembership(input.email, input.name, input.password, inv.workspace_id, inv.role);
+    } else {
+      db().prepare("INSERT OR IGNORE INTO members (workspace_id, user_id, role) VALUES (?,?,?)").run(inv.workspace_id, userId, inv.role);
+    }
+    db().prepare("UPDATE invites SET accepted_at = ? WHERE token_hash = ?").run(now(), inv.token_hash);
+    startSession(res, userId, inv.workspace_id, req, true);
+    res.json({ ok: true });
+  })
+);
+
+/** Health check for the hosting platform. */
+team.get("/healthz", (_req, res) => {
+  db().prepare("SELECT 1").get();
+  res.json({ ok: true, ai: Boolean(process.env.ANTHROPIC_API_KEY), mail: mailConfigured(), signup: ENV.allowSignup, backup: backupHealth() });
+});
