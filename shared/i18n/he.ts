@@ -39,6 +39,7 @@ export const he = {
   "nav.agents": "צוות סוכנים",
   "nav.brain": "המוח העסקי",
   "nav.outbox": "דואר יוצא",
+  "nav.payments": "תשלומים",
   "nav.settings": "הגדרות",
   "nav.admin": "ניהול פלטפורמה",
   "nav.logout": "התנתקות",

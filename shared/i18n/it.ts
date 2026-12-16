@@ -38,6 +38,7 @@ export const it: Record<MessageKey, string> = {
   "nav.agents": "Team di assistenti",
   "nav.brain": "Cervello aziendale",
   "nav.outbox": "Posta in uscita",
+  "nav.payments": "Pagamenti",
   "nav.settings": "Impostazioni",
   "nav.admin": "Gestione piattaforma",
   "nav.logout": "Esci",

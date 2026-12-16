@@ -17,6 +17,7 @@ import AppView from "./pages/AppView";
 import Agents from "./pages/Agents";
 import AgentView from "./pages/AgentView";
 import Outbox from "./pages/Outbox";
+import Payments from "./pages/Payments";
 import Decisions from "./pages/Decisions";
 import ResultsPage from "./pages/Results";
 import Meeting from "./pages/Meeting";
@@ -113,6 +114,7 @@ function Routes() {
       <Route path="/agents"><Private><Agents /></Private></Route>
       <Route path="/agents/:id">{(p) => <Private><AgentView id={p.id} /></Private>}</Route>
       <Route path="/outbox"><Private><Outbox /></Private></Route>
+      <Route path="/payments"><Private><Payments /></Private></Route>
       <Route path="/decisions">{me === null ? <Spinner /> : me.features?.decisions ? <Private><Decisions /></Private> : <Redirect to="/dashboard" />}</Route>
       <Route path="/results"><Private><ResultsPage /></Private></Route>
       <Route path="/meeting"><Private><Meeting /></Private></Route>
