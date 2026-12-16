@@ -1,0 +1,11 @@
+{
+  "afterCancel": {
+    "id": 1,
+    "recipient": "+393331230001",
+    "body": "Ciao Giulia, ti ricordiamo l'appuntamento di domani. Confermi?",
+    "status": "discarded",
+    "error": "the booking was cancelled",
+    "ref": "booking:c1-it1@1797467365618"
+  },
+  "provider": []
+}

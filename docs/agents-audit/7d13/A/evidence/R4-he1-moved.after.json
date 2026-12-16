@@ -1,0 +1,23 @@
+{
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+972521230001",
+      "body": "היי דנה, תזכורת לתור שלך מחר. נא לאשר הגעה 🙏",
+      "status": "discarded",
+      "error": "the booking was moved to another time",
+      "ref": "booking:b4-he1@1797467365618"
+    },
+    {
+      "id": 2,
+      "recipient": "+972521230001",
+      "body": "היי דנה, תזכורת לתור שלך במספרת הדגמה מחר, 2026-12-17 בשעה 04:29 (תספורת). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b4-he1@1797474540000"
+    }
+  ],
+  "agentToolOutput": [
+    "Not queued: this booking already has its reminder for this time (message #2); the customer gets one reminder. Nothing more to do for this booking."
+  ]
+}

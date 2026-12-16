@@ -4,9 +4,10 @@ import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
-import { approveOutboxItem, decideOutboxItem, outreachRef, queueMessageDetailed } from "../approvals";
+import { approveOutboxItem, bookingRef, decideOutboxItem, FOLLOWUP_TAG, outreachRef, queueMessageDetailed, reminderKey } from "../approvals";
 import { canApprove, currentActor, notAllowedText, type Actor } from "../authority";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
+import { normalizePhone } from "../../shared/phone";
 import { productionTools } from "./studio/productionTools";
 import { designTools } from "./design/tools";
 import { visualTools } from "./design/visualTools";
@@ -60,6 +61,40 @@ export const OUTSIDE_MARK = "\u2063outside\u2063";
 
 /** Agents whose messages are marketing by their job, whatever the model writes (7D.12). */
 export const MARKETING_SENDERS = new Set(["email", "retention"]);
+
+/** 7D.13: agents whose own messages to a person are follow-ups by their job (checking in, chasing). */
+export const FOLLOWUP_SENDERS = new Set(["followup", "closer", "retention", "email", "collections"]);
+
+/** Did this person write to the business in the last two days (WhatsApp or e-mail)? */
+function wroteLately(workspaceId: string, channel: string, to: string) {
+  const since = now() - 2 * 864e5;
+  if (channel === "whatsapp") {
+    const phone = normalizePhone(to.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId));
+    return Boolean(
+      db().prepare("SELECT 1 FROM wa_inbound WHERE contact = ? AND at > ? LIMIT 1").get(phone, since) ||
+        db().prepare("SELECT 1 FROM conversations c JOIN messages m ON m.conversation_id = c.id WHERE c.workspace_id = ? AND c.external_id = ? AND m.role = 'user' AND m.created_at > ? LIMIT 1").get(workspaceId, `whatsapp:${phone}`, since)
+    );
+  }
+  return Boolean(db().prepare("SELECT 1 FROM conversations c JOIN messages m ON m.conversation_id = c.id WHERE c.workspace_id = ? AND c.channel = 'email' AND lower(c.external_id) = lower(?) AND m.role = 'user' AND m.created_at > ? LIMIT 1").get(workspaceId, to.trim(), since));
+}
+
+/**
+ * 7D.13: the booking a message is about: the id the agent gave (it must be this person's active booking),
+ * or, for a reminder, the person's next active booking in the next two days. null: not about a booking.
+ */
+function bookingAbout(workspaceId: string, channel: string, to: string, bookingId: string | undefined, reminder: boolean): { id: string; starts_at: number } | null | "mismatch" {
+  const contact = channel === "whatsapp" ? normalizePhone(to.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId)) : to.trim().toLowerCase();
+  const mine = (b: { phone: string; email: string }) => (channel === "whatsapp" ? normalizePhone(b.phone || "", workspaceLocale(workspaceId)) === contact : (b.email || "").toLowerCase() === contact);
+  if (bookingId) {
+    const b = db().prepare("SELECT id, starts_at, phone, email, status FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingId, workspaceId) as { id: string; starts_at: number; phone: string; email: string; status: string } | undefined;
+    return b && ["confirmed", "pending"].includes(b.status) && mine(b) ? b : "mismatch";
+  }
+  if (!reminder) return null;
+  const next = (db()
+    .prepare("SELECT id, starts_at, phone, email FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at > ? AND starts_at < ? ORDER BY starts_at")
+    .all(workspaceId, now(), now() + 2 * 864e5) as { id: string; starts_at: number; phone: string; email: string }[]).find(mine);
+  return next ?? null;
+}
 
 export function buildTools(
   workspaceId: string,
@@ -201,6 +236,7 @@ export function buildTools(
           body: z.string().min(1),
           purpose: z.enum(["marketing", "service"]).optional(),
           replaces: z.number().int().optional(),
+          booking_id: z.string().max(80).optional(),
         }),
         inputSchema: {
           type: "object",
@@ -211,24 +247,40 @@ export function buildTools(
             body: { type: "string" },
             purpose: { type: "string", enum: ["marketing", "service"] },
             replaces: { type: "integer", description: "only to rewrite a message that still waits for this person: its outbox number; the old one is discarded" },
+            booking_id: { type: "string", description: "when the message is about one of the person's bookings (a reminder, a change): its id, so the message is withdrawn if the booking moves or is cancelled" },
           },
           required: ["channel", "to", "body"],
         },
-        run: async ({ channel, to, subject, body, purpose, replaces }) => {
+        run: async ({ channel, to, subject, body, purpose, replaces, booking_id }) => {
           // 7D.12: the marketing agents' messages are marketing whatever the model says; an opt-out stops them.
           const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
+          // 7D.13: a message about a booking is tied to it (withdrawn when it moves or is cancelled). The
+          // reminders agent's messages are about the person's next booking even when the model gives no id,
+          // and are that booking's one reminder: never a second one next to the system's.
+          const about = bookingAbout(workspaceId, channel, to, booking_id, who.agentKey === "reminders");
+          if (about === "mismatch") return "Not queued: that booking is not this person's (or it is no longer active). Check the booking id with find_booking.";
+          const isReminder = Boolean(about) && who.agentKey === "reminders";
           // 7D.12: one waiting message per person. A second one (a duplicate lead, a retried task, two
           // agents) is not queued: the same person is never contacted twice for one approval round.
-          const ref = outreachRef(workspaceId, channel, to);
-          const waiting = db().prepare("SELECT id, body FROM outbox WHERE workspace_id = ? AND ref = ? AND status = 'pending' ORDER BY id").all(workspaceId, ref) as { id: number; body: string }[];
-          const keep = waiting.filter((w) => w.id !== replaces);
-          if (keep.length)
+          const person = outreachRef(workspaceId, channel, to);
+          // 7D.13: a contact the team starts on its own (the person has not written lately), or a marketing
+          // one, is a follow-up: withdrawn when the person writes in. An answer to what they wrote is not.
+          const followup = FOLLOWUP_SENDERS.has(who.agentKey ?? "") || kind === "marketing" || !wroteLately(workspaceId, channel, to);
+          const ref = about ? bookingRef(about) : person + (followup ? FOLLOWUP_TAG : "");
+          const waiting = db()
+            .prepare("SELECT id, body FROM outbox WHERE workspace_id = ? AND status = 'pending' AND (substr(ref, 1, length(?)) = ? OR ref = ?) ORDER BY id")
+            .all(workspaceId, person, person, ref) as { id: number; body: string }[];
+          const keep = waiting.filter((w) => w.id !== replaces && !(about && !isReminder));
+          if (keep.length && !isReminder)
             return `Not queued: message #${keep[0].id} to this person already waits for the owner's approval:\n${keep[0].body}\nDo not contact them twice. If this new text should go instead, call send_message again with replaces: ${keep[0].id}.`;
+          if (isReminder && replaces) db().prepare("UPDATE outbox SET status = 'discarded', error = 'replaced by a newer draft' WHERE id = ? AND workspace_id = ? AND status = 'pending' AND dedupe_key = ?").run(replaces, workspaceId, reminderKey(about as { id: string; starts_at: number }));
           // Sent to this person by an agent in the last day: a second contact waits for the owner, even when messages go out on their own.
           const recent = db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND ref = ? AND status = 'sent' AND sent_at > ? LIMIT 1").get(workspaceId, ref, now() - 864e5);
           // 7D.13: an API key (an automation) only prepares drafts: what it writes waits for the owner whatever the rule says.
           const draftOnly = currentActor()?.kind === "api_key";
-          const result = await queueMessageDetailed(workspaceId, "messages", { agentId: who.agentId ?? null, channel, recipient: to, subject, body, purpose: kind, ref, hold: Boolean(recent) || draftOnly });
+          const result = await queueMessageDetailed(workspaceId, "messages", { agentId: who.agentId ?? null, channel, recipient: to, subject, body, purpose: kind, ref, hold: Boolean(recent) || draftOnly, dedupeKey: isReminder ? reminderKey(about as { id: string; starts_at: number }) : undefined });
+          if (result.state === "duplicate")
+            return `Not queued: this booking already has its reminder for this time (message #${result.id}); the customer gets one reminder. Nothing more to do for this booking.`;
           if (result.optedOut)
             return `Not queued: ${to} asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.`;
           // The replaced draft is discarded only once the new one is really queued.

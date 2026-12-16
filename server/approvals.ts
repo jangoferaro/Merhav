@@ -28,8 +28,8 @@ const connected = (channel: string) => (channel === "whatsapp" ? whatsappConfigu
 export async function queueMessage(
   workspaceId: string,
   rule: "messages" | "reminders",
-  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; ref?: string }
-): Promise<"queued" | "sent" | "failed"> {
+  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; ref?: string; purpose?: "marketing" | "service"; dedupeKey?: string }
+): Promise<"queued" | "sent" | "failed" | "duplicate"> {
   return (await queueMessageDetailed(workspaceId, rule, msg)).state;
 }
 
@@ -41,15 +41,26 @@ export async function queueMessage(
 export async function queueMessageDetailed(
   workspaceId: string,
   rule: "messages" | "reminders",
-  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; purpose?: "marketing" | "service"; ref?: string; hold?: boolean }
-): Promise<{ state: "queued" | "sent" | "failed"; id: number; reason?: string; optedOut?: boolean }> {
+  msg: { agentId?: string | null; channel: string; recipient: string; subject?: string; body: string; purpose?: "marketing" | "service"; ref?: string; hold?: boolean; dedupeKey?: string }
+): Promise<{ state: "queued" | "sent" | "failed" | "duplicate"; id: number; reason?: string; optedOut?: boolean }> {
   // 7D.12: a marketing message to someone who asked not to get them is not even queued.
   if (msg.purpose === "marketing" && marketingOptedOut(workspaceId, msg.recipient)) return { state: "failed", id: 0, reason: "opted out of marketing messages", optedOut: true };
-  const id = Number(
-    db()
-      .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, ref, created_at, purpose) VALUES (?,?,?,?,?,?,?,?,?)")
-      .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, msg.ref ?? "", now(), msg.purpose ?? "").lastInsertRowid
-  );
+  // 7D.13: one message per purpose (e.g. the reminder of a booking at its time), whoever drafts it: the
+  // database refuses a second one while the first still counts (waiting, going out, sent, failed).
+  const existing = () =>
+    (db().prepare("SELECT id FROM outbox WHERE workspace_id = ? AND dedupe_key = ? AND status IN ('pending','sending','sent','failed') ORDER BY id LIMIT 1").get(workspaceId, msg.dedupeKey ?? "") as { id: number } | undefined)?.id ?? 0;
+  if (msg.dedupeKey && existing()) return { state: "duplicate", id: existing() };
+  let id: number;
+  try {
+    id = Number(
+      db()
+        .prepare("INSERT INTO outbox (workspace_id, agent_id, channel, recipient, subject, body, ref, created_at, purpose, dedupe_key) VALUES (?,?,?,?,?,?,?,?,?,?)")
+        .run(workspaceId, msg.agentId ?? null, msg.channel, msg.recipient, msg.subject ?? "", msg.body, msg.ref ?? "", now(), msg.purpose ?? "", msg.dedupeKey ?? "").lastInsertRowid
+    );
+  } catch (e) {
+    if (msg.dedupeKey && /UNIQUE constraint failed/.test((e as Error).message)) return { state: "duplicate", id: existing() };
+    throw e;
+  }
   const proof = { outbox: String(id) };
   // Paused: what the team prepared waits for the owner, whatever the rule says.
   // hold: this one waits for the owner whatever the rule says (e.g. a second contact with the same person).
@@ -87,6 +98,28 @@ export function withdrawMessages(workspaceId: string, refPrefix: string, reason:
 
 /** The outbox ref of a message about a booking at its current time (booking:<id>@<starts_at>). */
 export const bookingRef = (b: { id: string; starts_at: number }) => `booking:${b.id}@${b.starts_at}`;
+
+/** 7D.13: the one reminder of a booking at its time, whoever drafts it (the system or an agent). */
+export const reminderKey = (b: { id: string; starts_at: number }) => `reminder:${b.id}@${b.starts_at}`;
+
+/** 7D.13: the tag on an agent's own-initiative contact that is a follow-up (checking in, chasing a quote). */
+export const FOLLOWUP_TAG = "followup";
+
+/**
+ * 7D.13: follow-ups written to a person who then wrote in (answered, asked something) are out of date:
+ * withdrawn, not sent. Answers drafted to what they wrote are not follow-ups and stay.
+ */
+export function withdrawFollowups(workspaceId: string, channel: "whatsapp" | "email", contact: string, reason: string) {
+  return withdrawMessages(workspaceId, outreachRef(workspaceId, channel, contact) + FOLLOWUP_TAG, reason);
+}
+
+/** 7D.13: everything the team drafted on its own to this person (follow-ups, quotes): e.g. the quote was rejected. */
+export function withdrawOutreach(workspaceId: string, contact: string, reason: string) {
+  let n = 0;
+  if (contact.includes("@")) n += withdrawMessages(workspaceId, outreachRef(workspaceId, "email", contact), reason);
+  else if (/\d{6,}/.test(contact.replace(/\D/g, ""))) n += withdrawMessages(workspaceId, outreachRef(workspaceId, "whatsapp", contact), reason);
+  return n;
+}
 
 /**
  * 7D.12: the outbox ref of a message an agent wrote to a person on its own initiative (send_message):

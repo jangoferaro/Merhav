@@ -1,3 +1,4 @@
+import { withdrawOutreach } from "../approvals";
 import { AppSpecSchema, normalizeSpec, validateRecord, type AppSpec, type Entity } from "../../shared/appSpec";
 import { db, newId, now, logActivity } from "../db";
 import { generateStructured } from "../llm";
@@ -177,11 +178,25 @@ export function updateRecord(workspaceId: string, recordId: string, input: Recor
   if (!entity) throw new UserError("err.entityGone");
   const v = validateRecord(entity, input, { partial: true, locale: workspaceLocale(workspaceId) });
   if (!v.ok) throw new ValidationError(v.errors);
-  const merged = { ...JSON.parse(row.data), ...v.data };
+  const before = JSON.parse(row.data) as Record<string, unknown>;
+  const merged = { ...before, ...v.data };
   db().prepare("UPDATE records SET data = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(merged), now(), recordId);
+  // 7D.13: a lead or quote that is settled (accepted, rejected, closed, lost) needs no more chasing: the
+  // follow-ups and quote messages the team drafted to that person and that still wait are withdrawn.
+  const statusKey = entity.boardField || (entity.fields.some((f) => f.key === "status") ? "status" : "");
+  const next = statusKey ? String(merged[statusKey] ?? "") : "";
+  if (next && next !== String(before[statusKey] ?? "") && SETTLED.test(next)) {
+    for (const f of entity.fields.filter((x) => x.type === "phone" || x.type === "email")) {
+      const contact = String(merged[f.key] ?? "").trim();
+      if (contact) withdrawOutreach(workspaceId, contact, `the ${entity.singular} is now "${next}"`);
+    }
+  }
   if (by !== "user") logActivity(workspaceId, "record", wsText(workspaceId, "activity.recordUpdated", { singular: entity.singular, by }), { recordId });
   return { id: recordId, entity: row.entity, data: merged };
 }
+
+/** Status words that settle a lead or a quote (he, it, en). */
+const SETTLED = /(נדח|אושר|נסגר|סגור|בוטל|לא רלוונטי|rifiutat|accettat|acquisit|pers[oa]\b|chius|annullat|rejected|accepted|declined|closed|lost|won|cancel)/i;
 
 export function deleteRecord(workspaceId: string, recordId: string) {
   db().prepare("DELETE FROM records WHERE id = ? AND workspace_id = ?").run(recordId, workspaceId);

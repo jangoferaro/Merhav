@@ -1,0 +1,15 @@
+{
+  "agentToolOutput": [
+    "Not queued: this booking already has its reminder for this time (message #1); the customer gets one reminder. Nothing more to do for this booking."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+972521230001",
+      "body": "היי דנה, תזכורת לתור שלך במספרת הדגמה מחר, 2026-12-17 בשעה 02:29 (תספורת). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b1-he1@1797467365618"
+    }
+  ]
+}

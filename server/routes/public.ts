@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { sniffImage } from "../modules/studio";
 import { isOwner, teamLead } from "../modules/ownerline";
+import { withdrawFollowups } from "../approvals";
 import express, { Router } from "express";
 import { z } from "zod";
 import { db, now, newId, logActivity } from "../db";
@@ -384,6 +385,8 @@ async function answerWhatsApp(
   // A short "ok" that only fetched those messages needs no answer of its own.
   // Blue ticks, and "typing…" while the answer is written.
   if (params.MessageSid) void markReadTyping(String(params.MessageSid));
+  // 7D.13: a customer wrote in: follow-ups the team drafted before they wrote are out of date.
+  if (!isOwner(ws, from)) withdrawFollowups(ws, "whatsapp", from.replace(/^whatsapp:/, ""), "the person wrote in after this follow-up was drafted");
   if (to) {
     noteInbound(from, to);
     const delivered = await deliverPending(from, to).catch((e) => (console.error("whatsapp pending:", (e as Error).message), 0));
@@ -545,6 +548,8 @@ pub.post(
     if (key.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(key), Buffer.from(expected))) return res.status(403).json({ error: "forbidden" });
     const { from, subject, text } = z.object({ from: z.string().min(3), subject: z.string().default(""), text: z.string().min(1).max(50000) }).parse(req.body);
     if (!rateLimit(`mail:${from}`, 30, 3600e3)) return res.status(429).json({ error: "rate limited" });
+    // 7D.13: they wrote in: follow-ups drafted before are out of date.
+    withdrawFollowups(agent.workspace_id, "email", from, "the person wrote in after this follow-up was drafted");
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "email", from.toLowerCase(), subject);
     const reply = await serial(convId, async () => {
       if (conversationMode(convId) !== "ai") {
