@@ -369,7 +369,7 @@ export function resumeWhatsApp(at = now()) {
   return n;
 }
 
-async function answerWhatsApp(
+export async function answerWhatsApp(
   agent: NonNullable<ReturnType<typeof getAgentByToken>>,
   from: string,
   to: string | undefined,

@@ -223,7 +223,10 @@ export function continuityReport(now = clock()): ReportRow[] {
     const next = process.env[r.successorSetting]?.trim() || "";
     const status: ReportRow["status"] = now < end ? (daysLeft > warnDays() ? "ok" : "warn") : next && next !== r.model ? "switched" : "blocked";
     const ev = events.get(`${r.model}|blocked`) ?? events.get(`${r.model}|switch`) ?? events.get(`${r.model}|warn`);
-    const inUse = !r.modelSetting || (process.env[r.modelSetting]?.trim() || r.model) === r.model;
+    const engine = process.env.VOICE_ENGINE?.trim() || "openai-tts";
+    // The voice models are used only by their engine (gpt-audio also by a choice in the admin voice lab).
+    const byEngine = r.capability === "tts" ? engine === "openai-tts" || process.env.VOICE_FALLBACK_ENGINE?.trim() === "openai-tts" : true;
+    const inUse = byEngine && (!r.modelSetting || (process.env[r.modelSetting]?.trim() || r.model) === r.model);
     return { model: r.model, capability: r.capability, shutdown: r.shutdown, daysLeft, successorSetting: r.successorSetting, successorConfigured: next, documented: r.documented, status, inUse, where: r.where, note: r.note, lastEvent: ev?.message };
   });
 }

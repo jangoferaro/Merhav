@@ -367,3 +367,21 @@ describe("video captions (whisper-1 fallback)", () => {
     expect(seen).toHaveLength(1);
   });
 });
+
+// ---- the customer on WhatsApp ------------------------------------------------------------------
+
+describe("a customer's voice note after the transcription model is shut down", () => {
+  it("gets an honest answer in the business's language (asked to write), never silence", async () => {
+    const { answerWhatsApp } = await import("./routes/public");
+    db().prepare("INSERT INTO agents (id, workspace_id, name, role, public_token, created_at) VALUES ('a-he','he1','נועה','frontdesk','tok-he',0), ('a-it','it1','Giulia','frontdesk','tok-it',0)").run();
+    setContinuityClock(at("2027-03-01T00:00:00Z"));
+    for (const [id, ws, expected] of [["a-he", "he1", "server.voiceNoteUnavailable"], ["a-it", "it1", "server.voiceNoteUnavailable"]] as const) {
+      const agent = db().prepare("SELECT * FROM agents WHERE id = ?").get(id) as never;
+      const sent: string[] = [];
+      await answerWhatsApp(agent, "whatsapp:+972500000001", undefined, { NumMedia: "1", MediaUrl0: "https://api.twilio.com/media/1", MediaContentType0: "audio/ogg" }, "https://example.test", async (t) => sent.push(t));
+      expect(sent).toEqual([translate(ws === "he1" ? "he" : "it", expected)]);
+    }
+    // Only the media download happened: the dead model was never called.
+    expect(seen.every((s) => s.url.startsWith("https://api.twilio.com/"))).toBe(true);
+  });
+});
