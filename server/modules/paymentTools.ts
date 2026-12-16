@@ -112,7 +112,7 @@ export function paymentTools(
           return (
             (rows.some((r) => requestHasOutsideWords(ws, r.id)) ? OUTSIDE_MARK : "") +
             rows
-              .map((r) => `${r.id} · ${r.customer_name} · balance ${money(ws, r.balance, r.currency)} of ${money(ws, r.amount_minor, r.currency)} · ${r.status}${r.due_at ? ` · due ${new Date(r.due_at).toISOString().slice(0, 10)}` : ""}${r.claim ? " · customer says paid (unverified)" : ""}`)
+              .map((r) => `${r.id} · ${r.customer_name} · balance ${money(ws, r.balance, r.currency)} of ${money(ws, r.amount_minor, r.currency)} · ${r.status}${r.due_at ? ` · due ${P.localDate(ws, r.due_at)}` : ""}${r.claim ? " · customer says paid (unverified)" : ""}`)
               .join("\n") + `\nTotal owed: ${Object.entries(sum).map(([c, n]) => money(ws, n, c)).join(", ")}`
           );
         },
@@ -124,15 +124,16 @@ export function paymentTools(
         schema: z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
         inputSchema: { type: "object", properties: { from: { type: "string" }, to: { type: "string", description: "exclusive" } } },
         run: async ({ from, to }) => {
-          const d = new Date();
-          const f = from ? Date.parse(from + "T00:00:00Z") : Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
-          const t = to ? Date.parse(to + "T00:00:00Z") : Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+          // 7D.13-R: dates and "this month" are the business's own calendar days, not UTC's.
+          const month = P.monthRange(ws, Date.now());
+          const f = from ? P.localDayStart(ws, from) : month.from;
+          const t = to ? P.localDayStart(ws, to) : month.to;
           const s = P.periodSummary(ws, f, t);
           const cur = Object.entries(s.by_currency).map(
             ([c, b]) =>
               `${c}: collected ${money(ws, b.collected, c)} (provider ${money(ws, b.collected_provider, c)}, owner-recorded ${money(ws, b.collected_owner, c)}) · refunded ${money(ws, b.refunded, c)} · credited ${money(ws, b.credited, c)} · written off ${money(ws, b.written_off, c)} · STILL OWED now ${money(ws, b.outstanding, c)} in ${b.open_requests} request(s)${b.overdue ? `, ${money(ws, b.overdue, c)} overdue` : ""}`
           );
-          return [`Period ${new Date(f).toISOString().slice(0, 10)} – ${new Date(t).toISOString().slice(0, 10)} (end exclusive)`, ...(cur.length ? cur : ["no money recorded"]), `Sources: ${s.sources.join("; ")}`, `Missing / not included: ${s.missing.length ? s.missing.join("; ") : "nothing known"}`].join("\n");
+          return [`Period ${P.localDate(ws, f)} – ${P.localDate(ws, t)} (end exclusive)`, ...(cur.length ? cur : ["no money recorded"]), `Sources: ${s.sources.join("; ")}`, `Missing / not included: ${s.missing.length ? s.missing.join("; ") : "nothing known"}`].join("\n");
         },
       })
     );

@@ -26,6 +26,8 @@ import crypto from "node:crypto";
 import { db, now, tx, logActivity, type DB } from "../db";
 import { workspaceLocale } from "../locale";
 import { recordAction } from "../actionResults";
+import { localeInfo } from "../../shared/locale";
+import { addDays, utcToZoned, zonedToUtc } from "../../shared/booking";
 
 export const CURRENCIES = ["ILS", "EUR", "USD"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -796,6 +798,18 @@ export function reminderSent(ws: string, ref: string) {
 }
 
 // ---- summary ---------------------------------------------------------------------------------
+
+const zoneOf = (ws: string) => localeInfo(workspaceLocale(ws)).timeZone;
+/** 7D.13-R: the start of a local calendar day (YYYY-MM-DD) of the business, as an instant. */
+export const localDayStart = (ws: string, date: string) => zonedToUtc(date, "00:00", zoneOf(ws));
+/** 7D.13-R: the business's local calendar month around `at` (Asia/Jerusalem, Europe/Rome), never UTC's. */
+export function monthRange(ws: string, at: number) {
+  const first = utcToZoned(at, zoneOf(ws)).date.slice(0, 8) + "01";
+  const next = addDays(first, 32).slice(0, 8) + "01";
+  return { from: localDayStart(ws, first), to: localDayStart(ws, next) };
+}
+/** The local date of an instant, for the summary's labels. */
+export const localDate = (ws: string, at: number) => utcToZoned(at, zoneOf(ws)).date;
 
 /**
  * A period's money, separated: what was really collected (by source), refunded, credited and written off

@@ -29,9 +29,8 @@ payments.get(
   ownerOnly,
   h((req, res) => {
     const w = ws(req);
-    const d = new Date();
-    const from = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
-    const to = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+    // 7D.13-R: this month in the business's own calendar (a payment at 01:00 on the 1st is the new month's).
+    const { from, to } = P.monthRange(w, Date.now());
     res.json({ requests: P.listRequests(w), summary: P.periodSummary(w, from, to), provider: Boolean(P.bizPayProvider()), currency: P.defaultCurrency(w), app_payments: appPaymentsOutside(w) });
   })
 );
