@@ -1,0 +1,31 @@
+{
+  "base": "b2ab6f9",
+  "date": "2027-01-12 (Tue, Asia/Jerusalem)",
+  "firstBooking": {
+    "id": "bab0baf3-c24e-4e68-baaf-7bbd9cc3c028",
+    "resource": ""
+  },
+  "secondCustomerSameHour": "REFUSED: השעה הזו כבר לא פנויה. בחרו שעה אחרת. (no staff exists: the business serves one customer at a time)",
+  "combinedService": "no way to book 'תספורת + צבע' as one booking: the duration is one service's (45 min); a second booking for the colour would be a separate slot",
+  "bookingsColumns": [
+    "id",
+    "workspace_id",
+    "service",
+    "customer_name",
+    "phone",
+    "email",
+    "notes",
+    "starts_at",
+    "ends_at",
+    "status",
+    "source",
+    "conversation_id",
+    "reminder_at",
+    "created_at",
+    "review_asked_at",
+    "resource",
+    "google_event_id"
+  ],
+  "tables": [],
+  "lodging": "B&B stays are app records (create_record) with no overlap guard: two stays for the same room and night can both be created"
+}
