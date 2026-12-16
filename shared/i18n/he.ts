@@ -1863,6 +1863,8 @@ export const he = {
   "err.audioTooBig": "ההקלטה ארוכה מדי (עד 25MB, בערך שעה ב-MP3)",
   "err.audioType": "סוג קובץ שמע לא נתמך. אפשר: MP3, M4A, WAV, OGG, WEBM",
   "err.transcribeFailed": "התמלול נכשל: {reason}",
+  "err.modelRetired": "השירות לא זמין: הספק הפסיק את המודל {model} ב-{date}. מנהל הפלטפורמה צריך להגדיר מחליף ({setting}) בשרת.",
+  "server.voiceNoteUnavailable": "קיבלנו את ההודעה הקולית, אבל כרגע אנחנו לא יכולים לשמוע הקלטות. אפשר לכתוב לנו בהודעה?",
   "chat.record": "הקלטה קולית",
   "chat.stopRecording": "לסיים הקלטה",
   "chat.transcribing": "מתמלל...",

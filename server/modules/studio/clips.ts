@@ -7,6 +7,7 @@ import { z } from "zod";
 import { db, newId, now, logActivity } from "../../db";
 import { ENV } from "../../env";
 import { UserError } from "../../errors";
+import { resolveModel, tryResolveModel } from "../continuity/retirements";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { assertMedia } from "../../plans";
@@ -168,10 +169,10 @@ async function scribe(audio: Buffer, locale: string): Promise<Word[]> {
   return data.words.filter((w) => (w.type ?? "word") === "word" && w.text.trim()).map((w) => ({ text: w.text.trim(), start: w.start, end: w.end }));
 }
 
-async function whisper(audio: Buffer, locale: string): Promise<Word[]> {
+async function whisper(audio: Buffer, locale: string, model = "whisper-1"): Promise<Word[]> {
   const form = new FormData();
   form.append("file", new Blob([new Uint8Array(audio)], { type: "audio/mpeg" }), "audio.mp3");
-  form.append("model", "whisper-1");
+  form.append("model", model);
   form.append("language", locale);
   form.append("response_format", "verbose_json");
   form.append("timestamp_granularities[]", "word");
@@ -184,7 +185,7 @@ async function whisper(audio: Buffer, locale: string): Promise<Word[]> {
 
 export const clipsReady = () => Boolean(process.env.ELEVENLABS_API_KEY || process.env.OPENAI_API_KEY);
 
-async function transcribeWords(file: string, locale: string): Promise<Word[]> {
+export async function transcribeWords(file: string, locale: string): Promise<Word[]> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "stt-"));
   try {
     const mp3 = path.join(tmp, "a.mp3");
@@ -194,12 +195,14 @@ async function transcribeWords(file: string, locale: string): Promise<Word[]> {
       try {
         return await scribe(audio, locale);
       } catch (e) {
-        if (!process.env.OPENAI_API_KEY) throw e;
+        // 7D.13 F: whisper-1 is never called from its shutdown date (no documented successor has word timestamps).
+        if (!process.env.OPENAI_API_KEY || !tryResolveModel("whisper-1")) throw e;
         console.error("scribe failed, trying whisper:", (e as Error).message);
       }
     }
+    const model = resolveModel("whisper-1").model; // throws a clear ModelRetiredError once shut down with no successor
     if (audio.length > 25 * 1024 * 1024) throw new UserError("video.tooLong", undefined, 413);
-    return await whisper(audio, locale);
+    return await whisper(audio, locale, model);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

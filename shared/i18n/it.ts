@@ -1862,6 +1862,8 @@ export const it: Record<MessageKey, string> = {
   "err.audioTooBig": "La registrazione è troppo lunga (massimo 25 MB, circa un'ora in MP3)",
   "err.audioType": "Formato audio non supportato. Usa MP3, M4A, WAV, OGG o WEBM",
   "err.transcribeFailed": "Trascrizione non riuscita: {reason}",
+  "err.modelRetired": "Servizio non disponibile: il fornitore ha ritirato il modello {model} il {date}. L'amministratore deve impostare un sostituto ({setting}) sul server.",
+  "server.voiceNoteUnavailable": "Abbiamo ricevuto il tuo messaggio vocale, ma al momento non possiamo ascoltare le registrazioni. Puoi scriverci un messaggio?",
   "chat.record": "Registra un vocale",
   "chat.stopRecording": "Termina la registrazione",
   "chat.transcribing": "Sto trascrivendo...",
