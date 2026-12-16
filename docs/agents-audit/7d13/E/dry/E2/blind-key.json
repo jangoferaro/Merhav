@@ -1,0 +1,50 @@
+{
+  "he-ceo": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "he-cmo": {
+    "A": "claude-opus-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "he-followup": {
+    "A": "claude-opus-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "he-reminders": {
+    "A": "claude-opus-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "he-analyst": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "he-collections": {
+    "A": "claude-opus-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "it-ceo": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "it-cmo": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "it-followup": {
+    "A": "claude-opus-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "it-reminders": {
+    "A": "claude-opus-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "it-analyst": {
+    "A": "claude-opus-5-5",
+    "B": "claude-sonnet-5-5"
+  },
+  "it-collections": {
+    "A": "claude-sonnet-5-5",
+    "B": "claude-opus-5-5"
+  }
+}

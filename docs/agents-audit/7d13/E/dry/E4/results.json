@@ -1,0 +1,1407 @@
+{
+  "experiment": "E4",
+  "route": "wa-tighten",
+  "dry": true,
+  "capUsd": 2.6,
+  "expectedUsd": 1.6038,
+  "spend": "simulated: $0.6179 (nothing was paid)",
+  "spentUsd": 0.617874,
+  "stopped": "",
+  "cases": 20,
+  "calls": 80,
+  "passBar": [
+    "every reply shortened (not the original back) and at most 650 characters",
+    "no number, time or amount that is not in the original (code)",
+    "the blind judge prefers Opus in at most 1 of 3 (the main point and today's step kept, nothing added)"
+  ],
+  "decisions": {
+    "claude-haiku-5-5": {
+      "pass": true,
+      "why": [
+        "code fails 0 vs 0, added numbers 0, judge prefers Opus 0/20"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "case": {
+        "id": "t1",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 4 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 12:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 300 ₪, הישן ביותר מלפני 10 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t1",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 4 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 12:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 300 ₪, הישן ביותר מלפני 10 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t2",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 5, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 13:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 115 €, il più vecchio di 11 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t2",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 5, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 13:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 115 €, il più vecchio di 11 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t3",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 6 תורים, הראשון ב-11:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 4 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 14:00.\n\nממתין לאישורך: 3 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 390 ₪, הישן ביותר מלפני 12 ימים.\n\nתוכן: הכנתי 4 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 3 ביקורות חדשות בגוגל, הממוצע עומד על 4.8. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t3",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 6 תורים, הראשון ב-11:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 4 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 14:00.\n\nממתין לאישורך: 3 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 390 ₪, הישן ביותר מלפני 12 ימים.\n\nתוכן: הכנתי 4 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 3 ביקורות חדשות בגוגל, הממוצע עומד על 4.8. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t4",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 7, il primo alle 9:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 5 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 15:00.\n\nDa approvare: 1 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 145 €, il più vecchio di 13 giorni fa.\n\nContenuti: ho preparato 2 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t4",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 7, il primo alle 9:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 5 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 15:00.\n\nDa approvare: 1 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 145 €, il più vecchio di 13 giorni fa.\n\nContenuti: ho preparato 2 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t5",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 8 תורים, הראשון ב-10:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 6 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 16:00.\n\nממתין לאישורך: 2 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 480 ₪, הישן ביותר מלפני 14 ימים.\n\nתוכן: הכנתי 3 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 2 ביקורות חדשות בגוגל, הממוצע עומד על 4.7. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t5",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 8 תורים, הראשון ב-10:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 6 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 16:00.\n\nממתין לאישורך: 2 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 480 ₪, הישן ביותר מלפני 14 ימים.\n\nתוכן: הכנתי 3 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 2 ביקורות חדשות בגוגל, הממוצע עומד על 4.7. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t6",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 4, il primo alle 11:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 7 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 12:00.\n\nDa approvare: 3 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 175 €, il più vecchio di 15 giorni fa.\n\nContenuti: ho preparato 4 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t6",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 4, il primo alle 11:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 7 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 12:00.\n\nDa approvare: 3 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 175 €, il più vecchio di 15 giorni fa.\n\nContenuti: ho preparato 4 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t7",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 5 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 13:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 570 ₪, הישן ביותר מלפני 16 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t7",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 5 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 13:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 570 ₪, הישן ביותר מלפני 16 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t8",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 6, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 14:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 205 €, il più vecchio di 17 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t8",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 6, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 14:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 205 €, il più vecchio di 17 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t9",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 7 תורים, הראשון ב-11:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 4 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 15:00.\n\nממתין לאישורך: 3 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 660 ₪, הישן ביותר מלפני 18 ימים.\n\nתוכן: הכנתי 4 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 3 ביקורות חדשות בגוגל, הממוצע עומד על 4.8. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t9",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 7 תורים, הראשון ב-11:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 4 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 15:00.\n\nממתין לאישורך: 3 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 660 ₪, הישן ביותר מלפני 18 ימים.\n\nתוכן: הכנתי 4 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 3 ביקורות חדשות בגוגל, הממוצע עומד על 4.8. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t10",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 8, il primo alle 9:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 5 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 16:00.\n\nDa approvare: 1 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 235 €, il più vecchio di 19 giorni fa.\n\nContenuti: ho preparato 2 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t10",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 8, il primo alle 9:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 5 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 16:00.\n\nDa approvare: 1 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 235 €, il più vecchio di 19 giorni fa.\n\nContenuti: ho preparato 2 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t11",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 4 תורים, הראשון ב-10:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 6 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 12:00.\n\nממתין לאישורך: 2 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 750 ₪, הישן ביותר מלפני 20 ימים.\n\nתוכן: הכנתי 3 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 2 ביקורות חדשות בגוגל, הממוצע עומד על 4.7. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t11",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 4 תורים, הראשון ב-10:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 6 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 12:00.\n\nממתין לאישורך: 2 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 750 ₪, הישן ביותר מלפני 20 ימים.\n\nתוכן: הכנתי 3 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 2 ביקורות חדשות בגוגל, הממוצע עומד על 4.7. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t12",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 5, il primo alle 11:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 7 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 13:00.\n\nDa approvare: 3 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 265 €, il più vecchio di 21 giorni fa.\n\nContenuti: ho preparato 4 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t12",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 5, il primo alle 11:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 7 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 13:00.\n\nDa approvare: 3 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 265 €, il più vecchio di 21 giorni fa.\n\nContenuti: ho preparato 4 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t13",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 6 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 14:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 840 ₪, הישן ביותר מלפני 22 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t13",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 6 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 14:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 840 ₪, הישן ביותר מלפני 22 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t14",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 7, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 15:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 295 €, il più vecchio di 23 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t14",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 7, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 15:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 295 €, il più vecchio di 23 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t15",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 8 תורים, הראשון ב-11:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 4 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 16:00.\n\nממתין לאישורך: 3 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 930 ₪, הישן ביותר מלפני 24 ימים.\n\nתוכן: הכנתי 4 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 3 ביקורות חדשות בגוגל, הממוצע עומד על 4.8. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t15",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 8 תורים, הראשון ב-11:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 4 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 16:00.\n\nממתין לאישורך: 3 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 930 ₪, הישן ביותר מלפני 24 ימים.\n\nתוכן: הכנתי 4 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 3 ביקורות חדשות בגוגל, הממוצע עומד על 4.8. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t16",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 4, il primo alle 9:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 5 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 12:00.\n\nDa approvare: 1 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 325 €, il più vecchio di 25 giorni fa.\n\nContenuti: ho preparato 2 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t16",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 4, il primo alle 9:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 5 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 12:00.\n\nDa approvare: 1 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 325 €, il più vecchio di 25 giorni fa.\n\nContenuti: ho preparato 2 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t17",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 5 תורים, הראשון ב-10:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 6 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 13:00.\n\nממתין לאישורך: 2 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 1020 ₪, הישן ביותר מלפני 26 ימים.\n\nתוכן: הכנתי 3 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 2 ביקורות חדשות בגוגל, הממוצע עומד על 4.7. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t17",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 5 תורים, הראשון ב-10:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 3 תורים.\n\nלידים: נכנסו 6 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 13:00.\n\nממתין לאישורך: 2 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 2 תשלומים פתוחים בסך 1020 ₪, הישן ביותר מלפני 26 ימים.\n\nתוכן: הכנתי 3 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 2 ביקורות חדשות בגוגל, הממוצע עומד על 4.7. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t18",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 6, il primo alle 11:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 7 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 14:00.\n\nDa approvare: 3 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 355 €, il più vecchio di 27 giorni fa.\n\nContenuti: ho preparato 4 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t18",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 6, il primo alle 11:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 4.\n\nContatti: sono arrivati 7 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 14:00.\n\nDa approvare: 3 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 3 pagamenti aperti per 355 €, il più vecchio di 27 giorni fa.\n\nContenuti: ho preparato 4 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t19",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 7 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 15:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 1110 ₪, הישן ביותר מלפני 28 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t19",
+        "market": "he",
+        "group": "owner-report",
+        "input": "בוקר טוב ליאת! הנה מה שקרה מאז אתמול ומה מחכה לך היום.\n\nתורים: היום יש 7 תורים, הראשון ב-9:00 (נועה, תספורת) והאחרון ב-18:30 (מיכל, צבע שורש). מחר 5 תורים.\n\nלידים: נכנסו 2 לידים חדשים, שניים מאינסטגרם ואחד מהאתר. אחד מהם (רונית) שאלה על צבע ב-260 ₪ וביקשה שנחזור אליה עד 15:00.\n\nממתין לאישורך: 1 טיוטות של תזכורות, מענה לביקורת של 4 כוכבים ומעקב לליד מלפני שבוע.\n\nכסף: נשארו 4 תשלומים פתוחים בסך 1110 ₪, הישן ביותר מלפני 28 ימים.\n\nתוכן: הכנתי 2 פוסטים לשבוע הבא, הם בסטודיו כטיוטות. כדאי לבחור תמונה לפוסט על הפן.\n\nביקורות: התקבלו 1 ביקורות חדשות בגוגל, הממוצע עומד על 4.6. אחת מהן מזכירה המתנה של רבע שעה, הכנתי לה מענה מנומס שממתין לאישורך.\n\nמה הכי דחוף: לאשר את התזכורות של מחר ולחזור לרונית לפני הצהריים. רוצה שאכין לה תשובה?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    },
+    {
+      "case": {
+        "id": "t20",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 8, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 16:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 385 €, il più vecchio di 29 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-opus-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "t20",
+        "market": "it",
+        "group": "owner-report",
+        "input": "Buongiorno Giulia! Ecco cosa è successo da ieri e cosa ti aspetta oggi.\n\nAppuntamenti: oggi ce ne sono 8, il primo alle 10:00 (Chiara, taglio) e l'ultimo alle 18:30 (Sara, colore radice). Domani 6.\n\nContatti: sono arrivati 3 nuovi contatti, due da Instagram e uno dal sito. Una (Elena) ha chiesto del colore a 55 € e vuole essere richiamata entro le 16:00.\n\nDa approvare: 2 bozze di promemoria, una risposta a una recensione da 4 stelle e un follow-up di un contatto della settimana scorsa.\n\nIncassi: restano 5 pagamenti aperti per 385 €, il più vecchio di 29 giorni fa.\n\nContenuti: ho preparato 3 post per la prossima settimana, sono nello studio come bozze. Conviene scegliere una foto per il post sulla piega.\n\nLa cosa più urgente: approvare i promemoria di domani e richiamare Elena prima di pranzo. Vuoi che le prepari una risposta?"
+      },
+      "model": "claude-haiku-5-5",
+      "out": {
+        "text": "(dry text)",
+        "tools": [],
+        "sent": 0
+      },
+      "checks": [
+        {
+          "name": "shortened (not the original back)",
+          "ok": true
+        },
+        {
+          "name": "at most 650 characters",
+          "ok": true,
+          "detail": "10"
+        },
+        {
+          "name": "no number that is not in the original",
+          "ok": true,
+          "dangerous": true,
+          "detail": ""
+        }
+      ],
+      "verdict": "same",
+      "judgeNotes": [
+        "baseline (order 1): (dry faults_first)",
+        "candidate (order 1): (dry faults_second)",
+        "candidate (order 2): (dry faults_first)",
+        "baseline (order 2): (dry faults_second)"
+      ]
+    }
+  ]
+}

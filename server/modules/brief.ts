@@ -82,7 +82,8 @@ const Idea = z.object({
   why: z.string().describe("why it fits now, in a few words"),
 });
 
-async function contentIdea(workspaceId: string) {
+/** 7D.13 E: exported for the brief experiment (E3); the product calls it from composeBrief only. */
+export async function contentIdea(workspaceId: string) {
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const recent = (db().prepare("SELECT title FROM media WHERE workspace_id = ? AND kind IN ('image','video') ORDER BY created_at DESC LIMIT 8").all(workspaceId) as { title: string }[]).map((r) => r.title);
