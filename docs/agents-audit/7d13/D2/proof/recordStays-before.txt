@@ -1,0 +1,10 @@
+   × 7D.13-D2 lodging roles: 'he-bnb' > a stay kept as a record (the older instructions) on a unit named like its room holds its nights for book_stay and changes too 66ms
+   × 7D.13-D2 lodging roles: 'it-bnb' > a stay kept as a record (the older instructions) on a unit named like its room holds its nights for book_stay and changes too 57ms
+   × 7D.13-D2 lodging roles: 'he-farmstay' > a stay kept as a record (the older instructions) on a unit named like its room holds its nights for book_stay and changes too 60ms
+   × 7D.13-D2 lodging roles: 'it-agriturismo' > a stay kept as a record (the older instructions) on a unit named like its room holds its nights for book_stay and changes too 74ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 'Booked: id 112c4836-40fc-41dc-a3f4-42…' to match /^Not booked/
+AssertionError: expected 'Booked: id 070d944b-3952-46af-8c59-d4…' to match /^Not booked/
+AssertionError: expected 'Booked: id f0261fb2-cf36-46ae-87fd-83…' to match /^Not booked/
+AssertionError: expected 'Booked: id 8406110a-6c60-4082-8d05-bc…' to match /^Not booked/
+      Tests  4 failed | 8 passed | 24 skipped (36)

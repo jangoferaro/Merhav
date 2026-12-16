@@ -396,6 +396,22 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
   const lookup = (contact: string) => (customer ? ownBookings(workspaceId, conversationId, customer.verifiedContact) : findCustomerBookings(workspaceId, contact));
   const pro = proMode(workspaceId);
   const staffNames = pro ? listStaff(workspaceId).map((s) => s.name) : [];
+  // 7D.13-D2: the calendar's own services (names, length, who does them, classes and their seats), so an
+  // agent never has to guess a name; a name the calendar does not have is refused below with this list.
+  const catalog = pro ? listServices(workspaceId) : [];
+  const offeredNames = catalog.length ? bookableServices(workspaceId).map((x) => x.name) : [];
+  const serviceHint = catalog.length
+    ? bookableServices(workspaceId)
+        .slice(0, 40)
+        .map((x) => {
+          const c = catalog.find((s) => s.name.trim().toLowerCase() === x.name.trim().toLowerCase());
+          const who = c?.staff_ids.length ? listStaff(workspaceId).filter((s) => c.staff_ids.includes(s.id)).map((s) => s.name).join(", ") : "";
+          const when = c?.session_times.length ? `; sessions ${c.session_times.map((t) => `${WEEKDAYS[t.day]} ${t.time}`).join(", ")}` : "";
+          return c && c.capacity > 1 ? `${x.name} (class, ${c.capacity} seats, ${x.minutes} min${who ? `; ${who}` : ""}${when})` : `${x.name} (${x.minutes} min${who ? `; ${who}` : ""})`;
+        })
+        .join("; ")
+    : "";
+  const serviceProp = serviceHint ? { service: { type: "string", description: `exactly one of the business's services: ${serviceHint}` } } : {};
   // 7D.13-B: who, what else in the same visit, how many places (only when the business set staff or services up).
   const proFields = { staff: z.string().max(80).optional(), add_services: z.array(z.string().max(80)).max(4).optional(), seats: z.number().int().min(1).max(20).optional() };
   const proProps = pro
@@ -433,6 +449,8 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
   const proCheck = (i: { staff?: string; service?: string; add_services?: string[] }) => {
     if (!pro) return "";
     if (i.staff && !findStaff(workspaceId, i.staff)) return `No staff member "${i.staff}". Staff: ${staffNames.join(", ") || "none listed"}.`;
+    const unknown = offeredNames.length ? [i.service, ...(i.add_services ?? [])].find((n) => n && !offeredNames.some((x) => x.trim().toLowerCase() === n.trim().toLowerCase())) : undefined;
+    if (unknown) return `No service "${unknown}". Services: ${serviceHint}. Use one of these names exactly; if none fits, say so and offer to have the team call back.`;
     if (i.add_services?.length && [i.service, ...i.add_services].some((n) => n && (findServiceRow(n)?.capacity ?? 1) > 1)) return "A group session can't be combined with other services in one visit: book them separately.";
     return "";
   };
@@ -501,6 +519,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           days: { type: "integer", description: "how many days to look at, default 7" },
           service: { type: "string" },
           ...proProps,
+          ...serviceProp,
         },
       },
       run: async (i: z.infer<typeof check>) => {
@@ -542,6 +561,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           email: { type: "string" },
           notes: { type: "string" },
           ...proProps,
+          ...serviceProp,
         },
         required: ["service", "date", "time", "customer_name"],
       },
