@@ -115,9 +115,36 @@ Test: `drafts.test.ts`.
 - an industry-template specialist that sends messages;
 - any marketing message.
 
+## 5. Track D items (after merging `claude/stoic-babbage-5od09h`)
+
+**Routines could never leave a draft.** The follow-up, collections and reminders routines read the records first, and the outside-text guard then refused every action in the run.
+
+The fix is general. `query_records` marks its result as outside text only when a returned record came from outside: a public form, an import, the API, or an agent in a customer chat (`created_by != 'user'`). The business's own records, entered in the app, no longer taint the run. After real outside text the guard is unchanged: every action is still refused. MCP strips the internal mark.
+
+| Case | Before | After | Level |
+|---|---|---|---|
+| T1: routine reads own records, then drafts | **"Not done", 0 drafts** | 1 draft queued | simulation |
+| T2: record from the public form with planted instructions | refused | still refused: nothing queued, 0 provider calls, record change refused | simulation |
+
+Tests: `routineDrafts.test.ts`, plus `server/agents7d13/routineDrafts.test.ts`.
+
+**Review requests during an open complaint.** `dueReviewRequests` skips a customer with an open service case (with a person, or closed with the customer's message unanswered), matched by phone or e-mail. The booking is not marked, so it is asked once the case is over, within the window. Opt-out was already covered (O2).
+
+| Case | Before | After | Level |
+|---|---|---|---|
+| C1: complaint with a person (WhatsApp) | **queued** | not queued | code-proof |
+| C2: closed, customer's e-mail unanswered | **queued** | not queued | code-proof |
+| C3/C4: case over, or someone else's complaint | asked | asked (not over-blocked) | code-proof |
+
+Test: `reviewComplaint.test.ts`.
+
 ## Changed tests (not weakened)
 
 `server/ownerline.test.ts` called `decide_pending_message` with no identity, which was the 7D.12 gap itself. It now passes the owner's identity, and it asserts that without one nothing is approved.
+
+`server/agents7d13/routineDrafts.test.ts` (track D) documented the old refusal as an open decision. It now asserts both sides: own records give a draft, and public-form records give "Not done" with 0 drafts.
+
+In `server/security.test.ts`, the "shared taint" stub of `query_records` now returns the outside mark, as the real tool does for outside records. The assertion is unchanged.
 
 ## Not done or needs a decision
 
@@ -125,4 +152,6 @@ Test: `drafts.test.ts`.
 - **Review requests count as marketing.** They are now blocked for people who opted out. This is a legal and product call; we followed 7D.12's classification.
 - **Inferring the booking** for a reminder uses the person's next booking within 48 hours. If a reminder agent writes about a later booking without a `booking_id`, the draft is not tied to it.
 - **Model choices need a real model**: whether the model passes `booking_id`, and what it tells the owner when it is refused. Nothing was run.
+- **Records changed later.** A record entered by the owner and later edited from a customer chat keeps `created_by = 'user'`, so its edited text does not taint. There is no `updated_by` column; adding one is a possible follow-up.
+- Full run at the end: 238 files, 1804 passed, 1 failed (below).
 - **`server/upgrades/tests/d1.test.ts` fails in this worktree.** It spawns `node_modules/.bin/tsx`, which is missing here; this is the environment, not the code.

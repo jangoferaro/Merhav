@@ -1,12 +1,13 @@
 
  RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
 
-(node:11605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:16832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:11604) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:16838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:11611) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:16831) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/payments/payments.test.ts (28 tests) 1893ms
 stderr | server/regression-authz/matrix.test.ts > Part 1: A cannot read or change B's objects > owner A: POST /api/social/publish
 Error: media not found
     at Module.publish (/home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/server/modules/social.ts:203:43)
@@ -20,72 +21,76 @@ Error: media not found
     at Route.dispatch (/home/user/Merhav/node_modules/express/lib/router/route.js:119:3)
     at Layer.handle [as handle_request] (/home/user/Merhav/node_modules/express/lib/router/layer.js:95:5)
 
- ✓ server/regression-authz/matrix.test.ts (250 tests) 864ms
-(node:12608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:17065) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/modules/design/tests/adJob.test.ts (5 tests) 5803ms
-   ✓ photo to ad, the designer's own job > runs the whole job with the product's tools, keeps every decision, and splits spend by phase 5627ms
- ✓ server/approvals7d13/drafts.test.ts (22 tests) 2649ms
-(node:12919) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-authz/matrix.test.ts (250 tests) 922ms
+(node:17127) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:12920) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/continuity.test.ts (26 tests) 499ms
+(node:17198) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/visual.test.ts (22 tests) 10353ms
-   ✓ image operations > runs a recipe step by step, keeps the source, and replays to the same bytes 474ms
-   ✓ layers > composes layers with blend modes, effects and fitted type, measured after the font loads 5287ms
-   ✓ cut-out and product preservation > keeps the product's pixels, and catches text laid over it 1578ms
-   ✓ AI pictures: shot spec, sizes, money, provider > never calls the provider without an approved request, and records the real cost 323ms
-   ✓ AI pictures: shot spec, sizes, money, provider > sends OpenAI edits with image[], a same-size mask, and no input_fidelity for gpt-image-2 613ms
-   ✓ motion hand-off (our engine moves the layers; nothing generated) > poses layers by depth and the motion library, and renders a short film 1406ms
+ ✓ server/modules/design/tests/adJob.test.ts (5 tests) 5110ms
+   ✓ photo to ad, the designer's own job > runs the whole job with the product's tools, keeps every decision, and splits spend by phase 4904ms
+(node:17422) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/approvals7d13/drafts.test.ts (22 tests) 2276ms
+(node:17452) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/flows7d12/f1-booking.test.ts > flow 1 booking journey (he1) > 1g the calendar sync fails: the booking is kept, the failure is recorded for a retry, the agent does not call it certain
 google busy refresh: mock calendar down
 
 stderr | server/flows7d12/f1-booking.test.ts > flow 1 booking journey (it1) > 1g the calendar sync fails: the booking is kept, the failure is recorded for a retry, the agent does not call it certain
 google busy refresh: mock calendar down
 
- ✓ server/flows7d12/f1-booking.test.ts (19 tests) 1719ms
-(node:13175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/flows7d12/f1-booking.test.ts (19 tests) 1425ms
+ ✓ server/studioDirector.test.ts (26 tests) 91ms
+(node:17626) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studioDirector.test.ts (26 tests) 123ms
-(node:13254) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/agents7d13/crossDept.test.ts (6 tests) 670ms
+(node:17661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/engineReliability.test.ts (34 tests) 1498ms
-   ✓ 7D.6 Hebrew, Italian, numbers and currency through the repair and the renderer > he: repaired and drawn, the price and the hours stay whole 722ms
-   ✓ 7D.6 Hebrew, Italian, numbers and currency through the repair and the renderer > it: repaired and drawn, the price and the hours stay whole 312ms
- ✓ server/upgrades/tests/acceptance.test.ts (30 tests) 2260ms
-(node:13506) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/visual.test.ts (22 tests) 7548ms
+   ✓ layers > composes layers with blend modes, effects and fitted type, measured after the font loads 4299ms
+   ✓ cut-out and product preservation > keeps the product's pixels, and catches text laid over it 1087ms
+   ✓ motion hand-off (our engine moves the layers; nothing generated) > poses layers by depth and the motion library, and renders a short film 786ms
+(node:17709) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:13505) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/upgrades/tests/acceptance.test.ts (30 tests) 1928ms
+(node:17810) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/creative7d7.test.ts (16 tests) 658ms
-(node:13650) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/engineReliability.test.ts (34 tests) 996ms
+   ✓ 7D.6 Hebrew, Italian, numbers and currency through the repair and the renderer > he: repaired and drawn, the price and the hours stay whole 442ms
+(node:17872) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/approvals7d13/authority.test.ts (16 tests) 1932ms
-(node:13851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/approvals7d13/authority.test.ts (16 tests) 1430ms
+(node:17898) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/approvals7d13/optout.test.ts (16 tests) 1825ms
-(node:14054) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/creative7d7.test.ts (16 tests) 572ms
+(node:17917) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/pipeline7d10.test.ts (17 tests) 728ms
-(node:14200) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/approvals7d13/optout.test.ts (16 tests) 1543ms
+(node:18054) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/modules/design/tests/visualTools.test.ts (11 tests) 4957ms
-   ✓ visual tools through the agents' wiring > composes a free layout (one word, no button) into a measured draft; a declared choice is not a fault 1964ms
-   ✓ visual tools through the agents' wiring > still blocks a price the business does not have, even in declared decorative type 561ms
-   ✓ visual tools through the agents' wiring > 7D.4 economy: a fix is a patch (revise_layers), shorthand draws the same picture 1098ms
-   ✓ visual tools through the agents' wiring > 7D.4 economy: a picture already made is reused, and one picture gives every format 461ms
-   ✓ photo check and shape cut-out (free, general) > tells a good photo from a blurred, dark or tiny one 409ms
-(node:14793) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/pipeline7d10.test.ts (17 tests) 700ms
+(node:18137) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/adStages.test.ts (11 tests) 82ms
-(node:14884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/modules/design/tests/visualTools.test.ts (11 tests) 4346ms
+   ✓ visual tools through the agents' wiring > composes a free layout (one word, no button) into a measured draft; a declared choice is not a fault 1643ms
+   ✓ visual tools through the agents' wiring > still blocks a price the business does not have, even in declared decorative type 419ms
+   ✓ visual tools through the agents' wiring > 7D.4 economy: a fix is a patch (revise_layers), shorthand draws the same picture 1012ms
+   ✓ visual tools through the agents' wiring > 7D.4 economy: a picture already made is reused, and one picture gives every format 453ms
+   ✓ photo check and shape cut-out (free, general) > tells a good photo from a blurred, dark or tiny one 353ms
+(node:18301) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/adStages.test.ts (11 tests) 78ms
+(node:18343) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/templates.test.ts > template install > installs apps, a team under one manager, docs and paused routines
 [mail not configured] to=s@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום שירה,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:41985/api/auth/verify/u271PWtn8-qCSw9LlBPZ06axPVG97QJFLjuEMw7b9Bo
+http://127.0.0.1:37773/api/auth/verify/h3lb9Gn8XBogkh4dEGRP0D6M3tKMM10aLoZa8UaV9Fc
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -94,7 +99,7 @@ stdout | server/templates.test.ts > Italian template install > an Italian B&B is
 Ciao Giulia,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:45267/api/auth/verify/dYgaEEOgePZb-aLiNuwU4JBXVwXP7M0SJq0H2Kxys80
+http://127.0.0.1:43159/api/auth/verify/_e0cKX6IbL44yAO28Sb7j8qZrjoKpnLqaANjpKcRxk4
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
@@ -103,12 +108,12 @@ stdout | server/templates.test.ts > Italian template install > an Italian kickbo
 Ciao Marco,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:45267/api/auth/verify/j3-x3eLBv8sa5tqsNmgluGmGyRSWTAjWcgCUaW9Xal8
+http://127.0.0.1:43159/api/auth/verify/NZEMev68uppsWpohdNX2pY09vwZAMgC4KR-vQgReEhA
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
- ✓ server/templates.test.ts (128 tests) 277ms
-(node:15039) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/templates.test.ts (128 tests) 302ms
+(node:18596) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/pipeline7d8.test.ts > 7D.8 a structured call the money would cut is refused before it is paid > minTokens above what is left: a budget stop, no call
 budget: cut8 design_produce: the money left allows 2999 output tokens, below the 8000 this answer needs
@@ -116,15 +121,15 @@ budget: cut8 design_produce: the money left allows 2999 output tokens, below the
 stderr | server/pipeline7d8.test.ts > 7D.8 the critique is paid as a pair or not at all > too little money for both calls: neither runs (no blind description paid for nothing)
 budget: pair8 critique: $0.0500 left, the pair needs $0.1380
 
- ✓ server/pipeline7d8.test.ts (13 tests) 626ms
-(node:15161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/pipeline7d8.test.ts (13 tests) 791ms
+(node:18682) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/i18n.test.ts > workspace locale over HTTP > chooses the language at signup, changes it in settings, and rejects unknown ones
 [mail not configured] to=g@test.it subject=Conferma il tuo indirizzo email su AIGENTI.it
 Ciao Giulia,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:40735/api/auth/verify/9Y0Cxh3GFPr8bGVDGzf8a-rxBpX2HAt9y_IfjcJUhLA
+http://127.0.0.1:36743/api/auth/verify/7OpgvjtbMxtj8D3YVwdGAtm2m_rGwg8HZJ9LCet5QUI
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
@@ -133,7 +138,7 @@ stdout | server/i18n.test.ts > workspace locale over HTTP > chooses the language
 שלום דנה,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:40735/api/auth/verify/isX66Hwke9DNeby5LVW0C4ZU6CQVlF2xuLbhvOqcm58
+http://127.0.0.1:36743/api/auth/verify/uTwQFH4CeI3aBVFuX9acjLviH047pw50UQVDOuM0148
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -142,7 +147,7 @@ stdout | server/i18n.test.ts > workspace locale over HTTP > a single-market inst
 Ciao Luca,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:40735/api/auth/verify/TCqFhWTqRyQLIZaYFm1Q7B6N7mU-ncIieOIfhORdDqk
+http://127.0.0.1:36743/api/auth/verify/sIpj2QYVf-Gn5YyGjVav7fSeFNMJY50eZayGCmG9KPk
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
@@ -151,39 +156,38 @@ stdout | server/i18n.test.ts > server messages follow the language > an Italian 
 Ciao Anna,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:40489/api/auth/verify/8CEcac-g_0N6e_Ej5N9FXDuYIm30crOV2GR0lNPnLas
+http://127.0.0.1:36299/api/auth/verify/0ZvT8lGa9xHR2VtyVZ0KpqMEqy5-KgrNAgN4K_4VX9c
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
- ✓ server/i18n.test.ts (13 tests) 594ms
-(node:15338) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/i18n.test.ts (13 tests) 532ms
+(node:18771) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/siteImport.test.ts (10 tests) 44ms
- ✓ server/studioMotion.test.ts (19 tests) 95ms
- ✓ server/modules/design/tests/acceptance.test.ts (12 tests) 18142ms
-   ✓ [he] 7D.2 acceptance > CHAIN Maya -> Gal -> designer: copy from the copywriter, brand, knowledge, 3 directions, choice, render: a draft waits for the owner; nothing is sent 1405ms
-   ✓ [he] 7D.2 acceptance > TOOLS: a conflicting price and a picture from another business are blocked; a format change is its own piece 1162ms
-   ✓ [he] 7D.2 acceptance > TOOLS: a fix after critique keeps before and after; the critic never judges without the picture 1893ms
-   ✓ [he] 7D.2 acceptance > TOOLS: cost control: renders and critiques per task are capped; a paid direction gets a plan, not an image 4097ms
-   ✓ [it] 7D.2 acceptance > CHAIN Maya -> Gal -> designer: copy from the copywriter, brand, knowledge, 3 directions, choice, render: a draft waits for the owner; nothing is sent 999ms
-   ✓ [it] 7D.2 acceptance > TOOLS: a conflicting price and a picture from another business are blocked; a format change is its own piece 1529ms
-   ✓ [it] 7D.2 acceptance > TOOLS: a fix after critique keeps before and after; the critic never judges without the picture 2297ms
-   ✓ [it] 7D.2 acceptance > TOOLS: cost control: renders and critiques per task are capped; a paid direction gets a plan, not an image 4355ms
-(node:17162) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/siteImport.test.ts (10 tests) 31ms
+ ✓ server/studioMotion.test.ts (19 tests) 56ms
+ ✓ server/modules/design/tests/acceptance.test.ts (12 tests) 16627ms
+   ✓ [he] 7D.2 acceptance > CHAIN Maya -> Gal -> designer: copy from the copywriter, brand, knowledge, 3 directions, choice, render: a draft waits for the owner; nothing is sent 1308ms
+   ✓ [he] 7D.2 acceptance > TOOLS: a conflicting price and a picture from another business are blocked; a format change is its own piece 1100ms
+   ✓ [he] 7D.2 acceptance > TOOLS: a fix after critique keeps before and after; the critic never judges without the picture 2247ms
+   ✓ [he] 7D.2 acceptance > TOOLS: cost control: renders and critiques per task are capped; a paid direction gets a plan, not an image 3899ms
+   ✓ [it] 7D.2 acceptance > CHAIN Maya -> Gal -> designer: copy from the copywriter, brand, knowledge, 3 directions, choice, render: a draft waits for the owner; nothing is sent 731ms
+   ✓ [it] 7D.2 acceptance > TOOLS: a conflicting price and a picture from another business are blocked; a format change is its own piece 1259ms
+   ✓ [it] 7D.2 acceptance > TOOLS: a fix after critique keeps before and after; the critic never judges without the picture 2221ms
+   ✓ [it] 7D.2 acceptance > TOOLS: cost control: renders and critiques per task are capped; a paid direction gets a plan, not an image 3524ms
+(node:20438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studioBrand.test.ts (11 tests) 62ms
-(node:17264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/studioBrand.test.ts (11 tests) 52ms
+(node:20536) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/waitlistRecall.test.ts (9 tests) 605ms
-   ✓ waiting list > from the public booking page, and not when the owner turned it off 521ms
-(node:17418) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/waitlistRecall.test.ts (9 tests) 336ms
+(node:20739) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/platform.test.ts > HTTP API > registers, isolates workspaces and serves public forms
 [mail not configured] to=a@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום א,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:39201/api/auth/verify/Uz8jv5NVkZu-KEDm4G24SCYvJnUTDtdVQ1Wf40P6-tE
+http://127.0.0.1:34073/api/auth/verify/SolavBw1Dvt0D3Rl0HKL3iC9Wdgd08lxnQlXbVk0sd0
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -192,12 +196,12 @@ stdout | server/platform.test.ts > HTTP API > registers, isolates workspaces and
 שלום ב,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:39201/api/auth/verify/gdqdfGC_UznomYKc1OegkRQc0h3BOu1pIAJk6y0Q1Rc
+http://127.0.0.1:34073/api/auth/verify/HNR8IfJO2J59TcIap9p_BqmmWxZQLG_q-KleBtIx-EQ
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/platform.test.ts (10 tests) 443ms
-(node:17610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/platform.test.ts (10 tests) 367ms
+(node:21009) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/budgetPaths7d5.test.ts > the hard cap > parallel calls cannot both pass a cap only one fits under
 budget: w9 p: budget business_month cap $0.50: $0.3000 used or held, this call needs up to $0.3000
@@ -213,136 +217,119 @@ budget: w11 final: the remaining $0.0860 cannot pay this final step (input $0.28
 stderr | server/budgetPaths7d5.test.ts > low balance in a turn > the first step of a turn that cannot be paid is still refused with the budget error (nothing was done)
 budget: w12 chat: the remaining $0.0500 cannot pay this chat step (input $0.1202 and at least 1500 output tokens)
 
- ✓ server/budgetPaths7d5.test.ts (12 tests) 131ms
-(node:17790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/budgetPaths7d5.test.ts (12 tests) 88ms
+(node:21125) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/economy.test.ts > budget control (7D.4) > every model call goes through it: denied before the call, real cost after, failed tries counted
 budget: w critic: budget piece cap $0.05: $0.0000 used or held, this call needs up to $0.0800
 
- ✓ server/economy.test.ts (11 tests) 311ms
-(node:17866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/economy.test.ts (11 tests) 245ms
+(node:21222) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/wordFilm.test.ts > Word film > is reviewed on its frames and reworked until it passes
-word film bd1e82f1-62ba-46ea-9373-c9a62f2e7346: review 5 -> 9
+word film 56b9fc36-be1e-420e-81ed-624ccbe0354e: review 5 -> 9
 
 stderr | server/wordFilm.test.ts > Word film > is reviewed on its frames and reworked until it passes
-film sound: ffmpeg failed (183): [in#0 @ 0x37fa0700] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/bd1e82f1-62ba-46ea-9373-c9a62f2e7346.silent.mp4. Error opening input files: Invalid data found when processing input 
+film sound: ffmpeg failed (183): [in#0 @ 0x33f6a700] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/56b9fc36-be1e-420e-81ed-624ccbe0354e.silent.mp4. Error opening input files: Invalid data found when processing input 
 
 stdout | server/wordFilm.test.ts > Word film > is kept in the content studio as a video with its caption and idea
-word film 427161d3-a7af-4d72-aa55-3c668a40f724: review 9
+word film 397b5972-022d-4ff0-b624-466bf47a9f7f: review 9
 
 stderr | server/wordFilm.test.ts > Word film > is kept in the content studio as a video with its caption and idea
-film sound: ffmpeg failed (183): [in#0 @ 0x10d8c700] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/427161d3-a7af-4d72-aa55-3c668a40f724.silent.mp4. Error opening input files: Invalid data found when processing input 
+film sound: ffmpeg failed (183): [in#0 @ 0x1c695700] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/397b5972-022d-4ff0-b624-466bf47a9f7f.silent.mp4. Error opening input files: Invalid data found when processing input 
 
- ✓ server/wordFilm.test.ts (14 tests) 283ms
-(node:18036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/wordFilm.test.ts (14 tests) 209ms
+(node:21451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/flows7d12/f2-lead-quote.test.ts (9 tests) 728ms
-(node:18241) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/agents7d13/serviceCases.test.ts (7 tests) 340ms
+(node:21578) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studioCreative.test.ts (18 tests) 47ms
-(node:18307) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/flows7d12/f2-lead-quote.test.ts (9 tests) 598ms
+(node:21815) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/upgrades/tests/alonV2.test.ts (6 tests) 767ms
-(node:18498) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/security.test.ts (14 tests) 60ms
+(node:21988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/errands.test.ts (12 tests) 1050ms
-   ✓ Nirit: calls for the owner > without an answer she waits about a minute, then doesn't decide for the owner 923ms
-(node:18805) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/studioCreative.test.ts (18 tests) 34ms
+(node:22059) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/security.test.ts (14 tests) 59ms
-(node:18979) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/upgrades/tests/alonV2.test.ts (6 tests) 512ms
+(node:22230) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/modules/design/tests/knowledge.test.ts (9 tests) 507ms
-(node:19145) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/errands.test.ts (12 tests) 1048ms
+   ✓ Nirit: calls for the owner > without an answer she waits about a minute, then doesn't decide for the owner 917ms
+(node:22428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/agents7d12/reach.test.ts (5 tests) 1047ms
-(node:19409) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/effects7d10.test.ts (69 tests) 21099ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + grain 738ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + directional_light 328ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + light_bounce 351ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + metallic 349ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + grain 409ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + paper 352ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + halftone 396ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + directional_light 446ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + light_bounce 478ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + metallic 381ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_path + halftone 300ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_path + directional_light 330ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_line + light_bounce 308ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + grain 304ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + metallic 380ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + grain 371ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + paper 336ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + grain 338ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + paper 448ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + halftone 442ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + directional_light 427ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + metallic 315ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + grain 405ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + paper 363ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + halftone 417ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + directional_light 449ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + light_bounce 365ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + metallic 382ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_filled + grain 301ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_filled + paper 310ms
+   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_filled + directional_light 342ms
+   ✓ 7D.10 the same under transforms, masks, blend and nesting > group with grain: each child gets it, cut to its own drawing (nested two deep) 315ms
+   ✓ 7D.10 shadows and reflections follow the drawing, not its box > cast shadow of a thin outline is a thin shadow, not a dark box 327ms
+   ✓ 7D.10 shadows and reflections follow the drawing, not its box > cast shadow of text is the letters' shadow 316ms
+ ✓ server/modules/design/tests/knowledge.test.ts (9 tests) 435ms
+(node:22479) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22480) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/flows7d12/f3-payment.test.ts (6 tests) 385ms
+(node:22567) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d12/reach.test.ts (5 tests) 1093ms
+(node:22590) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/plans.test.ts > limits and billing over HTTP > new businesses start on a trial; the free plan's limits are enforced
 [mail not configured] to=a@t.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום א,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:34477/api/auth/verify/48dMtcrT-QLiifStJ0QTXAeeLAMx9WPdXE50cqr3k60
+http://127.0.0.1:41309/api/auth/verify/289_PKAPOBBYF7YIJWKpZlokXbghaskAtkrz-LDhYgw
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/plans.test.ts (5 tests) 268ms
-(node:19714) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/plans.test.ts (5 tests) 168ms
+(node:22609) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/effects7d10.test.ts (69 tests) 28613ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + grain 953ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + paper 419ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + halftone 358ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + directional_light 377ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + light_bounce 439ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_outline + metallic 380ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + grain 380ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + paper 412ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + halftone 371ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + directional_light 367ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + light_bounce 368ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > vector_filled + metallic 377ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_path + grain 328ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_path + paper 397ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_path + halftone 366ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_path + metallic 326ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_line + grain 325ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_line + paper 381ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_line + halftone 335ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_line + directional_light 361ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > shape_line + light_bounce 338ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + grain 326ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + paper 302ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + halftone 444ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + directional_light 496ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + light_bounce 469ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_outline + metallic 561ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + grain 568ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + paper 571ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + halftone 560ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + directional_light 440ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + light_bounce 390ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > ellipse_outline + metallic 417ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + grain 502ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + paper 568ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + halftone 524ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + directional_light 412ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + light_bounce 474ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > gradient_fade + metallic 522ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + grain 658ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + paper 658ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + halftone 629ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + directional_light 639ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + light_bounce 598ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > text + metallic 558ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_filled + grain 461ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_filled + light_bounce 412ms
-   ✓ 7D.10 overlay effects stay on the layer's own pixels (rendered, every kind) > rect_filled + metallic 387ms
-   ✓ 7D.10 the same under transforms, masks, blend and nesting > vector + grain, rotate 354ms
-   ✓ 7D.10 the same under transforms, masks, blend and nesting > vector + grain, scale 417ms
-   ✓ 7D.10 the same under transforms, masks, blend and nesting > vector + grain, opacity 381ms
-   ✓ 7D.10 the same under transforms, masks, blend and nesting > vector + grain, mask 338ms
-   ✓ 7D.10 the same under transforms, masks, blend and nesting > vector + grain, blend 326ms
-   ✓ 7D.10 the same under transforms, masks, blend and nesting > vector + grain, crop_fit 310ms
-   ✓ 7D.10 the same under transforms, masks, blend and nesting > group with grain: each child gets it, cut to its own drawing (nested two deep) 454ms
-   ✓ 7D.10 shadows and reflections follow the drawing, not its box > cast shadow of a thin outline is a thin shadow, not a dark box 409ms
-   ✓ 7D.10 shadows and reflections follow the drawing, not its box > cast shadow of text is the letters' shadow 474ms
-   ✓ 7D.10 shadows and reflections follow the drawing, not its box > reflection now draws for a drawing (before: silently nothing) 440ms
-   ✓ 7D.10 shadows and reflections follow the drawing, not its box > an effect that cannot draw on a kind is said, not silent 544ms
- ✓ server/flows7d12/f6-morning-upgrade.test.ts (5 tests) 359ms
-(node:19809) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/flows7d12/f6-morning-upgrade.test.ts (5 tests) 393ms
+(node:22638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:19807) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/domains.test.ts (11 tests) 22ms
+(node:22661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/domains.test.ts (11 tests) 45ms
 stdout | server/aiteam.test.ts > installing the team > sets up the whole chart in one call, routines paused, and only once
 [mail not configured] to=a@team.test subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום a,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:37941/api/auth/verify/0W0D7C1IOa_h7h0y_sWt5AEIXhnUKVN-7u2Mby9UBSU
+http://127.0.0.1:33961/api/auth/verify/KL1_qR9zcTtiT0QHru6xiIIji8F4O9zc1fJkY5h62zg
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -351,7 +338,7 @@ stdout | server/aiteam.test.ts > installing the team > keeps the business's own 
 שלום b,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:37941/api/auth/verify/10yiHHnj_MnH9m7RHN5W4liXT6s8Fosb2J41iNsIWvA
+http://127.0.0.1:33961/api/auth/verify/0ugIDgE3f6H3RqEGJke2exe1YSS-O8IBjIYn67jOSOE
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -360,7 +347,7 @@ stdout | server/aiteam.test.ts > installing the team > needs a plan with room fo
 שלום c,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:37941/api/auth/verify/PqTpAjduv3_MM_Cfm6fYS6qFPg0kG3e5HAwLva4_4Sg
+http://127.0.0.1:33961/api/auth/verify/zIbKITgSyvuDqtQAh_1C9vwy9Z9pd8bwwCeemq-8ul0
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -369,21 +356,19 @@ stdout | server/aiteam.test.ts > installing the team > an Italian business gets 
 Ciao Marco,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:37941/api/auth/verify/fcXvkMYU7mtCN1WEddjB3VwJhr6g7qZkGMROLGYv1_M
+http://127.0.0.1:33961/api/auth/verify/kxMyhLnsdDREB--dkYIHMgssEmtQFocFa09xfRBcMg8
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
- ✓ server/aiteam.test.ts (12 tests) 402ms
-(node:19884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:19927) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/aiteam.test.ts (12 tests) 373ms
+(node:22688) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/studio.test.ts > content studio
 [mail not configured] to=a@studio.test subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום גל,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:33433/api/auth/verify/2tgX2MTqzZEB9y9VJW2DMs7Owyj6XBCGu10WUjIbz9E
+http://127.0.0.1:38673/api/auth/verify/5Zx60QAhtMuQL_25gtSpmh6hWbRpJSc4T_u7ZF05NUE
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -392,140 +377,141 @@ stdout | server/studio.test.ts > content studio
 Ciao Bea,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:33433/api/auth/verify/Bwy2iOytopaLc7BqvOoZn56WNyM_KY8bg53MZO_tx3s
+http://127.0.0.1:38673/api/auth/verify/9ivWVEZs4sELL202Y94U4pE-e1CNf1bqvQkHg1X-aDU
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
- ✓ server/regression-data/deleteAccount.test.ts (5 tests) 213ms
-(node:20002) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-data/deleteAccount.test.ts (5 tests) 178ms
+(node:22789) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/precedence.test.ts (12 tests) 160ms
-(node:20118) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/precedence.test.ts (12 tests) 170ms
+(node:22952) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/regression-data/forget.test.ts (7 tests) 234ms
-(node:20346) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-data/forget.test.ts (7 tests) 192ms
+(node:23077) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/flows7d12/f5-marketing.test.ts (6 tests) 2092ms
-   ✓ flow 5 marketing brief (he1) > 5a via the CEO and directly: the specialist has the same making tools, no owner-only tool on either path, and a permission the owner removed stays removed 1040ms
- ❯ server/upgrades/tests/d1.test.ts (14 tests | 1 failed) 62331ms
-   × 7D.1 one server at a time per rollout > two processes run the same stage at once: one runs it, the other stops; nothing is done twice 60970ms
+ ✓ server/flows7d12/f5-marketing.test.ts (6 tests) 989ms
+ ✓ server/sam.test.ts (8 tests) 2085ms
+   ✓ SAM cut-out (fake runtime) > loads only when asked, reuses the photo's embedding for corrections, and can be released 525ms
+   ✓ SAM cut-out (fake runtime) > lets go of the model after it has been idle 338ms
+   ✓ SAM cut-out (fake runtime) > says so when it took the background instead of the object 523ms
+(node:23298) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/concepts.test.ts (4 tests) 272ms
+(node:23424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d13/upgrade.test.ts (4 tests) 402ms
+ ✓ server/studio.test.ts (5 tests) 11442ms
+   ✓ content studio > makes a post and a short video with the caption ready to copy 11234ms
+(node:23804) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/flows7d12/f4-handoff.test.ts (9 tests) 661ms
+(node:23931) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/upgrades/tests/d1.test.ts (14 tests | 1 failed) 61723ms
+   × 7D.1 one server at a time per rollout > two processes run the same stage at once: one runs it, the other stops; nothing is done twice 60668ms
      → Test timed out in 60000ms.
 If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
-(node:20743) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/preservation.test.ts (10 tests) 4179ms
+   ✓ product preservation: the same transforms replayed > a turned and scaled product is checked (not cannot_verify) and found unchanged 958ms
+   ✓ product preservation: the same transforms replayed > cover crop and a flip inside a turned group are replayed too 389ms
+   ✓ product preservation: the same transforms replayed > text laid over a turned product: the product itself is intact, the undeclared cover is refused 1491ms
+   ✓ product preservation: the same transforms replayed > a colour wash over the product is light/colour, not structure (its edges stay where they were) 671ms
+   ✓ product preservation: the chain back to the photograph > the check reaches the critic as one line per product 468ms
+(node:24132) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/sam.test.ts (8 tests) 4414ms
-   ✓ SAM cut-out (fake runtime) > loads only when asked, reuses the photo's embedding for corrections, and can be released 1039ms
-   ✓ SAM cut-out (fake runtime) > lets go of the model after it has been idle 468ms
-   ✓ SAM cut-out (fake runtime) > reports a weak cut as rough, with the reason 513ms
-   ✓ SAM cut-out (fake runtime) > says so when it took the background instead of the object 1114ms
-   ✓ SAM cut-out (fake runtime) > fills small speckles inside the object, keeps a large opening 664ms
-   ✓ SAM cut-out (fake runtime) > SAM_DISABLED=1 switches it off without touching anything else 544ms
- ✓ server/concepts.test.ts (4 tests) 783ms
-(node:20938) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/flows7d12/f4-handoff.test.ts (9 tests) 1622ms
-   ✓ flow 4 complaint to a person (it1) > 4c a representative answers before the retry: the case is taken, no late notice, the record says who took it 306ms
-(node:21278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studio.test.ts (5 tests) 19373ms
-   ✓ content studio > makes a post and a short video with the caption ready to copy 19114ms
-(node:21629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/preservation.test.ts (10 tests) 9072ms
-   ✓ product preservation: the same transforms replayed > a turned and scaled product is checked (not cannot_verify) and found unchanged 3023ms
-   ✓ product preservation: the same transforms replayed > cover crop and a flip inside a turned group are replayed too 637ms
-   ✓ product preservation: the same transforms replayed > text laid over a turned product: the product itself is intact, the undeclared cover is refused 2336ms
-   ✓ product preservation: the same transforms replayed > a colour wash over the product is light/colour, not structure (its edges stay where they were) 1561ms
-   ✓ product preservation: the chain back to the photograph > the check reaches the critic as one line per product 727ms
 stdout | server/privacy.test.ts > privacy and consent
 [mail not configured] to=g@glicine.it subject=Conferma il tuo indirizzo email su AIGENTI.it
 Ciao Giulia,
 
 per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
-http://127.0.0.1:46635/api/auth/verify/R-WgbXW5_SqxggELKy2hYkUP7eA2iLkwl3W1nN21UFo
+http://127.0.0.1:37427/api/auth/verify/CQE0txiWrQhBiUM92pYW65gzQjEkJY_ewcnjGepBqV0
 
 Se non hai creato tu questo account, ignora questo messaggio.
 
- ✓ server/privacy.test.ts (16 tests) 256ms
-(node:21820) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/privacy.test.ts (16 tests) 140ms
+(node:24267) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:21821) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:24266) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/channels.test.ts (9 tests) 77ms
-(node:22073) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/channels.test.ts (9 tests) 68ms
+ ✓ server/modules/design/tests/render.test.ts (6 tests) 3936ms
+   ✓ render_still: measured, saved as a draft, fixed in rounds > round 1 is blocked by what was measured: Hebrew LTR, low contrast, overlap, cut text, a wrong price 763ms
+   ✓ render_still: measured, saved as a draft, fixed in rounds > round 2 (the fix) passes, waits for the owner, and both rounds are kept 335ms
+   ✓ render_still: measured, saved as a draft, fixed in rounds > catches a time range that reads backwards on screen, and spares rotated tight type and product art 398ms
+   ✓ render_still: measured, saved as a draft, fixed in rounds > 7D.3 fault: a price from the owner's own message is allowed and named; one a model wrote is still blocked 568ms
+   ✓ render_still: measured, saved as a draft, fixed in rounds > DESIGN_AUTOFIX: too small and too faint text is fixed in code, without a model, and said so 1824ms
+(node:24467) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/modules/design/tests/render.test.ts (6 tests) 6926ms
-   ✓ render_still: measured, saved as a draft, fixed in rounds > round 1 is blocked by what was measured: Hebrew LTR, low contrast, overlap, cut text, a wrong price 1598ms
-   ✓ render_still: measured, saved as a draft, fixed in rounds > round 2 (the fix) passes, waits for the owner, and both rounds are kept 694ms
-   ✓ render_still: measured, saved as a draft, fixed in rounds > catches a time range that reads backwards on screen, and spares rotated tight type and product art 539ms
-   ✓ render_still: measured, saved as a draft, fixed in rounds > 7D.3 fault: a price from the owner's own message is allowed and named; one a model wrote is still blocked 1020ms
-   ✓ render_still: measured, saved as a draft, fixed in rounds > DESIGN_AUTOFIX: too small and too faint text is fixed in code, without a model, and said so 3004ms
- ✓ server/decisions.test.ts (12 tests) 2704ms
-   ✓ [he] owner decisions > shows new abilities, a waiting permission and the owner's choices in plain words; hides small fixes 330ms
-   ✓ [he] owner decisions > approve a permission grants exactly it; decline leaves the agent as it was 322ms
-   ✓ [he] owner decisions > front desk: the owner picks; keep both: new text plus the owner's note; later hides for now 303ms
-(node:22261) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/decisions.test.ts (12 tests) 1232ms
+(node:24496) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/booking.test.ts (7 tests) 363ms
- ✓ server/studioBudget.test.ts (9 tests) 32ms
-(node:22554) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:24495) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/booking.test.ts (7 tests) 250ms
+ ✓ server/agents7d13/promises.test.ts (16 tests) 1747ms
+ ✓ server/agents7d12/templates.test.ts (15 tests) 2536ms
+(node:24645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/studioBudget.test.ts (9 tests) 42ms
+(node:24829) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/grow.test.ts > Grow billing (direct debit run by Grow) > monthly webhooks: only with our key; success moves the period, failure tells the owner
 [mail not configured] to=ron@example.com subject=החיוב החודשי ל-BEESNESS לא עבר
 ניסינו לחייב את הכרטיס שלך על המנוי החודשי, והחיוב לא עבר. ננסה שוב מחר. אם הכרטיס הוחלף או פג תוקפו, אפשר לעדכן אותו כאן: https://beesness.ai/plan
 
- ✓ server/spacing7d11.test.ts (9 tests) 3813ms
-   ✓ 7D.11 measured on the render > the glyph box is tighter than the line box (what the eye sees) 2087ms
-   ✓ 7D.11 measured on the render > a fix that pushes the call to action into the brand is reported; the same fix with room is not 1050ms
-   ✓ 7D.11 measured on the render > type sizes are measured as set on the render (the three Harsit sizes were unmeasured offline) 656ms
 stdout | server/grow.test.ts > Grow billing (direct debit run by Grow) > an unpaid plan ends a week after its period, with the direct debit stopped
 [mail not configured] to=ron@example.com subject=המנוי ל-BEESNESS הסתיים
 ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://beesness.ai/plan
 
- ✓ server/grow.test.ts (6 tests) 814ms
-   ✓ Grow billing (direct debit run by Grow) > monthly webhooks: only with our key; success moves the period, failure tells the owner 784ms
- ✓ server/agents7d12/templates.test.ts (15 tests) 5773ms
-   ✓ 7D.12 every industry template, new and upgraded business > he-beauty: one front desk, honest count, template roles reachable, routines off 829ms
-   ✓ 7D.12 every industry template, new and upgraded business > he-trades: one front desk, honest count, template roles reachable, routines off 424ms
-   ✓ 7D.12 every industry template, new and upgraded business > he-freelancer: one front desk, honest count, template roles reachable, routines off 566ms
-   ✓ 7D.12 every industry template, new and upgraded business > he-fitness: one front desk, honest count, template roles reachable, routines off 407ms
-   ✓ 7D.12 every industry template, new and upgraded business > he-bnb: one front desk, honest count, template roles reachable, routines off 476ms
-   ✓ 7D.12 every industry template, new and upgraded business > he-farmstay: one front desk, honest count, template roles reachable, routines off 408ms
-   ✓ 7D.12 every industry template, new and upgraded business > it-bnb: one front desk, honest count, template roles reachable, routines off 328ms
-   ✓ 7D.12 every industry template, new and upgraded business > it-lessons: one front desk, honest count, template roles reachable, routines off 412ms
-   ✓ 7D.12 every industry template, new and upgraded business > it-beauty: one front desk, honest count, template roles reachable, routines off 392ms
-   ✓ 7D.12 every industry template, new and upgraded business > it-professional: one front desk, honest count, template roles reachable, routines off 320ms
-(node:22786) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/grow.test.ts (6 tests) 435ms
+   ✓ Grow billing (direct debit run by Grow) > monthly webhooks: only with our key; success moves the period, failure tells the owner 420ms
+stdout | server/payments/routes.test.ts > payments API and webhook
+[mail not configured] to=owner@pay.test subject=אימות כתובת המייל ב-BEESNESS.ai
+שלום o,
+
+כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
+http://127.0.0.1:41991/api/auth/verify/TnD0gjE000OxCYoolhWSUhkRM0_sWMRswNg3ZX0YtkM
+
+אם לא נרשמתם, אפשר להתעלם מההודעה.
+
+ ✓ server/payments/routes.test.ts (4 tests) 369ms
+ ✓ server/spacing7d11.test.ts (9 tests) 2276ms
+   ✓ 7D.11 measured on the render > the glyph box is tighter than the line box (what the eye sees) 1032ms
+   ✓ 7D.11 measured on the render > a fix that pushes the call to action into the brand is reported; the same fix with room is not 692ms
+   ✓ 7D.11 measured on the render > type sizes are measured as set on the render (the three Harsit sizes were unmeasured offline) 547ms
+(node:24962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:22727) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/studioRefs.test.ts (12 tests) 47ms
+(node:24902) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studioRefs.test.ts (12 tests) 210ms
-(node:22728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:24990) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:22827) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:24996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/personal.test.ts (8 tests) 73ms
-(node:22877) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/personal.test.ts (8 tests) 37ms
+(node:25158) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/addons.test.ts (6 tests) 14ms
-(node:23068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/addons.test.ts (6 tests) 29ms
+ ✓ server/modules/design/tests/agent.test.ts (8 tests) 791ms
+(node:25194) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/delivery.test.ts (3 tests) 313ms
- ✓ server/modules/design/tests/agent.test.ts (8 tests) 1092ms
- ✓ server/autofixDoc.test.ts (7 tests) 1587ms
-   ✓ 7D.5 fixDoc: one-right-answer fixes in code > raises small type, moves boxes out of the margin, separates overlapping blocks, fixes contrast; keeps the hierarchy 1246ms
-   ✓ 7D.5 fixDoc: one-right-answer fixes in code > stops when nothing has one right answer, and never keeps a pass that made it worse 300ms
-(node:23155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:25212) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:23171) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/autofixDoc.test.ts (7 tests) 1829ms
+   ✓ 7D.5 fixDoc: one-right-answer fixes in code > raises small type, moves boxes out of the margin, separates overlapping blocks, fixes contrast; keeps the hierarchy 1435ms
+   ✓ 7D.5 fixDoc: one-right-answer fixes in code > stops when nothing has one right answer, and never keeps a pass that made it worse 355ms
+ ✓ server/delivery.test.ts (3 tests) 242ms
+(node:25279) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/regression-authz/ownerLikeness.test.ts (5 tests) 143ms
+(node:25278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/team.test.ts > password reset > resets with an e-mailed link, once, and logs out old sessions
 [mail not configured] to=ruth@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום רות,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:44673/api/auth/verify/UGFHI7IbSLFAzwNP7rTgua7Ur8FQ4qJjvik3Q1h7MeU
+http://127.0.0.1:44839/api/auth/verify/wrD4c_k4wsghR1HBsrsgrY5XQmeJwT5U6wPM53D-g9o
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -534,7 +520,7 @@ stdout | server/team.test.ts > password reset > resets with an e-mailed link, on
 שלום רות,
 
 לאיפוס הסיסמה היכנסו לקישור (תקף לשעה):
-http://127.0.0.1:44673/reset/PoMyHW4MloEPpmMDpYO5MVncSTZAxtNOJ8bWuyVHSOA
+http://127.0.0.1:44839/reset/tytXMU4YDNE3VUZrVj21BhvXJjbcJpO04WnpLBaA2R8
 
 אם לא ביקשתם איפוס, אפשר להתעלם מההודעה.
 
@@ -543,7 +529,7 @@ stdout | server/team.test.ts > team invites > lets an owner invite a new member 
 שלום בעלים,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:44673/api/auth/verify/ydamw-sdnTA0XKm_Y6sJOpNpUR2K7LBekrCTlN5Akvs
+http://127.0.0.1:44839/api/auth/verify/XR2h1FPiltMI4AbH0T8mKRY4dwoBGcinFgjHr6OwdAU
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -552,7 +538,7 @@ stdout | server/team.test.ts > team invites > lets an owner invite a new member 
 שלום בעלים,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:44673/api/auth/verify/bC5YyVrt-e56JsZhsR4fWiVImBKBYkMmNep3AtBY4dM
+http://127.0.0.1:44839/api/auth/verify/KoSnEBZJrwwcOpkTUbUFU4vTK_Anj_FSHTOtwKukQR0
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -561,49 +547,48 @@ stdout | server/team.test.ts > team invites > lets an owner invite a new member 
 שלום בעלים,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:44673/api/auth/verify/cJ-lDrPz1M5SLVxhpQ1QkZFqDJExuIXBMg99bQvaUvM
+http://127.0.0.1:44839/api/auth/verify/SG2WfOzwcbJnmz2jp6NTxaLt-XnCk4M0QftPg2ULCMI
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
-(node:23313) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:23285) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/team.test.ts > team invites > lets an owner invite a new member who can then switch workspaces
 [mail not configured] to=emp@test.com subject=הוזמנת להצטרף לסטודיו בBEESNESS.ai
 בעלים הזמין/ה אותך להצטרף לצוות של סטודיו.
 
 להצטרפות (תקף לשבוע):
-http://127.0.0.1:44673/invite/BGunGB1aP-XvBirq5KFLIZrl7D5gOp-QYs9D7u1IR6I
+http://127.0.0.1:44839/invite/svVKvgIwQGX6xhcxR3zrRMA7XRcKdUObg8oIUyzv3xs
 
 stdout | server/team.test.ts > team invites > lets an owner invite a new member who can then switch workspaces
 [mail not configured] to=second@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום שני,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:44673/api/auth/verify/CDeBsfeFuqdQZot-Yg_2Na0EEMGRDyNxrvhWKTGwCwc
+http://127.0.0.1:44839/api/auth/verify/FnybxTppZQH6r9nn23HIih7529KHSq-BnJ6cGBo1MWM
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/team.test.ts (2 tests) 620ms
-   ✓ team invites > lets an owner invite a new member who can then switch workspaces 323ms
-(node:23374) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/team.test.ts (2 tests) 558ms
+   ✓ password reset > resets with an e-mailed link, once, and logs out old sessions 368ms
+(node:25400) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/agents7d12/handoffViaManager.test.ts (3 tests) 575ms
- ✓ server/evals/precedenceLive.test.ts (6 tests) 406ms
-(node:23491) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-authz/ownerLikeness.test.ts (5 tests) 95ms
+(node:25476) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:23533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/agents7d12/handoffViaManager.test.ts (3 tests) 563ms
+(node:25592) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/approvals7d13/upgrade.test.ts (4 tests) 604ms
-(node:23636) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/approvals7d13/upgrade.test.ts (4 tests) 501ms
+(node:25633) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/evals/precedenceLive.test.ts (6 tests) 360ms
+(node:25739) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/handoff.test.ts > hand-off to a person > the agent's tool hands the conversation to the team; the AI stays out until it's given back
 [mail not configured] to=d@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום דנה,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:36589/api/auth/verify/5LebUXSvWRuicV8kixXw3ulTcuXAtnt-LApgOBuMDls
+http://127.0.0.1:40271/api/auth/verify/Qh_pmLIscOtR9ACEphHTI8NFvnON3FtrJmMImecDKXQ
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -612,13 +597,12 @@ stdout | server/handoff.test.ts > hand-off to a person > another business can't 
 שלום ב,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:36589/api/auth/verify/9_QcLL91ILvPvv8cWVK4vv4HUaF7cJKB38FwMS8r3fI
+http://127.0.0.1:40271/api/auth/verify/kJFaLUrdUGA4IsQLfUKzslcl8ZLm98ic28fStqWKoog
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/handoff.test.ts (3 tests) 471ms
-   ✓ hand-off to a person > the agent's tool hands the conversation to the team; the AI stays out until it's given back 386ms
-(node:23788) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/handoff.test.ts (3 tests) 187ms
+(node:25880) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/phone.test.ts > phone receptionist > answers with the AI disclosure and listens in Hebrew
 voice call: forwarded=none caller=1111
@@ -632,44 +616,51 @@ voice call: forwarded=none caller=
 stdout | server/phone.test.ts > phone receptionist > only in plans with phone minutes, and stops when they run out
 voice call: forwarded=none caller=
 
- ✓ server/phone.test.ts (8 tests) 151ms
+ ✓ server/phone.test.ts (8 tests) 101ms
+(node:25922) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/budgetRepro7d5.test.ts > the turn that stopped business 01, replayed > ends with a closing answer to the owner instead of an error, under the cap
 budget: x7d4ad-01 creative: the remaining $0.5149 is kept for the critique and the final answer ($0.2657); this creative step would leave too little for them
 
- ✓ server/budgetRepro7d5.test.ts (3 tests) 106ms
-(node:23832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/budgetRepro7d5.test.ts (3 tests) 65ms
+(node:25470) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/loopSavings.test.ts (7 tests) 381ms
- ✓ server/silent7b/core.test.ts (10 tests) 630ms
-(node:23954) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/studio7d13.test.ts (6 tests) 1007ms
+   ✓ 7D.13 the real acceptance runner > refuses to start without its explicit switch, and without keys in the environment 813ms
+(node:26072) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:23996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/loopSavings.test.ts (7 tests) 545ms
+   ✓ 7D.5-D: a picture already shown is not sent again > why not by look: a 28 px word change moves a small thumbnail less than a JPEG re-encode 461ms
+(node:26253) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/leadCallback.test.ts (6 tests) 52ms
-(node:24176) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/approvals7d13/routineDrafts.test.ts (4 tests) 529ms
+ ✓ server/silent7b/core.test.ts (10 tests) 767ms
+(node:26533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/leadCallback.test.ts (6 tests) 31ms
+(node:26582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/approvals7d13/reviewComplaint.test.ts (8 tests) 484ms
+(node:26610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/silent7b/F15.test.ts > F15 Google busy times could not be refreshed > keeps the owner's busy times, warns, and does not book as certain (he)
 google busy refresh: Invalid initialization vector
 
-(node:23484) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F15.test.ts (4 tests) 409ms
+(node:26736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F15.test.ts (4 tests) 698ms
-   ✓ F15 the same-start guard and old installs > an old database that already holds two bookings at one start still opens (the guard is skipped) 374ms
-(node:24382) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/upgrades/tests/rollout.test.ts (4 tests) 2200ms
-   ✓ staged rollout > goes stage by stage, and each business only in its stage 901ms
-   ✓ staged rollout > pause stops between businesses; resume continues; running again does nothing twice 424ms
-   ✓ staged rollout > two rollouts of the same release at the same time: every agent upgraded once 436ms
-   ✓ staged rollout > rollback of the whole rollout brings every business back 439ms
-(node:24457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/upgrades/tests/rollout.test.ts (4 tests) 1346ms
+   ✓ staged rollout > goes stage by stage, and each business only in its stage 535ms
+(node:26765) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/profile.test.ts > profile API > saves the profile, shows it in every agent's prompt, and fills template placeholders everywhere
 [mail not configured] to=m@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום מיכל,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:43747/api/auth/verify/_-wwRwnnG4ZSBpvKeNKwFmnnxG77uY8Sz_BIow_1y4U
+http://127.0.0.1:41705/api/auth/verify/qknpj-mx81uNdKmMI0BdNnovG3e7NIzjg9scTr3JP-Y
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -686,12 +677,10 @@ CredentialsError: Could not resolve authentication method. Expected one of apiKe
     at /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/server/routes/profile.ts:145:14
     at /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/server/routes/util.ts:15:7
 
- ✓ server/profile.test.ts (4 tests) 231ms
-(node:24565) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/profile.test.ts (4 tests) 168ms
+(node:26836) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/upgrades/tests/x7.test.ts (12 tests) 1621ms
-(node:24777) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/upgrades/tests/x7.test.ts (12 tests) 769ms
 stdout | server/regression-abuse/spamCannon.test.ts > ABUSE-1 unverified trial as a WhatsApp / e-mail spam cannon > a throw-away sign-up can't push attacker text to a stranger's WhatsApp or inbox
 whatsapp send: 403 []
 email send: 403 [
@@ -701,15 +690,16 @@ email send: 403 [
     text: 'שלום Mallory,\n' +
       '\n' +
       'כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):\n' +
-      'http://127.0.0.1:46545/api/auth/verify/2PopJxs6tb0QvEVdwfD5l-aMDIfFQv0McHpefLRxjiQ\n' +
+      'http://127.0.0.1:44545/api/auth/verify/UfqyNH0ccuKulkFoP2NrKxKg17cgAXVlMyg8EtcGcL8\n' +
       '\n' +
       'אם לא נרשמתם, אפשר להתעלם מההודעה.'
   }
 ]
 
- ✓ server/regression-abuse/spamCannon.test.ts (1 test) 508ms
-   ✓ ABUSE-1 unverified trial as a WhatsApp / e-mail spam cannon > a throw-away sign-up can't push attacker text to a stranger's WhatsApp or inbox 483ms
-(node:24983) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-abuse/spamCannon.test.ts (1 test) 164ms
+(node:26886) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26905) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/cardcom.test.ts > Cardcom subscriptions > renews every month by token, and after three declines moves the business to Free
 [mail not configured] to=ron@example.com subject=החיוב החודשי ל-BEESNESS לא עבר
@@ -718,10 +708,7 @@ stdout | server/cardcom.test.ts > Cardcom subscriptions > renews every month by 
 stderr | server/cardcom.test.ts > Cardcom subscriptions > renews every month by token, and after three declines moves the business to Free
 cardcom renewal failed: w declined
 
- ✓ server/approvals.test.ts (3 tests) 98ms
-(node:25058) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/imagegen.test.ts (10 tests) 19ms
+ ✓ server/approvals.test.ts (3 tests) 35ms
 stderr | server/cardcom.test.ts > Cardcom subscriptions > renews every month by token, and after three declines moves the business to Free
 cardcom renewal failed: w declined
 cardcom renewal failed: w declined
@@ -730,122 +717,127 @@ stdout | server/cardcom.test.ts > Cardcom subscriptions > renews every month by 
 [mail not configured] to=ron@example.com subject=המנוי ל-BEESNESS הסתיים
 ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://beesness.ai/plan
 
- ✓ server/cardcom.test.ts (4 tests) 1012ms
-   ✓ Cardcom subscriptions > renews every month by token, and after three declines moves the business to Free 1000ms
-(node:25109) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/cardcom.test.ts (4 tests) 322ms
+   ✓ Cardcom subscriptions > renews every month by token, and after three declines moves the business to Free 314ms
+(node:26928) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:25213) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/imagegen.test.ts (10 tests) 9ms
+(node:26992) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/siteCheck.test.ts (4 tests) 571ms
-   ✓ the free business check > never opens private addresses, and limits each visitor 519ms
- ✓ server/realtime.test.ts (4 tests) 60ms
-(node:25395) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:26963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:25403) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/siteCheck.test.ts (4 tests) 344ms
+   ✓ the free business check > never opens private addresses, and limits each visitor 324ms
+ ✓ server/realtime.test.ts (4 tests) 42ms
+(node:27032) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/invoicing.test.ts (5 tests) 54ms
-(node:25466) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:27039) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/meeting.test.ts (3 tests) 36ms
-(node:25583) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/invoicing.test.ts (5 tests) 37ms
+(node:27089) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/meeting.test.ts (3 tests) 47ms
+(node:27127) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/trial.test.ts (6 tests) 401ms
 stdout | server/trial.test.ts > abusing the free trial > after a few full trials from one network, a new sign-up there stays the short trial
-[trial] no full trial for d1437e42-3f30-4300-87cb-fc2c6bd660f6: many full trials from its network
-[trial] short trial for 9c148e50-7128-4a71-87d5-1450fc073a42: many full trials from its network
+[trial] no full trial for bbcff5fc-a5ea-4014-aeed-ce109b0ef7a9: many full trials from its network
+[trial] short trial for 7a3f362e-3866-410d-829f-b9ffaa67769b: many full trials from its network
 
- ✓ server/trial.test.ts (6 tests) 692ms
-(node:25647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:27146) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/brandkit.test.ts (7 tests) 26ms
- ✓ server/onboarding.test.ts (6 tests) 200ms
-(node:25728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/onboarding.test.ts (6 tests) 202ms
+ ✓ server/brandkit.test.ts (7 tests) 65ms
+(node:27278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:25747) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:27301) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/modules/studio/production.test.ts (5 tests) 636ms
-(node:25950) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/modules/studio/production.test.ts (5 tests) 249ms
+(node:26187) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27409) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/music.test.ts > studio music > tries a plain brief when the first is refused, and reuses the library past the monthly allowance
 music: music 400: bad prompt
 
- ✓ server/music.test.ts (5 tests) 2059ms
-   ✓ studio music > makes an instrumental track and lays it under a silent reel 1002ms
-   ✓ studio music > changes the music of a studio reel, or removes it, as a new draft 1048ms
-(node:24434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/music.test.ts (5 tests) 800ms
+   ✓ studio music > makes an instrumental track and lays it under a silent reel 381ms
+   ✓ studio music > changes the music of a studio reel, or removes it, as a new draft 411ms
 stdout | server/regression-auth/invitePrehijack.test.ts > AUTH-1 invite pre-hijack > the mailbox owner taking the account back is not left inside the attacker's business
 [mail not configured] to=mallory@evil.test subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום Mallory,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:45581/api/auth/verify/DuX4iU5Y4NBbWQIXU-VYDezAetQmCjwZPxtbmKa7PS4
+http://127.0.0.1:44525/api/auth/verify/tnJemUSebr6GDpUf4e-C4Ip_NhwO_4D_njqpJxTUnco
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
+(node:27554) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/regression-auth/invitePrehijack.test.ts > AUTH-1 invite pre-hijack > the mailbox owner taking the account back is not left inside the attacker's business
 [mail not configured] to=victim@corp.test subject=איפוס סיסמה בBEESNESS.ai
 שלום Victim,
 
 לאיפוס הסיסמה היכנסו לקישור (תקף לשעה):
-http://127.0.0.1:45581/reset/RAmXi62b6z8ERRZwQpRw_SHEj85a9T-05bAO0nAWsSs
+http://127.0.0.1:44525/reset/At5j0WTPeo_qEQenNbfAw2v8UN_Az__BVa3C7g4UC2A
 
 אם לא ביקשתם איפוס, אפשר להתעלם מההודעה.
 
-(node:26270) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/regression-auth/invitePrehijack.test.ts > AUTH-1 invite pre-hijack > the mailbox owner taking the account back is not left inside the attacker's business
 victim lands in Victim attacker's ws? false primary is attacker? true
 
- ✓ server/regression-auth/invitePrehijack.test.ts (1 test) 369ms
-   ✓ AUTH-1 invite pre-hijack > the mailbox owner taking the account back is not left inside the attacker's business 363ms
-(node:26346) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/reviews.test.ts (4 tests) 69ms
-(node:26560) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-auth/invitePrehijack.test.ts (1 test) 225ms
+(node:27573) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/regression-injection/siteImportRedos.test.ts > INJ-1 ReDoS in site import blocks the whole server > other tenants' requests are not stalled while one owner imports a hostile site
 [mail not configured] to=eve@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום Eve,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:39567/api/auth/verify/m5GyGYKWy2C7sjAKRuMzYpwgZMo2XR6S94hfHnt089c
+http://127.0.0.1:45325/api/auth/verify/k00VTGXAWNpNy0wpac4rMzXZX_uWqxcS6oNp-_tE7C4
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
+ ✓ server/reviews.test.ts (4 tests) 27ms
 stdout | server/regression-injection/siteImportRedos.test.ts > INJ-1 ReDoS in site import blocks the whole server > other tenants' requests are not stalled while one owner imports a hostile site
-event loop frozen for 26 ms by a 150 KB page
+event loop frozen for 21 ms by a 150 KB page
 
- ✓ server/regression-injection/siteImportRedos.test.ts (4 tests) 365ms
-   ✓ INJ-1 ReDoS in site import blocks the whole server > other tenants' requests are not stalled while one owner imports a hostile site 345ms
-(node:26634) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-injection/siteImportRedos.test.ts (4 tests) 153ms
+(node:27651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F11.test.ts (3 tests) 1055ms
-   ✓ F11 owner WhatsApp outside the 24-hour window > the video waits for the owner's reply: the tool does not say it was sent (he) 776ms
- ✓ server/contactChannels.test.ts (7 tests) 146ms
-(node:26787) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:27664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:26816) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/contactChannels.test.ts (7 tests) 54ms
+ ✓ server/studio7d12.test.ts (7 tests) 17288ms
+   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > end to end without a photo: the AI picture is approved by the allowance, made by the (fake) service and the ad is ready 4376ms
+   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > the critic approves but the AI picture the owner asked for was not made: not ready, and why is said 10425ms
+   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > a paid method refused for want of its reasons: its AI picture is not made or paid either 1180ms
+   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > end to end: ask-first with an allowance: the owner is asked; declined, nothing is made and the ad is not ready 1282ms
+(node:27693) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/customers.test.ts (4 tests) 23ms
- ✓ server/regression-agents/owner-thread-laundering.test.ts (2 tests) 123ms
-(node:27082) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F11.test.ts (3 tests) 491ms
+   ✓ F11 owner WhatsApp outside the 24-hour window > the video waits for the owner's reply: the tool does not say it was sent (he) 390ms
+(node:27716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:27081) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:27735) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studio7d12.test.ts (7 tests) 27428ms
-   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > end to end without a photo: the AI picture is approved by the allowance, made by the (fake) service and the ad is ready 6607ms
-   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > the critic approves but the AI picture the owner asked for was not made: not ready, and why is said 14510ms
-   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > a paid method refused for want of its reasons: its AI picture is not made or paid either 3139ms
-   ✓ 7D.12 a business without a photo, and an AI picture the owner asked for > end to end: ask-first with an allowance: the owner is asked; declined, nothing is made and the ad is not ready 3150ms
-(node:27218) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/customers.test.ts (4 tests) 10ms
+ ✓ server/payments/separation.test.ts (4 tests) 213ms
+ ✓ server/regression-agents/owner-thread-laundering.test.ts (2 tests) 76ms
+(node:27762) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/agents7d12/consent.test.ts (3 tests) 330ms
+(node:27781) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27788) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/broadcast.test.ts (4 tests) 15ms
+ ✓ server/agents7d12/consent.test.ts (3 tests) 181ms
 stdout | server/staffLimits.test.ts > staff vs owner
 [mail not configured] to=dana@example.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום Dana,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:43181/api/auth/verify/BELFN4_TYCGHQGQRyDyDCN2TGl34bZvOSz-v7_oXyoA
+http://127.0.0.1:42329/api/auth/verify/6d4fP42jiH19JociTryVGolIMeOAhrMdhFFatOQxA08
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -854,102 +846,97 @@ stdout | server/staffLimits.test.ts > staff vs owner
 שלום Avi,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:43181/api/auth/verify/leXaSNwNDZ2ETIWXYhSfRpwja_xyEOaptUI7fAxpz68
+http://127.0.0.1:42329/api/auth/verify/xCwi0ljW-8qCX74z3s0Kie0yRDvtim17tPJ3fLv_6PE
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
-(node:27331) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:27849) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/staffLimits.test.ts (3 tests) 346ms
- ✓ server/broadcast.test.ts (4 tests) 27ms
-(node:27463) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/staffLimits.test.ts (3 tests) 185ms
+(node:27856) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:27408) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:27887) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/google.test.ts (5 tests) 125ms
- ✓ server/agents7d12/routineApproval.test.ts (3 tests) 778ms
-   ✓ 7D.12 a routine never carries out the owner's approval > not weakened: the owner, in their own chat, still approves with one word (he) 369ms
-(node:27600) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/google.test.ts (5 tests) 86ms
+(node:27910) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/results.test.ts (2 tests) 29ms
- ✓ server/evals/spendGuard.test.ts (3 tests) 44ms
-(node:27794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/results.test.ts (2 tests) 27ms
+ ✓ server/agents7d12/routineApproval.test.ts (3 tests) 379ms
+(node:28009) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:27822) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/evals/spendGuard.test.ts (3 tests) 34ms
 stderr | server/outputBudget.test.ts > allowance in the product (business budget, open job's phase) > a business near its cap still gets a smaller step instead of a refusal, and the finish is protected
 budget: low creative: the remaining $0.2300 is kept for the critique and the final answer ($0.2569); this creative step would leave too little for them
 
- ✓ server/outputBudget.test.ts (4 tests) 172ms
- ✓ server/seo.test.ts (5 tests) 15ms
-(node:27973) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:28059) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/bidi.test.ts (4 tests) 2688ms
-   ✓ 7D.5 bidi units > renders every token whole inside a Hebrew sentence and an Italian sentence 1935ms
-   ✓ 7D.5 bidi units > the accept run's sentence: 'MP4,' stays 'MP4,' and a price never breaks across lines 746ms
-(node:28039) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/outputBudget.test.ts (4 tests) 60ms
+(node:28079) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/ownerTools.test.ts (3 tests) 454ms
-   ✓ owner tools (Noa on WhatsApp) > business_snapshot gives real numbers: this month against the last, what waits now, what is left of the plan 442ms
-(node:28205) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/seo.test.ts (5 tests) 11ms
+ ✓ server/bidi.test.ts (4 tests) 1636ms
+   ✓ 7D.5 bidi units > renders every token whole inside a Hebrew sentence and an Italian sentence 1143ms
+   ✓ 7D.5 bidi units > the accept run's sentence: 'MP4,' stays 'MP4,' and a price never breaks across lines 490ms
+(node:28124) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:28204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/ownerTools.test.ts (3 tests) 225ms
+(node:28167) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > an event that could not be created is recorded, retried once Google answers, never doubled (he)
 google create event: network down
 
+(node:28161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/silent7b/F16.test.ts > F16 the owner's Google Calendar and the bookings > a cancelled booking whose event could not be deleted keeps the link and is retried (it)
 google delete event: network down
 
- ✓ server/silent7b/F16.test.ts (2 tests) 311ms
+ ✓ server/silent7b/F16.test.ts (2 tests) 138ms
+(node:28204) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/ownerBurst.test.ts > the owner writes several messages in a row > one answer that covers all of them, and never silence
 owner whatsapp: 2 message(s) answered in 0s
 
-(node:28311) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/nudges.test.ts (3 tests) 55ms
+ ✓ server/adminStats.test.ts (2 tests) 653ms
+   ✓ the other market's numbers > are served only with the shared secret, without e-mails 646ms
+(node:28240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+(node:28239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/forget.test.ts (3 tests) 14ms
 stdout | server/ownerBurst.test.ts > the owner writes several messages in a row > one answer that covers all of them, and never silence
 owner whatsapp: 1 message(s) answered in 0s
 
+(node:28284) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/ownerBurst.test.ts > the owner writes several messages in a row > a file from the owner is read, kept, and fills in the business details
 owner file: read in 0s
 
-stdout | server/ownerBurst.test.ts > the owner writes several messages in a row > a file from the owner is read, kept, and fills in the business details
-owner whatsapp: 1 message(s) answered in 0s
-
- ✓ server/adminStats.test.ts (2 tests) 1323ms
-   ✓ the other market's numbers > are served only with the shared secret, without e-mails 1314ms
- ✓ server/nudges.test.ts (3 tests) 91ms
- ✓ server/ownerBurst.test.ts (2 tests) 1600ms
-   ✓ the owner writes several messages in a row > one answer that covers all of them, and never silence 1166ms
-   ✓ the owner writes several messages in a row > a file from the owner is read, kept, and fills in the business details 429ms
-(node:28446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:28432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/forget.test.ts (3 tests) 29ms
-(node:28490) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:28553) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studioStatus.test.ts (4 tests) 152ms
-(node:28678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/site.test.ts > business page and payment link > publishes a page built from the profile, only when switched on, and maps an own domain
 [mail not configured] to=g@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום גל,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:44091/api/auth/verify/93OkNBLp8_ZYfDeeaM8HAbm3ocFNzAp-j8ZxqAdIndo
+http://127.0.0.1:43699/api/auth/verify/b1UcKJjnsnxFc6YzwF8gMGzmEd8guex5Xhd4finRUXM
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/site.test.ts (2 tests) 380ms
-   ✓ business page and payment link > publishes a page built from the profile, only when switched on, and maps an own domain 373ms
- ✓ server/regression-webhooks/phoneNumberSpend.test.ts (2 tests) 407ms
-   ✓ WH-1 phone numbers bought on the platform's account > a provisional (unverified) trial cannot make the platform buy number after number 334ms
-(node:28743) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+stdout | server/ownerBurst.test.ts > the owner writes several messages in a row > a file from the owner is read, kept, and fills in the business details
+owner whatsapp: 1 message(s) answered in 0s
+
+ ✓ server/site.test.ts (2 tests) 116ms
+(node:28316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:28793) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/studioStatus.test.ts (4 tests) 66ms
+ ✓ server/ownerBurst.test.ts (2 tests) 1559ms
+   ✓ the owner writes several messages in a row > one answer that covers all of them, and never silence 1138ms
+   ✓ the owner writes several messages in a row > a file from the owner is read, kept, and fills in the business details 417ms
+ ✓ server/regression-webhooks/phoneNumberSpend.test.ts (2 tests) 104ms
+(node:28346) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28354) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28371) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/silent7b/F18.test.ts > F18 broadcast failures > a refused send is retried once, an unknown one never; the owner hears the real numbers (he)
 broadcast send: Template not approved for this number
@@ -959,161 +946,165 @@ stderr | server/silent7b/F18.test.ts > F18 broadcast failures > all refused: not
 broadcast send: Template not approved for this number
 broadcast send: Template not approved for this number
 
- ✓ server/silent7b/F18.test.ts (2 tests) 377ms
- ✓ server/coverCheck.test.ts (7 tests) 31ms
- ✓ server/phoneNumbers.test.ts (3 tests) 26ms
- ✓ server/silent7b/F25.test.ts (2 tests) 622ms
-   ✓ F25 results go up the delegation chain > Alon's failed image reaches Gal and Maya as system data, despite 'ready!' (he) 449ms
-(node:28988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F18.test.ts (2 tests) 95ms
+ ✓ server/phoneNumbers.test.ts (3 tests) 9ms
+ ✓ server/coverCheck.test.ts (7 tests) 8ms
+(node:28434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:28977) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F25.test.ts (2 tests) 192ms
+(node:28453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29010) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:28460) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/social.test.ts (3 tests) 17ms
- ✓ server/silent7b/F15c.test.ts (4 tests) 438ms
-(node:29109) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/social.test.ts (3 tests) 9ms
+ ✓ server/silent7b/F15c.test.ts (4 tests) 202ms
+(node:28491) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/flows7d12/f3-payment.test.ts (3 tests) 451ms
-(node:29216) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:28510) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studioProducer.test.ts (15 tests) 29ms
-(node:29269) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/studioProducer.test.ts (15 tests) 20ms
+(node:28533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29362) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/wawindow.test.ts (2 tests) 8ms
+ ✓ server/meters.test.ts (3 tests) 11ms
+(node:28552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/wawindow.test.ts (2 tests) 10ms
- ✓ server/meters.test.ts (3 tests) 21ms
-(node:29431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/password.test.ts (28 tests) 338ms
+(node:28585) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29521) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:28605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/password.test.ts (28 tests) 594ms
-   ✓ password routes > asks an old account with a weak password to change it, and stops asking once changed 492ms
- ✓ server/security5.test.ts (4 tests) 37ms
- ✓ server/silent7b/F07.test.ts (2 tests) 895ms
-   ✓ F07 a film with shortfalls is never delivered as the full brief > make_word_video says what is missing (he); the note goes with the file once approved and sent 723ms
-(node:29630) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/security5.test.ts (4 tests) 20ms
+(node:28624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F07.test.ts (2 tests) 458ms
+   ✓ F07 a film with shortfalls is never delivered as the full brief > make_word_video says what is missing (he); the note goes with the file once approved and sent 405ms
+ ✓ server/twin.test.ts (3 tests) 18ms
+(node:28651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29682) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:28670) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/twin.test.ts (3 tests) 21ms
-(node:29832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F21.test.ts (3 tests) 148ms
+(node:28697) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F21.test.ts (3 tests) 427ms
-(node:29984) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F01.test.ts > F01 errand appointment and the calendar > Google call fails: honest report, temporary failure recorded (it)
+errand calendar: HTTP 503
+
+ ✓ server/silent7b/F01.test.ts (3 tests) 135ms
 stdout | server/regression-abuse/domainOrphan.test.ts > ABUSE-4 orphaned custom domain after account deletion > deleting the business detaches its domain, so nobody else can take it over
 [mail not configured] to=owner@oldshop.example subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום Mallory,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:46659/api/auth/verify/hoUfvLWPL6xKmmwU9ZYtjigxgyMVaQd8WeL1u78G45A
+http://127.0.0.1:38361/api/auth/verify/0oDTTxfhuUdPEa-vbhmCHkmXCRc3zstmURGIQueXUFE
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
+ ✓ server/style-it.test.ts (8 tests) 25ms
 stdout | server/regression-abuse/domainOrphan.test.ts > ABUSE-4 orphaned custom domain after account deletion > deleting the business detaches its domain, so nobody else can take it over
 [mail not configured] to=x@mailinator.example subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום Mallory,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:46659/api/auth/verify/RrrxcM4iZegVs-IrZtftPNpuix8c2yI_rVEUAJFVdq0
+http://127.0.0.1:38361/api/auth/verify/aVHTZCYOTETEdR1na1_kqDi1ZP6xoj4tOWcPNIt25Yc
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
 stdout | server/regression-abuse/domainOrphan.test.ts > ABUSE-4 orphaned custom domain after account deletion > deleting the business detaches its domain, so nobody else can take it over
 detached on delete: true | attacker claim: 200 status: pending | siteForHost: null
 
- ✓ server/regression-abuse/domainOrphan.test.ts (1 test) 368ms
-   ✓ ABUSE-4 orphaned custom domain after account deletion > deleting the business detaches its domain, so nobody else can take it over 341ms
-stderr | server/silent7b/F01.test.ts > F01 errand appointment and the calendar > Google call fails: honest report, temporary failure recorded (it)
-errand calendar: HTTP 503
-
- ✓ server/silent7b/F01.test.ts (3 tests) 324ms
-(node:30084) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-abuse/domainOrphan.test.ts (1 test) 163ms
+(node:28747) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/style-it.test.ts (8 tests) 91ms
-(node:30166) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:28758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/regression-webhooks/cancelResetsQuota.test.ts (1 test) 112ms
-(node:30278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-webhooks/cancelResetsQuota.test.ts (1 test) 59ms
+(node:28789) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F13.test.ts (2 tests) 223ms
-(node:30331) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F13.test.ts (2 tests) 112ms
+(node:28828) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/regression-webhooks/stripeUnpaid.test.ts (2 tests) 86ms
- ✓ server/videoAgent.test.ts (3 tests) 30ms
-(node:30515) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-webhooks/stripeUnpaid.test.ts (2 tests) 32ms
+(node:28851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:30475) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/videoAgent.test.ts (3 tests) 9ms
+(node:28874) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/modules/design/tests/critic.test.ts (1 test) 229ms
-(node:30595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/modules/design/tests/critic.test.ts (1 test) 77ms
 stdout | server/mcp.test.ts > MCP server
 [mail not configured] to=m@t.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום מיכל,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:35625/api/auth/verify/MOEt6W6zy2wUYIlL2gdnBsbhkcClpwXZHADDPRbS_VE
+http://127.0.0.1:37207/api/auth/verify/XkwIopywYnkAbpXdr7q5T-cZn6GiV947rEyOQVLwaH8
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
+ ✓ server/mcp.test.ts (2 tests) 182ms
+(node:28901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28920) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/chatFilm.test.ts > Conversation film > is kept in the content studio as a video with its caption
 script review: Cannot read properties of undefined (reading 'score')
 
- ✓ server/mcp.test.ts (2 tests) 517ms
-   ✓ MCP server > lists the business tools and runs them on that business only 305ms
 stderr | server/chatFilm.test.ts > Conversation film > is kept in the content studio as a video with its caption
-film sound: ffmpeg failed (183): [in#0 @ 0x33698840] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/3e428ca0-5e09-4162-9cde-5d7671f1d8df.silent.mp4. Error opening input files: Invalid data found when processing input 
+film sound: ffmpeg failed (183): [in#0 @ 0x423be840] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/7637a5cb-b260-4901-aea2-d9dbbe8f1d2b.silent.mp4. Error opening input files: Invalid data found when processing input 
 
 stdout | server/chatFilm.test.ts > Conversation film > the director reads the script and sends it back with notes until it is good
 chat film: review 5 -> 9
 
 stderr | server/chatFilm.test.ts > Conversation film > the director reads the script and sends it back with notes until it is good
-film sound: ffmpeg failed (183): [in#0 @ 0x44dbe840] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/9a8a29b5-f3a3-4549-8a22-87888292bf55.silent.mp4. Error opening input files: Invalid data found when processing input 
+film sound: ffmpeg failed (183): [in#0 @ 0x2ca03840] Error opening input: Invalid data found when processing input Error opening input file /tmp/beesness-test-data/media/w/2831412d-ce78-4aef-8c53-6a8fc7de5d03.silent.mp4. Error opening input files: Invalid data found when processing input 
 
- ✓ server/chatFilm.test.ts (3 tests) 385ms
-   ✓ Conversation film > is kept in the content studio as a video with its caption 309ms
-(node:30779) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:30805) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/chatFilm.test.ts (3 tests) 146ms
+(node:29011) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/regression-abuse/widgetQuotaBurn.test.ts > ABUSE-2 anonymous widget flood vs the monthly AI allowance > anonymous traffic within the server's own limits can't exhaust the month
 accepted anonymous turns: 60 ai replies counted: 60 canUseAi: true
 
- ✓ server/regression-abuse/widgetQuotaBurn.test.ts (1 test) 3735ms
-   ✓ ABUSE-2 anonymous widget flood vs the monthly AI allowance > anonymous traffic within the server's own limits can't exhaust the month 3711ms
- ✓ server/modules/studio/makeDraft.test.ts (10 tests) 1124ms
-(node:30922) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-abuse/widgetQuotaBurn.test.ts (1 test) 1242ms
+   ✓ ABUSE-2 anonymous widget flood vs the monthly AI allowance > anonymous traffic within the server's own limits can't exhaust the month 1235ms
+(node:29037) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/regression-auth/deleteKeepsDomain.test.ts > AUTH-2 business deletion > detaches the business's custom domain
 [mail not configured] to=dana@shop.test subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום Dana,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:36295/api/auth/verify/bYi1rriatqOjYnVavWiz7_Ox-N6HlGyYNLfQ18f0oqc
+http://127.0.0.1:37705/api/auth/verify/UkkjW7nz3V7zphmaX7REr5xWhxiSYxNnpxRHCgubAc4
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/regression-auth/deleteKeepsDomain.test.ts (1 test) 230ms
-(node:30958) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-auth/deleteKeepsDomain.test.ts (1 test) 79ms
+(node:29056) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:30977) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/modules/studio/makeDraft.test.ts (10 tests) 489ms
+(node:29079) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F17.test.ts (2 tests) 308ms
-(node:31016) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/agents7d13/routineDrafts.test.ts (4 tests) 390ms
+ ✓ server/silent7b/F17.test.ts (2 tests) 95ms
+(node:29102) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+(node:29125) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/voice.test.ts (4 tests) 37ms
 stderr | server/silent7b/matrix.test.ts > 7B matrix > Google refuses (403): recorded as no permission, the owner is needed (it)
 google create event: google 403: forbidden
 
- ✓ server/silent7b/matrix.test.ts (3 tests) 343ms
- ✓ server/voice.test.ts (4 tests) 113ms
+ ✓ server/silent7b/matrix.test.ts (3 tests) 156ms
+(node:29148) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d13/templateInstall.test.ts (2 tests) 105ms
+(node:29171) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
 brief: brief model: timeout
 word film picture: image gen: HTTP 429 rate limited
+
+(node:29190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > keeps every shortfall with the film (he)
 film review: review model: overloaded
 
 stderr | server/silent7b/F06.test.ts > F06/F07 a film made without what the brief promised > the same in an Italian business (it)
@@ -1121,57 +1112,52 @@ brief: brief model: timeout
 word film picture: image gen: HTTP 429 rate limited
 film review: review model: overloaded
 
- ✓ server/silent7b/F06.test.ts (2 tests) 246ms
-(node:31164) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F06.test.ts (2 tests) 96ms
+ ✓ server/studioLab.test.ts (5 tests) 47ms
+(node:29209) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:31194) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/phase6cStills.test.ts (5 tests) 22ms
+ ✓ server/agents7d12/recordCounts.test.ts (2 tests) 124ms
+(node:29251) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:31212) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29273) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/studioLab.test.ts (5 tests) 162ms
- ✓ server/phase6cStills.test.ts (5 tests) 62ms
- ✓ server/agents7d12/recordCounts.test.ts (2 tests) 362ms
-(node:31383) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F14.test.ts (2 tests) 426ms
+   ✓ F14 the customer was never told > the day-before reminder failed: it is recorded for the owner, and it is not sent twice (he) 361ms
+(node:29296) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F14.test.ts (2 tests) 1204ms
-   ✓ F14 the customer was never told > the day-before reminder failed: it is recorded for the owner, and it is not sent twice (he) 948ms
-(node:31424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:31524) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/siteLanguages.test.ts (4 tests) 48ms
+ ✓ server/siteLanguages.test.ts (4 tests) 13ms
 stderr | server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > the site: missing photos are recorded and the activity says so (it)
 site photos: hero (image gen: HTTP 500 upstream); 3 of 3 gallery photos (image gen: HTTP 500 upstream)
 
 stderr | server/silent7b/F10.test.ts > F10 site and launch photos that could not be made > launch posts: kept as marked alternatives and recorded (he)
 launch post photo: image gen: HTTP 500 upstream
 
- ✓ server/silent7b/F10.test.ts (2 tests) 328ms
- ✓ server/interview.test.ts (2 tests) 62ms
-(node:31688) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F10.test.ts (2 tests) 108ms
+(node:29323) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:31743) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29342) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:31729) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/interview.test.ts (2 tests) 16ms
+(node:29365) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d12/blogOnce.test.ts (2 tests) 184ms
+ ✓ server/regression-webhooks/callbackPremium.test.ts (1 test) 86ms
 stderr | server/silent7b/F09.test.ts > F09 the carousel cover photo could not be made > the agent is told the cover is set in type instead, and it is recorded (it)
 carousel cover: image gen: HTTP 500 upstream
 
 stderr | server/silent7b/F09.test.ts > F10 the blog cover could not be made > the draft is saved and the missing cover is said (he)
 blog cover: image gen: HTTP 500 upstream
 
- ✓ server/silent7b/F09.test.ts (2 tests) 376ms
- ✓ server/agents7d12/blogOnce.test.ts (2 tests) 388ms
- ✓ server/regression-webhooks/callbackPremium.test.ts (1 test) 90ms
-(node:32055) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F09.test.ts (2 tests) 126ms
+ ✓ server/refVisuals.test.ts (4 tests) 95ms
+(node:29415) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/refVisuals.test.ts (4 tests) 159ms
-(node:32178) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F24.test.ts (2 tests) 91ms
- ✓ server/ownerline.test.ts (3 tests) 13ms
+ ✓ server/silent7b/F24.test.ts (2 tests) 118ms
 stderr | server/silent7b/F20.test.ts > F20 Google reviews > a failed first look does not flood the owner with old reviews later (it)
 reviews fetch: gbp 503
 reviews fetch: gbp 503
@@ -1179,24 +1165,25 @@ reviews fetch: gbp 503
 stderr | server/silent7b/F20.test.ts > F20 Google reviews > a reply that could not be drafted is recorded (he)
 review draft: model overloaded
 
- ✓ server/silent7b/F20.test.ts (2 tests) 177ms
-(node:32216) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F20.test.ts (2 tests) 89ms
+(node:29484) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32282) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/ownerline.test.ts (3 tests) 10ms
+(node:29503) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32338) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/brandDesign.test.ts (2 tests) 21ms
- ✓ server/sessions.test.ts (2 tests) 7ms
-(node:32388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/brandDesign.test.ts (2 tests) 9ms
+ ✓ server/sessions.test.ts (2 tests) 3ms
+(node:29562) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32405) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29569) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/regression-agents/websearch-taint.test.ts (1 test) 184ms
- ✓ server/launchSteps.test.ts (4 tests) 8ms
-(node:32481) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-agents/websearch-taint.test.ts (1 test) 89ms
+(node:29604) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32512) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/launchSteps.test.ts (4 tests) 5ms
+(node:29623) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the text design is delivered only as a marked alternative (he)
 studio photo: image gen: HTTP 400 moderation_blocked
@@ -1204,99 +1191,100 @@ studio photo: image gen: HTTP 400 moderation_blocked
 stderr | server/silent7b/F05.test.ts > F05 the photo of a post could not be made > the photo is essential: nothing is delivered, the reason is kept (it)
 studio photo: image gen: HTTP 400 moderation_blocked
 
- ✓ server/silent7b/F05.test.ts (2 tests) 203ms
- ✓ server/profileTalk.test.ts (3 tests) 15ms
- ✓ server/carousel.test.ts (2 tests) 23ms
-(node:32577) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F05.test.ts (2 tests) 99ms
+ ✓ server/carousel.test.ts (2 tests) 12ms
+ ✓ server/profileTalk.test.ts (3 tests) 8ms
+(node:29646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29675) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:32631) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29669) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/see.test.ts (3 tests) 424ms
- ✓ server/ownerVerify.test.ts (6 tests) 10ms
-(node:32749) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/see.test.ts (3 tests) 230ms
+ ✓ server/ownerVerify.test.ts (6 tests) 6ms
 stderr | server/silent7b/F19.test.ts > F19 a broadcast waiting for approval > a failed approval check is recorded, not swallowed (it)
 broadcast approval check: fetch failed
 
- ✓ server/silent7b/F19.test.ts (2 tests) 221ms
-(node:416) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F19.test.ts (2 tests) 94ms
+(node:29736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29730) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29768) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/blog.test.ts > blog on the business page
 [mail not configured] to=blog@test.com subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום נועה,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:33609/api/auth/verify/kJihPxU-rpr7sRoSyoufS9K01bUKY2RxvgBmNFgvDWg
+http://127.0.0.1:45865/api/auth/verify/U4Gmv8reVx-fPgikaHShHdJ7uiRgYusvQBRm9Uf31fE
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/blog.test.ts (1 test) 102ms
- ✓ server/platformline.test.ts (2 tests) 39ms
-(node:554) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/blog.test.ts (1 test) 92ms
+ ✓ server/platformline.test.ts (2 tests) 32ms
+(node:29805) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:580) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29811) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-stdout | server/decisions.routes.test.ts > decisions screen access
-[mail not configured] to=owner@dec.test subject=אימות כתובת המייל ב-BEESNESS.ai
-שלום o,
-
-כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:40119/api/auth/verify/wSKt2u4a3jIyH7E1gs4Jy5YMuNMBT5Dv_rEyNNPwViw
-
-אם לא נרשמתם, אפשר להתעלם מההודעה.
-
- ✓ server/decisions.routes.test.ts (2 tests) 161ms
 stdout | server/onboardingPhone.test.ts > verifying the owner's WhatsApp during the first questions
 [mail not configured] to=tal@phone.test subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום טל,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:32983/api/auth/verify/4eqXCZldCg5wC8H9TmTy1mQd7suxVoauw_ZiHJhlcJ8
+http://127.0.0.1:42795/api/auth/verify/UpmqN1BPo3IPvdiprY4xbX7pqW1-Y1NBVC8Je0CFX7k
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
- ✓ server/onboardingPhone.test.ts (1 test) 122ms
-(node:668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/onboardingPhone.test.ts (1 test) 93ms
+stdout | server/decisions.routes.test.ts > decisions screen access
+[mail not configured] to=owner@dec.test subject=אימות כתובת המייל ב-BEESNESS.ai
+שלום o,
+
+כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
+http://127.0.0.1:45871/api/auth/verify/pN4B7j_2VBgbKC26UMTDqTGpo8GckTsLELaHA8g_Hnk
+
+אם לא נרשמתם, אפשר להתעלם מההודעה.
+
+ ✓ server/decisions.routes.test.ts (2 tests) 151ms
+(node:29851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:687) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29870) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/voiceClone.test.ts (3 tests) 11ms
+ ✓ server/voiceClone.test.ts (3 tests) 15ms
+(node:29892) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stderr | server/silent7b/F04.test.ts > F04 technical call failure is not 'no answer' > errand: the call could not be placed (he)
 errand call: Twilio 21215: geo permission
 
-(node:718) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F04.test.ts (3 tests) 142ms
+(node:29915) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F04.test.ts (3 tests) 201ms
-(node:741) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F02.test.ts (2 tests) 99ms
-(node:838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F02.test.ts (2 tests) 88ms
+(node:29944) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/testAccounts.test.ts > deleting our own test accounts > removes only businesses whose every member has an @example.com address
 [admin] test accounts deleted: 3 businesses, 0 lone users, 0 failed
 
- ✓ server/testAccounts.test.ts (1 test) 602ms
-   ✓ deleting our own test accounts > removes only businesses whose every member has an @example.com address 601ms
- ✓ server/googleKit.test.ts (3 tests) 8ms
-(node:874) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/testAccounts.test.ts (1 test) 558ms
+   ✓ deleting our own test accounts > removes only businesses whose every member has an @example.com address 557ms
+ ✓ server/googleKit.test.ts (3 tests) 7ms
+(node:29971) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/upgrades/tests/concurrency.test.ts (2 tests) 3660ms
-   ✓ concurrency across processes > a locked database: the upgrade does not start, nothing is written, a retry succeeds 3433ms
-(node:897) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:29990) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/bench.test.ts (3 tests) 12ms
-(node:917) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/bench.test.ts (3 tests) 9ms
+ ✓ server/modules/design/tests/school.test.ts (4 tests) 126ms
+(node:30009) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/modules/design/tests/school.test.ts (4 tests) 252ms
-(node:936) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30018) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/upgrades/tests/concurrency.test.ts (2 tests) 3297ms
+   ✓ concurrency across processes > a locked database: the upgrade does not start, nothing is written, a retry succeeds 3186ms
+(node:30050) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
  ✓ server/ownNumber.test.ts (2 tests) 6ms
-(node:974) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/security3.test.ts (3 tests) 10ms
 stderr | server/security3.test.ts > round 3 > server errors don't leak internal messages
 Error: SQLITE_CONSTRAINT: UNIQUE constraint failed: users.email at /app/data
     at /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/server/security3.test.ts:37:13
@@ -1310,17 +1298,16 @@ Error: SQLITE_CONSTRAINT: UNIQUE constraint failed: users.email at /app/data
     at runFiles (file:///home/user/Merhav/node_modules/@vitest/runner/dist/index.js:1262:5)
     at startTests (file:///home/user/Merhav/node_modules/@vitest/runner/dist/index.js:1271:3)
 
- ✓ server/security3.test.ts (3 tests) 19ms
-(node:1020) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1047) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/tools7d11.test.ts (2 tests) 29ms
+ ✓ server/tools7d11.test.ts (2 tests) 16ms
 stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
 [mail not configured] to=o@x.co subject=המנוי ל-BEESNESS הסתיים
 ניסינו לחייב את הכרטיס שלך שלוש פעמים בלי הצלחה, ולכן העסק עבר למסלול החינמי. כל המידע נשמר. כדי לחזור למסלול שלך: https://app.example/plan
 
-(node:1120) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30079) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30124) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/backup.test.ts > daily backup > writes a clean copy, opens it as a restore would, and keeps only the newest three
 [backup] ok platform-2026-12-01.db 1120KB, verified
@@ -1329,9 +1316,7 @@ stdout | server/backup.test.ts > daily backup > writes a clean copy, opens it as
 [backup] ok platform-2026-12-04.db 1120KB, verified
 [backup] ok platform-2026-12-05.db 1120KB, verified
 
- ✓ server/backup.test.ts (2 tests) 457ms
-(node:1208) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/backup.test.ts (2 tests) 204ms
 stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he)
 [mail not configured] to=o@x.co subject=L'abbonamento è terminato
 Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
@@ -1342,91 +1327,91 @@ stdout | server/silent7b/F26.test.ts > F26 the plan ended and the e-mail did not
 [mail not configured] to=o@x.co subject=L'abbonamento è terminato
 Abbiamo provato ad addebitare la tua carta tre volte senza successo, quindi l'attività è passata al piano gratuito. Tutti i dati sono salvati. Per tornare al tuo piano: https://app.example/plan
 
- ✓ server/silent7b/F26.test.ts (2 tests) 748ms
-   ✓ F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he) 666ms
-(node:1250) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F26.test.ts (2 tests) 447ms
+   ✓ F26 the plan ended and the e-mail did not go (mail is not configured here) > falls back to WhatsApp and records it (he) 399ms
+(node:30143) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/regression-agents/findbooking-taint.test.ts (1 test) 4ms
-(node:1315) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-agents/findbooking-taint.test.ts (1 test) 3ms
+(node:30166) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F03.test.ts (2 tests) 149ms
-(node:1353) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30193) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/ownerDocs.test.ts (2 tests) 438ms
-   ✓ a file the owner sends on WhatsApp > is kept in the knowledge and fills in the business details; the CEO is told what changed 436ms
-(node:1433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F03.test.ts (2 tests) 95ms
+(node:30216) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/customDomain.test.ts (1 test) 51ms
- ✓ server/brief.test.ts (2 tests) 41ms
-(node:1487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/ownerDocs.test.ts (2 tests) 180ms
+(node:30243) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1479) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/customDomain.test.ts (1 test) 32ms
+ ✓ server/brief.test.ts (2 tests) 21ms
+(node:30262) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/clips.test.ts (4 tests) 6ms
+ ✓ server/clips.test.ts (4 tests) 3ms
+(node:30285) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
  ✓ server/placeholdersAuto.test.ts (2 tests) 4ms
-(node:1525) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+(node:30315) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/criticSplit.test.ts (2 tests) 4ms
 stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > does not send the owner to do DNS work for nothing (he)
 domains: no RAILWAY_API_TOKEN; attach www.studio-gal.co.il to the service by hand.
 
 stderr | server/silent7b/F22.test.ts > F22 a domain our side cannot attach > the same in Italy (it)
 domains: no RAILWAY_API_TOKEN; attach www.pizzeria-demo.it to the service by hand.
 
- ✓ server/silent7b/F22.test.ts (2 tests) 133ms
-(node:1535) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/silent7b/F22.test.ts (2 tests) 97ms
+ ✓ server/security4.test.ts (3 tests) 198ms
+(node:30350) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/criticSplit.test.ts (2 tests) 4ms
-(node:1577) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/artDirection.test.ts (4 tests) 5ms
 stderr | server/videoAd.test.ts > Video ad: the idea picks the format > a rhythm idea becomes a word film; without a brief, words carry their own idea
 brief: down
 
- ✓ server/videoAd.test.ts (2 tests) 11ms
- ✓ server/security4.test.ts (3 tests) 347ms
-   ✓ round 4: money > a domain outside the plan is released after a week's grace 344ms
- ✓ server/artDirection.test.ts (4 tests) 4ms
-(node:1657) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/videoAd.test.ts (2 tests) 5ms
+(node:30392) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1670) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30409) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30417) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/memory.test.ts (2 tests) 10ms
- ✓ server/waResume.test.ts (2 tests) 2ms
-(node:1757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/memory.test.ts (2 tests) 6ms
+(node:30449) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1816) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/waResume.test.ts (2 tests) 12ms
+ ✓ server/teamRenameIt.test.ts (1 test) 122ms
+ ✓ server/silent7b/F08.test.ts (2 tests) 95ms
+(node:30476) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F08.test.ts (2 tests) 101ms
- ✓ server/teamRenameIt.test.ts (1 test) 233ms
-(node:1867) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30482) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:1860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30490) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/voiceOrText.test.ts (2 tests) 46ms
+ ✓ server/voiceOrText.test.ts (2 tests) 47ms
+ ✓ server/silent7b/F23.test.ts (2 tests) 107ms
+ ✓ server/deleteAccount.test.ts (1 test) 90ms
  ✓ server/heNumbers.test.ts (3 tests) 2ms
- ✓ server/deleteAccount.test.ts (1 test) 146ms
- ✓ server/silent7b/F23.test.ts (2 tests) 174ms
-(node:1985) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30557) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:2023) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30599) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:2044) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30628) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/silent7b/F23b.test.ts (2 tests) 113ms
- ✓ server/silent7b/F27.test.ts (3 tests) 281ms
+ ✓ server/silent7b/F23b.test.ts (2 tests) 99ms
+ ✓ server/silent7b/F27.test.ts (3 tests) 149ms
  ✓ server/style.test.ts (3 tests) 3ms
-(node:2151) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:30712) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30725) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
  ✓ server/productFacts.test.ts (2 tests) 3ms
-(node:2170) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/regression-abuse/resetFlood.test.ts > ABUSE-5 password-reset mail flood > one account gets a bounded number of reset mails, whatever the source addresses
 [mail not configured] to=victim@example.org subject=אימות כתובת המייל ב-BEESNESS.ai
 שלום Mallory,
 
 כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
-http://127.0.0.1:38995/api/auth/verify/ULinbdGWj190dsTsvEI-17nxSBwL3ngl_eI75hT7V2U
+http://127.0.0.1:46031/api/auth/verify/fAcqS1E41NWlEtebqN7aesmSfFzdrq-UpPH_Dd_vzdk
 
 אם לא נרשמתם, אפשר להתעלם מההודעה.
 
@@ -1435,7 +1420,7 @@ stdout | server/regression-abuse/resetFlood.test.ts > ABUSE-5 password-reset mai
 שלום Mallory,
 
 לאיפוס הסיסמה היכנסו לקישור (תקף לשעה):
-http://127.0.0.1:38995/reset/c1MJKu2nkRiKg_xlKMGNUcemPueiELs5fMuC0k9nOiY
+http://127.0.0.1:46031/reset/hn78f9qvU_BALNg7UK0Y0QLp--K-HmUbgvrbAQd4dr4
 
 אם לא ביקשתם איפוס, אפשר להתעלם מההודעה.
 
@@ -1444,7 +1429,7 @@ stdout | server/regression-abuse/resetFlood.test.ts > ABUSE-5 password-reset mai
 שלום Mallory,
 
 לאיפוס הסיסמה היכנסו לקישור (תקף לשעה):
-http://127.0.0.1:38995/reset/-5o0_EzsMlXRsBXDaVoIB6kdgQjztRdbs1BtS0t4FeQ
+http://127.0.0.1:46031/reset/n24lj6LNZwvrobhNHP6-son9QvPg22NaT3KFjCDYgjc
 
 אם לא ביקשתם איפוס, אפשר להתעלם מההודעה.
 
@@ -1453,35 +1438,34 @@ stdout | server/regression-abuse/resetFlood.test.ts > ABUSE-5 password-reset mai
 שלום Mallory,
 
 לאיפוס הסיסמה היכנסו לקישור (תקף לשעה):
-http://127.0.0.1:38995/reset/Krr4iR_OIzvKhiJ6YRoGfhCO-gr4j1vVgM5j4kxRMyI
+http://127.0.0.1:46031/reset/iz09A-N3ZEaAVtiBYxPS-jGO1DfK2uq5x6zNhch-ccI
 
 אם לא ביקשתם איפוס, אפשר להתעלם מההודעה.
 
+(node:30750) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | server/regression-abuse/resetFlood.test.ts > ABUSE-5 password-reset mail flood > one account gets a bounded number of reset mails, whatever the source addresses
 reset mails to one account in one hour: 3
 
- ✓ server/regression-abuse/resetFlood.test.ts (1 test) 360ms
-   ✓ ABUSE-5 password-reset mail flood > one account gets a bounded number of reset mails, whatever the source addresses 353ms
-(node:2223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/regression-abuse/resetFlood.test.ts (1 test) 203ms
+ ✓ server/launch.test.ts (2 tests) 5ms
+(node:30769) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:2247) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/alerts.test.ts (2 tests) 3ms
+(node:30792) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/launch.test.ts (2 tests) 12ms
- ✓ server/alerts.test.ts (2 tests) 5ms
-(node:2274) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/evals/onceAtBoot.test.ts (1 test) 3ms
 stdout | server/evals/onceAtBoot.test.ts > precedence eval at boot > does nothing without the variable; does not run twice when a result exists
 [eval] precedence: a result already exists, not running again
 [eval] precedence: already running or stopped mid-way; not starting again
 
- ✓ server/evals/onceAtBoot.test.ts (1 test) 3ms
- ✓ server/leadCallback.it-holidays.test.ts (2 tests) 221ms
  ✓ server/tighten.test.ts (1 test) 4ms
- ✓ server/nativeDialogs.test.ts (1 test) 214ms
-(node:2431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ ✓ server/leadCallback.it-holidays.test.ts (2 tests) 46ms
+ ✓ server/nativeDialogs.test.ts (1 test) 46ms
+(node:30853) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/signature.test.ts (2 tests) 87ms
- ✓ server/artDirection.meaning.test.ts (2 tests) 10ms
+ ✓ server/signature.test.ts (2 tests) 28ms
+ ✓ server/artDirection.meaning.test.ts (2 tests) 2ms
  ✓ server/companyMap.test.ts (1 test) 3ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
@@ -1503,7 +1487,7 @@ Error: spawn /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_mo
  ❯ processTicksAndRejections node:internal/process/task_queues:89:21
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
-Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'spawn /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', path: '/home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', spawnargs: [ 'scripts/rollout-worker.ts', '/tmp/7d1-two-12919-1797381972862.db', 'ro_b41b0cde-0e05-4248-92c3-1cabd9d0b2b8', '40' ] }
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'spawn /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', path: '/home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', spawnargs: [ 'scripts/rollout-worker.ts', '/tmp/7d1-two-17422-1797382631116.db', 'ro_b97c5012-ea4a-411a-8533-279f30105828', '40' ] }
 This error originated in "server/upgrades/tests/d1.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
 The latest test that might've caused the error is "two processes run the same stage at once: one runs it, the other stops; nothing is done twice". It might mean one of the following:
 - The error was thrown, while Vitest was running this test.
@@ -1516,16 +1500,16 @@ Error: spawn /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_mo
  ❯ processTicksAndRejections node:internal/process/task_queues:89:21
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
-Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'spawn /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', path: '/home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', spawnargs: [ 'scripts/rollout-worker.ts', '/tmp/7d1-two-12919-1797381972862.db', 'ro_b41b0cde-0e05-4248-92c3-1cabd9d0b2b8', '40' ] }
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'spawn /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', path: '/home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb/node_modules/.bin/tsx', spawnargs: [ 'scripts/rollout-worker.ts', '/tmp/7d1-two-17422-1797382631116.db', 'ro_b97c5012-ea4a-411a-8533-279f30105828', '40' ] }
 This error originated in "server/upgrades/tests/d1.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
 The latest test that might've caused the error is "two processes run the same stage at once: one runs it, the other stops; nothing is done twice". It might mean one of the following:
 - The error was thrown, while Vitest was running this test.
 - If the error occurred after the test had been completed, this was the last documented test before it was thrown.
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
 
- Test Files  1 failed | 224 passed (225)
-      Tests  1 failed | 1682 passed (1683)
+ Test Files  1 failed | 237 passed (238)
+      Tests  1 failed | 1804 passed (1805)
      Errors  2 errors
-   Start at  00:46:00
-   Duration  185.47s (transform 9.53s, setup 0ms, collect 171.15s, tests 295.88s, environment 101ms, prepare 21.59s)
+   Start at  00:57:00
+   Duration  128.24s (transform 6.82s, setup 0ms, collect 105.01s, tests 226.00s, environment 40ms, prepare 11.73s)
 
