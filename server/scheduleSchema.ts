@@ -115,4 +115,6 @@ export function migrateSchedule(d: DatabaseSync) {
   addColumn(d, "bookings", "room_id", "TEXT NOT NULL DEFAULT ''");
   addColumn(d, "bookings", "service_id", "TEXT NOT NULL DEFAULT ''");
   addColumn(d, "bookings", "seats", "INTEGER NOT NULL DEFAULT 1");
+  // A class's fixed session times, JSON [{day,time}] ([] = any start within the hours).
+  addColumn(d, "booking_services", "session_times", "TEXT NOT NULL DEFAULT '[]'");
 }

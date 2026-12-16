@@ -149,8 +149,17 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
   const id = newId();
   // The owner may want to confirm bookings made without them (agents, booking page).
   const status = input.source !== "manual" && (opts.needsConfirm || getApprovals(workspaceId).bookings === "approve") ? "pending" : "confirmed";
+  let same: string | undefined;
   tx(db(), () => {
     let held = { staff_id: "", room_id: "", service_id: "", seats: 1, resource: "" };
+    // 7D.13-B: the same customer asking again for the same visit at the same time (a retried tool call,
+    // a double click) gets the booking they already have, never a second one with another staff member.
+    if (plan && (phone || (input.email ?? "").trim())) {
+      same = (db()
+        .prepare("SELECT id FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at = ? AND service = ? AND ((? != '' AND phone = ?) OR (? != '' AND lower(email) = lower(?)))")
+        .get(workspaceId, start, input.service, phone, phone, (input.email ?? "").trim(), (input.email ?? "").trim()) as { id: string } | undefined)?.id;
+      if (same) return;
+    }
     if (plan) {
       // 7D.13-B: inside the write lock: inside someone's hours (unless the owner books by hand), and
       // nobody holds this staff member, room or the session's last seat right now.
@@ -179,6 +188,7 @@ export function createBooking(workspaceId: string, input: BookingInput, opts: { 
       throw e;
     }
   }, "IMMEDIATE");
+  if (same) return { ...getBooking(workspaceId, same)!, repeated: true as const };
   if (status === "confirmed") syncBookingSoon(workspaceId, id);
   // 7D.12: a follow-up an agent wrote to this person before they booked is out of date: withdrawn, not sent.
   const reason = "the customer booked after this message was written";
@@ -554,7 +564,10 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           b = createBooking(workspaceId, { ...i, source: "agent", conversationId }, { needsConfirm: calendarState(workspaceId) === "stale" });
         } catch (e) {
           // 7D.13-B: a taken time comes back with the nearest times that fit (same staff member first).
-          if (pro && (e as { status?: number }).status === 409) return `Not booked: ${i.date} ${i.time} is not free${i.staff ? ` with ${i.staff}` : ""}. ${alternatives(i)}`;
+          if (pro && (e as { status?: number }).status === 409) {
+            const isFull = (availability(workspaceId, { fromDate: i.date, days: 1, service: i.service, seats: i.seats }).full ?? []).some((f) => f.time === i.time);
+            return `Not booked: ${isFull ? `the ${i.date} ${i.time} session is full (no seats left${(i.seats ?? 1) > 1 ? ` for ${i.seats}` : ""})` : `${i.date} ${i.time} is not free${i.staff ? ` with ${i.staff}` : ""}`}. ${alternatives(i)}${isFull && findServiceRow(i.service)?.waitlist !== false && getBookingSettings(workspaceId).settings.waitlist !== false ? " Or offer the waiting list (join_waitlist)." : ""}`;
+          }
           throw e;
         }
         if (!pro) {
@@ -562,6 +575,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
             ? `Request recorded (id ${b.id}), ${i.service}, ${i.date} ${i.time}. The time is held, but the team confirms it: tell the customer they will get a confirmation shortly.`
             : `Booked: id ${b.id}, ${i.service}, ${i.date} ${i.time}, ${i.customer_name}.`;
         }
+        if ((b as { repeated?: boolean }).repeated) return `Already booked (nothing new was made): id ${b.id}, ${b.service}, ${i.date} ${i.time}. Tell the customer it is the same booking.`;
         const with_ = b.staff_id ? ` with ${listStaff(workspaceId).find((s) => s.id === b.staff_id)?.name ?? ""}` : "";
         const len = ` (${Math.round((b.ends_at - b.starts_at) / 60000)} min)`;
         return b.status === "pending"

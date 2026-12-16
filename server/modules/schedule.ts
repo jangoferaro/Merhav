@@ -41,6 +41,8 @@ export const ServiceInput = z.object({
   capacity: z.number().int().min(1).max(500).optional(),
   waitlist: z.boolean().optional(),
   active: z.boolean().optional(),
+  /** Fixed session times of a class (e.g. Tue 18:00); empty = any start within the hours. */
+  session_times: z.array(z.object({ day: z.number().int().min(0).max(6), time: HHMM })).max(50).optional(),
 });
 export const RoomInput = z.object({ name: z.string().trim().min(1).max(60), active: z.boolean().optional() });
 export const TimeOffInput = z.object({
@@ -54,7 +56,7 @@ export const TimeOffInput = z.object({
 });
 
 export type Staff = { id: string; name: string; weekly: WeeklyHours | null; breaks: z.infer<typeof Break>[]; owner_calendar: boolean; active: boolean; sort: number };
-export type Service = { id: string; name: string; minutes: number; buffer_minutes: number; price: string; staff_ids: string[]; room_ids: string[]; capacity: number; waitlist: boolean; active: boolean };
+export type Service = { id: string; name: string; minutes: number; buffer_minutes: number; price: string; staff_ids: string[]; room_ids: string[]; capacity: number; waitlist: boolean; active: boolean; session_times: { day: number; time: string }[] };
 export type Room = { id: string; name: string; active: boolean };
 export type TimeOff = { id: string; staff_id: string; room_id: string; starts_at: number; ends_at: number; reason: string };
 
@@ -71,8 +73,8 @@ const json = <T>(s: string, d: T): T => {
 
 type StaffRow = { id: string; name: string; weekly: string; breaks: string; owner_calendar: number; active: number; sort: number };
 const toStaff = (r: StaffRow): Staff => ({ id: r.id, name: r.name, weekly: json<WeeklyHours | null>(r.weekly, null), breaks: json(r.breaks, []), owner_calendar: !!r.owner_calendar, active: !!r.active, sort: r.sort });
-type ServiceRow = { id: string; name: string; minutes: number; buffer_minutes: number; price: string; staff_ids: string; room_ids: string; capacity: number; waitlist: number; active: number };
-const toService = (r: ServiceRow): Service => ({ ...r, staff_ids: json(r.staff_ids, []), room_ids: json(r.room_ids, []), waitlist: !!r.waitlist, active: !!r.active });
+type ServiceRow = { id: string; name: string; minutes: number; buffer_minutes: number; price: string; staff_ids: string; room_ids: string; capacity: number; waitlist: number; active: number; session_times: string };
+const toService = (r: ServiceRow): Service => ({ ...r, staff_ids: json(r.staff_ids, []), room_ids: json(r.room_ids, []), waitlist: !!r.waitlist, active: !!r.active, session_times: json(r.session_times, []) });
 
 export function listStaff(ws: string, all = false): Staff[] {
   return (db().prepare(`SELECT * FROM booking_staff WHERE workspace_id = ? ${all ? "" : "AND active = 1"} ORDER BY sort, created_at`).all(ws) as StaffRow[]).map(toStaff);
@@ -125,11 +127,11 @@ export function saveService(ws: string, input: z.infer<typeof ServiceInput>, id?
   if (id && !prev) throw new UserError("err.notFound", undefined, 404);
   const staff = ownIds("booking_staff", ws, i.staff_ids ?? prev?.staff_ids);
   const rooms = ownIds("booking_rooms", ws, i.room_ids ?? prev?.room_ids);
-  const v = [i.name, i.minutes, i.buffer_minutes ?? prev?.buffer_minutes ?? 0, i.price ?? prev?.price ?? "", JSON.stringify(staff), JSON.stringify(rooms), i.capacity ?? prev?.capacity ?? 1, (i.waitlist ?? prev?.waitlist ?? true) ? 1 : 0, (i.active ?? prev?.active ?? true) ? 1 : 0] as const;
-  if (prev) db().prepare("UPDATE booking_services SET name=?, minutes=?, buffer_minutes=?, price=?, staff_ids=?, room_ids=?, capacity=?, waitlist=?, active=? WHERE id=? AND workspace_id=?").run(...v, id!, ws);
+  const v = [i.name, i.minutes, i.buffer_minutes ?? prev?.buffer_minutes ?? 0, i.price ?? prev?.price ?? "", JSON.stringify(staff), JSON.stringify(rooms), i.capacity ?? prev?.capacity ?? 1, (i.waitlist ?? prev?.waitlist ?? true) ? 1 : 0, (i.active ?? prev?.active ?? true) ? 1 : 0, JSON.stringify(i.session_times ?? prev?.session_times ?? [])] as const;
+  if (prev) db().prepare("UPDATE booking_services SET name=?, minutes=?, buffer_minutes=?, price=?, staff_ids=?, room_ids=?, capacity=?, waitlist=?, active=?, session_times=? WHERE id=? AND workspace_id=?").run(...v, id!, ws);
   else {
     id = newId();
-    db().prepare("INSERT INTO booking_services (name, minutes, buffer_minutes, price, staff_ids, room_ids, capacity, waitlist, active, id, workspace_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)").run(...v, id, ws, now());
+    db().prepare("INSERT INTO booking_services (name, minutes, buffer_minutes, price, staff_ids, room_ids, capacity, waitlist, active, session_times, id, workspace_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").run(...v, id, ws, now());
   }
   return listServices(ws, true).find((s) => s.id === id)!;
 }
@@ -179,7 +181,7 @@ export function findService(ws: string, nameOrId: string, slotMinutes: number): 
   if (cat) return cat;
   const w = db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string } | undefined;
   const p = w ? parseProfile(w.profile).services.find((s) => s.name.trim().toLowerCase() === key) : undefined;
-  return { id: "", name: p?.name ?? nameOrId, minutes: parseDuration(p?.duration, slotMinutes), buffer_minutes: 0, price: p?.price ?? "", staff_ids: [], room_ids: [], capacity: 1, waitlist: true, active: true };
+  return { id: "", name: p?.name ?? nameOrId, minutes: parseDuration(p?.duration, slotMinutes), buffer_minutes: 0, price: p?.price ?? "", staff_ids: [], room_ids: [], capacity: 1, waitlist: true, active: true, session_times: [] };
 }
 
 export type Plan = { services: Service[]; minutes: number; buffer: number; staffIds: string[] | null; roomIds: string[] | null; capacity: number; serviceId: string; label: string };
@@ -333,7 +335,11 @@ export function proSlots(ws: string, settings: BookingSettings, opts: { fromDate
   for (const s of eligibleStaff(c, plan, opts.staffId)) {
     const weekly = hoursWithBreaks(s.weekly ?? settings.weekly, s.breaks);
     // Candidate starts inside this person's hours, notice and horizon (conflicts are checked below).
-    const candidates = freeSlots({ settings: { ...settings, weekly }, timeZone: zone, fromDate: opts.fromDate, toDate: opts.toDate, minutes: plan.minutes, busy: [], now: opts.at });
+    const fixed = plan.services.length === 1 ? plan.services[0].session_times : [];
+    const candidates = freeSlots({ settings: { ...settings, weekly }, timeZone: zone, fromDate: opts.fromDate, toDate: opts.toDate, minutes: plan.minutes, busy: [], now: opts.at }).filter(
+      // A class with fixed session times starts only at those times.
+      (c) => !fixed.length || fixed.some((f) => f.time === c.time && f.day === new Date(`${c.date}T12:00:00Z`).getUTCDay())
+    );
     for (const slot of candidates) {
       const ses = session(c, plan, slot.start);
       if (ses && ses.staffId !== s.id) continue;
