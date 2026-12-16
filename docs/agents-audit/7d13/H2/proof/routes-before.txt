@@ -1,0 +1,15 @@
+   × public booking page for lodging (7D.13-H2) > he B&B (units only): the page offers stays, never hourly slots 7ms
+     → expected undefined to be false // Object.is equality
+   × public booking page for lodging (7D.13-H2) > search: only units that fit the party and are free for every night; check-out day is free 5ms
+     → expected 401 to be 200 // Object.is equality
+   × public booking page for lodging (7D.13-H2) > a customer can only request: pending even with bookings on 'auto', no status from the body; the owner confirms → one guest notice 3ms
+     → Cannot read properties of undefined (reading '1')
+   × public booking page for lodging (7D.13-H2) > it agriturismo with units and a calendar service: both, each with its own rules 2ms
+     → expected undefined to be true // Object.is equality
+   × public booking page for lodging (7D.13-H2) > a business without units: unchanged (hourly, no units, no stay route) 10ms
+     → expected { business: 'Salone', …(8) } to match object { hourly: true, units: [] }
+   × public booking page for lodging (7D.13-H2) > online booking off: the stay routes are closed too 6ms
+     → expected 401 to be 404 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/publicStays7d13H2.routes.test.ts > public booking page for lodging (7D.13-H2) > a customer can only request: pending even with bookings on 'auto', no status from the body; the owner confirms → one guest notice
+      Tests  6 failed (6)

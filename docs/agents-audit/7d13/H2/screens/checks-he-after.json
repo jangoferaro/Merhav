@@ -1,0 +1,135 @@
+[
+ {
+  "market": "he",
+  "vp": "mobile",
+  "biz": "bnb",
+  "dir": "rtl",
+  "overflow": 0,
+  "slotOrder": "n/a",
+  "firstSlots": [],
+  "hasStayForm": true,
+  "hasHourly": false,
+  "modes": [],
+  "text": "הזמנת לינה\n\nצימר הגליל\n\nתאריך כניסה\nתאריך יציאה\nמבוגרים\nילדים\nחיפוש יחידות פנויות\n\nמופעל על ידי BEESNESS.ai",
+  "errors": [],
+  "units": [
+   "בקתת האלון",
+   "סוויטת הנוף"
+  ],
+  "doneText": "קיבלנו את הבקשה!\n\nבקתת האלון, 26–28 בדצמ׳ (2 לילות). הלילות שמורים לכם, ונשלח אישור בהקדם."
+ },
+ {
+  "market": "he",
+  "vp": "mobile",
+  "biz": "agri",
+  "dir": "rtl",
+  "overflow": 0,
+  "slotOrder": "n/a",
+  "firstSlots": [],
+  "hasStayForm": true,
+  "hasHourly": false,
+  "modes": [
+   "לינה",
+   "פעילויות ושירותים"
+  ],
+  "text": "הזמנה\n\nחוות הזית\n\nלינה\nפעילויות ושירותים\nתאריך כניסה\nתאריך יציאה\nמבוגרים\nילדים\nחיפוש יחידות פנויות\n\nמופעל על ידי BEESNESS.ai",
+  "errors": [],
+  "units": [
+   "חדר הגפן"
+  ],
+  "timeMode": {
+   "slots": [
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30"
+   ],
+   "order": "right-to-left"
+  }
+ },
+ {
+  "market": "he",
+  "vp": "mobile",
+  "biz": "salon",
+  "dir": "rtl",
+  "overflow": 0,
+  "slotOrder": "right-to-left",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "modes": [],
+  "text": "קביעת תור\n\nסלון דנה\n\nבחרו שירות\nתספורת · ‏120 ‏₪\nבחרו יום\nיום ד׳, 16 בדצמ׳\nיום ה׳, 17 בדצמ׳\nיום ו׳, 18 בדצמ׳\nשבת, 19 בדצמ׳\nיום א׳, 20 בדצמ׳\nיום ב׳, 21 בדצמ׳\nיום ג׳, 22 בדצמ׳\nיום ד׳, 23 בדצמ׳\nיום ה׳, 24 בדצמ׳\nיום ו׳, 25 בדצמ׳\nשבת, 26 בדצמ׳\nיום א׳, 27 בדצמ׳\nיום ב׳, 28 בדצמ׳\nיום ג׳, 29 בדצמ׳\nבחרו שעה\n0",
+  "errors": []
+ },
+ {
+  "market": "he",
+  "vp": "desktop",
+  "biz": "bnb",
+  "dir": "rtl",
+  "overflow": 0,
+  "slotOrder": "n/a",
+  "firstSlots": [],
+  "hasStayForm": true,
+  "hasHourly": false,
+  "modes": [],
+  "text": "הזמנת לינה\n\nצימר הגליל\n\nתאריך כניסה\nתאריך יציאה\nמבוגרים\nילדים\nחיפוש יחידות פנויות\n\nמופעל על ידי BEESNESS.ai",
+  "errors": [],
+  "units": [
+   "סוויטת הנוף"
+  ],
+  "doneText": "קיבלנו את הבקשה!\n\nסוויטת הנוף, 26–28 בדצמ׳ (2 לילות). הלילות שמורים לכם, ונשלח אישור בהקדם."
+ },
+ {
+  "market": "he",
+  "vp": "desktop",
+  "biz": "agri",
+  "dir": "rtl",
+  "overflow": 0,
+  "slotOrder": "n/a",
+  "firstSlots": [],
+  "hasStayForm": true,
+  "hasHourly": false,
+  "modes": [
+   "לינה",
+   "פעילויות ושירותים"
+  ],
+  "text": "הזמנה\n\nחוות הזית\n\nלינה\nפעילויות ושירותים\nתאריך כניסה\nתאריך יציאה\nמבוגרים\nילדים\nחיפוש יחידות פנויות\n\nמופעל על ידי BEESNESS.ai",
+  "errors": [],
+  "units": [
+   "חדר הגפן"
+  ],
+  "timeMode": {
+   "slots": [
+    "09:00",
+    "09:30",
+    "10:00",
+    "10:30"
+   ],
+   "order": "right-to-left"
+  }
+ },
+ {
+  "market": "he",
+  "vp": "desktop",
+  "biz": "salon",
+  "dir": "rtl",
+  "overflow": 0,
+  "slotOrder": "right-to-left",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "modes": [],
+  "text": "קביעת תור\n\nסלון דנה\n\nבחרו שירות\nתספורת · ‏120 ‏₪\nבחרו יום\nיום ד׳, 16 בדצמ׳\nיום ה׳, 17 בדצמ׳\nיום ו׳, 18 בדצמ׳\nשבת, 19 בדצמ׳\nיום א׳, 20 בדצמ׳\nיום ב׳, 21 בדצמ׳\nיום ג׳, 22 בדצמ׳\nיום ד׳, 23 בדצמ׳\nיום ה׳, 24 בדצמ׳\nיום ו׳, 25 בדצמ׳\nשבת, 26 בדצמ׳\nיום א׳, 27 בדצמ׳\nיום ב׳, 28 בדצמ׳\nיום ג׳, 29 בדצמ׳\nבחרו שעה\n0",
+  "errors": []
+ }
+]

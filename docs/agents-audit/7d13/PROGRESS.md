@@ -31,3 +31,4 @@
 - 03:27 S merged (8 cross-track security defects fixed: API-key sends wait for owner, REST identity, stay confirm needs grant, money tools re-check at run, records.updated_by, outside-text marks, stay review = marketing).
 - 03:42 H merged (a9bbf57): install/upgrade/load/crash pass; UI fixes he/it/mobile. Open: double front desk (team+template), B&B public page hourly slots, time grid LTR.
 - 03:52 P merged (a40f04f): central agent limit (pause not delete), Free hands customer WA/email to owner (behaviour change: owner decision before release), 7d13-promises release, texts fixed.
+- 03:56 H2 merged (public stay form for lodging, RTL time grid).
