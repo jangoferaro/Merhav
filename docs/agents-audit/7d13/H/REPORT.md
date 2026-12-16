@@ -29,6 +29,7 @@ the scripts that produced them: `harness/` (paths point at the session's scratch
 | 4fe1ec6 | Staff hours editor forced LTR in Hebrew (day on the left, dangling dashes on a phone); phone glued to the staff name in the bookings list (`דנה+9725…`). |
 | cdbf119 | A team member saw the Payments menu item (page: bare "forbidden") and set-up controls the server refuses. `/me` adds `isOwner`; item hidden, controls hidden with the existing owner-only note. Test `server/meOwnerFlag7d13.test.ts`. |
 | 010c570 | Booking page and the owner's new-booking form started on UTC's date: from midnight to 02:00/03:00 in Israel, "today" was yesterday. Test in `dates.test.ts`. |
+| e3ab6ba | Dialogs (`Modal`: new booking, etc.) had no `role="dialog"`/`aria-modal`/label. |
 | a05d861 | A bare price ("120") reached customers without currency; now "120 ₪" / "35,50 €". Test `client/src/lib/money.test.ts`. |
 
 ## Left (not fixed, by size or owner)
@@ -38,6 +39,6 @@ the scripts that produced them: `harness/` (paths point at the session's scratch
 - Report-only CSP logs `script-src eval` on every page (also in `b2ab6f9`): something in the client bundle evaluates a string.
 - Public time grid is LTR inside RTL (a Hebrew reader meets 09:45 before 09:00 in each row): pre-existing choice, worth a design decision.
 - Provider payments beyond the balance are accepted and the request shows "overpaid" (flagged for the owner); a refund after full payment leaves status "paid" with balance 0 (C's rule, owner decision 3).
-- `Modal` has no `role="dialog"`/`aria-modal`; booking success text doesn't name the staff member; "Powered by" footer in Italian.
+- Booking success text doesn't name the staff member; "Powered by" footer in Italian.
 - Production needs `PUBLIC_URL`; without it invites return 500 and verification mails are not built (config, not code).
 - History rows written before 82e0bca keep " by the owner" (local data only; the ledger is not deployed).
