@@ -239,3 +239,24 @@ describe("7D.13-B time zones", () => {
     expect(first("2027-03-26")).toMatchObject({ time: "09:00", start: Date.UTC(2027, 2, 26, 6) });
   });
 });
+
+describe("7D.13-B the owner's Google Calendar and staff", () => {
+  it("our own booking events in the owner's calendar don't block other staff; the owner's private time blocks only staff who follow it; personal hours", async () => {
+    vi.setSystemTime(new Date(at("he1", "2027-01-10", "09:00")));
+    const a = sched.saveStaff("he1", { name: "Owner" });
+    const b = sched.saveStaff("he1", { name: "Employee", owner_calendar: false, weekly: [[], [{ start: "12:00", end: "18:00" }], [{ start: "12:00", end: "18:00" }], [], [], [], []] });
+    sched.saveService("he1", { name: "Cut", minutes: 60 });
+    const bk = booking.createBooking("he1", { service: "Cut", date: DAY, time: "12:00", customer_name: "X", phone: "+972521110001", source: "manual", staff: "Employee" });
+    db().prepare("UPDATE bookings SET google_event_id = 'ev1' WHERE id = ?").run(bk.id);
+    // Google busy: the employee's booking (12:00–13:00, our own event) merged with the owner's private 13:00–14:00.
+    db().prepare("INSERT INTO google_busy (workspace_id, start, end) VALUES ('he1', ?, ?)").run(at("he1", DAY, "12:00"), at("he1", DAY, "14:00"));
+    const r = booking.availability("he1", { fromDate: DAY, days: 1, service: "Cut" }).slots as { time: string; staff: { name: string }[] }[];
+    const who = (time: string) => r.find((s) => s.time === time)?.staff.map((x) => x.name) ?? [];
+    expect(who("12:00")).toEqual(["Owner"]); // our own event does not block the owner
+    expect(who("13:00")).toEqual(["Employee"]); // the owner's private hour blocks only the owner
+    expect(who("10:00")).toEqual(["Owner"]); // the employee starts at 12:00 on Tuesdays
+    expect(sched.ownerPrivateBusy([{ start: 0, end: 100 }], [{ starts_at: 20, ends_at: 40 }])).toEqual([{ start: 0, end: 20 }, { start: 40, end: 100 }]);
+    expect(a.owner_calendar).toBe(true);
+    expect(b.owner_calendar).toBe(false);
+  });
+});

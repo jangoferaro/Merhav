@@ -89,6 +89,10 @@ export const he = {
   "calendar.title": "יומן ותורים",
   "calendar.subtitle": "שעות הקבלה, התורים שנקבעו, ודף ההזמנה הציבורי. הסוכנים קובעים תורים רק בשעות פנויות.",
   // 7D.13-B: staff, services, rooms, time off, lodging (Calendar page).
+  "setup.ownerCalendar": "יומן Google של הבעלים חוסם",
+  "setup.hours": "שעות",
+  "setup.break": "הפסקה",
+  "setup.businessHours": "כמו שעות העסק",
   "setup.title": "צוות, שירותים וחדרים",
   "setup.hint": "הגדירו מי עובד, כמה זמן כל שירות ואילו חדרים הוא צריך. כל עוד לא הוגדר דבר, לעסק יש יומן אחד כמו קודם.",
   "setup.staff": "אנשי צוות",

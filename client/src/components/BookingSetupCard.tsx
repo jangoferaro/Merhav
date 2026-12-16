@@ -9,8 +9,10 @@ import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { confirmDialog } from "../lib/dialogs";
 import { Badge, Button, Card, ErrorText, Input, Label, Select } from "./ui";
+import type { MessageKey } from "@shared/i18n";
 
-export type Staff = { id: string; name: string; active: boolean };
+type Range = { start: string; end: string };
+export type Staff = { id: string; name: string; active: boolean; weekly: Range[][] | null; breaks: { day: number; start: string; end: string }[]; owner_calendar: boolean };
 type Service = { id: string; name: string; minutes: number; buffer_minutes: number; price: string; capacity: number; staff_ids: string[]; room_ids: string[]; active: boolean };
 type Room = { id: string; name: string; active: boolean };
 type TimeOff = { id: string; staff_id: string; room_id: string; starts_at: number; ends_at: number; reason: string };
@@ -29,8 +31,9 @@ export function useSetup() {
 
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
 
-export function BookingSetupCard({ setup, reload }: { setup: Setup; reload: () => void }) {
+export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Setup; reload: () => void; businessWeekly: Range[][] }) {
   const { t, info } = useI18n();
+  const [hoursFor, setHoursFor] = useState("");
   const [error, setError] = useState<string | null>(null);
   const run = async (fn: () => Promise<unknown>) => {
     setError(null);
@@ -61,11 +64,19 @@ export function BookingSetupCard({ setup, reload }: { setup: Setup; reload: () =
 
       <section>
         <Label>{t("setup.staff")}</Label>
-        <ul className="mb-2 flex flex-wrap gap-2">
+        <ul className="mb-2 space-y-1">
           {staff.map((s) => (
-            <li key={s.id} className="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm">
-              {s.name}
-              <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/staff/${s.id}`)}><Trash2 className="size-3.5" /></button>
+            <li key={s.id} className="rounded-lg bg-slate-50 px-3 py-1.5 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="flex-1 font-medium">{s.name}</span>
+                <label className="flex items-center gap-1 text-xs text-slate-500">
+                  <input type="checkbox" className="size-3.5 accent-brand-600" checked={s.owner_calendar} onChange={(e) => run(() => api(`/api/calendar/staff/${s.id}`, { method: "PUT", body: { name: s.name, owner_calendar: e.target.checked } }))} />
+                  {t("setup.ownerCalendar")}
+                </label>
+                <button className="text-xs text-brand-600" onClick={() => setHoursFor(hoursFor === s.id ? "" : s.id)}>{t("setup.hours")}</button>
+                <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/staff/${s.id}`)}><Trash2 className="size-3.5" /></button>
+              </div>
+              {hoursFor === s.id && <StaffHours staff={s} businessWeekly={businessWeekly} onSave={(body) => run(() => api(`/api/calendar/staff/${s.id}`, { method: "PUT", body: { name: s.name, ...body } })).then(() => setHoursFor(""))} />}
             </li>
           ))}
         </ul>
@@ -274,5 +285,41 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
         </>
       )}
     </Card>
+  );
+}
+
+/** A staff member's own week: one range a day (or a day off) and an optional daily break. */
+function StaffHours({ staff, businessWeekly, onSave }: { staff: Staff; businessWeekly: Range[][]; onSave: (b: { weekly: Range[][] | null; breaks: Staff["breaks"] }) => void }) {
+  const { t } = useI18n();
+  const base = staff.weekly ?? businessWeekly;
+  const [rows, setRows] = useState(
+    [0, 1, 2, 3, 4, 5, 6].map((d) => {
+      const r = base[d] ?? [];
+      const br = staff.breaks.find((b) => b.day === d);
+      return { on: r.length > 0, start: r[0]?.start ?? "09:00", end: r[r.length - 1]?.end ?? "17:00", bStart: br?.start ?? "", bEnd: br?.end ?? "" };
+    })
+  );
+  const set = (d: number, k: keyof (typeof rows)[number], v: string | boolean) => setRows(rows.map((r, i) => (i === d ? { ...r, [k]: v } : r)));
+  return (
+    <div className="mt-2 space-y-1">
+      {rows.map((r, d) => (
+        <div key={d} className="flex flex-wrap items-center gap-2 text-xs" dir="ltr">
+          <label className="flex w-20 items-center gap-1"><input type="checkbox" className="size-3.5" checked={r.on} onChange={(e) => set(d, "on", e.target.checked)} />{t(`calendar.day.${d}` as MessageKey)}</label>
+          {r.on && (
+            <>
+              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("calendar.from")}`} value={r.start} onChange={(e) => set(d, "start", e.target.value)} className="rounded border border-slate-200 px-1" />–
+              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("calendar.to")}`} value={r.end} onChange={(e) => set(d, "end", e.target.value)} className="rounded border border-slate-200 px-1" />
+              <span className="text-slate-400">{t("setup.break")}</span>
+              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("setup.break")} ${t("calendar.from")}`} value={r.bStart} onChange={(e) => set(d, "bStart", e.target.value)} className="rounded border border-slate-200 px-1" />–
+              <input type="time" aria-label={`${t(`calendar.day.${d}` as MessageKey)} ${t("setup.break")} ${t("calendar.to")}`} value={r.bEnd} onChange={(e) => set(d, "bEnd", e.target.value)} className="rounded border border-slate-200 px-1" />
+            </>
+          )}
+        </div>
+      ))}
+      <div className="flex gap-2">
+        <Button variant="secondary" className="px-2 py-1 text-xs" onClick={() => onSave({ weekly: rows.map((r) => (r.on ? [{ start: r.start, end: r.end }] : [])), breaks: rows.flatMap((r, day) => (r.on && r.bStart && r.bEnd ? [{ day, start: r.bStart, end: r.bEnd }] : [])) })}>{t("calendar.save")}</Button>
+        <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => onSave({ weekly: null, breaks: [] })}>{t("setup.businessHours")}</Button>
+      </div>
+    </div>
   );
 }

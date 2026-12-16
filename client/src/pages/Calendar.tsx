@@ -113,7 +113,7 @@ export default function CalendarPage() {
             </div>
           </Card>
           <SettingsCard settings={data.settings} onSaved={load} servicesCount={data.services.length} />
-          {setup && <BookingSetupCard setup={setup} reload={() => { reloadSetup(); load(); }} />}
+          {setup && <BookingSetupCard setup={setup} businessWeekly={data.settings.weekly} reload={() => { reloadSetup(); load(); }} />}
           {setup && <LodgingCard setup={setup} reload={reloadSetup} />}
         </div>
       </div>

@@ -88,6 +88,10 @@ export const it: Record<MessageKey, string> = {
   "calendar.title": "Agenda e appuntamenti",
   "calendar.subtitle": "Orari, appuntamenti fissati e la pagina di prenotazione pubblica. Gli assistenti prenotano solo negli orari liberi.",
   // 7D.13-B: staff, services, rooms, time off, lodging (Calendar page).
+  "setup.ownerCalendar": "Il Google Calendar del titolare blocca",
+  "setup.hours": "Orari",
+  "setup.break": "Pausa",
+  "setup.businessHours": "Come gli orari dell'attività",
   "setup.title": "Staff, servizi e sale",
   "setup.hint": "Indica chi lavora, quanto dura ogni servizio e quali sale servono. Finché non imposti nulla, l'attività ha un unico calendario, come prima.",
   "setup.staff": "Staff",

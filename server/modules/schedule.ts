@@ -254,10 +254,23 @@ function context(ws: string, settings: BookingSettings, from: number, to: number
     zone: tz(ws),
     bookings,
     timeoff,
-    google: googleBusyBetween(ws, from, to),
+    google: ownerPrivateBusy(googleBusyBetween(ws, from, to), db().prepare("SELECT starts_at, ends_at FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND google_event_id IS NOT NULL AND google_event_id != 'pending' AND ends_at > ? AND starts_at < ?").all(ws, from - 864e5, to + 864e5) as { starts_at: number; ends_at: number }[]),
     staff: staff.length ? staff : [{ id: "", name: "", weekly: null, breaks: [], owner_calendar: true, active: true, sort: 0 }],
     rooms: listRooms(ws),
   };
+}
+
+/**
+ * The owner's Google Calendar also holds the events we created for our own bookings (any staff member's).
+ * Those times are not the owner's private plans: they are cut out, so one staff member's booking never
+ * blocks another through the owner's calendar. What is left is the owner's own time.
+ */
+export function ownerPrivateBusy(google: Busy[], ours: { starts_at: number; ends_at: number }[]): Busy[] {
+  let out = google.map((g) => ({ ...g }));
+  for (const b of ours) {
+    out = out.flatMap((g) => (b.ends_at <= g.start || b.starts_at >= g.end ? [g] : [{ start: g.start, end: b.starts_at }, { start: b.ends_at, end: g.end }].filter((x) => x.end > x.start)));
+  }
+  return out;
 }
 
 const overlaps = (s: number, e: number, b: { starts_at: number; ends_at: number }, buffer: number) => s < b.ends_at + buffer && b.starts_at < e + buffer;
