@@ -32,9 +32,22 @@ export function installTemplate(workspaceId: string, key: string) {
   const locale = workspaceLocale(workspaceId);
   if (!t || t.locale !== locale) throw new UserError("err.templateNotFound", undefined, 404);
 
-  // All or nothing: check the plan has room before creating anything.
+  // 7D.13-P: a role the business already has is not created twice. The same industry role (this template
+  // installed before) maps to its agent; the template's receptionist maps to the front desk already answering
+  // customers (the team's, or the owner's own). The existing agent is not changed (the owner's edits stay);
+  // the template's routines for that role go to it.
+  const keys = templateKeys(t);
+  const deskNow = frontDeskOf(workspaceId)?.id ?? (db().prepare("SELECT id FROM agents WHERE workspace_id = ? AND widget_enabled = 1 ORDER BY created_at LIMIT 1").get(workspaceId) as { id: string } | undefined)?.id ?? null;
+  const existingFor = new Map<(typeof t.agents)[number], string>();
+  t.agents.forEach((a, i) => {
+    const same = db().prepare("SELECT id FROM agents WHERE workspace_id = ? AND catalog_key = ?").get(workspaceId, keys[i]) as { id: string } | undefined;
+    const id = same?.id ?? (a.widget_enabled && deskNow ? deskNow : null);
+    if (id) existingFor.set(a, id);
+  });
+
+  // All or nothing: check the plan has room before creating anything (only the agents really created count).
   assertRoom(workspaceId, "apps", t.apps.length);
-  assertRoom(workspaceId, "agents", t.agents.length);
+  assertRoom(workspaceId, "agents", t.agents.length - existingFor.size);
   assertRoom(workspaceId, "docs", t.docs.length);
   const ws = db().prepare("SELECT business_description FROM workspaces WHERE id = ?").get(workspaceId) as { business_description: string };
   if (!ws.business_description.trim()) {
@@ -46,7 +59,6 @@ export function installTemplate(workspaceId: string, key: string) {
   // 7D.13-D: each agent is installed at its newest catalog version (as installTeam does), so the recorded
   // version and base below match what the agent really holds. The template's own name stays the key that
   // its routines use.
-  const keys = templateKeys(t);
   const newest = (a: (typeof t.agents)[number]) => {
     const i = t.agents.indexOf(a);
     const c = catalogContent(keys[i], locale, latestVersion(keys[i]));
@@ -54,11 +66,17 @@ export function installTemplate(workspaceId: string, key: string) {
   };
   const managerDraft = t.agents.find((a) => a.role === "manager");
   const manager = managerDraft
-    ? saveAgent(workspaceId, { ...newest(managerDraft), role: "manager", parent_id: null, widget_enabled: managerDraft.widget_enabled ?? false })
+    ? existingFor.has(managerDraft)
+      ? getAgent(workspaceId, existingFor.get(managerDraft)!)
+      : saveAgent(workspaceId, { ...newest(managerDraft), role: "manager", parent_id: null, widget_enabled: managerDraft.widget_enabled ?? false })
     : null;
   const agentIds = new Map<string, string>();
   if (manager && managerDraft) agentIds.set(managerDraft.name, manager.id);
   for (const a of t.agents.filter((x) => x !== managerDraft)) {
+    if (existingFor.has(a)) {
+      agentIds.set(a.name, existingFor.get(a)!);
+      continue;
+    }
     const saved = saveAgent(workspaceId, { ...newest(a), role: "specialist", parent_id: manager?.id ?? null, widget_enabled: a.widget_enabled ?? false });
     agentIds.set(a.name, saved.id);
   }
@@ -66,12 +84,13 @@ export function installTemplate(workspaceId: string, key: string) {
   // With the full team in place, the template's agents join customer service under its head.
   const ceo = ceoOf(workspaceId);
   const serviceHead = ceo ? listAgents(workspaceId).find((x) => x.parent_id === ceo.id && x.department === "service") : null;
-  if (serviceHead) for (const id of agentIds.values()) joinService(workspaceId, getAgent(workspaceId, id)!, serviceHead.id);
+  const mappedIds = new Set(existingFor.values());
+  if (serviceHead) for (const id of agentIds.values()) if (!mappedIds.has(id)) joinService(workspaceId, getAgent(workspaceId, id)!, serviceHead.id);
 
   // 7C: each agent records its catalog kind (industry.<template>.<n>), matched by its place in the template.
   t.agents.forEach((a, i) => {
     const id = agentIds.get(a.name);
-    if (id) recordInstalled(workspaceId, id, keys[i]);
+    if (id && !existingFor.has(a)) recordInstalled(workspaceId, id, keys[i]);
   });
   // X7: with no front desk chosen yet, the industry receptionist is it (it knows the trade).
   const receptionist = t.agents.findIndex((a) => a.widget_enabled);

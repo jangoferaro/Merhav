@@ -99,7 +99,9 @@ describe("7D.13-D2 booking release on old businesses", () => {
   });
 
   it("it1 (team + it-fitness, versioned, no staff/services/units): the owner's line and removed booking kept; single calendar unchanged; rollback exact", async () => {
-    installTeam("it1");
+    // The set-up order of onboarding: the team without its generic desk, then the template's receptionist
+    // (7D.13-P: a template added to a business that already has a desk maps its receptionist onto it).
+    installTeam("it1", { skipFrontDesk: true });
     installTemplate("it1", "it-fitness");
     toV1("it1");
     const fd = getAgent("it1", agentByKey("it1", "industry.it-fitness.0")!.id)!;
