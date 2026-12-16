@@ -690,7 +690,9 @@ export function renderReminder(ws: string, r: RequestRow, balance: number, note 
   const it = workspaceLocale(ws) === "it";
   const amount = fmtMoney(ws, balance, r.currency);
   const what = r.description ? (it ? ` per ${r.description}` : ` עבור ${r.description}`) : "";
-  const paidSome = balance < r.amount_minor;
+  // 7D.13-R2: thanks only for money really received and kept; a credit note or write-off is not a payment.
+  const t = totals(r.id, r.amount_minor);
+  const paidSome = t.paid - t.refunded > 0 && balance < r.amount_minor;
   const lines = it
     ? [
         `Gentile ${r.customer_name},`,
