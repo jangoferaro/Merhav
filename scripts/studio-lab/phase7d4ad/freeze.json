@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-15T23:56:21.811Z",
-  "sha256": "d28552adc0923b92e6a5b225e2e1fda20e56c42b01c11ac1f7e572f1262c8a58",
+  "takenAt": "2026-12-16T00:20:28.828Z",
+  "sha256": "3aacab8c0797c6a12bc06a1fd012dfb1978e5e2bce3f710eb63e3d6692a1f07f",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -72,7 +72,7 @@
         "choose_method",
         "finish_ad_job"
       ],
-      "systemSha256": "b695482814db7d71eea8420b8c7dddc873d4bbd1717831c68c955c1b1af1a72b",
+      "systemSha256": "0245e633683bd487a9399a3a0747412b7c5a5a97683fedb58d3231b2a34f8940",
       "toolsSha256": "3db467a1e54b3b00fe9eaa2a191c57e5c00381a760f169e555e812c44b92d2a6"
     },
     "it": {
@@ -115,7 +115,7 @@
         "choose_method",
         "finish_ad_job"
       ],
-      "systemSha256": "d4d17ad7fe9cfff1abde129eb88bcaefa6e8c89e5955549b98f0517c05452f48",
+      "systemSha256": "a1a9f1703ecd7cb960e34588c714068bdd8e2393199b32488aa0fadd9a7a9bf9",
       "toolsSha256": "3db467a1e54b3b00fe9eaa2a191c57e5c00381a760f169e555e812c44b92d2a6"
     }
   },
