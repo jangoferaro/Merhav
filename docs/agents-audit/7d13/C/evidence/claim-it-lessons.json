@@ -1,0 +1,6 @@
+{
+  "tool": "Noted as UNVERIFIED (the balance is unchanged; no reminder until the owner checks):\nbpr_8ff99bdb-cb73-4bcb-bf4d-c599378d9105 · Demo (+393331239999) · lezione\nstatus: requested\namount 60 € · paid 0 € · refunded 0 € · credited 0 € · written off 0 € · BALANCE 60 €\nthe customer SAYS they paid (\"Ho pagato ieri (bonifico)\"): NOT verified, not counted; the owner checks it",
+  "status": "requested",
+  "balance": 6000,
+  "remind": "No reminder: the customer says they paid (\"Ho pagato ieri (bonifico)\"), which nobody has checked yet: the owner checks it first."
+}

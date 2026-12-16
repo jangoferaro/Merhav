@@ -847,7 +847,7 @@ export function periodSummary(ws: string, from: number, to: number) {
   const sources = [
     `ledger: ${entries.filter((e) => e.kind === "payment" && e.source === "provider").length} payment(s) confirmed by the payment provider, ${entries.filter((e) => e.kind === "payment" && e.source === "owner").length} recorded by the owner`,
     `requests: ${open.length} open now`,
-    `tax documents: ${openInvoices} invoice(s) issued in the period without a receipt (accounting system, as recorded here)`,
+    `tax documents: ${openInvoices} tax invoice(s) (not receipts) issued here in the period; whether they were paid is known only if a payment request is linked to them`,
   ];
   return { from, to, by_currency: byCurrency, open_invoices: openInvoices, sources, missing };
 }
