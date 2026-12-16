@@ -1,0 +1,35 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:4176) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/approvals7d13/optout.test.ts (16 tests | 1 failed | 15 skipped) 101ms
+   × O9 a broadcast skips someone on the list who withdrew their consent on a form (he) 98ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > O9 a broadcast skips someone on the list who withdrew their consent on a form (he)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ server/approvals7d13/optout.test.ts:195:52
+    193|   await b.dueBroadcasts(t0 + 3 * 60e3);
+    194|   evidence("O9-he1-broadcast", { sentTo: calls });
+    195|   expect(calls.some((c) => c.includes(PHONE.he1))).toBe(false);
+       |                                                    ^
+    196|   expect(calls.some((c) => c.includes("+972521230002"))).toBe(true);
+    197| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  00:44:56
+   Duration  4.31s (transform 2.35s, setup 0ms, collect 3.78s, tests 101ms, environment 0ms, prepare 66ms)
+

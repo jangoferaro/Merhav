@@ -172,3 +172,26 @@ it("O8 a marketing message already queued when the person opts out by e-mail is 
   expect(row.status).toBe("failed");
   expect(row.error).toMatch(/opted out/);
 });
+
+it("O9 a broadcast skips someone on the list who withdrew their consent on a form (he)", async () => {
+  const b = await import("../modules/broadcast");
+  const calls: string[] = [];
+  b.setBroadcastFetch((async (url: string, init: { body?: unknown }) => {
+    if (url.endsWith("/Content")) return new Response(JSON.stringify({ sid: "HX1" }), { status: 201 });
+    if (url.endsWith("/ApprovalRequests/whatsapp")) return new Response("{}", { status: 201 });
+    if (url.endsWith("/ApprovalRequests")) return new Response(JSON.stringify({ whatsapp: { status: "approved" } }));
+    calls.push(String((init.body as URLSearchParams).get("To")));
+    return new Response(JSON.stringify({ sid: `SM${calls.length}` }), { status: 201 });
+  }) as unknown as typeof fetch);
+  b.addContacts("he1", { contacts: [{ name: "a", phone: PHONE.he1 }, { name: "b", phone: "+972521230002" }], consent: true });
+  db().prepare("INSERT INTO apps (id, workspace_id, slug, name, spec, published, created_at, updated_at) VALUES ('ap','he1','crm','CRM','{}',1,0,0)").run();
+  db().prepare("INSERT INTO records (id, app_id, workspace_id, entity, data, created_at, updated_at) VALUES ('r1','ap','he1','leads',?,0,0)").run(JSON.stringify({ phone: PHONE.he1 }));
+  db().prepare("INSERT INTO consents (id, workspace_id, app_id, record_id, purpose, granted, text, locale, created_at, withdrawn_at) VALUES ('c1','he1','ap','r1','marketing',1,'yes','he',0,1)").run();
+  await b.submitBroadcast("he1", "מבצע חורף לכל הלקוחות");
+  const t0 = Date.now() + 5 * 60e3;
+  await b.dueBroadcasts(t0);
+  await b.dueBroadcasts(t0 + 3 * 60e3);
+  evidence("O9-he1-broadcast", { sentTo: calls });
+  expect(calls.some((c) => c.includes(PHONE.he1))).toBe(false);
+  expect(calls.some((c) => c.includes("+972521230002"))).toBe(true);
+});

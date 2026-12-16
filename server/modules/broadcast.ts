@@ -10,7 +10,7 @@ import { notifyOwner } from "./ownerline";
 import { ensureActionTable, recordAction } from "../actionResults";
 import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
-import { whatsappSender } from "../channels";
+import { marketingOptedOut, whatsappSender } from "../channels";
 
 /**
  * WhatsApp broadcasts (the "broadcast" add-on): a promotion, a holiday greeting or a reminder to the
@@ -292,6 +292,12 @@ export async function dueBroadcasts(at = now()) {
       }
     };
     for (const { phone } of to) {
+      // 7D.13: someone who opted out another way (withdrew a form's consent, answered STOP to the team,
+      // unsubscribed by e-mail) is taken off the list now, and gets nothing.
+      if (marketingOptedOut(ws, phone)) {
+        db().prepare("UPDATE broadcast_contacts SET opted_out_at = ? WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NULL").run(at, ws, phone);
+        continue;
+      }
       // The row is written before the send: a crash mid-send leaves 'unknown', never a second message.
       db().prepare("INSERT INTO broadcast_sends (broadcast_id, phone, sid, sent_at, state, tries) VALUES (?,?, '', ?, 'unknown', 1)").run(b.id, phone, at);
       await attempt(phone);
@@ -299,6 +305,7 @@ export async function dueBroadcasts(at = now()) {
     // One retry for sends Twilio refused, on a later run (not in the same minute).
     const again = db().prepare("SELECT phone FROM broadcast_sends WHERE broadcast_id = ? AND state = 'refused' AND tries < 2 AND sent_at < ? LIMIT ?").all(b.id, at - 60e3, Math.max(0, allowanceLeft(ws))) as { phone: string }[];
     for (const { phone } of again) {
+      if (marketingOptedOut(ws, phone)) continue;
       db().prepare("UPDATE broadcast_sends SET tries = tries + 1 WHERE broadcast_id = ? AND phone = ?").run(b.id, phone);
       await attempt(phone);
     }
