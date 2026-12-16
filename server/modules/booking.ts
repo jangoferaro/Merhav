@@ -554,6 +554,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           const offered = bookableServices(workspaceId);
           const match = offered.find((x) => x.name.trim().toLowerCase() === i.service.trim().toLowerCase());
           if (offered.length && !match) return `Not booked: choose one of the business's services: ${offered.map((x) => x.name).join(", ")}.`;
+          if ((i.seats ?? 1) > 4) return "Not booked: more than 4 places at once is arranged with the team. Offer to have the team call back.";
           if (offered.length && i.add_services?.some((n) => !offered.some((x) => x.name.trim().toLowerCase() === n.trim().toLowerCase()))) return `Not booked: choose the services from the business's list: ${offered.map((x) => x.name).join(", ")}.`;
           i = { ...i, service: match?.name ?? noLinks(i.service, 60), notes: i.notes ? noLinks(i.notes, 300) : i.notes };
         }

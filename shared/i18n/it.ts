@@ -688,6 +688,7 @@ export const it: Record<MessageKey, string> = {
   "err.siteSlug": "L'indirizzo può contenere lettere, numeri e trattini (da 3 a 40 caratteri).",
   "err.siteDomain": "Dominio non valido. Scrivi solo il dominio, es. bbilglicine.it",
   "err.siteTaken": "Indirizzo o dominio già usato da un'altra attività.",
+  "err.hasUpcomingBookings": "Ci sono {n} appuntamenti in arrivo che dipendono da questo. Spostali o annullali prima.",
   "err.slotTaken": "Questo orario non è più disponibile. Scegline un altro.",
   "err.optedOut": "La persona ha chiesto di non ricevere messaggi promozionali: il messaggio non è stato inviato",
   "err.alreadySent": "Il messaggio è già stato inviato",

@@ -282,3 +282,17 @@ describe("7D.13-B moving a class seat", () => {
     expect(active("he1")).toHaveLength(3);
   });
 });
+
+describe("7D.13-B guards", () => {
+  it("a staff member with upcoming bookings can't be retired until they are moved; a customer can't take more than 4 seats", async () => {
+    vi.setSystemTime(new Date(at("he1", "2027-01-10", "09:00")));
+    const a = sched.saveStaff("he1", { name: "A" });
+    sched.saveService("he1", { name: "Class", minutes: 60, capacity: 10 });
+    const b = booking.createBooking("he1", { service: "Class", date: DAY, time: "10:00", customer_name: "X", phone: "+972521110001", source: "agent" });
+    expect(() => sched.retire("he1", "staff", a.id)).toThrow(/1/);
+    expect(await t("he1", "c9", "book_appointment").run({ service: "Class", date: DAY, time: "10:00", customer_name: "Y", phone: "+972521110002", seats: 6 })).toMatch(/more than 4 places/);
+    await booking.setBookingStatus("he1", b.id, "cancelled");
+    sched.retire("he1", "staff", a.id);
+    expect(sched.listStaff("he1")).toHaveLength(0);
+  });
+});

@@ -150,6 +150,10 @@ export function saveRoom(ws: string, input: z.infer<typeof RoomInput>, id?: stri
 
 /** Retired, never deleted: past bookings keep pointing at them, and nothing new is booked on them. */
 export function retire(ws: string, kind: "staff" | "service" | "room", id: string) {
+  // Upcoming bookings would lose who serves them: moved or cancelled first.
+  const col = { staff: "staff_id", service: "service_id", room: "room_id" }[kind];
+  const n = (db().prepare(`SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND ${col} = ? AND status IN ('confirmed','pending') AND ends_at > ?`).get(ws, id, now()) as { n: number }).n;
+  if (n) throw new UserError("err.hasUpcomingBookings", { n }, 409);
   const table = { staff: "booking_staff", service: "booking_services", room: "booking_rooms" }[kind];
   if (!db().prepare(`UPDATE ${table} SET active = 0 WHERE id = ? AND workspace_id = ?`).run(id, ws).changes) throw new UserError("err.notFound", undefined, 404);
 }
