@@ -4,6 +4,7 @@ import type { MessageKey } from "./he";
 export const it: Record<MessageKey, string> = {
   // Common
   "common.save": "Salva",
+  "common.loading": "Caricamento…",
   "common.saved": "Salvato",
   "common.create": "Crea",
   "common.delete": "Elimina",

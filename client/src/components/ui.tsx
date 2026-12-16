@@ -125,9 +125,11 @@ export function Badge({ children, color = "slate" }: { children: ReactNode; colo
 }
 
 export function Spinner() {
+  const { t } = useI18n();
+  // 7D.13-R2: announced to screen readers ("loading"), in the page's language.
   return (
-    <div className="flex justify-center py-16 text-slate-400">
-      <Loader2 className="size-6 animate-spin" />
+    <div role="status" aria-label={t("common.loading")} className="flex justify-center py-16 text-slate-400">
+      <Loader2 aria-hidden="true" className="size-6 animate-spin" />
     </div>
   );
 }

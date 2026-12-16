@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
-import { Badge, Button, Card, Empty, ErrorText, Input, PageHeader, Select } from "../components/ui";
+import { Badge, Button, Card, Empty, ErrorText, Input, PageHeader, Select, Spinner } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 
 /**
@@ -203,7 +203,8 @@ export default function Payments() {
       setError((e as Error).message);
     }
   };
-  if (!data) return <div className="p-6"><ErrorText error={error} /></div>;
+  // 7D.13-R2: a spinner while loading (was an empty page); the error when loading failed.
+  if (!data) return error ? <div className="p-6"><ErrorText error={error} /></div> : <Spinner />;
   return (
     <div className="mx-auto max-w-5xl p-6">
       <PageHeader title={L.title} subtitle={L.subtitle} />

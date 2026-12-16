@@ -5,6 +5,7 @@
 export const he = {
   // Common
   "common.save": "שמירה",
+  "common.loading": "טוען…",
   "common.saved": "נשמר",
   "common.create": "יצירה",
   "common.delete": "מחיקה",
