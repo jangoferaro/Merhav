@@ -274,7 +274,10 @@ export function view(ws: string, id: string): RequestView {
 }
 
 function log(ws: string, requestId: string, action: string, state: string, detail: string, actor = "") {
-  pdb().prepare("INSERT INTO biz_pay_log (workspace_id, request_id, action, state, detail, actor, at) VALUES (?,?,?,?,?,?,?)").run(ws, requestId, action, state, detail.slice(0, 500), actor.slice(0, 120), now());
+  // 7D.13-R2: a history row only for a request of this business (tenant isolation of the history).
+  pdb()
+    .prepare("INSERT INTO biz_pay_log (workspace_id, request_id, action, state, detail, actor, at) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM biz_pay_requests WHERE id = ? AND workspace_id = ?)")
+    .run(ws, requestId, action, state, detail.slice(0, 500), actor.slice(0, 120), now(), requestId, ws);
 }
 
 export function history(ws: string, requestId: string) {
@@ -429,9 +432,13 @@ export function cancelRequest(ws: string, id: string, actor = "", reason = "") {
 }
 
 export function setDispute(ws: string, id: string, open: boolean, actor = "", note = "") {
-  pdb().prepare("UPDATE biz_pay_requests SET disputed = ?, dispute_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ?").run(open ? 1 : 0, now(), now(), id, ws);
-  log(ws, id, open ? "dispute" : "dispute_closed", open ? "disputed" : "resolved", note, actor);
-  return settle(ws, id);
+  // 7D.13-R2: the request must be this business's before anything is written (no stray history row).
+  return tx(pdb(), () => {
+    mustGet(ws, id);
+    pdb().prepare("UPDATE biz_pay_requests SET disputed = ?, dispute_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ?").run(open ? 1 : 0, now(), now(), id, ws);
+    log(ws, id, open ? "dispute" : "dispute_closed", open ? "disputed" : "resolved", note, actor);
+    return settle(ws, id);
+  });
 }
 
 /**
