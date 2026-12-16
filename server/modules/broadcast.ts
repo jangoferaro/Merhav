@@ -42,10 +42,23 @@ export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|(?:הסר|ה�
  * marketing message reaches them again (checked when queued and when sent: channels.marketingOptedOut).
  * A stranger the business never wrote to is not recorded. Returns true when recorded now.
  */
+/**
+ * 7D.13-R: the team wrote to this phone in any written form (052-123 4567, 0521234567, +972...): the
+ * outbox keeps the recipient as written, the reply comes from the international form.
+ */
+function wroteToPhone(ws: string, phone: string) {
+  if (!/^\+\d{8,15}$/.test(phone)) return false;
+  const tail = phone.slice(-7);
+  const rows = db()
+    .prepare("SELECT DISTINCT recipient FROM outbox WHERE workspace_id = ? AND channel = 'whatsapp' AND instr(replace(replace(replace(replace(recipient, ' ', ''), '-', ''), '(', ''), ')', ''), ?) > 0 LIMIT 50")
+    .all(ws, tail) as { recipient: string }[];
+  return rows.some((r) => normalizePhone(r.recipient.replace(/^whatsapp:/, ""), workspaceLocale(ws)) === phone);
+}
+
 export function recordMarketingOptOut(ws: string, contact: string, opts: { known?: boolean } = {}) {
   const raw = contact.replace(/^whatsapp:/, "").trim();
   const key = raw.includes("@") ? raw.toLowerCase() : normalizePhone(raw, workspaceLocale(ws));
-  const contacted = opts.known || db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND (recipient = ? OR lower(recipient) = ? OR recipient = ?) LIMIT 1").get(ws, key, key, raw);
+  const contacted = opts.known || db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND (recipient = ? OR lower(recipient) = ? OR recipient = ?) LIMIT 1").get(ws, key, key, raw) || wroteToPhone(ws, key);
   if (!contacted) return false;
   const r = db().prepare("INSERT INTO marketing_optouts (workspace_id, contact, at) VALUES (?,?,?) ON CONFLICT(workspace_id, contact) DO NOTHING").run(ws, key, now());
   if (Number(r.changes)) logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.optOut"), {});
