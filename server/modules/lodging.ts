@@ -513,6 +513,10 @@ export async function prepareStayMessage(ws: string, input: { stay_id: string; k
     if (!["confirmed", "completed"].includes(s.status)) return `Not prepared: the stay is ${s.status}; a review request only goes after a stay that took place.`;
     if (s.check_out > day) return `Not prepared: the guest leaves on ${s.check_out}; ask for a review only after check-out.`;
     if (nightsOf(s.check_out, day).length > 30) return "Not prepared: the stay ended more than 30 days ago.";
+    // 7D.13-S: as every review request (reviews.ts): never while the guest has an open complaint.
+    const { listServiceCases } = await import("./serviceCases");
+    if ([s.phone, s.email].some((c) => c && listServiceCases(ws, { state: "open", contact: c }).length))
+      return "Not prepared: this guest has an open service case (a complaint with a person, or their message unanswered). Ask for a review only once it is over; tell the owner.";
   }
   const ref = stayMessageRef(s, input.kind);
   if (prepared(ws, ref)) return `Already prepared for this stay (${input.kind}): nothing new. It waits in the outbox or was sent.`;
@@ -535,10 +539,13 @@ export async function prepareStayMessage(ws: string, input: { stay_id: string; k
     recipient: s.phone || s.email,
     subject: channel === "email" ? wsText(ws, input.kind === "review" ? "stay.reviewSubject" : "stay.reminderSubject", vars) : "",
     body,
-    purpose: "service",
+    // 7D.13-S: a review request is an invitation (marketing, as in reviews.ts): never to a guest who opted out.
+    // The pre-arrival reminder is about their booking (service).
+    purpose: input.kind === "review" ? "marketing" : "service",
     ref,
     hold: true,
   });
+  if (r.optedOut) return "Not prepared: this guest asked not to receive marketing messages (a review request is one). Leave them out and tell the owner.";
   if (r.state === "failed") return `Not prepared: ${r.reason ?? "the message could not be queued"}.`;
   return `Prepared (outbox ${r.id}, waits for the owner's approval): ${input.kind === "review" ? "review request" : "pre-arrival reminder"} for ${s.guest_name}, ${unit}, ${s.check_in} → ${s.check_out}, by ${channel}. If the stay changes or is cancelled it is withdrawn.`;
 }

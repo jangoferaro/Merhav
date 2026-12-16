@@ -65,4 +65,20 @@ describe.each(["he1", "it1"] as const)("7D.13-S opt-out, outbox and erasure on t
     // The nights are free again.
     expect(lodging.createStay(ws, { unit: "A", guest_name: "New", phone: OTHER[ws], adults: 1, check_in: day(10), check_out: day(12), source: "manual" }).status).toBe("confirmed");
   });
+  it("O3 (D2) a stay's review request is marketing like every review request: not to a guest who opted out, nor during their open complaint; the pre-arrival reminder (service) still goes", async () => {
+    db().prepare("UPDATE workspaces SET profile = ? WHERE id = ?").run(JSON.stringify({ reviewLink: "https://g.page/r/demo" }), ws);
+    lodging.saveUnit(ws, { name: "A", max_adults: 2 });
+    const past = lodging.createStay(ws, { unit: "A", guest_name: "Opted Out", phone: PHONE[ws], adults: 1, check_in: day(-3), check_out: day(-1), source: "manual" });
+    const next = lodging.createStay(ws, { unit: "A", guest_name: "Opted Out", phone: PHONE[ws], adults: 1, check_in: day(5), check_out: day(6), source: "manual" });
+    db().prepare("INSERT INTO marketing_optouts (workspace_id, contact, at) VALUES (?,?,0)").run(ws, PHONE[ws]);
+    const r = await lodging.prepareStayMessage(ws, { stay_id: past.id, kind: "review" });
+    expect(r).toMatch(/^Not prepared/);
+    expect(box(ws)).toEqual([]);
+    expect(await lodging.prepareStayMessage(ws, { stay_id: next.id, kind: "reminder" })).toMatch(/^Prepared/);
+    // Another guest, no opt-out, but an open complaint (handed to a person): no review request while it is open.
+    const other = lodging.createStay(ws, { unit: "A", guest_name: "Unhappy", phone: OTHER[ws], adults: 1, check_in: day(-6), check_out: day(-4), source: "manual" });
+    db().prepare("INSERT INTO conversations (id, workspace_id, agent_id, kind, channel, external_id, title, mode, handoff_at, created_at, updated_at) VALUES (?,?,NULL,'agent','whatsapp',?, 't','human',?,?,?)").run(`cx-${ws}`, ws, `whatsapp:${OTHER[ws]}`, Date.now(), Date.now(), Date.now());
+    expect(await lodging.prepareStayMessage(ws, { stay_id: other.id, kind: "review" })).toMatch(/^Not prepared/);
+    expect(box(ws).map((o) => o.purpose)).toEqual(["service"]);
+  });
 });
