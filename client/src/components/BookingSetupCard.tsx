@@ -8,6 +8,7 @@ import { Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { confirmDialog } from "../lib/dialogs";
+import { stayRange } from "../lib/dates";
 import { Badge, Button, Card, ErrorText, Input, Label, Select } from "./ui";
 import type { MessageKey } from "@shared/i18n";
 
@@ -97,7 +98,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
           ))}
         </ul>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (roomName.trim()) run(() => api("/api/calendar/rooms", { body: { name: roomName } })).then(() => setRoomName("")); }}>
-          <Input aria-label={t("setup.staffName")} placeholder={t("setup.staffName")} value={roomName} onChange={(e) => setRoomName(e.target.value)} />
+          <Input aria-label={t("setup.roomName")} placeholder={t("setup.roomName")} value={roomName} onChange={(e) => setRoomName(e.target.value)} />
           <Button type="submit" variant="secondary">{t("setup.add")}</Button>
         </form>
       </section>
@@ -127,7 +128,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
             ).then(() => setSvc({ ...svc, name: "", price: "" }));
           }}
         >
-          <div className="col-span-2 sm:col-span-3"><Input aria-label={t("setup.staffName")} placeholder={t("setup.staffName")} value={svc.name} onChange={(e) => setSvc({ ...svc, name: e.target.value })} /></div>
+          <div className="col-span-2 sm:col-span-3"><Input aria-label={t("setup.serviceName")} placeholder={t("setup.serviceName")} value={svc.name} onChange={(e) => setSvc({ ...svc, name: e.target.value })} /></div>
           <div><Label>{t("setup.minutes")}</Label><Input type="number" dir="ltr" min={5} value={svc.minutes} onChange={(e) => setSvc({ ...svc, minutes: e.target.value })} /></div>
           <div><Label>{t("setup.buffer")}</Label><Input type="number" dir="ltr" min={0} value={svc.buffer_minutes} onChange={(e) => setSvc({ ...svc, buffer_minutes: e.target.value })} /></div>
           <div><Label>{t("setup.capacity")}</Label><Input type="number" dir="ltr" min={1} value={svc.capacity} onChange={(e) => setSvc({ ...svc, capacity: e.target.value })} /></div>
@@ -194,7 +195,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
 
 /** Lodging: units (who they sleep, pets, rules) and the stays booked on them. */
 export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => void }) {
-  const { t } = useI18n();
+  const { t, info } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [u, setU] = useState({ name: "", max_adults: "2", max_children: "0", pets: false, notes: "" });
   const units = setup.units.filter((x) => x.active);
@@ -231,7 +232,7 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
           if (u.name.trim() && (await run(() => api("/api/calendar/units", { body: { name: u.name, max_adults: Number(u.max_adults), max_children: Number(u.max_children), pets: u.pets, notes: u.notes } })))) setU({ ...u, name: "", notes: "" });
         }}
       >
-        <div className="col-span-2"><Input aria-label={t("setup.staffName")} placeholder={t("setup.staffName")} value={u.name} onChange={(e) => setU({ ...u, name: e.target.value })} /></div>
+        <div className="col-span-2"><Input aria-label={t("setup.unitName")} placeholder={t("setup.unitName")} value={u.name} onChange={(e) => setU({ ...u, name: e.target.value })} /></div>
         <div><Label>{t("setup.adults")}</Label><Input type="number" dir="ltr" min={1} value={u.max_adults} onChange={(e) => setU({ ...u, max_adults: e.target.value })} /></div>
         <div><Label>{t("setup.children")}</Label><Input type="number" dir="ltr" min={0} value={u.max_children} onChange={(e) => setU({ ...u, max_children: e.target.value })} /></div>
         <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand-600" checked={u.pets} onChange={(e) => setU({ ...u, pets: e.target.checked })} />{t("setup.pets")}</label>
@@ -246,8 +247,8 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
             {setup.stays.filter((x) => x.status !== "cancelled").map((x) => (
               <li key={x.id} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
                 <span className="flex-1"><span className="font-medium">{x.guest_name}</span> · {unitName(x.unit_id)}</span>
-                <span dir="ltr" className="text-slate-500">{x.check_in} → {x.check_out}</span>
-                <span className="text-xs text-slate-400">{t("setup.nights", { n: nightsBetween(x.check_in, x.check_out) })} · {x.adults}+{x.children}</span>
+                <span className="text-slate-500">{stayRange(info.intl, x.check_in, x.check_out)}</span>
+                <span className="text-xs text-slate-400">{t("setup.nights", { n: nightsBetween(x.check_in, x.check_out) })} · {x.adults} {t("setup.adults")}{x.children > 0 && ` · ${x.children} ${t("setup.children")}`}</span>
                 {x.status === "pending" && <Badge color="amber">{t("calendar.status.pending")}</Badge>}
                 {x.status === "pending" && <Button className="px-2 py-1 text-xs" onClick={() => run(() => api(`/api/calendar/stays/${x.id}`, { method: "PATCH", body: { status: "confirmed" } }))}>{t("calendar.confirm")}</Button>}
                 <Button
