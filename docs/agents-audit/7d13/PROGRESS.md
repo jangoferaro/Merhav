@@ -35,3 +35,4 @@
 - 04:08 R merged: 7 bugs fixed (invalid dates double-sell, opt-out number normalisation, stay message after cancel, double payment reminder race, double stay review race, payments month TZ, DST appointments). 6 suspicions -> R2.
 - 04:23 R2 merged: 6 suspicions all real and fixed + 4 client fixes. Full suite in its worktree 2157 pass.
 - 06:58 R3/R4 stopped at launch (usage limit), no changes. Integration: studio dry regression 8/8 identical to 7D.12; refreeze 14308a4fb2e1 (designer prompt+tools, visual, knowledge, critic unchanged; agent/tools/runtime files changed by tracks A-E with identical studio behaviour). Full suite 282 files / 2157 tests pass; tsc clean.
+- 07:10 דוח בוקר נכתב (MORNING.md). סיום המשמרת. לא נדחף.
