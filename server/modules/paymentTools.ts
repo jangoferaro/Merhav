@@ -1,0 +1,284 @@
+/**
+ * 7D.13-C: the agents' tools for the business's money (payments.ts). Who gets what:
+ *  - reading (balances, open balances, a period summary): any team agent that reads the business's data;
+ *  - a request, a customer's claim and a payment link: agents that write records (nothing is charged or
+ *    sent by creating them);
+ *  - a reminder: agents that prepare messages; it goes through the outbox and the owner's approval rule;
+ *  - recording money (a payment the owner received, a refund, a credit, a write-off, a cancellation, a
+ *    dispute, dismissing a claim): ONLY in the owner's own conversation. Never staff, never an API key,
+ *    never a customer conversation, never a routine. A customer saying "I paid" is a claim, not a payment.
+ */
+import { z } from "zod";
+import type { ToolImpl } from "../llm";
+import * as P from "./payments";
+
+function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
+  return t as unknown as ToolImpl;
+}
+
+/** Tool names only the owner's own conversation may have (agents.ts drops them in routines too). */
+export const OWNER_PAYMENT_TOOLS = new Set(["record_payment", "refund_payment", "credit_payment", "write_off_payment", "cancel_payment_request", "set_payment_dispute", "dismiss_payment_claim"]);
+
+const money = (ws: string, minor: number, c: string) => P.fmtMoney(ws, minor, c);
+
+/** One request, as the agent reads it: exact state, figures, what is waiting and what is not allowed. */
+export function describeRequest(ws: string, id: string) {
+  const v = P.view(ws, id);
+  const m = (n: number) => money(ws, n, v.currency);
+  const lines = [
+    `${v.id} · ${v.customer_name}${v.customer_contact ? ` (${v.customer_contact})` : ""}${v.description ? ` · ${v.description}` : ""}${v.link_kind ? ` · linked to ${v.link_kind} ${v.link_id}` : ""}`,
+    `status: ${v.status}`,
+    `amount ${m(v.amount_minor)} · paid ${m(v.paid)} · refunded ${m(v.refunded)} · credited ${m(v.credited)} · written off ${m(v.written_off)} · BALANCE ${m(Math.max(v.balance, 0))}${v.balance < 0 ? ` (overpaid by ${m(-v.balance)}: tell the owner)` : ""}`,
+    v.claim ? `the customer SAYS they paid ("${v.claim}"): NOT verified, not counted; the owner checks it` : "",
+    v.checkout_state !== "none" ? `payment link: ${v.checkout_state}${v.checkout_url ? ` ${v.checkout_url}` : ""}${v.checkout_error ? ` (${v.checkout_error})` : ""}` : "",
+    v.reminders.length ? `reminders: ${v.reminders.map((r) => `#${r.outbox_id} ${r.status}`).join(", ")}` : "",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+function fail(e: unknown): string {
+  if (e instanceof P.PaymentError) return `Not done: ${e.message}`;
+  throw e;
+}
+
+export function paymentTools(
+  ws: string,
+  can: { read: boolean; write: boolean; message: boolean; owner: boolean },
+  who: { actor: string; agentId?: string | null }
+): ToolImpl[] {
+  const out: ToolImpl[] = [];
+  const idSchema = { request_id: { type: "string", description: "the payment request id (bpr_...)" } };
+  if (can.read) {
+    out.push(
+      tool({
+        name: "get_payment_balance",
+        description:
+          "The exact state of a customer's payment request(s): amount, paid, refunded, credited, the current BALANCE, status, payment link and reminders. Give request_id, or a customer name / phone / e-mail. Use this before any reminder or answer about money: never quote an amount from memory or an old message.",
+        schema: z.object({ request_id: z.string().max(80).optional(), customer: z.string().max(120).optional() }),
+        inputSchema: { type: "object", properties: { ...idSchema, customer: { type: "string" } } },
+        run: async ({ request_id, customer }) => {
+          if (request_id) {
+            try {
+              return describeRequest(ws, request_id);
+            } catch (e) {
+              return fail(e);
+            }
+          }
+          if (!customer) return "Give request_id or customer.";
+          const rows = P.listRequests(ws, { customer });
+          if (!rows.length) return `No payment request for "${customer}". (Payments noted only in an app table are not here.)`;
+          return rows.slice(0, 10).map((r) => describeRequest(ws, r.id)).join("\n\n");
+        },
+      }),
+      tool({
+        name: "list_open_balances",
+        description: "Every payment request with money still owed: customer, balance, status, due date, whether a claim or a reminder waits. Totals per currency.",
+        schema: z.object({}),
+        inputSchema: { type: "object", properties: {} },
+        run: async () => {
+          const rows = P.listRequests(ws, { open: true });
+          if (!rows.length) return "No open balances in the payments ledger.";
+          const sum: Record<string, number> = {};
+          for (const r of rows) sum[r.currency] = (sum[r.currency] ?? 0) + r.balance;
+          return (
+            rows
+              .map((r) => `${r.id} · ${r.customer_name} · balance ${money(ws, r.balance, r.currency)} of ${money(ws, r.amount_minor, r.currency)} · ${r.status}${r.due_at ? ` · due ${new Date(r.due_at).toISOString().slice(0, 10)}` : ""}${r.claim ? " · customer says paid (unverified)" : ""}`)
+              .join("\n") + `\nTotal owed: ${Object.entries(sum).map(([c, n]) => money(ws, n, c)).join(", ")}`
+          );
+        },
+      }),
+      tool({
+        name: "payments_summary",
+        description:
+          "Money for a period, kept apart: collected (from the payment provider vs recorded by the owner), refunded, credited, written off, and what is still owed now; with the sources and what is missing from the numbers. Dates YYYY-MM-DD; default: this month.",
+        schema: z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
+        inputSchema: { type: "object", properties: { from: { type: "string" }, to: { type: "string", description: "exclusive" } } },
+        run: async ({ from, to }) => {
+          const d = new Date();
+          const f = from ? Date.parse(from + "T00:00:00Z") : Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+          const t = to ? Date.parse(to + "T00:00:00Z") : Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+          const s = P.periodSummary(ws, f, t);
+          const cur = Object.entries(s.by_currency).map(
+            ([c, b]) =>
+              `${c}: collected ${money(ws, b.collected, c)} (provider ${money(ws, b.collected_provider, c)}, owner-recorded ${money(ws, b.collected_owner, c)}) · refunded ${money(ws, b.refunded, c)} · credited ${money(ws, b.credited, c)} · written off ${money(ws, b.written_off, c)} · STILL OWED now ${money(ws, b.outstanding, c)} in ${b.open_requests} request(s)${b.overdue ? `, ${money(ws, b.overdue, c)} overdue` : ""}`
+          );
+          return [`Period ${new Date(f).toISOString().slice(0, 10)} – ${new Date(t).toISOString().slice(0, 10)} (end exclusive)`, ...(cur.length ? cur : ["no money recorded"]), `Sources: ${s.sources.join("; ")}`, `Missing / not included: ${s.missing.length ? s.missing.join("; ") : "nothing known"}`].join("\n");
+        },
+      })
+    );
+  }
+  if (can.write) {
+    out.push(
+      tool({
+        name: "create_payment_request",
+        description:
+          "Open a payment request (what a customer owes the business): customer, amount, currency, what for, optionally the booking/quote/invoice/record it belongs to. Nothing is charged or sent: a reminder or link goes out only through the outbox, as the owner's approval rule says. The same request asked twice (same link, or same customer, amount and text today) is returned, not duplicated. Deposits: the request is the full price; the deposit is recorded as a payment by the owner.",
+        schema: z.object({
+          customer_name: z.string().min(1).max(120),
+          customer_contact: z.string().max(200).optional(),
+          amount: z.union([z.number(), z.string()]),
+          currency: z.string().max(5).optional(),
+          description: z.string().max(300).optional(),
+          link_kind: z.enum(["booking", "quote", "invoice", "record"]).optional(),
+          link_id: z.string().max(120).optional(),
+          due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            customer_name: { type: "string" },
+            customer_contact: { type: "string", description: "phone or e-mail, for reminders" },
+            amount: { type: "number", description: "the full amount, in the currency's units (e.g. 500 or 499.90)" },
+            currency: { type: "string", description: "ILS or EUR; default: the business's currency" },
+            description: { type: "string" },
+            link_kind: { type: "string", enum: ["booking", "quote", "invoice", "record"] },
+            link_id: { type: "string" },
+            due_date: { type: "string", description: "YYYY-MM-DD" },
+          },
+          required: ["customer_name", "amount"],
+        },
+        run: async (i) => {
+          try {
+            const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: i.due_date ? Date.parse(i.due_date + "T00:00:00Z") : 0, actor: who.actor });
+            return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}`;
+          } catch (e) {
+            return fail(e);
+          }
+        },
+      }),
+      tool({
+        name: "note_payment_claim",
+        description:
+          "The customer says they already paid (\"I paid yesterday\", \"ho già versato un acconto\"). Records what they said; the balance does NOT change and nothing is marked paid. Reminders stop until the owner checks it. Tell the customer the business will check, and tell the owner.",
+        schema: z.object({ request_id: z.string().max(80), said: z.string().min(1).max(300) }),
+        inputSchema: { type: "object", properties: { ...idSchema, said: { type: "string", description: "what the customer said, briefly, with the date they gave" } }, required: ["request_id", "said"] },
+        run: async ({ request_id, said }) => {
+          try {
+            P.noteClaim(ws, request_id, said, who.actor);
+            return `Noted as UNVERIFIED (the balance is unchanged; no reminder until the owner checks):\n${describeRequest(ws, request_id)}`;
+          } catch (e) {
+            return fail(e);
+          }
+        },
+      }),
+      tool({
+        name: "create_payment_link",
+        description: "Create the online payment link for a request (once per request: asking again returns the same link; a retry never makes a second charge). Needs a connected payment provider.",
+        schema: z.object({ request_id: z.string().max(80) }),
+        inputSchema: { type: "object", properties: idSchema, required: ["request_id"] },
+        run: async ({ request_id }) => {
+          try {
+            const l = await P.ensurePaymentLink(ws, request_id, who.actor);
+            return `${l.created ? "Payment link created" : "The request already has its payment link (not created again)"}: ${l.url}`;
+          } catch (e) {
+            if (e instanceof P.PaymentError) return fail(e);
+            const v = P.getRequest(ws, request_id);
+            return `Not confirmed: ${(e as Error).message}. Link state: ${v?.checkout_state}. A retry is safe (same key, no second charge); tell the owner if it keeps failing.`;
+          }
+        },
+      })
+    );
+  }
+  if (can.message) {
+    out.push(
+      tool({
+        name: "send_payment_reminder",
+        description:
+          "Prepare a payment reminder for a request. The text and the amount are written by the system from the CURRENT balance (after deposits and partial payments); you may add a short polite note without amounts. Refused when nothing is owed, the request is cancelled or disputed, the customer said they paid and the owner has not checked, one already waits, or one went out this week. It goes through the outbox and the owner's approval rule. Use this, not send_message, for reminders about money.",
+        schema: z.object({ request_id: z.string().max(80), channel: z.enum(["whatsapp", "email"]).optional(), to: z.string().max(200).optional(), note: z.string().max(300).optional() }),
+        inputSchema: {
+          type: "object",
+          properties: { ...idSchema, channel: { type: "string", enum: ["whatsapp", "email"] }, to: { type: "string", description: "default: the contact on the request" }, note: { type: "string", description: "optional short note, no amounts" } },
+          required: ["request_id"],
+        },
+        run: async ({ request_id, channel, to, note }) => {
+          try {
+            const r = await P.prepareReminder(ws, request_id, { channel, to, note: note?.replace(/\d[\d.,]*\s*(₪|€|ils|eur|nis|שח|ש"ח|euro)/gi, "").trim(), agentId: who.agentId, actor: who.actor });
+            if (r.state === "blocked") return `No reminder: ${r.reason}.`;
+            const v = P.getRequest(ws, request_id)!;
+            const amount = money(ws, r.balance!, v.currency);
+            return r.state === "sent"
+              ? `Reminder for ${amount} sent (handed to the provider; delivery not confirmed).`
+              : r.state === "failed"
+                ? `Reminder for ${amount} NOT sent: ${r.reason}. It is in the outbox as failed (#${r.outbox_id}); tell the owner.`
+                : `Reminder for the current balance ${amount} waits in the outbox (#${r.outbox_id}) for the owner's approval:\n${r.body}`;
+          } catch (e) {
+            return fail(e);
+          }
+        },
+      })
+    );
+  }
+  if (can.owner) {
+    const entry = (name: string, kind: "payment" | "refund" | "credit" | "write_off", description: string) =>
+      tool({
+        name,
+        description,
+        schema: z.object({ request_id: z.string().max(80), amount: z.union([z.number(), z.string()]), currency: z.string().max(5).optional(), method: z.string().max(40).optional(), note: z.string().max(300).optional() }),
+        inputSchema: {
+          type: "object",
+          properties: { ...idSchema, amount: { type: "number" }, currency: { type: "string", description: "must be the request's currency" }, method: { type: "string", description: "cash, transfer, card, bit, cheque..." }, note: { type: "string" } },
+          required: ["request_id", "amount"],
+        },
+        run: async ({ request_id, amount, currency, method, note }) => {
+          try {
+            const input = { amount, currency, method, note, actor: `${who.actor} (owner's instruction)` };
+            const r = kind === "payment" ? P.recordOwnerPayment(ws, request_id, input) : kind === "refund" ? P.refund(ws, request_id, input) : kind === "credit" ? P.credit(ws, request_id, input) : P.writeOff(ws, request_id, input);
+            void r;
+            return `Recorded. Now:\n${describeRequest(ws, request_id)}`;
+          } catch (e) {
+            return fail(e);
+          }
+        },
+      });
+    out.push(
+      entry("record_payment", "payment", "Record money the business RECEIVED for a request (cash, transfer, card at the counter...), ONLY when the owner says it in this conversation. Not when a customer says so (that is note_payment_claim). Same currency as the request; not more than the balance."),
+      entry("refund_payment", "refund", "Record a refund the owner gave back for a request, ONLY on the owner's word in this conversation. Not more than was collected."),
+      entry("credit_payment", "credit", "A credit (credit note / discount after the fact) that lowers what the customer owes, ONLY on the owner's word in this conversation."),
+      entry("write_off_payment", "write_off", "Write off what is left of a request (the owner gives up on it), ONLY on the owner's word in this conversation."),
+      tool({
+        name: "cancel_payment_request",
+        description: "Cancel a payment request (nothing collected on it), ONLY on the owner's word. Its waiting reminders are withdrawn.",
+        schema: z.object({ request_id: z.string().max(80), reason: z.string().max(200).optional() }),
+        inputSchema: { type: "object", properties: { ...idSchema, reason: { type: "string" } }, required: ["request_id"] },
+        run: async ({ request_id, reason }) => {
+          try {
+            P.cancelRequest(ws, request_id, who.actor, reason ?? "");
+            return `Cancelled.\n${describeRequest(ws, request_id)}`;
+          } catch (e) {
+            return fail(e);
+          }
+        },
+      }),
+      tool({
+        name: "set_payment_dispute",
+        description: "Mark a request as disputed by the customer (no reminders while disputed), or close the dispute, ONLY on the owner's word.",
+        schema: z.object({ request_id: z.string().max(80), open: z.boolean(), note: z.string().max(200).optional() }),
+        inputSchema: { type: "object", properties: { ...idSchema, open: { type: "boolean" }, note: { type: "string" } }, required: ["request_id", "open"] },
+        run: async ({ request_id, open, note }) => {
+          try {
+            P.setDispute(ws, request_id, open, who.actor, note ?? "");
+            return describeRequest(ws, request_id);
+          } catch (e) {
+            return fail(e);
+          }
+        },
+      }),
+      tool({
+        name: "dismiss_payment_claim",
+        description: "The owner checked and the payment the customer claimed did NOT arrive: the claim is dropped and reminders may resume. ONLY on the owner's word.",
+        schema: z.object({ request_id: z.string().max(80), note: z.string().max(200).optional() }),
+        inputSchema: { type: "object", properties: { ...idSchema, note: { type: "string" } }, required: ["request_id"] },
+        run: async ({ request_id, note }) => {
+          try {
+            P.dismissClaim(ws, request_id, who.actor, note ?? "");
+            return describeRequest(ws, request_id);
+          } catch (e) {
+            return fail(e);
+          }
+        },
+      })
+    );
+  }
+  return out;
+}

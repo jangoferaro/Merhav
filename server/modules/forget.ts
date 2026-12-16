@@ -2,6 +2,7 @@ import { whatsappSender } from "../channels";
 import { db, logActivity, tx } from "../db";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale, wsText } from "../locale";
+import { forgetPaymentCustomer } from "./payments";
 
 /**
  * A customer asks the business to forget them (privacy law: the right to erasure). Everything the
@@ -75,6 +76,8 @@ export async function forgetCustomer(ws: string, opts: { conversationId?: string
       const to = o.recipient.replace(/^whatsapp:/, "");
       if ((mail && to.toLowerCase() === mail) || (!to.includes("@") && sameNumber(to))) count.other += d.prepare("DELETE FROM outbox WHERE id = ?").run(o.id).changes as number;
     }
+    // 7D.13: payment requests stay for the books, without who they were (payments.ts forgetPaymentCustomer).
+    count.other += forgetPaymentCustomer(ws, (c) => (mail ? c.trim().toLowerCase() === mail : false) || (!c.includes("@") && sameNumber(c)));
     // The waiting list, by number or address.
     for (const w of d.prepare("SELECT id, phone, email FROM waitlist WHERE workspace_id = ?").all(ws) as { id: string; phone: string; email: string }[])
       if ((phone && w.phone && sameNumber(w.phone)) || (mail && w.email.toLowerCase() === mail)) count.other += d.prepare("DELETE FROM waitlist WHERE id = ?").run(w.id).changes as number;

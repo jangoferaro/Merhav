@@ -647,6 +647,7 @@ export const it: Record<MessageKey, string> = {
   "err.optedOut": "La persona ha chiesto di non ricevere messaggi promozionali: il messaggio non è stato inviato",
   "err.alreadySent": "Il messaggio è già stato inviato",
   "err.messageStale": "Il messaggio non è più attuale: la prenotazione a cui si riferisce è stata annullata o spostata. È stato tolto dalla posta in uscita.",
+  "err.paymentReminderStale": "Il promemoria di pagamento non è stato inviato: il saldo è cambiato, la richiesta è chiusa, oppure il cliente dice di aver pagato e va verificato. Il testo aggiornato (se c'è) attende nella posta in uscita.",
   "err.whatsappNotConfigured": "L'invio automatico su WhatsApp non è ancora attivo. Nel frattempo puoi aprire il messaggio in WhatsApp e inviarlo.",
   "err.emailNotConfigured": "L'invio email non è ancora collegato. Nel frattempo puoi aprire il messaggio nel programma di posta.",
   "err.phoneNotInternational": "Il numero {phone} non è in formato internazionale (+39...). Correggilo e riprova.",

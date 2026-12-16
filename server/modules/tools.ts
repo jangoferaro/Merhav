@@ -13,6 +13,7 @@ import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument }
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
+import { paymentTools } from "./paymentTools";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -439,6 +440,13 @@ export function buildTools(
   // Receipts and invoices: never in a customer conversation. The owner's team lead (the agent that
   // handles approvals) gets it too, so "send Dana a receipt for 250 cash" just works on WhatsApp.
   if (!customer && byOwner && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
+  // 7D.13: the business's money (payments.ts). Never with a customer. Recording money is the owner's own
+  // conversation only (not staff, not an API key, not a routine); reading, requests and reminders follow
+  // the agent's read/write/messaging permissions.
+  if (!customer) {
+    const can = { read: has("read_data"), write: has("write_data"), message: has("messaging"), owner: byOwner && (keys.includes("approvals") || keys.includes("invoices") || keys.includes("write_data")) };
+    if (can.read || can.write || can.message || can.owner) tools.push(...paymentTools(workspaceId, can, { actor, agentId: who.agentId ?? null }));
+  }
   // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
   if (!customer && byOwner && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
   return tools;
