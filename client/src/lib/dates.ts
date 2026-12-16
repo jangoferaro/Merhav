@@ -6,3 +6,8 @@ export function stayRange(intl: string, checkIn: string, checkOut: string) {
   const f = new Intl.DateTimeFormat(intl, { day: "numeric", month: "short", timeZone: "UTC", ...(new Date(a).getUTCFullYear() !== new Date(b).getUTCFullYear() ? { year: "numeric" } : {}) });
   return f.formatRange(a, b);
 }
+
+/** Today's date (YYYY-MM-DD) where the business is, not in UTC: after midnight in Israel, UTC is still yesterday. */
+export function todayIn(timeZone: string, at = Date.now()) {
+  return new Date(at).toLocaleDateString("en-CA", { timeZone });
+}

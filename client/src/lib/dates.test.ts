@@ -20,3 +20,12 @@ describe("stayRange", () => {
     expect(stayRange("it-IT", "x", "y")).toBe("x – y");
   });
 });
+
+describe("todayIn", () => {
+  it("00:30 in Israel is already the next day there (UTC is still the day before)", async () => {
+    const { todayIn } = await import("./dates");
+    const at = Date.UTC(2026, 11, 15, 22, 30); // 16 Dec 00:30 in Jerusalem
+    expect(todayIn("Asia/Jerusalem", at)).toBe("2026-12-16");
+    expect(todayIn("Europe/Rome", at)).toBe("2026-12-15");
+  });
+});

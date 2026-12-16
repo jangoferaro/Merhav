@@ -3,6 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import { isLocale } from "@shared/locale";
 import { addDays } from "@shared/booking";
 import { api } from "../lib/api";
+import { todayIn } from "../lib/dates";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label, Spinner, cn } from "../components/ui";
 
@@ -25,7 +26,7 @@ export default function BookingPage({ token }: { token: string }) {
   const [info, setInfo] = useState<Info | null>(null);
   const [missing, setMissing] = useState(false);
   const [service, setService] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIn(loc.timeZone);
   // A link from a waiting-list message opens on the day that was freed, for the service asked.
   const query = new URLSearchParams(window.location.search);
   const asked = query.get("date") ?? "";

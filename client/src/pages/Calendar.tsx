@@ -5,6 +5,7 @@ import type { MessageKey } from "@shared/i18n";
 import type { BookingSettings } from "@shared/booking";
 import { api } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
+import { todayIn } from "../lib/dates";
 import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, Input, Label, Modal, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
 import { BookingSetupCard, LodgingCard, useSetup, type Staff } from "../components/BookingSetupCard";
@@ -256,8 +257,8 @@ function SettingsCard({ settings, onSaved, servicesCount }: { settings: BookingS
 }
 
 function NewBooking({ services, staff, onClose, onDone }: { services: Data["services"]; staff: Staff[]; onClose: () => void; onDone: () => void }) {
-  const { t } = useI18n();
-  const today = new Date().toISOString().slice(0, 10);
+  const { t, info } = useI18n();
+  const today = todayIn(info.timeZone);
   const [f, setF] = useState({ service: services[0]?.name ?? "", date: today, time: "10:00", customer_name: "", phone: "", email: "", notes: "", staff: "" });
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
