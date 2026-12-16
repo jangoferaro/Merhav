@@ -128,7 +128,7 @@ const holdNights = (ws: string, unitId: string, stayId: string, nights: string[]
   try {
     for (const n of nights) ins.run(ws, unitId, n, stayId);
   } catch (e) {
-    if (/UNIQUE|PRIMARY KEY/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
+    if (/UNIQUE|PRIMARY KEY/.test((e as Error).message)) throw new UserError("err.nightsTaken", undefined, 409);
     throw e;
   }
 };
@@ -139,7 +139,7 @@ export function createStay(ws: string, input: z.infer<typeof StayInput> & { sour
   validDates(ws, i.check_in, i.check_out, input.source === "manual");
   const unit = findUnit(ws, i.unit);
   if (!unit) throw new UserError("err.notFound", undefined, 404);
-  if (partyProblem(unit, i.adults, i.children ?? 0)) throw new UserError("err.invalidInput", undefined, 400);
+  if (partyProblem(unit, i.adults, i.children ?? 0)) throw new UserError("err.partyTooBig", undefined, 400);
   const name = noLinks(i.guest_name, 60);
   if (!name) throw new UserError("err.invalidInput", undefined, 400);
   const phone = i.phone ? normalizePhone(i.phone, workspaceLocale(ws)) : "";
@@ -178,7 +178,7 @@ export function changeStay(ws: string, id: string, change: { check_in?: string; 
   if (!unit) throw new UserError("err.notFound", undefined, 404);
   const adults = change.adults ?? s.adults;
   const children = change.children ?? s.children;
-  if (partyProblem(unit, adults, children)) throw new UserError("err.invalidInput", undefined, 400);
+  if (partyProblem(unit, adults, children)) throw new UserError("err.partyTooBig", undefined, 400);
   tx(db(), () => {
     db().prepare("DELETE FROM stay_nights WHERE stay_id = ? AND workspace_id = ?").run(id, ws);
     holdNights(ws, unit.id, id, nightsOf(checkIn, checkOut)); // a taken night throws: the whole change rolls back

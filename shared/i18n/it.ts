@@ -705,6 +705,8 @@ export const it: Record<MessageKey, string> = {
   "err.siteDomain": "Dominio non valido. Scrivi solo il dominio, es. bbilglicine.it",
   "err.siteTaken": "Indirizzo o dominio già usato da un'altra attività.",
   "err.hasUpcomingBookings": "Ci sono {n} appuntamenti in arrivo che dipendono da questo. Spostali o annullali prima.",
+  "err.nightsTaken": "L'alloggio è già occupato in una di queste notti. Scegli altre date o un altro alloggio.",
+  "err.partyTooBig": "Il gruppo non entra in questo alloggio: controlla quanti adulti, bambini e ospiti può ospitare.",
   "err.slotTaken": "Questo orario non è più disponibile. Scegline un altro.",
   "err.optedOut": "La persona ha chiesto di non ricevere messaggi promozionali: il messaggio non è stato inviato",
   "err.alreadySent": "Il messaggio è già stato inviato",
