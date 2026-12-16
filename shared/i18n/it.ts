@@ -1532,7 +1532,7 @@ export const it: Record<MessageKey, string> = {
   "tour.2.title": "Chiara, la tua CEO",
   "tour.2.text": "Ti aspetta su WhatsApp. Le scrivi o le mandi un vocale, e al resto pensa lei.",
   "tour.3.title": "Contenuti e pubblicità, pronti",
-  "tour.3.text": "Il team prepara post, la pagina dell'attività e i messaggi ai clienti. Niente esce senza il tuo ok.",
+  "tour.3.text": "Il team prepara post, la pagina dell'attività e i messaggi ai clienti, e tutto questo aspetta il tuo ok. Chi ti scrive riceve subito una risposta, con le informazioni dell'attività.",
   "tour.4.title": "Qui vedi tutto",
   "tour.4.text": "Qui vedi cosa ha fatto il team per te. Manca un solo passo: scrivere ciao a Chiara.",
   "tour.1.textNoWa": "Risponde ai tuoi clienti 24 ore su 24 sul sito, anche quando non hai tempo.",
