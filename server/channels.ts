@@ -234,6 +234,16 @@ export function assertStillSendable(workspaceId: string, item: OutboxRow) {
       throw new UserError("err.messageStale", undefined, 409);
     }
   }
+  // 7D.13-R: the same for a stay (lodging.ts stayRef: stay:<id>@<check_in>[#kind]): a confirmation,
+  // reminder or review request goes out only while the stay still stands at those dates.
+  const stayRef = /^stay:([^@]+)@(\d{4}-\d{2}-\d{2})/.exec(item.ref ?? "");
+  if (stayRef) {
+    const s = db().prepare("SELECT status, check_in FROM stays WHERE id = ? AND workspace_id = ?").get(stayRef[1], workspaceId) as { status: string; check_in: string } | undefined;
+    if (!s || s.status === "cancelled" || s.check_in !== stayRef[2]) {
+      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the stay was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(item.id);
+      throw new UserError("err.messageStale", undefined, 409);
+    }
+  }
 }
 
 export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
