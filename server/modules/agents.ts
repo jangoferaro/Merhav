@@ -395,7 +395,8 @@ const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "list_service_cases"
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
 // get_payment_balance (read only, so it also works after outside text) marks its result when it quotes what a
 // customer said ("I paid yesterday..."): their words can't steer record_payment in the same request (7D.13-C2).
-const MAYBE_OUTSIDE = new Set(["search_knowledge", "query_records", "get_payment_balance"]);
+// 7D.13-S: list_open_balances too (names written through an API key or from an outside record); still read only.
+const MAYBE_OUTSIDE = new Set(["search_knowledge", "query_records", "get_payment_balance", "list_open_balances"]);
 /**
  * After outside text, some actions still work in the form that only carries out what is already there,
  * depending on what was read. Listing the waiting messages (drafts the team wrote) still lets them go out

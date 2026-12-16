@@ -1,12 +1,14 @@
 
  RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-acbc6a02d9ee27d58
 
-(node:29474) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:13896) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ server/security7d13S/authority.test.ts (10 tests) 1200ms
+ ✓ server/security7d13S/authority.test.ts (12 tests) 2523ms
+   ✓ 7D.13-S authority on the new paths (he1) > S1a an API key (MCP) cannot send a payment reminder, even when messages go out on their own: it waits for the owner 331ms
+   ✓ 7D.13-S authority on the new paths (he1) > S3 the owner-only money tools check the authority when they run: an owner who is no longer the owner mid-turn records nothing 335ms
 
  Test Files  1 passed (1)
-      Tests  10 passed (10)
-   Start at  01:08:37
-   Duration  3.94s (transform 1.69s, setup 0ms, collect 2.50s, tests 1.20s, environment 0ms, prepare 46ms)
+      Tests  12 passed (12)
+   Start at  01:15:02
+   Duration  8.60s (transform 3.54s, setup 0ms, collect 5.54s, tests 2.52s, environment 0ms, prepare 112ms)
 

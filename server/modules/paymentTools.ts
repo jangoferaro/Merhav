@@ -16,6 +16,7 @@ import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
 import { OUTSIDE_MARK } from "./tools";
 import { currentActor, isOwnerNow } from "../authority";
+import { TRUSTED_EDIT } from "./apps";
 
 function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
   return t as unknown as ToolImpl;
@@ -41,6 +42,25 @@ export function describeRequest(ws: string, id: string) {
   return lines.filter(Boolean).join("\n");
 }
 
+/**
+ * 7D.13-S: does this request carry words written outside the business? The customer's claim (C2), a request
+ * written through an API key (REST/MCP, or an agent turn an API key started), or one linked to an app record
+ * that came from outside or was edited from outside since (records.created_by / updated_by). Reading it marks
+ * the turn, so its words can't steer recording money or a send in the same request.
+ */
+export function requestHasOutsideWords(ws: string, id: string): boolean {
+  const r = P.getRequest(ws, id);
+  if (!r) return false;
+  if (r.claim) return true;
+  if (r.created_by === "API" || r.created_by.endsWith(API_MARK)) return true;
+  if (r.link_kind === "record" && r.link_id) {
+    const rec = db().prepare("SELECT created_by, updated_by FROM records WHERE id = ? AND workspace_id = ?").get(r.link_id, ws) as { created_by: string; updated_by: string } | undefined;
+    if (rec && (rec.created_by !== "user" || !TRUSTED_EDIT.has(rec.updated_by))) return true;
+  }
+  return false;
+}
+const API_MARK = " (via API key)";
+
 function fail(e: unknown): string {
   if (e instanceof P.PaymentError) return `Not done: ${e.message}`;
   throw e;
@@ -64,7 +84,8 @@ export function paymentTools(
         run: async ({ request_id, customer }) => {
           // A customer's own words ("I paid...") are outside text: marked, so the guard (agents.ts) keeps
           // them from steering an action in this request (7D.13-C2).
-          const quoted = (ids: string[]) => (ids.some((x) => P.getRequest(ws, x)?.claim) ? OUTSIDE_MARK : "");
+          // 7D.13-S: so are words written through an API key or from an outside record (requestHasOutsideWords).
+          const quoted = (ids: string[]) => (ids.some((x) => requestHasOutsideWords(ws, x)) ? OUTSIDE_MARK : "");
           if (request_id) {
             try {
               return quoted([request_id]) + describeRequest(ws, request_id);
@@ -89,6 +110,7 @@ export function paymentTools(
           const sum: Record<string, number> = {};
           for (const r of rows) sum[r.currency] = (sum[r.currency] ?? 0) + r.balance;
           return (
+            (rows.some((r) => requestHasOutsideWords(ws, r.id)) ? OUTSIDE_MARK : "") +
             rows
               .map((r) => `${r.id} · ${r.customer_name} · balance ${money(ws, r.balance, r.currency)} of ${money(ws, r.amount_minor, r.currency)} · ${r.status}${r.due_at ? ` · due ${new Date(r.due_at).toISOString().slice(0, 10)}` : ""}${r.claim ? " · customer says paid (unverified)" : ""}`)
               .join("\n") + `\nTotal owed: ${Object.entries(sum).map(([c, n]) => money(ws, n, c)).join(", ")}`
@@ -147,7 +169,7 @@ export function paymentTools(
         },
         run: async (i) => {
           try {
-            const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: i.due_date ? Date.parse(i.due_date + "T00:00:00Z") : 0, actor: who.actor });
+            const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: i.due_date ? Date.parse(i.due_date + "T00:00:00Z") : 0, actor: who.actor + (currentActor()?.kind === "api_key" ? API_MARK : "") });
             return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}`;
           } catch (e) {
             return fail(e);
