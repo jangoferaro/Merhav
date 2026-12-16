@@ -630,6 +630,11 @@ function approvalTables(d: DB) {
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS approval_audit_ws ON approval_audit(workspace_id, id);`);
+  // Opt-outs of marketing by people not on the broadcast list (a lead, an e-mail contact), by phone or e-mail.
+  d.exec("CREATE TABLE IF NOT EXISTS marketing_optouts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, contact TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (workspace_id, contact))");
+  // What a held WhatsApp message part is for: the held rest of a marketing message waits only while consent stands.
+  addColumnIfMissing(d, "wa_pending", "purpose", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "wa_pending", "workspace_id", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "outbox", "dedupe_key", "TEXT NOT NULL DEFAULT ''");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS outbox_dedupe ON outbox(workspace_id, dedupe_key) WHERE dedupe_key <> '' AND status IN ('pending','sending','sent','failed')");
 }

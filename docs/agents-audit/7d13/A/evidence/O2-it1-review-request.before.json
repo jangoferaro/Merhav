@@ -1,0 +1,19 @@
+{
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Ciao Demo, grazie per essere passato da Salone Demo! Se hai un minuto, ci farebbe davvero piacere sapere com'è andata, con una breve recensione su Google: https://g.page/r/demo",
+      "status": "sent",
+      "error": "",
+      "purpose": ""
+    }
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Ciao Demo, grazie per essere passato da Salone Demo! Se hai un minuto, ci farebbe davvero piacere sapere com'è andata, con una breve recensione su Google: https://g.page/r/demo",
+      "template": false
+    }
+  ]
+}

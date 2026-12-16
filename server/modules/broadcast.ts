@@ -34,7 +34,23 @@ export function setBroadcastFetch(f: typeof fetch) {
 const BATCH = 40;
 const POLL_EVERY = 2 * 60e3;
 
-export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|stop|unsubscribe|cancella|cancellami|rimuovi|rimuovimi|disiscrivi|disiscrivimi|basta)\s*[.!]?\s*$/i;
+export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|(?:הסר|הסירו|הסירי|תסיר|תסירו|תסירי)\s+אותי|stop|unsubscribe|cancella|cancellami|cancellatemi|rimuovi|rimuovimi|disiscrivi|disiscrivimi|annulla\s+iscrizione|basta)\s*[.!]*\s*$/i;
+
+/**
+ * 7D.13: someone who is not on the broadcast list but whom the team contacted (a lead who got a follow-up,
+ * a customer who got an offer) answers with the opt-out word: recorded too, by phone or e-mail, so no
+ * marketing message reaches them again (checked when queued and when sent: channels.marketingOptedOut).
+ * A stranger the business never wrote to is not recorded. Returns true when recorded now.
+ */
+export function recordMarketingOptOut(ws: string, contact: string, opts: { known?: boolean } = {}) {
+  const raw = contact.replace(/^whatsapp:/, "").trim();
+  const key = raw.includes("@") ? raw.toLowerCase() : normalizePhone(raw, workspaceLocale(ws));
+  const contacted = opts.known || db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND (recipient = ? OR lower(recipient) = ? OR recipient = ?) LIMIT 1").get(ws, key, key, raw);
+  if (!contacted) return false;
+  const r = db().prepare("INSERT INTO marketing_optouts (workspace_id, contact, at) VALUES (?,?,?) ON CONFLICT(workspace_id, contact) DO NOTHING").run(ws, key, now());
+  if (Number(r.changes)) logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.optOut"), {});
+  return true;
+}
 
 async function content<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetchImpl(`https://content.twilio.com/v1${path}`, {

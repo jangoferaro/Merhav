@@ -386,18 +386,23 @@ async function answerWhatsApp(
   // Blue ticks, and "typing…" while the answer is written.
   if (params.MessageSid) void markReadTyping(String(params.MessageSid));
   // 7D.13: a customer wrote in: follow-ups the team drafted before they wrote are out of date.
-  if (!isOwner(ws, from)) withdrawFollowups(ws, "whatsapp", from.replace(/^whatsapp:/, ""), "the person wrote in after this follow-up was drafted");
+  const customer = !isOwner(ws, from);
+  if (customer) withdrawFollowups(ws, "whatsapp", from.replace(/^whatsapp:/, ""), "the person wrote in after this follow-up was drafted");
+  // "הסרה" / "STOP" after a broadcast: off the list at once, with a short confirmation. 7D.13: recorded
+  // first (before what waited for their reply is delivered), and also for a lead or customer the team
+  // wrote to who is not on the broadcast list.
+  let optedOut = false;
+  if (body && !Number(params.NumMedia)) {
+    const { handleOptOut, recordMarketingOptOut, OPT_OUT } = await import("../modules/broadcast");
+    optedOut = handleOptOut(ws, from, body) || (customer && OPT_OUT.test(body) && recordMarketingOptOut(ws, from));
+  }
   if (to) {
     noteInbound(from, to);
     const delivered = await deliverPending(from, to).catch((e) => (console.error("whatsapp pending:", (e as Error).message), 0));
     // A tap on the template's button ("לקרוא את ההודעה") only fetches the waiting message.
-    if (delivered && !Number(params.NumMedia) && (body.trim().length <= 12 || params.ButtonPayload)) return;
+    if (delivered && !optedOut && !Number(params.NumMedia) && (body.trim().length <= 12 || params.ButtonPayload)) return;
   }
-  // "הסרה" / "STOP" after a broadcast: off the list at once, with a short confirmation.
-  if (body && !Number(params.NumMedia)) {
-    const { handleOptOut } = await import("../modules/broadcast");
-    if (handleOptOut(ws, from, body)) return send(wsText(ws, "broadcast.optedOut"));
-  }
+  if (optedOut) return send(wsText(ws, "broadcast.optedOut"));
   // Voice notes are transcribed (and answered by voice too); photos go to the model as images.
   const images: { mime: string; base64: string }[] = [];
   let spoke = false;
@@ -550,6 +555,15 @@ pub.post(
     if (!rateLimit(`mail:${from}`, 30, 3600e3)) return res.status(429).json({ error: "rate limited" });
     // 7D.13: they wrote in: follow-ups drafted before are out of date.
     withdrawFollowups(agent.workspace_id, "email", from, "the person wrote in after this follow-up was drafted");
+    // 7D.13: "unsubscribe" / "הסרה" / "cancellami" (the subject or the first line): no more marketing e-mails.
+    {
+      const { OPT_OUT, recordMarketingOptOut } = await import("../modules/broadcast");
+      const first = text.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+      if (OPT_OUT.test(subject.replace(/^\s*(re|r|aw|sv|תגובה)\s*:\s*/i, "")) || OPT_OUT.test(first)) {
+        recordMarketingOptOut(agent.workspace_id, from, { known: true });
+        return res.json({ reply: null, optedOut: true });
+      }
+    }
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "email", from.toLowerCase(), subject);
     const reply = await serial(convId, async () => {
       if (conversationMode(convId) !== "ai") {

@@ -1,0 +1,187 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:18058) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/approvals7d13/optout.test.ts (15 tests | 13 failed) 1447ms
+   × 7D.13 no marketing after an opt-out, on every path (he1) > O1 a lead answers a follow-up with the opt-out word: recorded, and the next marketing message is not queued 191ms
+     → expected false to be true // Object.is equality
+   × 7D.13 no marketing after an opt-out, on every path (he1) > O2 the system's review request is not sent after an opt-out; it was queued without a purpose 78ms
+     → expected [ { …(3) } ] to deeply equal []
+   × 7D.13 no marketing after an opt-out, on every path (he1) > O3 other data: a come-back invitation is not sent to someone who withdrew their form consent 85ms
+     → expected [ { …(3) } ] to deeply equal []
+   × 7D.13 no marketing after an opt-out, on every path (he1) > O4 an e-mail answer 'unsubscribe' / 'cancellami' stops marketing e-mails (queue and send) 76ms
+     → expected false to be true // Object.is equality
+   × 7D.13 no marketing after an opt-out, on every path (he1) > O5 the held rest of a long WhatsApp marketing message is not delivered by the opt-out reply itself 154ms
+     → expected true to be false // Object.is equality
+   × 7D.13 no marketing after an opt-out, on every path (he1) > O7 the words people use to opt out are recognized (and ordinary words are not) 94ms
+     → הסירו אותי: expected false to be true // Object.is equality
+   × 7D.13 no marketing after an opt-out, on every path (it1) > O1 a lead answers a follow-up with the opt-out word: recorded, and the next marketing message is not queued 136ms
+     → expected false to be true // Object.is equality
+   × 7D.13 no marketing after an opt-out, on every path (it1) > O2 the system's review request is not sent after an opt-out; it was queued without a purpose 80ms
+     → expected [ { …(3) } ] to deeply equal []
+   × 7D.13 no marketing after an opt-out, on every path (it1) > O3 other data: a come-back invitation is not sent to someone who withdrew their form consent 60ms
+     → expected [ { …(3) } ] to deeply equal []
+   × 7D.13 no marketing after an opt-out, on every path (it1) > O4 an e-mail answer 'unsubscribe' / 'cancellami' stops marketing e-mails (queue and send) 86ms
+     → expected false to be true // Object.is equality
+   × 7D.13 no marketing after an opt-out, on every path (it1) > O5 the held rest of a long WhatsApp marketing message is not delivered by the opt-out reply itself 124ms
+     → expected true to be false // Object.is equality
+   × 7D.13 no marketing after an opt-out, on every path (it1) > O7 the words people use to opt out are recognized (and ordinary words are not) 55ms
+     → הסירו אותי: expected false to be true // Object.is equality
+   × O8 a marketing message already queued when the person opts out by e-mail is not sent (it) 89ms
+     → expected 'L\'invio email non è ancora collegato…' to match /opted out/
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (he1) > O1 a lead answers a follow-up with the opt-out word: recorded, and the next marketing message is not queued
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (it1) > O1 a lead answers a follow-up with the opt-out word: recorded, and the next marketing message is not queued
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/approvals7d13/optout.test.ts:95:46
+     93|     const out = await sendTool(ws, "retention").run({ channel: "whatsa…
+     94|     evidence(`O1-${ws}-lead-stop`, { optedOut: marketingOptedOut(ws, P…
+     95|     expect(marketingOptedOut(ws, PHONE[ws])).toBe(true);
+       |                                              ^
+     96|     expect(out).toMatch(/not queued/i);
+     97|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (he1) > O2 the system's review request is not sent after an opt-out; it was queued without a purpose
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (it1) > O2 the system's review request is not sent after an opt-out; it was queued without a purpose
+AssertionError: expected [ { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "היי Demo, תודה שבאת למספרת הדגמה! אם יש לך דקה, נשמח מאוד לשמוע איך היה, בביקורת קצרה בגוגל: https://g.page/r/demo",
++     "template": false,
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/approvals7d13/optout.test.ts:105:28
+    103|     await dueReviewRequests(t);
+    104|     evidence(`O2-${ws}-review-request`, { outbox: outbox(ws), provider…
+    105|     expect(toCustomer(ws)).toEqual([]);
+       |                            ^
+    106|     expect(outbox(ws).filter((o) => o.status === "pending" || o.status…
+    107|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (he1) > O3 other data: a come-back invitation is not sent to someone who withdrew their form consent
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (it1) > O3 other data: a come-back invitation is not sent to someone who withdrew their form consent
+AssertionError: expected [ { …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "היי Demo, עברו כבר 6 שבועות מאז x במספרת הדגמה. רוצים לקבוע את התור הבא? אפשר כאן: https://app.example/b/azKcmLcK6tiw
++ לא רוצים הודעות כאלה? השיבו \"הסר\".",
++     "template": false,
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/approvals7d13/optout.test.ts:119:28
+    117|     await dueRecalls(at);
+    118|     evidence(`O3-${ws}-recall`, { outbox: outbox(ws), provider: toCust…
+    119|     expect(toCustomer(ws)).toEqual([]);
+       |                            ^
+    120|   });
+    121| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (he1) > O4 an e-mail answer 'unsubscribe' / 'cancellami' stops marketing e-mails (queue and send)
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (it1) > O4 an e-mail answer 'unsubscribe' / 'cancellami' stops marketing e-mails (queue and send)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/approvals7d13/optout.test.ts:132:45
+    130|     const queued = await sendTool(ws, "email").run({ channel: "email",…
+    131|     evidence(`O4-${ws}-email-optout`, { optedOut: marketingOptedOut(ws…
+    132|     expect(marketingOptedOut(ws, MAIL[ws])).toBe(true);
+       |                                             ^
+    133|     expect(queued).toMatch(/not queued/i);
+    134|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (he1) > O5 the held rest of a long WhatsApp marketing message is not delivered by the opt-out reply itself
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (it1) > O5 the held rest of a long WhatsApp marketing message is not delivered by the opt-out reply itself
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ server/approvals7d13/optout.test.ts:147:55
+    145|     const after = sent.slice(before).filter((s) => s.to === `whatsapp:…
+    146|     evidence(`O5-${ws}-held-rest`, { afterReply: after });
+    147|     expect(after.some((s) => s.body.startsWith("…"))).toBe(false);
+       |                                                       ^
+    148|   });
+    149| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (he1) > O7 the words people use to opt out are recognized (and ordinary words are not)
+ FAIL  server/approvals7d13/optout.test.ts > 7D.13 no marketing after an opt-out, on every path (it1) > O7 the words people use to opt out are recognized (and ordinary words are not)
+AssertionError: הסירו אותי: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/approvals7d13/optout.test.ts:160:208
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  server/approvals7d13/optout.test.ts > O8 a marketing message already queued when the person opts out by e-mail is not sent (it)
+AssertionError: expected 'L\'invio email non è ancora collegato…' to match /opted out/
+
+- Expected: 
+/opted out/
+
++ Received: 
+"L'invio email non è ancora collegato. Nel frattempo puoi aprire il messaggio nel programma di posta."
+
+ ❯ server/approvals7d13/optout.test.ts:173:21
+    171|   evidence("O8-it1-queued-then-email-optout", row);
+    172|   expect(row.status).toBe("failed");
+    173|   expect(row.error).toMatch(/opted out/);
+       |                     ^
+    174| });
+    175| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 2 passed (15)
+   Start at  00:31:59
+   Duration  5.40s (transform 2.28s, setup 0ms, collect 3.55s, tests 1.45s, environment 0ms, prepare 56ms)
+

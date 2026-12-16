@@ -1,0 +1,19 @@
+{
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Ciao Demo, sono già passate 6 settimane dalla tua ultima visita da Salone Demo (x). Vuoi prenotare il prossimo appuntamento? Puoi farlo qui: https://app.example/b/mQ7gO4C6Wm1j\nNon vuoi ricevere questi messaggi? Rispondi \"STOP\".",
+      "status": "sent",
+      "error": "",
+      "purpose": ""
+    }
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Ciao Demo, sono già passate 6 settimane dalla tua ultima visita da Salone Demo (x). Vuoi prenotare il prossimo appuntamento? Puoi farlo qui: https://app.example/b/mQ7gO4C6Wm1j\nNon vuoi ricevere questi messaggi? Rispondi \"STOP\".",
+      "template": false
+    }
+  ]
+}

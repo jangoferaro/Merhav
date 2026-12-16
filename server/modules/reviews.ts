@@ -65,6 +65,8 @@ export async function dueReviewRequests(at = now()) {
       recipient: b.phone || b.email,
       subject: channel === "email" ? wsText(b.workspace_id, "reviews.askSubject", { business: b.business }) : "",
       body: wsText(b.workspace_id, "reviews.askText", { name: b.customer_name.split(" ")[0], business: b.business, link }),
+      // 7D.13: an invitation (a review, a come-back) is marketing: never to someone who opted out.
+      purpose: "marketing",
     });
     sent++;
   }

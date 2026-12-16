@@ -1,0 +1,30 @@
+{
+  "optedOut": false,
+  "queued": "Queued in the outbox; the owner reviews and sends it.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "dana@example.test",
+      "body": "מבצע חורף",
+      "status": "discarded",
+      "error": "the person wrote in after this follow-up was drafted",
+      "purpose": "marketing"
+    },
+    {
+      "id": 2,
+      "recipient": "dana@example.test",
+      "body": "ok\n\n—\nזהו עוזר וירטואלי מבוסס AI של מספרת הדגמה. אפשר לבקש בכל שלב לדבר עם נציג.",
+      "status": "pending",
+      "error": "",
+      "purpose": ""
+    },
+    {
+      "id": 3,
+      "recipient": "dana@example.test",
+      "body": "x",
+      "status": "pending",
+      "error": "",
+      "purpose": "marketing"
+    }
+  ]
+}
