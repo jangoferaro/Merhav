@@ -9,6 +9,7 @@ import {
   createBooking,
   getBookingSettings,
   listBookings,
+  moveBooking,
   saveBookingSettings,
   setBookingStatus,
   SettingsSchema,
@@ -17,6 +18,9 @@ import {
 import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
 import { h, isOwnerUser, ws } from "./util";
+import { ownerOnly as ownerOnlyMw } from "./util";
+import * as sched from "../modules/schedule";
+import * as lodging from "../modules/lodging";
 import { workspacePlan } from "../plans";
 import { requestCallback } from "../modules/leadCallback";
 import { addToWaitlist, listWaitlist, removeFromWaitlist, WaitInput } from "../modules/waitlist";
@@ -37,6 +41,10 @@ const BookingBody = z.object({
   phone: z.string().max(40).default(""),
   email: z.string().max(120).default(""),
   notes: z.string().max(1000).default(""),
+  // 7D.13-B: a staff member (name or id) and more services in the same visit; seats in a group session.
+  staff: z.string().max(80).optional(),
+  add_services: z.array(z.string().max(120)).max(4).optional(),
+  seats: z.number().int().min(1).max(50).optional(),
 });
 
 // ---- The business's side --------------------------------------------------
@@ -82,7 +90,7 @@ calendar.get(
   h(async (req, res) => {
     await freshBusy(ws(req));
     const date = String(req.query.date ?? "");
-    res.json(availability(ws(req), { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined }));
+    res.json(availability(ws(req), { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined, staff: String(req.query.staff ?? "") || undefined }));
   })
 );
 
@@ -105,6 +113,77 @@ calendar.patch(
   })
 );
 
+// ---- 7D.13-B: staff, services, rooms, time off; lodging units and stays ------------------------------
+// The set-up (who works, what is sold, which rooms) is the owner's; time off, stays and moves are the team's.
+
+calendar.get(
+  "/calendar/setup",
+  requireAuth,
+  h((req, res) => {
+    const w = ws(req);
+    res.json({
+      staff: sched.listStaff(w, true),
+      services: sched.listServices(w, true),
+      rooms: sched.listRooms(w, true),
+      timeoff: sched.listTimeOff(w, now() - 864e5),
+      units: lodging.listUnits(w, true),
+      stays: lodging.listStays(w),
+      pro: sched.proMode(w),
+    });
+  })
+);
+const idParam = (req: { params: Record<string, string> }) => req.params.id;
+calendar.post("/calendar/staff", requireAuth, ownerOnlyMw, h((req, res) => res.json(sched.saveStaff(ws(req), sched.StaffInput.parse(req.body)))));
+calendar.put("/calendar/staff/:id", requireAuth, ownerOnlyMw, h((req, res) => res.json(sched.saveStaff(ws(req), sched.StaffInput.parse(req.body), idParam(req)))));
+calendar.delete("/calendar/staff/:id", requireAuth, ownerOnlyMw, h((req, res) => (sched.retire(ws(req), "staff", idParam(req)), res.json({ ok: true }))));
+calendar.post("/calendar/services", requireAuth, ownerOnlyMw, h((req, res) => res.json(sched.saveService(ws(req), sched.ServiceInput.parse(req.body)))));
+calendar.put("/calendar/services/:id", requireAuth, ownerOnlyMw, h((req, res) => res.json(sched.saveService(ws(req), sched.ServiceInput.parse(req.body), idParam(req)))));
+calendar.delete("/calendar/services/:id", requireAuth, ownerOnlyMw, h((req, res) => (sched.retire(ws(req), "service", idParam(req)), res.json({ ok: true }))));
+calendar.post("/calendar/rooms", requireAuth, ownerOnlyMw, h((req, res) => res.json(sched.saveRoom(ws(req), sched.RoomInput.parse(req.body)))));
+calendar.put("/calendar/rooms/:id", requireAuth, ownerOnlyMw, h((req, res) => res.json(sched.saveRoom(ws(req), sched.RoomInput.parse(req.body), idParam(req)))));
+calendar.delete("/calendar/rooms/:id", requireAuth, ownerOnlyMw, h((req, res) => (sched.retire(ws(req), "room", idParam(req)), res.json({ ok: true }))));
+calendar.post("/calendar/timeoff", requireAuth, h((req, res) => res.json(sched.addTimeOff(ws(req), sched.TimeOffInput.parse(req.body)))));
+calendar.delete("/calendar/timeoff/:id", requireAuth, h((req, res) => (sched.removeTimeOff(ws(req), idParam(req)), res.json({ ok: true }))));
+calendar.post("/calendar/units", requireAuth, ownerOnlyMw, h((req, res) => res.json(lodging.saveUnit(ws(req), lodging.UnitInput.parse(req.body)))));
+calendar.put("/calendar/units/:id", requireAuth, ownerOnlyMw, h((req, res) => res.json(lodging.saveUnit(ws(req), lodging.UnitInput.parse(req.body), idParam(req)))));
+calendar.delete(
+  "/calendar/units/:id",
+  requireAuth,
+  ownerOnlyMw,
+  h((req, res) => {
+    const u = lodging.listUnits(ws(req), true).find((x) => x.id === idParam(req));
+    if (!u) return res.status(404).json({ error: tr(req, "err.notFound") });
+    // Retired, not deleted: its stays keep their unit.
+    lodging.saveUnit(ws(req), { ...u, active: false }, u.id);
+    res.json({ ok: true });
+  })
+);
+calendar.post("/calendar/stays", requireAuth, h((req, res) => res.json(lodging.createStay(ws(req), { ...lodging.StayInput.parse(req.body), source: "manual" }))));
+calendar.patch(
+  "/calendar/stays/:id",
+  requireAuth,
+  h(async (req, res) => {
+    const b = z
+      .object({ status: z.enum(["confirmed", "cancelled", "completed"]).optional(), check_in: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), check_out: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), unit: z.string().optional(), adults: z.number().int().min(1).max(40).optional(), children: z.number().int().min(0).max(40).optional() })
+      .parse(req.body);
+    let s = lodging.getStay(ws(req), idParam(req));
+    if (!s) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (b.check_in || b.check_out || b.unit || b.adults || b.children !== undefined) s = lodging.changeStay(ws(req), s.id, b, { allowPast: true });
+    if (b.status === "confirmed") return res.json(await lodging.confirmStay(ws(req), s.id));
+    if (b.status) s = lodging.setStayStatus(ws(req), s.id, b.status);
+    res.json(s);
+  })
+);
+// The team moves a booking (same booking, another time and/or staff member), never on top of another one.
+calendar.post(
+  "/calendar/bookings/:id/move",
+  requireAuth,
+  h(async (req, res) => {
+    const b = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().regex(/^\d{2}:\d{2}$/), staff: z.string().max(80).optional() }).parse(req.body);
+    res.json(await moveBooking(ws(req), idParam(req), b.date, b.time, { ignoreRules: true, by: "manual", staff: b.staff }));
+  })
+);
+
 // ---- Public booking page ----------------------------------------------------
 
 calendar.get(
@@ -119,6 +198,8 @@ calendar.get(
       locale: workspaceLocale(w),
       enabled: settings.enabled,
       services: bookableServices(w),
+      // 7D.13-B: who the customer may ask for (names only).
+      staff: sched.listStaff(w).map((x) => ({ id: x.id, name: x.name })),
       maxDaysAhead: settings.maxDaysAhead,
       branding: !workspacePlan(w).limits.removeBranding,
       waitlist: settings.waitlist !== false,
@@ -134,7 +215,9 @@ calendar.get(
     if (!w || !getBookingSettings(w).settings.enabled) return res.status(404).json({ error: tr(req, "err.notFound") });
     await freshBusy(w);
     const date = String(req.query.date ?? "");
-    const r = availability(w, { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined });
+    const staffId = String(req.query.staff ?? "");
+    if (staffId && !sched.listStaff(w).some((x) => x.id === staffId)) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
+    const r = availability(w, { fromDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined, days: 1, service: String(req.query.service ?? "") || undefined, staff: staffId || undefined });
     res.json({ minutes: r.minutes, slots: r.slots.map((s) => s.time) });
   })
 );

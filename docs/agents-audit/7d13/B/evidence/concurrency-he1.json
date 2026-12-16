@@ -1,0 +1,44 @@
+{
+  "sameStaff": [
+    "Booked: id 3e4f0e65-74da-4397-aa28-96811b2ae871, לק ג'ל with דנה, 2027-01-12 11:00 (45 min), P0.",
+    "Not booked: 2027-01-12 11:00 is not free with דנה. Nearest free times with דנה: 2027-01-12 10:00 (דנה); 2027-01-12 10:15 (דנה); 2027-01-12 11:45 (דנה); 2027-01-12 12:00 (דנה). Same day with another staff member: 2027-01-12 10:45 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free with דנה. Nearest free times with דנה: 2027-01-12 10:00 (דנה); 2027-01-12 10:15 (דנה); 2027-01-12 11:45 (דנה); 2027-01-12 12:00 (דנה). Same day with another staff member: 2027-01-12 10:45 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free with דנה. Nearest free times with דנה: 2027-01-12 10:00 (דנה); 2027-01-12 10:15 (דנה); 2027-01-12 11:45 (דנה); 2027-01-12 12:00 (דנה). Same day with another staff member: 2027-01-12 10:45 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free with דנה. Nearest free times with דנה: 2027-01-12 10:00 (דנה); 2027-01-12 10:15 (דנה); 2027-01-12 11:45 (דנה); 2027-01-12 12:00 (דנה). Same day with another staff member: 2027-01-12 10:45 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free with דנה. Nearest free times with דנה: 2027-01-12 10:00 (דנה); 2027-01-12 10:15 (דנה); 2027-01-12 11:45 (דנה); 2027-01-12 12:00 (דנה). Same day with another staff member: 2027-01-12 10:45 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free with דנה. Nearest free times with דנה: 2027-01-12 10:00 (דנה); 2027-01-12 10:15 (דנה); 2027-01-12 11:45 (דנה); 2027-01-12 12:00 (דנה). Same day with another staff member: 2027-01-12 10:45 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free with דנה. Nearest free times with דנה: 2027-01-12 10:00 (דנה); 2027-01-12 10:15 (דנה); 2027-01-12 11:45 (דנה); 2027-01-12 12:00 (דנה). Same day with another staff member: 2027-01-12 10:45 (נועה); 2027-01-12 11:00 (נועה); 2027-01-12 11:15 (נועה). Offer these; never a time that isn't listed."
+  ],
+  "anyStaff": [
+    "Booked: id 65ce5a16-2200-4b2b-a69d-8fc1b4322d3a, לק ג'ל with נועה, 2027-01-12 11:00 (45 min), P20.",
+    "Not booked: 2027-01-12 11:00 is not free. Nearest free times: 2027-01-12 10:00 (דנה, נועה); 2027-01-12 10:15 (דנה, נועה); 2027-01-12 11:45 (דנה, נועה); 2027-01-12 12:00 (דנה, נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free. Nearest free times: 2027-01-12 10:00 (דנה, נועה); 2027-01-12 10:15 (דנה, נועה); 2027-01-12 11:45 (דנה, נועה); 2027-01-12 12:00 (דנה, נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free. Nearest free times: 2027-01-12 10:00 (דנה, נועה); 2027-01-12 10:15 (דנה, נועה); 2027-01-12 11:45 (דנה, נועה); 2027-01-12 12:00 (דנה, נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free. Nearest free times: 2027-01-12 10:00 (דנה, נועה); 2027-01-12 10:15 (דנה, נועה); 2027-01-12 11:45 (דנה, נועה); 2027-01-12 12:00 (דנה, נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free. Nearest free times: 2027-01-12 10:00 (דנה, נועה); 2027-01-12 10:15 (דנה, נועה); 2027-01-12 11:45 (דנה, נועה); 2027-01-12 12:00 (דנה, נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free. Nearest free times: 2027-01-12 10:00 (דנה, נועה); 2027-01-12 10:15 (דנה, נועה); 2027-01-12 11:45 (דנה, נועה); 2027-01-12 12:00 (דנה, נועה). Offer these; never a time that isn't listed.",
+    "Not booked: 2027-01-12 11:00 is not free. Nearest free times: 2027-01-12 10:00 (דנה, נועה); 2027-01-12 10:15 (דנה, נועה); 2027-01-12 11:45 (דנה, נועה); 2027-01-12 12:00 (דנה, נועה). Offer these; never a time that isn't listed."
+  ],
+  "active": [
+    {
+      "id": "3e4f0e65-74da-4397-aa28-96811b2ae871",
+      "starts_at": 1799744400000,
+      "ends_at": 1799747100000,
+      "staff_id": "4f2592cc-7860-4504-8553-047798c959ae",
+      "room_id": "",
+      "service": "לק ג'ל",
+      "seats": 1,
+      "status": "confirmed"
+    },
+    {
+      "id": "65ce5a16-2200-4b2b-a69d-8fc1b4322d3a",
+      "starts_at": 1799744400000,
+      "ends_at": 1799747100000,
+      "staff_id": "6838a003-090b-4435-b0a8-3ea419564c42",
+      "room_id": "",
+      "service": "לק ג'ל",
+      "seats": 1,
+      "status": "confirmed"
+    }
+  ]
+}

@@ -211,6 +211,9 @@ export function buildTools(
             const board = e.fields.find((f) => f.key === e.boardField);
             if (board?.options?.length) data = { ...data, [board.key]: board.options[0] };
           }
+          // 7D.13-B: a stay on one of the business's lodging units never takes a night that is already held.
+          const clash = (await import("./lodging")).recordStayConflict(workspaceId, a.id, e, data);
+          if (clash) throw new Error(`Not saved: ${clash} Use check_stay_availability for free units or other dates.`);
           const rec = createRecord(workspaceId, a.id, e, data, actor, customer ? { dedupeMs: 10 * 60e3 } : undefined);
           if (customer?.conversationId) db().prepare("INSERT OR IGNORE INTO conversation_records (conversation_id, record_id) VALUES (?,?)").run(customer.conversationId, rec.id);
           return JSON.stringify({ created: rec.id, data: rec.data });
@@ -235,6 +238,14 @@ export function buildTools(
             const app = r ? db().prepare("SELECT spec FROM apps WHERE id = ? AND workspace_id = ?").get(r.app_id, workspaceId) as { spec: string } | undefined : undefined;
             const board = app ? (JSON.parse(app.spec) as { entities: { key: string; boardField?: string }[] }).entities.find((e) => e.key === r!.entity)?.boardField : "";
             if (board && board in data) data = Object.fromEntries(Object.entries(data).filter(([k]) => k !== board));
+          }
+          // 7D.13-B: moving or extending a stay record checks every night of its new dates.
+          const cur = db().prepare("SELECT app_id, entity, data FROM records WHERE id = ? AND workspace_id = ?").get(record_id, workspaceId) as { app_id: string; entity: string; data: string } | undefined;
+          const curApp = cur ? findApp(workspaceId, cur.app_id) : null;
+          const curEntity = curApp ? findEntity(curApp.spec, cur!.entity) : null;
+          if (cur && curEntity) {
+            const clash = (await import("./lodging")).recordStayConflict(workspaceId, cur.app_id, curEntity, { ...JSON.parse(cur.data), ...data }, record_id);
+            if (clash) throw new Error(`Not saved: ${clash}`);
           }
           return JSON.stringify(updateRecord(workspaceId, record_id, data, actor));
         },

@@ -92,12 +92,23 @@ describe.each(["he1", "it1"] as const)("flow 1 booking journey (%s)", (ws) => {
     evidence(`f1-${ws}-1b-confirm`, { request: req, toolResult: r1, active: active(ws), alternativesForB: alt.split("\n").slice(0, 6) });
   });
 
-  it.fails("1c GAP: two staff, a second staff member stays free at 10:15 (no per-staff calendars)", async () => {
-    // The product has ONE calendar per business (bookings.resource is always ''): there is no way to say
-    // "with staff X", so a 2-staff business can serve one customer at a time online. Known gap (it.fails).
-    const hasStaffParam = JSON.stringify(tools(ws, "cA").find((x) => x.name === "book_appointment")).includes("staff");
-    evidence(`f1-${ws}-1c-staff`, { bookToolHasStaffParameter: hasStaffParam, settingsKeys: Object.keys(booking.getBookingSettings(ws).settings) });
-    expect(hasStaffParam, "GAP-F1-STAFF: no per-staff booking").toBe(true);
+  it("1c two staff (closed in 7D.13-B): 10:15 with the same staff member is refused with an alternative; the second staff member stays free", async () => {
+    // Was it.fails (GAP-F1-STAFF: one calendar per business). 7D.13-B adds staff (server/modules/schedule.ts).
+    const { saveStaff } = await import("../modules/schedule");
+    const dana = saveStaff(ws, { name: "Dana" });
+    const noa = saveStaff(ws, { name: "Noa" });
+    const book = t(ws, "cA", "book_appointment");
+    expect(JSON.stringify(tools(ws, "cA").find((x) => x.name === "book_appointment"))).toContain("staff");
+    expect(await book.run({ service: SERVICE[ws], date: DAY, time: "10:00", customer_name: "Demo A", phone: PHONE_A, staff: "Dana" })).toMatch(/^Booked: .* with Dana/);
+    const refused = await t(ws, "cB", "book_appointment").run({ service: SERVICE[ws], date: DAY, time: "10:15", customer_name: "Demo B", phone: PHONE_B, staff: "Dana" });
+    expect(refused).toMatch(/^Not booked/);
+    expect(refused).toContain(`${DAY} 10:45 (Dana)`);
+    expect(refused).toMatch(/10:15 \(Noa\)|10:00 \(Noa\)/);
+    const other = await t(ws, "cB", "book_appointment").run({ service: SERVICE[ws], date: DAY, time: "10:15", customer_name: "Demo B", phone: PHONE_B });
+    expect(other).toContain("with Noa");
+    const rows = db().prepare("SELECT staff_id FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') ORDER BY starts_at").all(ws) as { staff_id: string }[];
+    expect(rows.map((r) => r.staff_id)).toEqual([dana.id, noa.id]);
+    evidence(`f1-${ws}-1c-staff`, { refused, other, staff: rows });
   });
 
   it.each(["reschedule_booking", "cancel+book"] as const)("1d reminder prepared, then the customer moves to 12:00 via %s: only 12:00 is active and nothing is left for 10:00", async (via) => {

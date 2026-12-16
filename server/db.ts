@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { ENV } from "./env";
+import { migrateSchedule } from "./scheduleSchema";
 
 // Loaded through require so bundlers (vite/vitest) leave the built-in module alone.
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof import("node:sqlite");
@@ -754,6 +755,8 @@ export function upgradeTables(d: DB) {
   // and a later turn can fix only its fields instead of losing it.
   addColumnIfMissing(d, "ad_jobs", "layer_draft", "TEXT NOT NULL DEFAULT ''");
   d.exec("CREATE TABLE IF NOT EXISTS ad_delivery_presets (workspace_id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at INTEGER NOT NULL)");
+  // 7D.13-B: staff, services, rooms, time off, lodging units and stays (server/scheduleSchema.ts).
+  migrateSchedule(d);
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

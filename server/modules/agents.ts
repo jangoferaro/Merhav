@@ -634,13 +634,28 @@ async function runTurn(opts: {
   }
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
+    // 7D.13-B: lodging units (B&B, zimmer, agriturismo) come with the same tool permission and rules.
+    const { stayTools } = await import("./lodging");
     // A customer finds or cancels only their own bookings: the ones made in this conversation, or those
     // under the number the message really came from (WhatsApp and phone are verified by Twilio).
     // An e-mail's sender can be forged: by e-mail a customer can't cancel (the team does it, after a hand-off).
     tools.push(
-      ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined).filter(
-        // 7D.12: moving is changing too, so it is held to the same rule as cancelling.
-        (t) => !(customer && opts.channel === "email" && (t.name === "cancel_booking" || t.name === "reschedule_booking"))
+      ...[
+        ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined),
+        ...stayTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined),
+      ].filter(
+        // 7D.12: moving is changing too, so it is held to the same rule as cancelling (stays too, 7D.13-B).
+        (t) => !(customer && opts.channel === "email" && ["cancel_booking", "reschedule_booking", "cancel_stay", "change_stay"].includes(t.name))
+      )
+    );
+  } else if (opts.agent.tools.includes("write_data") && !deniedTools(opts.agent.id).includes("booking" as never)) {
+    // 7D.13-B: the hospitality roles (concierge, reservations) write stays as records (write_data). Once the
+    // owner set up lodging units, they get the stay tools too: a narrower, checked way to do what
+    // write_data already allows (every night checked, the party fits), with the same rules on e-mail.
+    const { stayTools } = await import("./lodging");
+    tools.push(
+      ...stayTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined).filter(
+        (t) => !(customer && opts.channel === "email" && ["cancel_stay", "change_stay"].includes(t.name))
       )
     );
   }

@@ -8,6 +8,7 @@ import { brandFor } from "../shared/brand";
 import { ENV } from "./env";
 import { buildTools } from "./modules/tools";
 import { bookingTools, listBookings } from "./modules/booking";
+import { stayTools } from "./modules/lodging";
 import { getAgent, listAgents, runAgentTurn } from "./modules/agents";
 import { getProfile } from "./modules/profile";
 import { workspaceResults } from "./modules/results";
@@ -25,7 +26,7 @@ function serverFor(workspaceId: string) {
   const fail = (e: unknown) => ({ content: [{ type: "text" as const, text: e instanceof Error ? e.message : String(e) }], isError: true });
 
   // The same tools the platform's own agents use: knowledge, apps and records, messages, bookings.
-  const shared: ToolImpl[] = [...buildTools(workspaceId, ["knowledge", "read_data", "write_data", "messaging"], "API"), ...bookingTools(workspaceId)];
+  const shared: ToolImpl[] = [...buildTools(workspaceId, ["knowledge", "read_data", "write_data", "messaging"], "API"), ...bookingTools(workspaceId), ...stayTools(workspaceId)];
   for (const t of shared) {
     const shape = (t.schema as unknown as z.ZodObject<z.ZodRawShape>).shape ?? {};
     server.registerTool(t.name, { description: t.description, inputSchema: shape }, async (args: unknown) => {

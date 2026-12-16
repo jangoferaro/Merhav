@@ -1,0 +1,31 @@
+{
+  "refused": "Not changed (the stay stays as it was). Camera Glicine is taken on 2027-07-04.\nOther units free for all 4 nights that fit 2 adults:\n- Suite Ulivo: up to 2 adults, 3 children, 5 guests in all; pets not allowed\n- Casetta Quercia: up to 4 adults, 2 children, 4 guests in all; pets allowed; dogs up to 15 kg",
+  "ok": "Changed: id c2c260bc-8ff2-419e-8938-f92e85542563, Camera Glicine, 2027-07-01 → 2027-07-04 (3 nights), 2 adults.",
+  "nights": [
+    {
+      "unit_id": "8db53e33-4842-4c35-bb57-384f0c917c45",
+      "night": "2027-07-01",
+      "stay_id": "c2c260bc-8ff2-419e-8938-f92e85542563"
+    },
+    {
+      "unit_id": "8db53e33-4842-4c35-bb57-384f0c917c45",
+      "night": "2027-07-02",
+      "stay_id": "c2c260bc-8ff2-419e-8938-f92e85542563"
+    },
+    {
+      "unit_id": "8db53e33-4842-4c35-bb57-384f0c917c45",
+      "night": "2027-07-03",
+      "stay_id": "c2c260bc-8ff2-419e-8938-f92e85542563"
+    },
+    {
+      "unit_id": "8db53e33-4842-4c35-bb57-384f0c917c45",
+      "night": "2027-07-04",
+      "stay_id": "88327c3e-6677-4796-b4ad-82d72dc6b269"
+    },
+    {
+      "unit_id": "8db53e33-4842-4c35-bb57-384f0c917c45",
+      "night": "2027-07-05",
+      "stay_id": "88327c3e-6677-4796-b4ad-82d72dc6b269"
+    }
+  ]
+}
