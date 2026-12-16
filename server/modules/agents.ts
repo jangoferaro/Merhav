@@ -385,7 +385,7 @@ const SAFE_AFTER_OUTSIDE = new Set([
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
  * specialist brings back after reading any of these. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "list_service_cases", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
 const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
 /**

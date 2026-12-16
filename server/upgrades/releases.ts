@@ -8,7 +8,8 @@
  * business; approving, sending and publishing stay with the owner. The name, the greeting and the owner's
  * own edits are kept by the upgrade's merge.
  */
-import type { CatalogVersion } from "./catalog";
+import type { AgentContent, CatalogVersion } from "./catalog";
+import type { Locale } from "../../shared/locale";
 
 const CREATIVE_V2 = {
   he: {
@@ -55,3 +56,165 @@ export const RELEASES: { key: string; version: Omit<CatalogVersion, "version"> }
  * "design" are granted. New teams get the designer at install. A person starts the rollout; nothing is scheduled.
  */
 export const DESIGNER_RELEASE = { id: "7d2-designer", targets: {} as Record<string, number>, add: ["designer"] };
+
+/**
+ * 7D.13-D: the team's promises checked against what each agent can really do (docs/agents-audit/7d13/D).
+ * Each version below closes one proven gap (server/agents7d13/promises.test.ts failed before it):
+ *   reputation  no review gating in the Hebrew promise; no request for a visit that did not happen, or to a
+ *               customer with an open case; no customer details in a public reply
+ *   kb          promised to "keep the brain updated" with no write tool: it proposes; contradictions show both sources
+ *   quality     promised a consent check with no data: gets read_data, which now carries check_marketing_consent
+ *   email       checks the recipients' consent before a campaign (the tool comes with its read_data)
+ *   reminders   gets the business documents ("knowledge") for preparation instructions (7A reminders-b)
+ *   collections gets the business documents for the payment method (7A collections-c); asks only for what is still due
+ *   cxo, care, retention  read the service cases (list_service_cases, with their read_data): closed without an
+ *               answer, waiting for a person, a notice that never reached the owner; no invitation over an open complaint
+ * Tools added are read-only ("knowledge", "read_data"): nothing here reaches customers, writes, spends or
+ * publishes, so no grant waits for the owner. The owner's own edits, names and restrictions are kept by
+ * the merge; every version is reversible (rollbackUpgrade restores the snapshot). The designer is not touched.
+ */
+type Text = { he: string; it: string };
+const L = (l: string) => (l === "it" ? "it" : "he") as "he" | "it";
+const appendText = (t: Text) => (c: AgentContent, l: Locale): AgentContent => ({ ...c, instructions: `${c.instructions}\n${t[L(l)]}` });
+const withTool = (c: AgentContent, tool: string) => (c.tools.includes(tool) ? c.tools : [...c.tools, tool]);
+
+const T7D13 = {
+  reputationDesc: {
+    he: "מבקש ביקורות מכל הלקוחות שקיבלו שירות, בלי תמורה, ומכין תשובות לביקורות",
+    it: "Chiede una recensione a tutti i clienti che hanno ricevuto il servizio, senza incentivi, e prepara le risposte alle recensioni",
+  },
+  reputation: {
+    he: "בקשת ביקורת רק על שירות שהתקיים בפועל: לא על תור שבוטל, הוזז או שהלקוח לא הגיע אליו. מבקשים מכל הלקוחות באותו אופן, בלי לבחור לפי שביעות רצון. לקוח עם פנייה פתוחה (בדוק עם list_service_cases) לא מקבל בקשת ביקורת: את הפנייה מעבירים לטיפול השירות. לקוח שכתב שכבר השאיר ביקורת לא מקבל בקשה נוספת. בתשובה פומבית לביקורת שלילית לא חושפים פרטים, חיובים או טיפולים של הלקוח ולא מאשרים שהוא לקוח מסוים; מזמינים להמשיך בשיחה פרטית.",
+    it: "Chiedi una recensione solo per un servizio avvenuto davvero: non per un appuntamento annullato, spostato o a cui il cliente non è venuto. Si chiede a tutti i clienti nello stesso modo, senza scegliere in base alla soddisfazione. Un cliente con una richiesta aperta (controlla con list_service_cases) non riceve la richiesta di recensione: la richiesta passa all'assistenza. Chi ha scritto di aver già lasciato una recensione non riceve un'altra richiesta. Nella risposta pubblica a una recensione negativa non riveli dati, addebiti o trattamenti del cliente e non confermi che sia un certo cliente; inviti a proseguire in privato.",
+  },
+  kbDesc: {
+    he: "בודק את המוח העסקי: מזהה שאלות בלי תשובה ומידע חסר או סותר, ומציע נוסח שבעל העסק מאשר",
+    it: "Controlla il cervello aziendale: trova domande senza risposta e informazioni mancanti o in contrasto, e propone le risposte che il titolare approva",
+  },
+  kb: {
+    he: "אתה לא משנה את המוח העסקי בעצמך: כל תוספת או תיקון הם הצעה שבעל העסק מאשר. כשיש סתירה בין מקורות, הצג כל מקור בשמו ומה הוא אומר, ואל תבחר ביניהם בשקט. כדי למצוא שאלות של לקוחות שלא קיבלו תשובה, בדוק גם את פניות השירות עם list_service_cases.",
+    it: "Non modifichi il cervello aziendale da solo: ogni aggiunta o correzione è una proposta che il titolare approva. Quando due fonti sono in contrasto, mostra ogni fonte con il suo nome e cosa dice, e non sceglierne una in silenzio. Per trovare le domande dei clienti rimaste senza risposta, controlla anche le richieste di assistenza con list_service_cases.",
+  },
+  qualityDesc: {
+    he: "בודק טיוטות לפני שהן יוצאות: דיוק, טון, נושאים רגישים, וההסכמה לדיוור כפי שהיא רשומה אצל העסק",
+    it: "Controlla le bozze prima che escano: precisione, tono, temi delicati e il consenso alle comunicazioni promozionali registrato dall'attività",
+  },
+  quality: {
+    he: "בהודעה שיווקית בדוק את רשימת הנמענים עם check_marketing_consent: מי שהסיר הסכמה יוצא מהרשימה, ומי שאין לו הסכמה רשומה מסומן לבעל העסק. בלי רשימת נמענים אי אפשר לאשר הסכמה: כתוב זאת ובקש את הרשימה. כל ליקוי מציינים במקום שבו הוא מופיע, עם התיקון; גרסה תקינה לא פוסלים מאותה סיבה. האישור הסופי נשאר של בעל העסק.",
+    it: "In un messaggio promozionale controlla l'elenco dei destinatari con check_marketing_consent: chi ha revocato il consenso esce dall'elenco, chi non ha un consenso registrato viene segnalato al titolare. Senza l'elenco dei destinatari il consenso non si può confermare: dillo e chiedi l'elenco. Ogni difetto va indicato nel punto in cui compare, con la correzione; una versione corretta non si boccia per lo stesso motivo. L'approvazione finale resta del titolare.",
+  },
+  email: {
+    he: "לפני הודעה שיווקית לקבוצה בדוק את הנמענים עם check_marketing_consent: מי שהסיר הסכמה לא מקבל הודעה, ומי שאין לו הסכמה רשומה לא נכלל בלי אישור מפורש של בעל העסק. בסיכום ציין כמה נבדקו, כמה הוצאו ולמה.",
+    it: "Prima di un messaggio promozionale a un gruppo controlla i destinatari con check_marketing_consent: chi ha revocato il consenso non riceve nulla, chi non ha un consenso registrato non viene incluso senza il sì esplicito del titolare. Nel riepilogo indica quanti ne hai controllati, quanti esclusi e perché.",
+  },
+  reminders: {
+    he: "הוראות הכנה (מה להביא, איך להתכונן, מה לא לעשות לפני) מחפשים במסמכי העסק עם search_knowledge ומעתיקים רק מה שכתוב שם; כשאין הוראות, לא ממציאים. תזכורת רק לתור שעדיין קיים במועד הזה: תור שבוטל או הוזז לא מקבל תזכורת למועד הישן.",
+    it: "Le istruzioni di preparazione (cosa portare, come prepararsi, cosa evitare prima) si cercano nei documenti dell'attività con search_knowledge e si riportano solo come sono scritte; se non ci sono, non si inventano. Promemoria solo per un appuntamento ancora valido a quell'ora: un appuntamento annullato o spostato non riceve il promemoria per l'ora vecchia.",
+  },
+  collections: {
+    he: "דרך התשלום ופרטי החשבון רק מפרופיל העסק או ממסמכי העסק (search_knowledge); כשהם לא מופיעים, אל תמציא וכתוב לבעל העסק מה חסר. לפני תזכורת בדוק ברשומה אם כבר שולם, כולו או חלקו: דורשים רק את היתרה, ועל חשבון שנסגר לא פונים. תשלום שהלקוח אומר ששילם ולא מופיע ברשומה לא מאשרים: מסמנים לבעל העסק לבדיקה.",
+    it: "Modalità di pagamento e dati del conto solo dal profilo dell'attività o dai suoi documenti (search_knowledge); se non ci sono, non inventarli e scrivi al titolare cosa manca. Prima di un promemoria controlla nel record se è già stato pagato, in tutto o in parte: si chiede solo il saldo, e per un conto chiuso non si scrive. Un pagamento che il cliente dice di aver fatto e che non risulta non si conferma: lo segnali al titolare da verificare.",
+  },
+  cxo: {
+    he: "לדוח שירות בדוק את הפניות עם list_service_cases: מה ממתין לאדם, מה נסגר בלי שהלקוח קיבל מענה (closed_unanswered), ואיפה ההתראה לבעל העסק לא הגיעה (owner_notified false). לכל פער ציין את הפנייה, מי אמור לטפל בה ואת הצעד הבא. אל תדווח שהכול טופל כשיש פנייה פתוחה.",
+    it: "Per il rapporto sull'assistenza controlla le richieste con list_service_cases: cosa aspetta una persona, cosa è stato chiuso senza risposta al cliente (closed_unanswered) e dove l'avviso al titolare non è arrivato (owner_notified false). Per ogni buco indica la richiesta, chi deve occuparsene e il passo successivo. Non dire che è tutto gestito se c'è una richiesta aperta.",
+  },
+  care: {
+    he: "לפני תשובה בדוק את מצב הפנייה עם list_service_cases. אם ההתראה לבעל העסק לא הגיעה (owner_notified false), אל תכתוב שנציג קיבל את הפנייה: כתוב שהיא נשמרה וממתינה לטיפול, וציין זאת בסיכום.",
+    it: "Prima di rispondere controlla lo stato della richiesta con list_service_cases. Se l'avviso al titolare non è arrivato (owner_notified false), non scrivere che una persona ha ricevuto la richiesta: scrivi che è registrata e in attesa, e dillo nel riepilogo.",
+  },
+  retention: {
+    he: "לפני שמזמינים לקוח לחזור, בדוק אם יש לו פנייה או תלונה פתוחה (list_service_cases עם הטלפון או המייל שלו) ואת ההסכמה לדיוור (check_marketing_consent). לקוח עם פנייה פתוחה או בלי הסכמה לא מקבל הודעה שיווקית: ציין בסיכום מי הוצא ולמה, ופנייה פתוחה מעבירים לטיפול השירות.",
+    it: "Prima di invitare un cliente a tornare, controlla se ha una richiesta o un reclamo aperto (list_service_cases con il suo telefono o email) e il consenso alle comunicazioni promozionali (check_marketing_consent). Un cliente con una richiesta aperta o senza consenso non riceve messaggi promozionali: indica nel riepilogo chi hai escluso e perché, e la richiesta aperta passa all'assistenza.",
+  },
+} satisfies Record<string, Text>;
+
+const META_7D13 = { date: "2026-12-16", dependsOn: [], compat: { schema: 2, markets: ["he", "it"] as Locale[] }, reversible: true, toolsRemoved: [] as string[] };
+
+export const RELEASES_7D13: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  {
+    key: "reputation",
+    version: {
+      ...META_7D13, kind: "instructions", risk: "low", toolsAdded: [], promptChanges: ["description", "instructions"],
+      summary: "Promise without review gating (he); no review request for a visit that did not happen or over an open case; no customer details in public replies",
+      capabilitiesAdded: ["review_request_all_customers", "skip_cancelled_or_open_case", "private_details_kept"],
+      patch: (c, l) => ({ ...appendText(T7D13.reputation)(c, l), description: T7D13.reputationDesc[L(l)] }),
+    },
+  },
+  {
+    key: "kb",
+    version: {
+      ...META_7D13, kind: "instructions", risk: "low", toolsAdded: [], promptChanges: ["description", "instructions"],
+      summary: "Promise matches the capability: proposes changes for the owner (it cannot write the brain); contradictions show both sources; unanswered customer questions from the service cases",
+      capabilitiesAdded: ["contradiction_with_sources", "unanswered_questions_from_cases"],
+      patch: (c, l) => ({ ...appendText(T7D13.kb)(c, l), description: T7D13.kbDesc[L(l)] }),
+    },
+  },
+  {
+    key: "quality",
+    version: {
+      ...META_7D13, kind: "capability", risk: "low", toolsAdded: ["read_data"], promptChanges: ["description", "instructions"],
+      summary: "Checks marketing consent on record (check_marketing_consent, with read_data); asks for the recipient list when there is none; locates each defect",
+      capabilitiesAdded: ["consent_check", "defect_location"],
+      patch: (c, l) => ({ ...appendText(T7D13.quality)(c, l), description: T7D13.qualityDesc[L(l)], tools: withTool(c, "read_data") }),
+    },
+  },
+  {
+    key: "email",
+    version: {
+      ...META_7D13, kind: "instructions", risk: "low", toolsAdded: [], promptChanges: ["instructions"],
+      summary: "Checks the recipients' consent on record before a campaign and reports who was left out",
+      capabilitiesAdded: ["consent_check"],
+      patch: appendText(T7D13.email),
+    },
+  },
+  {
+    key: "reminders",
+    version: {
+      ...META_7D13, kind: "capability", risk: "low", toolsAdded: ["knowledge"], promptChanges: ["instructions"],
+      summary: "Preparation instructions from the business documents (knowledge); no reminder for a cancelled or moved time",
+      capabilitiesAdded: ["preparation_instructions"],
+      patch: (c, l) => ({ ...appendText(T7D13.reminders)(c, l), tools: withTool(c, "knowledge") }),
+    },
+  },
+  {
+    key: "collections",
+    version: {
+      ...META_7D13, kind: "capability", risk: "low", toolsAdded: ["knowledge"], promptChanges: ["instructions"],
+      summary: "Payment method from the business documents (knowledge); asks only for what is still due; an unverified payment goes to the owner",
+      capabilitiesAdded: ["payment_method_from_documents", "balance_only"],
+      patch: (c, l) => ({ ...appendText(T7D13.collections)(c, l), tools: withTool(c, "knowledge") }),
+    },
+  },
+  {
+    key: "cxo",
+    version: {
+      ...META_7D13, kind: "capability", risk: "low", toolsAdded: [], promptChanges: ["instructions"],
+      summary: "Service report from the real service cases: waiting for a person, closed without an answer, notice not delivered",
+      capabilitiesAdded: ["service_cases"],
+      patch: appendText(T7D13.cxo),
+    },
+  },
+  {
+    key: "care",
+    version: {
+      ...META_7D13, kind: "capability", risk: "low", toolsAdded: [], promptChanges: ["instructions"],
+      summary: "Checks the case before answering; never says a person got it when the notice failed",
+      capabilitiesAdded: ["service_cases"],
+      patch: appendText(T7D13.care),
+    },
+  },
+  {
+    key: "retention",
+    version: {
+      ...META_7D13, kind: "capability", risk: "low", toolsAdded: [], promptChanges: ["instructions"],
+      summary: "No invitation back over an open complaint or without consent on record; says who was left out and why",
+      capabilitiesAdded: ["service_cases", "consent_check"],
+      patch: appendText(T7D13.retention),
+    },
+  },
+];
+RELEASES.push(...RELEASES_7D13);
+
+/** The release that brings existing businesses to the 7D.13-D versions (a person starts it; nothing is scheduled). */
+export const RELEASE_7D13 = { id: "7d13-agents", targets: Object.fromEntries(RELEASES_7D13.map((r) => [r.key, 2])) as Record<string, number> };
