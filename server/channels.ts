@@ -240,6 +240,11 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
   const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
   if (!item) throw new UserError("err.notFound", undefined, 404);
   assertStillSendable(workspaceId, item);
+  // 7D.13: a payment reminder goes out only with the balance as it is now (payments.ts reminderAtSend).
+  if ((item.ref ?? "").startsWith("payreq:") && item.status !== "sent") {
+    const why = (await import("./modules/payments")).reminderAtSend(workspaceId, item.ref!);
+    if (why) throw new UserError("err.paymentReminderStale", undefined, 409);
+  }
   // Claimed before anything is awaited: two approvals pressed together send once.
   if (item.status === "sent" || db().prepare("UPDATE outbox SET status = 'sending' WHERE id = ? AND status NOT IN ('sent','sending')").run(id).changes === 0)
     throw new UserError("err.alreadySent", undefined, 409);
@@ -279,6 +284,7 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
     }
     db().prepare("UPDATE outbox SET status = 'sent', sent_at = ?, provider_id = ?, error = '' WHERE id = ?").run(now(), providerId, id);
     logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.messageSent", { to: item.recipient }));
+    if ((item.ref ?? "").startsWith("payreq:")) (await import("./modules/payments")).reminderSent(workspaceId, item.ref!);
     return { ok: true as const };
   } catch (e) {
     const reason = e instanceof UserError ? wsText(workspaceId, e.key, e.vars) : e instanceof Error ? e.message : String(e);

@@ -99,7 +99,8 @@ export async function fingerprint(root = process.cwd()) {
       name: a.name,
       version: (a as { catalog_version?: number }).catalog_version ?? null,
       tools: offered.map((t) => t.name),
-      systemSha256: sha(buildSystemPrompt(a, "web", [])),
+      // 7D.13: the prompt says what day it is; the date is not part of what was frozen (it broke the check every day).
+      systemSha256: sha(buildSystemPrompt(a, "web", []).replace(/Today is \d{4}-\d{2}-\d{2}\./g, "Today is <date>.")),
       toolsSha256: sha(JSON.stringify(offered)),
     };
   }

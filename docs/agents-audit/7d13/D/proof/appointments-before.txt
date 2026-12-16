@@ -1,0 +1,70 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a304b21c52307f212
+
+(node:2841) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d13/serviceCases.test.ts (7 tests | 2 failed) 377ms
+   × 7D.13-D list_appointments > he: one day in the business's time zone, cancelled ones marked, the system's reminder flag shown 71ms
+     → Cannot read properties of undefined (reading 'run')
+   × 7D.13-D list_appointments > it (other data): past visits that took place, with whether a review was already asked 41ms
+     → Cannot read properties of undefined (reading 'run')
+(node:2993) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d13/upgrade.test.ts (4 tests) 450ms
+(node:3071) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d13/promises.test.ts (16 tests | 2 failed) 1325ms
+   × 7D.13-D every promise has a capability behind it > reminders, reputation and the analyst see the appointments they promise to work from (he1) 74ms
+     → expected [ 'search_knowledge', …(11) ] to include 'list_appointments'
+   × 7D.13-D every promise has a capability behind it > reminders, reputation and the analyst see the appointments they promise to work from (it1) 97ms
+     → expected [ 'search_knowledge', …(11) ] to include 'list_appointments'
+(node:3153) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d13/templateInstall.test.ts (2 tests) 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d13/promises.test.ts > 7D.13-D every promise has a capability behind it > reminders, reputation and the analyst see the appointments they promise to work from (he1)
+ FAIL  server/agents7d13/promises.test.ts > 7D.13-D every promise has a capability behind it > reminders, reputation and the analyst see the appointments they promise to work from (it1)
+AssertionError: expected [ 'search_knowledge', …(11) ] to include 'list_appointments'
+ ❯ server/agents7d13/promises.test.ts:104:90
+    102|   it.each(["he1", "it1"])("reminders, reputation and the analyst see t…
+    103|     // reminders: "find tomorrow's appointments"; reputation: "custome…
+    104|     for (const k of ["reminders", "reputation", "analyst"]) expect(awa…
+       |                                                                                          ^
+    105|     expect(await toolsOf(ws, "reminders", "routine")).toContain("list_…
+    106|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/agents7d13/serviceCases.test.ts > 7D.13-D list_appointments > he: one day in the business's time zone, cancelled ones marked, the system's reminder flag shown
+TypeError: Cannot read properties of undefined (reading 'run')
+ ❯ run server/agents7d13/serviceCases.test.ts:22:94
+     20| type Tool = { name: string; run: (x: object) => Promise<string> };
+     21| const tool = (ws: string, name: string, keys = ["read_data"]) => (buil…
+     22| const run = async (ws: string, name: string, input: object) => JSON.pa…
+       |                                                                                              ^
+     23| 
+     24| function conversation(ws: string, id: string, contact: string, msgs: […
+ ❯ server/agents7d13/serviceCases.test.ts:112:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  server/agents7d13/serviceCases.test.ts > 7D.13-D list_appointments > it (other data): past visits that took place, with whether a review was already asked
+TypeError: Cannot read properties of undefined (reading 'run')
+ ❯ run server/agents7d13/serviceCases.test.ts:22:94
+     20| type Tool = { name: string; run: (x: object) => Promise<string> };
+     21| const tool = (ws: string, name: string, keys = ["read_data"]) => (buil…
+     22| const run = async (ws: string, name: string, input: object) => JSON.pa…
+       |                                                                                              ^
+     23| 
+     24| function conversation(ws: string, id: string, contact: string, msgs: […
+ ❯ server/agents7d13/serviceCases.test.ts:124:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  4 failed | 25 passed (29)
+   Start at  00:36:59
+   Duration  6.88s (transform 1.87s, setup 0ms, collect 3.76s, tests 2.25s, environment 1ms, prepare 210ms)
+

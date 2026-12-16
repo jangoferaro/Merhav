@@ -30,7 +30,7 @@ const { db } = await import("../db");
 const { installTeam } = await import("../modules/team");
 const { getAgent, saveAgent, runAgentTurn } = await import("../modules/agents");
 const { fresh, agentByKey } = await import("../upgrades/tests/setup");
-const { registerVersion } = await import("../upgrades/catalog");
+const { registerVersion, latestVersion } = await import("../upgrades/catalog");
 const { applyUpgrade, approveGrant, rollbackUpgrade } = await import("../upgrades/engine");
 const { grantApproval, revokeApproval, canApprove } = await import("../authority");
 const { runRoutine } = await import("../scheduler");
@@ -55,7 +55,7 @@ function releaseGivingApprovals() {
     kind: "tool", summary: "DEMO: approves its own reminders", capabilitiesAdded: ["approves"], toolsAdded: ["approvals"], toolsRemoved: [], risk: "high",
     patch: (c) => ({ ...c, tools: [...c.tools, "approvals"] }),
   });
-  return { id: "demo-approvals", targets: { reminders: 2 } };
+  return { id: "demo-approvals", targets: { reminders: latestVersion("reminders") } };
 }
 const waiting = (ws: string) => Number(db().prepare("INSERT INTO outbox (workspace_id, channel, recipient, body, created_at) VALUES (?, 'whatsapp', '+972521230001', 'x', 0)").run(ws).lastInsertRowid);
 

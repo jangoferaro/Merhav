@@ -1,0 +1,97 @@
+{
+  "request": {
+    "id": "bpr_7488e248-6654-4817-9c4f-63ae17deb4b0",
+    "workspace_id": "ba96c99b-99cb-4fab-8a0c-5472a9adabc5",
+    "customer_name": "-",
+    "customer_contact": "",
+    "currency": "ILS",
+    "amount_minor": 40000,
+    "description": "",
+    "link_kind": "",
+    "link_id": "",
+    "idem_key": "auto:453990af6ddf95f5c0e60c7f6cfe4050",
+    "status": "partially_paid",
+    "cancelled": 0,
+    "disputed": 0,
+    "dispute_at": 0,
+    "claim": "",
+    "claim_at": 0,
+    "due_at": 0,
+    "sent_at": 0,
+    "checkout_provider": "mock",
+    "checkout_ref": "mock_link_1",
+    "checkout_url": "",
+    "checkout_state": "withdrawn",
+    "checkout_error": "",
+    "created_by": "",
+    "created_at": 1797381300605,
+    "updated_at": 1797381300609,
+    "paid": 10000,
+    "refunded": 0,
+    "credited": 0,
+    "written_off": 0,
+    "net_collected": 10000,
+    "balance": 30000,
+    "reminders": []
+  },
+  "entries": [
+    {
+      "kind": "payment",
+      "amount_minor": 10000,
+      "currency": "ILS",
+      "note": "",
+      "occurred_at": 1797381300606
+    }
+  ],
+  "history": [
+    {
+      "action": "requested",
+      "state": "requested",
+      "detail": "",
+      "actor": "",
+      "at": 1797381300605
+    },
+    {
+      "action": "link",
+      "state": "created",
+      "detail": "",
+      "actor": "",
+      "at": 1797381300605
+    },
+    {
+      "action": "payment",
+      "state": "recorded",
+      "detail": "",
+      "actor": "",
+      "at": 1797381300606
+    },
+    {
+      "action": "customer_claim",
+      "state": "unverified",
+      "detail": "",
+      "actor": "",
+      "at": 1797381300606
+    },
+    {
+      "action": "claim_dismissed",
+      "state": "not received",
+      "detail": "",
+      "actor": "",
+      "at": 1797381300606
+    },
+    {
+      "action": "reminder",
+      "state": "waiting for approval",
+      "detail": "",
+      "actor": "",
+      "at": 1797381300608
+    },
+    {
+      "action": "privacy",
+      "state": "customer forgotten",
+      "detail": "",
+      "actor": "",
+      "at": 1797381300609
+    }
+  ]
+}

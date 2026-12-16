@@ -1,0 +1,16 @@
+{
+  "he-freelancer": [
+    "client",
+    "project",
+    "amount",
+    "due_date",
+    "status"
+  ],
+  "it-professional": [
+    "client",
+    "project",
+    "amount",
+    "due_date",
+    "status"
+  ]
+}

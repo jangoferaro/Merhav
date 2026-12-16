@@ -1,0 +1,40 @@
+{
+  "first": {
+    "state": "applied",
+    "reason": ""
+  },
+  "second": {
+    "state": "duplicate",
+    "reason": "event already applied"
+  },
+  "refused": {
+    "state": "rejected",
+    "reason": "event in ILS, request in EUR"
+  },
+  "status": "partially_paid",
+  "paid": 20000,
+  "balance": 30000,
+  "history": [
+    {
+      "action": "requested",
+      "state": "requested",
+      "detail": "500 € Demo",
+      "actor": "Agent Collections",
+      "at": 1797381302549
+    },
+    {
+      "action": "payment",
+      "state": "confirmed by the provider",
+      "detail": "200 € (mock pay_1)",
+      "actor": "mock",
+      "at": 1797381302549
+    },
+    {
+      "action": "payment.succeeded",
+      "state": "refused",
+      "detail": "event in ILS, request in EUR",
+      "actor": "mock",
+      "at": 1797381302550
+    }
+  ]
+}

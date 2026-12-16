@@ -1,0 +1,6 @@
+ ❯ server/flows7d12/f3-before.tmp.test.ts (3 tests | 1 failed) 137ms
+   × flow 3 partial payment > 3b GAP: a payment of 200 against 500, its event sent twice, leaves a balance of 300 (no payment ledger or event ingestion) 40ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/flows7d12/f3-before.tmp.test.ts > flow 3 partial payment > 3b GAP: a payment of 200 against 500, its event sent twice, leaves a balance of 300 (no payment ledger or event ingestion)
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)

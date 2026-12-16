@@ -370,7 +370,7 @@ export function resumeWhatsApp(at = now()) {
   return n;
 }
 
-async function answerWhatsApp(
+export async function answerWhatsApp(
   agent: NonNullable<ReturnType<typeof getAgentByToken>>,
   from: string,
   to: string | undefined,
@@ -415,6 +415,9 @@ async function answerWhatsApp(
       spoke = true;
     } catch (e) {
       console.error("voice note:", (e as Error).message);
+      // 7D.13 F: the transcription model was shut down and no successor is set. Say so, never silence.
+      const { ModelRetiredError } = await import("../modules/continuity/retirements");
+      if (e instanceof ModelRetiredError && !body) return send(wsText(ws, "server.voiceNoteUnavailable"));
     }
   } else if (media?.kind === "image") {
     images.push({ mime: media.mime, base64: media.data.toString("base64") });

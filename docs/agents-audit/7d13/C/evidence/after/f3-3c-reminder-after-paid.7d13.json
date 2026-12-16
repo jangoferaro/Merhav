@@ -1,0 +1,9 @@
+{
+  "outbox": [
+    {
+      "status": "discarded",
+      "error": "payment reminder withdrawn: nothing is left to pay"
+    }
+  ],
+  "status": "paid"
+}

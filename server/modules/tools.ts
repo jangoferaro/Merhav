@@ -16,6 +16,7 @@ import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument }
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
+import { customerPaymentTool, moneyMessageCheck, paymentTools } from "./paymentTools";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -175,6 +176,60 @@ export function buildTools(
       })
     );
   }
+  if (!customer && has("read_data")) {
+    // 7D.13-D: the back office reads the service cases (hand-offs, closed conversations) and the consent on
+    // record. Read only, never in a customer conversation.
+    tools.push(
+      tool({
+        name: "list_service_cases",
+        description:
+          "Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off, whether the owner was really notified (owner_notified false: the notice failed, so nobody has it yet) and who wrote last. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name).",
+        schema: z.object({ state: z.enum(["open", "closed_unanswered", "all"]).optional(), contact: z.string().max(200).optional(), days: z.number().int().optional() }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            state: { type: "string", enum: ["open", "closed_unanswered", "all"], description: "default all" },
+            contact: { type: "string", description: "only this customer's cases" },
+            days: { type: "integer", description: "how far back, default 30" },
+          },
+        },
+        run: async (input) => {
+          const { listServiceCases } = await import("./serviceCases");
+          const cases = listServiceCases(workspaceId, input);
+          return JSON.stringify({ count: cases.length, cases });
+        },
+      }),
+      tool({
+        name: "list_appointments",
+        description:
+          "Read the business's appointments between two local dates (YYYY-MM-DD, at most 92 days): date, time, length, service, customer and contact, status (confirmed, pending, completed, cancelled...), reminder_prepared (the system already prepared the day-before reminder: do not prepare another) and review_asked (a review request already went: do not ask again). status 'active' leaves out cancelled ones. Read only: to book, move or cancel use the booking tools.",
+        schema: z.object({ from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), status: z.enum(["active", "all"]).optional() }),
+        inputSchema: {
+          type: "object",
+          properties: { from_date: { type: "string" }, to_date: { type: "string", description: "default: from_date" }, status: { type: "string", enum: ["active", "all"], description: "default all" } },
+          required: ["from_date"],
+        },
+        run: async (input) => {
+          const { listAppointments } = await import("./serviceCases");
+          const list = listAppointments(workspaceId, input);
+          return JSON.stringify({ count: list.length, appointments: list });
+        },
+      }),
+      tool({
+        name: "check_marketing_consent",
+        description:
+          "Check what the business has on record about marketing consent for up to 100 contacts (phones or e-mails): opted_out (asked to stop: never send marketing), consent_recorded (a form consent or the owner's consented contact list), no_consent_recorded (nothing on record: do not assume consent). Read only; the send path enforces the opt-out by itself.",
+        schema: z.object({ contacts: z.array(z.string().min(1).max(200)).min(1).max(100) }),
+        inputSchema: { type: "object", properties: { contacts: { type: "array", items: { type: "string" } } }, required: ["contacts"] },
+        run: async ({ contacts }) => {
+          const { marketingConsentStatus } = await import("./serviceCases");
+          const rows = contacts.map((c) => ({ contact: c, consent: marketingConsentStatus(workspaceId, c) }));
+          const n = (s: string) => rows.filter((r) => r.consent === s).length;
+          return JSON.stringify({ checked: rows.length, opted_out: n("opted_out"), consent_recorded: n("consent_recorded"), no_consent_recorded: n("no_consent_recorded"), contacts: rows });
+        },
+      })
+    );
+  }
 
   if (has("write_data")) {
     tools.push(
@@ -258,6 +313,9 @@ export function buildTools(
         },
         run: async ({ channel, to, subject, body, purpose, replaces, booking_id }) => {
           // 7D.12: the marketing agents' messages are marketing whatever the model says; an opt-out stops them.
+          // 7D.13: money to a customer with a payment request is written by the ledger, not by the model.
+          const money = moneyMessageCheck(workspaceId, channel, to, body);
+          if (money) return money;
           const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
           // 7D.13: a message about a booking is tied to it (withdrawn when it moves or is cancelled). The
           // reminders agent's messages are about the person's next booking even when the model gives no id,
@@ -503,6 +561,14 @@ export function buildTools(
   // Receipts and invoices: never in a customer conversation. The owner's team lead (the agent that
   // handles approvals) gets it too, so "send Dana a receipt for 250 cash" just works on WhatsApp.
   if (!customer && byOwner && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
+  // 7D.13: the business's money (payments.ts). Never with a customer. Recording money is the owner's own
+  // conversation only (not staff, not an API key, not a routine); reading, requests and reminders follow
+  // the agent's read/write/messaging permissions.
+  if (customer?.conversationId && has("write_data")) tools.push(customerPaymentTool(workspaceId, customer.conversationId));
+  if (!customer) {
+    const can = { read: has("read_data"), write: has("write_data"), message: has("messaging"), owner: byOwner && (keys.includes("approvals") || keys.includes("invoices")) };
+    if (can.read || can.write || can.message || can.owner) tools.push(...paymentTools(workspaceId, can, { actor, agentId: who.agentId ?? null }));
+  }
   // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
   if (!customer && byOwner && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
   return tools;

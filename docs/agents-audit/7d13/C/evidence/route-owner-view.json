@@ -1,0 +1,53 @@
+{
+  "request": {
+    "id": "bpr_8074e204-59f1-471e-b1ed-462ff02233c8",
+    "workspace_id": "ba96c99b-99cb-4fab-8a0c-5472a9adabc5",
+    "customer_name": "דנה",
+    "customer_contact": "+972521239999",
+    "currency": "ILS",
+    "amount_minor": 50000,
+    "description": "ייעוץ",
+    "link_kind": "",
+    "link_id": "",
+    "idem_key": "auto:84601e792b56f9985a4cea0f8bcaf138",
+    "status": "partially_paid",
+    "cancelled": 0,
+    "disputed": 0,
+    "dispute_at": 0,
+    "claim": "",
+    "claim_at": 0,
+    "due_at": 0,
+    "sent_at": 0,
+    "checkout_provider": "",
+    "checkout_ref": "",
+    "checkout_url": "",
+    "checkout_state": "none",
+    "checkout_error": "",
+    "created_by": "owner:67d082b3-18ec-4ef0-9b39-38b1d3799cc0",
+    "created_at": 1797381300567,
+    "updated_at": 1797381300577,
+    "paid": 20000,
+    "refunded": 0,
+    "credited": 0,
+    "written_off": 0,
+    "net_collected": 20000,
+    "balance": 30000,
+    "reminders": []
+  },
+  "history": [
+    {
+      "action": "requested",
+      "state": "requested",
+      "detail": "‏500 ‏₪ דנה",
+      "actor": "owner:67d082b3-18ec-4ef0-9b39-38b1d3799cc0",
+      "at": 1797381300570
+    },
+    {
+      "action": "payment",
+      "state": "recorded",
+      "detail": "‏200 ‏₪ (cash) by the owner",
+      "actor": "owner:67d082b3-18ec-4ef0-9b39-38b1d3799cc0",
+      "at": 1797381300577
+    }
+  ]
+}
