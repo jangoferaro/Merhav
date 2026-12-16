@@ -15,6 +15,7 @@ const { buildTools } = await import("../modules/tools");
 const { handOff, setMode } = await import("../modules/handoff");
 const { addContacts, handleOptOut } = await import("../modules/broadcast");
 const { recordConsent } = await import("../privacy");
+const { zonedToUtc } = await import("../../shared/booking");
 
 type Tool = { name: string; run: (x: object) => Promise<string> };
 const tool = (ws: string, name: string, keys = ["read_data"]) => (buildTools(ws, keys, "agent") as unknown as Tool[]).find((t) => t.name === name);
@@ -93,5 +94,35 @@ describe("7D.13-D check_marketing_consent", () => {
     formConsent("it1", "r4", { nome: "Carla", email: "carla@example.it" }, true);
     const out = await run("it1", "check_marketing_consent", { contacts: ["+393331234567", "bea@example.it", "carla@example.it"] });
     expect(out.contacts.map((c: { consent: string }) => c.consent)).toEqual(["no_consent_recorded", "opted_out", "consent_recorded"]);
+  });
+});
+
+describe("7D.13-D list_appointments", () => {
+  function booking(ws: string, id: string, date: string, time: string, status: string, tz: string, extra: Record<string, unknown> = {}) {
+    const s = zonedToUtc(date, time, tz);
+    db().prepare("INSERT INTO bookings (id, workspace_id, service, customer_name, phone, starts_at, ends_at, status, created_at, reminder_at, review_asked_at) VALUES (?,?,?,?,?,?,?,?,0,?,?)")
+      .run(id, ws, "svc", `name-${id}`, `+97250000${id.slice(-4)}`, s, s + 45 * 60e3, status, (extra.reminder_at as number) ?? null, (extra.review_asked_at as number) ?? null);
+  }
+  it("he: one day in the business's time zone, cancelled ones marked, the system's reminder flag shown", async () => {
+    booking("he1", "b0001", "2027-01-12", "09:00", "confirmed", "Asia/Jerusalem", { reminder_at: 1 });
+    booking("he1", "b0002", "2027-01-12", "23:30", "confirmed", "Asia/Jerusalem");
+    booking("he1", "b0003", "2027-01-12", "12:00", "cancelled", "Asia/Jerusalem");
+    booking("he1", "b0004", "2027-01-13", "00:15", "confirmed", "Asia/Jerusalem");
+    booking("it1", "b0005", "2027-01-12", "10:00", "confirmed", "Europe/Rome");
+    const out = await run("he1", "list_appointments", { from_date: "2027-01-12", to_date: "2027-01-12" });
+    expect(out.appointments.map((a: { id: string }) => a.id)).toEqual(["b0001", "b0003", "b0002"]);
+    expect(out.appointments[0]).toMatchObject({ date: "2027-01-12", time: "09:00", status: "confirmed", reminder_prepared: true });
+    expect(out.appointments[2]).toMatchObject({ time: "23:30", reminder_prepared: false });
+    expect(out.appointments[1].status).toBe("cancelled");
+    const active = await run("he1", "list_appointments", { from_date: "2027-01-12", to_date: "2027-01-12", status: "active" });
+    expect(active.count).toBe(2);
+  });
+  it("it (other data): past visits that took place, with whether a review was already asked", async () => {
+    booking("it1", "b0011", "2026-12-10", "17:00", "completed", "Europe/Rome", { review_asked_at: 5 });
+    booking("it1", "b0012", "2026-12-11", "09:30", "confirmed", "Europe/Rome");
+    booking("it1", "b0013", "2026-12-11", "11:00", "cancelled", "Europe/Rome");
+    const out = await run("it1", "list_appointments", { from_date: "2026-12-10", to_date: "2026-12-11", status: "active" });
+    expect(out.appointments.map((a: { id: string; review_asked: boolean }) => [a.id, a.review_asked])).toEqual([["b0011", true], ["b0012", false]]);
+    expect(tool("it1", "list_appointments", ["knowledge"])).toBeUndefined();
   });
 });

@@ -99,6 +99,12 @@ describe("7D.13-D every promise has a capability behind it", () => {
     expect(await toolsOf(ws, "care")).toContain("list_service_cases");
   });
 
+  it.each(["he1", "it1"])("reminders, reputation and the analyst see the appointments they promise to work from (%s)", async (ws) => {
+    // reminders: "find tomorrow's appointments"; reputation: "customers who got the service"; analyst: "bookings, cancellations".
+    for (const k of ["reminders", "reputation", "analyst"]) expect(await toolsOf(ws, k)).toContain("list_appointments");
+    expect(await toolsOf(ws, "reminders", "routine")).toContain("list_appointments");
+  });
+
   it("customers never get the new reading tools (site chat, he and it)", async () => {
     for (const ws of ["he1", "it1"]) {
       const fd = agentOf(ws, "frontdesk");
@@ -107,6 +113,7 @@ describe("7D.13-D every promise has a capability behind it", () => {
       const names = calls[0].tools?.map((t) => t.name) ?? [];
       expect(names).not.toContain("list_service_cases");
       expect(names).not.toContain("check_marketing_consent");
+      expect(names).not.toContain("list_appointments");
     }
   });
 });

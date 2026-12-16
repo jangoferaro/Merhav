@@ -15,6 +15,8 @@ import { db } from "../db";
 import { marketingOptedOut } from "../channels";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
+import { localeInfo } from "../../shared/locale";
+import { utcToZoned, zonedToUtc } from "../../shared/booking";
 
 const CUSTOMER_CHANNELS = ["widget", "whatsapp", "email", "phone"];
 export type CaseState = "waiting_for_person" | "closed_unanswered" | "closed" | "back_to_ai";
@@ -97,4 +99,45 @@ export function marketingConsentStatus(workspaceId: string, contact: string): Co
     d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.granted = 1 AND c.withdrawn_at IS NULL AND instr(r.data, ?) > 0 LIMIT 1").get(workspaceId, `"${p}"`)
   );
   return listed || form ? "consent_recorded" : "no_consent_recorded";
+}
+
+/**
+ * 7D.13-D: the appointments, read only, for the team (never customers). Reminders ("tomorrow's
+ * appointments"), reputation ("customers who got the service"), the analyst ("bookings, cancellations")
+ * and the marketing head ("only six slots") promised to work from the calendar, and no team agent could
+ * read it: the booking tools only find one customer's own bookings. Dates are the business's local days.
+ * reminder_prepared / review_asked say what the system already did, so no agent does it a second time.
+ */
+export function listAppointments(workspaceId: string, opts: { from_date: string; to_date?: string; status?: "active" | "all" }) {
+  const zone = localeInfo(workspaceLocale(workspaceId)).timeZone;
+  const from = zonedToUtc(opts.from_date, "00:00", zone);
+  const toDay = opts.to_date && opts.to_date >= opts.from_date ? opts.to_date : opts.from_date;
+  const to = zonedToUtc(toDay, "00:00", zone) + 864e5; // the end of the last local day (DST shifts move it by an hour at most)
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to - from > 93 * 864e5) throw new Error("Give from_date and to_date as YYYY-MM-DD, at most 92 days apart.");
+  const rows = db()
+    .prepare(
+      `SELECT id, service, customer_name, phone, email, starts_at, ends_at, status, resource, reminder_at, review_asked_at FROM bookings
+       WHERE workspace_id = ? AND starts_at >= ? AND starts_at < ? ORDER BY starts_at LIMIT 300`
+    )
+    .all(workspaceId, from, to) as { id: string; service: string; customer_name: string; phone: string; email: string; starts_at: number; ends_at: number; status: string; resource: string; reminder_at: number | null; review_asked_at: number | null }[];
+  return rows
+    .filter((r) => opts.status !== "active" || !["cancelled", "declined", "no_show"].includes(r.status))
+    .filter((r) => utcToZoned(r.starts_at, zone).date <= toDay)
+    .map((r) => {
+      const s = utcToZoned(r.starts_at, zone);
+      return {
+        id: r.id,
+        date: s.date,
+        time: s.time,
+        minutes: Math.round((r.ends_at - r.starts_at) / 60e3),
+        service: r.service,
+        customer: r.customer_name,
+        phone: r.phone,
+        email: r.email,
+        status: r.status,
+        ...(r.resource ? { resource: r.resource } : {}),
+        reminder_prepared: r.reminder_at !== null,
+        review_asked: r.review_asked_at !== null && r.review_asked_at > 0,
+      };
+    });
 }

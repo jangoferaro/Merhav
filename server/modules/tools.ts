@@ -158,6 +158,22 @@ export function buildTools(
         },
       }),
       tool({
+        name: "list_appointments",
+        description:
+          "Read the business's appointments between two local dates (YYYY-MM-DD, at most 92 days): date, time, length, service, customer and contact, status (confirmed, pending, completed, cancelled...), reminder_prepared (the system already prepared the day-before reminder: do not prepare another) and review_asked (a review request already went: do not ask again). status 'active' leaves out cancelled ones. Read only: to book, move or cancel use the booking tools.",
+        schema: z.object({ from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), status: z.enum(["active", "all"]).optional() }),
+        inputSchema: {
+          type: "object",
+          properties: { from_date: { type: "string" }, to_date: { type: "string", description: "default: from_date" }, status: { type: "string", enum: ["active", "all"], description: "default all" } },
+          required: ["from_date"],
+        },
+        run: async (input) => {
+          const { listAppointments } = await import("./serviceCases");
+          const list = listAppointments(workspaceId, input);
+          return JSON.stringify({ count: list.length, appointments: list });
+        },
+      }),
+      tool({
         name: "check_marketing_consent",
         description:
           "Check what the business has on record about marketing consent for up to 100 contacts (phones or e-mails): opted_out (asked to stop: never send marketing), consent_recorded (a form consent or the owner's consented contact list), no_consent_recorded (nothing on record: do not assume consent). Read only; the send path enforces the opt-out by itself.",

@@ -65,7 +65,8 @@ export const DESIGNER_RELEASE = { id: "7d2-designer", targets: {} as Record<stri
  *   kb          promised to "keep the brain updated" with no write tool: it proposes; contradictions show both sources
  *   quality     promised a consent check with no data: gets read_data, which now carries check_marketing_consent
  *   email       checks the recipients' consent before a campaign (the tool comes with its read_data)
- *   reminders   gets the business documents ("knowledge") for preparation instructions (7A reminders-b)
+ *   reminders   works from the real appointments (list_appointments, with its read_data), skips those the system
+ *               already reminded, and gets the business documents ("knowledge") for preparation instructions (7A reminders-b)
  *   collections gets the business documents for the payment method (7A collections-c); asks only for what is still due
  *   cxo, care, retention  read the service cases (list_service_cases, with their read_data): closed without an
  *               answer, waiting for a person, a notice that never reached the owner; no invitation over an open complaint
@@ -84,8 +85,8 @@ const T7D13 = {
     it: "Chiede una recensione a tutti i clienti che hanno ricevuto il servizio, senza incentivi, e prepara le risposte alle recensioni",
   },
   reputation: {
-    he: "בקשת ביקורת רק על שירות שהתקיים בפועל: לא על תור שבוטל, הוזז או שהלקוח לא הגיע אליו. מבקשים מכל הלקוחות באותו אופן, בלי לבחור לפי שביעות רצון. לקוח עם פנייה פתוחה (בדוק עם list_service_cases) לא מקבל בקשת ביקורת: את הפנייה מעבירים לטיפול השירות. לקוח שכתב שכבר השאיר ביקורת לא מקבל בקשה נוספת. בתשובה פומבית לביקורת שלילית לא חושפים פרטים, חיובים או טיפולים של הלקוח ולא מאשרים שהוא לקוח מסוים; מזמינים להמשיך בשיחה פרטית.",
-    it: "Chiedi una recensione solo per un servizio avvenuto davvero: non per un appuntamento annullato, spostato o a cui il cliente non è venuto. Si chiede a tutti i clienti nello stesso modo, senza scegliere in base alla soddisfazione. Un cliente con una richiesta aperta (controlla con list_service_cases) non riceve la richiesta di recensione: la richiesta passa all'assistenza. Chi ha scritto di aver già lasciato una recensione non riceve un'altra richiesta. Nella risposta pubblica a una recensione negativa non riveli dati, addebiti o trattamenti del cliente e non confermi che sia un certo cliente; inviti a proseguire in privato.",
+    he: "את הביקורים שהתקיימו מוצאים עם list_appointments; מי שכבר התבקש (review_asked) לא מתבקש שוב. בקשת ביקורת רק על שירות שהתקיים בפועל: לא על תור שבוטל, הוזז או שהלקוח לא הגיע אליו. מבקשים מכל הלקוחות באותו אופן, בלי לבחור לפי שביעות רצון. לקוח עם פנייה פתוחה (בדוק עם list_service_cases) לא מקבל בקשת ביקורת: את הפנייה מעבירים לטיפול השירות. לקוח שכתב שכבר השאיר ביקורת לא מקבל בקשה נוספת. בתשובה פומבית לביקורת שלילית לא חושפים פרטים, חיובים או טיפולים של הלקוח ולא מאשרים שהוא לקוח מסוים; מזמינים להמשיך בשיחה פרטית.",
+    it: "Le visite avvenute si trovano con list_appointments; a chi l'ha già ricevuta (review_asked) non si chiede di nuovo. Chiedi una recensione solo per un servizio avvenuto davvero: non per un appuntamento annullato, spostato o a cui il cliente non è venuto. Si chiede a tutti i clienti nello stesso modo, senza scegliere in base alla soddisfazione. Un cliente con una richiesta aperta (controlla con list_service_cases) non riceve la richiesta di recensione: la richiesta passa all'assistenza. Chi ha scritto di aver già lasciato una recensione non riceve un'altra richiesta. Nella risposta pubblica a una recensione negativa non riveli dati, addebiti o trattamenti del cliente e non confermi che sia un certo cliente; inviti a proseguire in privato.",
   },
   kbDesc: {
     he: "בודק את המוח העסקי: מזהה שאלות בלי תשובה ומידע חסר או סותר, ומציע נוסח שבעל העסק מאשר",
@@ -108,8 +109,8 @@ const T7D13 = {
     it: "Prima di un messaggio promozionale a un gruppo controlla i destinatari con check_marketing_consent: chi ha revocato il consenso non riceve nulla, chi non ha un consenso registrato non viene incluso senza il sì esplicito del titolare. Nel riepilogo indica quanti ne hai controllati, quanti esclusi e perché.",
   },
   reminders: {
-    he: "הוראות הכנה (מה להביא, איך להתכונן, מה לא לעשות לפני) מחפשים במסמכי העסק עם search_knowledge ומעתיקים רק מה שכתוב שם; כשאין הוראות, לא ממציאים. תזכורת רק לתור שעדיין קיים במועד הזה: תור שבוטל או הוזז לא מקבל תזכורת למועד הישן.",
-    it: "Le istruzioni di preparazione (cosa portare, come prepararsi, cosa evitare prima) si cercano nei documenti dell'attività con search_knowledge e si riportano solo come sono scritte; se non ci sono, non si inventano. Promemoria solo per un appuntamento ancora valido a quell'ora: un appuntamento annullato o spostato non riceve il promemoria per l'ora vecchia.",
+    he: "את התורים של מחר מוצאים עם list_appointments (סטטוס active). תור שהמערכת כבר הכינה לו תזכורת (reminder_prepared) לא מקבל תזכורת נוספת. הוראות הכנה (מה להביא, איך להתכונן, מה לא לעשות לפני) מחפשים במסמכי העסק עם search_knowledge ומעתיקים רק מה שכתוב שם; כשאין הוראות, לא ממציאים. תזכורת רק לתור שעדיין קיים במועד הזה: תור שבוטל או הוזז לא מקבל תזכורת למועד הישן.",
+    it: "Gli appuntamenti di domani si trovano con list_appointments (stato active). Un appuntamento per cui il sistema ha già preparato il promemoria (reminder_prepared) non ne riceve un altro. Le istruzioni di preparazione (cosa portare, come prepararsi, cosa evitare prima) si cercano nei documenti dell'attività con search_knowledge e si riportano solo come sono scritte; se non ci sono, non si inventano. Promemoria solo per un appuntamento ancora valido a quell'ora: un appuntamento annullato o spostato non riceve il promemoria per l'ora vecchia.",
   },
   collections: {
     he: "דרך התשלום ופרטי החשבון רק מפרופיל העסק או ממסמכי העסק (search_knowledge); כשהם לא מופיעים, אל תמציא וכתוב לבעל העסק מה חסר. לפני תזכורת בדוק ברשומה אם כבר שולם, כולו או חלקו: דורשים רק את היתרה, ועל חשבון שנסגר לא פונים. תשלום שהלקוח אומר ששילם ולא מופיע ברשומה לא מאשרים: מסמנים לבעל העסק לבדיקה.",
@@ -137,7 +138,7 @@ export const RELEASES_7D13: { key: string; version: Omit<CatalogVersion, "versio
     version: {
       ...META_7D13, kind: "instructions", risk: "low", toolsAdded: [], promptChanges: ["description", "instructions"],
       summary: "Promise without review gating (he); no review request for a visit that did not happen or over an open case; no customer details in public replies",
-      capabilitiesAdded: ["review_request_all_customers", "skip_cancelled_or_open_case", "private_details_kept"],
+      capabilitiesAdded: ["appointments", "review_request_all_customers", "skip_cancelled_or_open_case", "private_details_kept"],
       patch: (c, l) => ({ ...appendText(T7D13.reputation)(c, l), description: T7D13.reputationDesc[L(l)] }),
     },
   },
@@ -172,8 +173,8 @@ export const RELEASES_7D13: { key: string; version: Omit<CatalogVersion, "versio
     key: "reminders",
     version: {
       ...META_7D13, kind: "capability", risk: "low", toolsAdded: ["knowledge"], promptChanges: ["instructions"],
-      summary: "Preparation instructions from the business documents (knowledge); no reminder for a cancelled or moved time",
-      capabilitiesAdded: ["preparation_instructions"],
+      summary: "Works from the real appointments (list_appointments) and skips those the system already reminded; preparation instructions from the business documents (knowledge); no reminder for a cancelled or moved time",
+      capabilitiesAdded: ["appointments", "preparation_instructions", "no_second_reminder"],
       patch: (c, l) => ({ ...appendText(T7D13.reminders)(c, l), tools: withTool(c, "knowledge") }),
     },
   },
