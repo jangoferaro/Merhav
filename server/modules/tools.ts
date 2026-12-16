@@ -171,7 +171,10 @@ export function buildTools(
           const all = listRecords(a.id, e.key, { search });
           const rows = all.slice(0, Math.min(limit ?? 50, 200));
           const total = search ? listRecords(a.id, e.key).length : all.length;
-          return JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+          // 7D.13: the business's own records (entered by the owner or staff in the app) are not outside text;
+          // a record from a public form, an import, the API or a customer conversation is (marked).
+          const outside = rows.some((r) => r.created_by !== "user");
+          return (outside ? OUTSIDE_MARK : "") + JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
         },
       })
     );

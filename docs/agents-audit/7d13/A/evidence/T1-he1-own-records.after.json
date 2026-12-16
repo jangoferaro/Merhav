@@ -1,0 +1,12 @@
+{
+  "toolResults": [
+    "Sent (handed to the provider; delivery is not confirmed yet).",
+    "{\"id\":\"r1\",\"entity\":\"leads\",\"data\":{\"phone\":\"+972521234567\",\"note\":\"התקשר בשבוע הבא\"}}"
+  ],
+  "outbox": [
+    {
+      "status": "sent",
+      "recipient": "+972521234567"
+    }
+  ]
+}
