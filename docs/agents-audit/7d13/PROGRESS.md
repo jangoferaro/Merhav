@@ -11,9 +11,12 @@
 | A launch blockers + approval permissions | agent | started 02:16 |
 | B booking system (staff/rooms/capacity/stays) | agent | started 02:16 |
 | C payments ledger | agent | started 02:16 |
-| D agents professional upgrade | pending slot | |
-| E unit economics routing + metering + forecasts | pending slot | |
-| F deprecation adapters (mock) | pending slot | |
-| G studio prep (measured vs estimated, caps) | me | |
+| D agents professional upgrade | agent | started 02:22 |
+| E unit economics routing + metering + forecasts | agent | started 02:22 |
+| F deprecation adapters (mock) | agent | started 02:22 |
+| G studio prep (measured vs estimated, caps) | me | done aa2109d |
 
 ## Log
+
+- 02:21 G committed aa2109d: cost basis, real accept5 runner (guarded, not run), caps tests, freeze date bug fixed (new freeze 3aacab8c0797, files unchanged).
+- 02:22 D, E, F launched (base aa2109d).
