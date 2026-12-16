@@ -1,0 +1,62 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:15453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/approvals7d13/reviewComplaint.test.ts (8 tests | 4 failed) 386ms
+   × 7D.13 no review request during an open complaint (he1) > C1 a complaint handed to a person (WhatsApp): no review request 68ms
+     → expected 1 to be +0 // Object.is equality
+   × 7D.13 no review request during an open complaint (he1) > C2 other data: closed with the customer's e-mail unanswered: no review request 44ms
+     → expected 1 to be +0 // Object.is equality
+   × 7D.13 no review request during an open complaint (it1) > C1 a complaint handed to a person (WhatsApp): no review request 55ms
+     → expected 1 to be +0 // Object.is equality
+   × 7D.13 no review request during an open complaint (it1) > C2 other data: closed with the customer's e-mail unanswered: no review request 44ms
+     → expected 1 to be +0 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/approvals7d13/reviewComplaint.test.ts > 7D.13 no review request during an open complaint (he1) > C1 a complaint handed to a person (WhatsApp): no review request
+ FAIL  server/approvals7d13/reviewComplaint.test.ts > 7D.13 no review request during an open complaint (it1) > C1 a complaint handed to a person (WhatsApp): no review request
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ server/approvals7d13/reviewComplaint.test.ts:59:15
+     57|     const n = await dueReviewRequests(visit(ws, PHONE[ws], ""));
+     58|     evidence(`C1-${ws}-open-complaint`, { queued: n, outbox: outbox(ws…
+     59|     expect(n).toBe(0);
+       |               ^
+     60|     expect(outbox(ws)).toEqual([]);
+     61|     expect(sent).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/approvals7d13/reviewComplaint.test.ts > 7D.13 no review request during an open complaint (he1) > C2 other data: closed with the customer's e-mail unanswered: no review request
+ FAIL  server/approvals7d13/reviewComplaint.test.ts > 7D.13 no review request during an open complaint (it1) > C2 other data: closed with the customer's e-mail unanswered: no review request
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ server/approvals7d13/reviewComplaint.test.ts:68:15
+     66|     const n = await dueReviewRequests(visit(ws, "", MAIL[ws]));
+     67|     evidence(`C2-${ws}-closed-unanswered`, { queued: n, outbox: outbox…
+     68|     expect(n).toBe(0);
+       |               ^
+     69|     expect(outbox(ws)).toEqual([]);
+     70|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  00:56:04
+   Duration  1.71s (transform 774ms, setup 0ms, collect 1.14s, tests 386ms, environment 0ms, prepare 36ms)
+
