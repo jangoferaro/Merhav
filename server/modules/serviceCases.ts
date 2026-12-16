@@ -16,7 +16,7 @@ import { marketingOptedOut } from "../channels";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
 import { localeInfo } from "../../shared/locale";
-import { utcToZoned, zonedToUtc } from "../../shared/booking";
+import { addDays, utcToZoned, zonedToUtc } from "../../shared/booking";
 
 const CUSTOMER_CHANNELS = ["widget", "whatsapp", "email", "phone"];
 export type CaseState = "waiting_for_person" | "closed_unanswered" | "closed" | "back_to_ai";
@@ -112,7 +112,8 @@ export function listAppointments(workspaceId: string, opts: { from_date: string;
   const zone = localeInfo(workspaceLocale(workspaceId)).timeZone;
   const from = zonedToUtc(opts.from_date, "00:00", zone);
   const toDay = opts.to_date && opts.to_date >= opts.from_date ? opts.to_date : opts.from_date;
-  const to = zonedToUtc(toDay, "00:00", zone) + 864e5; // the end of the last local day (DST shifts move it by an hour at most)
+  // The end of the last local day: the next local midnight (a day the clocks go back has 25 hours).
+  const to = zonedToUtc(addDays(toDay, 1), "00:00", zone);
   if (!Number.isFinite(from) || !Number.isFinite(to) || to - from > 93 * 864e5) throw new Error("Give from_date and to_date as YYYY-MM-DD, at most 92 days apart.");
   const rows = db()
     .prepare(
