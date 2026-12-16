@@ -4,7 +4,8 @@ import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
-import { outreachRef, queueMessageDetailed } from "../approvals";
+import { approveOutboxItem, decideOutboxItem, outreachRef, queueMessageDetailed } from "../approvals";
+import { canApprove, currentActor, notAllowedText, type Actor } from "../authority";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
 import { productionTools } from "./studio/productionTools";
 import { designTools } from "./design/tools";
@@ -225,7 +226,9 @@ export function buildTools(
             return `Not queued: message #${keep[0].id} to this person already waits for the owner's approval:\n${keep[0].body}\nDo not contact them twice. If this new text should go instead, call send_message again with replaces: ${keep[0].id}.`;
           // Sent to this person by an agent in the last day: a second contact waits for the owner, even when messages go out on their own.
           const recent = db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND ref = ? AND status = 'sent' AND sent_at > ? LIMIT 1").get(workspaceId, ref, now() - 864e5);
-          const result = await queueMessageDetailed(workspaceId, "messages", { agentId: who.agentId ?? null, channel, recipient: to, subject, body, purpose: kind, ref, hold: Boolean(recent) });
+          // 7D.13: an API key (an automation) only prepares drafts: what it writes waits for the owner whatever the rule says.
+          const draftOnly = currentActor()?.kind === "api_key";
+          const result = await queueMessageDetailed(workspaceId, "messages", { agentId: who.agentId ?? null, channel, recipient: to, subject, body, purpose: kind, ref, hold: Boolean(recent) || draftOnly });
           if (result.optedOut)
             return `Not queued: ${to} asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.`;
           // The replaced draft is discarded only once the new one is really queued.
@@ -413,6 +416,9 @@ export function buildTools(
           required: ["id", "action"],
         },
         run: async ({ id, action, editedText }) => {
+          // 7D.13: only who may approve messages (the owner, or staff with the owner's grant), checked now.
+          const actor: Actor = currentActor() ?? (byOwner ? { kind: "owner" } : { kind: "unknown" });
+          if (!canApprove(workspaceId, actor, "messages")) return notAllowedText(actor, "messages");
           const row = db().prepare("SELECT status, body FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string; body: string } | undefined;
           if (!row || !["pending", "failed"].includes(row.status)) return `Message #${id} is not waiting for approval.`;
           // 7D.12: the owner's "send" covers the text they saw. A changed text is saved, not sent: the
@@ -422,12 +428,11 @@ export function buildTools(
             return `Not sent yet: message #${id} now has the changed text, which the owner has not seen. Show the owner the exact new text and send it (without editedText) only after they confirm this version:\n${editedText.trim()}`;
           }
           if (action === "discard") {
-            db().prepare("UPDATE outbox SET status = 'discarded' WHERE id = ?").run(id);
+            decideOutboxItem(workspaceId, id, actor, "discarded");
             return `Message #${id} discarded.`;
           }
-          const { sendOutboxItem } = await import("../channels");
           try {
-            await sendOutboxItem(workspaceId, id, editedText);
+            await approveOutboxItem(workspaceId, id, actor, editedText);
             return `Message #${id} sent.`;
           } catch (e) {
             return `Message #${id} could not be sent: ${(e as Error).message}`;

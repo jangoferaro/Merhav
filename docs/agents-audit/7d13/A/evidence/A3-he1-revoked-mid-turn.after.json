@@ -1,0 +1,37 @@
+{
+  "toolOutputs": [
+    "#1 · whatsapp → +972521230001\nהצעת מחיר: 1,200 ₪ להתקנה",
+    "Not done: approving this is the business owner's decision, and the team member asking has no permission from the owner to approve messages. Leave it waiting for the owner and say so; do not try another way."
+  ],
+  "outbox": "pending",
+  "grants": {
+    "kinds": [
+      "messages",
+      "bookings",
+      "reviews",
+      "studio",
+      "spend",
+      "receipts",
+      "broadcasts"
+    ],
+    "grants": [],
+    "audit": [
+      {
+        "actor": "staff:staff",
+        "action": "revoke",
+        "kind": "messages",
+        "detail": "",
+        "by_user": "own",
+        "created_at": 1797380564751
+      },
+      {
+        "actor": "staff:staff",
+        "action": "grant",
+        "kind": "messages",
+        "detail": "",
+        "by_user": "own",
+        "created_at": 1797380564749
+      }
+    ]
+  }
+}

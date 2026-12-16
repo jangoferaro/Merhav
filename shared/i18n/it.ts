@@ -646,6 +646,7 @@ export const it: Record<MessageKey, string> = {
   "err.slotTaken": "Questo orario non è più disponibile. Scegline un altro.",
   "err.optedOut": "La persona ha chiesto di non ricevere messaggi promozionali: il messaggio non è stato inviato",
   "err.alreadySent": "Il messaggio è già stato inviato",
+  "err.approvalOwnerOnly": "Approvare questa azione spetta al titolare, o a un collaboratore a cui il titolare ha dato un permesso esplicito. Una chiave API non può approvare.",
   "err.messageStale": "Il messaggio non è più attuale: la prenotazione a cui si riferisce è stata annullata o spostata. È stato tolto dalla posta in uscita.",
   "err.whatsappNotConfigured": "L'invio automatico su WhatsApp non è ancora attivo. Nel frattempo puoi aprire il messaggio in WhatsApp e inviarlo.",
   "err.emailNotConfigured": "L'invio email non è ancora collegato. Nel frattempo puoi aprire il messaggio nel programma di posta.",

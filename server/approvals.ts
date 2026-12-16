@@ -1,7 +1,8 @@
 import { db, now } from "./db";
 import { parseApprovals, type ApprovalRules } from "../shared/approvals";
 import { mailConfigured } from "./mailer";
-import { marketingOptedOut, sendOutboxItem, whatsappConfigured } from "./channels";
+import { assertStillSendable, marketingOptedOut, sendOutboxItem, whatsappConfigured } from "./channels";
+import { assertCanApprove, auditApproved, type Actor } from "./authority";
 import { isPaused } from "./modules/pause";
 import { recordAction } from "./actionResults";
 import { UserError } from "./errors";
@@ -95,4 +96,31 @@ export const bookingRef = (b: { id: string; starts_at: number }) => `booking:${b
 export function outreachRef(workspaceId: string, channel: string, recipient: string) {
   const who = channel === "whatsapp" ? normalizePhone(recipient.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId)) : recipient.trim().toLowerCase();
   return `outreach:${channel}:${who};`;
+}
+
+/**
+ * 7D.13: the one way a person (or an agent for a person) approves a waiting message: send it, mark it
+ * sent by hand, discard it or reopen it. Only who may approve messages (authority.ts): the owner, or
+ * staff with the owner's grant; never an API key or a routine. The send itself keeps every 7D.12 check
+ * (opt-out, booking still standing, one send).
+ */
+export async function approveOutboxItem(workspaceId: string, id: number, actor: Actor | undefined, editedBody?: string) {
+  assertCanApprove(workspaceId, actor, "messages", `send outbox #${id}`);
+  const r = await sendOutboxItem(workspaceId, id, editedBody);
+  auditApproved(workspaceId, actor, "messages", `sent outbox #${id}`);
+  return r;
+}
+
+export function decideOutboxItem(workspaceId: string, id: number, actor: Actor | undefined, status: "pending" | "sent" | "discarded" | "failed", body?: string) {
+  assertCanApprove(workspaceId, actor, "messages", `${status} outbox #${id}`);
+  const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as Parameters<typeof assertStillSendable>[1] | undefined;
+  if (!item) return { ok: true as const };
+  // Marked sent by hand (sent from the owner's own phone or mail): the same rules as a real send.
+  if (status === "sent") assertStillSendable(workspaceId, item);
+  // What already went out (or is going out) stays as it was: it can't be reopened, rewritten and sent again.
+  db()
+    .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ? AND coalesce(status, 'pending') NOT IN ('sent','sending')")
+    .run(status, body ?? null, id, workspaceId);
+  auditApproved(workspaceId, actor, "messages", `${status} outbox #${id}`);
+  return { ok: true as const };
 }

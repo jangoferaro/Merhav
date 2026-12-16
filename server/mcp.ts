@@ -13,6 +13,7 @@ import { getProfile } from "./modules/profile";
 import { workspaceResults } from "./modules/results";
 import { listInbox } from "./modules/handoff";
 import type { ToolImpl } from "./llm";
+import { withActor } from "./authority";
 
 /**
  * MCP server (Streamable HTTP, stateless): lets AI assistants and automation tools work with a
@@ -30,7 +31,8 @@ function serverFor(workspaceId: string) {
     const shape = (t.schema as unknown as z.ZodObject<z.ZodRawShape>).shape ?? {};
     server.registerTool(t.name, { description: t.description, inputSchema: shape }, async (args: unknown) => {
       try {
-        return text(await t.run(args as never));
+        // 7D.13: an API key is never the owner: it approves nothing and its messages wait as drafts.
+        return text(await withActor({ kind: "api_key" }, () => t.run(args as never)));
       } catch (e) {
         return fail(e);
       }
@@ -51,7 +53,7 @@ function serverFor(workspaceId: string) {
       const agent = getAgent(workspaceId, agent_id);
       if (!agent) return fail(new Error("No such agent. Call list_agents."));
       try {
-        return text((await runAgentTurn({ agent, channel: "web", history: [], userText: message })).text);
+        return text((await runAgentTurn({ agent, channel: "web", history: [], userText: message, actor: { kind: "api_key" } })).text);
       } catch (e) {
         return fail(e);
       }

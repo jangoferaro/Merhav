@@ -29,7 +29,10 @@ describe("owner's WhatsApp line", () => {
   it("lets the owner approve or discard waiting messages in plain words, only those waiting", async () => {
     db().prepare("INSERT INTO outbox (workspace_id, channel, recipient, subject, body, status, created_at) VALUES ('o','email','a@b.c','','שלום','pending',0)").run();
     const id = (db().prepare("SELECT id FROM outbox WHERE workspace_id = 'o'").get() as { id: number }).id;
-    const tools = buildTools("o", ["approvals"], "agent");
+    // 7D.13: the owner's line is the owner (byOwner); the same tools without the owner's identity approve nothing.
+    const anon = buildTools("o", ["approvals"], "agent").find((t) => t.name === "decide_pending_message")!;
+    expect(await anon.run({ id, action: "discard" } as never)).toContain("Not done");
+    const tools = buildTools("o", ["approvals"], "agent", undefined, true);
     const list = tools.find((t) => t.name === "list_pending_messages")!;
     const decide = tools.find((t) => t.name === "decide_pending_message")!;
     expect(await list.run({} as never)).toContain(`#${id}`);

@@ -208,24 +208,33 @@ export function marketingOptedOut(workspaceId: string, recipient: string) {
   );
 }
 
-export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
-  const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
-  if (!item) throw new UserError("err.notFound", undefined, 404);
-  // 7D.12: consent can be withdrawn between the draft and the approval: a marketing message is checked again now.
-  if (item.purpose === "marketing" && item.status !== "sent" && marketingOptedOut(workspaceId, item.recipient)) {
-    db().prepare("UPDATE outbox SET status = 'failed', error = ? WHERE id = ? AND status NOT IN ('sent','sending')").run("opted out of marketing messages: not sent", id);
+/**
+ * 7D.12/7D.13: what must still hold for a waiting message to go out (by the provider, or by a person who
+ * marks it sent after sending it by hand): a marketing message only to someone who did not opt out
+ * (checked again now: consent can be withdrawn between the draft and the approval), and a message about a
+ * booking only while that booking still stands at that time. Throws, and marks the item, when not.
+ */
+export function assertStillSendable(workspaceId: string, item: OutboxRow) {
+  if (item.status === "sent") return;
+  if (item.purpose === "marketing" && marketingOptedOut(workspaceId, item.recipient)) {
+    db().prepare("UPDATE outbox SET status = 'failed', error = ? WHERE id = ? AND status NOT IN ('sent','sending')").run("opted out of marketing messages: not sent", item.id);
     throw new UserError("err.optedOut", undefined, 409);
   }
-  // 7D.12: a message about a booking goes out only while that booking still stands (a reminder for a
-  // cancelled appointment, or for its old time, is withdrawn and never sent).
+  // A reminder for a cancelled appointment, or for its old time, is withdrawn and never sent.
   const bookingRef = /^booking:([^@]+)@(\d+)$/.exec(item.ref ?? "");
-  if (bookingRef && item.status !== "sent") {
+  if (bookingRef) {
     const b = db().prepare("SELECT status, starts_at FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingRef[1], workspaceId) as { status: string; starts_at: number } | undefined;
     if (!b || !["confirmed", "pending"].includes(b.status) || b.starts_at !== Number(bookingRef[2])) {
-      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the booking was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(id);
+      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the booking was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(item.id);
       throw new UserError("err.messageStale", undefined, 409);
     }
   }
+}
+
+export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
+  const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
+  if (!item) throw new UserError("err.notFound", undefined, 404);
+  assertStillSendable(workspaceId, item);
   // Claimed before anything is awaited: two approvals pressed together send once.
   if (item.status === "sent" || db().prepare("UPDATE outbox SET status = 'sending' WHERE id = ? AND status NOT IN ('sent','sending')").run(id).changes === 0)
     throw new UserError("err.alreadySent", undefined, 409);

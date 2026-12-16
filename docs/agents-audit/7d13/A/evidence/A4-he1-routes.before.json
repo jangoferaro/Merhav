@@ -1,0 +1,16 @@
+{
+  "apiKeySend": 200,
+  "staffSend": 409,
+  "apiKeyDiscard": 200,
+  "staffMarkSent": 200,
+  "outbox": [
+    "sent",
+    "pending"
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "הצעת מחיר: 1,200 ₪ להתקנה"
+    }
+  ]
+}
