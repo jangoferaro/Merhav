@@ -151,6 +151,15 @@ describe("provider events", () => {
     expect(P.view("he1", id).paid).toBe(0);
   });
 
+  it("a payment arriving on a cancelled request is kept and flagged for the owner", async () => {
+    const { listActions } = await import("../actionResults");
+    const id = req("it1", 40);
+    P.cancelRequest("it1", id);
+    expect(P.ingestEvent("mock", event("it1", id, "payment.succeeded", "late", 4000, "EUR")).state).toBe("applied");
+    expect(P.view("it1", id).paid).toBe(4000);
+    expect(listActions("it1").find((a) => a.kind === "payment.received")).toMatchObject({ needsHuman: true });
+  });
+
   it("a provider payment above the balance is kept (money arrived) and shown as overpaid", () => {
     const id = req("he1", 100);
     P.ingestEvent("mock", event("he1", id, "payment.succeeded", "pay_F", 15000, "ILS"));
@@ -172,6 +181,14 @@ describe("payment link: once per request", () => {
     expect(retry.created).toBe(true);
     expect(mock.links.size).toBe(2);
     expect((await P.ensurePaymentLink("he1", id2)).created).toBe(false);
+  });
+
+  it("a link creation cut off mid-way (process died) can be retried after a while, with the same key", async () => {
+    const id = req("he1", 70);
+    db().prepare("UPDATE biz_pay_requests SET checkout_state = 'creating', updated_at = ? WHERE id = ?").run(Date.now(), id);
+    await expect(P.ensurePaymentLink("he1", id)).rejects.toThrow(/being created/);
+    db().prepare("UPDATE biz_pay_requests SET updated_at = ? WHERE id = ?").run(Date.now() - 6 * 60e3, id);
+    expect((await P.ensurePaymentLink("he1", id)).created).toBe(true);
   });
 
   it("no provider connected: said plainly", async () => {

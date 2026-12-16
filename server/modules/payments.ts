@@ -503,7 +503,7 @@ export async function ensurePaymentLink(ws: string, id: string, actor = "") {
   if (r.cancelled || r.disputed) throw new PaymentError("closed", `Request ${id} is ${r.cancelled ? "cancelled" : "disputed"}: no payment link.`);
   if (totals(id, r.amount_minor).balance <= 0) throw new PaymentError("closed", `Request ${id} has nothing left to pay.`);
   // Claimed before the provider call: two calls at once make one link.
-  if (pdb().prepare("UPDATE biz_pay_requests SET checkout_state = 'creating', updated_at = ? WHERE id = ? AND checkout_state IN ('none','failed','unknown')").run(now(), id).changes !== 1)
+  if (pdb().prepare("UPDATE biz_pay_requests SET checkout_state = 'creating', updated_at = ? WHERE id = ? AND (checkout_state IN ('none','failed','unknown') OR (checkout_state = 'creating' AND updated_at < ?))").run(now(), id, now() - 5 * 60e3).changes !== 1)
     throw new PaymentError("in_progress", "A payment link for this request is being created right now.");
   try {
     const link = await p.createLink({ idempotencyKey: `bpr-link:${id}`, account: ws, requestId: id, amountMinor: r.amount_minor, currency: r.currency, description: r.description });
@@ -602,6 +602,8 @@ function applyEvent(providerName: string, r: RequestRow, ev: ProviderEvent, stor
         insertEntry(ws, r, "payment", minor, { source: "provider", provider: providerName, event_id: ev.id, payment_id: pid, method: "online", occurred_at: at });
         if (r.claim) d.prepare("UPDATE biz_pay_requests SET claim = '', claim_at = 0 WHERE id = ?").run(r.id);
         log(ws, r.id, "payment", "confirmed by the provider", `${fmtMoney(ws, minor, r.currency)} (${providerName} ${pid})`, providerName);
+        if (r.cancelled || r.disputed)
+          recordAction({ workspaceId: ws, kind: "payment.received", status: "SUCCESS", proof: { request: r.id }, reason: `a payment arrived on a ${r.cancelled ? "cancelled" : "disputed"} request`, recovery: "the owner decides: refund it, or reopen the request", needsHuman: true });
         const res = store("applied");
         settle(ws, r.id);
         // Out of order: a refund that came before this payment waited for it.
