@@ -42,6 +42,9 @@ inbox.post(
   "/inbox/:id/reply",
   h(async (req, res) => {
     const { text } = z.object({ text: z.string().min(1).max(4000) }).parse(req.body);
+    // 7D.13: a person of the team answers in the inbox (their own words); an API key (an automation) does
+    // not write to customers in the business's name: it is not the owner and never approves a send.
+    if (req.auth!.via === "api_key") return res.status(403).json({ error: tr(req, "err.approvalOwnerOnly") });
     const author = req.auth!.user?.name ?? "team";
     const result = await serial(req.params.id, () => teamReply(ws(req), req.params.id, text, author));
     res.json(result);

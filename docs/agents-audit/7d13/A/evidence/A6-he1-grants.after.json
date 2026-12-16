@@ -15,7 +15,7 @@
       "email": "s@x.test",
       "kind": "bookings",
       "granted_by": "own",
-      "granted_at": 1797380565007
+      "granted_at": 1797381396641
     }
   ],
   "audit": [
@@ -25,7 +25,7 @@
       "kind": "messages",
       "detail": "",
       "by_user": "own",
-      "created_at": 1797380565009
+      "created_at": 1797381396643
     },
     {
       "actor": "staff:staff",
@@ -33,7 +33,7 @@
       "kind": "bookings",
       "detail": "",
       "by_user": "own",
-      "created_at": 1797380565007
+      "created_at": 1797381396641
     },
     {
       "actor": "staff:staff",
@@ -41,7 +41,7 @@
       "kind": "messages",
       "detail": "",
       "by_user": "own",
-      "created_at": 1797380565007
+      "created_at": 1797381396641
     }
   ]
 }

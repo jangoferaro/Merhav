@@ -194,6 +194,24 @@ describe.each(["he1", "it1"] as const)("7D.13 approvals are the owner's (%s)", (
     expect(authority.canApprove(ws, { kind: "staff", userId: "staff" }, "bookings")).toBe(false);
   });
 
+  it("A8 other paths: an API key cannot write to customers from the inbox; publishing needs the owner (or a grant)", async () => {
+    db().prepare("UPDATE conversations SET mode = 'human' WHERE id = ?").run(`c-${ws}`);
+    const r1 = await call("POST", `/inbox/c-${ws}/reply`, bearer(ws), { text: "automated offer" });
+    const db1 = db().prepare("SELECT count(*) AS n FROM outbox WHERE workspace_id = ?").get(ws) as { n: number };
+    db().prepare("INSERT INTO media (id, workspace_id, kind, title, file, mime, size, created_at) VALUES (?,?,'image','x','x.png','image/png',1,0)").run(`m-${ws}`, ws);
+    const pub = { mediaId: `m-${ws}`, caption: "x", targets: ["facebook"] };
+    const r2 = await call("POST", "/social/publish", bearer(ws), pub);
+    const r3 = await call("POST", "/social/publish", session("staff", ws), pub);
+    const r4 = await call("POST", "/social/publish", session("own", ws), pub);
+    evidence(`A8-${ws}-inbox-publish`, { apiKeyInboxReply: r1.status, outboxRows: db1.n, provider: sent, apiKeyPublish: r2.status, staffPublish: r3.status, ownerPublish: r4.status });
+    expect(r1.status).toBe(403);
+    expect(sent).toEqual([]);
+    expect([r2.status, r3.status]).toEqual([403, 403]);
+    expect(r4.status).not.toBe(403);
+    authority.grantApproval(ws, "staff", ["studio"], "own");
+    expect((await call("POST", "/social/publish", session("staff", ws), pub)).status).not.toBe(403);
+  });
+
   it("A7 not weakened: the owner (web session and verified WhatsApp line) still approves; routines and API keys never", async () => {
     const id = waiting(ws, text);
     script.ids = [id];

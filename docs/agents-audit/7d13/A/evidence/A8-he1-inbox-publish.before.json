@@ -1,0 +1,13 @@
+{
+  "apiKeyInboxReply": 200,
+  "outboxRows": 1,
+  "provider": [
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "automated offer"
+    }
+  ],
+  "apiKeyPublish": 200,
+  "staffPublish": 200,
+  "ownerPublish": 200
+}
