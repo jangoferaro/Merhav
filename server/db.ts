@@ -1,3 +1,4 @@
+import { USAGE_METER_COLUMNS } from "./modules/economy/metering";
 import type { DatabaseSync as DatabaseSyncT } from "node:sqlite";
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -754,6 +755,11 @@ export function upgradeTables(d: DB) {
   // and a later turn can fix only its fields instead of losing it.
   addColumnIfMissing(d, "ad_jobs", "layer_draft", "TEXT NOT NULL DEFAULT ''");
   d.exec("CREATE TABLE IF NOT EXISTS ad_delivery_presets (workspace_id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at INTEGER NOT NULL)");
+  // 7D.13 E: cost metering per call (economy/metering.ts): agent, task, route, cost and its basis on each usage row,
+  // and the agent on each budget reservation. Additive; old rows keep their defaults.
+  for (const [col, ddl] of USAGE_METER_COLUMNS) addColumnIfMissing(d, "usage", col, ddl);
+  addColumnIfMissing(d, "budget_ledger", "agent_id", "TEXT NOT NULL DEFAULT ''");
+  d.exec("CREATE INDEX IF NOT EXISTS usage_ws_time ON usage(workspace_id, created_at)");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

@@ -647,6 +647,20 @@ core.get(
   requireAdmin,
   h(async (_req, res) => res.json((await import("../modules/adminStats")).adminStats()))
 );
+// 7D.13 E: model cost per business, agent and task type for a month (UTC), measured vs estimated. Admin: every
+// business; the owner: their own business only.
+const costMonth = (q: unknown) => (typeof q === "string" && /^\d{4}-\d{2}$/.test(q) ? q : new Date().toISOString().slice(0, 7));
+core.get(
+  "/admin/costs",
+  requireAdmin,
+  h(async (req, res) => res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month) })))
+);
+core.get(
+  "/costs",
+  requireAuth,
+  ownerOnly,
+  h(async (req, res) => res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month), ws: ws(req) })))
+);
 // The other market's numbers on the same admin page: each server asks the other with a shared secret
 // (ADMIN_PEER_URL, ADMIN_PEER_TOKEN, the same token on both). Only the numbers and business names cross, no e-mails or customer data.
 const peerToken = () => {

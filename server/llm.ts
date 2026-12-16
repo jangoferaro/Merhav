@@ -11,6 +11,7 @@ import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import { reserve, settle, release, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
 import { aheadUsd, closeInCode, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { route } from "./modules/economy/routing";
+import { meterRow } from "./modules/economy/metering";
 import { draftStore, fixHint, pictureMemory, REPEATED_NOTE } from "./modules/economy/loopSavings";
 
 let client: Anthropic | null = null;
@@ -34,9 +35,11 @@ type Usage = {
 };
 
 export function recordUsage(workspaceId: string, feature: string, usage: Usage, model: string = ENV.model) {
+  // 7D.13 E: the same row, plus who it worked for (metering scope), its route, its cost and the cost's basis.
+  const m = meterRow(feature, currentScope().task ?? "");
   db()
     .prepare(
-      "INSERT INTO usage (workspace_id, feature, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, web_searches, created_at) VALUES (?,?,?,?,?,?,?,?,?)"
+      "INSERT INTO usage (workspace_id, feature, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, web_searches, created_at, agent_id, agent_key, channel, task, task_type, route, cost_usd, basis) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
     )
     .run(
       workspaceId,
@@ -47,7 +50,15 @@ export function recordUsage(workspaceId: string, feature: string, usage: Usage, 
       usage.cache_read_input_tokens ?? 0,
       usage.cache_creation_input_tokens ?? 0,
       usage.server_tool_use?.web_search_requests ?? 0,
-      now()
+      now(),
+      m.agent_id,
+      m.agent_key,
+      m.channel,
+      m.task,
+      m.task_type,
+      m.route,
+      usageCost(model, usage),
+      MODEL_PRICES[model] ? "measured" : "estimated_price"
     );
 }
 
