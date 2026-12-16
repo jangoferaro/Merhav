@@ -11,6 +11,9 @@
 import { z } from "zod";
 import type { ToolImpl } from "../llm";
 import * as P from "./payments";
+import { db, logActivity } from "../db";
+import { normalizePhone } from "../../shared/phone";
+import { workspaceLocale } from "../locale";
 
 function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
   return t as unknown as ToolImpl;
@@ -281,4 +284,32 @@ export function paymentTools(
     );
   }
   return out;
+}
+
+/**
+ * In a CUSTOMER conversation: the customer says they already paid. Their identity is known only on
+ * WhatsApp (the number the message really came from). What they said is noted on their own open
+ * requests for the owner to check; nothing is marked paid, no amount is confirmed, nothing about anyone
+ * else is read or said.
+ */
+export function customerPaymentTool(ws: string, conversationId: string): ToolImpl {
+  return tool({
+    name: "customer_says_paid",
+    description:
+      "The customer says they already paid (\"I paid yesterday\", \"ho pagato ieri\"). Notes it for the business to check. It never marks anything paid: tell the customer thanks, the business will check and confirm. Never say it is paid, never quote a balance.",
+    schema: z.object({ said: z.string().min(1).max(300) }),
+    inputSchema: { type: "object", properties: { said: { type: "string", description: "what they said, briefly, with the date they gave" } }, required: ["said"] },
+    run: async ({ said }) => {
+      const conv = db().prepare("SELECT channel, external_id FROM conversations WHERE id = ? AND workspace_id = ?").get(conversationId, ws) as { channel: string; external_id: string } | undefined;
+      const nothing = "Do NOT confirm any payment or amount. Tell them the business will check and get back to them, and hand the case to a person (handoff_to_human) with what they said.";
+      if (!conv || conv.channel !== "whatsapp") return `Their identity can't be checked on this channel, so no payment was looked up. ${nothing}`;
+      const loc = workspaceLocale(ws);
+      const phone = normalizePhone(conv.external_id.replace(/^whatsapp:/, ""), loc);
+      const theirs = P.listRequests(ws, { open: true }).filter((r) => r.customer_contact && !r.customer_contact.includes("@") && normalizePhone(r.customer_contact, loc) === phone);
+      if (!theirs.length) return `No open payment request under this number. ${nothing}`;
+      for (const r of theirs) P.noteClaim(ws, r.id, `${said} (WhatsApp)`, "customer");
+      logActivity(ws, "payments", `customer says paid – ${theirs.map((r) => r.id).join(", ")} (to check)`);
+      return "Noted for the business to check; nothing was marked paid and reminders wait until the owner checks. Tell the customer: thank you, the business will check and confirm. Do not say it is paid and do not quote an amount.";
+    },
+  });
 }

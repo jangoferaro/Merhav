@@ -255,6 +255,24 @@ describe("\"I paid yesterday\"", () => {
     expect(got).toMatch(/NOT verified/);
   });
 
+  it("in the customer's own WhatsApp chat: noted on their request only, nothing paid, nothing about others (it)", async () => {
+    const mine = req("it1", 60, { description: "lezione" });
+    const other = P.createRequest("it1", { customer_name: "Altro", customer_contact: "+393337777777", amount: 90 }).request.id;
+    const conv = db().prepare("INSERT INTO conversations (id, workspace_id, channel, external_id, created_at, updated_at) VALUES (?,?,?,?,1,1)");
+    conv.run("c1", "it1", "whatsapp", "whatsapp:+393331239999");
+    const t = tools("it1", { customer: true, keys: ["knowledge", "write_data"] }).find((x) => x.name === "customer_says_paid")!;
+    const out = await t.run({ said: "Ho pagato ieri" });
+    evidence("claim-customer-whatsapp-it", { tool: out, mine: P.view("it1", mine), other: P.view("it1", other) });
+    expect(out).toMatch(/nothing was marked paid/);
+    expect(out).not.toMatch(/60|90/);
+    expect(P.view("it1", mine)).toMatchObject({ paid: 0, balance: 6000, claim: expect.stringMatching(/Ho pagato ieri/) });
+    expect(P.view("it1", other).claim).toBe("");
+    // On the web chat the person can't be identified: nothing is looked up.
+    conv.run("c2", "it1", "widget", "w-1");
+    const web = buildTools("it1", ["write_data"], "Agent", { conversationId: "c2" }) as unknown as Tool[];
+    expect(await web.find((x) => x.name === "customer_says_paid")!.run({ said: "pagato" })).toMatch(/can't be checked/);
+  });
+
   it("a verified provider payment clears the claim", () => {
     const id = req("he1", 200);
     P.noteClaim("he1", id, "שילמתי אתמול");
