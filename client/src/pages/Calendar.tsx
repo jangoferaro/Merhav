@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, Input, Label, Modal, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
+import { BookingSetupCard, LodgingCard, useSetup, type Staff } from "../components/BookingSetupCard";
 
 type Booking = {
   id: string;
@@ -19,6 +20,7 @@ type Booking = {
   ends_at: number;
   status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show";
   source: "agent" | "public" | "manual";
+  staff_id?: string;
 };
 type Waiting = { id: string; customer_name: string; phone: string; email: string; service: string; from_date: string; to_date: string; notes: string; status: "waiting" | "offered" };
 type Data = { settings: BookingSettings; publicToken: string; services: { name: string; price: string; minutes: number }[]; bookings: Booking[]; waitlist: Waiting[] };
@@ -28,6 +30,7 @@ export default function CalendarPage() {
   const { me } = useAuth();
   const [data, setData] = useState<Data | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  const { setup, reload: reloadSetup } = useSetup();
   const load = () => api<Data>("/api/calendar").then(setData);
   useEffect(() => {
     load();
@@ -71,6 +74,7 @@ export default function CalendarPage() {
                         <span className="min-w-0 flex-1">
                           <span className="font-medium">{b.customer_name}</span>
                           {b.service && <span className="text-slate-500"> · {b.service}</span>}
+                          {b.staff_id && setup && <span className="text-slate-500"> · {setup.staff.find((s) => s.id === b.staff_id)?.name}</span>}
                           {b.phone && <span dir="ltr" className="ms-2 text-xs text-slate-400">{b.phone}</span>}
                         </span>
                         <Badge color={b.status === "pending" ? "amber" : b.status === "confirmed" ? "brand" : b.status === "completed" ? "green" : b.status === "no_show" ? "red" : "slate"}>
@@ -109,9 +113,11 @@ export default function CalendarPage() {
             </div>
           </Card>
           <SettingsCard settings={data.settings} onSaved={load} servicesCount={data.services.length} />
+          {setup && <BookingSetupCard setup={setup} reload={() => { reloadSetup(); load(); }} />}
+          {setup && <LodgingCard setup={setup} reload={reloadSetup} />}
         </div>
       </div>
-      {newOpen && <NewBooking services={data.services} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
+      {newOpen && <NewBooking services={data.services} staff={(setup?.staff ?? []).filter((s) => s.active)} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
     </div>
   );
 }
@@ -249,10 +255,10 @@ function SettingsCard({ settings, onSaved, servicesCount }: { settings: BookingS
   );
 }
 
-function NewBooking({ services, onClose, onDone }: { services: Data["services"]; onClose: () => void; onDone: () => void }) {
+function NewBooking({ services, staff, onClose, onDone }: { services: Data["services"]; staff: Staff[]; onClose: () => void; onDone: () => void }) {
   const { t } = useI18n();
   const today = new Date().toISOString().slice(0, 10);
-  const [f, setF] = useState({ service: services[0]?.name ?? "", date: today, time: "10:00", customer_name: "", phone: "", email: "", notes: "" });
+  const [f, setF] = useState({ service: services[0]?.name ?? "", date: today, time: "10:00", customer_name: "", phone: "", email: "", notes: "", staff: "" });
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
@@ -263,7 +269,7 @@ function NewBooking({ services, onClose, onDone }: { services: Data["services"];
           e.preventDefault();
           setError(null);
           try {
-            await api("/api/calendar/bookings", { body: f });
+            await api("/api/calendar/bookings", { body: { ...f, staff: f.staff || undefined } });
             onDone();
           } catch (err) {
             setError((err as Error).message);
@@ -272,6 +278,15 @@ function NewBooking({ services, onClose, onDone }: { services: Data["services"];
       >
         {services.length > 0 && (
           <div><Label>{t("calendar.form.service")}</Label><Select value={f.service} onChange={set("service")}>{services.map((s) => <option key={s.name}>{s.name}</option>)}</Select></div>
+        )}
+        {staff.length > 0 && (
+          <div>
+            <Label>{t("setup.staffSelect")}</Label>
+            <Select value={f.staff} onChange={set("staff")}>
+              <option value="">{t("setup.anyStaff")}</option>
+              {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          </div>
         )}
         <div className="grid grid-cols-2 gap-3">
           <div><Label>{t("calendar.form.date")}</Label><Input type="date" value={f.date} onChange={set("date")} required /></div>
