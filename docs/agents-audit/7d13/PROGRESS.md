@@ -33,3 +33,4 @@
 - 03:52 P merged (a40f04f): central agent limit (pause not delete), Free hands customer WA/email to owner (behaviour change: owner decision before release), 7d13-promises release, texts fixed.
 - 03:56 H2 merged (public stay form for lodging, RTL time grid).
 - 04:08 R merged: 7 bugs fixed (invalid dates double-sell, opt-out number normalisation, stay message after cancel, double payment reminder race, double stay review race, payments month TZ, DST appointments). 6 suspicions -> R2.
+- 04:23 R2 merged: 6 suspicions all real and fixed + 4 client fixes. Full suite in its worktree 2157 pass.
