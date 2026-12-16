@@ -27,3 +27,4 @@
 - 02:58 Studio regression after all merges: dry 01-ai, 02-owner-yes, 02-free-instead identical to 7D.12 (status + cost 0.608532/0.608532/0.575352). D2 launched (booking roles).
 - 03:02 A merged (authority.ts central approval, reminders once per slot, opt-out on all paths, routine drafts fixed). Full suite on merged head: 246 files, 1870 tests pass; tsc clean.
 - 03:07 C2 merged (agents.ts MAYBE_OUTSIDE conflict: kept both query_records (A) and get_payment_balance (C2)). 186 targeted tests pass.
+- 03:18 D2 merged (releases.ts both releases kept, no overlapping roles; OUTSIDE_TEXT kept A's query_records rule + list_stays; upgrade test combined). 366 targeted tests pass.
