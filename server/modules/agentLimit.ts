@@ -90,7 +90,8 @@ export function agentLimitState(ws: string) {
 
 /**
  * The owner picks which agents stay active (at most the plan's allowance); the others are paused by the
- * plan, so they come back by themselves after an upgrade.
+ * plan, so they come back by themselves after an upgrade. An agent the owner had paused and did not keep
+ * stays paused by the owner (7D.13-R2): an upgrade must not bring it back.
  */
 export function chooseActiveAgents(ws: string, keep: string[]) {
   const limit = agentLimit(ws);
@@ -101,7 +102,7 @@ export function chooseActiveAgents(ws: string, keep: string[]) {
   const keepSet = new Set(wanted);
   db().exec("BEGIN");
   try {
-    for (const a of all) db().prepare("UPDATE agents SET paused = ? WHERE id = ? AND workspace_id = ?").run(keepSet.has(a.id) ? "" : "plan", a.id, ws);
+    for (const a of all) db().prepare("UPDATE agents SET paused = ? WHERE id = ? AND workspace_id = ?").run(keepSet.has(a.id) ? "" : a.paused === "owner" ? "owner" : "plan", a.id, ws);
     db().exec("COMMIT");
   } catch (e) {
     db().exec("ROLLBACK");
