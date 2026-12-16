@@ -44,7 +44,7 @@ export const StayInput = z.object({
 export type Unit = { id: string; name: string; max_adults: number; max_children: number; max_guests: number; pets: boolean; price_night: string; notes: string; active: boolean };
 export type Stay = { id: string; unit_id: string; guest_name: string; phone: string; email: string; adults: number; children: number; check_in: string; check_out: string; status: "pending" | "confirmed" | "cancelled" | "completed"; source: string; notes: string; created_at: number };
 
-const MAX_NIGHTS = 60;
+export const MAX_NIGHTS = 60;
 const today = (ws: string) => utcToZoned(now(), localeInfo(workspaceLocale(ws)).timeZone).date;
 export const stayRef = (s: { id: string }) => `stay:${s.id}@`;
 
