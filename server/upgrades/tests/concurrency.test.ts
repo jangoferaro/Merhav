@@ -12,7 +12,7 @@ import { db, openDb, setDb } from "../../db";
 import { installTeam } from "../../modules/team";
 import { identifyAgents } from "../identify";
 import { applyUpgrade } from "../engine";
-import { fresh, makeLegacy, registerDemoV2, snapshotBusiness } from "./setup";
+import { DEMO_TARGETS, fresh, makeLegacy, registerDemoV2, snapshotBusiness } from "./setup";
 
 const files: string[] = [];
 afterEach(() => {
@@ -49,8 +49,8 @@ describe("version recognition", () => {
     registerDemoV2();
     for (const ws of ["he1", "it1"]) {
       const social = identifyAgents(ws).find((i) => i.key === "social")!;
-      expect(social.version).toBe(1);
-      expect(applyUpgrade(ws, { id: "demo-2", targets: { social: 2 } }).upgraded).toBe(1);
+      expect(social.version).toBe(DEMO_TARGETS.social - 1); // the newest real version: the demo changed no text
+      expect(applyUpgrade(ws, { id: "demo-next", targets: { social: DEMO_TARGETS.social } }).upgraded).toBe(1);
       expect(JSON.parse((db().prepare("SELECT tools FROM agents WHERE workspace_id = ? AND catalog_key = 'social'").get(ws) as { tools: string }).tools)).toContain("read_data");
     }
   });

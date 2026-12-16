@@ -341,3 +341,37 @@ RELEASES.push(...RELEASES_7D13_BOOKING);
 
 /** The release that brings existing businesses to the 7D.13-D2 versions (a person starts it; nothing is scheduled). */
 export const RELEASE_7D13_BOOKING = { id: "7d13-booking-agents", targets: Object.fromEntries(RELEASES_7D13_BOOKING.map((r) => [r.key, 2])) as Record<string, number> };
+
+/**
+ * 7D.13-P: the team pieces whose release slot the upgrade tests' demo fixture used to hold (copywriter,
+ * social, frontdesk, seo, the CEO's weekly routine; the fixture now registers its demo on top of the newest
+ * real version). Checked against their promise (docs/agents-audit/7d13/P); proven gaps closed here
+ * (server/agents7d13/promisesP.test.ts failed before):
+ *   seo        articles through write_blog_post (a draft the owner publishes from the Blog page, one per topic),
+ *              as the landing pages promise; Google profile texts are the owner's to post (no tool posts to
+ *              Google); search terms only from web_search.
+ *   frontdesk  the calendar's booking tools named (the same line the eight template front desks got in 7D.13-D2).
+ * copywriter, social and the CEO's weekly routine: no gap proven in code, not changed.
+ * Instructions only: no tool permission is added or removed, nothing waits for the owner. The owner's edits
+ * are kept by the merge (an edited instructions field is a conflict, the owner's text stays); rollback exact.
+ */
+const T7D13P = {
+  seo: {
+    he: "מאמר לבלוג כותבים עם write_blog_post: הוא נשמר כטיוטה, ובעל העסק מפרסם אותו מעמוד הבלוג. נושא שכבר נכתב לא נכתב שוב: משתמשים בטיוטה הקיימת. עדכון לפרופיל העסק בגוגל ושאלות ותשובות הם טקסט שבעל העסק מפרסם: אין לך כלי שמפרסם בגוגל, אז אל תכתוב שמשהו פורסם. ביטויי חיפוש ומה מחפשים בתחום מביאים רק מחיפוש ברשת (web_search), בלי להמציא נפח חיפוש או מיקום בגוגל.",
+    it: "Un articolo per il blog si scrive con write_blog_post: viene salvato come bozza e il titolare lo pubblica dalla pagina Blog. Un argomento già scritto non si riscrive: usa la bozza esistente. Un aggiornamento per il profilo dell'attività su Google e le domande e risposte sono testi che pubblica il titolare: non hai uno strumento che pubblica su Google, quindi non scrivere che qualcosa è stato pubblicato. Le ricerche e cosa si cerca nel settore vengono solo dalla ricerca sul web (web_search), senza inventare volumi di ricerca o posizioni su Google.",
+  },
+} satisfies Record<string, Text>;
+
+const META_7D13P = { date: "2026-12-16", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], kind: "instructions" as const, risk: "low" as const, promptChanges: ["instructions"], compat: { schema: 2, markets: ["he", "it"] as Locale[] } };
+
+export const RELEASES_7D13P: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  { key: "seo", version: { ...META_7D13P, summary: "Articles as Blog drafts through write_blog_post (one per topic, the owner publishes); Google profile texts are the owner's to post; search terms from web_search only", capabilitiesAdded: ["blog_drafts"], patch: appendText(T7D13P.seo) } },
+  { key: "frontdesk", version: { ...META_7D13P, summary: FRONT_SUMMARY, capabilitiesAdded: ["calendar_services", "staff_choice", "combined_visit", "class_seats", "waitlist"], patch: appendText(T7D13B.front) } },
+];
+RELEASES.push(...RELEASES_7D13P);
+
+/** The release that brings existing businesses to the 7D.13-P versions (a person starts it; nothing is scheduled). */
+export const RELEASE_7D13P = {
+  id: "7d13-promises",
+  targets: Object.fromEntries(RELEASES_7D13P.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
+};

@@ -8,8 +8,8 @@ import { installTeam } from "../../modules/team";
 import { saveAgent } from "../../modules/agents";
 import { identifyAgents } from "../identify";
 import { applyUpgrade, approveGrant, planUpgrade, rollbackUpgrade } from "../engine";
-import { catalogContent, registerAgentKind } from "../catalog";
-import { agentByKey, fresh, makeLegacy, registerDemoV2, snapshotBusiness } from "./setup";
+import { catalogContent, latestVersion, registerAgentKind } from "../catalog";
+import { agentByKey, DEMO_TARGETS, fresh, makeLegacy, registerDemoV2, snapshotBusiness } from "./setup";
 
 const tools = (a: { tools: string } | undefined) => JSON.parse(a!.tools) as string[];
 const open = (ws: string) => db().prepare("SELECT field, reason, catalog_key FROM agent_conflicts WHERE workspace_id = ? AND status = 'open'").all(ws) as { field: string; reason: string; catalog_key: string }[];
@@ -33,7 +33,7 @@ describe.each(["he1", "it1"])("%s", (ws) => {
     expect(db().prepare("SELECT status FROM agent_grants WHERE agent_id = ? AND tool = 'web_search'").get(agentByKey(ws, "copywriter")!.id)).toMatchObject({ status: "waiting" });
     // A tool the catalog removed is taken away (narrowing only).
     expect(tools(agentByKey(ws, "seo"))).not.toContain("blog");
-    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(2);
+    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(DEMO_TARGETS.copywriter);
   });
 
   it("old business (before versioning): identified by content, adopted, then upgraded", () => {
@@ -47,7 +47,7 @@ describe.each(["he1", "it1"])("%s", (ws) => {
     expect(dry.unidentified.length).toBe(0);
     const res = applyUpgrade(ws, rel);
     expect(res.adopted + res.upgraded).toBe(31);
-    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(2);
+    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(DEMO_TARGETS.copywriter);
     expect(agentByKey(ws, "ceo")!.catalog_version).toBe(1);
   });
 
@@ -125,7 +125,7 @@ describe.each(["he1", "it1"])("%s", (ws) => {
     expect(snapshotBusiness(ws)).toBe(before);
     expect(db().prepare("SELECT count(*) AS n FROM agent_upgrades").get()).toEqual({ n: 0 });
     expect(applyUpgrade(ws, rel, { runId: "r1" }).status).toBe("applied");
-    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(2);
+    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(DEMO_TARGETS.copywriter);
   });
 
   it("running the same upgrade twice changes nothing the second time (no duplicate agent, tool, grant or routine)", () => {
@@ -144,7 +144,7 @@ describe.each(["he1", "it1"])("%s", (ws) => {
   it("rollback brings back exactly the business as it was, personalisation included", () => {
     installTeam(ws);
     makeLegacy(ws);
-    const cw = agentByKey(ws, "copywriter") ?? (db().prepare("SELECT * FROM agents WHERE workspace_id = ? AND department = 'marketing' AND description = ?").get(ws, catalogContent("copywriter", loc, 1)!.description) as { id: string });
+    const cw = agentByKey(ws, "copywriter") ?? (db().prepare("SELECT * FROM agents WHERE workspace_id = ? AND department = 'marketing' AND description = ?").get(ws, catalogContent("copywriter", loc, latestVersion("copywriter"))!.description) as { id: string });
     db().prepare("UPDATE agents SET name = 'Renamed' WHERE id = ?").run(cw.id);
     const before = snapshotBusiness(ws);
     const res = applyUpgrade(ws, registerDemoV2(), { runId: "r1" });
@@ -165,8 +165,8 @@ describe.each(["he1", "it1"])("%s", (ws) => {
     const rb = rollbackUpgrade(ws, "r1");
     expect(rb.blocked).toEqual([{ agentId: cw.id, reason: "changed_after_upgrade" }]);
     expect(agentByKey(ws, "copywriter")!.greeting).toBe("mine, after");
-    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(2);
-    expect(agentByKey(ws, "social")!.catalog_version).toBe(1);
+    expect(agentByKey(ws, "copywriter")!.catalog_version).toBe(DEMO_TARGETS.copywriter);
+    expect(agentByKey(ws, "social")!.catalog_version).toBe(DEMO_TARGETS.social - 1); // the version installed before the demo
   });
 
   it("a new kind of agent joins an existing team: right department and manager, no outside tools, paused, once", () => {
@@ -201,29 +201,30 @@ describe("identification edge cases", () => {
   it("an agent that matches only by name is not adopted: a person decides (he)", () => {
     installTeam("he1");
     makeLegacy("he1");
-    const cw = db().prepare("SELECT id, name FROM agents WHERE workspace_id = 'he1' AND department = 'marketing' AND instructions = ?").get(catalogContent("copywriter", "he", 1)!.instructions) as { id: string; name: string };
+    const cw = db().prepare("SELECT id, name FROM agents WHERE workspace_id = 'he1' AND department = 'marketing' AND instructions = ?").get(catalogContent("copywriter", "he", latestVersion("copywriter"))!.instructions) as { id: string; name: string };
     db().prepare("UPDATE agents SET instructions = 'owner rewrote all', description = 'owner rewrote' WHERE id = ?").run(cw.id);
     const i = identifyAgents("he1").find((x) => x.agentId === cw.id)!;
     expect(i).toMatchObject({ key: null, evidence: "weak", candidates: ["copywriter"] });
     const dry = planUpgrade("he1", registerDemoV2());
     expect(dry.needsHuman).toBe(true);
     expect(dry.agents.find((a) => a.agentId === cw.id)).toBeUndefined();
-    applyUpgrade("he1", { id: "demo-2", targets: { copywriter: 2 } });
+    applyUpgrade("he1", { id: "demo-next", targets: { copywriter: DEMO_TARGETS.copywriter } });
     expect((db().prepare("SELECT instructions, catalog_key FROM agents WHERE id = ?").get(cw.id) as { instructions: string; catalog_key: string })).toEqual({ instructions: "owner rewrote all", catalog_key: "" });
   });
 
   it("old business: a field only the owner changed is theirs, with nothing to review; a field the catalog also changed is reviewed (he)", () => {
     installTeam("he1");
     makeLegacy("he1");
-    const pickBy = (key: string) => db().prepare("SELECT id, instructions FROM agents WHERE workspace_id = 'he1' AND instructions = ?").get(catalogContent(key, "he", 1)!.instructions) as { id: string; instructions: string };
+    const pickBy = (key: string) => db().prepare("SELECT id, instructions FROM agents WHERE workspace_id = 'he1' AND instructions = ?").get(catalogContent(key, "he", latestVersion(key))!.instructions) as { id: string; instructions: string };
     const cw = pickBy("copywriter");
     const so = pickBy("social");
     db().prepare("UPDATE agents SET name = 'רותם' WHERE id = ?").run(cw.id); // v2 does not change names
-    db().prepare("UPDATE agents SET instructions = ? WHERE id = ?").run(`${so.instructions}\nOWNER`, so.id); // v2 does not change social's text
+    // 7D.13-P: social's rules: no version (real or demo) changes them, so the field is the owner's alone.
+    db().prepare("UPDATE agents SET rules = rules || ? WHERE id = ?").run("\nOWNER", so.id);
     applyUpgrade("he1", registerDemoV2());
     expect(open("he1")).toEqual([]);
     expect((db().prepare("SELECT name FROM agents WHERE id = ?").get(cw.id) as { name: string }).name).toBe("רותם");
-    expect((db().prepare("SELECT instructions FROM agents WHERE id = ?").get(so.id) as { instructions: string }).instructions).toMatch(/OWNER$/);
+    expect((db().prepare("SELECT rules FROM agents WHERE id = ?").get(so.id) as { rules: string }).rules).toMatch(/OWNER$/);
 
     fresh();
     installTeam("he1");
