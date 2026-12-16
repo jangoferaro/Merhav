@@ -8,7 +8,7 @@
 ## Tracks
 | Track | Owner | Status |
 |---|---|---|
-| A launch blockers + approval permissions | agent | started 02:16 |
+| A launch blockers + approval permissions | agent | merged |
 | B booking system (staff/rooms/capacity/stays) | agent | merged |
 | C payments ledger | agent | merged |
 | D agents professional upgrade | agent | merged |
@@ -25,3 +25,4 @@
 - 02:53 B merged (booking: staff/services/rooms/classes/lodging, race-safe). 47 targeted tests pass. H (QA) launched.
 - 02:57 E merged (3 conflicts with F resolved: transcribe/tts metering inside F's provider loop; db.ts both migrations). Targeted 113 tests pass.
 - 02:58 Studio regression after all merges: dry 01-ai, 02-owner-yes, 02-free-instead identical to 7D.12 (status + cost 0.608532/0.608532/0.575352). D2 launched (booking roles).
+- 03:02 A merged (authority.ts central approval, reminders once per slot, opt-out on all paths, routine drafts fixed). Full suite on merged head: 246 files, 1870 tests pass; tsc clean.
