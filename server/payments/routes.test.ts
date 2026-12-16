@@ -69,6 +69,15 @@ describe("payments API and webhook", () => {
     expect((await call("staff", "/api/payments")).status).toBe(403);
   });
 
+  it("7D.13-C2: importing the app's payments rows is the owner's (staff 403, anonymous 401); nothing to import is a no-op", async () => {
+    expect((await call("staff", "/api/payments/import-apps", {})).status).toBe(403);
+    expect((await call("anon", "/api/payments/import-apps", {})).status).toBe(401);
+    const r = await call("owner", "/api/payments/import-apps", {});
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ imported: 0, existing: 0 });
+    expect((await call("owner", "/api/payments")).json.app_payments).toBe(0);
+  });
+
   it("webhook: bad signature 401; a valid event applies once; the replay changes nothing; another business is refused", async () => {
     const id = P.createRequest(wsId, { customer_name: "x", amount: 500 }).request.id;
     const ev = { id: "evt_r1", type: "payment.succeeded", account: wsId, created: Date.now(), data: { request_id: id, payment_id: "p_r1", amount_minor: 20000, currency: "ILS" } };

@@ -837,7 +837,12 @@ export function periodSummary(ws: string, from: number, to: number) {
   const noContact = open.filter((r) => !r.customer_contact).length;
   if (noContact) missing.push(`${noContact} open request(s) without the customer's phone or e-mail (no reminder can be sent)`);
   // Money the business tracks elsewhere: the "payments" records of its apps and its tax documents.
-  const appPayments = (d.prepare("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND entity = 'payments'").get(ws) as { n: number }).n;
+  // Rows already brought in (paymentImport.ts, linked to their record) are in the figures above (7D.13-C2).
+  const appPayments = (
+    d
+      .prepare("SELECT count(*) AS n FROM records r WHERE r.workspace_id = ? AND r.entity = 'payments' AND NOT EXISTS (SELECT 1 FROM biz_pay_requests q WHERE q.workspace_id = r.workspace_id AND q.link_kind = 'record' AND q.link_id = r.id)")
+      .get(ws) as { n: number }
+  ).n;
   if (appPayments) missing.push(`${appPayments} record(s) in the app's "payments" table are not in this ledger: their amounts are not included`);
   let openInvoices = 0;
   try {
