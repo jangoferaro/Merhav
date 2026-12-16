@@ -10,6 +10,7 @@ import { useI18n } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { confirmDialog } from "../lib/dialogs";
 import { stayRange } from "../lib/dates";
+import { priceLabel } from "../lib/money";
 import { Badge, Button, Card, ErrorText, Input, Label, Select } from "./ui";
 import type { MessageKey } from "@shared/i18n";
 
@@ -114,7 +115,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
           {setup.services.filter((s) => s.active).map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
               <span className="flex-1 font-medium">{s.name}</span>
-              <span className="text-slate-500">{s.minutes} {t("setup.minutesShort")}{s.price && ` · ${s.price}`}{s.capacity > 1 && ` · ${t("setup.seats", { n: s.capacity })}`}</span>
+              <span className="text-slate-500">{s.minutes} {t("setup.minutesShort")}{s.price && ` · ${priceLabel(info.intl, info.currency, s.price)}`}{s.capacity > 1 && ` · ${t("setup.seats", { n: s.capacity })}`}</span>
               {s.staff_ids.length > 0 && <span className="text-xs text-slate-400">{s.staff_ids.map(nameOf).join(", ")}</span>}
               {s.room_ids.length > 0 && <Badge>{s.room_ids.map(nameOf).join(", ")}</Badge>}
               {owner && <button aria-label={`${t("setup.retire")} ${s.name}`} className="text-slate-400 hover:text-red-600" onClick={() => retire(`/api/calendar/services/${s.id}`)}><Trash2 className="size-3.5" /></button>}
