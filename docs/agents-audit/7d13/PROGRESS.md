@@ -24,3 +24,4 @@
 - 02:49 D merged (9 agents v2, 31 promise), C merged (payments ledger). Freeze: designer prompt/tools + engine unchanged; agent/tools file groups changed -> refreeze at integration. C2 launched (wire coo/collections to ledger, staff menu, read-only tools). Routine-draft defect sent to A.
 - 02:53 B merged (booking: staff/services/rooms/classes/lodging, race-safe). 47 targeted tests pass. H (QA) launched.
 - 02:57 E merged (3 conflicts with F resolved: transcribe/tts metering inside F's provider loop; db.ts both migrations). Targeted 113 tests pass.
+- 02:58 Studio regression after all merges: dry 01-ai, 02-owner-yes, 02-free-instead identical to 7D.12 (status + cost 0.608532/0.608532/0.575352). D2 launched (booking roles).
