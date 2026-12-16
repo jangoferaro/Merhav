@@ -9,7 +9,7 @@
 | Track | Owner | Status |
 |---|---|---|
 | A launch blockers + approval permissions | agent | started 02:16 |
-| B booking system (staff/rooms/capacity/stays) | agent | started 02:16 |
+| B booking system (staff/rooms/capacity/stays) | agent | merged |
 | C payments ledger | agent | merged |
 | D agents professional upgrade | agent | merged |
 | E unit economics routing + metering + forecasts | agent | started 02:22 |
@@ -22,3 +22,4 @@
 - 02:22 D, E, F launched (base aa2109d).
 - 02:42 F merged (8ad688d): continuity adapters, 26 tests pass, freeze still matches.
 - 02:49 D merged (9 agents v2, 31 promise), C merged (payments ledger). Freeze: designer prompt/tools + engine unchanged; agent/tools file groups changed -> refreeze at integration. C2 launched (wire coo/collections to ledger, staff menu, read-only tools). Routine-draft defect sent to A.
+- 02:53 B merged (booking: staff/services/rooms/classes/lodging, race-safe). 47 targeted tests pass. H (QA) launched.
