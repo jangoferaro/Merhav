@@ -63,6 +63,12 @@ describe("payments API and webhook", () => {
     evidence("route-owner-view", { request: paid.json.request, history: paid.json.history });
   });
 
+  it("7D.13-C2: /api/me tells the screen who sees the Payments menu: the owner yes, staff no (the API still refuses staff)", async () => {
+    expect((await call("owner", "/api/me")).json.features).toMatchObject({ payments: true });
+    expect((await call("staff", "/api/me")).json.features).toMatchObject({ payments: false });
+    expect((await call("staff", "/api/payments")).status).toBe(403);
+  });
+
   it("webhook: bad signature 401; a valid event applies once; the replay changes nothing; another business is refused", async () => {
     const id = P.createRequest(wsId, { customer_name: "x", amount: 500 }).request.id;
     const ev = { id: "evt_r1", type: "payment.succeeded", account: wsId, created: Date.now(), data: { request_id: id, payment_id: "p_r1", amount_minor: 20000, currency: "ILS" } };
