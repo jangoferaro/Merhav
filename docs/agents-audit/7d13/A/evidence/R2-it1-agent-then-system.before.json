@@ -1,0 +1,23 @@
+{
+  "agentToolOutput": [
+    "Queued in the outbox; the owner reviews and sends it."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "giulia@example.test",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento di domani. Confermi?",
+      "status": "pending",
+      "error": "",
+      "ref": "outreach:email:giulia@example.test;"
+    },
+    {
+      "id": 2,
+      "recipient": "giulia@example.test",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento da Salone Demo domani, 2026-12-16 alle 21:26 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b2-it1@1797452775927"
+    }
+  ]
+}

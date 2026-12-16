@@ -1,0 +1,10 @@
+{
+  "ceoTools": [
+    "knowledge",
+    "read_data"
+  ],
+  "outputs": [
+    "tools: search_knowledge,list_apps,query_records,delegate_task,remember_preference,forget_preference,save_page_answer,rewrite_site_page,business_snapshot,draft_customer_broadcast,send_customer_broadcast,send_profile_picture,send_to_my_whatsapp,make_instagram_carousel,make_video_ad,make_chat_video,make_word_video,google_kit,meeting_link,approve_piece,decide_piece,picture_spend,send_piece_to_my_whatsapp,export_piece,customers,call_for_me,first_customers_plan,first_customers_done,save_owner_needs,save_owner_channels,update_business_info,publish_business_page,connect_domain,domain_status"
+  ],
+  "sent": []
+}

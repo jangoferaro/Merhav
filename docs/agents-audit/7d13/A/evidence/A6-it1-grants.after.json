@@ -1,0 +1,47 @@
+{
+  "kinds": [
+    "messages",
+    "bookings",
+    "reviews",
+    "studio",
+    "spend",
+    "receipts",
+    "broadcasts"
+  ],
+  "grants": [
+    {
+      "user_id": "staff",
+      "name": "staff",
+      "email": "s@x.test",
+      "kind": "bookings",
+      "granted_by": "own",
+      "granted_at": 1797381397477
+    }
+  ],
+  "audit": [
+    {
+      "actor": "staff:staff",
+      "action": "revoke",
+      "kind": "messages",
+      "detail": "",
+      "by_user": "own",
+      "created_at": 1797381397480
+    },
+    {
+      "actor": "staff:staff",
+      "action": "grant",
+      "kind": "bookings",
+      "detail": "",
+      "by_user": "own",
+      "created_at": 1797381397477
+    },
+    {
+      "actor": "staff:staff",
+      "action": "grant",
+      "kind": "messages",
+      "detail": "",
+      "by_user": "own",
+      "created_at": 1797381397477
+    }
+  ]
+}

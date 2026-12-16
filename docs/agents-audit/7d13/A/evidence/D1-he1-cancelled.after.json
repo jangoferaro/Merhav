@@ -1,0 +1,11 @@
+{
+  "afterCancel": {
+    "id": 1,
+    "recipient": "+972521230001",
+    "body": "היי דנה, תזכורת לתור שלך מחר. נא לאשר הגעה 🙏",
+    "status": "discarded",
+    "error": "the booking was cancelled",
+    "ref": "booking:c1-he1@1797468060099"
+  },
+  "provider": []
+}

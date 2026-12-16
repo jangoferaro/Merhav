@@ -1,0 +1,58 @@
+{
+  "he-beauty": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "he-trades": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "he-freelancer": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "he-lessons": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "he-fitness": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "he-bnb": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "he-farmstay": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "it-bnb": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "it-agriturismo": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "it-lessons": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "it-fitness": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "it-beauty": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "it-trades": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "it-professional": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  }
+}

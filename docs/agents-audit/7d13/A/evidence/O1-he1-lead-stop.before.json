@@ -1,0 +1,34 @@
+{
+  "optedOut": false,
+  "toolOutput": "Queued in the outbox for the owner's approval: this person already got a message from the team in the last day, so a second contact is the owner's call.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+972521230001",
+      "body": "מבצע: 10% הנחה השבוע",
+      "status": "sent",
+      "error": "",
+      "purpose": "marketing"
+    },
+    {
+      "id": 2,
+      "recipient": "+972521230001",
+      "body": "מתגעגעים! 15% הנחה",
+      "status": "pending",
+      "error": "",
+      "purpose": "marketing"
+    }
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "מבצע: 10% הנחה השבוע",
+      "template": false
+    },
+    {
+      "to": "whatsapp:+972521230001",
+      "body": "זהו עוזר וירטואלי מבוסס AI של מספרת הדגמה. אפשר לבקש בכל שלב לדבר עם נציג.\n\nok",
+      "template": false
+    }
+  ]
+}

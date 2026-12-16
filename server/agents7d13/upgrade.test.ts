@@ -12,9 +12,9 @@ const { setBrain, calls } = await import("../regression-agents/fakeSdk");
 const { db } = await import("../db");
 const { installTeam } = await import("../modules/team");
 const { saveAgent, getAgent, runAgentTurn } = await import("../modules/agents");
-const { catalogContent, latestVersion } = await import("../upgrades/catalog");
+const { catalogContent, catalogEntry, latestVersion } = await import("../upgrades/catalog");
 const { applyUpgrade, planUpgrade, rollbackUpgrade } = await import("../upgrades/engine");
-const { RELEASE_7D13, RELEASES_7D13 } = await import("../upgrades/releases");
+const { RELEASE_7D13, RELEASES_7D13, RELEASE_7D13_BOOKING } = await import("../upgrades/releases");
 const { pick } = await import("../upgrades/merge");
 const { deniedTools } = await import("../precedence");
 const { fresh, makeLegacy, snapshotBusiness, agentByKey } = await import("../upgrades/tests/setup");
@@ -43,7 +43,9 @@ const toolsOf = async (ws: string, key: string) => {
 describe("7D.13-D release on old businesses", () => {
   it("every targeted kind is at version 2 in the catalog, in both markets; the designer is not part of it", () => {
     for (const r of RELEASES_7D13) {
-      expect(latestVersion(r.key)).toBe(2);
+      // collections has a later version too (7D.13-C2, the payments ledger): its version 2 is still this one.
+      expect(latestVersion(r.key)).toBe(r.key === "collections" ? 3 : 2);
+      expect(catalogEntry(r.key)!.versions[1].summary).toBe(r.version.summary);
       for (const l of ["he", "it"] as const) expect(catalogContent(r.key, l, 2)).not.toBeNull();
       // Only read-only permissions are added.
       for (const t of r.version.toolsAdded) expect(["knowledge", "read_data"]).toContain(t);
@@ -67,9 +69,12 @@ describe("7D.13-D release on old businesses", () => {
     const before = snapshotBusiness("he1");
 
     const plan = planUpgrade("he1", RELEASE_7D13);
-    // Made before versioning: every agent is adopted at its version (creative was already at its 7D.1 v2); only the targeted kinds move to 2.
-    expect(plan.agents.filter((a) => a.to === 2 && a.key !== "creative").map((a) => a.key).sort()).toEqual([...KEYS].sort());
-    expect(plan.agents.filter((a) => a.to !== 2 || a.key === "creative").every((a) => a.to === a.from || a.to === 1 || a.key === "creative")).toBe(true);
+    // Made before versioning: every agent is adopted at its version (creative was already at its 7D.1 v2, coo at
+    // its 7D.13-C2 v2, the setter at its 7D.13-D2 v2: installed at the newest); only the targeted kinds move to 2.
+    const elsewhere = new Set(["creative", "coo", ...Object.keys(RELEASE_7D13_BOOKING.targets)]);
+    expect(plan.agents.filter((a) => a.to === 2 && !elsewhere.has(a.key)).map((a) => a.key).sort()).toEqual([...KEYS].sort());
+    expect(plan.agents.find((a) => a.key === "coo")).toMatchObject({ from: 2, to: 2 });
+    expect(plan.agents.filter((a) => a.to !== 2 || elsewhere.has(a.key)).every((a) => a.to === a.from || a.to === 1 || a.key === "creative")).toBe(true);
     for (const a of plan.agents) expect(a.grantsWaiting).toEqual([]);
     const res = applyUpgrade("he1", RELEASE_7D13, { runId: "7d13-he1" });
     expect(res.upgraded).toBeGreaterThanOrEqual(KEYS.length);

@@ -1,54 +1,21 @@
 import { Link, useLocation } from "wouter";
 import { PauseBanner } from "./Pause";
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Palette, Bot, Brain, LayoutDashboard, LayoutGrid, LogOut, Menu, Send, Settings, Shield, TrendingUp, Headset, Store, CalendarDays, Gem, Clapperboard, Building2, Newspaper, Rocket, Megaphone, Globe, PhoneOutgoing, ListChecks, Wallet } from "lucide-react";
+import { ArrowRight, LogOut, Menu } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
-import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { Logo } from "./Logo";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { cn } from "./ui";
-
-const NAV: { href: string; label: MessageKey; icon: typeof Bot }[] = [
-  { href: "/dashboard", label: "nav.dashboard", icon: LayoutDashboard },
-  { href: "/office", label: "nav.office", icon: Building2 },
-  { href: "/launch", label: "nav.launch", icon: Rocket },
-  { href: "/business", label: "nav.business", icon: Store },
-  { href: "/site", label: "nav.site", icon: Globe },
-  { href: "/brand", label: "nav.brand", icon: Palette },
-  { href: "/inbox", label: "nav.inbox", icon: Headset },
-  { href: "/calendar", label: "nav.calendar", icon: CalendarDays },
-  { href: "/studio", label: "nav.studio", icon: Clapperboard },
-  { href: "/social", label: "nav.social", icon: Megaphone },
-  { href: "/blog", label: "nav.blog", icon: Newspaper },
-  { href: "/results", label: "nav.results", icon: TrendingUp },
-  { href: "/apps", label: "nav.apps", icon: LayoutGrid },
-  { href: "/agents", label: "nav.agents", icon: Bot },
-  { href: "/brain", label: "nav.brain", icon: Brain },
-  { href: "/outbox", label: "nav.outbox", icon: Send },
-  { href: "/payments", label: "nav.payments", icon: Wallet },
-  { href: "/plan", label: "nav.plan", icon: Gem },
-  { href: "/settings", label: "nav.settings", icon: Settings },
-];
-
-const PERSONAL_NAV: typeof NAV = [
-  { href: "/assistant", label: "nav.assistant", icon: PhoneOutgoing },
-  { href: "/plan", label: "nav.plan", icon: Gem },
-  { href: "/settings", label: "nav.settings", icon: Settings },
-];
+import { visibleNav } from "./navItems";
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc, navigate] = useLocation();
   const { me, refresh } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  // A personal account has the assistant only: her page, the plan, the settings.
-  const base = me?.workspace?.kind === "personal" ? PERSONAL_NAV : NAV;
-  const withDecisions = me?.features?.decisions && base === NAV ? [base[0], { href: "/decisions", label: "nav.decisions" as MessageKey, icon: ListChecks }, ...base.slice(1)] : base;
-  // The business's money is the owner's: a team member doesn't get a menu item that only says "forbidden".
-  const forRole = me?.isOwner === false ? withDecisions.filter((n) => n.href !== "/payments") : withDecisions;
-  const nav = me?.user?.isAdmin ? [...forRole, { href: "/admin", label: "nav.admin" as MessageKey, icon: Shield }] : forRole;
+  const nav = visibleNav(me);
 
   const sidebar = (
     <aside className="flex h-full w-64 shrink-0 flex-col overflow-y-auto border-e border-slate-200 bg-white">

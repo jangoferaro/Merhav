@@ -1,0 +1,26 @@
+{
+  "optedOut": true,
+  "toolOutput": "Not queued: +393331230001 asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Promo: 10% di sconto",
+      "status": "sent",
+      "error": "",
+      "purpose": "marketing"
+    }
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Promo: 10% di sconto",
+      "template": false
+    },
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Fatto: non riceverai più questi messaggi.",
+      "template": false
+    }
+  ]
+}

@@ -14,6 +14,9 @@ import * as P from "./payments";
 import { db, logActivity } from "../db";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
+import { OUTSIDE_MARK } from "./tools";
+import { currentActor, isOwnerNow } from "../authority";
+import { TRUSTED_EDIT } from "./apps";
 
 function tool<S extends z.ZodType>(t: ToolImpl<S>): ToolImpl {
   return t as unknown as ToolImpl;
@@ -39,6 +42,25 @@ export function describeRequest(ws: string, id: string) {
   return lines.filter(Boolean).join("\n");
 }
 
+/**
+ * 7D.13-S: does this request carry words written outside the business? The customer's claim (C2), a request
+ * written through an API key (REST/MCP, or an agent turn an API key started), or one linked to an app record
+ * that came from outside or was edited from outside since (records.created_by / updated_by). Reading it marks
+ * the turn, so its words can't steer recording money or a send in the same request.
+ */
+export function requestHasOutsideWords(ws: string, id: string): boolean {
+  const r = P.getRequest(ws, id);
+  if (!r) return false;
+  if (r.claim) return true;
+  if (r.created_by === "API" || r.created_by.endsWith(API_MARK)) return true;
+  if (r.link_kind === "record" && r.link_id) {
+    const rec = db().prepare("SELECT created_by, updated_by FROM records WHERE id = ? AND workspace_id = ?").get(r.link_id, ws) as { created_by: string; updated_by: string } | undefined;
+    if (rec && (rec.created_by !== "user" || !TRUSTED_EDIT.has(rec.updated_by))) return true;
+  }
+  return false;
+}
+const API_MARK = " (via API key)";
+
 function fail(e: unknown): string {
   if (e instanceof P.PaymentError) return `Not done: ${e.message}`;
   throw e;
@@ -60,17 +82,21 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80).optional(), customer: z.string().max(120).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, customer: { type: "string" } } },
         run: async ({ request_id, customer }) => {
+          // A customer's own words ("I paid...") are outside text: marked, so the guard (agents.ts) keeps
+          // them from steering an action in this request (7D.13-C2).
+          // 7D.13-S: so are words written through an API key or from an outside record (requestHasOutsideWords).
+          const quoted = (ids: string[]) => (ids.some((x) => requestHasOutsideWords(ws, x)) ? OUTSIDE_MARK : "");
           if (request_id) {
             try {
-              return describeRequest(ws, request_id);
+              return quoted([request_id]) + describeRequest(ws, request_id);
             } catch (e) {
               return fail(e);
             }
           }
           if (!customer) return "Give request_id or customer.";
-          const rows = P.listRequests(ws, { customer });
+          const rows = P.listRequests(ws, { customer }).slice(0, 10);
           if (!rows.length) return `No payment request for "${customer}". (Payments noted only in an app table are not here.)`;
-          return rows.slice(0, 10).map((r) => describeRequest(ws, r.id)).join("\n\n");
+          return quoted(rows.map((r) => r.id)) + rows.map((r) => describeRequest(ws, r.id)).join("\n\n");
         },
       }),
       tool({
@@ -84,6 +110,7 @@ export function paymentTools(
           const sum: Record<string, number> = {};
           for (const r of rows) sum[r.currency] = (sum[r.currency] ?? 0) + r.balance;
           return (
+            (rows.some((r) => requestHasOutsideWords(ws, r.id)) ? OUTSIDE_MARK : "") +
             rows
               .map((r) => `${r.id} · ${r.customer_name} · balance ${money(ws, r.balance, r.currency)} of ${money(ws, r.amount_minor, r.currency)} · ${r.status}${r.due_at ? ` · due ${new Date(r.due_at).toISOString().slice(0, 10)}` : ""}${r.claim ? " · customer says paid (unverified)" : ""}`)
               .join("\n") + `\nTotal owed: ${Object.entries(sum).map(([c, n]) => money(ws, n, c)).join(", ")}`
@@ -142,7 +169,7 @@ export function paymentTools(
         },
         run: async (i) => {
           try {
-            const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: i.due_date ? Date.parse(i.due_date + "T00:00:00Z") : 0, actor: who.actor });
+            const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: i.due_date ? Date.parse(i.due_date + "T00:00:00Z") : 0, actor: who.actor + (currentActor()?.kind === "api_key" ? API_MARK : "") });
             return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}`;
           } catch (e) {
             return fail(e);
@@ -213,6 +240,12 @@ export function paymentTools(
     );
   }
   if (can.owner) {
+    // 7D.13-S: built only for the owner's own conversation, and checked again when it runs (authority.ts):
+    // the person behind the turn must still be the owner (not staff, an API key, a routine or a customer).
+    const notOwner = () => {
+      const actor = currentActor() ?? { kind: "owner" as const };
+      return isOwnerNow(ws, actor) ? "" : "Not done: recording money (a payment, refund, credit, write-off, cancellation, dispute or dismissed claim) is the business owner's alone, and the person behind this request is not the owner now. Leave it for the owner and say so.";
+    };
     const entry = (name: string, kind: "payment" | "refund" | "credit" | "write_off", description: string) =>
       tool({
         name,
@@ -224,6 +257,7 @@ export function paymentTools(
           required: ["request_id", "amount"],
         },
         run: async ({ request_id, amount, currency, method, note }) => {
+          if (notOwner()) return notOwner();
           try {
             const input = { amount, currency, method, note, actor: `${who.actor} (owner's instruction)` };
             const r = kind === "payment" ? P.recordOwnerPayment(ws, request_id, input) : kind === "refund" ? P.refund(ws, request_id, input) : kind === "credit" ? P.credit(ws, request_id, input) : P.writeOff(ws, request_id, input);
@@ -245,6 +279,7 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80), reason: z.string().max(200).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, reason: { type: "string" } }, required: ["request_id"] },
         run: async ({ request_id, reason }) => {
+          if (notOwner()) return notOwner();
           try {
             P.cancelRequest(ws, request_id, who.actor, reason ?? "");
             return `Cancelled.\n${describeRequest(ws, request_id)}`;
@@ -259,6 +294,7 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80), open: z.boolean(), note: z.string().max(200).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, open: { type: "boolean" }, note: { type: "string" } }, required: ["request_id", "open"] },
         run: async ({ request_id, open, note }) => {
+          if (notOwner()) return notOwner();
           try {
             P.setDispute(ws, request_id, open, who.actor, note ?? "");
             return describeRequest(ws, request_id);
@@ -273,6 +309,7 @@ export function paymentTools(
         schema: z.object({ request_id: z.string().max(80), note: z.string().max(200).optional() }),
         inputSchema: { type: "object", properties: { ...idSchema, note: { type: "string" } }, required: ["request_id"] },
         run: async ({ request_id, note }) => {
+          if (notOwner()) return notOwner();
           try {
             P.dismissClaim(ws, request_id, who.actor, note ?? "");
             return describeRequest(ws, request_id);

@@ -1,0 +1,30 @@
+{
+  "optedOut": false,
+  "queued": "Queued in the outbox; the owner reviews and sends it.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "giulia@example.test",
+      "body": "Saldi d'inverno",
+      "status": "discarded",
+      "error": "the person wrote in after this follow-up was drafted",
+      "purpose": "marketing"
+    },
+    {
+      "id": 2,
+      "recipient": "giulia@example.test",
+      "body": "ok\n\n—\nQuesto è l'assistente virtuale basato sull'AI di Salone Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.",
+      "status": "pending",
+      "error": "",
+      "purpose": ""
+    },
+    {
+      "id": 3,
+      "recipient": "giulia@example.test",
+      "body": "x",
+      "status": "pending",
+      "error": "",
+      "purpose": "marketing"
+    }
+  ]
+}

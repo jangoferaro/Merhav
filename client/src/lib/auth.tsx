@@ -25,7 +25,7 @@ export type Me = {
   /** Set on a single-market instance (e.g. "it" on AIGENTI.it): the whole site uses this language. */
   market?: string | null;
   /** Screens behind a flag (off unless the server turns them on). */
-  features?: { decisions?: boolean };
+  features?: { decisions?: boolean; payments?: boolean };
   /** 7D.13-H: false for a team member (not an owner): screens hide what only the owner may do. */
   isOwner?: boolean;
 };

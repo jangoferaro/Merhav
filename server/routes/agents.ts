@@ -1,3 +1,4 @@
+import { actorFromRequest } from "../authority";
 import { Router } from "express";
 import { z } from "zod";
 import { db, newId, now } from "../db";
@@ -147,7 +148,7 @@ agents.post(
     out.send({ type: "conversation", id: convId });
     try {
       await serial(convId, async () => {
-        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, images, byOwner: isOwnerUser(req), onEvent: (e) => out.send(e) });
+        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, images, byOwner: isOwnerUser(req), actor: actorFromRequest(req), onEvent: (e) => out.send(e) });
         appendMessages(convId!, result.appended);
       });
       out.send({ type: "done" });

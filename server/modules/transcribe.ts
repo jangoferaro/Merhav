@@ -69,7 +69,7 @@ const PROVIDERS: Record<TranscriberName, TranscriptionProvider> = {
  * 7D.13 F: the provider and model come from continuity/transcription.ts. With no fallback set this is
  * exactly the old single OpenAI call; a shut-down model is never called.
  */
-export async function transcribe(audio: Buffer, mime: string, language?: string): Promise<string> {
+export async function transcribe(audio: Buffer, mime: string, language?: string, workspaceId?: string): Promise<string> {
   const steps = planTranscription();
   if (steps[0].provider === "openai" && !process.env.OPENAI_API_KEY && steps.length === 1) throw new UserError("err.transcribeNotConfigured");
   if (audio.length > 25 * 1024 * 1024) throw new UserError("err.audioTooBig");
@@ -79,7 +79,11 @@ export async function transcribe(audio: Buffer, mime: string, language?: string)
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     try {
-      return await PROVIDERS[step.provider].transcribe(audio, type, ext, step.model, language);
+      const text = await PROVIDERS[step.provider].transcribe(audio, type, ext, step.model, language);
+      // 7D.13 E: metered as an estimate of minutes from the file's size (economy/serviceMeter.ts).
+      const { recordService, audioMinutes } = await import("./economy/serviceMeter");
+      recordService({ ws: workspaceId, route: "stt", model: step.model, units: audioMinutes(audio.length) });
+      return text;
     } catch (e) {
       if (i === steps.length - 1) throw e;
       console.error(`transcribe: ${step.provider} (${step.model}) failed, trying ${steps[i + 1].provider}: ${(e as Error).message}`);

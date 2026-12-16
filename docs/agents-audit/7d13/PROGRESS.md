@@ -8,11 +8,11 @@
 ## Tracks
 | Track | Owner | Status |
 |---|---|---|
-| A launch blockers + approval permissions | agent | started 02:16 |
+| A launch blockers + approval permissions | agent | merged |
 | B booking system (staff/rooms/capacity/stays) | agent | merged |
 | C payments ledger | agent | merged |
 | D agents professional upgrade | agent | merged |
-| E unit economics routing + metering + forecasts | agent | started 02:22 |
+| E unit economics routing + metering + forecasts | agent | merged |
 | F deprecation adapters (mock) | agent | merged 8ad688d |
 | G studio prep (measured vs estimated, caps) | me | done aa2109d |
 
@@ -23,3 +23,9 @@
 - 02:42 F merged (8ad688d): continuity adapters, 26 tests pass, freeze still matches.
 - 02:49 D merged (9 agents v2, 31 promise), C merged (payments ledger). Freeze: designer prompt/tools + engine unchanged; agent/tools file groups changed -> refreeze at integration. C2 launched (wire coo/collections to ledger, staff menu, read-only tools). Routine-draft defect sent to A.
 - 02:53 B merged (booking: staff/services/rooms/classes/lodging, race-safe). 47 targeted tests pass. H (QA) launched.
+- 02:57 E merged (3 conflicts with F resolved: transcribe/tts metering inside F's provider loop; db.ts both migrations). Targeted 113 tests pass.
+- 02:58 Studio regression after all merges: dry 01-ai, 02-owner-yes, 02-free-instead identical to 7D.12 (status + cost 0.608532/0.608532/0.575352). D2 launched (booking roles).
+- 03:02 A merged (authority.ts central approval, reminders once per slot, opt-out on all paths, routine drafts fixed). Full suite on merged head: 246 files, 1870 tests pass; tsc clean.
+- 03:07 C2 merged (agents.ts MAYBE_OUTSIDE conflict: kept both query_records (A) and get_payment_balance (C2)). 186 targeted tests pass.
+- 03:18 D2 merged (releases.ts both releases kept, no overlapping roles; OUTSIDE_TEXT kept A's query_records rule + list_stays; upgrade test combined). 366 targeted tests pass.
+- 03:27 S merged (8 cross-track security defects fixed: API-key sends wait for owner, REST identity, stay confirm needs grant, money tools re-check at run, records.updated_by, outside-text marks, stay review = marketing).

@@ -1,10 +1,13 @@
+import { APPROVAL_TOOLS, canApprove, currentActor, notAllowedText, withActor, type Actor } from "../authority";
 import { ENV } from "../env";
 import { isPersonal, personalPrompt } from "./personal";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
+import { withMeter } from "./economy/metering";
 import { buildTools, OUTSIDE_MARK } from "./tools";
+import { OWNER_PAYMENT_TOOLS } from "./paymentTools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
@@ -381,13 +384,19 @@ const SAFE_AFTER_OUTSIDE = new Set([
   "first_customers_plan",
   "meeting_link",
   "draft_customer_broadcast",
+  // 7D.13-C2: the payments ledger, read only (balances and the period summary; never a write or a send).
+  "list_open_balances",
+  "payments_summary",
 ]);
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
- * specialist brings back after reading any of these. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
+ * specialist brings back after reading any of these. 7D.13-S: find_stay too (the guest's own name and notes, as find_booking). */
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking", "list_stays", "find_stay"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
-const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
+// get_payment_balance (read only, so it also works after outside text) marks its result when it quotes what a
+// customer said ("I paid yesterday..."): their words can't steer record_payment in the same request (7D.13-C2).
+// 7D.13-S: list_open_balances too (names written through an API key or from an outside record); still read only.
+const MAYBE_OUTSIDE = new Set(["search_knowledge", "query_records", "get_payment_balance", "list_open_balances"]);
 /**
  * After outside text, some actions still work in the form that only carries out what is already there,
  * depending on what was read. Listing the waiting messages (drafts the team wrote) still lets them go out
@@ -399,11 +408,14 @@ const asDrafted = {
   decide_pending_message: (i: Record<string, unknown>) => i.editedText === undefined || i.editedText === "",
   publish_review_reply: (i: Record<string, unknown>) => i.text === undefined || i.text === "",
   skip_review_reply: () => true,
+  // 7D.13-D2: the stay message in its fixed text, to the contact the stay was booked with; added words wait.
+  prepare_stay_message: (i: Record<string, unknown>) => i.details === undefined || i.details === "",
 } as const;
 type Drafted = keyof typeof asDrafted;
 const STILL_ALLOWED: Record<string, Drafted[]> = {
   list_pending_messages: ["decide_pending_message", "publish_review_reply", "skip_review_reply"],
   list_review_replies: ["publish_review_reply", "skip_review_reply"],
+  list_stays: ["prepare_stay_message"],
 };
 
 /** Shared by a turn and the specialists it hands work to: outside text read anywhere in the chain counts. */
@@ -504,8 +516,19 @@ export async function keepOwnerPhotos(ws: string, images: { mime: string; base64
   return ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "";
 }
 
-export async function runAgentTurn(opts: TurnOpts) {
+export async function runAgentTurn(opts: TurnOpts & { actor?: Actor }) {
   if (opts.depth) return runTurn(opts);
+  // 7D.13: who is behind this request, from the session or the verified line (never from the message
+  // text). Everything the turn does, its delegations included, runs as this actor (authority.ts).
+  const actor: Actor = CUSTOMER_CHANNELS.has(opts.channel)
+    ? { kind: "customer" }
+    : opts.channel === "routine"
+      ? { kind: "routine" }
+      : (opts.actor ?? (opts.byOwner ? { kind: "owner", via: opts.channel === "owner_whatsapp" ? "owner_whatsapp" : opts.channel === "owner_meeting" ? "owner_meeting" : "session" } : { kind: "unknown" }));
+  return withActor(actor, () => runAgentTurnAs(opts));
+}
+
+async function runAgentTurnAs(opts: TurnOpts) {
   const ws = opts.agent.workspace_id;
   const kind = CUSTOMER_CHANNELS.has(opts.channel) ? "customer" : "team";
   const key = `${ws}:${kind}`;
@@ -673,7 +696,24 @@ async function runTurn(opts: {
   // 7D.12: a routine runs with nobody in the chat. A decision that is the owner's (send or discard what
   // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine
   // may list what waits and report it, never carry it out.
-  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name)));
+  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name) && !OWNER_PAYMENT_TOOLS.has(t.name)));
+  // 7D.13: every tool that carries out an approval checks, when it runs, that the person behind this
+  // request may approve that kind (the owner, or staff with the owner's explicit grant; never an API key
+  // or a routine). Checked at run time: a grant revoked in the middle of the turn stops the action.
+  for (const t of tools) {
+    const kind = APPROVAL_TOOLS[t.name];
+    if (!kind) continue;
+    const run = t.run;
+    t.run = async (input: unknown) => {
+      const actor = currentActor();
+      if (!canApprove(ws, actor, kind)) {
+        const { recordAction } = await import("../actionResults");
+        recordAction({ workspaceId: ws, kind: `approval.${t.name}`, status: "BLOCKED", failure: "no_permission", reason: `refused: ${actor?.kind ?? "unknown"} may not approve ${kind}`, recovery: "waits for the owner" });
+        return notAllowedText(actor, kind);
+      }
+      return run(input);
+    };
+  }
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
   // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those
   // words are in this turn too, so acting waits for the owner to ask for it in their own words.
@@ -696,7 +736,8 @@ async function runTurn(opts: {
         ],
       }
     : { role: "user", content: opts.userText };
-  const res = await runToolLoop({
+  // 7D.13 E: every call of this turn (and of the tools it runs) is metered to this agent; a delegation sets its own.
+  const res = await withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
     workspaceId: opts.agent.workspace_id,
     feature: `agent:${opts.agent.id}`,
     system: [
@@ -742,7 +783,7 @@ async function runTurn(opts: {
     onEvent: opts.onEvent,
     // Pages found on the web are written by strangers: from then on, nothing acts in this request.
     onWebResults: customer ? undefined : () => mark(taint, "web_search"),
-  });
+  }));
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
   return { appended: [userMsg, ...res.appended], text: res.text };

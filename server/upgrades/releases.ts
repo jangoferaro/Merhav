@@ -219,3 +219,125 @@ RELEASES.push(...RELEASES_7D13);
 
 /** The release that brings existing businesses to the 7D.13-D versions (a person starts it; nothing is scheduled). */
 export const RELEASE_7D13 = { id: "7d13-agents", targets: Object.fromEntries(RELEASES_7D13.map((r) => [r.key, 2])) as Record<string, number> };
+
+/**
+ * 7D.13-C2: the agents that promise money work, wired to the payments ledger (payments.ts, track C). Before,
+ * their instructions never named it: the coo summed money from records or memory, collections and the
+ * industry payment roles wrote reminders with amounts of their own (refused by send_message for a customer
+ * with a request) or did nothing (server/agents7d13/ledger.test.ts failed on c2 base).
+ *   coo         period summary and open balances from the ledger (read_data, which it has): read only
+ *   collections balances from the ledger, reminders with send_payment_reminder (the current balance, waiting
+ *               for the owner), a customer's "I paid" noted, a new request only when the owner asked
+ *   industry    the 6 template roles that promise payment or renewal reminders: the same
+ * No tool is added or removed (each already has the permissions its promise needs; recording money stays
+ * the owner's own conversation, in code: paymentTools OWNER_PAYMENT_TOOLS). Owner edits are kept by the
+ * merge; every version is reversible.
+ */
+const T7D13C2 = {
+  coo: {
+    he: "לתמונת הכסף השתמש ביומן התשלומים: payments_summary לתקופה (מה שנגבה דרך ספק התשלומים ומה שבעל העסק רשם, בנפרד; החזרים, זיכויים, מחיקות חוב ומה שעדיין פתוח) ו-list_open_balances לחובות הפתוחים. כל סכום מגיע מהכלים האלה, עם התקופה והמקור, ולא מחישוב שלך מרשומות או מהזיכרון; מה שהסיכום מציין כחסר (למשל תשלומים שרשומים רק בטבלה של אפליקציה) כתוב במפורש. אתה לא רושם תשלום, החזר, זיכוי או מחיקת חוב: את זה עושה רק בעל העסק בשיחה שלו.",
+    it: "Per il quadro dei soldi usa il registro dei pagamenti: payments_summary per il periodo (incassato tramite il fornitore dei pagamenti e registrato dal titolare, tenuti separati; rimborsi, note di credito, stralci e quanto resta da incassare) e list_open_balances per i saldi aperti. Ogni importo viene da questi strumenti, con periodo e fonte, mai da calcoli tuoi sui record o dalla memoria; quello che il riepilogo indica come mancante (per esempio pagamenti annotati solo in una tabella di un'app) va scritto esplicitamente. Non registri pagamenti, rimborsi, note di credito o stralci: lo fa solo il titolare, nella sua conversazione.",
+  },
+  collections: {
+    he: "החובות הפתוחים נמצאים ביומן התשלומים: list_open_balances לרשימה, get_payment_balance ליתרה המדויקת של לקוח (אחרי מקדמה, תשלום חלקי, החזר וזיכוי). תזכורת על כסף מכינים רק עם send_payment_reminder: המערכת כותבת בה את היתרה הנוכחית, לא כותבים סכום בעצמך ולא שולחים אותה עם send_message, והיא ממתינה לאישור בעל העסק. יתרה 0, בקשה מבוטלת או במחלוקת, או לקוח שאמר ששילם ועוד לא נבדק: אין תזכורת. לקוח שאומר ששילם: note_payment_claim ודיווח לבעל העסק, בלי לאשר. חוב שרשום רק ברשומה של אפליקציה ולא ביומן: ציין אותו בסיכום לבעל העסק. בקשת תשלום חדשה (create_payment_request) רק כשבעל העסק ביקש. רישום תשלום, החזר, זיכוי או מחיקת חוב: רק בעל העסק.",
+    it: "I saldi aperti sono nel registro dei pagamenti: list_open_balances per l'elenco, get_payment_balance per il saldo esatto di un cliente (dopo acconto, pagamenti parziali, rimborsi e note di credito). Il promemoria sui soldi si prepara solo con send_payment_reminder: il sistema scrive il saldo attuale, non scrivi importi tu e non lo mandi con send_message, e aspetta l'approvazione del titolare. Saldo zero, richiesta annullata o contestata, o cliente che dice di aver pagato e non ancora verificato: nessun promemoria. Il cliente dice di aver pagato: note_payment_claim e segnalazione al titolare, senza confermare. Un debito annotato solo in un record di un'app e non nel registro: indicalo nel riepilogo al titolare. Una nuova richiesta di pagamento (create_payment_request) solo quando l'ha chiesta il titolare. Registrare pagamenti, rimborsi, note di credito o stralci: solo il titolare.",
+  },
+  industry: {
+    he: "יומן התשלומים: לפני תזכורת או הודעה על תשלום, חידוש או חוב, בדקו את הלקוח ביומן עם get_payment_balance (שם, טלפון או מייל); את כל החובות הפתוחים מוצאים עם list_open_balances. כשיש ללקוח בקשת תשלום ביומן, תזכורת על כסף מכינים רק עם send_payment_reminder: המערכת כותבת בה את היתרה הנוכחית (אחרי מקדמה ותשלום חלקי), לא כותבים סכום בעצמכם, והיא ממתינה לאישור בעל העסק. יתרה 0, בקשה מבוטלת או במחלוקת, או לקוח שאמר ששילם ועוד לא נבדק: אין תזכורת. לקוח שאומר ששילם: note_payment_claim ודיווח לבעל העסק, בלי לאשר. תשלום שרשום רק בטבלה של האפליקציה ולא ביומן: מציינים אותו בסיכום לבעל העסק. בקשת תשלום חדשה (create_payment_request) רק כשבעל העסק ביקש. רישום תשלום, החזר, זיכוי או מחיקת חוב: רק בעל העסק.",
+    it: "Registro dei pagamenti: prima di un promemoria o di un messaggio su un pagamento, un rinnovo o un debito, controlla il cliente nel registro con get_payment_balance (nome, telefono o email); tutti i saldi aperti si trovano con list_open_balances. Se il cliente ha una richiesta di pagamento nel registro, il promemoria sui soldi si prepara solo con send_payment_reminder: il sistema scrive il saldo attuale (dopo acconto e pagamenti parziali), non scrivi importi tu, e aspetta l'approvazione del titolare. Saldo zero, richiesta annullata o contestata, o cliente che dice di aver pagato e non ancora verificato: nessun promemoria. Il cliente dice di aver pagato: note_payment_claim e segnalazione al titolare, senza confermare. Un pagamento annotato solo nella tabella dell'app e non nel registro: indicalo nel riepilogo al titolare. Una nuova richiesta di pagamento (create_payment_request) solo quando l'ha chiesta il titolare. Registrare pagamenti, rimborsi, note di credito o stralci: solo il titolare.",
+  },
+} satisfies Record<string, Text>;
+
+/** The 6 industry template roles that promise payment or renewal reminders (D/matrix.json "waits for track C"). */
+export const PAYMENT_TEMPLATE_ROLES = ["industry.he-freelancer.1", "industry.he-lessons.1", "industry.he-fitness.1", "industry.it-lessons.1", "industry.it-fitness.1", "industry.it-professional.1"];
+
+const META_C2 = { date: "2026-12-16", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], promptChanges: ["instructions"], risk: "low" as const };
+const ledgerVersion = (summary: string, text: Text, markets: Locale[], capabilitiesAdded: string[]): Omit<CatalogVersion, "version"> => ({
+  ...META_C2,
+  kind: "capability",
+  summary,
+  capabilitiesAdded,
+  compat: { schema: 2, markets },
+  patch: appendText(text),
+});
+
+export const RELEASES_7D13C2: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  { key: "coo", version: ledgerVersion("Money from the payments ledger (period summary, open balances), read only; recording stays the owner's", T7D13C2.coo, ["he", "it"], ["payments_ledger_read", "period_summary"]) },
+  {
+    key: "collections",
+    version: ledgerVersion("Balances from the payments ledger; reminders with send_payment_reminder (current balance, waits for the owner); a customer's claim noted", T7D13C2.collections, ["he", "it"], ["payments_ledger_read", "ledger_reminders", "payment_claims"]),
+  },
+  ...PAYMENT_TEMPLATE_ROLES.map((key) => ({
+    key,
+    version: ledgerVersion("Payment and renewal reminders from the payments ledger (current balance, waits for the owner)", T7D13C2.industry, [key.split(".")[1].startsWith("it") ? "it" : "he"] as Locale[], ["payments_ledger_read", "ledger_reminders"]),
+  })),
+];
+RELEASES.push(...RELEASES_7D13C2);
+
+/** The release that brings existing businesses to the ledger-wired versions (a person starts it; nothing is scheduled). */
+export const RELEASE_7D13C2 = {
+  id: "7d13-payments",
+  // The newest version of each kind (collections: 3, after its 7D.13-D version 2; the others: 2).
+  targets: Object.fromEntries(RELEASES_7D13C2.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
+};
+
+/**
+ * 7D.13-D2: the roles whose promise is booking, wired to the staff/services/classes calendar and the lodging
+ * units of 7D.13-B (docs/agents-audit/7d13/D2). The tools themselves are general (booking.ts, lodging.ts);
+ * these versions only add the instruction lines that say when to use them. Proven gaps it closes:
+ *   setter and the eight template front desks with "booking": the calendar's real service names (a guessed
+ *     name used to be booked as a generic slot), staff choice, one visit for several services, class seats,
+ *     the waiting list;
+ *   reservations (he-bnb.1, he-farmstay.1, it-bnb.1, it-agriturismo.1): stays booked with the checked tools
+ *     (a record holds no night), arrivals from list_stays, the pre-arrival reminder bound to the stay;
+ *   reviews (the same templates, .2): guests who left, from list_stays; one review request per stay.
+ * No tool permission is added or removed: nothing waits for the owner. A business with no staff, services
+ * or units keeps working as before (each line says so). The owner's own edits and removed permissions are
+ * kept by the merge; rollbackUpgrade restores the snapshot. Separate from the payments release on purpose.
+ */
+const T7D13B = {
+  setter: {
+    he: "כשביומן מוגדרים אנשי צוות ושירותים: את שם השירות לוקחים רק מהרשימה שבכלי check_availability. לקוח שביקש איש צוות מסוים: staff. כמה שירותים באותו ביקור (למשל תספורת וצבע): תור אחד עם add_services, לא שני תורים. שיעור או סדנה קבוצתית: seats לפי מספר המשתתפים. מועד תפוס או שיעור מלא: מציעים רק את החלופות שהכלי החזיר, או רשימת המתנה (join_waitlist) בהסכמת הלקוח, ואומרים שזה לא תור. עסק בלי צוות ושירותים ביומן עובד כמו קודם.",
+    it: "Quando l'agenda ha personale e servizi: il nome del servizio si prende solo dall'elenco dello strumento check_availability. Il cliente chiede una persona precisa: staff. Più servizi nella stessa visita (per esempio taglio e colore): un solo appuntamento con add_services, non due. Lezione o corso di gruppo: seats con il numero di partecipanti. Orario occupato o corso pieno: proponi solo le alternative restituite dallo strumento, oppure la lista d'attesa (join_waitlist) con il consenso del cliente, dicendo che non è una prenotazione. Un'attività senza personale e servizi in agenda lavora come prima.",
+  },
+  front: {
+    he: "כשביומן מוגדרים אנשי צוות ושירותים: את שם השירות לוקחים רק מהרשימה שבכלי check_availability. לקוח שמבקש איש צוות מסוים: staff. כמה שירותים באותו ביקור: תור אחד עם add_services. שיעור, אימון או סדנה קבוצתית: seats לפי מספר המשתתפים (עד 4; יותר מזה הצוות חוזר ללקוח). שיעור מלא או מועד תפוס: מציעים רק את החלופות שהכלי החזיר, או רשימת המתנה (join_waitlist) בהסכמה, ואומרים בבירור שזה לא תור. עסק בלי צוות ושירותים ביומן עובד כמו קודם.",
+    it: "Quando l'agenda ha personale e servizi: il nome del servizio si prende solo dall'elenco dello strumento check_availability. Il cliente chiede una persona precisa: staff. Più servizi nella stessa visita: un solo appuntamento con add_services. Lezione, allenamento o corso di gruppo: seats con il numero di partecipanti (fino a 4; per di più il team ricontatta il cliente). Corso pieno o orario occupato: proponi solo le alternative restituite dallo strumento, oppure la lista d'attesa (join_waitlist) con il consenso, dicendo chiaramente che non è una prenotazione. Un'attività senza personale e servizi in agenda lavora come prima.",
+  },
+  reservations: {
+    he: "כשבעל המקום הגדיר יחידות ביומן: זמינות בודקים עם check_stay_availability (כל לילה, וההרכב נכנס ליחידה). שהייה שבעל המקום אישר רושמים עם book_stay ולא כרשומה, כי רשומה לא שומרת את הלילות; שינוי עם change_stay וביטול עם cancel_stay. את ההגעות מוצאים עם list_stays. תזכורת לפני הגעה מכינים עם prepare_stay_message (kind reminder): פעם אחת לשהייה, היא ממתינה לאישור בעל המקום ויורדת לבד אם השהייה זזה או בוטלה; ב-details רק פרטים מהמסמכים (שעת צ'ק-אין, הגעה, חניה). שהייה עם reminder_prepared לא מקבלת תזכורת נוספת. בלי יחידות ביומן עובדים על הרשומות כמו קודם.",
+    it: "Quando il titolare ha impostato le unità in agenda: la disponibilità si controlla con check_stay_availability (ogni notte, e il gruppo deve entrare nell'unità). Un soggiorno confermato dal titolare si registra con book_stay e non come record, perché un record non tiene le notti; modifiche con change_stay e cancellazioni con cancel_stay. Gli arrivi si trovano con list_stays. Il promemoria pre-arrivo si prepara con prepare_stay_message (kind reminder): una volta per soggiorno, aspetta l'approvazione del titolare e viene ritirato da solo se il soggiorno cambia o viene annullato; in details solo dati dei documenti (orario di check-in, come arrivare, parcheggio). Un soggiorno con reminder_prepared non riceve un altro promemoria. Senza unità in agenda si lavora sui record come prima.",
+  },
+  reviews: {
+    he: "כשבעל המקום הגדיר יחידות ביומן: את האורחים שעזבו מוצאים עם list_stays (by check_out), ובקשת ביקורת מכינים עם prepare_stay_message (kind review): אחת לשהייה, רק אחרי צ'ק-אאוט, ולא לשהייה שבוטלה. שהייה עם review_asked לא מקבלת בקשה נוספת. בלי יחידות ביומן עובדים על הרשומות כמו קודם.",
+    it: "Quando il titolare ha impostato le unità in agenda: gli ospiti partiti si trovano con list_stays (by check_out) e la richiesta di recensione si prepara con prepare_stay_message (kind review): una per soggiorno, solo dopo il check-out e mai per un soggiorno annullato. Un soggiorno con review_asked non riceve un'altra richiesta. Senza unità in agenda si lavora sui record come prima.",
+  },
+} satisfies Record<string, Text>;
+
+const META_7D13B = { date: "2026-12-16", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], kind: "instructions" as const, risk: "low" as const, promptChanges: ["instructions"] };
+const forMarket = (l: Locale) => ({ compat: { schema: 2, markets: [l] } });
+const templateRole = (tpl: string, i: number, text: Text, summary: string, capabilitiesAdded: string[]) => ({
+  key: `industry.${tpl}.${i}`,
+  version: { ...META_7D13B, ...forMarket(tpl.startsWith("it-") ? "it" : "he"), summary, capabilitiesAdded, patch: appendText(text) },
+});
+const FRONT_SUMMARY = "Books on the professional calendar: the calendar's own service names, staff choice, one visit for several services, class seats and the waiting list";
+
+export const RELEASES_7D13_BOOKING: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  {
+    key: "setter",
+    version: { ...META_7D13B, compat: { schema: 2, markets: ["he", "it"] }, summary: FRONT_SUMMARY, capabilitiesAdded: ["calendar_services", "staff_choice", "combined_visit", "class_seats", "waitlist"], patch: appendText(T7D13B.setter) },
+  },
+  ...["he-beauty", "he-freelancer", "he-lessons", "he-fitness", "it-beauty", "it-lessons", "it-fitness", "it-professional"].map((t) =>
+    templateRole(t, 0, T7D13B.front, FRONT_SUMMARY, ["calendar_services", "staff_choice", "combined_visit", "class_seats", "waitlist"])
+  ),
+  ...["he-bnb", "he-farmstay", "it-bnb", "it-agriturismo"].map((t) =>
+    templateRole(t, 1, T7D13B.reservations, "Stays on the lodging units: checked booking (every night held), arrivals from list_stays, a pre-arrival reminder bound to the stay (withdrawn on change or cancellation)", ["lodging_units", "arrivals", "stay_reminder"])
+  ),
+  ...["he-bnb", "he-farmstay", "it-bnb", "it-agriturismo"].map((t) =>
+    templateRole(t, 2, T7D13B.reviews, "Review requests for stays on the lodging units: departures from list_stays, one request per stay, never for a cancelled stay", ["lodging_units", "stay_review_request"])
+  ),
+];
+RELEASES.push(...RELEASES_7D13_BOOKING);
+
+/** The release that brings existing businesses to the 7D.13-D2 versions (a person starts it; nothing is scheduled). */
+export const RELEASE_7D13_BOOKING = { id: "7d13-booking-agents", targets: Object.fromEntries(RELEASES_7D13_BOOKING.map((r) => [r.key, 2])) as Record<string, number> };

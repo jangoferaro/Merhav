@@ -1,5 +1,6 @@
 import { getBrandKit } from "../modules/brandkit";
 import { Router } from "express";
+import { actorFromRequest, assertCanApprove } from "../authority";
 import { z } from "zod";
 import { db, now } from "../db";
 import { requireAuth, ipBucket, rateLimit } from "../auth";
@@ -109,6 +110,9 @@ calendar.patch(
   requireAuth,
   h(async (req, res) => {
     const { status } = z.object({ status: z.enum(["confirmed", "cancelled", "completed", "no_show"]) }).parse(req.body);
+    // 7D.13: confirming a booking request that waits for approval is the owner's (or a granted staff member's).
+    const cur = db().prepare("SELECT status FROM bookings WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req)) as { status: string } | undefined;
+    if (cur?.status === "pending" && status === "confirmed") assertCanApprove(ws(req), actorFromRequest(req), "bookings", `confirm booking ${req.params.id}`);
     res.json(await setBookingStatus(ws(req), req.params.id, status));
   })
 );
@@ -168,6 +172,9 @@ calendar.patch(
       .parse(req.body);
     let s = lodging.getStay(ws(req), idParam(req));
     if (!s) return res.status(404).json({ error: tr(req, "err.notFound") });
+    // 7D.13-S: confirming a stay request that waits for approval (it sends the guest a confirmation) is the
+    // owner's, or a staff member's with the owner's grant for bookings; never an API key's. Same rule as bookings.
+    if (s.status === "pending" && b.status === "confirmed") assertCanApprove(ws(req), actorFromRequest(req), "bookings", `confirm stay ${s.id}`);
     if (b.check_in || b.check_out || b.unit || b.adults || b.children !== undefined) s = lodging.changeStay(ws(req), s.id, b, { allowPast: true });
     if (b.status === "confirmed") return res.json(await lodging.confirmStay(ws(req), s.id));
     if (b.status) s = lodging.setStayStatus(ws(req), s.id, b.status);

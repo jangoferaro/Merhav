@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:9848) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/approvals7d13/optout.test.ts (16 tests) 1520ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  00:45:44
+   Duration  5.63s (transform 2.31s, setup 0ms, collect 3.73s, tests 1.52s, environment 0ms, prepare 109ms)
+

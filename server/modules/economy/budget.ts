@@ -21,6 +21,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { db, newId, now, tx } from "../../db";
+import { currentMeter } from "./metering";
 
 export const LEVELS = ["call", "task", "piece", "campaign", "business_month", "system_day", "system_month"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -119,8 +120,9 @@ export function reserve(r: { ws: string; kind: "llm" | "image" | "other"; what: 
       }
       const id = newId();
       db()
-        .prepare("INSERT INTO budget_ledger (id, key, workspace_id, task, piece, campaign, kind, what, model, est_usd, state, month, day, at) VALUES (?,?,?,?,?,?,?,?,?,?,'reserved',?,?,?)")
-        .run(id, key, r.ws, scope.task ?? "", scope.piece ?? "", scope.campaign ?? "", r.kind, r.what.slice(0, 200), r.model ?? "", est, month(), day(), now());
+        // 7D.13 E: the agent the money is for (metering scope; recorded only, never a cap level).
+        .prepare("INSERT INTO budget_ledger (id, key, workspace_id, task, piece, campaign, kind, what, model, est_usd, state, month, day, at, agent_id) VALUES (?,?,?,?,?,?,?,?,?,?,'reserved',?,?,?,?)")
+        .run(id, key, r.ws, scope.task ?? "", scope.piece ?? "", scope.campaign ?? "", r.kind, r.what.slice(0, 200), r.model ?? "", est, month(), day(), now(), currentMeter().agentId ?? "");
       return { ok: true, id, reused: false };
     },
     "IMMEDIATE"

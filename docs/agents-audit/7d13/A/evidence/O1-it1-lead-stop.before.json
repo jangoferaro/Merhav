@@ -1,0 +1,34 @@
+{
+  "optedOut": false,
+  "toolOutput": "Queued in the outbox for the owner's approval: this person already got a message from the team in the last day, so a second contact is the owner's call.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Promo: 10% di sconto",
+      "status": "sent",
+      "error": "",
+      "purpose": "marketing"
+    },
+    {
+      "id": 2,
+      "recipient": "+393331230001",
+      "body": "Ci manchi! 15% di sconto",
+      "status": "pending",
+      "error": "",
+      "purpose": "marketing"
+    }
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Promo: 10% di sconto",
+      "template": false
+    },
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Questo è l'assistente virtuale basato sull'AI di Salone Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\nok",
+      "template": false
+    }
+  ]
+}

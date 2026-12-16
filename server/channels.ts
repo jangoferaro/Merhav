@@ -48,27 +48,30 @@ export function windowOpen(contact: string, line: string) {
 /** Sends what waited for the person's reply (up to a week old). Returns how many went out. */
 export async function deliverPending(contact: string, line: string) {
   const rows = db()
-    .prepare("SELECT id, body, media FROM wa_pending WHERE contact = ? AND line = ? AND created_at > ? ORDER BY id")
-    .all(bare(contact), bare(line), now() - 7 * 864e5) as { id: number; body: string; media: string }[];
+    .prepare("SELECT id, body, media, purpose, workspace_id FROM wa_pending WHERE contact = ? AND line = ? AND created_at > ? ORDER BY id")
+    .all(bare(contact), bare(line), now() - 7 * 864e5) as { id: number; body: string; media: string; purpose: string; workspace_id: string }[];
   db().prepare("DELETE FROM wa_pending WHERE contact = ? AND line = ?").run(bare(contact), bare(line));
-  for (const r of rows) await sendWhatsApp(contact, r.body, line, r.media || undefined);
-  return rows.length;
+  // 7D.13: the held rest of a marketing message goes only while the person has not opted out (their
+  // reply may be the opt-out itself).
+  const due = rows.filter((r) => !(r.purpose === "marketing" && r.workspace_id && marketingOptedOut(r.workspace_id, bare(contact))));
+  for (const r of due) await sendWhatsApp(contact, r.body, line, r.media || undefined);
+  return due.length;
 }
 
 /**
  * WhatsApp allows no line breaks inside a template variable and about 1,000 characters: the message
  * goes in flat, and what does not fit (or a picture) waits until the person replies.
  */
-function templateText(to: string, from: string, body: string, mediaUrl?: string) {
+function templateText(to: string, from: string, body: string, mediaUrl?: string, held: { purpose?: string; workspaceId?: string } = {}) {
   const flat = body.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
   let head = flat;
   if (flat.length > 900) {
     const space = flat.lastIndexOf(" ", 880);
     const cut = space > 600 ? space : 880;
     head = flat.slice(0, cut) + "…";
-    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "…" + flat.slice(cut).trim(), mediaUrl ?? "", now());
+    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at, purpose, workspace_id) VALUES (?,?,?,?,?,?,?)").run(bare(to), bare(from), "…" + flat.slice(cut).trim(), mediaUrl ?? "", now(), held.purpose ?? "", held.workspaceId ?? "");
   } else if (mediaUrl) {
-    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "", mediaUrl, now());
+    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at, purpose, workspace_id) VALUES (?,?,?,?,?,?,?)").run(bare(to), bare(from), "", mediaUrl, now(), held.purpose ?? "", held.workspaceId ?? "");
   }
   return head;
 }
@@ -104,12 +107,12 @@ export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWh
  * Twilio is not delivered: there is no delivery receipt here.
  */
 export interface WhatsAppSend { sid: string; template: boolean; mediaHeld: boolean; textHeld: boolean }
-export async function sendWhatsAppDetailed(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false): Promise<WhatsAppSend> {
+export async function sendWhatsAppDetailed(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false, heldFor: { purpose?: string; workspaceId?: string } = {}): Promise<WhatsAppSend> {
   body = whatsappFormat(body);
   const tpl = toOwner && ENV.twilioOwnerTemplateSid ? "owner" : ENV.twilioTemplateSid && who ? "business" : "";
   if (tpl && !windowOpen(to, from)) {
     const before = (db().prepare("SELECT count(*) AS n FROM wa_pending WHERE contact = ? AND line = ?").get(bare(to), bare(from)) as { n: number }).n;
-    const head = templateText(to, from, body, mediaUrl);
+    const head = templateText(to, from, body, mediaUrl, heldFor);
     const held = (db().prepare("SELECT count(*) AS n FROM wa_pending WHERE contact = ? AND line = ?").get(bare(to), bare(from)) as { n: number }).n > before;
     const vars = tpl === "owner" ? { 1: head } : { 1: who!.replace(/\s+/g, " ").slice(0, 60), 2: head };
     const sid = await twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: tpl === "owner" ? ENV.twilioOwnerTemplateSid : ENV.twilioTemplateSid, ContentVariables: JSON.stringify(vars) }));
@@ -197,35 +200,46 @@ export function marketingOptedOut(workspaceId: string, recipient: string) {
   const d = db();
   if (raw.includes("@")) {
     return Boolean(
-      d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.withdrawn_at IS NOT NULL AND instr(lower(r.data), lower(?)) > 0 LIMIT 1").get(workspaceId, `"${raw}"`)
+      d.prepare("SELECT 1 FROM marketing_optouts WHERE workspace_id = ? AND contact = ?").get(workspaceId, raw.toLowerCase()) ||
+        d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.withdrawn_at IS NOT NULL AND instr(lower(r.data), lower(?)) > 0 LIMIT 1").get(workspaceId, `"${raw}"`)
     );
   }
   const phone = normalizePhone(raw, workspaceLocale(workspaceId));
   const forms = [phone, ...localForms(phone)];
   return (
+    forms.some((p) => d.prepare("SELECT 1 FROM marketing_optouts WHERE workspace_id = ? AND contact = ?").get(workspaceId, p)) ||
     forms.some((p) => d.prepare("SELECT 1 FROM broadcast_contacts WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NOT NULL").get(workspaceId, p)) ||
     forms.some((p) => d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.withdrawn_at IS NOT NULL AND instr(r.data, ?) > 0 LIMIT 1").get(workspaceId, `"${p}"`))
   );
 }
 
-export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
-  const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
-  if (!item) throw new UserError("err.notFound", undefined, 404);
-  // 7D.12: consent can be withdrawn between the draft and the approval: a marketing message is checked again now.
-  if (item.purpose === "marketing" && item.status !== "sent" && marketingOptedOut(workspaceId, item.recipient)) {
-    db().prepare("UPDATE outbox SET status = 'failed', error = ? WHERE id = ? AND status NOT IN ('sent','sending')").run("opted out of marketing messages: not sent", id);
+/**
+ * 7D.12/7D.13: what must still hold for a waiting message to go out (by the provider, or by a person who
+ * marks it sent after sending it by hand): a marketing message only to someone who did not opt out
+ * (checked again now: consent can be withdrawn between the draft and the approval), and a message about a
+ * booking only while that booking still stands at that time. Throws, and marks the item, when not.
+ */
+export function assertStillSendable(workspaceId: string, item: OutboxRow) {
+  if (item.status === "sent") return;
+  if (item.purpose === "marketing" && marketingOptedOut(workspaceId, item.recipient)) {
+    db().prepare("UPDATE outbox SET status = 'failed', error = ? WHERE id = ? AND status NOT IN ('sent','sending')").run("opted out of marketing messages: not sent", item.id);
     throw new UserError("err.optedOut", undefined, 409);
   }
-  // 7D.12: a message about a booking goes out only while that booking still stands (a reminder for a
-  // cancelled appointment, or for its old time, is withdrawn and never sent).
+  // A reminder for a cancelled appointment, or for its old time, is withdrawn and never sent.
   const bookingRef = /^booking:([^@]+)@(\d+)$/.exec(item.ref ?? "");
-  if (bookingRef && item.status !== "sent") {
+  if (bookingRef) {
     const b = db().prepare("SELECT status, starts_at FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingRef[1], workspaceId) as { status: string; starts_at: number } | undefined;
     if (!b || !["confirmed", "pending"].includes(b.status) || b.starts_at !== Number(bookingRef[2])) {
-      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the booking was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(id);
+      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the booking was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(item.id);
       throw new UserError("err.messageStale", undefined, 409);
     }
   }
+}
+
+export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
+  const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
+  if (!item) throw new UserError("err.notFound", undefined, 404);
+  assertStillSendable(workspaceId, item);
   // 7D.13: a payment reminder goes out only with the balance as it is now (payments.ts reminderAtSend).
   if ((item.ref ?? "").startsWith("payreq:") && item.status !== "sent") {
     const why = (await import("./modules/payments")).reminderAtSend(workspaceId, item.ref!);
@@ -259,7 +273,7 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
       // booked, or are in its records): never a cold list, which would get the line blocked for everyone.
       if (!knownContact(workspaceId, to)) throw new UserError("err.unknownContact", { phone: to });
       const biz = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
-      providerId = await sendWhatsApp(to, body, whatsappSender(workspaceId), undefined, biz);
+      providerId = (await sendWhatsAppDetailed(to, body, whatsappSender(workspaceId), undefined, biz, false, { purpose: item.purpose ?? "", workspaceId })).sid;
     } else {
       assertFeature(workspaceId, "email");
       if (!mailConfigured()) throw new UserError("err.emailNotConfigured");

@@ -3,6 +3,7 @@ import { Router, type Request } from "express";
 import { noLinks as stripLinks } from "../../shared/noLinks";
 import crypto from "node:crypto";
 import { z } from "zod";
+import { actorFromRequest, APPROVAL_KINDS, canApprove, grantApproval, listGrants, revokeApproval } from "../authority";
 import { db, now } from "../db";
 import { ENV } from "../env";
 import { createUserWithMembership, hashPassword, passwordContext, ipBucket, rateLimit, requireAdmin, requireAuth, endSession, resolveAuth, sha256, startSession } from "../auth";
@@ -256,7 +257,50 @@ team.delete(
     // What they made to get back in goes with them: their API keys and invites nobody used yet.
     db().prepare("DELETE FROM api_keys WHERE workspace_id = ? AND created_by = ?").run(ws(req), req.params.userId);
     db().prepare("DELETE FROM invites WHERE workspace_id = ? AND created_by = ? AND accepted_at IS NULL").run(ws(req), req.params.userId);
+    // 7D.13: and their approval grants: someone who comes back later starts with none.
+    db().prepare("UPDATE approval_grants SET revoked_at = ?, revoked_by = ? WHERE workspace_id = ? AND user_id = ? AND revoked_at IS NULL").run(now(), me.id, ws(req), req.params.userId);
     res.json({ ok: true });
+  })
+);
+
+// ---- 7D.13: approval grants (authority.ts) ------------------------------------------------------
+// Approving is the owner's. The owner may grant a staff member approval of chosen kinds, revoke it any
+// time; every change is kept. Only a signed-in owner (never staff, never an API key) changes them.
+const GrantInput = z.object({ userId: z.string().min(1).max(80), kinds: z.array(z.enum(APPROVAL_KINDS)).min(1).max(APPROVAL_KINDS.length) });
+const ownerSession = (req: Request) => req.auth?.via === "session" && Boolean(req.auth.user) && roleOf(req) === "owner";
+/** What the signed-in person may approve (the owner: everything; staff: what the owner granted; a key: nothing). */
+team.get(
+  "/team/my-approvals",
+  requireAuth,
+  h((req, res) => {
+    const actor = actorFromRequest(req);
+    res.json({ kinds: APPROVAL_KINDS.filter((k) => canApprove(ws(req), actor, k)) });
+  })
+);
+team.get(
+  "/team/approval-grants",
+  requireAuth,
+  h((req, res) => {
+    if (!ownerSession(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(listGrants(ws(req)));
+  })
+);
+team.post(
+  "/team/approval-grants",
+  requireAuth,
+  h((req, res) => {
+    if (!ownerSession(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const input = GrantInput.parse(req.body);
+    res.json({ added: grantApproval(ws(req), input.userId, input.kinds, req.auth!.user!.id), ...listGrants(ws(req)) });
+  })
+);
+team.delete(
+  "/team/approval-grants",
+  requireAuth,
+  h((req, res) => {
+    if (!ownerSession(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const input = GrantInput.parse(req.body);
+    res.json({ revoked: revokeApproval(ws(req), input.userId, input.kinds, req.auth!.user!.id), ...listGrants(ws(req)) });
   })
 );
 

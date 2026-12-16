@@ -1,0 +1,13 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-acbc6a02d9ee27d58
+
+(node:14918) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/security7d13S/optout.test.ts (6 tests) 1382ms
+   ✓ 7D.13-S opt-out, outbox and erasure on the new paths (he1) > O3 (D2) a stay's review request is marketing like every review request: not to a guest who opted out, nor during their open complaint; the pre-arrival reminder (service) still goes 1011ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:24:24
+   Duration  2.11s (transform 989ms, setup 0ms, collect 513ms, tests 1.38s, environment 0ms, prepare 55ms)
+

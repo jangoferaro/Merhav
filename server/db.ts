@@ -1,3 +1,4 @@
+import { USAGE_METER_COLUMNS } from "./modules/economy/metering";
 import type { DatabaseSync as DatabaseSyncT } from "node:sqlite";
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -600,6 +601,47 @@ function migrate(d: DB) {
   );
   CREATE INDEX IF NOT EXISTS ai_replies_ws ON ai_replies(workspace_id, created_at);`);
   upgradeTables(d);
+  approvalTables(d);
+}
+
+/**
+ * 7D.13: who may approve (authority.ts): grants the owner gives staff, and the audit trail. And one
+ * message per purpose: outbox.dedupe_key (e.g. reminder:<booking>@<time>) is unique among the messages
+ * that still count (waiting, going out, sent, failed), whoever drafted them. Additive only.
+ */
+function approvalTables(d: DB) {
+  d.exec(`CREATE TABLE IF NOT EXISTS approval_grants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    granted_by TEXT NOT NULL,
+    granted_at INTEGER NOT NULL,
+    revoked_at INTEGER,
+    revoked_by TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX IF NOT EXISTS approval_grants_user ON approval_grants(workspace_id, user_id, kind);
+  CREATE TABLE IF NOT EXISTS approval_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    by_user TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS approval_audit_ws ON approval_audit(workspace_id, id);`);
+  // Opt-outs of marketing by people not on the broadcast list (a lead, an e-mail contact), by phone or e-mail.
+  d.exec("CREATE TABLE IF NOT EXISTS marketing_optouts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, contact TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (workspace_id, contact))");
+  // What a held WhatsApp message part is for: the held rest of a marketing message waits only while consent stands.
+  addColumnIfMissing(d, "wa_pending", "purpose", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "wa_pending", "workspace_id", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "outbox", "dedupe_key", "TEXT NOT NULL DEFAULT ''");
+  // 7D.13-S: who last changed a record's data, by kind (user, agent, customer, api): a record the owner
+  // entered and someone outside later edited counts as outside text again (tools.ts query_records).
+  addColumnIfMissing(d, "records", "updated_by", "TEXT NOT NULL DEFAULT ''");
+  d.exec("CREATE UNIQUE INDEX IF NOT EXISTS outbox_dedupe ON outbox(workspace_id, dedupe_key) WHERE dedupe_key <> '' AND status IN ('pending','sending','sent','failed')");
 }
 
 /**
@@ -757,6 +799,11 @@ export function upgradeTables(d: DB) {
   d.exec("CREATE TABLE IF NOT EXISTS ad_delivery_presets (workspace_id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at INTEGER NOT NULL)");
   // 7D.13-B: staff, services, rooms, time off, lodging units and stays (server/scheduleSchema.ts).
   migrateSchedule(d);
+  // 7D.13 E: cost metering per call (economy/metering.ts): agent, task, route, cost and its basis on each usage row,
+  // and the agent on each budget reservation. Additive; old rows keep their defaults.
+  for (const [col, ddl] of USAGE_METER_COLUMNS) addColumnIfMissing(d, "usage", col, ddl);
+  addColumnIfMissing(d, "budget_ledger", "agent_id", "TEXT NOT NULL DEFAULT ''");
+  d.exec("CREATE INDEX IF NOT EXISTS usage_ws_time ON usage(workspace_id, created_at)");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {

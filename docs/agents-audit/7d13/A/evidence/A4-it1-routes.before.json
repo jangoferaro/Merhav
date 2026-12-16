@@ -1,0 +1,16 @@
+{
+  "apiKeySend": 200,
+  "staffSend": 409,
+  "apiKeyDiscard": 200,
+  "staffMarkSent": 200,
+  "outbox": [
+    "sent",
+    "pending"
+  ],
+  "provider": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Preventivo: 1.200 € per l'installazione"
+    }
+  ]
+}

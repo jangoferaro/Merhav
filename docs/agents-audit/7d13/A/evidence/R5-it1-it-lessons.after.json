@@ -1,0 +1,15 @@
+{
+  "agentToolOutput": [
+    "Not queued: this booking already has its reminder for this time (message #1); the customer gets one reminder. Nothing more to do for this booking."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento da Salone Demo domani, 2026-12-17 alle 03:41 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:t1-it1@1797475260099"
+    }
+  ]
+}

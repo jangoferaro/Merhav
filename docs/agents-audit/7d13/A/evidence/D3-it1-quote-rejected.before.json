@@ -1,0 +1,10 @@
+{
+  "followup": {
+    "id": 1,
+    "recipient": "+393331230001",
+    "body": "Solo per sapere del preventivo inviato",
+    "status": "pending",
+    "error": "",
+    "ref": "outreach:whatsapp:+393331230001;"
+  }
+}

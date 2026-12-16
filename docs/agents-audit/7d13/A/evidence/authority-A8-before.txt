@@ -1,0 +1,38 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:31129) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/approvals7d13/authority.test.ts (16 tests | 2 failed | 14 skipped) 248ms
+   × 7D.13 approvals are the owner's (he1) > A8 other paths: an API key cannot write to customers from the inbox; publishing needs the owner (or a grant) 139ms
+     → expected 200 to be 403 // Object.is equality
+   × 7D.13 approvals are the owner's (it1) > A8 other paths: an API key cannot write to customers from the inbox; publishing needs the owner (or a grant) 102ms
+     → expected 200 to be 403 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A8 other paths: an API key cannot write to customers from the inbox; publishing needs the owner (or a grant)
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A8 other paths: an API key cannot write to customers from the inbox; publishing needs the owner (or a grant)
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ server/approvals7d13/authority.test.ts:207:23
+    205|     const r4 = await call("POST", "/social/publish", session("own", ws…
+    206|     evidence(`A8-${ws}-inbox-publish`, { apiKeyInboxReply: r1.status, …
+    207|     expect(r1.status).toBe(403);
+       |                       ^
+    208|     expect(sent).toEqual([]);
+    209|     expect([r2.status, r3.status]).toEqual([403, 403]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 skipped (16)
+   Start at  00:36:08
+   Duration  3.93s (transform 2.17s, setup 0ms, collect 3.35s, tests 248ms, environment 0ms, prepare 60ms)
+

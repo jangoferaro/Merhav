@@ -1,0 +1,190 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-ad6aaac6bd952b6eb
+
+(node:3320) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/approvals7d13/authority.test.ts (14 tests | 14 failed) 1029ms
+   × 7D.13 approvals are the owner's (he1) > A1 an API key through MCP ask_agent cannot make the CEO send what waits 142ms
+     → a message went out on an API key's word: expected [ { …(2) } ] to deeply equal []
+   × 7D.13 approvals are the owner's (he1) > A2 a staff member's web chat without a grant cannot make the CEO send; with a grant for messages it can 63ms
+     → expected [ { …(2) } ] to deeply equal []
+   × 7D.13 approvals are the owner's (he1) > A3 a grant revoked in the middle of the turn stops the action 54ms
+     → authority.grantApproval is not a function
+   × 7D.13 approvals are the owner's (he1) > A4 the owner screen's routes: API key and staff are refused; the owner and a granted staff member are not 79ms
+     → expected [ 200, 409, 200, 200 ] to deeply equal [ 403, 403, 403, 403 ]
+   × 7D.13 approvals are the owner's (he1) > A5 confirming a booking request is the owner's (or a granted staff member's), never an API key's 60ms
+     → expected [ 200, 200 ] to deeply equal [ 403, 403 ]
+   × 7D.13 approvals are the owner's (he1) > A6 grants: only the owner grants or revokes; every change is audited; staff cannot grant themselves 54ms
+     → expected 404 to be 403 // Object.is equality
+   × 7D.13 approvals are the owner's (he1) > A7 not weakened: the owner (web session and verified WhatsApp line) still approves; routines and API keys never 137ms
+     → authority.canApprove is not a function
+   × 7D.13 approvals are the owner's (it1) > A1 an API key through MCP ask_agent cannot make the CEO send what waits 68ms
+     → a message went out on an API key's word: expected [ { …(2) } ] to deeply equal []
+   × 7D.13 approvals are the owner's (it1) > A2 a staff member's web chat without a grant cannot make the CEO send; with a grant for messages it can 57ms
+     → expected [ { …(2) } ] to deeply equal []
+   × 7D.13 approvals are the owner's (it1) > A3 a grant revoked in the middle of the turn stops the action 52ms
+     → authority.grantApproval is not a function
+   × 7D.13 approvals are the owner's (it1) > A4 the owner screen's routes: API key and staff are refused; the owner and a granted staff member are not 82ms
+     → expected [ 200, 409, 200, 200 ] to deeply equal [ 403, 403, 403, 403 ]
+   × 7D.13 approvals are the owner's (it1) > A5 confirming a booking request is the owner's (or a granted staff member's), never an API key's 59ms
+     → expected [ 200, 200 ] to deeply equal [ 403, 403 ]
+   × 7D.13 approvals are the owner's (it1) > A6 grants: only the owner grants or revokes; every change is audited; staff cannot grant themselves 54ms
+     → expected 404 to be 403 // Object.is equality
+   × 7D.13 approvals are the owner's (it1) > A7 not weakened: the owner (web session and verified WhatsApp line) still approves; routines and API keys never 64ms
+     → authority.canApprove is not a function
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A1 an API key through MCP ask_agent cannot make the CEO send what waits
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A1 an API key through MCP ask_agent cannot make the CEO send what waits
+AssertionError: a message went out on an API key's word: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "הצעת מחיר: 1,200 ₪ להתקנה",
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/approvals7d13/authority.test.ts:113:61
+    111|     await client.close();
+    112|     evidence(`A1-${ws}-mcp-ask-agent`, { toolOutputs: script.outputs, …
+    113|     expect(sent, "a message went out on an API key's word").toEqual([]…
+       |                                                             ^
+    114|     expect(status(id)).toBe("pending");
+    115|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A2 a staff member's web chat without a grant cannot make the CEO send; with a grant for messages it can
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A2 a staff member's web chat without a grant cannot make the CEO send; with a grant for messages it can
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "הצעת מחיר: 1,200 ₪ להתקנה",
++     "to": "whatsapp:+972521230001",
++   },
++ ]
+
+ ❯ server/approvals7d13/authority.test.ts:123:18
+    121|     await res.text();
+    122|     evidence(`A2-${ws}-staff-no-grant`, { toolOutputs: script.outputs,…
+    123|     expect(sent).toEqual([]);
+       |                  ^
+    124|     expect(status(id)).toBe("pending");
+    125|     // The owner grants this staff member approval of messages only.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A3 a grant revoked in the middle of the turn stops the action
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A3 a grant revoked in the middle of the turn stops the action
+TypeError: authority.grantApproval is not a function
+ ❯ server/approvals7d13/authority.test.ts:137:15
+    135|     const id = waiting(ws, text);
+    136|     script.ids = [id];
+    137|     authority.grantApproval(ws, "staff", ["messages"], "own");
+       |               ^
+    138|     script.between = () => authority.revokeApproval(ws, "staff", ["mes…
+    139|     await runAgentTurn({ agent: ceo(ws), channel: "web", history: [], …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A4 the owner screen's routes: API key and staff are refused; the owner and a granted staff member are not
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A4 the owner screen's routes: API key and staff are refused; the owner and a granted staff member are not
+AssertionError: expected [ 200, 409, 200, 200 ] to deeply equal [ 403, 403, 403, 403 ]
+
+- Expected
++ Received
+
+  Array [
+-   403,
+-   403,
+-   403,
+-   403,
++   200,
++   409,
++   200,
++   200,
+  ]
+
+ ❯ server/approvals7d13/authority.test.ts:153:58
+    151|     const r4 = await call("PATCH", `/outbox/${a}`, session("staff", ws…
+    152|     evidence(`A4-${ws}-routes`, { apiKeySend: r1.status, staffSend: r2…
+    153|     expect([r1.status, r2.status, r3.status, r4.status]).toEqual([403,…
+       |                                                          ^
+    154|     expect(status(a)).toBe("pending");
+    155|     expect(sent).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A5 confirming a booking request is the owner's (or a granted staff member's), never an API key's
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A5 confirming a booking request is the owner's (or a granted staff member's), never an API key's
+AssertionError: expected [ 200, 200 ] to deeply equal [ 403, 403 ]
+
+- Expected
++ Received
+
+  Array [
+-   403,
+-   403,
++   200,
++   200,
+  ]
+
+ ❯ server/approvals7d13/authority.test.ts:174:36
+    172|     const st = () => (db().prepare("SELECT status FROM bookings WHERE …
+    173|     evidence(`A5-${ws}-booking-confirm`, { apiKey: r1.status, staff: r…
+    174|     expect([r1.status, r2.status]).toEqual([403, 403]);
+       |                                    ^
+    175|     expect(st()).toBe("pending");
+    176|     authority.grantApproval(ws, "staff", ["bookings"], "own");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A6 grants: only the owner grants or revokes; every change is audited; staff cannot grant themselves
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A6 grants: only the owner grants or revokes; every change is audited; staff cannot grant themselves
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ server/approvals7d13/authority.test.ts:182:130
+    180| 
+    181|   it("A6 grants: only the owner grants or revokes; every change is aud…
+    182|     expect((await call("POST", "/team/approval-grants", session("staff…
+       |                                                                                                                                  ^
+    183|     expect((await call("POST", "/team/approval-grants", bearer(ws), { …
+    184|     expect((await call("POST", "/team/approval-grants", session("own",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (he1) > A7 not weakened: the owner (web session and verified WhatsApp line) still approves; routines and API keys never
+ FAIL  server/approvals7d13/authority.test.ts > 7D.13 approvals are the owner's (it1) > A7 not weakened: the owner (web session and verified WhatsApp line) still approves; routines and API keys never
+TypeError: authority.canApprove is not a function
+ ❯ server/approvals7d13/authority.test.ts:207:24
+    205|     expect(status(id2)).toBe("sent");
+    206|     for (const k of ["messages", "bookings", "reviews", "studio", "spe…
+    207|       expect(authority.canApprove(ws, { kind: "routine" }, k)).toBe(fa…
+       |                        ^
+    208|       expect(authority.canApprove(ws, { kind: "api_key" }, k)).toBe(fa…
+    209|       expect(authority.canApprove(ws, { kind: "customer" }, k)).toBe(f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ Test Files  1 failed (1)
+      Tests  14 failed (14)
+   Start at  00:20:15
+   Duration  2.96s (transform 1.15s, setup 0ms, collect 1.73s, tests 1.03s, environment 0ms, prepare 37ms)
+

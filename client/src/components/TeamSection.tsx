@@ -4,7 +4,10 @@ import { Users, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
+import type { MessageKey } from "@shared/i18n";
 import { Badge, Button, Card, ErrorText, Input } from "./ui";
+
+type Grants = { kinds: string[]; grants: { user_id: string; kind: string }[] };
 
 type Team = {
   myRole: "owner" | "member" | null;
@@ -19,10 +22,24 @@ export function TeamSection() {
   const [email, setEmail] = useState("");
   const [link, setLink] = useState<{ link: string; mailed: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const load = () => api<Team>("/api/team").then(setTeam);
+  const [grants, setGrants] = useState<Grants | null>(null);
+  const load = () =>
+    api<Team>("/api/team").then((tm) => {
+      setTeam(tm);
+      // 7D.13: who may approve: the owner sets explicit, revocable permissions for staff.
+      if (tm.myRole === "owner") api<Grants>("/api/team/approval-grants").then(setGrants).catch(() => setGrants(null));
+    });
   useEffect(() => {
     load();
   }, []);
+  const toggleGrant = async (userId: string, kind: string, on: boolean) => {
+    setError(null);
+    try {
+      setGrants(await api<Grants>("/api/team/approval-grants", { method: on ? "POST" : "DELETE", body: { userId, kinds: [kind] } }));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
   if (!team) return null;
   const owner = team.myRole === "owner";
   const primary = team.members.find((m) => m.primary_owner)?.id;
@@ -51,7 +68,7 @@ export function TeamSection() {
       </div>
       <ul className="divide-y divide-slate-100">
         {team.members.map((m) => (
-          <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+          <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
             <div className="min-w-0">
               <span className="font-medium">{m.name}</span> {m.id === me?.user?.id && <span className="text-slate-400">{t("team.you")}</span>}
               <div dir="ltr" className="truncate text-start text-xs text-slate-400">{m.email}</div>
@@ -64,9 +81,26 @@ export function TeamSection() {
                 </button>
               )}
             </div>
+            {owner && grants && m.role !== "owner" && (
+              <div className="basis-full pt-1">
+                <div className="mb-1 text-xs font-medium text-slate-500">{t("team.approvals.title")}</div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                  {grants.kinds.map((k) => {
+                    const on = grants.grants.some((g) => g.user_id === m.id && g.kind === k);
+                    return (
+                      <label key={k} className="flex items-center gap-1">
+                        <input type="checkbox" checked={on} onChange={(e) => toggleGrant(m.id, k, e.target.checked)} />
+                        {t(`team.approvals.kind.${k}` as MessageKey)}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </li>
         ))}
       </ul>
+      {owner && grants && team.members.some((m) => m.role !== "owner") && <p className="text-xs text-slate-500">{t("team.approvals.hint")}</p>}
       <ErrorText error={error} />
       {owner && (
         <>

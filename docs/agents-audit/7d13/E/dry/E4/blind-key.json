@@ -1,0 +1,82 @@
+{
+  "t1": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "t2": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t3": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t4": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t5": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t6": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "t7": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t8": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t9": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t10": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t11": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "t12": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t13": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t14": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t15": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t16": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t17": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t18": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "t19": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "t20": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  }
+}
