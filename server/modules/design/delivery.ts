@@ -276,7 +276,7 @@ export type Version = {
   /** 7D.10: what the comparison after a fix said about this version (it covers both: the original and the fix). */
   /** T5: texts that failed the readability gate on this version (only when there are some). */
   readability?: string[];
-  /** T18 (apply only): the critic said ready but answered that it cannot be published as it is (read as fix_first). */
+  /** T18, T20 (every mode): the critic said ready but answered that it cannot be published as it is (read as fix_first). */
   unpublishable?: true;
   compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; material: string[]; otherMediaId: string; why: string };
 };
@@ -292,7 +292,8 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     const row = db().prepare("SELECT subject, round, tech, judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? ORDER BY round DESC LIMIT 1").get(ws, mediaId) as { subject: string; round: number; tech: string; judgement: string | null } | undefined;
     const tech = (row ? (JSON.parse(row.tech) as { severity: string }[]) : []).some((f) => f.severity === "block") || p.status === "needs_changes" ? "blocked" : "passed";
     const stored = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number>; dimensions?: { score: number | null }[]; ad?: { publishable?: boolean }; intentGap?: string }) : null;
-    // T18 (apply only): a round stored as ready_for_owner whose own answer says "not publishable" is read as fix_first.
+    // T18, T20 (every mode): a round stored as ready_for_owner whose own answer says "not publishable" is read as
+    // fix_first (a round stored before the rule, or by off mode before T20, is read the same way).
     const j = stored?.verdict ? (gate(ws, stored as never) as typeof stored) : stored;
     const unpublishable = !!(j && stored && j.verdict !== stored.verdict) || !!(j?.verdict === "fix_first" && j.intentGap?.includes(NOT_PUBLISHABLE_NOTE));
     const art: Version["art"] = !j?.verdict ? "not_critiqued" : j.verdict === "ready_for_owner" ? "passed" : (j.verdict as "fix_first" | "rethink");

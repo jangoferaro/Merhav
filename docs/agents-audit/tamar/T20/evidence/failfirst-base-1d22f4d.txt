@@ -1,0 +1,34 @@
+   × fail-first, he, off: ready_for_owner + publishable no on one version is not delivered as ready 179ms
+     → expected 'Job aj_894cc203-aeb4-40bc-8d6d-3daf7b…' not to match /ready for the owner/
+   × he, off: a critic that says "ready" and "not publishable" in one answer leaves the version a draft (G151/G152) 173ms
+     → expected 'Rendered portrait in 900 ms (piece pr…' to match /Verdict: fix_first/
+   × he, off: a fine draft (sent back by the critic) is shown to look at, never as ready; asking for a fix or rejecting never brings approval 186ms
+     → expected { …(8) } to match object { ready: false, …(3) }
+   × he, off: approve_piece (the owner's approval without a reason) also reaches approved for publishing 188ms
+     → expected { …(8) } to match object { state: 'approved_for_publish', …(1) }
+   × he, off, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 322ms
+     → expected 'ready_for_owner' to be 'fix_first' // Object.is equality
+   × he, apply: a fine draft (sent back by the critic) is shown to look at, never as ready; asking for a fix or rejecting never brings approval 280ms
+     → expected { …(8) } to match object { state: 'fix_asked', …(1) }
+   × he, apply: approve_piece (the owner's approval without a reason) also reaches approved for publishing 290ms
+     → expected { …(8) } to match object { state: 'approved_for_publish', …(1) }
+   ✓ he, apply, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 960ms
+   × fail-first, it, off: ready_for_owner + publishable no on one version is not delivered as ready 110ms
+     → expected 'Job aj_e92b88f2-4ce4-4241-94af-d4e13f…' not to match /ready for the owner/
+   × it, off: a critic that says "ready" and "not publishable" in one answer leaves the version a draft (G151/G152) 135ms
+     → expected 'Rendered portrait in 900 ms (piece pr…' to match /Verdict: fix_first/
+   × it, off: a fine draft (sent back by the critic) is shown to look at, never as ready; asking for a fix or rejecting never brings approval 142ms
+     → expected { …(8) } to match object { ready: false, …(3) }
+   × it, off: approve_piece (the owner's approval without a reason) also reaches approved for publishing 203ms
+     → expected { …(8) } to match object { state: 'approved_for_publish', …(1) }
+   × it, off, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 174ms
+     → expected 'ready_for_owner' to be 'fix_first' // Object.is equality
+   × it, apply: a fine draft (sent back by the critic) is shown to look at, never as ready; asking for a fix or rejecting never brings approval 242ms
+     → expected { …(8) } to match object { state: 'fix_asked', …(1) }
+   × it, apply: approve_piece (the owner's approval without a reason) also reaches approved for publishing 318ms
+     → expected { …(8) } to match object { state: 'approved_for_publish', …(1) }
+   ✓ it, apply, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 985ms
+   × the gate itself: only ready_for_owner with an explicit publishable false moves; older rounds without ad are unchanged; the same in every mode 1ms
+     → expected 'ready_for_owner' to be 'fix_first' // Object.is equality
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  15 failed | 10 passed (25)

@@ -522,6 +522,10 @@ export function autoCritique(ws: string, list: ToolImpl[]): ToolImpl[] {
         }
         // T18 (G149/G150, apply only): the render's own text no longer asks her to run the critic it already ran, and the
         // critique carries its id, round and picture, so every later statement can be tied to this exact version.
+        // T20 kept this under apply (the readiness rule itself is in every mode): no repeat critique is already
+        // unconditional in code (critiquePolicy returns the stored critique of the same picture, 0 calls, in every
+        // mode), and the id is a label; neither decides "ready". Moving them would rewrite every auto-critiqued render
+        // result in the off arm, also when the critic does not contradict itself (docs/agents-audit/tamar/T20/RESULTS.md).
         const { tamarApply } = await import("../../profession/design/mode");
         if (tamarApply(ws)) {
           const r = rounds(ws, i.subject).filter((x) => x.mediaId === m[1] && x.judgement).at(-1);

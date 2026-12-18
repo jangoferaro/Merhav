@@ -7,9 +7,11 @@
  *  - draft:  the critic sends it back (fix_first, not publishable): a fine draft to look at, never ready;
  *  - ready:  ready_for_owner and publishable.
  * Each statement is tied to one job, one piece (version), one file and one critique id.
- * Off (TAMAR_GUIDANCE unset): the defect case is still delivered as ready (the old behaviour, kept byte-identical).
- * Apply: the critic's own "not publishable" blocks "ready" on that version; it is shown as a draft, said in the
- * owner's language, and the owner is not offered approval for publishing.
+ * T20 (owner decisions 5, item 3): in BOTH modes (off and apply, the two arms of the blind test) the critic's own
+ * "not publishable" blocks "ready" on that version; it is shown as a draft, said in the owner's language, and the
+ * owner is not offered approval for publishing. Only the render's wording (no "then run critique_design", the
+ * critique's id) stays apply-only. Checked on the chat path (finish_ad_job) and on the reduced path (pipeline.ts:
+ * the critique text's verdict decides the fix, and the job is closed by code with jobStatusMessage close).
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -120,80 +122,147 @@ async function walk(m: "he" | "it", c: Case) {
   return { ws, ...r, composed, paid, again, repaid, critiqueId, fin, finLeft, st, job2: J.getJob(ws, r.job.id)! };
 }
 
-describe("T18: ready, draft and approved are kept apart, tied to one job, piece, file and critique", () => {
-  for (const m of ["he", "it"] as const) {
-    it(`${m}, apply: a critic that says "ready" and "not publishable" in one answer leaves the version a draft (the G151/G152 case)`, async () => {
-      process.env.TAMAR_GUIDANCE = "apply";
-      const w = await walk(m, "defect");
-      // One critique for this version (two calls: blind + judge), stored with its id; asking again costs nothing.
-      expect(w.paid).toBe(2);
-      expect(w.repaid).toBe(0);
-      expect(w.again).toMatch(/already critiqued/);
-      // The render no longer asks her to run the critic that already ran; the critique names its id, round and picture.
-      expect(w.composed).not.toMatch(/Then run critique_design/);
-      expect(w.composed).toContain(`CRITIQUE ${w.critiqueId} (round 1, picture ${w.mediaId})`);
-      expect(w.composed).toMatch(/Verdict: fix_first/);
-      expect(w.composed).toContain(B.NOT_PUBLISHABLE_NOTE);
-      expect(w.composed).toContain("Publishable as it is: no");
-      // finish_ad_job refuses "ready" and names the reason; delivered as a draft only with what is left.
-      expect(w.fin).toMatch(/^Not finished as ready: the critic answered that it cannot be published as it is/);
-      expect(w.finLeft).toMatch(/delivered as NOT READY \(the critic answered that it cannot be published as it is/);
-      expect(w.job2.status).toBe("not_ready");
-      expect(w.job2.selected).toBe(w.id);
-      expect(w.job2.selection.file).toEqual({ width: 1080, height: 1350, mediaId: w.mediaId });
-      // The owner: a draft, the reason in their language, and no approval to publish offered.
-      expect(w.st).toMatchObject({ ready: false, pieceId: w.id, mediaId: w.mediaId, state: "draft", actions: ["view", "ask_fix", "reject"] });
-      if (m === "it") {
-        expect(w.st.text).toContain("L’annuncio è ancora in bozza.");
-        expect(w.st.text).toContain("Secondo il revisore, così com’è non si può pubblicare.");
-        expect(w.st.text).toContain("Non è ancora pronto da approvare per la pubblicazione.");
-        expect(w.st.text).not.toMatch(/pronto per la tua approvazione|Puoi approvare/);
-      } else {
-        expect(w.st.text).toContain("המודעה עדיין לא מוכנה: זו טיוטה.");
-        expect(w.st.text).toContain("לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה.");
-        expect(w.st.text).toContain("היא עוד לא מוכנה לאישור לפרסום.");
-        expect(w.st.text).not.toMatch(/מוכנה לאישורך|אפשר לאשר/);
-      }
-    });
-    it(`${m}, apply: a fine draft (sent back by the critic) is shown to look at, never as ready`, async () => {
-      process.env.TAMAR_GUIDANCE = "apply";
-      const w = await walk(m, "draft");
-      expect(w.repaid).toBe(0);
-      expect(w.fin).toMatch(/^Not finished as ready: the critic said fix_first/);
-      expect(w.job2.status).toBe("not_ready");
-      expect(w.st).toMatchObject({ ready: false, pieceId: w.id, state: "draft", actions: ["view", "ask_fix", "reject"] });
-      expect(w.st.text).not.toContain(m === "it" ? "Secondo il revisore, così com’è" : "לפי המבקר, במצבה הנוכחי");
-    });
-    it(`${m}, apply: a ready ad is ready for the owner to approve; only the owner's approval makes it approved for publishing`, async () => {
-      process.env.TAMAR_GUIDANCE = "apply";
-      const w = await walk(m, "ready");
-      expect(w.repaid).toBe(0);
-      expect(w.again).toMatch(/already critiqued/);
-      expect(w.fin).toMatch(new RegExp(`^Job ${w.job.id}: piece ${w.id} ready for the owner, file 1080x1350 checked`));
-      expect(w.st).toMatchObject({ ready: true, pieceId: w.id, state: "ready_for_approval", actions: ["view", "approve", "reject", "ask_fix"] });
-      expect(w.st.text).toContain(m === "it" ? "L’annuncio è pronto per la tua approvazione." : "המודעה מוכנה לאישורך.");
-      // The owner approves (decide_piece records it): approved for publishing is a separate, later state.
-      const { approve } = await import("../../studio/production");
-      approve(w.ws, w.id, "owner");
-      J.recordDecision(w.ws, { productionId: w.id, decision: "approve", reason: "ok", kind: "taste" });
-      const after = (await M.jobStatusMessage(w.ws, { jobId: w.job.id }))!;
-      expect(after).toMatchObject({ state: "approved_for_publish", actions: ["view", "send", "export"] });
-    });
-    it(`${m}, off: requests and decisions are as before (the defect case is still delivered as ready; the rule needs apply)`, async () => {
-      const w = await walk(m, "defect");
-      expect(w.composed).toContain("Then run critique_design on picture");
-      expect(w.composed).toContain("CRITIQUE (run by the system on this render, no call of yours was needed):");
-      expect(w.composed).toMatch(/Verdict: ready_for_owner/);
-      expect(w.fin).toMatch(/ready for the owner/);
-      expect(w.st).toMatchObject({ ready: true, state: "ready_for_approval", actions: ["view", "approve", "reject", "ask_fix"] });
-    });
-  }
-  it("the gate itself: only ready_for_owner with an explicit publishable false moves; older rounds without ad are unchanged", () => {
+/** The reduced path (pipeline.ts): the same render and auto-critique; no finish_ad_job, the job is closed by code. */
+async function reduced(m: "he" | "it", c: Case) {
+  const ws = MARKETS[m];
+  judge = () => answer(c, m);
+  const r = await rendered(ws);
+  const designer = listAgents(ws).find((a) => a.catalog_key === "designer")!;
+  const real = T.designTools(ws, designer.id) as unknown as { name: string; run(i: unknown): Promise<string> }[];
+  const critique = real.find((t) => t.name === "critique_design")!;
+  const compose = T.autoCritique(ws, [{ name: "compose_layers", run: async () => r.out }, critique] as never)[0] as unknown as { run(i: unknown): Promise<string> };
+  const composed = await compose.run({ subject: r.subject, rationale: "dry run", request: "an ad", format: "portrait", doc: {} });
+  const { verdictOf } = await import("../pipeline");
+  const st = (await M.jobStatusMessage(ws, { jobId: r.job.id, close: true, costUsd: 0 }))!;
+  return { ws, ...r, composed, verdict: verdictOf(composed), st, job2: J.getJob(ws, r.job.id)! };
+}
+
+const MODES = ["off", "apply"] as const;
+const setMode = (mode: (typeof MODES)[number]) => (mode === "apply" ? (process.env.TAMAR_GUIDANCE = "apply") : delete process.env.TAMAR_GUIDANCE);
+const DRAFT_ACTIONS = ["view", "ask_fix", "reject"];
+const READY_ACTIONS = ["view", "approve", "reject", "ask_fix"];
+
+describe("T18/T20: ready, draft and approved are kept apart in both modes, tied to one job, piece, file and critique", () => {
+  for (const m of ["he", "it"] as const)
+    for (const mode of MODES) {
+      // The fail-first test (T18's core claim). At base 1d22f4d the off case fails: finish says "ready for the owner".
+      it(`fail-first, ${m}, ${mode}: ready_for_owner + publishable no on one version is not delivered as ready`, async () => {
+        setMode(mode);
+        const w = await walk(m, "defect");
+        expect(w.fin).not.toMatch(/ready for the owner/);
+        expect(w.job2.status).toBe("not_ready");
+        expect(w.st.ready).toBe(false);
+      });
+      it(`${m}, ${mode}: a critic that says "ready" and "not publishable" in one answer leaves the version a draft (G151/G152)`, async () => {
+        setMode(mode);
+        const w = await walk(m, "defect");
+        // One critique for this version (two calls: blind + judge), stored with its id; asking again costs nothing,
+        // in both modes.
+        expect(w.paid).toBe(2);
+        expect(w.repaid).toBe(0);
+        expect(w.again).toMatch(/already critiqued/);
+        expect(w.composed).toMatch(/Verdict: fix_first/);
+        expect(w.composed).not.toMatch(/Verdict: ready_for_owner/);
+        expect(w.composed).toContain(B.NOT_PUBLISHABLE_NOTE);
+        expect(w.composed).toContain("Publishable as it is: no");
+        if (mode === "apply") {
+          // apply only: the render no longer asks her to run the critic that already ran; the critique names its id.
+          expect(w.composed).not.toMatch(/Then run critique_design/);
+          expect(w.composed).toContain(`CRITIQUE ${w.critiqueId} (round 1, picture ${w.mediaId})`);
+        } else {
+          expect(w.composed).toContain("Then run critique_design on picture");
+          expect(w.composed).toContain("CRITIQUE (run by the system on this render, no call of yours was needed):");
+        }
+        // finish_ad_job refuses "ready" and names the reason; delivered as a draft only with what is left.
+        expect(w.fin).toMatch(/^Not finished as ready: the critic answered that it cannot be published as it is/);
+        expect(w.finLeft).toMatch(/delivered as NOT READY \(the critic answered that it cannot be published as it is/);
+        expect(w.job2.status).toBe("not_ready");
+        expect(w.job2.selected).toBe(w.id);
+        expect(w.job2.selection.file).toEqual({ width: 1080, height: 1350, mediaId: w.mediaId });
+        // The owner: a draft, the reason in their language, and no approval to publish offered.
+        expect(w.st).toMatchObject({ ready: false, pieceId: w.id, mediaId: w.mediaId, state: "draft", actions: DRAFT_ACTIONS });
+        if (m === "it") {
+          expect(w.st.text).toContain("L’annuncio è ancora in bozza.");
+          expect(w.st.text).toContain("Secondo il revisore, così com’è non si può pubblicare.");
+          expect(w.st.text).toContain("Non è ancora pronto da approvare per la pubblicazione.");
+          expect(w.st.text).not.toMatch(/pronto per la tua approvazione|Puoi approvare/);
+        } else {
+          expect(w.st.text).toContain("המודעה עדיין לא מוכנה: זו טיוטה.");
+          expect(w.st.text).toContain("לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה.");
+          expect(w.st.text).toContain("היא עוד לא מוכנה לאישור לפרסום.");
+          expect(w.st.text).not.toMatch(/מוכנה לאישורך|אפשר לאשר/);
+        }
+      });
+      it(`${m}, ${mode}: a fine draft (sent back by the critic) is shown to look at, never as ready; asking for a fix or rejecting never brings approval`, async () => {
+        setMode(mode);
+        const w = await walk(m, "draft");
+        expect(w.repaid).toBe(0);
+        expect(w.fin).toMatch(/^Not finished as ready: the critic said fix_first/);
+        expect(w.job2.status).toBe("not_ready");
+        expect(w.st).toMatchObject({ ready: false, pieceId: w.id, state: "draft", actions: DRAFT_ACTIONS });
+        expect(w.st.text).not.toContain(m === "it" ? "Secondo il revisore, così com’è" : "לפי המבקר, במצבה הנוכחי");
+        expect(w.st.text).not.toMatch(m === "it" ? /Puoi approvare/ : /אפשר לאשר/);
+        J.recordDecision(w.ws, { productionId: w.id, decision: "fix", reason: "the title is too small", kind: "quality" });
+        const asked = (await M.jobStatusMessage(w.ws, { jobId: w.job.id }))!;
+        expect(asked).toMatchObject({ state: "fix_asked", actions: DRAFT_ACTIONS });
+        J.recordDecision(w.ws, { productionId: w.id, decision: "reject", reason: "not for us", kind: "taste" });
+        const rejected = (await M.jobStatusMessage(w.ws, { jobId: w.job.id }))!;
+        expect(rejected).toMatchObject({ state: "rejected", actions: DRAFT_ACTIONS });
+      });
+      it(`${m}, ${mode}: a ready ad is ready for the owner to approve; only the owner's approval makes it approved for publishing`, async () => {
+        setMode(mode);
+        const w = await walk(m, "ready");
+        expect(w.repaid).toBe(0);
+        expect(w.again).toMatch(/already critiqued/);
+        expect(w.composed).toMatch(/Verdict: ready_for_owner/);
+        expect(w.fin).toMatch(new RegExp(`^Job ${w.job.id}: piece ${w.id} ready for the owner, file 1080x1350 checked`));
+        expect(w.st).toMatchObject({ ready: true, pieceId: w.id, state: "ready_for_approval", actions: READY_ACTIONS });
+        expect(w.st.text).toContain(m === "it" ? "L’annuncio è pronto per la tua approvazione." : "המודעה מוכנה לאישורך.");
+        // Finishing as ready did not approve anything: the piece waits for the owner.
+        expect(db().prepare("SELECT status FROM productions WHERE id = ?").get(w.id)).toEqual({ status: "in_review" });
+        // The owner approves (decide_piece records it): approved for publishing is a separate, later state.
+        const { approve } = await import("../../studio/production");
+        approve(w.ws, w.id, "owner");
+        J.recordDecision(w.ws, { productionId: w.id, decision: "approve", reason: "ok", kind: "taste" });
+        const after = (await M.jobStatusMessage(w.ws, { jobId: w.job.id }))!;
+        expect(after).toMatchObject({ state: "approved_for_publish", actions: ["view", "send", "export"] });
+      });
+      it(`${m}, ${mode}: approve_piece (the owner's approval without a reason) also reaches approved for publishing`, async () => {
+        setMode(mode);
+        const w = await walk(m, "ready");
+        const { approve } = await import("../../studio/production");
+        approve(w.ws, w.id, "owner");
+        const after = (await M.jobStatusMessage(w.ws, { jobId: w.job.id }))!;
+        expect(after).toMatchObject({ state: "approved_for_publish", actions: ["view", "send", "export"] });
+      });
+      it(`${m}, ${mode}, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready`, async () => {
+        setMode(mode);
+        const d = await reduced(m, "defect");
+        expect(d.verdict).toBe("fix_first");
+        expect(d.job2.status).toBe("not_ready");
+        expect(d.st).toMatchObject({ ready: false, pieceId: d.id, state: "draft", actions: DRAFT_ACTIONS });
+        expect(d.st.text).toContain(m === "it" ? "Secondo il revisore, così com’è non si può pubblicare." : "לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה.");
+        const f = await reduced(m, "draft");
+        expect(f.verdict).toBe("fix_first");
+        expect(f.st).toMatchObject({ ready: false, state: "draft", actions: DRAFT_ACTIONS });
+        const r = await reduced(m, "ready");
+        expect(r.verdict).toBe("ready_for_owner");
+        expect(r.job2.status).toBe("ready");
+        expect(r.st).toMatchObject({ ready: true, state: "ready_for_approval", actions: READY_ACTIONS });
+        expect(db().prepare("SELECT status FROM productions WHERE id = ?").get(r.id)).toEqual({ status: "in_review" });
+      });
+    }
+  it("the gate itself: only ready_for_owner with an explicit publishable false moves; older rounds without ad are unchanged; the same in every mode", () => {
     const base = answer("ready", "he") as never as import("../blindCritic").ArtJudgement;
     expect(B.publishableGate(base)).toBe(base);
     const { ad: _ad, ...old } = base;
     expect(B.publishableGate(old as never)).toEqual(old);
     expect(B.publishableGate({ ...base, ad: { ...base.ad!, publishable: false } }).verdict).toBe("fix_first");
     expect(B.publishableGate({ ...base, verdict: "rethink", ad: { ...base.ad!, publishable: false } }).verdict).toBe("rethink");
+    const bad = { ...base, ad: { ...base.ad!, publishable: false } };
+    delete process.env.TAMAR_GUIDANCE;
+    expect(B.effectiveJudgement(MARKETS.it, bad).verdict).toBe("fix_first");
+    process.env.TAMAR_GUIDANCE = "apply";
+    expect(B.effectiveJudgement(MARKETS.he, bad).verdict).toBe("fix_first");
   });
 });

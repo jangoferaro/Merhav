@@ -1,0 +1,124 @@
+T20 request keys, TAMAR_GUIDANCE off, scripts/tamar/capture.mts with CAPTURE_SEED=7, he and it
+keys: 356 (requests and tool lists); base vs a second base capture: 0 differ (noise floor)
+off, base 1d22f4d -> T20: 74 differ, 282 identical
+apply, base -> T20: 0 of 356 differ
+
+Changed keys (base -> T20: who/kind stage):
+  he:chat-ceo-delegated#19: designer/agent_turn fix/fixes
+  he:chat-ceo-delegated#20: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-ceo-delegated#21: cmo/agent_turn open -> cmo/agent_turn fix/fixes
+  he:chat-ceo-delegated#22: ceo/agent_turn open -> ceo/agent_turn fix/fixes
+  he:chat-guidance-apply#16: designer/agent_turn fix/fixes
+  he:chat-guidance-apply#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-guidance-apply#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-owner-direct#16: designer/agent_turn fix/fixes
+  he:chat-owner-direct#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-owner-direct#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-price-profile#16: designer/agent_turn fix/fixes
+  he:chat-price-profile#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-price-profile#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-price-profile#19: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-profile#20: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-profile#21: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-profile#22: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-profile#23: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-profile#24: designer/agent_turn make/creative -> designer/agent_turn fix/fixes
+  he:chat-price-profile#26: critic/critic_judge fix/critique
+  he:chat-price-profile#27: designer/agent_turn fix/fixes
+  he:chat-price-profile#28: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-price-said#16: designer/agent_turn fix/fixes
+  he:chat-price-said#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-price-said#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-price-said#19: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-said#20: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-said#21: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-said#22: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-said#23: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  he:chat-price-said#24: designer/agent_turn make/creative -> designer/agent_turn fix/fixes
+  he:chat-price-said#26: critic/critic_judge fix/critique
+  he:chat-price-said#27: designer/agent_turn fix/fixes
+  he:chat-price-said#28: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-stages-off#16: designer/agent_turn fix/fixes
+  he:chat-stages-off#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  he:chat-stages-off#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-ceo-delegated#19: designer/agent_turn fix/fixes
+  it:chat-ceo-delegated#20: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-ceo-delegated#21: cmo/agent_turn open -> cmo/agent_turn fix/fixes
+  it:chat-ceo-delegated#22: ceo/agent_turn open -> ceo/agent_turn fix/fixes
+  it:chat-guidance-apply#16: designer/agent_turn fix/fixes
+  it:chat-guidance-apply#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-guidance-apply#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-owner-direct#16: designer/agent_turn fix/fixes
+  it:chat-owner-direct#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-owner-direct#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-price-profile#16: designer/agent_turn fix/fixes
+  it:chat-price-profile#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-price-profile#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-price-profile#19: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-profile#20: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-profile#21: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-profile#22: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-profile#23: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-profile#24: designer/agent_turn make/creative -> designer/agent_turn fix/fixes
+  it:chat-price-profile#26: critic/critic_judge fix/critique
+  it:chat-price-profile#27: designer/agent_turn fix/fixes
+  it:chat-price-profile#28: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-price-said#16: designer/agent_turn fix/fixes
+  it:chat-price-said#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-price-said#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-price-said#19: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-said#20: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-said#21: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-said#22: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-said#23: designer/agent_turn open/planning -> designer/agent_turn fix/fixes
+  it:chat-price-said#24: designer/agent_turn make/creative -> designer/agent_turn fix/fixes
+  it:chat-price-said#26: critic/critic_judge fix/critique
+  it:chat-price-said#27: designer/agent_turn fix/fixes
+  it:chat-price-said#28: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-stages-off#16: designer/agent_turn fix/fixes
+  it:chat-stages-off#17: designer/agent_turn open -> designer/agent_turn fix/fixes
+  it:chat-stages-off#18: designer/agent_turn open -> designer/agent_turn fix/fixes
+
+Owner messages and status on the reduced path (capture notes), off, base -> T20:
+  he pipeline-off:
+    base: status ready stoppedBy null cost 0.575352
+    base: owner_message: ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת. / המודעה מוכנה לאישורך. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.
+    t20 : status not_ready stoppedBy null cost 0.575352
+    t20 : owner_message: ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת. / המודעה עדיין לא מוכנה: זו טיוטה. / לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / הצעד הבא המומלץ: שינוי קומפוזיציה. / לא נשלח כלום. אפשר לראות אותה, לבקש תיקון או לדחות אותה. היא עוד לא מוכנה לאישור לפרסום.
+  he pipeline-economy:
+    base: status ready stoppedBy null cost 0.537976
+    base: owner_message: ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת. / המודעה מוכנה לאישורך. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.
+    t20 : status not_ready stoppedBy null cost 0.537976
+    t20 : owner_message: ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת. / המודעה עדיין לא מוכנה: זו טיוטה. / לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / הצעד הבא המומלץ: שינוי קומפוזיציה. / לא נשלח כלום. אפשר לראות אותה, לבקש תיקון או לדחות אותה. היא עוד לא מוכנה לאישור לפרסום.
+  he pipeline-cap-060:
+    base: status not_ready stoppedBy null cost 0.424756
+    base: owner_message: המודעה עדיין לא מוכנה: זו טיוטה. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.
+    t20 : status not_ready stoppedBy null cost 0.424756
+    t20 : owner_message: המודעה עדיין לא מוכנה: זו טיוטה. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / לא נשלח כלום. אפשר לראות אותה, לבקש תיקון או לדחות אותה. היא עוד לא מוכנה לאישור לפרסום.
+  he pipeline-cap-045: unchanged
+  he pipeline-guidance-apply:
+    base: status ready stoppedBy null cost 0.575352
+    base: owner_message: ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת. / המודעה מוכנה לאישורך. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.
+    t20 : status not_ready stoppedBy null cost 0.575352
+    t20 : owner_message: ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת. / המודעה עדיין לא מוכנה: זו טיוטה. / לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה. / המבקר: (ניסוי יבש) משפט לבעלים מהמבקר. / הצעד הבא המומלץ: שינוי קומפוזיציה. / לא נשלח כלום. אפשר לראות אותה, לבקש תיקון או לדחות אותה. היא עוד לא מוכנה לאישור לפרסום.
+  it pipeline-off:
+    base: status ready stoppedBy null cost 0.575352
+    base: owner_message: Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta. / L’annuncio è pronto per la tua approvazione. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.
+    t20 : status not_ready stoppedBy null cost 0.575352
+    t20 : owner_message: Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta. / L’annuncio è ancora in bozza. / Secondo il revisore, così com’è non si può pubblicare. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Ti consiglio di rivedere la composizione. / Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.
+  it pipeline-economy:
+    base: status ready stoppedBy null cost 0.537976
+    base: owner_message: Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta. / L’annuncio è pronto per la tua approvazione. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.
+    t20 : status not_ready stoppedBy null cost 0.537976
+    t20 : owner_message: Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta. / L’annuncio è ancora in bozza. / Secondo il revisore, così com’è non si può pubblicare. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Ti consiglio di rivedere la composizione. / Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.
+  it pipeline-cap-060:
+    base: status not_ready stoppedBy null cost 0.424756
+    base: owner_message: L’annuncio è ancora in bozza. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.
+    t20 : status not_ready stoppedBy null cost 0.424756
+    t20 : owner_message: L’annuncio è ancora in bozza. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.
+  it pipeline-cap-045: unchanged
+  it pipeline-guidance-apply:
+    base: status ready stoppedBy null cost 0.575352
+    base: owner_message: Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta. / L’annuncio è pronto per la tua approvazione. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.
+    t20 : status not_ready stoppedBy null cost 0.575352
+    t20 : owner_message: Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta. / L’annuncio è ancora in bozza. / Secondo il revisore, così com’è non si può pubblicare. / Il revisore: (prova) Il prezzo si legge anche sul telefono. / Ti consiglio di rivedere la composizione. / Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.
