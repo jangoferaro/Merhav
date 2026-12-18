@@ -747,6 +747,9 @@ async function runTurn(opts: {
     };
   }
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
+  // 7D.15 K1: professional guidance (server/guidance). Off by default: null, and nothing below changes.
+  const guidance = await (await import("../guidance/turn")).turnGuidance({ agent: opts.agent, channel: opts.channel, depth, conversationId: opts.conversationId, verifiedContact: verifiedContact(opts.channel, opts.customerContact), personal });
+  guidance?.wrapTools(tools);
   // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those
   // words are in this turn too, so acting waits for the owner to ask for it in their own words.
   const noticeConv =
@@ -801,11 +804,13 @@ async function runTurn(opts: {
     [verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "", "volatile"],
   ];
   const joinParts = (ps: string[]) => ps.filter(Boolean).join("\n\n");
+  // 7D.15 K1: the advice, when applied, is the last part: after the cache breakpoint with CACHE_SPLIT (guidance/turn.ts).
+  const advice = guidance?.text ?? "";
   const system = split
-    ? { system: joinParts(parts.filter(([, k]) => k === "stable").map(([t]) => t)), systemTail: joinParts([todayLine(), ...parts.filter(([, k]) => k === "volatile").map(([t]) => t)]) }
-    : { system: joinParts(parts.map(([t]) => t)) };
+    ? { system: joinParts(parts.filter(([, k]) => k === "stable").map(([t]) => t)), systemTail: joinParts([todayLine(), ...parts.filter(([, k]) => k === "volatile").map(([t]) => t), advice]) }
+    : { system: joinParts([...parts.map(([t]) => t), advice]) };
   // 7D.13 E: every call of this turn (and of the tools it runs) is metered to this agent; a delegation sets its own.
-  const res = await guardCustomerBudget(ws, opts, depth, userMsg, () => withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
+  const turn = () => guardCustomerBudget(ws, opts, depth, userMsg, () => withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
     workspaceId: opts.agent.workspace_id,
     feature: `agent:${opts.agent.id}`,
     ...system,
@@ -829,6 +834,7 @@ async function runTurn(opts: {
     // Pages found on the web are written by strangers: from then on, nothing acts in this request.
     onWebResults: customer ? undefined : () => mark(taint, "web_search"),
   })));
+  const res = guidance ? await guidance.run(turn) : await turn();
   if ("held" in res) return res.held;
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
