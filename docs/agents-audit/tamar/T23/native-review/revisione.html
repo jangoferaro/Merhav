@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suona italiano? Una lettura veloce</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#6b6a66;--line:#e3e0d8;--acc:#2f5d50}
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:12px 14px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}header p{margin:4px 0;color:var(--mut);font-size:14px}
+main{max-width:720px;margin:0 auto;padding:8px 12px 100px}
+.intro{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px}
+.intro ol{margin:6px 0 0;padding-left:20px}
+h2{font-size:18px;margin:28px 0 2px;color:var(--acc)}.gi{color:var(--mut);font-size:15px;margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ctx{font-size:14px;color:var(--mut);margin-bottom:6px}
+.txt{white-space:pre-wrap;font-size:17px;background:#f4f2ec;border-radius:8px;padding:10px 12px}
+.q{font-size:15px;margin:10px 0 4px;font-weight:600}
+.ch{display:flex;flex-direction:column;gap:6px}
+.ch label{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+.ch label small{display:block;color:var(--mut);font-size:13px}
+.ch input{margin-right:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tags label{font-size:14px;border:1px solid var(--line);border-radius:14px;padding:3px 10px}
+textarea{width:100%;min-height:56px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.done{border-color:var(--acc)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+footer button{font:inherit;font-size:15px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 14px}
+#n{font-size:14px;color:var(--mut)}
+</style></head><body>
+<header><h1>Suona italiano?</h1><p>Una lettura veloce, senza bisogno di conoscere la grafica.</p></header>
+<main>
+<div class="intro">Stiamo preparando un’assistente che crea annunci per piccole attività italiane (bar, officine, parrucchieri…). Qui trovi le frasi che il titolare legge e alcune indicazioni che guidano l’assistente.
+<ol><li>Leggi ogni frase come se fossi il titolare.</li><li>Rispondi: <b>suona naturale?</b> Un italiano lo direbbe così? C’è qualcosa di strano, troppo formale o straniero?</li><li>Se vuoi, scrivi come lo diresti tu.</li><li>Alla fine premi <b>«Invia le risposte»</b>: si scarica un file. Mandacelo.</li></ol>
+Le risposte restano salvate su questo telefono o computer, anche se chiudi la pagina. Non serve rispondere a tutto: anche poche risposte ci aiutano. Le attività, i nomi e i prezzi negli esempi sono inventati.</div>
+<h2>Messaggi al titolare, alla fine di un lavoro</h2><p class="gi">Il titolare di un’attività italiana legge queste frasi nella chat, quando la designer finisce un annuncio. Le parole tra «» e i prezzi sono esempi.</p>
+<div class="card" data-id="G279" data-group="fine" data-source="server/modules/design/ownerMessage.ts:73">
+<div class="ctx">Il lavoro è appena iniziato e non c’è ancora nessuna immagine.</div>
+<div class="txt" lang="it">Per ora in questo lavoro non c’è ancora nessun annuncio.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G279" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G279" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G279" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G280" data-group="fine" data-source="server/modules/design/ownerMessage.ts:74">
+<div class="ctx">L’annuncio è stato controllato ed è pronto: il titolare deve solo approvarlo.</div>
+<div class="txt" lang="it">L’annuncio è pronto per la tua approvazione.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G280" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G280" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G280" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G281" data-group="fine" data-source="server/modules/design/ownerMessage.ts:75">
+<div class="ctx">L’annuncio esiste ma non è ancora pronto.</div>
+<div class="txt" lang="it">L’annuncio è ancora in bozza.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G281" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G281" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G281" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G282" data-group="fine" data-source="server/modules/design/ownerMessage.ts:76">
+<div class="ctx">C’è un problema tecnico nell’immagine.</div>
+<div class="txt" lang="it">Un problema tecnico impedisce di completare l’annuncio.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G282" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G282" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G282" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G284" data-group="fine" data-source="server/modules/design/ownerMessage.ts:78">
+<div class="ctx">Nessuno ha ancora valutato l’annuncio.</div>
+<div class="txt" lang="it">Manca ancora la revisione professionale dell’annuncio.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G284" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G284" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G284" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G286" data-group="fine" data-source="server/modules/design/ownerMessage.ts:80">
+<div class="ctx">Prima del commento del revisore (il commento segue sulla stessa riga).</div>
+<div class="txt" lang="it">Il revisore:</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G286" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G286" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G286" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G287" data-group="fine" data-source="server/modules/design/ownerMessage.ts:81">
+<div class="ctx">Il revisore ha giudicato l’annuncio non pubblicabile.</div>
+<div class="txt" lang="it">Secondo il revisore, così com’è non si può pubblicare.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G287" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G287" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G287" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G288" data-group="fine" data-source="server/modules/design/ownerMessage.ts:84">
+<div class="ctx">I soldi previsti per questo lavoro sono finiti.</div>
+<div class="txt" lang="it">Il budget di questo lavoro non basta per il passaggio successivo, quindi il lavoro si è fermato.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G288" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G288" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G288" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G289" data-group="fine" data-source="server/modules/design/ownerMessage.ts:85">
+<div class="ctx">Un passaggio è fallito.</div>
+<div class="txt" lang="it">Un passaggio non è riuscito e il lavoro si è interrotto.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G289" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G289" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G289" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G290" data-group="fine" data-source="server/modules/design/ownerMessage.ts:86">
+<div class="ctx">Dopo un arresto, quando esiste già qualcosa.</div>
+<div class="txt" lang="it">Ciò che è stato creato finora è salvato.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G290" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G290" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G290" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G291" data-group="fine" data-source="server/modules/design/ownerMessage.ts:87">
+<div class="ctx">Dopo un arresto, quando il lavoro è ancora aperto.</div>
+<div class="txt" lang="it">Il lavoro resta aperto: puoi chiedere di continuare.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G291" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G291" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G291" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G292" data-group="fine" data-source="server/modules/design/ownerMessage.ts:88">
+<div class="ctx">Alla fine, quando l’annuncio è pronto: che cosa può fare il titolare.</div>
+<div class="txt" lang="it">Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G292" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G292" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G292" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G293" data-group="fine" data-source="server/modules/design/ownerMessage.ts:89">
+<div class="ctx">Alla fine, quando l’annuncio è ancora in bozza: che cosa può fare il titolare.</div>
+<div class="txt" lang="it">Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G293" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G293" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G293" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G294" data-group="fine" data-source="server/modules/design/ownerMessage.ts:90">
+<div class="ctx">Prima di un elenco di cose che mancano.</div>
+<div class="txt" lang="it">Cosa resta:</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G294" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G294" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G294" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G295" data-group="fine" data-source="server/modules/design/ownerMessage.ts:91">
+<div class="ctx">Sono state fatte due versioni e nessuna è pronta.</div>
+<div class="txt" lang="it">Nessuna versione è pronta per la pubblicazione. Ti mostro la versione selezionata, come bozza.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G295" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G295" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G295" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G296" data-group="fine" data-source="server/modules/design/ownerMessage.ts:92">
+<div class="ctx">È stata provata una correzione, ma la versione di prima era migliore.</div>
+<div class="txt" lang="it">Il confronto non ha confermato un miglioramento, quindi ti mostro la versione precedente.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G296" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G296" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G296" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G297" data-group="fine" data-source="server/modules/design/ownerMessage.ts:93">
+<div class="ctx">È stata provata una correzione ed è migliore.</div>
+<div class="txt" lang="it">Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G297" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G297" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G297" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G298" data-group="fine" data-source="server/modules/design/ownerMessage.ts:94">
+<div class="ctx">Il revisore pensa che l’idea stessa non funzioni.</div>
+<div class="txt" lang="it">Il revisore consiglia di ripartire da un’idea diversa.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G298" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G298" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G298" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G285" data-group="fine" data-source="server/modules/design/ownerMessage.ts:79">
+<div class="ctx">Il revisore chiede correzioni prima di pubblicare (con una correzione e con tre).</div>
+<div class="txt" lang="it">Prima della pubblicazione il revisore ha richiesto una correzione.
+Prima della pubblicazione il revisore ha richiesto 3 correzioni.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G285" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G285" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G285" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G299+G300" data-group="fine" data-source="server/modules/design/ownerMessage.ts:95; server/modules/design/ownerMessage.ts:96">
+<div class="ctx">L’ultimo consiglio al titolare: una sola di queste frasi, secondo il caso.</div>
+<div class="txt" lang="it">Ti consiglio di risolvere il problema tecnico.
+Ti consiglio di correggere la tipografia.
+Ti consiglio di rivedere la composizione.
+Ti consiglio di riscrivere il testo.
+Ti consiglio di rivedere lo stile visivo.
+Ti consiglio di chiedere una nuova proposta al team creativo.
+Ti consiglio di cambiare metodo di produzione.
+Ti consiglio di aggiungere o modificare un’immagine con l’AI, senza toccare il prodotto (a pagamento, solo con la tua approvazione).
+Ti consiglio di ripartire da una nuova idea.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G299+G300" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G299+G300" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G299+G300" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G302" data-group="fine" data-source="server/modules/design/ownerMessage.ts:106">
+<div class="ctx">Alcune scritte sono troppo piccole da leggere sul telefono (con due scritte e con una).</div>
+<div class="txt" lang="it">Sul telefono si fa fatica a leggere «Prenota al banco» e «45 €». Puoi vedere l’annuncio, ma resta in bozza.
+Sul telefono si fa fatica a leggere «Tagliando completo». Puoi vedere l’annuncio, ma resta in bozza.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G302" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G302" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G302" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G303" data-group="fine" data-source="server/modules/design/pipeline.ts:373">
+<div class="ctx">Dopo «Cosa resta:», quando il titolare aveva chiesto un’immagine creata con l’AI.</div>
+<div class="txt" lang="it">manca l’immagine che hai chiesto di creare con l’AI</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G303" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G303" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G303" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G305" data-group="fine" data-source="server/profession/design/pipelineHooks.ts:315">
+<div class="ctx">Dopo «Cosa resta:», quando un controllo non è stato fatto.</div>
+<div class="txt" lang="it">il controllo visivo della versione finale non è stato eseguito</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G305" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G305" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G305" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G304" data-group="fine" data-source="server/modules/design/pipeline.ts:388">
+<div class="ctx">Il lavoro finisce senza nessun annuncio.</div>
+<div class="txt" lang="it">Non è stato creato nessun annuncio.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G304" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G304" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G304" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G306" data-group="fine" data-source="server/modules/design/ownerMessage.ts:123">
+<div class="ctx">Un messaggio completo come arriva al titolare (esempio di prova: un’officina di biciclette inventata; la frase dopo «Il revisore:» è un segnaposto di prova).</div>
+<div class="txt" lang="it">Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.
+L’annuncio è pronto per la tua approvazione.
+Il revisore: (prova) Il prezzo si legge anche sul telefono.
+Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G306" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G306" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G306" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G307" data-group="fine" data-source="server/modules/design/ownerMessage.ts:123">
+<div class="ctx">Un messaggio completo come arriva al titolare (esempio di prova: un’officina di biciclette inventata; la frase dopo «Il revisore:» è un segnaposto di prova).</div>
+<div class="txt" lang="it">Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.
+L’annuncio è ancora in bozza.
+Secondo il revisore, così com’è non si può pubblicare.
+Il revisore: (prova) Il prezzo si legge anche sul telefono.
+Ti consiglio di rivedere la composizione.
+Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.
+
+Dopo la correzione il critico ha messo a confronto la nuova versione con la precedente e con la foto originale: l’annuncio non è ancora all’altezza. In questo lavoro non resta un altro giro di correzioni, quindi rimane una bozza.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G307" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G307" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G307" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<h2>Domande e campi per il titolare</h2><p class="gi">Quello che il titolare vede sullo schermo quando chiede un contenuto o racconta la sua attività.</p>
+<div class="card" data-id="Q01" data-group="domande" data-source="shared/i18n/it.ts:1769; shared/i18n/it.ts:1770; shared/i18n/it.ts:1771; shared/i18n/it.ts:1772">
+<div class="ctx">Lo studio chiede al titolare che cosa preparare.</div>
+<div class="txt" lang="it">Cosa prepariamo?
+Post
+Storia
+Video</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q01" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q01" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q01" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="Q02" data-group="domande" data-source="shared/i18n/it.ts:1776; shared/i18n/it.ts:1777">
+<div class="ctx">Lo studio chiede l’argomento (con l’esempio scritto in grigio nel campo).</div>
+<div class="txt" lang="it">Di cosa parla?
+Per esempio: prima lezione di prova gratuita per chi si iscrive entro fine mese</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q02" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q02" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q02" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="Q03" data-group="domande" data-source="shared/i18n/it.ts:1780; shared/i18n/it.ts:1781; shared/i18n/it.ts:1785">
+<div class="ctx">La scelta delle foto.</div>
+<div class="txt" lang="it">Foto della tua attività
+Scegli una foto (facoltativo)
+Nessuna foto caricata. Senza foto useremo uno sfondo a colori.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q03" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q03" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q03" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="Q04" data-group="domande" data-source="shared/i18n/it.ts:1795">
+<div class="ctx">Il campo per la frase finale dell’annuncio.</div>
+<div class="txt" lang="it">Frase finale (es. «Prenota ora»)</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q04" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q04" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q04" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="Q05" data-group="domande" data-source="shared/i18n/it.ts:1820; shared/i18n/it.ts:1822">
+<div class="ctx">Creare un’immagine da zero (con l’esempio in grigio).</div>
+<div class="txt" lang="it">Crea un'immagine da zero
+Per esempio: il tuo locale di mattina, luce morbida, colori caldi, nessuna persona</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q05" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q05" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q05" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="Q06" data-group="domande" data-source="shared/i18n/it.ts:1812">
+<div class="ctx">Un consiglio sotto il modulo.</div>
+<div class="txt" lang="it">Consiglio: completa il profilo dell'attività (servizi, prezzi, tono di voce) e i testi saranno più precisi.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q06" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q06" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q06" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="Q07" data-group="domande" data-source="shared/i18n/it.ts:1513; shared/i18n/it.ts:1517; shared/i18n/it.ts:1523; shared/i18n/it.ts:1525">
+<div class="ctx">Domande al titolare sulla sua attività: da qui vengono i fatti (prezzi, contatti) che la designer può usare.</div>
+<div class="txt" lang="it">Raccontaci in una o due frasi: cosa fa l'attività, e per chi?
+Quanto costa ogni cosa?
+Con quale telefono o email ti trovano i clienti?
+Come prenota un cliente da te?</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q07" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q07" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q07" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="Q08" data-group="domande" data-source="shared/i18n/it.ts:1876; shared/i18n/it.ts:1877">
+<div class="ctx">Domande al titolare per capire che cosa rende unica l’attività.</div>
+<div class="txt" lang="it">Cosa ti dicono sempre i clienti?
+Cosa fai diversamente dagli altri del settore?</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-Q08" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-Q08" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-Q08" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<h2>Istruzioni per la designer</h2><p class="gi">Il titolare non le legge: sono indicazioni che guidano la designer. Ma influenzano il modo in cui scrive, quindi devono suonare naturali anche loro.</p>
+<div class="card" data-id="G226" data-group="schede" data-source="server/profession/design/locales/it.ts:26">
+<div class="ctx">All’inizio, quando l’attività non ha foto.</div>
+<div class="txt" lang="it">Non c’è una foto dell’attività: qualsiasi immagine generata sarà un’illustrazione, non una prova. Mostra un momento, una materia o un’idea, mai un risultato che l’attività non ha dimostrato. Se l’offerta vive dell’aspetto del prodotto, una foto ben definita batte qualsiasi disegno: scrivi nella domanda al team quale scatto manca. Se scegli l’illustrazione, che si veda che è un’illustrazione.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G226" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G226" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G226" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G227" data-group="schede" data-source="server/profession/design/locales/it.ts:28">
+<div class="ctx">All’inizio di un annuncio nuovo.</div>
+<div class="txt" lang="it">Riassumi in una frase che cosa offre l’attività, a chi si rivolge e qual è l’unica azione che chiede al pubblico. Poi chiediti che cosa deve vedere chi guarda per crederci senza spiegazioni, e scegli tra i fatti verificati quello che fa da prova. Le scelte professionali sono tue; al titolare chiedi solo ciò che cambia la promessa.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G227" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G227" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G227" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G228" data-group="schede" data-source="server/profession/design/locales/it.ts:30">
+<div class="ctx">Quando le idee proposte si somigliano troppo.</div>
+<div class="txt" lang="it">Il controllo ha rilevato che le proposte si somigliano una volta eliminati gli aggettivi di stile. Cambiare font o colore non basta: cambia il punto di vista, il momento o il tipo di prova (chi guarda, quando, che cosa lo dimostra). Puoi rompere una convenzione della categoria, una sola, senza perdere l’ordine di lettura. Se non puoi rifiutarle, scegli la direzione la cui differenza si vede nell’immagine.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G228" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G228" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G228" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G231" data-group="schede" data-source="server/profession/design/locales/it.ts:36">
+<div class="ctx">Quando il titolare vuole cambiare solo il prezzo.</div>
+<div class="txt" lang="it">Cambia solo il prezzo: blocca idea, immagine, gerarchia e ogni altro fatto. Sostituisci la cifra verificata e risistema soltanto ciò che il cambio impone, come la lunghezza del numero e gli spazi. Verifica la valuta e l’unità di prezzo (a persona, all’ora o al pezzo). Controlla che non compaia più il vecchio prezzo.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G231" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G231" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G231" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G234" data-group="schede" data-source="server/profession/design/locales/it.ts:42">
+<div class="ctx">Quando l’annuncio mostra un prezzo.</div>
+<div class="txt" lang="it">Il prezzo è un fatto, non un ornamento: riportalo esattamente come nei dati dell’attività, con la valuta e l’unità di vendita, nello stesso formato in tutto l’annuncio. Se è il motivo principale per acquistare, mettilo in risalto e riduci gli elementi che gli fanno concorrenza. Se conta soprattutto l’esperienza, il prezzo può restare in secondo piano, ma deve comunque leggersi nel feed.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G234" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G234" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G234" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G233" data-group="schede" data-source="server/profession/design/locales/it.ts:40">
+<div class="ctx">Quando ci sono tanti prezzi, come in un listino.</div>
+<div class="txt" lang="it">Ci sono più prezzi verificati. Aria e pochi elementi servono a un’offerta singola; quando si devono mostrare più voci vince un ordine fitto e leggibile, da listino fatto bene: griglia, gerarchia costante, prezzo accanto a ogni voce. Se nel feed le voci diventano illeggibili, metti in evidenza la principale e sposta le altre in didascalia solo se il brief lo consente. I prezzi e le condizioni obbligatorie restano leggibili; se non è possibile, scrivilo nella motivazione. Non rimpicciolire.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G233" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G233" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G233" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G237" data-group="schede" data-source="server/profession/design/locales/it.ts:48">
+<div class="ctx">Per una storia verticale (Instagram, TikTok).</div>
+<div class="txt" lang="it">Nel formato verticale l’interfaccia del canale copre una parte dello schermo in alto e in basso. Mantieni l’offerta, le condizioni essenziali e l’invito all’azione nella zona sicura e lascia all’immagine i margini. Se il testo è troppo vicino al bordo, riposizionalo. Sposta in didascalia solo dettagli facoltativi.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G237" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G237" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G237" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G238" data-group="schede" data-source="server/profession/design/locales/it.ts:50">
+<div class="ctx">Il primo annuncio di questa attività.</div>
+<div class="txt" lang="it">È il primo annuncio di questa attività sottoposto a revisione nel sistema: non significa che il pubblico non la conosca. Fai in modo che il nome si legga al primo sguardo nel feed, senza rubare la scena all’offerta: dimensione secondaria, posizione fissa, contrasto netto. Nelle uscite successive valuta se il marchio resta riconoscibile anche come firma più discreta.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G238" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G238" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G238" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G242" data-group="schede" data-source="server/profession/design/locales/it.ts:58">
+<div class="ctx">Quando c’è un errore importante da correggere.</div>
+<div class="txt" lang="it">È emerso un difetto sostanziale: un fatto, il prodotto, il marchio, l’offerta o la leggibilità. Dai la precedenza a quel difetto e rinvia i ritocchi estetici. Prima di proporre la versione corretta verifica di nuovo tutti i requisiti. Una versione con il prezzo sbagliato o il prodotto alterato non si consegna come pronta, per quanto sia più bella.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G242" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G242" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G242" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G245" data-group="schede" data-source="server/profession/design/locales/it.ts:64">
+<div class="ctx">Quando l’annuncio potrebbe essere di chiunque.</div>
+<div class="txt" lang="it">Il critico pensa che un concorrente potrebbe pubblicare lo stesso annuncio. Copri il nome e chiediti che cosa resta che appartiene solo a questa attività: un’abitudine, una condizione del servizio, una materia o un luogo tra i fatti verificati. Se non c’è, non inventarlo. Meglio la chiarezza di una finta raffinatezza; scrivi al titolare quale dettaglio manca.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G245" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G245" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G245" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G248" data-group="schede" data-source="server/profession/design/locales/it.ts:70">
+<div class="ctx">Quando si confrontano due versioni.</div>
+<div class="txt" lang="it">Confronta originale e correzione alla stessa dimensione. Scegli quella che comunica meglio la promessa verificata, anche se è l’originale. Poi valuta a parte se è pronta per la pubblicazione. Se nessuna è pronta, dillo e indica la correzione prioritaria, senza tacere gli altri impedimenti. Battere una versione debole non è un’approvazione, e preferire una delle due non equivale all’approvazione del titolare.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G248" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G248" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G248" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="G247" data-group="schede" data-source="server/profession/design/locales/it.ts:68">
+<div class="ctx">Quando bisogna correggere le scritte.</div>
+<div class="txt" lang="it">In una correzione tipografica cambia una sola variabile: famiglia, peso, corpo o spaziatura. Riserva i caratteri calligrafici o decorativi a una sola riga espressiva di poche parole. Per prezzi e condizioni scegli caratteri ben leggibili. Il corsivo è una voce, non un modo per far risaltare un prezzo: la gerarchia si fa con peso e corpo. Se una riga non entra a corpo leggibile, accorciala o portala in didascalia.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-G247" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-G247" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-G247" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<h2>Dal quaderno di lavoro della designer</h2><p class="gi">Esercizi e controlli che la designer consulta. Le attività negli esempi sono inventate.</p>
+<div class="card" data-id="M001" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M001">
+<div class="ctx">Metodo, dalla parte «L’obiettivo commerciale».</div>
+<div class="txt" lang="it">Dopo la visione
+Domanda: Quale azione deve succedere già oggi?
+Passi: Scrivete l’obiettivo come un verbo. Trovate dove resta il segno che l’azione è avvenuta e chi può controllarlo.
+Risultato: Un’azione, una fonte di misura e un responsabile.
+Esempio: Uno studio di yoga conta le iscrizioni alla lezione di prova nell’agenda della reception.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M001" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M001" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M001" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M013" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M013">
+<div class="ctx">Metodo, dalla parte «Il luogo e il momento».</div>
+<div class="txt" lang="it">Il calendario del quartiere
+Domanda: Quale piccolo evento cambia la routine della via?
+Passi: Controllate le date locali vicine rispetto agli orari dell’attività. Scrivete che cosa serve un’ora prima dell’evento e subito dopo.
+Risultato: Una data di uscita e il bisogno legato a quella data.
+Esempio: La sera del saggio di fine anno si propone alle famiglie di prenotare il tavolo per l’ora in cui il pubblico esce.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M013" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M013" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M013" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M017" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M017">
+<div class="ctx">Metodo, dalla parte «La concorrenza».</div>
+<div class="txt" lang="it">Un titolo senza firma
+Domanda: Quali parole appartengono già a tutto il settore?
+Passi: Raccogliete cinque titoli della concorrenza e coprite i nomi. Cancellate ciò che si può scambiare fra tutti e cercate un dettaglio operativo unico.
+Risultato: Un elenco di frasi logore e un dettaglio alternativo.
+Esempio: Invece di «pane fatto con amore» si mostra il timbro con l’ora di sfornata sul sacchetto del pane.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M017" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M017" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M017" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M025" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M025">
+<div class="ctx">Metodo, dalla parte «Prova e credibilità».</div>
+<div class="txt" lang="it">La voce dal bancone
+Domanda: Come racconta il valore il cliente dopo l’acquisto?
+Passi: Con il consenso e in forma anonima confrontate i commenti dello stesso periodo. Separate la descrizione di un risultato dal complimento generico e verificate se il risultato ritorna.
+Risultato: Un motivo per il testo, con parole nuove e senza testimonianze inventate.
+Esempio: I clienti di un laboratorio di riparazioni parlano delle foto salvate nel telefono. Si verifica quali operazioni di recupero si possono mostrare.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M025" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M025" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M025" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M026" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M026">
+<div class="ctx">Metodo, dalla parte «La proposta di valore».</div>
+<div class="txt" lang="it">Il prezzo per unità d’uso
+Domanda: Quale unità aiuta a capire l’offerta?
+Passi: Calcolate il costo per un’unità che il cliente conosce, sui dati completi. Mostrate anche il prezzo totale, il periodo e l’ipotesi d’uso.
+Risultato: Un modo trasparente di presentare il prezzo.
+Esempio: Il carnet del corso si mostra a prezzo pieno e, accanto, il costo a lezione se si usano tutti gli incontri.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M026" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M026" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M026" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M032" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M032">
+<div class="ctx">Metodo, dalla parte «Il carattere del marchio».</div>
+<div class="txt" lang="it">La prova del logo scambiato
+Domanda: Che cosa si rompe nell’annuncio se cambi il marchio?
+Passi: Scrivete l’idea con il nome di un concorrente. Se è ancora esatta, ricostruite il finale attorno a un’abitudine unica che si può verificare.
+Risultato: Un elemento che non si può passare intero a un concorrente.
+Esempio: Una torrefazione che stampa il ritratto del coltivatore su ogni sacchetto fa del ritratto il momento della rivelazione.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M032" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M032" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M032" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M044" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M044">
+<div class="ctx">Metodo, dalla parte «Scegliere il formato».</div>
+<div class="txt" lang="it">Formato pollice
+Domanda: Che cosa resta leggibile alla misura più piccola?
+Passi: Riducete il progetto alla misura in cui apparirà nel feed. Coprite le zone dei pulsanti e confrontate quali dettagli si notano ancora in fretta.
+Risultato: Un elenco di dettagli da ingrandire o da togliere.
+Esempio: Nell’annuncio di un concerto si ingrandisce la data e l’elenco completo degli artisti va alla pagina dell’evento.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M044" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M044" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M044" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M048" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M048">
+<div class="ctx">Metodo, dalla parte «Verificare e migliorare».</div>
+<div class="txt" lang="it">Due versioni pulite
+Domanda: Quale singola differenza vogliamo capire?
+Passi: Scegliete una variabile sola, fissate tutto il resto e decidete prima che cosa misurare, per quanto tempo e quando un risultato resta non deciso.
+Risultato: Due versioni e un piano di confronto.
+Esempio: Per un corso di panificazione si cambia solo la prima frase. Si confrontano le iscrizioni sulle visite nella stessa fascia di tempo.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M048" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M048" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M048" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="M050" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/methods.json#M050">
+<div class="ctx">Metodo, dalla parte «Verificare e migliorare».</div>
+<div class="txt" lang="it">Coerenza dall’annuncio alla cassa
+Domanda: Il passo successivo mantiene la storia che abbiamo aperto?
+Passi: Andate dall’annuncio alla pagina di arrivo fino a un attimo prima della conferma. Confrontate parole, prezzo, data e condizioni di disponibilità a ogni passo.
+Risultato: Un punto di rottura da correggere prima del lancio.
+Esempio: L’annuncio invita al laboratorio del sabato ma il link apre il calendario della domenica. Si rimanda alla data giusta.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-M050" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-M050" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-M050" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="D001" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/devices.json#D001">
+<div class="ctx">Espediente, dalla parte «Intuizione umana».</div>
+<div class="txt" lang="it">Il piccolo segreto
+Azione: Cercate un piccolo gesto che i clienti fanno quando credono che nessuno li guardi, e dategli un posto d’onore.
+Esempio: In pasticceria, sul vassoio degli assaggi, resta un piattino minuscolo con scritto «per chi è venuto solo per le briciole».
+Trappola: Non esponete una persona vera in un momento imbarazzante. Lasciate che sia l’oggetto a raccontare il segreto.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-D001" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-D001" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-D001" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="D018" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/devices.json#D018">
+<div class="ctx">Espediente, dalla parte «Ruoli rovesciati».</div>
+<div class="txt" lang="it">Il negozio si mette alla prova
+Azione: Invece di chiedere al cliente di adattarsi al posto, fate misurare il posto sulle sue esigenze.
+Esempio: Un cliente arriva in un negozio di arredamento con una sagoma di cartone grande come il suo ascensore. Ogni poltrona deve superare la prova della porta prima che lui ci si sieda.
+Trappola: Una sagoma piatta non garantisce il passaggio in tutta la tromba delle scale. Presentatela come un primo controllo.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-D018" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-D018" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-D018" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="D029" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/devices.json#D029">
+<div class="ctx">Espediente, dalla parte «Prova del servizio».</div>
+<div class="txt" lang="it">Aprire il conto
+Azione: Scomponete una voce di prezzo in azioni precise che di solito nessuno vede.
+Esempio: Accanto al prezzo di una torta a piani una pasticcera espone il suo modello di trasporto: base di sostegno, un rettangolo grande come il bagagliaio e lo schema del montaggio sul posto.
+Trappola: Non accumulate spese marginali per giustificare un prezzo. Concentratevi su ciò che conta per il cliente.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-D029" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-D029" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-D029" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="D049" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/devices.json#D049">
+<div class="ctx">Espediente, dalla parte «Comicità».</div>
+<div class="txt" lang="it">Confessare una colpa piccola
+Azione: Raccontate una tentazione a cui l’attività stessa fatica a resistere e datele un esito comico.
+Esempio: In un forno si chiede al personale di fotografare una teglia di biscotti caldi. A ogni scatto di prova manca un biscotto. L’ultima foto del prodotto è la ricetta di una briciola.
+Trappola: Non lasciate intendere che qualcuno mangi dagli ordini dei clienti. Indicate che è una teglia di assaggi.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-D049" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-D049" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-D049" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="D093" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/devices.json#D093">
+<div class="ctx">Espediente, dalla parte «Tipografia e lettere».</div>
+<div class="txt" lang="it">Scrittura fatta di materia
+Azione: Costruite il titolo con il gesto che torna nel lavoro del titolare.
+Esempio: Una toelettatrice posa su un piano scuro i riccioli che ha pettinato e ci compone il nome del cane. Alla fine il cane si siede accanto al suo nome.
+Trappola: Scegliete un nome corto e lettere semplici prima di cominciare a disporre il materiale.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-D093" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-D093" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-D093" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="D130" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/devices.json#D130">
+<div class="ctx">Espediente, dalla parte «Fotografia e montaggio».</div>
+<div class="txt" lang="it">Il punto di vista dell’oggetto
+Azione: Mettete l’obiettivo dove starà il prodotto e mostrate così la reazione della persona.
+Esempio: In una scatola regalo personalizzata la camera guarda in su dall’interno. Chi la riceve apre, riconosce qualcosa e corre a chiamare la sorella. Nel controcampo si vede una foto d’infanzia comune diventata puzzle.
+Trappola: Inserite un controcampo che mostri chiaramente cosa si vende.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-D130" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-D130" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-D130" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="C001" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/critique.json#C001">
+<div class="ctx">Controllo critico, dalla parte «Controlli critici».</div>
+<div class="txt" lang="it">Attività intercambiabile
+Domanda: Se cambi solo il logo e lo metti su un’altra attività, che cosa si rompe nella storia?
+Correzione: Inserisci un dettaglio operativo, una frase, un oggetto o una scelta che servono solo a questo brief.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-C001" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-C001" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-C001" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="C005" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/critique.json#C005">
+<div class="ctx">Controllo critico, dalla parte «Controlli critici».</div>
+<div class="txt" lang="it">Promessa non mantenuta
+Domanda: La chiusura risponde alla domanda che l’apertura ha posto?
+Correzione: Svela una risposta concreta prima dell’invito all’azione. Togli l’esca che non appartiene al prodotto.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-C005" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-C005" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-C005" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="C006" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/critique.json#C006">
+<div class="ctx">Controllo critico, dalla parte «Controlli critici».</div>
+<div class="txt" lang="it">Leggibilità
+Domanda: Al telefono, anche con l’audio spento, si capisce che cosa viene offerto?
+Correzione: Tieni una frase breve su un’inquadratura ferma e controlla accenti, apostrofi e punteggiatura.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-C006" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-C006" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-C006" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+<div class="card" data-id="C007" data-group="quaderno" data-source="server/modules/studio/refs/lab-it/critique.json#C007">
+<div class="ctx">Controllo critico, dalla parte «Controlli critici».</div>
+<div class="txt" lang="it">Differenza tra le direzioni
+Domanda: Le direzioni si distinguono per il motivo, l’azione e il risultato, o solo per lo stile?
+Correzione: Cambia il protagonista, il punto di vista o il modo in cui si prova la promessa. Non basta cambiare il font.</div>
+<div class="q">Suona naturale? Un italiano lo direbbe così?</div>
+<div class="ch"><label><input type="radio" name="r-C007" value="ok">Suona naturale<small>Sì, un italiano lo direbbe così.</small></label><label><input type="radio" name="r-C007" value="da correggere">Quasi<small>Si capisce, ma qualcosa stona.</small></label><label><input type="radio" name="r-C007" value="da riscrivere">Non va<small>Strano, troppo formale o sembra tradotto.</small></label></div>
+<div class="tags"><label><input type="checkbox" value="troppo formale"> troppo formale</label><label><input type="checkbox" value="sembra tradotto"> sembra tradotto</label><label><input type="checkbox" value="non si capisce"> non si capisce</label><label><input type="checkbox" value="parola strana"> parola strana</label><label><input type="checkbox" value="tono sbagliato"> tono sbagliato</label></div>
+<textarea data-c placeholder="Che cosa non va? (facoltativo)"></textarea>
+<textarea data-p placeholder="Come lo diresti tu? (facoltativo)"></textarea>
+</div>
+</main>
+<footer><span id="n"></span><button id="x">Invia le risposte</button></footer>
+<script>
+const KEY="giada-native-review-v1";
+const ITEMS=[{"id":"G279","title":"closing message: none","source":"server/modules/design/ownerMessage.ts:73","text":"Per ora in questo lavoro non c’è ancora nessun annuncio.","group":"fine"},{"id":"G280","title":"closing message: ready","source":"server/modules/design/ownerMessage.ts:74","text":"L’annuncio è pronto per la tua approvazione.","group":"fine"},{"id":"G281","title":"closing message: draft","source":"server/modules/design/ownerMessage.ts:75","text":"L’annuncio è ancora in bozza.","group":"fine"},{"id":"G282","title":"closing message: blocked","source":"server/modules/design/ownerMessage.ts:76","text":"Un problema tecnico impedisce di completare l’annuncio.","group":"fine"},{"id":"G284","title":"closing message: notCritiqued","source":"server/modules/design/ownerMessage.ts:78","text":"Manca ancora la revisione professionale dell’annuncio.","group":"fine"},{"id":"G286","title":"closing message: critic","source":"server/modules/design/ownerMessage.ts:80","text":"Il revisore:","group":"fine"},{"id":"G287","title":"closing message: unpublishable","source":"server/modules/design/ownerMessage.ts:81","text":"Secondo il revisore, così com’è non si può pubblicare.","group":"fine"},{"id":"G288","title":"closing message: budget","source":"server/modules/design/ownerMessage.ts:84","text":"Il budget di questo lavoro non basta per il passaggio successivo, quindi il lavoro si è fermato.","group":"fine"},{"id":"G289","title":"closing message: error","source":"server/modules/design/ownerMessage.ts:85","text":"Un passaggio non è riuscito e il lavoro si è interrotto.","group":"fine"},{"id":"G290","title":"closing message: saved","source":"server/modules/design/ownerMessage.ts:86","text":"Ciò che è stato creato finora è salvato.","group":"fine"},{"id":"G291","title":"closing message: canContinue","source":"server/modules/design/ownerMessage.ts:87","text":"Il lavoro resta aperto: puoi chiedere di continuare.","group":"fine"},{"id":"G292","title":"closing message: nothingSent","source":"server/modules/design/ownerMessage.ts:88","text":"Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.","group":"fine"},{"id":"G293","title":"closing message: nothingSentDraft","source":"server/modules/design/ownerMessage.ts:89","text":"Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.","group":"fine"},{"id":"G294","title":"closing message: left","source":"server/modules/design/ownerMessage.ts:90","text":"Cosa resta:","group":"fine"},{"id":"G295","title":"closing message: noneReady","source":"server/modules/design/ownerMessage.ts:91","text":"Nessuna versione è pronta per la pubblicazione. Ti mostro la versione selezionata, come bozza.","group":"fine"},{"id":"G296","title":"closing message: keptOriginal","source":"server/modules/design/ownerMessage.ts:92","text":"Il confronto non ha confermato un miglioramento, quindi ti mostro la versione precedente.","group":"fine"},{"id":"G297","title":"closing message: tookFix","source":"server/modules/design/ownerMessage.ts:93","text":"Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.","group":"fine"},{"id":"G298","title":"closing message: ideaFails","source":"server/modules/design/ownerMessage.ts:94","text":"Il revisore consiglia di ripartire da un’idea diversa.","group":"fine"},{"id":"G285","title":"closing message: fixes (n=1, n=3)","source":"server/modules/design/ownerMessage.ts:79","text":"Prima della pubblicazione il revisore ha richiesto una correzione.\nPrima della pubblicazione il revisore ha richiesto 3 correzioni.","group":"fine"},{"id":"G299+G300","title":"closing message: nextLine(next[*])","source":"server/modules/design/ownerMessage.ts:95; server/modules/design/ownerMessage.ts:96","text":"Ti consiglio di risolvere il problema tecnico.\nTi consiglio di correggere la tipografia.\nTi consiglio di rivedere la composizione.\nTi consiglio di riscrivere il testo.\nTi consiglio di rivedere lo stile visivo.\nTi consiglio di chiedere una nuova proposta al team creativo.\nTi consiglio di cambiare metodo di produzione.\nTi consiglio di aggiungere o modificare un’immagine con l’AI, senza toccare il prodotto (a pagamento, solo con la tua approvazione).\nTi consiglio di ripartire da una nuova idea.","group":"fine"},{"id":"G302","title":"readabilityLine('it', ...)","source":"server/modules/design/ownerMessage.ts:106","text":"Sul telefono si fa fatica a leggere «Prenota al banco» e «45 €». Puoi vedere l’annuncio, ma resta in bozza.\nSul telefono si fa fatica a leggere «Tagliando completo». Puoi vedere l’annuncio, ma resta in bozza.","group":"fine"},{"id":"G303","title":"unmet requirement: an AI picture was asked and not made","source":"server/modules/design/pipeline.ts:373","text":"manca l’immagine che hai chiesto di creare con l’AI","group":"fine"},{"id":"G305","title":"unmet requirement: the visual check of the final version did not run","source":"server/profession/design/pipelineHooks.ts:315","text":"il controllo visivo della versione finale non è stato eseguito","group":"fine"},{"id":"G304","title":"pipeline end without a piece","source":"server/modules/design/pipeline.ts:388","text":"Non è stato creato nessun annuncio.","group":"fine"},{"id":"G306","title":"captured closing message (reduced, economy, reduced + PROFESSIONAL_GUIDANCE=apply)","source":"server/modules/design/ownerMessage.ts:123","text":"Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.\nL’annuncio è pronto per la tua approvazione.\nIl revisore: (prova) Il prezzo si legge anche sul telefono.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.","group":"fine"},{"id":"G307","title":"captured closing message (reduced, economy, reduced + PROFESSIONAL_GUIDANCE=apply)","source":"server/modules/design/ownerMessage.ts:123","text":"Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.\nL’annuncio è ancora in bozza.\nSecondo il revisore, così com’è non si può pubblicare.\nIl revisore: (prova) Il prezzo si legge anche sul telefono.\nTi consiglio di rivedere la composizione.\nNon è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.\n\nDopo la correzione il critico ha messo a confronto la nuova versione con la precedente e con la foto originale: l’annuncio non è ancora all’altezza. In questo lavoro non resta un altro giro di correzioni, quindi rimane una bozza.","group":"fine"},{"id":"Q01","title":"studio.format, studio.format.post, studio.format.story, studio.format.reel","source":"shared/i18n/it.ts:1769; shared/i18n/it.ts:1770; shared/i18n/it.ts:1771; shared/i18n/it.ts:1772","text":"Cosa prepariamo?\nPost\nStoria\nVideo","group":"domande"},{"id":"Q02","title":"studio.topic, studio.topicPh","source":"shared/i18n/it.ts:1776; shared/i18n/it.ts:1777","text":"Di cosa parla?\nPer esempio: prima lezione di prova gratuita per chi si iscrive entro fine mese","group":"domande"},{"id":"Q03","title":"studio.photos, studio.photosHint.one, studio.noPhotos","source":"shared/i18n/it.ts:1780; shared/i18n/it.ts:1781; shared/i18n/it.ts:1785","text":"Foto della tua attività\nScegli una foto (facoltativo)\nNessuna foto caricata. Senza foto useremo uno sfondo a colori.","group":"domande"},{"id":"Q04","title":"studio.cta","source":"shared/i18n/it.ts:1795","text":"Frase finale (es. «Prenota ora»)","group":"domande"},{"id":"Q05","title":"studio.generate, studio.generatePh","source":"shared/i18n/it.ts:1820; shared/i18n/it.ts:1822","text":"Crea un'immagine da zero\nPer esempio: il tuo locale di mattina, luce morbida, colori caldi, nessuna persona","group":"domande"},{"id":"Q06","title":"studio.tip","source":"shared/i18n/it.ts:1812","text":"Consiglio: completa il profilo dell'attività (servizi, prezzi, tono di voce) e i testi saranno più precisi.","group":"domande"},{"id":"Q07","title":"profile.ask.about, profile.ask.prices, profile.ask.contact, profile.ask.booking","source":"shared/i18n/it.ts:1513; shared/i18n/it.ts:1517; shared/i18n/it.ts:1523; shared/i18n/it.ts:1525","text":"Raccontaci in una o due frasi: cosa fa l'attività, e per chi?\nQuanto costa ogni cosa?\nCon quale telefono o email ti trovano i clienti?\nCome prenota un cliente da te?","group":"domande"},{"id":"Q08","title":"siteEditor.brief.praise, siteEditor.brief.different","source":"shared/i18n/it.ts:1876; shared/i18n/it.ts:1877","text":"Cosa ti dicono sempre i clienti?\nCosa fai diversamente dagli altri del settore?","group":"domande"},{"id":"G226","title":"design.brief.no_photo","source":"server/profession/design/locales/it.ts:26","text":"Non c’è una foto dell’attività: qualsiasi immagine generata sarà un’illustrazione, non una prova. Mostra un momento, una materia o un’idea, mai un risultato che l’attività non ha dimostrato. Se l’offerta vive dell’aspetto del prodotto, una foto ben definita batte qualsiasi disegno: scrivi nella domanda al team quale scatto manca. Se scegli l’illustrazione, che si veda che è un’illustrazione.","group":"schede"},{"id":"G227","title":"design.brief.new_work","source":"server/profession/design/locales/it.ts:28","text":"Riassumi in una frase che cosa offre l’attività, a chi si rivolge e qual è l’unica azione che chiede al pubblico. Poi chiediti che cosa deve vedere chi guarda per crederci senza spiegazioni, e scegli tra i fatti verificati quello che fa da prova. Le scelte professionali sono tue; al titolare chiedi solo ciò che cambia la promessa.","group":"schede"},{"id":"G228","title":"design.choose.similar_routes","source":"server/profession/design/locales/it.ts:30","text":"Il controllo ha rilevato che le proposte si somigliano una volta eliminati gli aggettivi di stile. Cambiare font o colore non basta: cambia il punto di vista, il momento o il tipo di prova (chi guarda, quando, che cosa lo dimostra). Puoi rompere una convenzione della categoria, una sola, senza perdere l’ordine di lettura. Se non puoi rifiutarle, scegli la direzione la cui differenza si vede nell’immagine.","group":"schede"},{"id":"G231","title":"design.compose.price_only","source":"server/profession/design/locales/it.ts:36","text":"Cambia solo il prezzo: blocca idea, immagine, gerarchia e ogni altro fatto. Sostituisci la cifra verificata e risistema soltanto ciò che il cambio impone, come la lunghezza del numero e gli spazi. Verifica la valuta e l’unità di prezzo (a persona, all’ora o al pezzo). Controlla che non compaia più il vecchio prezzo.","group":"schede"},{"id":"G234","title":"design.compose.price_fact","source":"server/profession/design/locales/it.ts:42","text":"Il prezzo è un fatto, non un ornamento: riportalo esattamente come nei dati dell’attività, con la valuta e l’unità di vendita, nello stesso formato in tutto l’annuncio. Se è il motivo principale per acquistare, mettilo in risalto e riduci gli elementi che gli fanno concorrenza. Se conta soprattutto l’esperienza, il prezzo può restare in secondo piano, ma deve comunque leggersi nel feed.","group":"schede"},{"id":"G233","title":"design.compose.many_prices","source":"server/profession/design/locales/it.ts:40","text":"Ci sono più prezzi verificati. Aria e pochi elementi servono a un’offerta singola; quando si devono mostrare più voci vince un ordine fitto e leggibile, da listino fatto bene: griglia, gerarchia costante, prezzo accanto a ogni voce. Se nel feed le voci diventano illeggibili, metti in evidenza la principale e sposta le altre in didascalia solo se il brief lo consente. I prezzi e le condizioni obbligatorie restano leggibili; se non è possibile, scrivilo nella motivazione. Non rimpicciolire.","group":"schede"},{"id":"G237","title":"design.compose.vertical_format","source":"server/profession/design/locales/it.ts:48","text":"Nel formato verticale l’interfaccia del canale copre una parte dello schermo in alto e in basso. Mantieni l’offerta, le condizioni essenziali e l’invito all’azione nella zona sicura e lascia all’immagine i margini. Se il testo è troppo vicino al bordo, riposizionalo. Sposta in didascalia solo dettagli facoltativi.","group":"schede"},{"id":"G238","title":"design.compose.first_piece","source":"server/profession/design/locales/it.ts:50","text":"È il primo annuncio di questa attività sottoposto a revisione nel sistema: non significa che il pubblico non la conosca. Fai in modo che il nome si legga al primo sguardo nel feed, senza rubare la scena all’offerta: dimensione secondaria, posizione fissa, contrasto netto. Nelle uscite successive valuta se il marchio resta riconoscibile anche come firma più discreta.","group":"schede"},{"id":"G242","title":"design.revise.material","source":"server/profession/design/locales/it.ts:58","text":"È emerso un difetto sostanziale: un fatto, il prodotto, il marchio, l’offerta o la leggibilità. Dai la precedenza a quel difetto e rinvia i ritocchi estetici. Prima di proporre la versione corretta verifica di nuovo tutti i requisiti. Una versione con il prezzo sbagliato o il prodotto alterato non si consegna come pronta, per quanto sia più bella.","group":"schede"},{"id":"G245","title":"design.revise.not_owned","source":"server/profession/design/locales/it.ts:64","text":"Il critico pensa che un concorrente potrebbe pubblicare lo stesso annuncio. Copri il nome e chiediti che cosa resta che appartiene solo a questa attività: un’abitudine, una condizione del servizio, una materia o un luogo tra i fatti verificati. Se non c’è, non inventarlo. Meglio la chiarezza di una finta raffinatezza; scrivi al titolare quale dettaglio manca.","group":"schede"},{"id":"G248","title":"design.revise.compare","source":"server/profession/design/locales/it.ts:70","text":"Confronta originale e correzione alla stessa dimensione. Scegli quella che comunica meglio la promessa verificata, anche se è l’originale. Poi valuta a parte se è pronta per la pubblicazione. Se nessuna è pronta, dillo e indica la correzione prioritaria, senza tacere gli altri impedimenti. Battere una versione debole non è un’approvazione, e preferire una delle due non equivale all’approvazione del titolare.","group":"schede"},{"id":"G247","title":"design.revise.typography","source":"server/profession/design/locales/it.ts:68","text":"In una correzione tipografica cambia una sola variabile: famiglia, peso, corpo o spaziatura. Riserva i caratteri calligrafici o decorativi a una sola riga espressiva di poche parole. Per prezzi e condizioni scegli caratteri ben leggibili. Il corsivo è una voce, non un modo per far risaltare un prezzo: la gerarchia si fa con peso e corpo. Se una riga non entra a corpo leggibile, accorciala o portala in didascalia.","group":"schede"},{"id":"M001","title":"methods M001","source":"server/modules/studio/refs/lab-it/methods.json#M001","text":"Dopo la visione\nDomanda: Quale azione deve succedere già oggi?\nPassi: Scrivete l’obiettivo come un verbo. Trovate dove resta il segno che l’azione è avvenuta e chi può controllarlo.\nRisultato: Un’azione, una fonte di misura e un responsabile.\nEsempio: Uno studio di yoga conta le iscrizioni alla lezione di prova nell’agenda della reception.","group":"quaderno"},{"id":"M013","title":"methods M013","source":"server/modules/studio/refs/lab-it/methods.json#M013","text":"Il calendario del quartiere\nDomanda: Quale piccolo evento cambia la routine della via?\nPassi: Controllate le date locali vicine rispetto agli orari dell’attività. Scrivete che cosa serve un’ora prima dell’evento e subito dopo.\nRisultato: Una data di uscita e il bisogno legato a quella data.\nEsempio: La sera del saggio di fine anno si propone alle famiglie di prenotare il tavolo per l’ora in cui il pubblico esce.","group":"quaderno"},{"id":"M017","title":"methods M017","source":"server/modules/studio/refs/lab-it/methods.json#M017","text":"Un titolo senza firma\nDomanda: Quali parole appartengono già a tutto il settore?\nPassi: Raccogliete cinque titoli della concorrenza e coprite i nomi. Cancellate ciò che si può scambiare fra tutti e cercate un dettaglio operativo unico.\nRisultato: Un elenco di frasi logore e un dettaglio alternativo.\nEsempio: Invece di «pane fatto con amore» si mostra il timbro con l’ora di sfornata sul sacchetto del pane.","group":"quaderno"},{"id":"M025","title":"methods M025","source":"server/modules/studio/refs/lab-it/methods.json#M025","text":"La voce dal bancone\nDomanda: Come racconta il valore il cliente dopo l’acquisto?\nPassi: Con il consenso e in forma anonima confrontate i commenti dello stesso periodo. Separate la descrizione di un risultato dal complimento generico e verificate se il risultato ritorna.\nRisultato: Un motivo per il testo, con parole nuove e senza testimonianze inventate.\nEsempio: I clienti di un laboratorio di riparazioni parlano delle foto salvate nel telefono. Si verifica quali operazioni di recupero si possono mostrare.","group":"quaderno"},{"id":"M026","title":"methods M026","source":"server/modules/studio/refs/lab-it/methods.json#M026","text":"Il prezzo per unità d’uso\nDomanda: Quale unità aiuta a capire l’offerta?\nPassi: Calcolate il costo per un’unità che il cliente conosce, sui dati completi. Mostrate anche il prezzo totale, il periodo e l’ipotesi d’uso.\nRisultato: Un modo trasparente di presentare il prezzo.\nEsempio: Il carnet del corso si mostra a prezzo pieno e, accanto, il costo a lezione se si usano tutti gli incontri.","group":"quaderno"},{"id":"M032","title":"methods M032","source":"server/modules/studio/refs/lab-it/methods.json#M032","text":"La prova del logo scambiato\nDomanda: Che cosa si rompe nell’annuncio se cambi il marchio?\nPassi: Scrivete l’idea con il nome di un concorrente. Se è ancora esatta, ricostruite il finale attorno a un’abitudine unica che si può verificare.\nRisultato: Un elemento che non si può passare intero a un concorrente.\nEsempio: Una torrefazione che stampa il ritratto del coltivatore su ogni sacchetto fa del ritratto il momento della rivelazione.","group":"quaderno"},{"id":"M044","title":"methods M044","source":"server/modules/studio/refs/lab-it/methods.json#M044","text":"Formato pollice\nDomanda: Che cosa resta leggibile alla misura più piccola?\nPassi: Riducete il progetto alla misura in cui apparirà nel feed. Coprite le zone dei pulsanti e confrontate quali dettagli si notano ancora in fretta.\nRisultato: Un elenco di dettagli da ingrandire o da togliere.\nEsempio: Nell’annuncio di un concerto si ingrandisce la data e l’elenco completo degli artisti va alla pagina dell’evento.","group":"quaderno"},{"id":"M048","title":"methods M048","source":"server/modules/studio/refs/lab-it/methods.json#M048","text":"Due versioni pulite\nDomanda: Quale singola differenza vogliamo capire?\nPassi: Scegliete una variabile sola, fissate tutto il resto e decidete prima che cosa misurare, per quanto tempo e quando un risultato resta non deciso.\nRisultato: Due versioni e un piano di confronto.\nEsempio: Per un corso di panificazione si cambia solo la prima frase. Si confrontano le iscrizioni sulle visite nella stessa fascia di tempo.","group":"quaderno"},{"id":"M050","title":"methods M050","source":"server/modules/studio/refs/lab-it/methods.json#M050","text":"Coerenza dall’annuncio alla cassa\nDomanda: Il passo successivo mantiene la storia che abbiamo aperto?\nPassi: Andate dall’annuncio alla pagina di arrivo fino a un attimo prima della conferma. Confrontate parole, prezzo, data e condizioni di disponibilità a ogni passo.\nRisultato: Un punto di rottura da correggere prima del lancio.\nEsempio: L’annuncio invita al laboratorio del sabato ma il link apre il calendario della domenica. Si rimanda alla data giusta.","group":"quaderno"},{"id":"D001","title":"devices D001","source":"server/modules/studio/refs/lab-it/devices.json#D001","text":"Il piccolo segreto\nAzione: Cercate un piccolo gesto che i clienti fanno quando credono che nessuno li guardi, e dategli un posto d’onore.\nEsempio: In pasticceria, sul vassoio degli assaggi, resta un piattino minuscolo con scritto «per chi è venuto solo per le briciole».\nTrappola: Non esponete una persona vera in un momento imbarazzante. Lasciate che sia l’oggetto a raccontare il segreto.","group":"quaderno"},{"id":"D018","title":"devices D018","source":"server/modules/studio/refs/lab-it/devices.json#D018","text":"Il negozio si mette alla prova\nAzione: Invece di chiedere al cliente di adattarsi al posto, fate misurare il posto sulle sue esigenze.\nEsempio: Un cliente arriva in un negozio di arredamento con una sagoma di cartone grande come il suo ascensore. Ogni poltrona deve superare la prova della porta prima che lui ci si sieda.\nTrappola: Una sagoma piatta non garantisce il passaggio in tutta la tromba delle scale. Presentatela come un primo controllo.","group":"quaderno"},{"id":"D029","title":"devices D029","source":"server/modules/studio/refs/lab-it/devices.json#D029","text":"Aprire il conto\nAzione: Scomponete una voce di prezzo in azioni precise che di solito nessuno vede.\nEsempio: Accanto al prezzo di una torta a piani una pasticcera espone il suo modello di trasporto: base di sostegno, un rettangolo grande come il bagagliaio e lo schema del montaggio sul posto.\nTrappola: Non accumulate spese marginali per giustificare un prezzo. Concentratevi su ciò che conta per il cliente.","group":"quaderno"},{"id":"D049","title":"devices D049","source":"server/modules/studio/refs/lab-it/devices.json#D049","text":"Confessare una colpa piccola\nAzione: Raccontate una tentazione a cui l’attività stessa fatica a resistere e datele un esito comico.\nEsempio: In un forno si chiede al personale di fotografare una teglia di biscotti caldi. A ogni scatto di prova manca un biscotto. L’ultima foto del prodotto è la ricetta di una briciola.\nTrappola: Non lasciate intendere che qualcuno mangi dagli ordini dei clienti. Indicate che è una teglia di assaggi.","group":"quaderno"},{"id":"D093","title":"devices D093","source":"server/modules/studio/refs/lab-it/devices.json#D093","text":"Scrittura fatta di materia\nAzione: Costruite il titolo con il gesto che torna nel lavoro del titolare.\nEsempio: Una toelettatrice posa su un piano scuro i riccioli che ha pettinato e ci compone il nome del cane. Alla fine il cane si siede accanto al suo nome.\nTrappola: Scegliete un nome corto e lettere semplici prima di cominciare a disporre il materiale.","group":"quaderno"},{"id":"D130","title":"devices D130","source":"server/modules/studio/refs/lab-it/devices.json#D130","text":"Il punto di vista dell’oggetto\nAzione: Mettete l’obiettivo dove starà il prodotto e mostrate così la reazione della persona.\nEsempio: In una scatola regalo personalizzata la camera guarda in su dall’interno. Chi la riceve apre, riconosce qualcosa e corre a chiamare la sorella. Nel controcampo si vede una foto d’infanzia comune diventata puzzle.\nTrappola: Inserite un controcampo che mostri chiaramente cosa si vende.","group":"quaderno"},{"id":"C001","title":"critique C001","source":"server/modules/studio/refs/lab-it/critique.json#C001","text":"Attività intercambiabile\nDomanda: Se cambi solo il logo e lo metti su un’altra attività, che cosa si rompe nella storia?\nCorrezione: Inserisci un dettaglio operativo, una frase, un oggetto o una scelta che servono solo a questo brief.","group":"quaderno"},{"id":"C005","title":"critique C005","source":"server/modules/studio/refs/lab-it/critique.json#C005","text":"Promessa non mantenuta\nDomanda: La chiusura risponde alla domanda che l’apertura ha posto?\nCorrezione: Svela una risposta concreta prima dell’invito all’azione. Togli l’esca che non appartiene al prodotto.","group":"quaderno"},{"id":"C006","title":"critique C006","source":"server/modules/studio/refs/lab-it/critique.json#C006","text":"Leggibilità\nDomanda: Al telefono, anche con l’audio spento, si capisce che cosa viene offerto?\nCorrezione: Tieni una frase breve su un’inquadratura ferma e controlla accenti, apostrofi e punteggiatura.","group":"quaderno"},{"id":"C007","title":"critique C007","source":"server/modules/studio/refs/lab-it/critique.json#C007","text":"Differenza tra le direzioni\nDomanda: Le direzioni si distinguono per il motivo, l’azione e il risultato, o solo per lo stile?\nCorrezione: Cambia il protagonista, il punto di vista o il modo in cui si prova la promessa. Non basta cambiare il font.","group":"quaderno"}];
+const st=JSON.parse(localStorage.getItem(KEY)||"{}");
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+function count(){const d=ITEMS.filter(i=>st[i.id]&&st[i.id].verdict).length;document.getElementById("n").textContent=d+" su "+ITEMS.length+" risposte"}
+document.querySelectorAll(".card").forEach(c=>{const id=c.dataset.id;const s=st[id]||{};
+ const set=(k,v)=>{st[id]={...(st[id]||{}),[k]:v};save();c.classList.toggle("done",!!st[id].verdict);count()};
+ if(s.verdict){const r=c.querySelector('input[type=radio][value="'+s.verdict+'"]');if(r)r.checked=true;c.classList.add("done")}
+ c.querySelectorAll("input[type=radio]").forEach(r=>r.addEventListener("change",()=>set("verdict",r.value)));
+ c.querySelectorAll("input[type=checkbox]").forEach(b=>{b.checked=(s.tags||[]).includes(b.value);b.addEventListener("change",()=>set("tags",[...c.querySelectorAll("input[type=checkbox]:checked")].map(x=>x.value)))});
+ const t=c.querySelector("textarea[data-c]"),p=c.querySelector("textarea[data-p]");t.value=s.comment||"";p.value=s.dopo||"";
+ t.addEventListener("input",()=>set("comment",t.value));p.addEventListener("input",()=>set("dopo",p.value))});
+count();
+document.getElementById("x").onclick=()=>{const now=new Date().toISOString();
+ const out={pack:KEY,exported:now,
+  items:ITEMS.map(i=>{const s=st[i.id]||{};const comment=[(s.tags||[]).join(", "),s.comment||""].filter(Boolean).join(" · ");return{id:i.id,title:i.title,source:i.source,verdict:s.verdict||null,comment,tags:s.tags||[]}}).filter(i=>i.verdict||i.comment),
+  revisions:{uso:"Proposte di un parlante nativo (non designer). Nessuna modifica automatica: chi mantiene il codice aggiorna la fonte una volta sola.",
+   proposte:ITEMS.map(i=>{const s=st[i.id]||{};if(!s.dopo||!s.dopo.trim())return null;return{id:i.id,source:i.source,area:i.group,scope:"frase intera come mostrata",prima:i.text,dopo:s.dopo,nota:[s.verdict,(s.tags||[]).join(", "),s.comment].filter(Boolean).join(" · ")}}).filter(Boolean)}};
+ const b=new Blob([JSON.stringify(out,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="giada-native-review.json";document.body.appendChild(a);a.click();a.remove()};
+</script></body></html>
