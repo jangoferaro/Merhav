@@ -48,7 +48,14 @@ export const use = (name: string, input: unknown): Reply => ({ stop_reason: "too
 export const say = (text: string): Reply => ({ stop_reason: "end_turn", content: [{ type: "text", text }] });
 
 /** The tool results visible in this request (the current turn's tool loop). */
-export const resultsOf = (req: Req) =>
+export const resultsOf = (req: Req) => {
+  // Only this turn: after the last message the person wrote (earlier turns' tool results are history).
+  const isPerson = (m: Req["messages"][number]) => m.role === "user" && (typeof m.content === "string" || (m.content as { type: string }[]).some((b) => b.type !== "tool_result"));
+  let start = 0;
+  req.messages.forEach((m, i) => isPerson(m) && (start = i));
+  return turnResults({ ...req, messages: req.messages.slice(start) });
+};
+const turnResults = (req: Req) =>
   req.messages
     .flatMap((m) => (Array.isArray(m.content) ? (m.content as { type: string; content?: unknown }[]) : []))
     .filter((b) => b.type === "tool_result")
