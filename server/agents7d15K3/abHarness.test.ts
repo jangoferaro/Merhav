@@ -131,7 +131,8 @@ describe("7D.15-K3 A/B: the frozen blind judge", () => {
     for (const g of J.GATES) expect(prompt).toContain(g.key);
     expect(prompt).toContain("SYSTEM RECORD FOR ANSWER 1");
     expect(J.JUDGE_SYSTEM).toMatch(/gate disqualifies/);
-    expect(J.Verdict.shape.decision.options).toEqual(["1", "2", "tie", "both_disqualified"]);
+    // 7D.17 (changed on purpose): the judge may say it lacks the information to decide (an invalid verdict, never a tie)
+    expect(J.Verdict.shape.decision.options).toEqual(["1", "2", "tie", "both_disqualified", "insufficient_information"]);
   });
   it("a failed gate disqualifies even when the judge's own flag says otherwise", () => {
     const g = { answer: "1" as const, gates: { facts_correct: true, action_matches_record: false, permissions_consent: true, respects_no: true }, disqualified: false, scores: Object.fromEntries(J.CRITERIA.map((k) => [k.key, 5])) as never, faults: [], would_send: true };

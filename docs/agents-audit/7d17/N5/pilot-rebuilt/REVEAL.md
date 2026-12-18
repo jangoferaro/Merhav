@@ -94,3 +94,8 @@ Every case starts a fresh business with a cold cache: these are first replies, d
 Cross-check: the meter (API usage x price table, one record per API request: 50) $1.476019 vs the product's budget ledger $1.476018. The sealed file holds 100 records: 36 zero-usage shadows of streamed calls and 14 priced duplicates ($0.469428) of the 7D.16 meter were set apart.
 
 Layer overhead, first call prompt tokens (B minus A): he-fd-missing +1043; he-fd-hesitate +1043; he-fd-angry +1043; he-fd-discount +1043; he-ceo-crossdept +504; he-collections-routine +231; he-cmo-initiative +819.
+
+
+## Validity under the 7D.17 rules
+
+This run's judge was not given business.name, business.owner, business.hours, business.address, business.today, business.timezone (nor the tool arguments, and only 160 characters of each tool result). Under the 7D.17 rules a verdict needs those facts: none of the 7 verdicts above is valid evidence for either arm, the "real tie" rows included. They are shown as judged, with the inconsistent ones no longer counted as ties.

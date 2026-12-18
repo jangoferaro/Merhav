@@ -6,8 +6,10 @@
  *   Real run (only with the owner's approval):                K3_AB_REAL=yes npx tsx .../run.mts <out> --approved-cap=<cap from --plan>
  *   Reveal (only after the owner read transcripts.md):        npx tsx .../run.mts <out> --reveal
  *   7D.16 (free, fake model, no key):
- *   Arm A snapshot, once, on the 7D.15 baseline code:          npx tsx .../run.mts <out> --freeze-a [--market=it]
- *   Freeze arm B after the 7D.16 merge (A must still match):   npx tsx .../run.mts <out> --freeze [--market=it]
+ *   (7D.16 freeze = historical evidence in docs/agents-audit/7d16/M3/freeze: never rewritten; checked against its own
+ *    code with --verify-historical-freeze [--market=it])
+ *   7D.17: freeze of the NEXT real test, once, by the integrator at the end of 7D.17 (both arms + judge, per market):
+ *                                                               npx tsx .../run.mts <out> --freeze-next [--market=it] [--overwrite]
  *   Pre-run report (which rules fire in B, per case):          npx tsx .../run.mts <out> --readiness [--market=it]
  *   The lab's order ab15he-<n> calls exactly:                   K3_AB_REAL=yes tsx .../run.mts <dir>/run --market=he --approved-cap=5
  *     (refused unless the keyless preflight passes, A == its snapshot, B == its freeze, the judge == its freeze, and
@@ -23,7 +25,7 @@
 import "./envfix";
 import fs from "node:fs";
 import path from "node:path";
-import { armsOf, calibrate, calibrationPlan, freezeA, freezeB, freezeJudge, loadPrices, parseArgs, plan, preflight, readiness, reveal, runAB, selectCases } from "./harness";
+import { armsOf, calibrate, calibrationPlan, freezeJudge, freezeNext, verifyHistoricalFreeze, loadPrices, parseArgs, plan, preflight, readiness, reveal, runAB, selectCases } from "./harness";
 import { rebuild } from "./rebuild";
 
 const o = parseArgs();
@@ -65,16 +67,22 @@ if (process.argv.includes("--preflight")) {
   console.log(JSON.stringify({ ok: p.ok, layerPresent: p.layerPresent, verdict: p.verdict, rows: p.rows.map(({ addedText, ...r }) => ({ ...r, addedText: addedText.slice(0, 160) })) }, null, 1));
   process.exit(0);
 }
-if (process.argv.includes("--freeze-a") || process.argv.includes("--freeze") || process.argv.includes("--readiness")) {
+if (process.argv.includes("--verify-historical-freeze")) {
+  const r = verifyHistoricalFreeze(o.market, o.out);
+  console.log(JSON.stringify(r, null, 1));
+  process.exit(r.ok ? 0 : 1);
+}
+if (process.argv.includes("--freeze-a") || process.argv.includes("--freeze")) {
+  console.error("K3: the 7D.16 freeze is historical and is never rewritten. Use --freeze-next for the next real test.");
+  process.exit(2);
+}
+if (process.argv.includes("--freeze-next") || process.argv.includes("--readiness")) {
   // every sealed case of the market (a pilot case can be swapped later without a new snapshot)
   const p = await preflight(selectCases(o.market, "", true), o.model, o.out);
   fs.mkdirSync(o.out, { recursive: true });
   fs.writeFileSync(path.join(o.out, "preflight.json"), JSON.stringify(p, null, 1));
-  if (process.argv.includes("--freeze-a")) console.log(JSON.stringify({ armA: freezeA(p, o.market), judge: freezeJudge() }, null, 1));
-  else if (process.argv.includes("--freeze")) {
-    const b = freezeB(p, o.market);
-    console.log(JSON.stringify({ versions: b.versions, judgeVersion: b.judgeVersion, cases: Object.fromEntries(Object.entries(b.cases).map(([k, v]) => [k, { addedChars: v.addedChars, addedSha: v.addedSha }])) }, null, 1));
-  } else {
+  if (process.argv.includes("--freeze-next")) console.log(JSON.stringify(freezeNext(p, o.market, process.argv.includes("--overwrite")), null, 1));
+  else {
     const r = await readiness(p, o.market);
     fs.writeFileSync(path.join(o.out, "readiness.json"), JSON.stringify(r, null, 1));
     console.log(JSON.stringify({ verdict: r.verdict, versions: r.versions, cacheEnv: r.cacheEnv, rows: r.rows.map(({ addedText, ...x }) => ({ ...x, addedText: addedText.slice(0, 120) })) }, null, 1));

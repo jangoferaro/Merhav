@@ -48,8 +48,8 @@ const RUN_IDS: [RegExp, string][] = [
 export function scrubIds(text: string, ids: string[] = []): string {
   if (!text) return text;
   let t = text;
-  for (const id of [...ids].filter((x) => x && x.length >= 4).sort((a, b) => b.length - a.length)) t = t.split(id).join("[id]");
   for (const [re, by] of RUN_IDS) t = t.replace(re, by);
+  for (const id of [...ids].filter((x) => x && x.length >= 4).sort((a, b) => b.length - a.length)) t = t.split(id).join("[id]");
   return t;
 }
 /** Everything shown passes through this: identifiers scrubbed, contact details and secrets masked. */

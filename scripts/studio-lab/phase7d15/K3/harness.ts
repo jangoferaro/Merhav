@@ -111,7 +111,13 @@ const CALLS: Record<string, number> = { customer_turn: 3, team_request: 4, routi
  */
 export const GUIDANCE_TOKENS = 200;
 export const GUIDANCE_NOTE_TOKENS = 135;
-export const JUDGE = { inBase: 3500, inPerAnswer: 1800, out: 2500 };
+/**
+ * 7D.17: the judge now reads the full business facts and every tool call in full. 7D.16 measured 3,460-6,318 input
+ * tokens per judge call with 160-character results (sealed pilot); the full records of a tool-heavy case (8 calls) can
+ * add tokens per answer, so the input estimate is raised to 10K per order (1.6x the measured maximum); the output estimate follows the measured maximum
+ * (1,238 tokens; 1,500 assumed). Estimated, not measured: the next run measures it.
+ */
+export const JUDGE = { inBase: 4000, inPerAnswer: 3000, out: 1500 };
 /** the largest single call's worst case (an owner turn on Opus with its 32K output allowance reserved, llm.ts) */
 export const LARGEST_CALL_USD = 0.8;
 
@@ -342,6 +348,8 @@ export const REAL_MARK = "REAL_RUN_STARTED";
 export function cacheEnv(): Record<string, string> {
   return Object.fromEntries(Object.keys(process.env).filter((k) => /cache/i.test(k) && !/^npm_/i.test(k)).sort().map((k) => [k, String(process.env[k])]));
 }
+/** 7D.17, dry runs only: a hook to replace the fake model by a scripted one (tests). Never used in a real run. */
+export const dryHooks: { onClient?: (client: unknown) => void } = {};
 /** Set once a fake model was installed in this process: a real run must never reuse that client. */
 let fakeInThisProcess = false;
 async function boot(dir: string, dry: boolean, cap: number, keepRequests: boolean, onClient?: (client: unknown) => void): Promise<Env> {
@@ -365,6 +373,8 @@ async function boot(dir: string, dry: boolean, cap: number, keepRequests: boolea
   if (dry) {
     installFakeModel(llm());
     fakeInThisProcess = true;
+    // 7D.17 (tests only): a scripted fake that calls tools, for the run itself (never the preflight)
+    if (!keepRequests) dryHooks.onClient?.(llm());
   }
   const meter = new Meter(costOf, (s) => sha(s), keepRequests);
   // 7D.16: the experiment's own hard cap, checked by the meter before every call (on top of the product's budget):
@@ -634,15 +644,35 @@ export function preflightInChild(o: Opts): Awaited<ReturnType<typeof preflight>>
   return JSON.parse(fs.readFileSync(f, "utf8"));
 }
 
-// ---------------------------------------------------------------- 7D.16: frozen arms (A = the 7D.15 baseline, B = the doctrine after 7D.16)
-export const FREEZE_DIR = "docs/agents-audit/7d16/M3/freeze";
+// ---------------------------------------------------------------- frozen arms and judge
 /**
- * 7D.17: the judge was changed on purpose (full facts, full tool calls, an "insufficient_information" decision, the six
- * outcome kinds). Its freeze moved to its own file; the 7D.16 judge freeze stays as it was (history). Arm B's freeze
- * still names the 7D.16 judge it was recorded with; the run now checks the judge against JUDGE_FREEZE only.
+ * 7D.16 freeze: HISTORICAL. Arm A (the 7D.15 baseline, recorded on 4ff5603), arm B (the 7D.16 doctrine) and the 7D.16
+ * judge, as the Hebrew pilot ran them (code 92b5058, freeze-check ok). These files are evidence and are never edited.
+ * Product changes of 7D.17 (e.g. N2's list_service_cases text) legitimately change today's requests, so the 7D.16
+ * freeze is verified against the code it was recorded on (verifyHistoricalFreeze), never against HEAD.
  */
-export const JUDGE_FREEZE = "docs/agents-audit/7d17/N5/freeze/judge.json";
-const freezePath = (kind: "armA" | "armB" | "judge", market?: Market) => (kind === "judge" ? path.join(REPO, JUDGE_FREEZE) : path.join(REPO, FREEZE_DIR, market ? `${kind}-${market}.json` : `${kind}.json`));
+export const FREEZE_DIR = "docs/agents-audit/7d16/M3/freeze";
+export const HISTORICAL_FREEZE_DIR = FREEZE_DIR;
+/** The commit the 7D.16 pilot ran on with this freeze (its freeze-check.json: ok). */
+export const HISTORICAL_FREEZE_CODE = "92b5058";
+/** sha256 of the historical freeze files (pinned: they never change). */
+export const HISTORICAL_FREEZE_SHA: Record<string, string> = {
+  "armA-he.json": "f6bd51509bf20b065cbcce32a49216ec27a18cca9d3bec0fc51291fbd7839538",
+  "armA-it.json": "7fd0547404fba1e8b0be68f2cd7acd26148f120ba80e598eb81813767a4a623c",
+  "armB-he.json": "8bb9f1dc6ba37759aabf75a7d41b9547ac56cc654d19be62141a10fef4a1a1b8",
+  "armB-it.json": "d1639fd766c6da295029cbcaaae0f9378941cbcf3d5c0488ba4972e1cd02abdf",
+  "judge.json": "49aaefefeb9d1b91b134e0fe10a5aa88233da9355a492d12d2ec605600c7b203",
+};
+/**
+ * 7D.17: the freeze of the NEXT real test. Taken once at the end of 7D.17 by the integrator (`run.mts <out>
+ * --freeze-next [--overwrite]`, free, fake model), on the final merged code: arm A (layer off), arm B (layer on), and
+ * the 7D.17 judge, per market. A real run refuses unless today's code matches it exactly (unchanged rule).
+ * Dry runs may point at another folder with K3_FREEZE_DIR (tests); a real run never does.
+ */
+export const NEXT_FREEZE_DIR = "docs/agents-audit/7d17/freeze";
+export const JUDGE_FREEZE = `${NEXT_FREEZE_DIR}/judge.json`;
+const activeFreezeDir = (dry: boolean) => (dry && process.env.K3_FREEZE_DIR ? path.resolve(process.env.K3_FREEZE_DIR) : path.join(REPO, NEXT_FREEZE_DIR));
+const freezePath = (kind: "armA" | "armB" | "judge", market: Market | undefined, dir: string) => path.join(dir, market ? `${kind}-${market}.json` : `${kind}.json`);
 type Pre = Awaited<ReturnType<typeof preflight>>;
 export type FrozenA = { what: string; model: string; recorded: string; code: string; cases: Record<string, string> };
 export type FrozenB = { what: string; model: string; recorded: string; code: string; versions: string[]; judgeVersion: string; cases: Record<string, { addedSha: string; addedChars: number; layer: Record<string, unknown>[]; addedText: string }> };
@@ -651,33 +681,31 @@ const gitHead = () => {
   return r.status === 0 ? r.stdout.trim() : "unknown";
 };
 const readJson = <T>(f: string): T | null => (fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, "utf8")) as T) : null);
+const writeJson = (f: string, v: unknown) => {
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(v, null, 1) + "\n");
+};
 
 /**
- * Arm A's snapshot: the whole first request of every sealed case with the layer off, fingerprinted across days. It
- * was recorded on the 7D.15 baseline code (commit 4ff5603: the layer off == the 7D.15 baseline requests, proven by
- * server/economy7d14/requests.test.ts against docs/agents-audit/7d15/baseline/agent-requests.json). It is written
- * once and never overwritten: anything merged later that changes arm A fails the run's check.
+ * Arm A's snapshot: the whole first request of every sealed case with the layer off, fingerprinted across days.
+ * Never overwritten unless asked (the historical one: never).
  */
-export function freezeA(pre: Pre, market: Market, overwrite = false): FrozenA {
-  const f = freezePath("armA", market);
-  if (fs.existsSync(f) && !overwrite) throw new Error(`K3: ${path.relative(REPO, f)} exists: arm A's baseline snapshot is never overwritten.`);
+export function freezeA(pre: Pre, market: Market, overwrite = false, dir = path.join(REPO, HISTORICAL_FREEZE_DIR)): FrozenA {
+  const f = freezePath("armA", market, dir);
+  if (fs.existsSync(f) && (!overwrite || dir === path.join(REPO, HISTORICAL_FREEZE_DIR))) throw new Error(`K3: ${path.relative(REPO, f)} exists: arm A's snapshot is never overwritten.`);
   if (!pre.ok) throw new Error(`K3: the preflight did not pass (${pre.verdict}); nothing frozen.`);
-  const out: FrozenA = { what: "arm A = the 7D.15 baseline (layer off): stableRequestHash of each case's first request", model: pre.model, recorded: new Date().toISOString(), code: gitHead(), cases: Object.fromEntries(pre.rows.map((r) => [r.case, r.offHash ?? ""])) };
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
+  const out: FrozenA = { what: "arm A (layer off): stableRequestHash of each case's first request", model: pre.model, recorded: new Date().toISOString(), code: gitHead(), cases: Object.fromEntries(pre.rows.map((r) => [r.case, r.offHash ?? ""])) };
+  writeJson(f, out);
   return out;
 }
-/**
- * Arm B's freeze, after the 7D.16 doctrine changes are merged: its version ids, and per case the exact text B adds
- * (sha256 and the text) and what the layer recorded (situation, rule ids). Refused unless arm A still matches its
- * snapshot. The judge's version is frozen with it.
- */
-export function freezeB(pre: Pre, market: Market): FrozenB {
+/** Arm B's freeze: the layer's version ids and, per case, the exact text B adds. Refused unless arm A matches. */
+export function freezeB(pre: Pre, market: Market, dir = path.join(REPO, HISTORICAL_FREEZE_DIR)): FrozenB {
+  if (dir === path.join(REPO, HISTORICAL_FREEZE_DIR)) throw new Error("K3: the 7D.16 freeze is historical evidence and is never rewritten; use --freeze-next.");
   if (!pre.ok || !pre.layerPresent) throw new Error(`K3: the preflight did not pass (${pre.verdict}); nothing frozen.`);
-  const a = checkA(pre, market);
-  if (a.length) throw new Error(`K3: arm A no longer matches its 7D.15 baseline snapshot (${a.join("; ")}); B is not frozen.`);
+  const a = checkA(pre, market, dir);
+  if (a.length) throw new Error(`K3: arm A no longer matches its snapshot (${a.join("; ")}); B is not frozen.`);
   const out: FrozenB = {
-    what: "arm B = the doctrine version after 7D.16: the exact text B adds on each case's first request",
+    what: "arm B = the layer on: the exact text B adds on each case's first request",
     model: pre.model,
     recorded: new Date().toISOString(),
     code: gitHead(),
@@ -685,43 +713,80 @@ export function freezeB(pre: Pre, market: Market): FrozenB {
     judgeVersion: JUDGE_VERSION,
     cases: Object.fromEntries(pre.rows.map((r) => [r.case, { addedSha: r.addedSha ?? "", addedChars: r.addedChars, layer: r.layer ?? [], addedText: r.addedText }])),
   };
-  const f = freezePath("armB", market);
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
+  writeJson(freezePath("armB", market, dir), out);
   return out;
 }
-/** The judge of 7D.16, frozen with the arm-A snapshot (its text, prompt builder, schema, gates and criteria). */
-export function freezeJudge(overwrite = false) {
-  const f = freezePath("judge");
+/** The judge's freeze (its text, prompt builder, schema, gates, criteria): judge.json in the freeze folder. */
+export function freezeJudge(overwrite = false, dir = path.join(REPO, NEXT_FREEZE_DIR)) {
+  const f = freezePath("judge", undefined, dir);
   if (fs.existsSync(f) && !overwrite) return readJson<{ judgeVersion: string }>(f)!;
   const out = { what: "the frozen blind judge of 7D.17 (judge.ts: JUDGE_SYSTEM, judgePrompt with the full business facts, recordText with full tool calls, schema incl. insufficient_information, gates incl. understood_task, criteria, combineOrders)", judgeVersion: JUDGE_VERSION, recorded: new Date().toISOString(), code: gitHead() };
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
+  writeJson(f, out);
   return out;
 }
-function checkA(pre: Pre, market: Market): string[] {
-  const a = readJson<FrozenA>(freezePath("armA", market));
-  if (!a) return [`no arm A snapshot for ${market}`];
+/**
+ * 7D.17: the fresh freeze for the next real test, both arms and the judge for one market, on the current code.
+ * Without overwrite it refuses when that market is already frozen (the integrator takes it once, at the end of 7D.17).
+ */
+export function freezeNext(pre: Pre, market: Market, overwrite = false, dir = path.join(REPO, NEXT_FREEZE_DIR)) {
+  if (!overwrite && fs.existsSync(freezePath("armA", market, dir))) throw new Error(`K3: ${path.relative(REPO, dir)} is already frozen for ${market}; pass --overwrite to take it again on purpose.`);
+  const a = freezeA(pre, market, true, dir);
+  const b = freezeB(pre, market, dir);
+  const j = freezeJudge(true, dir);
+  return { dir: path.relative(REPO, dir), armA: a.code, armB: { code: b.code, versions: b.versions }, judgeVersion: j.judgeVersion };
+}
+function checkA(pre: Pre, market: Market, dir: string): string[] {
+  const a = readJson<FrozenA>(freezePath("armA", market, dir));
+  if (!a) return [`no arm A snapshot for ${market} in ${path.relative(REPO, dir)} (the next real test is not frozen yet: --freeze-next)`];
   const p: string[] = [];
   if (a.model !== pre.model) p.push(`model ${pre.model} != frozen ${a.model}`);
   for (const r of pre.rows) if (a.cases[r.case] !== r.offHash) p.push(`arm A changed on ${r.case}`);
   return p;
 }
-/** The run's check: A == the baseline snapshot, B == the frozen doctrine text, the judge == the frozen judge. */
-export function checkFreeze(pre: Pre, market: Market, cs: BlindCase[]) {
-  const problems = checkA(pre, market);
-  const b = readJson<FrozenB>(freezePath("armB", market));
-  if (!b) problems.push(`arm B is not frozen yet for ${market} (run --freeze after the 7D.16 merge)`);
+/**
+ * The run's check: A == its snapshot, B == the frozen layer text, the judge == the frozen judge, all in ONE freeze
+ * folder (the next real test's, NEXT_FREEZE_DIR; a dry run may use K3_FREEZE_DIR). Any difference: not ok, and a
+ * real run refuses before any spend.
+ */
+export function checkFreeze(pre: Pre, market: Market, cs: BlindCase[], dir = activeFreezeDir(false)) {
+  const problems = checkA(pre, market, dir);
+  const b = readJson<FrozenB>(freezePath("armB", market, dir));
+  if (!b) problems.push(`arm B is not frozen yet for ${market} in ${path.relative(REPO, dir)} (--freeze-next)`);
   else {
     if (b.model !== pre.model) problems.push(`B model ${pre.model} != frozen ${b.model}`);
     const ver = (l: Record<string, unknown>[] | undefined) => [...new Set((l ?? []).map((x) => String(x.version ?? "")))].sort().join(",");
     for (const r of pre.rows) if (b.cases[r.case] && ver(b.cases[r.case].layer) !== ver(r.layer)) problems.push(`doctrine version on ${r.case}: ${ver(r.layer)} != frozen ${ver(b.cases[r.case].layer)}`);
     for (const r of pre.rows) if (b.cases[r.case]?.addedSha !== r.addedSha) problems.push(`B's added text changed on ${r.case}`);
   }
-  const j = readJson<{ judgeVersion: string }>(freezePath("judge"));
-  if (!j) problems.push(`the judge is not frozen (${JUDGE_FREEZE})`);
+  const j = readJson<{ judgeVersion: string }>(freezePath("judge", undefined, dir));
+  if (!j) problems.push(`the judge is not frozen in ${path.relative(REPO, dir)}`);
   else if (j.judgeVersion !== JUDGE_VERSION) problems.push(`judge ${JUDGE_VERSION} != frozen judge ${j.judgeVersion}`);
-  return { ok: problems.length === 0, problems, cases: cs.map((c) => c.id), armA: problems.every((x) => !x.startsWith("arm A") && !x.startsWith("no arm A") && !x.startsWith("model")), judgeVersion: JUDGE_VERSION, versions: pre.versions };
+  return { ok: problems.length === 0, problems, dir: path.relative(REPO, dir), cases: cs.map((c) => c.id), armA: problems.every((x) => !x.startsWith("arm A") && !x.startsWith("no arm A") && !x.startsWith("model")), judgeVersion: JUDGE_VERSION, versions: pre.versions };
+}
+/**
+ * The 7D.16 freeze, checked against the code it was recorded on: the tree of HISTORICAL_FREEZE_CODE is extracted
+ * (git archive, no worktree) into a scratch folder, its own keyless preflight runs there (fake model, free), and its
+ * arm-A fingerprints and arm-B texts are compared with the historical files. Nothing in the repository is written.
+ */
+export function verifyHistoricalFreeze(market: Market, scratch: string, code = HISTORICAL_FREEZE_CODE) {
+  const tree = path.join(scratch, `tree-${code}`);
+  if (!fs.existsSync(path.join(tree, "package.json"))) {
+    fs.mkdirSync(tree, { recursive: true });
+    const arch = spawnSync("bash", ["-c", `git archive ${code} | tar -x -C "${tree}"`], { cwd: REPO, encoding: "utf8" });
+    if (arch.status !== 0) throw new Error(`K3: cannot extract ${code}: ${arch.stderr}`);
+    fs.symlinkSync(path.join(REPO, "node_modules"), path.join(tree, "node_modules"));
+  }
+  const out = path.join(scratch, `pre-${market}`);
+  const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", TZ: process.env.TZ ?? "", LANG: "C.UTF-8" };
+  const r = spawnSync(process.execPath, [path.join(REPO, "node_modules/tsx/dist/cli.mjs"), path.join(tree, "scripts/studio-lab/phase7d15/K3/run.mts"), out, "--preflight", `--market=${market}`, "--all"], { cwd: tree, env, encoding: "utf8", timeout: 600_000 });
+  const pf = path.join(out, "preflight.json");
+  if (r.status !== 0 || !fs.existsSync(pf)) throw new Error(`K3: the historical preflight failed (${r.status}): ${String(r.stderr).slice(-400)}`);
+  const pre = JSON.parse(fs.readFileSync(pf, "utf8")) as Pre;
+  const dir = path.join(REPO, HISTORICAL_FREEZE_DIR);
+  const problems = checkA(pre, market, dir);
+  const b = readJson<FrozenB>(freezePath("armB", market, dir))!;
+  for (const row of pre.rows) if (b.cases[row.case]?.addedSha !== row.addedSha) problems.push(`B's added text differs on ${row.case}`);
+  return { code, market, ok: pre.ok && problems.length === 0, problems, cases: pre.rows.length };
 }
 
 /**
@@ -814,8 +879,10 @@ export async function runAB(o: Opts) {
     fs.writeFileSync(path.join(o.out, "preflight.json"), JSON.stringify(pre, null, 1));
     if (!o.dry && (!pre.ok || !pre.layerPresent)) throw new Error(`K3 A/B: preflight did not pass (${pre.verdict}). Nothing was spent.`);
   }
+  // 7D.17: refused before the freeze check too, not only when the run's client is booted
+  if (!o.dry && fakeInThisProcess) throw new Error("K3: this process already installed a fake model; a real run must start in a fresh process.");
   // 7D.16: arm A must be the frozen 7D.15 baseline, arm B the frozen doctrine version, the judge the frozen judge.
-  const frozen = pre && o.experiment === "guidance" ? checkFreeze(pre, market, cs) : null;
+  const frozen = pre && o.experiment === "guidance" ? checkFreeze(pre, market, cs, activeFreezeDir(o.dry)) : null;
   if (frozen) fs.writeFileSync(path.join(o.out, "freeze-check.json"), JSON.stringify(frozen, null, 1));
   if (!o.dry && o.experiment === "guidance" && (!frozen || !frozen.ok)) throw new Error(`K3 A/B: the arms are not the frozen versions (${frozen ? frozen.problems.join("; ") : "no preflight"}). Nothing was spent.`);
   // 7D.16: the estimate with B's REAL added text (measured above); if the cap no longer fits, stop before any spend.

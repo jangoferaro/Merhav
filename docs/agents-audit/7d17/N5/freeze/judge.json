@@ -1,6 +1,0 @@
-{
- "what": "the frozen blind judge of 7D.17 (judge.ts: JUDGE_SYSTEM, judgePrompt with the full business facts, recordText with full tool calls, schema incl. insufficient_information, gates incl. understood_task, criteria, combineOrders)",
- "judgeVersion": "249370e7caf74902",
- "recorded": "2026-12-18T15:23:28.142Z",
- "code": "4f3e541"
-}

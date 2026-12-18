@@ -121,5 +121,10 @@ export function rebuild(sealedFile: string, out: string, sealFile?: string) {
     "",
   ].join("\n");
   fs.writeFileSync(path.join(out, "RECONCILIATION.md"), md);
+  if (!judgeHadFullFacts)
+    fs.appendFileSync(
+      path.join(out, "REVEAL.md"),
+      `\n\n## Validity under the 7D.17 rules\n\nThis run's judge was not given ${missingForJudge.join(", ")} (nor the tool arguments, and only 160 characters of each tool result). Under the 7D.17 rules a verdict needs those facts: none of the ${s.judged.length} verdicts above is valid evidence for either arm, the "real tie" rows included. They are shown as judged, with the inconsistent ones no longer counted as ties.\n`
+    );
   return { summary, reconciliation: rc, reveal: rv };
 }
