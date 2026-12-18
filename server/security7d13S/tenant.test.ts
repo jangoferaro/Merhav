@@ -4,6 +4,7 @@
  * own-data rule for the new customer tools (stays, bookings, "I paid"). Two businesses, he1 and it1, each with
  * its own owner; every id of one is tried from the other. No network, no keys, mock providers.
  */
+import { connectMock } from "../payments/testConnect";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
@@ -183,6 +184,13 @@ describe("7D.13-S mock payments webhook", () => {
   });
 
   it("W1 signature required; a replay (same event, or a new event id for the same payment) changes nothing; other business and other currency refused", async () => {
+    // 7D.17-N10: the legacy mock hook applies only to a business with its own active mock connection.
+    if (!P.bizPayProvider()) P.setBizPayProvider(new P.MockPayProvider()); // the mock adapter, as the N10 tests register it
+    try {
+      connectMock(["he1"]);
+    } catch (e) {
+      if ((e as { code?: string }).code !== "already_connected") throw e;
+    }
     const id = P.createRequest("he1", { customer_name: "x", amount: 500 }).request.id;
     const ev = { id: "evt_1", type: "payment.succeeded", account: "he1", created: Date.now(), data: { request_id: id, payment_id: "pay_1", amount_minor: 20000, currency: "ILS" } };
     expect((await hook(ev, { sig: null })).status).toBe(401);

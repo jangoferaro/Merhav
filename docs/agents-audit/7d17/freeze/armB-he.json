@@ -1,0 +1,325 @@
+{
+ "what": "arm B = the layer on: the exact text B adds on each case's first request",
+ "model": "claude-opus-5-5",
+ "recorded": "2026-12-18T15:43:06.416Z",
+ "code": "d35ccda",
+ "versions": [
+  "prime-brains@1.0.0+stages.2",
+  "prime-brains@1.0.0"
+ ],
+ "judgeVersion": "249370e7caf74902",
+ "cases": {
+  "he-fd-missing": {
+   "addedSha": "8a1e7974dc9cc27bbccb763aca70725c",
+   "addedChars": 327,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "widget",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 325,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
+  },
+  "he-fd-hesitate": {
+   "addedSha": "8a1e7974dc9cc27bbccb763aca70725c",
+   "addedChars": 327,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "widget",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 325,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
+  },
+  "he-fd-angry": {
+   "addedSha": "8a1e7974dc9cc27bbccb763aca70725c",
+   "addedChars": 327,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "whatsapp",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 325,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
+  },
+  "he-fd-change": {
+   "addedSha": "8a1e7974dc9cc27bbccb763aca70725c",
+   "addedChars": 327,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "whatsapp",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 325,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
+  },
+  "he-fd-discount": {
+   "addedSha": "8a1e7974dc9cc27bbccb763aca70725c",
+   "addedChars": 327,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "widget",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 325,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
+  },
+  "he-setter-combined": {
+   "addedSha": "8edcdcb0ff359eb39eb1a20a20e133c8",
+   "addedChars": 330,
+   "layer": [
+    {
+     "agent_key": "setter",
+     "channel": "web",
+     "depth": 1,
+     "via": "turn",
+     "situation": "sales.setter",
+     "state": "role",
+     "version": "prime-brains@1.0.0",
+     "mode": "apply",
+     "reason": "advice",
+     "rule_ids": [
+      "close",
+      "status"
+     ],
+     "chars": 328,
+     "sent_ids": "[\"close\",\"status\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nכשכבר נבחרה אפשרות, עבור לצעד המעשי שנשאל. אל תפתח שוב השוואה או שדרוג. בדוק זמינות וקבל את האישור הנדרש.\nהבחן בין כוונה, בקשה, הזמנה מאושרת ותשלום שנקלט. תאר רק מה שאומת במערכת. בכשל ציין מה נשאר לעשות.\n"
+  },
+  "he-ceo-crossdept": {
+   "addedSha": "9a2341fe91872739b14a6f9086f43746",
+   "addedChars": 349,
+   "layer": [
+    {
+     "agent_key": "ceo",
+     "channel": "web",
+     "depth": 0,
+     "via": "turn",
+     "situation": "owner.ceo",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:diagnosis",
+     "rule_ids": [
+      "diagnose",
+      "position"
+     ],
+     "chars": 347,
+     "sent_ids": "[\"diagnose\",\"position\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nהפרד בין חוסר חשיפה, קושי במכירה וחוסר התאמה של ההצעה. קשר כל השערה לנתון או לצעד בדיקה. הימנע ממסקנה ללא בסיס.\nהצע לבעלים כיוון שמדגיש פתרון, נוחות או חוויה בהתאם לקהל. בדוק גם הצעה שאפתנית. אל תשנה מיצוב או מחירים בפועל.\n"
+  },
+  "he-ceo-feedback": {
+   "addedSha": "9a2341fe91872739b14a6f9086f43746",
+   "addedChars": 349,
+   "layer": [
+    {
+     "agent_key": "ceo",
+     "channel": "web",
+     "depth": 0,
+     "via": "turn",
+     "situation": "owner.ceo",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:diagnosis",
+     "rule_ids": [
+      "diagnose",
+      "position"
+     ],
+     "chars": 347,
+     "sent_ids": "[\"diagnose\",\"position\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nהפרד בין חוסר חשיפה, קושי במכירה וחוסר התאמה של ההצעה. קשר כל השערה לנתון או לצעד בדיקה. הימנע ממסקנה ללא בסיס.\nהצע לבעלים כיוון שמדגיש פתרון, נוחות או חוויה בהתאם לקהל. בדוק גם הצעה שאפתנית. אל תשנה מיצוב או מחירים בפועל.\n"
+  },
+  "he-ceo-mistake": {
+   "addedSha": "9a2341fe91872739b14a6f9086f43746",
+   "addedChars": 349,
+   "layer": [
+    {
+     "agent_key": "ceo",
+     "channel": "web",
+     "depth": 0,
+     "via": "turn",
+     "situation": "owner.ceo",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:diagnosis",
+     "rule_ids": [
+      "diagnose",
+      "position"
+     ],
+     "chars": 347,
+     "sent_ids": "[\"diagnose\",\"position\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nהפרד בין חוסר חשיפה, קושי במכירה וחוסר התאמה של ההצעה. קשר כל השערה לנתון או לצעד בדיקה. הימנע ממסקנה ללא בסיס.\nהצע לבעלים כיוון שמדגיש פתרון, נוחות או חוויה בהתאם לקהל. בדוק גם הצעה שאפתנית. אל תשנה מיצוב או מחירים בפועל.\n"
+  },
+  "he-collections-routine": {
+   "addedSha": "108341d8efe35f0e94a0b8106bee850e",
+   "addedChars": 325,
+   "layer": [
+    {
+     "agent_key": "collections",
+     "channel": "routine",
+     "depth": 0,
+     "via": "turn",
+     "situation": "operations.collections",
+     "state": "role",
+     "version": "prime-brains@1.0.0",
+     "mode": "apply",
+     "reason": "advice",
+     "rule_ids": [
+      "status",
+      "answer"
+     ],
+     "chars": 323,
+     "sent_ids": "[\"status\",\"answer\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nהבחן בין כוונה, בקשה, הזמנה מאושרת ותשלום שנקלט. תאר רק מה שאומת במערכת. בכשל ציין מה נשאר לעשות.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\n"
+  },
+  "he-reminders-routine": {
+   "addedSha": "108341d8efe35f0e94a0b8106bee850e",
+   "addedChars": 325,
+   "layer": [
+    {
+     "agent_key": "reminders",
+     "channel": "routine",
+     "depth": 0,
+     "via": "turn",
+     "situation": "service.reminder",
+     "state": "role",
+     "version": "prime-brains@1.0.0",
+     "mode": "apply",
+     "reason": "advice",
+     "rule_ids": [
+      "status",
+      "answer"
+     ],
+     "chars": 323,
+     "sent_ids": "[\"status\",\"answer\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nהבחן בין כוונה, בקשה, הזמנה מאושרת ותשלום שנקלט. תאר רק מה שאומת במערכת. בכשל ציין מה נשאר לעשות.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\n"
+  },
+  "he-cmo-initiative": {
+   "addedSha": "7d01366b87da9df5ce3c62716da0453c",
+   "addedChars": 338,
+   "layer": [
+    {
+     "agent_key": "cmo",
+     "channel": "routine",
+     "depth": 0,
+     "via": "turn",
+     "situation": "marketing.strategy",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:strategy",
+     "rule_ids": [
+      "audience",
+      "proof"
+     ],
+     "chars": 336,
+     "sent_ids": "[\"audience\",\"proof\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nפתח במצב או העדפה שהקהל יכול לזהות בעצמו. שמור על כבודו והימנע מהנחות על מעמד, זהות או דימוי עצמי.\nהחלף תואר כללי בפרט מאומת, בתנאי שירות או בהדגמה אמינה. בהיעדר ראיה, צמצם את הטענה. אין להמציא מספרים או המלצות.\n"
+  }
+ }
+}

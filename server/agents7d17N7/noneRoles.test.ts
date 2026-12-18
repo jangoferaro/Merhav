@@ -161,7 +161,9 @@ describe.each(["he1", "it1"] as const)("7D.17-N7 the 7 team roles with no eviden
     expect(tools).not.toContain("send_message");
     expect(tools).not.toContain("search_knowledge");
     // Off-role tools that come with write_data (policy of 7D.13-C2, recorded as a decision item, not changed here).
-    expect(tools).toEqual(expect.arrayContaining(["create_payment_request", "create_payment_link"]));
+    expect(tools).toEqual(expect.arrayContaining(["create_payment_request"]));
+    // 7D.17-N10: with no payment provider connected by the business, the link tool is not offered at all.
+    expect(tools).not.toContain("create_payment_link");
     expect(outbox(ws)).toEqual([]);
   });
 
