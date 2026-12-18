@@ -12,15 +12,42 @@
  *   The lab's order ab15he-<n> calls exactly:                   K3_AB_REAL=yes tsx .../run.mts <dir>/run --market=he --approved-cap=5
  *     (refused unless the keyless preflight passes, A == its snapshot, B == its freeze, the judge == its freeze, and
  *      the plan with B's measured text fits $5; writes transcripts.md and blind.html before anything is revealed)
+ *   7D.17 (free unless approved):
+ *   Judge calibration, fake model (plumbing only):             npx tsx .../run.mts <out> --calibrate --dry
+ *   Judge calibration on a real model (owner's approval only): K3_AB_REAL=yes npx tsx .../run.mts <out> --calibrate --approved-cap=<cap from --calibrate-plan>
+ *   Its estimate and cap:                                      npx tsx .../run.mts --calibrate-plan
+ *   Rebuild a sealed run's reveal from its saved data:         npx tsx .../run.mts <out> --rebuild=<sealed.json> [--seal=<SEAL.sha256>]
  *   Options: --market=he|it  --only=<id part,...>  --all (all 12 of the market)  --experiment=guidance|model
  *            --model=<id> (both arms)  --models=a,b (model experiment only)  --judge-model=<id>  --judge-orders=1|2
  */
 import "./envfix";
 import fs from "node:fs";
 import path from "node:path";
-import { armsOf, freezeA, freezeB, freezeJudge, loadPrices, parseArgs, plan, preflight, readiness, reveal, runAB, selectCases } from "./harness";
+import { armsOf, calibrate, calibrationPlan, freezeA, freezeB, freezeJudge, loadPrices, parseArgs, plan, preflight, readiness, reveal, runAB, selectCases } from "./harness";
+import { rebuild } from "./rebuild";
 
 const o = parseArgs();
+if (process.argv.includes("--calibrate-plan")) {
+  console.log(JSON.stringify(await calibrationPlan(o.judgeModel), null, 1));
+  process.exit(0);
+}
+if (process.argv.includes("--calibrate")) {
+  const r = await calibrate(o);
+  console.log(JSON.stringify({ banner: r.banner, passed: r.passed, total: r.total, rows: r.rows }, null, 1));
+  process.exit(0);
+}
+if (process.argv.includes("--freeze-judge")) {
+  console.log(JSON.stringify(freezeJudge(process.argv.includes("--overwrite")), null, 1));
+  process.exit(0);
+}
+const rb = process.argv.find((a) => a.startsWith("--rebuild="));
+if (rb) {
+  await loadPrices();
+  const seal = process.argv.find((a) => a.startsWith("--seal="))?.slice(7);
+  const r = rebuild(rb.slice(10), o.out, seal);
+  console.log(JSON.stringify(r.summary, null, 1));
+  process.exit(0);
+}
 if (process.argv.includes("--plan")) {
   console.log(JSON.stringify(plan(selectCases(o.market, o.only, o.all), armsOf(o), o.judgeOrders, o.judgeModel), null, 1));
   process.exit(0);

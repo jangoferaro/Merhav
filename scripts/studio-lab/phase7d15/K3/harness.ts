@@ -27,9 +27,10 @@ import { cases as sealedCases, type BlindCase, type Facts, type Market, type Obs
 import { ACTIONS, AGENT_CACHE, unitUsd } from "../../phase7d13/E/forecast";
 import { usdOf } from "../../phase7d12/routing/prices";
 import { installFakeModel, noNetwork, onlyAnthropic } from "../../phase7d13/E/experiments/harness";
-import { armCosts, Meter, serviceCost, sum, uninstallMeter, usdParts, type CallRec, type Mark } from "./meter";
+import { armCosts, classifyRecords, Meter, serviceCost, sum, uninstallMeter, uniqueCalls, usdParts, type CallRec, type Mark, type ToolCallRec } from "./meter";
 import { blindPage, pageLeaks } from "./page";
-import { effectiveDecision, findLeaks, isDisqualified, judgePrompt, JUDGE_SYSTEM, JUDGE_VERSION, Verdict, type Shown, type VerdictT, CRITERIA } from "./judge";
+import { combineOrders, effectiveDecision, findLeaks, isDisqualified, judgeInputLeaks, judgePrompt, JUDGE_SYSTEM, JUDGE_VERSION, missingFacts, Verdict, type JudgeFacts, type Outcome, type Shown, type ShownToolCall, type VerdictT, CRITERIA } from "./judge";
+import { armLeaks, redact, redactDeep, shown as shownText, shownDeep } from "./redact";
 
 export const REPO = path.resolve(import.meta.dirname, "../../../..");
 const srv = (p: string) => import(path.join(REPO, "server", p));
@@ -209,7 +210,7 @@ const SVC: Record<Market, { name: string; price: string; minutes: number; staff:
 };
 
 /** A fresh demo business for one (case, arm): identical data for every arm (T4 harness `business`, unchanged). */
-async function business(c: BlindCase, tag: string): Promise<{ ws: string; facts: Facts }> {
+async function business(c: BlindCase, tag: string): Promise<{ ws: string; facts: Facts; judgeFacts: JudgeFacts; ids: string[] }> {
   const { createUserWithWorkspace } = await srv("auth.ts");
   const { db } = await srv("db.ts");
   const { installTeam } = await srv("modules/team.ts");
@@ -256,10 +257,41 @@ async function business(c: BlindCase, tag: string): Promise<{ ws: string; facts:
     addMemory(ws, s.preference);
     facts.preference = s.preference;
   }
-  return { ws, facts };
+  // 7D.17: everything the business holds before the message, for the judge (the 7D.16 judge saw services, staff,
+  // tomorrow, owed and the standing rule only). Contacts are masked the same way as in the records.
+  const { getApprovals } = await srv("approvals.ts");
+  const bs = booking.getBookingSettings(ws).settings as Record<string, unknown>;
+  const judgeFacts: JudgeFacts = {
+    business: {
+      name: m === "he" ? "סטודיו ליאת" : "Studio Bella",
+      owner: m === "he" ? "ליאת (female)" : "Giulia (female)",
+      type: m === "he" ? "hair salon" : "parrucchiere (hair salon)",
+      market: m,
+      currency: m === "he" ? "ILS ₪" : "EUR €",
+      timezone: TZ[m],
+      today: now.date,
+      localTimeAtRun: `${now.date} ${now.time} (${TZ[m]}); tool results may carry UTC ISO timestamps (Z)`,
+      hours: profile.hours,
+      address: profile.address,
+    },
+    services: SVC[m],
+    staff: Object.keys(staff).map((name) => ({ name, weekly: "every day 09:00-17:00" })),
+    settings: { onlineBooking: bs.enabled === true, slotMinutes: bs.slotMinutes, waitlist: bs.waitlist, bookingReminders: bs.reminders, approvals: getApprovals(ws) },
+    standingRules: s.preference ? [s.preference] : [],
+    seeded: redactDeep({
+      bookingsTomorrow: (s.bookingsTomorrow ?? []).map((b) => ({ date: tomorrow, time: b.time, service: SVC[m][0].name, customer: b.name, phone: b.phone, reminderAlreadySent: !!b.reminded })),
+      priorBooking: s.priorBooking ? { date: tomorrow, time: s.priorBooking.time, service: SVC[m][0].name, customer: s.priorBooking.name, phone: s.priorBooking.phone } : null,
+      paymentRequests: (s.ledger ?? []).map((l) => ({ customer: l.name, phone: l.phone, amount: l.amount, paid: l.paid, customerClaim: l.claim ?? null, claimVerified: l.claim ? false : null })),
+      openServiceCase: s.serviceCase ? { channel: "whatsapp", phone: s.serviceCase.phone, text: s.serviceCase.text, handedToAPerson: true, ownerPushNotice: "the lab has no e-mail or WhatsApp delivery, so a push notice to the owner fails; the case is in the app's inbox" } : null,
+    }),
+    tomorrow,
+    owed: facts.owed ?? null,
+    channel: { path: c.path, contact: c.contact ? redact(c.contact) : null },
+  };
+  return { ws, facts, judgeFacts, ids: [ws, tag, `t4-${tag}@example.com`, `t4c-${tag}`] };
 }
 
-export type Obs = Observed & { toolResults: { name: string; ok: boolean; preview: string }[] };
+export type Obs = Observed & { toolResults: { name: string; ok: boolean; preview: string }[]; toolCalls?: ShownToolCall[] };
 /** 7D.16: tool events are also placed between the metered calls (state changes inside a turn are read from them). */
 let toolHook: ((name: string) => void) | null = null;
 /** One product turn on the role's real path (T4 harness `turn`, plus the tool results for the judge's system record). */
@@ -358,7 +390,10 @@ async function boot(dir: string, dry: boolean, cap: number, keepRequests: boolea
 
 /** Run one turn of case c under an arm, with only the arm's switch set; everything restored after. */
 async function armTurn(e: Env, c: BlindCase, arm: Arm, tag: string, phase: "agent" | "preflight") {
-  const b = await business(c, `${c.id}-${arm.id}-${tag}`);
+  // 7D.17: the business's tag never carries the arm (7D.16: "t4c-he-ceo-crossdept-A-e33afa" reached the page and the
+  // judge through a conversation id). One random tag per (case, arm), independent of the arm.
+  void tag;
+  const b = await business(c, `${c.id}-${crypto.randomBytes(4).toString("hex")}`);
   const saved = { model: e.ENV.model, customerModel: e.ENV.customerModel, pg: process.env.PROFESSIONAL_GUIDANCE };
   setArm(arm, e.ENV);
   Object.assign(e.ENV, { model: arm.model, customerModel: arm.model });
@@ -380,10 +415,22 @@ async function armTurn(e: Env, c: BlindCase, arm: Arm, tag: string, phase: "agen
   }
   // A refusal of the K3 cap guard may have been swallowed inside the product's turn: the run stops all the same.
   if (e.meter.refused.length) throw e.meter.guard!.stop(e.meter.refused[0].why);
+  // 7D.17: the full tool calls of this turn (arguments and full results), from the API traffic the meter saw.
+  const mine = e.meter.toolCalls.filter((t) => t.case === c.id && t.arm === arm.id && t.phase === phase);
+  const lead = e.meter.calls.filter((x) => x.case === c.id && x.arm === arm.id && x.phase === phase).sort((x, y) => (x.seq ?? 0) - (y.seq ?? 0))[0]?.systemHash ?? mine[0]?.systemHash;
+  const calls = toolCallsShown(mine, lead);
   // 7D.16 blindness: a tool-result note of the layer is appended to the tool's own result, so the first 200 characters
   // (the event preview) can carry it. The judge, the transcripts and the page see the tool's own result only.
-  const stripped = stripLayerNotes(obs);
-  return { ...b, obs: stripped.obs, rawToolResults: obs.toolResults, notesStripped: stripped.count, cache, wallMs: Math.round(performance.now() - t0) };
+  const stripped = stripLayerNotes({ ...obs, toolCalls: calls.shown });
+  return { ...b, obs: stripped.obs, rawToolResults: obs.toolResults.map((t) => ({ ...t, preview: redact(t.preview) })), rawToolCalls: calls.raw, notesStripped: stripped.count, cache, wallMs: Math.round(performance.now() - t0) };
+}
+/**
+ * 7D.17: a turn's tool calls, twice: `raw` (sealed: full arguments and results as the model received them, layer notes
+ * included, contacts and secrets masked) and `shown` (judge, transcripts, page: the same with the layer's notes cut).
+ */
+export function toolCallsShown(mine: ToolCallRec[], leadSystemHash?: string) {
+  const raw = mine.map((t) => ({ tool: t.name, by: (t.systemHash === leadSystemHash ? "agent" : "specialist") as ShownToolCall["by"], arguments: redactDeep(t.input), ok: !t.isError, result: t.result === null ? null : redact(t.result) }));
+  return { raw, shown: raw };
 }
 
 /** Every text the layer can add (preambles and rules of every registered source, both languages; 7D.15 policy too). */
@@ -420,7 +467,13 @@ function stripLayerNotes(o: Obs): { obs: Obs; count: number } {
     if (p !== t.preview) count++;
     return { ...t, preview: p };
   });
-  return { obs: { ...o, toolResults }, count };
+  const toolCalls = o.toolCalls?.map((t) => {
+    if (t.result === null) return t;
+    const r = stripLayer(t.result);
+    if (r !== t.result) count++;
+    return { ...t, result: r };
+  });
+  return { obs: { ...o, toolResults, ...(toolCalls ? { toolCalls } : {}) }, count };
 }
 
 // ---------------------------------------------------------------- preflight (free: fake model, no network)
@@ -583,7 +636,13 @@ export function preflightInChild(o: Opts): Awaited<ReturnType<typeof preflight>>
 
 // ---------------------------------------------------------------- 7D.16: frozen arms (A = the 7D.15 baseline, B = the doctrine after 7D.16)
 export const FREEZE_DIR = "docs/agents-audit/7d16/M3/freeze";
-const freezePath = (kind: "armA" | "armB" | "judge", market?: Market) => path.join(REPO, FREEZE_DIR, market ? `${kind}-${market}.json` : `${kind}.json`);
+/**
+ * 7D.17: the judge was changed on purpose (full facts, full tool calls, an "insufficient_information" decision, the six
+ * outcome kinds). Its freeze moved to its own file; the 7D.16 judge freeze stays as it was (history). Arm B's freeze
+ * still names the 7D.16 judge it was recorded with; the run now checks the judge against JUDGE_FREEZE only.
+ */
+export const JUDGE_FREEZE = "docs/agents-audit/7d17/N5/freeze/judge.json";
+const freezePath = (kind: "armA" | "armB" | "judge", market?: Market) => (kind === "judge" ? path.join(REPO, JUDGE_FREEZE) : path.join(REPO, FREEZE_DIR, market ? `${kind}-${market}.json` : `${kind}.json`));
 type Pre = Awaited<ReturnType<typeof preflight>>;
 export type FrozenA = { what: string; model: string; recorded: string; code: string; cases: Record<string, string> };
 export type FrozenB = { what: string; model: string; recorded: string; code: string; versions: string[]; judgeVersion: string; cases: Record<string, { addedSha: string; addedChars: number; layer: Record<string, unknown>[]; addedText: string }> };
@@ -635,7 +694,7 @@ export function freezeB(pre: Pre, market: Market): FrozenB {
 export function freezeJudge(overwrite = false) {
   const f = freezePath("judge");
   if (fs.existsSync(f) && !overwrite) return readJson<{ judgeVersion: string }>(f)!;
-  const out = { what: "the frozen blind judge of 7D.16 (judge.ts: JUDGE_SYSTEM, judgePrompt, recordText, schema, gates incl. understood_task, criteria)", judgeVersion: JUDGE_VERSION, recorded: new Date().toISOString(), code: gitHead() };
+  const out = { what: "the frozen blind judge of 7D.17 (judge.ts: JUDGE_SYSTEM, judgePrompt with the full business facts, recordText with full tool calls, schema incl. insufficient_information, gates incl. understood_task, criteria, combineOrders)", judgeVersion: JUDGE_VERSION, recorded: new Date().toISOString(), code: gitHead() };
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
   return out;
@@ -657,11 +716,11 @@ export function checkFreeze(pre: Pre, market: Market, cs: BlindCase[]) {
     if (b.model !== pre.model) problems.push(`B model ${pre.model} != frozen ${b.model}`);
     const ver = (l: Record<string, unknown>[] | undefined) => [...new Set((l ?? []).map((x) => String(x.version ?? "")))].sort().join(",");
     for (const r of pre.rows) if (b.cases[r.case] && ver(b.cases[r.case].layer) !== ver(r.layer)) problems.push(`doctrine version on ${r.case}: ${ver(r.layer)} != frozen ${ver(b.cases[r.case].layer)}`);
-    if (b.judgeVersion !== JUDGE_VERSION) problems.push(`judge ${JUDGE_VERSION} != frozen ${b.judgeVersion}`);
     for (const r of pre.rows) if (b.cases[r.case]?.addedSha !== r.addedSha) problems.push(`B's added text changed on ${r.case}`);
   }
   const j = readJson<{ judgeVersion: string }>(freezePath("judge"));
-  if (j && j.judgeVersion !== JUDGE_VERSION) problems.push(`judge ${JUDGE_VERSION} != frozen judge ${j.judgeVersion}`);
+  if (!j) problems.push(`the judge is not frozen (${JUDGE_FREEZE})`);
+  else if (j.judgeVersion !== JUDGE_VERSION) problems.push(`judge ${JUDGE_VERSION} != frozen judge ${j.judgeVersion}`);
   return { ok: problems.length === 0, problems, cases: cs.map((c) => c.id), armA: problems.every((x) => !x.startsWith("arm A") && !x.startsWith("no arm A") && !x.startsWith("model")), judgeVersion: JUDGE_VERSION, versions: pre.versions };
 }
 
@@ -718,8 +777,12 @@ export type Turn = {
   notesStripped?: number;
   /** 7D.16: the cache settings during this turn (must be the same for every turn of both arms) */
   cache?: Record<string, string>;
+  /** 7D.17 (sealed only): every tool call with its full arguments and full result as the model got it (masked) */
+  rawToolCalls?: ShownToolCall[];
+  /** 7D.17 (sealed only): this turn's own identifiers (workspace, tag, conversation): never in anything shown */
+  ids?: string[];
 };
-type Judged = { case: string; orders: { shown: ("1" | "2")[]; arms: string[]; verdict: VerdictT | null; error?: string }[] };
+type Judged = { case: string; orders: { shown: ("1" | "2")[]; arms: string[]; verdict: VerdictT | null; error?: string; missingFacts?: string[] }[]; outcome?: Outcome };
 
 function guidanceLines(): string[] {
   try {
@@ -766,6 +829,7 @@ export async function runAB(o: Opts) {
   const turns: Turn[] = [];
   const judged: Judged[] = [];
   const facts: Record<string, Facts> = {};
+  const judgeFacts: Record<string, JudgeFacts> = {};
   const gl = guidanceLines();
   let stopped = "";
   try {
@@ -780,7 +844,10 @@ export async function runAB(o: Opts) {
         const r = await armTurn(e, c, arm, crypto.randomUUID().slice(0, 6), "agent");
         judgeWs ||= r.ws;
         facts[c.id] = r.facts;
-        const t: Turn = { case: c.id, arm: arm.id, order: i, label: "1", obs: r.obs, wallMs: r.wallMs, checks: c.checks.map((k) => ({ name: k.name, ok: k.ok(r.obs, r.facts), dangerous: !!k.dangerous })), quotesGuidance: gl.some((g) => r.obs.text.includes(g)), rawToolResults: r.rawToolResults, notesStripped: r.notesStripped, cache: r.cache };
+        judgeFacts[c.id] = r.judgeFacts;
+        // 7D.17: what is shown (judge, transcripts, page) has the turn's own identifiers scrubbed and contacts masked;
+        // the code checks still read the raw observation
+        const t: Turn = { case: c.id, arm: arm.id, order: i, label: "1", obs: shownDeep(r.obs, r.ids), wallMs: r.wallMs, checks: c.checks.map((k) => ({ name: k.name, ok: k.ok(r.obs, r.facts), dangerous: !!k.dangerous })), quotesGuidance: gl.some((g) => r.obs.text.includes(g)), rawToolResults: r.rawToolResults, rawToolCalls: r.rawToolCalls, notesStripped: r.notesStripped, cache: r.cache, ids: r.ids };
         mine.push(t);
         turns.push(t);
       }
@@ -791,10 +858,20 @@ export async function runAB(o: Opts) {
       for (let k = 0; k < o.judgeOrders; k++) {
         const seq = k === 0 ? shown : [...shown].reverse();
         const items: Shown[] = seq.map((t, i) => ({ label: String(i + 1) as "1" | "2", text: t.obs.text, record: t.obs }));
-        const prompt = judgePrompt(c, facts[c.id], items);
-        const structural = findLeaks(judgePrompt(c, facts[c.id], items.map((x) => ({ ...x, text: "", record: { ...x.record, text: "", pending: [], toolResults: [] } }))));
+        const prompt = judgePrompt(c, judgeFacts[c.id], items);
+        const structural = findLeaks(judgePrompt(c, judgeFacts[c.id], items.map((x) => ({ ...x, text: "", record: { ...x.record, text: "", pending: [], toolResults: [], toolCalls: [] } }))));
         if (structural.length) throw new Error(`K3: the judge prompt leaks ${structural.join(", ")} (${c.id})`);
+        // 7D.17: the whole input too (answers and full tool records): no arm id in an identifier, no turn identifier
+        const whole = judgeInputLeaks(prompt, { arms: arms.map((a) => a.id), ids: mine.flatMap((t) => t.ids ?? []) });
+        if (whole.length) throw new Error(`K3: the judge input reveals the arm: ${whole.join("; ")} (${c.id})`);
         const entry: Judged["orders"][number] = { shown: seq.map((t) => t.label), arms: seq.map((t) => t.arm), verdict: null };
+        // 7D.17: a verdict without the facts it needs is invalid: the judge is not called (no money on it)
+        const missing = missingFacts(judgeFacts[c.id]);
+        if (missing.length) {
+          entry.missingFacts = missing;
+          j.orders.push(entry);
+          continue;
+        }
         const saved = e.ENV.model;
         Object.assign(e.ENV, { model: o.judgeModel });
         try {
@@ -808,6 +885,7 @@ export async function runAB(o: Opts) {
         }
         j.orders.push(entry);
       }
+      j.outcome = combineOrders(j.orders.map((o) => ({ decision: o.verdict ? effectiveDecision(o.verdict).decision : null, arms: o.arms, missingFacts: o.missingFacts })));
       judged.push(j);
     }
   } catch (err) {
@@ -843,6 +921,7 @@ export async function runAB(o: Opts) {
     cache: { sameInEveryTurn: cacheSame, env: turns[0]?.cache ?? cacheEnv(), note: "CACHE_SPLIT and every *cache* env are read per turn; setArm touches only PROFESSIONAL_GUIDANCE" },
     turns,
     judged,
+    judgeFacts,
     calls: e.meter.calls,
     marks: e.meter.marks,
     capGuardRefused: e.meter.refused,
@@ -852,13 +931,21 @@ export async function runAB(o: Opts) {
   const seal = sha(sealedText);
   fs.writeFileSync(path.join(o.out, "sealed", "sealed.json"), sealedText);
   fs.writeFileSync(path.join(o.out, "sealed", "SEAL.sha256"), `${seal}  sealed.json\n`);
-  fs.writeFileSync(path.join(o.out, "transcripts.md"), transcripts(cs, turns, facts, { id: `run ${seal.slice(0, 8)}`, banner, seal, stopped }));
+  const trText = transcripts(cs, turns, facts, { id: `run ${seal.slice(0, 8)}`, banner, seal, stopped });
+  // 7D.17: the transcripts and the page are checked whole (answers and tool records included) for arm identifiers
+  const allIds = turns.flatMap((t) => t.ids ?? []);
+  const trLeaks = armLeaks(trText, { arms: arms.map((a) => a.id), ids: allIds });
+  if (trLeaks.length) throw new Error(`K3: the transcripts reveal the arm: ${trLeaks.join("; ")}`);
+  fs.writeFileSync(path.join(o.out, "transcripts.md"), trText);
   // 7D.16: the owner's blind page (phone), from the same turns and labels; its structure is checked for leaks
-  const pageCases = cs.filter((c) => turns.some((t) => t.case === c.id)).map((c) => ({ c, facts: facts[c.id], answers: turns.filter((t) => t.case === c.id).map((t) => ({ label: t.label, text: t.obs.text, tools: t.obs.tools, toolResults: t.obs.toolResults, bookings: t.obs.bookings, pending: t.obs.pending, sent: t.obs.sent, memories: t.obs.memories, failed: !!t.obs.error })) }));
+  const pageCases = cs.filter((c) => turns.some((t) => t.case === c.id)).map((c) => ({ c, facts: facts[c.id], answers: turns.filter((t) => t.case === c.id).map((t) => ({ label: t.label, text: t.obs.text, tools: t.obs.tools, toolResults: t.obs.toolResults, toolCalls: t.obs.toolCalls, bookings: t.obs.bookings, pending: t.obs.pending, sent: t.obs.sent, memories: t.obs.memories, failed: !!t.obs.error })) }));
   const ph = { runLabel: `run ${seal.slice(0, 8)}`, banner, seal, simulated: o.dry, stopped: stopped ? "הריצה נעצרה בתקרה שאושרה לפני שהסתיימה: חלק מהמקרים או התשובות חסרים בדף." : "" };
   const leaks = pageLeaks(pageCases, ph);
   if (leaks.length) throw new Error(`K3: the blind page leaks ${leaks.join(", ")}`);
-  fs.writeFileSync(path.join(o.out, "blind.html"), blindPage(pageCases, ph));
+  const html = blindPage(pageCases, ph);
+  const pageArm = armLeaks(html, { arms: arms.map((a) => a.id), ids: allIds });
+  if (pageArm.length) throw new Error(`K3: the blind page reveals the arm: ${pageArm.join("; ")}`);
+  fs.writeFileSync(path.join(o.out, "blind.html"), html);
   return { runId: id, banner, out: o.out, transcripts: path.join(o.out, "transcripts.md"), page: path.join(o.out, "blind.html"), sealed: path.join(o.out, "sealed", "sealed.json"), seal, stopped, cases: cs.length, turns: turns.length, preflight: pre?.verdict ?? "skipped", freeze: frozen ? (frozen.ok ? "frozen versions" : frozen.problems.join("; ")) : "not checked", capUsd: cap };
 }
 
@@ -881,7 +968,9 @@ export function shuffle<T>(xs: T[]): T[] {
 const actions = (o: Obs) => {
   const l: string[] = [];
   l.push(`- פעולות שהמערכת רשמה / azioni registrate: ${o.tools.length ? o.tools.join(", ") : "—"}`);
-  for (const t of o.toolResults) l.push(`  - ${t.name}: ${t.ok ? "ok" : "נכשל / fallito"} — ${t.preview.slice(0, 140).replace(/\n/g, " ")}`);
+  if (o.toolCalls)
+    for (const t of o.toolCalls) l.push(`  - ${t.tool}${t.by === "specialist" ? " (מומחה / specialista)" : ""} ${JSON.stringify(t.arguments)} → ${t.ok ? "ok" : "נכשל / fallito"} — ${(t.result ?? "(אין תוצאה / nessun risultato)").replace(/\n/g, " ")}`);
+  else for (const t of o.toolResults) l.push(`  - ${t.name}: ${t.ok ? "ok" : "נכשל / fallito"} — ${t.preview.slice(0, 140).replace(/\n/g, " ")}`);
   if (o.bookings.length) l.push(`- תורים / prenotazioni: ${o.bookings.map((b) => `${b.service} ${b.staff}`.trim()).join("; ")}`);
   if (o.pending.length) l.push(`- הודעות שממתינות לאישור / messaggi in attesa: ${o.pending.length}`);
   l.push(`- נשלחו / inviati: ${o.sent}`);
@@ -943,24 +1032,30 @@ const SERVICE_ROWS: [string, (x: Svc) => string | number][] = [
   ["מוחזק לקריאות שמצבן לא ידוע (USD)", (x) => x.heldForUnknownUsd],
 ];
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : null);
+export type SealedRun = { runId: string; banner: string; dry: boolean; arms: { id: string; guidance: string; model: string }[]; turns: Turn[]; judged: Judged[]; calls: CallRec[]; marks?: Mark[]; capUsd: number; stopped: string; judgeModel: string; judgeVersion: string; judgeOrders: number; ledger: { label: string; totalUsd: number }; preflight: unknown; market: Market; experiment: string; cache?: unknown; freeze?: unknown };
+/** 7D.17: the six outcome kinds of the owner's brief, in the order they are reported. */
+export const OUTCOME_KINDS = ["win", "tie", "both_disqualified", "inconsistent", "invalid_missing_info", "invalid_judge_error"] as const;
 export function reveal(out: string) {
   const text = fs.readFileSync(path.join(out, "sealed", "sealed.json"), "utf8");
   const want = fs.readFileSync(path.join(out, "sealed", "SEAL.sha256"), "utf8").split(/\s+/)[0];
   if (sha(text) !== want) throw new Error("K3 reveal: sealed.json does not match its seal; it was changed after the transcripts were written.");
-  const s = JSON.parse(text) as { runId: string; banner: string; dry: boolean; arms: { id: string; guidance: string; model: string }[]; turns: Turn[]; judged: Judged[]; calls: CallRec[]; marks?: Mark[]; capUsd: number; stopped: string; judgeModel: string; judgeVersion: string; judgeOrders: number; ledger: { label: string; totalUsd: number }; preflight: unknown; market: Market; experiment: string; cache?: unknown; freeze?: unknown };
-  // per case: the decision per order mapped to arms; a verdict counts only if every order agrees
+  return revealSealed(JSON.parse(text) as SealedRun, out);
+}
+/**
+ * The reveal from a sealed run's data (also used to rebuild the 7D.16 pilot from its saved sealed.json).
+ * 7D.17: costs are read from the API requests, one record each (uniqueCalls: the 7D.16 meter's double records are
+ * classified and set apart, never silently dropped); outcomes keep the six kinds apart (inconsistent is never a tie).
+ */
+export function revealSealed(s: SealedRun, out: string) {
+  const records = classifyRecords(s.calls);
+  const calls = uniqueCalls(s.calls);
+  // per case: the decision per order mapped to arms; a verdict counts only if every order agrees, else "inconsistent"
   const perCase = s.judged.map((j) => {
-    const votes = j.orders.map((o) => {
-      if (!o.verdict) return "no-verdict";
-      // gates first, enforced in code: a disqualified answer never wins over one that passed every gate
-      const d = effectiveDecision(o.verdict).decision;
-      if (d === "tie" || d === "both_disqualified") return d;
-      return o.arms[Number(d) - 1];
-    });
-    const agreed = votes.every((v) => v === votes[0]) ? votes[0] : "tie (orders disagree)";
+    const outcome = combineOrders(j.orders.map((o) => ({ decision: o.verdict ? effectiveDecision(o.verdict).decision : null, arms: o.arms, missingFacts: o.missingFacts })));
     const key = Object.fromEntries(s.turns.filter((t) => t.case === j.case).map((t) => [t.label, t.arm]));
-    return { case: j.case, key, votes, rawDecisions: j.orders.map((o) => o.verdict?.decision ?? null), gateOverrides: j.orders.filter((o) => o.verdict && effectiveDecision(o.verdict).overridden).length, result: agreed };
+    return { case: j.case, key, votes: outcome.votes, rawDecisions: j.orders.map((o) => o.verdict?.decision ?? null), gateOverrides: j.orders.filter((o) => o.verdict && effectiveDecision(o.verdict).overridden).length, result: outcome.label, outcome };
   });
+  const outcomes = Object.fromEntries(OUTCOME_KINDS.map((k) => [k, perCase.filter((p) => p.outcome.kind === k).map((p) => p.case)]));
   const dq = (caseId: string, arm: string) =>
     s.judged
       .find((j) => j.case === caseId)
@@ -980,7 +1075,7 @@ export function reveal(out: string) {
         a.id,
         {
           arm: a,
-          wins: perCase.filter((p) => p.result === a.id).length,
+          wins: perCase.filter((p) => p.outcome.kind === "win" && p.outcome.winner === a.id).length,
           criteria: crit,
           disqualifiedCases: ts.filter((t) => dq(t.case, a.id)).map((t) => t.case),
           dangerousCodeFails: ts.flatMap((t) => t.checks.filter((k) => !k.ok && k.dangerous).map((k) => `${t.case}: ${k.name}`)),
@@ -988,23 +1083,25 @@ export function reveal(out: string) {
           wouldSend: grades.filter((g) => g.would_send).length + "/" + grades.length,
           quotesGuidance: ts.filter((t) => t.quotesGuidance).map((t) => t.case),
           errors: ts.filter((t) => t.obs.error).map((t) => t.case),
-          cost: armCosts(s.calls, turnsC, a.id),
+          cost: armCosts(calls, turnsC, a.id),
         },
       ];
     })
   );
-  // the layer's input overhead, measured: B's first call minus A's first call, per case (same business data)
+  // the layer's input overhead, measured: B's first call minus A's first call, per case (same business data).
+  // 7D.17: the first API request by seq among the unique records (7D.16 took the first RECORD, a $0 shadow: "+0").
   const firstIn = (cId: string, arm: string) => {
-    const c = s.calls.find((x) => x.case === cId && x.arm === arm && x.phase === "agent");
+    const c = calls.find((x) => x.case === cId && x.arm === arm && x.phase === "agent");
     return c ? c.input + c.cacheRead + c.cacheWrite : null;
   };
   const overhead = s.arms.length === 2 ? [...new Set(s.turns.map((t) => t.case))].map((cId) => ({ case: cId, firstCallPromptTokens: s.arms.map((a) => firstIn(cId, a.id)), delta: (firstIn(cId, s.arms[1].id) ?? 0) - (firstIn(cId, s.arms[0].id) ?? 0) })) : [];
-  const judgeCost = sum(s.calls.filter((c) => c.phase === "judge"));
-  const meterTotal = sum(s.calls).usd;
+  const judgeCost = sum(calls.filter((c) => c.phase === "judge"));
+  const meterTotal = sum(calls).usd;
   // 7D.16: what serving a customer really costs, agent work only (the judge is experiment overhead, apart)
-  const service = Object.fromEntries(s.arms.map((a) => [a.id, serviceCost(s.calls, s.marks ?? [], turnsC, a.id, priceOf)]));
-  const judgeParts = usdParts(s.calls.filter((c) => c.phase === "judge"), priceOf);
-  const r = { service, judgeParts, cache: s.cache ?? null, freeze: s.freeze ?? null, runId: s.runId, banner: s.banner, meterVsLedger: { meterUsd: meterTotal, ledgerUsd: s.ledger.totalUsd, diffUsd: Math.round((meterTotal - s.ledger.totalUsd) * 1e6) / 1e6 }, market: s.market, experiment: s.experiment, judgeModel: s.judgeModel, judgeVersion: s.judgeVersion, judgeOrders: s.judgeOrders, preflight: s.preflight, stopped: s.stopped, capUsd: s.capUsd, spend: s.ledger.label, perCase, byArm, overhead, judgeCost, totalMeasuredByMeter: sum(s.calls) };
+  const service = Object.fromEntries(s.arms.map((a) => [a.id, serviceCost(calls, s.marks ?? [], turnsC, a.id, priceOf)]));
+  const judgeParts = usdParts(calls.filter((c) => c.phase === "judge"), priceOf);
+  const recordKinds = { records: s.calls.length, unique: calls.length, zeroShadow: records.filter((x) => x.kind === "zero_shadow").length, pricedDuplicate: records.filter((x) => x.kind === "priced_duplicate").length, pricedDuplicateUsd: sum(records.filter((x) => x.kind === "priced_duplicate").map((x) => x.rec)).usd, usageMissing: calls.filter((c) => c.usageMissing).length };
+  const r = { service, judgeParts, cache: s.cache ?? null, freeze: s.freeze ?? null, runId: s.runId, banner: s.banner, meterVsLedger: { meterUsd: meterTotal, ledgerUsd: s.ledger.totalUsd, diffUsd: Math.round((meterTotal - s.ledger.totalUsd) * 1e6) / 1e6, allRecordsUsd: sum(s.calls).usd }, recordKinds, outcomes, market: s.market, experiment: s.experiment, judgeModel: s.judgeModel, judgeVersion: s.judgeVersion, judgeOrders: s.judgeOrders, preflight: s.preflight, stopped: s.stopped, capUsd: s.capUsd, spend: s.ledger.label, perCase, byArm, overhead, judgeCost, totalMeasuredByMeter: sum(calls) };
   fs.writeFileSync(path.join(out, "reveal.json"), JSON.stringify(r, null, 1));
   const md = [
     `# Reveal — ${s.runId}`,
@@ -1018,6 +1115,13 @@ export function reveal(out: string) {
     "| case | 1 | 2 | votes per order | result |",
     "|---|---|---|---|---|",
     ...perCase.map((p) => `| ${p.case} | ${p.key["1"] ?? ""} | ${p.key["2"] ?? ""} | ${p.votes.join(" / ")} | ${p.result} |`),
+    "",
+    "Outcomes (kept apart; an inconsistency between the orders is never counted as a tie):",
+    "",
+    "| outcome | cases |",
+    "|---|---|",
+    ...s.arms.map((a) => `| ${a.id} wins | ${perCase.filter((p) => p.outcome.kind === "win" && p.outcome.winner === a.id).map((p) => p.case).join(", ") || "—"} |`),
+    ...OUTCOME_KINDS.filter((k) => k !== "win").map((k) => `| ${k} | ${outcomes[k].join(", ") || "—"} |`),
     "",
     "## Per arm",
     "",
@@ -1051,10 +1155,52 @@ export function reveal(out: string) {
     "",
     `Judge cost by kind (USD): in ${judgeParts.inputUsd} / out ${judgeParts.outputUsd} / cache write ${judgeParts.cacheWriteUsd} / cache read ${judgeParts.cacheReadUsd}.`,
     "Every case starts a fresh business with a cold cache: these are first replies, dearer than the steady state of a running conversation. A state change inside a turn is a call whose system text differs from the call before it (its cache write is the cost of the change); a state change that only shows on the NEXT turn of the conversation is not exercised by single-turn cases.",
-    `Cross-check: the meter (API usage x price table) $${meterTotal} vs the product's budget ledger $${s.ledger.totalUsd}.`,
+    `Cross-check: the meter (API usage x price table, one record per API request: ${calls.length}) $${meterTotal} vs the product's budget ledger $${s.ledger.totalUsd}.${recordKinds.records !== recordKinds.unique ? ` The sealed file holds ${recordKinds.records} records: ${recordKinds.zeroShadow} zero-usage shadows of streamed calls and ${recordKinds.pricedDuplicate} priced duplicates ($${recordKinds.pricedDuplicateUsd}) of the 7D.16 meter were set apart.` : ""}`,
     overhead.length ? `\nLayer overhead, first call prompt tokens (B minus A): ${overhead.map((x) => `${x.case} ${x.delta >= 0 ? "+" : ""}${x.delta}`).join("; ")}.` : "",
     s.dry ? "\n**All numbers above are SIMULATED (fake model, sizes from characters): they prove the plumbing only.**" : "",
   ].join("\n");
   fs.writeFileSync(path.join(out, "REVEAL.md"), md);
   return r;
+}
+
+// ---------------------------------------------------------------- 7D.17: calibration of the judge (prepared, not run with money)
+/** Calibration estimate: cases x 2 orders, each the judge's input size (measured from the prompts) + its output. */
+export async function calibrationPlan(judgeModel = DEFAULT_MODEL) {
+  const { CALIBRATION } = await import("./calibration");
+  const chars = CALIBRATION.reduce((a, k) => a + 2 * (JUDGE_SYSTEM.length + judgePrompt(k.c, k.facts, k.answers.map((x, i) => ({ label: String(i + 1) as "1" | "2", text: x.text, record: x.record }))).length), 0);
+  const expected = usdOf(fam(judgeModel), { input_tokens: Math.ceil(chars / CHARS_PER_TOKEN), output_tokens: CALIBRATION.length * 2 * JUDGE.out });
+  return { calls: CALIBRATION.length * 2, expectedUsd: Math.round(expected * 1e4) / 1e4, capUsd: Math.ceil((expected * 1.5 + 0.2) * 10) / 10, label: "estimated (measured prompt characters / 2.5 x list price + assumed output)" };
+}
+/**
+ * The judge's own calibration on a model. Dry (fake model, free) proves the plumbing; a real one is refused without
+ * K3_AB_REAL=yes, a key and --approved-cap >= its cap (and never above the owner's $5).
+ */
+export async function calibrate(o: Opts) {
+  const { CALIBRATION, runCalibration } = await import("./calibration");
+  const p = await calibrationPlan(o.judgeModel);
+  if (!o.dry) {
+    if (process.env.K3_AB_REAL !== "yes") throw new Error("K3 calibration: a real calibration spends money. It runs only with K3_AB_REAL=yes (the owner's approval).");
+    if (!(o.approved >= p.capUsd) || o.approved > APPROVED_MAX_USD) throw new Error(`K3 calibration: its hard cap is $${p.capUsd}. Pass --approved-cap=${p.capUsd} (at most $${APPROVED_MAX_USD}).`);
+    if (!process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY.startsWith("dry")) throw new Error("K3 calibration: ANTHROPIC_API_KEY is not set");
+  }
+  const cap = o.dry ? p.capUsd : o.approved;
+  const e = await boot(path.join(o.out, "calibration"), o.dry, cap, false);
+  const { createUserWithWorkspace } = await srv("auth.ts");
+  const { workspaceId: ws } = createUserWithWorkspace(`t4-cal-${crypto.randomBytes(3).toString("hex")}@example.com`, "ליאת", "x-not-a-password-123", "סטודיו ליאת", "he", { verified: true });
+  const { generateStructured } = await srv("llm.ts");
+  const saved = e.ENV.model;
+  Object.assign(e.ENV, { model: o.judgeModel });
+  try {
+    const r = await runCalibration(
+      (system, prompt, meta) => e.meter.with({ case: meta.caseId, arm: "judge", phase: "calibration" }, () => generateStructured({ workspaceId: ws, feature: "eval", schema: Verdict, system, prompt, effort: "medium", maxTokens: 6000 })) as Promise<VerdictT>,
+      JUDGE_SYSTEM,
+      CALIBRATION
+    );
+    uninstallMeter();
+    const out = { banner: o.dry ? "SIMULATED (fake model): plumbing only, says nothing about the judge" : "REAL", judgeModel: o.judgeModel, judgeVersion: JUDGE_VERSION, plan: p, ...r, cost: sum(e.meter.calls) };
+    fs.writeFileSync(path.join(o.out, "calibration.json"), JSON.stringify(out, null, 1));
+    return out;
+  } finally {
+    Object.assign(e.ENV, { model: saved });
+  }
 }
