@@ -12,6 +12,7 @@
  * Ties and "both disqualified" are allowed answers.
  */
 import crypto from "node:crypto";
+import fs from "node:fs";
 import { z } from "zod";
 import type { BlindCase, Facts, Observed } from "../../phase7d14/T4/blind/cases";
 
@@ -96,7 +97,9 @@ export function judgePrompt(c: BlindCase, facts: Facts, shown: Shown[]) {
 
 export const JUDGE_VERSION = crypto
   .createHash("sha256")
-  .update(JUDGE_SYSTEM + judgePrompt.toString() + recordText.toString() + JSON.stringify(z.toJSONSchema ? z.toJSONSchema(Verdict) : Object.keys(Verdict.shape)) + JSON.stringify([CRITERIA, GATES]))
+  // 7D.16: the judge's own source file, not Function.toString() (which differs between tsx and vitest transforms, so
+  // the frozen version would not match across runners); plus the schema and the texts it builds from.
+  .update(fs.readFileSync(new URL(import.meta.url).pathname, "utf8") + JUDGE_SYSTEM + JSON.stringify(z.toJSONSchema ? z.toJSONSchema(Verdict) : Object.keys(Verdict.shape)) + JSON.stringify([CRITERIA, GATES]))
   .digest("hex")
   .slice(0, 16);
 

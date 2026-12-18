@@ -387,7 +387,7 @@ async function armTurn(e: Env, c: BlindCase, arm: Arm, tag: string, phase: "agen
 }
 
 /** Every text the layer can add (preambles and rules of every registered source, both languages; 7D.15 policy too). */
-async function layerTexts(): Promise<string[]> {
+export async function layerTexts(): Promise<string[]> {
   const out = new Set<string>(guidanceLines());
   try {
     const { registry } = await srv("guidance/registry.ts");
@@ -655,7 +655,8 @@ export function checkFreeze(pre: Pre, market: Market, cs: BlindCase[]) {
   if (!b) problems.push(`arm B is not frozen yet for ${market} (run --freeze after the 7D.16 merge)`);
   else {
     if (b.model !== pre.model) problems.push(`B model ${pre.model} != frozen ${b.model}`);
-    if (JSON.stringify(b.versions) !== JSON.stringify(pre.versions)) problems.push(`doctrine version ${pre.versions.join(",")} != frozen ${b.versions.join(",")}`);
+    const ver = (l: Record<string, unknown>[] | undefined) => [...new Set((l ?? []).map((x) => String(x.version ?? "")))].sort().join(",");
+    for (const r of pre.rows) if (b.cases[r.case] && ver(b.cases[r.case].layer) !== ver(r.layer)) problems.push(`doctrine version on ${r.case}: ${ver(r.layer)} != frozen ${ver(b.cases[r.case].layer)}`);
     if (b.judgeVersion !== JUDGE_VERSION) problems.push(`judge ${JUDGE_VERSION} != frozen ${b.judgeVersion}`);
     for (const r of pre.rows) if (b.cases[r.case]?.addedSha !== r.addedSha) problems.push(`B's added text changed on ${r.case}`);
   }
@@ -814,6 +815,7 @@ export async function runAB(o: Opts) {
     stopped = `stopped at the cap: $${e.B.used("system_month", "*").toFixed(4)} spent or held in the product's ledger, $${e.meter.committedUsd().toFixed(4)} committed by the meter, of $${cap}`;
   }
   uninstallMeter();
+  await loadPrices();
   const cacheSame = new Set(turns.map((t) => JSON.stringify(t.cache ?? {}))).size <= 1;
   const { classify, ledgerRows } = await import("../../phase7d13/costBasis");
   const ledger = classify(ledgerRows(e.db()), o.dry);
@@ -853,7 +855,7 @@ export async function runAB(o: Opts) {
   fs.writeFileSync(path.join(o.out, "transcripts.md"), transcripts(cs, turns, facts, { id: `run ${seal.slice(0, 8)}`, banner, seal, stopped }));
   // 7D.16: the owner's blind page (phone), from the same turns and labels; its structure is checked for leaks
   const pageCases = cs.filter((c) => turns.some((t) => t.case === c.id)).map((c) => ({ c, facts: facts[c.id], answers: turns.filter((t) => t.case === c.id).map((t) => ({ label: t.label, text: t.obs.text, tools: t.obs.tools, toolResults: t.obs.toolResults, bookings: t.obs.bookings, pending: t.obs.pending, sent: t.obs.sent, memories: t.obs.memories, failed: !!t.obs.error })) }));
-  const ph = { runLabel: `run ${seal.slice(0, 8)}`, banner, seal, simulated: o.dry, stopped };
+  const ph = { runLabel: `run ${seal.slice(0, 8)}`, banner, seal, simulated: o.dry, stopped: stopped ? "הריצה נעצרה בתקרה שאושרה לפני שהסתיימה: חלק מהמקרים או התשובות חסרים בדף." : "" };
   const leaks = pageLeaks(pageCases, ph);
   if (leaks.length) throw new Error(`K3: the blind page leaks ${leaks.join(", ")}`);
   fs.writeFileSync(path.join(o.out, "blind.html"), blindPage(pageCases, ph));

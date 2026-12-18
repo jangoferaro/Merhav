@@ -1,6 +1,6 @@
 {
  "what": "the frozen blind judge of 7D.16 (judge.ts: JUDGE_SYSTEM, judgePrompt, recordText, schema, gates incl. understood_task, criteria)",
- "judgeVersion": "4d33cc04e1012428",
- "recorded": "2026-12-18T12:44:38.719Z",
- "code": "4ff5603"
+ "judgeVersion": "1b13c76114b297ff",
+ "recorded": "2026-12-18T12:48:44.733Z",
+ "code": "e574f17"
 }

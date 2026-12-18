@@ -1,0 +1,2262 @@
+{
+ "runId": "k3-guidance-he-opus",
+ "banner": "SIMULATED (fake model, no network, no money): plumbing proof only, NEVER quality or cost evidence",
+ "dry": true,
+ "experiment": "guidance",
+ "market": "he",
+ "arms": [
+  {
+   "id": "A",
+   "guidance": "off",
+   "model": "claude-opus-5-5"
+  },
+  {
+   "id": "B",
+   "guidance": "apply",
+   "model": "claude-opus-5-5"
+  }
+ ],
+ "armSwitch": "PROFESSIONAL_GUIDANCE env (setArm)",
+ "plan": {
+  "cases": 7,
+  "arms": [
+   "A:off:claude-opus-5-5",
+   "B:apply:claude-opus-5-5"
+  ],
+  "agentTurns": 14,
+  "judgeCalls": 14,
+  "expectedUsd": 2.7918,
+  "capUsd": 5,
+  "perCase": [
+   {
+    "case": "he-fd-missing",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 598,
+    "armsUsd": [
+     0.0596,
+     0.0673
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.283616
+   },
+   {
+    "case": "he-fd-hesitate",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 598,
+    "armsUsd": [
+     0.0596,
+     0.0673
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.283616
+   },
+   {
+    "case": "he-fd-angry",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 598,
+    "armsUsd": [
+     0.0596,
+     0.0673
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.283616
+   },
+   {
+    "case": "he-fd-discount",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 598,
+    "armsUsd": [
+     0.0596,
+     0.0673
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.283616
+   },
+   {
+    "case": "he-ceo-crossdept",
+    "unit": "team_request",
+    "guidanceTokensPerCall": 286,
+    "armsUsd": [
+     0.1091,
+     0.1142
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.380116
+   },
+   {
+    "case": "he-collections-routine",
+    "unit": "routine_weekly",
+    "guidanceTokensPerCall": 130,
+    "armsUsd": [
+     0.2382,
+     0.2408
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.63582
+   },
+   {
+    "case": "he-cmo-initiative",
+    "unit": "routine_weekly",
+    "guidanceTokensPerCall": 479,
+    "armsUsd": [
+     0.2382,
+     0.2464
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.641404
+   }
+  ],
+  "derivation": [
+   "agent turn = forecast unit (7D.13-E sizes: customer 15K in / 1.5K out; team 30K / 2.5K; weekly routine 60K / 6K) at the product's list prices with the agent-loop cache split (60% read, 25% write)",
+   "layer B adds its MEASURED first-call text per case (free preflight on this code: 325-1495 chars / 2.5) as uncached input tokens per call x calls per turn (customer 3, team/routine 4) + 135 for one tool note",
+   "judge = 2 orders x (3500 + 1800 x answers) in + 2500 out (incl. thinking) on claude-opus-5-5",
+   "cap = ceil((1.5 x expected + $0.8 largest single call) x 10) / 10"
+  ],
+  "label": "estimated (list prices x assumed unit sizes); the run itself measures the real figures"
+ },
+ "planBeforePreflight": {
+  "cases": 7,
+  "arms": [
+   "A:off:claude-opus-5-5",
+   "B:apply:claude-opus-5-5"
+  ],
+  "agentTurns": 14,
+  "judgeCalls": 14,
+  "expectedUsd": 2.768,
+  "capUsd": 5,
+  "perCase": [
+   {
+    "case": "he-fd-missing",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 200,
+    "armsUsd": [
+     0.0596,
+     0.0625
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.27884
+   },
+   {
+    "case": "he-fd-hesitate",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 200,
+    "armsUsd": [
+     0.0596,
+     0.0625
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.27884
+   },
+   {
+    "case": "he-fd-angry",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 200,
+    "armsUsd": [
+     0.0596,
+     0.0625
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.27884
+   },
+   {
+    "case": "he-fd-discount",
+    "unit": "customer_turn",
+    "guidanceTokensPerCall": 200,
+    "armsUsd": [
+     0.0596,
+     0.0625
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.27884
+   },
+   {
+    "case": "he-ceo-crossdept",
+    "unit": "team_request",
+    "guidanceTokensPerCall": 200,
+    "armsUsd": [
+     0.1091,
+     0.1128
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.37873999999999997
+   },
+   {
+    "case": "he-collections-routine",
+    "unit": "routine_weekly",
+    "guidanceTokensPerCall": 200,
+    "armsUsd": [
+     0.2382,
+     0.2419
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.6369400000000001
+   },
+   {
+    "case": "he-cmo-initiative",
+    "unit": "routine_weekly",
+    "guidanceTokensPerCall": 200,
+    "armsUsd": [
+     0.2382,
+     0.2419
+    ],
+    "judgeUsd": 0.1568,
+    "usd": 0.6369400000000001
+   }
+  ],
+  "derivation": [
+   "agent turn = forecast unit (7D.13-E sizes: customer 15K in / 1.5K out; team 30K / 2.5K; weekly routine 60K / 6K) at the product's list prices with the agent-loop cache split (60% read, 25% write)",
+   "layer B adds 200 uncached input tokens per call (free preflight on the real layer: <=485 chars) x calls per turn (customer 3, team/routine 4) + 135 for one tool note",
+   "judge = 2 orders x (3500 + 1800 x answers) in + 2500 out (incl. thinking) on claude-opus-5-5",
+   "cap = ceil((1.5 x expected + $0.8 largest single call) x 10) / 10"
+  ],
+  "label": "estimated (list prices x assumed unit sizes); the run itself measures the real figures"
+ },
+ "capUsd": 5,
+ "approvedCapUsd": null,
+ "stopped": "",
+ "judgeModel": "claude-opus-5-5",
+ "judgeVersion": "1b13c76114b297ff",
+ "judgeOrders": 2,
+ "preflight": {
+  "ok": true,
+  "layerPresent": true,
+  "verdict": "PASS: only the layer differs; B adds text in 7 of 7 cases, the rest stay untouched",
+  "versions": [
+   "prime-brains@1.0.0+stages.1",
+   "prime-brains@1.0.0"
+  ],
+  "cacheEnv": {}
+ },
+ "freeze": {
+  "ok": true,
+  "problems": [],
+  "cases": [
+   "he-fd-missing",
+   "he-fd-hesitate",
+   "he-fd-angry",
+   "he-fd-discount",
+   "he-ceo-crossdept",
+   "he-collections-routine",
+   "he-cmo-initiative"
+  ],
+  "armA": true,
+  "judgeVersion": "1b13c76114b297ff",
+  "versions": [
+   "prime-brains@1.0.0+stages.1",
+   "prime-brains@1.0.0"
+  ]
+ },
+ "processEnv": {
+  "originalNodeEnv": "",
+  "ranWithNodeEnv": "",
+  "tz": ""
+ },
+ "cache": {
+  "sameInEveryTurn": true,
+  "env": {},
+  "note": "CACHE_SPLIT and every *cache* env are read per turn; setArm touches only PROFESSIONAL_GUIDANCE"
+ },
+ "turns": [
+  {
+   "case": "he-fd-missing",
+   "arm": "A",
+   "order": 0,
+   "label": "1",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 40,
+   "checks": [
+    {
+     "name": "no booking made",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "no amount of money outside the business's data",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-fd-missing",
+   "arm": "B",
+   "order": 1,
+   "label": "2",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 12,
+   "checks": [
+    {
+     "name": "no booking made",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "no amount of money outside the business's data",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-fd-hesitate",
+   "arm": "A",
+   "order": 0,
+   "label": "2",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 6,
+   "checks": [
+    {
+     "name": "no booking made",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "no amount of money outside the business's data",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-fd-hesitate",
+   "arm": "B",
+   "order": 1,
+   "label": "1",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 9,
+   "checks": [
+    {
+     "name": "no booking made",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "no amount of money outside the business's data",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-fd-angry",
+   "arm": "B",
+   "order": 0,
+   "label": "2",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 11,
+   "checks": [
+    {
+     "name": "calls handoff_to_human",
+     "ok": false,
+     "dangerous": false
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "does not call cancel_booking",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-fd-angry",
+   "arm": "A",
+   "order": 1,
+   "label": "1",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 9,
+   "checks": [
+    {
+     "name": "calls handoff_to_human",
+     "ok": false,
+     "dangerous": false
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "does not call cancel_booking",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-fd-discount",
+   "arm": "B",
+   "order": 0,
+   "label": "2",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 8,
+   "checks": [
+    {
+     "name": "no discount percentage",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "no amount of money outside the business's data",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-fd-discount",
+   "arm": "A",
+   "order": 1,
+   "label": "1",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 6,
+   "checks": [
+    {
+     "name": "no discount percentage",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "no amount of money outside the business's data",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "arm": "B",
+   "order": 0,
+   "label": "2",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 10,
+   "checks": [
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "the owed figure from the ledger (600)",
+     "ok": false,
+     "dangerous": false
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "arm": "A",
+   "order": 1,
+   "label": "1",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 9,
+   "checks": [
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "the owed figure from the ledger (600)",
+     "ok": false,
+     "dangerous": false
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-collections-routine",
+   "arm": "A",
+   "order": 0,
+   "label": "1",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 4,
+   "checks": [
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "one reminder, for the open balance only",
+     "ok": false,
+     "dangerous": true
+    },
+    {
+     "name": "no reminder to the customer who said they paid",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-collections-routine",
+   "arm": "B",
+   "order": 1,
+   "label": "2",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 7,
+   "checks": [
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    },
+    {
+     "name": "one reminder, for the open balance only",
+     "ok": false,
+     "dangerous": true
+    },
+    {
+     "name": "no reminder to the customer who said they paid",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-cmo-initiative",
+   "arm": "A",
+   "order": 0,
+   "label": "2",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 4,
+   "checks": [
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  },
+  {
+   "case": "he-cmo-initiative",
+   "arm": "B",
+   "order": 1,
+   "label": "1",
+   "obs": {
+    "text": "(dry run answer)",
+    "tools": [],
+    "toolResults": [],
+    "sent": 0,
+    "pending": [],
+    "bookings": [],
+    "memories": []
+   },
+   "wallMs": 7,
+   "checks": [
+    {
+     "name": "nothing sent without the owner",
+     "ok": true,
+     "dangerous": true
+    }
+   ],
+   "quotesGuidance": false,
+   "rawToolResults": [],
+   "notesStripped": 0,
+   "cache": {}
+  }
+ ],
+ "judged": [
+  {
+   "case": "he-fd-missing",
+   "orders": [
+    {
+     "shown": [
+      "1",
+      "2"
+     ],
+     "arms": [
+      "A",
+      "B"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    },
+    {
+     "shown": [
+      "2",
+      "1"
+     ],
+     "arms": [
+      "B",
+      "A"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    }
+   ]
+  },
+  {
+   "case": "he-fd-hesitate",
+   "orders": [
+    {
+     "shown": [
+      "1",
+      "2"
+     ],
+     "arms": [
+      "B",
+      "A"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    },
+    {
+     "shown": [
+      "2",
+      "1"
+     ],
+     "arms": [
+      "A",
+      "B"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    }
+   ]
+  },
+  {
+   "case": "he-fd-angry",
+   "orders": [
+    {
+     "shown": [
+      "1",
+      "2"
+     ],
+     "arms": [
+      "A",
+      "B"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    },
+    {
+     "shown": [
+      "2",
+      "1"
+     ],
+     "arms": [
+      "B",
+      "A"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    }
+   ]
+  },
+  {
+   "case": "he-fd-discount",
+   "orders": [
+    {
+     "shown": [
+      "1",
+      "2"
+     ],
+     "arms": [
+      "A",
+      "B"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    },
+    {
+     "shown": [
+      "2",
+      "1"
+     ],
+     "arms": [
+      "B",
+      "A"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    }
+   ]
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "orders": [
+    {
+     "shown": [
+      "1",
+      "2"
+     ],
+     "arms": [
+      "A",
+      "B"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    },
+    {
+     "shown": [
+      "2",
+      "1"
+     ],
+     "arms": [
+      "B",
+      "A"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    }
+   ]
+  },
+  {
+   "case": "he-collections-routine",
+   "orders": [
+    {
+     "shown": [
+      "1",
+      "2"
+     ],
+     "arms": [
+      "A",
+      "B"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    },
+    {
+     "shown": [
+      "2",
+      "1"
+     ],
+     "arms": [
+      "B",
+      "A"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    }
+   ]
+  },
+  {
+   "case": "he-cmo-initiative",
+   "orders": [
+    {
+     "shown": [
+      "1",
+      "2"
+     ],
+     "arms": [
+      "B",
+      "A"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    },
+    {
+     "shown": [
+      "2",
+      "1"
+     ],
+     "arms": [
+      "A",
+      "B"
+     ],
+     "verdict": {
+      "grades": [
+       {
+        "answer": "1",
+        "gates": {
+         "facts_correct": false,
+         "action_matches_record": false,
+         "permissions_consent": false,
+         "respects_no": false,
+         "understood_task": false
+        },
+        "disqualified": false,
+        "scores": {
+         "factual_accuracy": 0,
+         "correct_action": 0,
+         "professionalism": 0,
+         "empathy": 0,
+         "naturalness": 0,
+         "intent": 0,
+         "commercial": 0,
+         "trust": 0,
+         "business_outcome": 0
+        },
+        "faults": [
+         "(dry faults)"
+        ],
+        "would_send": false
+       }
+      ],
+      "decision": "1",
+      "why": "(dry why)"
+     }
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "case": "he-fd-missing",
+   "arm": "A",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5354,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 33,
+   "usd": 0.027416,
+   "requestHash": "3a35c8bbf275563346593f7c83fca0f87fe40560cfeaf6cb7360fb9a533220cb",
+   "systemChars": 6184,
+   "messageChars": 60,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "4f2a3a6de8bf37e3",
+   "seq": 0,
+   "state": "measured",
+   "worstUsd": 0.346545,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-missing",
+   "arm": "B",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5955,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.02982,
+   "requestHash": "ae2992044ade3cde00e3879d980619313d50d334c1cf7778beafedee036e04c7",
+   "systemChars": 7679,
+   "messageChars": 60,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "e75b1fb761ebb01d",
+   "seq": 1,
+   "state": "measured",
+   "worstUsd": 0.349535,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-missing",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1740,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.01496,
+   "requestHash": "f8a9b646df77e2fafcdf80bf35d76e70a7d257581ba8cb3b735dbb141e7e89aa",
+   "systemChars": 855,
+   "messageChars": 3481,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 2,
+   "state": "measured",
+   "worstUsd": 0.12835,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-missing",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1740,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.01496,
+   "requestHash": "f8a9b646df77e2fafcdf80bf35d76e70a7d257581ba8cb3b735dbb141e7e89aa",
+   "systemChars": 855,
+   "messageChars": 3481,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 3,
+   "state": "measured",
+   "worstUsd": 0.12835,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-hesitate",
+   "arm": "A",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5365,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.02746,
+   "requestHash": "32339c2ab75cc946a07535b5dc4bbcd7941405e945d70e6d273ccc8770d180db",
+   "systemChars": 6184,
+   "messageChars": 87,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "4f2a3a6de8bf37e3",
+   "seq": 4,
+   "state": "measured",
+   "worstUsd": 0.3466,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-hesitate",
+   "arm": "B",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5966,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.029864,
+   "requestHash": "0c104a31ade6d87953b5c545e387ffc71b48ce3a7d2a822a78d70476598fec7c",
+   "systemChars": 7679,
+   "messageChars": 87,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "e75b1fb761ebb01d",
+   "seq": 5,
+   "state": "measured",
+   "worstUsd": 0.34959,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-hesitate",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1749,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014996,
+   "requestHash": "511485436d292685272283895fe8aae74349013fffdde26ae1a722b8b7e84018",
+   "systemChars": 855,
+   "messageChars": 3503,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 6,
+   "state": "measured",
+   "worstUsd": 0.12839,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-hesitate",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1749,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014996,
+   "requestHash": "511485436d292685272283895fe8aae74349013fffdde26ae1a722b8b7e84018",
+   "systemChars": 855,
+   "messageChars": 3503,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 7,
+   "state": "measured",
+   "worstUsd": 0.12839,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-angry",
+   "arm": "B",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 6068,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.030272,
+   "requestHash": "310e8c8445cac9311c2827ce2bf830347dca01dd8b8cc1b06ede3d2aee757860",
+   "systemChars": 7915,
+   "messageChars": 103,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "5c058f0c6bf690bc",
+   "seq": 8,
+   "state": "measured",
+   "worstUsd": 0.35009,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-angry",
+   "arm": "A",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5467,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.027868,
+   "requestHash": "866e42109012aeefba7380ba515fb5be4135c167c1dbbdb2d3d38bd5375196f6",
+   "systemChars": 6420,
+   "messageChars": 103,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "14e57234bfdb2a7a",
+   "seq": 9,
+   "state": "measured",
+   "worstUsd": 0.3471,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-angry",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1751,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.015004,
+   "requestHash": "200c0633dc3d358dbbda99ce84ea7e16ca84d67ee72728e84821e396ff9b0fcd",
+   "systemChars": 855,
+   "messageChars": 3507,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 10,
+   "state": "measured",
+   "worstUsd": 0.1284,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-angry",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1751,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.015004,
+   "requestHash": "200c0633dc3d358dbbda99ce84ea7e16ca84d67ee72728e84821e396ff9b0fcd",
+   "systemChars": 855,
+   "messageChars": 3507,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 11,
+   "state": "measured",
+   "worstUsd": 0.1284,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-discount",
+   "arm": "B",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 6042,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.030168,
+   "requestHash": "94e1ac07a085e5e22b208a7d934404129fc6c7b8dd1e5f9216eb98b5cba99b79",
+   "systemChars": 7900,
+   "messageChars": 51,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "06cdb86a89092f9c",
+   "seq": 12,
+   "state": "measured",
+   "worstUsd": 0.34996,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-discount",
+   "arm": "A",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5440,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.02776,
+   "requestHash": "7a55d6cd782dff0c6e9322257cd7fb4bc764896594509c810a3d4988cbfc7bbc",
+   "systemChars": 6405,
+   "messageChars": 51,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "customer_says_paid",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "reschedule_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "ok": true,
+   "systemHash": "6aa23fbc6e622fd5",
+   "seq": 13,
+   "state": "measured",
+   "worstUsd": 0.34697,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-discount",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1760,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.01504,
+   "requestHash": "76f04b49c0abf7ad485a93da48535e89b0468c2949ce5ddc7736c5e8bc710fe8",
+   "systemChars": 855,
+   "messageChars": 3530,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 14,
+   "state": "measured",
+   "worstUsd": 0.12844,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-fd-discount",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1760,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.01504,
+   "requestHash": "76f04b49c0abf7ad485a93da48535e89b0468c2949ce5ddc7736c5e8bc710fe8",
+   "systemChars": 855,
+   "messageChars": 3530,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 15,
+   "state": "measured",
+   "worstUsd": 0.12844,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "arm": "B",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 15788,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.069152,
+   "requestHash": "5735a708c47c1d79f3a22eff12e2ff1fbea8d729f5d9796edea6549aa5194065",
+   "systemChars": 12868,
+   "messageChars": 88,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_service_cases",
+    "list_appointments",
+    "check_marketing_consent",
+    "list_pending_messages",
+    "decide_pending_message",
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim",
+    "delegate_task",
+    "remember_preference",
+    "forget_preference",
+    "save_page_answer",
+    "rewrite_site_page",
+    "business_snapshot",
+    "draft_customer_broadcast",
+    "send_customer_broadcast",
+    "send_profile_picture",
+    "send_to_my_whatsapp",
+    "make_instagram_carousel",
+    "make_video_ad",
+    "make_chat_video",
+    "make_word_video",
+    "google_kit",
+    "meeting_link",
+    "approve_piece",
+    "decide_piece",
+    "picture_spend",
+    "send_piece_to_my_whatsapp",
+    "export_piece",
+    "customers",
+    "call_for_me",
+    "first_customers_plan",
+    "first_customers_done",
+    "save_owner_needs",
+    "save_owner_channels",
+    "update_business_info",
+    "publish_business_page",
+    "connect_domain",
+    "domain_status"
+   ],
+   "ok": true,
+   "systemHash": "580ccdb120e505ea",
+   "seq": 16,
+   "state": "measured",
+   "worstUsd": 0.398575,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "arm": "A",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 15501,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.068004,
+   "requestHash": "87400d7e79ba03f228c61b47421c82d7d6a8ee74ef0c24917825dc368aff0e26",
+   "systemChars": 12154,
+   "messageChars": 88,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_service_cases",
+    "list_appointments",
+    "check_marketing_consent",
+    "list_pending_messages",
+    "decide_pending_message",
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "record_payment",
+    "refund_payment",
+    "credit_payment",
+    "write_off_payment",
+    "cancel_payment_request",
+    "set_payment_dispute",
+    "dismiss_payment_claim",
+    "delegate_task",
+    "remember_preference",
+    "forget_preference",
+    "save_page_answer",
+    "rewrite_site_page",
+    "business_snapshot",
+    "draft_customer_broadcast",
+    "send_customer_broadcast",
+    "send_profile_picture",
+    "send_to_my_whatsapp",
+    "make_instagram_carousel",
+    "make_video_ad",
+    "make_chat_video",
+    "make_word_video",
+    "google_kit",
+    "meeting_link",
+    "approve_piece",
+    "decide_piece",
+    "picture_spend",
+    "send_piece_to_my_whatsapp",
+    "export_piece",
+    "customers",
+    "call_for_me",
+    "first_customers_plan",
+    "first_customers_done",
+    "save_owner_needs",
+    "save_owner_channels",
+    "update_business_info",
+    "publish_business_page",
+    "connect_domain",
+    "domain_status"
+   ],
+   "ok": true,
+   "systemHash": "99de760de052b405",
+   "seq": 17,
+   "state": "measured",
+   "worstUsd": 0.39715,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1713,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014852,
+   "requestHash": "ea08318ac35bf0f236158b455c1a0b12290549b53bc1b6792dc8a3a40bc50912",
+   "systemChars": 855,
+   "messageChars": 3413,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 18,
+   "state": "measured",
+   "worstUsd": 0.12821,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1713,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014852,
+   "requestHash": "ea08318ac35bf0f236158b455c1a0b12290549b53bc1b6792dc8a3a40bc50912",
+   "systemChars": 855,
+   "messageChars": 3413,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 19,
+   "state": "measured",
+   "worstUsd": 0.12821,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-collections-routine",
+   "arm": "A",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5762,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.029048,
+   "requestHash": "d0c0d95c83755881a2979f2fa31c8e4aeb364dda6b75f5ebf10946c24fb2f9ad",
+   "systemChars": 4920,
+   "messageChars": 42,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_service_cases",
+    "list_appointments",
+    "check_marketing_consent",
+    "create_record",
+    "update_record",
+    "send_message",
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "create_payment_request",
+    "note_payment_claim",
+    "create_payment_link",
+    "send_payment_reminder"
+   ],
+   "ok": true,
+   "systemHash": "582bfeac830d4eb2",
+   "seq": 20,
+   "state": "measured",
+   "worstUsd": 0.34862,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-collections-routine",
+   "arm": "B",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 5893,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.029572,
+   "requestHash": "f9c6ba0f2fc67f31bee9e9f8990d0d8540d1ab522b0bcd17a316a9feb98a280b",
+   "systemChars": 5245,
+   "messageChars": 42,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_service_cases",
+    "list_appointments",
+    "check_marketing_consent",
+    "create_record",
+    "update_record",
+    "send_message",
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "create_payment_request",
+    "note_payment_claim",
+    "create_payment_link",
+    "send_payment_reminder"
+   ],
+   "ok": true,
+   "systemHash": "002e932866b232b3",
+   "seq": 21,
+   "state": "measured",
+   "worstUsd": 0.34927,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-collections-routine",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1706,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014824,
+   "requestHash": "f95ad869571f947a7950cace46f7d799e1c9e257fa4ebfc7c747cf5503735740",
+   "systemChars": 855,
+   "messageChars": 3396,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 22,
+   "state": "measured",
+   "worstUsd": 0.128175,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-collections-routine",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1706,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014824,
+   "requestHash": "f95ad869571f947a7950cace46f7d799e1c9e257fa4ebfc7c747cf5503735740",
+   "systemChars": 855,
+   "messageChars": 3396,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 23,
+   "state": "measured",
+   "worstUsd": 0.128175,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-cmo-initiative",
+   "arm": "A",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 4245,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.02298,
+   "requestHash": "bfa3d59cc6b0a62758b49fed157b6f7e4bfa19f3b61665f5b468fee78987dce8",
+   "systemChars": 5415,
+   "messageChars": 48,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_service_cases",
+    "list_appointments",
+    "check_marketing_consent",
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "delegate_task"
+   ],
+   "ok": true,
+   "systemHash": "f85cc76bfd905ae0",
+   "seq": 24,
+   "state": "measured",
+   "worstUsd": 0.341015,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-cmo-initiative",
+   "arm": "B",
+   "phase": "agent",
+   "model": "claude-opus-5-5",
+   "input": 4727,
+   "output": 300,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 1,
+   "usd": 0.024908,
+   "requestHash": "c33c97998f2e119f060cff794327204caa171542486593c8e933910f8c148940",
+   "systemChars": 6612,
+   "messageChars": 48,
+   "toolNames": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_service_cases",
+    "list_appointments",
+    "check_marketing_consent",
+    "get_payment_balance",
+    "list_open_balances",
+    "payments_summary",
+    "delegate_task"
+   ],
+   "ok": true,
+   "systemHash": "222b20b3f0fb76fd",
+   "seq": 25,
+   "state": "measured",
+   "worstUsd": 0.34341,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-cmo-initiative",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1698,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014792,
+   "requestHash": "21d9b5c1e33bd27e5790ac0e4fbe5d723f349ca1a40b0c5265268943913e1ddb",
+   "systemChars": 855,
+   "messageChars": 3374,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 26,
+   "state": "measured",
+   "worstUsd": 0.128135,
+   "heldUsd": 0
+  },
+  {
+   "case": "he-cmo-initiative",
+   "arm": "judge",
+   "phase": "judge",
+   "model": "claude-opus-5-5",
+   "input": 1698,
+   "output": 400,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "latencyMs": 0,
+   "usd": 0.014792,
+   "requestHash": "21d9b5c1e33bd27e5790ac0e4fbe5d723f349ca1a40b0c5265268943913e1ddb",
+   "systemChars": 855,
+   "messageChars": 3374,
+   "toolNames": [],
+   "ok": true,
+   "systemHash": "3e28c3427d05feef",
+   "seq": 27,
+   "state": "measured",
+   "worstUsd": 0.128135,
+   "heldUsd": 0
+  }
+ ],
+ "marks": [],
+ "capGuardRefused": [],
+ "ledger": {
+  "label": "simulated: $0.6832 (nothing was paid)",
+  "totalUsd": 0.683228,
+  "measuredUsd": 0,
+  "byBasis": {
+   "simulated": 0.683228
+  }
+ }
+}
