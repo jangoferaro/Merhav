@@ -12,6 +12,7 @@
  * The text never names functions, internal versions or JSON. The same items are rendered for the web screen
  * and for the owner's WhatsApp chat (renderWhatsApp, which only builds the text; nothing is sent here).
  */
+import { pastTexts } from "./upgrades/pastTexts";
 import { db, now } from "./db";
 import { workspaceLocale } from "./locale";
 import type { Locale } from "../shared/locale";
@@ -277,7 +278,16 @@ export function decide(ws: string, key: string, action: Action, value?: string):
 function keepBoth(ws: string, agentId: string, key: string, to: number) {
   const l = workspaceLocale(ws);
   const cur = (db().prepare("SELECT instructions, catalog_version FROM agents WHERE id = ?").get(agentId) as { instructions: string; catalog_version: number });
-  const before = new Set(Array.from({ length: Math.max(1, to - 1) }, (_, i) => catalogContent(key, l, i + 1)?.instructions ?? "").flatMap((t) => t.split("\n")));
+  // Lines the platform wrote: every earlier catalog version, the texts shipped before versioning (T12 pastTexts), and
+  // the agent's own recorded base before this upgrade. What is left is the owner's.
+  const upBase = db().prepare("SELECT base_before FROM agent_upgrades WHERE agent_id = ? AND to_version = ? AND action = 'upgraded' AND status = 'applied' ORDER BY id DESC LIMIT 1").get(agentId, to) as { base_before: string | null } | undefined;
+  let recorded = "";
+  try {
+    recorded = upBase?.base_before ? ((JSON.parse(JSON.parse(upBase.base_before).base) as { instructions?: string }).instructions ?? "") : "";
+  } catch {
+    recorded = "";
+  }
+  const before = new Set([...Array.from({ length: Math.max(1, to - 1) }, (_, i) => catalogContent(key, l, i + 1)?.instructions ?? ""), ...pastTexts(key, l, "instructions"), recorded].flatMap((t) => t.split("\n")));
   const own = cur.instructions.split("\n").filter((line) => line.trim() && !before.has(line));
   const next = [catalogContent(key, l, to)?.instructions ?? cur.instructions, ...own].join("\n");
   db().prepare("UPDATE agents SET instructions = ? WHERE id = ?").run(next, agentId);

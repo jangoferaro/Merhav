@@ -51,7 +51,8 @@ describe("7D.13-C2 release (payments ledger) on old businesses", () => {
       });
     }
     expect(Object.keys(RELEASE_7D13C2.targets)).not.toContain("designer");
-    expect(latestVersion("designer")).toBe(1);
+    // T12: the designer moved to v2 (RELEASE_T12_DESIGNER_TRACK), not by 7D.13-C2.
+    expect(latestVersion("designer")).toBe(2);
   });
 
   it("it1, on the 7D.13-D release, customised: upgraded, edits kept, run twice = once, rollback exact", async () => {

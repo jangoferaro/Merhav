@@ -19,6 +19,7 @@ import { decisionOn } from "../productDecisions";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { sharedRulesFor } from "../upgrades/coreRules";
+import { languageRuleGrammar } from "../upgrades/coreTexts";
 import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
 import { wsNowLine } from "./localTime";
 
@@ -241,7 +242,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
       : "",
     // How to write: for customers, or for the owner and the team (shared/style/<locale>.ts).
     `Writing style:\n${CUSTOMER_CHANNELS.has(channel) ? styleFor(asLocale(ws.locale)).customer : styleFor(asLocale(ws.locale)).owner}`,
-    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm.${withoutDate ? "" : ` ${todayLine(agent.workspace_id)}`}`,
+    `${answerLanguageRule(ws.locale, languageRuleGrammar(agent.workspace_id, ws.locale))} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm.${withoutDate ? "" : ` ${todayLine(agent.workspace_id)}`}`,
   ]
     .filter(Boolean)
     .join("\n\n");

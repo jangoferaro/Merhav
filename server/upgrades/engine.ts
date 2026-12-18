@@ -25,10 +25,15 @@ import { pendingMigrations, undoChange, type Change } from "./migrations";
 import { identifyAgents, workspaceLocaleOf, type Identified } from "./identify";
 import { legacyBase, mergeAgent, pick, type Base, type Current, type Decision, type MergeResult } from "./merge";
 import { deniedTools } from "../precedence";
+import { PAST_TEXTS } from "./pastTexts";
+
+/** T12: the texts a kind of agent had before versioning, per field (pastTexts.ts). */
+const pastFields = (key: string, locale: Locale) => PAST_TEXTS[key]?.[locale] ?? {};
 import { frontDeskOf, widgetAgents } from "./frontDesk";
 
 /** targets: catalog key -> version. add: new kinds of agent. routines: routine key ("<agent key>#<n>") -> version. */
-export type Release = { id: string; targets: Record<string, number>; add?: string[]; routines?: Record<string, number> };
+/** `code` (T12): changes that arrive with the code itself, the same for every business; listed by the dry run, nothing to apply. */
+export type Release = { id: string; targets: Record<string, number>; add?: string[]; routines?: Record<string, number>; code?: { id: string; summary: string; markets: Locale[] }[] };
 
 export type RoutinePlan = {
   routineId: string;
@@ -217,7 +222,7 @@ function computePlan(workspaceId: string, release: Release, migrations: UpgradeP
     const stored = adopt ? null : storedBase(i.agentId);
     const fromContent = catalogContent(i.key, locale, from);
     let base: Base = stored?.base ?? null;
-    if (adopt && fromContent) base = legacyBase(current, fromContent);
+    if (adopt && fromContent) base = legacyBase(current, fromContent, pastFields(i.key, locale));
     if (to === from) {
       if (adopt) agents.push({ agentId: i.agentId, key: i.key, name: row.name, from, to, adopt, evidence: i.evidence, decisions: [], changes: [], kept: [], conflicts: [], grantsWaiting: [], toolsRemoved: [], capabilitiesAdded: [], risk: "low" });
       continue;
@@ -258,7 +263,7 @@ function computePlan(workspaceId: string, release: Release, migrations: UpgradeP
   const adds: AddPlan[] = [];
   let room = workspacePlan(workspaceId).limits.agents - agentCount(workspaceId);
   for (const key of release.add ?? []) {
-    const content = catalogContent(key, locale, 1);
+    const content = catalogContent(key, locale, addVersion(release, key, locale));
     const e = catalogEntry(key);
     const base: AddPlan = { key, status: "add", parentKey: null, toolsGranted: [], grantsWaiting: [], routines: 0 };
     if (present.has(key)) adds.push({ ...base, status: "exists" });
@@ -308,6 +313,12 @@ function computePlan(workspaceId: string, release: Release, migrations: UpgradeP
       agents.some((a) => a.conflicts.length || a.grantsWaiting.length) ||
       adds.some((a) => a.status === "maybe_exists" || a.grantsWaiting.length > 0),
   };
+}
+
+/** The version a new kind of agent is added at: the release's target for it when that exists in the market, else 1. */
+function addVersion(release: Release, key: string, locale: Locale) {
+  const t = release.targets[key];
+  return t && t > 1 && catalogContent(key, locale, t) ? t : 1;
 }
 
 /** Where a new agent sits: under its catalog manager if the business has it, else under its department head, else the CEO. */
@@ -400,17 +411,17 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
       for (const a of plan.agents) {
         const row = agentRow(a.agentId)!;
         const before = snapshot(row);
-        const baseRow = db().prepare("SELECT base, version, identified_by FROM agent_base WHERE agent_id = ?").get(a.agentId) as object | undefined;
+        const baseRow = db().prepare("SELECT base, version, identified_by, updated_at FROM agent_base WHERE agent_id = ?").get(a.agentId) as object | undefined;
         const baseBefore = baseRow ? JSON.stringify(baseRow) : null;
         const locale = plan.locale;
         let next = asCurrent(row);
         let base: Base;
         if (a.to === a.from) {
           // Adoption only: record what it is and what is known of its base.
-          base = legacyBase(next, catalogContent(a.key, locale, a.from)!);
+          base = legacyBase(next, catalogContent(a.key, locale, a.from)!, pastFields(a.key, locale));
         } else {
           const incoming = pick(catalogContent(a.key, locale, a.to)!);
-          const known = a.adopt ? legacyBase(next, catalogContent(a.key, locale, a.from)!) : storedBase(a.agentId)?.base ?? null;
+          const known = a.adopt ? legacyBase(next, catalogContent(a.key, locale, a.from)!, pastFields(a.key, locale)) : storedBase(a.agentId)?.base ?? null;
           const fromC = catalogContent(a.key, locale, a.from);
           next = withDenied(mergeAgent(known, next, incoming, fromC ? pick(fromC) : undefined), deniedTools(a.agentId)).next;
           base = incoming;
@@ -434,17 +445,19 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
       }
 
       for (const add of plan.adds.filter((x) => x.status === "add")) {
-        const content = catalogContent(add.key, plan.locale, 1)!;
+        // T12: a kind the release also targets is added at that version, so running the release again has nothing to do.
+        const v = addVersion(release, add.key, plan.locale);
+        const content = catalogContent(add.key, plan.locale, v)!;
         const id = newId();
         const parentId = parentIdFor(workspaceId, content);
         db()
           .prepare(
             `INSERT INTO agents (id, workspace_id, name, role, parent_id, description, instructions, tools, rules, public_token, widget_enabled, greeting, department, avatar, created_at, catalog_key, catalog_version, shared_rules)
-             VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,1,?)`
+             VALUES (?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,?,?)`
           )
-          .run(id, workspaceId, content.name, parentId ? "specialist" : "manager", parentId, content.description, content.instructions, JSON.stringify(add.toolsGranted), content.rules, `t${newId()}`, content.greeting, content.department, content.avatar, at, add.key, catalogEntry(add.key)?.layer === "team" ? "runtime" : "inline");
-        db().prepare("INSERT INTO agent_base (agent_id, workspace_id, catalog_key, version, locale, base, identified_by, updated_at) VALUES (?,?,?,1,?,?,'installed',?)").run(id, workspaceId, add.key, plan.locale, JSON.stringify(pick(content)), at);
-        for (const t of add.grantsWaiting) grant(id, t, 1);
+          .run(id, workspaceId, content.name, parentId ? "specialist" : "manager", parentId, content.description, content.instructions, JSON.stringify(add.toolsGranted), content.rules, `t${newId()}`, content.greeting, content.department, content.avatar, at, add.key, v, catalogEntry(add.key)?.layer === "team" ? "runtime" : "inline");
+        db().prepare("INSERT INTO agent_base (agent_id, workspace_id, catalog_key, version, locale, base, identified_by, updated_at) VALUES (?,?,?,?,?,?,'installed',?)").run(id, workspaceId, add.key, v, plan.locale, JSON.stringify(pick(content)), at);
+        for (const t of add.grantsWaiting) grant(id, t, v);
         for (const r of catalogRoutines(add.key, plan.locale)) {
           // Paused, and only once per agent and name.
           const has = db().prepare("SELECT 1 FROM routines WHERE workspace_id = ? AND agent_id = ? AND name = ?").get(workspaceId, id, r.name);
@@ -454,7 +467,7 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
               .run(newId(), workspaceId, id, r.name, r.prompt, r.every_minutes, at + r.every_minutes * 60e3, at, r.key, JSON.stringify({ name: r.name, prompt: r.prompt, every_minutes: r.every_minutes }));
         }
         const row = agentRow(id)!;
-        record(id, add.key, "added", 0, 1, "{}", snapshot(row), null, []);
+        record(id, add.key, "added", 0, v, "{}", snapshot(row), null, []);
         res.added++;
         tick();
       }
@@ -601,8 +614,9 @@ export function rollbackUpgrade(workspaceId: string, runId: string, onlyAgent?: 
           .prepare("UPDATE agents SET name=?, description=?, instructions=?, rules=?, greeting=?, tools=?, avatar=?, catalog_key=?, catalog_version=?, shared_rules=? WHERE id=? AND workspace_id=?")
           .run(b.name, b.description, b.instructions, b.rules, b.greeting, JSON.stringify(b.tools), b.avatar, b.catalog_key, b.catalog_version, b.shared_rules ?? row.shared_rules, r.agent_id, workspaceId);
         if (r.base_before) {
-          const bb = JSON.parse(r.base_before) as { base: string; version: number; identified_by: string };
-          db().prepare("UPDATE agent_base SET base = ?, version = ?, identified_by = ?, updated_at = ? WHERE agent_id = ?").run(bb.base, bb.version, bb.identified_by, now(), r.agent_id);
+          // T12: back to the exact row, its time included (records from before T12 have no time: then now).
+          const bb = JSON.parse(r.base_before) as { base: string; version: number; identified_by: string; updated_at?: number };
+          db().prepare("UPDATE agent_base SET base = ?, version = ?, identified_by = ?, updated_at = ? WHERE agent_id = ?").run(bb.base, bb.version, bb.identified_by, bb.updated_at ?? now(), r.agent_id);
         } else db().prepare("DELETE FROM agent_base WHERE agent_id = ?").run(r.agent_id);
         db().prepare("DELETE FROM agent_grants WHERE agent_id = ? AND to_version = ? AND status = 'waiting'").run(r.agent_id, r.to_version);
         db().prepare("UPDATE agent_conflicts SET status = 'void' WHERE agent_id = ? AND to_version = ? AND status = 'open' AND field != 'rollback'").run(r.agent_id, r.to_version);

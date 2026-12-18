@@ -88,8 +88,12 @@ export const pick = (c: AgentContent | Current): Current => ({
   avatar: c.avatar,
 });
 
-/** For a legacy agent: the base is known only for the fields that still equal the catalog version it matched. */
-export function legacyBase(current: Current, matched: AgentContent): Base {
+/**
+ * For a legacy agent: the base is known only for the fields that still equal the catalog version it matched, or
+ * (T12) that equal word for word a text the platform shipped before it was versioned (pastTexts.ts): either way the
+ * owner did not write it.
+ */
+export function legacyBase(current: Current, matched: AgentContent, past: Partial<Record<MergedField, string[]>> = {}): Base {
   const out: Partial<Current> = {};
   for (const f of MERGED_FIELDS) {
     if (f === "tools") {
@@ -99,6 +103,7 @@ export function legacyBase(current: Current, matched: AgentContent): Base {
       continue;
     }
     if (same(current[f], matched[f])) (out as Record<string, unknown>)[f] = matched[f];
+    else if (typeof current[f] === "string" && past[f]?.includes(current[f] as string)) (out as Record<string, unknown>)[f] = current[f];
   }
   return out;
 }
