@@ -6,7 +6,8 @@ import { resolveAuth } from "./auth";
 import { db, now } from "./db";
 import { brandFor } from "../shared/brand";
 import { ENV } from "./env";
-import { buildTools, OUTSIDE_MARK } from "./modules/tools";
+import { buildTools } from "./modules/tools";
+import { readOutsideMark } from "./modules/paymentTools";
 import { bookingTools, listBookings } from "./modules/booking";
 import { stayTools } from "./modules/lodging";
 import { getAgent, listAgents, runAgentTurn } from "./modules/agents";
@@ -34,8 +35,9 @@ function serverFor(workspaceId: string) {
       try {
         // 7D.13: an API key is never the owner: it approves nothing and its messages wait as drafts.
         const out = await withActor({ kind: "api_key" }, () => t.run(args as never));
-        // The agents' internal marker for outside text is not part of the answer.
-        return text(typeof out === "string" && out.startsWith(OUTSIDE_MARK) ? out.slice(OUTSIDE_MARK.length) : out);
+        // The agents' internal marker for outside text (7D.17-N1: with the payment requests it concerns) is not part of the answer.
+        const m = typeof out === "string" ? readOutsideMark(out) : null;
+        return text(m ? m.text : out);
       } catch (e) {
         return fail(e);
       }
