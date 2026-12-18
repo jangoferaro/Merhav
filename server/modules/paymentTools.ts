@@ -472,7 +472,8 @@ export function moneyMessageCheck(ws: string, channel: string, to: string, body:
     : `Not queued: this person's payment requests are settled or closed (${theirs.map((r) => `${r.id} ${r.status}`).join(", ")}). Don't ask them for money; check get_payment_balance and tell the owner if something looks wrong.`;
 }
 
-const PAY_URL = /(pay|checkout|paypal|satispay|stripe|meshulam|grow|cardcom|payplus|tranzila|sumup|nexi|revolut|bit\.ly)/i;
+// A URL that is a way to pay: a pay/checkout path or host part, or a known payment service (not "growth", "display"...).
+const PAY_URL = /([/.\-_](pay|payment|payments|pagamento|pagamenti|paga|checkout|paybox)([/.\-_?#=]|$))|paypal|satispay|stripe\.com|buy\.stripe|meshulam|cardcom|payplus|tranzila|sumup|revolut\.me|grow\.link|pay\.grow|bit\.ly\/pay/i;
 const URLS = /https?:\/\/[^\s<>"')\]]+/gi;
 const IBAN = /[A-Z]{2}\d{2}[A-Z0-9]{11,30}/g;
 
