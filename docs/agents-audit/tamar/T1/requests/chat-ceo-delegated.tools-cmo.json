@@ -1,0 +1,204 @@
+[
+ {
+  "name": "search_knowledge",
+  "description": "Search the business's own documents (policies, prices, FAQs, procedures, notes). Use short keyword queries; call several times with different words if the first search misses.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_apps",
+  "description": "List the business's apps, their entities, fields and record counts.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "query_records",
+  "description": "Read records of one entity in an app. Optional free-text filter. Returns JSON: total (all records of the entity), matching (records that fit the filter), returned (records listed), truncated (the list was cut: count with matching, not with the list).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "app": {
+     "type": "string",
+     "description": "app id or name"
+    },
+    "entity": {
+     "type": "string",
+     "description": "entity key or name"
+    },
+    "search": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer",
+     "description": "default 50"
+    }
+   },
+   "required": [
+    "app",
+    "entity"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_service_cases",
+  "description": "Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off and who wrote last. `record` holds only what the system has evidence for: request_saved (in the team's inbox); owner_notice (sent = a notice went out, not proof anyone read it; failed = none got through, owner_notified false, which does not mean nobody saw the case); seen_by_team (yes = a person opened it in the inbox); in_handling (yes = a person replied, closed it or gave it back: handled_by); customer_answer (the team's reply: sent, waiting_to_send, send_failed, in_chat; none_recorded = no reply here, maybe answered another way). unknown = no evidence either way: never report it as happened or as not happened. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string",
+     "enum": [
+      "open",
+      "closed_unanswered",
+      "all"
+     ],
+     "description": "default all"
+    },
+    "contact": {
+     "type": "string",
+     "description": "only this customer's cases"
+    },
+    "days": {
+     "type": "integer",
+     "description": "how far back, default 30"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_appointments",
+  "description": "Read the business's appointments between two local dates (YYYY-MM-DD, at most 92 days): date, time, length, service, customer and contact, status (confirmed, pending, completed, cancelled...), reminder_prepared (the system already prepared the day-before reminder: do not prepare another) and review_asked (a review request already went: do not ask again). status 'active' leaves out cancelled ones. Read only: to book, move or cancel use the booking tools.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "from_date": {
+     "type": "string"
+    },
+    "to_date": {
+     "type": "string",
+     "description": "default: from_date"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "active",
+      "all"
+     ],
+     "description": "default all"
+    }
+   },
+   "required": [
+    "from_date"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "check_marketing_consent",
+  "description": "Check what the business has on record about marketing consent for up to 100 contacts (phones or e-mails): opted_out (asked to stop: never send marketing), consent_recorded (a form consent or the owner's consented contact list), no_consent_recorded (nothing on record: do not assume consent). Read only; the send path enforces the opt-out by itself.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "contacts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "contacts"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "get_payment_balance",
+  "description": "The exact state of a customer's payment request(s): amount, paid, refunded, credited, the current BALANCE, status, payment link and reminders. Give request_id, or a customer name / phone / e-mail. Use this before any reminder or answer about money: never quote an amount from memory or an old message.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "customer": {
+     "type": "string"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_open_balances",
+  "description": "Every payment request with money still owed: customer, balance, status, due date, whether a claim or a reminder waits. Totals per currency.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "payments_summary",
+  "description": "Money for a period, kept apart: collected (from the payment provider vs recorded by the owner), refunded, credited, written off, and what is still owed now; with the sources and what is missing from the numbers. Dates YYYY-MM-DD; default: this month.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string"
+    },
+    "to": {
+     "type": "string",
+     "description": "exclusive"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "delegate_task",
+  "description": "Give a task to one of your specialists and get their result back. Write a complete, self-contained task description.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "specialist": {
+     "type": "string",
+     "enum": [
+      "עדי · קופירייטינג",
+      "שירה · סושיאל",
+      "אלון · קריאייטיב וסטודיו",
+      "הדס · תוכן ו-SEO",
+      "יואב · קמפיינים ממומנים",
+      "מיכל · דיוור ווואטסאפ",
+      "רוני · מוניטין וביקורות",
+      "תום · אסטרטגיית מותג",
+      "תמר · מעצבת ראשית"
+     ]
+    },
+    "task": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "specialist",
+    "task"
+   ]
+  },
+  "eager_input_streaming": true
+ }
+]

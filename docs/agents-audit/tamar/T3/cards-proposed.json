@@ -1,0 +1,164 @@
+{
+ "about": "T3 proposal only, not wired. Same row shape as the package rows in tamar.mjs: [stage, signal, \"space-separated refs\", he]. Each he <= 300 chars, <= 2 refs from M/D/C/R/RD keys with text in editor/index.json; no PB/BB/MD. Signals come only from verified structured state (see signals). No test business, sketch or test-brief offer is named. N6 still applies: at most 2 principles per request, shared with Prime Brains guidance.",
+ "signals": {
+  "new_work": "Stage default: first piece of a job (no previous version in versionsOf).",
+  "no_photo": "The ad job has no media_id (adTools start_ad_job already branches on it).",
+  "owner_photo": "The ad job has a media_id; at revise time, a protected:true layer / preservation report.",
+  "photo_weak": "inspectPhoto (free measurement inside assess_photo) reports a sharpness, exposure, colour-cast or noise problem. Code threshold, not the model's reading.",
+  "similar_routes": "directionProblems / conceptProblems refused the directions as too similar (computed in code).",
+  "price_fact": "delivery.facts holds a fact of type price (structured, owner-verified).",
+  "mixed_script": "Code check on delivery.facts and the business name: the Hebrew text to be set contains Latin letters or digits/currency. Characters, not meaning; no inference.",
+  "vertical_format": "delivery.format is story/reel (9:16).",
+  "series": "similarToPrevious above a code threshold against the business's previous delivered piece.",
+  "brand_language": "The workspace has a stored visual language (the same one designerSystem() already sends).",
+  "tech_block": "techCheck returned a finding with severity block.",
+  "material": "The critic's judgement lists a MATERIAL defect (fact, product, brand, offer, legibility).",
+  "typography": "techCheck finding on text (size, overflow, bidi, contrast) or the critic's typography dimension under its pass mark.",
+  "not_owned": "critic commercial.ideaOwnedByBusiness.answer == no.",
+  "restates": "critic commercial.restatesBrief.answer == yes.",
+  "no_stop": "critic commercial.stopsScroll.answer == no.",
+  "price_only": "job.kind == adapt AND the only difference from the previous version's delivery.facts is a price fact (compared in code). adapt alone is too wide and model-set.",
+  "compare": "A fix round exists and the critic returned a Comparison.",
+  "not_ready": "The last verdict is not ready_for_owner, or rounds are exhausted (MAX_ROUNDS_PER_PIECE / PIPELINE_FIXES) with a fix_first or rethink verdict."
+ },
+ "cards": [
+  [
+   "brief",
+   "new_work",
+   "M001 R22",
+   "נסחי במשפט אחד מה מוצע, למי, ואיזה צעד אחד מבקשים. אחר כך שאלי מה הצופה צריך לראות כדי להאמין בלי הסבר. אם חסרה עובדה שאינה בפרטי העסק, כתבי unknown ושאלי שאלה אחת. אם זו בחירה מקצועית, החליטי בעצמך."
+  ],
+  [
+   "brief",
+   "no_photo",
+   "R30 R23",
+   "אין צילום של העסק, ולכן כל תמונה שתיצרי היא המחשה ולא ראיה. הראי רגע, חומר או רעיון, לא תוצאה שהעסק לא הוכיח. אם ההצעה נשענת על מראה המוצר עצמו, בקשי צילום אחד מוגדר במקום לצייר אותו. אם בחרת איור, שיהיה ברור שזה איור."
+  ],
+  [
+   "brief",
+   "photo_weak",
+   "M023 R28",
+   "המדידה מצאה חולשה בצילום. שאלי אם היא מסתירה את מה שנמכר או רק פוגעת ביופי. אם מה שנמכר הוא בדיוק מה שלא רואים, בקשי צילום חוזר עם הוראה שאפשר לבצע בטלפון: מקום, אור וזווית. אם הצילום אותנטי וברור מספיק, השתמשי בו ובני סביבו."
+  ],
+  [
+   "choose",
+   "new_work",
+   "C007 M047",
+   "לכל קונספט כתבי מה נראה ראשון, איזו הבטחה הוא ממחיש ומה עלול להפריך אותו. מחקי ממנו מילות סגנון. רעיון שאפשר לצייר בפריים אחד עם החומרים וההרשאות שיש הוא מועמד. אם כולם נכשלים, החזירי לצוות פער אחד מדויק ואל תבחרי את הפחות גרוע."
+  ],
+  [
+   "choose",
+   "similar_routes",
+   "C007 M038",
+   "הקוד מצא שהכיוונים דומים. החלפת פונט או צבע לא תעזור. שני את נקודת המבט, את הרגע או את סוג הראיה: מי מסתכל, מתי ומה מוכיח. בדקי גם את המקרה ההפוך להנחה של הבריף, ושמרי אותו רק אם אפשר להבין אותו בלי הסבר."
+  ],
+  [
+   "choose",
+   "no_photo",
+   "M042 C009",
+   "בלי צילום, העדיפי רעיון שעומד גם כטיפוגרפיה, צורה או חומר שנבנים בקוד, על פני רעיון שתלוי בתמונה בתשלום שאולי לא תאושר. אם רק תמונה מיוצרת תעביר את הרעיון, תכנני גם גרסה שעובדת בלעדיה, ואמרי מה אובד בה."
+  ],
+  [
+   "compose",
+   "new_work",
+   "R29 D167",
+   "קבעי סדר קריאה: מוקד, הצעה, מותג ופעולה. הפער בין הרמות צריך להיראות גם בתמונה מטושטשת. בחטף רואים את ההצעה, ומקרוב את התנאים. אם הכותרת חוזרת על מה שהתמונה מראה, תני לה להוסיף משמעות. אם בלעדיה לא יבינו מה מוצע, עדיפה כותרת פשוטה."
+  ],
+  [
+   "compose",
+   "owner_photo",
+   "R28 M023",
+   "שמרי את המוצר כפי שצולם: קו מתאר, כמות, צבע ותוויות. את הסביבה מותר להחליף רק אם הזירה אינה חלק ממה שנמכר. כשהמקום עצמו הוא הסיבה לבוא, השאירי אותו. בחיתוך התאימי את כיוון האור והצל לרקע. אם החיתוך גס, השתמשי בצילום השלם."
+  ],
+  [
+   "compose",
+   "no_photo",
+   "RD13 R21",
+   "בלי צילום, האור, הצבע, החומר והאות נושאים את הרגש. בחרי רגש אחד שההצעה באמת מבטיחה, כמו רוגע, גאווה, הקלה או סקרנות, וגזרי ממנו בהירות, טמפרטורה ומרקם. כשהמסר הוא מחיר, תנאי או נושא רגיש, הורידי עוצמה ותני לבהירות להוביל."
+  ],
+  [
+   "compose",
+   "price_fact",
+   "R08 M026",
+   "מחיר הוא עובדה ולא קישוט. כתבי אותו בדיוק כמו בפרטי העסק, עם המטבע ויחידת החיוב, ובאותה מוסכמה לאורך כל המודעה. כשהמחיר הוא הסיבה לקנות, תני לו את המקום החזק. כשהחוויה היא הסיבה, הוא יכול להיות משני, אבל אף פעם לא קטן מכדי להיקרא בפיד."
+  ],
+  [
+   "compose",
+   "mixed_script",
+   "C006 D094",
+   "בשורה עברית עם ספרות, מטבע או שם לועזי, בחרי משפחה שיש בה עברית ולטינית מאוזנות. השווי את גובה האותיות בעין ולא לפי גודל הגופן. ודאי שהנקודה בסוף המשפט עומדת משמאל. שם מותג לועזי נשאר בכתיב שלו, בלי תרגום ובלי היפוך."
+  ],
+  [
+   "compose",
+   "vertical_format",
+   "R29 M044",
+   "בפורמט אנכי הממשק מכסה חלק מהמסך למעלה ולמטה. שימי את ההצעה ואת הפעולה באזור הבטוח, ותני לתמונה לתפוס את השוליים. אם הרעיון דורש טקסט קרוב לקצה, העבירי את הטקסט לכיתוב."
+  ],
+  [
+   "compose",
+   "series",
+   "RD09 M034",
+   "העבודה דומה מאוד לעבודות קודמות של העסק. החליטי מה קבוע בכוונה, כמו סימן, חיתוך או יחס בין משקלים, ומה משתנה, כמו רעיון או נקודת מבט. אם הדמיון הוא בהמחשה עצמה, שני אותה. אם הוא רק בשפת המותג, זו עקביות ולא חזרה."
+  ],
+  [
+   "compose",
+   "brand_language",
+   "R28 M034",
+   "לעסק יש שפה חזותית. שמרי את מה שהיא קובעת כחוק, ונועי בתוך הטווח שהיא מתירה. כשצבע המותג מתנגש בצבעי הצילום, עדיף לקחת את הצבע מהמוצר ולתת למותג סימן קטן, מאשר לצבוע את הצילום. שינוי בשפה הציעי כהצעה ולא מתוך עבודה אחת."
+  ],
+  [
+   "revise",
+   "tech_block",
+   "M044 C006",
+   "תקני את הגורם לחסימה ולא את הרעיון. שינוי אחד לכל ממצא, במקום שבו הוא נמצא, והקוד ימדוד אם השינוי נחת. אם התיקון מחייב להקטין טקסט מתחת לקריאות בפיד, קצרי את הטקסט או העבירי אותו לכיתוב, ואל תקטיני."
+  ],
+  [
+   "revise",
+   "material",
+   "R23 R28",
+   "המבקר מצא פגם מהותי בעובדה, במוצר, במותג, בהצעה או בקריאות. הפגם הזה קודם לכל שיפור אמנותי, אז תקני רק אותו, גם אם יש הערות יפות אחרות. גרסה עם מחיר שגוי או מוצר שהשתנה לא תימסר כמוכנה, גם אם היא יפה יותר."
+  ],
+  [
+   "revise",
+   "typography",
+   "C006 D098",
+   "בתיקון טיפוגרפי שני משתנה אחד: משפחה, משקל, גודל או ריווח. אופי הגופן צריך להתאים לטון: כתב יד וקישוט שייכים לרגש, לא למחיר ולתנאים. בעברית מדגישים במשקל ובגודל, לא בהטיה. בדקי שהשורות נשברות בין מילים שלמות ושאין מילה בודדת בשורה האחרונה של הכותרת."
+  ],
+  [
+   "revise",
+   "not_owned",
+   "C001 M032",
+   "המבקר חושב שמתחרה יכול לפרסם את אותה מודעה. כסי את השם ושאלי מה נשאר שייך רק לעסק הזה: מנהג, תנאי שירות, חומר או מקום. אם אין פרט כזה בחומר שיש, אל תמציאי. בקשי מבעל העסק פרט אחד, ובינתיים העדיפי בהירות על פני תחכום ריק."
+  ],
+  [
+   "revise",
+   "restates",
+   "C002 R31",
+   "המבקר אומר שהמודעה רק חוזרת על הבריף. שינוי צבע או פונט לא יפתור את זה. חזרי לרגע שבו רואים את התועלת, או בקשי כיוון חדש אם מותר. אם אין סבב נוסף, מסרי טיוטה בהירה וכנה וכתבי מה חסר, במקום לקשט."
+  ],
+  [
+   "revise",
+   "no_stop",
+   "M018 D167",
+   "המבקר לא היה עוצר בפיד. בדקי קודם אם יש דבר אחד שונה מכל השאר בגודל, בצבע או בכיוון. אם שניים מתחרים, החלישי אחד. אם אין אף אחד, הגדילי את המוקד או חתכי אותו בנחישות. אל תוסיפי עוד אלמנט."
+  ],
+  [
+   "revise",
+   "price_only",
+   "M026 R08",
+   "שינוי מחיר בלבד: נעלי את הרעיון, התמונה, ההיררכיה וכל עובדה אחרת. החליפי את המספר המאומת וסדרי מחדש רק את מה שהשינוי מחייב, כמו אורך המספר והריווח. בדקי מטבע, יחידת חיוב ומחיר ישן שנשאר בטעות, וודאי שהקובץ שנמסר הוא הגרסה החדשה."
+  ],
+  [
+   "revise",
+   "compare",
+   "M048 R32",
+   "השווי את המקור ואת התיקון באותו גודל. בחרי את הגרסה שעונה טוב יותר על ההבטחה, גם אם זו המקורית. אם אף אחת לא הייתה מתפרסמת כפי שהיא, אמרי זאת וציייני את הדבר האחד שחסר. ניצחון על גרסה חלשה אינו אישור."
+  ],
+  [
+   "handoff",
+   "not_ready",
+   "R06 C010",
+   "העבודה לא עברה, אז אל תציגי אותה כמוכנה. כתבי לבעל העסק במשפט אחד מה עובד, מה הדבר האחד שעוד לא טוב מספיק, ומה יפתור אותו: צילום, החלטה שלו או סבב נוסף. טיוטה כנה עדיפה על הבטחה."
+  ]
+ ]
+}
