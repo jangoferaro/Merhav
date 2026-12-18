@@ -1,8 +1,8 @@
 {
  "what": "arm B = the doctrine version after 7D.16: the exact text B adds on each case's first request",
  "model": "claude-opus-5-5",
- "recorded": "2026-12-18T12:48:52.930Z",
- "code": "e574f17",
+ "recorded": "2026-12-18T12:57:48.896Z",
+ "code": "30b9258",
  "versions": [
   "prime-brains@1.0.0+stages.1",
   "prime-brains@1.0.0"
