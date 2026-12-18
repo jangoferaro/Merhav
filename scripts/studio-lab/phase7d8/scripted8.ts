@@ -66,6 +66,9 @@ const create = async (p: Record<string, unknown>) => {
     const no = { answer: "no", why: "placeholder" };
     const yes = { answer: "yes", why: "placeholder" };
     a.verdict = judged++ === 0 ? "fix_first" : "ready_for_owner";
+    // T20: a coherent scripted critic: a "ready" verdict comes with "publishable as it is: yes" (the product now
+    // refuses ready + not publishable, which the old placeholder answer contradicted).
+    if (a.ad && typeof a.ad === "object") (a.ad as Record<string, unknown>).publishable = a.verdict === "ready_for_owner";
     a.topFixes = ["placeholder fix"];
     a.forOwner = "(ניסוי יבש) משפט לבעלים מהמבקר.";
     a.commercial = { stopsScroll: yes, emotionOrDesire: yes, ideaOwnedByBusiness: yes, wantsToContact: yes, studioWorthy: yes, restatesBrief: no };

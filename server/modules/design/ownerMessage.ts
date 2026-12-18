@@ -11,8 +11,9 @@ import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { finishJob, getJob, jobCost, openJob, type AdJob } from "./adJob";
 import type { ArtJudgement } from "./blindCritic";
+import { reasonLines } from "./ownerReasons";
 
-type Pick = { unpublishable?: boolean; readability?: string[]; productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
+type Pick = { unpublishable?: boolean; readability?: string[]; reasons?: import("./ownerReasons").OwnerReason[]; productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
 
 /** The piece to show: the delivered one if the job was finished, else the best on evidence (as finish_ad_job ranks). */
 async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
@@ -30,7 +31,7 @@ async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
   const media = best.compared?.role === "original" ? best.compared.otherMediaId : best.mediaId;
   const row = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC LIMIT 1").get(ws, media) as { judgement: string } | undefined;
   const judgement = row ? (JSON.parse(row.judgement) as ArtJudgement) : null;
-  return { unpublishable: !!best.unpublishable, readability: best.readability, productionId: best.productionId, mediaId: best.mediaId, ready, tech: best.tech, art: best.art, judgement, why: c.why, outcome: c.outcome, next: c.next, role: best.compared?.role };
+  return { unpublishable: !!best.unpublishable, readability: best.readability, reasons: best.reasons, productionId: best.productionId, mediaId: best.mediaId, ready, tech: best.tech, art: best.art, judgement, why: c.why, outcome: c.outcome, next: c.next, role: best.compared?.role };
 }
 
 // T18: the Italian lines follow the Giada review (G263-G281, giada-revisions.json), and the Hebrew lines where the
@@ -141,7 +142,15 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
     // reason (the version before it had a material defect) gets no comparison line.
     else if (p.outcome === "take_fix" && p.role === "fix") lines.push(t.tookFix);
     if (!(p.outcome && !p.ready && lines.length && lines[lines.length - 1] === t.noneReady)) lines.push(p.ready ? t.ready : t.draft);
-    if (p.tech === "blocked") lines.push(p.readability?.length ? readabilityLine(t === T.it ? "it" : "he", p.readability) : t.blocked);
+    if (p.tech === "blocked") {
+      // T22: what blocks it, naming the text (story interface, split price, overlap, covered product, direction); the
+      // generic line only when no finding names a text.
+      const loc = t === T.it ? "it" : "he";
+      const why = reasonLines(loc, p.reasons ?? [], t.quote, !!p.readability?.length);
+      if (p.readability?.length) lines.push(readabilityLine(loc, p.readability));
+      lines.push(...why);
+      if (!p.readability?.length && !why.length) lines.push(t.blocked);
+    }
     if (p.art === "not_critiqued") lines.push(t.notCritiqued);
     if (p.unpublishable) lines.push(t.unpublishable);
     if (p.judgement?.forOwner?.trim()) lines.push(`${t.critic} ${p.judgement.forOwner.trim()}`);

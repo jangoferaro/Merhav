@@ -12,6 +12,11 @@
  * because compose_layers always draws on the delivered format's own size (it overrides width/height): the resize
  * branch of the gate (k = canvas / format) is real code but is not reached from the chat path. Said in the report.
  *
+ * T22: render_still fixtures now go through the real renderStill (tools.ts: the same measure, local fix and gate as the
+ * designer's render_still tool) with an ad job open, so the owner's message is the real jobStatusMessage there too; and
+ * fixtures for the T22 gaps (story interface, a split price, quantity offers, the owner's reason naming the text).
+ * T22_ONLY=1 runs only the fixtures whose name starts with "t22-".
+ *
  * Usage: npx tsx scripts/tamar/t14-readability.mts [outDir]
  */
 import fs from "node:fs";
@@ -236,13 +241,51 @@ const FX: Fx[] = [
     ] }) },
   { name: "it-price-raw-html", market: "it", format: "portrait", path: "render_still", covers: ["Italian price split over two lines in raw HTML (the € alone on the next line)"],
     html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:'Inter Var',Inter;color:#141414;padding:80px"><h1 style="font-size:100px;margin:0 0 80px;font-weight:800">L'aperitivo</h1><p style="font-size:56px;margin:0 0 40px;width:470px">Spritz e stuzzichini 12,90 €</p><p style="font-size:48px;margin:0">Dalle 18:00 alle 21:00</p></div>` },
-];
+  // --- T22 ----------------------------------------------------------------------------------------------------
+  // Story interface: the price inside a group (the code autofix moves only top-level text boxes), so it stays covered.
+  { name: "t22-he-story-grouped-price", market: "he", format: "story", path: "compose_layers", covers: ["T22: price under the story's interface that the autofix cannot move (inside a group)", "owner's reason names the price"],
+    doc: async () => ({ background: "#F4EFE6", layers: [
+      he("h", [80, 700, 920, 200], "ערב ג'אז", 130, { weight: 800, role: "headline" }),
+      { id: "g", kind: "group", box: [80, 1660, 920, 200], children: [he("price", [0, 20, 920, 90], "כניסה 40 ₪", 64, { role: "price", weight: 700 }), he("cta", [0, 110, 920, 70], "הזמנה בקישור בביו", 48, { role: "cta" })] },
+    ] }) },
+  { name: "t22-it-story-grouped-cta", market: "it", format: "story", path: "compose_layers", covers: ["T22: call to action under the story's interface that the autofix cannot move (inside a group)", "owner's reason names the CTA"],
+    doc: async () => ({ background: "#F4EFE6", layers: [
+      it("h", [80, 700, 920, 200], "Venerdì jazz", 120, { weight: 800, role: "headline" }),
+      { id: "g", kind: "group", box: [80, 1660, 920, 200], children: [it("price", [0, 20, 920, 90], "Ingresso 8 €", 64, { role: "price", weight: 700 }), it("cta", [0, 110, 920, 70], "Prenota al bancone", 48, { role: "cta" })] },
+    ] }) },
+  // Story interface in raw HTML (render_still: the local fix does not move boxes).
+  { name: "t22-he-story-raw-html", market: "he", format: "story", path: "render_still", covers: ["T22: raw-HTML story with the price and the call to action under the interface"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:Heebo;direction:rtl;color:#141414"><h1 style="position:absolute;top:760px;right:80px;left:80px;font-size:120px;margin:0;font-weight:800">ערב ג'אז</h1><p style="position:absolute;top:1700px;right:80px;left:80px;font-size:60px;margin:0;font-weight:700">כניסה <span style="white-space:nowrap">40 ₪</span> · הזמנה בביו</p></div>` },
+  { name: "t22-it-story-raw-html", market: "it", format: "story", path: "render_still", covers: ["T22: raw-HTML story with the price under the interface (top)"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:'Inter Var',Inter;color:#141414"><p style="position:absolute;top:110px;left:80px;right:80px;font-size:60px;margin:0;font-weight:700">Aperitivo a <span style="white-space:nowrap">8 €</span></p><h1 style="position:absolute;top:760px;left:80px;right:80px;font-size:120px;margin:0;font-weight:800">Venerdì sera</h1></div>` },
+  // Split price that the local fix cannot keep together (a line break inside it), and the false-positive guard.
+  { name: "t22-it-price-split-br", market: "it", format: "portrait", path: "render_still", covers: ["T22: price broken by a <br> (number and € on two lines): blocks, the local fix cannot join it"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:'Inter Var',Inter;color:#141414;padding:80px"><h1 style="font-size:100px;margin:0 0 80px;font-weight:800">L'aperitivo</h1><p style="font-size:64px;margin:0;font-weight:700">Spritz 12,90<br>€</p></div>` },
+  { name: "t22-he-price-split-br", market: "he", format: "portrait", path: "render_still", covers: ["T22: Hebrew price broken by a <br> (89 and ₪ on two lines)"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:Heebo;direction:rtl;color:#141414;padding:80px"><h1 style="font-size:104px;margin:0 0 80px;font-weight:800">ארוחת בוקר</h1><p style="font-size:64px;margin:0;font-weight:700">זוגית 89<br>₪</p></div>` },
+  { name: "t22-he-price-two-sizes", market: "he", format: "portrait", path: "render_still", covers: ["T22 guard: a price set in two sizes on one baseline (420 large, ₪ small) is NOT a split"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:Heebo;direction:rtl;color:#141414;padding:80px"><h1 style="font-size:96px;margin:0 0 80px;font-weight:800">סדנה זוגית</h1><p style="margin:0;font-weight:800"><span style="font-size:220px">420</span> <span style="font-size:60px">₪</span></p></div>` },
+  { name: "t22-it-price-two-sizes", market: "it", format: "portrait", path: "render_still", covers: ["T22 guard: a price in two sizes on one baseline (12,90 large, € small) is NOT a split"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:'Inter Var',Inter;color:#141414;padding:80px"><h1 style="font-size:96px;margin:0 0 80px;font-weight:800">Il tagliando</h1><p style="margin:0;font-weight:800"><span style="font-size:200px">45</span><span style="font-size:60px">,00 €</span></p></div>` },
+  // Overlap that the local fix cannot resolve (raw HTML): the owner's reason names the two texts.
+  { name: "t22-he-overlap-raw-html", market: "he", format: "portrait", path: "render_still", covers: ["T22: two texts on top of each other (raw HTML): the owner reads which"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:Heebo;direction:rtl;color:#141414"><h1 style="position:absolute;top:300px;right:80px;left:80px;font-size:120px;margin:0;font-weight:800">קפה קר בקיץ</h1><p style="position:absolute;top:330px;right:80px;left:80px;font-size:64px;margin:0;font-weight:700;color:#8a2d1d">רק <span style="white-space:nowrap">16 ₪</span></p></div>` },
+  { name: "t22-it-overlap-raw-html", market: "it", format: "portrait", path: "render_still", covers: ["T22: two texts on top of each other (raw HTML): the owner reads which"],
+    html: `<div style="position:absolute;inset:0;background:#F4EFE6;font-family:'Inter Var',Inter;color:#141414"><h1 style="position:absolute;top:300px;left:80px;right:80px;font-size:120px;margin:0;font-weight:800">Caffè freddo</h1><p style="position:absolute;top:330px;left:80px;right:80px;font-size:64px;margin:0;font-weight:700;color:#8a2d1d">Solo <span style="white-space:nowrap">3 €</span></p></div>` },
+  // Covered product (Italian counterpart of he-overlap-product-heavy): the owner reads which text covers it.
+  { name: "t22-it-overlap-product-heavy", market: "it", format: "portrait", path: "compose_layers", covers: ["T22: heavy price over the protected product: the owner reads which text covers it"],
+    doc: async (ws) => ({ background: "#E9E2D3", layers: [
+      { id: "product", kind: "image", assetId: await productCutout(ws), box: [240, 330, 600, 800], fit: "contain", protected: true },
+      it("h", [80, 80, 920, 160], "Il nostro olio", 100, { weight: 800, role: "headline" }),
+      it("price", [140, 640, 800, 260], "Solo 14 €", 170, { role: "price", weight: 900, fill: "#141414", wrap: "manual" }),
+    ] }) },
+].filter((f) => process.env.T22_ONLY !== "1" || f.name.startsWith("t22-"));
 
 type RunOut = { text: string; font: number; eff: number | undefined; xh: number | null | undefined; wght: number | undefined; contrast: number | null; box: number[]; role: string; lines: number | undefined };
 const runsOf = (ins: Awaited<ReturnType<typeof inspectPage>>): RunOut[] =>
   ins.runs.map((r) => ({ text: r.text, font: Math.round(r.size * 10) / 10, eff: r.eff, xh: r.xh, wght: r.wght, contrast: r.contrast, box: [r.box.x0, r.box.y0, r.box.x1, r.box.y1].map((v) => Math.round(v)), role: r.trole || "", lines: r.lines }));
 const verdict = (tech: { severity: string }[]) => (tech.some((f) => f.severity === "block") ? "draft" : tech.some((f) => f.severity === "warn") ? "warning" : "ready-eligible");
-const READ = new Set(["legibility", "contrast", "overflow", "overlap", "rtl", "safe_zone", "spacing", "resolution"]);
+const READ = new Set(["legibility", "contrast", "overflow", "overlap", "rtl", "safe_zone", "spacing", "resolution", "price_split"]);
 const rel = (f: { check: string; severity: string; detail: string }[]) => f.filter((x) => READ.has(x.check)).map((x) => `${x.severity} ${x.check}: ${x.detail}`);
 
 async function phone(png: Buffer, file: string) {
@@ -297,6 +340,15 @@ for (const f of FX) {
       });
     } else if (f.path === "render_still") {
       const m0 = await measure(f.market, f.format, f.html!, undefined, {});
+      // T22: the real renderStill (tools.ts: local fix, measure, gate, saved as a draft piece) in an open ad job, so the
+      // owner's message below is the real jobStatusMessage on that piece.
+      const b = await business(f.market, f.format);
+      knownPrices(b.ws, f.market, { layers: [{ text: m0.ins.runs.map((r) => r.text).join(" ") }] });
+      const job = startJob(b.ws, { request: "T14 readability fixture", mediaId: "", brief: { sells: "x", audience: "x", goal: "x", stopper: "unknown", desire: "unknown", unique: "unknown" }, format: f.format as never });
+      db().prepare("UPDATE ad_jobs SET method = ? WHERE id = ?").run(JSON.stringify({ methods: ["creative_typography"], reason: "T14 fixture", paidReason: "", whyNotFree: "", at: 0 }), job.id);
+      const { renderStill } = await import("../../server/modules/design/tools");
+      const still = await renderStill(b.ws, b.designer.id, { format: f.format, html: f.html!, subject: f.name, request: "T14 readability fixture", rationale: "T14 fixture: measure readability in the feed" });
+      const stillOwner = await jobStatusMessage(b.ws, { close: true, showCost: false });
       fs.writeFileSync(path.join(imgDir, `${f.name}.before.png`), m0.ins.image);
       await phone(m0.ins.image, `${f.name}.before.phone.png`);
       const fx = await localFix(f.market, f.format, f.html!, {});
@@ -310,8 +362,9 @@ for (const f of FX) {
         gateBefore: { verdict: verdict(m0.tech.filter((x) => READ.has(x.check))), findings: rel(m0.tech) },
         autofix: fx.applied.length ? fx.applied.join("; ") : "nothing",
         gateAfter: { verdict: verdict(m1.tech.filter((x) => READ.has(x.check))), findings: rel(m1.tech), readabilityBlocks: blocks },
-        ownerMessage: m1.tech.some((x) => x.severity === "block") ? (blocks.length ? readabilityLine(f.market, blocks) : "(generic technical-problem line; see the compose fixtures for the full message)") : "(no blocking finding)",
-        ownerMessageNote: "render_still: the owner line is the one ownerMessage.ts writes for these findings (readabilityLine if a readability block, else its generic technical-problem line); the job message itself is shown on the compose_layers fixtures",
+        designerSeesFindings: still.tech.map((x) => `[${x.severity}] ${x.check}: ${x.detail}`),
+        ownerMessage: stillOwner?.text ?? "",
+        ownerMessageNote: "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
         images: { before: `img/${f.name}.before.png`, beforePhone: `img/${f.name}.before.phone.png`, after: `img/${f.name}.png`, afterPhone: `img/${f.name}.phone.png` },
       });
     } else {

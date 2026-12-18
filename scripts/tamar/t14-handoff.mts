@@ -451,9 +451,64 @@ const scenarios: Record<string, () => Promise<Record<string, unknown>>> = {
     extraMarks = {};
     return { ownerSees: r.text, service: SVC, preferences: PREFS, designText: { made, fixed }, renderResults: results, make: trace(first("make")), fix: trace(first("fix")) };
   },
+  /**
+   * 9 (T22). Owner → CEO → CMO → designer (a whole job). What comes back up to the CMO and to the CEO: with the switch
+   * on, the delivered piece (id, selected version, state, picture) from the records; then the CEO opens it with
+   * view_piece, tries another business's piece (refused) and the owner's tools are unchanged (view grants nothing).
+   */
+  "piece-goes-up": async () => {
+    const b = await business("s9");
+    const other = await business("s9other");
+    const foreign = `p_t22_foreign_${TAG}`;
+    db().prepare("INSERT INTO productions (id, workspace_id, agent_id, format, brief, status, media, review, idem, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)").run(foreign, other.ws, other.designer.id, "portrait", "{}", "in_review", "[]", "{}", `idem_${foreign}`, 0, 0);
+    cur = { ws: b.ws, nameToKey: new Map(b.agents.map((a) => [a.name, a.catalog_key ?? ""])) };
+    const walk = designerWalk(b, () => "");
+    const up: Record<string, string> = {};
+    let viewed = "", refused = "", ceoTools: string[] = [], cmoTools: string[] = [];
+    script = (who, p, back) => {
+      const tools = ((p.tools as { name: string }[]) ?? []).map((t) => t.name);
+      if (who === "ceo") {
+        ceoTools = tools;
+        if (!back) return [use("delegate_task", { specialist: b.cmo.name, task: `${IT ? "Il titolare chiede" : "בעל העסק מבקש"}: "${REQ.ad}"` })];
+        if (!up.toCeo) {
+          up.toCeo = back.replace(/⟦see:[^⟧]*⟧/g, "[picture mark]");
+          const pid = /- piece (\S+) \(/.exec(back)?.[1];
+          if (tools.includes("view_piece")) return [use("view_piece", pid ? { piece_id: pid } : {})];
+          return say(`CEO: ${back.slice(0, 600)}`);
+        }
+        if (!viewed) { viewed = back.replace(/⟦see:[^⟧]*⟧/g, "[picture mark]"); return [use("view_piece", { piece_id: foreign })]; }
+        if (!refused) { refused = back; return say("CEO: done"); }
+        return say("CEO: done");
+      }
+      if (who === "cmo") {
+        cmoTools = tools;
+        if (!back) return [use("delegate_task", { specialist: b.designer.name, task: `${IT ? "Per" : "עבור"} ${b.designer.name}: ${REQ.ad}` })];
+        up.toCmo = back.replace(/⟦see:[^⟧]*⟧/g, "[picture mark]");
+        return say(`CMO: ${IT ? "ecco l'annuncio" : "הנה המודעה"}`);
+      }
+      if (who === "designer") return walk(p);
+      return say(`(dry run) ${who}`);
+    };
+    const r = await runAgentTurn({ agent: b.ceo, channel: "web", history: [], userText: REQ.ad, byOwner: true });
+    const pieces = db().prepare("SELECT id, status FROM productions WHERE workspace_id = ? ORDER BY rowid").all(b.ws) as { id: string; status: string }[];
+    const OWNER_ONLY = ["approve_piece", "decide_piece", "send_piece_to_my_whatsapp", "export_piece", "send_customer_broadcast"];
+    const pics = (who: string) => recs.filter((q) => q.who === who).flatMap((q) => q.images.map((i) => `${q.n}: ${i.label} @ ${i.where}`));
+    return {
+      ownerSees: r.text,
+      wentUpToCmo: up.toCmo ?? null,
+      wentUpToCeo: up.toCeo ?? null,
+      picturesInCmoRequests: pics("cmo"),
+      picturesInCeoRequests: pics("ceo"),
+      ceoViewPiece: viewed || null,
+      ceoViewForeignPiece: refused || null,
+      viewPieceIn: { ceo: ceoTools.includes("view_piece"), cmo: cmoTools.includes("view_piece") },
+      ownerOnlyToolsIn: { ceo: ceoTools.filter((t) => OWNER_ONLY.includes(t)), cmo: cmoTools.filter((t) => OWNER_ONLY.includes(t)) },
+      piecesAfter: pieces,
+    };
+  },
 };
 
-for (const [id, run] of Object.entries(scenarios)) {
+for (const [id, run] of Object.entries(scenarios).filter(([id]) => !process.env.HANDOFF_ONLY || process.env.HANDOFF_ONLY.split(",").includes(id))) {
   recs = [];
   let extra: Record<string, unknown> = {};
   try {

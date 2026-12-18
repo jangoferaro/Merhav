@@ -7,7 +7,8 @@
  *     fit (sizes are set so the text reads at that size after its transforms); what still fails is reported;
  *   - contrast: the text colour is changed to the first of (the spec's ink, near black, near white) that passes;
  *   - overflow: text that runs out of the canvas, is cut by its box or sits in the side margin is made 8% smaller,
- *     up to five times.
+ *     up to five times;
+ *   - T22 price_split: a price whose number and currency wrapped onto two lines is kept on one line (nowrap).
  * Everything else (overlap, a price, Hebrew direction, a missing picture) is a design decision: it is returned as
  * not fixed, for one model round. After every change the page is measured again by the same check the product uses.
  */
@@ -35,12 +36,12 @@ export async function measure(market: "he" | "it", format: DesignFormat, body: s
   return { ins, tech: techCheck(ins, { w: s.w, h: s.h }, format, { profile, ...extra }) };
 }
 
-const LOCAL = new Set(["legibility", "contrast", "overflow"]);
+const LOCAL = new Set(["legibility", "contrast", "overflow", "price_split"]);
 export const localKind = (f: TechFinding) => LOCAL.has(f.check);
 const snippet = (f: TechFinding) => (f.detail.match(/^"([^"]*)"/)?.[1] ?? "").trim();
 
 let browser: Browser | null = null;
-async function edit(market: "he" | "it", format: DesignFormat, body: string, changes: { text: string; css: Record<string, string>; shrink?: number }[]) {
+async function edit(market: "he" | "it", format: DesignFormat, body: string, changes: { text: string; css: Record<string, string>; shrink?: number; wrap?: boolean }[]) {
   browser ??= await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ["--no-sandbox", "--font-render-hinting=none"] });
   const s = FORMAT_SPECS[format];
   const p = await browser.newPage({ viewport: { width: s.w, height: s.h } });
@@ -51,6 +52,24 @@ async function edit(market: "he" | "it", format: DesignFormat, body: string, cha
       for (const c of cs) {
         const want = c.text.replace(/\s+/g, " ").trim();
         if (!want) continue;
+        // T22: the price's own characters (number, spaces, currency) wrapped in one unbreakable span.
+        if (c.wrap) {
+          const re = new RegExp(want.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s\\u00a0]*"));
+          const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = tw.nextNode() as Text | null; n; n = tw.nextNode() as Text | null) {
+            const m = re.exec(n.textContent ?? "");
+            if (!m || !n.parentNode) continue;
+            const mid = n.splitText(m.index);
+            mid.splitText(m[0].length);
+            const sp = document.createElement("span");
+            sp.style.whiteSpace = "nowrap";
+            mid.parentNode!.insertBefore(sp, mid);
+            sp.appendChild(mid);
+            hits.push(want);
+            break;
+          }
+          continue;
+        }
         // The deepest element whose text holds the snippet.
         let best: HTMLElement | null = null;
         for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
@@ -84,7 +103,7 @@ export async function localFix(market: "he" | "it", format: DesignFormat, body: 
   for (let i = 0; i < (opts.rounds ?? 6); i++) {
     const todo = tech.filter(localKind);
     if (!todo.length) break;
-    const changes: { text: string; css: Record<string, string>; shrink?: number }[] = [];
+    const changes: { text: string; css: Record<string, string>; shrink?: number; wrap?: boolean }[] = [];
     for (const f of todo) {
       const text = snippet(f);
       const key = `${f.check}:${text}`;
@@ -101,12 +120,13 @@ export async function localFix(market: "he" | "it", format: DesignFormat, body: 
         const inks = [opts.ink, "#141414", "#FAFAF7"].filter(Boolean) as string[];
         if (n < inks.length) changes.push({ text, css: { color: inks[n] } });
       } else if (f.check === "overflow" && n < 5) changes.push({ text, css: {}, shrink: 0.92 });
+      else if (f.check === "price_split" && n < 1) changes.push({ text, css: {}, wrap: true });
     }
     if (!changes.length) break;
     const r = await edit(market, format, html, changes);
     if (!r.hits.length) break;
     html = r.body;
-    applied.push(...changes.filter((c) => r.hits.includes(c.text.replace(/\s+/g, " ").trim())).map((c) => `${c.shrink ? "smaller" : Object.entries(c.css).map(([k, v]) => `${k}:${v}`)[0]} "${c.text}"`));
+    applied.push(...changes.filter((c) => r.hits.includes(c.text.replace(/\s+/g, " ").trim())).map((c) => `${c.wrap ? "kept on one line" : c.shrink ? "smaller" : Object.entries(c.css).map(([k, v]) => `${k}:${v}`)[0]} "${c.text}"`));
     ({ tech, ins } = await measure(market, format, html, opts.profile, { intent: opts.intent, ownerText: opts.ownerText }));
   }
   return { html, applied, tech, left: tech.filter((f) => !localKind(f) || f.severity === "block") };
@@ -211,7 +231,7 @@ export async function fixDoc(ws: string, input: LayerDocT, format: DesignFormat,
     const s0 = score(cur.tech);
     if (!s0.blocks && !cur.tech.some((f) => localKind(f))) { stopped = s0.warns ? "only findings that are design decisions are left" : "clean"; break; }
     const next = structuredClone(doc);
-    const changes = planDocFixes(next, cur.ins, { W, H, m, minT, targetT, orig, ink: opts.ink, tries, brandName: opts.brandName ?? brandNameOf(ws) });
+    const changes = planDocFixes(next, cur.ins, { W, H, m, minT, targetT, orig, ink: opts.ink, tries, brandName: opts.brandName ?? brandNameOf(ws), safeTop: spec.safeTop * k, safeBottom: spec.safeBottom * k });
     if (!changes.length) { stopped = "no fix with one right answer is left (the rest is the designer's call)"; break; }
     if (changes.every((ch) => triedChanges.has(ch.what))) { stopped = "the same fixes came back without helping"; break; }
     changes.forEach((ch) => triedChanges.add(ch.what));
@@ -259,7 +279,7 @@ const rgbLum = (css: string) => {
 const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 /** The changes to try, each one a closure on a document (applied to `doc` at once as the batch). */
-function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number; m: number; minT: number; targetT: number; orig: Map<string, number>; ink?: string; tries: Map<string, number>; brandName?: string }): Change[] {
+function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number; m: number; minT: number; targetT: number; orig: Map<string, number>; ink?: string; tries: Map<string, number>; brandName?: string; safeTop?: number; safeBottom?: number }): Change[] {
   const out: Change[] = [];
   const add = (what: string, fn: (l: TextL) => void, id: string) => {
     const apply = (d: LayerDocT) => { const l = layerIn(d, id); if (l && l.kind === "text") fn(l); };
@@ -348,6 +368,23 @@ function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number
         if (best && best.r > low.contrast + 0.3 && best.v.toLowerCase() !== l.fill.toLowerCase())
           add(`${l.id}: colour ${l.fill}→${best.v} (contrast ${low.contrast}:1 → about ${best.r.toFixed(1)}:1, needs ${need}:1)`, (x) => { x.fill = best.v; if (x.runs) for (const r of x.runs) if (r.color) r.color = best.v; }, l.id);
       }
+    }
+  }
+  // T22: price, terms, brand or call to action under a story's interface (the gate blocks it): a top-level text box is
+  // moved into the safe area when its text fits there, once; a pass is kept only if the check improves (a move that
+  // lands on other text is dropped). Grouped text and type that breaks the frame on purpose stay the designer's call.
+  if (c.safeTop) {
+    const top = c.safeTop, bottom = c.H - (c.safeBottom ?? 0), pad = Math.round(8 * (c.W / 1080));
+    for (const t of texts) {
+      const { l } = t;
+      if (t.parent || !free(l.id) || touched.has(l.id) || !t.runs.some((x) => essentialWhy(x, rctx))) continue;
+      // The line boxes (what the gate measures for the interface), not only the letters.
+      const bx = { y0: Math.min(t.box.y0, t.ink.y0), y1: Math.max(t.box.y1, t.ink.y1) };
+      if (!(bx.y0 < top - 0.5 || bx.y1 > bottom + 0.5) || bx.y1 - bx.y0 + 2 * pad > bottom - top) continue;
+      const dy = bx.y0 < top ? Math.ceil(top - bx.y0 + pad) : -Math.ceil(bx.y1 - bottom + pad);
+      if (l.y + dy < 0 || l.y + dy + l.h > c.H || n(`safe:${l.id}`) > 0) continue;
+      add(`${l.id}: moved ${Math.abs(dy)}px ${dy > 0 ? "down" : "up"} out of the story's interface (safe area ${Math.round(top)}-${Math.round(bottom)}px)`, (x) => { x.y += dy; }, l.id);
+      touched.add(l.id);
     }
   }
   // Overlap between two text blocks: move the lower one down, else the upper one up, else make the

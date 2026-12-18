@@ -362,7 +362,9 @@ export function measureWords(head: string, family: string, weight: number, words
 export type Readable = { eff?: number; xh?: number | null; lead?: number | null; lines?: number; wght?: number; trole?: string };
 export type InspectRun = TextRun & Readable & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; ink?: Box; inArt: boolean; layer?: string; host?: Box | null };
 export type InspectImg = { box: Box; natural: { w: number; h: number }; scale: number; role: string };
-export type BidiBlock = { layer: string; logical: string; lines: string[] };
+/** T22: `rows` are the same characters grouped by line by vertical overlap (not by the centre), so a price set in two
+ *  sizes on one baseline ("420" large, "₪" small) is one row, while two lines of one paragraph are two. */
+export type BidiBlock = { layer: string; logical: string; lines: string[]; rows?: string[] };
 export type Inspection = { runs: InspectRun[]; images: InspectImg[]; logo: Box | null; image: Buffer; bidi?: BidiBlock[] };
 
 const INSPECT = `() => {
@@ -407,7 +409,7 @@ const INSPECT = `() => {
     const t0 = n.textContent;
     for (let i = 0; i < t0.length; i++) { const cr = document.createRange(); cr.setStart(n, i); cr.setEnd(n, i + 1); const b = cr.getBoundingClientRect(); if (b.width) g.chars.push([b.left, (b.top + b.bottom) / 2, b.height, t0[i]]); }
   }
-  const bidi = [...groups.values()].map((g) => { const cs = g.chars.sort((a, b) => a[1] - b[1]); const lines = []; let cur = null; for (const c of cs) { if (!cur || c[1] - cur.y > c[2] * 0.5) { cur = { y: c[1], c: [] }; lines.push(cur); } cur.c.push(c); } return { layer: g.layer, logical: g.logical, lines: lines.map((l) => l.c.sort((a, b) => a[0] - b[0]).map((c) => c[3]).join("")) }; });
+  const bidi = [...groups.values()].map((g) => { const cs = g.chars.sort((a, b) => a[1] - b[1]); const lines = []; let cur = null; for (const c of cs) { if (!cur || c[1] - cur.y > c[2] * 0.5) { cur = { y: c[1], c: [] }; lines.push(cur); } cur.c.push(c); } const rows = []; for (const c of [...g.chars].sort((a, b) => (a[1] - a[2] / 2) - (b[1] - b[2] / 2))) { const t = c[1] - c[2] / 2, b = c[1] + c[2] / 2; const r = rows.find((x) => Math.min(x.b, b) - Math.max(x.t, t) > 0.6 * Math.min(x.b - x.t, b - t)); if (r) { r.c.push(c); r.t = Math.min(r.t, t); r.b = Math.max(r.b, b); } else rows.push({ t, b, c: [c] }); } return { layer: g.layer, logical: g.logical, lines: lines.map((l) => l.c.sort((a, b) => a[0] - b[0]).map((c) => c[3]).join("")), rows: rows.sort((a, b) => a.t - b.t).map((r) => r.c.sort((a, b) => a[0] - b[0]).map((c) => c[3]).join("")) }; });
   // Overlaps are judged with every transform removed: a rotated block's bounding box is not where its letters are.
   const nodes = []; const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w2.nextNode(); n; n = w2.nextNode()) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || !el || el.closest("script,style")) continue; const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) continue; const g = document.createRange(); g.selectNodeContents(n); if (!g.getBoundingClientRect().width) continue; nodes.push(n); }

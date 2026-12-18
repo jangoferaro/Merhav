@@ -21,7 +21,7 @@ import { FORMAT_SPECS, type DesignFormat } from "./techCheck";
 import { readabilityBlocks } from "./readability";
 import { parseProfile, type Profile } from "../../../shared/profile";
 import { effectiveJudgement as gate, NOT_PUBLISHABLE_NOTE } from "./blindCritic";
-import { discountsIn } from "../../precedence";
+import { discountsIn, dealsIn } from "../../precedence";
 import { tamarApply } from "../../profession/design/mode";
 
 export const PLATFORMS = {
@@ -162,14 +162,16 @@ export function businessFacts(p: Profile, platform: Platform, more: FactsMore = 
   return { facts, contact, channels, commitments };
 }
 
-/** T15: the offers the owner wrote in the business details (see FactsMore), quoted with their field; at most 3. */
+/** T15: the offers the owner wrote in the business details (see FactsMore), quoted with their field; at most 3.
+ * T22: a quantity offer without a percentage ("1+1", "2 במחיר 1", "prendi 2 paghi 1", "3x2") is an offer too (dealsIn,
+ * the same test the design gate uses). Read from these structured fields only, never from the chat. */
 export function offerFacts(p: Profile): string[] {
   const fields: [string, string][] = [["other policies", p.otherPolicies], ...p.services.map((s): [string, string] => [`services: ${s.name}`, s.notes]), ...p.faq.map((f): [string, string] => ["FAQ", f.a])];
   const out: string[] = [];
   for (const [field, text] of fields)
     for (const part of (text ?? "").split(/\n|;\s|(?<=\D)\.\s/)) {
       const t = part.replace(/\s+/g, " ").trim();
-      if (t && discountsIn(t).length && out.length < 3) out.push(`offer: ${t.length > 200 ? `${t.slice(0, 199)}…` : t} [business details: ${field}]`);
+      if (t && (discountsIn(t).length || dealsIn(t).length) && out.length < 3) out.push(`offer: ${t.length > 200 ? `${t.slice(0, 199)}…` : t} [business details: ${field}]`);
     }
   return out;
 }
@@ -276,6 +278,8 @@ export type Version = {
   /** 7D.10: what the comparison after a fix said about this version (it covers both: the original and the fix). */
   /** T5: texts that failed the readability gate on this version (only when there are some). */
   readability?: string[];
+  /** T22: what else blocks this version, with the text concerned (ownerReasons.ts; only when there is some). */
+  reasons?: import("./ownerReasons").OwnerReason[];
   /** T18, T20 (every mode): the critic said ready but answered that it cannot be published as it is (read as fix_first). */
   unpublishable?: true;
   compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; material: string[]; otherMediaId: string; why: string };
@@ -308,7 +312,9 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     if (owner[id] === "approve") states.push("approved_for_publish");
     if (owner[id] === "reject") states.push("rejected");
     const unread = row ? readabilityBlocks(JSON.parse(row.tech) as { check: string; detail: string; severity: string }[]) : [];
-    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states, ...(unread.length ? { readability: unread } : {}), ...(unpublishable ? { unpublishable: true as const } : {}) });
+    const R = await import("./ownerReasons");
+    const why = row ? R.techReasons(JSON.parse(row.tech) as { check: string; detail: string; severity: string }[], R.layerTexts((await import("./pieceDoc")).pieceDoc(ws, id)?.doc)) : [];
+    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states, ...(unread.length ? { readability: unread } : {}), ...(why.length ? { reasons: why } : {}), ...(unpublishable ? { unpublishable: true as const } : {}) });
   }
   // 7D.10: the comparison after a fix is stored with the fix's critique; it speaks about both versions.
   for (const v of out) {

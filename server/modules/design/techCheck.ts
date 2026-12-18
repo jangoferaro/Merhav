@@ -9,18 +9,20 @@
  *   contrast     WCAG ratio of the text over what is really under it (4.5 body, 3 for large type): blocks for
  *                meaningful text (T5)
  *   rtl          Hebrew set left-to-right, or drawn in a fallback font
- *   safe_zone    text where the platform's interface covers it (stories/reels top and bottom)
+ *   safe_zone    text where the platform's interface covers it (stories/reels top and bottom); T22: blocks when it is
+ *                price, terms, brand or call to action (readability.ts essentialWhy), a note for other text
+ *   price_split  T22: a price whose number and currency are on two lines on screen ("89 / ₪", "12,90 / €")
  *   resolution   an image shown larger than its pixels (blurry), a canvas below the format size
  *   logo         no logo when the brief needs one, or a logo too small to read
  *   format       canvas size against the format
  *   offer        a price or a discount the business does not have
  */
 import type { Inspection, Box } from "../studio/render";
-import { offerCheck, pricesIn, priceUnitFindings } from "../../precedence";
+import { offerCheck, pricesIn, priceUnitFindings, dealFindings } from "../../precedence";
 import type { Profile } from "../../../shared/profile";
 import { bidiFaults } from "../visual/bidi";
 import { textSpacing, type TextBlock } from "../visual/textSpacing";
-import { readability } from "./readability";
+import { readability, essentialWhy } from "./readability";
 
 // T5 (owner decision): minText 28 px for meaningful text at 1080 (was 22 for post and portrait, as a warning) and a
 // 32 px target for running marketing text; see readability.ts for the scaling and what is measured.
@@ -32,7 +34,7 @@ export const FORMAT_SPECS = {
 } as const;
 export type DesignFormat = keyof typeof FORMAT_SPECS;
 
-export type TechFinding = { check: "overflow" | "overlap" | "legibility" | "contrast" | "rtl" | "safe_zone" | "resolution" | "logo" | "format" | "offer" | "spacing"; detail: string; severity: "block" | "warn" };
+export type TechFinding = { check: "overflow" | "overlap" | "legibility" | "contrast" | "rtl" | "safe_zone" | "resolution" | "logo" | "format" | "offer" | "spacing" | "price_split"; detail: string; severity: "block" | "warn" };
 
 const HEB = /[֐-׿]/;
 /** Real overlap: line boxes of tight display type touch without the letters touching, so the shared area
@@ -58,13 +60,14 @@ const q = (s: string) => `"${s.slice(0, 32)}"`;
 export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[]; lockups?: string[][]; dense?: boolean; /** T5: text layer id → declared text role (layers.ts TextLayer.role). */ roles?: Record<string, string> };
 const INFO = /\d|₪|€|\$|%/;
 
-export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string; brandName?: string; /** T15, apply only: a verified price keeps its unit. */ units?: boolean } = {}): TechFinding[] {
+export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string; brandName?: string; /** T15, apply only: a verified price keeps its unit. */ units?: boolean; /** T22, apply only: a quantity offer ("1+1", "3x2") the business details do not have. */ deals?: boolean } = {}): TechFinding[] {
   const spec = FORMAT_SPECS[format];
   const out: TechFinding[] = [];
   if (size.w !== spec.w || size.h !== spec.h) out.push({ check: "format", detail: `canvas ${size.w}x${size.h}, ${format} is ${spec.w}x${spec.h}`, severity: "block" });
   // Measures are in page pixels; the canvas may be drawn at another size than the format.
   const k = size.w / spec.w;
   const by = (list: string[] | undefined, t: { layer?: string; text: string }) => !!t.layer && !!list?.includes(t.layer) && !INFO.test(t.text);
+  const covered: { key: string; why: string; at: "top" | "bottom" }[] = [];
   for (const t of ins.runs) {
     const b = t.box;
     const out0 = out.length;
@@ -80,9 +83,26 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
     }
     if (HEB.test(t.text) && t.dir !== "rtl") out.push({ check: "rtl", detail: `${q(t.text)} is Hebrew set left-to-right`, severity: "block" });
     if (HEB.test(t.text) && !t.font) out.push({ check: "rtl", detail: `${q(t.text)} Hebrew in a fallback font`, severity: "block" });
-    if (spec.safeTop && (b.y0 < spec.safeTop * k || b.y1 > size.h - spec.safeBottom * k)) out.push({ check: "safe_zone", detail: `${q(t.text)} where the app's interface covers it`, severity: "warn" });
+    if (spec.safeTop && (b.y0 < spec.safeTop * k || b.y1 > size.h - spec.safeBottom * k)) {
+      // T22 (owner decision 5.5): price, terms, brand and call to action under the platform's interface cannot be read
+      // there, so they block "ready" (the piece is still shown as a draft); a note for other text, as before.
+      const why = essentialWhy(t, { brandName: opts.brandName, roles: opts.intent?.roles });
+      const ink = t.ink ?? b;
+      const top = spec.safeTop * k, bottom = size.h - spec.safeBottom * k;
+      const inside = Math.max(0, Math.min(ink.y1, top) - ink.y0) + Math.max(0, ink.y1 - Math.max(ink.y0, bottom));
+      if (why && inside > 0.25 * Math.max(1, ink.y1 - ink.y0)) covered.push({ key: t.layer || `el${t.el}`, why, at: ink.y0 < top ? "top" : "bottom" });
+      else out.push({ check: "safe_zone", detail: `${q(t.text)} where the app's interface covers it`, severity: "warn" });
+    }
     if (t.visualLtr && reversedRange(t.visualLtr)) out.push({ check: "rtl", detail: `${q(t.text)} reads as "${t.visualLtr.trim().slice(0, 30)}": the range is reversed on screen`, severity: "block" });
     if (ins.logo && !t.inLogo && meets(b, ins.logo)) out.push({ check: "overlap", detail: `${q(t.text)} on the logo`, severity: "block" });
+  }
+  // T22: one block per text layer (or element) whose price, terms, brand or call to action is under the interface,
+  // naming the whole text of that layer (a price is drawn as separate runs "40" and "₪").
+  for (const key of [...new Set(covered.map((c) => c.key))]) {
+    const c = covered.find((x) => x.key === key)!;
+    const text = ins.runs.filter((r) => (r.layer || `el${r.el}`) === key).map((r) => r.text).join(" ").replace(/\s+/g, " ").trim();
+    const zone = c.at === "top" ? `the top ${spec.safeTop}px` : `the bottom ${spec.safeBottom}px`;
+    out.push({ check: "safe_zone", detail: `${q(text)} is ${c.why}, under the app's interface (${zone} of a ${spec.w}x${spec.h} ${format}, covered by the platform's buttons and captions): it cannot be read there; move it into the safe area`, severity: "block" });
   }
   // T5: the readability gate. Meaningful text under the minimum, in a hairline at small size or under the contrast it
   // needs blocks "ready"; decorative marks are honoured only for text that is not price, terms, brand or CTA.
@@ -103,6 +123,9 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
   // 7D.5: a Latin word, a price, a time or a percentage inside Hebrew that the eye does not see whole.
   const reversed = ins.runs.filter((t) => t.visualLtr && reversedRange(t.visualLtr)).map((t) => t.text);
   for (const b of ins.bidi ?? []) for (const f of bidiFaults(b.logical, b.lines)) if (!reversed.some((t) => t.includes(f.unit))) out.push({ check: "rtl", detail: `${q(f.unit)} is not seen whole on screen (reads "${f.seen}"): mixed-direction order is broken`, severity: "block" });
+  // T22: a price whose number and currency stand on two lines on screen (raw HTML can wrap "89 ₪" as "89" / "₪"; the
+  // layer engine keeps numeric units on one line). Read from the measured render, line by line (rows: render.ts).
+  for (const bl of ins.bidi ?? []) for (const f of priceSplits(bl.logical, bl.rows ?? bl.lines)) out.push({ check: "price_split", detail: `${q(f.price)} is split over two lines on screen (reads "${f.seen}"): a price and its currency stay on one line`, severity: "block" });
   for (const im of ins.images) if (im.scale > 1.25) out.push({ check: "resolution", detail: `an image${im.role ? ` (${im.role})` : ""} shown at ${im.scale.toFixed(2)}x its pixels: blurry`, severity: im.scale > 2 ? "block" : "warn" });
   if (opts.needsLogo && !ins.logo) out.push({ check: "logo", detail: "no logo on a piece that needs one", severity: "warn" });
   if (ins.logo && ins.logo.x1 - ins.logo.x0 < 56 * k) out.push({ check: "logo", detail: `logo ${Math.round(ins.logo.x1 - ins.logo.x0)}px wide: too small to read`, severity: "warn" });
@@ -123,7 +146,29 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
       return [...m.values()].map((t) => t.join(" ")).join("\n");
     };
     if (opts.units) for (const f of priceUnitFindings(byLayer(), opts.profile)) out.push({ check: "offer", detail: f, severity: "block" });
+    if (opts.deals) for (const f of dealFindings(byLayer(), opts.profile)) out.push({ check: "offer", detail: f, severity: "block" });
     if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}. If the owner gave this price in the conversation, ask the owner to add it to the business details (or to confirm it): until then the piece stays a draft`, severity: "block" });
+  }
+  return out;
+}
+
+const PRICE_AT = /(?:([₪€$])[\s\u00A0]*(\d{1,6}(?:[.,]\d{1,3})*)|(\d{1,6}(?:[.,]\d{1,3})*)[\s\u00A0]*(₪|€|\$|ש"ח|ש״ח))/g;
+/**
+ * T22: the prices of a text block (number next to a currency sign, either order) that no line on screen holds whole:
+ * the number and its currency are on different lines. `rows` are the block's characters per line, left to right.
+ */
+export function priceSplits(logical: string, rows: string[]): { price: string; seen: string }[] {
+  if (rows.length < 2) return [];
+  const flat = rows.map((r) => r.replace(/\s/g, ""));
+  const out: { price: string; seen: string }[] = [];
+  for (const m of logical.matchAll(PRICE_AT)) {
+    const n = m[2] ?? m[3], cur = m[1] ?? m[4];
+    const curs = [cur, [...cur].reverse().join("")];
+    if (flat.some((r) => r.includes(n) && curs.some((c) => r.includes(c)))) continue;
+    const parts = rows.filter((r, i) => flat[i].includes(n) || curs.some((c) => flat[i].includes(c))).map((r) => r.trim());
+    if (parts.length < 2) continue;
+    const price = m[0].replace(/\s+/g, " ").trim();
+    if (!out.some((o) => o.price === price)) out.push({ price, seen: parts.join(" / ").slice(0, 60) });
   }
   return out;
 }
