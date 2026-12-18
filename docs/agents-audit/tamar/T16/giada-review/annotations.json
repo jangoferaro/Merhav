@@ -1,0 +1,283 @@
+[
+ {
+  "match": "Riassumi in una frase che cosa si offre",
+  "wording": "Italian, parallel to the Hebrew card sentence by sentence; idiomatic, no machine-translation marks",
+  "note": "\"quale unico gesto si chiede\": 'gesto' for the one action asked of the viewer is unusual in Italian marketing language ('azione', 'cosa si chiede di fare'). See ISSUES I-11."
+ },
+ {
+  "match": "Non c’è una foto dell’attività: qualsiasi immagine generata",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Il codice ha trovato che le direzioni, tolte le parole di stile",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Senza foto, preferisci un’idea che regga anche come tipografia",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Per ogni concept scrivi che cosa si vede per primo",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic ('il meno peggio')"
+ },
+ {
+  "match": "Cambia solo il prezzo: blocca idea",
+  "wording": "Italian, adapted: adds Italian price units (a persona, all’ora, al pezzo)"
+ },
+ {
+  "match": "La misurazione ha trovato un punto debole nella foto",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Ci sono più prezzi verificati",
+  "wording": "Italian, adapted ('da listino fatto bene' is a native image, not in the Hebrew)"
+ },
+ {
+  "match": "Il prezzo è un fatto, non un ornamento",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Senza foto sono luce, colore, materia e lettering",
+  "wording": "Italian, parallel to the Hebrew card",
+  "note": "'Calma e rito chiedono simmetria' follows the Hebrew 'calm and ceremony' closely; 'rito' may read odd for a shop ad. 'lettering' is an accepted anglicism."
+ },
+ {
+  "match": "Il prodotto resta com’è stato fotografato",
+  "wording": "Italian, adapted with Italian places that sell (il dehors, il banco, la sala)"
+ },
+ {
+  "match": "Nel formato verticale l’interfaccia copre",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "È il primo lavoro verificato per questa attività",
+  "wording": "Italian, parallel to the Hebrew card",
+  "note": "'senza rubare il fuoco' reads as a calque of 'focus'; the idiom is 'rubare la scena' (al punto focale). 'lavoro verificato' stands for 'a piece that went through the critic'. See ISSUES I-11."
+ },
+ {
+  "match": "L’attività ha già dei lavori",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "L’attività ha un linguaggio visivo",
+  "wording": "Italian, parallel to the Hebrew card",
+  "note": "'Un cambio di linguaggio va proposto come proposta' is redundant (proposto / proposta). See ISSUES I-11."
+ },
+ {
+  "match": "Fissa l’ordine di lettura (fuoco, offerta, marchio, azione)",
+  "wording": "Italian, parallel to the Hebrew card",
+  "note": "'scrivilo nell’intento di lettura' is a calque of the product field name (reading intent / reading_order); 'fuoco' for focal point again. See ISSUES I-11."
+ },
+ {
+  "match": "È emerso un difetto sostanziale",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Correggi la causa del blocco, non l’idea",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic ('andata a segno')"
+ },
+ {
+  "match": "Il critico dice che l’annuncio si limita a ripetere il brief",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Il critico pensa che un concorrente potrebbe pubblicare",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic ('finta raffinatezza')"
+ },
+ {
+  "match": "L’annuncio non ferma nel feed",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "In una correzione tipografica cambia una sola variabile",
+  "wording": "Italian, adapted: the Hebrew says Hebrew has no true italic; the Italian treats italic as a legitimate voice (a real local rewrite, not a translation)"
+ },
+ {
+  "match": "Confronta originale e correzione alla stessa misura",
+  "wording": "Italian, parallel to the Hebrew card; idiomatic"
+ },
+ {
+  "match": "Criteri di una designer per questo passaggio",
+  "wording": "Italian (locale heading)"
+ },
+ {
+  "match": "Riferimenti di mestiere scelti dal codice",
+  "wording": "Italian heading over English school units",
+  "note": "The heading is Italian; the units under it are English and their domain titles are English here (recall shows the Italian titles). See ISSUES I-9."
+ },
+ {
+  "match": "Convenzioni locali (italiano, Italia)",
+  "wording": "Italian, local layer (no Hebrew counterpart sentence for sentence: Italian conventions written for Italy)",
+  "note": "Measured: the conventions are typographically correct for Italian (decimal comma, accented capitals, typographic apostrophe, sentence case)."
+ },
+ {
+  "match": "Families the engine can set for Italian",
+  "wording": "English (generated from the shared font table, Latin-first since T9)",
+  "flags": [],
+  "note": "Since T9 the Latin families come first, by use, and the Hebrew-first ones last, described for Latin; 'Bona Nova (Polish-tradition serif)' is complete (the old note on a cut sentence is obsolete, Giada review G189/G236). Every family ships a Latin subset, so accented capitals hold for basic Latin."
+ },
+ {
+  "match": "Sei la designer senior dell'attività",
+  "wording": "Italian, designer method v3 (server/upgrades/releases.ts DESIGNER_METHOD_V3; T16, review G006/G019); native Italian",
+  "note": "v3: a new ad and an adaptation are separate paths; the concept team in one call; peers by role (the tool texts name the business's own people); the critique that came with the render is used. On the reduced path with the switch on, the tool names are removed and every sentence still reads (tested, server/tamarT16). 'unknown' is the schema value, intended."
+ },
+ {
+  "match": "Niente video generati con l'AI",
+  "wording": "Italian, from the Italian team catalogue; natural Italian"
+ },
+ {
+  "match": "Designer multidisciplinare senior",
+  "wording": "Italian, from the Italian team catalogue"
+ },
+ {
+  "match": "Address the owner in the singular \"tu\"",
+  "wording": "English instructions about Italian, written for Italy (shared/style/it.ts)"
+ },
+ {
+  "match": "When writing Hebrew: refer to yourself",
+  "wording": "English, shared language rules for every market",
+  "note": "The Hebrew rules (with Hebrew words) reach Giada too; harmless but irrelevant for her. See ISSUES I-10."
+ },
+ {
+  "match": "Consigli di stile. Prevalgono dati verificati",
+  "wording": "Italian, per-locale doctrine text (prime-brains-v1.json carries he and it for each rule)",
+  "note": "Only with PROFESSIONAL_GUIDANCE=apply. The heading line 'Criteri professionali per questa fase (consigli):' is in server/studio7d15/studioGuidance.ts:99. 'Consigli di stile' renders the Hebrew 'wording guidance only'; for a designer 'stile' can be read as visual style. See ISSUES I-8."
+ },
+ {
+  "match": "Domande per valutare il lavoro prima che esca",
+  "wording": "Italian, per-locale (studioGuidance.ts); natural Italian",
+  "note": "Only with PROFESSIONAL_GUIDANCE=apply."
+ },
+ {
+  "match": "Mi sono fermato perché",
+  "wording": "Italian, line-by-line parallel of the Hebrew block above it",
+  "flags": [
+   "grammatical gender: masculine 'fermato' in a message the owner reads after Giada's work"
+  ],
+  "note": "Hebrew first person past is gender-neutral; Italian is not. See ISSUES I-5."
+ },
+ {
+  "match": "Costo del lavoro finora",
+  "wording": "Italian, parallel of the Hebrew line",
+  "note": "US dollars with a decimal point ($0.58) in an Italian sentence. See ISSUES I-6."
+ },
+ {
+  "match": "Un testo importante non si legge bene sul telefono",
+  "wording": "Italian, parallel of the Hebrew line",
+  "note": "Singular 'Un testo importante' is followed by up to three texts. Straight quotes \"...\" rather than Italian « ». See ISSUES I-7."
+ },
+ {
+  "match": "In questo lavoro non è ancora stato creato",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "L'annuncio è pronto per la tua approvazione",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "L'annuncio non è ancora pronto: è una bozza",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Ha un problema tecnico non ancora corretto",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Non è ancora passato dalla revisione professionale",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Il revisore ha chiesto",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Non è stato inviato nulla",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Nessuna delle versioni è pronta",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "La correzione non ha migliorato",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "La correzione ha migliorato l'annuncio",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Secondo il revisore l'idea stessa",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "una correzione tecnica",
+  "wording": "Italian, parallel of the Hebrew labels"
+ },
+ {
+  "match": "è stata chiesta un'immagine creata con l'AI",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Non è stato creato nessun annuncio.",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "il controllo visivo della versione finale",
+  "wording": "Italian, parallel of the Hebrew line; natural"
+ },
+ {
+  "match": "Cosa resta:",
+  "wording": "Italian, parallel of the Hebrew line"
+ },
+ {
+  "match": "Il revisore:",
+  "wording": "Italian, parallel of the Hebrew line"
+ },
+ {
+  "match": "Tipografia ebraica",
+  "flags": [
+   "Hebrew-only unit retrieved for an Italian business"
+  ],
+  "note": "This unit tells the designer to set dir=rtl and lang=he and gives Israeli phone and ₪ examples. It reaches Giada in recall results and in the recall digest. See ISSUES I-1."
+ },
+ {
+  "match": "Broken price bidi",
+  "flags": [
+   "Hebrew-only failure retrieved for an Italian business"
+  ],
+  "note": "See ISSUES I-1."
+ },
+ {
+  "match": "Israel's accessibility regulations",
+  "note": "Mentions Israeli regulation in a unit Giada retrieves; for Italy the reference would be the European Accessibility Act / Legge Stanca. See ISSUES I-1."
+ },
+ {
+  "match": "Alon",
+  "note": "In an Italian business the concept team is Luca (creatività) and Noemi (copywriting), as her own Italian instructions say. See ISSUES I-2."
+ },
+ {
+  "match": "Hebrew direction and bidi of prices and times",
+  "note": "The tool description promises a Hebrew direction check to the Italian designer. See ISSUES I-4."
+ },
+ {
+  "match": "Typography (Hebrew + Latin, embedded fonts)",
+  "note": "The studio status speaks of missing Hebrew display faces to the Italian designer. See ISSUES I-4."
+ },
+ {
+  "match": "'הזמינו שולחן', 'Prenota ora'",
+  "note": "A Hebrew example sits next to the Italian one in a unit sent to Giada. Minor."
+ },
+ {
+  "match": "\"ניסוי\"",
+  "note": "The Hebrew word is the scripted model's placeholder text (synthetic), not product wording."
+ },
+ {
+  "match": "a neutral Hebrew sans for information",
+  "note": "The shared core pair P13 is worded for Hebrew. It is logic only (not sent); the Italian card that carries it (revise.typography) is rewritten for Italian. When the pair is worded for people, it should be market-neutral. See ISSUES I-12."
+ },
+ {
+  "match": "Costo del lavoro finora: $0",
+  "wording": "Italian: the closing message as assembled by code from the lines in this section"
+ }
+]

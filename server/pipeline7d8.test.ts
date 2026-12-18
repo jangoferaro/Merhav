@@ -90,7 +90,7 @@ describe("7D.8 the owner's closing message, written by code", () => {
     expect(st.ready).toBe(false);
     expect(st.text).toContain("המודעה עדיין לא מוכנה: זו טיוטה.");
     expect(st.text).toContain("המבקר ביקש 2 תיקונים");
-    expect(st.text).toContain("התקציב של העבודה הזאת נגמר");
+    expect(st.text).toContain("התקציב של העבודה הזאת לא מספיק לשלב הבא");
     const done = J.getJob("he8", job.id)!;
     expect(done.status).toBe("not_ready");
     expect(done.selection.why).toMatch(/closed by the system when the job's money ran out/);
@@ -111,9 +111,9 @@ describe("7D.8 the owner's closing message, written by code", () => {
     const j = J.startJob("it8", { request: "un post", mediaId: m.id, brief: { sells: "s", audience: "a", goal: "g", stopper: "x", desire: "d", unique: "u" } });
     const st = (await M.jobStatusMessage("it8", { jobId: j.id, stopped: "error" }))!;
     expect(st.pieceId).toBeNull();
-    expect(st.text).toContain("non è ancora stato creato nessun annuncio");
+    expect(st.text).toContain("in questo lavoro non c'è ancora nessun annuncio");
     // T9: impersonal (not "Mi sono fermato", masculine), and no $ cost to the owner.
-    expect(st.text).toContain("Il lavoro si è fermato perché un passaggio non è riuscito");
+    expect(st.text).toContain("Un passaggio non è riuscito e il lavoro si è interrotto");
     expect(st.text).not.toMatch(/Mi sono fermat|\$|Costo/);
     J.finishJob("it8", j.id);
   });

@@ -141,7 +141,7 @@ const norm = (s: string) =>
     .replace(/\d+(\.\d+)?/g, "#")
     .replace(/\s+/g, " ")
     .trim();
-const TESTDATA = /placeholder|dry run|dry ad|MARKER-|xxxxxxxx|ניסוי|Mi prepari un annuncio|Cambia solo il prezzo a 49/;
+const TESTDATA = /placeholder|dry run|dry ad|MARKER-|xxxxxxxx|ניסוי|\(prova\)|Mi prepari un annuncio|Cambia solo il prezzo a 49/;
 function isSynthetic(s: string) {
   const lines = s.split("\n").filter((l) => l.trim());
   const bad = lines.filter((l) => TESTDATA.test(l)).length;
@@ -156,7 +156,7 @@ function add(section: string, title: string, text: string, r: Reach) {
   segs.set(key, s);
 }
 /** Paragraphs; a long list paragraph is split into its heading and one item per bullet. */
-const HEADS = /^(Criteri di una designer|Riferimenti di mestiere|Convenzioni locali|Families the engine|What your recall returned|Your decisions in this job|Critiques used|Now: |Pieces so far|Last critique)/;
+const HEADS = /^(Criteri di una designer|Riferimenti di mestiere|Convenzioni locali|Criteri di progettazione|Riferimenti di design|Convenzioni per l’Italia|Families the engine|What your recall returned|Your decisions in this job|Critiques used|Now: |Pieces so far|Last critique)/;
 function split(text: string): string[] {
   const out: string[] = [];
   text = text.split("\n").map((l, i) => (i && HEADS.test(l) ? `\n${l}` : l)).join("\n");
@@ -332,7 +332,7 @@ for (let i = itStart + 1; i < om.length && !/^\s{2}\},?$/.test(om[i]); i++) {
 }
 push({ section: "K. Owner-facing messages (written by code, in Italian)", title: "readability gate: draft explanation, as rendered by readabilityLine('it', ...)", text: readabilityLine("it", ["Prenota al banco", "45 €"]), source: lineOf(OM, "export const readabilityLine"), reach: ["closing message when meaningful text failed the readability gate (the piece stays a draft)"], switchState: "always", wording: "", note: "Rendered with two example texts." });
 for (const [needle, title, sw] of [
-  ["è stata chiesta un'immagine creata con l'AI e non è stata realizzata", "unmet requirement: an AI picture was asked and not made", "always"],
+  ["manca l’immagine che hai chiesto di creare con l’AI", "unmet requirement: an AI picture was asked and not made", "always"],
   ["Non è stato creato nessun annuncio.", "pipeline end without a piece", "always"],
 ] as const)
   push({ section: "K. Owner-facing messages (written by code, in Italian)", title, text: needle, source: lineOf("server/modules/design/pipeline.ts", needle), reach: ["reduced / economy closing message"], switchState: sw, wording: "", note: "" });
@@ -345,7 +345,7 @@ for (const o of owners) {
   ownerByText.set(o.text, e);
 }
 for (const [text, e] of ownerByText)
-  push({ section: "K. Owner-facing messages (written by code, in Italian)", title: `captured closing message (${[...e.paths].join(", ")})`, text, source: lineOf(OM, "export async function jobStatusMessage"), reach: [...e.paths].map((p) => `${p}: the end of the scripted run`), switchState: e.modes.size === 2 ? "always (switch off and apply)" : `seen with TAMAR_GUIDANCE=${[...e.modes][0]}`, wording: "", note: "The scripted run ends ready, so the draft lines above do not appear here. The line after \"Il revisore:\" is the scripted critic's placeholder (synthetic, in Hebrew), not product wording: in the product it is the critic's forOwner note, which the critic is asked to write in Italian (blindCritic.ts)." });
+  push({ section: "K. Owner-facing messages (written by code, in Italian)", title: `captured closing message (${[...e.paths].join(", ")})`, text, source: lineOf(OM, "export async function jobStatusMessage"), reach: [...e.paths].map((p) => `${p}: the end of the scripted run`), switchState: e.modes.size === 2 ? "always (switch off and apply)" : `seen with TAMAR_GUIDANCE=${[...e.modes][0]}`, wording: "", note: "The scripted run ends ready, so the draft lines above do not appear here. The line after \"Il revisore:\" is the scripted critic's placeholder (synthetic; since T16 an Italian one in the Italian capture, G285), not product wording: in the product it is the critic's forOwner note, which the critic is asked to write in Italian (blindCritic.ts)." });
 // readability findings she reads in tool results (English, shared)
 const RD = "server/modules/design/readability.ts";
 for (const [i, l] of fs.readFileSync(path.join(ROOT, RD), "utf8").split("\n").entries()) {

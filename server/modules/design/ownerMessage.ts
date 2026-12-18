@@ -42,43 +42,57 @@ const T = {
     notCritiqued: "היא עוד לא עברה ביקורת מקצועית.",
     fixes: (n: number) => `המבקר ביקש ${n === 1 ? "תיקון אחד" : `${n} תיקונים`} לפני שהיא מוכנה.`,
     critic: "המבקר:",
-    budget: "עצרתי כי התקציב של העבודה הזאת נגמר. כל מה שנוצר נשמר.",
-    error: "עצרתי כי שלב בעבודה נכשל. כל מה שנוצר נשמר, ואפשר לבקש להמשיך.",
+    budget: "עצרתי כי התקציב של העבודה הזאת לא מספיק לשלב הבא. כל מה שנוצר עד עכשיו נשמר.",
+    error: "עצרתי כי שלב בעבודה נכשל. כל מה שנוצר עד עכשיו נשמר.",
+    errorOpen: "עצרתי כי שלב בעבודה נכשל. כל מה שנוצר נשמר, ואפשר לבקש להמשיך.",
     nothingSent: "לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
     left: "מה שנשאר:",
-    noneReady: "אף אחת מהגרסאות לא מוכנה לפרסום. מוצגת הטובה מביניהן, כטיוטה.",
-    keptOriginal: "התיקון לא שיפר את המודעה, ולכן נשארה הגרסה שלפניו.",
+    noneReady: "אף אחת מהגרסאות לא מוכנה לפרסום. מוצגת הגרסה שנבחרה, כטיוטה.",
+    keptOriginal: "ההשוואה לא הראתה שהתיקון שיפר את המודעה, ולכן מוצגת הגרסה שלפניו.",
     tookFix: "התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.",
     ideaFails: "לפי המבקר הרעיון עצמו לא עובד. כדאי להתחיל רעיון חדש.",
     next: { technical: "תיקון טכני", typography: "תיקון טיפוגרפיה", composition: "שינוי קומפוזיציה", copy_rewrite: "כתיבה מחדש של הטקסט", visual_language: "שינוי השפה החזותית", back_to_team: "חזרה לצוות הקריאייטיב", method_change: "שינוי שיטת העבודה", ai_edit: "עריכה בתמונת AI (בתשלום, באישורך)", reject_restart: "רעיון חדש מההתחלה", none: "" } as Record<string, string>,
     nextLine: (s: string) => `הצעד הבא המומלץ: ${s}.`,
   },
   it: {
-    none: "In questo lavoro non è ancora stato creato nessun annuncio.",
+    none: "Per ora in questo lavoro non c'è ancora nessun annuncio.",
     ready: "L'annuncio è pronto per la tua approvazione.",
-    draft: "L'annuncio non è ancora pronto: è una bozza.",
-    blocked: "Ha un problema tecnico non ancora corretto.",
-    unreadable: (xs: string) => `Un testo importante non si legge bene sul telefono (troppo piccolo, troppo sottile o poco staccato dallo sfondo): ${xs}. Per questo resta una bozza, che puoi comunque vedere.`,
-    notCritiqued: "Non è ancora passato dalla revisione professionale.",
-    fixes: (n: number) => `Il revisore ha chiesto ${n === 1 ? "una correzione" : `${n} correzioni`} prima che sia pronto.`,
+    draft: "L’annuncio è ancora in bozza.",
+    blocked: "Un problema tecnico impedisce di completare l’annuncio.",
+    unreadable: (xs: string) => `Sul telefono si fa fatica a leggere ${xs}. Puoi vedere l’annuncio, ma resta in bozza.`,
+    notCritiqued: "Manca ancora la revisione professionale dell’annuncio.",
+    fixes: (n: number) => `Prima della pubblicazione il revisore ha richiesto ${n === 1 ? "una correzione" : `${n} correzioni`}.`,
     critic: "Il revisore:",
     // T9: impersonal, so it fits whoever speaks (the designer is Giada, a woman, unless the owner renamed her; the
     // Hebrew "עצרתי" has no gender, the Italian "mi sono fermato" has).
-    budget: "Il lavoro si è fermato perché il suo budget è finito. Tutto ciò che è stato creato è salvato.",
-    error: "Il lavoro si è fermato perché un passaggio non è riuscito. Tutto ciò che è stato creato è salvato e puoi chiedere di continuare.",
+    // T16 (G271/G272): the budget stops a job when the money left cannot pay the next step, not only when it is zero;
+    // "saved" stays because every render is saved as a draft piece when it is made (the job is then closed on it), and
+    // "you can ask to continue" only while the job is still open (nothing was made, so it was not closed: 7D.8); a job
+    // closed on its piece cannot be continued (both markets; the Hebrew open line is the one shipped before).
+    budget: "Il budget di questo lavoro non basta per il passaggio successivo, quindi il lavoro si è fermato. Ciò che è stato creato finora è salvato.",
+    error: "Un passaggio non è riuscito e il lavoro si è interrotto. Ciò che è stato creato finora è salvato.",
+    errorOpen: "Un passaggio non è riuscito e il lavoro si è interrotto. Il lavoro resta aperto: puoi chiedere di continuare.",
     nothingSent: "Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
     left: "Cosa resta:",
-    noneReady: "Nessuna delle versioni è pronta per la pubblicazione. Viene mostrata la migliore, come bozza.",
-    keptOriginal: "La correzione non ha migliorato l'annuncio, quindi resta la versione precedente.",
-    tookFix: "La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.",
-    ideaFails: "Secondo il revisore l'idea stessa non funziona. Conviene partire da un'idea nuova.",
-    next: { technical: "una correzione tecnica", typography: "una correzione tipografica", composition: "un cambio di composizione", copy_rewrite: "riscrivere il testo", visual_language: "cambiare il linguaggio visivo", back_to_team: "tornare al team creativo", method_change: "cambiare metodo di lavoro", ai_edit: "un ritocco con immagine AI (a pagamento, con la tua approvazione)", reject_restart: "una nuova idea da zero", none: "" } as Record<string, string>,
-    nextLine: (s: string) => `Prossimo passo consigliato: ${s}.`,
+    noneReady: "Nessuna versione è pronta per la pubblicazione. Ti mostro la versione selezionata, come bozza.",
+    keptOriginal: "Il confronto non ha confermato un miglioramento, quindi ti mostro la versione precedente.",
+    tookFix: "Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.",
+    ideaFails: "Il revisore consiglia di ripartire da un’idea diversa.",
+    next: { technical: "risolvere il problema tecnico", typography: "correggere la tipografia", composition: "rivedere la composizione", copy_rewrite: "riscrivere il testo", visual_language: "rivedere lo stile visivo", back_to_team: "chiedere una nuova proposta al team creativo", method_change: "cambiare metodo di produzione", ai_edit: "aggiungere o modificare un’immagine con l’AI, senza toccare il prodotto (a pagamento, solo con la tua approvazione)", reject_restart: "ripartire da una nuova idea", none: "" } as Record<string, string>,
+    nextLine: (s: string) => `Ti consiglio di ${s}.`,
   },
 };
 
 /** T5: the owner's line when meaningful text failed the readability gate (the piece stays a draft, still shown). */
-export const readabilityLine = (locale: "he" | "it", texts: string[]) => T[locale].unreadable(texts.slice(0, 3).map((x) => `"${x}"`).join(", "));
+export const readabilityLine = (locale: "he" | "it", texts: string[]) => {
+  const xs = texts.slice(0, 3);
+  // T16 (G267/G281): Italian quotes, and "e" before the last item; the Hebrew line is as before.
+  if (locale === "it") {
+    const q = xs.map((x) => `«${x}»`);
+    return T.it.unreadable(q.length > 1 ? `${q.slice(0, -1).join(", ")} e ${q[q.length - 1]}` : q.join(""));
+  }
+  return T[locale].unreadable(xs.map((x) => `"${x}"`).join(", "));
+};
 
 /** costUsd: the job's cost for the record and the admin; never in `text` (7D.16-M4: dollar costs are the admin's only). */
 export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: string | null; mediaId: string | null; costUsd: number | null };
@@ -116,7 +130,7 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
   if (o.unmet?.length) lines.push(`${t.left} ${o.unmet.join("; ")}`);
   if (o.left?.length) lines.push(`${t.left} ${o.left.join("; ")}`);
   if (o.stopped === "budget") lines.push(t.budget);
-  if (o.stopped === "error") lines.push(t.error);
+  if (o.stopped === "error") lines.push(j.status === "open" ? t.errorOpen : t.error);
   // The caller may know the whole cost (the pipeline counts its first call, made before the job existed).
   // In the agent loop the job starts inside the designer's first step, so the job's own ledger misses that step:
   // there the cost is left out rather than said too low (showCost false).

@@ -373,6 +373,7 @@ for (const market of ["he", "it"] as const) {
       expect(contentLeaks(inject("עלות: $0.92"), out).join(" ")).toMatch(/money/);
       expect(contentLeaks(inject("טקסט חשוב בה לא ייקרא טוב בטלפון"), out).join(" ")).toMatch(/status phrase/);
       expect(contentLeaks(inject("Un testo importante non si legge bene sul telefono"), out).join(" ")).toMatch(/status phrase/);
+      expect(contentLeaks(inject("Sul telefono si fa fatica a leggere"), out).join(" ")).toMatch(/status phrase/);
       expect(contentLeaks(inject("fix_first"), out).join(" ")).toMatch(/status word/);
       for (const w of ["candidate", "baseline", "postfix", "TAMAR_GUIDANCE", "12 seconds", "ציון 7", "score", "המבקר", "readability", "טיוטה", "pictures/03.png", "result.json", "opus"]) expect(structureLeaks(`<p>${w}</p>`), w).not.toEqual([]);
       // the structure check itself runs on the built views (every content emptied) and is clean

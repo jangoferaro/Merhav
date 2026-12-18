@@ -79,7 +79,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const st = (await M.jobStatusMessage("h10", { jobId: job.id, close: true }))!;
     expect(st.pieceId).toBe(ids[0]);
     expect(st.ready).toBe(false);
-    expect(st.text).toContain("התיקון לא שיפר את המודעה");
+    expect(st.text).toContain("ההשוואה לא הראתה שהתיקון שיפר את המודעה");
     expect(st.text).toContain("הצעד הבא המומלץ: כתיבה מחדש של הטקסט.");
   });
   it("take_fix with evidence (publishable, meets the requirements, its own verdict ready): ready", async () => {
@@ -142,7 +142,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const { job } = await fixed("i10", { outcome: "idea_fails", before: 3, after: 3 });
     const st = (await M.jobStatusMessage("i10", { jobId: job.id, close: true }))!;
     expect(st.ready).toBe(false);
-    expect(st.text).toContain("l'idea stessa non funziona");
+    expect(st.text).toContain("Il revisore consiglia di ripartire da un’idea diversa.");
   });
   it("a version's score is the mean of the critic's dimensions (it was always empty before)", async () => {
     const { ids } = await fixed("h10", { outcome: "keep_original", before: 7, after: 6 });

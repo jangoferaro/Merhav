@@ -1,0 +1,1237 @@
+{
+ "pack": "giada-review-v1",
+ "items": 99,
+ "proposals": 43,
+ "rows": [
+  {
+   "id": "G005",
+   "title": "system, agent turn",
+   "source": "shared/team/it.ts:173",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "Verdict ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G006",
+   "title": "system, agent turn",
+   "source": "shared/team/it.ts:175",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/upgrades/releases.ts"
+   ],
+   "reason": "Designer method v3 (catalog version added to the T12 release; he+it). Taken: new ad vs adaptation, concept team in one call (ask_concept_team, choose_direction / reject_concepts), adaptation keeps the approved idea, critique_design only when no critique came back with the render, fix with revise_layers, paid picture only after approval of that picture and its cost. Not taken: the hard-coded \"Luca e Noemi\" (the stored text cannot follow a rename; peers are named by role, the tool texts resolve the business's own names, peers.ts); \"Usa propose_directions per le tue proposte quando il percorso lo prevede\" (vague: replaced by the exact adaptation / write_own rule); the closing paragraph on unknown/prices/approval kept short (the shared rules already carry \"no send without approval\"). Every named tool checked against the designer's owner-chat tool list (test). Length kept under the reduced-path cap (2430 of 3000 chars).",
+   "bothMarkets": true
+  },
+  {
+   "id": "G007",
+   "title": "system, agent turn",
+   "source": "shared/team/it.ts:176",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "rejected",
+   "files": [],
+   "reason": "\"cervello aziendale\" is the product's own name for the knowledge base, used across the Italian UI (shared/i18n/it.ts: \"Cerca nel cervello aziendale\", \"Documenti nel cervello aziendale\"); the sentence is a team-wide shared rule (shared/team/it.ts:54) that reaches every Italian agent, and the other roles are frozen. The source hierarchy point is already in the sentence (profile, then knowledge).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G010",
+   "title": "system, agent turn",
+   "source": "shared/style/it.ts:23",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "Note only: owner gets tu; the customer register rule (G011) is separate. Nothing to fix.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G011",
+   "title": "system, agent turn",
+   "source": "shared/locale.ts:76",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "shared/locale.ts language rule is team T19's. Recorded for T19: \"say the team will confirm\" should not promise a follow-up that is not registered (the shared rule \"Non dire che avviserai ... se non registri davvero\" already exists in the team rules).",
+   "bothMarkets": false,
+   "owner": "T19"
+  },
+  {
+   "id": "G012",
+   "title": "system, agent turn",
+   "source": "server/modules/agents.ts:805",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Preference vs verified fact (price per couple vs 45 € per hour) is the hand-off / preference work of T15 (owner item 4). Not changed here.",
+   "bothMarkets": false,
+   "owner": "T15"
+  },
+  {
+   "id": "G014",
+   "title": "system, plan",
+   "source": "shared/team/it.ts:175",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": false,
+   "action": "partly",
+   "files": [
+    "server/upgrades/releases.ts"
+   ],
+   "reason": "The switch-off reduced path sends the stored method as stored. It changes only through designer v3 (new businesses, or existing ones through the release), never through the experiment switch: with TAMAR_GUIDANCE off nothing else changes (test).",
+   "bothMarkets": true
+  },
+  {
+   "id": "G015",
+   "title": "system, plan",
+   "source": "shared/team/it.ts:176",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/upgrades/releases.ts"
+   ],
+   "reason": "Substance taken: the paid picture needs approval of that specific picture and its cost; put in the v3 method (make_ai_image already requires the approved request id and the same spec). The rules field itself is not rewritten: the current Italian is correct, and a rules change would open a conflict for every owner who added a rule of their own. \"IA\" not used: the product's adopted Italian term is \"AI\" (i18n).",
+   "bothMarkets": true
+  },
+  {
+   "id": "G018",
+   "title": "system, produce",
+   "source": "server/modules/design/visualTools.ts:44",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "Font family identifiers (Noto Serif Hebrew) are valid names, not Hebrew text. Accented capitals: the Italian font list states every family carries the Latin set with accented capitals (T9).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G019",
+   "title": "system, plan",
+   "source": "shared/team/it.ts:175",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/upgrades/releases.ts"
+   ],
+   "reason": "Rejected as a separate text for the guided path: it would replace the owner's own instructions there. Instead v3 is written so the code that removes tool names on the reduced path (advise.ts structuredSystem) leaves readable sentences (every name after con/עם or in \"(o ...)\"); tested in he and it: no tool name, no dangling word. The STRUCTURED_NOTE already separates \"seen\" from \"measured\".",
+   "bothMarkets": true
+  },
+  {
+   "id": "G045",
+   "title": "tool render_still",
+   "source": "server/modules/design/tools.ts:366",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "Note only; font names are valid identifiers.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G062",
+   "title": "tool compose_layers",
+   "source": "server/modules/design/visualTools.ts:228",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "As G018.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G083",
+   "title": "tool ask_concept_team",
+   "source": "server/modules/design/adTools.ts:87",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "verified + gap reported",
+   "files": [],
+   "reason": "The tool text already resolves the names from the installed team (peers.ts). Verified: in the owner chat every tool of both paths is offered at every stage; the code (adJob.conceptStep) and the tool texts say no concept step for an adaptation, but the code still ALLOWS ask_concept_team on an adapt job before a direction exists; and the reduced pipeline (pipeline.ts step 2) calls the concept team for every job, including kind=adapt (one paid model call on a price-only change). Not changed: an adapt branch in the reduced pipeline needs its own direction step (and pipeline.ts is in the studio freeze); left for the owner.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G111",
+   "title": "chat message / tool result",
+   "source": "server/modules/design/delivery.ts:114",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G143",
+   "title": "chat message / tool result",
+   "source": null,
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Preference reaching the creative stage: T15.",
+   "bothMarkets": false,
+   "owner": "T15"
+  },
+  {
+   "id": "G146",
+   "title": "chat message / tool result",
+   "source": null,
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Preference must not override a verified fact at fix: T15.",
+   "bothMarkets": false,
+   "owner": "T15"
+  },
+  {
+   "id": "G149",
+   "title": "chat message / tool result",
+   "source": null,
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Ready vs publishable and one critique per version: T18. The v3 method now says to use the critique that came with the render and ask critique_design only when none came (instruction wording only).",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G150",
+   "title": "chat message / tool result",
+   "source": "server/modules/design/tools.ts:523",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T18.",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G151",
+   "title": "chat message / tool result",
+   "source": "server/modules/design/tools.ts:131",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T18 (English tool result, no Italian wording to fix).",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G152",
+   "title": "chat message / tool result",
+   "source": "server/modules/design/tools.ts:138",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T18.",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G155",
+   "title": "chat message / tool result",
+   "source": null,
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Dollar cost in an internal tool result (finish_ad_job): admin-only rule (7D.16-M4) already keeps it out of the owner message (T9); chat final answer check is T18/T15.",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G157",
+   "title": "plan request",
+   "source": null,
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G160",
+   "title": "produce request",
+   "source": "server/modules/design/delivery.ts:187",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G171",
+   "title": "fix request",
+   "source": null,
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "scripts/tamar/capture.mts"
+   ],
+   "reason": "Capture data only: the Italian capture now uses an Italian placeholder (\"Prova\") in the reduced-path scripted produce step too (the chat path already did). Hebrew capture unchanged; the frozen scripted8.ts untouched.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G176",
+   "title": "plan request",
+   "source": "server/guidance/sources/prime-brains-v1.json:11",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "deferred",
+   "files": [],
+   "reason": "Accepted in substance (\"Consigli di stile\" is weaker than the Hebrew \"הנחיות ניסוח בלבד\"), but the Prime Brains preamble is shared by every Italian agent (frontdesk, seo, ...) behind PROFESSIONAL_GUIDANCE, its source is sha-pinned and its doctrine version is fingerprinted; the other roles are frozen by RULES. Proposed wording for the Prime Brains owner: \"Solo indicazioni di formulazione.\"",
+   "bothMarkets": false,
+   "owner": "Prime Brains / owner"
+  },
+  {
+   "id": "G177",
+   "title": "produce request",
+   "source": "server/guidance/sources/prime-brains-v1.json:11",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "As G176 (one preamble per source; a separate image preamble would be a doctrine change).",
+   "bothMarkets": false,
+   "owner": "Prime Brains / owner"
+  },
+  {
+   "id": "G178",
+   "title": "produce request",
+   "source": "server/studio7d15/studioGuidance.ts:95",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G179",
+   "title": "fix request",
+   "source": "server/guidance/sources/prime-brains-v1.json:11",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "As G176.",
+   "bothMarkets": false,
+   "owner": "Prime Brains / owner"
+  },
+  {
+   "id": "G180",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/locales/it.ts:21",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: fixed at the source (G233 heading, G211 card); regenerated.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G181",
+   "title": "chat message / tool result",
+   "source": "server/modules/design/school/domains-17-32.json:2704",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: fixed at the source (G234 heading). English school units stay internal material.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G182",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/locales/it.ts:21",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: G233, G214.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G183",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/locales/it.ts:22",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: G234.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G186",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/locales/it.ts:21",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: G233, G216, G218.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G187",
+   "title": "chat message / tool result",
+   "source": "server/modules/design/school/domains-01-16.json:2373",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: G234.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G188",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/locales/it.ts:88",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Result of G235, fixed at the source.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G189",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/locales/it.ts:85",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "docs/agents-audit/tamar/T16/giada-review/annotations.json"
+   ],
+   "reason": "Annotation updated (the old Bona Nova note no longer matches); font names untouched.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G197",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/locales/it.ts:22",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: G234.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G198",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/chat.ts:161",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Look-before-critique order: T18 (English text; no Italian wording).",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G199",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/advise.ts:122",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T18.",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G201",
+   "title": "chat message / tool result",
+   "source": "server/profession/design/advise.ts:115",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T18.",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G203",
+   "title": "produce request",
+   "source": "server/profession/design/locales/it.ts:22",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: G234.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G207",
+   "title": "fix request",
+   "source": "server/profession/design/advise.ts:115",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T18.",
+   "bothMarkets": false,
+   "owner": "T18"
+  },
+  {
+   "id": "G208",
+   "title": "produce request",
+   "source": "server/guidance/sources/prime-brains-v1.json:11",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "As G176.",
+   "bothMarkets": false,
+   "owner": "Prime Brains / owner"
+  },
+  {
+   "id": "G209",
+   "title": "produce request",
+   "source": "server/profession/design/locales/it.ts:21",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Assembled: G233, G218.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G210",
+   "title": "design.brief.no_photo (stage brief, signal no_photo, pairs P9)",
+   "source": "server/profession/design/locales/it.ts:26",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok. Firing coverage of all 23 cards: T17.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G211",
+   "title": "design.brief.new_work (stage brief, signal new_work, pairs P2)",
+   "source": "server/profession/design/locales/it.ts:28",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "\"gesto\" replaced by \"l'unica azione che chiede al pubblico\"; but the subject stays the business (\"che cosa offre l'attività, a chi si rivolge\"), not \"offri\" (the designer does not offer).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G212",
+   "title": "design.choose.similar_routes (stage choose, signal similar_routes, pairs P4)",
+   "source": "server/profession/design/locales/it.ts:30",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G213",
+   "title": "design.choose.no_photo (stage choose, signal no_photo, pairs P9)",
+   "source": "server/profession/design/locales/it.ts:32",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Taken, keeping the original condition \"only if a paid generated picture alone can carry the idea\" (the proposal's \"se serve\" is weaker).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G214",
+   "title": "design.choose.new_work (stage choose, signal new_work, pairs P2 P6)",
+   "source": "server/profession/design/locales/it.ts:34",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G215",
+   "title": "design.compose.price_only (stage compose, signal price_only, pairs none)",
+   "source": "server/profession/design/locales/it.ts:36",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G216",
+   "title": "design.compose.photo_weak (stage compose, signal photo_weak, pairs P1)",
+   "source": "server/profession/design/locales/it.ts:38",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "Taken; the trigger is a measurement (inspectPhoto), so \"La misurazione ha rilevato\"; \"neither reconstruct nor mask the missing detail\" kept. Core point (do not reconstruct a missing product detail) added to Hebrew.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G217",
+   "title": "design.compose.many_prices (stage compose, signal many_prices, pairs P5)",
+   "source": "server/profession/design/locales/it.ts:40",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "Taken (caption only if the brief allows; mandatory prices and conditions stay legible); \"Non rimpicciolire\" kept; when not possible, say it in the rationale (the reviewer's channel-limit point). Core: Hebrew too.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G218",
+   "title": "design.compose.price_fact (stage compose, signal price_fact, pairs P10)",
+   "source": "server/profession/design/locales/it.ts:42",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "Checkable intervention (\"riduci gli elementi che gli fanno concorrenza\") taken; the opening \"Il prezzo è un fatto, non un ornamento\" kept. Core: Hebrew \"החלישי את האלמנטים שמתחרים בו\".",
+   "bothMarkets": true
+  },
+  {
+   "id": "G219",
+   "title": "design.compose.no_photo (stage compose, signal no_photo, pairs P10 P12)",
+   "source": "server/profession/design/locales/it.ts:44",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G220",
+   "title": "design.compose.owner_photo (stage compose, signal owner_photo, pairs P1)",
+   "source": "server/profession/design/locales/it.ts:46",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G221",
+   "title": "design.compose.vertical_format (stage compose, signal vertical_format, pairs P14)",
+   "source": "server/profession/design/locales/it.ts:48",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "Essential conditions in the safe zone, reposition text near the edge, only optional details to the caption: taken (core, Hebrew too). Not taken: \"verifica quali aree sono coperte\" (she cannot verify a channel's UI; the fact that it covers top and bottom stays). \"Quando il canale lo consente\" dropped as untestable.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G222",
+   "title": "design.compose.first_piece (stage compose, signal first_piece, pairs P7)",
+   "source": "server/profession/design/locales/it.ts:50",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "The factual correction is core (the signal is \"first piece critiqued in the system\", not \"audience does not know the business\"): both markets. \"rubare la scena\" taken; size/place/contrast kept.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G223",
+   "title": "design.compose.series (stage compose, signal series, pairs P8)",
+   "source": "server/profession/design/locales/it.ts:52",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G224",
+   "title": "design.compose.brand_language (stage compose, signal brand_language, pairs none)",
+   "source": "server/profession/design/locales/it.ts:54",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed. Hebrew already says \"propose, do not infer from one job\".",
+   "bothMarkets": false
+  },
+  {
+   "id": "G225",
+   "title": "design.compose.new_work (stage compose, signal new_work, pairs P6 P11)",
+   "source": "server/profession/design/locales/it.ts:56",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed (\"punto focale\"; the structured field is unchanged). Hebrew \"מוקד\" is unambiguous.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G226",
+   "title": "design.revise.material (stage revise, signal material, pairs P15)",
+   "source": "server/profession/design/locales/it.ts:58",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "As proposed; core (a second material defect stays blocking: re-check every requirement): Hebrew too.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G227",
+   "title": "design.revise.tech_block (stage revise, signal tech_block, pairs P11)",
+   "source": "server/profession/design/locales/it.ts:60",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "Taken; \"non rimpicciolirlo\" kept; \"se previsto\" dropped. Core (never move mandatory information to the caption to pass the check): Hebrew too.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G228",
+   "title": "design.revise.restates (stage revise, signal restates, pairs P15)",
+   "source": "server/profession/design/locales/it.ts:62",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G229",
+   "title": "design.revise.not_owned (stage revise, signal not_owned, pairs P2 P15)",
+   "source": "server/profession/design/locales/it.ts:64",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G230",
+   "title": "design.revise.no_stop (stage revise, signal no_stop, pairs P4 P12)",
+   "source": "server/profession/design/locales/it.ts:66",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed (small: \"la gerarchia prevista\"). Hebrew \"מוקד\" is focal point, no ambiguity: unchanged.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G231",
+   "title": "design.revise.typography (stage revise, signal typography, pairs P13 P14)",
+   "source": "server/profession/design/locales/it.ts:68",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "As proposed. Hebrew already reserves handwriting/decorative type for a short emotional line.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G232",
+   "title": "design.revise.compare (stage revise, signal compare, pairs P15)",
+   "source": "server/profession/design/locales/it.ts:70",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts",
+    "server/profession/design/locales/he.ts"
+   ],
+   "reason": "Preferred version and readiness are two decisions; no other blocker omitted; preference is not the owner's approval: taken, core, Hebrew too. Card text only: the ready/publishable LOGIC is T18's. \"Battere una versione debole non è un'approvazione\" kept.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G233",
+   "title": "Heading over the cards",
+   "source": "server/profession/design/locales/it.ts:21",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Rewritten, keeping \"not a template to copy\" and the precedence of facts, permissions and checks; ends with \":\" like every heading (the separator stays in the component).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G234",
+   "title": "Heading over the school units",
+   "source": "server/profession/design/locales/it.ts:22",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "\"Riferimenti di design ... principi per valutare le tue scelte, non uno stile da copiare\".",
+   "bothMarkets": false
+  },
+  {
+   "id": "G235",
+   "title": "Local conventions (sent at compose: chat make card, reduced produce)",
+   "source": "server/profession/design/locales/it.ts:86",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/profession/design/locales/it.ts"
+   ],
+   "reason": "Taken: CTA position by hierarchy and safe zone, keep verified amount/currency/unit, respect proper names and brand spellings, shorten keeping facts. Changed: the euro format is a convention for the designer's own setting but the business's data wins (\"esattamente come nei dati\"), and the non-breaking space applies only when € follows the amount.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G236",
+   "title": "Font list for Italian, as rendered (sent at compose)",
+   "source": "server/profession/design/locales/it.ts:84 (the notes come from server/modules/design/fonts.ts:19)",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "docs/agents-audit/tamar/T16/giada-review/annotations.json"
+   ],
+   "reason": "As G189.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G249",
+   "title": "P13: decided by her_reading",
+   "source": "server/profession/design/judgment.ts:30",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "Internal logic pair, not sent; the Italian card is G231.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G259",
+   "title": "brief: query \"officina biciclette tagliando prezzo\"",
+   "source": "server/modules/design/tools.ts:248 (units: server/modules/design/school/*.json; references: server/modules/studio/refs and library)",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Retrieval parity (workbook, stems): T17. The pack's note is regenerated from code.",
+   "bothMarkets": false,
+   "owner": "T17"
+  },
+  {
+   "id": "G260",
+   "title": "compose: query \"gerarchia prezzo offerta tipografia\"",
+   "source": "server/modules/design/tools.ts:248 (units: server/modules/design/school/*.json; references: server/modules/studio/refs and library)",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "Reference relevance: T17.",
+   "bothMarkets": false,
+   "owner": "T17"
+  },
+  {
+   "id": "G261",
+   "title": "compose, food: query \"pizzeria forno a legna menù prezzi\"",
+   "source": "server/modules/design/tools.ts:248 (units: server/modules/design/school/*.json; references: server/modules/studio/refs and library)",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T17.",
+   "bothMarkets": false,
+   "owner": "T17"
+  },
+  {
+   "id": "G262",
+   "title": "revise: query \"leggibilità testo piccolo contrasto feed\"",
+   "source": "server/modules/design/tools.ts:248 (units: server/modules/design/school/*.json; references: server/modules/studio/refs and library)",
+   "reviewerVerdict": null,
+   "revisionProposal": false,
+   "action": "deferred",
+   "files": [],
+   "reason": "T17.",
+   "bothMarkets": false,
+   "owner": "T17"
+  },
+  {
+   "id": "G263",
+   "title": "closing message: none",
+   "source": "server/modules/design/ownerMessage.ts:57",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "Kept impersonal (T9: whoever speaks; may be the CEO): \"Per ora in questo lavoro non c'è ancora nessun annuncio.\"",
+   "bothMarkets": false
+  },
+  {
+   "id": "G264",
+   "title": "closing message: ready",
+   "source": "server/modules/design/ownerMessage.ts:58",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok; G151/G152 are T18.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G265",
+   "title": "closing message: draft",
+   "source": "server/modules/design/ownerMessage.ts:59",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G266",
+   "title": "closing message: blocked",
+   "source": "server/modules/design/ownerMessage.ts:60",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G267",
+   "title": "closing message: unreadable",
+   "source": "server/modules/design/ownerMessage.ts:61",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed; readabilityLine joins the items with Italian quotes and \"e\" before the last; the empty list already uses a separate line (blocked). Hebrew line byte-identical.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G268",
+   "title": "closing message: notCritiqued",
+   "source": "server/modules/design/ownerMessage.ts:62",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G269",
+   "title": "closing message: fixes",
+   "source": "server/modules/design/ownerMessage.ts:63",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed; n=0 never shown (the line needs topFixes.length).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G270",
+   "title": "closing message: critic",
+   "source": "server/modules/design/ownerMessage.ts:64",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok; the label is already omitted when the note is empty.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G271",
+   "title": "closing message: budget",
+   "source": "server/modules/design/ownerMessage.ts:67",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "Accuracy taken in both markets (the budget stops when the money left cannot pay the next step). \"in pausa\" not taken: the job is closed by the system, not paused. \"Saved\" kept: every render is saved as a draft piece when made.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G272",
+   "title": "closing message: error",
+   "source": "server/modules/design/ownerMessage.ts:68",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "\"Non sono riuscita\" not taken (gendered first person; T9 keeps it impersonal). The resume promise now only when the job is really still open (nothing made, 7D.8); a closed job gets no \"continue\". Both markets (Hebrew open-job line is the shipped one).",
+   "bothMarkets": true
+  },
+  {
+   "id": "G273",
+   "title": "closing message: nothingSent",
+   "source": "server/modules/design/ownerMessage.ts:69",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok; the available actions after a blocked/uncritiqued piece are T18's.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G274",
+   "title": "closing message: left",
+   "source": "server/modules/design/ownerMessage.ts:70",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G275",
+   "title": "closing message: noneReady",
+   "source": "server/modules/design/ownerMessage.ts:71",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed (\"selezionata\", not \"la migliore\"); both markets.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G276",
+   "title": "closing message: keptOriginal",
+   "source": "server/modules/design/ownerMessage.ts:72",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "Comparison did not confirm an improvement; both markets.",
+   "bothMarkets": true
+  },
+  {
+   "id": "G277",
+   "title": "closing message: tookFix",
+   "source": "server/modules/design/ownerMessage.ts:73",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G278",
+   "title": "closing message: ideaFails",
+   "source": "server/modules/design/ownerMessage.ts:74",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G279",
+   "title": "closing message: next",
+   "source": "server/modules/design/ownerMessage.ts:75",
+   "reviewerVerdict": "da riscrivere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "Infinitives taken (they follow \"Ti consiglio di\"). ai_edit: not \"ritoccare la foto\" (fixTypes.ts: \"a paid AI picture or edit, never the product itself\"): \"aggiungere o modificare un'immagine con l'AI, senza toccare il prodotto\". \"gruppo creativo\" -> \"team creativo\" (product term). \"AI\" kept (product term).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G280",
+   "title": "closing message: nextLine",
+   "source": "server/modules/design/ownerMessage.ts:76",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "As proposed; the line is already omitted for \"none\".",
+   "bothMarkets": false
+  },
+  {
+   "id": "G281",
+   "title": "readability gate: draft explanation, as rendered by readabilityLine('it', ...)",
+   "source": "server/modules/design/ownerMessage.ts:81",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "accepted",
+   "files": [
+    "server/modules/design/ownerMessage.ts"
+   ],
+   "reason": "Derived from G267; rendered example regenerated.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G282",
+   "title": "unmet requirement: an AI picture was asked and not made",
+   "source": "server/modules/design/pipeline.ts:373",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": true,
+   "action": "partly",
+   "files": [
+    "server/modules/design/pipeline.ts"
+   ],
+   "reason": "Short form taken; \"AI\" kept (product term), \"creare\" (the owner asked for a created picture; ai_edit is a separate case).",
+   "bothMarkets": false
+  },
+  {
+   "id": "G283",
+   "title": "pipeline end without a piece",
+   "source": "server/modules/design/pipeline.ts:388",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G284",
+   "title": "unmet requirement: the visual check of the final version did not run",
+   "source": "server/profession/design/pipelineHooks.ts:314",
+   "reviewerVerdict": "ok",
+   "revisionProposal": false,
+   "action": "no change",
+   "files": [],
+   "reason": "ok.",
+   "bothMarkets": false
+  },
+  {
+   "id": "G285",
+   "title": "captured closing message (reduced, economy, reduced + PROFESSIONAL_GUIDANCE=apply)",
+   "source": "server/modules/design/ownerMessage.ts:90",
+   "reviewerVerdict": "da correggere",
+   "revisionProposal": false,
+   "action": "accepted",
+   "files": [
+    "scripts/tamar/capture.mts"
+   ],
+   "reason": "Capture data: the scripted critic's note is Italian in the Italian capture; first line regenerated from G277.",
+   "bothMarkets": false
+  }
+ ]
+}

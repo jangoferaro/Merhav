@@ -119,7 +119,10 @@ describe("T5 readability gate", () => {
   it("the owner is told in their own language why the piece stays a draft", async () => {
     const { readabilityLine } = await import("../ownerMessage");
     expect(readabilityLine("he", ["89 ₪"])).toBe('טקסט חשוב בה לא ייקרא טוב בטלפון (קטן מדי, דק מדי או חלש מול הרקע): "89 ₪". לכן היא נשארת טיוטה, ועדיין אפשר לראות אותה.');
-    expect(readabilityLine("it", ["Prenota al banco"])).toMatch(/^Un testo importante non si legge bene sul telefono .*"Prenota al banco"\. Per questo resta una bozza, che puoi comunque vedere\.$/);
+    expect(readabilityLine("it", ["Prenota al banco"])).toBe("Sul telefono si fa fatica a leggere «Prenota al banco». Puoi vedere l’annuncio, ma resta in bozza.");
+    // T16 (Giada review G281): two items, Italian quotes and "e" before the last; the Hebrew line is as before.
+    expect(readabilityLine("it", ["Prenota al banco", "45 €"])).toBe("Sul telefono si fa fatica a leggere «Prenota al banco» e «45 €». Puoi vedere l’annuncio, ma resta in bozza.");
+    expect(readabilityLine("it", ["a", "b", "c", "d"])).toBe("Sul telefono si fa fatica a leggere «a», «b» e «c». Puoi vedere l’annuncio, ma resta in bozza.");
   });
 
   it("autofix raises meaningful text to the 32px target when it fits, to the 28px minimum when it does not, and reports what is left", { timeout: 120_000 }, async () => {

@@ -210,7 +210,8 @@ describe("T12 upgrade of the designer track, in both markets", () => {
           for (const l of p.owner) expect(l).toMatch(m === "he" ? /[א-ת]/ : /^[^א-ת]*$/);
           expect(p.owner.join(" ")).toContain(m === "he" ? "נגה" : "Sofia");
         }
-        expect(p.code.map((c) => c.id)).toEqual(m === "he" ? ["t5-ceo-routes", "t5-readability"] : ["t5-ceo-routes", "t5-readability", "t9-italian"]);
+        // T16 added its code line (both markets) to the same release.
+        expect(p.code.map((c) => c.id)).toEqual(m === "he" ? ["t5-ceo-routes", "t5-readability", "t16-giada-review"] : ["t5-ceo-routes", "t5-readability", "t9-italian", "t16-giada-review"]);
       }
     }
   });

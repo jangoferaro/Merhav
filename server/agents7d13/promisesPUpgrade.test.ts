@@ -53,8 +53,8 @@ describe("7D.13-P release on old businesses", () => {
       }
     }
     expect(latestVersion("copywriter")).toBe(1);
-    // T12: the designer moved to v2 (RELEASE_T12_DESIGNER_TRACK), not by 7D.13-P.
-    expect(latestVersion("designer")).toBe(2);
+    // T12/T16: the designer moved to v2 and v3 (RELEASE_T12_DESIGNER_TRACK), not by 7D.13-P.
+    expect(latestVersion("designer")).toBe(3);
     // T5: social moved to v2 for the hand-off routing (RELEASE_T5_HANDOFF), not by 7D.13-P.
     expect(RELEASES_7D13P.some((r) => r.key === "social")).toBe(false);
   });

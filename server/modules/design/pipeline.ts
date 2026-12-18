@@ -370,7 +370,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
     const rows = db().prepare("SELECT what, coalesce(cost_usd, est_usd) AS usd FROM budget_ledger WHERE workspace_id = ? AND at >= ? AND state != 'released' ORDER BY at").all(ws, t0) as { what: string; usd: number }[];
     const total = Math.round(rows.reduce((s, r) => s + r.usd, 0) * 1e6) / 1e6;
     // 7D.12: the owner asked for an AI picture: an ad without one does not meet the brief, whatever else it does.
-    const unmet = aiAsked && !aiMade.some((id) => composedDocs.includes(id)) ? [workspaceLocale(ws) === "it" ? "è stata chiesta un'immagine creata con l'AI e non è stata realizzata" : "התבקשה תמונה שנוצרה ב-AI והיא לא נוצרה"] : [];
+    const unmet = aiAsked && !aiMade.some((id) => composedDocs.includes(id)) ? [workspaceLocale(ws) === "it" ? "manca l’immagine che hai chiesto di creare con l’AI" : "התבקשה תמונה שנוצרה ב-AI והיא לא נוצרה"] : [];
     // The design profession (apply only): no version is ready without the visual check of the final version.
     if (tOn && lastMade) for (const u of T.visualCheckUnmet(ws, runKey, lastMade, verdictOf(lastMade))) {
       unmet.push(u);

@@ -225,7 +225,10 @@ function record(api: Rec["api"], p: Record<string, unknown>, who: string, kind: 
 // Structured calls (plan, concepts, produce, critic, fix): the existing scripted placeholders (no judgement).
 const { installScripted8 } = await import("../studio-lab/phase7d8/scripted8");
 const client = llm();
-installScripted8(client, 1, PRICE, { outcome: "take_fix", publishable: true });
+// T16 (Giada review G171/G285): an Italian capture carries Italian test data only (the scripted model's text layer and
+// the critic's note to the owner were Hebrew placeholders in both markets); the Hebrew capture is unchanged.
+const itProduce = (a: Record<string, unknown>) => ({ ...a, doc_json: String(a.doc_json).replace('"lang":"he","text":"ניסוי"', '"lang":"it","text":"Prova"') });
+installScripted8(client, 1, PRICE, { outcome: "take_fix", publishable: true, ...(IT ? { produce: itProduce } : {}) });
 for (const t of [client.messages, client.beta.messages] as unknown as Record<string, (p: Record<string, unknown>) => Promise<unknown>>[]) {
   const inner = t.create;
   t.create = async (p: Record<string, unknown>) => {
@@ -233,7 +236,12 @@ for (const t of [client.messages, client.beta.messages] as unknown as Record<str
     const kind = "against_before" in props ? "postfix_look" : "team_question" in props ? "plan" : "concepts" in props ? "concepts" : "doc_json" in props && "decision" in props ? "produce" : "changes_json" in props ? "fix" : "verdict" in props ? "critic_judge" : "firstImpression" in props ? "critic_blind" : "other";
     const who = kind === "plan" || kind === "produce" || kind === "fix" || kind === "postfix_look" ? "designer" : kind === "concepts" ? "creative+copywriter" : kind.startsWith("critic") ? "critic" : "other";
     record("structured", p, who, kind);
-    return inner.call(t, p);
+    const res = await inner.call(t, p);
+    if (IT && kind === "critic_judge") {
+      const c = (res as { content: { type: string; text: string }[] }).content[0];
+      c.text = c.text.replace("(ניסוי יבש) משפט לבעלים מהמבקר.", "(prova) Il prezzo si legge anche sul telefono.");
+    }
+    return res;
   };
 }
 

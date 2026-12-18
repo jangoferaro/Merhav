@@ -51,8 +51,8 @@ describe("7D.13-D release on old businesses", () => {
       for (const t of r.version.toolsAdded) expect(["knowledge", "read_data"]).toContain(t);
     }
     expect(KEYS).not.toContain("designer");
-    // T12: the designer moved to v2 (RELEASE_T12_DESIGNER_TRACK, profession-core wiring), not by 7D.13-D.
-    expect(latestVersion("designer")).toBe(2);
+    // T12/T16: the designer moved to v2 and v3 (RELEASE_T12_DESIGNER_TRACK, profession-core wiring), not by 7D.13-D.
+    expect(latestVersion("designer")).toBe(3);
   });
 
   it("he1, made before versioning and customised: upgraded, the owner's changes kept, rollback exact", async () => {
