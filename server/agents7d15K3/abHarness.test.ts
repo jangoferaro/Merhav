@@ -158,7 +158,7 @@ describe("7D.15-K3 A/B: preflight (free) proves the switch is the only differenc
     expect(p.rows.every((r) => r.captured && r.deterministic && r.offEqualsUnset && r.shadowEqualsOff)).toBe(true);
   }, 60_000);
   for (const market of ["he", "it"] as const)
-    it(`${market}: K1's real layer: PASS; off == unset == shadow; B adds only the package preamble + at most 2 rules, same tools and model`, async () => {
+    it(`${market}: K1's real layer: PASS; off == unset == shadow; B adds exactly the frozen 7D.16 text (package preamble + rules), same tools and model`, async () => {
       const rules = (JSON.parse(fs.readFileSync(path.join(H.REPO, "docs/agents-audit/7d15/source/prime-brains-v1/policy.json"), "utf8")) as { rules: Record<string, Record<string, string>> }).rules;
       const p = await H.preflight(H.selectCases(market), H.DEFAULT_MODEL, tmp(`k3pfr-${market}-`));
       expect(p.verdict).toMatch(/^PASS/);
@@ -168,11 +168,18 @@ describe("7D.15-K3 A/B: preflight (free) proves the switch is the only differenc
         expect(r.captured && r.deterministic && r.offEqualsUnset && r.shadowEqualsOff && r.sameTools && r.sameModel, r.case).toBe(true);
         expect(r.guidanceAdded, `${r.case}: B gets advice (front desk via a real conversation record, WhatsApp included)`).toBe(true);
         expect(r.removedChars, r.case).toBe(0);
-        expect(r.addedChars, r.case).toBeLessThanOrEqual(494 + 2);
+        // 7D.16: the 7D.15 size limit (≤496 chars) pinned K1's old layer; the layer is now the frozen 7D.16 doctrine,
+        // so B's added text must equal the frozen arm-B text exactly (docs/agents-audit/7d16/M3/freeze).
+        const frozenB = JSON.parse(fs.readFileSync(path.join(H.REPO, "docs/agents-audit/7d16/M3/freeze", `armB-${market}.json`), "utf8")).cases as Record<string, { addedText: string }>;
+        expect(r.addedText, r.case).toBe(frozenB[r.case]?.addedText);
         expect(r.addedText).toContain(market === "he" ? "הנחיות ניסוח בלבד" : "Consigli di stile");
         const ids = Object.keys(rules).filter((k) => r.addedText.includes(rules[k][market]));
         expect(ids.length, r.case).toBeGreaterThanOrEqual(1);
-        expect(ids.length, r.case).toBeLessThanOrEqual(2);
+        // 7D.16 stage guide: the model applies ONE line; each line (and a guide without lines) holds at most 2 rules
+        for (const line of r.addedText.split("\n- ")) {
+          const inLine = Object.keys(rules).filter((k) => line.includes(rules[k][market]));
+          expect(inLine.length, `${r.case}: ${line.slice(0, 40)}`).toBeLessThanOrEqual(2);
+        }
       }
     }, 60_000);
   it("a layer that only adds text: PASS, the added text is reported", async () => {
