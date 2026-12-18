@@ -32,9 +32,29 @@ type Usage = {
   cache_read_input_tokens?: number | null;
   cache_creation_input_tokens?: number | null;
   server_tool_use?: { web_search_requests?: number | null } | null;
+  /** Per attempt (API): with a refusal fallback, the declined attempt and the fallback attempt, each with its model. */
+  iterations?: ({ type: string; model?: string | null } & Omit<Usage, "iterations" | "server_tool_use">)[] | null;
 };
 
+/**
+ * 7D.14 T1B: the attempts a response was billed for. With a refusal fallback the API bills the declined attempt and the
+ * fallback attempt, each at its own model's price; the top-level usage covers only the attempt that produced the message.
+ * Without a fallback, the top-level usage is the whole call (server tool-loop iterations are already summed into it).
+ */
+function attempts(model: string, u: Usage): { model: string; usage: Usage }[] {
+  const it = u.iterations ?? [];
+  if (!it.some((e) => e.type === "fallback_message")) return [{ model, usage: u }];
+  const billed = it.filter((e) => e.type === "message" || e.type === "fallback_message");
+  // Web searches are reported once, at the top level: counted with the attempt that produced the message.
+  return billed.map((e, i) => ({ model: e.model || model, usage: { ...e, server_tool_use: i === billed.length - 1 ? u.server_tool_use : null } }));
+}
+
 export function recordUsage(workspaceId: string, feature: string, usage: Usage, model: string = ENV.model) {
+  // 7D.14 T1B: one row per billed attempt (a refusal fallback has two); otherwise one row, as before.
+  for (const a of attempts(model, usage)) recordAttempt(workspaceId, feature, a.usage, a.model);
+}
+
+function recordAttempt(workspaceId: string, feature: string, usage: Usage, model: string) {
   // 7D.13 E: the same row, plus who it worked for (metering scope), its route, its cost and the cost's basis.
   const m = meterRow(feature, currentScope().task ?? "");
   db()
@@ -73,6 +93,9 @@ const MODEL_PRICES: Record<string, { input: number; output: number; cacheRead: n
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  // 7D.14 T1B: the refusal-fallback targets (never requested by us; billed when the API falls back to them).
+  "claude-opus-5": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
+  "claude-opus-4-8": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
 };
 
 export const costOf = (u: { model?: string | null; input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }) => {
@@ -86,7 +109,9 @@ export function worstCase(model: string, inputChars: number, images: number, max
   const inTok = Math.ceil(inputChars / 2.5) + images * 1600; // Hebrew is token-heavy: 2.5 characters a token is on the safe side
   return (inTok * p.cacheWrite + maxTokens * p.output) / 1e6;
 }
-const usageCost = (model: string, u: Usage) =>
+const usageCost = (model: string, u: Usage): number =>
+  u.iterations?.some((e) => e.type === "fallback_message") ? attempts(model, u).reduce((sum, a) => sum + attemptCost(a.model, a.usage), 0) : attemptCost(model, u);
+const attemptCost = (model: string, u: Usage) =>
   costOf({ model, input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0, searches: u.server_tool_use?.web_search_requests ?? 0 });
 
 /** Characters of a conversation as the model reads them (pictures and files counted apart, not as base64). */

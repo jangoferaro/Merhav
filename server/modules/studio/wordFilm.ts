@@ -557,7 +557,10 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
 /** Makes the film (with the business's objects when image generation is set up) and keeps it in the studio. */
 /** One scene's picture: made for its move (high quality), or none when the move needs no picture. */
 async function scenePicture(ws: string, s: WordScript["scenes"][number], i: number, quality: "medium" | "high"): Promise<Scene> {
-  const { imageGenReady, generateImage } = await import("./imagegen");
+  const { imageGenReady, generateImage: draw } = await import("./imagegen");
+  // 7D.14 T1B: each picture is metered for this business, also when the film is made outside an agent turn.
+  const { withMeter } = await import("../economy/metering");
+  const generateImage = (...a: Parameters<typeof draw>) => withMeter({ workspaceId: ws }, () => draw(...a));
   const mode: SceneMode = s.move ?? MODES[i % MODES.length];
   if (TYPE_MOVES.includes(mode)) return { word: s.word, mode };
   if (!imageGenReady()) return { word: s.word, mode: "plain", lost: "no image model connected" };

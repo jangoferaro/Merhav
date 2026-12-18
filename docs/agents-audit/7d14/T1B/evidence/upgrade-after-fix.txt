@@ -1,0 +1,20 @@
+
+ RUN  v2.1.9 <repo>
+
+(node:11341) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11342) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/upgrade7d14T1B/prodUpgrade.test.ts (20 tests) 947ms
+   ✓ upgrade from production d6903c8 (he) > through the real routes: owner and staff sign in; the plan page shows nobody paused; agents, routines, calendar, activity are the old ones 336ms
+ ✓ server/upgrade7d14T1B/legacyService.test.ts (6 tests) 1970ms
+   ✓ a business from production keeps its agents until an explicit decision > he: Starter after the trial (8 < 31): no agent paused by the nightly step, a turn's check or the plan page 357ms
+   ✓ a business from production keeps its agents until an explicit decision > it: Free after the trial: still no agent paused, and a routine/team turn is not refused for being over the allowance 344ms
+   ✓ a business from production keeps its agents until an explicit decision > he Free: a customer's WhatsApp is still answered by the AI (as in production), not handed to the owner 376ms
+   ✓ a business from production keeps its agents until an explicit decision > adding agents still needs room in the plan; the owner's pause and resume work up to what the business had 318ms
+
+ Test Files  2 passed (2)
+      Tests  26 passed (26)
+   Start at  10:31:31
+   Duration  4.73s (transform 2.86s, setup 0ms, collect 5.67s, tests 2.92s, environment 0ms, prepare 179ms)
+

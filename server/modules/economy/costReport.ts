@@ -17,6 +17,8 @@ const P: Record<string, { i: number; o: number; cr: number; cw: number }> = {
   "claude-opus-5-5": { i: 4, o: 20, cr: 0.2, cw: 5 },
   "claude-sonnet-5-5": { i: 2, o: 10, cr: 0.1, cw: 2.5 },
   "claude-haiku-5-5": { i: 0.1, o: 0.5, cr: 0.01, cw: 0.125 },
+  "claude-opus-5": { i: 5, o: 25, cr: 0.5, cw: 6.25 },
+  "claude-opus-4-8": { i: 5, o: 25, cr: 0.5, cw: 6.25 },
 };
 const priceRow = (r: { model: string; input_tokens: number; output_tokens: number; cache_read_tokens: number; cache_write_tokens: number; web_searches: number }) => {
   const p = P[r.model] ?? P["claude-opus-5-5"];

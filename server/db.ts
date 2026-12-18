@@ -658,6 +658,14 @@ export function upgradeTables(d: DB) {
   addColumnIfMissing(d, "agents", "shared_rules", "TEXT NOT NULL DEFAULT 'inline'");
   // 7D.1-B: permissions the owner took away from this agent (tool keys). No upgrade or approval re-adds them.
   addColumnIfMissing(d, "agents", "denied_tools", "TEXT NOT NULL DEFAULT '[]'");
+  // 7D.14 T1B: a business that already existed before the active-agent allowance (a database from before 7D.13-P:
+  // agents has no `paused` column yet) keeps its service until an explicit decision: up to the number of agents it
+  // had then, the plan pauses none of them (agentLimit.ts), and customer channels it was answered on stay answered.
+  // NULL = a business made since, under the 7D.13-P rules. Set once, before `paused` exists, so a second start (or a
+  // start after a crash between the two steps) computes the same numbers.
+  addColumnIfMissing(d, "workspaces", "legacy_agents", "INTEGER");
+  if (!(d.prepare("PRAGMA table_info(agents)").all() as { name: string }[]).some((c) => c.name === "paused"))
+    d.exec("UPDATE workspaces SET legacy_agents = (SELECT count(*) FROM agents a WHERE a.workspace_id = workspaces.id)");
   // 7D.13-P: '' = active; 'plan' = paused because the plan includes fewer active agents (comes back by
   // itself when there is room again); 'owner' = the owner paused it. Paused agents are kept, never deleted.
   // 7D.14-T1A: a database from before 7D.13-P (the production version) has no paused column. Its businesses

@@ -14,7 +14,7 @@ import { styleFor } from "../../shared/style";
 import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from "./memory";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { canUseAi, canUseTeam, countAiReply, assertRoom, workspacePlan } from "../plans";
-import { agentActive } from "./agentLimit";
+import { agentActive, keepsProductionService } from "./agentLimit";
 import { decisionOn } from "../productDecisions";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
@@ -597,7 +597,9 @@ async function runTurn(opts: {
   // until then the AI answers these channels on Free, as in production.
   const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel] && decisionOn(ws, "free_channel_handoff") &&
     // 7D.14-T1A: not for a business that existed before (upgraded from production): it keeps its service.
-    !(db().prepare("SELECT channels_plan_hold AS h FROM workspaces WHERE id = ?").get(ws) as { h: number } | undefined)?.h;
+    !(db().prepare("SELECT channels_plan_hold AS h FROM workspaces WHERE id = ?").get(ws) as { h: number } | undefined)?.h &&
+    // 7D.14 T1B: the same for a business from before these rules (legacy_agents), until an explicit decision.
+    !keepsProductionService(ws);
   if (offPlan || !agentActive(ws, opts.agent.id)) {
     if (customer && opts.conversationId) {
       const { handOff } = await import("./handoff");
