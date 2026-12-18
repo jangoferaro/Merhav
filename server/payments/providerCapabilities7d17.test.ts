@@ -11,6 +11,7 @@
  * network, no keys, no money, no model (tools are called directly, as a model's tool calls would be).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { ProviderEvent } from "../modules/payments";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 
@@ -39,7 +40,7 @@ const req = (ws: "he1" | "it1", amount: number, over: Partial<Parameters<typeof 
   P.createRequest(ws, { customer_name: "Demo", customer_contact: M[ws].phone, amount, ...over }).request.id;
 const outbox = (ws: string) => db().prepare("SELECT id, status, body FROM outbox WHERE workspace_id = ? ORDER BY id").all(ws) as { id: number; status: string; body: string }[];
 let n = 0;
-const ev = (account: string, request: string, type: P.ProviderEvent["type"], payment: string, amount: number, currency: string, id = `evt_${++n}`): P.ProviderEvent => ({
+const ev = (account: string, request: string, type: ProviderEvent["type"], payment: string, amount: number, currency: string, id = `evt_${++n}`): ProviderEvent => ({
   id,
   type,
   account,
