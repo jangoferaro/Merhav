@@ -1,0 +1,3044 @@
+{
+  "measuredAt": "2026-12-18T10:25:14.807Z",
+  "method": "fake model; the product's own runAgentTurn/runToolLoop assembled every request; tokens estimated from characters (band low/high, and E's 2.5 chars/token as e25)",
+  "he": {
+    "agents": 31,
+    "frontDesk": "frontdesk",
+    "firstCalls": [
+      {
+        "key": "ceo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6110,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6510,
+        "tokens": {
+          "low": 1808,
+          "high": 2319,
+          "e25": 2604
+        },
+        "systemTokens": {
+          "low": 1705,
+          "high": 2198,
+          "e25": 2444
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "cmo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6694,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 7094,
+        "tokens": {
+          "low": 2024,
+          "high": 2663,
+          "e25": 2838
+        },
+        "systemTokens": {
+          "low": 1921,
+          "high": 2542,
+          "e25": 2678
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "copywriter",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5339,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5739,
+        "tokens": {
+          "low": 1557,
+          "high": 1949,
+          "e25": 2296
+        },
+        "systemTokens": {
+          "low": 1454,
+          "high": 1828,
+          "e25": 2136
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "social",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5312,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5712,
+        "tokens": {
+          "low": 1548,
+          "high": 1938,
+          "e25": 2285
+        },
+        "systemTokens": {
+          "low": 1446,
+          "high": 1816,
+          "e25": 2125
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "creative",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5798,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6198,
+        "tokens": {
+          "low": 1720,
+          "high": 2205,
+          "e25": 2479
+        },
+        "systemTokens": {
+          "low": 1618,
+          "high": 2084,
+          "e25": 2319
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "seo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 5677,
+        "toolChars": 409,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6141,
+        "tokens": {
+          "low": 1695,
+          "high": 2160,
+          "e25": 2456
+        },
+        "systemTokens": {
+          "low": 1576,
+          "high": 2020,
+          "e25": 2271
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "ads",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 5330,
+        "toolChars": 409,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5794,
+        "tokens": {
+          "low": 1570,
+          "high": 1964,
+          "e25": 2318
+        },
+        "systemTokens": {
+          "low": 1451,
+          "high": 1824,
+          "e25": 2132
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "email",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5537,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5937,
+        "tokens": {
+          "low": 1629,
+          "high": 2064,
+          "e25": 2375
+        },
+        "systemTokens": {
+          "low": 1526,
+          "high": 1942,
+          "e25": 2215
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "reputation",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5879,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6279,
+        "tokens": {
+          "low": 1752,
+          "high": 2256,
+          "e25": 2512
+        },
+        "systemTokens": {
+          "low": 1649,
+          "high": 2135,
+          "e25": 2352
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "brand",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5278,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5678,
+        "tokens": {
+          "low": 1534,
+          "high": 1914,
+          "e25": 2271
+        },
+        "systemTokens": {
+          "low": 1432,
+          "high": 1793,
+          "e25": 2111
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "designer",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6753,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 7153,
+        "tokens": {
+          "low": 2053,
+          "high": 2716,
+          "e25": 2861
+        },
+        "systemTokens": {
+          "low": 1950,
+          "high": 2595,
+          "e25": 2701
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "cso",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5996,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6396,
+        "tokens": {
+          "low": 1768,
+          "high": 2257,
+          "e25": 2558
+        },
+        "systemTokens": {
+          "low": 1665,
+          "high": 2136,
+          "e25": 2398
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "qualifier",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 4,
+        "toolNames": [
+          "search_knowledge",
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 5761,
+        "toolChars": 1248,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 7064,
+        "tokens": {
+          "low": 1880,
+          "high": 2309,
+          "e25": 2826
+        },
+        "systemTokens": {
+          "low": 1552,
+          "high": 1929,
+          "e25": 2304
+        },
+        "toolTokens": {
+          "low": 312,
+          "high": 357,
+          "e25": 499
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "setter",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 7,
+        "toolNames": [
+          "search_knowledge",
+          "check_availability",
+          "book_appointment",
+          "find_booking",
+          "cancel_booking",
+          "reschedule_booking",
+          "join_waitlist"
+        ],
+        "systemChars": 5628,
+        "toolChars": 3701,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 9384,
+        "tokens": {
+          "low": 2495,
+          "high": 3060,
+          "e25": 3754
+        },
+        "systemTokens": {
+          "low": 1554,
+          "high": 1980,
+          "e25": 2251
+        },
+        "toolTokens": {
+          "low": 925,
+          "high": 1057,
+          "e25": 1480
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "proposals",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5252,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5652,
+        "tokens": {
+          "low": 1525,
+          "high": 1900,
+          "e25": 2261
+        },
+        "systemTokens": {
+          "low": 1423,
+          "high": 1779,
+          "e25": 2101
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "followup",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 3,
+        "toolNames": [
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 5803,
+        "toolChars": 904,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6762,
+        "tokens": {
+          "low": 1810,
+          "high": 2236,
+          "e25": 2705
+        },
+        "systemTokens": {
+          "low": 1568,
+          "high": 1955,
+          "e25": 2321
+        },
+        "toolTokens": {
+          "low": 226,
+          "high": 258,
+          "e25": 362
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "closer",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5280,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5680,
+        "tokens": {
+          "low": 1537,
+          "high": 1919,
+          "e25": 2272
+        },
+        "systemTokens": {
+          "low": 1434,
+          "high": 1798,
+          "e25": 2112
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "retention",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5507,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5907,
+        "tokens": {
+          "low": 1615,
+          "high": 2038,
+          "e25": 2363
+        },
+        "systemTokens": {
+          "low": 1512,
+          "high": 1917,
+          "e25": 2203
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "cxo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6108,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6508,
+        "tokens": {
+          "low": 1801,
+          "high": 2302,
+          "e25": 2603
+        },
+        "systemTokens": {
+          "low": 1699,
+          "high": 2181,
+          "e25": 2443
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "frontdesk",
+        "frontDesk": true,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 10,
+        "toolNames": [
+          "search_knowledge",
+          "list_apps",
+          "create_record",
+          "update_record",
+          "check_availability",
+          "book_appointment",
+          "find_booking",
+          "cancel_booking",
+          "reschedule_booking",
+          "join_waitlist"
+        ],
+        "systemChars": 6302,
+        "toolChars": 4604,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 10961,
+        "tokens": {
+          "low": 2911,
+          "high": 3564,
+          "e25": 4384
+        },
+        "systemTokens": {
+          "low": 1743,
+          "high": 2226,
+          "e25": 2521
+        },
+        "toolTokens": {
+          "low": 1151,
+          "high": 1315,
+          "e25": 1842
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "reminders",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 7,
+        "toolNames": [
+          "search_knowledge",
+          "check_availability",
+          "book_appointment",
+          "find_booking",
+          "cancel_booking",
+          "reschedule_booking",
+          "join_waitlist"
+        ],
+        "systemChars": 5539,
+        "toolChars": 3701,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 9295,
+        "tokens": {
+          "low": 2462,
+          "high": 3007,
+          "e25": 3718
+        },
+        "systemTokens": {
+          "low": 1521,
+          "high": 1927,
+          "e25": 2216
+        },
+        "toolTokens": {
+          "low": 925,
+          "high": 1057,
+          "e25": 1480
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "care",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5486,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5886,
+        "tokens": {
+          "low": 1607,
+          "high": 2025,
+          "e25": 2354
+        },
+        "systemTokens": {
+          "low": 1504,
+          "high": 1903,
+          "e25": 2194
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "kb",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5553,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5953,
+        "tokens": {
+          "low": 1633,
+          "high": 2068,
+          "e25": 2381
+        },
+        "systemTokens": {
+          "low": 1530,
+          "high": 1947,
+          "e25": 2221
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "coo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6477,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6877,
+        "tokens": {
+          "low": 1939,
+          "high": 2523,
+          "e25": 2751
+        },
+        "systemTokens": {
+          "low": 1836,
+          "high": 2402,
+          "e25": 2591
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "collections",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 4,
+        "toolNames": [
+          "search_knowledge",
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 6689,
+        "toolChars": 1248,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 7992,
+        "tokens": {
+          "low": 2205,
+          "high": 2809,
+          "e25": 3197
+        },
+        "systemTokens": {
+          "low": 1877,
+          "high": 2430,
+          "e25": 2676
+        },
+        "toolTokens": {
+          "low": 312,
+          "high": 357,
+          "e25": 499
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "analyst",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 0,
+        "toolNames": [],
+        "systemChars": 5309,
+        "toolChars": 2,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5366,
+        "tokens": {
+          "low": 1461,
+          "high": 1836,
+          "e25": 2146
+        },
+        "systemTokens": {
+          "low": 1444,
+          "high": 1813,
+          "e25": 2124
+        },
+        "toolTokens": {
+          "low": 1,
+          "high": 1,
+          "e25": 1
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "pricing",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 5232,
+        "toolChars": 409,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5696,
+        "tokens": {
+          "low": 1535,
+          "high": 1908,
+          "e25": 2278
+        },
+        "systemTokens": {
+          "low": 1416,
+          "high": 1769,
+          "e25": 2093
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "suppliers",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 3,
+        "toolNames": [
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 5725,
+        "toolChars": 904,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6684,
+        "tokens": {
+          "low": 1782,
+          "high": 2190,
+          "e25": 2674
+        },
+        "systemTokens": {
+          "low": 1539,
+          "high": 1910,
+          "e25": 2290
+        },
+        "toolTokens": {
+          "low": 226,
+          "high": 258,
+          "e25": 362
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "research",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 5256,
+        "toolChars": 409,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5720,
+        "tokens": {
+          "low": 1543,
+          "high": 1922,
+          "e25": 2288
+        },
+        "systemTokens": {
+          "low": 1425,
+          "high": 1782,
+          "e25": 2102
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "hr",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5215,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 5615,
+        "tokens": {
+          "low": 1513,
+          "high": 1882,
+          "e25": 2246
+        },
+        "systemTokens": {
+          "low": 1410,
+          "high": 1760,
+          "e25": 2086
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      },
+      {
+        "key": "quality",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 5720,
+        "toolChars": 345,
+        "messageChars": 55,
+        "messages": 1,
+        "totalChars": 6120,
+        "tokens": {
+          "low": 1695,
+          "high": 2168,
+          "e25": 2448
+        },
+        "systemTokens": {
+          "low": 1592,
+          "high": 2046,
+          "e25": 2288
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 23,
+          "e25": 22
+        }
+      }
+    ],
+    "conversation": [
+      {
+        "user": "היי, כמה עולה צבע שורש?",
+        "calls": 1,
+        "toolsCalled": [],
+        "inputCharsAllCalls": 11003,
+        "tokensAllCalls": {
+          "low": 2921,
+          "high": 3576,
+          "e25": 4401
+        },
+        "perCall": [
+          {
+            "totalChars": 11003,
+            "messageChars": 53,
+            "tokens": {
+              "low": 2921,
+              "high": 3576,
+              "e25": 4401
+            }
+          }
+        ]
+      },
+      {
+        "user": "כן, מה יש ביום חמישי?",
+        "calls": 2,
+        "toolsCalled": [
+          "check_availability"
+        ],
+        "inputCharsAllCalls": 23462,
+        "tokensAllCalls": {
+          "low": 6223,
+          "high": 7611,
+          "e25": 9385
+        },
+        "perCall": [
+          {
+            "totalChars": 11164,
+            "messageChars": 214,
+            "tokens": {
+              "low": 2969,
+              "high": 3642,
+              "e25": 4466
+            }
+          },
+          {
+            "totalChars": 12298,
+            "messageChars": 1348,
+            "tokens": {
+              "low": 3254,
+              "high": 3969,
+              "e25": 4919
+            }
+          }
+        ]
+      },
+      {
+        "user": "12:30. אני דנה כהן 0501234567",
+        "calls": 3,
+        "toolsCalled": [
+          "check_availability",
+          "book_appointment"
+        ],
+        "inputCharsAllCalls": 38981,
+        "tokensAllCalls": {
+          "low": 10303,
+          "high": 12553,
+          "e25": 15592
+        },
+        "perCall": [
+          {
+            "totalChars": 12465,
+            "messageChars": 1515,
+            "tokens": {
+              "low": 3300,
+              "high": 4028,
+              "e25": 4986
+            }
+          },
+          {
+            "totalChars": 13071,
+            "messageChars": 2121,
+            "tokens": {
+              "low": 3453,
+              "high": 4204,
+              "e25": 5228
+            }
+          },
+          {
+            "totalChars": 13445,
+            "messageChars": 2495,
+            "tokens": {
+              "low": 3550,
+              "high": 4321,
+              "e25": 5378
+            }
+          }
+        ]
+      },
+      {
+        "user": "יש חניה?",
+        "calls": 2,
+        "toolsCalled": [
+          "search_knowledge"
+        ],
+        "inputCharsAllCalls": 27803,
+        "tokensAllCalls": {
+          "low": 7344,
+          "high": 8943,
+          "e25": 11121
+        },
+        "perCall": [
+          {
+            "totalChars": 13790,
+            "messageChars": 2644,
+            "tokens": {
+              "low": 3644,
+              "high": 4439,
+              "e25": 5516
+            }
+          },
+          {
+            "totalChars": 14013,
+            "messageChars": 2867,
+            "tokens": {
+              "low": 3700,
+              "high": 4504,
+              "e25": 5605
+            }
+          }
+        ]
+      },
+      {
+        "user": "ואפשר להוסיף גם פן?",
+        "calls": 1,
+        "toolsCalled": [],
+        "inputCharsAllCalls": 14156,
+        "tokensAllCalls": {
+          "low": 3742,
+          "high": 4561,
+          "e25": 5662
+        },
+        "perCall": [
+          {
+            "totalChars": 14156,
+            "messageChars": 3010,
+            "tokens": {
+              "low": 3742,
+              "high": 4561,
+              "e25": 5662
+            }
+          }
+        ]
+      },
+      {
+        "user": "כן תודה",
+        "calls": 2,
+        "toolsCalled": [
+          "find_booking"
+        ],
+        "inputCharsAllCalls": 29404,
+        "tokensAllCalls": {
+          "low": 7769,
+          "high": 9462,
+          "e25": 11762
+        },
+        "perCall": [
+          {
+            "totalChars": 14295,
+            "messageChars": 3149,
+            "tokens": {
+              "low": 3783,
+              "high": 4615,
+              "e25": 5718
+            }
+          },
+          {
+            "totalChars": 15109,
+            "messageChars": 3963,
+            "tokens": {
+              "low": 3986,
+              "high": 4847,
+              "e25": 6044
+            }
+          }
+        ]
+      }
+    ],
+    "with25Memories": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "toolCount": 10,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "create_record",
+        "update_record",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist"
+      ],
+      "systemChars": 8153,
+      "toolChars": 4604,
+      "messageChars": 33,
+      "messages": 1,
+      "totalChars": 12790,
+      "tokens": {
+        "low": 3553,
+        "high": 4557,
+        "e25": 5116
+      },
+      "systemTokens": {
+        "low": 2393,
+        "high": 3231,
+        "e25": 3261
+      },
+      "toolTokens": {
+        "low": 1151,
+        "high": 1315,
+        "e25": 1842
+      },
+      "messageTokens": {
+        "low": 9,
+        "high": 11,
+        "e25": 13
+      }
+    },
+    "ownerToCeo": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "toolCount": 49,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "systemChars": 12272,
+      "toolChars": 26361,
+      "messageChars": 44,
+      "messages": 1,
+      "totalChars": 38677,
+      "tokens": {
+        "low": 10291,
+        "high": 12631,
+        "e25": 15471
+      },
+      "systemTokens": {
+        "low": 3679,
+        "high": 5057,
+        "e25": 4909
+      },
+      "toolTokens": {
+        "low": 6600,
+        "high": 7557,
+        "e25": 10544
+      },
+      "messageTokens": {
+        "low": 13,
+        "high": 17,
+        "e25": 18
+      }
+    },
+    "routineCeo": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "toolCount": 11,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "systemChars": 4949,
+      "toolChars": 5190,
+      "messageChars": 45,
+      "messages": 1,
+      "totalChars": 10184,
+      "tokens": {
+        "low": 2721,
+        "high": 3353,
+        "e25": 4074
+      },
+      "systemTokens": {
+        "low": 1401,
+        "high": 1830,
+        "e25": 1980
+      },
+      "toolTokens": {
+        "low": 1307,
+        "high": 1506,
+        "e25": 2076
+      },
+      "messageTokens": {
+        "low": 13,
+        "high": 17,
+        "e25": 18
+      }
+    },
+    "phone": {
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "toolCount": 10,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "create_record",
+        "update_record",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist"
+      ],
+      "systemChars": 9090,
+      "toolChars": 4604,
+      "messageChars": 54,
+      "messages": 1,
+      "totalChars": 13748,
+      "tokens": {
+        "low": 3643,
+        "high": 4451,
+        "e25": 5499
+      },
+      "systemTokens": {
+        "low": 2475,
+        "high": 3113,
+        "e25": 3636
+      },
+      "toolTokens": {
+        "low": 1151,
+        "high": 1315,
+        "e25": 1842
+      },
+      "messageTokens": {
+        "low": 16,
+        "high": 23,
+        "e25": 22
+      }
+    }
+  },
+  "it": {
+    "agents": 31,
+    "frontDesk": "frontdesk",
+    "firstCalls": [
+      {
+        "key": "ceo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 8004,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8414,
+        "tokens": {
+          "low": 2110,
+          "high": 2421,
+          "e25": 3366
+        },
+        "systemTokens": {
+          "low": 2008,
+          "high": 2304,
+          "e25": 3202
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "cmo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 8740,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 9150,
+        "tokens": {
+          "low": 2296,
+          "high": 2635,
+          "e25": 3660
+        },
+        "systemTokens": {
+          "low": 2193,
+          "high": 2518,
+          "e25": 3496
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "copywriter",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6904,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7314,
+        "tokens": {
+          "low": 1835,
+          "high": 2105,
+          "e25": 2926
+        },
+        "systemTokens": {
+          "low": 1732,
+          "high": 1988,
+          "e25": 2762
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "social",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6870,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7280,
+        "tokens": {
+          "low": 1826,
+          "high": 2094,
+          "e25": 2912
+        },
+        "systemTokens": {
+          "low": 1723,
+          "high": 1977,
+          "e25": 2748
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "creative",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7531,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7941,
+        "tokens": {
+          "low": 1991,
+          "high": 2284,
+          "e25": 3176
+        },
+        "systemTokens": {
+          "low": 1889,
+          "high": 2167,
+          "e25": 3012
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "seo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 7483,
+        "toolChars": 409,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7957,
+        "tokens": {
+          "low": 1996,
+          "high": 2289,
+          "e25": 3183
+        },
+        "systemTokens": {
+          "low": 1877,
+          "high": 2154,
+          "e25": 2993
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "ads",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 6881,
+        "toolChars": 409,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7355,
+        "tokens": {
+          "low": 1844,
+          "high": 2115,
+          "e25": 2942
+        },
+        "systemTokens": {
+          "low": 1726,
+          "high": 1980,
+          "e25": 2752
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "email",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7304,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7714,
+        "tokens": {
+          "low": 1934,
+          "high": 2219,
+          "e25": 3086
+        },
+        "systemTokens": {
+          "low": 1832,
+          "high": 2102,
+          "e25": 2922
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "reputation",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7784,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8194,
+        "tokens": {
+          "low": 2054,
+          "high": 2356,
+          "e25": 3278
+        },
+        "systemTokens": {
+          "low": 1952,
+          "high": 2239,
+          "e25": 3114
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "brand",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6810,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7220,
+        "tokens": {
+          "low": 1811,
+          "high": 2078,
+          "e25": 2888
+        },
+        "systemTokens": {
+          "low": 1708,
+          "high": 1961,
+          "e25": 2724
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "designer",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 8756,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 9166,
+        "tokens": {
+          "low": 2299,
+          "high": 2637,
+          "e25": 3666
+        },
+        "systemTokens": {
+          "low": 2196,
+          "high": 2520,
+          "e25": 3502
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "cso",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7788,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8198,
+        "tokens": {
+          "low": 2056,
+          "high": 2359,
+          "e25": 3279
+        },
+        "systemTokens": {
+          "low": 1954,
+          "high": 2242,
+          "e25": 3115
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "qualifier",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 4,
+        "toolNames": [
+          "search_knowledge",
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 7334,
+        "toolChars": 1248,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8647,
+        "tokens": {
+          "low": 2168,
+          "high": 2487,
+          "e25": 3459
+        },
+        "systemTokens": {
+          "low": 1840,
+          "high": 2111,
+          "e25": 2934
+        },
+        "toolTokens": {
+          "low": 312,
+          "high": 357,
+          "e25": 499
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "setter",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 7,
+        "toolNames": [
+          "search_knowledge",
+          "check_availability",
+          "book_appointment",
+          "find_booking",
+          "cancel_booking",
+          "reschedule_booking",
+          "join_waitlist"
+        ],
+        "systemChars": 7357,
+        "toolChars": 3701,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 11123,
+        "tokens": {
+          "low": 2787,
+          "high": 3193,
+          "e25": 4449
+        },
+        "systemTokens": {
+          "low": 1845,
+          "high": 2117,
+          "e25": 2943
+        },
+        "toolTokens": {
+          "low": 925,
+          "high": 1057,
+          "e25": 1480
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "proposals",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6831,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7241,
+        "tokens": {
+          "low": 1816,
+          "high": 2083,
+          "e25": 2896
+        },
+        "systemTokens": {
+          "low": 1713,
+          "high": 1966,
+          "e25": 2732
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "followup",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 3,
+        "toolNames": [
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 7418,
+        "toolChars": 904,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8387,
+        "tokens": {
+          "low": 2102,
+          "high": 2410,
+          "e25": 3355
+        },
+        "systemTokens": {
+          "low": 1860,
+          "high": 2133,
+          "e25": 2967
+        },
+        "toolTokens": {
+          "low": 226,
+          "high": 258,
+          "e25": 362
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "closer",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6840,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7250,
+        "tokens": {
+          "low": 1818,
+          "high": 2086,
+          "e25": 2900
+        },
+        "systemTokens": {
+          "low": 1716,
+          "high": 1968,
+          "e25": 2736
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "retention",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7216,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7626,
+        "tokens": {
+          "low": 1912,
+          "high": 2193,
+          "e25": 3050
+        },
+        "systemTokens": {
+          "low": 1810,
+          "high": 2076,
+          "e25": 2886
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "cxo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 8024,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8434,
+        "tokens": {
+          "low": 2115,
+          "high": 2426,
+          "e25": 3374
+        },
+        "systemTokens": {
+          "low": 2013,
+          "high": 2309,
+          "e25": 3210
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "frontdesk",
+        "frontDesk": true,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 10,
+        "toolNames": [
+          "search_knowledge",
+          "list_apps",
+          "create_record",
+          "update_record",
+          "check_availability",
+          "book_appointment",
+          "find_booking",
+          "cancel_booking",
+          "reschedule_booking",
+          "join_waitlist"
+        ],
+        "systemChars": 8159,
+        "toolChars": 4604,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 12828,
+        "tokens": {
+          "low": 3213,
+          "high": 3682,
+          "e25": 5131
+        },
+        "systemTokens": {
+          "low": 2046,
+          "high": 2348,
+          "e25": 3264
+        },
+        "toolTokens": {
+          "low": 1151,
+          "high": 1315,
+          "e25": 1842
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "reminders",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 7,
+        "toolNames": [
+          "search_knowledge",
+          "check_availability",
+          "book_appointment",
+          "find_booking",
+          "cancel_booking",
+          "reschedule_booking",
+          "join_waitlist"
+        ],
+        "systemChars": 7291,
+        "toolChars": 3701,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 11057,
+        "tokens": {
+          "low": 2770,
+          "high": 3174,
+          "e25": 4423
+        },
+        "systemTokens": {
+          "low": 1828,
+          "high": 2098,
+          "e25": 2916
+        },
+        "toolTokens": {
+          "low": 925,
+          "high": 1057,
+          "e25": 1480
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "care",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7155,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7565,
+        "tokens": {
+          "low": 1897,
+          "high": 2176,
+          "e25": 3026
+        },
+        "systemTokens": {
+          "low": 1794,
+          "high": 2059,
+          "e25": 2862
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "kb",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7308,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7718,
+        "tokens": {
+          "low": 1935,
+          "high": 2220,
+          "e25": 3087
+        },
+        "systemTokens": {
+          "low": 1833,
+          "high": 2102,
+          "e25": 2923
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "coo",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 8551,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8961,
+        "tokens": {
+          "low": 2248,
+          "high": 2579,
+          "e25": 3584
+        },
+        "systemTokens": {
+          "low": 2145,
+          "high": 2462,
+          "e25": 3420
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "collections",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 4,
+        "toolNames": [
+          "search_knowledge",
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 8656,
+        "toolChars": 1248,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 9969,
+        "tokens": {
+          "low": 2498,
+          "high": 2864,
+          "e25": 3988
+        },
+        "systemTokens": {
+          "low": 2170,
+          "high": 2489,
+          "e25": 3462
+        },
+        "toolTokens": {
+          "low": 312,
+          "high": 357,
+          "e25": 499
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "analyst",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 0,
+        "toolNames": [],
+        "systemChars": 6858,
+        "toolChars": 2,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 6925,
+        "tokens": {
+          "low": 1737,
+          "high": 1993,
+          "e25": 2770
+        },
+        "systemTokens": {
+          "low": 1720,
+          "high": 1974,
+          "e25": 2743
+        },
+        "toolTokens": {
+          "low": 1,
+          "high": 1,
+          "e25": 1
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "pricing",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 6809,
+        "toolChars": 409,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7283,
+        "tokens": {
+          "low": 1826,
+          "high": 2095,
+          "e25": 2913
+        },
+        "systemTokens": {
+          "low": 1708,
+          "high": 1960,
+          "e25": 2724
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "suppliers",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 3,
+        "toolNames": [
+          "list_apps",
+          "create_record",
+          "update_record"
+        ],
+        "systemChars": 7279,
+        "toolChars": 904,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 8248,
+        "tokens": {
+          "low": 2068,
+          "high": 2371,
+          "e25": 3299
+        },
+        "systemTokens": {
+          "low": 1826,
+          "high": 2095,
+          "e25": 2912
+        },
+        "toolTokens": {
+          "low": 226,
+          "high": 258,
+          "e25": 362
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "research",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 2,
+        "toolNames": [
+          "search_knowledge",
+          "web_search"
+        ],
+        "systemChars": 6835,
+        "toolChars": 409,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7309,
+        "tokens": {
+          "low": 1833,
+          "high": 2103,
+          "e25": 2924
+        },
+        "systemTokens": {
+          "low": 1715,
+          "high": 1968,
+          "e25": 2734
+        },
+        "toolTokens": {
+          "low": 102,
+          "high": 117,
+          "e25": 164
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "hr",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 6804,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7214,
+        "tokens": {
+          "low": 1809,
+          "high": 2075,
+          "e25": 2886
+        },
+        "systemTokens": {
+          "low": 1706,
+          "high": 1958,
+          "e25": 2722
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      },
+      {
+        "key": "quality",
+        "frontDesk": false,
+        "model": "claude-opus-5-5",
+        "effort": "medium",
+        "toolCount": 1,
+        "toolNames": [
+          "search_knowledge"
+        ],
+        "systemChars": 7493,
+        "toolChars": 345,
+        "messageChars": 65,
+        "messages": 1,
+        "totalChars": 7903,
+        "tokens": {
+          "low": 1982,
+          "high": 2274,
+          "e25": 3161
+        },
+        "systemTokens": {
+          "low": 1879,
+          "high": 2156,
+          "e25": 2997
+        },
+        "toolTokens": {
+          "low": 86,
+          "high": 99,
+          "e25": 138
+        },
+        "messageTokens": {
+          "low": 16,
+          "high": 19,
+          "e25": 26
+        }
+      }
+    ],
+    "conversation": [
+      {
+        "user": "Ciao, quanto costa il colore radice?",
+        "calls": 1,
+        "toolsCalled": [],
+        "inputCharsAllCalls": 12873,
+        "tokensAllCalls": {
+          "low": 3225,
+          "high": 3695,
+          "e25": 5149
+        },
+        "perCall": [
+          {
+            "totalChars": 12873,
+            "messageChars": 66,
+            "tokens": {
+              "low": 3225,
+              "high": 3695,
+              "e25": 5149
+            }
+          }
+        ]
+      },
+      {
+        "user": "Sì, cosa c'è giovedì?",
+        "calls": 2,
+        "toolsCalled": [
+          "check_availability"
+        ],
+        "inputCharsAllCalls": 27244,
+        "tokensAllCalls": {
+          "low": 6826,
+          "high": 7821,
+          "e25": 10898
+        },
+        "perCall": [
+          {
+            "totalChars": 13054,
+            "messageChars": 247,
+            "tokens": {
+              "low": 3271,
+              "high": 3748,
+              "e25": 5222
+            }
+          },
+          {
+            "totalChars": 14190,
+            "messageChars": 1383,
+            "tokens": {
+              "low": 3555,
+              "high": 4073,
+              "e25": 5676
+            }
+          }
+        ]
+      },
+      {
+        "user": "12:30. Sono Anna Rossi 3331234567",
+        "calls": 3,
+        "toolsCalled": [
+          "check_availability",
+          "book_appointment"
+        ],
+        "inputCharsAllCalls": 44599,
+        "tokensAllCalls": {
+          "low": 11172,
+          "high": 12799,
+          "e25": 17840
+        },
+        "perCall": [
+          {
+            "totalChars": 14375,
+            "messageChars": 1568,
+            "tokens": {
+              "low": 3601,
+              "high": 4126,
+              "e25": 5750
+            }
+          },
+          {
+            "totalChars": 14917,
+            "messageChars": 2110,
+            "tokens": {
+              "low": 3737,
+              "high": 4281,
+              "e25": 5967
+            }
+          },
+          {
+            "totalChars": 15307,
+            "messageChars": 2500,
+            "tokens": {
+              "low": 3834,
+              "high": 4392,
+              "e25": 6123
+            }
+          }
+        ]
+      },
+      {
+        "user": "C'è parcheggio?",
+        "calls": 2,
+        "toolsCalled": [
+          "search_knowledge"
+        ],
+        "inputCharsAllCalls": 31577,
+        "tokensAllCalls": {
+          "low": 7909,
+          "high": 9061,
+          "e25": 12631
+        },
+        "perCall": [
+          {
+            "totalChars": 15674,
+            "messageChars": 2663,
+            "tokens": {
+              "low": 3926,
+              "high": 4498,
+              "e25": 6270
+            }
+          },
+          {
+            "totalChars": 15903,
+            "messageChars": 2892,
+            "tokens": {
+              "low": 3983,
+              "high": 4563,
+              "e25": 6361
+            }
+          }
+        ]
+      },
+      {
+        "user": "Posso aggiungere anche la piega?",
+        "calls": 1,
+        "toolsCalled": [],
+        "inputCharsAllCalls": 16074,
+        "tokensAllCalls": {
+          "low": 4026,
+          "high": 4612,
+          "e25": 6430
+        },
+        "perCall": [
+          {
+            "totalChars": 16074,
+            "messageChars": 3063,
+            "tokens": {
+              "low": 4026,
+              "high": 4612,
+              "e25": 6430
+            }
+          }
+        ]
+      },
+      {
+        "user": "Sì grazie",
+        "calls": 2,
+        "toolsCalled": [
+          "find_booking"
+        ],
+        "inputCharsAllCalls": 33256,
+        "tokensAllCalls": {
+          "low": 8330,
+          "high": 9543,
+          "e25": 13302
+        },
+        "perCall": [
+          {
+            "totalChars": 16221,
+            "messageChars": 3210,
+            "tokens": {
+              "low": 4063,
+              "high": 4655,
+              "e25": 6488
+            }
+          },
+          {
+            "totalChars": 17035,
+            "messageChars": 4024,
+            "tokens": {
+              "low": 4267,
+              "high": 4888,
+              "e25": 6814
+            }
+          }
+        ]
+      }
+    ],
+    "with25Memories": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "toolCount": 10,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "create_record",
+        "update_record",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist"
+      ],
+      "systemChars": 10860,
+      "toolChars": 4604,
+      "messageChars": 34,
+      "messages": 1,
+      "totalChars": 15498,
+      "tokens": {
+        "low": 3881,
+        "high": 4444,
+        "e25": 6199
+      },
+      "systemTokens": {
+        "low": 2721,
+        "high": 3119,
+        "e25": 4344
+      },
+      "toolTokens": {
+        "low": 1151,
+        "high": 1315,
+        "e25": 1842
+      },
+      "messageTokens": {
+        "low": 9,
+        "high": 10,
+        "e25": 14
+      }
+    },
+    "ownerToCeo": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "toolCount": 49,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "systemChars": 14496,
+      "toolChars": 26440,
+      "messageChars": 55,
+      "messages": 1,
+      "totalChars": 40991,
+      "tokens": {
+        "low": 10262,
+        "high": 11748,
+        "e25": 16396
+      },
+      "systemTokens": {
+        "low": 3638,
+        "high": 4176,
+        "e25": 5798
+      },
+      "toolTokens": {
+        "low": 6611,
+        "high": 7556,
+        "e25": 10576
+      },
+      "messageTokens": {
+        "low": 14,
+        "high": 16,
+        "e25": 22
+      }
+    },
+    "routineCeo": {
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "toolCount": 11,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "systemChars": 5910,
+      "toolChars": 5245,
+      "messageChars": 63,
+      "messages": 1,
+      "totalChars": 11218,
+      "tokens": {
+        "low": 2811,
+        "high": 3222,
+        "e25": 4487
+      },
+      "systemTokens": {
+        "low": 1484,
+        "high": 1704,
+        "e25": 2364
+      },
+      "toolTokens": {
+        "low": 1312,
+        "high": 1500,
+        "e25": 2098
+      },
+      "messageTokens": {
+        "low": 16,
+        "high": 18,
+        "e25": 25
+      }
+    },
+    "phone": {
+      "model": "claude-opus-5-5",
+      "effort": "low",
+      "toolCount": 10,
+      "toolNames": [
+        "search_knowledge",
+        "list_apps",
+        "create_record",
+        "update_record",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist"
+      ],
+      "systemChars": 10947,
+      "toolChars": 4604,
+      "messageChars": 58,
+      "messages": 1,
+      "totalChars": 15609,
+      "tokens": {
+        "low": 3944,
+        "high": 4566,
+        "e25": 6244
+      },
+      "systemTokens": {
+        "low": 2779,
+        "high": 3234,
+        "e25": 4379
+      },
+      "toolTokens": {
+        "low": 1151,
+        "high": 1315,
+        "e25": 1842
+      },
+      "messageTokens": {
+        "low": 15,
+        "high": 17,
+        "e25": 23
+      }
+    }
+  }
+}

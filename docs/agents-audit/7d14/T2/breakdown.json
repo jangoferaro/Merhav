@@ -1,0 +1,2418 @@
+{
+  "generatedFrom": {
+    "requests": "docs/agents-audit/7d14/T2/requests.json",
+    "measuredAt": "2026-12-18T10:25:14.807Z",
+    "code": "scripts/studio-lab/phase7d14/T2/economics.ts"
+  },
+  "tags": {
+    "measured": "read from a run or from the code",
+    "calculated": "arithmetic on measured numbers only",
+    "estimated": "needs an assumption"
+  },
+  "constants": {
+    "CHARS_PER_TOKEN": {
+      "v": 2.05,
+      "tag": "measured",
+      "source": "docs/agents-audit/7d5/D/REPORT.md:23-28 and scripts/studio-lab/phase7d5d/simulate.mts:33-37: the designer's first call billed 19,952 tokens for 5,182 system + 32,107 tool characters + request/photo (paid run 7D.5-01)"
+    },
+    "CHARS_PER_TOKEN_E": {
+      "v": 2.5,
+      "tag": "estimated",
+      "source": "the 7D.13 forecast and llm.ts runToolLoop reservations (llm.ts:427) read 2.5 characters a token"
+    },
+    "THINKING_PER_CALL": {
+      "customer": {
+        "v": 400,
+        "tag": "estimated",
+        "source": "no paid measurement of a customer turn exists (7d12/STATUS.md:47 'cost per task measured only for the designer'); effort is medium (env.ts:14 CHAT_EFFORT default, llm.ts:449)"
+      },
+      "phone": {
+        "v": 120,
+        "tag": "estimated",
+        "source": "phone runs at effort low (agents.ts:800)"
+      },
+      "team": {
+        "v": 900,
+        "tag": "estimated",
+        "source": "owner requests at effort medium with 49 tools"
+      },
+      "routine": {
+        "v": 700,
+        "tag": "estimated",
+        "source": "routines at effort medium"
+      }
+    },
+    "VISIBLE_OUT": {
+      "reply": {
+        "v": 150,
+        "tag": "estimated",
+        "source": "a short customer reply in he/it (the fake answers in requests.json are 25-75 characters; a real one is ~150-400 characters)"
+      },
+      "toolCall": {
+        "v": 60,
+        "tag": "estimated",
+        "source": "a tool_use block's input (check_availability / book_appointment) ~120-200 characters"
+      }
+    },
+    "WARM_SHARE": {
+      "v": 0.5,
+      "tag": "estimated",
+      "source": "no traffic data: half the customers answer within 5 minutes"
+    },
+    "FX": {
+      "v": 3.6,
+      "tag": "estimated",
+      "source": "scripts/studio-lab/phase7d13/E/forecast.ts:93 FX = { ilsPerUsd: 3.6, usdPerEur: 1.08, ilVat: 0.18 }: E's assumption, not read from a rate source"
+    },
+    "PAYMENT_FEE": {
+      "v": 0.03,
+      "tag": "estimated",
+      "source": "card processing (Cardcom / Stripe) not in the code's prices; 3% of the price paid is an assumption"
+    },
+    "PHONE_REPLIES_PER_CALL": {
+      "v": 9,
+      "tag": "estimated",
+      "source": "forecast.ts phone_call: ~9 replies a 3-minute call"
+    },
+    "SHARE": {
+      "light": {
+        "v": 0.2,
+        "tag": "estimated",
+        "source": "a business that mostly uses the site and a few chats"
+      },
+      "typical": {
+        "v": 0.45,
+        "tag": "estimated",
+        "source": "planning guess until the metering report (costReport.ts) has a real month"
+      },
+      "busy_realistic": {
+        "v": 0.75,
+        "tag": "estimated",
+        "source": "a busy business that stays inside its plan"
+      },
+      "full_allowance": {
+        "v": 1,
+        "tag": "calculated",
+        "source": "every allowance used in full at once (aiReplies, teamTasks, phoneMinutes, media): the most the plan permits"
+      }
+    }
+  },
+  "plans": {
+    "free": {
+      "aiReplies": 50,
+      "agents": 2,
+      "apps": 1,
+      "docs": 10,
+      "media": 10,
+      "teamTasks": 5,
+      "phoneMinutes": 0,
+      "whatsapp": false,
+      "email": false,
+      "customDomain": false,
+      "removeBranding": false
+    },
+    "starter": {
+      "aiReplies": 600,
+      "agents": 8,
+      "apps": 3,
+      "docs": 50,
+      "media": 60,
+      "teamTasks": 30,
+      "phoneMinutes": 0,
+      "whatsapp": true,
+      "email": true,
+      "customDomain": false,
+      "removeBranding": false
+    },
+    "pro": {
+      "aiReplies": 2000,
+      "agents": 40,
+      "apps": 10,
+      "docs": 300,
+      "media": 150,
+      "teamTasks": 100,
+      "phoneMinutes": 60,
+      "whatsapp": true,
+      "email": true,
+      "customDomain": true,
+      "removeBranding": false
+    },
+    "business": {
+      "aiReplies": 4000,
+      "agents": 1000000,
+      "apps": 1000000,
+      "docs": 2000,
+      "media": 400,
+      "teamTasks": 200,
+      "phoneMinutes": 200,
+      "whatsapp": true,
+      "email": true,
+      "customDomain": true,
+      "removeBranding": true
+    },
+    "personal": {
+      "aiReplies": 300,
+      "agents": 1,
+      "apps": 0,
+      "docs": 10,
+      "media": 0,
+      "teamTasks": 300,
+      "phoneMinutes": 0,
+      "whatsapp": true,
+      "email": false,
+      "customDomain": false,
+      "removeBranding": false
+    }
+  },
+  "eDecomposition": {
+    "profile": "busy",
+    "plan": "business",
+    "model": "every line on Opus 5.5 at list price ($4 in / $20 out per million), no cache (E's 'today')",
+    "lines": [
+      {
+        "id": "customer_turn",
+        "group": "front desk (customer replies)",
+        "units": {
+          "v": 3600,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 3,
+        "callsPerMonth": 10800,
+        "inPerUnit": {
+          "v": 15000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'customer_turn' basis \"calculated\": 7D.12 run-tasks.mts: the product's first request 4,300-11,300 Hebrew characters = 1,700-4,500 tokens at 2.5 chars/token; a turn = 3 calls with the history growing (15K input), 1.5K output incl. thinking (7D.12 PLAN)"
+        },
+        "outPerUnit": {
+          "v": 1500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'customer_turn' (thinking counted as output)"
+        },
+        "inputTokensMonth": 54000000,
+        "outputTokensMonth": 5400000,
+        "inputUsd": 216,
+        "outputUsd": 108,
+        "unitUsd": 0.09,
+        "usd": 324,
+        "unitTag": "calculated"
+      },
+      {
+        "id": "phone_call",
+        "group": "phone receptionist",
+        "units": {
+          "v": 65,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 9,
+        "callsPerMonth": 585,
+        "inPerUnit": {
+          "v": 45000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'phone_call' basis \"assumed\": 9 replies a call, each one call reading ~5K tokens (prompt + growing call), 200 output tokens at effort low"
+        },
+        "outPerUnit": {
+          "v": 1800,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'phone_call' (thinking counted as output)"
+        },
+        "inputTokensMonth": 2925000,
+        "outputTokensMonth": 117000,
+        "inputUsd": 11.7,
+        "outputUsd": 2.34,
+        "unitUsd": 0.216,
+        "usd": 14.04,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "team_request",
+        "group": "team for the owner (CEO + delegations)",
+        "units": {
+          "v": 200,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 4,
+        "callsPerMonth": 800,
+        "inPerUnit": {
+          "v": 30000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'team_request' basis \"assumed\": 4 calls, the owner-facing prompt is the largest (company map, needs, errands): 30K input, 2.5K output"
+        },
+        "outPerUnit": {
+          "v": 2500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'team_request' (thinking counted as output)"
+        },
+        "inputTokensMonth": 6000000,
+        "outputTokensMonth": 500000,
+        "inputUsd": 24,
+        "outputUsd": 10,
+        "unitUsd": 0.17,
+        "usd": 34,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "routine_daily",
+        "group": "routines",
+        "units": {
+          "v": 60,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 4,
+        "callsPerMonth": 240,
+        "inPerUnit": {
+          "v": 25000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'routine_daily' basis \"assumed\": 4 calls reading the day's records, drafts for approval"
+        },
+        "outPerUnit": {
+          "v": 3000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'routine_daily' (thinking counted as output)"
+        },
+        "inputTokensMonth": 1500000,
+        "outputTokensMonth": 180000,
+        "inputUsd": 6,
+        "outputUsd": 3.6,
+        "unitUsd": 0.16,
+        "usd": 9.6,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "routine_weekly",
+        "group": "routines",
+        "units": {
+          "v": 17.2,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": null,
+        "callsPerMonth": null,
+        "inPerUnit": {
+          "v": 60000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'routine_weekly' basis \"assumed\": the CEO brief and the content plan delegate (several sub-turns); averaged with the single-agent report and collections"
+        },
+        "outPerUnit": {
+          "v": 6000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'routine_weekly' (thinking counted as output)"
+        },
+        "inputTokensMonth": 1032000,
+        "outputTokensMonth": 103200,
+        "inputUsd": 4.128,
+        "outputUsd": 2.064,
+        "unitUsd": 0.36,
+        "usd": 6.191999999999999,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "morning_brief",
+        "group": "content and small jobs",
+        "units": {
+          "v": 30,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1,
+        "callsPerMonth": 30,
+        "inPerUnit": {
+          "v": 900,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'morning_brief' basis \"calculated\": brief.ts prompt ~2,200 chars; one short object, thinking at effort high ~1.5K"
+        },
+        "outPerUnit": {
+          "v": 1500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'morning_brief' (thinking counted as output)"
+        },
+        "inputTokensMonth": 27000,
+        "outputTokensMonth": 45000,
+        "inputUsd": 0.108,
+        "outputUsd": 0.9,
+        "unitUsd": 0.0336,
+        "usd": 1.008,
+        "unitTag": "calculated"
+      },
+      {
+        "id": "owner_wa_tighten",
+        "group": "content and small jobs",
+        "units": {
+          "v": 60,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1,
+        "callsPerMonth": 60,
+        "inPerUnit": {
+          "v": 900,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'owner_wa_tighten' basis \"calculated\": tighten.ts: the reply + rules; short output plus thinking"
+        },
+        "outPerUnit": {
+          "v": 1000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'owner_wa_tighten' (thinking counted as output)"
+        },
+        "inputTokensMonth": 54000,
+        "outputTokensMonth": 60000,
+        "inputUsd": 0.216,
+        "outputUsd": 1.2,
+        "unitUsd": 0.0236,
+        "usd": 1.416,
+        "unitTag": "calculated"
+      },
+      {
+        "id": "studio_post",
+        "group": "content and small jobs",
+        "units": {
+          "v": 40,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1.3,
+        "callsPerMonth": 52,
+        "inPerUnit": {
+          "v": 3500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'studio_post' basis \"assumed\": writeContent: profile + house style, thinking at effort high; editor pass assumed 1 in 3"
+        },
+        "outPerUnit": {
+          "v": 3000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'studio_post' (thinking counted as output)"
+        },
+        "inputTokensMonth": 140000,
+        "outputTokensMonth": 120000,
+        "inputUsd": 0.56,
+        "outputUsd": 2.4,
+        "unitUsd": 0.074,
+        "usd": 2.96,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "designed_ad",
+        "group": "designer + critic",
+        "units": {
+          "v": 40,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": null,
+        "callsPerMonth": null,
+        "inPerUnit": null,
+        "outPerUnit": null,
+        "inputTokensMonth": null,
+        "outputTokensMonth": null,
+        "inputUsd": null,
+        "outputUsd": null,
+        "unitUsd": 0.687005,
+        "usd": 27.4802,
+        "unitTag": "measured"
+      },
+      {
+        "id": "blog",
+        "group": "content and small jobs",
+        "units": {
+          "v": 8,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1,
+        "callsPerMonth": 8,
+        "inPerUnit": {
+          "v": 4000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'blog' basis \"assumed\": article ~1,000 words he/it + thinking"
+        },
+        "outPerUnit": {
+          "v": 6000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'blog' (thinking counted as output)"
+        },
+        "inputTokensMonth": 32000,
+        "outputTokensMonth": 48000,
+        "inputUsd": 0.128,
+        "outputUsd": 0.96,
+        "unitUsd": 0.136,
+        "usd": 1.088,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "review_reply",
+        "group": "content and small jobs",
+        "units": {
+          "v": 30,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1,
+        "callsPerMonth": 30,
+        "inPerUnit": {
+          "v": 1500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'review_reply' basis \"assumed\": review + profile + rules; short reply + thinking"
+        },
+        "outPerUnit": {
+          "v": 1200,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'review_reply' (thinking counted as output)"
+        },
+        "inputTokensMonth": 45000,
+        "outputTokensMonth": 36000,
+        "inputUsd": 0.18,
+        "outputUsd": 0.72,
+        "unitUsd": 0.03,
+        "usd": 0.8999999999999999,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "broadcast",
+        "group": "content and small jobs",
+        "units": {
+          "v": 8,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1,
+        "callsPerMonth": 8,
+        "inPerUnit": {
+          "v": 2000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'broadcast' basis \"assumed\": facts + audience; one short message + thinking"
+        },
+        "outPerUnit": {
+          "v": 1500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'broadcast' (thinking counted as output)"
+        },
+        "inputTokensMonth": 16000,
+        "outputTokensMonth": 12000,
+        "inputUsd": 0.064,
+        "outputUsd": 0.24,
+        "unitUsd": 0.038,
+        "usd": 0.304,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "meeting",
+        "group": "content and small jobs",
+        "units": {
+          "v": 15,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1,
+        "callsPerMonth": 15,
+        "inPerUnit": {
+          "v": 12000,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'meeting' basis \"assumed\": a 30-minute transcript ~12K tokens"
+        },
+        "outPerUnit": {
+          "v": 2500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'meeting' (thinking counted as output)"
+        },
+        "inputTokensMonth": 180000,
+        "outputTokensMonth": 37500,
+        "inputUsd": 0.72,
+        "outputUsd": 0.75,
+        "unitUsd": 0.098,
+        "usd": 1.47,
+        "unitTag": "estimated"
+      },
+      {
+        "id": "niqqud",
+        "group": "content and small jobs",
+        "units": {
+          "v": 0,
+          "tag": "estimated",
+          "source": "forecast.ts PROFILES 'busy' (assumption by E): busy business (a gym, a restaurant, a multi-staff salon): ~120 customer messages a day (3,600 a month, inside the plan's 4,000 replies), ~65 phone calls (200 minutes), 7 owner requests a day, all routines, 10 posts a week, 10 ads a week"
+        },
+        "callsPerUnit": 1,
+        "callsPerMonth": 0,
+        "inPerUnit": {
+          "v": 800,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'niqqud' basis \"calculated\": niqqud.ts system ~1,300 chars + the reply; vowelled Hebrew is token-heavy"
+        },
+        "outPerUnit": {
+          "v": 500,
+          "tag": "estimated",
+          "source": "forecast.ts ACTIONS 'niqqud' (thinking counted as output)"
+        },
+        "inputTokensMonth": 0,
+        "outputTokensMonth": 0,
+        "inputUsd": 0,
+        "outputUsd": 0,
+        "unitUsd": 0.0132,
+        "usd": 0,
+        "unitTag": "calculated"
+      }
+    ],
+    "total": 424.45820000000003,
+    "byGroup": {
+      "front desk (customer replies)": 324,
+      "phone receptionist": 14.04,
+      "team for the owner (CEO + delegations)": 34,
+      "routines": 15.791999999999998,
+      "content and small jobs": 9.146,
+      "designer + critic": 27.4802
+    },
+    "byModel": {
+      "opus": 424.45820000000003,
+      "sonnet": 0,
+      "haiku": 0
+    },
+    "inputTokens": 65951000,
+    "outputTokens": 6658700,
+    "inputUsd": 263.80400000000003,
+    "outputUsd": 133.174,
+    "fixedUsd": 27.4802,
+    "cache": "none: E's 'today' prices every input token as fresh; the product sends cache_control on every agent call (llm.ts:450), so writes (1.25x) and reads (0.05x) both happen in reality",
+    "notModelled": [
+      "tool definitions, history, memory as separate items (inside the lump 15K / 30K / 25K)",
+      "retries and failed calls",
+      "services (separate line, $36.40, unverified prices)",
+      "compute, storage, WhatsApp/phone carrier fees, payment fees"
+    ],
+    "revenue": 219.15962335216574
+  },
+  "allowanceChecks": [
+    {
+      "profile": "small",
+      "plan": "starter",
+      "aiReplies": {
+        "used": 240,
+        "allowed": 600,
+        "share": 0.4,
+        "blockedByProduct": 0
+      },
+      "teamTasks": {
+        "used": 90,
+        "allowed": 30,
+        "share": 3,
+        "blockedByProduct": 60
+      },
+      "media": {
+        "used": 6,
+        "allowed": 60,
+        "share": 0.1,
+        "blockedByProduct": 0
+      },
+      "phoneMinutes": {
+        "used": 0,
+        "allowed": 0.0001,
+        "share": 0,
+        "blockedByProduct": 0
+      }
+    },
+    {
+      "profile": "medium",
+      "plan": "pro",
+      "aiReplies": {
+        "used": 1080,
+        "allowed": 2000,
+        "share": 0.54,
+        "blockedByProduct": 0
+      },
+      "teamTasks": {
+        "used": 157.2,
+        "allowed": 100,
+        "share": 1.5719999999999998,
+        "blockedByProduct": 57.2
+      },
+      "media": {
+        "used": 18,
+        "allowed": 150,
+        "share": 0.12,
+        "blockedByProduct": 0
+      },
+      "phoneMinutes": {
+        "used": 60,
+        "allowed": 60,
+        "share": 1,
+        "blockedByProduct": 0
+      }
+    },
+    {
+      "profile": "busy",
+      "plan": "business",
+      "aiReplies": {
+        "used": 4185,
+        "allowed": 4000,
+        "share": 1.04625,
+        "blockedByProduct": 185
+      },
+      "teamTasks": {
+        "used": 277.2,
+        "allowed": 200,
+        "share": 1.386,
+        "blockedByProduct": 77.2
+      },
+      "media": {
+        "used": 55,
+        "allowed": 400,
+        "share": 0.1375,
+        "blockedByProduct": 0
+      },
+      "phoneMinutes": {
+        "used": 200,
+        "allowed": 200,
+        "share": 1,
+        "blockedByProduct": 0
+      }
+    }
+  ],
+  "frontDesk": {
+    "he": {
+      "agent": "frontdesk",
+      "tools": 10,
+      "systemChars": {
+        "v": 6302,
+        "tag": "measured",
+        "source": "requests.json firstCalls (front desk, widget, empty history)"
+      },
+      "toolChars": {
+        "v": 4604,
+        "tag": "measured",
+        "source": "requests.json: JSON of the 10 tool definitions sent"
+      },
+      "messageChars": {
+        "v": 55,
+        "tag": "measured",
+        "source": "requests.json"
+      },
+      "tokens": {
+        "v": 5347,
+        "tag": "calculated",
+        "source": "characters / 2.05 (7D.5 paid calibration)"
+      },
+      "memories25AddChars": {
+        "v": 1851,
+        "tag": "measured",
+        "source": "same front desk with 25 saved owner preferences (memoriesPrompt keeps at most 25)"
+      },
+      "phoneSystemChars": {
+        "v": 9090,
+        "tag": "measured",
+        "source": "front desk on the phone channel (phone notes added)"
+      }
+    },
+    "it": {
+      "agent": "frontdesk",
+      "tools": 10,
+      "systemChars": {
+        "v": 8159,
+        "tag": "measured",
+        "source": "requests.json firstCalls (front desk, widget, empty history)"
+      },
+      "toolChars": {
+        "v": 4604,
+        "tag": "measured",
+        "source": "requests.json: JSON of the 10 tool definitions sent"
+      },
+      "messageChars": {
+        "v": 65,
+        "tag": "measured",
+        "source": "requests.json"
+      },
+      "tokens": {
+        "v": 6258,
+        "tag": "calculated",
+        "source": "characters / 2.05 (7D.5 paid calibration)"
+      },
+      "memories25AddChars": {
+        "v": 2701,
+        "tag": "measured",
+        "source": "same front desk with 25 saved owner preferences (memoriesPrompt keeps at most 25)"
+      },
+      "phoneSystemChars": {
+        "v": 10947,
+        "tag": "measured",
+        "source": "front desk on the phone channel (phone notes added)"
+      }
+    }
+  },
+  "customerTurn": [
+    {
+      "market": "he",
+      "model": "opus",
+      "cache": "none",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 15439.666666666666,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.08042533333333333,
+      "cacheReadPerTurn": 0,
+      "cacheWritePerTurn": 0,
+      "uncachedPerTurn": 15439.666666666666
+    },
+    {
+      "market": "he",
+      "model": "opus",
+      "cache": "auto",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 15439.666666666666,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.047036999999999995,
+      "cacheReadPerTurn": 10172.5,
+      "cacheWritePerTurn": 5267.166666666667,
+      "uncachedPerTurn": 0
+    },
+    {
+      "market": "he",
+      "model": "sonnet",
+      "cache": "none",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 15439.666666666666,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.04021266666666667,
+      "cacheReadPerTurn": 0,
+      "cacheWritePerTurn": 0,
+      "uncachedPerTurn": 15439.666666666666
+    },
+    {
+      "market": "he",
+      "model": "sonnet",
+      "cache": "auto",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 15439.666666666666,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.023518499999999998,
+      "cacheReadPerTurn": 10172.5,
+      "cacheWritePerTurn": 5267.166666666667,
+      "uncachedPerTurn": 0
+    },
+    {
+      "market": "he",
+      "model": "haiku",
+      "cache": "none",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 15439.666666666666,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.002010633333333333,
+      "cacheReadPerTurn": 0,
+      "cacheWritePerTurn": 0,
+      "uncachedPerTurn": 15439.666666666666
+    },
+    {
+      "market": "he",
+      "model": "haiku",
+      "cache": "auto",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 15439.666666666666,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.0012267875,
+      "cacheReadPerTurn": 10172.5,
+      "cacheWritePerTurn": 5267.166666666667,
+      "uncachedPerTurn": 0
+    },
+    {
+      "market": "it",
+      "model": "opus",
+      "cache": "none",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 17132.333333333332,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.087196,
+      "cacheReadPerTurn": 0,
+      "cacheWritePerTurn": 0,
+      "uncachedPerTurn": 17132.333333333332
+    },
+    {
+      "market": "it",
+      "model": "opus",
+      "cache": "auto",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 17132.333333333332,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.04996833333333334,
+      "cacheReadPerTurn": 11325,
+      "cacheWritePerTurn": 5807.333333333333,
+      "uncachedPerTurn": 0
+    },
+    {
+      "market": "it",
+      "model": "sonnet",
+      "cache": "none",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 17132.333333333332,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.043598,
+      "cacheReadPerTurn": 0,
+      "cacheWritePerTurn": 0,
+      "uncachedPerTurn": 17132.333333333332
+    },
+    {
+      "market": "it",
+      "model": "sonnet",
+      "cache": "auto",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 17132.333333333332,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.02498416666666667,
+      "cacheReadPerTurn": 11325,
+      "cacheWritePerTurn": 5807.333333333333,
+      "uncachedPerTurn": 0
+    },
+    {
+      "market": "it",
+      "model": "haiku",
+      "cache": "none",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 17132.333333333332,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.0021799000000000002,
+      "cacheReadPerTurn": 0,
+      "cacheWritePerTurn": 0,
+      "uncachedPerTurn": 17132.333333333332
+    },
+    {
+      "market": "it",
+      "model": "haiku",
+      "cache": "auto",
+      "turns": 6,
+      "calls": 11,
+      "callsPerTurn": 1.8333333333333333,
+      "inputPerTurn": 17132.333333333332,
+      "outputPerTurn": 933.3333333333334,
+      "usdPerTurn": 0.0013058333333333333,
+      "cacheReadPerTurn": 11325,
+      "cacheWritePerTurn": 5807.333333333333,
+      "uncachedPerTurn": 0
+    }
+  ],
+  "customerSensitivity": {
+    "base": 0.048502666666666666,
+    "cpt": {
+      "2.05": 0.048502666666666666,
+      "2.5": 0.04447355,
+      "3.2": 0.04045861666666666
+    },
+    "thinking": {
+      "150": 0.03467766666666667,
+      "400": 0.048502666666666666,
+      "1000": 0.08168266666666667
+    },
+    "warmShare": {
+      "0": 0.06560946666666667,
+      "1": 0.03139586666666667,
+      "0.5": 0.048502666666666666
+    },
+    "worst": 0.10406946666666667,
+    "best": 0.016609816666666666,
+    "noCache": 0.08381066666666667
+  },
+  "units": [
+    {
+      "id": "customer_turn",
+      "what": "customer reply (one AI reply)",
+      "usd": {
+        "opus": 0.048502666666666666,
+        "sonnet": 0.024251333333333333,
+        "haiku": 0.0012663104166666665
+      },
+      "tag": "estimated",
+      "how": "measured request sizes of a 6-message booking conversation (12 turns, 22 calls, he+it) / 2.05 chars a token, + estimated thinking 400/call carried in the history, product cache (auto), 50% of messages within 5 minutes"
+    },
+    {
+      "id": "phone_call",
+      "what": "phone call (9 replies)",
+      "usd": {
+        "opus": 0.10129369756097562,
+        "sonnet": 0.05064684878048781,
+        "haiku": 0.0029201543902439026
+      },
+      "tag": "estimated",
+      "how": "measured phone first call 7160 tokens (effort low) + call history; 1.2 calls a reply; cache warm inside the call"
+    },
+    {
+      "id": "team_request",
+      "what": "owner request to the team",
+      "usd": {
+        "opus": 0.25590684552845533,
+        "sonnet": 0.12795342276422766,
+        "haiku": 0.006621770121951219
+      },
+      "tag": "estimated",
+      "how": "measured CEO first call 19431 tokens (49 tool definitions); 3 CEO calls + 1 delegation (2 calls of a 3557-token specialist)"
+    },
+    {
+      "id": "routine_daily",
+      "what": "daily routine run",
+      "usd": {
+        "opus": 0.101628,
+        "sonnet": 0.050814,
+        "haiku": 0.0026039
+      },
+      "tag": "estimated",
+      "how": "measured routine first call 5220 tokens; 3 calls, tool results ~1.5K each"
+    },
+    {
+      "id": "routine_weekly",
+      "what": "weekly routine run",
+      "usd": {
+        "opus": 0.3298467804878049,
+        "sonnet": 0.16492339024390246,
+        "haiku": 0.00841832987804878
+      },
+      "tag": "estimated",
+      "how": "4 CEO calls + 3 delegations of 2 calls (the CEO brief asks each department head; the content plan writes drafts)"
+    },
+    {
+      "id": "morning_brief",
+      "what": "morning brief content idea (1 call, effort high)",
+      "usd": {
+        "opus": 0.0336,
+        "sonnet": 0.0168,
+        "haiku": 0.00084
+      },
+      "tag": "estimated",
+      "how": "unchanged from E (calculated): 900 in / 1500 out, no cache"
+    },
+    {
+      "id": "owner_wa_tighten",
+      "what": "owner WhatsApp reply over 650 chars rewritten short",
+      "usd": {
+        "opus": 0.0236,
+        "sonnet": 0.0118,
+        "haiku": 0.00059
+      },
+      "tag": "estimated",
+      "how": "unchanged from E (calculated): 900 in / 1000 out, no cache"
+    },
+    {
+      "id": "studio_post",
+      "what": "studio post texts (+ editor pass 30% of the time)",
+      "usd": {
+        "opus": 0.074,
+        "sonnet": 0.037,
+        "haiku": 0.00185
+      },
+      "tag": "estimated",
+      "how": "unchanged from E (assumed): 3500 in / 3000 out, no cache"
+    },
+    {
+      "id": "designed_ad",
+      "what": "designed ad, one delivered piece (designer + critic, 7D.4 savings in)",
+      "usd": {
+        "opus": 0.687005,
+        "sonnet": 0.48765349999999996,
+        "haiku": 0.48765349999999996
+      },
+      "tag": "measured",
+      "how": "unchanged: 7D.3 measured ledgers (unitEconomics.ts perPiece)"
+    },
+    {
+      "id": "blog",
+      "what": "blog article",
+      "usd": {
+        "opus": 0.136,
+        "sonnet": 0.068,
+        "haiku": 0.0034
+      },
+      "tag": "estimated",
+      "how": "unchanged from E (assumed): 4000 in / 6000 out, no cache"
+    },
+    {
+      "id": "review_reply",
+      "what": "reply to a Google review",
+      "usd": {
+        "opus": 0.03,
+        "sonnet": 0.015,
+        "haiku": 0.00075
+      },
+      "tag": "estimated",
+      "how": "unchanged from E (assumed): 1500 in / 1200 out, no cache"
+    },
+    {
+      "id": "broadcast",
+      "what": "broadcast message draft",
+      "usd": {
+        "opus": 0.038,
+        "sonnet": 0.019,
+        "haiku": 0.00095
+      },
+      "tag": "estimated",
+      "how": "unchanged from E (assumed): 2000 in / 1500 out, no cache"
+    },
+    {
+      "id": "meeting",
+      "what": "meeting / recording summary",
+      "usd": {
+        "opus": 0.098,
+        "sonnet": 0.049,
+        "haiku": 0.00245
+      },
+      "tag": "estimated",
+      "how": "unchanged from E (assumed): 12000 in / 2500 out, no cache"
+    }
+  ],
+  "bridge": {
+    "profile": "busy",
+    "plan": "business",
+    "revenueUsdAvg": 219.15962335216574,
+    "cappedUnits": {
+      "customer_turn": 3415,
+      "phone_call": 65,
+      "team_request": 144.3001443001443,
+      "routine_daily": 43.29004329004329,
+      "routine_weekly": 12.40981240981241,
+      "morning_brief": 30,
+      "owner_wa_tighten": 43.29004329004329,
+      "studio_post": 40,
+      "designed_ad": 40,
+      "blog": 8,
+      "review_reply": 30,
+      "broadcast": 8,
+      "meeting": 15,
+      "niqqud": 0
+    },
+    "steps": [
+      {
+        "step": "E's forecast: E's volumes, E's unit sizes, Opus, no cache",
+        "usd": 424.45820000000003,
+        "tag": "estimated"
+      },
+      {
+        "step": "the same, cut to the plan's allowances the product enforces (aiReplies 4,000 incl. phone replies; teamTasks 200 incl. routines)",
+        "usd": 393.5468089466089,
+        "tag": "calculated"
+      },
+      {
+        "step": "unit sizes rebuilt from the measured requests, with the product's own prompt cache (Opus, today's routing)",
+        "usd": 253.87275395624073,
+        "tag": "estimated"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "plan": "starter",
+      "market": "he",
+      "scenario": "light",
+      "share": 0.2,
+      "aiReplies": 120,
+      "teamTasks": 6.000000000000001,
+      "revenueUsd": 39.7834274952919,
+      "revenueLocalNet": 143.22033898305085,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 9.216530858536581,
+          "servicesUsd": 0.496,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 11.120864191869915,
+          "grossMargin": 0.7204649048102758,
+          "modelUsdLocal": 33.17951109073169
+        },
+        "sonnet_proven": {
+          "modelUsd": 4.8397721512195115,
+          "servicesUsd": 0.496,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 6.744105484552845,
+          "grossMargin": 0.8304795260450859,
+          "modelUsdLocal": 17.42317974439024
+        },
+        "haiku_customer": {
+          "modelUsd": 2.0815694012195127,
+          "servicesUsd": 0.496,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 3.985902734552846,
+          "grossMargin": 0.8998099715007072,
+          "modelUsdLocal": 7.493649844390245
+        }
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "he",
+      "scenario": "typical",
+      "share": 0.45,
+      "aiReplies": 270,
+      "teamTasks": 13.500000000000002,
+      "revenueUsd": 39.7834274952919,
+      "revenueLocalNet": 143.22033898305085,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 19.477194431707314,
+          "servicesUsd": 1.116,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 22.00152776504065,
+          "grossMargin": 0.4469675151130611,
+          "modelUsdLocal": 70.11789995414632
+        },
+        "sonnet_proven": {
+          "modelUsd": 10.857987340243898,
+          "servicesUsd": 1.116,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 13.382320673577231,
+          "grossMargin": 0.6636207205836919,
+          "modelUsdLocal": 39.08875442487803
+        },
+        "haiku_customer": {
+          "modelUsd": 4.652031152743903,
+          "servicesUsd": 1.116,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 7.176364486077237,
+          "grossMargin": 0.8196142228588397,
+          "modelUsdLocal": 16.74731214987805
+        }
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "he",
+      "scenario": "busy_realistic",
+      "share": 0.75,
+      "aiReplies": 450,
+      "teamTasks": 22.500000000000004,
+      "revenueUsd": 39.7834274952919,
+      "revenueLocalNet": 143.22033898305085,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 31.7899907195122,
+          "servicesUsd": 1.8599999999999999,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 35.058324052845535,
+          "grossMargin": 0.11877064747640342,
+          "modelUsdLocal": 114.44396659024392
+        },
+        "sonnet_proven": {
+          "modelUsd": 18.079845567073175,
+          "servicesUsd": 1.8599999999999999,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 21.34817890040651,
+          "grossMargin": 0.4633901540300186,
+          "modelUsdLocal": 65.08744404146343
+        },
+        "haiku_customer": {
+          "modelUsd": 7.73658525457317,
+          "servicesUsd": 1.8599999999999999,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 11.004918587906504,
+          "grossMargin": 0.7233793244885987,
+          "modelUsdLocal": 27.851706916463414
+        }
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "he",
+      "scenario": "full_allowance",
+      "share": 1,
+      "aiReplies": 600,
+      "teamTasks": 30,
+      "revenueUsd": 39.7834274952919,
+      "revenueLocalNet": 143.22033898305085,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 42.05065429268293,
+          "servicesUsd": 2.48,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 45.93898762601626,
+          "grossMargin": -0.15472674222081095,
+          "modelUsdLocal": 151.38235545365853
+        },
+        "sonnet_proven": {
+          "modelUsd": 24.098060756097563,
+          "servicesUsd": 2.48,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 27.986394089430895,
+          "grossMargin": 0.2965313485686246,
+          "modelUsdLocal": 86.75301872195122
+        },
+        "haiku_customer": {
+          "modelUsd": 10.307047006097562,
+          "servicesUsd": 2.48,
+          "paymentFeeUsd": 1.4083333333333332,
+          "totalUsd": 14.195380339430896,
+          "grossMargin": 0.643183575846731,
+          "modelUsdLocal": 37.10536922195122
+        }
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "it",
+      "scenario": "light",
+      "share": 0.2,
+      "aiReplies": 120,
+      "teamTasks": 6.000000000000001,
+      "revenueUsd": 42.120000000000005,
+      "revenueLocalNet": 39,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 9.216530858536581,
+          "servicesUsd": 0.496,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 10.976130858536582,
+          "grossMargin": 0.73940809927501,
+          "modelUsdLocal": 8.533824869015353
+        },
+        "sonnet_proven": {
+          "modelUsd": 4.8397721512195115,
+          "servicesUsd": 0.496,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 6.599372151219512,
+          "grossMargin": 0.8433197494962129,
+          "modelUsdLocal": 4.481270510388437
+        },
+        "haiku_customer": {
+          "modelUsd": 2.0815694012195127,
+          "servicesUsd": 0.496,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 3.8411694012195126,
+          "grossMargin": 0.908804145270192,
+          "modelUsdLocal": 1.9273790752032525
+        }
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "it",
+      "scenario": "typical",
+      "share": 0.45,
+      "aiReplies": 270,
+      "teamTasks": 13.500000000000002,
+      "revenueUsd": 42.120000000000005,
+      "revenueLocalNet": 39,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 19.477194431707314,
+          "servicesUsd": 1.116,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 21.856794431707314,
+          "grossMargin": 0.4810827532833022,
+          "modelUsdLocal": 18.034439288617882
+        },
+        "sonnet_proven": {
+          "modelUsd": 10.857987340243898,
+          "servicesUsd": 1.116,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 13.237587340243898,
+          "grossMargin": 0.6857172996143424,
+          "modelUsdLocal": 10.053691981707313
+        },
+        "haiku_customer": {
+          "modelUsd": 4.652031152743903,
+          "servicesUsd": 1.116,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 7.031631152743904,
+          "grossMargin": 0.8330571901057953,
+          "modelUsdLocal": 4.307436252540651
+        }
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "it",
+      "scenario": "busy_realistic",
+      "share": 0.75,
+      "aiReplies": 450,
+      "teamTasks": 22.500000000000004,
+      "revenueUsd": 42.120000000000005,
+      "revenueLocalNet": 39,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 31.7899907195122,
+          "servicesUsd": 1.8599999999999999,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 34.9135907195122,
+          "grossMargin": 0.17109233809325275,
+          "modelUsdLocal": 29.435176592140923
+        },
+        "sonnet_proven": {
+          "modelUsd": 18.079845567073175,
+          "servicesUsd": 1.8599999999999999,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 21.203445567073175,
+          "grossMargin": 0.49659435975609756,
+          "modelUsdLocal": 16.740597747289975
+        },
+        "haiku_customer": {
+          "modelUsd": 7.73658525457317,
+          "servicesUsd": 1.8599999999999999,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 10.860185254573171,
+          "grossMargin": 0.7421608439085192,
+          "modelUsdLocal": 7.163504865345527
+        }
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "it",
+      "scenario": "full_allowance",
+      "share": 1,
+      "aiReplies": 600,
+      "teamTasks": 30,
+      "revenueUsd": 42.120000000000005,
+      "revenueLocalNet": 39,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 42.05065429268293,
+          "servicesUsd": 2.48,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 45.79425429268292,
+          "grossMargin": -0.0872330078984549,
+          "modelUsdLocal": 38.93579101174345
+        },
+        "sonnet_proven": {
+          "modelUsd": 24.098060756097563,
+          "servicesUsd": 2.48,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 27.841660756097564,
+          "grossMargin": 0.3389919098742269,
+          "modelUsdLocal": 22.313019218608854
+        },
+        "haiku_customer": {
+          "modelUsd": 10.307047006097562,
+          "servicesUsd": 2.48,
+          "paymentFeeUsd": 1.2636,
+          "totalUsd": 14.050647006097563,
+          "grossMargin": 0.6664138887441224,
+          "modelUsdLocal": 9.543562042682927
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "he",
+      "scenario": "light",
+      "share": 0.2,
+      "aiReplies": 400,
+      "teamTasks": 20,
+      "revenueUsd": 93.92655367231639,
+      "revenueLocalNet": 338.135593220339,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 26.036776652032515,
+          "servicesUsd": 2.54,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 31.901776652032513,
+          "grossMargin": 0.6603540169979095,
+          "modelUsdLocal": 93.73239594731704
+        },
+        "sonnet_proven": {
+          "modelUsd": 14.615126399186991,
+          "servicesUsd": 2.54,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 20.48012639918699,
+          "grossMargin": 0.7819559475094077,
+          "modelUsdLocal": 52.614455037073164
+        },
+        "haiku_customer": {
+          "modelUsd": 6.057671279959352,
+          "servicesUsd": 2.54,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 11.922671279959351,
+          "grossMargin": 0.8730638907336659,
+          "modelUsdLocal": 21.807616607853664
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "he",
+      "scenario": "typical",
+      "share": 0.45,
+      "aiReplies": 900,
+      "teamTasks": 45,
+      "revenueUsd": 93.92655367231639,
+      "revenueLocalNet": 338.135593220339,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 57.32274746707317,
+          "servicesUsd": 5.715,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 66.36274746707318,
+          "grossMargin": 0.2934612750874014,
+          "modelUsdLocal": 206.3618908814634
+        },
+        "sonnet_proven": {
+          "modelUsd": 32.85253439817073,
+          "servicesUsd": 5.715,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 41.89253439817074,
+          "grossMargin": 0.5539862503172198,
+          "modelUsdLocal": 118.26912383341462
+        },
+        "haiku_customer": {
+          "modelUsd": 13.598260379908538,
+          "servicesUsd": 5.715,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 22.638260379908537,
+          "grossMargin": 0.7589791225718008,
+          "modelUsdLocal": 48.95373736767073
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "he",
+      "scenario": "busy_realistic",
+      "share": 0.75,
+      "aiReplies": 1500,
+      "teamTasks": 75,
+      "revenueUsd": 93.92655367231639,
+      "revenueLocalNet": 338.135593220339,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 94.86591244512195,
+          "servicesUsd": 9.524999999999999,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 107.71591244512196,
+          "grossMargin": -0.1468100152052081,
+          "modelUsdLocal": 341.517284802439
+        },
+        "sonnet_proven": {
+          "modelUsd": 54.73742399695122,
+          "servicesUsd": 9.524999999999999,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 67.58742399695122,
+          "grossMargin": 0.2804226136865946,
+          "modelUsdLocal": 197.05472638902438
+        },
+        "haiku_customer": {
+          "modelUsd": 22.64696729984756,
+          "servicesUsd": 9.524999999999999,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 35.49696729984756,
+          "grossMargin": 0.6220774007775628,
+          "modelUsdLocal": 81.52908227945122
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "he",
+      "scenario": "full_allowance",
+      "share": 1,
+      "aiReplies": 2000,
+      "teamTasks": 100,
+      "revenueUsd": 93.92655367231639,
+      "revenueLocalNet": 338.135593220339,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 126.15188326016258,
+          "servicesUsd": 12.7,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 142.17688326016255,
+          "grossMargin": -0.5137027571157156,
+          "modelUsdLocal": 454.14677973658524
+        },
+        "sonnet_proven": {
+          "modelUsd": 72.97483199593496,
+          "servicesUsd": 12.7,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 88.99983199593497,
+          "grossMargin": 0.05245291649440664,
+          "modelUsdLocal": 262.70939518536585
+        },
+        "haiku_customer": {
+          "modelUsd": 30.18755639979675,
+          "servicesUsd": 12.7,
+          "paymentFeeUsd": 3.3249999999999997,
+          "totalUsd": 46.21255639979675,
+          "grossMargin": 0.5079926326156978,
+          "modelUsdLocal": 108.6752030392683
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "it",
+      "scenario": "light",
+      "share": 0.2,
+      "aiReplies": 400,
+      "teamTasks": 20,
+      "revenueUsd": 96.12,
+      "revenueLocalNet": 89,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 26.036776652032515,
+          "servicesUsd": 2.54,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 31.460376652032515,
+          "grossMargin": 0.6726968721178473,
+          "modelUsdLocal": 24.108126529659735
+        },
+        "sonnet_proven": {
+          "modelUsd": 14.615126399186991,
+          "servicesUsd": 2.54,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 20.03872639918699,
+          "grossMargin": 0.7915238618478257,
+          "modelUsdLocal": 13.532524443691658
+        },
+        "haiku_customer": {
+          "modelUsd": 6.057671279959352,
+          "servicesUsd": 2.54,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 11.481271279959351,
+          "grossMargin": 0.880552733250527,
+          "modelUsdLocal": 5.608954888851251
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "it",
+      "scenario": "typical",
+      "share": 0.45,
+      "aiReplies": 900,
+      "teamTasks": 45,
+      "revenueUsd": 96.12,
+      "revenueLocalNet": 89,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 57.32274746707317,
+          "servicesUsd": 5.715,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 65.92134746707318,
+          "grossMargin": 0.3141765764973661,
+          "modelUsdLocal": 53.076618025067745
+        },
+        "sonnet_proven": {
+          "modelUsd": 32.85253439817073,
+          "servicesUsd": 5.715,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 41.45113439817074,
+          "grossMargin": 0.568756404513413,
+          "modelUsdLocal": 30.419013331639565
+        },
+        "haiku_customer": {
+          "modelUsd": 13.598260379908538,
+          "servicesUsd": 5.715,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 22.19686037990854,
+          "grossMargin": 0.7690713651694909,
+          "modelUsdLocal": 12.590981833248646
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "it",
+      "scenario": "busy_realistic",
+      "share": 0.75,
+      "aiReplies": 1500,
+      "teamTasks": 75,
+      "revenueUsd": 96.12,
+      "revenueLocalNet": 89,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 94.86591244512195,
+          "servicesUsd": 9.524999999999999,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 107.27451244512196,
+          "grossMargin": -0.11604777824721135,
+          "modelUsdLocal": 87.83880781955736
+        },
+        "sonnet_proven": {
+          "modelUsd": 54.73742399695122,
+          "servicesUsd": 9.524999999999999,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 67.14602399695121,
+          "grossMargin": 0.30143545571211805,
+          "modelUsdLocal": 50.68279999717706
+        },
+        "haiku_customer": {
+          "modelUsd": 22.64696729984756,
+          "servicesUsd": 9.524999999999999,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 35.05556729984756,
+          "grossMargin": 0.6352937234722476,
+          "modelUsdLocal": 20.969414166525517
+        }
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "it",
+      "scenario": "full_allowance",
+      "share": 1,
+      "aiReplies": 2000,
+      "teamTasks": 100,
+      "revenueUsd": 96.12,
+      "revenueLocalNet": 89,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 126.15188326016258,
+          "servicesUsd": 12.7,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 141.73548326016257,
+          "grossMargin": -0.47456807386769206,
+          "modelUsdLocal": 116.80729931496535
+        },
+        "sonnet_proven": {
+          "modelUsd": 72.97483199593496,
+          "servicesUsd": 12.7,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 88.55843199593497,
+          "grossMargin": 0.07866799837770533,
+          "modelUsdLocal": 67.56928888512496
+        },
+        "haiku_customer": {
+          "modelUsd": 30.18755639979675,
+          "servicesUsd": 12.7,
+          "paymentFeeUsd": 2.8836,
+          "totalUsd": 45.77115639979675,
+          "grossMargin": 0.5238123553912115,
+          "modelUsdLocal": 27.951441110922914
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "he",
+      "scenario": "light",
+      "share": 0.2,
+      "aiReplies": 800,
+      "teamTasks": 40,
+      "revenueUsd": 223.39924670433146,
+      "revenueLocalNet": 804.2372881355933,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 50.96299478504065,
+          "servicesUsd": 7.48,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 66.35132811837398,
+          "grossMargin": 0.7029921582224945,
+          "modelUsdLocal": 183.46678122614634
+        },
+        "sonnet_proven": {
+          "modelUsd": 29.516829792520323,
+          "servicesUsd": 7.48,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 44.905163125853655,
+          "grossMargin": 0.7989914299698353,
+          "modelUsdLocal": 106.26058725307315
+        },
+        "haiku_customer": {
+          "modelUsd": 13.229439815735773,
+          "servicesUsd": 7.48,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 28.617773149069105,
+          "grossMargin": 0.8718985244075389,
+          "modelUsdLocal": 47.62598333664878
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "he",
+      "scenario": "typical",
+      "share": 0.45,
+      "aiReplies": 1800,
+      "teamTasks": 90.00000000000001,
+      "revenueUsd": 223.39924670433146,
+      "revenueLocalNet": 804.2372881355933,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 113.40673826634145,
+          "servicesUsd": 16.83,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 138.14507159967476,
+          "grossMargin": 0.3816224824495065,
+          "modelUsdLocal": 408.2642577588292
+        },
+        "sonnet_proven": {
+          "modelUsd": 66.38136703317072,
+          "servicesUsd": 16.83,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 91.11970036650405,
+          "grossMargin": 0.5921217205933518,
+          "modelUsdLocal": 238.97292131941458
+        },
+        "haiku_customer": {
+          "modelUsd": 29.734739585405492,
+          "servicesUsd": 16.83,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 54.47307291873882,
+          "grossMargin": 0.7561626830781849,
+          "modelUsdLocal": 107.04506250745976
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "he",
+      "scenario": "busy_realistic",
+      "share": 0.75,
+      "aiReplies": 3000,
+      "teamTasks": 150,
+      "revenueUsd": 223.39924670433146,
+      "revenueLocalNet": 804.2372881355933,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 188.33923044390247,
+          "servicesUsd": 28.049999999999997,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 224.2975637772358,
+          "grossMargin": -0.004021128478079783,
+          "modelUsdLocal": 678.0212295980489
+        },
+        "sonnet_proven": {
+          "modelUsd": 110.61881172195122,
+          "servicesUsd": 28.049999999999997,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 146.57714505528455,
+          "grossMargin": 0.3438780693415714,
+          "modelUsdLocal": 398.22772219902436
+        },
+        "haiku_customer": {
+          "modelUsd": 49.54109930900915,
+          "servicesUsd": 28.049999999999997,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 85.49943264234247,
+          "grossMargin": 0.6172796734829602,
+          "modelUsdLocal": 178.3479575124329
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "he",
+      "scenario": "full_allowance",
+      "share": 1,
+      "aiReplies": 4000,
+      "teamTasks": 200,
+      "revenueUsd": 223.39924670433146,
+      "revenueLocalNet": 804.2372881355933,
+      "currency": "ILS",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 250.78297392520327,
+          "servicesUsd": 37.4,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 296.09130725853663,
+          "grossMargin": -0.32539080425106803,
+          "modelUsdLocal": 902.8187061307317
+        },
+        "sonnet_proven": {
+          "modelUsd": 147.48334896260164,
+          "servicesUsd": 37.4,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 192.79168229593498,
+          "grossMargin": 0.13700835996508776,
+          "modelUsdLocal": 530.9400562653659
+        },
+        "haiku_customer": {
+          "modelUsd": 66.04639907867886,
+          "servicesUsd": 37.4,
+          "paymentFeeUsd": 7.908333333333332,
+          "totalUsd": 111.3547324120122,
+          "grossMargin": 0.5015438321536061,
+          "modelUsdLocal": 237.76703668324387
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "it",
+      "scenario": "light",
+      "share": 0.2,
+      "aiReplies": 800,
+      "teamTasks": 40,
+      "revenueUsd": 214.92000000000002,
+      "revenueLocalNet": 199,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 50.96299478504065,
+          "servicesUsd": 7.48,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 64.89059478504065,
+          "grossMargin": 0.6980709343707396,
+          "modelUsdLocal": 47.18795813429689
+        },
+        "sonnet_proven": {
+          "modelUsd": 29.516829792520323,
+          "servicesUsd": 7.48,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 43.444429792520324,
+          "grossMargin": 0.797857668934858,
+          "modelUsdLocal": 27.330397956037334
+        },
+        "haiku_customer": {
+          "modelUsd": 13.229439815735773,
+          "servicesUsd": 7.48,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 27.157039815735775,
+          "grossMargin": 0.8736411696643599,
+          "modelUsdLocal": 12.249481310866456
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "it",
+      "scenario": "typical",
+      "share": 0.45,
+      "aiReplies": 1800,
+      "teamTasks": 90.00000000000001,
+      "revenueUsd": 214.92000000000002,
+      "revenueLocalNet": 199,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 113.40673826634145,
+          "servicesUsd": 16.83,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 136.68433826634143,
+          "grossMargin": 0.3640222489003284,
+          "modelUsdLocal": 105.00623913550133
+        },
+        "sonnet_proven": {
+          "modelUsd": 66.38136703317072,
+          "servicesUsd": 16.83,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 89.65896703317071,
+          "grossMargin": 0.5828263212675846,
+          "modelUsdLocal": 61.464228734417325
+        },
+        "haiku_customer": {
+          "modelUsd": 29.734739585405492,
+          "servicesUsd": 16.83,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 53.01233958540549,
+          "grossMargin": 0.7533391979089639,
+          "modelUsdLocal": 27.53216628278286
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "it",
+      "scenario": "busy_realistic",
+      "share": 0.75,
+      "aiReplies": 3000,
+      "teamTasks": 150,
+      "revenueUsd": 214.92000000000002,
+      "revenueLocalNet": 199,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 188.33923044390247,
+          "servicesUsd": 28.049999999999997,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 222.83683044390247,
+          "grossMargin": -0.036836173664165583,
+          "modelUsdLocal": 174.3881763369467
+        },
+        "sonnet_proven": {
+          "modelUsd": 110.61881172195122,
+          "servicesUsd": 28.049999999999997,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 145.1164117219512,
+          "grossMargin": 0.32478870406685656,
+          "modelUsdLocal": 102.42482566847335
+        },
+        "haiku_customer": {
+          "modelUsd": 49.54109930900915,
+          "servicesUsd": 28.049999999999997,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 84.03869930900913,
+          "grossMargin": 0.6089768318024887,
+          "modelUsdLocal": 45.87138824908254
+        }
+      }
+    },
+    {
+      "plan": "business",
+      "market": "it",
+      "scenario": "full_allowance",
+      "share": 1,
+      "aiReplies": 4000,
+      "teamTasks": 200,
+      "revenueUsd": 214.92000000000002,
+      "revenueLocalNet": 199,
+      "currency": "EUR",
+      "byRouting": {
+        "opus_today": {
+          "modelUsd": 250.78297392520327,
+          "servicesUsd": 37.4,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 294.6305739252033,
+          "grossMargin": -0.370884859134577,
+          "modelUsdLocal": 232.20645733815115
+        },
+        "sonnet_proven": {
+          "modelUsd": 147.48334896260164,
+          "servicesUsd": 37.4,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 191.33094896260164,
+          "grossMargin": 0.10975735639958295,
+          "modelUsdLocal": 136.55865644685335
+        },
+        "haiku_customer": {
+          "modelUsd": 66.04639907867886,
+          "servicesUsd": 37.4,
+          "paymentFeeUsd": 6.4476,
+          "totalUsd": 109.89399907867886,
+          "grossMargin": 0.4886748600470926,
+          "modelUsdLocal": 61.15407322099894
+        }
+      }
+    }
+  ],
+  "marginCeilings": [
+    {
+      "plan": "starter",
+      "market": "he",
+      "revenueUsd": 39.7834274952919,
+      "revenueLocalNet": 143.22033898305085,
+      "currency": "ILS",
+      "maxCostUsd": {
+        "60%": 15.913370998116761,
+        "70%": 11.935028248587573,
+        "75%": 9.945856873822976,
+        "80%": 7.956685499058379
+      },
+      "maxPerAiReplyUsd": {
+        "60%": 0.026522284996861267,
+        "70%": 0.019891713747645954,
+        "75%": 0.016576428123038292,
+        "80%": 0.013261142498430632
+      }
+    },
+    {
+      "plan": "starter",
+      "market": "it",
+      "revenueUsd": 42.120000000000005,
+      "revenueLocalNet": 39,
+      "currency": "EUR",
+      "maxCostUsd": {
+        "60%": 16.848000000000003,
+        "70%": 12.636000000000003,
+        "75%": 10.530000000000001,
+        "80%": 8.424
+      },
+      "maxPerAiReplyUsd": {
+        "60%": 0.028080000000000004,
+        "70%": 0.021060000000000006,
+        "75%": 0.017550000000000003,
+        "80%": 0.014039999999999999
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "he",
+      "revenueUsd": 93.92655367231639,
+      "revenueLocalNet": 338.135593220339,
+      "currency": "ILS",
+      "maxCostUsd": {
+        "60%": 37.570621468926554,
+        "70%": 28.17796610169492,
+        "75%": 23.481638418079097,
+        "80%": 18.785310734463273
+      },
+      "maxPerAiReplyUsd": {
+        "60%": 0.018785310734463278,
+        "70%": 0.014088983050847461,
+        "75%": 0.011740819209039549,
+        "80%": 0.009392655367231637
+      }
+    },
+    {
+      "plan": "pro",
+      "market": "it",
+      "revenueUsd": 96.12,
+      "revenueLocalNet": 89,
+      "currency": "EUR",
+      "maxCostUsd": {
+        "60%": 38.44800000000001,
+        "70%": 28.836000000000006,
+        "75%": 24.03,
+        "80%": 19.223999999999997
+      },
+      "maxPerAiReplyUsd": {
+        "60%": 0.019224000000000005,
+        "70%": 0.014418000000000002,
+        "75%": 0.012015000000000001,
+        "80%": 0.009611999999999999
+      }
+    },
+    {
+      "plan": "business",
+      "market": "he",
+      "revenueUsd": 223.39924670433146,
+      "revenueLocalNet": 804.2372881355933,
+      "currency": "ILS",
+      "maxCostUsd": {
+        "60%": 89.3596986817326,
+        "70%": 67.01977401129945,
+        "75%": 55.849811676082865,
+        "80%": 44.679849340866284
+      },
+      "maxPerAiReplyUsd": {
+        "60%": 0.02233992467043315,
+        "70%": 0.016754943502824863,
+        "75%": 0.013962452919020716,
+        "80%": 0.01116996233521657
+      }
+    },
+    {
+      "plan": "business",
+      "market": "it",
+      "revenueUsd": 214.92000000000002,
+      "revenueLocalNet": 199,
+      "currency": "EUR",
+      "maxCostUsd": {
+        "60%": 85.96800000000002,
+        "70%": 64.47600000000001,
+        "75%": 53.730000000000004,
+        "80%": 42.983999999999995
+      },
+      "maxPerAiReplyUsd": {
+        "60%": 0.021492000000000004,
+        "70%": 0.016119000000000005,
+        "75%": 0.013432500000000002,
+        "80%": 0.010745999999999999
+      }
+    }
+  ],
+  "businessBusyRealistic": {
+    "total": 188.33923044390247,
+    "byGroup": {
+      "front desk (customer replies)": 123.900062,
+      "phone receptionist": 5.014038029268293,
+      "team for the owner (CEO + delegations)": 23.607406500000003,
+      "routines": 8.504943914634147,
+      "content and small jobs": 6.702629999999999,
+      "designer + critic": 20.61015
+    },
+    "byModel": {
+      "opus": 188.33923044390247
+    },
+    "lines": [
+      {
+        "id": "customer_turn",
+        "units": 2554.5,
+        "model": "opus",
+        "unitUsd": 0.048502666666666666,
+        "usd": 123.900062
+      },
+      {
+        "id": "phone_call",
+        "units": 49.5,
+        "model": "opus",
+        "unitUsd": 0.10129369756097562,
+        "usd": 5.014038029268293
+      },
+      {
+        "id": "team_request",
+        "units": 92.25,
+        "model": "opus",
+        "unitUsd": 0.25590684552845533,
+        "usd": 23.607406500000003
+      },
+      {
+        "id": "routine_daily",
+        "units": 46.2,
+        "model": "opus",
+        "unitUsd": 0.101628,
+        "usd": 4.6952136
+      },
+      {
+        "id": "routine_weekly",
+        "units": 11.55,
+        "model": "opus",
+        "unitUsd": 0.3298467804878049,
+        "usd": 3.809730314634147
+      },
+      {
+        "id": "morning_brief",
+        "units": 30,
+        "model": "opus",
+        "unitUsd": 0.0336,
+        "usd": 1.008
+      },
+      {
+        "id": "owner_wa_tighten",
+        "units": 27.674999999999997,
+        "model": "opus",
+        "unitUsd": 0.0236,
+        "usd": 0.6531299999999999
+      },
+      {
+        "id": "studio_post",
+        "units": 30,
+        "model": "opus",
+        "unitUsd": 0.074,
+        "usd": 2.2199999999999998
+      },
+      {
+        "id": "designed_ad",
+        "units": 30,
+        "model": "opus",
+        "unitUsd": 0.687005,
+        "usd": 20.61015
+      },
+      {
+        "id": "blog",
+        "units": 6,
+        "model": "opus",
+        "unitUsd": 0.136,
+        "usd": 0.8160000000000001
+      },
+      {
+        "id": "review_reply",
+        "units": 22.5,
+        "model": "opus",
+        "unitUsd": 0.03,
+        "usd": 0.6749999999999999
+      },
+      {
+        "id": "broadcast",
+        "units": 6,
+        "model": "opus",
+        "unitUsd": 0.038,
+        "usd": 0.22799999999999998
+      },
+      {
+        "id": "meeting",
+        "units": 11.25,
+        "model": "opus",
+        "unitUsd": 0.098,
+        "usd": 1.1025
+      }
+    ]
+  },
+  "experiments": {
+    "plan": [
+      {
+        "id": "A",
+        "title": "minimal routing validation and token calibration",
+        "parts": [
+          {
+            "what": "the measured 6-message booking conversation, he + it, on Opus 5.5",
+            "calls": 22,
+            "usd": 0.582032
+          },
+          {
+            "what": "the same on Sonnet 5.5 (the route's named candidate)",
+            "calls": 22,
+            "usd": 0.291016
+          },
+          {
+            "what": "the same on Haiku 5.5 (E1's candidate)",
+            "calls": 22,
+            "usd": 0.015195724999999998
+          }
+        ],
+        "largestCall": 0.1,
+        "calls": 66,
+        "expected": 0.888243725,
+        "cap": 1.5
+      },
+      {
+        "id": "B",
+        "title": "professional acceptance test of the core agents (current product, Opus), rubric-judged",
+        "parts": [
+          {
+            "what": "front desk: 6 scenario types (missing info, hesitant, angry, changes the decision, another agent's mistake, needs another department) x he/it, 3 turns each",
+            "calls": 65.88,
+            "usd": 1.746096
+          },
+          {
+            "what": "CEO for the owner: 4 requests x he/it (one cross-department, one with feedback from last week, one approval, one missing data)",
+            "calls": 40,
+            "usd": 2.0472547642276426
+          },
+          {
+            "what": "routines: lead follow-up + weekly CEO brief, he/it",
+            "calls": 26,
+            "usd": 0.8629495609756098
+          },
+          {
+            "what": "phone receptionist, text-simulated: 3 calls x he/it, ~4 replies each",
+            "calls": 28.799999999999997,
+            "usd": 0.2701165268292683
+          },
+          {
+            "what": "rubric judge (Opus), one judgement a case",
+            "calls": 30,
+            "usd": 1.0799999999999998
+          }
+        ],
+        "largestCall": 0.3,
+        "calls": 191,
+        "expected": 6.006416852032521,
+        "cap": 9.4
+      },
+      {
+        "id": "C",
+        "title": "the five frozen studio businesses (accept5-real.mts, unchanged)",
+        "parts": [
+          {
+            "what": "5 businesses x one delivered piece (designer + critic, 7D.3 measured, 7D.4 savings in)",
+            "calls": 45,
+            "usd": 3.435025
+          },
+          {
+            "what": "AI pictures if a business's spend request is approved (unverified $0.20 each; at most 1 business asks)",
+            "calls": 1,
+            "usd": 0.2
+          }
+        ],
+        "largestCall": 0.5,
+        "fixedCap": 7.5,
+        "calls": 46,
+        "expected": 3.635025,
+        "cap": 7.5
+      },
+      {
+        "id": "D",
+        "title": "a full business day with the real model, he + it",
+        "parts": [
+          {
+            "what": "owner sets up and runs the day with the CEO: 3 requests a market",
+            "calls": 30,
+            "usd": 1.535441073170732
+          },
+          {
+            "what": "5 customer WhatsApp conversations of 6 messages a market (bookings, questions, a cancellation)",
+            "calls": 110,
+            "usd": 2.91016
+          },
+          {
+            "what": "2 phone calls a market",
+            "calls": 44,
+            "usd": 0.40517479024390246
+          },
+          {
+            "what": "1 daily + 1 weekly routine a market",
+            "calls": 26,
+            "usd": 0.8629495609756098
+          },
+          {
+            "what": "1 designed ad + the morning brief a market",
+            "calls": 20,
+            "usd": 1.4412099999999999
+          }
+        ],
+        "largestCall": 0.7,
+        "calls": 230,
+        "expected": 7.154935424390244,
+        "cap": 11.5
+      }
+    ],
+    "e1": {
+      "cases": 25,
+      "customerTurnOpus": 0.09,
+      "customerTurnCand": 0.00225,
+      "judgePair": 0.056,
+      "perCase": 0.14825,
+      "expected": 3.7063,
+      "cap": 6
+    },
+    "e1Rebuilt": {
+      "cases": 25,
+      "customerTurnOpus": 0.048502666666666666,
+      "customerTurnCand": 0.0012663104166666665,
+      "judgePair": 0.056,
+      "perCase": 0.10576897708333333,
+      "expected": 2.6442,
+      "cap": 4.4
+    },
+    "budgets": [
+      {
+        "budget": 1,
+        "casesE": 2,
+        "casesRebuilt": 3
+      },
+      {
+        "budget": 2,
+        "casesE": 7,
+        "casesRebuilt": 10
+      },
+      {
+        "budget": 3,
+        "casesE": 11,
+        "casesRebuilt": 16
+      },
+      {
+        "budget": 6,
+        "casesE": 25,
+        "casesRebuilt": 35
+      }
+    ],
+    "upper95": {
+      "5": {
+        "zeroFail": 0.4507197283469412,
+        "oneFail": 0.6574083180011387
+      },
+      "10": {
+        "zeroFail": 0.2588655508930523,
+        "oneFail": 0.3941633024365049
+      },
+      "15": {
+        "zeroFail": 0.18103627252208473,
+        "oneFail": 0.27939619361287654
+      },
+      "25": {
+        "zeroFail": 0.11292814500684328,
+        "oneFail": 0.17612071060451803
+      },
+      "40": {
+        "zeroFail": 0.07215752450551455,
+        "oneFail": 0.11318836094473757
+      },
+      "60": {
+        "zeroFail": 0.04870291331009752,
+        "oneFail": 0.07663999493450441
+      },
+      "100": {
+        "zeroFail": 0.02951304960703999,
+        "oneFail": 0.04655981145353899
+      }
+    }
+  }
+}
