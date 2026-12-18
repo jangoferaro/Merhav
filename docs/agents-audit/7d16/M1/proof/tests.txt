@@ -1,0 +1,129 @@
+ ✓ server/visual.test.ts > visual assets > never overwrites, same bytes are the same asset, broken files are refused
+ ✓ server/visual.test.ts > visual assets > keeps businesses apart
+ ✓ server/metering.test.ts > the budget is unchanged by metering > reserve/settle: the same amounts and the same refusals with and without a scope; only the agent is added
+ ✓ server/metering.test.ts > the budget is unchanged by metering > a structured call: the same model, reservation, settle amount and tokens inside a metering scope
+ ✓ server/metering.test.ts > the budget is unchanged by metering > a model outside the price table is priced as the main model and marked estimated
+ ✓ server/metering.test.ts > the budget is unchanged by metering > scopes nest: the inner agent wins, the outer channel stays; outside, nothing
+ ✓ server/visual.test.ts > image operations > runs a recipe step by step, keeps the source, and replays to the same bytes 301ms
+ ✓ server/visual.test.ts > image operations > refuses bad parameters and shadows without transparency
+ ✓ server/visual.test.ts > image operations > adds a shadow and a reflection to a cut-out (canvas grows)
+ ✓ server/visual.test.ts > layers > refuses HTML, scripts and foreign colours in any field
+ ✓ server/visual.test.ts > layers > escapes text and isolates prices and times in Hebrew
+ ✓ server/visual.test.ts > layers > blocks pixel changes on a protected product
+ ✓ server/economy7d16/sendState.test.ts > not sent: the reservation is released > connection refused on every attempt (the SDK retries): released, not_sent 1424ms
+ ✓ server/economy7d16/sendState.test.ts > not sent: the reservation is released > the SDK's own validation stops the request before any fetch: released, not_sent (was: worst case)
+ ✓ server/economy7d16/sendState.test.ts > not sent: the reservation is released > our own code fails while building the request (after the client was taken, before any fetch): released
+ ✓ server/economy7d16/sendState.test.ts > not sent: the reservation is released > a budget refusal never lets the request out (pdfToText created its stream before the reservation)
+ ✓ server/economy7d16/sendState.test.ts > rejected by the provider: answered with an error, nothing generated > HTTP 529 on every attempt: released, rejected
+ ✓ server/metering.test.ts > an agent turn is metered to its agent, task and route > customer turn on WhatsApp: agent, catalog key, channel, task id, route agent-customer, cost 2068ms
+ ✓ server/metering.test.ts > an agent turn is metered to its agent, task and route > a routine is metered under its name
+ ✓ server/metering.test.ts > the monthly report: measured vs estimated, nothing counted twice > a settled call counts once (its usage row); a failed try, an open reservation and a picture without usage are estimated
+ ✓ server/metering.test.ts > the monthly report: measured vs estimated, nothing counted twice > the admin view adds every business; rows from before 7D.13 are priced from their tokens
+ ✓ server/metering.test.ts > the monthly report: measured vs estimated, nothing counted twice > ledger basis rules
+ ✓ server/metering.test.ts > paid services without tokens are metered as estimates > speech: a usage row with characters, the estimated price, the agent in scope; the report counts it as estimated
+ ✓ server/metering.test.ts > paid services without tokens are metered as estimates > a picture made inside an agent's turn is the business's, from the scope; with no business at all it is kept as unattributed
+ ✓ server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a connection reset after connecting: held at the estimate (was: released at $0) 1414ms
+ ✓ server/budgetPaths7d5.test.ts > what is kept ahead follows the stage > technical fix (no critique yet): the critique and the finish are kept
+ ✓ server/budgetPaths7d5.test.ts > what is kept ahead follows the stage > 7D.8: artistic fix after one judged critique: the re-critique is 'if the money allows', so the fix is not held back for it
+ ✓ server/budgetPaths7d5.test.ts > what is kept ahead follows the stage > after the job's critiques were used, their money is released to the fixes and the finish
+ ✓ server/budgetPaths7d5.test.ts > what is kept ahead follows the stage > a critique refused by the measured check is not a used critique (nothing is released for it)
+ ✓ server/budgetPaths7d5.test.ts > what is kept ahead follows the stage > the re-critique itself keeps nothing ahead and is fitted to what is left
+ ✓ server/budgetPaths7d5.test.ts > the hard cap > paid image tools count in the same cap: an image reservation shrinks the next step, and is refused past the cap
+ ✓ server/budgetPaths7d5.test.ts > the hard cap > a failed call holds nothing: an API error is released, a broken stream is counted at its worst case
+ ✓ server/budgetPaths7d5.test.ts > the hard cap > restart: a reservation left open by a crash keeps counting at its worst case, then is settled at it (never free)
+ ✓ server/budgetPaths7d5.test.ts > the hard cap > parallel calls cannot both pass a cap only one fits under
+ ✓ server/budgetPaths7d5.test.ts > low balance in a turn > closes with the model's own closing answer (no tool runs, no error, a valid transcript)
+ ✓ server/budgetPaths7d5.test.ts > low balance in a turn > when not even the closing answer can be paid, the turn ends with a written note, not an error
+ ✓ server/budgetPaths7d5.test.ts > low balance in a turn > the first step of a turn that cannot be paid is still refused with the budget error (nothing was done)
+ ✓ server/economy.test.ts > budget control (7D.4) > holds the worst case, settles the real cost, and stops at each level
+ ✓ server/economy.test.ts > budget control (7D.4) > enforces call, campaign, business-month, system-day and system-month caps
+ ✓ server/economy.test.ts > budget control (7D.4) > parallel calls cannot pass a cap together, and a retry with the same key never counts twice
+ ✓ server/economy.test.ts > budget control (7D.4) > a second server on the same database sees the first one's holds
+ ✓ server/economy.test.ts > budget control (7D.4) > an open hold left by a crash is settled at its worst case, never lost; a refused call is released
+ ✓ server/economy.test.ts > budget control (7D.4) > every model call goes through it: denied before the call, real cost after, failed tries counted
+ ✓ server/economy.test.ts > budget control (7D.4) > estimates a conversation's worst case without counting pictures as base64
+ ✓ server/economy.test.ts > model routing (7D.4) > keeps every unproven cheaper route on the main model, and switches only a proven one
+ ✓ server/economy.test.ts > model routing (7D.4) > names the local work so no model is called for it
+ ✓ server/economy.test.ts > unit economics (7D.4) > prices an attempt (with an assumed redo share) from measured parts, and what is built now costs less than the 7D.3 way
+ ✓ server/economy.test.ts > unit economics (7D.4) > never shows a cost per approved piece it has not measured
+ ✓ server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a timeout: held at the estimate (was: released at $0) 1403ms
+ ✓ server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a mid-stream error event after the model started: held, with the partial usage seen as a lower bound (was: released at $0)
+ ✓ server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a stream broken by the network after a 200: held
+ ✓ server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > is listed for reconciliation and can be resolved later (admin or usage data); the history is kept
+ ✓ server/economy7d16/sendState.test.ts > measured and verified > a complete response: settled at the cost of its usage, measured; verified stays empty (no source today)
+ ✓ server/economy7d16/sendState.test.ts > measured and verified > the agent loop (its stream now made inside the reservation) still runs and is measured
+ ✓ server/economy7d16/sendState.test.ts > measured and verified > a verified amount can be recorded when a source exists, without changing the measured one
+ ✓ server/economy7d16/sendState.test.ts > the six amounts, apart, in one breakdown > open hold, expected, not sent, sent-unknown, measured, verified
+ ✓ server/economy7d16/sendState.test.ts > the six amounts, apart, in one breakdown > a reservation left open by a crash is closed at its worst case and labelled sent-unknown
+ ✓ server/economy7d16/sendState.test.ts > migration: additive and idempotent; old rows keep their meaning > an old ledger gains the columns twice without harm; an old failed try reads as legacy estimate 304ms
+ ✓ server/economics7d14T2.test.ts > 7D.14 T2 economics > reproduces E's $424.46 and its parts add up
+ ✓ server/economics7d14T2.test.ts > 7D.14 T2 economics > counts allowances the way the product does: phone replies are AI replies, routines are team tasks
+ ✓ server/economics7d14T2.test.ts > 7D.14 T2 economics > a customer turn: with no cache it is plain list price; with the product's cache, read + write = the prompt
+ ✓ server/economics7d14T2.test.ts > 7D.14 T2 economics > scenarios: full allowance is the plan's allowance; revenue from the plan prices; margins and ceilings consistent
+ ✓ server/economics7d14T2.test.ts > 7D.14 T2 economics > the E1 cap is derived exactly as defs.ts does it, and the statistics are right
+ ✓ server/economics7d14T2.test.ts > 7D.14 T2 economics > breakdown.json is what the code computes now (rebuild it with build-breakdown.mts)
+ ✓ server/visual.test.ts > layers > composes layers with blend modes, effects and fitted type, measured after the font loads 6218ms
+ ✓ server/visual.test.ts > layers > refuses a picture from another business and an unknown font
+ ✓ server/visual.test.ts > cut-out and product preservation > separates a product shot on a plain background and grades the edges
+ ✓ server/visual.test.ts > cut-out and product preservation > refuses a busy background instead of returning a bad cut-out
+ ✓ server/visual.test.ts > cut-out and product preservation > says 'awaiting install' when the model runtime is missing
+ ✓ server/economy7d14/routinePrecheck.test.ts > the checks (code only) > an empty business: follow-up, collections, reminders and the weekly reports have nothing to work on; others always run 319ms
+ ✓ server/economy7d14/routinePrecheck.test.ts > the checks (code only) > any raw material makes the routine run: a lead, a booking tomorrow, a message this week
+ ✓ server/economy7d14/routinePrecheck.test.ts > the checks (code only) > a check that cannot read its table answers 'run'
+ ✓ server/visual.test.ts > cut-out and product preservation > runs a model through the runtime interface and grades a soft mask as rough 445ms
+ ✓ server/economy7d14/routinePrecheck.test.ts > the scheduler > flag off: an empty business's follow-up routine runs and makes its paid call, as before
+ ✓ server/economy7d14/routinePrecheck.test.ts > the scheduler > flag on: no paid call, the reason in the activity log (he and it); with a lead it runs
+ ✓ server/economy7d14/requests.test.ts > CACHE_SPLIT off: every agent request is byte-identical to the code before 7D.14 > system, tools and messages hash the same for every agent and channel in both markets 2372ms
+ ✓ server/economy7d14/requests.test.ts > CACHE_SPLIT=1: a stable cached prefix, the changing part after it > system is [stable + breakpoint, tail]; the date and the customer's details are only in the tail; the same sentences as before 1540ms
+ ✓ server/economy7d14/requests.test.ts > CACHE_SPLIT=1: a stable cached prefix, the changing part after it > two customers of the same business share the stable prefix byte for byte; a known customer's details stay in the tail
+ ✓ server/visual.test.ts > cut-out and product preservation > keeps the product's pixels, and catches text laid over it 2067ms
+ ✓ server/visual.test.ts > AI pictures: shot spec, sizes, money, provider > turns a shot spec into a brief with no text and the type zone kept free
+ ✓ server/visual.test.ts > AI pictures: shot spec, sizes, money, provider > asks each model for a size it accepts
+ ✓ server/studio7d13.test.ts > 7D.13 measured vs estimated cost > labels each ledger row by how its cost is known
+ ✓ server/studio7d13.test.ts > 7D.13 measured vs estimated cost > a crash-closed reservation is a worst-case estimate, not a measurement
+ ✓ server/studio7d13.test.ts > 7D.13 measured vs estimated cost > a dry run is simulated whatever its rows say: nothing was paid
+ ✓ server/studio7d13.test.ts > 7D.13 the acceptance run's caps hold before a call goes out > $1.50 per business: the call that would cross it is refused, the business below it is not
+ ✓ server/studio7d13.test.ts > 7D.13 the acceptance run's caps hold before a call goes out > $7.50 for the run: open reservations count at their worst case, across businesses
+ ✓ server/studio7d13.test.ts > 7D.13 the real acceptance runner > refuses to start without its explicit switch, and without keys in the environment 1183ms
+ ✓ server/metering7d14T1B.test.ts > refusal fallback: both attempts are metered and settled, each at its own model's price > the usage rows: one per attempt, with its model, tokens and cost
+ ✓ server/metering7d14T1B.test.ts > refusal fallback: both attempts are metered and settled, each at its own model's price > the budget settles the sum of both attempts
+ ✓ server/metering7d14T1B.test.ts > refusal fallback: both attempts are metered and settled, each at its own model's price > no fallback: exactly as before (one row, the top-level usage; server tool-loop iterations are already in the top level)
+ ✓ server/metering7d14T1B.test.ts > pictures made outside an agent turn belong to the business that asked > createImageFromScratch: the usage row is the business's, not _unattributed
+ ✓ server/visual.test.ts > AI pictures: shot spec, sizes, money, provider > never calls the provider without an approved request, and records the real cost 613ms
+ ✓ server/visual.test.ts > AI pictures: shot spec, sizes, money, provider > refuses a call that may cost more than approved
+ ✓ server/visual.test.ts > AI pictures: shot spec, sizes, money, provider > approves inside the owner's monthly allowance only
+ ✓ server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > connection refused: released, not_sent; the spend request settles at $0 (was: worst case)
+ ✓ server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > HTTP 500 from the service: released, rejected (was: worst case)
+ ✓ server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > a timeout: held at the worst case, sent-unknown
+ ✓ server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > a 200 without a picture: held (it may have been billed)
+ ✓ server/budgetRepro7d5.test.ts > the turn that stopped business 01, replayed > ends with a closing answer to the owner instead of an error, under the cap
+ ✓ server/budgetRepro7d5.test.ts > the turn that stopped business 01, replayed > every reservation covered the call's real worst case (input at the cache-write price, the whole allowance)
+ ✓ server/budgetRepro7d5.test.ts > the turn that stopped business 01, replayed > keeps ahead what the critique and the finish will really cost, not $0.4168
+ ✓ server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > a picture with usage: measured; without usage: settled at the estimate, not called measured 325ms
+ ✓ server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > no key: never sent, released (unchanged)
+ ✓ server/visual.test.ts > AI pictures: shot spec, sizes, money, provider > sends OpenAI edits with image[], a same-size mask, and no input_fidelity for gpt-image-2 674ms
+ ✓ server/economy7d16/sendReports.test.ts > reports read what is known > costReport: a measured picture equal to its estimate is measured; the breakdown is in the report
+ ✓ server/economy7d16/sendReports.test.ts > reports read what is known > ledgerBasis: unknown resolved from usage or a bill is measured; by an admin it stays estimated; legacy rows unchanged
+ ✓ server/economy7d16/sendReports.test.ts > reports read what is known > costBasis (studio): each line carries its send state; an unknown resolved from usage is measured
+ ✓ server/visual.test.ts > motion hand-off (our engine moves the layers; nothing generated) > poses layers by depth and the motion library, and renders a short film 1183ms
+ ✓ server/economy7d14/budgetHandoff.test.ts > a business over its monthly money cap: the customer is handed to the team, not dropped > he: holding reply, conversation handed off, no model call 502ms
+ ✓ server/economy7d14/budgetHandoff.test.ts > a business over its monthly money cap: the customer is handed to the team, not dropped > it: holding reply, conversation handed off, no model call
+ ✓ server/economy7d14/budgetHandoff.test.ts > a business over its monthly money cap: the customer is handed to the team, not dropped > no cap set: the turn runs as before
+ ✓ server/economy7d14/budgetHandoff.test.ts > a business over its monthly money cap: the customer is handed to the team, not dropped > the owner's own request over the cap still ends with the budget error (unchanged)
+ ✓ server/forecast7d13.test.ts > 7D.13 forecast > unit prices are the list prices: a customer turn of 15K in / 1.5K out
+ ✓ server/forecast7d13.test.ts > 7D.13 forecast > every action's route exists and its candidate is the one the route names
+ ✓ server/forecast7d13.test.ts > 7D.13 forecast > a business month is the sum of its lines; a fleet is the mix of the three
+ ✓ server/forecast7d13.test.ts > 7D.13 forecast > plan revenue comes from the plan prices in the code (VAT removed in Israel)
+ ✓ server/forecast7d13.test.ts > 7D.13 forecast > savings are ranked and the customer turn leads
+ ✓ server/economy7d16/unknownRoutes.test.ts > admin reconciliation of sent-unknown calls > lists them, resolves one, refuses owners and bad input
+ ✓ server/economy7d16/serviceSend.test.ts > service meter: failed tries by what happened > timeout: an estimated row, labelled sent-unknown
+ ✓ server/economy7d16/serviceSend.test.ts > service meter: failed tries by what happened > a 200 without a picture: an estimated row, labelled sent-unknown
+ ✓ server/economy7d16/serviceSend.test.ts > service meter: failed tries by what happened > never connected or an HTTP error: nothing recorded
+ ✓ server/economy7d14/margins.test.ts > margin scenarios > revenue before VAT and the allowed cost per margin, both markets
+ ✓ server/economy7d14/margins.test.ts > margin scenarios > the turn model: a fully warm prefix costs less than a cold one; split never costs more than auto when the prefix is warm
+ ✓ server/economy7d14/margins.test.ts > margin scenarios > output dominates a customer turn on Opus (calculated)
+ ✓ server/economy7d14/margins.test.ts > margin scenarios > warm chance grows with traffic and TTL
+ ✓ server/economy7d15/budgetNoSend.test.ts > budget: a call that was never sent costs nothing > missing credentials: released, $0
+ ✓ server/economy7d15/budgetNoSend.test.ts > budget: a call that was never sent costs nothing > a stream broken after sending: still the worst case (unchanged)
+ Test Files  19 passed (19)
+      Tests  127 passed (127)

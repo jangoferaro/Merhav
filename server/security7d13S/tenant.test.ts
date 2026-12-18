@@ -151,13 +151,17 @@ describe("7D.13-S tenant isolation", () => {
     expect(it.json.imported).toBe(1);
   });
 
-  it("T3 costs: the owner sees only their business; staff and API keys are refused; the all-business view is the admin's only", async () => {
+  // 7D.16-M4, owner decision: "עלויות ה-AI הפנימיות בדולרים יוצגו למנהל המערכת בלבד בשלב זה." The owner no longer
+  // reads our dollar cost (403, like staff); one business's report is the admin's, and still that business only.
+  it("T3 costs: the owner, staff and API keys are refused; one business's report and the all-business view are the admin's only", async () => {
     const ins = db().prepare("INSERT INTO usage (workspace_id, feature, model, input_tokens, output_tokens, created_at) VALUES (?,?,?,?,?,?)");
     ins.run("he1", "chat", "claude-sonnet-4-5", 1000, 100, Date.now());
     ins.run("it1", "chat", "claude-sonnet-4-5", 5000, 500, Date.now());
-    const mine = await call("GET", "/costs", session("o1", "he1"));
-    expect(mine.status).toBe(200);
-    expect(JSON.stringify(mine.json)).not.toContain("it1");
+    expect((await call("GET", "/costs", session("o1", "he1"))).status).toBe(403);
+    const one = await call("GET", "/costs?ws=he1", session("adm", "he1"));
+    expect(one.status).toBe(200);
+    expect(JSON.stringify(one.json)).toContain("he1");
+    expect(JSON.stringify(one.json)).not.toContain("it1");
     expect((await call("GET", "/costs", session("s1", "he1"))).status).toBe(403);
     expect((await call("GET", "/costs", { authorization: `Bearer ${keys.he1}` })).status).toBe(403);
     expect((await call("GET", "/admin/costs", session("o1", "he1"))).status).toBe(403);

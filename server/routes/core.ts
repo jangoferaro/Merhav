@@ -286,15 +286,18 @@ core.post(
   })
 );
 
-/** What the AI cost this business (owners only): tokens and an estimate in US dollars, by feature. */
+/**
+ * What the AI cost a business: tokens and an estimate in US dollars, by feature.
+ * 7D.16-M4, owner decision: "עלויות ה-AI הפנימיות בדולרים יוצגו למנהל המערכת בלבד בשלב זה." Our internal AI
+ * cost in dollars is the platform admin's only (it was the owner's): owners, staff and API keys get 403.
+ * The admin reads their own business, or another one with ?ws=.
+ */
 core.get(
   "/usage",
-  requireAuth,
+  requireAdmin,
   h((req, res) => {
-    const user = req.auth!.user;
-    const role = user ? (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role : null;
-    if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
-    res.json(usageReport(ws(req), Math.min(365, Math.max(1, Number(req.query.days) || 30))));
+    const target = typeof req.query.ws === "string" && req.query.ws ? req.query.ws : ws(req);
+    res.json(usageReport(target, Math.min(365, Math.max(1, Number(req.query.days) || 30))));
   })
 );
 
@@ -648,7 +651,8 @@ core.get(
   h(async (_req, res) => res.json((await import("../modules/adminStats")).adminStats()))
 );
 // 7D.13 E: model cost per business, agent and task type for a month (UTC), measured vs estimated. Admin: every
-// business; the owner: their own business only.
+// business. 7D.16-M4 (owner decision, see /usage): /costs is the admin's too (one business: their own, or ?ws=);
+// owners and staff no longer get our dollar cost. What the owner sees is the quota usage (/meters, /plan).
 const costMonth = (q: unknown) => (typeof q === "string" && /^\d{4}-\d{2}$/.test(q) ? q : new Date().toISOString().slice(0, 7));
 core.get(
   "/admin/costs",
@@ -657,9 +661,10 @@ core.get(
 );
 core.get(
   "/costs",
-  requireAuth,
-  ownerOnly,
-  h(async (req, res) => res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month), ws: ws(req) })))
+  requireAdmin,
+  h(async (req, res) =>
+    res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month), ws: typeof req.query.ws === "string" && req.query.ws ? req.query.ws : ws(req) }))
+  )
 );
 // The other market's numbers on the same admin page: each server asks the other with a shared secret
 // (ADMIN_PEER_URL, ADMIN_PEER_TOKEN, the same token on both). Only the numbers and business names cross, no e-mails or customer data.
@@ -862,5 +867,31 @@ core.delete(
   h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json(await (await import("../modules/voiceClone")).deleteClone(ws(req)));
+  })
+);
+// 7D.16 M1: model and picture calls sent with an unknown outcome (a timeout, a broken stream) keep their worst case in
+// the budget until resolved. The admin lists them and closes one with what is now known: usage data ("usage"), a
+// provider bill ("provider_bill", also recorded as the verified amount) or a decision ("admin"). Internal dollars:
+// admin only.
+core.get(
+  "/admin/costs/unknown",
+  requireAdmin,
+  h(async (_req, res) => res.json({ calls: (await import("../modules/economy/budget")).unknownCalls() }))
+);
+core.post(
+  "/admin/costs/unknown/:id/resolve",
+  requireAdmin,
+  h(async (req, res) => {
+    const b = (req.body ?? {}) as { costUsd?: unknown; source?: unknown; note?: unknown };
+    const cost = Number(b.costUsd);
+    if (typeof b.costUsd !== "number" || !Number.isFinite(cost) || cost < 0 || cost > 1000) return res.status(400).json({ error: tr(req, "err.invalidInput") });
+    if (b.source !== "usage" && b.source !== "provider_bill" && b.source !== "admin") return res.status(400).json({ error: tr(req, "err.invalidInput") });
+    const B = await import("../modules/economy/budget");
+    try {
+      B.resolveUnknown(String(req.params.id), { costUsd: cost, source: b.source, by: req.auth!.user?.email ?? "admin", note: typeof b.note === "string" ? b.note.slice(0, 120) : undefined });
+    } catch {
+      return res.status(409).json({ error: tr(req, "err.invalidInput") });
+    }
+    res.json({ ok: true });
   })
 );

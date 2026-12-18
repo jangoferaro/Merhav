@@ -58,10 +58,11 @@
    "roles": [
     "cso",
     "qualifier",
-    "closer"
+    "closer",
+    "frontdesk"
    ],
    "decision": "adapt",
-   "reason": "Wired to team sales roles only. On customer channels it would need classifying the customer's text (is this discovery?), which the package forbids; there 'answer' wins.",
+   "reason": "Team sales roles. 7D.16 M2: also the customer stage guide line 'unsure what fits' (with freedom) when there is nothing to recommend from or sales are suppressed; the model recognises the stage inside the same call, a direct question still gets 'answer'.",
    "notWhen": [
     "A direct question can be answered now (answer beats listen)",
     "The customer already chose (close)"
@@ -86,15 +87,17 @@
    "kind": "sales",
    "promotional": true,
    "binding": false,
-   "roles": [],
-   "decision": "not_wired",
-   "reason": "sales.compare is a state of the customer's words (hesitating between products). No trusted server state says so; selecting it would mean classifying free text. Kept in the registry for a future trusted signal.",
+   "roles": [
+    "frontdesk"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: a line of the customer stage guide (server/guidance/stages.ts) 'torn between options / asks for advice', which the model applies itself after recognising the stage inside the same call. Offered only from trusted state: a plain customer conversation (no complaint, cancellation, balance, booking made, person handling), at least two catalog services, and sales not suppressed (verified contact not opted out, or no contact to opt out). Never authority: the words choose the tone, never prices, identity or actions.",
    "notWhen": [
     "Customer asked for the full list (sales.list)",
     "Customer already decided",
     "Complaint, opt-out, cancellation, collections"
    ],
-   "check": "Would need a trusted 'comparing' state first.",
+   "check": "Replies to a customer torn between options name one option tied to the need they stated, with a reason, and no pressure; never after a recorded choice, a complaint or an opt-out.",
    "reels": [
     14,
     52,
@@ -113,11 +116,14 @@
    "kind": "sales",
    "promotional": false,
    "binding": true,
-   "roles": [],
-   "decision": "not_wired",
-   "reason": "Binding content (no false choice, no fake authority, partial yeses are not consent) is already product law (shared rules, approvals in code). Its routes (inbox.discovery, sales.compare, sales.discount) need text classification.",
+   "roles": [
+    "frontdesk",
+    "cso"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: rides with recommend (comparing) or listen (unsure what fits) in the customer stage guide, and with scope for the CSO when a lead asks for a discount. Its binding content stays enforced in code as before.",
    "notWhen": [],
-   "check": "Binding: violations are judged in the blind test regardless of the layer.",
+   "check": "No false choice, no fake authority, partial yeses never treated as consent (judged in the blind test).",
    "reels": [
     11,
     14,
@@ -221,13 +227,15 @@
    "kind": "sales",
    "promotional": false,
    "binding": false,
-   "roles": [],
-   "decision": "not_wired",
-   "reason": "sales.price needs 'the customer asked a price', i.e. text classification. Future hook: a price lookup tool result.",
+   "roles": [
+    "frontdesk"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: customer stage guide line 'asks the price or compares prices', offered only when the business's own catalog has at least one priced service (profile or calendar). The amount must be the verified one the agent sees; the customer's words never set a price.",
    "notWhen": [
     "Price depends on a missing detail: ask it"
    ],
-   "check": "Price with currency and unit in the first sentence.",
+   "check": "Price with currency, unit and inclusions in the first sentence; no invented or customer-proposed price.",
    "reels": [
     66,
     69,
@@ -476,7 +484,9 @@
     "cxo",
     "care",
     "reputation",
-    "frontdesk"
+    "frontdesk",
+    "copywriter",
+    "cmo"
    ],
    "decision": "adopt",
    "reason": "Complaint / hand-off handling with sales kept out. Highest priority on customer channels.",
@@ -530,7 +540,9 @@
    "roles": [
     "frontdesk",
     "brand",
-    "reputation"
+    "reputation",
+    "copywriter",
+    "cmo"
    ],
    "decision": "adopt",
    "reason": "Concrete, the business's tone, no self-praise; its anti-impersonation clause is binding.",
@@ -620,7 +632,8 @@
    "binding": false,
    "roles": [
     "copywriter",
-    "email"
+    "email",
+    "cmo"
    ],
    "decision": "adopt",
    "reason": "One real benefit tied to a feature, essential conditions visible.",
@@ -680,11 +693,14 @@
    "kind": "marketing",
    "promotional": true,
    "binding": false,
-   "roles": [],
-   "decision": "not_wired",
-   "reason": "Needs a known obstacle the customers described (marketing.advantage). No trusted store of it yet.",
+   "roles": [
+    "copywriter",
+    "cmo"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: team stage guide line for the copywriter / CMO when the brief itself names a concern or drawback customers raised (marketing.advantage). The owner's or CEO's brief informs the choice; nothing is invented.",
    "notWhen": [],
-   "check": "-",
+   "check": "Copy that answers a named concern with a real feature, no absolute promise, no attack on alternatives.",
    "reels": [
     32,
     40,
@@ -760,11 +776,15 @@
    "kind": "marketing",
    "promotional": true,
    "binding": false,
-   "roles": [],
-   "decision": "not_wired",
-   "reason": "marketing.introduction / differentiation need to know the product is new to the market; no trusted state. Kept.",
+   "roles": [
+    "copywriter",
+    "cmo",
+    "brand"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: team stage guide line when the task is a new or unfamiliar product (marketing.introduction: frame + benefit) or differentiation among similar offers (brand: distinct + frame).",
    "notWhen": [],
-   "check": "-",
+   "check": "New offers explained through something familiar plus one real difference; no invented category, sponsor or competitor data.",
    "reels": [
     27,
     40,
@@ -988,11 +1008,14 @@
    "kind": "owner",
    "promotional": false,
    "binding": true,
-   "roles": [],
-   "decision": "not_wired",
-   "reason": "owner.review needs to know a piece is being presented for approval; the CEO's two slots went to diagnose + position. Its binding part (ask approval for substantive change) is already enforced by approvals in code.",
+   "roles": [
+    "ceo",
+    "pricing"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: team stage guide line for the CEO / pricing when the turn presents a proposal or plan for the owner's decision (owner.review). Approvals stay enforced in code.",
    "notWhen": [],
-   "check": "-",
+   "check": "Proposals to the owner state the choice and its consequences and ask approval for substantive changes.",
    "reels": [
     37,
     51

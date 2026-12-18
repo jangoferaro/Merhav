@@ -1,0 +1,47 @@
+   × 7D.16-M4: quota usage the owner understands > each allowance says what happens at the limit, in Hebrew and in Italian 6ms
+   × 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > the agent page knows which agent is the team lead 53ms
+   × 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > without the confirmation the server refuses (409, with the reason in the owner's language) and nothing changes 20ms
+   × 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > staff cannot pause the team lead (or anyone), confirmation or not 16ms
+   × 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > choosing who stays active on the plan page cannot drop the team lead without the same confirmation 10ms
+   × 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > when she is paused, the owner's message says she is paused and how to bring her back, not that the plan is short 1ms
+   × 7D.16-M4: internal AI cost in dollars is the platform admin's only > GET /api/costs: owner, staff and API key are refused; the admin gets it 35ms
+   × 7D.16-M4: internal AI cost in dollars is the platform admin's only > GET /api/usage (tokens and dollars by feature): owner and staff are refused; the admin gets it 19ms
+   × 7D.16-M4: internal AI cost in dollars is the platform admin's only > no GET route the app's screens call gives the owner or staff a dollar cost 725ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/ui7d16M4/ceoPause.test.ts > 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > the agent page knows which agent is the team lead
+AssertionError: expected undefined to be true // Object.is equality
++ Received: 
+ FAIL  server/ui7d16M4/ceoPause.test.ts > 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > without the confirmation the server refuses (409, with the reason in the owner's language) and nothing changes
+AssertionError: expected 200 to be 409 // Object.is equality
++ Received
++ 200
+ FAIL  server/ui7d16M4/ceoPause.test.ts > 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > staff cannot pause the team lead (or anyone), confirmation or not
+AssertionError: expected 'owner' to be '' // Object.is equality
++ Received
++ owner
+ FAIL  server/ui7d16M4/ceoPause.test.ts > 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > choosing who stays active on the plan page cannot drop the team lead without the same confirmation
+AssertionError: expected 200 to be 409 // Object.is equality
++ Received
++ 200
+ FAIL  server/ui7d16M4/ceoPause.test.ts > 7D.16-M4: pausing the team lead needs the owner's explicit confirmation > when she is paused, the owner's message says she is paused and how to bring her back, not that the plan is short
+AssertionError: expected 'X מושהה: המסלול כולל פחות סוכנים פעיל…' not to match /המסלול כולל פחות/
++ Received: 
+ FAIL  server/ui7d16M4/internalCosts.test.ts > 7D.16-M4: internal AI cost in dollars is the platform admin's only > GET /api/costs: owner, staff and API key are refused; the admin gets it
+AssertionError: expected 200 to be 403 // Object.is equality
++ Received
++ 200
+ FAIL  server/ui7d16M4/internalCosts.test.ts > 7D.16-M4: internal AI cost in dollars is the platform admin's only > GET /api/usage (tokens and dollars by feature): owner and staff are refused; the admin gets it
+AssertionError: expected 200 to be 403 // Object.is equality
++ Received
++ 200
+ FAIL  server/ui7d16M4/internalCosts.test.ts > 7D.16-M4: internal AI cost in dollars is the platform admin's only > no GET route the app's screens call gives the owner or staff a dollar cost
+AssertionError: expected [ 'owner /api/costs', …(1) ] to deeply equal []
++ Received
++ Array [
++   "owner /api/costs",
++   "owner /api/usage",
++ ]
+ FAIL  server/ui7d16M4/quota.test.ts > 7D.16-M4: quota usage the owner understands > each allowance says what happens at the limit, in Hebrew and in Italian
+AssertionError: meters.atLimit.aiReplies: expected undefined to be truthy
++ Received: 
+      Tests  9 failed | 3 passed (12)

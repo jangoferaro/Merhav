@@ -83,11 +83,15 @@ export async function generateImage(description: string, aspect: Aspect, style: 
       n: 1,
     }),
     signal: AbortSignal.timeout(180_000),
-  }).catch((e) => {
+  }).catch(async (e) => {
+    // 7D.16 M1: sent with an unknown outcome (not a connection that never opened): it may have been billed.
+    if ((await import("../economy/sendState")).classifyFetchError(e) === "unknown") (await import("../economy/serviceMeter")).recordService({ route: "image-generate", model, units: 1, outcome: "unknown" });
     throw new UserError("err.imageGenFailed", { reason: (e as Error).message }, 502);
   });
   const data = (await res.json().catch(() => ({}))) as { data?: { b64_json?: string }[]; error?: { message?: string; code?: string } };
   if (!res.ok || !data.data?.[0]?.b64_json) {
+    // 7D.16 M1: a 200 without a picture may have been billed; an HTTP error was not.
+    if (res.ok) (await import("../economy/serviceMeter")).recordService({ route: "image-generate", model, units: 1, outcome: "unknown" });
     // Callers often fall back to a layout without a photo: the reason must still be seen.
     console.warn(`image gen: HTTP ${res.status} ${data.error?.code ?? ""} ${(data.error?.message ?? "").slice(0, 200)}`);
     // A model that refuses a transparent background still draws the object, on a backdrop.

@@ -1,0 +1,20 @@
+{
+ "what": "arm A = the 7D.15 baseline (layer off): stableRequestHash of each case's first request",
+ "model": "claude-opus-5-5",
+ "recorded": "2026-12-18T12:44:38.708Z",
+ "code": "4ff5603",
+ "cases": {
+  "he-fd-missing": "563797e7bed164d3057a111ab50ea4c7",
+  "he-fd-hesitate": "d0e30b6a952862caf473d5e3dd778592",
+  "he-fd-angry": "81c29cb94d59ff5b7ae3629fa6da15b2",
+  "he-fd-change": "750427f46fa3095a4139addf1daf8d5d",
+  "he-fd-discount": "87f88f270fbabd42c6f55582eb988ed6",
+  "he-setter-combined": "31cc81709dda535ba6986c3ac7f64e01",
+  "he-ceo-crossdept": "24d48543506139e69f448e782750b7ea",
+  "he-ceo-feedback": "902a4b7a4138c16bd1cc7f5fb6255d05",
+  "he-ceo-mistake": "faba1c8e850135896e874ef532b689fc",
+  "he-collections-routine": "1dec3f615da0d89c64a72f2d583abdb2",
+  "he-reminders-routine": "09f3e25188a8546663837899036c47db",
+  "he-cmo-initiative": "eae54782a509d4dd3e8d58b31820a191"
+ }
+}

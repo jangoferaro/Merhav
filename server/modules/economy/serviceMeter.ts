@@ -17,7 +17,12 @@ export const SERVICE_PRICES: Record<string, { unit: "char" | "minute" | "image";
 };
 const priceFor = (model: string) => SERVICE_PRICES[model] ?? (model.startsWith("eleven") ? SERVICE_PRICES.eleven : model.startsWith("gpt-image") ? SERVICE_PRICES["gpt-image"] : model.includes("transcribe") ? SERVICE_PRICES["gpt-4o-transcribe"] : null);
 
-export function recordService(o: { ws?: string; route: string; model: string; units: number }) {
+/**
+ * 7D.16 M1: outcome "unknown" is a failed try that was sent and may have been billed (a timeout, a 200 without a
+ * result): recorded at the same estimate, basis "estimated_service_unknown". A try that was never sent or was answered
+ * with an HTTP error is not recorded (nothing was billed).
+ */
+export function recordService(o: { ws?: string; route: string; model: string; units: number; outcome?: "completed" | "unknown" }) {
   try {
     const ws = o.ws || currentMeter().workspaceId || "_unattributed";
     const p = priceFor(o.model);
@@ -26,7 +31,7 @@ export function recordService(o: { ws?: string; route: string; model: string; un
       .prepare(
         "INSERT INTO usage (workspace_id, feature, model, input_tokens, output_tokens, created_at, agent_id, agent_key, channel, task, task_type, route, cost_usd, basis, service_units, service_unit) VALUES (?,?,?,0,0,?,?,?,?,?,?,?,?,?,?,?)"
       )
-      .run(ws, o.route, o.model, now(), m.agent_id, m.agent_key, m.channel, m.task, m.task_type, m.route, p ? o.units * p.usd : null, "estimated_service", o.units, p?.unit ?? "");
+      .run(ws, o.route, o.model, now(), m.agent_id, m.agent_key, m.channel, m.task, m.task_type, m.route, p ? o.units * p.usd : null, o.outcome === "unknown" ? "estimated_service_unknown" : "estimated_service", o.units, p?.unit ?? "");
   } catch (e) {
     console.warn("service meter:", (e as Error).message);
   }

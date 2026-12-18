@@ -73,6 +73,18 @@ const T = {
       failed: "נכשל",
     } as Record<string, string>,
     ownerOnly: "רק בעלי העסק רואים את התשלומים מלקוחות.",
+    // 7D.16-M4 ("הסבר במסך מה משמעות החזר כספי והשפעתו על היתרה"): each money action in plain words, as the
+    // ledger works (server/modules/payments.ts: balance = amount − paid − credited − written off; a refund
+    // lowers what was collected and closes that part, it does not reopen the balance).
+    help: {
+      payment: "תשלום שקיבלתם בעצמכם (מזומן, העברה). היתרה יורדת בסכום הזה.",
+      refund: "החזר = כסף שכבר שולם וחוזר ללקוח. ההחזר מוריד את מה שנגבה, אבל לא משנה את היתרה: החלק שהוחזר נחשב סגור, לא נדרש שוב ולא נשלחת עליו תזכורת. אפשר להחזיר עד מה ששולם ועוד לא הוחזר. אם הלקוח עדיין צריך לשלם עליו, צרו דרישת תשלום חדשה.",
+      credit: "זיכוי = מוותרים על חלק מהסכום (הנחה, תעודת זיכוי). היתרה יורדת, ולא נכנס כסף.",
+      "write-off": "מחיקת יתרה = מפסיקים לגבות את הסכום הזה. היתרה יורדת, ולא נכנס כסף.",
+    } as Record<string, string>,
+    refundNote: (x: string) => `הוחזרו ${x} ללקוח. היתרה לא גדלה בגלל ההחזר: החלק שהוחזר סגור ולא ייגבה שוב.`,
+    kept: "נשאר אצלכם",
+    net: "נטו אחרי החזרים",
     missing: "לא כלול בחישוב",
     missingCodes: {
       claims: "דרישות שהלקוח אומר ששילם ועוד לא נבדקו (לא נספרו כגבייה): {n}",
@@ -129,6 +141,15 @@ const T = {
       failed: "Non riuscito",
     } as Record<string, string>,
     ownerOnly: "Solo il titolare vede i pagamenti dei clienti.",
+    help: {
+      payment: "Un pagamento ricevuto direttamente (contanti, bonifico). Il saldo scende di questo importo.",
+      refund: "Rimborso = denaro già pagato che torna al cliente. Il rimborso riduce l'incassato ma non cambia il saldo: la parte rimborsata è chiusa, non viene richiesta di nuovo e non riceve promemoria. Puoi rimborsare fino a quanto pagato e non ancora rimborsato. Se il cliente deve ancora pagarla, crea una nuova richiesta di pagamento.",
+      credit: "Nota di credito = rinunci a una parte dell'importo (sconto, nota di credito). Il saldo scende e non entra denaro.",
+      "write-off": "Stralcio = smetti di chiedere questo importo. Il saldo scende e non entra denaro.",
+    } as Record<string, string>,
+    refundNote: (x: string) => `Rimborsati ${x} al cliente. Il saldo non aumenta per il rimborso: la parte rimborsata è chiusa e non verrà richiesta di nuovo.`,
+    kept: "Resta a te",
+    net: "Netto dopo i rimborsi",
     missing: "Non incluso nel calcolo",
     missingCodes: {
       claims: "Richieste che il cliente dice di aver pagato, non ancora verificate (non contate come incassate): {n}",
@@ -266,6 +287,7 @@ export default function Payments() {
               <span>{L.outstanding}: <b>{money(s.outstanding, c)}</b></span>
               <span>{L.credited}: <b>{money(s.credited, c)}</b></span>
               <span>{L.refunded}: <b>{money(s.refunded, c)}</b></span>
+              {s.refunded > 0 && <span>{L.net}: <b>{money(s.collected - s.refunded, c)}</b></span>}
             </div>
           </Card>
         ))}
@@ -329,10 +351,14 @@ export default function Payments() {
               </div>
               <div className="mb-3 text-sm">
                 {L.paid} {money(open.request.paid, open.request.currency)} · {L.refunded} {money(open.request.refunded, open.request.currency)} · {L.credited} {money(open.request.credited, open.request.currency)} · <b>{L.balance} {money(Math.max(open.request.balance, 0), open.request.currency)}</b>
+                {open.request.refunded > 0 && <> · {L.kept} {money(open.request.paid - open.request.refunded, open.request.currency)}</>}
               </div>
+              {open.request.refunded > 0 && (
+                <p className="mb-3 rounded-lg bg-slate-50 p-2 text-xs text-slate-700" data-testid="refund-note">{L.refundNote(money(open.request.refunded, open.request.currency))}</p>
+              )}
               {open.request.checkout_url && <div className="mb-2 text-xs" dir="ltr">{open.request.checkout_url}</div>}
               <div className="mb-2 flex flex-wrap gap-2">
-                <Select aria-label={L.action} value={entry.action} onChange={(e) => setEntry({ ...entry, action: e.target.value })} className="w-auto">
+                <Select aria-label={L.action} aria-describedby="pay-action-help" value={entry.action} onChange={(e) => setEntry({ ...entry, action: e.target.value })} className="w-auto">
                   {[...AMOUNT_ACTIONS].map((a) => (
                     <option key={a} value={a}>{L.actions[a as keyof typeof L.actions]}</option>
                   ))}
@@ -341,6 +367,7 @@ export default function Payments() {
                 <Input className="w-28" aria-label={L.method} placeholder={L.method} value={entry.method} onChange={(e) => setEntry({ ...entry, method: e.target.value })} />
                 <Button onClick={() => act(entry.action)} loading={busy} disabled={!entry.amount}>{L.actions[entry.action as keyof typeof L.actions]}</Button>
               </div>
+              <p id="pay-action-help" className="mb-2 text-xs text-slate-600" data-testid="action-help">{L.help[entry.action]}</p>
               <div role="alert" aria-live="polite">{actError && <ErrorText error={actError} />}</div>
               <div className="mb-3 mt-2 flex flex-wrap gap-2">
                 <Button variant="secondary" onClick={() => act("remind")}>{L.actions.remind}</Button>

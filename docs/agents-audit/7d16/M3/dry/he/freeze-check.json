@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "problems": [],
+ "cases": [
+  "he-fd-missing",
+  "he-fd-hesitate",
+  "he-fd-angry",
+  "he-fd-discount",
+  "he-ceo-crossdept",
+  "he-collections-routine",
+  "he-cmo-initiative"
+ ],
+ "armA": true,
+ "judgeVersion": "1b13c76114b297ff",
+ "versions": [
+  "prime-brains@1.0.0+stages.1",
+  "prime-brains@1.0.0"
+ ]
+}

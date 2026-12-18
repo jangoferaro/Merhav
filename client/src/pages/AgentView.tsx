@@ -10,6 +10,7 @@ import { Badge, Button, Card, ErrorText, Input, Label, Modal, Select, Spinner, T
 import type { Agent } from "./Agents";
 import { t as tr, useI18n } from "../lib/i18n";
 import { hasKey } from "@shared/i18n";
+import { LEAD_CONFIRM, LeadPauseDialog } from "../components/LeadPauseDialog";
 
 type Tool = { key: string; label: string; description: string };
 type Conv = { id: string; channel: string; external_id: string; title: string; updated_at: number; messages: number };
@@ -30,7 +31,9 @@ const toolText = (key: string, part: "label" | "description", fallback: string) 
 export default function AgentView({ id }: { id: string }) {
   const { t } = useI18n();
   const { me } = useAuth();
-  const [agent, setAgent] = useState<Agent | null>(null);
+  const [agent, setAgent] = useState<(Agent & { team_lead?: boolean }) | null>(null);
+  // 7D.16-M4: the team lead is paused only after the owner read what stops and confirmed it.
+  const [leadAsk, setLeadAsk] = useState(false);
   const [pauseErr, setPauseErr] = useState<string | null>(null);
   const [pausing, setPausing] = useState(false);
   const [tab, setTab] = useState<"chat" | "settings" | "channels" | "routines" | "conversations">("chat");
@@ -43,6 +46,7 @@ export default function AgentView({ id }: { id: string }) {
   // owner within the plan's limit could not pause anyone). Paused = kept, not answering, no tasks or routines.
   const togglePause = async () => {
     const pause = !agent.paused;
+    if (pause && agent.team_lead) return setLeadAsk(true);
     if (pause && !(await confirmDialog(t("agent.pauseConfirm", { name: agent.name })))) return;
     setPauseErr(null);
     setPausing(true);
@@ -54,6 +58,11 @@ export default function AgentView({ id }: { id: string }) {
     } finally {
       setPausing(false);
     }
+  };
+  const pauseLead = async () => {
+    await api(`/api/agents/${agent.id}/pause`, { body: { confirm: LEAD_CONFIRM } });
+    setLeadAsk(false);
+    setAgent(await api<Agent>(`/api/agents/${agent.id}`));
   };
   const TABS = [
     ["chat", t("agent.tab.chat")],
@@ -77,8 +86,13 @@ export default function AgentView({ id }: { id: string }) {
             </Button>
           )}
         </div>
-        {!!agent.paused && <p className="mt-2 text-xs text-amber-800">{t(agent.paused === "plan" ? "agent.pausedByPlan" : "agent.pausedText")}</p>}
+        {!!agent.paused && (
+          <p className="mt-2 text-xs text-amber-800">
+            {agent.paused === "plan" ? t("agent.pausedByPlan") : agent.team_lead ? t("agent.lead.pausedText", { name: agent.name.split(" · ")[0] }) : t("agent.pausedText")}
+          </p>
+        )}
         <ErrorText error={pauseErr} />
+        <LeadPauseDialog lead={agent.team_lead ? agent : null} open={leadAsk} onCancel={() => setLeadAsk(false)} onConfirm={pauseLead} />
         <nav className="mt-3 flex gap-1 overflow-x-auto">
           {TABS.map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={cn("whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium", tab === k ? "border-brand-600 text-slate-900" : "border-transparent text-slate-500")}>

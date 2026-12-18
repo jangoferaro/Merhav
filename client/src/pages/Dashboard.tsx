@@ -51,6 +51,7 @@ export default function Dashboard() {
       {starting && me?.user && <Tour userId={me.user.id} />}
       <BriefCard />
       {data.onboarding && <FirstSteps steps={data.onboarding} />}
+      {starting && !all && <Meters onlyNear />}
       {starting && !all ? (
         <button type="button" onClick={() => setAll(true)} className="mx-auto block py-2 text-sm text-slate-500 underline">
           {t("dashboard.showAll")}
@@ -76,9 +77,9 @@ export default function Dashboard() {
           ) : (
             <ul className="divide-y divide-slate-100">
               {data.activity.map((a) => (
-                <li key={a.id} className="flex justify-between gap-4 py-2.5 text-sm">
+                <li key={a.id} className="flex items-start justify-between gap-4 py-2.5 text-sm">
                   <span className="text-slate-700">{a.summary}</span>
-                  <span className="shrink-0 text-slate-400">{fmtDate(a.created_at)}</span>
+                  <span className="shrink-0 whitespace-nowrap text-slate-400">{fmtDate(a.created_at)}</span>
                 </li>
               ))}
             </ul>

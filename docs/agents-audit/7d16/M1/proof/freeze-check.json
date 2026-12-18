@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "frozen": "66e5309d506ba52e4ab9eec7dc82704541b8c39efd67d54a5de488edf7375229",
+  "now": "8501298e91b8198f5616d53036799c5fae704042064af1417081b4b846f22eb1",
+  "changed": [
+    "server/modules/visual/provider.ts",
+    "server/llm.ts",
+    "server/modules/economy/budget.ts"
+  ],
+  "model": {
+    "model": "claude-opus-5-5",
+    "chatEffort": "medium"
+  },
+  "checkedAt": "2026-12-18T12:47:24.676Z"
+}

@@ -8,6 +8,7 @@
  * is counted twice. Reads only.
  */
 import { db } from "../../db";
+import { ledgerBreakdown } from "./budget";
 
 const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
@@ -48,10 +49,16 @@ const monthRange = (month: string) => {
   return { from: Date.UTC(y, m - 1, 1), to: Date.UTC(y, m, 1) };
 };
 
-/** Ledger rows that are money without a usage row: their basis (scripts/studio-lab/phase7d13/costBasis.ts rules). */
-export function ledgerBasis(r: { kind: string; state: string; note: string; est_usd: number; cost_usd: number | null }): "measured" | "estimated" | "skip" {
+/**
+ * Ledger rows that are money without a usage row: their basis (scripts/studio-lab/phase7d13/costBasis.ts rules).
+ * 7D.16 M1: the send-state columns first when the row has them (budget.ts header); old rows by their note, as before.
+ */
+export function ledgerBasis(r: { kind: string; state: string; note: string; est_usd: number; cost_usd: number | null; send_state?: string; measured_usd?: number | null; resolution?: string }): "measured" | "estimated" | "skip" {
   if (r.state === "released") return "skip";
   if (r.state === "reserved") return "estimated";
+  // Sent, state unknown: an estimate until usage data or a bill resolves it (an admin's resolution stays an estimate).
+  if (r.send_state === "unknown") return r.resolution === "usage" || r.resolution === "provider_bill" ? "measured" : "estimated";
+  if (r.kind !== "llm" && r.measured_usd !== undefined && r.measured_usd !== null) return "measured";
   if (/^open after a crash/.test(r.note) || /^failed try/.test(r.note)) return "estimated";
   if (r.kind === "llm") return "skip"; // a settled call: its usage row is the measurement
   if (r.kind === "image" && r.cost_usd !== null && Math.abs(r.cost_usd - r.est_usd) < 1e-9) return "estimated";
@@ -86,8 +93,8 @@ export function costReport(o: { month: string; ws?: string }) {
     basis: string;
   }[];
   const ledger = db()
-    .prepare(`SELECT workspace_id, task, kind, what, model, est_usd, cost_usd, state, note, agent_id FROM budget_ledger WHERE month = ? ${o.ws ? "AND workspace_id = ?" : ""}`)
-    .all(...(o.ws ? [o.month, o.ws] : [o.month])) as { workspace_id: string; task: string; kind: string; what: string; model: string; est_usd: number; cost_usd: number | null; state: string; note: string; agent_id: string }[];
+    .prepare(`SELECT workspace_id, task, kind, what, model, est_usd, cost_usd, state, note, agent_id, send_state, measured_usd, resolution FROM budget_ledger WHERE month = ? ${o.ws ? "AND workspace_id = ?" : ""}`)
+    .all(...(o.ws ? [o.month, o.ws] : [o.month])) as { workspace_id: string; task: string; kind: string; what: string; model: string; est_usd: number; cost_usd: number | null; state: string; note: string; agent_id: string; send_state: string; measured_usd: number | null; resolution: string }[];
 
   const byBusiness: Acc = new Map();
   const byAgent: Acc = new Map();
@@ -139,5 +146,7 @@ export function costReport(o: { month: string; ws?: string }) {
     byRoute: out(byRoute),
     byModel: out(byModel),
     tasks: { count: t.length, avgUsd: t.length ? r6(t.reduce((s, x) => s + x, 0) / t.length) : 0, maxUsd: t.length ? r6(Math.max(...t)) : 0 },
+    /** 7D.16 M1: open holds, expected (worst-case estimates), not sent, rejected, sent-unknown, measured, verified: apart. */
+    sendStates: ledgerBreakdown({ month: o.month, ws: o.ws }),
   };
 }

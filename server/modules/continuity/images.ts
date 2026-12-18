@@ -25,7 +25,7 @@ function guard<R extends GenRequest>(r: R, now?: () => number): R {
   } catch (e) {
     if (e instanceof ModelRetiredError) {
       const x = e.retirement;
-      throw new ProviderError("no_access", `${x.model} was shut down on ${x.shutdown}; the platform admin must set ${x.successorSetting} (documented: ${x.documented.join(", ")}). No picture was made and nothing was charged.`);
+      throw new ProviderError("no_access", `${x.model} was shut down on ${x.shutdown}; the platform admin must set ${x.successorSetting} (documented: ${x.documented.join(", ")}). No picture was made and nothing was charged.`, "not_sent");
     }
     throw e;
   }

@@ -6,13 +6,16 @@
  * not know gives no rules.
  *
  * Priority on a customer channel: human handling > complaint / hand-off > cancellation > collections > customer
- * already decided > a direct question. Nothing promotional is ever selected on a customer channel: every customer
+ * already decided > a plain conversation (7D.16 M2: the stage guide of stages.ts, whose lines the trusted gates
+ * choose and the model applies after recognising the stage; the words never select a state, a price or a permission). Nothing promotional is ever selected on a customer channel: every customer
  * situation is a service / ops / decided one, and select.ts drops a promotional rule from those families.
  */
 import { db } from "../db";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
 import type { Situation } from "./select";
+import { parseProfile } from "../../shared/profile";
+import { NO_GATES, RETURNING_DAYS, type StageGates } from "./stages";
 
 const S = (id: string, rules: string[], family: Situation["family"], roles: Situation["roles"], packageTask: string, why: string): Situation => ({
   id,
@@ -122,12 +125,12 @@ export const TOOL_SITUATION: Record<string, string> = {
  */
 export const PACKAGE_TASK_MAP: Record<string, { situation: string | null; where: string }> = {
   "inbox.direct": { situation: "inbox.direct", where: "every customer-channel turn (widget, WhatsApp, e-mail, phone) with no stronger state" },
-  "inbox.discovery": { situation: null, where: "no trusted state: 'needs discovery' is a reading of the customer's words" },
-  "sales.compare": { situation: null, where: "no trusted state: hesitating between products is in the customer's words" },
+  "inbox.discovery": { situation: "inbox.direct", where: "7D.16 M2: stage line 'unsure' (listen, freedom) of a plain customer conversation, when there is nothing to recommend from; the model recognises the stage in the same call" },
+  "sales.compare": { situation: "inbox.direct", where: "7D.16 M2: stage line 'comparing' (recommend, freedom) of a plain customer conversation; offered only with >= 2 catalog services and sales not suppressed" },
   "sales.list": { situation: null, where: "no trusted state: 'show me all options' is in the customer's words; 'answer' already covers it on customer turns" },
-  "sales.price": { situation: null, where: "no trusted state: a price question is in the customer's words (future: a price lookup tool result)" },
+  "sales.price": { situation: "inbox.direct", where: "7D.16 M2: stage line 'price' (quote, answer) of a plain customer conversation; offered only with a priced service in the business's catalog" },
   "sales.proposal": { situation: "sales.proposal", where: "proposals agent (web / routine / delegated by the CSO)" },
-  "sales.discount": { situation: null, where: "no trusted state on customer channels; the scope rule reaches the CSO through sales.lead_review" },
+  "sales.discount": { situation: "sales.lead_review", where: "7D.16 M2: CSO stage line 'discount' (scope, freedom); not on customer channels (a discount is never decided from the customer's words)" },
   "sales.objection": { situation: "sales.objection", where: "closer agent (scripts for the owner)" },
   "sales.decided": { situation: "sales.decided", where: "customer turn with an active upcoming booking made in this conversation; setter agent (sales.setter)" },
   "sales.consult": { situation: "sales.consult", where: "qualifier agent" },
@@ -145,10 +148,10 @@ export const PACKAGE_TASK_MAP: Record<string, { situation: string | null; where:
   "marketing.concept": { situation: "marketing.concept", where: "social agent" },
   "marketing.offer": { situation: "marketing.offer", where: "copywriter agent" },
   "marketing.launch": { situation: "marketing.campaign", where: "ads agent (launch + audience)" },
-  "marketing.advantage": { situation: null, where: "no store of obstacles customers described" },
+  "marketing.advantage": { situation: "marketing.offer", where: "7D.16 M2: copywriter / CMO stage line 'advantage' (friction, proof) when the brief names a concern customers raised" },
   "marketing.offer_terms": { situation: "marketing.offer_terms", where: "email agent (newsletters)" },
-  "marketing.differentiation": { situation: null, where: "rules reach brand (distinct); no 'crowded market' state" },
-  "marketing.introduction": { situation: null, where: "no 'new to the market' state" },
+  "marketing.differentiation": { situation: "marketing.identity", where: "7D.16 M2: brand stage line 'differentiation' (distinct, frame)" },
+  "marketing.introduction": { situation: "marketing.offer", where: "7D.16 M2: copywriter / CMO stage line 'introduction' (frame, benefit) for a new or unfamiliar product" },
   "marketing.headline": { situation: null, where: "copywriter uses marketing.offer; headline-only is not a separate product task" },
   "marketing.sensitive": { situation: null, where: "no trusted sensitive-topic state; respect reaches quality (review.quality)" },
   "marketing.identity": { situation: "marketing.identity", where: "brand agent" },
@@ -160,7 +163,7 @@ export const PACKAGE_TASK_MAP: Record<string, { situation: string | null; where:
   "review.visual": { situation: null, where: "studio critic: track K2" },
   "owner.diagnosis": { situation: "owner.diagnosis", where: "analyst agent; the CEO gets diagnose in owner.ceo" },
   "owner.positioning": { situation: "pricing.review", where: "pricing agent; the CEO gets position in owner.ceo" },
-  "owner.review": { situation: null, where: "no 'presenting for approval' state; approvals are enforced in code" },
+  "owner.review": { situation: "owner.ceo", where: "7D.16 M2: CEO / pricing stage line 'owner_decision' (collaborate + diagnose / position); approvals stay enforced in code" },
 };
 
 export const CUSTOMER_CHANNELS = new Set(["widget", "whatsapp", "email", "phone"]);
@@ -175,6 +178,8 @@ export type TurnState = {
   contactPermitted?: boolean;
   followupDue?: boolean;
   usefulUpdate?: boolean;
+  /** 7D.16 M2: trusted facts that decide which stage lines may be offered (stages.ts). Never the customer's words. */
+  gates?: StageGates;
 };
 
 const unknown = (state: string): TurnState => ({ situation: null, state, policyChecked: false, blocked: true, salesSuppressed: undefined });
@@ -220,7 +225,50 @@ export function customerState(ws: string, conversationId: string | undefined, ve
   if (forms.length && openBalance(ws, forms)) return { ...base, situation: "operations.payment", state: "collections" };
   const upcoming = d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND conversation_id = ? AND status != 'cancelled' AND starts_at > ? LIMIT 1").get(ws, conversationId, Date.now());
   if (upcoming) return { ...base, situation: "sales.decided", state: "decided" };
-  return { ...base, situation: "inbox.direct", state: "direct" };
+  return { ...base, situation: "inbox.direct", state: "direct", gates: directGates(ws, conversationId, forms, verifiedContact ? optedOut : false) };
+}
+
+/**
+ * 7D.16 M2: the gates of a plain customer conversation, from the business's own records only.
+ *  - salesOk: a verified contact known not to have opted out, or no contact at all (an anonymous inbound visitor has
+ *    no opt-out to honour). A failed opt-out lookup (undefined) is not ok: when unsure, neutral.
+ *  - options / priced: the business's catalog (profile price list + active calendar services), not the customer's words.
+ *  - returning: the VERIFIED contact's earlier conversations or past bookings, the latest at least RETURNING_DAYS ago.
+ *    A customer who only says "I was here before" is not returning for the layer.
+ * Any read that fails gives the neutral value (no line).
+ */
+export function directGates(ws: string, conversationId: string, forms: string[], optedOut: boolean | undefined): StageGates {
+  const g: StageGates = { ...NO_GATES, salesOk: optedOut === false };
+  try {
+    const d = db();
+    const w = d.prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string | null } | undefined;
+    const names = new Map<string, boolean>();
+    for (const sv of parseProfile(w?.profile ?? "").services) if (sv.name.trim()) names.set(sv.name.trim().toLowerCase(), /\d/.test(sv.price ?? ""));
+    try {
+      const cal = d.prepare("SELECT name, price FROM booking_services WHERE workspace_id = ? AND active = 1").all(ws) as { name: string; price: string | null }[];
+      for (const c of cal) if (c.name.trim()) names.set(c.name.trim().toLowerCase(), /\d/.test(c.price ?? "") || names.get(c.name.trim().toLowerCase()) === true);
+    } catch {
+      /* no calendar services table: the profile alone */
+    }
+    g.options = names.size;
+    g.priced = [...names.values()].filter(Boolean).length;
+  } catch {
+    g.options = 0;
+    g.priced = 0;
+  }
+  if (forms.length) {
+    try {
+      const d = db();
+      const ph = forms.map(() => "?").join(",");
+      const conv = d.prepare(`SELECT max(updated_at) AS at FROM conversations WHERE workspace_id = ? AND id != ? AND (contact IN (${ph}) OR external_id IN (${ph}))`).get(ws, conversationId, ...forms, ...forms.map((f) => `whatsapp:${f}`)) as { at: number | null };
+      const past = d.prepare(`SELECT max(starts_at) AS at FROM bookings WHERE workspace_id = ? AND status != 'cancelled' AND starts_at < ? AND phone IN (${ph})`).get(ws, Date.now(), ...forms) as { at: number | null };
+      const last = Math.max(conv?.at ?? 0, past?.at ?? 0);
+      g.returning = last > 0 && last < Date.now() - RETURNING_DAYS * 864e5;
+    } catch {
+      g.returning = false;
+    }
+  }
+  return g;
 }
 
 function openBalance(ws: string, forms: string[]): boolean {
@@ -258,5 +306,5 @@ export function teamState(role: string): TurnState {
   if (!situation) return unknown("role_unmapped");
   // Outbound drafting: per-lead permission, due date and a new reason are not known at turn start -> left undefined
   // (the guard then gives zero rules, as the package asks).
-  return { situation, state: "role", policyChecked: true, blocked: false, salesSuppressed: false };
+  return { situation, state: "role", policyChecked: true, blocked: false, salesSuppressed: false, gates: { ...NO_GATES, salesOk: true } };
 }
