@@ -125,6 +125,8 @@ export async function business(market: Market, opts: Options = {}) {
     return new Response(JSON.stringify({ sid: `SM${sent.length}`, id: `m${sent.length}` }), { status: 201 });
   }) as unknown as typeof fetch);
   P.setBizPayProvider(opts.payProvider ? new P.MockPayProvider() : null);
+  // 7D.17-N10: a registered adapter connects nobody: "with a provider" = this business connected ITS OWN mock account.
+  if (opts.payProvider) (await import("../modules/payConnections")).connectPayProvider(m.ws, { provider: "mock", account_ref: `acct_${m.ws}` }, "owner");
   if (opts.kind === "trades") {
     installTemplate(m.ws, market === "he" ? "he-trades" : "it-trades");
     db().prepare("UPDATE apps SET published = 1 WHERE workspace_id = ?").run(m.ws);

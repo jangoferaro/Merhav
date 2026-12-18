@@ -83,8 +83,9 @@ describe.each(MARKETS)("scenario 4 multi-customer collections → drafts for app
     const r = await B.routine("collections");
     expect(r.status).toBe(200);
     const got = B.toolOf("collections").at(-1)!.results;
-    // No provider: the link is refused by code, with the reason; the reminder carries no link.
-    expect(got[1]).toMatch(/No payment provider is connected/);
+    // No provider: no link tool is even offered (7D.17-N10; was: offered and refused); the reminder carries no link.
+    expect(got[1]).toBe("Unknown tool");
+    expect(got[0]).toMatch(/no payment provider is connected\. The platform never collects money itself/);
     expect(got[2]).toMatch(/waits in the outbox .* for the owner's approval/);
     const s = B.state();
     expect(s.outbox.map((o) => [o.recipient, o.status])).toEqual([[B.m.c1, "pending"]]);
@@ -141,22 +142,24 @@ describe.each(MARKETS)("scenario 4 multi-customer collections → drafts for app
   });
 
   // ---- N10 (payment provider capability per business; owner decision 7D.17). ----
-  it.fails("[expected-fail N10] the agent's view keeps owner-recorded and provider-verified payments apart", async () => {
+  it("[N10, flipped] the agent's view keeps owner-recorded and provider-verified payments apart", async () => {
     const { B, ids } = await seeded(market, true, false);
     // F: paid online, confirmed by the provider (a verified event); A: 300 recorded by the owner by hand.
     const F = P.createRequest(B.m.ws, { customer_name: "F", customer_contact: "+0000", amount: 200, actor: "owner" }).request.id;
     P.ingestEvent("mock", { id: "ev1", type: "payment.succeeded", account: B.m.ws, created: Date.now(), data: { request_id: F, payment_id: "p1", amount_minor: P.toMinor(200), currency: market === "he" ? "ILS" : "EUR" } });
-    expect(describeRequest(B.m.ws, F)).toMatch(/provider|verified/i);
-    expect(describeRequest(B.m.ws, ids.A)).toMatch(/owner|by hand|manual/i);
+    expect(describeRequest(B.m.ws, F)).toMatch(/evidence: verified by the payment provider .*200.* · confirmed by the owner by hand .*0.* → PAID/);
+    expect(describeRequest(B.m.ws, ids.A)).toMatch(/evidence: verified by the payment provider .*0.* · confirmed by the owner by hand .*300.* → PARTIALLY PAID/);
+    expect(P.evidenceOf(B.m.ws, F)).toMatchObject({ provider_verified: P.toMinor(200), owner_confirmed: 0, state: "paid" });
+    expect(P.evidenceOf(B.m.ws, ids.A)).toMatchObject({ provider_verified: 0, owner_confirmed: P.toMinor(300), state: "partially_paid" });
   });
-  it.fails("[expected-fail N10] a connected provider is the business's own: another business without one gets no link", async () => {
-    // Today the provider is one per process (payments.ts bizPayProvider), not per business.
+  it("[N10, flipped] a connected provider is the business's own: another business without one gets no link", async () => {
+    // 7D.17-N10: each business connects its own account (payConnections.ts); the mock adapter alone connects nobody.
     const { B, ids } = await seeded(market, true, false);
     const other = market === "he" ? "it1" : "he1";
     H.db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES (?,?,?,?,0)").run(other, "x", market === "he" ? "it" : "he", "business");
     const o = P.createRequest(other, { customer_name: "Z", customer_contact: "+0001", amount: 100, actor: "owner" }).request.id;
     await expect(P.ensurePaymentLink(other, o)).rejects.toThrow(/No payment provider/);
-    void ids;
+    expect((await P.ensurePaymentLink(B.m.ws, ids.B)).url).toMatch(/^https:\/\/pay\.mock\.invalid\//);
   });
 });
 
