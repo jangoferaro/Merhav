@@ -1,0 +1,92 @@
+{
+ "it-off": {
+  "chat-owner-direct": {
+   "requests": 19,
+   "before_with_hebrew_clause": 14,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "chat-ceo-delegated": {
+   "requests": 23,
+   "before_with_hebrew_clause": 18,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "pipeline-off": {
+   "requests": 8,
+   "before_with_hebrew_clause": 0,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "pipeline-economy": {
+   "requests": 8,
+   "before_with_hebrew_clause": 0,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "chat-guidance-apply": {
+   "requests": 19,
+   "before_with_hebrew_clause": 14,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "pipeline-guidance-apply": {
+   "requests": 8,
+   "before_with_hebrew_clause": 0,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  }
+ },
+ "it-apply": {
+  "chat-owner-direct": {
+   "requests": 19,
+   "before_with_hebrew_clause": 14,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "chat-ceo-delegated": {
+   "requests": 23,
+   "before_with_hebrew_clause": 18,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "pipeline-off": {
+   "requests": 8,
+   "before_with_hebrew_clause": 0,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "pipeline-economy": {
+   "requests": 8,
+   "before_with_hebrew_clause": 0,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "chat-guidance-apply": {
+   "requests": 19,
+   "before_with_hebrew_clause": 14,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  },
+  "pipeline-guidance-apply": {
+   "requests": 8,
+   "before_with_hebrew_clause": 0,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  }
+ },
+ "he-off": {
+  "chat-owner-direct": {
+   "requests": 19,
+   "before_with_hebrew_clause": 14,
+   "after_with_hebrew_clause": 14,
+   "differ_beyond_clause": []
+  },
+  "pipeline-off": {
+   "requests": 8,
+   "before_with_hebrew_clause": 0,
+   "after_with_hebrew_clause": 0,
+   "differ_beyond_clause": []
+  }
+ }
+}

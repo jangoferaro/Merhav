@@ -1,0 +1,621 @@
+{
+ "clauseChars": 275,
+ "italianKeysChanged": 61,
+ "hebrewKeysChanged": 0,
+ "keys": {
+  "he:*": {
+   "keys": 61,
+   "changed": 0
+  },
+  "it:ceo:web": {
+   "part": "system",
+   "before": 14050,
+   "after": 13775,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "58ee34ac4a00c646",
+    "297a53e7efe2fb6d"
+   ]
+  },
+  "it:cmo:web": {
+   "part": "system",
+   "before": 6512,
+   "after": 6237,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "5972ff72f00430ed",
+    "4509bcc06d967693"
+   ]
+  },
+  "it:cmo:routine": {
+   "part": "system",
+   "before": 6578,
+   "after": 6303,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "aa59dcc32213431e",
+    "67c8fef522103e94"
+   ]
+  },
+  "it:copywriter:web": {
+   "part": "system",
+   "before": 4298,
+   "after": 4023,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "4d1e3a2352b76f35",
+    "5ae6d9dba9d9a0b4"
+   ]
+  },
+  "it:copywriter:routine": {
+   "part": "system",
+   "before": 4364,
+   "after": 4089,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "53b3147f855c13ea",
+    "dd19563fb70ab29f"
+   ]
+  },
+  "it:social:web": {
+   "part": "system",
+   "before": 4319,
+   "after": 4044,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "8b552d7655c3d297",
+    "781a8acc0ca9e6b2"
+   ]
+  },
+  "it:social:routine": {
+   "part": "system",
+   "before": 4385,
+   "after": 4110,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "00d597847c995639",
+    "2f7355641836adf5"
+   ]
+  },
+  "it:creative:web": {
+   "part": "system",
+   "before": 4925,
+   "after": 4650,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "d2de8b8b597aafc2",
+    "4daeabacb07695c9"
+   ]
+  },
+  "it:creative:routine": {
+   "part": "system",
+   "before": 4991,
+   "after": 4716,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "4400af9705b83535",
+    "50c1ac19a08156dc"
+   ]
+  },
+  "it:seo:web": {
+   "part": "system",
+   "before": 4877,
+   "after": 4602,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "f9a2b5a4a6aff7d7",
+    "36cf2a026d420782"
+   ]
+  },
+  "it:seo:routine": {
+   "part": "system",
+   "before": 4943,
+   "after": 4668,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "5043ec329ba8e855",
+    "5993134f1a3c034d"
+   ]
+  },
+  "it:ads:web": {
+   "part": "system",
+   "before": 4275,
+   "after": 4000,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "c0c72138e0cdf786",
+    "267935c6f97a1562"
+   ]
+  },
+  "it:ads:routine": {
+   "part": "system",
+   "before": 4341,
+   "after": 4066,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "e43f5df0a4a295b8",
+    "41a96b22d462936c"
+   ]
+  },
+  "it:email:web": {
+   "part": "system",
+   "before": 4698,
+   "after": 4423,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "345362625f9d7f1c",
+    "9ce29efa4ce2d2fd"
+   ]
+  },
+  "it:email:routine": {
+   "part": "system",
+   "before": 4764,
+   "after": 4489,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "938c06c0ace7d0c5",
+    "bc23e55fe9de44e3"
+   ]
+  },
+  "it:reputation:web": {
+   "part": "system",
+   "before": 5178,
+   "after": 4903,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "7a900adbc4fbe258",
+    "4ffc4bb40c9698f3"
+   ]
+  },
+  "it:reputation:routine": {
+   "part": "system",
+   "before": 5244,
+   "after": 4969,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "2176136402fde75f",
+    "6c2662ed3f6cd9c4"
+   ]
+  },
+  "it:brand:web": {
+   "part": "system",
+   "before": 4204,
+   "after": 3929,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "cfd2734c14d8f8a1",
+    "c1f919c0d7484e63"
+   ]
+  },
+  "it:brand:routine": {
+   "part": "system",
+   "before": 4270,
+   "after": 3995,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "6aac8d5f05fa8a03",
+    "be95c16bd5d4cdd5"
+   ]
+  },
+  "it:designer:web": {
+   "part": "system",
+   "before": 6150,
+   "after": 5875,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "994625cb8a2af8f5",
+    "d64c74a1b4748c91"
+   ]
+  },
+  "it:designer:routine": {
+   "part": "system",
+   "before": 6216,
+   "after": 5941,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "2a6098f2b7e9cba1",
+    "a0a422e16c3202ec"
+   ]
+  },
+  "it:cso:web": {
+   "part": "system",
+   "before": 5182,
+   "after": 4907,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "eac7dee3902adf89",
+    "8dc6786c33b695f2"
+   ]
+  },
+  "it:cso:routine": {
+   "part": "system",
+   "before": 5248,
+   "after": 4973,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "221f8de92b88e3b2",
+    "b143b63a581acde3"
+   ]
+  },
+  "it:qualifier:web": {
+   "part": "system",
+   "before": 4238,
+   "after": 3963,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "1608a0f212e6acac",
+    "cbaf92328cf2a2b3"
+   ]
+  },
+  "it:qualifier:routine": {
+   "part": "system",
+   "before": 4304,
+   "after": 4029,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "35037dfbefad9a39",
+    "720c899ec806be1b"
+   ]
+  },
+  "it:setter:web": {
+   "part": "system",
+   "before": 4751,
+   "after": 4476,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "92064020bf223b0d",
+    "2c64f5eabf9ca2ff"
+   ]
+  },
+  "it:setter:routine": {
+   "part": "system",
+   "before": 4817,
+   "after": 4542,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "68c98f651d114f8f",
+    "e31212f515a52ff5"
+   ]
+  },
+  "it:proposals:web": {
+   "part": "system",
+   "before": 4225,
+   "after": 3950,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "577f7bb9e517facb",
+    "3eda6787d9563379"
+   ]
+  },
+  "it:proposals:routine": {
+   "part": "system",
+   "before": 4291,
+   "after": 4016,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "0bd0d1661d6d1dfb",
+    "7219cdf2b5b8c258"
+   ]
+  },
+  "it:followup:web": {
+   "part": "system",
+   "before": 4322,
+   "after": 4047,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "87d3ded39f2674cd",
+    "6066870f47290ba5"
+   ]
+  },
+  "it:followup:routine": {
+   "part": "system",
+   "before": 4388,
+   "after": 4113,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "5f52bb51594309df",
+    "ae0c43fc8474c12f"
+   ]
+  },
+  "it:closer:web": {
+   "part": "system",
+   "before": 4234,
+   "after": 3959,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "8ca92571abba2039",
+    "af28b2aec12c7770"
+   ]
+  },
+  "it:closer:routine": {
+   "part": "system",
+   "before": 4300,
+   "after": 4025,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "3bcc6676a8385738",
+    "031b4b3716d5b725"
+   ]
+  },
+  "it:retention:web": {
+   "part": "system",
+   "before": 4610,
+   "after": 4335,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "af70b1c440f9e7f6",
+    "89fcd95150359047"
+   ]
+  },
+  "it:retention:routine": {
+   "part": "system",
+   "before": 4676,
+   "after": 4401,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "341719e5133b133b",
+    "702d34625e1d5863"
+   ]
+  },
+  "it:cxo:web": {
+   "part": "system",
+   "before": 5418,
+   "after": 5143,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "8f6bad6bca3d1508",
+    "c7e0e93f58d8b85a"
+   ]
+  },
+  "it:cxo:routine": {
+   "part": "system",
+   "before": 5484,
+   "after": 5209,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "38ed272f7f5a3668",
+    "7611da485968a2fc"
+   ]
+  },
+  "it:frontdesk:whatsapp": {
+   "part": "system",
+   "before": 7958,
+   "after": 7683,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "d492323c0b455bbf",
+    "8e2ee53e78ff73df"
+   ]
+  },
+  "it:frontdesk:widget": {
+   "part": "system",
+   "before": 7713,
+   "after": 7438,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "fa2a25712e30cc58",
+    "3b53dd5c32b2e2e5"
+   ]
+  },
+  "it:reminders:web": {
+   "part": "system",
+   "before": 4685,
+   "after": 4410,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "44bb1e49b5bb75f3",
+    "bdb00cafcd62f036"
+   ]
+  },
+  "it:reminders:routine": {
+   "part": "system",
+   "before": 4751,
+   "after": 4476,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "ecc7adb7e29f8588",
+    "3b673adbf24bdae4"
+   ]
+  },
+  "it:care:web": {
+   "part": "system",
+   "before": 4549,
+   "after": 4274,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "cc6e8fb04e47c5f8",
+    "2efbe994165f1a4e"
+   ]
+  },
+  "it:care:routine": {
+   "part": "system",
+   "before": 4615,
+   "after": 4340,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "1890d39f6cca3047",
+    "19b789088ac9291c"
+   ]
+  },
+  "it:kb:web": {
+   "part": "system",
+   "before": 4702,
+   "after": 4427,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "aca6355d6719d424",
+    "9c4ab42f758faec9"
+   ]
+  },
+  "it:kb:routine": {
+   "part": "system",
+   "before": 4768,
+   "after": 4493,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "a42894e43578f4d1",
+    "3a7368615c7bfd41"
+   ]
+  },
+  "it:coo:web": {
+   "part": "system",
+   "before": 5945,
+   "after": 5670,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "18ced5717862aaac",
+    "6dc73e7ff785f3db"
+   ]
+  },
+  "it:coo:routine": {
+   "part": "system",
+   "before": 6011,
+   "after": 5736,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "2381baa328b3bbc6",
+    "88c79dbfb6d03dee"
+   ]
+  },
+  "it:collections:web": {
+   "part": "system",
+   "before": 5560,
+   "after": 5285,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "6fb29e23945341a3",
+    "79660425395c3596"
+   ]
+  },
+  "it:collections:routine": {
+   "part": "system",
+   "before": 5626,
+   "after": 5351,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "ceaf8588a136df32",
+    "31039f5ec0f04e78"
+   ]
+  },
+  "it:analyst:web": {
+   "part": "system",
+   "before": 4252,
+   "after": 3977,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "c68c9df5f476858f",
+    "79c39ac0ddeddc62"
+   ]
+  },
+  "it:analyst:routine": {
+   "part": "system",
+   "before": 4318,
+   "after": 4043,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "359eb5a6d677d21d",
+    "29a3eb8c134e20b3"
+   ]
+  },
+  "it:pricing:web": {
+   "part": "system",
+   "before": 4203,
+   "after": 3928,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "9615e20c4db282ca",
+    "d6eeff1d579a97fc"
+   ]
+  },
+  "it:pricing:routine": {
+   "part": "system",
+   "before": 4269,
+   "after": 3994,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "aa26189fffc2f9ae",
+    "423e30bbec553a45"
+   ]
+  },
+  "it:suppliers:web": {
+   "part": "system",
+   "before": 4183,
+   "after": 3908,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "792f8e75d1bd3faf",
+    "72bb1e21a5ac281a"
+   ]
+  },
+  "it:suppliers:routine": {
+   "part": "system",
+   "before": 4249,
+   "after": 3974,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "9d58cb3d25d6c7e4",
+    "0496154959e3c4a8"
+   ]
+  },
+  "it:research:web": {
+   "part": "system",
+   "before": 4229,
+   "after": 3954,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "3303c8c2ee54376c",
+    "e0cc1c19fc174c9b"
+   ]
+  },
+  "it:research:routine": {
+   "part": "system",
+   "before": 4295,
+   "after": 4020,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "62e29a9524903c74",
+    "f859c657f384a87e"
+   ]
+  },
+  "it:hr:web": {
+   "part": "system",
+   "before": 4198,
+   "after": 3923,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "7166161ca349768e",
+    "f4d7b8d434debc5c"
+   ]
+  },
+  "it:hr:routine": {
+   "part": "system",
+   "before": 4264,
+   "after": 3989,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "c60ef2e4161266a3",
+    "736e639f90f163cf"
+   ]
+  },
+  "it:quality:web": {
+   "part": "system",
+   "before": 4887,
+   "after": 4612,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "d1b84b71717efbd3",
+    "400e9b71a6fb6bdb"
+   ]
+  },
+  "it:quality:routine": {
+   "part": "system",
+   "before": 4953,
+   "after": 4678,
+   "removed": "When writing Hebrew: refer to yourself in one grammatical gender for the whole conversation (masculine, unless your name is clearly feminine), and address the customer in the plural form (ספרו, תכתבו, תגיעו), never with slashes like ספר/י, unless they told you their gender.",
+   "sha": [
+    "8e6c3fce345ce88d",
+    "9564f2cdb876fa96"
+   ]
+  }
+ }
+}

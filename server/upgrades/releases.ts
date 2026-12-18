@@ -10,6 +10,8 @@
  */
 import type { AgentContent, CatalogVersion } from "./catalog";
 import type { Locale } from "../../shared/locale";
+import { TEAM_HE } from "../../shared/team/he";
+import { TEAM_IT } from "../../shared/team/it";
 
 const CREATIVE_V2 = {
   he: {
@@ -426,4 +428,55 @@ RELEASES.push(...RELEASES_T5_HANDOFF);
 export const RELEASE_T5_HANDOFF = {
   id: "t5-designer-handoff",
   targets: Object.fromEntries(RELEASES_T5_HANDOFF.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
+};
+
+/**
+ * T12 (owner decisions 3, item 1: the professional improvements and the fixed hand-offs are for existing businesses
+ * too). The designer's profession-core wiring as a catalog version.
+ *
+ * The design profession core (server/profession/design, T2-T9) is code: its cards, school units, measurements and
+ * market layer reach the designer through her tools' results (start_ad_job ... finish_ad_job, render_still,
+ * compose_layers, critique_design, recall_design_knowledge). It reaches a designer only if her own instructions send
+ * her down that path. The catalog kept ONE version 1 for the designer while her instructions changed three times
+ * (7D.2 -> 7D.4 part 6), so a designer installed in between still says "render_design" (a tool that no longer
+ * exists), has no ad job (start_ad_job ... finish_ad_job, where every stage card and the readability gate attach),
+ * and is never told to look at her render. Version 2 is the method text the core is wired to (the market file's
+ * current text, written natively per market, not translated). A designer already on it does not change; one on an
+ * older shipped text (pastTexts.ts) takes it; one the owner edited keeps the owner's text and a conflict is opened
+ * for the owner. No tool is added or removed ("studio" still waits for the owner's yes when the designer is added).
+ */
+const DESIGNER_METHOD = { he: TEAM_HE.members.find((m) => m.key === "designer")!.instructions, it: TEAM_IT.members.find((m) => m.key === "designer")!.instructions };
+export const RELEASES_T12_DESIGNER: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  {
+    key: "designer",
+    version: {
+      ...META_T5,
+      kind: "professional",
+      summary: "Profession-core wiring: the ad job (start_ad_job ... finish_ad_job) where the stage cards and the readability gate attach, render_still/compose_layers in place of the retired render_design, look at the render before the critique, the no-photo rule",
+      capabilitiesAdded: ["ad_job_method", "profession_core_stage_cards", "look_at_render", "no_photo_rule"],
+      patch: (c, l) => ({ ...c, instructions: DESIGNER_METHOD[L(l)] }),
+    },
+  },
+];
+RELEASES.push(...RELEASES_T12_DESIGNER);
+
+/**
+ * The one release that brings an existing business to the designer track (a person starts it; nothing is scheduled):
+ *   - cmo v2 and social v2: the T5 hand-off routing (RELEASE_T5_HANDOFF);
+ *   - designer v2: the profession-core wiring (above);
+ *   - the designer is added where the business has none (DESIGNER_RELEASE; "studio" waits for the owner's yes);
+ *   - with every release, the platform migrations the business has not had: for Italy, the language rule without the
+ *     Hebrew grammar clause (coreTexts.ts languageRule v2, Giada review I-10).
+ * `code`: what arrives with the code itself, the same for every business, nothing stored per business (listed in the
+ * dry run so a person sees all of it): the CEO's hand-off routes in her tool results (T5), and the T9 Italian fixes.
+ */
+export const RELEASE_T12_DESIGNER_TRACK = {
+  id: "t12-designer-track",
+  targets: { ...RELEASE_T5_HANDOFF.targets, designer: RELEASES.filter((x) => x.key === "designer").length + 1 } as Record<string, number>,
+  add: ["designer"],
+  code: [
+    { id: "t5-ceo-routes", summary: "CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO", markets: ["he", "it"] as Locale[] },
+    { id: "t5-readability", summary: "Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help", markets: ["he", "it"] as Locale[] },
+    { id: "t9-italian", summary: "Giada: knowledge scoped to the Italian market, the business's own team names, Latin font order, layer help and tool texts without Hebrew conventions, impersonal stop line, no $ cost to the owner", markets: ["it"] as Locale[] },
+  ],
 };

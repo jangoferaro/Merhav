@@ -129,6 +129,9 @@ const BIZ = IT
 db()
   .prepare("INSERT INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',?,?)")
   .run(ws, BIZ.name, BIZ.description, BIZ.locale, Date.now(), JSON.stringify({ services: BIZ.services, hours: "", address: "" }));
+// T12: the business starts on the newest core texts of its market, as a new business does at sign-up (Italy: the
+// language rule without the Hebrew grammar clause). CAPTURE_CORE_TEXTS=existing keeps version 1 (a business from before).
+if (process.env.CAPTURE_CORE_TEXTS !== "existing") (await import("../../server/upgrades/coreTexts")).initCoreTexts(ws, BIZ.locale);
 installTeam(ws);
 presetDelivery(ws, { platform: "instagram_feed" as never, format: "portrait" as never });
 B.setCap("business_month", ws, Number(process.env.CAP ?? "2"), "T1 capture");

@@ -3,6 +3,7 @@
  * controlled, recorded, reversible migration; versions of routines; one server at a time per rollout
  * (with two real processes on one database file).
  */
+import { GRAMMAR_CLAUSES } from "../../../shared/locale";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs";
@@ -56,7 +57,8 @@ describe("7D.1 shared rules at run time", () => {
       const res = applyUpgrade(ws, NONE, { runId: `m-${ws}` });
       expect(res.migrated).toBeGreaterThanOrEqual(ids.length);
       expect((db().prepare("SELECT count(*) n FROM agents WHERE workspace_id = ? AND shared_rules = 'inline'").get(ws) as { n: number }).n).toBe(0);
-      expect(ids.map((id) => prompt(ws, id))).toEqual(before);
+      // T12: the only other change is Italy's language rule v2 (coreTexts.ts): the Hebrew grammar clause is gone.
+      expect(ids.map((id) => prompt(ws, id))).toEqual(ws === "it1" ? before.map((p) => p.replace(GRAMMAR_CLAUSES.he, "")) : before);
       // Running again does nothing.
       expect(applyUpgrade(ws, NONE, { runId: `m2-${ws}` }).status).toBe("nothing_to_do");
       rollbackUpgrade(ws, `m-${ws}`);

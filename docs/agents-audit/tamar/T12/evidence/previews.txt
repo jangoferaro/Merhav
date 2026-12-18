@@ -1,0 +1,70 @@
+== preview.he-custom
+Business he-custom (he), release t12-designer-track
+  agent cmo "גל · ראש השיווק" v1 -> v2
+    CONFLICT instructions: the owner's text stays; the owner decides
+  agent social "שירה · סושיאל" v1 -> v2
+    change instructions: תכנן תוכן לאינסטגרם, פייסבוק וטיקטוק לפי העסק, העונה והמבצעים: מה מפרסמים, באיזה יום ובאיזה פורמט. כתוב לכל פריט את הרעיון, הטקסט לפרסום והה… (231 chars)  =>  תכנן תוכן לאינסטגרם, פייסבוק וטיקטוק לפי העסק, העונה והמבצעים: מה מפרסמים, באיזה יום ובאיזה פורמט. כתוב לכל פריט את הרעיון, הטקסט לפרסום והה… (285 chars)
+    kept as the owner has it: tools:knowledge
+  agent designer "נגה · מעצבת" v1 -> v2
+    kept as the owner has it: name, rules
+    CONFLICT instructions: the owner's text stays; the owner decides
+  add designer: exists
+  owner (he): גל: שיניתם בעצמכם את הנחיות העבודה. העדכון משנה את אותו מקום: הנוסח שלכם נשאר ולא נדרס. אתם מחליטים אם להוסיף את החדש.
+  owner (he): נגה: שיניתם בעצמכם את הנחיות העבודה. העדכון משנה את אותו מקום: הנוסח שלכם נשאר ולא נדרס. אתם מחליטים אם להוסיף את החדש.
+  with the code, every business of the market: t5-ceo-routes: CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO
+  with the code, every business of the market: t5-readability: Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help
+
+== preview.he-plain
+Business he-plain (he), release t12-designer-track
+  agent social "שירה · סושיאל" v1 -> v2
+    change instructions: תכנן תוכן לאינסטגרם, פייסבוק וטיקטוק לפי העסק, העונה והמבצעים: מה מפרסמים, באיזה יום ובאיזה פורמט. כתוב לכל פריט את הרעיון, הטקסט לפרסום והה… (231 chars)  =>  תכנן תוכן לאינסטגרם, פייסבוק וטיקטוק לפי העסק, העונה והמבצעים: מה מפרסמים, באיזה יום ובאיזה פורמט. כתוב לכל פריט את הרעיון, הטקסט לפרסום והה… (285 chars)
+  agent cmo "גל · ראש השיווק" v1 -> v2
+    change instructions: קבל מהמנכ"ל משימות שיווק, החלט מי בצוות שלך מתאים, והעבר לו הוראה מדויקת: קופירייטינג, סושיאל, קריאייטיב בסטודיו, תוכן ו-SEO, קמפיינים ממומנ… (487 chars)  =>  קבל מהמנכ"ל משימות שיווק, החלט מי בצוות שלך מתאים, והעבר לו הוראה מדויקת: קופירייטינג, סושיאל, קריאייטיב בסטודיו, תוכן ו-SEO, קמפיינים ממומנ… (745 chars)
+  add designer: add, tools knowledge, design, waits for the owner's yes: studio
+  with the code, every business of the market: t5-ceo-routes: CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO
+  with the code, every business of the market: t5-readability: Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help
+
+== preview.he-new
+Business 584d2c36-5795-4743-9d72-8b2e60867449 (he), release t12-designer-track: nothing stored would change
+  add designer: exists
+  with the code, every business of the market: t5-ceo-routes: CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO
+  with the code, every business of the market: t5-readability: Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help
+
+== preview.it-custom
+Business it-custom (it), release t12-designer-track
+  agent cmo "Giulia · Responsabile marketing" v1 -> v2
+    CONFLICT instructions: the owner's text stays; the owner decides
+  agent social "Sofia · Social media" v1 -> v2
+    change instructions: Pianifica i contenuti per Instagram, Facebook e TikTok in base all'attività, alla stagione e alle offerte: cosa pubblicare, in che giorno e … (319 chars)  =>  Pianifica i contenuti per Instagram, Facebook e TikTok in base all'attività, alla stagione e alle offerte: cosa pubblicare, in che giorno e … (374 chars)
+    kept as the owner has it: tools:knowledge
+  agent designer "Sofia · Designer" v1 -> v2
+    kept as the owner has it: name, rules
+    CONFLICT instructions: the owner's text stays; the owner decides
+  add designer: exists
+  migration core-text:languageRule@2: 1 row(s)
+    workspaces it-custom: {"core_texts":"{}"} => {"core_texts":"{\"languageRule\":2}"}
+  owner (it): Giulia: avevi modificato le istruzioni di lavoro. L'aggiornamento cambia lo stesso punto: il tuo testo resta com'è e non viene sovrascritto. Decidi tu se aggiungere la novità.
+  owner (it): Sofia: avevi modificato le istruzioni di lavoro. L'aggiornamento cambia lo stesso punto: il tuo testo resta com'è e non viene sovrascritto. Decidi tu se aggiungere la novità.
+  with the code, every business of the market: t5-ceo-routes: CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO
+  with the code, every business of the market: t5-readability: Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help
+  with the code, every business of the market: t9-italian: Giada: knowledge scoped to the Italian market, the business's own team names, Latin font order, layer help and tool texts without Hebrew conventions, impersonal stop line, no $ cost to the owner
+
+== preview.it-plain
+Business it-plain (it), release t12-designer-track
+  agent social "Sofia · Social media" v1 -> v2
+    change instructions: Pianifica i contenuti per Instagram, Facebook e TikTok in base all'attività, alla stagione e alle offerte: cosa pubblicare, in che giorno e … (319 chars)  =>  Pianifica i contenuti per Instagram, Facebook e TikTok in base all'attività, alla stagione e alle offerte: cosa pubblicare, in che giorno e … (374 chars)
+  agent cmo "Giulia · Responsabile marketing" v1 -> v2
+    change instructions: Ricevi dalla direttrice i compiti di marketing, scegli chi nel tuo team è più adatto e passagli un'istruzione precisa: testi, social, grafic… (731 chars)  =>  Ricevi dalla direttrice i compiti di marketing, scegli chi nel tuo team è più adatto e passagli un'istruzione precisa: testi, social, grafic… (1109 chars)
+  add designer: add, tools knowledge, design, waits for the owner's yes: studio
+  migration core-text:languageRule@2: 1 row(s)
+    workspaces it-plain: {"core_texts":"{}"} => {"core_texts":"{\"languageRule\":2}"}
+  with the code, every business of the market: t5-ceo-routes: CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO
+  with the code, every business of the market: t5-readability: Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help
+  with the code, every business of the market: t9-italian: Giada: knowledge scoped to the Italian market, the business's own team names, Latin font order, layer help and tool texts without Hebrew conventions, impersonal stop line, no $ cost to the owner
+
+== preview.it-new
+Business a42a8819-b99b-4900-92e2-e966dcee467e (it), release t12-designer-track: nothing stored would change
+  add designer: exists
+  with the code, every business of the market: t5-ceo-routes: CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO
+  with the code, every business of the market: t5-readability: Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help
+  with the code, every business of the market: t9-italian: Giada: knowledge scoped to the Italian market, the business's own team names, Latin font order, layer help and tool texts without Hebrew conventions, impersonal stop line, no $ cost to the owner

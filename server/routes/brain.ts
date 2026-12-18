@@ -8,6 +8,7 @@ import { buildTools } from "../modules/tools";
 import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule } from "../../shared/locale";
+import { languageRuleGrammar } from "../upgrades/coreTexts";
 import { h, isOwnerUser, serial, sse, ws } from "./util";
 import { assertAi, assertRoom, countAiReply } from "../plans";
 import { parseProfile, profilePrompt } from "../../shared/profile";
@@ -112,7 +113,7 @@ ${w.business_description ? `About the business: ${w.business_description}\n` : "
 
 You have two sources: the business's documents (search_knowledge) and the live records in its apps (list_apps, query_records). Look things up before you answer: search with several phrasings, and read records when the question is about numbers, customers, orders, trends or status.
 Ground every claim in what you found. Cite documents as (<the word "source" in the answer language>: <title>) and say which app/entity numbers came from. When the data doesn't answer the question, say exactly what's missing instead of guessing. For decisions, give a clear recommendation with the reasons from the data.
-${answerLanguageRule(w.locale)} Be concise, with markdown lists or small tables when helpful. ${nowLine(w.locale)}`;
+${answerLanguageRule(w.locale, languageRuleGrammar(workspaceId, w.locale))} Be concise, with markdown lists or small tables when helpful. ${nowLine(w.locale)}`;
 }
 
 brain.post(

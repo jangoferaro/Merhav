@@ -15,22 +15,27 @@
  *   routines-adopt        routines of identified agents learn their catalog key and version when their text
  *                         is exactly the catalog's (so later routine versions can merge safely). Nothing
  *                         else about a routine changes: not on/off, not its schedule.
+ *   core-text:<key>@<v>   T12: the business moves to version v of a runtime core text (coreTexts.ts), only in the
+ *                         version's markets; a business already on it gets no change.
  */
 import { db } from "../db";
 import type { Locale } from "../../shared/locale";
 import { catalogEntry, catalogRoutines } from "./catalog";
 import { splitInlineShared } from "./coreRules";
+import { CORE_TEXTS, readCoreTexts, type CoreTextKey } from "./coreTexts";
+import { workspaceLocale } from "../locale";
 import type { Identified } from "./identify";
 
-export type Change = { table: "agents" | "routines"; id: string; key: string; before: Record<string, unknown>; after: Record<string, unknown> };
-export type Migration = { id: string; summary: string; run: (ws: string, locale: Locale, ids: Identified[]) => Change[] };
+export type Change = { table: "agents" | "routines" | "workspaces"; id: string; key: string; before: Record<string, unknown>; after: Record<string, unknown> };
+/** `markets`: the migration exists only for businesses of these markets (absent: every market). */
+export type Migration = { id: string; summary: string; markets?: Locale[]; run: (ws: string, locale: Locale, ids: Identified[]) => Change[] };
 
 const sure = (i: Identified) => !!i.key && (i.evidence === "recorded" || i.evidence === "exact" || i.evidence === "strong");
 
 function agentCols(id: string, cols: string[]) {
   return db().prepare(`SELECT ${cols.join(", ")} FROM agents WHERE id = ?`).get(id) as Record<string, unknown>;
 }
-function setCols(table: "agents" | "routines", id: string, vals: Record<string, unknown>) {
+function setCols(table: Change["table"], id: string, vals: Record<string, unknown>) {
   const keys = Object.keys(vals);
   db().prepare(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(", ")} WHERE id = ?`).run(...(keys.map((k) => vals[k]) as never[]), id);
 }
@@ -133,11 +138,36 @@ const routinesAdopt: Migration = {
   },
 };
 
-export const MIGRATIONS: Migration[] = [sharedRulesRuntime, legacyNames, routinesAdopt];
+/**
+ * T12: one migration per version above 1 of each runtime core text (coreTexts.ts), only in that version's markets.
+ * It moves the business's recorded version (workspaces.core_texts) up to it; a business already there (a new one)
+ * gets no change. Recorded and undone like the others (table "workspaces").
+ */
+const coreTextMigrations: Migration[] = (Object.keys(CORE_TEXTS) as CoreTextKey[]).flatMap((key) =>
+  CORE_TEXTS[key]
+    .filter((v) => v.version > 1)
+    .map((v) => ({
+      id: `core-text:${key}@${v.version}`,
+      summary: `Core text ${key} v${v.version}: ${v.summary}`,
+      markets: v.markets,
+      run(ws: string) {
+        const row = db().prepare("SELECT core_texts FROM workspaces WHERE id = ?").get(ws) as { core_texts: string } | undefined;
+        if (!row) return [];
+        const cur = readCoreTexts(ws);
+        if ((cur[key] ?? 1) >= v.version) return [];
+        const after = { core_texts: JSON.stringify({ ...cur, [key]: v.version }) };
+        setCols("workspaces", ws, after);
+        return [{ table: "workspaces" as const, id: ws, key: `core-text:${key}`, before: { core_texts: row.core_texts }, after }];
+      },
+    }))
+);
+
+export const MIGRATIONS: Migration[] = [sharedRulesRuntime, legacyNames, routinesAdopt, ...coreTextMigrations];
 
 export function pendingMigrations(ws: string) {
   const done = new Set((db().prepare("SELECT id FROM platform_migrations WHERE workspace_id = ?").all(ws) as { id: string }[]).map((r) => r.id));
-  return MIGRATIONS.filter((m) => !done.has(m.id));
+  const locale = workspaceLocale(ws);
+  return MIGRATIONS.filter((m) => !done.has(m.id) && (!m.markets || m.markets.includes(locale)));
 }
 
 /** Rollback of one recorded change: only if the row still holds exactly what the migration wrote. */
