@@ -725,7 +725,8 @@ const WEEK = 7 * 864e5;
  * approval rule for messages applies). Refused when there is nothing to ask for, while a claim waits,
  * when one already waits, or when one went out in the last week.
  */
-export async function prepareReminder(ws: string, id: string, opts: { channel?: "whatsapp" | "email"; to?: string; note?: string; agentId?: string | null; actor?: string } = {}) {
+export async function prepareReminder(ws: string, id: string, opts: { channel?: "whatsapp" | "email"; to?: string; note?: string; agentId?: string | null; actor?: string; hold?: boolean } = {}) {
+  // 7D.17-N1: hold = it waits for the owner whatever their rule says (prepared in a turn that read outside words).
   // 7D.13-R: loaded first, so nothing is awaited from the checks below to the outbox insert: two calls at
   // once write one reminder, with the balance as it is then.
   const { queueMessageDetailed } = await import("../approvals");
@@ -749,7 +750,7 @@ export async function prepareReminder(ws: string, id: string, opts: { channel?: 
   const channel = opts.channel ?? (to.includes("@") ? "email" : "whatsapp");
   const note = (opts.note ?? "").trim().slice(0, 300);
   const body = renderReminder(ws, r, t.balance, note);
-  const res = await queueMessageDetailed(ws, "messages", { agentId: opts.agentId ?? null, channel, recipient: to, subject: workspaceLocale(ws) === "it" ? "Promemoria di pagamento" : "תזכורת לתשלום", body, purpose: "service", ref: reminderRef(id, t.balance) });
+  const res = await queueMessageDetailed(ws, "messages", { agentId: opts.agentId ?? null, channel, recipient: to, subject: workspaceLocale(ws) === "it" ? "Promemoria di pagamento" : "תזכורת לתשלום", body, purpose: "service", ref: reminderRef(id, t.balance), hold: opts.hold });
   if (res.id) pdb().prepare("INSERT OR REPLACE INTO biz_pay_reminders (outbox_id, workspace_id, request_id, note, created_at) VALUES (?,?,?,?,?)").run(res.id, ws, id, note, now());
   if (res.state === "sent") pdb().prepare("UPDATE biz_pay_requests SET sent_at = ? WHERE id = ?").run(now(), id);
   log(ws, id, "reminder", res.state === "queued" ? "waiting for approval" : res.state, `${fmtMoney(ws, t.balance, r.currency)} → ${to}${res.reason ? ` (${res.reason})` : ""}`, opts.actor);

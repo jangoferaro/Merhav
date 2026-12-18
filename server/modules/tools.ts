@@ -80,8 +80,13 @@ for (const t of TEMPLATES)
     if (a.role !== "specialist" || !a.tools.includes("messaging")) return;
     const key = `industry.${t.key}.${i}`;
     TEMPLATE_SENDERS.add(key);
-    if (/תזכור|promemoria/i.test(`${a.name} ${a.description}`)) TEMPLATE_REMINDERS.add(key);
+    // 7D.17-N7: or one of its own template routines is a reminder routine (he-fitness.1 says "מזכיר" in its
+    // description, yet runs "תזכורות לאימוני ניסיון של מחר", like its Italian twin).
+    const ownRoutines = (t.routines ?? []).filter((r) => r.agent === a.name).map((r) => r.name).join(" ");
+    if (/תזכור|promemoria/i.test(`${a.name} ${a.description}`) || /תזכור|promemoria/i.test(ownRoutines)) TEMPLATE_REMINDERS.add(key);
   });
+/** 7D.17-N7: the industry-template roles whose messages to a person with a booking are that booking's reminder. */
+export const templateReminderSenders = (): ReadonlySet<string> => TEMPLATE_REMINDERS;
 const isFollowupSender = (key: string) => FOLLOWUP_SENDERS.has(key) || TEMPLATE_SENDERS.has(key);
 const isReminderSender = (key: string) => key === "reminders" || TEMPLATE_REMINDERS.has(key);
 
