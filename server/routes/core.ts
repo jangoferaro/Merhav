@@ -864,3 +864,29 @@ core.delete(
     res.json(await (await import("../modules/voiceClone")).deleteClone(ws(req)));
   })
 );
+// 7D.16 M1: model and picture calls sent with an unknown outcome (a timeout, a broken stream) keep their worst case in
+// the budget until resolved. The admin lists them and closes one with what is now known: usage data ("usage"), a
+// provider bill ("provider_bill", also recorded as the verified amount) or a decision ("admin"). Internal dollars:
+// admin only.
+core.get(
+  "/admin/costs/unknown",
+  requireAdmin,
+  h(async (_req, res) => res.json({ calls: (await import("../modules/economy/budget")).unknownCalls() }))
+);
+core.post(
+  "/admin/costs/unknown/:id/resolve",
+  requireAdmin,
+  h(async (req, res) => {
+    const b = (req.body ?? {}) as { costUsd?: unknown; source?: unknown; note?: unknown };
+    const cost = Number(b.costUsd);
+    if (typeof b.costUsd !== "number" || !Number.isFinite(cost) || cost < 0 || cost > 1000) return res.status(400).json({ error: tr(req, "err.invalidInput") });
+    if (b.source !== "usage" && b.source !== "provider_bill" && b.source !== "admin") return res.status(400).json({ error: tr(req, "err.invalidInput") });
+    const B = await import("../modules/economy/budget");
+    try {
+      B.resolveUnknown(String(req.params.id), { costUsd: cost, source: b.source, by: req.auth!.user?.email ?? "admin", note: typeof b.note === "string" ? b.note.slice(0, 120) : undefined });
+    } catch {
+      return res.status(409).json({ error: tr(req, "err.invalidInput") });
+    }
+    res.json({ ok: true });
+  })
+);
