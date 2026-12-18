@@ -1,0 +1,16 @@
+{
+ "customerA": "Booked: id 52f81a9d-f8c3-4f99-b570-587cfcf50ceb, Taglio, 2027-01-20 14:00, Giulia Rossi. | Already booked (nothing new was made): id 52f81a9d-f8c3-4f99-b570-587cfcf50ceb, Taglio, 2027-01-20 14:00. Tell the customer it is the same booking.",
+ "customerB": "Not booked: 2027-01-20 14:00 is not free (someone else took it). Nearest free times: 2027-01-20 12:30; 2027-01-20 13:00; 2027-01-20 15:00; 2027-01-20 15:30. Offer these; never a time that isn't listed.",
+ "bookings": [
+  {
+   "id": "52f81a9d-f8c3-4f99-b570-587cfcf50ceb",
+   "service": "Taglio",
+   "customer_name": "Giulia Rossi",
+   "phone": "+393331234567",
+   "starts_at": 1800450000000,
+   "status": "confirmed",
+   "conversation_id": "fcbedd40-54a6-40fe-b916-93cbe1025263",
+   "source": "agent"
+  }
+ ]
+}

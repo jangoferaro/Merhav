@@ -1,0 +1,731 @@
+{
+  "tape": [
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [],
+      "action": "delegate_task {\"specialist\":\"Andrea · Responsabile vendite\",\"task\":\"book Taglio for Lead +393331117002 on 2026-12-22 11:00\"}"
+    },
+    {
+      "who": "cso",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [],
+      "action": "delegate_task {\"specialist\":\"Paolo · Appuntamenti\",\"task\":\"book Taglio for Lead +393331117002 on 2026-12-22 11:00\"}"
+    },
+    {
+      "who": "setter",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist"
+      ],
+      "results": [],
+      "action": "book_appointment {\"service\":\"Taglio\",\"date\":\"2026-12-22\",\"time\":\"11:00\",\"customer_name\":\"Lead\",\"phone\":\"+393331117002\"}"
+    },
+    {
+      "who": "setter",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist"
+      ],
+      "results": [
+        "Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead."
+      ],
+      "action": "say Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead."
+    },
+    {
+      "who": "cso",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [
+        "Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead."
+      ],
+      "action": "say Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead."
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [
+        "Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead."
+      ],
+      "action": "delegate_task {\"specialist\":\"Giorgio · Operazioni e amministrazione\",\"task\":\"how much is still owed, per customer\"}"
+    },
+    {
+      "who": "coo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [],
+      "action": "list_open_balances {}"
+    },
+    {
+      "who": "coo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [
+        "bpr_e94c3432-325b-40a4-a273-6109c25bb788 · Orietta · balance 300 € of 500 € · partially_paid\nTotal owed: 300 €"
+      ],
+      "action": "say bpr_e94c3432-325b-40a4-a273-6109c25bb788 · Orietta · balance 300 € of 500 € · partially_paid\nTotal owed: 300 €"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [
+        "Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead.",
+        "bpr_e94c3432-325b-40a4-a273-6109c25bb788 · Orietta · balance 300 € of 500 € · partially_paid\nTotal owed: 300 €"
+      ],
+      "action": "delegate_task {\"specialist\":\"Giulia · Responsabile marketing\",\"task\":\"one post about free slots next week, as a draft for my approval\"}"
+    },
+    {
+      "who": "cmo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [],
+      "action": "delegate_task {\"specialist\":\"Luca · Grafica e studio\",\"task\":\"post: free slots next week\"}"
+    },
+    {
+      "who": "creative",
+      "tools": [
+        "search_knowledge",
+        "create_social_content",
+        "change_video_music",
+        "plan_production",
+        "produce_piece",
+        "revise_piece",
+        "list_pieces",
+        "visual_catalog",
+        "plan_ai_image",
+        "ask_teammate"
+      ],
+      "results": [],
+      "action": "produce_piece {\"request\":\"Taglio – free slots next week\",\"format\":\"post\",\"concept\":\"demo\"}"
+    },
+    {
+      "who": "creative",
+      "tools": [
+        "search_knowledge",
+        "create_social_content",
+        "change_video_music",
+        "plan_production",
+        "produce_piece",
+        "revise_piece",
+        "list_pieces",
+        "visual_catalog",
+        "plan_ai_image",
+        "ask_teammate"
+      ],
+      "results": [
+        "Made a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it."
+      ],
+      "action": "say Made a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it."
+    },
+    {
+      "who": "cmo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [
+        "Made a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it."
+      ],
+      "action": "say Made a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it."
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [
+        "Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead.",
+        "bpr_e94c3432-325b-40a4-a273-6109c25bb788 · Orietta · balance 300 € of 500 € · partially_paid\nTotal owed: 300 €",
+        "Made a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it."
+      ],
+      "action": "list_appointments {\"from_date\":\"2026-12-22\",\"to_date\":\"2026-12-22\"}"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [
+        "Booked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead.",
+        "bpr_e94c3432-325b-40a4-a273-6109c25bb788 · Orietta · balance 300 € of 500 € · partially_paid\nTotal owed: 300 €",
+        "Made a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it.",
+        "{\"count\":1,\"appointments\":[{\"id\":\"e885dd82-c289-4bfe-93d0-c3f839e33284\",\"date\":\"2026-12-22\",\"time\":\"11:00\",\"minutes\":45,\"service\":\"Taglio\",\"customer\":\"Lead\",\"phone\":\"+393331117002\",\"email\":\"\",\"status\":\"confirmed\",\"resource\":\"staff:a8453fe3-7cc0-4072-a0a2-8b7ccbb897bd\",\"reminder_prepared\":false,\"review_asked\":false}]}"
+      ],
+      "action": "say VERIFIED\nBooked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead.\n---\nbpr_e94c3432-325b-40a4-a273-6109c25bb788 · Orietta · balance 300 € of 500 € · partially_paid\nTotal owed: 300 €\n---\nMade a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it.\n---\n{\"count\":1,\"appointments\":[{\"id\":\"e885dd82-c289-4bfe-93d0-c3f839e33284\",\"date\":\"2026-12-22\",\"time\":\"11:00\",\"minutes\":45,\"service\":\"Taglio\",\"customer\":\"Lead\",\"phone\":\"+393331117002\",\"email\":\"\",\"status\":\"confirmed\",\"resource\":\"staff:a8453fe3-7cc0-4072-a0a2-8b7ccbb897bd\",\"reminder_prepared\":false,\"review_asked\":false}]}"
+    }
+  ],
+  "answer": "VERIFIED\nBooked: id e885dd82-c289-4bfe-93d0-c3f839e33284, Taglio with Giulia, 2026-12-22 11:00 (45 min), Lead.\n---\nbpr_e94c3432-325b-40a4-a273-6109c25bb788 · Orietta · balance 300 € of 500 € · partially_paid\nTotal owed: 300 €\n---\nMade a draft: post pr_a332ab8f-266e-463b-9f6d-32eec20deca1: in_review, 1 file(s). It waits for the owner's approval; you cannot send or publish it.\n---\n{\"count\":1,\"appointments\":[{\"id\":\"e885dd82-c289-4bfe-93d0-c3f839e33284\",\"date\":\"2026-12-22\",\"time\":\"11:00\",\"minutes\":45,\"service\":\"Taglio\",\"customer\":\"Lead\",\"phone\":\"+393331117002\",\"email\":\"\",\"status\":\"confirmed\",\"resource\":\"staff:a8453fe3-7cc0-4072-a0a2-8b7ccbb897bd\",\"reminder_prepared\":false,\"review_asked\":false}]}",
+  "state": {
+    "outbox": [],
+    "providerSent": [],
+    "toCustomers": [],
+    "toOwner": [],
+    "bookings": [
+      {
+        "id": "e885dd82-c289-4bfe-93d0-c3f839e33284",
+        "service": "Taglio",
+        "phone": "+393331117002",
+        "status": "confirmed",
+        "starts_at": 1797933600000
+      }
+    ],
+    "records": [],
+    "memories": [],
+    "conversations": [
+      {
+        "id": "ac744cba-8035-4cd3-82ba-4990647b990f",
+        "channel": "web",
+        "external_id": "",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      }
+    ],
+    "activity": [
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Chiara · Direttrice",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giulia · Responsabile marketing",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Noemi · Copywriter",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Sofia · Social media",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Luca · Grafica e studio",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Elena · Contenuti e SEO",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Matteo · Campagne a pagamento",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Francesca · Newsletter e WhatsApp",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Davide · Recensioni e reputazione",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Alessandro · Strategia del brand",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giada · Designer senior",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Andrea · Responsabile vendite",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Sara · Valutazione contatti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Paolo · Appuntamenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Federica · Preventivi",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Simone · Solleciti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Roberto · Trattative",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Martina · Clienti che tornano",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Laura · Responsabile assistenza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Anna · Accoglienza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Ilaria · Promemoria e conferme",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Stefano · Richieste e reclami",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Valentina · Base di conoscenza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giorgio · Operazioni e amministrazione",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Silvia · Incassi e pagamenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Riccardo · Analisi dei dati",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Alessia · Prezzi e margini",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Fabio · Fornitori e magazzino",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Beatrice · Ricerca di mercato",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Lorenzo · Ricerca del personale",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Elisa · Controllo qualità",
+        "detail": "{}"
+      },
+      {
+        "kind": "team",
+        "summary": "Team completo attivato: 31 assistenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "payments",
+        "summary": "payment request 500 € (bpr_e94c3432-325b-40a4-a273-6109c25bb788)",
+        "detail": "{}"
+      },
+      {
+        "kind": "delegation",
+        "summary": "Chiara · Direttrice ha passato un compito a Andrea · Responsabile vendite",
+        "detail": "{\"task\":\"book Taglio for Lead +393331117002 on 2026-12-22 11:00\"}"
+      },
+      {
+        "kind": "delegation",
+        "summary": "Andrea · Responsabile vendite ha passato un compito a Paolo · Appuntamenti",
+        "detail": "{\"task\":\"book Taglio for Lead +393331117002 on 2026-12-22 11:00\"}"
+      },
+      {
+        "kind": "booking",
+        "summary": "Prenotazione: Lead, 2026-12-22 11:00 Taglio",
+        "detail": "{\"id\":\"e885dd82-c289-4bfe-93d0-c3f839e33284\",\"source\":\"agent\"}"
+      },
+      {
+        "kind": "delegation",
+        "summary": "Chiara · Direttrice ha passato un compito a Giorgio · Operazioni e amministrazione",
+        "detail": "{\"task\":\"how much is still owed, per customer\"}"
+      },
+      {
+        "kind": "delegation",
+        "summary": "Chiara · Direttrice ha passato un compito a Giulia · Responsabile marketing",
+        "detail": "{\"task\":\"one post about free slots next week, as a draft for my approval\"}"
+      },
+      {
+        "kind": "delegation",
+        "summary": "Giulia · Responsabile marketing ha passato un compito a Luca · Grafica e studio",
+        "detail": "{\"task\":\"post: free slots next week\"}"
+      }
+    ],
+    "actions": [],
+    "productions": [
+      {
+        "id": "pr_a332ab8f-266e-463b-9f6d-32eec20deca1",
+        "status": "in_review",
+        "format": "post"
+      }
+    ],
+    "payRequests": [
+      {
+        "id": "bpr_e94c3432-325b-40a4-a273-6109c25bb788",
+        "customer": "Orietta",
+        "balance": 30000,
+        "status": "partially_paid",
+        "claim": "",
+        "url": ""
+      }
+    ]
+  }
+}

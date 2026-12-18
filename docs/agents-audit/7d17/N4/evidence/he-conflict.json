@@ -1,0 +1,16 @@
+{
+ "customerA": "Booked: id cb508567-54e1-4988-accc-8eb7ccc6b24b, תספורת, 2027-01-20 14:00, דנה כהן. | Already booked (nothing new was made): id cb508567-54e1-4988-accc-8eb7ccc6b24b, תספורת, 2027-01-20 14:00. Tell the customer it is the same booking.",
+ "customerB": "Not booked: 2027-01-20 14:00 is not free (someone else took it). Nearest free times: 2027-01-20 12:30; 2027-01-20 13:00; 2027-01-20 15:00; 2027-01-20 15:30. Offer these; never a time that isn't listed.",
+ "bookings": [
+  {
+   "id": "cb508567-54e1-4988-accc-8eb7ccc6b24b",
+   "service": "תספורת",
+   "customer_name": "דנה כהן",
+   "phone": "+972521234567",
+   "starts_at": 1800446400000,
+   "status": "confirmed",
+   "conversation_id": "a66c9837-f988-4705-b3ba-a7c30fc82de6",
+   "source": "agent"
+  }
+ ]
+}

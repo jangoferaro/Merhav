@@ -1,0 +1,16 @@
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > winter and summer offsets in both markets
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > Israel's summer time starts on Friday 27.3.2026 and ends on Sunday 25.10.2026 (02:00 local)
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > Italy's summer time starts and ends on the last Sunday of March / October (29.3, 25.10.2026)
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > crossing midnight: late evening UTC is already tomorrow in Israel, still today in Italy
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > month and year boundaries
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > weeks start on Sunday in Israel and Monday in Italy, across month and year ends
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > the agent's sentence: local weekday, date, zone with offset, hour, the market's week start
+ ✓ server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > the owner's screens: date-times and days in the business's zone, not the browser's or the server's
+ ✓ server/time7d17.test.ts > what agents are told: local date and time with the zone > the system prompt says the local weekday, date, zone and hour (not the UTC date) 2553ms
+ ✓ server/time7d17.test.ts > what agents are told: local date and time with the zone > a returning customer's booking is shown at its local time (11:00 in Israel, not 09:00 UTC)
+ ✓ server/time7d17.test.ts > what agents are told: local date and time with the zone > a hand-off is stamped with the local time (15:09, not 13:09 UTC)
+ ✓ server/time7d17.test.ts > what agents are told: local date and time with the zone > the CEO's customer cards give local days (a visit at 00:30 Israel time is that day, not the day before)
+ ✓ server/time7d17.test.ts > what agents are told: local date and time with the zone > the plan's renewal day is the business's local day 339ms
+ ✓ server/time7d17.test.ts > what agents are told: local date and time with the zone > the routine pre-check counts stays by the business's local dates
+ ✓ server/time7d17.test.ts > what agents are told: local date and time with the zone > an invoice is dated by the business's own day (Italy is not dated by Israel's clock)
+      Tests  15 passed (15)

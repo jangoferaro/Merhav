@@ -15,6 +15,15 @@
  * The record (guidance_log) holds only ids: business, agent kind, channel, situation, source version, mode, chosen
  * rule ids, characters added, the budget scope task (joins the usage / budget ledger for cost) and the turn's time.
  * No customer content, no text of the advice.
+ *
+ * 7D.17 N6, three things kept apart for every record (a turn's guide, or a tool-result note):
+ *  - rule_ids:  the rules SELECTED in code;
+ *  - sent_ids:  the rules whose text was actually SENT to the model ([] in shadow, or when nothing was added). A turn
+ *               record covers every model call of that turn (the same system text in each); a tool record covers the
+ *               calls after that tool's result;
+ *  - evidence:  what can be shown about their APPLICATION in the output. 'unknown' by default for anything sent,
+ *               'not_sent' when nothing was sent. Receiving a rule is never evidence of using it: only a reviewer's
+ *               finding with a named basis may set 'observed' / 'not_observed' (recordEvidence), never the model.
  */
 import { db } from "../db";
 import type { Mode } from "./select";
@@ -57,6 +66,11 @@ export function ensureGuidanceTables() {
     at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS guidance_log_ws ON guidance_log(workspace_id, at);`);
+  // 7D.17 N6: selected vs sent vs evidence of application (added to a table that already exists, too).
+  const cols = new Set((db().prepare("PRAGMA table_info(guidance_log)").all() as { name: string }[]).map((c) => c.name));
+  if (!cols.has("sent_ids")) db().exec("ALTER TABLE guidance_log ADD COLUMN sent_ids TEXT NOT NULL DEFAULT '[]'");
+  if (!cols.has("evidence")) db().exec("ALTER TABLE guidance_log ADD COLUMN evidence TEXT NOT NULL DEFAULT 'unknown'");
+  if (!cols.has("evidence_basis")) db().exec("ALTER TABLE guidance_log ADD COLUMN evidence_basis TEXT NOT NULL DEFAULT ''");
   ready = true;
 }
 /** Tests: a new in-memory database. */
@@ -108,13 +122,35 @@ export function disabledRules(ws: string): Set<string> {
   return new Set(rows.map((r) => r.key));
 }
 
-export type LogInput = { ws: string; agentKey: string; channel: string; depth: number; via: "turn" | "tool"; situation: string; state: string; version: string; mode: Mode; reason: string; ids: string[]; chars: number; scopeTask: string };
+export type LogInput = {
+  ws: string; agentKey: string; channel: string; depth: number; via: "turn" | "tool"; situation: string; state: string; version: string; mode: Mode; reason: string;
+  /** Selected in code. */
+  ids: string[];
+  /** Sent to the model (7D.17). Defaults to none: a caller must say what it actually added. */
+  sent?: string[];
+  chars: number; scopeTask: string;
+};
+export type Evidence = "unknown" | "not_sent" | "observed" | "not_observed";
 export function logGuidance(e: LogInput): number {
   ensureGuidanceTables();
+  const sent = e.sent ?? [];
   const r = db()
-    .prepare("INSERT INTO guidance_log (workspace_id, agent_key, channel, depth, via, situation, state, version, mode, reason, rule_ids, chars, scope_task, at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .run(e.ws, e.agentKey, e.channel, e.depth, e.via, e.situation, e.state, e.version, e.mode, e.reason, JSON.stringify(e.ids), e.chars, e.scopeTask, Date.now());
+    .prepare("INSERT INTO guidance_log (workspace_id, agent_key, channel, depth, via, situation, state, version, mode, reason, rule_ids, sent_ids, evidence, chars, scope_task, at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(e.ws, e.agentKey, e.channel, e.depth, e.via, e.situation, e.state, e.version, e.mode, e.reason, JSON.stringify(e.ids), JSON.stringify(sent), sent.length ? "unknown" : "not_sent", e.chars, e.scopeTask, Date.now());
   return Number(r.lastInsertRowid);
+}
+/**
+ * 7D.17 N6: a reviewer's finding about whether the rules SENT on a record were applied in the output. Needs a named
+ * basis (e.g. a judgement file and case id); refused for a record that sent nothing, and 'not_sent' is never set by hand.
+ */
+export function recordEvidence(id: number, evidence: Exclude<Evidence, "not_sent">, basis: string) {
+  if (!["unknown", "observed", "not_observed"].includes(evidence)) throw new Error("evidence must be unknown, observed or not_observed");
+  if (evidence !== "unknown" && !basis.trim()) throw new Error("a finding about application needs a named basis (who reviewed what)");
+  ensureGuidanceTables();
+  const row = db().prepare("SELECT sent_ids FROM guidance_log WHERE id = ?").get(id) as { sent_ids: string } | undefined;
+  if (!row) throw new Error("no such guidance record");
+  if (!(JSON.parse(row.sent_ids) as string[]).length) throw new Error("nothing was sent on this record: there is nothing to have applied");
+  db().prepare("UPDATE guidance_log SET evidence = ?, evidence_basis = ? WHERE id = ?").run(evidence, basis.trim(), id);
 }
 export function logTime(id: number, ms: number) {
   db().prepare("UPDATE guidance_log SET ms = ? WHERE id = ?").run(Math.round(ms), id);

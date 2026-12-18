@@ -5,6 +5,8 @@
 import { db, now } from "../db";
 import { ENV } from "../env";
 import { PLAN_KEYS, PRICES, type PlanKey } from "../../shared/plans";
+import { lastLocalDays } from "../../shared/time";
+import { localeInfo } from "../../shared/locale";
 
 const DAY = 864e5;
 const priceOf = (plan: PlanKey) => Number(PRICES[ENV.market === "it" ? "it" : "he"][plan].replace(/[^\d.]/g, "")) || 0;
@@ -17,12 +19,8 @@ export function adminStats(at = now()) {
   const addonsActive = n("SELECT count(*) AS n FROM addon_subscriptions WHERE status IN ('active','past_due') AND period_end > ?", at);
   const addonRevenue = n("SELECT sum(amount) AS n FROM addon_subscriptions WHERE status IN ('active','past_due') AND period_end > ?", at);
   const signups = (db().prepare("SELECT created_at FROM workspaces WHERE created_at > ?").all(at - 14 * DAY) as { created_at: number }[]).map((r) => r.created_at);
-  const days = Array.from({ length: 14 }, (_, i) => {
-    const start = new Date(at - (13 - i) * DAY);
-    start.setHours(0, 0, 0, 0);
-    const from = start.getTime();
-    return { day: from, count: signups.filter((t) => t >= from && t < from + DAY).length };
-  });
+  // 7D.17 N3: the platform's local days (its market's zone), not the server's own clock zone.
+  const days = lastLocalDays(at, localeInfo(ENV.market ?? "he").timeZone, 14).map(({ from, to }) => ({ day: from, count: signups.filter((t) => t >= from && t < to).length }));
   const recent = db()
     .prepare(
       `SELECT * FROM (

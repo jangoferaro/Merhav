@@ -24,11 +24,28 @@ export const fmtMoney = (locale: unknown, n: number) => {
   return new Intl.NumberFormat(info.intl, { style: "currency", currency: info.currency, maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
 };
 
-export const fmtDateTime = (locale: unknown, t: number | string | Date) =>
-  new Date(t).toLocaleString(localeInfo(locale).intl, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/**
+ * 7D.17 N3: instants are shown in the market's time zone (the business's clock), never the browser's or the server's.
+ * A value that is already a local calendar date ("2026-12-19") or a local wall time without a zone ("2026-12-19T09:30",
+ * a record's date / datetime field) is shown as written.
+ */
+const LOCAL_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+const zoneFor = (locale: unknown, t: number | string | Date) =>
+  typeof t === "string" && (LOCAL_DATE.test(t) || LOCAL_DATE_TIME.test(t)) ? { at: Date.parse(`${t.length === 10 ? `${t}T12:00` : t}Z`), timeZone: "UTC" } : { at: new Date(t).getTime(), timeZone: localeInfo(locale).timeZone };
+
+export const fmtDateTime = (locale: unknown, t: number | string | Date) => {
+  const z = zoneFor(locale, t);
+  return new Date(z.at).toLocaleString(localeInfo(locale).intl, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: z.timeZone });
+};
 
 /** The calendar day in the market's own time zone, so a date near midnight is not shown a day early on the server. */
-export const fmtDay = (locale: unknown, t: number | string | Date) => new Date(t).toLocaleDateString(localeInfo(locale).intl, { timeZone: localeInfo(locale).timeZone });
+export const fmtDay = (locale: unknown, t: number | string | Date) => {
+  const z = zoneFor(locale, t);
+  return new Date(z.at).toLocaleDateString(localeInfo(locale).intl, { timeZone: z.timeZone });
+};
 
-export const fmtShortDateTime = (locale: unknown, t: number | string | Date) =>
-  new Date(t).toLocaleString(localeInfo(locale).intl, { dateStyle: "short", timeStyle: "short" });
+export const fmtShortDateTime = (locale: unknown, t: number | string | Date) => {
+  const z = zoneFor(locale, t);
+  return new Date(z.at).toLocaleString(localeInfo(locale).intl, { dateStyle: "short", timeStyle: "short", timeZone: z.timeZone });
+};

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { safeLink } from "../../../shared/profile";
 import { confirmDialog } from "../lib/dialogs";
 import { Check, Package } from "lucide-react";
-import type { MessageKey } from "@shared/i18n";
+import { fmtDay, type MessageKey } from "@shared/i18n";
 import { formatPrice, type AddonKey, type AddonUnit, type BundleKey, type ProductKey } from "@shared/addons";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -43,7 +43,7 @@ export function AddonsSection({ plan }: { plan: string }) {
 
   const loc = locale === "it" ? "it" : "he";
   const tier = plan === "business" ? "business" : plan === "pro" ? "pro" : "starter";
-  const date = (ms: number) => new Date(ms).toLocaleDateString(locale === "it" ? "it-IT" : "he-IL");
+  const date = (ms: number) => fmtDay(locale, ms); // the business's zone (7D.17 N3)
   const buy = async (k: ProductKey, details?: { fullName: string; phone: string }) => {
     if (d.payer && !details) {
       setPayer({ fullName: d.payer.fullName, phone: d.payer.phone });

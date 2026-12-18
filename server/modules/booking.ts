@@ -413,6 +413,22 @@ export async function prepareReminders(at = now()) {
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+/**
+ * 7D.17-N4: at most `max` free times, spread so that every day of the range keeps some (its first and last, and times
+ * evenly between). With `max` or fewer times, all of them, unchanged.
+ */
+export function spread<T extends { date: string }>(slots: T[], max: number): T[] {
+  if (slots.length <= max) return slots;
+  const days = [...new Set(slots.map((s) => s.date))];
+  const per = Math.max(1, Math.floor(max / days.length));
+  return days.flatMap((d) => {
+    const list = slots.filter((s) => s.date === d);
+    if (list.length <= per) return list;
+    if (per === 1) return [list[0]];
+    return [...new Set(Array.from({ length: per }, (_, k) => Math.round((k * (list.length - 1)) / (per - 1))))].map((ix) => list[ix]);
+  });
+}
+
 /** A customer's own upcoming bookings: made in this conversation, or under their verified number. */
 function ownBookings(workspaceId: string, conversationId: string | undefined, verified: string | undefined) {
   const mine = conversationId
@@ -427,8 +443,12 @@ function ownBookings(workspaceId: string, conversationId: string | undefined, ve
  * `customer` set: the other side is a customer, who may only see and cancel their own bookings (the
  * contact the model passes is ignored, so a stranger can't look someone up by their phone number).
  */
-export function bookingTools(workspaceId: string, conversationId?: string, customer?: { verifiedContact?: string }): ToolImpl[] {
+export function bookingTools(workspaceId: string, conversationId?: string, customer?: { verifiedContact?: string; channelPhone?: string }): ToolImpl[] {
   const lookup = (contact: string) => (customer ? ownBookings(workspaceId, conversationId, customer.verifiedContact) : findCustomerBookings(workspaceId, contact));
+  // 7D.17-N4: the number the customer writes or calls from (WhatsApp sender, caller ID). Used only as the contact of a
+  // NEW booking or waiting-list place they make in this conversation when the model gave none, so the desk never has to
+  // ask for a number the channel already has. Never used to look anything up (that stays verifiedContact only).
+  const channelPhone = customer?.channelPhone ? customer.channelPhone.replace(/^whatsapp:/, "").trim() : "";
   const pro = proMode(workspaceId);
   const staffNames = pro ? listStaff(workspaceId).map((s) => s.name) : [];
   // 7D.13-D2: the calendar's own services (names, length, who does them, classes and their seats), so an
@@ -506,6 +526,15 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
       return "Call check_availability for other times.";
     }
   };
+  /** 7D.17-N4: this customer's own active booking at exactly this start for this service (same conversation or same contact). */
+  const sameBooking = (i: { service: string; date: string; time: string; phone?: string; email?: string }) => {
+    const start = zonedToUtc(i.date, i.time, tz(workspaceId));
+    const phone = i.phone ? normalizePhone(i.phone, workspaceLocale(workspaceId)) : "";
+    const email = (i.email ?? "").trim();
+    return (db()
+      .prepare("SELECT id, service FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at = ? AND lower(service) = lower(?) AND ((? != '' AND phone = ?) OR (? != '' AND lower(email) = lower(?)) OR (? != '' AND conversation_id = ?))")
+      .get(workspaceId, start, i.service.trim(), phone, phone, email, email, conversationId ?? "", conversationId ?? "") as { id: string; service: string } | undefined) ?? null;
+  };
   const waitlistTool = {
     name: "join_waitlist",
     description:
@@ -528,6 +557,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
     run: async (i: z.infer<typeof wait>) => {
       const s = getBookingSettings(workspaceId).settings;
       if (!s.enabled || s.waitlist === false) return "This business has no waiting list. Offer other dates, or to have the team call back.";
+      if (!i.phone && !i.email && channelPhone) i = { ...i, phone: channelPhone };
       if (!i.phone && !i.email) throw new Error("Ask for a phone number or e-mail first.");
       if (customer && conversationId && (db().prepare("SELECT count(*) AS n FROM waitlist WHERE workspace_id = ? AND conversation_id = ? AND status IN ('waiting','offered')").get(workspaceId, conversationId) as { n: number }).n >= 2)
         return "Not added: this conversation already has two places on the waiting list.";
@@ -563,7 +593,12 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         const bad = proCheck(i);
         if (bad) return bad;
         await freshBusy(workspaceId);
-        const r = availability(workspaceId, { fromDate: i.from_date, days: i.days, service: i.service, limit: 40, staff: i.staff, addServices: i.add_services, seats: i.seats });
+        const r = availability(workspaceId, { fromDate: i.from_date, days: i.days, service: i.service, limit: 1000, staff: i.staff, addServices: i.add_services, seats: i.seats });
+        // 7D.17-N4: at most 40 times, but every day of the range is shown. Before, the first 40 times were listed and the
+        // rest dropped silently (a 7-day look showed about two days), so "Wednesday afternoon?" looked full.
+        const picked = spread(r.slots, 40);
+        const sampled = picked.length < r.slots.length;
+        r.slots = picked;
         // The owner's own calendar could not be read: these times are not verified against it.
         const unsure =
           calendarState(workspaceId) === "stale"
@@ -577,7 +612,8 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           const names = p.staff?.length ? ` (${p.staff.map((x) => x.name).join(", ")})` : "";
           return names + (p.seatsLeft !== undefined ? ` [${p.seatsLeft} seats left]` : "");
         };
-        return `Free times (${r.timeZone}, ${r.minutes} min${r.label && i.add_services?.length ? `, ${r.label} in one visit` : ""}):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}${who(s)}`).join("\n") + full + unsure;
+        const more = sampled ? "\n(A sample spread over each day: there are more free times between these. For one day's full list, call again with from_date and days 1.)" : "";
+        return `Free times (${r.timeZone}, ${r.minutes} min${r.label && i.add_services?.length ? `, ${r.label} in one visit` : ""}):\n` + r.slots.map((s) => `${WEEKDAYS[new Date(`${s.date}T12:00:00Z`).getUTCDay()]} ${s.date} ${s.time}${who(s)}`).join("\n") + more + full + unsure;
       },
     },
     {
@@ -601,6 +637,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         required: ["service", "date", "time", "customer_name"],
       },
       run: async (i: z.infer<typeof book>) => {
+        if (!i.phone && !i.email && channelPhone) i = { ...i, phone: channelPhone };
         if (!i.phone && !i.email) throw new Error("Ask for a phone number or e-mail before booking.");
         const bad = proCheck(i);
         if (bad) return `Not booked: ${bad}`;
@@ -617,12 +654,20 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           i = { ...i, service: match?.name ?? noLinks(i.service, 60), notes: i.notes ? noLinks(i.notes, 300) : i.notes };
         }
         await freshBusy(workspaceId);
+        // 7D.17-N4: the same customer asking again for the same time (a retried call, a second "yes") gets the booking
+        // they already hold, not "taken" (the calendar with staff and services already did this inside createBooking).
+        if (!pro) {
+          const held = sameBooking(i);
+          if (held) return `Already booked (nothing new was made): id ${held.id}, ${held.service}, ${i.date} ${i.time}. Tell the customer it is the same booking.`;
+        }
         // Unverified against the owner's calendar: held as a request the owner confirms, never "booked".
         let b: Booking;
         try {
           b = createBooking(workspaceId, { ...i, source: "agent", conversationId }, { needsConfirm: calendarState(workspaceId) === "stale" });
         } catch (e) {
           // 7D.13-B: a taken time comes back with the nearest times that fit (same staff member first).
+          // 7D.17-N4: a taken time comes back with free times on the business's one calendar too (before: an error text, no times).
+          if (!pro && (e as { status?: number }).status === 409) return `Not booked: ${i.date} ${i.time} is not free (someone else took it). ${alternatives(i)}`;
           if (pro && (e as { status?: number }).status === 409) {
             const isFull = (availability(workspaceId, { fromDate: i.date, days: 1, service: i.service, seats: i.seats }).full ?? []).some((f) => f.time === i.time);
             return `Not booked: ${isFull ? `the ${i.date} ${i.time} session is full (no seats left${(i.seats ?? 1) > 1 ? ` for ${i.seats}` : ""})` : `${i.date} ${i.time} is not free${i.staff ? ` with ${i.staff}` : ""}`}. ${alternatives(i)}${isFull && findServiceRow(i.service)?.waitlist !== false && getBookingSettings(workspaceId).settings.waitlist !== false ? " Or offer the waiting list (join_waitlist)." : ""}`;
@@ -649,6 +694,13 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
       inputSchema: { type: "object", properties: { contact: { type: "string" } }, required: ["contact"] },
       run: async (i: z.infer<typeof find>) => {
         const list = lookup(i.contact);
+        // 7D.17-N4: a customer chat sees only bookings made in this conversation or under the number the message really
+        // came from. Finding none there does not mean the person has none: said so, so the desk never tells a customer
+        // "you have no appointment" about a booking it simply cannot see.
+        if (!list.length && customer)
+          return customer.verifiedContact
+            ? "No upcoming appointments under the number this customer is writing from, or made in this conversation. If they booked with another number or e-mail, it can't be looked up here: don't say they have none; offer to pass it to the team (handoff_to_human)."
+            : "No upcoming appointments made in this conversation. In this chat the customer's identity is not verified, so appointments made elsewhere can't be looked up here: don't say they have none. Offer to pass the change to the team (handoff_to_human), or ask them to write from the WhatsApp number they booked with.";
         if (!list.length) return "No upcoming appointments for that contact.";
         const zone = tz(workspaceId);
         const staff = pro ? listStaff(workspaceId, true) : [];
@@ -690,6 +742,10 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
         try {
           b = await moveBooking(workspaceId, i.booking_id, i.date, i.time, { needsConfirm: calendarState(workspaceId) === "stale", staff: i.staff });
         } catch (e) {
+          if (!pro && (e as { status?: number }).status === 409) {
+            const old = getBooking(workspaceId, i.booking_id)!;
+            return `Not moved (the booking stays as it was): ${i.date} ${i.time} is not free. ${alternatives({ service: old.service, date: i.date, time: i.time }, old.id)}`;
+          }
           if (pro && (e as { status?: number }).status === 409) {
             const old = getBooking(workspaceId, i.booking_id)!;
             const svcs = old.service_id ? [old.service_id] : old.service.split(" + ");
