@@ -827,6 +827,19 @@ export function upgradeTables(d: DB) {
   // and the agent on each budget reservation. Additive; old rows keep their defaults.
   for (const [col, ddl] of USAGE_METER_COLUMNS) addColumnIfMissing(d, "usage", col, ddl);
   addColumnIfMissing(d, "budget_ledger", "agent_id", "TEXT NOT NULL DEFAULT ''");
+  // 7D.16 M1: what is known about each call's money, apart (budget.ts header). Additive; old rows keep send_state ''.
+  for (const [col, ddl] of [
+    ["send_state", "TEXT NOT NULL DEFAULT ''"],
+    ["measured_usd", "REAL"],
+    ["partial_usd", "REAL"],
+    ["verified_usd", "REAL"],
+    ["verified_source", "TEXT NOT NULL DEFAULT ''"],
+    ["resolution", "TEXT NOT NULL DEFAULT ''"],
+    ["resolved_by", "TEXT NOT NULL DEFAULT ''"],
+    ["resolved_at", "INTEGER"],
+  ])
+    addColumnIfMissing(d, "budget_ledger", col, ddl);
+  d.exec("CREATE INDEX IF NOT EXISTS budget_send_state ON budget_ledger(send_state)");
   d.exec("CREATE INDEX IF NOT EXISTS usage_ws_time ON usage(workspace_id, created_at)");
 }
 

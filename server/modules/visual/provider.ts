@@ -15,6 +15,7 @@
  * Equal token prices do NOT mean equal price per image: 2.6 uses different token counts per quality.
  */
 import * as B from "../economy/budget";
+import { classifyFetchError, type SendOutcome } from "../economy/sendState";
 import { z } from "zod";
 import { getAsset, listAssets, putAsset, type AssetMeta } from "./assets";
 import { reserve, settle } from "./spend";
@@ -199,8 +200,16 @@ export interface ImageProvider {
   edit(r: EditRequest): Promise<ProviderResult>;
 }
 
+/**
+ * 7D.16 M1: `sent` says what happened to the request (economy/sendState.ts): not_sent (no key, never connected),
+ * rejected (answered with an HTTP error: nothing generated, not billed), unknown (sent, outcome unknown).
+ */
 export class ProviderError extends Error {
-  constructor(public kind: "no_key" | "no_access" | "refused" | "bad_request" | "failed", message: string) {
+  constructor(
+    public kind: "no_key" | "no_access" | "refused" | "bad_request" | "failed",
+    message: string,
+    public sent: SendOutcome = kind === "no_key" ? "not_sent" : kind === "failed" ? "unknown" : "rejected"
+  ) {
     super(message);
   }
 }
@@ -233,14 +242,20 @@ async function call(route: string, body: string | FormData, headers: Record<stri
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new ProviderError("no_key", "OPENAI_API_KEY is not set on this server");
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  const res = await fetch(`${base}${route}`, { method: "POST", headers: { authorization: `Bearer ${key}`, ...headers }, body, signal: AbortSignal.timeout(240_000) });
+  let res: Response;
+  try {
+    res = await fetch(`${base}${route}`, { method: "POST", headers: { authorization: `Bearer ${key}`, ...headers }, body, signal: AbortSignal.timeout(240_000) });
+  } catch (e) {
+    throw new ProviderError("failed", `request failed: ${(e as Error).message}`.slice(0, 300), classifyFetchError(e));
+  }
   const data = (await res.json().catch(() => ({}))) as { data?: { b64_json?: string }[]; usage?: ProviderResult["usage"]; error?: { message?: string; code?: string } };
   if (!res.ok || !data.data?.[0]?.b64_json) {
     const msg = (data.error?.message ?? `HTTP ${res.status}`).slice(0, 300);
     if (res.status === 403) throw new ProviderError("no_access", `this account has no access to the model: ${msg}`);
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new ProviderError("refused", msg);
     if (res.status === 400) throw new ProviderError("bad_request", msg);
-    throw new ProviderError("failed", msg);
+    // An HTTP error status: the service refused, nothing was made. A 200 without a picture may have been billed.
+    throw new ProviderError("failed", msg, res.ok ? "unknown" : "rejected");
   }
   return { png: Buffer.from(data.data[0].b64_json, "base64"), usage: data.usage };
 }
@@ -264,6 +279,18 @@ async function finalSize(png: Buffer, final: { w: number; h: number }, transpare
   const m = await img.metadata();
   if (m.width === final.w && m.height === final.h) return png;
   return img.resize(final.w, final.h, { fit: "cover", position: sharp.strategy.attention, kernel: "lanczos3" }).png({ compressionLevel: 9 }).toBuffer().then((b) => (transparent ? b : b));
+}
+
+/**
+ * 7D.16 M1: a failed picture call. Never sent, or refused by the service with an HTTP error: $0, released. Sent with an
+ * unknown outcome (or an error from a provider that does not say): the worst case is kept, labelled.
+ */
+function closeFailed(ws: string, spendId: string, hold: string, estUsd: number, e: unknown) {
+  const sent: SendOutcome = e instanceof ProviderError ? e.sent : "unknown";
+  const why = String((e as Error)?.message ?? e).slice(0, 120);
+  settle(ws, spendId, sent === "unknown" ? estUsd : 0);
+  if (sent === "unknown") B.holdUnknown(hold, why);
+  else B.release(hold, why, sent);
 }
 
 /** 7D.4 budget levels (call, task, piece, campaign, business, system): held before the owner-approved spend goes out. */
@@ -293,15 +320,12 @@ export async function generate(ws: string, specIn: unknown, spendId: string): Pr
   try {
     r = await provider.generate({ prompt, size: size.request, quality: spec.quality, transparent: spec.transparent, model });
   } catch (e) {
-    const lost = e instanceof ProviderError && e.kind !== "failed" ? 0 : est.usd; // an unclear failure is counted at worst case
-    settle(ws, spendId, lost);
-    if (lost) B.settle(hold, lost, "failed try");
-    else B.release(hold, (e as Error).message);
+    closeFailed(ws, spendId, hold, est.usd, e); // an unclear failure is counted at worst case
     throw e;
   }
   const cost = actualCost(r.usage, est.usd);
   settle(ws, spendId, cost);
-  B.settle(hold, cost);
+  B.settle(hold, cost, "", { measured: Boolean(r.usage?.output_tokens), sent: "completed" });
   const prov = { name: provider.name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
   const raw = await putAsset(ws, r.png, { origin: "generated", parents: [], provider: prov, op: { name: "generate", params: { spec, size: size.request } }, note: "AI raw material (original, kept apart from the final)" });
   const sized = await finalSize(r.png, size.final, spec.transparent);
@@ -450,18 +474,23 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
     throw e;
   }
   let r: ProviderResult;
+  // 7D.16 M1: the inputs are prepared before the request: a failure here was never sent.
+  let inputs: { images: { data: Buffer; mime: string }[]; mask?: Buffer };
   try {
-    r = await provider.edit({ prompt, size, quality: e.quality, transparent: false, model, complexity: e.complexity, images: [{ data: await fit(image), mime: "image/png" }, ...refs.map((x) => ({ data: x.data, mime: x.meta.mime }))], mask: mask ? await fit(mask) : undefined, fidelity: "high" });
+    inputs = { images: [{ data: await fit(image), mime: "image/png" }, ...refs.map((x) => ({ data: x.data, mime: x.meta.mime }))], mask: mask ? await fit(mask) : undefined };
   } catch (err) {
-    const lost = err instanceof ProviderError && err.kind !== "failed" ? 0 : est.usd;
-    settle(ws, spendId, lost);
-    if (lost) B.settle(hold, lost, "failed try");
-    else B.release(hold, (err as Error).message);
+    closeFailed(ws, spendId, hold, est.usd, new ProviderError("failed", `inputs not prepared: ${(err as Error).message}`, "not_sent"));
+    throw err;
+  }
+  try {
+    r = await provider.edit({ prompt, size, quality: e.quality, transparent: false, model, complexity: e.complexity, images: inputs.images, mask: inputs.mask, fidelity: "high" });
+  } catch (err) {
+    closeFailed(ws, spendId, hold, est.usd, err);
     throw err;
   }
   const cost = actualCost(r.usage, est.usd);
   settle(ws, spendId, cost);
-  B.settle(hold, cost);
+  B.settle(hold, cost, "", { measured: Boolean(r.usage?.output_tokens), sent: "completed" });
   const back = await sharp(r.png).resize(im.width!, im.height!, { fit: "fill", kernel: "lanczos3" }).png().toBuffer();
   const prov = { name: provider.name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
   const raw = await putAsset(ws, back, { origin: "edit_ai", parents: [e.sourceId, ...e.references, ...(e.productId ? [e.productId] : [])], provider: prov, op: { name: "ai_edit", params: e }, note: `AI edit: ${e.kind}` });

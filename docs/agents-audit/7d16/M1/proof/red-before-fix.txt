@@ -1,0 +1,60 @@
+ × server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > connection refused: released, not_sent; the spend request settles at $0 (was: worst case)
+   → no such column: send_state
+ × server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > HTTP 500 from the service: released, rejected (was: worst case)
+   → no such column: send_state
+ × server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > a timeout: held at the worst case, sent-unknown
+   → no such column: send_state
+ × server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > a 200 without a picture: held (it may have been billed)
+   → no such column: send_state
+ × server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > a picture with usage: measured; without usage: settled at the estimate, not called measured
+   → no such column: send_state
+ × server/economy7d16/pictureSend.test.ts > pictures: what happened to the call decides what is kept > no key: never sent, released (unchanged)
+   → no such column: send_state
+ × server/economy7d16/sendReports.test.ts > reports read what is known > costReport: a measured picture equal to its estimate is measured; the breakdown is in the report
+   → B.holdUnknown is not a function
+ × server/economy7d16/sendReports.test.ts > reports read what is known > ledgerBasis: unknown resolved from usage or a bill is measured; by an admin it stays estimated; legacy rows unchanged
+   → expected 'estimated' to be 'measured' // Object.is equality
+ × server/economy7d16/sendReports.test.ts > reports read what is known > costBasis (studio): each line carries its send state; an unknown resolved from usage is measured
+   → B.holdUnknown is not a function
+ × server/economy7d16/serviceSend.test.ts > service meter: failed tries by what happened > timeout: an estimated row, labelled sent-unknown
+   → expected [] to deeply equal [ { route: 'image-generate', …(2) } ]
+ × server/economy7d16/serviceSend.test.ts > service meter: failed tries by what happened > a 200 without a picture: an estimated row, labelled sent-unknown
+   → expected [] to deeply equal [ { route: 'image-generate', …(2) } ]
+ ✓ server/economy7d16/serviceSend.test.ts > service meter: failed tries by what happened > never connected or an HTTP error: nothing recorded
+ × server/economy7d16/sendState.test.ts > not sent: the reservation is released > connection refused on every attempt (the SDK retries): released, not_sent 1504ms
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > not sent: the reservation is released > the SDK's own validation stops the request before any fetch: released, not_sent (was: worst case)
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > not sent: the reservation is released > our own code fails while building the request (after the client was taken, before any fetch): released
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > not sent: the reservation is released > a budget refusal never lets the request out (pdfToText created its stream before the reservation)
+   → expected 1 to be +0 // Object.is equality
+ × server/economy7d16/unknownRoutes.test.ts > admin reconciliation of sent-unknown calls > lists them, resolves one, refuses owners and bad input
+   → B.holdUnknown is not a function
+ × server/economy7d16/sendState.test.ts > rejected by the provider: answered with an error, nothing generated > HTTP 529 on every attempt: released, rejected 1214ms
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a connection reset after connecting: held at the estimate (was: released at $0) 1272ms
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a timeout: held at the estimate (was: released at $0) 1315ms
+   → expected APIConnectionError: Connection to api.ant… { …(9) } to be an instance of APIConnectionTimeoutError
+ × server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a mid-stream error event after the model started: held, with the partial usage seen as a lower bound (was: released at $0) 1293ms
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > a stream broken by the network after a 200: held 1187ms
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > sent, state unknown: the worst case stays held (conservative) until resolved > is listed for reconciliation and can be resolved later (admin or usage data); the history is kept
+   → B.unknownCalls is not a function
+ × server/economy7d16/sendState.test.ts > measured and verified > a complete response: settled at the cost of its usage, measured; verified stays empty (no source today) 1247ms
+   → Connection to api.anthropic.com failed: ECONNREFUSED
+ × server/economy7d16/sendState.test.ts > measured and verified > the agent loop (its stream now made inside the reservation) still runs and is measured 1245ms
+   → Connection to api.anthropic.com failed: ECONNREFUSED
+ × server/economy7d16/sendState.test.ts > measured and verified > a verified amount can be recorded when a source exists, without changing the measured one
+   → B.recordVerified is not a function
+ × server/economy7d16/sendState.test.ts > the six amounts, apart, in one breakdown > open hold, expected, not sent, sent-unknown, measured, verified
+   → B.holdUnknown is not a function
+ × server/economy7d16/sendState.test.ts > the six amounts, apart, in one breakdown > a reservation left open by a crash is closed at its worst case and labelled sent-unknown
+   → no such column: send_state
+ × server/economy7d16/sendState.test.ts > migration: additive and idempotent; old rows keep their meaning > an old ledger gains the columns twice without harm; an old failed try reads as legacy estimate
+   → expected [ 'id', 'key', 'workspace_id', …(15) ] to include 'send_state'
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  5 failed (5)
+      Tests  28 failed | 1 passed (29)
