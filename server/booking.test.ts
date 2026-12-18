@@ -71,7 +71,8 @@ describe("bookings", () => {
     expect(await check.run({ from_date: DAY_A, days: 1 } as never)).toContain(DAY_A);
     const r = await book.run({ service: "לק ג'ל", date: DAY_A, time: "10:00", customer_name: "דנה", phone: "050-1234567" } as never);
     expect(r).toContain("Booked");
-    await expect(book.run({ service: "לק ג'ל", date: DAY_A, time: "10:00", customer_name: "אחר", phone: "050-7654321" } as never)).rejects.toThrow();
+    // 7D.17-N4 (deliberate change): a taken time is refused with free times instead of a thrown error text.
+    expect(await book.run({ service: "לק ג'ל", date: DAY_A, time: "10:00", customer_name: "אחר", phone: "050-7654321" } as never)).toMatch(/^Not booked: .* is not free.*Nearest free times/);
     const found = await find.run({ contact: "050-1234567" } as never);
     const id = found.match(/id ([\w-]+)/)![1];
     await expect(cancel.run({ booking_id: id, contact: "050-0000000" } as never)).rejects.toThrow();

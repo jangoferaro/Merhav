@@ -1,0 +1,19 @@
+{
+ "booking": [
+  {
+   "id": "bac4cf5c-b8a0-4fdc-bac2-e04805dbd5fd",
+   "service": "תספורת",
+   "customer_name": "דנה כהן",
+   "phone": "+972521119001",
+   "starts_at": 1800446400000,
+   "status": "confirmed",
+   "conversation_id": "b21f0b10-960a-4564-9f82-0d30e01d0767",
+   "source": "agent"
+  }
+ ],
+ "reply4": "OK 2027-01-20 14:00",
+ "results": [
+  "Booked: id bac4cf5c-b8a0-4fdc-bac2-e04805dbd5fd, תספורת, 2027-01-20 14:00, דנה כהן.",
+  "id bac4cf5c-b8a0-4fdc-bac2-e04805dbd5fd: תספורת 2027-01-20 14:00 (דנה כהן)"
+ ]
+}
