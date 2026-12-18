@@ -26,7 +26,8 @@ export type CardStage = "brief" | "choose" | "compose" | "revise" | "handoff";
  * in the product today: a card keyed only to such a signal is DORMANT and can never fire, whatever a caller passes.
  */
 export const SIGNALS: Record<string, { source: string | null; stages: CardStage[] }> = {
-  new_work: { source: "stage default: the request has no more specific verified signal", stages: ["brief", "choose", "compose"] },
+  // T17: was "stage default" (added to every request, an adaptation included); now the job's kind.
+  new_work: { source: "the ad job's kind is new (ad_jobs.kind; start_ad_job kind, default new); the reduced path's plan step, before its kind is decided, counts as new", stages: ["brief", "choose", "compose"] },
   no_photo: { source: "the ad job has no owner photo (runPipeline mediaId empty)", stages: ["brief", "choose", "compose"] },
   owner_photo: { source: "the ad job has an owner photo asset (use_photo returned an asset id)", stages: ["compose"] },
   photo_weak: { source: "inspectPhoto (the free measurement behind assess_photo) gives a weak or bad verdict on sharpness, exposure, colour cast or noise", stages: ["compose"] },
@@ -81,7 +82,10 @@ export const CARDS: readonly Card[] = Object.freeze([
   C("compose", "vertical_format", "R29 M044", "P14", "composition", 55),
   C("compose", "first_piece", "M032 R26", "P7", "branding", 60),
   C("compose", "series", "RD09 M034", "P8", "branding", 65),
-  C("compose", "brand_language", "R28 M034", "", "color", 70),
+  // T17: 70 -> 58. Compose always carries a photo card (45/50) and a history card (first_piece 60 / series 65): at
+  // 70 the stored brand language could never be sent under the cap of two. A verified, owner-stored rule set ranks
+  // above the generic history reminder; it still yields to prices and to a weak photo.
+  C("compose", "brand_language", "R28 M034", "", "color", 58),
   C("compose", "new_work", "R29 D167", "P6 P11", "composition", 85),
   // revise: her fix call, after the measured check and the critic
   C("revise", "material", "R23 R28", "P15", "critique", 5),

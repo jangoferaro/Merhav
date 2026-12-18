@@ -69,7 +69,8 @@ function unitText(r: Ref, market: Market): Unit | null {
 /** Up to `max` units for these stages and signals, in table order, never the same unit twice. */
 export function schoolUnits(stages: CardStage[], signals: string[], max = 2, exclude: string[] = [], market: Market = "he"): Unit[] {
   if (process.env.TAMAR_GUIDANCE_SCHOOL === "off") return [];
-  const have = new Set([...signals, "new_work", "*"]);
+  // T17: new_work comes with the signals (the job's kind); "*" rows are the stage's own default.
+  const have = new Set([...signals, "*"]);
   const out: Unit[] = [];
   const seen = new Set(exclude);
   for (const st of stages)

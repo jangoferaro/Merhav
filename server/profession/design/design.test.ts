@@ -266,7 +266,9 @@ describe("each business's data stays its own", () => {
     expect(sigB).toContain("mixed_script");
     const sigC = produceSignals("it_c", { layer: IT, job, hasPhoto: false, photoWeak: false, concepts: null });
     expect(sigC).not.toContain("mixed_script");
-    expect(briefSignals({ hasPhoto: true })).toEqual([]);
+    // T17: new_work is the job's kind (no longer implicit); the plan step before the kind is known counts as new.
+    expect(briefSignals({ hasPhoto: true })).toEqual(["new_work"]);
+    expect(briefSignals({ hasPhoto: true, kind: "adapt" })).toEqual([]);
   });
   it("recall records, digests and logs are keyed by business: nothing crosses between businesses or markets", () => {
     process.env.TAMAR_GUIDANCE = "apply";
@@ -372,7 +374,9 @@ describe("free measurements and retrieval", () => {
     expect(recallHandbook("טביעת אצבע על ספל").length).toBeGreaterThan(0);
     process.env.TAMAR_GUIDANCE = "apply";
     expect(recallOpts("he_a")?.forms).toBeDefined();
-    expect(recallOpts("it_c")?.forms).toBeUndefined();
+    // T17 (G259-G262): Italian gets its own morphology (ita.ts), never the Hebrew stems.
+    expect(recallOpts("it_c")?.forms).toBeDefined();
+    expect(recallOpts("it_c")?.forms).not.toBe(recallOpts("he_a")?.forms);
     // The sketch-era brief words are read literally in both markets, under apply only.
     expect(recallOpts("he_a")?.override["חום"]).toBe("warmth");
     expect(recallOpts("it_c")?.override["mani"]).toBe("hands");

@@ -1,0 +1,560 @@
+{
+ "root": "/tmp/claude-0/s/753500139127/scratchpad/t17/base",
+ "rows": [
+  {
+   "need": "price and offer hierarchy",
+   "he": {
+    "query": "היררכיית מחירים והצעה במודעה",
+    "school": [
+     "היררכיה חזותית · Price and offer hierarchy",
+     "היררכיה חזותית · Failure",
+     "עיצוב מודעות · Benefit, not feature",
+     "עיצוב מודעות · Stop, tell, act",
+     "יסודות העיצוב הגרפי · Form follows the business goal",
+     "יסודות העיצוב הגרפי · Failure"
+    ],
+    "refs": [
+     "Oddfellows \"Spotify Premium: Turn Up\"",
+     "Andrea Ricciarini (Verona) \"Giobatta (family olive oil from a grove near Arezzo)"
+    ],
+    "handbook": [
+     "M026 הצעת הערך · המחיר ביחידת שימוש",
+     "M019 התחרות · שני צירי בחירה",
+     "M029 הצעת הערך · מה יוצא מהקופסה"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 6675
+   },
+   "it": {
+    "query": "gerarchia dei prezzi e dell’offerta nell’annuncio",
+    "school": [
+     "Gerarchia visiva · Write the reading order first",
+     "Gerarchia visiva · Price and offer hierarchy",
+     "Design pubblicitario · Stop, tell, act",
+     "Design pubblicitario · Design for sound-off and first frame",
+     "Fondamenti di graphic design · Contrast is the tool of emphasis",
+     "Fondamenti di graphic design · Form follows the business goal"
+    ],
+    "refs": [
+     "Polar (São Paulo) \"P.A.C. (artisanal bakery)\"",
+     "Agency not named on page \"Malteser Ambulance Service (Frankfurt)\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 6105
+   }
+  },
+  {
+   "need": "small text readable on a phone in the feed",
+   "he": {
+    "query": "קריאות של טקסט קטן בטלפון בפיד",
+    "school": [
+     "נגישות וקריאות · Hebrew and bilingual readability specifics",
+     "נגישות וקריאות · Contrast ratios from WCAG",
+     "יסודות העיצוב הגרפי · Contrast is the tool of emphasis",
+     "יסודות העיצוב הגרפי · Check",
+     "טיפוגרפיה קינטית · Title sequence for Dr. Strangelove (Pablo Ferro, 1964)",
+     "טיפוגרפיה קינטית · Animate by meaning units"
+    ],
+    "refs": [],
+    "handbook": [
+     "M044 בחירת הפורמט · גודל אגודל",
+     "C006 קריאות",
+     "M043 בחירת הפורמט · משטר הזמן"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 3851
+   },
+   "it": {
+    "query": "leggibilità dei testi piccoli sul telefono nel feed",
+    "school": [
+     "Accessibilità e leggibilità · Contrast ratios from WCAG",
+     "Accessibilità e leggibilità · Do not rely on color alone",
+     "Fondamenti di graphic design · One message per frame",
+     "Fondamenti di graphic design · Contrast is the tool of emphasis",
+     "Design per i social media · Design for the thumb-stop second",
+     "Design per i social media · Native sizes and crops"
+    ],
+    "refs": [
+     "Studio&Jones (Celsey Jones) — ARKETYPE \"Self-initiated template product (BLANC E"
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 5059
+   }
+  },
+  {
+   "need": "no product photo: how to show proof",
+   "he": {
+    "query": "בלי צילום של המוצר, איך מראים הוכחה",
+    "school": [
+     "צילום מוצר · Real product, real photo",
+     "צילום מוצר · Source quality gate",
+     "צילום לייפסטייל · Product present, not pasted",
+     "צילום לייפסטייל · Built-in copy space",
+     "עריכה חזותית: תיקון, חיתוך ורטוש תמונות · Do not clip what matters",
+     "עריכה חזותית: תיקון, חיתוך ורטוש תמונות · Crop for the format and the subject"
+    ],
+    "refs": [
+     "Builders Club \"Baidu Raven H launch films\"",
+     "BUCK \"Dunkin' MUNCHKINS Holiday Campaign\"",
+     "ManvsMachine \"reMarkable Paper Pro (Director's Cut)\""
+    ],
+    "handbook": [
+     "D022 הוכחת שירות · החריג מראה את השיטה",
+     "D026 הוכחת שירות · אחריות במועד מאוחר",
+     "D130 צילום ועריכה · זווית הראייה של החפץ"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 9265
+   },
+   "it": {
+    "query": "senza foto del prodotto, come mostrare una prova",
+    "school": [
+     "Fotografia di prodotto · Real product, real photo",
+     "Fotografia di prodotto · Failure",
+     "Editing visivo: correzione, ritaglio e ritocco · Do not clip what matters",
+     "Editing visivo: correzione, ritaglio e ritocco · Crop for the format and the subject",
+     "Fotografia lifestyle · Product present, not pasted",
+     "Sviluppo del concept visivo · The concept must be renderable"
+    ],
+    "refs": [
+     "BUCK \"Dunkin' MUNCHKINS Holiday Campaign\"",
+     "Builders Club \"Baidu Raven H launch films\"",
+     "ManvsMachine \"reMarkable Paper Pro (Director's Cut)\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 8006
+   }
+  },
+  {
+   "need": "directions that differ only in style",
+   "he": {
+    "query": "כיוונים שונים רק בסגנון ובפונטים",
+    "school": [
+     "טיפוגרפיה עברית · Frank Ruehl (Frank-Rühl) typeface (Rafael Frank)",
+     "טיפוגרפיה עברית · Emphasis without capitals or italics",
+     "טיפוגרפיה לטינית · Choose type by role and voice",
+     "טיפוגרפיה לטינית · Pairing with Hebrew",
+     "טיפוגרפיה קינטית · Typeface choice for motion",
+     "טיפוגרפיה קינטית · Animate by meaning units"
+    ],
+    "refs": [
+     "Studio Drama (lead type designer Diego Aravena); applied by JKR \"D&AD\"",
+     "Fontef Type Foundry (Hebrew) for CoType Foundry \"CoType Foundry (Aeonik family)\"",
+     "Grilli Type with external script designers \"Grilli Type (GT America Intl)\""
+    ],
+    "handbook": [
+     "C007 הבדל בין כיוונים",
+     "D121 צילום ועריכה · חיתוך על פעולה משותפת",
+     "D152 מבנה סיפורי · שני מסלולים, מפגש אחד"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 8396
+   },
+   "it": {
+    "query": "direzioni diverse solo per stile e caratteri",
+    "school": [
+     "Tipografia latina · Choose type by role and voice",
+     "Tipografia cinetica · Motion expresses the word",
+     "Design per i social media · Series system, not one-offs",
+     "Gerarchia visiva · One variable per level change",
+     "Gerarchia visiva · The Public Theater identity and posters (Paula Scher (Pentagram), 1994",
+     "Tipografia latina · Measure and leading"
+    ],
+    "refs": [
+     "DIA \"Squarespace brand refresh\"",
+     "Studio Dumbar \"D&AD Festival 2020: Imagine Everything\"",
+     "ManvsMachine \"Nike Flyknit: Infinite Possibilities\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 8561
+   }
+  },
+  {
+   "need": "a brand recognisable without its logo",
+   "he": {
+    "query": "מותג מזוהה בלי לוגו ובלי צבעים",
+    "school": [
+     "תורת הצבע · Palette roles and proportions",
+     "תורת הצבע · Brand color fidelity",
+     "עיצוב לוגו · Works in one color and reversed",
+     "עיצוב לוגו · Clear space and minimum size",
+     "זהות חזותית ומיתוג · Flexible but bounded",
+     "זהות חזותית ומיתוג · Distinctive brand assets"
+    ],
+    "refs": [
+     "Carla Palette \"Ké Gusto (Sicilian-style gelato and coffee café, Berlin)\"",
+     "Recent™ (Amsterdam / Abu Dhabi) \"Flow (specialty coffee & brunch café, De Pijp, ",
+     "Kind Studio \"Hatching Dragons (multilingual nurseries, London)\""
+    ],
+    "handbook": [
+     "M032 אופי המותג · מבחן החלפת הלוגו",
+     "M034 אופי המותג · שפה בלי שם",
+     "M033 אופי המותג · בחירה בלחץ"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 8431
+   },
+   "it": {
+    "query": "marchio riconoscibile senza logo e senza colori",
+    "school": [
+     "Teoria del colore · Palette roles and proportions",
+     "Teoria del colore · Brand color fidelity",
+     "Design del logo · Works in one color and reversed",
+     "Design del logo · Clear space and minimum size",
+     "Identità visiva e branding · Flexible but bounded",
+     "Identità visiva e branding · Distinctive brand assets"
+    ],
+    "refs": [
+     "Carla Palette \"Ké Gusto (Sicilian-style gelato and coffee café, Berlin)\"",
+     "Landor Milano (Design Director Alessio Galdi) \"Imperia (Italian pasta-machine ma",
+     "DIA \"Squarespace brand refresh\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 7973
+   }
+  },
+  {
+   "need": "a dark, blurred product photo",
+   "he": {
+    "query": "צילום חשוך ומטושטש של המוצר",
+    "school": [
+     "צילום מוצר · Real product, real photo",
+     "צילום מוצר · Source quality gate",
+     "צילום לייפסטייל · Product present, not pasted",
+     "צילום לייפסטייל · Built-in copy space",
+     "עריכה חזותית: תיקון, חיתוך ורטוש תמונות · Do not clip what matters",
+     "עריכה חזותית: תיקון, חיתוך ורטוש תמונות · Crop for the format and the subject"
+    ],
+    "refs": [
+     "Builders Club \"Baidu Raven H launch films\"",
+     "BUCK \"Dunkin' MUNCHKINS Holiday Campaign\"",
+     "ManvsMachine \"reMarkable Paper Pro (Director's Cut)\""
+    ],
+    "handbook": [
+     "D130 צילום ועריכה · זווית הראייה של החפץ",
+     "D049 קומדיה · הודאה באשמה פעוטה"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 8962
+   },
+   "it": {
+    "query": "foto scura e sfocata del prodotto",
+    "school": [
+     "Fotografia di prodotto · Real product, real photo",
+     "Fotografia di prodotto · Failure",
+     "Editing visivo: correzione, ritaglio e ritocco · Do not clip what matters",
+     "Editing visivo: correzione, ritaglio e ritocco · Crop for the format and the subject",
+     "Fotografia lifestyle · Product present, not pasted",
+     "Sviluppo del concept visivo · The concept must be renderable"
+    ],
+    "refs": [
+     "BUCK \"Dunkin' MUNCHKINS Holiday Campaign\"",
+     "Builders Club \"Baidu Raven H launch films\"",
+     "ManvsMachine \"reMarkable Paper Pro (Director's Cut)\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 8006
+   }
+  },
+  {
+   "need": "vertical story and safe zones",
+   "he": {
+    "query": "סטורי אנכי ואזורים בטוחים לטקסטים",
+    "school": [
+     "עיצוב לרשתות חברתיות · Native sizes and crops",
+     "עיצוב לרשתות חברתיות · Safe zones for vertical formats",
+     "גרידים ועימוד · Declare the grid per format",
+     "גרידים ועימוד · Respect platform safe zones",
+     "עיצוב תנועה · Deterministic frame rendering",
+     "עיצוב תנועה · Easing over linear"
+    ],
+    "refs": [
+     "Studio&Jones (Celsey Jones) — ARKETYPE \"Self-initiated template product (BLANC E",
+     "ManvsMachine \"Nike Flyknit: Infinite Possibilities\"",
+     "BUCK \"Dunkin' MUNCHKINS Holiday Campaign\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 8669
+   },
+   "it": {
+    "query": "storia verticale e zone sicure per i testi",
+    "school": [
+     "Design per i social media · Native sizes and crops",
+     "Design per i social media · Safe zones for vertical formats",
+     "Griglie e impaginazione · Declare the grid per format",
+     "Griglie e impaginazione · Failure",
+     "Motion design · Deterministic frame rendering",
+     "Motion design · Easing over linear"
+    ],
+    "refs": [
+     "BUCK \"Get an Airbnb\"",
+     "Studio&Jones (Celsey Jones) — ARKETYPE \"Self-initiated template product (BLANC E",
+     "Ffern in-house team (creative director Emily Cameron); photography incl. Jack Or"
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 7627
+   }
+  },
+  {
+   "need": "proof instead of superlatives",
+   "he": {
+    "query": "הוכחה במקום סופרלטיבים ומחמאות",
+    "school": [],
+    "refs": [],
+    "handbook": [
+     "M021 הוכחה ואמינות · פועל במקום מחמאה",
+     "M025 הוכחה ואמינות · הקול מהדלפק",
+     "D026 הוכחת שירות · אחריות במועד מאוחר"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 1100
+   },
+   "it": {
+    "query": "prove invece di superlativi e complimenti",
+    "school": [
+     "Fondamenti di graphic design · One message per frame",
+     "Fondamenti di graphic design · Design for the real viewing size",
+     "Fotografia di prodotto · Real product, real photo",
+     "Fotografia di prodotto · Source quality gate"
+    ],
+    "refs": [
+     "adam&eveDDB \"Mars (Temptations cat treats)\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 3627
+   }
+  },
+  {
+   "need": "a list with many prices",
+   "he": {
+    "query": "מחירון עם הרבה מחירים ופריטים",
+    "school": [
+     "היררכיה חזותית · Price and offer hierarchy",
+     "היררכיה חזותית · Failure",
+     "עיצוב עם בינה מלאכותית · AI makes raw material, the designer makes the design",
+     "עיצוב עם בינה מלאכותית · Never fake the real business",
+     "יסודות העיצוב הגרפי · Form follows the business goal",
+     "יסודות העיצוב הגרפי · Failure"
+    ],
+    "refs": [
+     "Oddfellows \"Spotify Premium: Turn Up\"",
+     "Andrea Ricciarini (Verona) \"Giobatta (family olive oil from a grove near Arezzo)"
+    ],
+    "handbook": [
+     "M033 אופי המותג · בחירה בלחץ",
+     "D007 תובנה אנושית · משא ומתן עם עצמי",
+     "D181 בחירה ואינטראקציה · שתי תשובות נכונות"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 6939
+   },
+   "it": {
+    "query": "listino con molti prezzi e voci",
+    "school": [
+     "Progettare con l'IA · AI makes raw material, the designer makes the design",
+     "Progettare con l'IA · Never fake the real business"
+    ],
+    "refs": [],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 1221
+   }
+  },
+  {
+   "need": "one clear action at the end",
+   "he": {
+    "query": "קריאה לפעולה אחת ברורה בסוף המודעה",
+    "school": [
+     "עיצוב מודעות · Stop, tell, act",
+     "עיצוב מודעות · Benefit, not feature"
+    ],
+    "refs": [],
+    "handbook": [
+     "M043 בחירת הפורמט · משטר הזמן",
+     "M050 בחינה ושיפור · התאמה מהמודעה ועד הקופה",
+     "D146 כתיבה שעושה פעולה · שאלה שעוברת בעלות"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 1889
+   },
+   "it": {
+    "query": "un solo invito all’azione chiaro alla fine dell’annuncio",
+    "school": [
+     "Design pubblicitario · Truthful, compliant claims",
+     "Design pubblicitario · Failure",
+     "Fondamenti di graphic design · Check",
+     "Fondamenti di graphic design · Spacing unit and margins",
+     "Composizione · Visual weight and balance",
+     "Composizione · Failure"
+    ],
+    "refs": [
+     "Studio&Jones (Celsey Jones) — ARKETYPE \"Self-initiated template product (BLANC E",
+     "Builders Club \"Baidu Raven H launch films\"",
+     "Nexus Studios \"Together Builds Better\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 7390
+   }
+  },
+  {
+   "need": "standing apart from competitors",
+   "he": {
+    "query": "בידול מהמתחרים בענף",
+    "school": [],
+    "refs": [],
+    "handbook": [
+     "M017 התחרות · כותרת בלי חתימה"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 460
+   },
+   "it": {
+    "query": "distinguersi dai concorrenti del settore",
+    "school": [
+     "Teoria del colore · Value first, hue second",
+     "Teoria del colore · Palette roles and proportions",
+     "Design del logo · One idea, simply drawn",
+     "Design del logo · Scalability",
+     "Editing visivo: correzione, ritaglio e ritocco · Fix in order",
+     "Editing visivo: correzione, ritaglio e ritocco · Do not clip what matters"
+    ],
+    "refs": [],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 3142
+   }
+  },
+  {
+   "need": "colour contrast and headline typography",
+   "he": {
+    "query": "ניגודיות צבעים וטיפוגרפיה בכותרת",
+    "school": [
+     "תורת הצבע · Palette roles and proportions",
+     "תורת הצבע · Relativity of color (simultaneous contrast)",
+     "טיפוגרפיה קינטית · Title sequence for Dr. Strangelove (Pablo Ferro, 1964)",
+     "טיפוגרפיה קינטית · Title sequence for Catch Me If You Can (Olivier Kuntzel and Florence D",
+     "נגישות וקריאות · Web Content Accessibility Guidelines (WCAG) 2.1 (W3C, 2018)",
+     "נגישות וקריאות · Contrast ratios from WCAG"
+    ],
+    "refs": [
+     "DIA \"Nuits Sonores 2025 identity\"",
+     "Pentagram (Marina Willer) \"BFI London Film Festival 2026 identity\"",
+     "Carla Palette \"Ké Gusto (Sicilian-style gelato and coffee café, Berlin)\""
+    ],
+    "handbook": [
+     "D093 טיפוגרפיה ואותיות · כתב יד מהחומר",
+     "D097 טיפוגרפיה ואותיות · טקסט על תפר",
+     "D100 טיפוגרפיה ואותיות · אותיות שמתקבלות בחיסור"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 8125
+   },
+   "it": {
+    "query": "contrasto dei colori e tipografia del titolo",
+    "school": [
+     "Teoria del colore · Palette roles and proportions",
+     "Teoria del colore · Relativity of color (simultaneous contrast)",
+     "Tipografia cinetica · Title sequence for Dr. Strangelove (Pablo Ferro, 1964)",
+     "Tipografia cinetica · Title sequence for Catch Me If You Can (Olivier Kuntzel and Florence D",
+     "Accessibilità e leggibilità · Web Content Accessibility Guidelines (WCAG) 2.1 (W3C, 2018)",
+     "Accessibilità e leggibilità · Contrast ratios from WCAG"
+    ],
+    "refs": [
+     "Studio Drama (lead type designer Diego Aravena); applied by JKR \"D&AD\"",
+     "State Design \"OFFF 2023 titles: An Invitation to Look Inside\"",
+     "Carla Palette \"Ké Gusto (Sicilian-style gelato and coffee café, Berlin)\""
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 6844
+   }
+  },
+  {
+   "need": "a local event and when to publish",
+   "he": {
+    "query": "אירוע מקומי בשכונה ותזמון הפרסום",
+    "school": [
+     "עיצוב מודעות · Stop, tell, act",
+     "עיצוב מודעות · Benefit, not feature",
+     "פסיכולוגיה חזותית · Ethical persuasion",
+     "זהות חזותית ומיתוג · Olivetti advertising and design programme (including posters by Giovan",
+     "צילום מוצר · Real product, real photo",
+     "צילום מוצר · Ide Collar (advertising photograph) (Paul Outerbridge, 1922)"
+    ],
+    "refs": [
+     "Agency not named on page \"Malteser Ambulance Service (Frankfurt)\"",
+     "Figma in-house creative (Damien Correll) with photographer Emiliano Granado \"Fig",
+     "From Form (Ashley Govers, Jurjen Versteeg) \"Amsterdam Museum Night (25th edition"
+    ],
+    "handbook": [
+     "M013 המקום והרגע · לוח שנה מקומי",
+     "M045 בחירת הפורמט · מבחן המדיה",
+     "D069 טקסים ומנהגים · הטקס שאחרי החגיגה"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 7448
+   },
+   "it": {
+    "query": "evento locale nel quartiere e tempi della pubblicità",
+    "school": [
+     "Design pubblicitario · Truthful, compliant claims",
+     "Design pubblicitario · The Economist red-and-white poster campaign (Abbott Mead Vickers (Davi",
+     "Direzione artistica · Cohesion across a campaign",
+     "Direzione artistica · Check",
+     "Sviluppo del concept visivo · I ♥ NY logo (Milton Glaser, 1977)",
+     "Principi della Gestalt · Proximity groups"
+    ],
+    "refs": [
+     "Agency not named on page \"Malteser Ambulance Service (Frankfurt)\"",
+     "Figma in-house creative (Damien Correll) with photographer Emiliano Granado \"Fig",
+     "From Form (Ashley Govers, Jurjen Versteeg) \"Amsterdam Museum Night (25th edition"
+    ],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 6118
+   }
+  },
+  {
+   "need": "comparing two versions of an ad",
+   "he": {
+    "query": "השוואה בין שתי גרסאות של מודעה",
+    "school": [
+     "עיצוב מודעות · Stop, tell, act",
+     "עיצוב מודעות · Benefit, not feature",
+     "היסטוריה של העיצוב · Movements carry meaning",
+     "היסטוריה של העיצוב · Borrow principles, not surfaces"
+    ],
+    "refs": [],
+    "handbook": [
+     "M048 בחינה ושיפור · שתי גרסאות נקיות",
+     "D170 המקום מפרסם · סיפור בין שתי תחנות",
+     "D058 חשיבה רוחבית · מעתיקים מסלול בין מערכות"
+    ],
+    "handbookLang": "Hebrew",
+    "chars": 3113
+   },
+   "it": {
+    "query": "confronto tra due versioni dell’annuncio",
+    "school": [
+     "Design pubblicitario · Stop, tell, act",
+     "Design pubblicitario · Benefit, not feature",
+     "Tipografia latina · Real typographic characters"
+    ],
+    "refs": [],
+    "handbook": [],
+    "handbookLang": "",
+    "chars": 1504
+   }
+  }
+ ]
+}

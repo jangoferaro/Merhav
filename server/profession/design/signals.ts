@@ -61,8 +61,12 @@ export function priceOnlyDiff(before: string[], after: string[]): boolean {
   return changed > 0;
 }
 
-export function briefSignals(o: { hasPhoto: boolean }): string[] {
-  return o.hasPhoto ? [] : ["no_photo"];
+/**
+ * T17: new_work is the job's kind (ad_jobs.kind), no longer added to every request: an adaptation (a price, size or
+ * text change) is not new work. The reduced path's plan step runs before its kind is decided: kind unknown = new.
+ */
+export function briefSignals(o: { hasPhoto: boolean; kind?: "new" | "adapt" }): string[] {
+  return [...(o.hasPhoto ? [] : ["no_photo"]), ...(o.kind === "adapt" ? [] : ["new_work"])];
 }
 
 /** choose + compose (her produce request). */
@@ -82,12 +86,13 @@ export function produceSignals(ws: string, o: { layer: DesignLocale; job: AdJob;
   if (earlierPieces(ws, o.subject ?? "") > 0) s.push("series");
   else s.push("first_piece");
   if (hasVisualLanguage(ws)) s.push("brand_language");
+  if (o.job.kind !== "adapt") s.push("new_work");
   return s;
 }
 
-/** A weak or bad verdict on the photo's measured qualities (inspectPhoto). */
+/** A weak or bad verdict on the photo's measured qualities (inspectPhoto; T17: its cast check is named "colour"). */
 export function photoWeakFrom(r: { findings: { check: string; verdict: string }[] } | null): boolean {
-  return !!r?.findings.some((f) => ["sharpness", "exposure", "color_cast", "colour_cast", "cast", "noise"].some((k) => f.check.includes(k)) && f.verdict !== "good");
+  return !!r?.findings.some((f) => ["sharpness", "exposure", "color_cast", "colour_cast", "cast", "colour", "color", "noise"].some((k) => f.check.includes(k)) && f.verdict !== "good");
 }
 
 export type ReviseInput = {
