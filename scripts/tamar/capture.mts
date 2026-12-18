@@ -220,8 +220,8 @@ for (const t of [client.messages, client.beta.messages] as unknown as Record<str
   const inner = t.create;
   t.create = async (p: Record<string, unknown>) => {
     const props = ((p.output_config as { format?: { schema?: { properties?: Record<string, unknown> } } })?.format?.schema?.properties ?? {}) as Record<string, unknown>;
-    const kind = "team_question" in props ? "plan" : "concepts" in props ? "concepts" : "doc_json" in props && "decision" in props ? "produce" : "changes_json" in props ? "fix" : "verdict" in props ? "critic_judge" : "firstImpression" in props ? "critic_blind" : "other";
-    const who = kind === "plan" || kind === "produce" || kind === "fix" ? "designer" : kind === "concepts" ? "creative+copywriter" : kind.startsWith("critic") ? "critic" : "other";
+    const kind = "against_before" in props ? "postfix_look" : "team_question" in props ? "plan" : "concepts" in props ? "concepts" : "doc_json" in props && "decision" in props ? "produce" : "changes_json" in props ? "fix" : "verdict" in props ? "critic_judge" : "firstImpression" in props ? "critic_blind" : "other";
+    const who = kind === "plan" || kind === "produce" || kind === "fix" || kind === "postfix_look" ? "designer" : kind === "concepts" ? "creative+copywriter" : kind.startsWith("critic") ? "critic" : "other";
     record("structured", p, who, kind);
     return inner.call(t, p);
   };
