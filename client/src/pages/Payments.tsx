@@ -29,6 +29,9 @@ type Req = {
 };
 type ImportRes = { imported: number; existing: number; skipped_paid: number; invalid: number; changed_in_app: string[]; paid_in_app_open_here: string[] };
 type Hist = { action: string; state: string; detail: string; at: number };
+type Cap = "links" | "requests" | "updates" | "balances" | "partial" | "reconcile" | "documents" | "deposits";
+/** 7D.17-N10: what this business can collect with: only through ITS OWN connected provider; we never collect money. */
+type Collection = { state: "none" | "active" | "unavailable" | "disconnected"; label: string; caps: Cap[]; documents_via: string; connectable: { name: string; label: string; caps: Cap[] }[] };
 type Sum = { by_currency: Record<string, { collected: number; refunded: number; credited: number; written_off: number; outstanding: number; overdue: number; open_requests: number }>; sources: string[]; missing: string[]; missing_codes?: { code: string; n: number }[] };
 
 const T = {
@@ -73,6 +76,20 @@ const T = {
       failed: "נכשל",
     } as Record<string, string>,
     ownerOnly: "רק בעלי העסק רואים את התשלומים מלקוחות.",
+    col: {
+      title: "גבייה מלקוחות",
+      none: "אין ספק גבייה מחובר. אנחנו לא סולקים ולא גובים כסף עבורכם: אתם רושמים תשלומים שהתקבלו, והצוות מכין תזכורות עם אמצעי התשלום שהגדרתם בפרופיל העסק בלבד.",
+      active: (l: string) => `מחובר החשבון שלכם אצל ${l}. הכסף עובר ישירות אליכם דרך הספק, לא דרכנו.`,
+      unavailable: (l: string) => `הספק שלכם (${l}) לא זמין כרגע: אין קישורי תשלום. אפשר להמשיך לרשום תשלומים ידנית.`,
+      disconnected: (l: string) => `ניתקתם את ${l}. ההיסטוריה נשמרה; קישורים ישנים לא נשלחים יותר.`,
+      can: "המערכת רשאית:",
+      docs: (d: string) => `קבלות וחשבוניות: בחשבון שלכם ב-${d}.`,
+      caps: { links: "קישורי תשלום", requests: "בקשות תשלום דרך הספק", updates: "עדכוני תשלום מאומתים", balances: "מעקב יתרות", partial: "זיהוי תשלום חלקי", reconcile: "התאמות", documents: "מסמכים מהספק", deposits: "מקדמות לתורים" } as Record<Cap, string>,
+      connect: "חיבור החשבון שלי",
+      account: "מזהה החשבון שלכם אצל הספק",
+      disconnect: "ניתוק",
+      secretOnce: "סוד העדכונים (מוצג פעם אחת בלבד, להגדרה אצל הספק):",
+    },
     // 7D.16-M4 ("הסבר במסך מה משמעות החזר כספי והשפעתו על היתרה"): each money action in plain words, as the
     // ledger works (server/modules/payments.ts: balance = amount − paid − credited − written off; a refund
     // lowers what was collected and closes that part, it does not reopen the balance).
@@ -141,6 +158,20 @@ const T = {
       failed: "Non riuscito",
     } as Record<string, string>,
     ownerOnly: "Solo il titolare vede i pagamenti dei clienti.",
+    col: {
+      title: "Incassi dai clienti",
+      none: "Nessun servizio di pagamento collegato. Non incassiamo né gestiamo pagamenti per te: registri tu i pagamenti ricevuti, e il team prepara promemoria solo con i metodi di pagamento indicati nel profilo dell'attività.",
+      active: (l: string) => `È collegato il tuo account ${l}. I soldi arrivano direttamente a te tramite il servizio, non tramite noi.`,
+      unavailable: (l: string) => `Il tuo servizio (${l}) non è disponibile ora: niente link di pagamento. Puoi continuare a registrare i pagamenti a mano.`,
+      disconnected: (l: string) => `Hai scollegato ${l}. Lo storico resta; i vecchi link non vengono più inviati.`,
+      can: "Il sistema può:",
+      docs: (d: string) => `Ricevute e fatture: nel tuo account ${d}.`,
+      caps: { links: "link di pagamento", requests: "richieste di pagamento tramite il servizio", updates: "aggiornamenti di pagamento verificati", balances: "saldi", partial: "pagamenti parziali", reconcile: "riconciliazione", documents: "documenti del servizio", deposits: "caparre per appuntamenti" } as Record<Cap, string>,
+      connect: "Collega il mio account",
+      account: "ID del tuo account presso il servizio",
+      disconnect: "Scollega",
+      secretOnce: "Segreto per gli aggiornamenti (mostrato una sola volta, da impostare nel servizio):",
+    },
     help: {
       payment: "Un pagamento ricevuto direttamente (contanti, bonifico). Il saldo scende di questo importo.",
       refund: "Rimborso = denaro già pagato che torna al cliente. Il rimborso riduce l'incassato ma non cambia il saldo: la parte rimborsata è chiusa, non viene richiesta di nuovo e non riceve promemoria. Puoi rimborsare fino a quanto pagato e non ancora rimborsato. Se il cliente deve ancora pagarla, crea una nuova richiesta di pagamento.",
@@ -198,7 +229,9 @@ export default function Payments() {
   const L = locale === "it" ? T.it : T.he;
   const symbol = (c: string) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "he-IL", { style: "currency", currency: c }).formatToParts(0).find((p) => p.type === "currency")?.value ?? c;
   const money = (minor: number, c: string) => new Intl.NumberFormat(locale === "it" ? "it-IT" : "he-IL", { style: "currency", currency: c }).format(minor / 100);
-  const [data, setData] = useState<{ requests: Req[]; summary: Sum; provider: boolean; currency: string; app_payments?: number } | null>(null);
+  const [data, setData] = useState<{ requests: Req[]; summary: Sum; provider: boolean; collection?: Collection; currency: string; app_payments?: number } | null>(null);
+  const [conn, setConn] = useState({ provider: "", account_ref: "" });
+  const [secret, setSecret] = useState("");
   const [imported, setImported] = useState<ImportRes | null>(null);
   const [open, setOpen] = useState<{ request: Req; history: Hist[] } | null>(null);
   const [form, setForm] = useState({ customer_name: "", customer_contact: "", amount: "", description: "" });
@@ -300,6 +333,49 @@ export default function Payments() {
           </Card>
         )}
       </div>
+      {data.collection && (
+        <Card className="mb-4 p-4 text-sm" data-testid="collection">
+          <div className="mb-1 font-semibold">{L.col.title}</div>
+          <div className="text-slate-700">
+            {data.collection.state === "active" ? L.col.active(data.collection.label) : data.collection.state === "unavailable" ? L.col.unavailable(data.collection.label) : data.collection.state === "disconnected" ? L.col.disconnected(data.collection.label) : L.col.none}
+          </div>
+          {data.collection.state === "active" && data.collection.caps.length > 0 && (
+            <div className="mt-1 text-slate-600">{L.col.can} {data.collection.caps.map((c) => L.col.caps[c] ?? c).join(" · ")}</div>
+          )}
+          {data.collection.documents_via && <div className="mt-1 text-slate-600">{L.col.docs(data.collection.documents_via)}</div>}
+          {secret && <div className="mt-2 break-all text-xs" dir="ltr">{L.col.secretOnce} <code>{secret}</code></div>}
+          {(data.collection.state === "active" || data.collection.state === "unavailable") && (
+            <Button className="mt-2" variant="secondary" loading={busy} onClick={() => guarded(async () => {
+              try {
+                await api("/api/payments/connection", { method: "DELETE" });
+                setSecret("");
+                await load();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            })}>{L.col.disconnect}</Button>
+          )}
+          {data.collection.state !== "active" && data.collection.state !== "unavailable" && data.collection.connectable.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Select aria-label={L.col.connect} value={conn.provider} onChange={(e) => setConn({ ...conn, provider: e.target.value })}>
+                <option value="">—</option>
+                {data.collection.connectable.map((a) => <option key={a.name} value={a.name}>{a.label}</option>)}
+              </Select>
+              <Input aria-label={L.col.account} placeholder={L.col.account} dir="ltr" value={conn.account_ref} onChange={(e) => setConn({ ...conn, account_ref: e.target.value })} />
+              <Button loading={busy} disabled={!conn.provider || !conn.account_ref} onClick={() => guarded(async () => {
+                try {
+                  const r = await api<{ webhook_secret: string }>("/api/payments/connection", { method: "POST", body: conn });
+                  setSecret(r.webhook_secret);
+                  setConn({ provider: "", account_ref: "" });
+                  await load();
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              })}>{L.col.connect}</Button>
+            </div>
+          )}
+        </Card>
+      )}
       {(Boolean(data.app_payments) || imported) && (
         <Card className="mb-4 p-4 text-sm">
           {Boolean(data.app_payments) && (
