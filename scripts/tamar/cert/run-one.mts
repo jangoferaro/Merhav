@@ -72,7 +72,7 @@ setDb(openDb(path.join(out, "run.db")));
 const { installTeam } = await import("../../../server/modules/team");
 const { listAgents, getAgent, runAgentTurn, findOrCreateConversation, loadHistory, appendMessages } = await import("../../../server/modules/agents");
 const { installSpendGuard, BudgetStop } = await import("../../../server/evals/spendGuard");
-const { llm, PRICE } = await import("../../../server/llm");
+const { llm, PRICE, friendlyError } = await import("../../../server/llm");
 const { getMedia, mediaPath } = await import("../../../server/modules/studio");
 const spend = await import("../../../server/modules/visual/spend");
 const B = await import("../../../server/modules/economy/budget");
@@ -206,7 +206,8 @@ for (const [i, text] of messages.entries()) {
   } catch (e) {
     const appended = (e as { appended?: never[] })?.appended ?? [];
     if (appended.length) appendMessages(conv, appended);
-    error = (e instanceof BudgetStop ? "budget: " : "") + String((e as Error)?.message ?? e).slice(0, 500);
+    // As the chat route shows it: the product's error in the business's own language (friendlyError by locale).
+    error = (e instanceof BudgetStop ? "budget: " + String((e as Error).message) : friendlyError(e, market as never)).slice(0, 500);
   }
   turns.push({ n: i + 1, text, withPhoto: !!images, reply, error, ms: Date.now() - t0, startedAt: t0, tools: events.filter((e) => e.type === "tool").map((e) => e.name ?? "") });
 }

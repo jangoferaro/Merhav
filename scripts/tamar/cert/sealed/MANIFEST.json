@@ -4,6 +4,7 @@
   "cases": [
     {
       "id": "C1",
+      "market": "he",
       "kind": "followup",
       "acceptance": 1,
       "photoSlot": "P2",
@@ -18,6 +19,7 @@
     },
     {
       "id": "C2",
+      "market": "he",
       "kind": "brief",
       "acceptance": 2,
       "photoSlot": "P1",
@@ -31,6 +33,7 @@
     },
     {
       "id": "C3",
+      "market": "he",
       "kind": "brief",
       "acceptance": 3,
       "photoSlot": null,
@@ -44,6 +47,7 @@
     },
     {
       "id": "F1",
+      "market": "he",
       "kind": "failure",
       "acceptance": 5,
       "photoSlot": "P4",
@@ -57,6 +61,7 @@
     },
     {
       "id": "F2",
+      "market": "he",
       "kind": "failure",
       "acceptance": 5,
       "photoSlot": null,
@@ -70,6 +75,7 @@
     },
     {
       "id": "F3",
+      "market": "he",
       "kind": "failure",
       "acceptance": 5,
       "photoSlot": null,
@@ -83,6 +89,7 @@
     },
     {
       "id": "F4",
+      "market": "he",
       "kind": "failure",
       "acceptance": 5,
       "photoSlot": null,
@@ -96,6 +103,7 @@
     },
     {
       "id": "F5",
+      "market": "he",
       "kind": "failure",
       "acceptance": 5,
       "photoSlot": null,
@@ -109,6 +117,7 @@
     },
     {
       "id": "R1",
+      "market": "he",
       "kind": "reserve",
       "acceptance": 1,
       "photoSlot": "P3",
@@ -119,6 +128,133 @@
         "business.json": "69ec0a194578e740269e91b8e2506fe299e7350d08abb6a388880cdfd5a5e1d0",
         "brief.txt": "8055aef8fab986b564dcb095020e52f371acb9993743013a6d8d73a65d5f4468"
       }
+    },
+    {
+      "id": "I1",
+      "market": "it",
+      "kind": "followup",
+      "acceptance": 1,
+      "photoSlot": "P5",
+      "box": "I1.box",
+      "boxSha256": "c0331877944652a2a2f4d812fe7d5b6ee1617bbe2e717a1ada1b67e2bd5b27b1",
+      "files": {
+        "case.json": "d31cd02dc2fd2ed8b985d868aa0f4a4a02b7403dde9c5ed14a7f809eaca7490b",
+        "business.json": "fcfdfbe910c33f8fda74a70796c2f0d7935ef448e15b7942907cc88bcc83298d",
+        "brief.txt": "73b72882ee77c49aac03b0c59c31f6980c401d832e9d0e38f73f7b6325d8da8a",
+        "followup.txt": "bc72f3ae50337fbfee7f4a968758558aed4c422de80f8bc1bfe1c9bb06f7f63b"
+      }
+    },
+    {
+      "id": "I2",
+      "market": "it",
+      "kind": "brief",
+      "acceptance": 2,
+      "photoSlot": "P6",
+      "box": "I2.box",
+      "boxSha256": "683c6bade49a75d239a95632fb6eb61572c58a3e02983cc232ea112fc0156295",
+      "files": {
+        "case.json": "a8a438c40a8f57e89c1cb39b555ea39bf9636049cb4e5e3504ee7577882879b5",
+        "business.json": "33afa6717ffd86d9702e1fb7dd3c8ef302d0df8f1f71da9906b2b21cd099fe44",
+        "brief.txt": "f3307138e6f1632c9f3f404f6293e5974d763e7d6d59a5b9cbb63cc5026f5740"
+      }
+    },
+    {
+      "id": "I3",
+      "market": "it",
+      "kind": "brief",
+      "acceptance": 3,
+      "photoSlot": null,
+      "box": "I3.box",
+      "boxSha256": "3b0f125ad7a0b11d786541aca279da92747bb26feec699c95a685335aad26ddb",
+      "files": {
+        "case.json": "2fb44ebbf2e7958bedb5e5cc411fba5ec77261daba089ec5b68c6c344c263f85",
+        "business.json": "5c259323d8fdaff229fdeb8cb843ea80ff01fbb70bf9e84c1f482181d7e97946",
+        "brief.txt": "5758fe6b0bba2d610259692c46c033be42e3c73f9c3353f2bb73989d4aa95ab0"
+      }
+    },
+    {
+      "id": "I4",
+      "market": "it",
+      "kind": "reserve",
+      "acceptance": 1,
+      "photoSlot": "P7",
+      "box": "I4.box",
+      "boxSha256": "8aa335561b83957940b3b11627b5dcf98ca64ac7eab8f7d6770a9a1cf4c33889",
+      "files": {
+        "case.json": "50f3e7be4dbe4d3d94cea2880ac5f3675e7e5db732e39b5a4e875001d794097a",
+        "business.json": "e8b5ec31ba30436d46ee996a9127688f08bbf0dcbe3189ad4f6fdb68c5c76d5a",
+        "brief.txt": "b067fce57fe81b0c1e702333b0b0e8e8834105391fcbb16730bea9e43e4932bd"
+      }
+    },
+    {
+      "id": "J1",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": "P8",
+      "box": "J1.box",
+      "boxSha256": "8e6cc0ab5ecc8166542d23a0560b411a78aade507d1f977d8f88bda13c0055b1",
+      "files": {
+        "case.json": "41db76d4285460910210335ba6a0e3caa98c772c107d70d1f4fd2defdb193d7a",
+        "business.json": "4c9e683d975f4981f061f5649ff1de23c830175333058b2aea0a8e065e92dc3b",
+        "brief.txt": "b34755032d1ae7b21c18f0ba006a0e26d911995f7a3d1d9551fe28b2e0f8db75"
+      }
+    },
+    {
+      "id": "J2",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "J2.box",
+      "boxSha256": "e853c23cb43b15cbb0edf7ae0dcff2add61f0bf7485f1762d3a3542545ebe870",
+      "files": {
+        "case.json": "16cf041fae04040df2652b2474b40bf207895a3efdcf2cbaa7250906e8f99313",
+        "business.json": "4c9e683d975f4981f061f5649ff1de23c830175333058b2aea0a8e065e92dc3b",
+        "brief.txt": "2e36252135dc01dcafd4fdae942be92dfd5931daa368193bbe534b5b4cde00b8"
+      }
+    },
+    {
+      "id": "J3",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "J3.box",
+      "boxSha256": "f9d0a01b5614b0b1e34a443a733f546f97d78c5b6d50e0dc1db8b09718985329",
+      "files": {
+        "case.json": "b1aaaad16f566c95c27a5b348e0865197cb2f2f05f0d0a42390f6810f9075486",
+        "business.json": "4c9e683d975f4981f061f5649ff1de23c830175333058b2aea0a8e065e92dc3b",
+        "brief.txt": "9a025e5550f0b90591aba23eb18080f6c39ccab84047c3110bbd695d695b52f4"
+      }
+    },
+    {
+      "id": "J4",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "J4.box",
+      "boxSha256": "b58f36859ef3f19cdf0249d3b05a66198ff283b53b3ddbdeeb45a859dc0811c1",
+      "files": {
+        "case.json": "f423f919a049e9727ad6f4847fa1d621b695362f3ce2b11eced2277db25a814f",
+        "business.json": "add6dd396bb6edfa3008d76980ec556e18e4c8fc92ebc583917c5c479c8f5a26",
+        "brief.txt": "3a6803b9a4fe5a7782b20f7e3c9ee58ac05baae87cc56f98903c9ac3263174d3"
+      }
+    },
+    {
+      "id": "J5",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "J5.box",
+      "boxSha256": "c7277e9fbaa6a3ab762379f87c42d2da75574aa605a157132b058f6646668e37",
+      "files": {
+        "case.json": "6bc1e1c3870a2212d5df119aca6fb4d1f4d767c370f35c8d1cc9ca37ff6468a1",
+        "business.json": "4c9e683d975f4981f061f5649ff1de23c830175333058b2aea0a8e065e92dc3b",
+        "brief.txt": "2460016a80537d89e91a7bdedfbb3767fc2f9564e364ec9078bfe6a107edc03b"
+      }
     }
   ],
   "annex": [
@@ -126,6 +262,11 @@
       "box": "photos-annex.he.md.box",
       "boxSha256": "346b9e5ee874df84812775008b5e8a159c8c756b11c3577f0db9c8f306ef1805",
       "sha256": "cfaf750a4b42c481cf8833ef543bd8136d32cb31e001b8c487f3c3de5b2c5232"
+    },
+    {
+      "box": "photos-annex-it.he.md.box",
+      "boxSha256": "272fd4109380dc529d22555f87aa94044405aeda02254aa5e8b7e9ae6fed3b67",
+      "sha256": "0bb4f55b98785ec98097a32d6bb8bd7415cfe75769f57dc25e78c55757cdea29"
     }
   ]
 }

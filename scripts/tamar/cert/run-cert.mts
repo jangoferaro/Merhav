@@ -84,7 +84,7 @@ type Arm = "baseline" | "candidate";
 const key: Record<string, Arm> = {};
 // A follow-up case is two pairs on the same two runs: its first message (a brief, judged like any brief) and its
 // follow-up (judged against that first piece); each pair gets its own labels.
-const pairs: { pair: string; case: string; kind: string; acceptance: number; turn: number; labels: Record<"א" | "ב", string>; ranFirst: string }[] = [];
+const pairs: { pair: string; case: string; market: string; kind: string; acceptance: number; turn: number; labels: Record<"א" | "ב", string>; ranFirst: string }[] = [];
 const runs: { run: string; case: string; ok: boolean; note: string; usd: number }[] = [];
 let spent = 0;
 const total = Number(process.env.CERT_TOTAL_CAP_USD ?? Infinity);
@@ -118,7 +118,7 @@ for (const [i, c] of cases.entries()) {
   for (const turn of c.followup ? [1, 2] : [1]) {
     const lab = shuffle([ids.baseline, ids.candidate]);
     const kind = c.followup && turn === 1 ? "brief" : c.meta.kind;
-    pairs.push({ pair: `p${String(i + 1).padStart(2, "0")}${turn === 2 ? "b" : ""}`, case: c.meta.id, kind, acceptance: turn === 2 ? 4 : c.followup ? 1 : c.meta.acceptance, turn, labels: { א: lab[0], ב: lab[1] }, ranFirst: ids[order[0]] });
+    pairs.push({ pair: `p${String(i + 1).padStart(2, "0")}${turn === 2 ? "b" : ""}`, case: c.meta.id, market: c.business.market, kind, acceptance: turn === 2 ? 4 : c.followup ? 1 : c.meta.acceptance, turn, labels: { א: lab[0], ב: lab[1] }, ranFirst: ids[order[0]] });
   }
 }
 

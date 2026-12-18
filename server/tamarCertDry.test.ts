@@ -43,11 +43,18 @@ describe("sealed certification set", () => {
     expect(fs.readdirSync(dir).sort()).toEqual(["MANIFEST.json", ...m.cases.map((c) => c.box), ...m.annex.map((a) => a.box)].sort());
     for (const c of [...m.cases, ...m.annex]) expect(sha256(fs.readFileSync(path.join(dir, c.box)))).toBe(c.boxSha256);
     expect(m.pubSha256).toBe(sha256(fs.readFileSync(path.join(root, "scripts/studio-lab/phase7d3/seal.pub.pem"), "utf8")));
-    // Acceptance.md "מבחן חדש": three new static briefs (items 1-3), a follow-up (4), five failure states (5)
-    const briefs = m.cases.filter((c) => c.kind === "brief" || c.kind === "followup");
-    expect(new Set(briefs.map((c) => c.acceptance))).toEqual(new Set([1, 2, 3]));
-    expect(m.cases.filter((c) => c.kind === "followup")).toHaveLength(1);
-    expect(m.cases.filter((c) => c.kind === "failure")).toHaveLength(5);
+    // Acceptance.md "מבחן חדש", once PER MARKET (the owner's architecture note: a separate test for Israel and Italy):
+    // three new static briefs (items 1-3), a follow-up (4), five failure states (5), a reserve; no shared case ids.
+    expect(new Set(m.cases.map((c) => c.id)).size).toBe(m.cases.length);
+    for (const market of ["he", "it"] as const) {
+      const mine = m.cases.filter((c) => c.market === market);
+      const briefs = mine.filter((c) => c.kind === "brief" || c.kind === "followup");
+      expect(new Set(briefs.map((c) => c.acceptance))).toEqual(new Set([1, 2, 3]));
+      expect(mine.filter((c) => c.kind === "followup")).toHaveLength(1);
+      expect(mine.filter((c) => c.kind === "failure")).toHaveLength(5);
+      expect(mine.filter((c) => c.kind === "reserve")).toHaveLength(1);
+    }
+    expect(m.annex).toHaveLength(2);
     // nothing readable inside a box
     for (const c of m.cases) expect(fs.readFileSync(path.join(dir, c.box)).includes(Buffer.from("business"))).toBe(false);
   });
@@ -90,18 +97,18 @@ describe("dry end to end: two arms, blind page, lock, reveal ($0)", () => {
     const r = tsx([path.join(cert, "run-cert.mts"), path.join(cert, "fixtures/dry"), out, "--dry", `--seal-pub=${path.join(tmp, "pub.pem")}`]);
     expect(r.status, r.stderr.slice(-800)).toBe(0);
     const run = JSON.parse(fs.readFileSync(path.join(out, "run.json"), "utf8"));
-    expect(run.runs).toHaveLength(8);
+    expect(run.runs).toHaveLength(10);
     expect(run.runs.every((x: { ok: boolean }) => x.ok)).toBe(true);
     expect(run.spentUsd).toBe(0);
     const pairs = JSON.parse(fs.readFileSync(path.join(out, "pairs.json"), "utf8")) as { case: string; turn: number; labels: Record<string, string> }[];
     expect(pairs.filter((p) => p.case === "D2").map((p) => p.turn).sort()).toEqual([1, 2]);
     // each run its own database and conversation; nothing in the open files names an arm
     const ids = fs.readdirSync(path.join(out, "runs"));
-    expect(ids).toHaveLength(8);
+    expect(ids).toHaveLength(10);
     for (const id of ids) expect(fs.existsSync(path.join(out, "runs", id, "run.db"))).toBe(true);
     for (const f of ["run.json", "pairs.json", ...ids.map((i) => `runs/${i}/result.json`)]) expect(fs.readFileSync(path.join(out, f), "utf8")).not.toMatch(/baseline|candidate/);
     const key = JSON.parse(openBox(fs.readFileSync(path.join(out, "key.box")), privateKey).toString());
-    expect(Object.values(key.key).sort()).toEqual([...Array(4).fill("baseline"), ...Array(4).fill("candidate")]);
+    expect(Object.values(key.key).sort()).toEqual([...Array(5).fill("baseline"), ...Array(5).fill("candidate")]);
     // the switch reached each process: its proof matches its arm's expected proof (and the two arms differ)
     expect(key.expectedProof.baseline).not.toBe(key.expectedProof.candidate);
     for (const id of ids) expect(JSON.parse(fs.readFileSync(path.join(out, "runs", id, "result.json"), "utf8")).envProof).toBe(key.expectedProof[key.key[id]]);
@@ -113,6 +120,9 @@ describe("dry end to end: two arms, blind page, lock, reveal ($0)", () => {
     const html = fs.readFileSync(path.join(out, "blind.html"), "utf8");
     for (const id of fs.readdirSync(path.join(out, "runs"))) expect(html).not.toContain(id);
     expect(html).toContain("הדמיה בלבד");
+    // an Italian business: its own words left to right in Italian; the reviewer's form stays Hebrew
+    expect(html).toMatch(/<blockquote lang="it" dir="ltr">Prova di cablaggio/);
+    expect(html).toMatch(/<blockquote lang="he" dir="rtl">בדיקת חיווט/);
     // the owner's flow in a browser: answer, open stage 2, choose, lock, copy the sheet
     const dom = new JSDOM(html, { runScripts: "dangerously", url: "https://local.test/" });
     const d = dom.window.document;

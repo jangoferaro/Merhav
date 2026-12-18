@@ -84,6 +84,30 @@ Both options run both arms. The orchestrator refuses to start unless `CERT_TOTAL
 - The prompt cache can make the second arm cheaper. It does not change what the model writes.
 - `firstCallCacheRead` is recorded per run, and the reveal shows it, so a cost difference can be read against the cache state.
 
+### 4a. Per market and combined (Israel / Tamar and Italy / Giada)
+
+Italy's sealed set mirrors Israel's in kind and in per-arm caps:
+- I1 $2.25 (with its follow-up); I2, I3 and I4 $1.50 each.
+- J1 $0.60, J2 $1.50, J3 $0, J4 $1.50, J5 $0.60.
+
+The dry run gives the same simulated shape:
+- Israel: C1 $2.02, C2 $0.88, C3 $0.56, F1 $0.30, F5 $0.48.
+- Italy: I1 $2.03, I2 $0.88, I3 $0.56, J1 $0.31, J5 $0.49.
+
+The expected figures are therefore the same per market. This is an estimate: no Italian studio job has been measured on the chat path. The 7D.3 Italian runs measured $0.57–0.65 a job, the same range as the Hebrew runs.
+
+Each market is approved and run on its own (`--only=…`, with its own `CERT_TOTAL_CAP_USD`), and passes or fails on its own.
+
+| Option | Israel: expected / cap | Italy: expected / cap | Combined: expected / cap |
+|---|---|---|---|
+| **Minimal** (C1/I1 with follow-up, C2/I2, C3/I3 real; F3/J3 at $0; the other failures dry) | $5.80 / $10.50 | $5.80 / $10.50 | **$11.60 / $21.00** |
+| **Recommended** (minimal plus F1, F5 / J1, J5 real) | $6.80 / $12.90 (+$3.00 reserve) | $6.80 / $12.90 (+$3.00 reserve) | **$13.60 / $25.80**, plus up to $6.00 reserve = **$31.80** ceiling |
+| Add-on (F2, F4 / J2, J4 real) | +$2.90 / +$6.00 | +$2.90 / +$6.00 | +$5.80 / +$12.00 |
+
+Commands:
+- Italy recommended: `--only=I1,I2,I3,J1,J3,J5`, with `CERT_TOTAL_CAP_USD=12.90`.
+- Israel recommended: `--only=C1,C2,C3,F1,F3,F5`.
+
 ## 5. Not covered by these numbers
 
 - Running the critic on Sonnet, and other cheaper routes. They are not proven, so they are not used.

@@ -1,7 +1,8 @@
 /**
  * Tamar certification (T4): seal the certification cases so the people writing Tamar's guidance cannot read them.
  *
- *   tsx scripts/tamar/cert/seal.mts <plainCasesDir> <sealedOutDir> [--annex=<file> ...] [--pub=<public key>]
+ *   tsx scripts/tamar/cert/seal.mts <plainCasesDir> <sealedOutDir> [--annex=<file> ...] [--pub=<public key>] [--append]
+ *       --append adds a second market's cases (and annex) to an existing MANIFEST.json; an id or box already there refuses
  *   tsx scripts/tamar/cert/seal.mts --open <sealedDir> <outDir> --priv=<private key>     (test day only)
  *
  * One box per case (lib.ts packCase: case.json, business.json, brief.txt, followup.txt), plus optional annex files
@@ -37,21 +38,26 @@ if (args.includes("--open")) {
   const pubPath = opt("pub")[0] ?? SEAL_PUB_DEFAULT;
   const pub = fs.readFileSync(pubPath, "utf8");
   fs.mkdirSync(sealedDir, { recursive: true });
-  const m: Manifest = { sealedWith: pubPath, pubSha256: sha256(pub), cases: [], annex: [] };
+  const mf = path.join(sealedDir, "MANIFEST.json");
+  const m: Manifest = args.includes("--append") ? (JSON.parse(fs.readFileSync(mf, "utf8")) as Manifest) : { sealedWith: pubPath, pubSha256: sha256(pub), cases: [], annex: [] };
+  if (m.pubSha256 !== sha256(pub)) throw new Error("--append with another public key");
+  const before = new Set([...m.cases.map((c) => c.box), ...m.annex.map((a) => a.box)]);
   for (const c of listCases(plainDir)) {
     const { buf, files } = packCase(c.dir);
     const box = sealBox(buf, pub);
     const name = `${c.meta.id}.box`;
+    if (before.has(name)) throw new Error(`${name} is already sealed`);
     fs.writeFileSync(path.join(sealedDir, name), box);
-    m.cases.push({ id: c.meta.id, kind: c.meta.kind, acceptance: c.meta.acceptance, photoSlot: c.meta.photoSlot, box: name, boxSha256: sha256(box), files });
+    m.cases.push({ id: c.meta.id, market: c.business.market, kind: c.meta.kind, acceptance: c.meta.acceptance, photoSlot: c.meta.photoSlot, box: name, boxSha256: sha256(box), files });
   }
   for (const f of opt("annex")) {
     const plain = fs.readFileSync(f);
     const box = sealBox(plain, pub);
     const name = `${path.basename(f)}.box`;
+    if (before.has(name)) throw new Error(`${name} is already sealed`);
     fs.writeFileSync(path.join(sealedDir, name), box);
     m.annex.push({ box: name, boxSha256: sha256(box), sha256: sha256(plain) });
   }
-  fs.writeFileSync(path.join(sealedDir, "MANIFEST.json"), JSON.stringify(m, null, 2) + "\n");
-  console.log(JSON.stringify({ sealed: m.cases.map((c) => c.id), annex: m.annex.map((a) => a.box) }));
+  fs.writeFileSync(mf, JSON.stringify(m, null, 2) + "\n");
+  console.log(JSON.stringify({ sealed: m.cases.map((c) => `${c.market}:${c.id}`), annex: m.annex.map((a) => a.box) }));
 }

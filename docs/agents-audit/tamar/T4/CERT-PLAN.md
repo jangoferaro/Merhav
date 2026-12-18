@@ -163,18 +163,46 @@ Facts in the picture are judged by Tal against the facts. The code does no OCR.
 - The second-format path: the scripted model does not call `derive_formats`.
 - How the real model behaves in the failure cases.
 
-## 8. Italy (Giada): what the owner's architecture note adds
+## 8. Italy (Giada): a separate acceptance test for that market
 
-The owner asked for a separate professional acceptance test for each market. This set covers Hebrew only.
+The owner's architecture note: Tamar and Giada are one profession with two local versions, and each market gets its own acceptance test.
 
-**The harness is already market-agnostic:**
-- `business.json` `market: "it"` installs the Italian team, with Giada.
-- The page, the lock and the reveal do not depend on the market.
+**The sealed Italian set** (`scripts/tamar/cert/sealed/`, `market: "it"` in MANIFEST.json):
 
-**What an Italian certification needs:**
-- Its own sealed set: new Italian businesses, Italian copy and Italian phone photos.
-- It must not use the accept5 Italian pair (Deposito Lieve, radice.12), FUORI ORARIO, or any 7D.3 Italian case, because all of them are exposed.
-- It must not be a translation of C1–C3. Cases are written for the local market.
-- Its own cost line: the same per-arm caps as section 3 of COST.md.
+| Id | Acceptance | Slot | Case |
+|---|---|---|---|
+| I1 | 1 + 4 | P5 | Short chat request + phone photo, then in the same conversation a price-only update and a story |
+| I2 | 2 | P6 | The photographed material and the offer conflict |
+| I3 | 3 | none | A service that is hard to see. Its delivery is a Facebook 1:1 post, because the audience is parents. |
+| I4 | reserve | P7 | Small text on the product |
+| J1–J5 | 5 | P8 / none | The same five failure states as F1–F5, in Italian |
 
-That set is not written here.
+**How the set was built:**
+- **Written natively, not translated.**
+  - Italian businesses and Italian copy.
+  - € written the Italian way (4,50 €).
+  - Italian addresses, opening hours with the lunch break, Satispay, Italian phone dummies.
+  - The feed habits of each audience.
+  - The cases are not translations of C1–C3; the business types differ from the Hebrew set.
+- **Screened against Tamar's/Giada's training sources** by keyword, the same way as the Hebrew set. Rejected because they appear in the sources: driving school, optician, tutoring. The screening words are inside the boxes.
+- **Not reusing exposed cases:** none of the accept5 Italian pair (Deposito Lieve, radice.12), FUORI ORARIO, or any 7D.3 Italian case is used.
+- **Sealed** with the same key and format, appended to the same manifest. The round trip was checked with the lab's `open.mjs`, and the plaintext was deleted.
+- **The photos:** PHOTOS.he.md, section "המבחן של איטליה", plus the sealed annex `photos-annex-it.he.md`.
+
+**The comparison is run per market:**
+- `--only=I1,I2,I3,J1,J3,J5` (Italy) or `--only=C1,…` (Israel), each with its own approved cap.
+- Never pool the two markets in one verdict: each market passes or fails on its own.
+- The arms are the same two versions of the shared core.
+
+**The page and the reveal:**
+- An Italian business's words (brief, follow-up, facts, Giada's answers in failure cases) are shown in Italian, left to right (`lang="it" dir="ltr"`).
+- The reviewer's form stays in Hebrew for Tal.
+- Each pair is labelled with its market.
+- Tested in `server/tamarCertDry.test.ts` with an Italian wiring fixture (DI).
+
+**Who judges:** Tal is the judge. For the Italian pairs, a native Italian reader is recommended for the copy line of the form ("מה לא נכון עובדתית או נשבר"). Their notes go into the same locked sheet.
+
+**A dry-run finding:**
+- The runner had been recording the product's error messages in the default locale (Hebrew) for an Italian business.
+- The product itself translates them by the request's locale at the chat route.
+- The runner now does the same (`friendlyError` by the business's market). There is no product change.

@@ -34,7 +34,7 @@ if (sheet.seal !== run.keySha256) refuse("the sheet belongs to another compariso
 if (lockCode(sheet.seal, sheet.judgements) !== sheet.lock) refuse("the lock code does not match the answers: something changed after locking");
 
 const key = JSON.parse(openBox(fs.readFileSync(path.join(outDir, "key.box")), fs.readFileSync(privPath, "utf8")).toString("utf8")) as { key: Record<string, "baseline" | "candidate">; expectedProof: Record<string, string>; switchKeys: string[] };
-const pairs = JSON.parse(fs.readFileSync(path.join(outDir, "pairs.json"), "utf8")) as { pair: string; case: string; kind: string; acceptance: number; turn: number; labels: Record<"א" | "ב", string>; ranFirst: string }[];
+const pairs = JSON.parse(fs.readFileSync(path.join(outDir, "pairs.json"), "utf8")) as { pair: string; case: string; market?: string; kind: string; acceptance: number; turn: number; labels: Record<"א" | "ב", string>; ranFirst: string }[];
 
 type Res = { envProof: string; delivered: { turn: number; file: string | null; status: string; size: string | null }[]; pictures: { file: string; meta: { from?: string } }[]; jobs: { status: string }[]; cost: { guardUsd: number; label: string; measuredUsd: number; estimatedUsd: number }; seconds: number; firstCallCacheRead: number | null; checks: { name: string; ok: boolean | null; note: string }[]; turns: { error: string; reply: string }[]; photoIsPlaceholder: boolean; concepts?: string };
 const read = (id: string) => {
@@ -74,8 +74,8 @@ ${src ? `<p>מקור${r?.photoIsPlaceholder ? " (תמונת חיווט, לא צ�
 ${(r?.checks ?? []).map((c) => `<li>בדיקת קוד: ${esc(c.name)}: ${c.ok === null ? "לא נבדק" : c.ok ? "עבר" : "<b>נכשל</b>"} (${esc(c.note)})</li>`).join("")}
 ${(r?.turns ?? []).map((t, i) => (t.error ? `<li>הודעה ${i + 1} נעצרה: ${esc(t.error)}</li>` : "")).join("")}</ul></section>`;
   }
-  rows.push({ pair: p.pair, case: p.case, kind: p.kind, acceptance: p.acceptance, turn: p.turn, pref, chosenArm, publish: pub ?? null, reason: sheet.judgements[`${p.pair}.reason`] ?? "", sides: sideRows });
-  html += `<article><h2>${p.pair} · מקרה ${esc(p.case)} (${esc(p.kind)}, הודעה ${p.turn})</h2><p>ההכרעה שלך: <b>${esc(pref ?? "לא נענה")}</b>${chosenArm ? ` = ${HE[chosenArm]}` : ""} · לפרסום: <b>${esc(pub ?? "לא נענה")}</b> · ${esc(sheet.judgements[`${p.pair}.reason`] ?? "")}</p>${sides}</article>`;
+  rows.push({ pair: p.pair, case: p.case, market: p.market ?? null, kind: p.kind, acceptance: p.acceptance, turn: p.turn, pref, chosenArm, publish: pub ?? null, reason: sheet.judgements[`${p.pair}.reason`] ?? "", sides: sideRows });
+  html += `<article><h2>${p.pair} · ${p.market === "it" ? "איטליה" : "ישראל"} · מקרה ${esc(p.case)} (${esc(p.kind)}, הודעה ${p.turn})</h2><p>ההכרעה שלך: <b>${esc(pref ?? "לא נענה")}</b>${chosenArm ? ` = ${HE[chosenArm]}` : ""} · לפרסום: <b>${esc(pub ?? "לא נענה")}</b> · ${esc(sheet.judgements[`${p.pair}.reason`] ?? "")}</p>${sides}</article>`;
 }
 const summary = { dry: run.dry, commit: run.commit, designerFingerprint: run.designerFingerprint, lock: sheet.lock, preferred: tally, publishChosen: publish, pairs: rows, readiness: "not decided here: the owner decides, on work Tamar made herself in the product, that he would publish (Acceptance.md)" };
 fs.writeFileSync(path.join(outDir, "REVEAL.json"), JSON.stringify(summary, null, 2));

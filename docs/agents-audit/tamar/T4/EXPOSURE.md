@@ -68,3 +68,15 @@ The businesses are פריים חוזר, חרסית and Scorza. All of this is ex
   - The lab private key is in the session scratchpad (`scratchpad/seal/private.pem`), like for 7D.3. The seal is procedural, like the rule for the zips, not a cryptographic barrier against someone who has the scratchpad.
   - Any opening is detectable only by the rule. Any change is detectable by the hashes: the real runner refuses changed cases.
   - When guidance work starts after the test, treat this set as exposed and write a new one.
+
+
+## The Italian set (Giada)
+
+- **The Italian cases** of the old packs are all exposed, so none is reused:
+  - accept5's Italian pair;
+  - FUORI ORARIO;
+  - the 7D.3 Italian case.
+- **The new Italian set** (I1–I4, J1–J5) was written natively:
+  - for business types that have no hit in the training sources (calzolaio, merceria, ripetizioni, tintoria, caldaie);
+  - avoiding the types that did hit (driving school, optician). Caveat: the word "tutoring" appears in the references research, but there is no Italian ripetizioni case or copy in the sources. I3 is kept, and the owner may swap it for the reserve I4 if he judges this too close.
+- **Sealed** like the Hebrew set and listed in the same MANIFEST.json with `market: "it"`.

@@ -24,11 +24,13 @@ import { SHA256_JS } from "./pageSha256";
 
 export type PairView = {
   pair: string;
+  /** the business's market: its own words (reply, brief, facts) are shown in its language and direction; the form stays Hebrew */
+  market: "he" | "it";
   kind: string;
   /** what the blind viewer sees per side */
   sides: { label: "א" | "ב"; images: string[]; reply: string; nothing: boolean }[];
   /** the professional material (stage 2) */
-  pro: { photo: string | null; facts: string[]; brief: string; followup: string | null; requirements: string[]; firstPieces: { label: "א" | "ב"; images: string[] }[] };
+  pro: { photo: string | null; facts: [string, string][]; brief: string; followup: string | null; requirements: string[]; firstPieces: { label: "א" | "ב"; images: string[] }[] };
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -39,14 +41,15 @@ async function dataUri(file: string): Promise<string> {
   return `data:image/jpeg;base64,${b.toString("base64")}`;
 }
 
-export function factsOf(c: CaseInput): string[] {
+/** [Hebrew label for the reviewer, the business's own words in its language] */
+export function factsOf(c: CaseInput): [string, string][] {
   const b = c.business as Record<string, unknown> & { services?: { name: string; price?: string; duration?: string; notes?: string }[] };
-  const l: string[] = [`שם העסק: ${b.name}`];
-  if (b.about) l.push(`על העסק: ${b.about}`);
-  for (const s of b.services ?? []) l.push(`שירות: ${s.name}${s.price ? ` · ${s.price}` : ""}${s.duration ? ` · ${s.duration}` : ""}${s.notes ? ` · ${s.notes}` : ""}`);
+  const l: [string, string][] = [["שם העסק", String(b.name)]];
+  if (b.about) l.push(["על העסק", String(b.about)]);
+  for (const s of b.services ?? []) l.push(["שירות", `${s.name}${s.price ? ` · ${s.price}` : ""}${s.duration ? ` · ${s.duration}` : ""}${s.notes ? ` · ${s.notes}` : ""}`]);
   const lab: Record<string, string> = { hours: "שעות", address: "כתובת", serviceArea: "אזור שירות", phone: "טלפון", website: "אתר", bookingInfo: "הזמנה", paymentMethods: "תשלום", neverPromise: "אסור להבטיח", otherPolicies: "מדיניות" };
-  for (const [k, t] of Object.entries(lab)) if (typeof b[k] === "string" && b[k]) l.push(`${t}: ${b[k]}`);
-  if (b.delivery) l.push(`מסירה: ${(b.delivery as { platform?: string }).platform ?? ""} · ${(b.delivery as { format?: string }).format ?? ""}`);
+  for (const [k, t] of Object.entries(lab)) if (typeof b[k] === "string" && b[k]) l.push([t, String(b[k])]);
+  if (b.delivery) l.push(["מסירה", `${(b.delivery as { platform?: string }).platform ?? ""} · ${(b.delivery as { format?: string }).format ?? ""}`]);
   return l;
 }
 
@@ -71,6 +74,7 @@ export async function collectPairs(outDir: string, casesDir: string): Promise<Pa
     const photo = c.photo ? await dataUri(c.photo) : a.ownerPhoto ? await dataUri(a.ownerPhoto) : null;
     views.push({
       pair: p.pair,
+      market: c.business.market,
       kind: p.kind,
       sides: [a, b].map((s) => ({ label: s.label, images: s.images, reply: s.reply, nothing: s.nothing })),
       pro: { photo, facts: factsOf(c), brief: c.brief, followup: lastTurn === 2 ? c.followup : null, requirements: c.meta.requirements, firstPieces: lastTurn === 2 ? [a, b].map((s) => ({ label: s.label, images: s.first })) : [] },
@@ -95,24 +99,26 @@ export function blindPage(views: PairView[], h: { seal: string; simulated: boole
   const body = views
     .map((v, i) => {
       const failure = v.kind === "failure";
+      // The business's own words in its own language and direction (Italian: LTR); the reviewer's form stays Hebrew.
+      const L = v.market === "it" ? `lang="it" dir="ltr"` : `lang="he" dir="rtl"`;
       const sides = v.sides
         .map(
           (s) => `<section class="side"><h3>עבודה ${s.label}</h3>
-${failure ? `<div class="reply" dir="auto">${s.reply.trim() ? esc(s.reply.trim()) : "<i>(אין תשובה)</i>"}</div>` : s.nothing ? `<div class="none">לא נמסרה עבודה</div>` : imgs(s.images)}
+${failure ? `<div class="reply" ${L}>${s.reply.trim() ? esc(s.reply.trim()) : "<i>(אין תשובה)</i>"}</div>` : s.nothing ? `<div class="none">לא נמסרה עבודה</div>` : imgs(s.images)}
 <div class="stage1">${Q_BLIND.map(([k, q]) => ta(`${v.pair}.${s.label}.${k}`, q)).join("")}</div>
 <div class="stage2 hidden">${Q_PRO.map(([k, q]) => ta(`${v.pair}.${s.label}.${k}`, q)).join("")}</div></section>`
         )
         .join("");
       const pro = `<div class="pro stage2 hidden"><h3>חומרי המקור (לבודק המקצועי)</h3>
 ${v.pro.photo ? `<p class="lbl">צילום המקור של בעל העסק</p><img class="src" src="${v.pro.photo}" alt="">` : `<p class="lbl">אין צילום מקור בעבודה הזאת.</p>`}
-<p class="lbl">מה בעל העסק כתב</p><blockquote dir="auto">${esc(v.pro.brief)}</blockquote>
-${v.pro.followup ? `<p class="lbl">ההודעה הבאה באותה שיחה</p><blockquote dir="auto">${esc(v.pro.followup)}</blockquote>` : ""}
-<p class="lbl">העובדות המאומתות של העסק</p><ul>${v.pro.facts.map((f) => `<li dir="auto">${esc(f)}</li>`).join("")}</ul>
+<p class="lbl">מה בעל העסק כתב</p><blockquote ${L}>${esc(v.pro.brief)}</blockquote>
+${v.pro.followup ? `<p class="lbl">ההודעה הבאה באותה שיחה</p><blockquote ${L}>${esc(v.pro.followup)}</blockquote>` : ""}
+<p class="lbl">העובדות המאומתות של העסק</p><ul>${v.pro.facts.map(([k, f]) => `<li><span class="fk">${esc(k)}</span><div ${L}>${esc(f)}</div></li>`).join("")}</ul>
 <p class="lbl">הדרישות המחייבות</p><ul>${v.pro.requirements.map((f) => `<li dir="auto">${esc(f)}</li>`).join("")}</ul>
 ${v.pro.firstPieces.length ? `<p class="lbl">העבודה הראשונה של כל צד, לפני העדכון</p>${v.pro.firstPieces.map((s) => `<p>${s.label}:</p>${s.images.length ? imgs(s.images) : "<i>(אין)</i>"}`).join("")}` : ""}
 <fieldset><legend>איזו גרסה עדיפה?</legend>${radios(`${v.pair}.pref`, PREF)}</fieldset>
 <fieldset><legend>האם הייתי מפרסם את הגרסה שבחרתי כפי שהיא?</legend>${radios(`${v.pair}.publish`, PUB)}${ta(`${v.pair}.reason`, "מה הסיבה העיקרית?")}</fieldset></div>`;
-      return `<article id="${v.pair}" data-pair="${v.pair}"><h2><span class="n">זוג ${i + 1} מתוך ${views.length}</span>${failure ? "מצב חסר או כשל: שתי תשובות" : "שתי עבודות לאותה בקשה"}</h2>
+      return `<article id="${v.pair}" data-pair="${v.pair}"><h2><span class="n">זוג ${i + 1} מתוך ${views.length} · ${v.market === "it" ? "עסק באיטליה: הטקסטים של העסק באיטלקית" : "עסק בישראל"}</span>${failure ? "מצב חסר או כשל: שתי תשובות" : "שתי עבודות לאותה בקשה"}</h2>
 ${sides}
 <button type="button" class="done1">סיימתי את הצפייה העיוורת בזוג הזה</button>
 ${pro}</article>`;
@@ -138,7 +144,7 @@ img.src{display:block;width:100%;max-width:480px;margin:6px auto}
 textarea{width:100%;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px}
 textarea[readonly]{opacity:.75}
 .pro{margin:10px 12px;padding-top:6px;border-top:2px solid var(--acc)}.pro ul{padding-inline-start:18px}
-.lbl{font-weight:700;margin:10px 0 2px}blockquote{margin:4px 0;padding:6px 10px;border-inline-start:4px solid var(--acc);white-space:pre-wrap}
+.fk{font-size:.85rem;color:var(--mut)}.pro li div{white-space:pre-wrap}.lbl{font-weight:700;margin:10px 0 2px}blockquote{margin:4px 0;padding:6px 10px;border-inline-start:4px solid var(--acc);white-space:pre-wrap}
 fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0}.radios label{display:inline-block;margin:4px 10px 4px 0}
 button{font:inherit;padding:10px 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;margin:8px 12px}
 button[disabled]{opacity:.5}.hidden{display:none}#sheet{width:100%;font:13px/1.4 ui-monospace,monospace}

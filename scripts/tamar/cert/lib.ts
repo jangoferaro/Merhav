@@ -104,7 +104,7 @@ export function listCases(root: string): CaseInput[] {
 export type Manifest = {
   sealedWith: string;
   pubSha256: string;
-  cases: { id: string; kind: CaseMeta["kind"]; acceptance: number; photoSlot: string | null; box: string; boxSha256: string; files: Record<string, string> }[];
+  cases: { id: string; market: "he" | "it"; kind: CaseMeta["kind"]; acceptance: number; photoSlot: string | null; box: string; boxSha256: string; files: Record<string, string> }[];
   annex: { box: string; boxSha256: string; sha256: string }[];
 };
 
