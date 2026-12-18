@@ -3,6 +3,7 @@
  *
  *   tsx scripts/tamar/cert/seal.mts <plainCasesDir> <sealedOutDir> [--annex=<file> ...] [--pub=<public key>] [--append]
  *       --append adds a second market's cases (and annex) to an existing MANIFEST.json; an id or box already there refuses
+ *   tsx scripts/tamar/cert/seal.mts --open-annex <sealedDir> <outDir> --priv=<private key>  (photo day: annexes only)
  *   tsx scripts/tamar/cert/seal.mts --open <sealedDir> <outDir> --priv=<private key>     (test day only)
  *
  * One box per case (lib.ts packCase: case.json, business.json, brief.txt, followup.txt), plus optional annex files
@@ -18,7 +19,21 @@ const args = process.argv.slice(2);
 const pos = args.filter((a) => !a.startsWith("--"));
 const opt = (k: string) => args.filter((a) => a.startsWith(`--${k}=`)).map((a) => a.slice(k.length + 3));
 
-if (args.includes("--open")) {
+if (args.includes("--open-annex")) {
+  // Photo day, before the test: opens ONLY the photo annexes (objects and labels). The case boxes (briefs) stay sealed.
+  const [sealedDir, outDir] = pos;
+  const priv = fs.readFileSync(opt("priv")[0], "utf8");
+  const m = JSON.parse(fs.readFileSync(path.join(sealedDir, "MANIFEST.json"), "utf8")) as Manifest;
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const a of m.annex) {
+    const box = fs.readFileSync(path.join(sealedDir, a.box));
+    if (sha256(box) !== a.boxSha256) throw new Error(`${a.box}: the box changed`);
+    const plain = openBox(box, priv);
+    if (sha256(plain) !== a.sha256) throw new Error(`${a.box}: the annex changed`);
+    fs.writeFileSync(path.join(outDir, a.box.replace(/\.box$/, "")), plain);
+  }
+  console.log(JSON.stringify({ openedCases: 0, annex: m.annex.map((a) => a.box), into: outDir }));
+} else if (args.includes("--open")) {
   const [sealedDir, outDir] = pos;
   const priv = fs.readFileSync(opt("priv")[0], "utf8");
   const m = JSON.parse(fs.readFileSync(path.join(sealedDir, "MANIFEST.json"), "utf8")) as Manifest;
