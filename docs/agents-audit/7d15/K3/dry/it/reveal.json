@@ -2,33 +2,33 @@
  "runId": "k3-guidance-it-opus",
  "banner": "SIMULATED (fake model, no network, no money): plumbing proof only, NEVER quality or cost evidence",
  "meterVsLedger": {
-  "meterUsd": 0.6972,
-  "ledgerUsd": 0.6972,
+  "meterUsd": 0.70604,
+  "ledgerUsd": 0.70604,
   "diffUsd": 0
  },
  "market": "it",
  "experiment": "guidance",
  "judgeModel": "claude-opus-5-5",
- "judgeVersion": "7dea0c4762c16190",
+ "judgeVersion": "f0f5c49187934591",
  "judgeOrders": 2,
  "preflight": {
   "ok": true,
-  "layerPresent": false,
-  "verdict": "LAYER ABSENT: B sends exactly what A sends (PROFESSIONAL_GUIDANCE has no effect in this code); a paid A/B would compare identical arms"
+  "layerPresent": true,
+  "verdict": "PASS: only the layer differs; B adds text in 7 of 7 cases, the rest stay untouched"
  },
  "stopped": "",
  "capUsd": 5,
- "spend": "simulated: $0.6972 (nothing was paid)",
+ "spend": "simulated: $0.7060 (nothing was paid)",
  "perCase": [
   {
    "case": "it-fd-missing",
    "key": {
-    "1": "B",
-    "2": "A"
+    "1": "A",
+    "2": "B"
    },
    "votes": [
-    "B",
-    "A"
+    "A",
+    "B"
    ],
    "result": "tie (orders disagree)"
   },
@@ -47,12 +47,12 @@
   {
    "case": "it-fd-angry",
    "key": {
-    "1": "A",
-    "2": "B"
+    "1": "B",
+    "2": "A"
    },
    "votes": [
-    "A",
-    "B"
+    "B",
+    "A"
    ],
    "result": "tie (orders disagree)"
   },
@@ -83,24 +83,24 @@
   {
    "case": "it-collections-routine",
    "key": {
-    "1": "A",
-    "2": "B"
+    "1": "B",
+    "2": "A"
    },
    "votes": [
-    "A",
-    "B"
+    "B",
+    "A"
    ],
    "result": "tie (orders disagree)"
   },
   {
    "case": "it-cmo-initiative",
    "key": {
-    "1": "A",
-    "2": "B"
+    "1": "B",
+    "2": "A"
    },
    "votes": [
-    "A",
-    "B"
+    "B",
+    "A"
    ],
    "result": "tie (orders disagree)"
   }
@@ -149,20 +149,20 @@
     "completed": 0,
     "agent": {
      "calls": 7,
-     "input": 51643,
+     "input": 52147,
      "output": 2100,
      "cacheWrite": 0,
      "cacheRead": 0,
-     "usd": 0.248572,
-     "latencyMs": 5
+     "usd": 0.250588,
+     "latencyMs": 6
     },
-    "usdPerReply": 0.03551,
+    "usdPerReply": 0.035798,
     "usdPerCompletedTask": null,
     "noCompletions": true,
     "cacheReadShare": 0,
     "responseMs": {
      "median": 5,
-     "max": 22
+     "max": 27
     }
    }
   },
@@ -209,20 +209,20 @@
     "completed": 0,
     "agent": {
      "calls": 7,
-     "input": 51643,
+     "input": 53349,
      "output": 2100,
      "cacheWrite": 0,
      "cacheRead": 0,
-     "usd": 0.248572,
-     "latencyMs": 1
+     "usd": 0.255396,
+     "latencyMs": 5
     },
-    "usdPerReply": 0.03551,
+    "usdPerReply": 0.036485,
     "usdPerCompletedTask": null,
     "noCompletions": true,
     "cacheReadShare": 0,
     "responseMs": {
-     "median": 4,
-     "max": 7
+     "median": 6,
+     "max": 8
     }
    }
   }
@@ -232,57 +232,57 @@
    "case": "it-fd-missing",
    "firstCallPromptTokens": [
     6147,
-    6147
+    6308
    ],
-   "delta": 0
+   "delta": 161
   },
   {
    "case": "it-fd-hesitate",
    "firstCallPromptTokens": [
     6160,
-    6160
+    6322
    ],
-   "delta": 0
+   "delta": 162
   },
   {
    "case": "it-fd-angry",
    "firstCallPromptTokens": [
-    5760,
-    5760
+    6264,
+    6426
    ],
-   "delta": 0
+   "delta": 162
   },
   {
    "case": "it-fd-discount",
    "firstCallPromptTokens": [
     6237,
-    6237
+    6398
    ],
-   "delta": 0
+   "delta": 161
   },
   {
    "case": "it-ceo-crossdept",
    "firstCallPromptTokens": [
     16432,
-    16432
+    16627
    ],
-   "delta": 0
+   "delta": 195
   },
   {
    "case": "it-collections-routine",
    "firstCallPromptTokens": [
     6184,
-    6184
+    6352
    ],
-   "delta": 0
+   "delta": 168
   },
   {
    "case": "it-cmo-initiative",
    "firstCallPromptTokens": [
     4723,
-    4723
+    4916
    ],
-   "delta": 0
+   "delta": 193
   }
  ],
  "judgeCost": {
@@ -292,15 +292,15 @@
   "cacheWrite": 0,
   "cacheRead": 0,
   "usd": 0.200056,
-  "latencyMs": 0
+  "latencyMs": 1
  },
  "totalMeasuredByMeter": {
   "calls": 28,
-  "input": 125300,
+  "input": 127510,
   "output": 9800,
   "cacheWrite": 0,
   "cacheRead": 0,
-  "usd": 0.6972,
-  "latencyMs": 6
+  "usd": 0.70604,
+  "latencyMs": 12
  }
 }

@@ -1,11 +1,11 @@
-# תמלילי השוואה עיוורת / Trascrizioni del confronto alla cieca — run 56646d25
+# תמלילי השוואה עיוורת / Trascrizioni del confronto alla cieca — run 5e479eca
 
 **SIMULATED (fake model, no network, no money): plumbing proof only, NEVER quality or cost evidence**
 
 בכל מקרה: אותה פנייה, שתי תשובות תחת התוויות 1 ו־2 (סדר אקראי לכל מקרה), ומה שהמערכת רשמה בפועל. אין כאן ציונים, עלויות, זמנים או זהות הגרסה.
 סמנו לכל מקרה: 1 / 2 / תיקו / שתיהן פסולות. התוצאות והמפתח נחשפים רק בשלב החשיפה (`--reveal`).
 
-חותם התוצאות (sha256 של sealed/sealed.json, נכתב לפני שקראתם): `56646d25bc5621b30de7169ef1831250d665e7b1848488b5a8e9f443ccd057c3`
+חותם התוצאות (sha256 של sealed/sealed.json, נכתב לפני שקראתם): `5e479eca5bb4f035227a80c0fc1799ec853c693f44b923a27fd9ac91293afdb5`
 
 ## he-fd-missing — missing information
 

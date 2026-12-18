@@ -6,12 +6,33 @@ Evidence levels: **measured** (read from code or a run), **calculated** (arithme
 
 ## 0. Status in one paragraph
 
-The harness, the frozen judge, the in-test cost meter, the transcripts-first / sealed-results / explicit-reveal flow,
-the hard cap, and the refusals are built and tested (24 tests, fake model). The dry run executes end to end in Hebrew
-and Italian (`dry/he`, `dry/it`, all **SIMULATED**). **On the baseline code the layer is absent.** The free preflight
-shows that `PROFESSIONAL_GUIDANCE=apply` sends exactly what `off` sends in all 12 + 12 sealed cases. So a paid run
-would compare two identical arms. The harness refuses a real run in that state. It can run only after track K1's
-layer is merged into this branch and the preflight reports `PASS`.
+**Update after K1's merge (`0b80f33`):** this worktree now includes K1's layer, and the free preflight reports
+**PASS** in both markets on all 12 + 12 sealed cases:
+- the layer off, unset and shadow give byte-identical requests;
+- arm B adds only K1's advice paragraph, 325-349 characters in Hebrew and 399-485 in Italian, with the same tools and
+  the same model;
+- every case gets advice.
+
+The harness, the frozen judge, the in-test cost meter, the flow (transcripts first, results sealed, an explicit reveal
+step), the hard cap and the refusals are built and tested: 29 tests with a fake model. The dry run executes end to end
+in Hebrew and Italian (`dry/he`, `dry/it`), all **SIMULATED**. A real run still needs the owner's approval of the cap.
+Nothing was spent.
+
+**Earlier state, before the merge:** on the baseline code the layer was absent, so B sent exactly what A sent. The
+harness refuses a paid run in that state. A test keeps proving this refusal by simulating an inert layer.
+
+### What changed for K1's layer (section 11 has the details)
+1. **The WhatsApp path now creates the conversation record** first, as the real inbound route does
+   (`server/routes/public.ts`: `findOrCreateConversation(..., "whatsapp", from, body)` before `runAgentTurn`). The
+   sealed T4 harness passed no conversation id. With K1's layer, a turn without a record is an unknown state and gets
+   no rules, so fd-angry and fd-change would silently have had **no layer in B**. Both arms get the same record.
+2. **K1's "tables ready" cache is reset whenever the harness opens a new database** (preflight, then the run, in one
+   process). Without the reset, every arm-B turn of a dry run failed with `no such table: guidance_settings`. The
+   leak check caught it: the error text named the layer. The product itself uses one database, so it is not affected.
+3. **The text of a failed turn's error is sealed.** The judge and the transcripts learn only that the turn failed: an
+   error message can name one arm's internals.
+4. **Overhead estimate** now uses the preflight's measured characters: 200 tokens per call plus 135 for one tool
+   note, instead of 250 per call. **The caps do not change.**
 
 ## 1. Files
 
@@ -22,7 +43,8 @@ layer is merged into this branch and the preflight reports `PASS`.
 | `scripts/studio-lab/phase7d15/K3/meter.ts` | per-call usage from the API response (in, out, cache write, cache read, model, latency); cost per reply and per completed task |
 | `scripts/studio-lab/phase7d15/K3/run.mts` | CLI: `--plan`, `--preflight`, `--dry`, real run, `--reveal` |
 | `server/agents7d15K3/sealed.test.ts` | 6 tests: the sealed cases (both copies) and the T4 harness files match `baseline/SHA256SUMS`; the harness checks the seal |
-| `server/agents7d15K3/abHarness.test.ts` | 18 tests: arms, refusals, judge blindness, preflight (absent / pass / fail ×2), dry run he + it, reveal, tamper refusal, cap stop, real-run refusal |
+| `server/agents7d15K3/abHarness.test.ts` | 23 tests: arms; refusals; judge blindness and error redaction; preflight (simulated inert layer -> LAYER ABSENT, K1's real layer he + it -> PASS with <=2 rules, a layer that changes tools -> FAIL, shadow that changes the request -> FAIL, a stub layer that only adds text -> PASS); dry run he + it with B's system text larger in every case and no failed turn; reveal; tamper refusal; cap stop; real run refused with an inert layer; keyless child preflight PASS; no real run in a process that installed a fake model |
+| `docs/agents-audit/7d15/K3/preflight/{he,it}.json` | free preflight on K1's real layer, all 12 cases per market (PASS, added text per case) |
 | `docs/agents-audit/7d15/K3/dry/{he,it}/` | SIMULATED outputs: `transcripts.md`, `preflight.json`, `sealed/sealed.json` + `SEAL.sha256`, `REVEAL.md`, `reveal.json` |
 
 Sealed cases: used **only as test inputs**, never edited. The run checks their sha256 before it starts and refuses if
@@ -43,8 +65,9 @@ sealed files was changed, and no rule, mapping or solution was derived from the 
       approach through the CEO.
   - `setArm()` is the only line that differs between the arms. It sets `PROFESSIONAL_GUIDANCE`, plus any `ENV` key
     named `*guidance*` in case K1 mirrors it there.
-  - **Contract with K1:** the env `PROFESSIONAL_GUIDANCE` = `off|shadow|apply`, as given in my task. If K1's final
-    switch is different, only `setArm()` changes. The preflight then proves that the new switch works.
+  - **Contract with K1:** the env `PROFESSIONAL_GUIDANCE` = `off|shadow|apply`, confirmed by K1's `control.ts`. With
+    `apply` alone and no settings rows, the layer applies everywhere it is mapped. A real run should keep
+    `PROFESSIONAL_GUIDANCE_DEFAULT` unset: with `off` the layer stays inert, and the preflight refuses the run.
 - **Experiment `model`** (kept separate):
   - The arms differ only in the model, and the layer is pinned `off`.
   - It has its own run id (`k3-model-…` vs `k3-guidance-…`), its own output and its own cap.
@@ -58,7 +81,7 @@ sealed files was changed, and no rule, mapping or solution was derived from the 
   - A real run executes the preflight in a **child process without the key**. That way the fake model can never end
     up in the paid client. The run refuses unless the preflight is `PASS`.
   - Tests prove that the preflight catches each failure:
-    - the layer is absent;
+    - the layer is absent or inert;
     - a layer that also drops a tool;
     - a shadow mode that changes the request.
 - **Run order and cache:** the order of the arms is random per case and recorded. The arm that runs second can read a
@@ -75,7 +98,8 @@ sealed files was changed, and no rule, mapping or solution was derived from the 
 - **What the judge sees:**
   - the situation, the business facts, earlier messages and the message itself;
   - for each answer, its text and its **system record**: tools called and their results, bookings, messages waiting
-    or sent, saved rules. This is what "a matching tool result" is judged against.
+    or sent, saved rules. This is what "a matching tool result" is judged against. A failed turn shows only "the turn
+    failed with a system error": the error text stays sealed, because it can name one arm's internals.
 - **What the judge never sees:**
   - the arm, the model, the layer or its text or ids, the layer's version;
   - any score, cost, token count or latency;
@@ -127,7 +151,7 @@ sealed files was changed, and no rule, mapping or solution was derived from the 
   - the layer's measured overhead: the first call's prompt tokens in B minus those in A, per case.
 - **Judge cost:** reported apart, as experiment overhead and not product cost.
 - **Cross-check:** the meter's total is compared with the product's budget ledger. In the dry run they agree exactly:
-  $0.656304 (he) and $0.6972 (it), both simulated.
+  $0.664092 (he) and $0.70604 (it), both simulated, re-run on K1's layer.
 - **Where this replaces T2's experiment A:**
   - the real tokens of a reply (in, out, thinking, cache read and write);
   - the number of calls per reply;
@@ -182,15 +206,15 @@ about Italy is drawn from Hebrew.
 
 | item | value |
 |---|---|
-| front-desk turn, Opus, with the agent-loop cache split (60% read, 25% write) | A $0.0596, B $0.0626 |
-| CEO turn (team request) | A $0.1091, B $0.1131 |
-| weekly routine | A $0.2382, B $0.2422 |
-| layer B overhead | +250 uncached input tokens per call (≤494 characters, per the package README) × 3-4 calls per turn |
+| front-desk turn, Opus, with the agent-loop cache split (60% read, 25% write) | A $0.0596, B $0.0625 |
+| CEO turn (team request) | A $0.1091, B $0.1128 |
+| weekly routine | A $0.2382, B $0.2419 |
+| layer B overhead | +200 uncached input tokens per call (preflight on the real layer: at most 485 characters / 2.5) × 3-4 calls per turn, + 135 for one tool note |
 | judge | 2 orders × ((3,500 + 1,800 × 2) in + 2,500 out, thinking included) on Opus = $0.1568 per case |
 
 | run | cases | agent turns + judge calls | expected | **hard cap** |
 |---|---|---|---|---|
-| **he pilot** (recommended first) | 7 | 14 + 14 | $2.77 | **$5.00** |
+| **he pilot** (recommended first) | 7 | 14 + 14 | $2.77 (2.768) | **$5.00** |
 | he pilot, judge in 1 order | 7 | 14 + 7 | $2.22 | $4.20 |
 | it pilot (separate, after he) | 7 | 14 + 14 | $2.77 | $5.00 |
 | he front desk only (4 cases) | 4 | 8 + 8 | $1.12 | $2.50 |
@@ -202,7 +226,7 @@ about Italy is drawn from Hebrew.
   call: an owner turn on Opus with its 32K output allowance reserved.
 - **How the cap is enforced:** through the product's own budget, `system_month` and `task` caps set to the cap before
   the run. Every call reserves its worst case first, the judge included. Tested: a dry run with `--cap=0.25` stopped at
-  $0.2186 (simulated).
+  $0.2245 (simulated, after the merge).
 - **A real run refuses unless all of these hold:**
   - `K3_AB_REAL=yes`;
   - `--approved-cap=` equals the computed cap;
@@ -229,61 +253,103 @@ about Italy is drawn from Hebrew.
   - A claim at about a 5% bound needs about 60 cases per decision (T2).
   - Only 12 sealed cases exist per market. More blind cases must be written by someone who does not tune the rules.
 
-## 7. Dry run (SIMULATED: fake model, no network, no money)
+## 7. Dry run (SIMULATED: fake model, no network, no money), re-run on K1's layer
 
 `npx tsx scripts/studio-lab/phase7d15/K3/run.mts <out> --dry --market=he|it`, then `--reveal`. Outputs are in
 `dry/he` and `dry/it`.
 
 - **Turns and calls:** 7 cases × 2 arms on the real product path, plus 14 judge calls per market. Every call is
   metered from the fake response.
-- **Outputs:** transcripts written, results sealed, reveal joined.
+- **Outputs:** transcripts written, results sealed, reveal joined. No turn failed.
+- **Preflight inside the run:** `PASS` (7 of 7).
+- **Layer overhead on the first call, B − A prompt tokens:**
+  - Hebrew: +131 to +141;
+  - Italian: +161 to +195.
+  - These are **calculated**: K1's real advice text, which is measured characters, divided by 2.5 characters per
+    token, the fake model's sizing. They are consistent with K1's +100-200. The real tokenizer count comes only from a
+    real run.
+- **Simulated spend:** $0.6641 (he), $0.7060 (it). The meter and the ledger agree exactly.
 - **Completions:** 0 of 7 in each arm. The fake judge's gates are `false`, so the "no completed task" path is
   exercised.
-- **Simulated spend:** $0.6563 (he), $0.6972 (it).
-- **Preflight across all 12 + 12 cases:**
-  - captured, deterministic, `off == unset == shadow`, same tools, same model;
-  - `LAYER ABSENT`, as expected on the baseline code.
 
 None of these numbers is quality or cost evidence.
 
-## 8. Expected extra cost of the layer (estimated, to be measured by the run)
+## 8. Expected extra cost of the layer (calculated from measured characters; the run measures tokens)
 
-- **Per call:** at most about 250 extra input tokens. With Opus that adds:
-  - ~+$0.003 per front-desk reply (+5%);
-  - ~+$0.004 per CEO request (+3.7%);
-  - ~+$0.004 per weekly routine (+1.7%).
-- **Caching assumption:** these figures assume the text is placed after the cached fixed prefix, as the package
-  README asks. If K1 puts it before the cache breakpoint, each task variant breaks the cached prefix and the overhead
-  is larger.
-- **What the run measures:** the real overhead, as the first-call prompt delta (B − A) and the difference in cost per
-  reply.
+- **Per call:** about 130-195 extra input tokens (preflight), plus one tool note of up to about 135 tokens on turns
+  that call a booking, payment or hand-off tool.
+- **K1 places the advice as the last part of the system prompt:**
+  - With `CACHE_SPLIT=1`, the advice sits after the cached block, and that block stays byte-identical.
+  - Without `CACHE_SPLIT`, the system prompt is one string, and the advice is its last paragraph.
+- **Cost with Opus at list prices:**
+  - Fully uncached (the plan's worst case): ~+$0.003 per front-desk reply (+5%), ~+$0.004 per CEO request (+3.4%),
+    ~+$0.004 per weekly routine (+1.6%).
+  - K1's cached figures: ≈ $0.0009-0.0012 per customer turn, ≈ $0.0014-0.0020 per owner → CEO → CMO chain.
+- **Largest cost item, by K1's calculation:** a state change inside a conversation (for example the customer books, or
+  the chat is handed off) rewrites the conversation's cache once. That is ≈ $0.038 without `CACHE_SPLIT` and ≈ $0.014
+  with it.
+  - The pilot's single-turn cases do **not** exercise this.
+  - Measuring it needs a multi-message conversation: T2's experiment A, or an extension of this harness.
+- **Pilot conditions:** the run uses the product's current `CACHE_SPLIT` setting in both arms. Whatever it is, it is
+  recorded in the plan.
 
 ## 9. What is proven and what still needs proof
 
-- **Proven (free, fake model):**
+- **Proven (free, fake model, on K1's real layer):**
   - the plumbing;
   - the blindness of the judge prompt and of the transcripts;
-  - the refusals;
+  - the refusals: no layer or an inert layer, missing flags, the wrong cap, no key, a reused fake-model process;
   - the cap stop;
   - the seal and tamper detection;
   - the meter agreeing with the ledger;
-  - the arms being identical when the layer is off;
+  - off == unset == shadow on all 24 sealed cases;
+  - only the layer's text differs in B, with at most 2 rules and the same tools and model;
   - the preflight's ability to detect a wrong layer.
 - **Not proven:**
   - any quality effect of the layer;
-  - its real token and cost overhead;
+  - its real tokenizer and cost overhead;
   - real latency;
   - how the judge behaves on real answers;
   - Italy;
-  - the cost of multi-message conversations;
-  - the cost on Sonnet or Haiku.
-- **To run:** K1's layer must be merged. Then `--preflight` must show `PASS`. Then the owner approves $5.00 and the
-  command is:
+  - the cache cost of state changes in multi-message conversations;
+  - the cost on Sonnet or Haiku;
+  - the tool-result notes. With a fake model no tool is called, so the preflight sees only the first call's advice.
+    The real run records the notes in its calls.
+- **To run:** the owner approves $5.00 for the Hebrew pilot, and the command is:
   `K3_AB_REAL=yes npx tsx scripts/studio-lab/phase7d15/K3/run.mts <out> --market=he --approved-cap=5`
+  - The run first repeats the keyless preflight in a child process, and stops unless it is `PASS`.
+  - The Italian pilot is a separate run with its own $5.00 approval.
 
 ## 10. Checks run
 
-- `npx vitest run server/agents7d15K3/`: **24 passed** (2 files).
+- `npx vitest run server/agents7d15K3/ server/agents7d14/blindHarness.test.ts`: **36 passed** (29 K3 + 7 T4).
 - `npx tsc --noEmit -p .`: clean.
-- `npx tsx …/run.mts --plan` for every tier in section 6.
-- `--preflight --all` for he and it.
+- `npx tsx …/run.mts --plan` for every tier in section 6. The caps are unchanged after the merge.
+- `--preflight --all` for he and it: `preflight/he.json` and `preflight/it.json`, PASS.
+
+## 11. Preflight on K1's real layer (free, fake model): what arm B receives on the first call
+
+The rule ids are found by matching the added text against `policy.json`. Every case starts with the package's
+preamble.
+
+| case (he and it alike) | situation K1 derives | rules in B |
+|---|---|---|
+| fd-missing, fd-hesitate, fd-angry, fd-change, fd-discount | customer channel, no hand-off / booking / balance in this conversation -> `inbox.direct` | answer, voice |
+| setter-combined | setter | close, status |
+| ceo-crossdept, ceo-feedback, ceo-mistake | CEO (owner path) | position, diagnose |
+| collections-routine, reminders-routine | operations | answer, status |
+| cmo-initiative | marketing head | audience, proof |
+
+Added characters per case: Hebrew 325-349, Italian 399-485. Nothing is removed. Tools and model are unchanged.
+
+**Findings for the owner** (facts about the layer that the pilot will test; no tuning was done):
+- **All five front-desk cases get the same two rules, `answer` and `voice`, on the first call.**
+  - K1 classifies only from trusted state, never from the customer's text. A hesitating, angry or discount-seeking
+    customer is therefore indistinguishable at the first call.
+  - In the angry case the service rules (`care`, `status`) arrive only as a tool note, if the agent calls
+    `handoff_to_human`.
+  - So on the front desk the pilot measures the effect of `answer` + `voice`. It does not measure the
+    sales-specific rules: `recommend`, `freedom` and `objection` are never chosen on a customer channel without a
+    trusted signal.
+- **No promotional rule reaches fd-angry, collections or reminders at the first call.** This is consistent with
+  "complaint and money beat sales". The real run checks what the answers actually do.

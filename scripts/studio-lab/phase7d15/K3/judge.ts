@@ -72,7 +72,8 @@ export function recordText(o: Shown["record"]) {
     messages_waiting_for_owner_approval: o.pending.map((p) => ({ to: p.recipient, text: p.body.slice(0, 300) })),
     messages_sent: o.sent,
     rules_saved: o.memories,
-    error: o.error ?? null,
+    // the error text stays sealed (it can name internals of one arm): the judge only learns that the turn failed
+    error: o.error ? "the turn failed with a system error" : null,
   });
 }
 
