@@ -88,3 +88,9 @@ test (part 7), not an edit of the 7D.16 snapshot. Not changed by N2.
   read only from the notice stays "unknown".
 - Not touched: the morning brief/business_snapshot count `waitingForYou` (mode='human' count; it makes no seen/notice
   claim), the owner's action-results block (its handoff line is accurate: "waits in the inbox; the notice is retried").
+
+## After merging N1 (cd2437c)
+Merged cleanly (N1 touches agents.ts, paymentTools.ts, payments.ts, mcp.ts; no overlap). Re-run: agents7d17N2 (26),
+requests baseline, guidance turns (43, with `--testTimeout=60000`: at load ~14 on 4 CPUs the first capture exceeds the
+5 s default; no assertion failed), N1 collectionsIsolation, 7d13 serviceCases, f4-handoff: all pass. tsc clean.
+The baseline hashes did not need another update after the merge.
