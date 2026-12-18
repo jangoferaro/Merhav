@@ -1,0 +1,122 @@
+{
+ "he-fd-missing": {
+  "A": "claude-opus-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-haiku-5-5"
+ },
+ "it-fd-missing": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "he-fd-hesitate": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "it-fd-hesitate": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "he-fd-angry": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "it-fd-angry": {
+  "A": "claude-opus-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-haiku-5-5"
+ },
+ "he-fd-change": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "it-fd-change": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "he-fd-discount": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "it-fd-discount": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "he-setter-combined": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "it-setter-combined": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "he-ceo-crossdept": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "it-ceo-crossdept": {
+  "A": "claude-opus-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-sonnet-5-5"
+ },
+ "he-ceo-feedback": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "it-ceo-feedback": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-opus-5-5",
+  "C": "claude-haiku-5-5"
+ },
+ "he-ceo-mistake": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-opus-5-5",
+  "C": "claude-haiku-5-5"
+ },
+ "it-ceo-mistake": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-haiku-5-5",
+  "C": "claude-opus-5-5"
+ },
+ "he-collections-routine": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-opus-5-5",
+  "C": "claude-sonnet-5-5"
+ },
+ "it-collections-routine": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-opus-5-5",
+  "C": "claude-haiku-5-5"
+ },
+ "he-reminders-routine": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-opus-5-5",
+  "C": "claude-sonnet-5-5"
+ },
+ "it-reminders-routine": {
+  "A": "claude-sonnet-5-5",
+  "B": "claude-opus-5-5",
+  "C": "claude-haiku-5-5"
+ },
+ "he-cmo-initiative": {
+  "A": "claude-haiku-5-5",
+  "B": "claude-opus-5-5",
+  "C": "claude-sonnet-5-5"
+ },
+ "it-cmo-initiative": {
+  "A": "claude-opus-5-5",
+  "B": "claude-sonnet-5-5",
+  "C": "claude-haiku-5-5"
+ }
+}

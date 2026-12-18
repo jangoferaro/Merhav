@@ -541,7 +541,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
       return `On the waiting list for ${e.service || "any service"}, ${e.from_date} to ${e.to_date}. Tell the customer: if a time opens on those days they will get a message with a link to book it, first come first served; it is not a booking.`;
     },
   };
-  return [
+  const tools = [
     {
       name: "check_availability",
       description:
@@ -705,4 +705,39 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
     },
     waitlistTool,
   ] as unknown as ToolImpl[];
+  return customer ? tools : withRefusalRecords(workspaceId, tools);
+}
+
+/**
+ * 7D.14-T4: on the team's side, a booking or a move the calendar refused is a system fact, not only words in the
+ * agent's tool result. Before, a specialist could answer "booked" after a refusal and the head, the CEO and the
+ * owner had nothing else to go on. Now the refusal is recorded (FAILED, missing_info): it travels up the
+ * delegation chain in the system-verified block and under the owner's answer. A later success in the same turn
+ * for the same contact closes it with the booking's id as proof. Customer chats are not recorded (a customer's
+ * typo is part of the conversation, not something the owner must act on).
+ */
+function withRefusalRecords(workspaceId: string, tools: ToolImpl[]): ToolImpl[] {
+  const open = new Map<string, string>();
+  const contactOf = (i: Record<string, unknown>) => String(i.phone ?? i.email ?? i.contact ?? "").trim().toLowerCase();
+  return tools.map((t) => {
+    if (t.name !== "book_appointment" && t.name !== "reschedule_booking") return t;
+    const run = t.run as (i: Record<string, unknown>) => Promise<string>;
+    return {
+      ...t,
+      run: async (i: Record<string, unknown>) => {
+        const out = await run(i);
+        const { recordAction, updateAction } = await import("../actionResults");
+        const who = contactOf(i);
+        if (/^Not (booked|moved)/.test(out)) {
+          const r = recordAction({ workspaceId, kind: t.name === "book_appointment" ? "booking.request" : "booking.move", status: "FAILED", failure: "missing_info", reason: out.slice(0, 300), recovery: "nothing changed in the calendar: ask for what is missing or offer one of the listed times" });
+          if (who) open.set(who, r.id);
+        } else if (who && open.has(who)) {
+          const id = /id (\S+?)[,:]/.exec(out)?.[1];
+          if (id) updateAction(open.get(who)!, workspaceId, { status: "SUCCESS", proof: { booking: id }, reason: "done on a later try in the same request" });
+          open.delete(who);
+        }
+        return out;
+      },
+    } as ToolImpl;
+  });
 }
