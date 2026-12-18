@@ -45,7 +45,9 @@ describe("code facts: what the designer can receive", () => {
     const { domains } = await import("../modules/design/school");
     const sys = designerSystem(WS);
     const d = TEAM_HE.members.find((m) => m.key === "designer")!;
-    expect(sys).toContain(d.instructions!.slice(0, 80));
+    // A new business installs the catalog's latest designer method (T16: v3), not the team file's original text.
+    const { catalogContent, latestVersion } = await import("../upgrades/catalog");
+    expect(sys).toContain(catalogContent("designer", "he", latestVersion("designer"))!.instructions!.slice(0, 80));
     expect(sys).toContain(d.rules!.slice(0, 40));
     expect(sys).not.toContain(TEAM_HE.sharedRules.split("\n")[0].slice(0, 40));
     expect(sys).not.toContain(d.description!);
