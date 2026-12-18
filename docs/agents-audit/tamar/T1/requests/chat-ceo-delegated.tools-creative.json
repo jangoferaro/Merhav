@@ -1,0 +1,339 @@
+[
+ {
+  "name": "search_knowledge",
+  "description": "Search the business's own documents (policies, prices, FAQs, procedures, notes). Use short keyword queries; call several times with different words if the first search misses.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "create_social_content",
+  "description": "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Create exactly the pieces you were asked for, one call per piece: never extra variants, a second format (story, reel) or a retry of a piece that was already created.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "What the content promotes or says, concrete: the offer, service, event or tip"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "story",
+      "reel"
+     ]
+    },
+    "photo_required": {
+     "type": "boolean",
+     "description": "true when the owner asked for a photo/picture and a text-only design would not do. Then, if the photo cannot be made, nothing is delivered."
+    }
+   },
+   "required": [
+    "topic",
+    "format"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "change_video_music",
+  "description": "Change the background music of a video the studio made (a reel): new original music, optionally in a direction the owner gave (calmer, more energetic, more festive...), or no music at all. Use only when the owner asks about the music of a video. The video becomes a new draft (new id).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "media_id": {
+     "type": "string",
+     "description": "The video's id; leave out for the latest video"
+    },
+    "direction": {
+     "type": "string",
+     "description": "In English, a few words: mood, instruments, tempo, as the owner asked. Never name an artist, band, song or film."
+    },
+    "none": {
+     "type": "boolean",
+     "description": "true to remove the music"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "plan_production",
+  "description": "Build the professional brief for a piece (post, story, carousel, reel, chat film, word film, video ad) from the owner's simple request, before anything is made. Fill what you can as a creative director (goal, audience, insight, promise, concept, art direction, CTA...); the platform adds the business's verified prices, its brand, the constraints and the cost. Free: nothing is made.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request": {
+     "type": "string",
+     "description": "What the owner asked, in their words"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "story",
+      "carousel",
+      "reel",
+      "chat_film",
+      "word_film",
+      "ad"
+     ]
+    },
+    "goal": {
+     "type": "string"
+    },
+    "audience": {
+     "type": "string"
+    },
+    "insight": {
+     "type": "string",
+     "description": "A true observation the audience would nod at"
+    },
+    "promise": {
+     "type": "string",
+     "description": "The one thing promised, at most 8 words"
+    },
+    "message": {
+     "type": "string"
+    },
+    "concept": {
+     "type": "string",
+     "description": "The creative idea in one line"
+    },
+    "artDirection": {
+     "type": "string"
+    },
+    "visualLanguage": {
+     "type": "string"
+    },
+    "emotion": {
+     "type": "string"
+    },
+    "script": {
+     "type": "string"
+    },
+    "storyboard": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "existingAssets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Ids of the business's own pictures to use"
+    },
+    "assetsToCreate": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "typography": {
+     "type": "string"
+    },
+    "motion": {
+     "type": "string"
+    },
+    "sound": {
+     "type": "string"
+    },
+    "cta": {
+     "type": "string"
+    },
+    "length": {
+     "type": "string"
+    },
+    "constraints": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "request",
+    "format"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "produce_piece",
+  "description": "Make one piece from its brief and save it as a DRAFT for the owner, then check it (prices against the business's list, files). Nothing is sent or published: the owner approves first. The same piece asked twice (by you or another agent) is made once: you get the existing draft back.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request": {
+     "type": "string",
+     "description": "What the owner asked, in their words"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "story",
+      "carousel",
+      "reel",
+      "chat_film",
+      "word_film",
+      "ad"
+     ]
+    },
+    "goal": {
+     "type": "string"
+    },
+    "audience": {
+     "type": "string"
+    },
+    "insight": {
+     "type": "string",
+     "description": "A true observation the audience would nod at"
+    },
+    "promise": {
+     "type": "string",
+     "description": "The one thing promised, at most 8 words"
+    },
+    "message": {
+     "type": "string"
+    },
+    "concept": {
+     "type": "string",
+     "description": "The creative idea in one line"
+    },
+    "artDirection": {
+     "type": "string"
+    },
+    "visualLanguage": {
+     "type": "string"
+    },
+    "emotion": {
+     "type": "string"
+    },
+    "script": {
+     "type": "string"
+    },
+    "storyboard": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "existingAssets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Ids of the business's own pictures to use"
+    },
+    "assetsToCreate": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "typography": {
+     "type": "string"
+    },
+    "motion": {
+     "type": "string"
+    },
+    "sound": {
+     "type": "string"
+    },
+    "cta": {
+     "type": "string"
+    },
+    "length": {
+     "type": "string"
+    },
+    "constraints": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "request",
+    "format"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "revise_piece",
+  "description": "Make a new version of a piece from notes (fix a price, a word, the look). The old version stays.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "notes": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "notes"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_pieces",
+  "description": "The business's latest pieces and where each stands (draft, in review, needs changes, approved, sent...).",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "visual_catalog",
+  "description": "What the visual engine can do right now, with cost, limits and how each tool fails. Read it before planning a piece that needs photos, cut-outs, AI pictures or layered composition.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "plan_ai_image",
+  "description": "Brief an AI picture as a photographer or illustrator would, and ask the owner for its cost. Kinds: product, food, lifestyle, architecture, fashion, conceptual, still_life, macro, cinematic, art_illustration, editorial_illustration, hand_illustration, texture, background, collage, isolated_object, concept_art, surreal. Spec: subject, environment, angle, distance, lens, lighting, palette, materiality, depthOfField, mood, composition, textFree[{zone,share}] (where your type will go), format, brand{colors,avoid,notes}, transparent, quality. The model never writes text or logos: you set them in compose_layers. Returns the brief, the estimate and the request (usually awaiting the owner's approval). Free to plan.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "spec": {
+     "type": "object"
+    },
+    "purpose": {
+     "type": "string",
+     "description": "What the picture is for, in the owner's terms"
+    },
+    "owner_asks_first": {
+     "type": "boolean",
+     "description": "true when the owner said to be asked before any spend: the request then waits for them even inside their allowance"
+    }
+   },
+   "required": [
+    "spec",
+    "purpose"
+   ]
+  },
+  "eager_input_streaming": true
+ }
+]
