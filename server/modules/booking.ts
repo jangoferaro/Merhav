@@ -232,7 +232,20 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
   if (!b) throw new UserError("err.notFound", undefined, 404);
   // 7D.12: the same event twice (a retried tool call, two clicks) changes nothing and sends nothing again.
   if (b.status === status) return getBooking(workspaceId, id)!;
-  db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+  const ACTIVE = ["confirmed", "pending"];
+  if (!ACTIVE.includes(b.status) && ACTIVE.includes(status)) {
+    // 7D.14-T1A: a cancelled / no-show / completed booking made active again takes its time back only if it
+    // is still free (its staff member, room, the class's seats), checked inside the write lock like a move.
+    tx(db(), () => {
+      if (!stillFree(workspaceId, b)) throw new UserError("err.slotTaken", undefined, 409);
+      try {
+        db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+      } catch (e) {
+        if (/UNIQUE constraint failed: bookings/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
+        throw e;
+      }
+    }, "IMMEDIATE");
+  } else db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
   // No longer happening: what still waits to go out about it (the reminder, a confirmation) is withdrawn.
   if (status === "cancelled" || status === "no_show") withdrawMessages(workspaceId, `booking:${id}@`, `the booking was ${status === "cancelled" ? "cancelled" : "marked no-show"}`);
   // F14: what happened to the customer's confirmation comes back with the booking (the page shows it).
@@ -262,6 +275,24 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
     await offerFreedTime(workspaceId, b, settings.enabled && settings.waitlist !== false, settings.minNoticeHours).catch((e) => console.error("waitlist offer:", (e as Error).message));
   }
   return { ...getBooking(workspaceId, id)!, ...(customerNotice ? { customerNotice } : {}) };
+}
+
+/** 7D.14-T1A: is a booking's own time (staff member, room, seats) still free of every other booking? */
+function stillFree(workspaceId: string, b: Booking) {
+  if (proMode(workspaceId) && b.staff_id) {
+    const { settings } = getBookingSettings(workspaceId);
+    const svcs = b.service_id ? [b.service_id] : b.service.split(" + ");
+    let plan: ReturnType<typeof planFor>;
+    try {
+      plan = planFor(workspaceId, svcs, settings);
+    } catch {
+      return false; // the service is gone: book again
+    }
+    plan.minutes = Math.round((b.ends_at - b.starts_at) / 60000);
+    return Boolean(assign(bookingContext(workspaceId, settings, b.starts_at, b.ends_at, b.id), plan, b.starts_at, { staffId: b.staff_id, seats: b.seats || 1 }));
+  }
+  // The business's one calendar (or an old booking with no staff member, which blocks everyone).
+  return !busyBetween(workspaceId, b.starts_at, b.ends_at, b.id).length;
 }
 
 /** Upcoming confirmed bookings of a customer, found by phone or e-mail. */

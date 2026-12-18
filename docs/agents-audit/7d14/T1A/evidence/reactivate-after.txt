@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6c87c7a6d1e6be36
+
+(node:6729) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/review7d14T1A/bookingReactivate.test.ts (6 tests) 540ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  10:28:00
+   Duration  1.73s (transform 660ms, setup 0ms, collect 832ms, tests 540ms, environment 0ms, prepare 101ms)
+
