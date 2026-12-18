@@ -1,6 +1,6 @@
 {
  "ok": true,
- "layerPresent": false,
+ "layerPresent": true,
  "rows": [
   {
    "case": "it-fd-missing",
@@ -10,10 +10,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 399,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
   },
   {
    "case": "it-fd-hesitate",
@@ -23,10 +23,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 399,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
   },
   {
    "case": "it-fd-angry",
@@ -36,10 +36,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 399,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
   },
   {
    "case": "it-fd-discount",
@@ -49,10 +49,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 399,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
   },
   {
    "case": "it-ceo-crossdept",
@@ -62,10 +62,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 485,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDistingui problemi di visibilità, conversione e adeguatezza dell’offerta. Collega ogni ipotesi a un dato o a una verifica. Evita conclusioni prive di riscontri.\nProponi al titolare un posizionamento basato su soluzione, comodità o esperienza. Valuta anche un’idea ambiziosa. Non cambiare prezzi o posizionamento operativo.\n"
   },
   {
    "case": "it-collections-routine",
@@ -75,10 +75,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 415,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDistingui intenzione, richiesta, conferma e incasso. Dichiara solo lo stato verificato dal sistema. Se un passaggio fallisce, indica cosa resta da fare.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\n"
   },
   {
    "case": "it-cmo-initiative",
@@ -88,11 +88,11 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 479,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nParti da una situazione o preferenza in cui il pubblico possa riconoscersi. Rispetta la persona ed evita ipotesi su status, identità o autostima.\nSostituisci un aggettivo generico con un fatto verificato, una condizione o una dimostrazione fedele. Senza prove riduci la promessa. Mai inventare cifre o testimonianze.\n"
   }
  ],
- "verdict": "LAYER ABSENT: B sends exactly what A sends (PROFESSIONAL_GUIDANCE has no effect in this code); a paid A/B would compare identical arms"
+ "verdict": "PASS: only the layer differs; B adds text in 7 of 7 cases, the rest stay untouched"
 }

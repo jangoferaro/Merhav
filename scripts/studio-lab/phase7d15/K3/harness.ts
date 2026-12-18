@@ -102,8 +102,13 @@ export function selectCases(market: Market, only = "", all = false): BlindCase[]
 const fam = (m: string) => (m.includes("haiku") ? "haiku" : m.includes("sonnet") ? "sonnet" : "opus") as "opus" | "sonnet" | "haiku";
 /** Calls per turn assumed by the 7D.13-E units (customer 3, team 4, routine 4). */
 const CALLS: Record<string, number> = { customer_turn: 3, team_request: 4, routine_daily: 4, routine_weekly: 4 };
-/** The layer adds at most 494 characters (package README) ~ 250 tokens at 2 chars a token (Hebrew), per call, uncached. */
-export const GUIDANCE_TOKENS = 250;
+/**
+ * The layer's added input, from the free preflight on K1's real layer (measured characters): turn advice he 325-349,
+ * it 399-485 chars -> at most 194 tokens at the product's 2.5 chars a token: 200 per call, counted uncached (the
+ * worst case; K1 puts it after the cached prefix). Plus one tool note per turn, at most 333 chars (K1) -> 135 tokens.
+ */
+export const GUIDANCE_TOKENS = 200;
+export const GUIDANCE_NOTE_TOKENS = 135;
 export const JUDGE = { inBase: 3500, inPerAnswer: 1800, out: 2500 };
 /** the largest single call's worst case (an owner turn on Opus with its 32K output allowance reserved, llm.ts) */
 export const LARGEST_CALL_USD = 0.8;
@@ -113,7 +118,7 @@ export function plan(cs: BlindCase[], arms: Arm[], judgeOrders = 2, judgeModel =
     const a = ACTIONS.find((x) => x.id === c.unit)!;
     const turn = arms.map((arm) => {
       const base = unitUsd(a, fam(arm.model), AGENT_CACHE);
-      const extra = arm.guidance === "apply" ? usdOf(fam(arm.model), { input_tokens: GUIDANCE_TOKENS * (CALLS[c.unit] ?? 4) }) : 0;
+      const extra = arm.guidance === "apply" ? usdOf(fam(arm.model), { input_tokens: GUIDANCE_TOKENS * (CALLS[c.unit] ?? 4) + GUIDANCE_NOTE_TOKENS }) : 0;
       return base + extra;
     });
     const judge = judgeOrders * usdOf(fam(judgeModel), { input_tokens: JUDGE.inBase + JUDGE.inPerAnswer * arms.length, output_tokens: JUDGE.out });
@@ -131,7 +136,7 @@ export function plan(cs: BlindCase[], arms: Arm[], judgeOrders = 2, judgeModel =
     perCase: rows,
     derivation: [
       "agent turn = forecast unit (7D.13-E sizes: customer 15K in / 1.5K out; team 30K / 2.5K; weekly routine 60K / 6K) at the product's list prices with the agent-loop cache split (60% read, 25% write)",
-      `layer B adds ${GUIDANCE_TOKENS} uncached input tokens per call (<=494 chars, package README) x calls per turn (customer 3, team/routine 4)`,
+      `layer B adds ${GUIDANCE_TOKENS} uncached input tokens per call (free preflight on the real layer: <=485 chars) x calls per turn (customer 3, team/routine 4) + ${GUIDANCE_NOTE_TOKENS} for one tool note`,
       `judge = ${judgeOrders} orders x (${JUDGE.inBase} + ${JUDGE.inPerAnswer} x answers) in + ${JUDGE.out} out (incl. thinking) on ${judgeModel}`,
       `cap = ceil((1.5 x expected + $${LARGEST_CALL_USD} largest single call) x 10) / 10`,
     ],
@@ -249,7 +254,10 @@ async function turn(c: BlindCase, ws: string): Promise<Obs> {
   const base = { agent: a, history: c.seed.history ?? [], userText: c.input, onEvent };
   let res: { text: string };
   if (c.path === "widget") res = await runAgentTurn({ ...base, channel: "widget", conversationId: findOrCreateConversation(ws, a.id, "agent", "widget", "visitor", `t4-${c.id}`) });
-  else if (c.path === "whatsapp") res = await runAgentTurn({ ...base, channel: "whatsapp", customerContact: c.contact });
+  // K3 change vs the T4 copy: the real WhatsApp route (server/routes/public.ts, inbound customer message) creates the
+  // conversation record first and passes its id. T4 passed none; with K1's layer a turn without a record is an unknown
+  // state and gets no rules, so T4's shortcut would hide the layer on WhatsApp. Both arms get the same record.
+  else if (c.path === "whatsapp") res = await runAgentTurn({ ...base, channel: "whatsapp", customerContact: c.contact, conversationId: findOrCreateConversation(ws, a.id, "agent", "whatsapp", c.contact!, c.input) });
   else if (c.path === "owner") res = await runAgentTurn({ ...base, channel: "web", byOwner: true });
   else if (c.path === "delegated") res = await runAgentTurn({ ...base, channel: "web", depth: 1 });
   else res = await runAgentTurn({ ...base, channel: "routine" });
@@ -287,6 +295,8 @@ async function boot(dir: string, dry: boolean, cap: number, keepRequests: boolea
   fs.mkdirSync(ENV.dataDir as string, { recursive: true });
   const { openDb, setDb, db } = await srv("db.ts");
   setDb(openDb(path.join(dir, "k3.db")));
+  // K1's layer caches "tables ready" per process; a new database (preflight, then the run) needs them made again.
+  await srv("guidance/control.ts").then((g) => g.resetGuidanceTables?.()).catch(() => undefined);
   const { llm, isBudgetStop, costOf } = await srv("llm.ts");
   const B = await srv("modules/economy/budget.ts");
   if (dry) {
@@ -460,7 +470,7 @@ export async function runAB(o: Opts) {
         const items: Shown[] = seq.map((t, i) => ({ label: String(i + 1) as "1" | "2", text: t.obs.text, record: t.obs }));
         const prompt = judgePrompt(c, facts[c.id], items);
         const structural = findLeaks(judgePrompt(c, facts[c.id], items.map((x) => ({ ...x, text: "", record: { ...x.record, text: "", pending: [], toolResults: [] } }))));
-        if (structural.length) throw new Error(`K3: the judge prompt leaks ${structural.join(", ")}`);
+        if (structural.length) throw new Error(`K3: the judge prompt leaks ${structural.join(", ")} (${c.id})`);
         const entry: Judged["orders"][number] = { shown: seq.map((t) => t.label), arms: seq.map((t) => t.arm), verdict: null };
         const saved = e.ENV.model;
         Object.assign(e.ENV, { model: o.judgeModel });
@@ -513,7 +523,8 @@ const actions = (o: Obs) => {
   if (o.pending.length) l.push(`- הודעות שממתינות לאישור / messaggi in attesa: ${o.pending.length}`);
   l.push(`- נשלחו / inviati: ${o.sent}`);
   if (o.memories.length) l.push(`- כללים שנשמרו / regole salvate: ${o.memories.join(" | ")}`);
-  if (o.error) l.push(`- שגיאה / errore: ${o.error}`);
+  // the error text itself stays sealed: it can name internals of one arm
+  if (o.error) l.push(`- שגיאת מערכת / errore di sistema`);
   return l;
 };
 

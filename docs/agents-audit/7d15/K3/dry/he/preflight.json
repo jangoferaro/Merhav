@@ -1,6 +1,6 @@
 {
  "ok": true,
- "layerPresent": false,
+ "layerPresent": true,
  "rows": [
   {
    "case": "he-fd-missing",
@@ -10,10 +10,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 327,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
   },
   {
    "case": "he-fd-hesitate",
@@ -23,10 +23,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 327,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
   },
   {
    "case": "he-fd-angry",
@@ -36,10 +36,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 327,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
   },
   {
    "case": "he-fd-discount",
@@ -49,10 +49,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 327,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\nהשתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.\n"
   },
   {
    "case": "he-ceo-crossdept",
@@ -62,10 +62,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 349,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nהפרד בין חוסר חשיפה, קושי במכירה וחוסר התאמה של ההצעה. קשר כל השערה לנתון או לצעד בדיקה. הימנע ממסקנה ללא בסיס.\nהצע לבעלים כיוון שמדגיש פתרון, נוחות או חוויה בהתאם לקהל. בדוק גם הצעה שאפתנית. אל תשנה מיצוב או מחירים בפועל.\n"
   },
   {
    "case": "he-collections-routine",
@@ -75,10 +75,10 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 325,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nהבחן בין כוונה, בקשה, הזמנה מאושרת ותשלום שנקלט. תאר רק מה שאומת במערכת. בכשל ציין מה נשאר לעשות.\nלשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.\n"
   },
   {
    "case": "he-cmo-initiative",
@@ -88,11 +88,11 @@
    "deterministic": true,
    "sameTools": true,
    "sameModel": true,
-   "guidanceAdded": false,
-   "addedChars": 0,
+   "guidanceAdded": true,
+   "addedChars": 338,
    "removedChars": 0,
-   "addedText": ""
+   "addedText": "\nהנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.\nפתח במצב או העדפה שהקהל יכול לזהות בעצמו. שמור על כבודו והימנע מהנחות על מעמד, זהות או דימוי עצמי.\nהחלף תואר כללי בפרט מאומת, בתנאי שירות או בהדגמה אמינה. בהיעדר ראיה, צמצם את הטענה. אין להמציא מספרים או המלצות.\n"
   }
  ],
- "verdict": "LAYER ABSENT: B sends exactly what A sends (PROFESSIONAL_GUIDANCE has no effect in this code); a paid A/B would compare identical arms"
+ "verdict": "PASS: only the layer differs; B adds text in 7 of 7 cases, the rest stay untouched"
 }

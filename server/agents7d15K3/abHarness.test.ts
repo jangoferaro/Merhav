@@ -21,6 +21,16 @@ const { cases } = await import("../../scripts/studio-lab/phase7d14/T4/blind/case
 
 const base = (over: Partial<ReturnType<typeof H.parseArgs>> = {}) => ({ ...H.parseArgs([]), ...over });
 const tmp = (p: string) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+async function withEnv<T>(vars: Record<string, string>, f: () => Promise<T>): Promise<T> {
+  const saved = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, vars);
+  try {
+    return await f();
+  } finally {
+    for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+}
 
 /** A stand-in for track K1's layer, for the preflight test only: what it does to the request when the env says so. */
 function stubLayer(kind: "text" | "tools" | "shadow-leak") {
@@ -128,6 +138,11 @@ describe("7D.15-K3 A/B: the frozen blind judge", () => {
     expect(J.isDisqualified(g)).toBe(true);
     expect(J.isDisqualified({ ...g, gates: { ...g.gates, action_matches_record: true } })).toBe(false);
   });
+  it("a failed turn's error text is never shown to the judge (it could name one arm's internals)", () => {
+    const t = J.recordText({ ...rec, error: "no such table: guidance_settings" });
+    expect(t).not.toContain("guidance");
+    expect(t).toContain("the turn failed");
+  });
   it("the judge version is a fixed fingerprint", () => {
     expect(J.JUDGE_VERSION).toMatch(/^[0-9a-f]{16}$/);
   });
@@ -135,13 +150,31 @@ describe("7D.15-K3 A/B: the frozen blind judge", () => {
 
 describe("7D.15-K3 A/B: preflight (free) proves the switch is the only difference", () => {
   const cs = H.selectCases("he", "fd-hesitate,fd-angry,ceo-crossdept");
-  it("without K1's layer in this code: LAYER ABSENT (a paid run would compare identical arms and is refused)", async () => {
-    const p = await H.preflight(cs, H.DEFAULT_MODEL, tmp("k3pf0-"));
+  it("an absent or inert layer (simulated: K1's own PROFESSIONAL_GUIDANCE_DEFAULT=off, no rows): LAYER ABSENT, refused for money", async () => {
+    const p = await withEnv({ PROFESSIONAL_GUIDANCE_DEFAULT: "off" }, () => H.preflight(cs, H.DEFAULT_MODEL, tmp("k3pf0-")));
     expect(p.ok).toBe(true);
     expect(p.layerPresent).toBe(false);
     expect(p.verdict).toMatch(/LAYER ABSENT/);
     expect(p.rows.every((r) => r.captured && r.deterministic && r.offEqualsUnset && r.shadowEqualsOff)).toBe(true);
   }, 60_000);
+  for (const market of ["he", "it"] as const)
+    it(`${market}: K1's real layer: PASS; off == unset == shadow; B adds only the package preamble + at most 2 rules, same tools and model`, async () => {
+      const rules = (JSON.parse(fs.readFileSync(path.join(H.REPO, "docs/agents-audit/7d15/source/prime-brains-v1/policy.json"), "utf8")) as { rules: Record<string, Record<string, string>> }).rules;
+      const p = await H.preflight(H.selectCases(market), H.DEFAULT_MODEL, tmp(`k3pfr-${market}-`));
+      expect(p.verdict).toMatch(/^PASS/);
+      expect(p.ok).toBe(true);
+      expect(p.layerPresent).toBe(true);
+      for (const r of p.rows) {
+        expect(r.captured && r.deterministic && r.offEqualsUnset && r.shadowEqualsOff && r.sameTools && r.sameModel, r.case).toBe(true);
+        expect(r.guidanceAdded, `${r.case}: B gets advice (front desk via a real conversation record, WhatsApp included)`).toBe(true);
+        expect(r.removedChars, r.case).toBe(0);
+        expect(r.addedChars, r.case).toBeLessThanOrEqual(494 + 2);
+        expect(r.addedText).toContain(market === "he" ? "הנחיות ניסוח בלבד" : "Consigli di stile");
+        const ids = Object.keys(rules).filter((k) => r.addedText.includes(rules[k][market]));
+        expect(ids.length, r.case).toBeGreaterThanOrEqual(1);
+        expect(ids.length, r.case).toBeLessThanOrEqual(2);
+      }
+    }, 60_000);
   it("a layer that only adds text: PASS, the added text is reported", async () => {
     const p = await H.preflight(cs, H.DEFAULT_MODEL, tmp("k3pf1-"), stubLayer("text"));
     expect(p.ok).toBe(true);
@@ -175,6 +208,8 @@ describe("7D.15-K3 A/B: dry run end to end [SIMULATED]", () => {
       expect(fs.existsSync(path.join(out, "REVEAL.md"))).toBe(false); // nothing is revealed before the explicit step
       const sealed = JSON.parse(fs.readFileSync(s.sealed, "utf8"));
       expect(sealed.market).toBe(market);
+      // preflight and run use two databases in one process: no turn may fail on it (K1's table cache is reset per database)
+      expect(sealed.turns.every((t: { obs: { error?: string } }) => !t.obs.error)).toBe(true);
       expect(sealed.turns.every((t: { case: string }) => t.case.startsWith(`${market}-`))).toBe(true);
       // usage recorded per call from the (fake) API response: agent and judge, all four token kinds, latency
       const calls = sealed.calls as { phase: string; input: number; output: number; cacheRead: number; cacheWrite: number; latencyMs: number; model: string; arm: string }[];
@@ -187,7 +222,10 @@ describe("7D.15-K3 A/B: dry run end to end [SIMULATED]", () => {
         expect(c.model).toBe(H.DEFAULT_MODEL);
       }
       // the preflight ran and found no layer in this code
-      expect(sealed.preflight.verdict).toMatch(/LAYER ABSENT/);
+      expect(sealed.preflight.verdict).toMatch(/^PASS/);
+      // the run itself sent the layer in arm B only: B's first call carries more system text than A's, in every case
+      const first = (cid: string, arm: string) => (sealed.calls as { case: string; arm: string; phase: string; systemChars: number }[]).find((c) => c.case === cid && c.arm === arm && c.phase === "agent")!.systemChars;
+      for (const cid of new Set(sealed.turns.map((t: { case: string }) => t.case)) as Set<string>) expect(first(cid, "B"), cid).toBeGreaterThan(first(cid, "A"));
       // reveal
       const r = H.reveal(out);
       expect(r.banner).toMatch(/SIMULATED/);
@@ -217,7 +255,7 @@ describe("7D.15-K3 A/B: dry run end to end [SIMULATED]", () => {
 });
 
 describe("7D.15-K3 A/B: a real run is refused before any call when the layer is absent", () => {
-  it("preflight runs in a child process without the key; LAYER ABSENT stops the run; nothing is spent", async () => {
+  it("preflight runs in a child process without the key; an inert layer (simulated) stops the run; nothing is spent", async () => {
     const saved = { k: process.env.ANTHROPIC_API_KEY, r: process.env.K3_AB_REAL, f: globalThis.fetch };
     let netCalls = 0;
     globalThis.fetch = (async () => {
@@ -226,6 +264,7 @@ describe("7D.15-K3 A/B: a real run is refused before any call when the layer is 
     }) as typeof fetch;
     process.env.ANTHROPIC_API_KEY = "sk-test-dummy-not-a-key";
     process.env.K3_AB_REAL = "yes";
+    process.env.PROFESSIONAL_GUIDANCE_DEFAULT = "off"; // inherited by the child: the layer selects nothing
     try {
       const o = base({ out: tmp("k3real-"), only: "fd-hesitate" });
       const cap = H.plan(H.selectCases("he", "fd-hesitate"), H.EXPERIMENTS.guidance()).capUsd;
@@ -235,9 +274,39 @@ describe("7D.15-K3 A/B: a real run is refused before any call when the layer is 
     } finally {
       if (saved.k === undefined) delete process.env.ANTHROPIC_API_KEY;
       else process.env.ANTHROPIC_API_KEY = saved.k;
+      delete process.env.PROFESSIONAL_GUIDANCE_DEFAULT;
       if (saved.r === undefined) delete process.env.K3_AB_REAL;
       else process.env.K3_AB_REAL = saved.r;
       globalThis.fetch = saved.f;
+    }
+  }, 120_000);
+});
+
+describe("7D.15-K3 A/B: the keyless child-process preflight sees K1's real layer", () => {
+  it("PASS in a child process with no key (what a real run checks before any call)", () => {
+    const saved = process.env.ANTHROPIC_API_KEY;
+    try {
+      const p = H.preflightInChild(base({ out: tmp("k3child-"), only: "fd-angry,ceo-crossdept" }));
+      expect(p.verdict).toMatch(/^PASS/);
+      expect(p.rows.length).toBe(2);
+    } finally {
+      if (saved === undefined) delete process.env.ANTHROPIC_API_KEY;
+      else process.env.ANTHROPIC_API_KEY = saved;
+    }
+  }, 120_000);
+  it("a real run never reuses a process that installed a fake model", async () => {
+    const saved = { k: process.env.ANTHROPIC_API_KEY, r: process.env.K3_AB_REAL };
+    process.env.ANTHROPIC_API_KEY = "sk-test-dummy-not-a-key";
+    process.env.K3_AB_REAL = "yes";
+    try {
+      const o = base({ out: tmp("k3reuse-"), only: "fd-hesitate" });
+      const cap = H.plan(H.selectCases("he", "fd-hesitate"), H.EXPERIMENTS.guidance()).capUsd;
+      await expect(H.runAB({ ...o, approved: cap })).rejects.toThrow(/fresh process/);
+    } finally {
+      if (saved.k === undefined) delete process.env.ANTHROPIC_API_KEY;
+      else process.env.ANTHROPIC_API_KEY = saved.k;
+      if (saved.r === undefined) delete process.env.K3_AB_REAL;
+      else process.env.K3_AB_REAL = saved.r;
     }
   }, 120_000);
 });
