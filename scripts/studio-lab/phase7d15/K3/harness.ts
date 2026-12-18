@@ -30,6 +30,7 @@ import { installFakeModel, noNetwork, onlyAnthropic } from "../../phase7d13/E/ex
 import { armCosts, Meter, serviceCost, sum, uninstallMeter, usdParts, type CallRec, type Mark } from "./meter";
 import { blindPage, pageLeaks } from "./page";
 import { effectiveDecision, findLeaks, isDisqualified, judgePrompt, JUDGE_SYSTEM, JUDGE_VERSION, Verdict, type Shown, type VerdictT, CRITERIA } from "./judge";
+import { NOW_LINE_RE } from "../../../../shared/time";
 
 export const REPO = path.resolve(import.meta.dirname, "../../../..");
 const srv = (p: string) => import(path.join(REPO, "server", p));
@@ -447,7 +448,8 @@ function firstRequest(meter: Meter, caseId: string, armId: string) {
  * after removing ids, clocks and calendar dates.
  */
 export function stableRequestHash(params: Record<string, unknown>) {
-  const t = normalise(JSON.stringify(params)).replace(/\b\d{4}-\d{2}-\d{2}\b/g, "<date>");
+  // 7D.17 N3: the local date sentence (shared/time nowLine) counts as the old "Today is <date>." (it holds the clock).
+  const t = normalise(JSON.stringify(params)).replace(new RegExp(NOW_LINE_RE.source, "g"), "Today is <date>.").replace(/\b\d{4}-\d{2}-\d{2}\b/g, "<date>");
   return sha(t).slice(0, 32);
 }
 /** Where the cache breakpoints sit in a request (JSON paths of every cache_control), plus the cache-related params. */

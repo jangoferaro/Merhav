@@ -97,7 +97,7 @@ export default function ResultsPage() {
                     <thead className="text-slate-500"><tr><th className="py-1 text-start font-medium">{t("results.colDay")}</th><th className="py-1 text-start font-medium">{t("results.colInquiries")}</th></tr></thead>
                     <tbody>
                       {data.daily.filter((d) => d.inquiries > 0).map((d) => (
-                        <tr key={d.day}><td className="py-0.5">{new Date(d.day).toLocaleDateString(info.intl)}</td><td className="py-0.5 tabular-nums">{num(d.inquiries)}</td></tr>
+                        <tr key={d.day}><td className="py-0.5">{new Date(`${d.day}T12:00:00Z`).toLocaleDateString(info.intl, { timeZone: "UTC" })}</td><td className="py-0.5 tabular-nums">{num(d.inquiries)}</td></tr>
                       ))}
                     </tbody>
                   </table>
@@ -144,7 +144,8 @@ export function DailyColumns({
   const slot = (W - pad.side * 2) / data.length;
   const barW = Math.min(24, Math.max(2, slot - 2));
   const y = (v: number) => H - pad.bottom - (v / max) * (H - pad.top - pad.bottom);
-  const fmtDay = (d: string) => new Date(d).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  // d is a local calendar day (YYYY-MM-DD): shown as written, not shifted by the browser's own zone (7D.17 N3).
+  const fmtDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const h = hover !== null ? data[hover] : null;
 
   return (

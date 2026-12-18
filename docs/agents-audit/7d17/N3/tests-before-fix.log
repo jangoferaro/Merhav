@@ -1,0 +1,26 @@
+   × shared/time: local calendar and clock, whatever the server's zone > the owner's screens: date-times and days in the business's zone, not the browser's or the server's 5ms
+   × what agents are told: local date and time with the zone > the system prompt says the local weekday, date, zone and hour (not the UTC date) 1562ms
+   × what agents are told: local date and time with the zone > a returning customer's booking is shown at its local time (11:00 in Israel, not 09:00 UTC) 2ms
+   × what agents are told: local date and time with the zone > a hand-off is stamped with the local time (15:09, not 13:09 UTC) 2ms
+   × what agents are told: local date and time with the zone > the CEO's customer cards give local days (a visit at 00:30 Israel time is that day, not the day before) 12ms
+   × what agents are told: local date and time with the zone > the plan's renewal day is the business's local day 14ms
+   × what agents are told: local date and time with the zone > the routine pre-check counts stays by the business's local dates 11ms
+   × what agents are told: local date and time with the zone > an invoice is dated by the business's own day (Italy is not dated by Israel's clock) 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/time7d17.test.ts > shared/time: local calendar and clock, whatever the server's zone > the owner's screens: date-times and days in the business's zone, not the browser's or the server's
+AssertionError: expected '18 בדצמ׳, 22:30' to match /19/
+ FAIL  server/time7d17.test.ts > what agents are told: local date and time with the zone > the system prompt says the local weekday, date, zone and hour (not the UTC date)
+AssertionError: expected 'You are "מאיה · מנכ"לית", an AI agent…' to contain 'Today is Saturday 2026-12-19, local t…'
+ FAIL  server/time7d17.test.ts > what agents are told: local date and time with the zone > a returning customer's booking is shown at its local time (11:00 in Israel, not 09:00 UTC)
+AssertionError: expected 'This is a returning customer. What th…' to contain 'Booking: 2026-12-20 11:00 תספורת (con…'
+ FAIL  server/time7d17.test.ts > what agents are told: local date and time with the zone > a hand-off is stamped with the local time (15:09, not 13:09 UTC)
+AssertionError: expected '2026-12-18T13:09:00.000Z' to be '2026-12-18 15:09' // Object.is equality
+ FAIL  server/time7d17.test.ts > what agents are told: local date and time with the zone > the CEO's customer cards give local days (a visit at 00:30 Israel time is that day, not the day before)
+AssertionError: expected '2026-12-18' to be '2026-12-19' // Object.is equality
+ FAIL  server/time7d17.test.ts > what agents are told: local date and time with the zone > the plan's renewal day is the business's local day
+TypeError: planRenewsDay is not a function
+ FAIL  server/time7d17.test.ts > what agents are told: local date and time with the zone > the routine pre-check counts stays by the business's local dates
+AssertionError: expected 'noUpcoming' to be null
+ FAIL  server/time7d17.test.ts > what agents are told: local date and time with the zone > an invoice is dated by the business's own day (Italy is not dated by Israel's clock)
+TypeError: invoiceDate is not a function
+      Tests  8 failed | 7 passed (15)

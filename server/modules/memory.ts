@@ -3,6 +3,7 @@ import { db, now } from "../db";
 import type { ToolImpl } from "../llm";
 import { workspaceLocale } from "../locale";
 import { normalizePhone } from "../../shared/phone";
+import { wsStamp } from "./localTime";
 
 /**
  * Two kinds of memory.
@@ -87,7 +88,7 @@ export function customerContext(workspaceId: string, contact: string): string {
   const lines: string[] = [];
   const name = bookings[0]?.customer_name || (records.map((r) => JSON.parse(r.data) as Record<string, unknown>).find((d) => d.full_name || d.name)?.full_name as string | undefined);
   if (name) lines.push(`Name: ${name}`);
-  for (const b of bookings) lines.push(`Booking: ${new Date(b.starts_at).toISOString().slice(0, 16).replace("T", " ")} ${b.service} (${b.status})`);
+  for (const b of bookings) lines.push(`Booking: ${wsStamp(workspaceId, b.starts_at)} ${b.service} (${b.status})`);
   for (const r of records) {
     const d = JSON.parse(r.data) as Record<string, unknown>;
     const brief = Object.entries(d)

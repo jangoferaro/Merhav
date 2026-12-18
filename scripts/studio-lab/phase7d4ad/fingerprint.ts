@@ -86,6 +86,7 @@ export async function fingerprint(root = process.cwd()) {
   const { installTeam } = await import("../../../server/modules/team");
   const { listAgents, buildSystemPrompt } = await import("../../../server/modules/agents");
   const { buildTools } = await import("../../../server/modules/tools");
+  const { NOW_LINE_RE } = await import("../../../shared/time"); // 7D.17 N3: the local date sentence, normalised like the old one
   (ENV as { market?: unknown }).market = null;
   setDb(openDb(":memory:"));
   db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES ('fp-he','x','he','business',0), ('fp-it','x','it','business',0)").run();
@@ -100,7 +101,7 @@ export async function fingerprint(root = process.cwd()) {
       version: (a as { catalog_version?: number }).catalog_version ?? null,
       tools: offered.map((t) => t.name),
       // 7D.13: the prompt says what day it is; the date is not part of what was frozen (it broke the check every day).
-      systemSha256: sha(buildSystemPrompt(a, "web", []).replace(/Today is \d{4}-\d{2}-\d{2}\./g, "Today is <date>.")),
+      systemSha256: sha(buildSystemPrompt(a, "web", []).replace(NOW_LINE_RE, "Today is <date>.")),
       toolsSha256: sha(JSON.stringify(offered)),
     };
   }

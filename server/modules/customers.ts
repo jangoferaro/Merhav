@@ -4,6 +4,7 @@ import type { ToolImpl } from "../llm";
 import { workspaceLocale } from "../locale";
 import { normalizePhone } from "../../shared/phone";
 import { ownerPhones } from "./ownerline";
+import { wsDay } from "./localTime";
 
 /**
  * One card per customer, built on the fly from what the business already stores, joined by phone:
@@ -157,21 +158,22 @@ export function findCustomers(ws: string, query: string, at = now()) {
   return customerCards(ws, at).filter((c) => (c.name && c.name.toLowerCase().includes(q)) || (digits.length >= 4 && c.phone.replace(/\D/g, "").includes(digits.replace(/^0/, ""))));
 }
 
-const day = (t: number | null) => (t === null ? null : new Date(t).toISOString().slice(0, 10));
+/** 7D.17 N3: the business's local calendar day (a visit at 00:30 in Israel is that day, not the UTC day before). */
+const day = (t: number | null, ws: string) => (t === null ? null : wsDay(ws, t));
 
 /** A card as the CEO sees it: dates, not timestamps; days since, so it needn't do arithmetic. */
-export function cardForAgent(c: Customer, at = now()) {
+export function cardForAgent(c: Customer, at: number, ws: string) {
   const gap = usualGap(c);
   return {
     name: c.name || null,
     phone: c.phone,
     visits: c.visits,
     noShows: c.noShows || undefined,
-    lastVisit: day(c.lastVisit),
+    lastVisit: day(c.lastVisit, ws),
     daysSinceLastVisit: c.lastVisit === null ? null : Math.floor((at - c.lastVisit) / DAY),
     usuallyEveryDays: gap === null ? undefined : Math.round(gap / DAY),
-    nextVisit: day(c.nextVisit),
-    firstSeen: day(c.firstSeen),
+    nextVisit: day(c.nextVisit, ws),
+    firstSeen: day(c.firstSeen, ws),
     whatsappChats: c.chats || undefined,
     phoneCalls: c.calls || undefined,
     invoices: c.invoices || undefined,
@@ -204,7 +206,7 @@ export function customerTools(ws: string): ToolImpl[] {
         const list =
           view === "lapsed" ? lapsedRegulars(ws, at) : view === "loyal" ? loyalCustomers(ws, at) : view === "new" ? newCustomers(ws, at) : findCustomers(ws, query ?? "", at);
         if (!list.length) return view === "find" ? "No customer matches." : "None yet.";
-        return JSON.stringify({ total: list.length, customers: list.slice(0, 15).map((c) => cardForAgent(c, at)) });
+        return JSON.stringify({ total: list.length, customers: list.slice(0, 15).map((c) => cardForAgent(c, at, ws)) });
       },
     },
   ] as unknown as ToolImpl[];

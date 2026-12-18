@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, now, logActivity } from "../db";
 import { UserError } from "../errors";
 import { seal, sealReady, unseal } from "./google";
+import { wsDay } from "./localTime";
 
 /**
  * Receipts and invoices for the business's OWN customers, issued in the business's own accounting
@@ -166,7 +167,8 @@ export function disconnectInvoicing(ws: string) {
   db().prepare("DELETE FROM invoice_accounts WHERE workspace_id = ?").run(ws);
 }
 
-const ymd = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+/** 7D.17 N3: the document date is the business's own day (its market's zone; was fixed to Israel for every market). */
+export const invoiceDate = (ws: string, t: number) => wsDay(ws, t);
 
 /** Issues the document in the business's own system and, when there is an e-mail, sends it to the customer. */
 export async function issueDocument(ws: string, input: IssueInput): Promise<IssuedDoc> {
@@ -176,7 +178,7 @@ export async function issueDocument(ws: string, input: IssueInput): Promise<Issu
   const kind = input.kind ?? r.kind;
   const total = Math.round(input.items.reduce((s, i) => s + i.quantity * i.price, 0) * 100) / 100;
   const email = input.client.email || "";
-  const date = ymd(now());
+  const date = invoiceDate(ws, now());
   const remarks = [input.remarks, input.payment === "bit" && r.provider === "icount" ? "שולם בביט" : ""].filter(Boolean).join(" · ");
   // 7B F21: the same document (client, items, amount, payment, day) whose last try ended with no clear
   // answer is not issued again until the owner checked their system: a tax document can't be deleted.

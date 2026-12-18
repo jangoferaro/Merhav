@@ -20,6 +20,7 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { sharedRulesFor } from "../upgrades/coreRules";
 import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
+import { wsNowLine } from "./localTime";
 
 export type AgentRow = {
   id: string;
@@ -200,8 +201,9 @@ const CHANNEL_NOTES: Record<string, string> = {
 /** Channels where the person on the other side is a customer, not the business's own team. */
 export const CUSTOMER_CHANNELS = new Set(["widget", "whatsapp", "email", "phone"]);
 
-/** 7D.14 T3: the date line, the only part of buildSystemPrompt that changes by itself (once a day). */
-export const todayLine = () => `Today is ${new Date().toISOString().slice(0, 10)}.`;
+/** 7D.14 T3: the date line, the only part of buildSystemPrompt that changes by itself. 7D.17 N3: the business's local
+ * weekday, date, zone and hour (shared/time nowLine), so it changes at local midnight and once an hour. */
+export const todayLine = (ws: string) => wsNowLine(ws);
 
 /**
  * The agent's system prompt. `withoutDate` (7D.14 T3, used only with CACHE_SPLIT=1) leaves out the closing date
@@ -209,7 +211,6 @@ export const todayLine = () => `Today is ${new Date().toISOString().slice(0, 10)
  */
 export function buildSystemPrompt(agent: Agent, channel: string, specialists: Agent[], withoutDate = false): string {
   const ws = workspaceInfo(agent.workspace_id);
-  const today = new Date().toISOString().slice(0, 10);
   const personal = isPersonal(agent.workspace_id);
   return [
     personal
@@ -240,7 +241,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
       : "",
     // How to write: for customers, or for the owner and the team (shared/style/<locale>.ts).
     `Writing style:\n${CUSTOMER_CHANNELS.has(channel) ? styleFor(asLocale(ws.locale)).customer : styleFor(asLocale(ws.locale)).owner}`,
-    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm.${withoutDate ? "" : ` Today is ${today}.`}`,
+    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm.${withoutDate ? "" : ` ${todayLine(agent.workspace_id)}`}`,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -833,7 +834,7 @@ async function runTurn(opts: {
   // 7D.15 K1: the advice, when applied, is the last part: after the cache breakpoint with CACHE_SPLIT (guidance/turn.ts).
   const advice = guidance?.text ?? "";
   const system = split
-    ? { system: joinParts(parts.filter(([, k]) => k === "stable").map(([t]) => t)), systemTail: joinParts([todayLine(), ...parts.filter(([, k]) => k === "volatile").map(([t]) => t), advice]) }
+    ? { system: joinParts(parts.filter(([, k]) => k === "stable").map(([t]) => t)), systemTail: joinParts([todayLine(ws), ...parts.filter(([, k]) => k === "volatile").map(([t]) => t), advice]) }
     : { system: joinParts([...parts.map(([t]) => t), advice]) };
   // 7D.13 E: every call of this turn (and of the tools it runs) is metered to this agent; a delegation sets its own.
   const turn = () => guardCustomerBudget(ws, opts, depth, userMsg, () => withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
