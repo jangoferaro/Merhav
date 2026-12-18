@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-18T22:36:11.812Z",
-  "sha256": "a9d75dc9520ce7badfb3d13c1052f4e752fe160db94c00ed98f7b49678f94cc4",
+  "takenAt": "2026-12-18T22:59:21.891Z",
+  "sha256": "5392a73e327f0e50152f08f74e76d508a6ef7e9e10920b76aedcdec4fa55b43d",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -8,11 +8,11 @@
   "groups": {
     "agent": {
       "files": 7,
-      "sha256": "82568e2c612f9ee34f654ca6de3addf194061e1b6dc4b8142e88e8451e7429c4"
+      "sha256": "fd03b4e2e8dc3f369aa52488461638f07c622fff590774990317e67408ec4c71"
     },
     "tools": {
       "files": 63,
-      "sha256": "826c86c05c1f6d30d1f4db8b51019c77ac222761b3479a95565e0fe6b31db864"
+      "sha256": "402846faf2e7ca0a79385180e286b2be0d3b972ce6694da89eed8ab12f22ffe5"
     },
     "visual": {
       "files": 16,
@@ -24,7 +24,7 @@
     },
     "critic": {
       "files": 2,
-      "sha256": "e8b598bdf4bc377e5d14a8272449f2f61ba28bdcfad949076b37d7cf81780a5a"
+      "sha256": "452841ae6144482be87c2b73fe95d4d78bd060477413cb1949498f55002428d2"
     },
     "runtime": {
       "files": 5,
@@ -123,11 +123,11 @@
     "shared/team/he.ts": "69f5cd8c0eb2ebdd6fa5d069cec3c7d76b1e591e68a45e1a6e4e6fe4f68865a4",
     "shared/team/it.ts": "3ac548481e55a4f096099ac36096ec00a5a54101ea1746b37d16a2f151b78ac3",
     "shared/team/types.ts": "8b4603b2f1e8b740ae1c2ec3a66c0f68dddf9a8be62c5267e41b269a66c44f20",
-    "server/modules/agents.ts": "c11e477aa97673ba8f7cf9426b3b96979decf7b36c3006412dc5786728384fa3",
+    "server/modules/agents.ts": "61e41f29b693fb368d777c53c2a1032bf863804724ed0f3209f319b10a3bd38c",
     "server/upgrades/releases.ts": "406580cc0cc7026bb1c15e76339febab936921d5a0e72a122a086d01b52437c8",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
-    "server/modules/design/tools.ts": "a21dce84c829953b2eb7fe31fd99e2d4eed94e88550bc44cf38adbd81a963aeb",
+    "server/modules/design/tools.ts": "86d3d02ce67d7d1a6d2c2d599dede9f072c2e7aeecf5c09ae9e50395d4eda951",
     "server/modules/design/adTools.ts": "feb921b0d89fa6dab81ed40850b28b665ff508ae2cfdb8c8c67586cae53a5244",
     "server/modules/design/adJob.ts": "160ddfbbfbec4c17fe7707f70e01a1fb59a108a3d3ca9741f5adfd6e4582866d",
     "server/modules/design/visualTools.ts": "4ff1f15408a4882ef78ed2107765ab1a4cfc72b300699b30df89f4c477c8e5f5",
@@ -137,25 +137,25 @@
     "server/modules/design/learnings.ts": "7f6d8d785910e6d8fe835ff285459b614747467d069c385f1cd214d4291cb32e",
     "server/modules/design/fonts.ts": "614b77de52f91fe127a6cf7c5bf6695b2508bed63968b52fd2af6b135c524aeb",
     "server/modules/design/glossary.ts": "678741142dcfee65ff3db8dcaddd3e34eab42b729fb126ba6acb74a5d5c25aa0",
-    "server/modules/design/autofix.ts": "c4ec791b885a865672a558e4f5bea14f174bbcadc40c177c502aa2b779618983",
+    "server/modules/design/autofix.ts": "0dc925b73a7c58eebf9da248003b13ca185e9d3ddbf56a699a32def4db110d1d",
     "server/modules/design/ownerWords.ts": "d89e2bf3b7f1a9d69fc12f84dfce6debee21a51e64c5518517e2d30a842b062d",
-    "server/modules/design/delivery.ts": "9ae8c82092630164c1b8c23408b128df09db49fd0f139534a2b99fb2177a7f07",
+    "server/modules/design/delivery.ts": "26e8f959955fdd8250b1228f1bc64f3b973f0f8b338e8ca51d7cea26b73e4260",
     "server/modules/design/concepts.ts": "79d3a73569e4f4108e62c914100fe568a75c111ad1f8df283c50d8f82a91fc5f",
     "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
     "server/modules/tools.ts": "5e72f5e4fed7dee9afd29edf9869b017f1e4b6ea18087c37928e6fb2ff36d2cc",
-    "server/modules/studio/render.ts": "63478ef64637ed054bd3ccb1cef70d7ead188454c1b8586443c28c85ad168d9b",
+    "server/modules/studio/render.ts": "748ccc8c8b2cd4bfdf76a1b0d07fd1b15fbcf0c2f6d38a899a2b06b32943cbee",
     "server/modules/studio/production.ts": "36bcb02cbe4a9c833865832917a000b51fd22269ac4fe40894793194e5bf991a",
     "server/modules/studio/productionTools.ts": "256560392aaeda2afcfd15cc5f4ecdc81773c86f139525bc7baa0a898a9588c0",
     "server/modules/design/adStages.ts": "d17e7b8f44f3fa27cd95f1afc4c41de3ae1481b7f346af3d462d2485e98439f5",
     "server/modules/design/refVisuals.ts": "f78b5489666db16562b8d9ec1d740266b8e6f2db290edf7248ed2f02a4e9e2af",
     "server/modules/economy/loopSavings.ts": "04e394608155b81576d5a60922b25831a4cbdc0bca461f594915a440f65811c9",
     "server/modules/design/pipeline.ts": "713cbfb2c9e34d62548462f104d2ad6ced4845b4a3bfa19d33849d308ce2b666",
-    "server/modules/design/ownerMessage.ts": "4fc23dd796e56b27900ec309c5a563c6de78e03b5747a08bbc0c26cff9974f2f",
+    "server/modules/design/ownerMessage.ts": "5f8649bd1b0c564152d01b039a28e58fefe5c8957e8639e203286d373cdebe6c",
     "scripts/studio-lab/phase7d8/harsit-fix.mts": "81fe0719503e914ae813a3ad937a09cac9e60ba03599f1cacf074abc105ff8cd",
     "scripts/studio-lab/phase7d9/run02/records.json": "0a893cf7a9b5a09ef60aab892f4bf7abfa4b43c28fdaa673a651d4a8ab52e8b6",
     "scripts/studio-lab/phase7d9/run02/turn.json": "8be1f3562b7d73238bca27364d5b19f3d8ac6c01153495956968d562cbf9b5fa",
     "server/modules/design/fixTypes.ts": "3156d2aa3d895f2f3b0d2d2df7eb7a19f7ee7421896a77d04c7865aa75937ab8",
-    "scripts/studio-lab/phase7d8/scripted8.ts": "c598c5dc752d752d93749bcc0e0cb62b4a88cf73b9af19ddee2b45a672e251d5",
+    "scripts/studio-lab/phase7d8/scripted8.ts": "06e702e9edc02c246b016d3b789e22987710b5f8b4c8a616b8a65a89e5e5c5f4",
     "scripts/studio-lab/phase7d10/readinessRule.ts": "cba5af7f146dfa7f1981ef07399bf6b4d8eefa508df5b3bf5fdcfa269ad84b5e",
     "scripts/studio-lab/phase7d11/routing/router.ts": "9d893224c05739cbdbffa78ad1e77e5b7d3d698121d31945e6d582193d687c84",
     "scripts/studio-lab/phase7d11/routing/run-s1.mts": "ee0d7ee9c338048896b719c759d090d2ea6cb32f6f0e0fe13850008635ceeb20",
@@ -212,8 +212,8 @@
     "server/modules/design/school/domains-17-32.json": "a53e15258fb6e907c03aad4fb189bbb2db7f91ff0ec52d0fef9bac2d62586244",
     "server/modules/design/refs/markets.json": "bcd72c549eb79431e64672bf164fc97ed34f87bac504360cc3b5f9f426359535",
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
-    "server/modules/design/blindCritic.ts": "fe80699480cd1f0c4cfbbe6a806f4df8a3883108f90df0e142f0cd83e3ec14f9",
-    "server/modules/design/techCheck.ts": "f81dbfa1ea05dbd93d02142ad400ae69137e73255df4eb47fdd0a270fe38e389",
+    "server/modules/design/blindCritic.ts": "2f69c7a6ef26634a8d815ae29fafdd770b966a29384b811606ee21ef05a38cf8",
+    "server/modules/design/techCheck.ts": "a534c03bd6cc80430bff67897a1ece35d09b878dd21a679f66f699c174458b4c",
     "server/llm.ts": "8166967cd9e21defc2bddb616395835ccd18d9ce0e631e7e6dec297bc75e8d84",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",
     "server/modules/economy/budget.ts": "6657e357329fbbea9f07b4d0027f21ee821600b61ad5469aced7f26287020498",

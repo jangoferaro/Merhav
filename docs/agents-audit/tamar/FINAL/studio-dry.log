@@ -12,4 +12,3 @@
 02 ai-fails no_piece False None 0.3967 pics 0 asked 1 ['plan_ai_image', 'owner_approved_spend', 'make_ai_image', 'ai_not_made', 'requirement_unmet'] 
 02 free-instead not_ready False 1080x1350 0.5754 pics 0 asked 0 ['requirement_unmet'] 
 02 critic-no not_ready False 1080x1350 0.6085 pics 1 asked 1 ['plan_ai_image', 'owner_approved_spend', 'make_ai_image'] 
-DRYEXIT 0
