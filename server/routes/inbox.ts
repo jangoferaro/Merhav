@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
-import { getCustomerConversation, inboxThread, listInbox, setMode, teamReply } from "../modules/handoff";
+import { getCustomerConversation, inboxThread, listInbox, markHandoffSeen, setMode, teamReply } from "../modules/handoff";
 import { h, isOwnerUser, serial, ws } from "./util";
 import { tr } from "../locale";
 
@@ -25,6 +25,8 @@ inbox.get(
   h((req, res) => {
     const c = getCustomerConversation(ws(req), req.params.id);
     if (!c) return res.status(404).json({ error: tr(req, "err.conversationNotFound") });
+    // 7D.17 N2: a person of the team opened the case (the evidence behind "seen"; an API key is not a person).
+    markHandoffSeen(ws(req), c.id, req.auth?.via ?? "");
     res.json({
       id: c.id,
       channel: c.channel,

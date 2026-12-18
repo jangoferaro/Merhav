@@ -18,3 +18,10 @@
   random request ids differ). Log: studio-dry/run.log.
 - Refroze the studio fingerprint: 8a85bd9e268a (agent, tools, runtime groups changed by 7D.14 T1B/T3/T4 and the
   7D.15 no-credentials budget fix; designer prompt/tools, visual, knowledge, critic unchanged). check-freeze matches.
+
+## 7D.17 N2 update of `agent-requests.json` (product wording fix, on purpose)
+- Only the `list_service_cases` tool description changed (it said "owner_notified false: the notice failed, so nobody
+  has it yet", which the system cannot know; 7D.16 pilot FINDINGS §1). 78 of 122 keys changed: every web/routine
+  request of the 20 roles that have the tool, he and it. Substituting the old description back restores all 122 hashes
+  (docs/agents-audit/7d17/N2/only-description-proof.json). Front desk (whatsapp/widget) and every other key: unchanged.
+  docs/agents-audit/7d14/T3/requests-before.json updated identically. Details: docs/agents-audit/7d17/N2/RESULTS.md.

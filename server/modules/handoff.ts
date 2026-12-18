@@ -154,11 +154,102 @@ export function handoffTool(workspaceId: string, conversationId: string, agentNa
     },
     run: async (input: z.infer<typeof schema>) => {
       const r = await handOff(workspaceId, conversationId, input.summary, input.reason, agentName);
-      if (r.reached) return "Handed off. Tell the customer, in one short sentence in their language, that a person from the team will continue here soon.";
+      // 7D.17 N2: say only what is known. A notice that went out is not a person who read it; a notice that
+      // failed is not "nobody saw it" (the case is in the team's inbox). And never ask for contact details the
+      // channel already gives (WhatsApp number, e-mail address, caller's number).
+      const known = knownContact(workspaceId, conversationId);
+      if (r.reached)
+        return `Handed off: the request is saved in the team's inbox and the owner was notified (${r.channels.join(" and ")}). A notice that went out does not mean a person has read it yet. Tell the customer, in one short sentence in their language, that a person from the team will continue here soon.`;
       // Nobody could be told right now: the request is saved and retried, but no promise of when.
-      return "Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox and the notice will be retried. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. If they have not given a phone number or e-mail, ask for one.";
+      return `Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox, where the team sees it when they open the app, and the notice will be retried. It is not known whether anyone has seen it yet: do not say that nobody saw it, or that someone did. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. ${
+        known ? `The customer's ${known} is already known from this conversation: do not ask for it.` : "If they have not given a phone number or e-mail, ask for one."
+      }`;
     },
   } as unknown as ToolImpl;
+}
+
+/** The contact the conversation's own channel gives (so the agent never asks the customer for it again). */
+function knownContact(workspaceId: string, conversationId: string): string {
+  const c = db().prepare("SELECT channel, external_id, contact FROM conversations WHERE id = ? AND workspace_id = ?").get(conversationId, workspaceId) as
+    | { channel: string; external_id: string; contact: string }
+    | undefined;
+  if (!c) return "";
+  if (c.channel === "whatsapp" && /\d{6,}/.test(c.external_id)) return "WhatsApp number";
+  if (c.channel === "email" && c.external_id.includes("@")) return "e-mail address";
+  if (c.channel === "phone" && /\d{6,}/.test(c.contact)) return "phone number";
+  return "";
+}
+
+/**
+ * 7D.17 N2: a person of the team opened a handed-off conversation in the inbox (the app, or the link in the
+ * notice, which leads there). That is the only evidence the product has that a case was seen. An automation
+ * with an API key reading it is not a person and is not recorded.
+ */
+export function markHandoffSeen(workspaceId: string, conversationId: string, via: "session" | "api_key" | string, at = now()) {
+  if (via === "api_key") return;
+  db()
+    .prepare("UPDATE conversations SET handoff_seen_at = ? WHERE id = ? AND workspace_id = ? AND handoff_at IS NOT NULL AND (handoff_seen_at IS NULL OR handoff_seen_at < handoff_at)")
+    .run(at, conversationId, workspaceId);
+}
+
+/**
+ * 7D.17 N2: what the product can prove about one hand-off, state by state (the owner's six states: request
+ * saved, notice sent, notice failed, seen, in handling, customer answered). A state with no evidence is
+ * "unknown" (or "none_recorded"), never inferred either way: a failed notice does not mean nobody saw it,
+ * a sent notice does not mean someone read it, and no reply here does not mean the customer got no answer
+ * (the team may have called them).
+ */
+export type HandoffRecord = {
+  request_saved: "yes";
+  owner_notice: "sent" | "failed" | "no_record";
+  owner_notice_via?: string;
+  owner_notice_retry?: "retrying" | "stopped";
+  seen_by_team: "yes" | "unknown";
+  in_handling: "yes" | "unknown";
+  handled_by?: "team_replied" | "closed_by_team" | "given_back_to_ai";
+  customer_answer: "sent" | "waiting_to_send" | "send_failed" | "in_chat" | "stored_only" | "unknown" | "none_recorded";
+};
+
+export function handoffRecord(workspaceId: string, conversationId: string): HandoffRecord | null {
+  const c = db()
+    .prepare("SELECT channel, external_id, mode, handoff_at, handoff_seen_at FROM conversations WHERE id = ? AND workspace_id = ?")
+    .get(conversationId, workspaceId) as { channel: string; external_id: string; mode: string; handoff_at: number | null; handoff_seen_at: number | null } | undefined;
+  if (!c?.handoff_at) return null;
+  let notice: { status: string; proof: string; needs_human: number; created_at: number } | undefined;
+  try {
+    notice = db()
+      .prepare("SELECT status, proof, needs_human, created_at FROM action_results WHERE workspace_id = ? AND kind = 'handoff.notify' AND json_extract(proof, '$.conversation') = ? ORDER BY created_at DESC LIMIT 1")
+      .get(workspaceId, conversationId) as typeof notice;
+  } catch {
+    notice = undefined; // no action log yet
+  }
+  const rec: HandoffRecord = { request_saved: "yes", owner_notice: !notice ? "no_record" : notice.status === "SUCCESS" ? "sent" : "failed", seen_by_team: "unknown", in_handling: "unknown", customer_answer: "none_recorded" };
+  if (notice?.status === "SUCCESS") {
+    const via = (JSON.parse(notice.proof || "{}") as { via?: string }).via;
+    if (via) rec.owner_notice_via = via;
+  } else if (notice) rec.owner_notice_retry = notice.needs_human && notice.created_at > now() - 864e5 ? "retrying" : "stopped";
+  if (c.handoff_seen_at && c.handoff_seen_at >= c.handoff_at) rec.seen_by_team = "yes";
+  // A team member's message in this conversation since the hand-off (teamReply writes the author).
+  const reply = db()
+    .prepare("SELECT content, created_at FROM messages WHERE conversation_id = ? AND role = 'assistant' AND author != '' AND created_at >= ? ORDER BY id DESC LIMIT 1")
+    .get(conversationId, c.handoff_at) as { content: string; created_at: number } | undefined;
+  if (reply) {
+    rec.in_handling = "yes";
+    rec.handled_by = "team_replied";
+    if (c.channel === "widget") rec.customer_answer = "in_chat";
+    else if (c.channel === "whatsapp" || c.channel === "email") {
+      const recipient = c.channel === "whatsapp" ? c.external_id.replace(/^whatsapp:/, "") : c.external_id;
+      const out = db()
+        .prepare("SELECT status FROM outbox WHERE workspace_id = ? AND channel = ? AND recipient = ? AND body = ? AND created_at >= ? ORDER BY id DESC LIMIT 1")
+        .get(workspaceId, c.channel, recipient, textOf(JSON.parse(reply.content)).trim(), c.handoff_at) as { status: string } | undefined;
+      rec.customer_answer = !out ? "unknown" : out.status === "sent" ? "sent" : out.status === "failed" || out.status === "discarded" ? "send_failed" : "waiting_to_send";
+    } else rec.customer_answer = "stored_only";
+  } else if (c.mode === "closed" || c.mode === "ai") {
+    // Only a person in the inbox changes the mode of a handed-off conversation (setMode).
+    rec.in_handling = "yes";
+    rec.handled_by = c.mode === "closed" ? "closed_by_team" : "given_back_to_ai";
+  }
+  return rec;
 }
 
 /** A customer message that arrives while a person is handling the conversation: stored, not answered by the AI. */

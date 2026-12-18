@@ -17,6 +17,7 @@ import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
 import { localeInfo } from "../../shared/locale";
 import { addDays, utcToZoned, zonedToUtc } from "../../shared/booking";
+import { handoffRecord } from "./handoff";
 
 const CUSTOMER_CHANNELS = ["widget", "whatsapp", "email", "phone"];
 export type CaseState = "waiting_for_person" | "closed_unanswered" | "closed" | "back_to_ai";
@@ -52,14 +53,8 @@ export function listServiceCases(workspaceId: string, opts: { state?: "open" | "
       | undefined;
     const lastFrom = last?.role === "user" ? "customer" : last ? "business" : "none";
     // Whether the owner was really told about the hand-off (handoff.notify): a case is never reported as received when the notice failed.
-    let notice: { status: string } | undefined;
-    try {
-      notice = r.handoff_at
-        ? (db().prepare("SELECT status FROM action_results WHERE workspace_id = ? AND kind = 'handoff.notify' AND json_extract(proof, '$.conversation') = ? ORDER BY created_at DESC LIMIT 1").get(workspaceId, r.id) as { status: string } | undefined)
-        : undefined;
-    } catch {
-      notice = undefined; // no action log yet
-    }
+    // 7D.17 N2: and, state by state, only what the product has evidence for (handoff.ts handoffRecord); unknown is never inferred.
+    const record = r.handoff_at ? handoffRecord(workspaceId, r.id) : null;
     const state: CaseState = r.mode === "human" ? "waiting_for_person" : r.mode === "closed" ? (lastFrom === "customer" ? "closed_unanswered" : "closed") : "back_to_ai";
     if (opts.state === "open" && state !== "waiting_for_person" && state !== "closed_unanswered") continue;
     if (opts.state === "closed_unanswered" && state !== "closed_unanswered") continue;
@@ -70,7 +65,8 @@ export function listServiceCases(workspaceId: string, opts: { state?: "open" | "
       state,
       handed_off_at: r.handoff_at ? new Date(r.handoff_at).toISOString() : null,
       reason: r.handoff_summary.slice(0, 600),
-      owner_notified: notice ? notice.status === "SUCCESS" : null,
+      owner_notified: record && record.owner_notice !== "no_record" ? record.owner_notice === "sent" : null,
+      record,
       last_from: lastFrom,
       last_at: last ? new Date(last.created_at).toISOString() : null,
       last_text: last ? textOf(last.content).slice(0, 300) : "",

@@ -363,6 +363,9 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS owner_profiles (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, sealed TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
   // The caller's number on a phone conversation (its external id is the call's), for the customer card.
   addColumnIfMissing(d, "conversations", "contact", "TEXT NOT NULL DEFAULT ''");
+  // 7D.17 N2: when a person of the team last opened a handed-off conversation in the inbox (the only evidence that
+  // the case was seen; without it, "seen" is unknown, never assumed either way).
+  addColumnIfMissing(d, "conversations", "handoff_seen_at", "INTEGER");
   // Original background music made for the studio's videos (modules/studio/music.ts).
   d.exec(`CREATE TABLE IF NOT EXISTS music_tracks (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, file TEXT NOT NULL, brief TEXT NOT NULL DEFAULT '', seconds INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
   // The business's own domain, connected for them (modules/domains.ts).
