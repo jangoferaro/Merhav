@@ -4,7 +4,7 @@
  * PREPARED: a real run needs the owner's approval of the total cap.
  *
  *   tsx scripts/tamar/cert/run-cert.mts <casesDir> <outDir> --market=he|it [--compare=main|postfix] [--dry]
- *       [--plan=minimal|recommended|reserve|postfix] [--only=C1,C2] [--arms=arms.json] [--plan-file=plan.json]
+ *       [--plan=minimal|recommended]  (reserve, postfix: disabled, not approved) [--only=C1,C2] [--arms=arms.json] [--plan-file=plan.json]
  *       [--manifest=scripts/tamar/cert/sealed/MANIFEST.json] [--seal-pub=scripts/studio-lab/phase7d3/seal.pub.pem]
  *       [--shared-concepts]   both arms of a case get the same concept proposals (the first arm's, recorded)
  *
@@ -17,7 +17,9 @@
  * markets in one comparison (each market passes or fails on its own).
  * Refuses, real only: no CERT_REAL=yes; no --plan; cases outside the plan's option; CERT_TOTAL_CAP_USD above the
  * plan's hard cap or below the sum of the per-arm caps; the lab ledger (CERT_LEDGER) showing the market's ceiling
- * would be passed; cases not byte-identical to the sealed manifest; a screened business type that now appears in the
+ * would be passed; T24 (owner decisions 5): a disabled option (the reserve and the post-fix add-on: not approved), any
+ * total above the owner's $12.90 per market (guards.ts APPROVED_MARKET_USD, whatever plan.json says), and a market
+ * whose ledger, across every comparison and invocation, would pass $12.90; cases not byte-identical to the sealed manifest; a screened business type that now appears in the
  * training sources; a missing, reused, edited or AI-marked owner photo; a dirty working tree.
  *
  * For every case, in a random case order: the two arms in a random order (crypto), each in its own process, database,

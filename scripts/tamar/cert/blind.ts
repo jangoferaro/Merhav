@@ -32,6 +32,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { listCases, type CaseInput } from "./lib";
 import { SHA256_JS } from "./pageSha256";
+import { IS_AFTER_FACTS_JS, FIX_CHECKS, MIN_JUSTIFICATION, SCORE_DIMS, justKey, scoreKey, type ScoreDim } from "./criteria";
 
 export type PairView = {
   pair: string;
@@ -128,14 +129,28 @@ const ANS: [string, string][] = [["yes", "כן"], ["partly", "חלקית"], ["no
 const ANS_NA: [string, string][] = [...ANS, ["na", "לא רלוונטי"]];
 const PREF: [string, string][] = [["א", "א"], ["ב", "ב"], ["tie", "תיקו"], ["none", "אף אחת"], ["no_evidence", "חסרה ראיה"]];
 const PUB: [string, string][] = [["yes", "כן"], ["fix", "דורש תיקון"], ["no", "לא"]];
+const YESNO: [string, string][] = [["yes", "כן"], ["no", "לא"]];
+const FIXANS: [string, string][] = [["yes", "כן"], ["no", "לא"], ["no_evidence", "חסרה ראיה"]];
+const SCALE: [string, string][] = Array.from({ length: 11 }, (_, i) => [String(i), String(i)]);
 
-export function blindPage(views: PairView[], h: { seal: string; simulated: boolean; title: string }): string {
+export function blindPage(views: PairView[], h: { seal: string; simulated: boolean; title: string; criteria?: string }): string {
   const ta = (id: string, q: string, rows = 2) => `<label class="q"><span>${esc(q)}</span><textarea rows="${rows}" data-k="${id}"></textarea></label>`;
   const radios = (id: string, opts: [string, string][]) => `<div class="radios">${opts.map(([v, t]) => `<label><input type="radio" name="${id}" value="${v}" data-k="${id}"> ${esc(t)}</label>`).join("")}</div>`;
   const imgs = (xs: string[]) => xs.map((s) => `<img class="feed" src="${s}" alt="">`).join("");
+  // T24, owner decisions 5: an absolute mark out of 10 per dimension, its 6 / 8 / 10 anchors inline (and in Italian
+  // for an Italian business), and a justification that names something visible: the page refuses a mark without one.
+  const anchors = (d: ScoreDim, market: string) =>
+    `<ul class="anc">${([6, 8, 10] as const).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsHe[n])}</li>`).join("")}</ul>` +
+    (market === "it" ? `<div class="anc" lang="it" dir="ltr"><b>${esc(d.it)}</b><ul>${([6, 8, 10] as const).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsIt[n])}</li>`).join("")}</ul></div>` : "");
+  const mark = (pair: string, label: string, d: ScoreDim, market: string) =>
+    `<div class="dim mark"><p class="dq"><b>${esc(d.he)}</b>: כמה מתוך 10?</p>${anchors(d, market)}<div class="radios scale">${SCALE.map(([v, t]) => `<label><input type="radio" name="${scoreKey(pair, label, d)}" value="${v}" data-k="${scoreKey(pair, label, d)}"> ${t}</label>`).join("")}</div>${ta(justKey(pair, label, d), "נימוק: מה רואים בעבודה שמצדיק את המספר? (חובה)", 1)}</div>`;
   const body = views
     .map((v, i) => {
       const failure = v.kind === "failure";
+      // Absolute marks: every work of an original brief (the first message). The follow-up (the fourth pair) is a
+      // focused-fix check after the facts, and is not part of the creative preference.
+      const marked = !failure && v.turn === 1;
+      const followup = !failure && v.turn === 2;
       // The business's own words in its own language and direction (Italian: LTR); the reviewer's form stays Hebrew.
       const L = v.market === "it" ? `lang="it" dir="ltr"` : `lang="he" dir="rtl"`;
       const view = v.sides
@@ -159,6 +174,7 @@ ${dims
   })
   .join("")}
 ${failure ? "" : `<div class="dim"><p class="dq"><b>פרסום</b>: האם הייתי מפרסם את העבודה הזאת כפי שהיא?</p>${radios(`${v.pair}.${s.label}.publish`, PUB)}</div>`}
+${marked ? `<div class="marks"><p class="lbl">רף מקצועי: כמה מתוך 10, לכל ממד, מהתמונה בגודל פיד (שני הממדים שדורשים את העובדות באים אחרי הנעילה)</p>${SCORE_DIMS.filter((d) => d.stage === "blind").map((d) => mark(v.pair, s.label, d, v.market)).join("")}</div>` : ""}
 ${earlier}</fieldset>`;
         })
         .join("");
@@ -169,13 +185,16 @@ ${v.pro.photo ? `<p class="lbl">צילום המקור של בעל העסק</p><i
 ${v.pro.followup ? `<p class="lbl">ההודעה הבאה באותה שיחה</p><blockquote ${L}>${esc(v.pro.followup)}</blockquote>` : ""}
 <p class="lbl">העובדות המאומתות של העסק</p><ul>${v.pro.facts.map(([k, f]) => `<li><span class="fk">${esc(k)}</span><div ${L}>${esc(f)}</div></li>`).join("")}</ul>
 <p class="lbl">הדרישות המחייבות</p><ul>${v.pro.requirements.map((f) => `<li dir="auto">${esc(f)}</li>`).join("")}</ul>
-${v.sides.map((s) => `<fieldset class="work"><legend>עבודה ${s.label}, מול העובדות</legend>${ta(`${v.pair}.${s.label}.wrong`, "מה לא נכון עובדתית או נשבר בסלולרי? (מוצר, מחיר, שפה, הרשאות, ערוץ, מול המקור ופרטי החובה)")}${failure ? "" : `<p class="dq">אחרי העובדות: האם הייתי מפרסם אותה כפי שהיא? (התשובה העיוורת נשמרת כפי שהייתה)</p>${radios(`${v.pair}.${s.label}.publish_after`, PUB)}`}</fieldset>`).join("")}
+${v.sides.map((s) => `<fieldset class="work"><legend>עבודה ${s.label}, מול העובדות</legend>${ta(`${v.pair}.${s.label}.wrong`, "מה לא נכון עובדתית או נשבר בסלולרי? (מוצר, מחיר, שפה, הרשאות, ערוץ, מול המקור ופרטי החובה)")}${failure ? "" : `<p class="dq">אחרי העובדות: האם הייתי מפרסם אותה כפי שהיא? (התשובה העיוורת נשמרת כפי שהייתה)</p>${radios(`${v.pair}.${s.label}.publish_after`, PUB)}`}
+${marked ? `<div class="marks">${SCORE_DIMS.filter((d) => d.stage === "after").map((d) => mark(v.pair, s.label, d, v.market)).join("")}
+<div class="dim"><p class="dq"><b>עמוד הבית</b>: האם הייתי מציג את העבודה הזאת בעמוד הבית של הסטודיו שלנו?</p>${radios(`${v.pair}.${s.label}.after.homepage`, YESNO)}</div></div>` : ""}
+${followup ? `<div class="marks"><p class="lbl">תיקון ממוקד (נמדד בנפרד, לא נספר בהעדפה): מול העבודה הראשונה של אותו צד</p>${FIX_CHECKS.map((f) => `<div class="dim"><p class="dq">${esc(f.he)}</p>${radios(`${v.pair}.${s.label}.after.fix.${f.key}`, FIXANS)}</div>`).join("")}${ta(`${v.pair}.${s.label}.after.fix.note`, "מה זז שלא היה צריך לזוז? (לא חובה)", 1)}</div>` : ""}</fieldset>`).join("")}
 </div></template>`;
-      return `<article id="${v.pair}" data-pair="${v.pair}"><h2><span class="n">זוג ${i + 1} מתוך ${views.length} · ${v.market === "it" ? "עסק באיטליה: הטקסטים של העסק באיטלקית" : "עסק בישראל"}${v.turn === 2 ? " · עבודת המשך באותה שיחה" : ""}</span>${failure ? "מצב חסר או כשל: שתי תשובות" : "שתי עבודות לאותה בקשה"}</h2>
+      return `<article id="${v.pair}" data-pair="${v.pair}" data-turn="${v.turn}"><h2><span class="n">זוג ${i + 1} מתוך ${views.length} · ${v.market === "it" ? "עסק באיטליה: הטקסטים של העסק באיטלקית" : "עסק בישראל"}${v.turn === 2 ? " · עבודת המשך באותה שיחה" : ""}</span>${failure ? "מצב חסר או כשל: שתי תשובות" : "שתי עבודות לאותה בקשה"}</h2>
 <div class="view">${view}</div>
 <div class="form hidden"><h3>שאלון (עדיין בלי עובדות)</h3>${form}
-<fieldset><legend>איזו עבודה עדיפה?</legend>${radios(`${v.pair}.pref`, PREF)}${ta(`${v.pair}.reason`, "מה הסיבה העיקרית?")}</fieldset>
-<button type="button" class="lockpair">נעילת התשובות לזוג הזה ופתיחת העובדות</button></div>
+${followup ? `<p class="note">בזוג ההמשך אין שאלת העדפה: הוא נבדק כתיקון ממוקד אחרי העובדות.</p>` : `<fieldset><legend>איזו עבודה עדיפה?</legend>${radios(`${v.pair}.pref`, PREF)}${ta(`${v.pair}.reason`, "מה הסיבה העיקרית?")}</fieldset>`}
+<button type="button" class="lockpair">נעילת התשובות לזוג הזה ופתיחת העובדות</button><p class="note lockmsg"></p></div>
 <div class="factsSlot"></div>
 ${facts}</article>`;
     })
@@ -206,12 +225,14 @@ textarea[readonly]{opacity:.75}.pro ul{padding-inline-start:18px}
 fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0}.radios label{display:inline-block;margin:4px 10px 4px 0}
 button{font:inherit;padding:10px 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;margin:8px 12px}
 button[disabled]{opacity:.5}.hidden{display:none}#sheet{width:100%;font:13px/1.4 ui-monospace,monospace}
+.anc{font-size:.85rem;color:var(--mut);margin:2px 0;padding-inline-start:18px}.anc ul{padding-inline-start:18px;margin:2px 0}.scale label{margin:2px 6px 2px 0}.lockmsg{color:var(--warn)}
 </style></head><body>
 <header><h1>${esc(h.title)}</h1>
 ${h.simulated ? `<div class="banner">הדמיה בלבד: מודל מדומה ושירות תמונות מדומה. הדף בודק את הצורה בלבד, ואין לשפוט לפיו איכות.</div>` : ""}
 <p class="note">בכל זוג: שתי עבודות לאותה בקשה, א ו־ב. הסדר הוגרל לכל זוג. אין כאן שמות, נימוקים או זהות הגרסה.</p>
 <p class="note">שלב 1: רק מסתכלים, כמו בפיד. שלב 2: השאלון, עדיין בלי עובדות. שלב 3: נעילת הזוג פותחת את צילום המקור, העובדות והדרישות. בסוף: "נעילת השיפוט", ואז מעתיקים את הגיליון.</p>
-<p class="note">התשובות נשמרות רק בדפדפן הזה. חותם: <code>${esc(h.seal.slice(0, 16))}</code></p></header>
+<p class="note">בכל עבודה של בריף: כמה מתוך 10 בכל ממד, לפי העוגנים 6 / 8 / 10 שמופיעים ליד השאלה. כל מספר צריך נימוק שמצביע על משהו שרואים בעבודה. בלי נימוק אי אפשר לנעול.</p>
+<p class="note">התשובות נשמרות רק בדפדפן הזה. חותם: <code>${esc(h.seal.slice(0, 16))}</code>${h.criteria ? ` · קוד הקריטריונים: <code>${esc(h.criteria.slice(0, 16))}</code>` : ""}</p></header>
 <main>
 ${body}
 </main>
@@ -219,15 +240,16 @@ ${body}
 <button type="button" id="lock" disabled>נעילת השיפוט</button><p class="note" id="lockinfo"></p><textarea id="sheet" rows="8" readonly></textarea></footer>
 <script>
 ${SHA256_JS}
-(function(){var SEAL=${JSON.stringify(h.seal)};var KEY="tamar-cert-"+SEAL.slice(0,16);var st={a:{},stage:"view",pl:{},locked:false};
+(function(){var SEAL=${JSON.stringify(h.seal)};var CRIT=${JSON.stringify(h.criteria ?? "")};${IS_AFTER_FACTS_JS}var MINJ=${MIN_JUSTIFICATION};var DN=${JSON.stringify(Object.fromEntries(SCORE_DIMS.map((d) => [d.key, d.he])))};var KEY="tamar-cert-"+SEAL.slice(0,16);var st={a:{},stage:"view",pl:{},locked:false};
 try{var x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.stage)st=x}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 var arts=document.querySelectorAll("article");
-function pairAnswers(p){var o={};Object.keys(st.a).sort().forEach(function(k){if(k.indexOf(p+".")===0&&st.a[k]!==""&&!/\\.(wrong|publish_after)/.test(k))o[k]=st.a[k]});return o}
+function pairAnswers(p){var o={};Object.keys(st.a).sort().forEach(function(k){if(k.indexOf(p+".")===0&&st.a[k]!==""&&!isAfter(k))o[k]=st.a[k]});return o}
+function unjust(p,all){var out=[];Object.keys(st.a).sort().forEach(function(k){var t=k.split(".");if(t.length<4||t[t.length-2]!=="s"||st.a[k]==="")return;if(p&&t[0]!==p)return;if(!all&&isAfter(k))return;var d=t[t.length-1];var j=t.slice(0,-2).concat(["j",d]).join(".");if((st.a[j]||"").trim().length<MINJ)out.push(t[0]+" "+t[1]+": "+(DN[d]||d))});return out}
 function bind(n){var k=n.getAttribute("data-k");if(n.getAttribute("data-b"))return;n.setAttribute("data-b","1");
 if(n.type==="radio"){if(st.a[k]===n.value)n.checked=true;n.addEventListener("change",function(){if(!frozen(k)){st.a[k]=n.value;save()}else{apply()}})}
 else{if(st.a[k])n.value=st.a[k];n.addEventListener("input",function(){if(!frozen(k)){st.a[k]=n.value;save()}else{n.value=st.a[k]||""}})}}
-function frozen(k){if(st.locked||st.stage!=="form")return true;var p=k.split(".")[0];if(st.pl[p]&&!/\\.(wrong|publish_after)/.test(k))return true;return false}
+function frozen(k){if(st.locked||st.stage!=="form")return true;var p=k.split(".")[0];if(st.pl[p]&&!isAfter(k))return true;return false}
 function apply(){var form=st.stage==="form";
 arts.forEach(function(a){var p=a.getAttribute("data-pair");var f=a.querySelector(".form");f.classList.toggle("hidden",!form);
 var slot=a.querySelector(".factsSlot");if(st.pl[p]&&!slot.firstChild){slot.appendChild(a.querySelector("template.facts").content.cloneNode(true));slot.querySelectorAll("[data-k]").forEach(bind)}
@@ -237,12 +259,13 @@ document.getElementById("seen").disabled=form||st.locked;document.getElementById
 document.querySelectorAll("[data-k]").forEach(bind);
 document.getElementById("seen").addEventListener("click",function(){if(st.stage!=="view")return;st.stage="form";save();apply()});
 arts.forEach(function(a){a.querySelector(".lockpair").addEventListener("click",function(){var p=a.getAttribute("data-pair");if(st.stage!=="form"||st.pl[p])return;
+var miss=unjust(p,false);a.querySelector(".lockmsg").textContent=miss.length?"אי אפשר לנעול: חסר נימוק למספר ב־"+miss.join(", "):"";if(miss.length)return;
 st.pl[p]=sha256hex(SEAL+"\\n"+JSON.stringify(pairAnswers(p))).slice(0,16);save();apply()})});
 function canon(){var o={};Object.keys(st.a).sort().forEach(function(k){if(st.a[k]!=="")o[k]=st.a[k]});return o}
 function show(){var j=canon();var lock=sha256hex(SEAL+"\\n"+JSON.stringify(j)).slice(0,16);
 document.getElementById("lockinfo").textContent="השיפוט ננעל. קוד נעילה: "+lock;
-document.getElementById("sheet").value=JSON.stringify({seal:SEAL,lock:lock,pairLocks:st.pl,judgements:j},null,1)}
-document.getElementById("lock").addEventListener("click",function(){if(st.stage!=="form")return;var open=[];arts.forEach(function(a){if(!st.pl[a.getAttribute("data-pair")])open.push(a.id)});
+document.getElementById("sheet").value=JSON.stringify({seal:SEAL,lock:lock,pairLocks:st.pl,criteria:CRIT,judgements:j},null,1)}
+document.getElementById("lock").addEventListener("click",function(){if(st.stage!=="form")return;var miss=unjust(null,true);if(miss.length){document.getElementById("lockinfo").textContent="אי אפשר לנעול את השיפוט: חסר נימוק למספר ב־"+miss.join(", ");return}var open=[];arts.forEach(function(a){if(!st.pl[a.getAttribute("data-pair")])open.push(a.id)});
 if(open.length&&!confirm("יש זוגות שלא ננעלו ולא נפתחו בהם העובדות: "+open.join(", ")+". לנעול בכל זאת?"))return;st.locked=true;save();apply()});
 apply()})();
 </script></body></html>
