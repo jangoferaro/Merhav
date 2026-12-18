@@ -1,0 +1,4386 @@
+[
+ {
+  "label": "G210",
+  "card": "design.brief.no_photo",
+  "variant": "pos",
+  "market": "it",
+  "stage": "brief",
+  "path": "chat (owner -> designer, web), final request at open:brief",
+  "state": {
+   "stage": "brief",
+   "photo": "none"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 1,
+   "stage": "open",
+   "after": "start_ad_job",
+   "images": 0,
+   "chars": 4163,
+   "sha": "09a124c41422b39e"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "no_photo",
+    "new_work"
+   ],
+   "selected": [
+    "design.brief.no_photo",
+    "design.brief.new_work"
+   ],
+   "sent": [
+    "design.brief.no_photo",
+    "design.brief.new_work"
+   ],
+   "units": [
+    "illustration/Use illustration for what photos cannot show",
+    "visual_concept_development/Start from one sharp insight"
+   ],
+   "reason": "signals:no_photo,new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.no_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.brief.no_photo",
+    "position": 1
+   },
+   {
+    "id": "design.brief.new_work",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G210",
+  "card": "design.brief.no_photo",
+  "variant": "neg",
+  "market": "it",
+  "stage": "brief",
+  "path": "chat (owner -> designer, web), final request at open:brief",
+  "state": {
+   "stage": "brief",
+   "photo": "good"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 1,
+   "stage": "open",
+   "after": "start_ad_job",
+   "images": 1,
+   "chars": 3638,
+   "sha": "fddfe47e1fc1f667"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "new_work"
+   ],
+   "selected": [
+    "design.brief.new_work"
+   ],
+   "sent": [
+    "design.brief.new_work"
+   ],
+   "units": [
+    "visual_concept_development/Start from one sharp insight",
+    "ad_design/Benefit, not feature"
+   ],
+   "reason": "signals:new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.brief.new_work",
+    "position": 1
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G210",
+  "card": "design.brief.no_photo",
+  "variant": "off",
+  "market": "it",
+  "stage": "brief",
+  "path": "chat (owner -> designer, web), final request at open:brief",
+  "state": {
+   "stage": "brief",
+   "photo": "none"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 1,
+   "stage": "open",
+   "after": "start_ad_job",
+   "images": 0,
+   "chars": 2230,
+   "sha": "54a0a3b2cfbfc1df"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G211",
+  "card": "design.brief.new_work",
+  "variant": "pos",
+  "market": "it",
+  "stage": "brief",
+  "path": "chat (owner -> designer, web), final request at open:brief",
+  "state": {
+   "stage": "brief",
+   "photo": "good",
+   "prices": 1
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 1,
+   "stage": "open",
+   "after": "start_ad_job",
+   "images": 1,
+   "chars": 3623,
+   "sha": "fc52d9e692ab7323"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "new_work"
+   ],
+   "selected": [
+    "design.brief.new_work"
+   ],
+   "sent": [
+    "design.brief.new_work"
+   ],
+   "units": [
+    "visual_concept_development/Start from one sharp insight",
+    "ad_design/Benefit, not feature"
+   ],
+   "reason": "signals:new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.brief.new_work",
+    "position": 1
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G211",
+  "card": "design.brief.new_work",
+  "variant": "neg",
+  "market": "it",
+  "stage": "brief",
+  "path": "chat (owner -> designer, web), final request at open:brief",
+  "state": {
+   "stage": "brief",
+   "photo": "good",
+   "prices": 1,
+   "kind": "adapt-price"
+  },
+  "job": {
+   "kind": "adapt"
+  },
+  "target": {
+   "n": 1,
+   "stage": "open",
+   "after": "start_ad_job",
+   "images": 1,
+   "chars": 2339,
+   "sha": "dfb21026a0810fd1"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [],
+   "selected": [],
+   "sent": [],
+   "units": [],
+   "reason": "no_match"
+  },
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G211",
+  "card": "design.brief.new_work",
+  "variant": "off",
+  "market": "it",
+  "stage": "brief",
+  "path": "chat (owner -> designer, web), final request at open:brief",
+  "state": {
+   "stage": "brief",
+   "photo": "good",
+   "prices": 1
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 1,
+   "stage": "open",
+   "after": "start_ad_job",
+   "images": 1,
+   "chars": 2351,
+   "sha": "67cfd06e2258b25e"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G212",
+  "card": "design.choose.similar_routes",
+  "variant": "pos",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "good",
+   "prices": 0,
+   "concepts": "style"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 1,
+   "chars": 7196,
+   "sha": "f3e73650b2075f50"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "similar_routes",
+    "new_work"
+   ],
+   "selected": [
+    "design.choose.similar_routes",
+    "design.choose.new_work"
+   ],
+   "sent": [
+    "design.choose.similar_routes",
+    "design.choose.new_work"
+   ],
+   "units": [
+    "art_direction/Layout variations mistaken for concepts",
+    "visual_concept_development/No idea, just style"
+   ],
+   "reason": "signals:similar_routes,new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.similar_routes",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.choose.similar_routes",
+    "position": 1
+   },
+   {
+    "id": "design.choose.new_work",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G212",
+  "card": "design.choose.similar_routes",
+  "variant": "neg",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "good",
+   "prices": 0,
+   "concepts": "distinct"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 1,
+   "chars": 7888,
+   "sha": "199b3fee6fcf38e4"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "new_work"
+   ],
+   "selected": [
+    "design.choose.new_work"
+   ],
+   "sent": [
+    "design.choose.new_work"
+   ],
+   "units": [
+    "visual_concept_development/No idea, just style"
+   ],
+   "reason": "signals:new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.choose.new_work",
+    "position": 1
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G212",
+  "card": "design.choose.similar_routes",
+  "variant": "off",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "good",
+   "prices": 0,
+   "concepts": "style"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 1,
+   "chars": 3825,
+   "sha": "d3f0739aabc6d1b4"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G213",
+  "card": "design.choose.no_photo",
+  "variant": "pos",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "none",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 2,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 0,
+   "chars": 8187,
+   "sha": "342b03dd4fa5a479"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "no_photo",
+    "new_work"
+   ],
+   "selected": [
+    "design.choose.no_photo",
+    "design.choose.new_work"
+   ],
+   "sent": [
+    "design.choose.no_photo",
+    "design.choose.new_work"
+   ],
+   "units": [
+    "visual_concept_development/The concept must be renderable",
+    "visual_concept_development/No idea, just style"
+   ],
+   "reason": "signals:no_photo,new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.no_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.no_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.choose.no_photo",
+    "position": 1
+   },
+   {
+    "id": "design.choose.new_work",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G213",
+  "card": "design.choose.no_photo",
+  "variant": "neg",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 1,
+   "chars": 7888,
+   "sha": "e0fc2d00495b625c"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "new_work"
+   ],
+   "selected": [
+    "design.choose.new_work"
+   ],
+   "sent": [
+    "design.choose.new_work"
+   ],
+   "units": [
+    "visual_concept_development/No idea, just style"
+   ],
+   "reason": "signals:new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.choose.new_work",
+    "position": 1
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G213",
+  "card": "design.choose.no_photo",
+  "variant": "off",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "none",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 2,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 0,
+   "chars": 3974,
+   "sha": "6e640982dd010fb7"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G214",
+  "card": "design.choose.new_work",
+  "variant": "pos",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 1,
+   "chars": 7888,
+   "sha": "cb948f1f04ed25c7"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "new_work"
+   ],
+   "selected": [
+    "design.choose.new_work"
+   ],
+   "sent": [
+    "design.choose.new_work"
+   ],
+   "units": [
+    "visual_concept_development/No idea, just style"
+   ],
+   "reason": "signals:new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.choose.new_work",
+    "position": 1
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G214",
+  "card": "design.choose.new_work",
+  "variant": "neg",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "good",
+   "prices": 1,
+   "kind": "adapt-said"
+  },
+  "job": {
+   "kind": "adapt"
+  },
+  "target": {
+   "n": 4,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 1,
+   "chars": 5653,
+   "sha": "32381cf4147a3641"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [],
+   "selected": [],
+   "sent": [],
+   "units": [],
+   "reason": "no_match"
+  },
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G214",
+  "card": "design.choose.new_work",
+  "variant": "off",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 1,
+   "chars": 5019,
+   "sha": "49e385ab31e5e0e3"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G215",
+  "card": "design.compose.price_only",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 1,
+   "kind": "adapt-price"
+  },
+  "job": {
+   "kind": "adapt"
+  },
+  "target": {
+   "n": 7,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7398,
+   "sha": "c629ad39641b8dec"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "price_only",
+    "owner_photo",
+    "price_fact",
+    "first_piece"
+   ],
+   "selected": [
+    "design.compose.price_only",
+    "design.compose.owner_photo"
+   ],
+   "sent": [
+    "design.compose.price_only",
+    "design.compose.owner_photo"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Price and offer hierarchy"
+   ],
+   "reason": "signals:price_only,owner_photo,price_fact,first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.price_only",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.price_only",
+    "position": 1
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G215",
+  "card": "design.compose.price_only",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 1,
+   "kind": "adapt-said"
+  },
+  "job": {
+   "kind": "adapt"
+  },
+  "target": {
+   "n": 7,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7339,
+   "sha": "9ff6e6f70bf18ee4"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "price_fact",
+    "first_piece"
+   ],
+   "selected": [
+    "design.compose.price_fact",
+    "design.compose.owner_photo"
+   ],
+   "sent": [
+    "design.compose.price_fact",
+    "design.compose.owner_photo"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Price and offer hierarchy"
+   ],
+   "reason": "signals:owner_photo,price_fact,first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.price_fact",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.price_fact",
+    "position": 1
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G215",
+  "card": "design.compose.price_only",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 1,
+   "kind": "adapt-price"
+  },
+  "job": {
+   "kind": "adapt"
+  },
+  "target": {
+   "n": 7,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2516,
+   "sha": "e0735f1322eb673e"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G216",
+  "card": "design.compose.photo_weak",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "weak",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7828,
+   "sha": "af55f05056c1b825"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "photo_weak",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.photo_weak",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.photo_weak",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "product_photography/Source quality gate",
+    "compositing/Decide: believable or graphic"
+   ],
+   "reason": "signals:owner_photo,photo_weak,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.photo_weak",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.photo_weak",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G216",
+  "card": "design.compose.photo_weak",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7737,
+   "sha": "edbda966fa842f05"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G216",
+  "card": "design.compose.photo_weak",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "weak",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2543,
+   "sha": "998e4f003f9c6ca8"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G217",
+  "card": "design.compose.many_prices",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 3
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 8004,
+   "sha": "ca1e7e2b0f8a7ebc"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "many_prices",
+    "price_fact",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.many_prices",
+    "design.compose.price_fact"
+   ],
+   "sent": [
+    "design.compose.many_prices",
+    "design.compose.price_fact"
+   ],
+   "units": [
+    "visual_hierarchy/Price and offer hierarchy",
+    "compositing/Decide: believable or graphic"
+   ],
+   "reason": "signals:owner_photo,many_prices,price_fact,first_piece,new_work; folded design.compose.new_work into design.compose.price_fact"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.many_prices",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.price_fact",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.many_prices",
+    "position": 1
+   },
+   {
+    "id": "design.compose.price_fact",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G217",
+  "card": "design.compose.many_prices",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 1
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7883,
+   "sha": "3a3d7715d8ea2d1a"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "price_fact",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.price_fact",
+    "design.compose.owner_photo"
+   ],
+   "sent": [
+    "design.compose.price_fact",
+    "design.compose.owner_photo"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Price and offer hierarchy"
+   ],
+   "reason": "signals:owner_photo,price_fact,first_piece,new_work; folded design.compose.new_work into design.compose.owner_photo"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.price_fact",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.price_fact",
+    "position": 1
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G217",
+  "card": "design.compose.many_prices",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 3
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2535,
+   "sha": "84fe514d44083146"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G218",
+  "card": "design.compose.price_fact",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 1
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7883,
+   "sha": "b2a78202150d7c0d"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "price_fact",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.price_fact",
+    "design.compose.owner_photo"
+   ],
+   "sent": [
+    "design.compose.price_fact",
+    "design.compose.owner_photo"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Price and offer hierarchy"
+   ],
+   "reason": "signals:owner_photo,price_fact,first_piece,new_work; folded design.compose.new_work into design.compose.owner_photo"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.price_fact",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.price_fact",
+    "position": 1
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G218",
+  "card": "design.compose.price_fact",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7810,
+   "sha": "6b5d45811fba8f8f"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G218",
+  "card": "design.compose.price_fact",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 1
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2455,
+   "sha": "0957fd3c4c784ee6"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G219",
+  "card": "design.compose.no_photo",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "none",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 0,
+   "chars": 6970,
+   "sha": "8fd960912d064dad"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "no_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.no_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.no_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "visual_hierarchy/Write the reading order first",
+    "social_design/Minimum type sizes at native resolution"
+   ],
+   "reason": "signals:no_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.no_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.no_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G219",
+  "card": "design.compose.no_photo",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7737,
+   "sha": "90752608f66b1d50"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G219",
+  "card": "design.compose.no_photo",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "none",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 0,
+   "chars": 1945,
+   "sha": "1b8270608bad4ae7"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G220",
+  "card": "design.compose.owner_photo",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7737,
+   "sha": "3ad0edd73432a324"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G220",
+  "card": "design.compose.owner_photo",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "none",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 4,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 0,
+   "chars": 7043,
+   "sha": "7d87fd4efee617a1"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "no_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.no_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.no_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "visual_hierarchy/Write the reading order first",
+    "social_design/Minimum type sizes at native resolution"
+   ],
+   "reason": "signals:no_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.no_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.no_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G220",
+  "card": "design.compose.owner_photo",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2412,
+   "sha": "136c52472421ab81"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G221",
+  "card": "design.compose.vertical_format",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "format": "story"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7760,
+   "sha": "c3403a3c2af7e471"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "vertical_format",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.vertical_format"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.vertical_format"
+   ],
+   "units": [
+    "social_design/Safe zones for vertical formats",
+    "compositing/Decide: believable or graphic"
+   ],
+   "reason": "signals:owner_photo,vertical_format,first_piece,new_work; folded design.compose.new_work into design.compose.vertical_format"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.vertical_format",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.vertical_format",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G221",
+  "card": "design.compose.vertical_format",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "format": "portrait"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7679,
+   "sha": "d709772edf33a2d5"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G221",
+  "card": "design.compose.vertical_format",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "format": "story"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2410,
+   "sha": "14537bc1298eb599"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G222",
+  "card": "design.compose.first_piece",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7679,
+   "sha": "35751d8f13342333"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G222",
+  "card": "design.compose.first_piece",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "earlier": true
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7572,
+   "sha": "993bdd624bc1c9f8"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "series",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.series"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.series"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_identity_branding/Flexible but bounded"
+   ],
+   "reason": "signals:owner_photo,series,new_work; folded design.compose.new_work into design.compose.series"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.series",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.series",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G222",
+  "card": "design.compose.first_piece",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2543,
+   "sha": "79fe344fba503078"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G223",
+  "card": "design.compose.series",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "earlier": true
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7572,
+   "sha": "05dc4e7d51cd61f7"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "series",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.series"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.series"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_identity_branding/Flexible but bounded"
+   ],
+   "reason": "signals:owner_photo,series,new_work; folded design.compose.new_work into design.compose.series"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.series",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.series",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G223",
+  "card": "design.compose.series",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7810,
+   "sha": "076693bff1156c6b"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G223",
+  "card": "design.compose.series",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "earlier": true
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2470,
+   "sha": "638931ea4fa92a01"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G224",
+  "card": "design.compose.brand_language",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "vl": true
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7991,
+   "sha": "d814880fae69fb88"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "brand_language",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.brand_language"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.brand_language"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,brand_language,new_work; folded design.compose.new_work into design.compose.brand_language"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.brand_language",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.brand_language",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G224",
+  "card": "design.compose.brand_language",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7679,
+   "sha": "73fdf2e1b836a239"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G224",
+  "card": "design.compose.brand_language",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0,
+   "vl": true
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2543,
+   "sha": "0ddc6d9c5495fe1f"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G225",
+  "card": "design.compose.new_work",
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7679,
+   "sha": "88a94e17958de54f"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "owner_photo",
+    "first_piece",
+    "new_work"
+   ],
+   "selected": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "sent": [
+    "design.compose.owner_photo",
+    "design.compose.first_piece"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Write the reading order first"
+   ],
+   "reason": "signals:owner_photo,first_piece,new_work; folded design.compose.new_work into design.compose.first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.first_piece",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.owner_photo",
+    "position": 1
+   },
+   {
+    "id": "design.compose.first_piece",
+    "position": 2
+   },
+   {
+    "id": "design.compose.new_work",
+    "position": 3
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G225",
+  "card": "design.compose.new_work",
+  "variant": "neg",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 1,
+   "kind": "adapt-price"
+  },
+  "job": {
+   "kind": "adapt"
+  },
+  "target": {
+   "n": 7,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7325,
+   "sha": "34e67a518c54dd5c"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "price_only",
+    "owner_photo",
+    "price_fact",
+    "first_piece"
+   ],
+   "selected": [
+    "design.compose.price_only",
+    "design.compose.owner_photo"
+   ],
+   "sent": [
+    "design.compose.price_only",
+    "design.compose.owner_photo"
+   ],
+   "units": [
+    "compositing/Decide: believable or graphic",
+    "visual_hierarchy/Price and offer hierarchy"
+   ],
+   "reason": "signals:price_only,owner_photo,price_fact,first_piece"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.price_only",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.price_only",
+    "position": 1
+   },
+   {
+    "id": "design.compose.owner_photo",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G225",
+  "card": "design.compose.new_work",
+  "variant": "off",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 6,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 2470,
+   "sha": "0845d367239ab383"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G226",
+  "card": "design.revise.material",
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 1,
+   "fix": "wrongprice"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 18383,
+   "sha": "df4e6e518239c781"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "material",
+    "tech_block"
+   ],
+   "selected": [
+    "design.revise.material",
+    "design.revise.tech_block"
+   ],
+   "sent": [
+    "design.revise.material",
+    "design.revise.tech_block"
+   ],
+   "units": [
+    "critique/Prioritize by severity",
+    "critique/Separate technical from artistic"
+   ],
+   "reason": "signals:material,tech_block"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.material",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.tech_block",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.material",
+    "position": 1
+   },
+   {
+    "id": "design.revise.tech_block",
+    "position": 2
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": false,
+    "findings": [
+     "block:offer"
+    ]
+   }
+  ],
+  "errors": [],
+  "note": "pos: the fix round prints a price that is not in the business details (the measured offer check); neg: a preference-only move, compared by the critic"
+ },
+ {
+  "label": "G226",
+  "card": "design.revise.material",
+  "variant": "neg",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 1,
+   "fix": "move"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 19861,
+   "sha": "ef4b3d17e8216a58"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "compare"
+   ],
+   "selected": [
+    "design.revise.compare"
+   ],
+   "sent": [
+    "design.revise.compare"
+   ],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:compare"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.compare",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.compare",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": "pos: the fix round prints a price that is not in the business details (the measured offer check); neg: a preference-only move, compared by the critic"
+ },
+ {
+  "label": "G226",
+  "card": "design.revise.material",
+  "variant": "off",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 1,
+   "fix": "wrongprice"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 2,
+   "chars": 11528,
+   "sha": "caf53a98cbbb7bae"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": false,
+    "findings": [
+     "block:offer"
+    ]
+   }
+  ],
+  "errors": [],
+  "note": "pos: the fix round prints a price that is not in the business details (the measured offer check); neg: a preference-only move, compared by the critic"
+ },
+ {
+  "label": "G227",
+  "card": "design.revise.tech_block",
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 1,
+   "fix": "overlap"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 18672,
+   "sha": "91c50bf0dce00ec2"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "tech_block",
+    "typography"
+   ],
+   "selected": [
+    "design.revise.tech_block"
+   ],
+   "sent": [
+    "design.revise.tech_block"
+   ],
+   "units": [
+    "critique/Separate technical from artistic",
+    "social_design/Minimum type sizes at native resolution"
+   ],
+   "reason": "signals:tech_block,typography"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.tech_block",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.tech_block",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": false,
+    "findings": [
+     "warn:overflow",
+     "block:contrast",
+     "block:overlap"
+    ]
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G227",
+  "card": "design.revise.tech_block",
+  "variant": "neg",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 1,
+   "fix": "foreign"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 19971,
+   "sha": "23579be8645d81fa"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "compare"
+   ],
+   "selected": [
+    "design.revise.compare"
+   ],
+   "sent": [
+    "design.revise.compare"
+   ],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:compare"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.compare",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.compare",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G227",
+  "card": "design.revise.tech_block",
+  "variant": "off",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 1,
+   "fix": "overlap"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 2,
+   "chars": 11977,
+   "sha": "955c7f4e0f4d01fb"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": false,
+    "findings": [
+     "warn:overflow",
+     "block:contrast",
+     "block:overlap"
+    ]
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G228",
+  "card": "design.revise.restates",
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "critic": {
+    "restates": true
+   }
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 2,
+   "chars": 6860,
+   "sha": "9c212df9f18afe1c"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "restates"
+   ],
+   "selected": [
+    "design.revise.restates"
+   ],
+   "sent": [
+    "design.revise.restates"
+   ],
+   "units": [
+    "visual_concept_development/No idea, just style",
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:restates"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.revise.restates",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.restates",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G228",
+  "card": "design.revise.restates",
+  "variant": "neg",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 2,
+   "chars": 6118,
+   "sha": "c99c5f5ac52f3eba"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [],
+   "selected": [],
+   "sent": [],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "no_match"
+  },
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G228",
+  "card": "design.revise.restates",
+  "variant": "off",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "critic": {
+    "restates": true
+   }
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 1,
+   "chars": 2938,
+   "sha": "cda9fbbf45935068"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G229",
+  "card": "design.revise.not_owned",
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "critic": {
+    "notOwned": true
+   }
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 2,
+   "chars": 6880,
+   "sha": "20da3a3a3d0d2317"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "not_owned"
+   ],
+   "selected": [
+    "design.revise.not_owned"
+   ],
+   "sent": [
+    "design.revise.not_owned"
+   ],
+   "units": [
+    "art_direction/Generic stock look",
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:not_owned"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.revise.not_owned",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.not_owned",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G229",
+  "card": "design.revise.not_owned",
+  "variant": "neg",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 2,
+   "chars": 6191,
+   "sha": "fed776bba72da206"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [],
+   "selected": [],
+   "sent": [],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "no_match"
+  },
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G229",
+  "card": "design.revise.not_owned",
+  "variant": "off",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "critic": {
+    "notOwned": true
+   }
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 1,
+   "chars": 2865,
+   "sha": "a0d0fc747e36be01"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G230",
+  "card": "design.revise.no_stop",
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "critic": {
+    "noStop": true
+   }
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 2,
+   "chars": 7217,
+   "sha": "d3285e3bc548e1a2"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "no_stop"
+   ],
+   "selected": [
+    "design.revise.no_stop"
+   ],
+   "sent": [
+    "design.revise.no_stop"
+   ],
+   "units": [
+    "visual_psychology/Pre-attentive features win the first glance",
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:no_stop"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.revise.no_stop",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.no_stop",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G230",
+  "card": "design.revise.no_stop",
+  "variant": "neg",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 2,
+   "chars": 6191,
+   "sha": "e40ba6134c1ed86f"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [],
+   "selected": [],
+   "sent": [],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "no_match"
+  },
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G230",
+  "card": "design.revise.no_stop",
+  "variant": "off",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "critic": {
+    "noStop": true
+   }
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 1,
+   "chars": 2807,
+   "sha": "4d8c96aea9fd0c91"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G231",
+  "card": "design.revise.typography",
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "fix": "small"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 21124,
+   "sha": "1f3b33557b1fe90c"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "typography",
+    "compare"
+   ],
+   "selected": [
+    "design.revise.typography",
+    "design.revise.compare"
+   ],
+   "sent": [
+    "design.revise.typography",
+    "design.revise.compare"
+   ],
+   "units": [
+    "social_design/Minimum type sizes at native resolution",
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:typography,compare"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.typography",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.compare",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.typography",
+    "position": 1
+   },
+   {
+    "id": "design.revise.compare",
+    "position": 2
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": true,
+    "findings": [
+     "warn:overflow"
+    ]
+   }
+  ],
+  "errors": [],
+  "note": "pos: the fix round adds two lines set too tight (techCheck legibility warn, no block); neg: a clean preference move"
+ },
+ {
+  "label": "G231",
+  "card": "design.revise.typography",
+  "variant": "neg",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "fix": "move"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 19708,
+   "sha": "b88cd94373f2f62a"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "compare"
+   ],
+   "selected": [
+    "design.revise.compare"
+   ],
+   "sent": [
+    "design.revise.compare"
+   ],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:compare"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.compare",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.compare",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": "pos: the fix round adds two lines set too tight (techCheck legibility warn, no block); neg: a clean preference move"
+ },
+ {
+  "label": "G231",
+  "card": "design.revise.typography",
+  "variant": "off",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "fix": "small"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 2,
+   "chars": 13298,
+   "sha": "201881d30377d747"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": true,
+    "findings": [
+     "warn:overflow"
+    ]
+   }
+  ],
+  "errors": [],
+  "note": "pos: the fix round adds two lines set too tight (techCheck legibility warn, no block); neg: a clean preference move"
+ },
+ {
+  "label": "G232",
+  "card": "design.revise.compare",
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "fix": "move"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 19847,
+   "sha": "0a8facdc2b211a80"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "compare"
+   ],
+   "selected": [
+    "design.revise.compare"
+   ],
+   "sent": [
+    "design.revise.compare"
+   ],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "signals:compare"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.compare",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.compare",
+    "position": 1
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G232",
+  "card": "design.revise.compare",
+  "variant": "neg",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 7,
+   "stage": "fix",
+   "after": "compose_layers",
+   "images": 2,
+   "chars": 6191,
+   "sha": "5c3bc082062fdf08"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [],
+   "selected": [],
+   "sent": [],
+   "units": [
+    "visual_hierarchy/One variable per level change"
+   ],
+   "reason": "no_match"
+  },
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "G232",
+  "card": "design.revise.compare",
+  "variant": "off",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 0,
+   "fix": "move"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 2,
+   "chars": 12895,
+   "sha": "d34b031b8c26a634"
+  },
+  "log": null,
+  "cardsInRequest": [],
+  "cardsInNewest": [],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": true,
+    "findings": []
+   }
+  ],
+  "errors": [],
+  "note": ""
+ },
+ {
+  "label": "compete-brief",
+  "card": null,
+  "variant": "pos",
+  "market": "it",
+  "stage": "brief",
+  "path": "chat (owner -> designer, web), final request at open:brief",
+  "state": {
+   "stage": "brief",
+   "photo": "none",
+   "prices": 3
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 1,
+   "stage": "open",
+   "after": "start_ad_job",
+   "images": 0,
+   "chars": 4286,
+   "sha": "d8841563cbbcf5dd"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "no_photo",
+    "new_work"
+   ],
+   "selected": [
+    "design.brief.no_photo",
+    "design.brief.new_work"
+   ],
+   "sent": [
+    "design.brief.no_photo",
+    "design.brief.new_work"
+   ],
+   "units": [
+    "illustration/Use illustration for what photos cannot show",
+    "visual_concept_development/Start from one sharp insight"
+   ],
+   "reason": "signals:no_photo,new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.no_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.brief.no_photo",
+    "position": 1
+   },
+   {
+    "id": "design.brief.new_work",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": []
+ },
+ {
+  "label": "compete-choose",
+  "card": null,
+  "variant": "pos",
+  "market": "it",
+  "stage": "choose",
+  "path": "chat (owner -> designer, web), final request at open:choose",
+  "state": {
+   "stage": "choose",
+   "photo": "none",
+   "prices": 3,
+   "concepts": "style"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 2,
+   "stage": "open",
+   "after": "ask_concept_team",
+   "images": 0,
+   "chars": 7042,
+   "sha": "0a16f9755eb57731"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "similar_routes",
+    "no_photo",
+    "new_work"
+   ],
+   "selected": [
+    "design.choose.similar_routes",
+    "design.choose.no_photo"
+   ],
+   "sent": [
+    "design.choose.similar_routes",
+    "design.choose.no_photo"
+   ],
+   "units": [
+    "art_direction/Layout variations mistaken for concepts",
+    "visual_concept_development/The concept must be renderable"
+   ],
+   "reason": "signals:similar_routes,no_photo,new_work"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.no_photo",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.similar_routes",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.no_photo",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.choose.similar_routes",
+    "position": 1
+   },
+   {
+    "id": "design.choose.no_photo",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": []
+ },
+ {
+  "label": "compete-make",
+  "card": null,
+  "variant": "pos",
+  "market": "it",
+  "stage": "make",
+  "path": "chat (owner -> designer, web), final request at make",
+  "state": {
+   "stage": "make",
+   "photo": "weak",
+   "prices": 3,
+   "format": "story",
+   "earlier": true,
+   "vl": true,
+   "kind": "adapt-price"
+  },
+  "job": {
+   "kind": "adapt"
+  },
+  "target": {
+   "n": 7,
+   "stage": "make",
+   "after": "choose_method",
+   "images": 1,
+   "chars": 7895,
+   "sha": "bd0a0ff298b4aa79"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "price_only",
+    "owner_photo",
+    "photo_weak",
+    "many_prices",
+    "price_fact",
+    "vertical_format",
+    "series",
+    "brand_language"
+   ],
+   "selected": [
+    "design.compose.price_only",
+    "design.compose.photo_weak"
+   ],
+   "sent": [
+    "design.compose.price_only",
+    "design.compose.photo_weak"
+   ],
+   "units": [
+    "visual_hierarchy/Price and offer hierarchy",
+    "product_photography/Source quality gate"
+   ],
+   "reason": "signals:price_only,owner_photo,photo_weak,many_prices,price_fact,vertical_format,series,brand_language"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.compose.price_only",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.compose.photo_weak",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.compose.price_only",
+    "position": 1
+   },
+   {
+    "id": "design.compose.photo_weak",
+    "position": 2
+   }
+  ],
+  "techRounds": [],
+  "errors": []
+ },
+ {
+  "label": "compete-fix",
+  "card": null,
+  "variant": "pos",
+  "market": "it",
+  "stage": "fix",
+  "path": "chat (owner -> designer, web), final request at fix",
+  "state": {
+   "stage": "fix",
+   "photo": "good",
+   "prices": 1,
+   "critic": {
+    "restates": true,
+    "notOwned": true,
+    "noStop": true,
+    "material": true
+   },
+   "fix": "wrongprice"
+  },
+  "job": {
+   "kind": "new"
+  },
+  "target": {
+   "n": 9,
+   "stage": "fix",
+   "after": "(turn start / restart)",
+   "images": 4,
+   "chars": 18461,
+   "sha": "72a7b40a228e7dc7"
+  },
+  "log": {
+   "mode": "apply",
+   "signals": [
+    "material",
+    "tech_block"
+   ],
+   "selected": [
+    "design.revise.material",
+    "design.revise.tech_block"
+   ],
+   "sent": [
+    "design.revise.material",
+    "design.revise.tech_block"
+   ],
+   "units": [
+    "critique/Prioritize by severity",
+    "critique/Separate technical from artistic"
+   ],
+   "reason": "signals:material,tech_block"
+  },
+  "cardsInRequest": [
+   {
+    "id": "design.brief.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.choose.new_work",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.material",
+    "local": true,
+    "otherMarketText": false
+   },
+   {
+    "id": "design.revise.tech_block",
+    "local": true,
+    "otherMarketText": false
+   }
+  ],
+  "cardsInNewest": [
+   {
+    "id": "design.revise.material",
+    "position": 1
+   },
+   {
+    "id": "design.revise.tech_block",
+    "position": 2
+   }
+  ],
+  "techRounds": [
+   {
+    "round": 1,
+    "judged": true,
+    "findings": []
+   },
+   {
+    "round": 2,
+    "judged": false,
+    "findings": [
+     "block:offer"
+    ]
+   }
+  ],
+  "errors": []
+ }
+]

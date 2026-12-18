@@ -29,7 +29,7 @@ import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { listAgents } from "../agents";
 import { buildDelivery, deliveryText, type Platform } from "./delivery";
-import { METHODS, PAID_METHODS, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
+import { METHODS, PAID_METHODS, carryDirection, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
 import { allowance, spentThisMonth } from "../visual/spend";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
@@ -213,9 +213,13 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
       assessed = await call("assess_photo", { asset_id: assetId, ...plan.photo });
     }
 
-    // 2. concepts
+    // 2. concepts. T21 (G083): a price-only change (job kind adapt and only a price differs from the previous job's
+    // verified facts: structured state, signals.priceOnly) does not call the concept team; the previous job's chosen
+    // direction is carried as the one direction, with no model call. Without one to carry, the team is asked as before.
     const ask = async (question: string) => call("ask_concept_team", { question, ...Object.fromEntries(Object.entries(plan.refs).filter(([, v]) => v.trim())) });
-    let concepts = await ask(plan.team_question);
+    const kept = carryDirection(ws, job);
+    if (kept) note("concepts_carried", `price-only change: the concept team was not called; direction "${kept.direction.name}" carried from job ${kept.fromJob} (${kept.directionsId})`);
+    let concepts = kept ? `0. ${kept.direction.name}\n   idea: ${kept.direction.idea}\n   composition: ${kept.direction.composition}\n   typography: ${kept.direction.typography}\n   colour: ${kept.direction.color}\n   imagery: ${kept.direction.imagery}` : await ask(plan.team_question);
 
     // 3. produce (one written rejection may send the team back once)
     let made = "";
@@ -233,19 +237,20 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
         task: "creative",
         maxTokens: 12000,
         minTokens: 8000,
-        prompt: [produceprompt(job, assetId, assessed, concepts, byName, round > 0, aiAsked), studioAdvice(ws, "produce", { hasPhoto: !!assetId, kind: job.kind }, tOn ? { maxRules: produceT.pbMax } : undefined), produceT.text].filter(Boolean).join("\n\n"),
+        prompt: [produceprompt(job, assetId, assessed, concepts, byName, round > 0, aiAsked, !!kept), studioAdvice(ws, "produce", { hasPhoto: !!assetId, kind: job.kind }, tOn ? { maxRules: produceT.pbMax } : undefined), produceT.text].filter(Boolean).join("\n\n"),
       });
       // 7D.10: the whole answer, the layer document included, is evidence (shortened only where it is displayed).
       note("produce", JSON.stringify(p));
       if (produceT.text) note("judgement_produce", T.afterProduce(ws, runKey, p as never));
-      if (p.decision === "reject" && round === 0) {
+      if (p.decision === "reject" && round === 0 && !kept) {
         const r = await call("reject_concepts", { directions_id: job.directionsId, reason: p.reason, next: "ask_team_again" });
         if (/^Rejected/.test(r)) {
           concepts = await ask(`${plan.team_question}\n${p.reason}`);
           continue;
         }
       }
-      let chosen = await call("choose_direction", { directions_id: job.directionsId, index: p.index, name: p.name, reason: p.reason });
+      // A carried direction is the only one on the table: it is chosen by its own index and name (no team to reject to).
+      let chosen = await call("choose_direction", kept ? { directions_id: job.directionsId, index: 0, name: kept.direction.name, reason: p.reason } : { directions_id: job.directionsId, index: p.index, name: p.name, reason: p.reason });
       // The index and the name disagree: the name is what she weighed, so the choice follows the name (the check
       // itself stays; it says which index that name has).
       const byNameIdx = /that one is index (\d+)/.exec(chosen)?.[1];
@@ -494,7 +499,7 @@ function aiNow(job: AdJob): string {
   }
 }
 
-function produceprompt(job: AdJob, assetId: string | null, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean, aiAsked = false): string {
+function produceprompt(job: AdJob, assetId: string | null, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean, aiAsked = false, carried = false): string {
   const d = (n: string) => byName.get(n)?.description ?? "";
   return [
     `The job: ${job.request}`,
@@ -505,8 +510,12 @@ function produceprompt(job: AdJob, assetId: string | null, assessed: string, con
       ? `The owner's photo is asset $photo (${assetId}). Your reading and the measurement:\n${cap(assessed.replace(/The photo again:[\s\S]*$/, ""), 2500)}`
       : `${assessed} There is no $photo: build from what the tools make (an AI picture, illustration, vectors, textures, type, or a mix).`,
     aiAsked ? "The owner asked for a picture made by AI: an ad without one does not meet the brief." : "",
-    `The team's concepts:\n${cap(concepts.replace(/\nWeigh them yourself[\s\S]*$/, ""), 6000)}`,
-    second
+    carried
+      ? `A price-only change of the previous ad: the team was not asked. The campaign's direction, carried from the previous ad:\n${cap(concepts, 6000)}`
+      : `The team's concepts:\n${cap(concepts.replace(/\nWeigh them yourself[\s\S]*$/, ""), 6000)}`,
+    carried
+      ? "Keep this direction (decision choose, index 0, its name, and why it still fits): only the price changes, so no new idea is asked and a rejection is not open here."
+      : second
       ? "This is the team's second round: choose one (decision choose); a second rejection is not possible."
       : "As the art director: choose one concept (decision choose, its index and name as listed, and why it is right for this brief, not only safe), or reject them all in writing (decision reject, reason: what is wrong with them for this brief); the team then tries once more.",
     `Then the method: ${METHODS.join(", ")} (one or more), chosen for the result this brief needs: the photo, its processing, a cut-out, illustration, collage, type, an AI picture or edit, or a mix. A paid method is not better for costing more, and a free one is not better for being free. method_reason: why this way, for this photo and this idea. For a paid method also paid_reason (what it adds that the ad needs) and why_not_free; alternatives: the options you weighed (option and verdict), needed when a tool is not usable here.`,

@@ -65,7 +65,16 @@ export function itStems(text: string): Set<string> {
 }
 
 type LabItem = { id: string; name?: string; family?: string; [k: string]: unknown };
-let lab: { id: string; title: string; text: string; head: Set<string>; body: Set<string> }[] | null = null;
+let lab: { id: string; title: string; text: string; shown: string; head: Set<string>; body: Set<string> }[] | null = null;
+/**
+ * T21 (T23's finding): what Giada is shown of an item. The Hebrew handbook cuts at 360 characters, which no Hebrew
+ * item reaches; Italian runs about 1.5x longer, so the same cut took the pitfall or the example off 164 of 260
+ * items. Cut by field instead: the family and the name are already in the title (not repeated), every other field
+ * (question, steps, output, example, action, pitfall, fix) is kept whole. SHOWN_MAX is only a guard (the longest
+ * item shown is below it). Tamar's handbook (heb.ts) is not touched.
+ */
+export const SHOWN_MAX = 600;
+const TITLE_FIELDS = new Set(["id", "family", "name"]);
 export const resetItHandbook = () => void (lab = null);
 function loadLab() {
   if (lab) return lab;
@@ -81,14 +90,15 @@ function loadLab() {
     for (const it of items) {
       const fields = Object.entries(it).filter(([k, v]) => k !== "id" && typeof v === "string").map(([, v]) => String(v));
       const title = [it.family, it.name].filter(Boolean).join(" · ");
-      lab.push({ id: it.id, title, text: fields.join(" ").replace(/\s+/g, " "), head: itStems(title), body: itStems(fields.join(" ")) });
+      const own = Object.entries(it).filter(([k, v]) => !TITLE_FIELDS.has(k) && typeof v === "string").map(([, v]) => String(v)).join(" ").replace(/\s+/g, " ");
+      lab.push({ id: it.id, title, text: fields.join(" ").replace(/\s+/g, " "), shown: own.length > SHOWN_MAX ? `${own.slice(0, SHOWN_MAX - 1)}…` : own, head: itStems(title), body: itStems(fields.join(" ")) });
     }
   }
   return lab;
 }
 /** The Italian handbook items, for the drift and market checks (the same ids as the Hebrew handbook). */
-export function itHandbookItems(): { id: string; title: string; text: string }[] {
-  return loadLab().map(({ id, title, text }) => ({ id, title, text }));
+export function itHandbookItems(): { id: string; title: string; text: string; shown: string }[] {
+  return loadLab().map(({ id, title, text, shown }) => ({ id, title, text, shown }));
 }
 
 /** T17: the Italian studio handbook is written for the Italian market: its market scope. */
@@ -108,7 +118,7 @@ export function recallHandbookIt(query: string, k = 3): { id: string; title: str
         if (x.head.has(s)) (sc += 2), hits++;
         else if (x.body.has(s)) (sc += 1), hits++;
       }
-      return { id: x.id, title: x.title, text: x.text.length > 360 ? `${x.text.slice(0, 359)}…` : x.text, score: sc, hits };
+      return { id: x.id, title: x.title, text: x.shown, score: sc, hits };
     })
     .filter((x) => x.hits >= 2)
     .sort((a, b) => b.score - a.score)
