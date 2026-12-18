@@ -186,7 +186,12 @@ export async function business(market: Market, opts: Options = {}) {
     const raw = await res.text();
     const events = raw.split("\n").filter((l) => l.startsWith("data: ")).map((l) => JSON.parse(l.slice(6)) as { type: string; id?: string; delta?: string; error?: string });
     const err = events.find((e) => e.type === "error");
-    return { status: res.status, conversationId: events.find((e) => e.type === "conversation")?.id ?? "", text: events.filter((e) => e.type === "text").map((e) => e.delta).join(""), error: err?.error, done: events.some((e) => e.type === "done") };
+    const conv = events.find((e) => e.type === "conversation")?.id ?? "";
+    // What the owner sees in the app afterwards: the stored conversation, as the chat page reads it.
+    const view = conv ? await api("GET", `/api/conversations/${conv}`) : { json: null };
+    const msgs = (view.json?.messages ?? []) as { role: string; text: string }[];
+    const answer = [...msgs].reverse().find((x) => x.role === "assistant")?.text ?? "";
+    return { status: res.status, conversationId: conv, streamed: events.filter((e) => e.type === "text").map((e) => e.delta).join(""), text: answer, error: err?.error, done: events.some((e) => e.type === "done") };
   }
   /** Waits until every WhatsApp message being answered in the background is done. */
   async function settle() {
@@ -266,4 +271,24 @@ export async function evidence(name: string, data: unknown) {
   const dir = path.resolve(import.meta.dirname, "../../docs/agents-audit/7d17/N8/evidence");
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${name}.json`), JSON.stringify(data, (k, v) => (k === "system" ? undefined : v), 2) + "\n");
+}
+
+/** A working day (Sun–Thu in the harness's staff hours) at least `ahead` days from now, as YYYY-MM-DD (UTC calendar). */
+export function workday(ahead = 4, weekday = 2) {
+  const d = new Date(Date.now() + ahead * 864e5);
+  while (d.getUTCDay() !== weekday) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** A stand-in render engine for the studio (no network, no model): a piece becomes one image row. */
+export async function stubStudio() {
+  const { setEngines } = await import("../modules/studio/production");
+  let made = 0;
+  setEngines({
+    async copyPiece(w: string, b: { request: string }) {
+      const id = `media${++made}`;
+      db().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,0)").run(id, w, "image", `${id}.png`, "image/png", 1, "t", "c", "{}");
+      return { mediaIds: [id], text: b.request };
+    },
+  } as never);
 }
