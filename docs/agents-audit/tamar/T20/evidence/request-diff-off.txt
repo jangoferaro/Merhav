@@ -1,0 +1,634 @@
+===== he, TAMAR_GUIDANCE off: base 1d22f4d -> T20 (CAPTURE_SEED=7; base vs a second base capture: 0 of 356 differ)
+chat-ceo-delegated.json 4/23 differ
+  #19 designer/agent_turn fix/fixes [messages]
+      m2.0 base: …d read: xxxxxxxxxxxx\nGap to the intended idea: xxxxxxxxxxxx\n- originality: 5 (xxxxxxxxxxxx) → xxxxxxxxxxxx\nTop fixes:\n- placeholder fix\nVerdict: ready_for_owner…
+    m2.0 t20 : …d read: xxxxxxxxxxxx\nGap to the intended idea: xxxxxxxxxxxx [verdict moved from ready_for_owner to fix_first: the critic itself answered that it cannot be published as it is]\n- originality: 5 (xxxxxxxxxxxx) → xxxxxxxxxxxx\nTop fixes:\n- placeholder fix\nVerdict: fix_first…
+  #20 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0 base: …l_result","tool_use_id":"toolu_20_finish_ad_job","content":"Job aj_<id>: piece pr_<id> ready for the owner, file 1080x1350 checked. Cost so far: $0.3828 (planning $0.1736, creative $0.0080, images $0.0000, critique $0.1852, fixes $0.0160). Method: local_processing + creative_typography. Tell the owner what you made and why, in two lines…
+    m4.0 t20 : …l_result","tool_use_id":"toolu_20_finish_ad_job","content":"Not finished as ready: the fix (critic: take_fix; before 5/10, after 6/10); the critic answered that it cannot be published as it is; no version is proven ready. Fix it if you still can, or deliver it as a draft that is not ready: call finish_ad_job again with left = exactly what is left…
+  #21 cmo/agent_turn fix/fixes [maxTokens]
+      maxTokens 16000 -> 6000
+  #22 ceo/agent_turn fix/fixes [maxTokens]
+      maxTokens 16000 -> 6000
+chat-ceo-delegated.tools-ceo.json tools identical
+chat-ceo-delegated.tools-cmo.json tools identical
+chat-ceo-delegated.tools-creative.json tools identical
+chat-ceo-delegated.tools-designer.json tools identical
+chat-guidance-apply.json 3/19 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0 base: …l_result","tool_use_id":"toolu_17_finish_ad_job","content":"Job aj_<id>: piece pr_<id> ready for the owner, file 1080x1350 checked. Cost so far: $0.3748 (planning $0.1656, creative $0.0080, images $0.0000, critique $0.1852, fixes $0.0160). Method: local_processing + creative_typography. Tell the owner what you made and why, in two lines…
+    m4.0 t20 : …l_result","tool_use_id":"toolu_17_finish_ad_job","content":"Not finished as ready: the fix (critic: take_fix; before 5/10, after 6/10); the critic answered that it cannot be published as it is; no version is proven ready. Fix it if you still can, or deliver it as a draft that is not ready: call finish_ad_job again with left = exactly what is left…
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0 base: …"תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת."…
+    m26.0 t20 : …{"type":"text","text":"תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת."}…
+      m26.1 base: ……
+    m26.1 t20 : …{"type":"text","text":"JOB CARD (ad job aj_<id>; the conversation started again for the fixing stage; everything below is saved in the job, read from it, not a summary).\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: סטודיו לדוגמה. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never invent a number or a contact).\nVerified facts you may state: סדנת אובניים זוגית — 380 ₪ לזוג (…
+chat-guidance-apply.tools-designer.json tools identical
+chat-owner-direct.json 3/19 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+chat-owner-direct.tools-designer.json tools identical
+chat-price-profile.json 12/29 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+  #19 designer/agent_turn fix/fixes [messages]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0 base: …"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","content":"Job aj_<id> started.\nNot known: stopper, desire, unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: סטודיו לדוגמה. C…
+    m28.0 t20 : …"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+  #20 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0 base: …{"type":"tool_result","tool_use_id":"toolu_20_use_photo","content":[{"type":"text","text":"Asset <hex>: 1200x1500 (owner photo 2026-12-18 1). Here it is: look at what is in it (subject, clutter, light, angle) before you plan."},{"type":"image","source":{"type":"base64","media_type":"image/jpeg","data":"<base64 12716 chars, 9537 bytes>"}}]…
+    m30.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_20_use_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."…
+  #21 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0 base: …"type":"tool_result","tool_use_id":"toolu_21_assess_photo","content":"Reading saved. Measured: 1200x1500, usable with fixes.\n- size: good, 1200x1500\n- sharpness: weak, a little soft: mild sharpening helps\n- exposure: good, balanced (average 192/255)\n- colour: weak, a yellow cast (22 levels): check whether it is the light or the subject's own colour befor…
+    m32.0 t20 : …"type":"tool_result","tool_use_id":"toolu_21_assess_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate.…
+  #22 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0 base: …:"tool_result","tool_use_id":"toolu_22_propose_directions","content":"Directions saved (dd_<id>), in a shuffled order for weighing (the order you wrote them in is kept apart):\n0. Same campaign: the same idea as the delivered ad, kept\nWeigh them on their merits, then choose_direction with the index and the name, and the reason. Only the chosen one is produc…
+    m34.0 t20 : …:"tool_result","tool_use_id":"toolu_22_propose_directions","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+  #23 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0: the same change as chat-price-profile.json #22 designer/agent_turn fix/fixes m34.0
+      m36.0 base: …e":"tool_result","tool_use_id":"toolu_23_choose_direction","content":"Chosen \"Same campaign\". Next: choose_method (how to make it from this photo), then build it…
+    m36.0 t20 : …e":"tool_result","tool_use_id":"toolu_23_choose_direction","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+  #24 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 12000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1 base: …ARD (ad job aj_<id>; the conversation started again for the production stage; everything below is saved in the job, read from it, not a summary).\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: סטודיו לדוגמה. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never…
+    m26.1 t20 : …ARD (ad job aj_<id>; the conversation started again for the fixing stage; everything below is saved in the job, read from it, not a summary).\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · he (rtl) · format fixed by the order.\nBusiness: סטודיו לדוגמה. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never invent a number or a contact).\nVerified facts you may state: סדנת אובניים זוגית — 380 ₪ לזוג (3 שעות) [business details: s…
+      m27.0 base: ……
+    m27.0 t20 : …{"type":"tool_use","id":"toolu_19_start_ad_job","name":"start_ad_job","input":{"kind":"adapt","request":"תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.","media_id":"<id>","platform":"instagram_feed","sells":"סדנת אובניים זוגית","audience":"זוגות","goal":"הרשמה לסדנה","stopper":"unknown","desire":"unknown","unique":"unknown"}}…
+      m28.0 base: ……
+    m28.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m29.0 base: ……
+    m29.0 t20 : …{"type":"tool_use","id":"toolu_20_use_photo","name":"use_photo","input":{"media_id":"<id>"}}…
+      m30.0 base: ……
+    m30.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_20_use_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m31.0 base: ……
+    m31.0 t20 : …{"type":"tool_use","id":"toolu_21_assess_photo","name":"assess_photo","input":{"asset_id":"<hex>","composition":"placeholder (dry run) composition","light":"placeholder (dry run) light","color_texture":"placeholder texture","product_quality":"placeholder quality","distractions":"none","commercial_potential":"placeholder potential","improvements":"placeholder improvements","brand_fit":"placeholder fit"}}…
+      m32.0 base: ……
+    m32.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_21_assess_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m33.0 base: ……
+    m33.0 t20 : …{"type":"tool_use","id":"toolu_22_propose_directions","name":"propose_directions","input":{"brief":"dry run: the same campaign, only the price changes","directions":[{"name":"Same campaign","idea":"the same idea as the delivered ad, kept","composition":"the delivered composition, kept","typography":"the delivered type, kept","color":"the delivered colours, kept","materiality":"the delivered materials, kept","imagery":"the owner's photo, kept","emotion":"trust","pros":"nothing…
+      m34.0 base: ……
+    m34.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_22_propose_directions","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m35.0 base: ……
+    m35.0 t20 : …{"type":"tool_use","id":"toolu_23_choose_direction","name":"choose_direction","input":{"directions_id":"dd_<id>","index":0,"name":"Same campaign","reason":"dry run: an adaptation keeps the campaign's idea"}}…
+      m36.0 base: ……
+    m36.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_23_choose_direction","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m37.0 base: ……
+    m37.0 t20 : …{"type":"tool_use","id":"toolu_24_choose_method","name":"choose_method","input":{"methods":["local_processing","creative_typography"],"reason":"dry run: the same method, only the price changes"}}…
+      m38.0 base: ……
+    m38.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_24_choose_method","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+  #26 critic/critic_judge fix/critique [messages]
+      m0.2 base: …\"],\"feed\":\"xxxxxxxxxxxx\"}\n\nBrief:\nOwner's request: תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.\nBrief: sells סדנת אובניים זוגית; audience זוגות; goal הרשמה לסדנה; what stops a viewer unknown; desire unknown; unique unknown.\nChosen concept: Art direction \"Same campaign\". Idea: the same idea as the delivered ad, kept Composition: the delivered …
+    m0.2 t20 : …\"],\"feed\":\"xxxxxxxxxxxx\"}\n\nBrief:\nOwner's request: תכיני לי מודעה לאינסטגרם לסדנה הזוגית. הנה תמונה מהסדנה של אתמול.\nBrief: sells סדנת אובניים זוגית; audience זוגות; goal הרשמה לסדנה; what stops a viewer unknown; desire unknown; unique unknown.\nChosen concept: Art direction \"Alpha\". Idea: placeholder one: the object alone at dawn Composition: object low left, one word high right Typography: a heavy grotesque numeral Colour: red and white Materiality: matte paper g…
+  #27 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1 base: …ntact).\nVerified facts you may state: סדנת אובניים זוגית — 400 ₪ לזוג (3 שעות) [business details: services].\nThe owner asked: תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.\nBrief: sells סדנת אובניים זוגית · to זוגות · goal הרשמה לסדנה · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhoto reading (asset <hex>): com…
+    m26.1 t20 : …ntact).\nVerified facts you may state: סדנת אובניים זוגית — 380 ₪ לזוג (3 שעות) [business details: services].\nThe owner asked: תכיני לי מודעה לאינסטגרם לסדנה הזוגית. הנה תמונה מהסדנה של אתמול.\nBrief: sells סדנת אובניים זוגית · to זוגות · goal הרשמה לסדנה · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhoto reading (asset <hex>): composition placeholder (dry run) composition · light placeholder (dry run) light · product placeholder qu…
+      m27.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0 base: ……
+    m39.0 t20 : …{"type":"tool_use","id":"toolu_25_compose_layers","name":"compose_layers","input":{"format":"portrait","subject":"workshop ad price","request":"תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.","rationale":"dry run placeholder rationale","directions_id":"dd_<id>","doc":{"background":"#1c120c","layers":[{"id":"photo","kind":"image","assetId":"<hex>","x":0,"y":300,"w":1080,"h":1050,"fit":"cover","protected":true},{"id":"w","kind":"text","lang":"he","text":"ניסוי","family":"Heeb…
+      m40.0 base: ……
+    m40.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_25_compose_layers","content":[{"type":"text","text":"Rendered portrait in <n> ms (piece pr_<id>, picture <id>, layered asset <hex>). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms replayed · from the photograph: as photographed. the product's pixels are as photographed (only the part inside the picture was checked)\nTechnical findings:\nnone\nDraft …
+  #28 designer/agent_turn fix/fixes [messages,maxTokens,images]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m26.1
+      m27.0 base: …{"type":"tool_use","id":"toolu_28_finish_ad_job","name":"finish_ad_job","input":{"piece_id":"pr_<id>","summary":"dry run: finished, to walk the path…
+    m27.0 t20 : …{"type":"tool_use","id":"toolu_19_start_ad_job","name":"start_ad_job","input":{"kind":"adapt","request":"תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.","media_id":"<id>","platform":"instagram_feed","sells":"סדנת אובניים זוגית","audience":"זוגות","goal":"הרשמה לסדנה","stopper":"unknown","desire":"unknown","unique":"unknown…
+      m28.0 base: …{"type":"tool_result","tool_use_id":"toolu_28_finish_ad_job","content":"Job aj_<id>: piece pr_<id> ready for the owner, file 1080x1350 checked. Cost so far: $0.1486 (planning $0.0400, creative $0.0080, images $0.0000, critique $0.0926, fixes $0.0080). Method: local_processing + creative_typography. Tell the owner what you made and why, in two lines…
+    m28.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m39.0
+      m40.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m40.0
+      m41.0 base: ……
+    m41.0 t20 : …{"type":"tool_use","id":"toolu_28_finish_ad_job","name":"finish_ad_job","input":{"piece_id":"pr_<id>","summary":"dry run: finished, to walk the path"}}…
+      m42.0 base: ……
+    m42.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_28_finish_ad_job","content":"Not finished as ready: the critic answered that it cannot be published as it is. Fix it if you still can, or deliver it as a draft that is not ready: call finish_ad_job again with left = exactly what is left."}…
+chat-price-profile.tools-designer.json tools identical
+chat-price-said.json 12/29 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+  #19 designer/agent_turn fix/fixes [messages]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+  #20 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+  #21 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+  #22 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0: the same change as chat-price-profile.json #22 designer/agent_turn fix/fixes m34.0
+  #23 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0: the same change as chat-price-profile.json #22 designer/agent_turn fix/fixes m34.0
+      m36.0: the same change as chat-price-profile.json #23 designer/agent_turn fix/fixes m36.0
+  #24 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 12000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m26.1
+      m27.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+  #26 critic/critic_judge fix/critique [messages]
+      m0.2: the same change as chat-price-profile.json #26 critic/critic_judge fix/critique m0.2
+  #27 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1 base: …ג (3 שעות) [business details: services].\nThe owner asked: תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.\nBrief: sells סדנת אובניים זוגית · to זוגות · goal הרשמה לסדנה · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhoto reading (asset <hex>): composition placeholder (dry run) composition · light placeholder (dry r…
+    m26.1 t20 : …ג (3 שעות) [business details: services].\nThe owner asked: תכיני לי מודעה לאינסטגרם לסדנה הזוגית. הנה תמונה מהסדנה של אתמול.\nBrief: sells סדנת אובניים זוגית · to זוגות · goal הרשמה לסדנה · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhoto reading (asset <hex>): composition placeholder (dry run) composition · light placeholder (dry run) light · product placeholder quality · distractions none · improvements placeholder improvements\nCh…
+      m27.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m39.0
+      m40.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m40.0
+  #28 designer/agent_turn fix/fixes [messages,maxTokens,images]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1: the same change as chat-price-said.json #27 designer/agent_turn fix/fixes m26.1
+      m27.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m39.0
+      m40.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m40.0
+      m41.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m41.0
+      m42.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m42.0
+chat-price-said.tools-designer.json tools identical
+chat-stages-off.json 3/19 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+chat-stages-off.tools-designer.json tools identical
+pipeline-cap-045.json 0/2 differ
+pipeline-cap-060.json 0/5 differ
+pipeline-economy.json 0/8 differ
+pipeline-guidance-apply.json 0/8 differ
+pipeline-off.json 0/8 differ
+===== it, TAMAR_GUIDANCE off: base 1d22f4d -> T20 (CAPTURE_SEED=7; base vs a second base capture: 0 of 356 differ)
+chat-ceo-delegated.json 4/23 differ
+  #19 designer/agent_turn fix/fixes [messages]
+      m2.0 base: …d read: xxxxxxxxxxxx\nGap to the intended idea: xxxxxxxxxxxx\n- originality: 5 (xxxxxxxxxxxx) → xxxxxxxxxxxx\nTop fixes:\n- placeholder fix\nVerdict: ready_for_owner…
+    m2.0 t20 : …d read: xxxxxxxxxxxx\nGap to the intended idea: xxxxxxxxxxxx [verdict moved from ready_for_owner to fix_first: the critic itself answered that it cannot be published as it is]\n- originality: 5 (xxxxxxxxxxxx) → xxxxxxxxxxxx\nTop fixes:\n- placeholder fix\nVerdict: fix_first…
+  #20 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0 base: …l_result","tool_use_id":"toolu_20_finish_ad_job","content":"Job aj_<id>: piece pr_<id> ready for the owner, file 1080x1350 checked. Cost so far: $0.3828 (planning $0.1736, creative $0.0080, images $0.0000, critique $0.1852, fixes $0.0160). Method: local_processing + creative_typography. Tell the owner what you made and why, in two lines…
+    m4.0 t20 : …l_result","tool_use_id":"toolu_20_finish_ad_job","content":"Not finished as ready: the fix (critic: take_fix; before 5/10, after 6/10); the critic answered that it cannot be published as it is; no version is proven ready. Fix it if you still can, or deliver it as a draft that is not ready: call finish_ad_job again with left = exactly what is left…
+  #21 cmo/agent_turn fix/fixes [maxTokens]
+      maxTokens 16000 -> 6000
+  #22 ceo/agent_turn fix/fixes [maxTokens]
+      maxTokens 16000 -> 6000
+chat-ceo-delegated.tools-ceo.json tools identical
+chat-ceo-delegated.tools-cmo.json tools identical
+chat-ceo-delegated.tools-creative.json tools identical
+chat-ceo-delegated.tools-designer.json tools identical
+chat-guidance-apply.json 3/19 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0 base: …l_result","tool_use_id":"toolu_17_finish_ad_job","content":"Job aj_<id>: piece pr_<id> ready for the owner, file 1080x1350 checked. Cost so far: $0.3748 (planning $0.1656, creative $0.0080, images $0.0000, critique $0.1852, fixes $0.0160). Method: local_processing + creative_typography. Tell the owner what you made and why, in two lines…
+    m4.0 t20 : …l_result","tool_use_id":"toolu_17_finish_ad_job","content":"Not finished as ready: the fix (critic: take_fix; before 5/10, after 6/10); the critic answered that it cannot be published as it is; no version is proven ready. Fix it if you still can, or deliver it as a draft that is not ready: call finish_ad_job again with left = exactly what is left…
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0 base: …"Cambia solo il prezzo a 49 €, il resto resta uguale."…
+    m26.0 t20 : …{"type":"text","text":"Cambia solo il prezzo a 49 €, il resto resta uguale."}…
+      m26.1 base: ……
+    m26.1 t20 : …{"type":"text","text":"JOB CARD (ad job aj_<id>; the conversation started again for the fixing stage; everything below is saved in the job, read from it, not a summary).\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Officina di esempio. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never invent a number or a contact).\nVerified facts you may state: Tagliando completo bici — 4…
+chat-guidance-apply.tools-designer.json tools identical
+chat-owner-direct.json 3/19 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+chat-owner-direct.tools-designer.json tools identical
+chat-price-profile.json 12/29 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+  #19 designer/agent_turn fix/fixes [messages]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0 base: …"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","content":"Job aj_<id> started.\nNot known: stopper, desire, unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Officina di esem…
+    m28.0 t20 : …"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+  #20 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0 base: …{"type":"tool_result","tool_use_id":"toolu_20_use_photo","content":[{"type":"text","text":"Asset <hex>: 1200x1500 (owner photo 2026-12-18 1). Here it is: look at what is in it (subject, clutter, light, angle) before you plan."},{"type":"image","source":{"type":"base64","media_type":"image/jpeg","data":"<base64 12716 chars, 9537 bytes>"}}]…
+    m30.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_20_use_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."…
+  #21 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0 base: …"type":"tool_result","tool_use_id":"toolu_21_assess_photo","content":"Reading saved. Measured: 1200x1500, usable with fixes.\n- size: good, 1200x1500\n- sharpness: weak, a little soft: mild sharpening helps\n- exposure: good, balanced (average 192/255)\n- colour: weak, a yellow cast (22 levels): check whether it is the light or the subject's own colour befor…
+    m32.0 t20 : …"type":"tool_result","tool_use_id":"toolu_21_assess_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate.…
+  #22 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0 base: …:"tool_result","tool_use_id":"toolu_22_propose_directions","content":"Directions saved (dd_<id>), in a shuffled order for weighing (the order you wrote them in is kept apart):\n0. Same campaign: the same idea as the delivered ad, kept\nWeigh them on their merits, then choose_direction with the index and the name, and the reason. Only the chosen one is produc…
+    m34.0 t20 : …:"tool_result","tool_use_id":"toolu_22_propose_directions","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+  #23 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0: the same change as chat-price-profile.json #22 designer/agent_turn fix/fixes m34.0
+      m36.0 base: …e":"tool_result","tool_use_id":"toolu_23_choose_direction","content":"Chosen \"Same campaign\". Next: choose_method (how to make it from this photo), then build it…
+    m36.0 t20 : …e":"tool_result","tool_use_id":"toolu_23_choose_direction","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+  #24 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 12000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1 base: …ARD (ad job aj_<id>; the conversation started again for the production stage; everything below is saved in the job, read from it, not a summary).\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Officina di esempio. Contact that really exists: Instagram DM / comments on the post (the publishing channel) …
+    m26.1 t20 : …ARD (ad job aj_<id>; the conversation started again for the fixing stage; everything below is saved in the job, read from it, not a summary).\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Officina di esempio. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never invent a number or a contact).\nVerified facts you may state: Tagliando completo bici — 45 € (1 ora) [business detail…
+      m27.0 base: ……
+    m27.0 t20 : …{"type":"tool_use","id":"toolu_19_start_ad_job","name":"start_ad_job","input":{"kind":"adapt","request":"Cambia solo il prezzo a 49 €, il resto resta uguale.","media_id":"<id>","platform":"instagram_feed","sells":"Tagliando completo bici","audience":"ciclisti in città","goal":"prenotazione del tagliando","stopper":"unknown","desire":"unknown","unique":"unknown"}}…
+      m28.0 base: ……
+    m28.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m29.0 base: ……
+    m29.0 t20 : …{"type":"tool_use","id":"toolu_20_use_photo","name":"use_photo","input":{"media_id":"<id>"}}…
+      m30.0 base: ……
+    m30.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_20_use_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m31.0 base: ……
+    m31.0 t20 : …{"type":"tool_use","id":"toolu_21_assess_photo","name":"assess_photo","input":{"asset_id":"<hex>","composition":"placeholder (dry run) composition","light":"placeholder (dry run) light","color_texture":"placeholder texture","product_quality":"placeholder quality","distractions":"none","commercial_potential":"placeholder potential","improvements":"placeholder improvements","brand_fit":"placeholder fit"}}…
+      m32.0 base: ……
+    m32.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_21_assess_photo","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m33.0 base: ……
+    m33.0 t20 : …{"type":"tool_use","id":"toolu_22_propose_directions","name":"propose_directions","input":{"brief":"dry run: the same campaign, only the price changes","directions":[{"name":"Same campaign","idea":"the same idea as the delivered ad, kept","composition":"the delivered composition, kept","typography":"the delivered type, kept","color":"the delivered colours, kept","materiality":"the delivered materials, kept","imagery":"the owner's photo, kept","emotion":"trust","pros":"nothing…
+      m34.0 base: ……
+    m34.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_22_propose_directions","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m35.0 base: ……
+    m35.0 t20 : …{"type":"tool_use","id":"toolu_23_choose_direction","name":"choose_direction","input":{"directions_id":"dd_<id>","index":0,"name":"Same campaign","reason":"dry run: an adaptation keeps the campaign's idea"}}…
+      m36.0 base: ……
+    m36.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_23_choose_direction","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+      m37.0 base: ……
+    m37.0 t20 : …{"type":"tool_use","id":"toolu_24_choose_method","name":"choose_method","input":{"methods":["local_processing","creative_typography"],"reason":"dry run: the same method, only the price changes"}}…
+      m38.0 base: ……
+    m38.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_24_choose_method","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate."}…
+  #26 critic/critic_judge fix/critique [messages]
+      m0.2 base: …x\"],\"feed\":\"xxxxxxxxxxxx\"}\n\nBrief:\nOwner's request: Cambia solo il prezzo a 49 €, il resto resta uguale.\nBrief: sells Tagliando completo bici; audience ciclisti in città; goal prenotazione del tagliando; what stops a viewer unknown; desire unknown; unique unknown.\nChosen concept: Art direction \"Same campaign\". Idea: the same idea as the delivered…
+    m0.2 t20 : …x\"],\"feed\":\"xxxxxxxxxxxx\"}\n\nBrief:\nOwner's request: Mi prepari un annuncio per Instagram per il tagliando? Ecco una foto dell'officina di ieri.\nBrief: sells Tagliando completo bici; audience ciclisti in città; goal prenotazione del tagliando; what stops a viewer unknown; desire unknown; unique unknown.\nChosen concept: Art direction \"Alpha\". Idea: placeholder one: the object alone at dawn Composition: object low left, one word high right Typography: a heavy grotesq…
+  #27 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1 base: ….\nVerified facts you may state: Tagliando completo bici — 49 € (1 ora) [business details: services].\nThe owner asked: Cambia solo il prezzo a 49 €, il resto resta uguale.\nBrief: sells Tagliando completo bici · to ciclisti in città · goal prenotazione del tagliando · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhot…
+    m26.1 t20 : ….\nVerified facts you may state: Tagliando completo bici — 45 € (1 ora) [business details: services].\nThe owner asked: Mi prepari un annuncio per Instagram per il tagliando? Ecco una foto dell'officina di ieri.\nBrief: sells Tagliando completo bici · to ciclisti in città · goal prenotazione del tagliando · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhoto reading (asset <hex>): composition placeholder (dry run) composition · light pl…
+      m27.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0 base: ……
+    m39.0 t20 : …{"type":"tool_use","id":"toolu_25_compose_layers","name":"compose_layers","input":{"format":"portrait","subject":"workshop ad price","request":"Cambia solo il prezzo a 49 €, il resto resta uguale.","rationale":"dry run placeholder rationale","directions_id":"dd_<id>","doc":{"background":"#1c120c","layers":[{"id":"photo","kind":"image","assetId":"<hex>","x":0,"y":300,"w":1080,"h":1050,"fit":"cover","protected":true},{"id":"w","kind":"text","lang":"it","text":"Prova","family":"…
+      m40.0 base: ……
+    m40.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_25_compose_layers","content":[{"type":"text","text":"Rendered portrait in <n> ms (piece pr_<id>, picture <id>, layered asset <hex>). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms replayed · from the photograph: as photographed. the product's pixels are as photographed (only the part inside the picture was checked)\nTechnical findings:\nnone\nDraft …
+  #28 designer/agent_turn fix/fixes [messages,maxTokens,images]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m26.1
+      m27.0 base: …{"type":"tool_use","id":"toolu_28_finish_ad_job","name":"finish_ad_job","input":{"piece_id":"pr_<id>","summary":"dry run: finished, to walk the path…
+    m27.0 t20 : …{"type":"tool_use","id":"toolu_19_start_ad_job","name":"start_ad_job","input":{"kind":"adapt","request":"Cambia solo il prezzo a 49 €, il resto resta uguale.","media_id":"<id>","platform":"instagram_feed","sells":"Tagliando completo bici","audience":"ciclisti in città","goal":"prenotazione del tagliando","stopper":"unknown","desire":"unknown","unique":"unknown…
+      m28.0 base: …{"type":"tool_result","tool_use_id":"toolu_28_finish_ad_job","content":"Job aj_<id>: piece pr_<id> ready for the owner, file 1080x1350 checked. Cost so far: $0.1486 (planning $0.0400, creative $0.0080, images $0.0000, critique $0.0926, fixes $0.0080). Method: local_processing + creative_typography. Tell the owner what you made and why, in two lines…
+    m28.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_19_start_ad_job","is_error":true,"content":"Not available at this stage (fix). Tools here: list_pieces, brand_visual_language, critique_design, record_design_learning, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, derive_formats, finish_ad_job, ask_teammate…
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m39.0
+      m40.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m40.0
+      m41.0 base: ……
+    m41.0 t20 : …{"type":"tool_use","id":"toolu_28_finish_ad_job","name":"finish_ad_job","input":{"piece_id":"pr_<id>","summary":"dry run: finished, to walk the path"}}…
+      m42.0 base: ……
+    m42.0 t20 : …{"type":"tool_result","tool_use_id":"toolu_28_finish_ad_job","content":"Not finished as ready: the critic answered that it cannot be published as it is. Fix it if you still can, or deliver it as a draft that is not ready: call finish_ad_job again with left = exactly what is left."}…
+chat-price-profile.tools-designer.json tools identical
+chat-price-said.json 12/29 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m2.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m4.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+  #19 designer/agent_turn fix/fixes [messages]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+  #20 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+  #21 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+  #22 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0: the same change as chat-price-profile.json #22 designer/agent_turn fix/fixes m34.0
+  #23 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.0: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.0
+      m26.1: the same change as chat-guidance-apply.json #18 designer/agent_turn fix/fixes m26.1
+      m28.0: the same change as chat-price-profile.json #19 designer/agent_turn fix/fixes m28.0
+      m30.0: the same change as chat-price-profile.json #20 designer/agent_turn fix/fixes m30.0
+      m32.0: the same change as chat-price-profile.json #21 designer/agent_turn fix/fixes m32.0
+      m34.0: the same change as chat-price-profile.json #22 designer/agent_turn fix/fixes m34.0
+      m36.0: the same change as chat-price-profile.json #23 designer/agent_turn fix/fixes m36.0
+  #24 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 12000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m26.1
+      m27.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+  #26 critic/critic_judge fix/critique [messages]
+      m0.2: the same change as chat-price-profile.json #26 critic/critic_judge fix/critique m0.2
+  #27 designer/agent_turn fix/fixes [messages,images]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1 base: …5 € (1 ora) [business details: services].\nThe owner asked: Cambia solo il prezzo a 49 €, il resto resta uguale.\nBrief: sells Tagliando completo bici · to ciclisti in città · goal prenotazione del tagliando · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhoto reading (asset <hex>): composition placeholder (dry run) c…
+    m26.1 t20 : …5 € (1 ora) [business details: services].\nThe owner asked: Mi prepari un annuncio per Instagram per il tagliando? Ecco una foto dell'officina di ieri.\nBrief: sells Tagliando completo bici · to ciclisti in città · goal prenotazione del tagliando · stopper unknown · desire unknown · unique unknown · unknown: stopper; desire; unique\nPhoto reading (asset <hex>): composition placeholder (dry run) composition · light placeholder (dry run) light · product placeholder quality · di…
+      m27.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m39.0
+      m40.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m40.0
+  #28 designer/agent_turn fix/fixes [messages,maxTokens,images]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+      m26.1: the same change as chat-price-said.json #27 designer/agent_turn fix/fixes m26.1
+      m27.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m27.0
+      m28.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m28.0
+      m29.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m29.0
+      m30.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m30.0
+      m31.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m31.0
+      m32.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m32.0
+      m33.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m33.0
+      m34.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m34.0
+      m35.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m35.0
+      m36.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m36.0
+      m37.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m37.0
+      m38.0: the same change as chat-price-profile.json #24 designer/agent_turn fix/fixes m38.0
+      m39.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m39.0
+      m40.0: the same change as chat-price-profile.json #27 designer/agent_turn fix/fixes m40.0
+      m41.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m41.0
+      m42.0: the same change as chat-price-profile.json #28 designer/agent_turn fix/fixes m42.0
+chat-price-said.tools-designer.json tools identical
+chat-stages-off.json 3/19 differ
+  #16 designer/agent_turn fix/fixes [messages]
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+  #17 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+  #18 designer/agent_turn fix/fixes [messages,maxTokens]
+      maxTokens 16000 -> 6000
+      m22.0: the same change as chat-ceo-delegated.json #19 designer/agent_turn fix/fixes m2.0
+      m24.0: the same change as chat-guidance-apply.json #17 designer/agent_turn fix/fixes m4.0
+chat-stages-off.tools-designer.json tools identical
+pipeline-cap-045.json 0/2 differ
+pipeline-cap-060.json 0/5 differ
+pipeline-economy.json 0/8 differ
+pipeline-guidance-apply.json 0/8 differ
+pipeline-off.json 0/8 differ

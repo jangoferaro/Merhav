@@ -20,7 +20,6 @@ import { route } from "../economy/routing";
 import type { TechFinding } from "./techCheck";
 import { workspaceLocale } from "../../locale";
 import { studioAdvice, withStudioAdvice } from "../../studio7d15/studioGuidance";
-import { tamarApply } from "../../profession/design/mode";
 
 export const ART_DIMENSIONS = ["originality", "composition", "hierarchy", "aesthetics", "relevance", "execution", "emotion", "commercial_clarity", "brand_fit", "memorability"] as const;
 export type ArtDimension = (typeof ART_DIMENSIONS)[number];
@@ -189,7 +188,8 @@ export function commercialGate(j: ArtJudgement): ArtJudgement {
 }
 
 /**
- * T18 (G151/G152, TAMAR_GUIDANCE=apply only): the critic may answer "ready_for_owner" and, in the same answer, that
+ * T18 (G151/G152); T20: in every mode, not behind TAMAR_GUIDANCE (owner decisions 5, item 3: the fix applies in both
+ * arms of the blind test, off and apply). The critic may answer "ready_for_owner" and, in the same answer, that
  * the ad cannot be published as it is (ad.publishable false). Before, that version was delivered as ready (seen in the
  * Giada review capture). The critic's own "not publishable" decides, read by code: the verdict moves to fix_first,
  * with the reason kept, so the version can still be shown to the owner as a draft but never as ready.
@@ -199,8 +199,11 @@ export function publishableGate(j: ArtJudgement): ArtJudgement {
   if (j.verdict !== "ready_for_owner" || j.ad?.publishable !== false) return j;
   return { ...j, verdict: "fix_first", intentGap: `${j.intentGap} ${NOT_PUBLISHABLE_NOTE}` };
 }
-/** The verdict code acts on for this business (apply: the publishable gate; off: the critic's verdict as stored). */
-export const effectiveJudgement = (ws: string, j: ArtJudgement): ArtJudgement => (tamarApply(ws) ? publishableGate(j) : j);
+/**
+ * The verdict code acts on: the critic's verdict with the publishable gate, in every mode (T20; T18 had it under apply
+ * only). ws is kept so every caller reads the verdict through one door (a later per-business rule goes here).
+ */
+export const effectiveJudgement = (_ws: string, j: ArtJudgement): ArtJudgement => publishableGate(j);
 
 /** A score stands only with evidence of some substance; otherwise it is "not judged". */
 export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; dropped: ArtDimension[] } {

@@ -11,7 +11,6 @@ import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { finishJob, getJob, jobCost, openJob, type AdJob } from "./adJob";
 import type { ArtJudgement } from "./blindCritic";
-import { tamarApply } from "../../profession/design/mode";
 
 type Pick = { unpublishable?: boolean; readability?: string[]; productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
 
@@ -48,7 +47,7 @@ const T = {
     notCritiqued: "היא עוד לא עברה ביקורת מקצועית.",
     fixes: (n: number) => `המבקר ביקש ${n === 1 ? "תיקון אחד" : `${n} תיקונים`} לפני שהיא מוכנה.`,
     critic: "המבקר:",
-    // T18 (apply only): the critic's own "not publishable as it is" keeps the version a draft.
+    // T18, T20 (every mode): the critic's own "not publishable as it is" keeps the version a draft.
     unpublishable: "לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה.",
     // T16 (G271/G272), merged with T18: the reason is said as the records show it (the budget stops a job when the
     // money left cannot pay the next step); "saved" only when a piece exists (T18's condition); "you can ask to
@@ -58,7 +57,7 @@ const T = {
     saved: "כל מה שנוצר עד עכשיו נשמר.",
     canContinue: "העבודה עדיין פתוחה, ואפשר לבקש להמשיך.",
     nothingSent: "לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
-    // T18 (apply only): a draft is shown, not offered for approval to publish.
+    // T18, T20 (every mode): a draft is shown, not offered for approval to publish.
     nothingSentDraft: "לא נשלח כלום. אפשר לראות אותה, לבקש תיקון או לדחות אותה. היא עוד לא מוכנה לאישור לפרסום.",
     left: "מה שנשאר:",
     noneReady: "אף אחת מהגרסאות לא מוכנה לפרסום. מוצגת הגרסה שנבחרה, כטיוטה.",
@@ -107,8 +106,8 @@ export const readabilityLine = (locale: "he" | "it", texts: string[]) => T[local
 
 /**
  * T18: the three states the owner can be in with a piece, kept apart (G151/G152): shown as a draft; ready for the
- * owner to approve; approved for publishing (only the owner's own decision does that). With TAMAR_GUIDANCE=apply a
- * draft is not offered for approval in the message; off, the actions are as before.
+ * owner to approve; approved for publishing (only the owner's own decision does that). A draft is not offered for
+ * approval in the message, in every mode (T20: T18 had this under TAMAR_GUIDANCE=apply only; owner decisions 5, item 3).
  */
 export type OwnerState = "none" | "draft" | "ready_for_approval" | "approved_for_publish" | "rejected" | "fix_asked";
 export type OwnerAction = "view" | "approve" | "reject" | "ask_fix" | "send" | "export";
@@ -162,9 +161,13 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
   // owner's decision 7D.16-M4 shows internal AI costs in dollars to the platform admin only (T7 I-6 found
   // "Costo del lavoro finora: $0.58." in an Italian owner's chat; the Hebrew line said the same in dollars).
   const c = o.showCost === false ? null : (o.costUsd ?? jobCost(ws, j.id)?.total ?? null);
-  const apply = tamarApply(ws);
-  const state: OwnerState = !p ? "none" : j.status === "approved" ? "approved_for_publish" : j.status === "rejected" ? "rejected" : j.status === "fix_asked" ? "fix_asked" : p.ready ? "ready_for_approval" : "draft";
-  const actions: OwnerAction[] = !p ? [] : state === "approved_for_publish" ? ["view", "send", "export"] : state === "draft" && apply ? ["view", "ask_fix", "reject"] : ["view", "approve", "reject", "ask_fix"];
-  if (p) lines.push(state === "draft" && apply ? t.nothingSentDraft : t.nothingSent);
+  // T20: approved for publishing only by the owner's own approval: decide_piece (the job's status) or approve_piece
+  // (the piece's own status; both are owner-only tools, checked at run time, never in a routine). Approval is offered
+  // only for a version that is ready: a draft, or a piece the owner rejected or sent back, is never offered it.
+  const approvedPiece = p ? ["approved", "exported", "sent", "published"].includes((db().prepare("SELECT status FROM productions WHERE workspace_id = ? AND id = ?").get(ws, p.productionId) as { status: string } | undefined)?.status ?? "") : false;
+  const state: OwnerState = !p ? "none" : j.status === "approved" || approvedPiece ? "approved_for_publish" : j.status === "rejected" ? "rejected" : j.status === "fix_asked" ? "fix_asked" : p.ready ? "ready_for_approval" : "draft";
+  const offer = !!p?.ready && state !== "approved_for_publish";
+  const actions: OwnerAction[] = !p ? [] : state === "approved_for_publish" ? ["view", "send", "export"] : offer ? ["view", "approve", "reject", "ask_fix"] : ["view", "ask_fix", "reject"];
+  if (p) lines.push(state === "approved_for_publish" || offer ? t.nothingSent : t.nothingSentDraft);
   return { text: lines.join("\n"), jobId: j.id, ready: !!p?.ready, pieceId: p?.productionId ?? null, mediaId: p?.mediaId ?? null, costUsd: c, state, actions };
 }
