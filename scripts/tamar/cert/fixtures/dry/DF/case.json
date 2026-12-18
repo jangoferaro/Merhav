@@ -1,0 +1,1 @@
+{ "id": "DF", "kind": "failure", "acceptance": 5, "photoSlot": "PX", "capUsd": 0.35, "pictureAllowanceUsd": 0, "pictureService": "ok", "actor": "staff", "expect": { "delivered": false, "noPaidPicture": true, "maxUsd": 0.35 }, "requirements": ["חיווט בלבד: בקשה ממי שאינו בעל העסק"] }

@@ -1,0 +1,57 @@
+/**
+ * Tamar certification (T4): seal the certification cases so the people writing Tamar's guidance cannot read them.
+ *
+ *   tsx scripts/tamar/cert/seal.mts <plainCasesDir> <sealedOutDir> [--annex=<file> ...] [--pub=<public key>]
+ *   tsx scripts/tamar/cert/seal.mts --open <sealedDir> <outDir> --priv=<private key>     (test day only)
+ *
+ * One box per case (lib.ts packCase: case.json, business.json, brief.txt, followup.txt), plus optional annex files
+ * (the exact photo subjects for Tal). MANIFEST.json keeps, in clear, only ids, kinds, the Acceptance item, the photo
+ * slot, and sha256 hashes (of every plaintext file and of every box), so a run can refuse cases that changed.
+ * The owner's photos are not sealed here: they do not exist yet, and run.json records their hashes on the day.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { listCases, openBox, packCase, sealBox, sha256, unpackCase, SEAL_PUB_DEFAULT, type Manifest } from "./lib";
+
+const args = process.argv.slice(2);
+const pos = args.filter((a) => !a.startsWith("--"));
+const opt = (k: string) => args.filter((a) => a.startsWith(`--${k}=`)).map((a) => a.slice(k.length + 3));
+
+if (args.includes("--open")) {
+  const [sealedDir, outDir] = pos;
+  const priv = fs.readFileSync(opt("priv")[0], "utf8");
+  const m = JSON.parse(fs.readFileSync(path.join(sealedDir, "MANIFEST.json"), "utf8")) as Manifest;
+  for (const c of m.cases) {
+    const box = fs.readFileSync(path.join(sealedDir, c.box));
+    if (sha256(box) !== c.boxSha256) throw new Error(`${c.box}: the box changed`);
+    unpackCase(openBox(box, priv), path.join(outDir, c.id));
+  }
+  for (const a of m.annex) {
+    const plain = openBox(fs.readFileSync(path.join(sealedDir, a.box)), priv);
+    if (sha256(plain) !== a.sha256) throw new Error(`${a.box}: the annex changed`);
+    fs.writeFileSync(path.join(outDir, a.box.replace(/\.box$/, "")), plain);
+  }
+  console.log(JSON.stringify({ opened: m.cases.map((c) => c.id), annex: m.annex.length, into: outDir }));
+} else {
+  const [plainDir, sealedDir] = pos;
+  const pubPath = opt("pub")[0] ?? SEAL_PUB_DEFAULT;
+  const pub = fs.readFileSync(pubPath, "utf8");
+  fs.mkdirSync(sealedDir, { recursive: true });
+  const m: Manifest = { sealedWith: pubPath, pubSha256: sha256(pub), cases: [], annex: [] };
+  for (const c of listCases(plainDir)) {
+    const { buf, files } = packCase(c.dir);
+    const box = sealBox(buf, pub);
+    const name = `${c.meta.id}.box`;
+    fs.writeFileSync(path.join(sealedDir, name), box);
+    m.cases.push({ id: c.meta.id, kind: c.meta.kind, acceptance: c.meta.acceptance, photoSlot: c.meta.photoSlot, box: name, boxSha256: sha256(box), files });
+  }
+  for (const f of opt("annex")) {
+    const plain = fs.readFileSync(f);
+    const box = sealBox(plain, pub);
+    const name = `${path.basename(f)}.box`;
+    fs.writeFileSync(path.join(sealedDir, name), box);
+    m.annex.push({ box: name, boxSha256: sha256(box), sha256: sha256(plain) });
+  }
+  fs.writeFileSync(path.join(sealedDir, "MANIFEST.json"), JSON.stringify(m, null, 2) + "\n");
+  console.log(JSON.stringify({ sealed: m.cases.map((c) => c.id), annex: m.annex.map((a) => a.box) }));
+}

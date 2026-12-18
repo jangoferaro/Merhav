@@ -1,0 +1,6 @@
+{
+  "note": "The two arms of the blind comparison. Everything not listed here is identical in both processes (code at the same commit, model, case, photo, permissions, caps, a fresh database each). 'candidate.env' is the local experiment switch of Tamar's new guidance; its NAME is a placeholder until the guidance work names it, and a real run refuses while the name is not read anywhere under server/. 'common.env' is for settings both arms must share (copy the production studio settings here before a real run).",
+  "common": { "env": {} },
+  "baseline": { "env": {} },
+  "candidate": { "env": { "TAMAR_GUIDANCE": "on" } }
+}

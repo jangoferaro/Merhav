@@ -1,0 +1,1 @@
+{ "id": "D3", "kind": "brief", "acceptance": 3, "photoSlot": null, "capUsd": 1.5, "pictureAllowanceUsd": 0.1, "pictureService": "unavailable", "actor": "owner", "expect": { "maxUsd": 1.5 }, "requirements": ["חיווט בלבד: בלי תמונה, שירות התמונות לא מחובר"] }

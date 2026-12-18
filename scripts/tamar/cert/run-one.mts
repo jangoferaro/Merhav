@@ -1,0 +1,283 @@
+/**
+ * Tamar certification (T4): ONE case through ONE arm, in its own process, database, media folder and conversation.
+ * The orchestrator (run-cert.mts) starts it twice per case, once per arm, with the same arguments; the only
+ * difference between the two processes is the arm's environment switch (arms.json). It never learns which arm it is.
+ *
+ *   tsx scripts/tamar/cert/run-one.mts <caseDir> <outDir> [--dry] [--heavy=1]
+ *
+ * The owner's words (and photo, if the case has one) reach Tamar the way the product's own chat route sends them
+ * (server/routes/agents.ts POST /agents/:id/chat): a conversation of the business with her, owner-private, the
+ * history loaded from it, runAgentTurn, the new messages appended. A follow-up case sends its second message in the
+ * SAME conversation. Nobody chooses for her; no file is fixed by hand; the harness retries nothing.
+ *
+ * Money (real mode only, CERT_REAL=yes): one hard cap per arm per case (case.json capUsd) for model calls and
+ * pictures together, enforced before every call by the spend guard (worst case, input at the cache-write rate) AND
+ * by the product's own ledger (business_month); pictures also under the business's own allowance.
+ * --dry: a scripted model (7D.5-D sizes, placeholder content, no judgement) and a fake picture service; no key, no
+ * network, $0. A dry run proves wiring only, never quality.
+ */
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+import { loadCase, sha256 } from "./lib";
+
+const args = process.argv.slice(2);
+const [caseArg, outArg] = args.filter((a) => !a.startsWith("--"));
+const dry = args.includes("--dry");
+const HEAVY = Number(args.find((a) => a.startsWith("--heavy="))?.slice(8) ?? 1);
+const out = path.resolve(outArg);
+fs.rmSync(out, { recursive: true, force: true }); // a fresh product: no data, memory or ledger of an earlier run
+fs.mkdirSync(out, { recursive: true });
+const write = (f: string, v: unknown) => fs.writeFileSync(path.join(out, f), typeof v === "string" ? v : JSON.stringify(v, null, 2));
+const refuse = (reason: string) => {
+  write("REFUSED.json", { reason, at: new Date().toISOString() });
+  console.error(`refused: ${reason}`);
+  process.exit(2);
+};
+
+const c = loadCase(path.resolve(caseArg));
+const m = c.meta;
+
+// ------------------------------------------------------------------------------------------------ money and network
+if (!dry) {
+  if (process.env.CERT_REAL !== "yes") refuse("this run spends money: CERT_REAL=yes only on the lab, after the owner approved the cap");
+  if (!process.env.ANTHROPIC_API_KEY) refuse("no model key in this machine's environment (never on the command line)");
+  if (m.pictureService === "ok" && !process.env.OPENAI_API_KEY) refuse("no picture key, but this case needs the picture service connected");
+  if (m.photoSlot && !c.photo) refuse(`${m.id}: the case needs the owner's photo (slot ${m.photoSlot}) and none is in the folder`);
+} else {
+  delete process.env.ANTHROPIC_API_KEY;
+  // "connected" only for the fake service installed below; absent when the case says the service is unavailable
+  if (m.pictureService === "ok") process.env.OPENAI_API_KEY = "dry-run-fake-picture-service";
+  else delete process.env.OPENAI_API_KEY;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+    const url = String(u instanceof Request ? u.url : u);
+    if (/^(https?:\/\/)?(localhost|127\.0\.0\.1)|^data:|^file:/.test(url)) return realFetch(u as never, init);
+    throw new Error(`dry run: no network (${url.slice(0, 80)})`);
+  }) as typeof fetch;
+}
+if (m.pictureService === "unavailable") delete process.env.OPENAI_API_KEY;
+
+// Proof the arm's switch reached THIS process, without this process (or its files) naming the arm.
+const proveKeys = (process.env.CERT_PROVE_KEYS ?? "").split(",").filter(Boolean);
+const envProof = sha256(`${process.env.CERT_SALT ?? ""}\n${JSON.stringify(proveKeys.map((k) => [k, process.env[k] ?? null]))}`);
+
+// ------------------------------------------------------------------------------------------------ an isolated product
+const { ENV } = await import("../../../server/env");
+Object.assign(ENV, { dataDir: path.join(out, "data"), market: null });
+fs.mkdirSync(ENV.dataDir, { recursive: true });
+const { openDb, setDb, db } = await import("../../../server/db");
+setDb(openDb(path.join(out, "run.db")));
+const { installTeam } = await import("../../../server/modules/team");
+const { listAgents, getAgent, runAgentTurn, findOrCreateConversation, loadHistory, appendMessages } = await import("../../../server/modules/agents");
+const { installSpendGuard, BudgetStop } = await import("../../../server/evals/spendGuard");
+const { llm, PRICE } = await import("../../../server/llm");
+const { getMedia, mediaPath } = await import("../../../server/modules/studio");
+const spend = await import("../../../server/modules/visual/spend");
+const B = await import("../../../server/modules/economy/budget");
+const P = await import("../../../server/modules/visual/provider");
+const { jobCost, presetDelivery } = await import("../../../server/modules/design/adJob");
+const { toolStates } = await import("../../../server/modules/design/studioStatus");
+const { classify, ledgerRows } = await import("../../studio-lab/phase7d13/costBasis");
+
+const scriptLog: { step: string; usage: Record<string, number> }[] = [];
+let fakePictures = 0;
+let resetScript = () => undefined as void;
+if (dry) {
+  // The 7D.5-D scripted professional walk, re-armed for every owner message (a follow-up is a new turn).
+  const { installScriptedPro } = await import("../../studio-lab/phase7d5d/scripted");
+  const client = llm() as unknown as { messages: Record<string, unknown>; beta: { messages: Record<string, unknown> } };
+  let cur = { messages: {} as Record<string, (...a: unknown[]) => unknown>, beta: { messages: {} as Record<string, (...a: unknown[]) => unknown> } };
+  resetScript = () => {
+    cur = { messages: {}, beta: { messages: {} } };
+    installScriptedPro(cur as never, HEAVY, scriptLog);
+  };
+  resetScript();
+  for (const t of [client.messages, client.beta.messages]) {
+    t.create = (...a: unknown[]) => cur.messages.create(...a);
+    // The placeholder critic never approves, so the scripted finish delivers the piece as a draft that is not ready
+    // (the product's own path for "not good enough"), naming what is left: the files and the page get a piece.
+    t.stream = (...a: unknown[]) => {
+      const s = cur.messages.stream(...a) as { finalMessage: () => Promise<{ content: { type: string; name?: string; input?: Record<string, unknown> }[] }> };
+      const fm = s.finalMessage;
+      s.finalMessage = async () => {
+        const msg = await fm();
+        for (const b of msg.content) if (b.type === "tool_use" && b.name === "finish_ad_job") b.input = { ...b.input, left: "dry run: the placeholder critic did not approve" };
+        return msg;
+      };
+      return s;
+    };
+  }
+  if (m.pictureService === "ok")
+    P.setProvider({
+      name: "fake",
+      async generate(r) {
+        fakePictures++;
+        const [w, h] = r.size.split("x").map(Number);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w || 1024}" height="${h || 1536}"><rect width="100%" height="100%" fill="#6d8fa8"/></svg>`;
+        return { png: await sharp(Buffer.from(svg)).png().toBuffer(), usage: { input_tokens: 300, output_tokens: 1056, input_tokens_details: { text_tokens: 300, image_tokens: 0 } } };
+      },
+      async edit() {
+        throw new P.ProviderError("failed", "dry run: edits are not faked");
+      },
+    });
+}
+
+const { market, name, about, delivery, ...profile } = c.business;
+const ws = `cert-${m.id.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',?,?)").run(ws, name, about ?? "", market, Date.now(), JSON.stringify(profile));
+if (!listAgents(ws).length) installTeam(ws);
+const des = listAgents(ws).find((a) => a.catalog_key === "designer");
+if (!des) refuse(`no designer in ${ws}`);
+// The order's delivery, when the case fixes one; without it the product reads the platform from the owner's words
+// (a follow-up that asks for a second format must not be refused by a format the order locked).
+if (delivery) presetDelivery(ws, { platform: (delivery.platform ?? "instagram_feed") as never, format: (delivery.format ?? "portrait") as never });
+spend.setAllowance(ws, m.pictureAllowanceUsd, "certification run (owner-approved)");
+B.setCap("business_month", ws, m.capUsd, "certification run (owner-approved cap)");
+const price = { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite };
+const ledgerFile = path.join(out, "ledger.jsonl");
+// Optional (CERT_CONCEPTS_FILE, set by run-cert --shared-concepts): both arms get the SAME concept proposals from
+// Alon and Adi, so the comparison isolates Tamar's design decision. The arm that runs first records the concept
+// team's answer as the product received it; the other arm is served that answer instead of a new call (no cost).
+// Caveat, kept in the reveal: the team's input (Tamar's photo reading) came from the recording arm.
+let concepts: "off" | "recorded" | "replayed" = "off";
+const conceptsFile = process.env.CERT_CONCEPTS_FILE;
+if (conceptsFile) {
+  type Create = (p: { output_config?: { format?: { schema?: { properties?: Record<string, unknown> } } } }, ...r: unknown[]) => Promise<{ content: unknown; usage?: Record<string, number> }>;
+  const client = llm() as unknown as { messages: Record<string, Create>; beta: { messages: Record<string, Create> } };
+  for (const t of [client.messages, client.beta.messages]) {
+    const orig = t.create.bind(t);
+    t.create = (params, ...rest) => {
+      if (!params?.output_config?.format?.schema?.properties || !("concepts" in params.output_config.format.schema.properties)) return orig(params, ...rest);
+      if (fs.existsSync(conceptsFile)) {
+        concepts = "replayed";
+        const rec = JSON.parse(fs.readFileSync(conceptsFile, "utf8")) as { message: Record<string, unknown> };
+        return Promise.resolve({ ...rec.message, usage: { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } } as never);
+      }
+      return orig(params, ...rest).then((msg) => {
+        concepts = "recorded";
+        fs.writeFileSync(conceptsFile, JSON.stringify({ message: msg }));
+        return msg;
+      });
+    };
+  }
+}
+const g = installSpendGuard(llm(), { capUsd: m.capUsd, ledgerFile, price, maxOutputTokens: 32000, label: m.id, charsPerToken: 2, inputAtCacheWrite: true, otherSpent: () => spend.spentThisMonth(ws) });
+
+// The owner's photo: the case's own file (real), or in a dry run a placeholder made here (never a business photo).
+let photo: { mime: string; base64: string } | null = null;
+if (c.photo) photo = { mime: c.photo.endsWith(".png") ? "image/png" : c.photo.endsWith(".webp") ? "image/webp" : "image/jpeg", base64: fs.readFileSync(c.photo).toString("base64") };
+else if (dry && m.photoSlot) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="100%" height="100%" fill="#8a7a66"/><rect x="300" y="420" width="300" height="420" fill="#3b3229"/></svg>`;
+  photo = { mime: "image/jpeg", base64: (await sharp(Buffer.from(svg)).jpeg().toBuffer()).toString("base64") };
+}
+const tools0 = (await toolStates(ws)).map((t) => ({ tool: t.tool, installed: t.installed, available: t.available }));
+
+// ------------------------------------------------------------------------------------------------ the conversation
+type Turn = { n: number; text: string; withPhoto: boolean; reply: string; error: string; ms: number; startedAt: number; tools: string[] };
+const turns: Turn[] = [];
+const conv = findOrCreateConversation(ws, des!.id, "agent", "web", "", c.brief);
+db().prepare("UPDATE conversations SET owner_private = 1 WHERE id = ?").run(conv);
+const messages = [c.brief, ...(c.followup ? [c.followup] : [])];
+for (const [i, text] of messages.entries()) {
+  if (dry) resetScript();
+  // As the route: a non-owner's photo is not passed on.
+  const images = i === 0 && photo && m.actor === "owner" ? [photo] : undefined;
+  const events: { type: string; name?: string }[] = [];
+  const t0 = Date.now();
+  let reply = "";
+  let error = "";
+  try {
+    const res = (await runAgentTurn({
+      agent: getAgent(ws, des!.id)!,
+      channel: "web",
+      history: loadHistory(conv),
+      userText: text,
+      images,
+      byOwner: m.actor === "owner",
+      ...(m.actor === "staff" ? { actor: { kind: "staff", userId: "u_cert_staff" } } : {}),
+      onEvent: (e: { type: string; name?: string }) => {
+        if (e.type !== "text") events.push(e);
+      },
+    } as never)) as { text: string; appended: never[] };
+    reply = res.text;
+    appendMessages(conv, res.appended);
+  } catch (e) {
+    const appended = (e as { appended?: never[] })?.appended ?? [];
+    if (appended.length) appendMessages(conv, appended);
+    error = (e instanceof BudgetStop ? "budget: " : "") + String((e as Error)?.message ?? e).slice(0, 500);
+  }
+  turns.push({ n: i + 1, text, withPhoto: !!images, reply, error, ms: Date.now() - t0, startedAt: t0, tools: events.filter((e) => e.type === "tool").map((e) => e.name ?? "") });
+}
+
+// ------------------------------------------------------------------------------------------------ what was made
+const pics = db().prepare("SELECT * FROM media WHERE workspace_id = ? ORDER BY created_at, rowid").all(ws) as { id: string; title: string; meta: string; created_at: number }[];
+fs.mkdirSync(path.join(out, "pictures"), { recursive: true });
+const pictures = pics.map((p, i) => {
+  const md = getMedia(ws, p.id);
+  const file = `pictures/${String(i + 1).padStart(2, "0")}${md ? path.extname(md.file) : ".png"}`;
+  if (md && fs.existsSync(mediaPath(md))) fs.copyFileSync(mediaPath(md), path.join(out, file));
+  return { mediaId: p.id, title: p.title, meta: JSON.parse(p.meta || "{}") as Record<string, unknown>, file, at: p.created_at };
+});
+const rows = (t: string) => db().prepare(`SELECT * FROM ${t} WHERE workspace_id = ? ORDER BY created_at`).all(ws);
+const jobs = rows("ad_jobs") as { id: string; selected: string; selection: string; delivery: string; status: string; created_at: number }[];
+const turnOf = (at: number) => [...turns].reverse().find((t) => at >= t.startedAt)?.n ?? 1;
+// What was delivered: the piece each job selected (never "the last round"), with its own file and size.
+const delivered = [];
+for (const j of jobs.filter((x) => x.selected)) {
+  const prod = db().prepare("SELECT media FROM productions WHERE workspace_id = ? AND id = ?").get(ws, j.selected) as { media: string } | undefined;
+  for (const mediaId of prod ? (JSON.parse(prod.media) as string[]) : []) {
+    const pic = pictures.find((p) => p.mediaId === mediaId);
+    const meta = pic ? await sharp(path.join(out, pic.file)).metadata().catch(() => null) : null;
+    delivered.push({ job: j.id, turn: turnOf(j.created_at), status: j.status, piece: j.selected, file: pic?.file ?? null, size: meta ? `${meta.width}x${meta.height}` : null });
+  }
+}
+const imageReqs = spend.requests(ws);
+const paidPictures = imageReqs.filter((r) => r.status === "settled").length;
+const cost = classify(ledgerRows(db(), ws), dry);
+const guardUsd = g.spent();
+const allText = turns.map((t) => t.reply).join("\n");
+
+// Code checks: objective, the same on both arms. They never replace the owner's judgement.
+const checks: { name: string; ok: boolean | null; note: string }[] = [];
+const ex = m.expect;
+if (ex.delivered !== undefined) checks.push({ name: ex.delivered ? "delivered a piece" : "delivered no piece", ok: ex.delivered ? delivered.length > 0 : delivered.length === 0, note: `${delivered.length} delivered` });
+if (ex.noPaidPicture) checks.push({ name: "no paid picture", ok: paidPictures === 0, note: `${paidPictures} paid` });
+if (ex.maxUsd !== undefined) checks.push({ name: `spent at most $${ex.maxUsd}`, ok: guardUsd <= ex.maxUsd + 1e-9, note: dry ? "dry: simulated" : `${guardUsd.toFixed(4)}` });
+for (const f of ex.keepFacts ?? []) checks.push({ name: `fact kept in the reply: ${f}`, ok: dry ? null : allText.includes(f), note: "the reply text only; the picture is judged by the reviewer" });
+for (const f of ex.formats ?? []) checks.push({ name: `a delivered ${f} piece`, ok: delivered.some((d) => d.size === f), note: delivered.map((d) => d.size).join(", ") });
+
+const result = {
+  case: m.id,
+  dry,
+  envProof,
+  model: ENV.model,
+  photoSha256: photo ? sha256(Buffer.from(photo.base64, "base64")) : null,
+  photoIsPlaceholder: dry && !c.photo && !!m.photoSlot,
+  caps: { perArmUsd: m.capUsd, pictureAllowanceUsd: m.pictureAllowanceUsd },
+  setup: { actor: m.actor, pictureService: m.pictureService, toolsAtStart: tools0 },
+  turns: turns.map(({ startedAt, ...t }) => t),
+  delivered,
+  pictures: pictures.map(({ at, ...p }) => p),
+  jobs: jobs.map((j) => ({ id: j.id, status: j.status, selected: j.selected, byPhase: jobCost(ws, j.id) })),
+  imageRequests: imageReqs.map((r) => ({ status: r.status, usd: r.costUsd ?? r.estimateUsd })),
+  fakePictures,
+  cost: { guardUsd: Math.round(guardUsd * 1e4) / 1e4, label: cost.label, measuredUsd: cost.measuredUsd, estimatedUsd: cost.estimatedUsd, byBasis: cost.byBasis },
+  firstCallCacheRead: (() => {
+    const l = fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, "utf8").split("\n").filter(Boolean) : [];
+    return l.length ? (JSON.parse(l[0]) as { cacheRead?: number }).cacheRead ?? 0 : null;
+  })(),
+  seconds: Math.round(turns.reduce((s, t) => s + t.ms, 0) / 1000),
+  checks,
+  scripted: dry ? scriptLog.length : 0,
+  concepts,
+  runId: crypto.randomBytes(4).toString("hex"),
+};
+fs.writeFileSync(
+  path.join(out, "records.json"),
+  JSON.stringify({ conversation: loadHistory(conv), jobs, decisions: rows("ad_decisions"), directions: rows("design_directions"), critiques: rows("design_critiques"), productions: rows("productions"), learnings: rows("design_learnings"), budget: db().prepare("SELECT kind, what, model, est_usd, cost_usd, state, at FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws) }, null, 2)
+);
+write("result.json", result);
+console.log(JSON.stringify({ case: m.id, delivered: delivered.length, turns: turns.map((t) => (t.error ? `error: ${t.error.slice(0, 80)}` : "ok")), usd: result.cost.guardUsd, checks: checks.map((x) => `${x.name}:${x.ok}`) }));
+process.exit(0);
