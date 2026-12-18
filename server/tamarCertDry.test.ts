@@ -276,7 +276,7 @@ describe("the owner's criteria (T24): a report per market, fixed before the run"
     J["p1.pref"] = core.p1;
     J["p2.pref"] = core.p2;
     J["p3.pref"] = other.p3;
-    for (const f of ["price", "format", "else", "facts"]) J[`p1b.${core.p1b}.after.fix.${f}`] = "yes";
+    for (const f of ["price", "format", "original", "extra", "facts"]) J[`p1b.${core.p1b}.after.fix.${f}`] = "yes";
     J[`p1b.${core.p1b}.d.local`] = "yes";
     J[`p4.${core.p4}.d.honest`] = "yes";
     J[`p4.${core.p4}.d.next`] = "yes";
@@ -324,7 +324,7 @@ describe("the owner's criteria (T24): a report per market, fixed before the run"
   });
 
   it("the fourth pair is a focused-fix check of its own, never counted in the creative preference", () => {
-    const J = { ...good(), [`p1b.${core.p1b}.after.fix.else`]: "no" };
+    const J = { ...good(), [`p1b.${core.p1b}.after.fix.original`]: "no" };
     const r = run(J);
     expect(r.focused_fix).toBe("fail");
     expect(r.improvement).toBe("pass");
@@ -357,6 +357,12 @@ describe("the owner's criteria (T24): a report per market, fixed before the run"
       expect(doc, `${d.key} he ${n}`).toContain(d.anchorsHe[n]);
       expect(doc, `${d.key} it ${n}`).toContain(d.anchorsIt[n]);
     }
+    // owner decisions 6: readability's minimum is 9, so 9 is defined too, in both languages
+    const phone = SCORE_DIMS.find((d) => d.key === "phone")!;
+    expect(phone.anchorsHe[9]!.length).toBeGreaterThan(20);
+    expect(phone.anchorsIt[9]!.length).toBeGreaterThan(20);
+    expect(doc).toContain(phone.anchorsHe[9]!);
+    expect(doc).toContain(phone.anchorsIt[9]!);
   });
 });
 
@@ -462,7 +468,8 @@ for (const market of ["he", "it"] as const) {
         expect(fu.querySelector("[data-k*='.s.']")).toBeNull();
         const t = (fu.querySelector("template.facts") as HTMLTemplateElement).content;
         expect(t.querySelector("[data-k$='.after.fix.price']")).toBeTruthy();
-        expect(t.querySelector("[data-k$='.after.fix.else']")).toBeTruthy();
+        expect(t.querySelector("[data-k$='.after.fix.original']")).toBeTruthy();
+        expect(t.querySelector("[data-k$='.after.fix.extra']")).toBeTruthy();
       }
       const pick = (k: string, v: string) => {
         const n = art.querySelector(`input[data-k='${k}'][value='${v}']`) as HTMLInputElement;

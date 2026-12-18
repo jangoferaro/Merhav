@@ -20,7 +20,9 @@
  */
 import { sha256 } from "./lib";
 
-export type Anchors = { 6: string; 8: string; 10: string };
+/** 9 is defined where the minimum is 9 (readability; owner decisions 6). */
+export type Anchors = { 6: string; 8: string; 9?: string; 10: string };
+export const anchorLevels = (a: Anchors) => ([6, 8, 9, 10] as const).filter((n) => a[n] != null);
 export type ScoreDim = { key: string; he: string; it: string; min: number; stage: "blind" | "after"; anchorsHe: Anchors; anchorsIt: Anchors };
 
 /** The eight absolute dimensions, their minimums and their 6 / 8 / 10 anchors (Hebrew, and Italian for the Italian reader). */
@@ -119,11 +121,13 @@ export const SCORE_DIMS: ScoreDim[] = [
     anchorsHe: {
       6: "הכותרת נקראת, אבל המחיר, הפרטים או הקריאה לפעולה דורשים הגדלה, או שטקסט מונח על רקע עמוס.",
       8: "כל טקסט חשוב נקרא בגודל הזה בלי הגדלה, אבל פרט משני אחד קטן או חלש מדי.",
+      9: "כל טקסט, גם הפרטים המשניים, נקרא בגודל פיד בלי הגדלה, ושום דבר לא מוסתר בשולי המסך או מתחת לכפתורים של האפליקציה. רק פרט משני אחד דורש מבט שני, למשל ניגודיות חלשה מעט או טקסט קטן בתחתית, אבל עדיין נקרא.",
       10: "כל טקסט נקרא במבט אחד בגודל פיד, הטקסט בולט היטב מהרקע, ושום דבר לא מוסתר בשולי המסך או מתחת לכפתורים של האפליקציה.",
     },
     anchorsIt: {
       6: "Il titolo si legge, ma prezzo, dettagli o invito all'azione richiedono uno zoom, o un testo poggia su uno sfondo affollato.",
       8: "Ogni testo importante si legge a questa misura senza zoom, ma un dettaglio secondario è troppo piccolo o debole.",
+      9: "Ogni testo, anche i dettagli secondari, si legge a misura di feed senza zoom, e niente è nascosto ai bordi o sotto i pulsanti dell'app. Solo un dettaglio secondario richiede un secondo sguardo, per esempio un colore un po' tenue sullo sfondo o un testo piccolo in fondo, ma si legge comunque.",
       10: "Ogni testo si legge con un solo sguardo a misura di feed, si stacca nettamente dallo sfondo, e niente è nascosto ai bordi o sotto i pulsanti dell'app.",
     },
   },
@@ -167,7 +171,8 @@ export const SCORE_DIMS: ScoreDim[] = [
 export const FIX_CHECKS: { key: string; he: string }[] = [
   { key: "price", he: "המחיר החדש נכון, ומופיע במקום המחיר הקודם" },
   { key: "format", he: "נוסף הפורמט שהתבקש" },
-  { key: "else", he: "שום דבר אחר לא זז: הרעיון, התמונה, הצבעים, הכותרת והפרטים נשארו כמו בעבודה הראשונה" },
+  { key: "original", he: "בפורמט המקורי השתנו רק המחיר והמרווח ההכרחי לו. הרעיון, התמונה, הצבעים, הכותרת והפרטים נשארו כמו בעבודה הראשונה" },
+  { key: "extra", he: "בפורמט הנוסף: מותרות התאמות קומפוזיציה שהמידות החדשות מחייבות. נשמרו הרעיון, המוצר, השפה החזותית, ההיררכיה והעובדות. שינוי מיקום לבדו אינו כישלון" },
   { key: "facts", he: "כל העובדות נכונות בכל הפורמטים" },
 ];
 
@@ -190,7 +195,7 @@ export const PREFERRED_MIN = 2;
 /** The pre-registered criteria document (what the page freezes in criteria.json and the reveal checks). */
 export function criteriaDoc() {
   return {
-    version: 1,
+    version: 2,
     scoreDims: SCORE_DIMS.map((d) => ({ key: d.key, min: d.min, stage: d.stage, anchorsHe: d.anchorsHe, anchorsIt: d.anchorsIt })),
     fixChecks: FIX_CHECKS.map((f) => f.key),
     minJustification: MIN_JUSTIFICATION,

@@ -32,7 +32,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { listCases, type CaseInput } from "./lib";
 import { SHA256_JS } from "./pageSha256";
-import { IS_AFTER_FACTS_JS, FIX_CHECKS, MIN_JUSTIFICATION, SCORE_DIMS, justKey, scoreKey, type ScoreDim } from "./criteria";
+import { IS_AFTER_FACTS_JS, FIX_CHECKS, anchorLevels, MIN_JUSTIFICATION, SCORE_DIMS, justKey, scoreKey, type ScoreDim } from "./criteria";
 
 export type PairView = {
   pair: string;
@@ -140,8 +140,8 @@ export function blindPage(views: PairView[], h: { seal: string; simulated: boole
   // T24, owner decisions 5: an absolute mark out of 10 per dimension, its 6 / 8 / 10 anchors inline (and in Italian
   // for an Italian business), and a justification that names something visible: the page refuses a mark without one.
   const anchors = (d: ScoreDim, market: string) =>
-    `<ul class="anc">${([6, 8, 10] as const).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsHe[n])}</li>`).join("")}</ul>` +
-    (market === "it" ? `<div class="anc" lang="it" dir="ltr"><b>${esc(d.it)}</b><ul>${([6, 8, 10] as const).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsIt[n])}</li>`).join("")}</ul></div>` : "");
+    `<ul class="anc">${anchorLevels(d.anchorsHe).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsHe[n]!)}</li>`).join("")}</ul>` +
+    (market === "it" ? `<div class="anc" lang="it" dir="ltr"><b>${esc(d.it)}</b><ul>${anchorLevels(d.anchorsIt).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsIt[n]!)}</li>`).join("")}</ul></div>` : "");
   const mark = (pair: string, label: string, d: ScoreDim, market: string) =>
     `<div class="dim mark"><p class="dq"><b>${esc(d.he)}</b>: כמה מתוך 10?</p>${anchors(d, market)}<div class="radios scale">${SCALE.map(([v, t]) => `<label><input type="radio" name="${scoreKey(pair, label, d)}" value="${v}" data-k="${scoreKey(pair, label, d)}"> ${t}</label>`).join("")}</div>${ta(justKey(pair, label, d), "נימוק: מה רואים בעבודה שמצדיק את המספר? (חובה)", 1)}</div>`;
   const body = views
