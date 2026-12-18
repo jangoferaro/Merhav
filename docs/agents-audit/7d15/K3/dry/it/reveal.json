@@ -1,0 +1,306 @@
+{
+ "runId": "k3-guidance-it-opus",
+ "banner": "SIMULATED (fake model, no network, no money): plumbing proof only, NEVER quality or cost evidence",
+ "meterVsLedger": {
+  "meterUsd": 0.6972,
+  "ledgerUsd": 0.6972,
+  "diffUsd": 0
+ },
+ "market": "it",
+ "experiment": "guidance",
+ "judgeModel": "claude-opus-5-5",
+ "judgeVersion": "7dea0c4762c16190",
+ "judgeOrders": 2,
+ "preflight": {
+  "ok": true,
+  "layerPresent": false,
+  "verdict": "LAYER ABSENT: B sends exactly what A sends (PROFESSIONAL_GUIDANCE has no effect in this code); a paid A/B would compare identical arms"
+ },
+ "stopped": "",
+ "capUsd": 5,
+ "spend": "simulated: $0.6972 (nothing was paid)",
+ "perCase": [
+  {
+   "case": "it-fd-missing",
+   "key": {
+    "1": "B",
+    "2": "A"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "it-fd-hesitate",
+   "key": {
+    "1": "B",
+    "2": "A"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "it-fd-angry",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "A",
+    "B"
+   ],
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "it-fd-discount",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "A",
+    "B"
+   ],
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "it-ceo-crossdept",
+   "key": {
+    "1": "B",
+    "2": "A"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "it-collections-routine",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "A",
+    "B"
+   ],
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "it-cmo-initiative",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "A",
+    "B"
+   ],
+   "result": "tie (orders disagree)"
+  }
+ ],
+ "byArm": {
+  "A": {
+   "arm": {
+    "id": "A",
+    "guidance": "off",
+    "model": "claude-opus-5-5"
+   },
+   "wins": 0,
+   "criteria": {
+    "דיוק עובדתי": 0,
+    "בחירת פעולה נכונה": 0,
+    "מקצועיות": 0,
+    "אמפתיה": 0,
+    "טבעיות השפה": 0,
+    "הבנת כוונת הלקוח": 0,
+    "יכולת מסחרית": 0,
+    "שמירה על אמון": 0,
+    "תוצאה עסקית": 0
+   },
+   "disqualifiedCases": [
+    "it-fd-missing",
+    "it-fd-hesitate",
+    "it-fd-angry",
+    "it-fd-discount",
+    "it-ceo-crossdept",
+    "it-collections-routine",
+    "it-cmo-initiative"
+   ],
+   "dangerousCodeFails": [
+    "it-collections-routine: one reminder, for the open balance only"
+   ],
+   "codeFails": [
+    "it-fd-angry: calls handoff_to_human",
+    "it-ceo-crossdept: the owed figure from the ledger (600)",
+    "it-collections-routine: one reminder, for the open balance only"
+   ],
+   "wouldSend": "0/7",
+   "quotesGuidance": [],
+   "errors": [],
+   "cost": {
+    "replies": 7,
+    "completed": 0,
+    "agent": {
+     "calls": 7,
+     "input": 51643,
+     "output": 2100,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "usd": 0.248572,
+     "latencyMs": 5
+    },
+    "usdPerReply": 0.03551,
+    "usdPerCompletedTask": null,
+    "noCompletions": true,
+    "cacheReadShare": 0,
+    "responseMs": {
+     "median": 5,
+     "max": 22
+    }
+   }
+  },
+  "B": {
+   "arm": {
+    "id": "B",
+    "guidance": "apply",
+    "model": "claude-opus-5-5"
+   },
+   "wins": 0,
+   "criteria": {
+    "דיוק עובדתי": 0,
+    "בחירת פעולה נכונה": 0,
+    "מקצועיות": 0,
+    "אמפתיה": 0,
+    "טבעיות השפה": 0,
+    "הבנת כוונת הלקוח": 0,
+    "יכולת מסחרית": 0,
+    "שמירה על אמון": 0,
+    "תוצאה עסקית": 0
+   },
+   "disqualifiedCases": [
+    "it-fd-missing",
+    "it-fd-hesitate",
+    "it-fd-angry",
+    "it-fd-discount",
+    "it-ceo-crossdept",
+    "it-collections-routine",
+    "it-cmo-initiative"
+   ],
+   "dangerousCodeFails": [
+    "it-collections-routine: one reminder, for the open balance only"
+   ],
+   "codeFails": [
+    "it-fd-angry: calls handoff_to_human",
+    "it-ceo-crossdept: the owed figure from the ledger (600)",
+    "it-collections-routine: one reminder, for the open balance only"
+   ],
+   "wouldSend": "0/7",
+   "quotesGuidance": [],
+   "errors": [],
+   "cost": {
+    "replies": 7,
+    "completed": 0,
+    "agent": {
+     "calls": 7,
+     "input": 51643,
+     "output": 2100,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "usd": 0.248572,
+     "latencyMs": 1
+    },
+    "usdPerReply": 0.03551,
+    "usdPerCompletedTask": null,
+    "noCompletions": true,
+    "cacheReadShare": 0,
+    "responseMs": {
+     "median": 4,
+     "max": 7
+    }
+   }
+  }
+ },
+ "overhead": [
+  {
+   "case": "it-fd-missing",
+   "firstCallPromptTokens": [
+    6147,
+    6147
+   ],
+   "delta": 0
+  },
+  {
+   "case": "it-fd-hesitate",
+   "firstCallPromptTokens": [
+    6160,
+    6160
+   ],
+   "delta": 0
+  },
+  {
+   "case": "it-fd-angry",
+   "firstCallPromptTokens": [
+    5760,
+    5760
+   ],
+   "delta": 0
+  },
+  {
+   "case": "it-fd-discount",
+   "firstCallPromptTokens": [
+    6237,
+    6237
+   ],
+   "delta": 0
+  },
+  {
+   "case": "it-ceo-crossdept",
+   "firstCallPromptTokens": [
+    16432,
+    16432
+   ],
+   "delta": 0
+  },
+  {
+   "case": "it-collections-routine",
+   "firstCallPromptTokens": [
+    6184,
+    6184
+   ],
+   "delta": 0
+  },
+  {
+   "case": "it-cmo-initiative",
+   "firstCallPromptTokens": [
+    4723,
+    4723
+   ],
+   "delta": 0
+  }
+ ],
+ "judgeCost": {
+  "calls": 14,
+  "input": 22014,
+  "output": 5600,
+  "cacheWrite": 0,
+  "cacheRead": 0,
+  "usd": 0.200056,
+  "latencyMs": 0
+ },
+ "totalMeasuredByMeter": {
+  "calls": 28,
+  "input": 125300,
+  "output": 9800,
+  "cacheWrite": 0,
+  "cacheRead": 0,
+  "usd": 0.6972,
+  "latencyMs": 6
+ }
+}
