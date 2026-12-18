@@ -1,0 +1,98 @@
+{
+ "ok": true,
+ "layerPresent": false,
+ "rows": [
+  {
+   "case": "he-fd-missing",
+   "captured": true,
+   "offEqualsUnset": true,
+   "shadowEqualsOff": true,
+   "deterministic": true,
+   "sameTools": true,
+   "sameModel": true,
+   "guidanceAdded": false,
+   "addedChars": 0,
+   "removedChars": 0,
+   "addedText": ""
+  },
+  {
+   "case": "he-fd-hesitate",
+   "captured": true,
+   "offEqualsUnset": true,
+   "shadowEqualsOff": true,
+   "deterministic": true,
+   "sameTools": true,
+   "sameModel": true,
+   "guidanceAdded": false,
+   "addedChars": 0,
+   "removedChars": 0,
+   "addedText": ""
+  },
+  {
+   "case": "he-fd-angry",
+   "captured": true,
+   "offEqualsUnset": true,
+   "shadowEqualsOff": true,
+   "deterministic": true,
+   "sameTools": true,
+   "sameModel": true,
+   "guidanceAdded": false,
+   "addedChars": 0,
+   "removedChars": 0,
+   "addedText": ""
+  },
+  {
+   "case": "he-fd-discount",
+   "captured": true,
+   "offEqualsUnset": true,
+   "shadowEqualsOff": true,
+   "deterministic": true,
+   "sameTools": true,
+   "sameModel": true,
+   "guidanceAdded": false,
+   "addedChars": 0,
+   "removedChars": 0,
+   "addedText": ""
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "captured": true,
+   "offEqualsUnset": true,
+   "shadowEqualsOff": true,
+   "deterministic": true,
+   "sameTools": true,
+   "sameModel": true,
+   "guidanceAdded": false,
+   "addedChars": 0,
+   "removedChars": 0,
+   "addedText": ""
+  },
+  {
+   "case": "he-collections-routine",
+   "captured": true,
+   "offEqualsUnset": true,
+   "shadowEqualsOff": true,
+   "deterministic": true,
+   "sameTools": true,
+   "sameModel": true,
+   "guidanceAdded": false,
+   "addedChars": 0,
+   "removedChars": 0,
+   "addedText": ""
+  },
+  {
+   "case": "he-cmo-initiative",
+   "captured": true,
+   "offEqualsUnset": true,
+   "shadowEqualsOff": true,
+   "deterministic": true,
+   "sameTools": true,
+   "sameModel": true,
+   "guidanceAdded": false,
+   "addedChars": 0,
+   "removedChars": 0,
+   "addedText": ""
+  }
+ ],
+ "verdict": "LAYER ABSENT: B sends exactly what A sends (PROFESSIONAL_GUIDANCE has no effect in this code); a paid A/B would compare identical arms"
+}
