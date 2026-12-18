@@ -58,6 +58,9 @@ export const FROZEN = {
     "scripts/studio-lab/phase7d11/routing",
     // 7D.12: the dry runner of the acceptance test (a business with or without a photo, fake picture service)
     "scripts/studio-lab/phase7d12/studio-dry.mts",
+    // Tamar/Giada track: the shared profession core with its he/it locale layers, and the readability gate
+    "server/profession",
+    "server/modules/design/readability.ts",
     "scripts/studio-lab/phase7d12/convert-brief.mts",
   ],
   visual: ["server/modules/visual"],
