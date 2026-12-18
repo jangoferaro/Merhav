@@ -13,3 +13,11 @@ COORDINATION.md
 audit-poc
 server/**/*.test.ts
 client/src/**/*.test.ts
+# 7D.16 lab pilot: the blind A/B runner reads its sealed hashes, baseline, doctrine and frozen arms at run time
+!docs/agents-audit/7d15/baseline/SHA256SUMS
+!docs/agents-audit/7d15/baseline/agent-requests.json
+!docs/agents-audit/7d15/sealed/blind-cases.ts
+!docs/agents-audit/7d15/source/prime-brains-v1
+!docs/agents-audit/7d15/source/prime-brains-v1/**
+!docs/agents-audit/7d16/M3/freeze
+!docs/agents-audit/7d16/M3/freeze/**
