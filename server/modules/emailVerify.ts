@@ -84,6 +84,16 @@ export function takeBack(userId: string, keepSession?: string) {
       if (!/no such table/.test(String(e))) throw e;
     }
   };
+  // 7D.14-T1A: approval grants of members who leave here are revoked (kept as history, with an audit line).
+  const revokeGrants = (where: string, ...args: string[]) => {
+    const at = Date.now();
+    run(
+      `INSERT INTO approval_audit (workspace_id, actor, action, kind, detail, by_user, created_at) SELECT workspace_id, 'staff:' || user_id, 'revoke', kind, 'account take-back', '', ? FROM approval_grants WHERE revoked_at IS NULL AND ${where}`,
+      at,
+      ...args
+    );
+    run(`UPDATE approval_grants SET revoked_at = ?, revoked_by = 'account-take-back' WHERE revoked_at IS NULL AND ${where}`, at, ...args);
+  };
   for (const ws of owned) {
     // A business with another owner isn't this account's alone: its other owner set it up, and nothing
     // there is undone (the user's own sessions still end, below).
@@ -93,7 +103,9 @@ export function takeBack(userId: string, keepSession?: string) {
     run("UPDATE workspaces SET owner_whatsapp = '' WHERE id = ?", ws);
     run("DELETE FROM api_keys WHERE workspace_id = ?", ws);
     run("DELETE FROM invites WHERE workspace_id = ? AND accepted_at IS NULL", ws);
-    // Anyone the earlier registrant let in goes too (the real owner can invite them again).
+    // Anyone the earlier registrant let in goes too (the real owner can invite them again), and with them any
+    // approval right the earlier registrant gave them (7D.14-T1A): invited again, they start with none.
+    revokeGrants("workspace_id = ? AND user_id <> ?", ws, userId);
     run("DELETE FROM members WHERE workspace_id = ? AND user_id <> ?", ws, userId);
     run("DELETE FROM google_accounts WHERE workspace_id = ?", ws);
     run("DELETE FROM meta_accounts WHERE workspace_id = ?", ws);
@@ -109,6 +121,7 @@ export function takeBack(userId: string, keepSession?: string) {
   // couldn't know who reads that mailbox (an invite link can be accepted under any address). The real
   // owner of the address leaves them; the business can invite them again. Left with none, they get their own.
   const locale = (d.prepare("SELECT w.locale FROM members m JOIN workspaces w ON w.id = m.workspace_id WHERE m.user_id = ? LIMIT 1").get(userId) as { locale: Locale } | undefined)?.locale;
+  revokeGrants("user_id = ? AND workspace_id IN (SELECT id FROM workspaces WHERE primary_owner <> ?)", userId, userId);
   run("DELETE FROM members WHERE user_id = ? AND workspace_id IN (SELECT id FROM workspaces WHERE primary_owner <> ?)", userId, userId);
   if (!d.prepare("SELECT 1 FROM members WHERE user_id = ?").get(userId)) giveOwnWorkspace(userId, ENV.market ?? locale ?? DEFAULT_LOCALE);
   // Every session of this user, anywhere, except the one the real owner is in now.
