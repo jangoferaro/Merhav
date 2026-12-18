@@ -5,11 +5,13 @@
  *  - the market's morphology (Hebrew stems, locales/he.ts hebrewStems) so an inflected word still finds its unit;
  *  - the 7D.7 brief words read literally (their connotations were written around one learning sketch), in both
  *    languages: a core rule, so it holds for Tamar and Giada alike;
- *  - the studio handbook (Hebrew, studio/refs/lab) searched by stems for a Hebrew business;
+ *  - the studio handbook searched by stems in the business's market: Hebrew (studio/refs/lab) for Tamar, Italian
+ *    (studio/refs/lab-it, T17) for Giada; the market's morphology for each (heb.ts, ita.ts);
  *  - what was returned kept on the job (advise.ts rememberRecall) for the make and fix cards, and logged with its
  *    size (design_guidance_log, stage recall).
  */
 import { heForms, recallHandbook, HANDBOOK_SCOPE } from "./heb";
+import { itForms, recallHandbookIt, IT_HANDBOOK_SCOPE } from "./ita";
 import { reachesMarket } from "../core";
 import { designLocale } from "./mode";
 import { logTamar } from "./log";
@@ -25,7 +27,16 @@ export const LITERAL: Record<string, string> = {
 export function recallOpts(ws: string): { forms?: (w: string) => string[]; override: Record<string, string> } | null {
   const L = designLocale(ws);
   if (!L) return null;
+  // T17 (G259-G262): Italian morphology for Giada, as the Hebrew stems are for Tamar.
+  if (L.locale === "it") return { forms: itForms, override: LITERAL };
   return { ...(L.hebrewStems ? { forms: heForms } : {}), override: LITERAL };
+}
+
+/** T17: the market's own handbook (Hebrew for Tamar, Italian for Giada), each reaching only its market. */
+function handbookFor(L: { locale: string; hebrewStems: boolean }, query: string) {
+  if (L.locale === "it" && reachesMarket(IT_HANDBOOK_SCOPE, "it")) return { lang: "Italian", hits: recallHandbookIt(query, 3) };
+  if (L.hebrewStems && reachesMarket(HANDBOOK_SCOPE, L.locale)) return { lang: "Hebrew", hits: recallHandbook(query, 3) };
+  return { lang: "", hits: [] };
 }
 
 /** The extra section (Hebrew handbook) and the record of what was retrieved. */
@@ -33,8 +44,8 @@ export function afterRecall(ws: string, jobId: string | null, o: { query: string
   const L = designLocale(ws);
   if (!L) return "";
   // T9: the handbook reaches only its market (its scope), whatever the morphology switch says.
-  const hb = L.hebrewStems && reachesMarket(HANDBOOK_SCOPE, L.locale) ? recallHandbook(o.query, 3) : [];
-  const section = hb.length ? `Studio handbook (Hebrew; methods and checks to judge by, not to copy):\n${hb.map((h) => `- ${h.id} ${h.title}: ${h.text}`).join("\n")}` : "";
+  const { lang, hits: hb } = handbookFor(L, o.query);
+  const section = hb.length ? `Studio handbook (${lang}; methods and checks to judge by, not to copy):\n${hb.map((h) => `- ${h.id} ${h.title}: ${h.text}`).join("\n")}` : "";
   const items = [
     ...o.school.map((h) => ({ kind: "school" as const, key: h.title, text: h.text })),
     ...o.refs.map((r) => ({ kind: "handbook" as const, key: `ref:${r.id}`, text: r.principle })),

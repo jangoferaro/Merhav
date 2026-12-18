@@ -41,6 +41,12 @@ export function teamConceptsOnTable(j: Pick<AdJob, "concepts" | "directionsId">)
   return !!j.directionsId && last?.source === "team" && last.outcome === "offered" && last.directionsId === j.directionsId;
 }
 
+/** T17: the team's call in this job was just refused by the concept check (the job's concept log, newest entry). */
+export function teamCallFailed(j: Pick<AdJob, "concepts">): boolean {
+  const last = j.concepts.at(-1);
+  return last?.source === "team" && last.outcome === "failed";
+}
+
 async function noteFor(ws: string, tool: string, out: string): Promise<string> {
   if (inPipeline.has(ws)) return "";
   const { openJob } = await import("../../modules/design/adJob");
@@ -50,19 +56,22 @@ async function noteFor(ws: string, tool: string, out: string): Promise<string> {
   if (tool === "start_ad_job") {
     if (!/^Job \S+ started/.test(out) || said.has(key)) return "";
     said.add(key);
-    return (await stageBlock(ws, { path: "chat", stage: "open:brief", cardStages: ["brief"], signals: briefSignals({ hasPhoto: !!j.mediaId }) })).text;
+    return (await stageBlock(ws, { path: "chat", stage: "open:brief", cardStages: ["brief"], signals: briefSignals({ hasPhoto: !!j.mediaId, kind: j.kind }) })).text;
   }
   if (tool === "ask_concept_team") {
     // T9: the job's own record says the team's concepts are on the table (structured), not the result's wording:
     // the result names the business's own team, so a text match would silently switch this note off.
-    if (!teamConceptsOnTable(j)) return "";
-    const turnKey = `${key}:${j.directionsId}`;
+    // T17 (G212): a team call the concept check refused (one idea in different styles) is recorded on the job as
+    // failed: the similar-routes card's own verified source, and the moment she must write distinct concepts herself.
+    const failed = teamCallFailed(j);
+    if (!failed && !teamConceptsOnTable(j)) return "";
+    const turnKey = `${key}:${failed ? `failed:${j.concepts.length}` : j.directionsId}`;
     if (said.has(turnKey)) return "";
     said.add(turnKey);
     const { getDirections } = await import("../../modules/design/directions");
-    const cs = (getDirections(ws, j.directionsId)?.directions ?? null) as ConceptLike[] | null;
+    const cs = (failed ? null : (getDirections(ws, j.directionsId)?.directions ?? null)) as ConceptLike[] | null;
     const layer = designLocale(ws)!;
-    const sig = produceSignals(ws, { layer, job: j, hasPhoto: !!j.mediaId, photoWeak: false, concepts: cs }).filter((s) => ["similar_routes", "no_photo"].includes(s));
+    const sig = produceSignals(ws, { layer, job: j, hasPhoto: !!j.mediaId, photoWeak: false, concepts: cs }).filter((s) => ["similar_routes", "no_photo", "new_work"].includes(s));
     const b = await stageBlock(ws, { path: "chat", stage: "open:choose", cardStages: ["choose"], signals: sig, extra: [ideaTestText(cs).replace(/ In reading_order[\s\S]*$/, ""), CHAT_OVERRULE] });
     return b.text;
   }

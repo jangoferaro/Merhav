@@ -1,0 +1,12 @@
+T17 switch-off identity (TAMAR_GUIDANCE unset), measured 2026-12-18.
+
+1. Harness, final designer request of every off scenario (23 per market), real chat path, scripted model:
+   base 0ab84fc (a detached worktree) vs this change, the same script and the same --variants=off run order,
+   compared after replacing run-generated ids and times (uuids, 24-hex asset ids, job/piece ids, dates, render ms).
+   he: 23 same, 0 different.   it: 23 same, 0 different.
+   (A first comparison against the full pos/neg/off run showed 14 differences; all were the concept team's shuffled
+   order, which depends on how many random draws earlier scenarios made in the same process, not on the code.)
+
+2. Existing request-baseline tests, run on this change:
+   server/economy7d14/requests.test.ts, server/tamarT12/languageRule.test.ts (every Hebrew request byte-identical),
+   server/profession/design/postfix.test.ts ("off: byte-identical, both markets"), server/tamarT1/* : pass.

@@ -40,11 +40,17 @@ export const STYLE_WORDS = new Set(
   (
     "modern modernist minimal minimalist minimalism clean bold elegant premium luxury luxurious warm cosy cozy cool fresh vibrant bright soft playful fun stylish chic sleek sophisticated striking beautiful stunning dramatic emotional exciting dynamic natural organic authentic rustic vintage retro classic contemporary simple subtle strong rich deep inviting cheerful calm serene moody cinematic editorial artistic creative unique special amazing powerful colorful colourful pastel neon " +
     "מודרני מודרנית מודרניים נקי נקייה נקיים מינימליסטי מינימליסטית מינימלי אלגנטי אלגנטית יוקרתי יוקרתית יוקרה חם חמה חמים חמימות חמימה רך רכה רכים עדין עדינה מרגש מרגשת מרגשים רגשי רגשית עוצמתי עוצמתית חזק חזקה נועז נועזת בהיר בהירה צבעוני צבעונית שמח שמחה מזמין מזמינה טבעי טבעית אותנטי אותנטית כפרי וינטג רטרו קלאסי קלאסית יפה יפהפה מרשים מרשימה דרמטי דרמטית קולנועי קולנועית אמנותי אמנותית יצירתי יצירתית מיוחד מיוחדת ייחודי ייחודית רענן רעננה פשוט פשוטה שקט שקטה רגוע רגועה " +
-    "moderno moderna minimale minimalista pulito pulita elegante lusso lussuoso caldo calda morbido morbida fresco fresca vivace luminoso luminosa naturale autentico autentica classico classica semplice raffinato raffinata emozionante bello bella"
+    "moderno moderna minimale minimalista pulito pulita elegante lusso lussuoso caldo calda morbido morbida fresco fresca vivace luminoso luminosa naturale autentico autentica classico classica semplice raffinato raffinata emozionante bello bella " +
+    // T17: the Italian forms the Hebrew list already has in Hebrew (plural, feminine), and the common style words of an
+    // Italian brief; style words only, never content (the bike, the counter, the hands stay).
+    "moderni moderne minimali minimaliste minimal puliti pulite eleganti lussuosa lussuosi lussuose caldi calde morbidi morbide freschi fresche freddo fredda freddi fredde vivaci luminosi luminose naturali autentici autentiche classici classiche semplici raffinati raffinate emozionanti belli belle " +
+    "accogliente accoglienti rustico rustica rustici rustiche vintage retrò audace audaci intenso intensa intensi intense delicato delicata delicati delicate giocoso giocosa giocosi giocose allegro allegra allegri allegre colorato colorata colorati colorate cinematografico cinematografica artistico artistica creativo creativa unico unica speciale speciali sofisticato sofisticata sofisticati sofisticate chic sobrio sobria tenue tenui pastello soffuso soffusa soffusi soffuse calmo calma sereno serena spettacolare brillante brillanti premium " +
+    // T17: the Hebrew masculine plurals the list lacked (parity the other way).
+    "אלגנטיים יוקרתיים רעננים עדינים מרשימים צבעוניים טבעיים אותנטיים קלאסיים פשוטים שקטים רגועים בהירים נועזים חזקים עוצמתיים דרמטיים אמנותיים יצירתיים מיוחדים ייחודיים רכות חמות נקיות עדינות"
   ).split(/\s+/)
 );
 const FUNCTION_WORDS = new Set(
-  "the a an and or of in on at to for with by from as is are be it its this that into over under all not no only also than then so one two את של על עם אל גם כל לא או זה זו הוא היא הם הן אם כי מה יותר רק כמו בלי עד אחד אחת ה ו ב ל מ ש il lo la le gli i un una di del della da con su per tra che e o al non".split(" ")
+  "the a an and or of in on at to for with by from as is are be it its this that into over under all not no only also than then so one two את של על עם אל גם כל לא או זה זו הוא היא הם הן אם כי מה יותר רק כמו בלי עד אחד אחת ה ו ב ל מ ש il lo la le gli i un una di del della da con su per tra che e o al non ed od dei degli delle dello nel nella nei nelle sul sulla sui sulle alla allo ai agli dal dalla dai come più anche ma se in".split(" ")
 );
 const PREFIX = /^[הבלושמכ](?=[א-ת]{3,})/;
 const words = (s: string) =>
