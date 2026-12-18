@@ -19,6 +19,7 @@ import { LOCALES } from "./locale";
 import { marketLeaks } from "../core";
 import { briefSignals, produceSignals, reviseSignals, photoWeakFrom } from "./signals";
 import { measureRender, measuresText } from "./measure";
+import { ownerPhoto, ownerPhotoLine, brandDigest, REAL_ORDER } from "./carry";
 import type { ConceptLike } from "./judgment";
 import type { AdJob } from "../../modules/design/adJob";
 import type { ToolImpl } from "../../llm";
@@ -132,7 +133,10 @@ export async function chatCard(ws: string, j: AdJob, stage: "open" | "make" | "f
       photoWeak = photoWeakFrom(await inspectPhoto(ws, j.photo.assetId).catch(() => null));
     }
     const sig = produceSignals(ws, { layer, job: j, hasPhoto: !!j.mediaId, photoWeak, concepts: null });
-    const b = await stageBlock(ws, { path: "chat", stage: "make", cardStages: ["compose"], signals: sig, extra: [dig], fonts: true, craft: true, excludeUnits: exclude });
+    // T11: the owner's verified photo (the job's source; on the path through the CEO the request carries none) and
+    // the business's own brand digest; then the real order of render, critic and self-look (P10).
+    const src = ownerPhoto(ws, j.mediaId);
+    const b = await stageBlock(ws, { path: "chat", stage: "make", cardStages: ["compose"], signals: sig, extra: [src ? ownerPhotoLine(src, "make") : "", await brandDigest(ws), REAL_ORDER, dig], fonts: true, craft: true, excludeUnits: exclude });
     return b.text;
   }
   const last = await lastRender(ws, j);
@@ -152,6 +156,8 @@ export async function chatCard(ws: string, j: AdJob, stage: "open" | "make" | "f
   const measured = meas ? { blurKeepsOrder: meas.blur.keepsOrder, smallestInfoPx: meas.feedText.smallestInfo?.px ?? null, minText: meas.feedText.techMin } : undefined;
   const sig = reviseSignals({ ...last, blurKeepsOrder: meas?.blur.keepsOrder ?? null });
   const { seeMedia } = await import("../../modules/visual/see");
+  const src = ownerPhoto(ws, j.mediaId);
+  // T11 (P10): render, source, measurements and her own look come before the critique (one request, no extra call).
   const b = await stageBlock(ws, {
     path: "chat",
     stage: "fix",
@@ -159,9 +165,10 @@ export async function chatCard(ws: string, j: AdJob, stage: "open" | "make" | "f
     signals: sig,
     extra: [
       `Your last render ("${last.subject}", picture ${last.mediaId}) is shown with this card: look at it before you read the critique.${seeMedia(last.mediaId)}`,
-      fullCritique({ ...last, measured }),
+      src ? ownerPhotoLine(src, "fix") : "",
       meas ? measuresText(meas) : "",
-      SELF_LOOK.replace(/^Your own look \(self\), before you weigh the critic: from Picture 1 and the measurements, write/, "Your own look, before you weigh the critic: from your render and the measurements, decide").replace(/ \(code enforces it\)/, ""),
+      SELF_LOOK.replace(/^Your own look \(self\), before you weigh the critic: from Picture 1 and the measurements, write/, "Your own look, before you read the critique below: from your render and the measurements, decide").replace(/ \(code enforces it\)/, ""),
+      fullCritique({ ...last, measured }),
       CHAT_FIX_OVERRULE,
       dig,
     ],

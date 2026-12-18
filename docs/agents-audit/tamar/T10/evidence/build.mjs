@@ -6,14 +6,15 @@ import { ROWS, AREAS } from "./data.mjs";
 const OUT = process.argv[2];
 fs.mkdirSync(OUT, { recursive: true });
 const ST = { measured: "נמדד", code: "נקרא בקוד", unverified: "לא אומת" };
-const FL = { unkept: "הבטחה שלא מתקיימת", unreached: "קיים ולא מגיע אליה", market_diff: "הבדל בין השווקים", gap: "פער מקצועי" };
+const FL = { fixed_on: "תוקן מאחורי המתג (T11)", unkept: "הבטחה שלא מתקיימת", unreached: "קיים ולא מגיע אליה", market_diff: "הבדל בין השווקים", gap: "פער מקצועי" };
 const MK = { he: "תמר (he)", it: "Giada (it)" };
 const PATHS = [["chat", "צ'אט בעלים"], ["reduced", "מצומצם"], ["economy", "חסכוני"]];
 
 // ---------------------------------------------------------------- JSON
 const json = {
   title: "Tamar (he) and Giada (it): capability table",
-  base: "claude/stoic-babbage-5od09h @ 941fccc",
+  base: "claude/stoic-babbage-5od09h @ 7fdeb1c + T11",
+  columns: ["promise: what is promised to the business owner", "code: what is actually available", "stage: at which stage", "access: what the designer actually receives (per path, switch off/on)", "sim: what was proven in simulation", "real: what requires a real test", "blocked: what is still blocked"],
   switches: { off: "production default: TAMAR_GUIDANCE and TAMAR_POSTFIX_LOOK unset", on: "TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply" },
   paths: {
     chat: "owner-chat path (runAgentTurn): owner -> designer, and owner -> CEO -> CMO -> designer",
@@ -25,6 +26,7 @@ const json = {
     capture: "CAPTURE_SEED=7 CAPTURE_LOCALE=he|it [TAMAR_GUIDANCE=apply TAMAR_POSTFIX_LOOK=apply] npx tsx scripts/tamar/capture.mts <out> --only=chat-owner-direct,chat-ceo-delegated,pipeline-off,pipeline-economy,pipeline-cap-060",
     analysis: "evidence/analyse.mjs -> evidence/reach.json",
     tests: "npx vitest run server/profession server/tamarT5 server/tamarT1 server/modules/design/tests/{readability,visualTools,adJob}.test.ts server/preservation.test.ts server/visual.test.ts server/pipeline7d8.test.ts: 11 files, 162 tests pass",
+    t11: "T11: capture re-run on the T11 tree (he, it; off, on; + chat-price-profile, chat-price-said); docs/agents-audit/tamar/T11/evidence/stages.json; server/profession/design/carry.test.ts",
   },
   areas: AREAS,
   capabilities: ROWS,
@@ -37,9 +39,9 @@ const tag = (s) => `[${ST[s]}]`;
 const acc = (a) => PATHS.map(([k, n]) => `**${n}** כבוי: ${a[k + "_off"]} / דלוק: ${a[k + "_on"]}`).join("<br>") + (a.note ? `<br>הערה: ${a.note}` : "");
 let md = `# תמר ו-Giada: טבלת יכולות
 
-בסיס: \`941fccc\`. עבודה מקומית, מודל מדומה בלבד, בלי הוצאה. **אין כאן טענה שמי מהן מוכנה.**
+בסיס: \`7fdeb1c\` + תיקוני T11. עבודה מקומית, מודל מדומה בלבד, בלי הוצאה. **אין כאן טענה שמי מהן מוכנה.**
 
-**איך לקרוא:** לכל יכולת שורה לתמר (he) ושורה ל-Giada (it). העמודות: מה מובטח, מה קיים בקוד, מה מגיע אליה בפועל, מה נבדק בהדמיה, ומה עדיין דורש מודל אמיתי.
+**איך לקרוא:** לכל יכולת שורה לתמר (he) ושורה ל-Giada (it). העמודות (החלטות הבעלים 3, סעיף 3): מה מובטח לבעל העסק, מה זמין בפועל, באיזה שלב, מה מקבלת המעצבת בפועל, מה הוכח בהדמיה, מה מחייב מבחן אמיתי, מה עדיין חסום.
 
 **סימון:** [נמדד] = נלכד או נבדק כאן · [נקרא בקוד] · [לא אומת].
 
@@ -54,22 +56,27 @@ let md = `# תמר ו-Giada: טבלת יכולות
 
 **האימות:** \`scripts/tamar/capture.mts\` הורץ 4 פעמים: he ו-it, כבוי ודלוק, 5 תרחישים בכל ריצה. הסיכום ב-\`evidence/reach.json\`. בנוסף רצו 162 בדיקות.
 
+**T11:** הלכידה הורצה שוב על העץ של T11 (he ו-it, כבוי ודלוק, ועוד שני תרחישי פנייה שנייה: \`chat-price-profile\`, \`chat-price-said\`). כבוי: 0 בקשות שונות. התוצאות לפי שלב ב-\`docs/agents-audit/tamar/T11/evidence/stages.json\`; הבדיקה \`server/profession/design/carry.test.ts\`.
+
 **דגלים:** ${Object.values(FL).join(" · ")}.
 
 `;
 for (const [area, name] of Object.entries(AREAS)) {
-  md += `## ${name}\n\n| יכולת | שוק | מובטח | קיים | נגיש בפועל | הדמיה | מודל אמיתי |\n|---|---|---|---|---|---|---|\n`;
+  md += `## ${name}\n\n| יכולת | שוק | מובטח לבעל העסק | זמין בפועל | שלב | מה מקבלת המעצבת | הוכח בהדמיה | מחייב מבחן אמיתי | עדיין חסום |\n|---|---|---|---|---|---|---|---|---|\n`;
   for (const r of ROWS.filter((x) => x.area === area)) {
     const fl = r.flags.map((f) => FL[f]).join(", ");
     for (const m of ["he", "it"]) {
       const c = r.markets[m];
-      md += `| ${m === "he" ? `**${r.id} ${esc(r.title)}**${fl ? `<br>דגל: ${fl}` : ""}` : "״"} | ${MK[m]} | "${esc(c.promise.quote)}"<br>${esc(c.promise.source)} ${tag(c.promise.status)} | ${esc(c.code.text)}<br>\`${c.code.files.join("`, `")}\` ${tag(c.code.status)} | ${esc(acc(c.access))} ${tag(c.access.status)} | ${esc(c.sim.text)}${c.sim.tests.length ? `<br>\`${c.sim.tests.join("`, `")}\`` : ""} ${tag(c.sim.status)} | ${esc(c.real.text)} ${tag(c.real.status)} |\n`;
+      md += `| ${m === "he" ? `**${r.id} ${esc(r.title)}**${fl ? `<br>דגל: ${fl}` : ""}` : "״"} | ${MK[m]} | "${esc(c.promise.quote)}"<br>${esc(c.promise.source)} ${tag(c.promise.status)} | ${esc(c.code.text)}<br>\`${c.code.files.join("`, `")}\` ${tag(c.code.status)} | ${esc(c.stage.text)} ${tag(c.stage.status)} | ${esc(acc(c.access))} ${tag(c.access.status)} | ${esc(c.sim.text)}${c.sim.tests.length ? `<br>\`${c.sim.tests.join("`, `")}\`` : ""} ${tag(c.sim.status)} | ${esc(c.real.text)} ${tag(c.real.status)} | ${esc(c.blocked.text)} ${tag(c.blocked.status)} |\n`;
     }
   }
   md += "\n";
 }
 const flagged = (f) => ROWS.filter((r) => r.flags.includes(f)).map((r) => `- **${r.id} ${r.title}**`).join("\n");
 md += `## דגלים
+
+### תוקן מאחורי המתג ב-T11
+${flagged("fixed_on")}
 
 ### הבטחות שלא מתקיימות
 ${flagged("unkept")}
@@ -107,15 +114,17 @@ for (const [area, name] of Object.entries(AREAS)) {
   for (const r of ROWS.filter((x) => x.area === area)) {
     for (const m of ["he", "it"]) {
       const c = r.markets[m];
-      const statuses = [c.promise.status, c.code.status, c.access.status, c.sim.status, c.real.status];
+      const statuses = [c.promise.status, c.code.status, c.stage.status, c.access.status, c.sim.status, c.real.status, c.blocked.status];
       cards += `<article data-m="${m}" data-area="${area}" data-st="${[...new Set(statuses)].join(" ")}" data-fl="${r.flags.join(" ")}">
 <header><b>${r.id}</b> ${h(r.title)} <span class="mk ${m}">${MK[m]}</span>${r.flags.map((f) => `<span class="fl">${FL[f]}</span>`).join("")}</header>
 <dl>
-<dt>מובטח ${badge(c.promise.status)}</dt><dd><q>${h(c.promise.quote)}</q><small>${h(c.promise.source)}</small></dd>
-<dt>קיים ${badge(c.code.status)}</dt><dd>${h(c.code.text)}<small>${c.code.files.map(h).join(" · ")}</small></dd>
-<dt>נגיש בפועל ${badge(c.access.status)}</dt><dd><table><tr><th></th><th>כבוי</th><th>דלוק</th></tr>${PATHS.map(([k, n]) => `<tr><th>${n}</th><td>${h(c.access[k + "_off"])}</td><td>${h(c.access[k + "_on"])}</td></tr>`).join("")}</table>${c.access.note ? `<small>${h(c.access.note)}</small>` : ""}</dd>
-<dt>הדמיה ${badge(c.sim.status)}</dt><dd>${h(c.sim.text)}<small>${c.sim.tests.map(h).join(" · ")}</small></dd>
-<dt>מודל אמיתי ${badge(c.real.status)}</dt><dd>${h(c.real.text)}</dd>
+<dt>1. מובטח לבעל העסק ${badge(c.promise.status)}</dt><dd><q>${h(c.promise.quote)}</q><small>${h(c.promise.source)}</small></dd>
+<dt>2. זמין בפועל ${badge(c.code.status)}</dt><dd>${h(c.code.text)}<small>${c.code.files.map(h).join(" · ")}</small></dd>
+<dt>3. שלב ${badge(c.stage.status)}</dt><dd>${h(c.stage.text)}</dd>
+<dt>4. מה מקבלת המעצבת ${badge(c.access.status)}</dt><dd><table><tr><th></th><th>כבוי</th><th>דלוק</th></tr>${PATHS.map(([k, n]) => `<tr><th>${n}</th><td>${h(c.access[k + "_off"])}</td><td>${h(c.access[k + "_on"])}</td></tr>`).join("")}</table>${c.access.note ? `<small>${h(c.access.note)}</small>` : ""}</dd>
+<dt>5. הוכח בהדמיה ${badge(c.sim.status)}</dt><dd>${h(c.sim.text)}<small>${c.sim.tests.map(h).join(" · ")}</small></dd>
+<dt>6. מחייב מבחן אמיתי ${badge(c.real.status)}</dt><dd>${h(c.real.text)}</dd>
+<dt>7. עדיין חסום ${badge(c.blocked.status)}</dt><dd>${h(c.blocked.text)}</dd>
 </dl></article>`;
     }
   }
@@ -139,7 +148,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid 
 .hide{display:none}#n{font-size:13px;color:var(--mut);align-self:center}
 </style></head><body><main>
 <h1>תמר ו-Giada: טבלת יכולות</h1>
-<p class="intro">בסיס 941fccc. מודל מדומה בלבד; שום דבר כאן לא מראה שמי מהן מוכנה. "כבוי" = ברירת המחדל במוצר. "דלוק" = TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply. המסלול המצומצם והחסכוני נקראים רק מסקריפטים, לא מלקוחות.</p>
+<p class="intro">בסיס 7fdeb1c + תיקוני T11. שבע עמודות לכל יכולת ולכל שוק. מודל מדומה בלבד; שום דבר כאן לא מראה שמי מהן מוכנה. "כבוי" = ברירת המחדל במוצר. "דלוק" = TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply. המסלול המצומצם והחסכוני נקראים רק מסקריפטים, לא מלקוחות.</p>
 <div class="filters">
 <select id="fm"><option value="">שני השווקים</option><option value="he">תמר (he)</option><option value="it">Giada (it)</option></select>
 <select id="fs"><option value="">כל הסטטוסים</option><option value="measured">יש נמדד</option><option value="code">יש נקרא בקוד</option><option value="unverified">יש לא אומת</option></select>

@@ -28,6 +28,11 @@ export const SCENARIOS: Record<string, { env: Record<string, string>; what: stri
   "chat-ceo-delegated": { env: {}, what: "owner asks Maya (CEO); Maya delegates to Gal (CMO); Gal delegates to Tamar; Tamar asks Alon with ask_teammate" },
   "chat-stages-off": { env: { DESIGN_STAGES: "0" }, what: "as chat-owner-direct with DESIGN_STAGES=0 (one long conversation, no restarts)" },
   "chat-guidance-apply": { env: { PROFESSIONAL_GUIDANCE: "apply" }, what: "as chat-owner-direct with PROFESSIONAL_GUIDANCE=apply (K1 turn layer + K2 studio layer on)" },
+  // T11: the price-only follow-up walked on the chat path. Turn 2 is an adapt job (start_ad_job kind adapt, the same
+  // owner photo, the method, one render). -profile: between the turns the owner changes the price in the business
+  // details (the structured screen, saveProfile). -said: the new price exists only in the owner's chat words.
+  "chat-price-profile": { env: {}, what: "as chat-owner-direct; between the turns the owner changes the price in the business details; turn 2 is an adapt job" },
+  "chat-price-said": { env: {}, what: "as chat-owner-direct; the new price only in the owner's follow-up words; turn 2 is an adapt job" },
   "pipeline-off": { env: {}, what: "the reduced production path (pipeline.ts runPipeline): plan, concepts, produce, critic, one fix" },
   "pipeline-guidance-apply": { env: { PROFESSIONAL_GUIDANCE: "apply" }, what: "the reduced path with PROFESSIONAL_GUIDANCE=apply" },
   "pipeline-economy": { env: { STUDIO_TRACK: "professional", ROUTES_PROVEN: "design_critic_blind", CONCEPT_PHOTO: "0", PIPELINE_FIXES: "1" }, what: "the reduced path on the economy settings: one critique per piece, Sonnet blind viewer (as if proven), no photo for the concept team" },
@@ -257,6 +262,25 @@ function tamarPlan(p: Record<string, unknown>): unknown[] {
   const f = plan[step++];
   return f ? f() : say("(dry run) done");
 }
+// T11: turn 2 of the chat-price-* scenarios: an adapt job on the same photo (no concept step).
+let step2 = 0;
+function adaptPlan(p: Record<string, unknown>): unknown[] {
+  const j = openJob(ws);
+  const brief = IT ? { sells: "Tagliando completo bici", audience: "ciclisti in città", goal: "prenotazione del tagliando", stopper: "unknown", desire: "unknown", unique: "unknown" } : { sells: "סדנת אובניים זוגית", audience: "זוגות", goal: "הרשמה לסדנה", stopper: "unknown", desire: "unknown", unique: "unknown" };
+  const plan: (() => unknown[])[] = [
+    () => [use("start_ad_job", { kind: "adapt", request: FOLLOW, media_id: ownerPhotoId(), platform: "instagram_feed", ...brief })],
+    () => [use("use_photo", { media_id: ownerPhotoId() })],
+    () => [use("assess_photo", { asset_id: getJob(ws, j!.id)?.photo?.assetId ?? /Asset (\S+):/.exec(JSON.stringify(p.messages))?.[1] ?? "", composition: "placeholder (dry run) composition", light: "placeholder (dry run) light", color_texture: "placeholder texture", product_quality: "placeholder quality", distractions: "none", commercial_potential: "placeholder potential", improvements: "placeholder improvements", brand_fit: "placeholder fit" })],
+    () => [use("propose_directions", { brief: "dry run: the same campaign, only the price changes", directions: [{ name: "Same campaign", idea: "the same idea as the delivered ad, kept", composition: "the delivered composition, kept", typography: "the delivered type, kept", color: "the delivered colours, kept", materiality: "the delivered materials, kept", imagery: "the owner's photo, kept", emotion: "trust", pros: "nothing changes but the price", cons: "none for a price change", cost: "free", concept: { insight: "the delivered insight, kept", need: "to see the right price", promise: "the delivered promise, kept", seen: "the delivered ad with the new price", copyRole: "the price line only", execution: "the delivered layers, new price", costEstimate: "free" } }] })],
+    () => [use("choose_direction", { directions_id: openJob(ws)?.directionsId ?? "", index: 0, name: "Same campaign", reason: "dry run: an adaptation keeps the campaign's idea" })],
+    () => [use("choose_method", { methods: ["local_processing", "creative_typography"], reason: "dry run: the same method, only the price changes" })],
+    () => [use("compose_layers", { format: "portrait", subject: "workshop ad price", request: FOLLOW, rationale: "dry run placeholder rationale", directions_id: j?.directionsId, doc: { background: "#1c120c", layers: [{ id: "photo", kind: "image", assetId: j?.photo?.assetId ?? "", x: 0, y: 300, w: 1080, h: 1050, fit: "cover", protected: true }, { id: "w", kind: "text", lang: IT ? "it" : "he", text: IT ? "Prova" : "ניסוי", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }] } })],
+    () => [use("finish_ad_job", { piece_id: getJob(ws, j?.id ?? "")?.selected || j?.pieces.at(-1) || "", summary: "dry run: finished, to walk the path" })],
+    () => say("(dry run) done"),
+  ];
+  const f = plan[step2++];
+  return f ? f() : say("(dry run) done");
+}
 let mode: "job" | "reply" = "job";
 (client.beta.messages as unknown as { stream: unknown }).stream = (p: Record<string, unknown>) => {
   const sys = typeof p.system === "string" ? p.system : (p.system as { text: string }[]).map((b) => b.text).join("\n\n");
@@ -266,7 +290,7 @@ let mode: "job" | "reply" = "job";
   let content: unknown[];
   const tools = ((p.tools as { name: string }[]) ?? []).map((t) => t.name);
   const msgs = JSON.stringify(p.messages);
-  if (key === "designer") content = mode === "job" ? tamarPlan(p) : say("(dry run) reply");
+  if (key === "designer") content = mode === "job" ? tamarPlan(p) : SCEN.startsWith("chat-price-") ? adaptPlan(p) : say("(dry run) reply");
   else if (key === "ceo" && tools.includes("delegate_task") && !msgs.includes("tool_result")) content = [use("delegate_task", { specialist: byKey("cmo").name, task: `${REQUEST} (the owner's photo: media:${ownerPhotoId() || "see request"})` })];
   else if (key === "cmo" && tools.includes("delegate_task") && !msgs.includes("tool_result")) content = [use("delegate_task", { specialist: tamar.name, task: `Tamar, please make an Instagram ad for the couples workshop from the owner's photo (media:${ownerPhotoId() || "?"}) (dry run).` })];
   else content = say(`(dry run) ${key} answers`);
@@ -289,6 +313,12 @@ try {
       notes.push(`turn 1: ${r1.text.slice(0, 300)}`);
       // The follow-up: a price-only change in the same conversation (history kept as the product keeps it).
       mode = "reply";
+      if (SCEN === "chat-price-profile") {
+        // The owner's business-details screen (routes/profile.ts -> saveProfile): structured, not read from words.
+        const { saveProfile, getProfile } = await import("../../server/modules/profile");
+        const cur = getProfile(ws);
+        saveProfile(ws, cur.about, { ...cur.profile, services: cur.profile.services.map((x) => ({ ...x, price: IT ? "49 €" : "400 ₪ לזוג" })) });
+      }
       const r2 = await runAgentTurn({ agent: tamar, channel: "web", history: r1.appended, userText: FOLLOW, byOwner: true });
       notes.push(`turn 2: ${r2.text.slice(0, 200)}`);
     }

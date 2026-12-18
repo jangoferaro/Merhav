@@ -13,7 +13,8 @@ const P = {
   jobCard: ["JOB CARD"],
   critiqueFull: ["THE CRITIQUE, ordered by the biggest weakness", "Blind first impression"],
   measured: ["Measured findings:", "Technical findings"],
-  selfLook: ["Your own look (self)"],
+  selfLook: ["Your own look (self)", "Your own look, before you read the critique below"],
+  ownerPhotoCard: ["The owner's photo (picture "], brandDigest: ["The brand, from this business's own brand kit"], realOrder: ["How the critique works in this product"],
   overrule: ["Independent judgement: you may", "You may overrule a teammate's concept"],
   ideaTest: ["Choosing one idea: in idea_test"],
   decisions: ["Your decisions in this job so far"],
@@ -27,7 +28,7 @@ const P = {
   hebrewChars: [],
 };
 // Hebrew heads from the he locale file (read as text to avoid TS import)
-const he = fs.readFileSync("/home/user/Merhav/.claude/worktrees/agent-ad698200ad9812abb/server/profession/design/locales/he.ts", "utf8");
+const he = fs.readFileSync(new URL("../../../../../server/profession/design/locales/he.ts", import.meta.url), "utf8");
 const heads = [...he.matchAll(/(cards|units|local): "([^"]{10,60})/g)].map((m) => [m[1], m[2].slice(0, 30)]);
 for (const [k, v] of heads) P[k].push(v);
 const flat = (m) => typeof m === "string" ? m : Array.isArray(m) ? m.map(flat).join("\n") : m && typeof m === "object" ? (m.type === "image" ? "" : [m.text, m.content, m.input && JSON.stringify(m.input)].filter(Boolean).map(flat).join("\n")) : "";

@@ -1,6 +1,15 @@
 {
  "title": "Tamar (he) and Giada (it): capability table",
- "base": "claude/stoic-babbage-5od09h @ 941fccc",
+ "base": "claude/stoic-babbage-5od09h @ 7fdeb1c + T11",
+ "columns": [
+  "promise: what is promised to the business owner",
+  "code: what is actually available",
+  "stage: at which stage",
+  "access: what the designer actually receives (per path, switch off/on)",
+  "sim: what was proven in simulation",
+  "real: what requires a real test",
+  "blocked: what is still blocked"
+ ],
  "switches": {
   "off": "production default: TAMAR_GUIDANCE and TAMAR_POSTFIX_LOOK unset",
   "on": "TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply"
@@ -18,7 +27,8 @@
  "evidence": {
   "capture": "CAPTURE_SEED=7 CAPTURE_LOCALE=he|it [TAMAR_GUIDANCE=apply TAMAR_POSTFIX_LOOK=apply] npx tsx scripts/tamar/capture.mts <out> --only=chat-owner-direct,chat-ceo-delegated,pipeline-off,pipeline-economy,pipeline-cap-060",
   "analysis": "evidence/analyse.mjs -> evidence/reach.json",
-  "tests": "npx vitest run server/profession server/tamarT5 server/tamarT1 server/modules/design/tests/{readability,visualTools,adJob}.test.ts server/preservation.test.ts server/visual.test.ts server/pipeline7d8.test.ts: 11 files, 162 tests pass"
+  "tests": "npx vitest run server/profession server/tamarT5 server/tamarT1 server/modules/design/tests/{readability,visualTools,adJob}.test.ts server/preservation.test.ts server/visual.test.ts server/pipeline7d8.test.ts: 11 files, 162 tests pass",
+  "t11": "T11: capture re-run on the T11 tree (he, it; off, on; + chat-price-profile, chat-price-said); docs/agents-audit/tamar/T11/evidence/stages.json; server/profession/design/carry.test.ts"
  },
  "areas": {
   "promise": "הבטחות המוצר",
@@ -72,6 +82,14 @@
      "real": {
       "text": "האם מודל אמיתי עובר את כל השלבים, איכות התוצר, עלות אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "כל השלבים: פתיחה, הפקה, ביקורת, תיקון, מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -114,6 +132,14 @@
      "real": {
       "text": "האם מודל אמיתי עובר את כל השלבים, איכות התוצר, עלות אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "כל השלבים: פתיחה, הפקה, ביקורת, תיקון, מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -158,6 +184,14 @@
      "real": {
       "text": "הכול: גם החלטה אם זו בכלל יכולת שלה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "אין שלב שלה: מנוע תבנית מחוץ לעבודת המודעה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "החלטת בעלים: האם קרוסלה היא יכולת שלה (T11 לא שינה).",
+      "status": "code"
      }
     },
     "it": {
@@ -192,6 +226,14 @@
      "real": {
       "text": "הכול: גם החלטה אם זו בכלל יכולת שלה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "אין שלב שלה: מנוע תבנית מחוץ לעבודת המודעה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "החלטת בעלים: האם קרוסלה היא יכולת שלה (T11 לא שינה).",
+      "status": "code"
      }
     }
    }
@@ -237,6 +279,14 @@
      "real": {
       "text": "אם הבטחת \"זהות חזותית\" שייכת לה, צריך להחליט ולבנות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הקמת העסק, מחוץ לעבודה שלה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "החלטת בעלים: האם הלוגו שלה (T11 לא שינה).",
+      "status": "code"
      }
     },
     "it": {
@@ -271,6 +321,14 @@
      "real": {
       "text": "אם הבטחת \"זהות חזותית\" שייכת לה, צריך להחליט ולבנות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הקמת העסק, מחוץ לעבודה שלה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "החלטת בעלים: האם הלוגו שלה (T11 לא שינה).",
+      "status": "code"
      }
     }
    }
@@ -314,6 +372,14 @@
      "real": {
       "text": "פריים אנכי אמיתי ומעבר לתנועה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (פורמט אנכי)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "לא נלכד פריים אנכי במסלול הצ'אט.",
+      "status": "code"
      }
     },
     "it": {
@@ -349,6 +415,14 @@
      "real": {
       "text": "פריים אנכי אמיתי ומעבר לתנועה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (פורמט אנכי)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "לא נלכד פריים אנכי במסלול הצ'אט.",
+      "status": "code"
      }
     }
    }
@@ -358,7 +432,8 @@
    "area": "promise",
    "title": "שפה חזותית למותג",
    "flags": [
-    "unreached"
+    "unreached",
+    "fixed_on"
    ],
    "markets": {
     "he": {
@@ -378,22 +453,31 @@
      "access": {
       "status": "measured",
       "chat_off": "רק כתוצאת כלי בשלב הפתיחה. נמחק במעבר להפקה ולתיקון.",
-      "chat_on": "כנ\"ל. גם עם המתג השפה עצמה לא נכנסת לכרטיס העבודה (רק כרטיס שאומר שיש כזו).",
+      "chat_on": "כן: תקציר של ערכת המותג והשפה החזותית של העסק עצמו (עד 900 תווים) בכרטיס העבודה בהפקה, בשני המסלולים (T11, נמדד: MARKER-VL מגיע להפקה).",
       "reduced_off": "כן, בהנחיות של כל קריאה.",
       "reduced_on": "כן.",
       "economy_off": "כן.",
       "economy_on": "כן."
      },
      "sim": {
-      "text": "סמן MARKER-VL נמדד בכל בקשה.",
+      "text": "נמדד בלכידה; בדיקה שהתקציר בנוי רק מרשומות העסק ומוגבל ל-900 תווים, בשני השווקים.",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json"
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts"
       ],
       "status": "measured"
      },
      "real": {
       "text": "אם היא שומרת על השפה בפועל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (כלי), הפקה (תקציר בכרטיס העבודה, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -413,22 +497,31 @@
      "access": {
       "status": "measured",
       "chat_off": "רק כתוצאת כלי בשלב הפתיחה. נמחק במעבר להפקה ולתיקון.",
-      "chat_on": "כנ\"ל. גם עם המתג השפה עצמה לא נכנסת לכרטיס העבודה (רק כרטיס שאומר שיש כזו).",
+      "chat_on": "כן: תקציר של ערכת המותג והשפה החזותית של העסק עצמו (עד 900 תווים) בכרטיס העבודה בהפקה, בשני המסלולים (T11, נמדד: MARKER-VL מגיע להפקה).",
       "reduced_off": "כן, בהנחיות של כל קריאה.",
       "reduced_on": "כן.",
       "economy_off": "כן.",
       "economy_on": "כן."
      },
      "sim": {
-      "text": "סמן MARKER-VL נמדד בכל בקשה.",
+      "text": "נמדד בלכידה; בדיקה שהתקציר בנוי רק מרשומות העסק ומוגבל ל-900 תווים, בשני השווקים.",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json"
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts"
       ],
       "status": "measured"
      },
      "real": {
       "text": "אם היא שומרת על השפה בפועל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (כלי), הפקה (תקציר בכרטיס העבודה, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -473,6 +566,14 @@
      "real": {
       "text": "לא נדרש: נאכף בקוד.",
       "status": "code"
+     },
+     "stage": {
+      "text": "מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     },
     "it": {
@@ -508,6 +609,14 @@
      },
      "real": {
       "text": "לא נדרש: נאכף בקוד.",
+      "status": "code"
+     },
+     "stage": {
+      "text": "מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
       "status": "code"
      }
     }
@@ -553,6 +662,14 @@
      "real": {
       "text": "האם מודל אמיתי עובר את המסלול; עלות ספק התמונות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (תכנון תמונה) ← אישור המנכ\"לית",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין בקוד; לא נוסה עם ספק אמיתי.",
+      "status": "code"
      }
     },
     "it": {
@@ -589,6 +706,14 @@
      "real": {
       "text": "האם מודל אמיתי עובר את המסלול; עלות ספק התמונות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (תכנון תמונה) ← אישור המנכ\"לית",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין בקוד; לא נוסה עם ספק אמיתי.",
+      "status": "code"
      }
     }
    }
@@ -632,6 +757,14 @@
      "real": {
       "text": "חיבור לספק אמיתי ואיכות התמונה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין בקוד; ספק אמיתי לא נוסה.",
+      "status": "code"
      }
     },
     "it": {
@@ -667,6 +800,14 @@
      "real": {
       "text": "חיבור לספק אמיתי ואיכות התמונה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין בקוד; ספק אמיתי לא נוסה.",
+      "status": "code"
      }
     }
    }
@@ -711,6 +852,14 @@
      "real": {
       "text": "החלטה עסקית, לא שאלת מודל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (כל רינדור)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "החלטת בעלים: ספירת העבודות שלה במכסה (T11 לא שינה).",
+      "status": "code"
      }
     },
     "it": {
@@ -745,6 +894,14 @@
      "real": {
       "text": "החלטה עסקית, לא שאלת מודל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (כל רינדור)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "החלטת בעלים: ספירת העבודות שלה במכסה (T11 לא שינה).",
+      "status": "code"
      }
     }
    }
@@ -754,7 +911,7 @@
    "area": "promise",
    "title": "\"הסתכלי בעצמך על התוצר, ואז בקשי ביקורת\"",
    "flags": [
-    "unkept"
+    "fixed_on"
    ],
    "markets": {
     "he": {
@@ -764,7 +921,7 @@
       "status": "code"
      },
      "code": {
-      "text": "autoCritique מריץ את המבקר מיד אחרי הרינדור, ואז השלב מתחלף ותוצאות הכלים נמחקות. עם המתג: הרינדור מוצג בכרטיס התיקון.",
+      "text": "autoCritique מריץ את המבקר מיד אחרי הרינדור. T11 (דלוק): כרטיס ההפקה מתאר את הסדר האמיתי (אין קריאה ל-critique_design; המבקר רץ לבד), וכרטיס התיקון מציג רינדור, מקור, מדידות ובקשת מבט עצמי לפני הביקורת המלאה, בבקשה אחת, בלי קריאה נוספת.",
       "files": [
        "server/modules/design/tools.ts",
        "server/modules/design/adStages.ts",
@@ -775,16 +932,17 @@
      "access": {
       "status": "measured",
       "chat_off": "לא. בתיקון הראשון אין את הרינדור שלה (ישיר: רק תמונת הבעלים; דרך המנכ\"לית: אף תמונה). היא רואה רק את הרינדור השני.",
-      "chat_on": "חלקית: רואה את הרינדור בתיקון הראשון, אחרי המבקר ולא לפניו.",
+      "chat_on": "כן, באותה בקשה: רינדור ← מקור ← מדידות ← המבט שלה ← הביקורת (T11, נמדד בשני השווקים ובשני המסלולים).",
       "reduced_off": "רק בתיקון, אחרי המבקר. את התוצאה אחרי התיקון לא רואה.",
       "reduced_on": "בתיקון + מבט אחרי התיקון (3 תמונות).",
       "economy_off": "אף פעם: 0 תמונות בכל הקריאות שלה.",
       "economy_on": "כמו המצומצם עם המתג."
      },
      "sim": {
-      "text": "מספר התמונות בכל בקשה נמדד.",
+      "text": "סדר הטקסט בכרטיס התיקון נבדק; הלכידה מראה את ההנחיה בהפקה.",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json",
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts",
        "server/profession/design/postfix.test.ts"
       ],
       "status": "measured"
@@ -792,6 +950,14 @@
      "real": {
       "text": "אם היא באמת מסתכלת ומשנה בעקבות זה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (ההנחיה), תיקון (הסדר בכרטיס)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "כבוי: הסדר הישן נשאר. מבט עיוור לפני המבקר דורש קריאת מודל נוספת; לא נבנה.",
+      "status": "code"
      }
     },
     "it": {
@@ -801,7 +967,7 @@
       "status": "code"
      },
      "code": {
-      "text": "autoCritique מריץ את המבקר מיד אחרי הרינדור, ואז השלב מתחלף ותוצאות הכלים נמחקות. עם המתג: הרינדור מוצג בכרטיס התיקון.",
+      "text": "autoCritique מריץ את המבקר מיד אחרי הרינדור. T11 (דלוק): כרטיס ההפקה מתאר את הסדר האמיתי (אין קריאה ל-critique_design; המבקר רץ לבד), וכרטיס התיקון מציג רינדור, מקור, מדידות ובקשת מבט עצמי לפני הביקורת המלאה, בבקשה אחת, בלי קריאה נוספת.",
       "files": [
        "server/modules/design/tools.ts",
        "server/modules/design/adStages.ts",
@@ -812,16 +978,17 @@
      "access": {
       "status": "measured",
       "chat_off": "לא. בתיקון הראשון אין את הרינדור שלה (ישיר: רק תמונת הבעלים; דרך המנכ\"לית: אף תמונה). היא רואה רק את הרינדור השני.",
-      "chat_on": "חלקית: רואה את הרינדור בתיקון הראשון, אחרי המבקר ולא לפניו.",
+      "chat_on": "כן, באותה בקשה: רינדור ← מקור ← מדידות ← המבט שלה ← הביקורת (T11, נמדד בשני השווקים ובשני המסלולים).",
       "reduced_off": "רק בתיקון, אחרי המבקר. את התוצאה אחרי התיקון לא רואה.",
       "reduced_on": "בתיקון + מבט אחרי התיקון (3 תמונות).",
       "economy_off": "אף פעם: 0 תמונות בכל הקריאות שלה.",
       "economy_on": "כמו המצומצם עם המתג."
      },
      "sim": {
-      "text": "מספר התמונות בכל בקשה נמדד.",
+      "text": "סדר הטקסט בכרטיס התיקון נבדק; הלכידה מראה את ההנחיה בהפקה.",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json",
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts",
        "server/profession/design/postfix.test.ts"
       ],
       "status": "measured"
@@ -829,6 +996,14 @@
      "real": {
       "text": "אם היא באמת מסתכלת ומשנה בעקבות זה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (ההנחיה), תיקון (הסדר בכרטיס)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "כבוי: הסדר הישן נשאר. מבט עיוור לפני המבקר דורש קריאת מודל נוספת; לא נבנה.",
+      "status": "code"
      }
     }
    }
@@ -873,6 +1048,14 @@
      "real": {
       "text": "החלטת הפעלה, לא מודל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "שחרור גרסאות",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "מנגנון שדרוג לעסקים קיימים: בעבודה נפרדת (החלטות 3, סעיף 1).",
+      "status": "code"
      }
     },
     "it": {
@@ -907,6 +1090,14 @@
      "real": {
       "text": "החלטת הפעלה, לא מודל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "שחרור גרסאות",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "מנגנון שדרוג לעסקים קיימים: בעבודה נפרדת (החלטות 3, סעיף 1).",
+      "status": "code"
      }
     }
    }
@@ -954,6 +1145,14 @@
      "real": {
       "text": "האם היא בוחרת רעיון חזק ומקורי. מבחן עיוור.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בחירת רעיון)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -993,6 +1192,14 @@
      "real": {
       "text": "האם היא בוחרת רעיון חזק ומקורי. מבחן עיוור.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בחירת רעיון)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1036,6 +1243,14 @@
      "real": {
       "text": "איכות הקומפוזיציה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1071,6 +1286,14 @@
      "real": {
       "text": "איכות הקומפוזיציה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1118,6 +1341,14 @@
      "real": {
       "text": "בחירת גופן ושפה טיפוגרפית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1154,6 +1385,14 @@
      "real": {
       "text": "בחירת גופן ושפה טיפוגרפית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1183,7 +1422,7 @@
      "access": {
       "status": "measured",
       "chat_off": "רק אם תקרא ל-recall_design_knowledge, בשלב הפתיחה; נמחק במעבר להפקה.",
-      "chat_on": "כרטיס brand_language רק אם יש שפה חזותית שמורה.",
+      "chat_on": "כרטיס brand_language כשיש שפה שמורה + פלטת המותג וכללי הצבע של העסק בתקציר המותג בהפקה (T11, נמדד).",
       "reduced_off": "אין.",
       "reduced_on": "כנ\"ל.",
       "economy_off": "אין.",
@@ -1199,6 +1438,14 @@
      "real": {
       "text": "שימוש בצבע.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (כרטיס מותג ותקציר המותג), תיקון (ניגודיות)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין כרטיס צבע כללי. TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1218,7 +1465,7 @@
      "access": {
       "status": "measured",
       "chat_off": "רק אם תקרא ל-recall_design_knowledge, בשלב הפתיחה; נמחק במעבר להפקה.",
-      "chat_on": "כרטיס brand_language רק אם יש שפה חזותית שמורה.",
+      "chat_on": "כרטיס brand_language כשיש שפה שמורה + פלטת המותג וכללי הצבע של העסק בתקציר המותג בהפקה (T11, נמדד).",
       "reduced_off": "אין.",
       "reduced_on": "כנ\"ל.",
       "economy_off": "אין.",
@@ -1234,6 +1481,14 @@
      "real": {
       "text": "שימוש בצבע.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (כרטיס מותג ותקציר המותג), תיקון (ניגודיות)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין כרטיס צבע כללי. TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1243,7 +1498,7 @@
    "area": "professional",
    "title": "צילום וקריאת חומר הגלם",
    "flags": [
-    "unreached"
+    "fixed_on"
    ],
    "markets": {
     "he": {
@@ -1263,16 +1518,17 @@
      "access": {
       "status": "measured",
       "chat_off": "ישיר: תמונת הבעלים בכל קריאה. דרך המנכ\"לית: אין תמונה עד use_photo, ונמחקת בהפקה (0 תמונות בהפקה ובתיקון הראשון).",
-      "chat_on": "ישיר: כנ\"ל + כרטיסים. דרך המנכ\"לית: עדיין 0 תמונות בהפקה; בתיקון רק הרינדור, בלי המקור.",
+      "chat_on": "ישיר: תמונת הבעלים מהבקשה (לא נשלחת פעמיים). דרך המנכ\"לית: תמונת המקור המאומתת בכרטיס ההפקה (0 ← 1 תמונות) ובתיקון אחרי הרינדור (1 ← 2). בפנייה שנייה בלי תמונה: המקור מגיע מהכרטיס (T11, נמדד).",
       "reduced_off": "תמונת הבעלים 768px בתכנון ובהפקה.",
       "reduced_on": "כנ\"ל + כרטיסים.",
       "economy_off": "0 תמונות (CONCEPT_PHOTO=0 מעוור אותה).",
       "economy_on": "התמונה חוזרת."
      },
      "sim": {
-      "text": "נמדד בלכידה; ניתוק CONCEPT_PHOTO נבדק.",
+      "text": "נמדד בלכידה בשני השווקים; תמונה של עסק אחר, תמונה שנוצרה או רינדור לא נחשבים תמונת בעלים (בדיקה).",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json",
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts",
        "server/profession/design/design.test.ts"
       ],
       "status": "measured"
@@ -1280,6 +1536,14 @@
      "real": {
       "text": "קריאת תמונה אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (use_photo), הפקה ותיקון (תמונת המקור בכרטיס, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1299,16 +1563,17 @@
      "access": {
       "status": "measured",
       "chat_off": "ישיר: תמונת הבעלים בכל קריאה. דרך המנכ\"לית: אין תמונה עד use_photo, ונמחקת בהפקה (0 תמונות בהפקה ובתיקון הראשון).",
-      "chat_on": "ישיר: כנ\"ל + כרטיסים. דרך המנכ\"לית: עדיין 0 תמונות בהפקה; בתיקון רק הרינדור, בלי המקור.",
+      "chat_on": "ישיר: תמונת הבעלים מהבקשה (לא נשלחת פעמיים). דרך המנכ\"לית: תמונת המקור המאומתת בכרטיס ההפקה (0 ← 1 תמונות) ובתיקון אחרי הרינדור (1 ← 2). בפנייה שנייה בלי תמונה: המקור מגיע מהכרטיס (T11, נמדד).",
       "reduced_off": "תמונת הבעלים 768px בתכנון ובהפקה.",
       "reduced_on": "כנ\"ל + כרטיסים.",
       "economy_off": "0 תמונות (CONCEPT_PHOTO=0 מעוור אותה).",
       "economy_on": "התמונה חוזרת."
      },
      "sim": {
-      "text": "נמדד בלכידה; ניתוק CONCEPT_PHOTO נבדק.",
+      "text": "נמדד בלכידה בשני השווקים; תמונה של עסק אחר, תמונה שנוצרה או רינדור לא נחשבים תמונת בעלים (בדיקה).",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json",
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts",
        "server/profession/design/design.test.ts"
       ],
       "status": "measured"
@@ -1316,6 +1581,14 @@
      "real": {
       "text": "קריאת תמונה אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (use_photo), הפקה ותיקון (תמונת המקור בכרטיס, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1360,6 +1633,14 @@
      "real": {
       "text": "האם המודעה עוצרת בפיד.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1396,6 +1677,14 @@
      "real": {
       "text": "האם המודעה עוצרת בפיד.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1423,7 +1712,7 @@
      "access": {
       "status": "measured",
       "chat_off": "למידות ושפה רק בשלב הפתיחה.",
-      "chat_on": "+ כרטיס first_piece/series בהפקה.",
+      "chat_on": "+ כרטיס first_piece/series + תקציר המותג של העסק בהפקה (T11).",
       "reduced_off": "למידות ושפה בהנחיות.",
       "reduced_on": "+ כרטיסים.",
       "economy_off": "כנ\"ל.",
@@ -1440,6 +1729,14 @@
      "real": {
       "text": "עקביות מותג בסדרה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1459,7 +1756,7 @@
      "access": {
       "status": "measured",
       "chat_off": "למידות ושפה רק בשלב הפתיחה.",
-      "chat_on": "+ כרטיס first_piece/series בהפקה.",
+      "chat_on": "+ כרטיס first_piece/series + תקציר המותג של העסק בהפקה (T11).",
       "reduced_off": "למידות ושפה בהנחיות.",
       "reduced_on": "+ כרטיסים.",
       "economy_off": "כנ\"ל.",
@@ -1476,6 +1773,14 @@
      "real": {
       "text": "עקביות מותג בסדרה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1519,6 +1824,14 @@
      "real": {
       "text": "הכול.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (בלי תמונה בלבד)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין תחום רגש בבית הספר. TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1552,6 +1865,14 @@
      "real": {
       "text": "הכול.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה (בלי תמונה בלבד)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין תחום רגש בבית הספר. TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1596,6 +1917,14 @@
      "real": {
       "text": "שירות לא מוחשי בפועל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בלי תמונה בלבד)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "missing_proof ו-intangible רדומים: אין אות מאומת.",
+      "status": "code"
      }
     },
     "it": {
@@ -1630,6 +1959,14 @@
      "real": {
       "text": "שירות לא מוחשי בפועל.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בלי תמונה בלבד)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "missing_proof ו-intangible רדומים: אין אות מאומת.",
+      "status": "code"
      }
     }
    }
@@ -1658,7 +1995,7 @@
      "access": {
       "status": "measured",
       "chat_off": "אין הנחיית מבט עצמי. ביקורת המבקר רק בסיכום (פסק דין, פער, תיקונים).",
-      "chat_on": "הנחיית מבט עצמי + ביקורת מלאה + רינדור בכל תיקון (נמדד).",
+      "chat_on": "הרינדור, תמונת המקור, המדידות והנחיית המבט העצמי, ורק אחריהם הביקורת המלאה (T11, נמדד).",
       "reduced_off": "ביקורת מלאה בתיקון, בלי מבט עצמי.",
       "reduced_on": "מבט עצמי בתבנית התיקון + מבט אחרי התיקון (קריאה נוספת).",
       "economy_off": "בלי תמונה בכלל.",
@@ -1675,6 +2012,14 @@
      "real": {
       "text": "האם היא מזהה חולשה אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1695,7 +2040,7 @@
      "access": {
       "status": "measured",
       "chat_off": "אין הנחיית מבט עצמי. ביקורת המבקר רק בסיכום (פסק דין, פער, תיקונים).",
-      "chat_on": "הנחיית מבט עצמי + ביקורת מלאה + רינדור בכל תיקון (נמדד).",
+      "chat_on": "הרינדור, תמונת המקור, המדידות והנחיית המבט העצמי, ורק אחריהם הביקורת המלאה (T11, נמדד).",
       "reduced_off": "ביקורת מלאה בתיקון, בלי מבט עצמי.",
       "reduced_on": "מבט עצמי בתבנית התיקון + מבט אחרי התיקון (קריאה נוספת).",
       "economy_off": "בלי תמונה בכלל.",
@@ -1712,6 +2057,14 @@
      "real": {
       "text": "האם היא מזהה חולשה אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -1757,6 +2110,14 @@
      "real": {
       "text": "האם המודל כותב מסמך שכבות תקין.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     },
     "it": {
@@ -1794,6 +2155,14 @@
      "real": {
       "text": "האם המודל כותב מסמך שכבות תקין.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     }
    }
@@ -1839,6 +2208,14 @@
      "real": {
       "text": "האם היא מתכננת מראש טקסט קריא ולא נשענת על autofix.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "כל רינדור (שער בלי מתג)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     },
     "it": {
@@ -1876,6 +2253,14 @@
      "real": {
       "text": "האם היא מתכננת מראש טקסט קריא ולא נשענת על autofix.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "כל רינדור (שער בלי מתג)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     }
    }
@@ -1921,6 +2306,14 @@
      "real": {
       "text": "האם התיקון משפר.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -1958,6 +2351,14 @@
      "real": {
       "text": "האם התיקון משפר.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -2003,6 +2404,14 @@
      "real": {
       "text": "האם הדחייה מוצדקת וההצעה החלופית טובה יותר.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "בחירה, הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -2040,6 +2449,14 @@
      "real": {
       "text": "האם הדחייה מוצדקת וההצעה החלופית טובה יותר.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "בחירה, הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -2088,6 +2505,14 @@
      "real": {
       "text": "האם הניסוח נשמע מקומי; ביקורת מקצועית חיצונית לאיטלקית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "כל השלבים",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "הניסוח האיטלקי ממתין לביקורת חיצונית. TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -2127,6 +2552,14 @@
      "real": {
       "text": "האם הניסוח נשמע מקומי; ביקורת מקצועית חיצונית לאיטלקית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "כל השלבים",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "הניסוח האיטלקי ממתין לביקורת חיצונית. TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -2171,6 +2604,14 @@
      "real": {
       "text": "האם הבריף שלה נכון לעסק.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בריף), הפקה (עובדות)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין שדה מובנה לסוג העסק.",
+      "status": "code"
      }
     },
     "it": {
@@ -2207,6 +2648,14 @@
      "real": {
       "text": "האם הבריף שלה נכון לעסק.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בריף), הפקה (עובדות)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין שדה מובנה לסוג העסק.",
+      "status": "code"
      }
     }
    }
@@ -2235,7 +2684,7 @@
      "access": {
       "status": "measured",
       "chat_off": "בהפקה נמחקים בית הספר, הרפרנסים, הלמידות והשפה (נמדד: עברית 18,032 תווים יורדים ל-2,427; איטלקית 16,459 ל-2,486).",
-      "chat_on": "תקציר השליפה + כרטיסים + יחידות בהפקה ובתיקון (נמדד).",
+      "chat_on": "תקציר השליפה + כרטיסים + יחידות + תמונת המקור + תקציר המותג בהפקה; רינדור + מקור + ביקורת מלאה בתיקון (T11, נמדד).",
       "reduced_off": "אין ידע מקצועי.",
       "reduced_on": "החלטות קודמות בתיקון; כרטיסים ויחידות.",
       "economy_off": "כנ\"ל.",
@@ -2252,6 +2701,14 @@
      "real": {
       "text": "האם הרצף משנה את ההחלטות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -2272,7 +2729,7 @@
      "access": {
       "status": "measured",
       "chat_off": "בהפקה נמחקים בית הספר, הרפרנסים, הלמידות והשפה (נמדד: עברית 18,032 תווים יורדים ל-2,427; איטלקית 16,459 ל-2,486).",
-      "chat_on": "תקציר השליפה + כרטיסים + יחידות בהפקה ובתיקון (נמדד).",
+      "chat_on": "תקציר השליפה + כרטיסים + יחידות + תמונת המקור + תקציר המותג בהפקה; רינדור + מקור + ביקורת מלאה בתיקון (T11, נמדד).",
       "reduced_off": "אין ידע מקצועי.",
       "reduced_on": "החלטות קודמות בתיקון; כרטיסים ויחידות.",
       "economy_off": "כנ\"ל.",
@@ -2289,6 +2746,14 @@
      "real": {
       "text": "האם הרצף משנה את ההחלטות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -2298,7 +2763,7 @@
    "area": "operational",
    "title": "קבלת תמונה מהבעלים",
    "flags": [
-    "unreached"
+    "fixed_on"
    ],
    "markets": {
     "he": {
@@ -2318,23 +2783,31 @@
      "access": {
       "status": "measured",
       "chat_off": "ישיר: בכל קריאה. דרך המנכ\"לית: רק אחרי use_photo, ונעלמת בהפקה ובתיקון.",
-      "chat_on": "דרך המנכ\"לית: עדיין לא בהפקה; בתיקון רואה רק את הרינדור שלה.",
+      "chat_on": "דרך המנכ\"לית: תמונת הבעלים המאומתת מגיעה להפקה (1 תמונה) ולתיקון (רינדור + מקור). ישיר: לא נשלחת פעמיים (T11, נמדד).",
       "reduced_off": "768px בתכנון ובהפקה.",
       "reduced_on": "כנ\"ל.",
       "economy_off": "0 תמונות.",
       "economy_on": "חוזרת."
      },
      "sim": {
-      "text": "נמדד בלכידה.",
+      "text": "נמדד בלכידה בשני השווקים; בדיקת אימות התמונה (עסק אחר, נוצרה, רינדור).",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json",
-       "server/tamarT1/reach.test.ts"
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts"
       ],
       "status": "measured"
      },
      "real": {
       "text": "תמונות טלפון אמיתיות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה, הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -2354,23 +2827,31 @@
      "access": {
       "status": "measured",
       "chat_off": "ישיר: בכל קריאה. דרך המנכ\"לית: רק אחרי use_photo, ונעלמת בהפקה ובתיקון.",
-      "chat_on": "דרך המנכ\"לית: עדיין לא בהפקה; בתיקון רואה רק את הרינדור שלה.",
+      "chat_on": "דרך המנכ\"לית: תמונת הבעלים המאומתת מגיעה להפקה (1 תמונה) ולתיקון (רינדור + מקור). ישיר: לא נשלחת פעמיים (T11, נמדד).",
       "reduced_off": "768px בתכנון ובהפקה.",
       "reduced_on": "כנ\"ל.",
       "economy_off": "0 תמונות.",
       "economy_on": "חוזרת."
      },
      "sim": {
-      "text": "נמדד בלכידה.",
+      "text": "נמדד בלכידה בשני השווקים; בדיקת אימות התמונה (עסק אחר, נוצרה, רינדור).",
       "tests": [
-       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on), T10 evidence/reach.json",
-       "server/tamarT1/reach.test.ts"
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts"
       ],
       "status": "measured"
      },
      "real": {
       "text": "תמונות טלפון אמיתיות.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה, הפקה, תיקון",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -2414,6 +2895,14 @@
      "real": {
       "text": "האם המודל בוחר תיבה נכונה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     },
     "it": {
@@ -2449,6 +2938,14 @@
      "real": {
       "text": "האם המודל בוחר תיבה נכונה.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     }
    }
@@ -2493,6 +2990,14 @@
      "real": {
       "text": "צילום אמיתי.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון (השוואה למקור, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין בקוד.",
+      "status": "code"
      }
     },
     "it": {
@@ -2529,6 +3034,14 @@
      "real": {
       "text": "צילום אמיתי.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה, תיקון (השוואה למקור, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין בקוד.",
+      "status": "code"
      }
     }
    }
@@ -2572,6 +3085,14 @@
      "real": {
       "text": "איכות ועלות אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "בתשלום: באישור בלבד.",
+      "status": "code"
      }
     },
     "it": {
@@ -2607,6 +3128,14 @@
      "real": {
       "text": "איכות ועלות אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "בתשלום: באישור בלבד.",
+      "status": "code"
      }
     }
    }
@@ -2650,6 +3179,14 @@
      "real": {
       "text": "מסלול מלא עם ספק אמיתי.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה ← אישור",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "לא נוסה עם ספק אמיתי.",
+      "status": "code"
      }
     },
     "it": {
@@ -2685,6 +3222,14 @@
      "real": {
       "text": "מסלול מלא עם ספק אמיתי.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה ← אישור",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "לא נוסה עם ספק אמיתי.",
+      "status": "code"
      }
     }
    }
@@ -2730,6 +3275,14 @@
      "real": {
       "text": "המסלול כולו (גם T8 לא הוכיח).",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "אחרי מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין עיצוב פורמט שני; רק חיתוך.",
+      "status": "code"
      }
     },
     "it": {
@@ -2765,6 +3318,14 @@
      "real": {
       "text": "המסלול כולו (גם T8 לא הוכיח).",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "אחרי מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין עיצוב פורמט שני; רק חיתוך.",
+      "status": "code"
      }
     }
    }
@@ -2774,7 +3335,7 @@
    "area": "operational",
    "title": "עדכון מחיר בלבד",
    "flags": [
-    "unreached"
+    "fixed_on"
    ],
    "markets": {
     "he": {
@@ -2794,20 +3355,31 @@
      "access": {
       "status": "measured",
       "chat_off": "אין כרטיס. פנייה שנייה נושאת את כל השיחה (25,298 תווים).",
-      "chat_on": "הכרטיס לא נשלח בפנייה השנייה (נמדד: המודל המדומה לא פתח עבודת adapt).",
+      "chat_on": "מחיר ששונה בפרטי העסק: הכרטיס נשלח בהפקה של עבודת adapt בפנייה השנייה (נמדד, chat-price-profile, שני השווקים). מחיר שנאמר רק בצ'אט: רדום (chat-price-said).",
       "reduced_off": "אין.",
       "reduced_on": "אין.",
       "economy_off": "אין.",
       "economy_on": "אין."
      },
      "sim": {
-      "text": "אין בדיקה לאות price_only.",
-      "tests": [],
-      "status": "unverified"
+      "text": "בדיקה בשני השווקים: יורה כשרק מחיר השתנה בפרטי העסק ובעבודת adapt; רדום כשהמחיר רק בדברי הבעלים; לא בעבודה חדשה. לכידה של הפנייה השנייה.",
+      "tests": [
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts"
+      ],
+      "status": "measured"
      },
      "real": {
-      "text": "האם היא משנה רק את המחיר. גם: המחיר החדש צריך להיות בפרופיל.",
+      "text": "האם היא משנה רק את המחיר.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה בעבודת adapt",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "המחיר החדש חייב להיכנס לפרטי העסק (מסך הפרטים). מחיר שנאמר רק בצ'אט לא מפעיל את הכרטיס (בכוונה: בלי ניחוש מטקסט). למעצבת אין כלי לעדכן פרטים. עבודת adapt דורשת עדיין propose_directions + choose_direction.",
+      "status": "code"
      }
     },
     "it": {
@@ -2827,20 +3399,31 @@
      "access": {
       "status": "measured",
       "chat_off": "אין כרטיס. פנייה שנייה נושאת את כל השיחה (25,298 תווים).",
-      "chat_on": "הכרטיס לא נשלח בפנייה השנייה (נמדד: המודל המדומה לא פתח עבודת adapt).",
+      "chat_on": "מחיר ששונה בפרטי העסק: הכרטיס נשלח בהפקה של עבודת adapt בפנייה השנייה (נמדד, chat-price-profile, שני השווקים). מחיר שנאמר רק בצ'אט: רדום (chat-price-said).",
       "reduced_off": "אין.",
       "reduced_on": "אין.",
       "economy_off": "אין.",
       "economy_on": "אין."
      },
      "sim": {
-      "text": "אין בדיקה לאות price_only.",
-      "tests": [],
-      "status": "unverified"
+      "text": "בדיקה בשני השווקים: יורה כשרק מחיר השתנה בפרטי העסק ובעבודת adapt; רדום כשהמחיר רק בדברי הבעלים; לא בעבודה חדשה. לכידה של הפנייה השנייה.",
+      "tests": [
+       "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json",
+       "server/profession/design/carry.test.ts"
+      ],
+      "status": "measured"
      },
      "real": {
-      "text": "האם היא משנה רק את המחיר. גם: המחיר החדש צריך להיות בפרופיל.",
+      "text": "האם היא משנה רק את המחיר.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "הפקה בעבודת adapt",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "המחיר החדש חייב להיכנס לפרטי העסק (מסך הפרטים). מחיר שנאמר רק בצ'אט לא מפעיל את הכרטיס (בכוונה: בלי ניחוש מטקסט). למעצבת אין כלי לעדכן פרטים. עבודת adapt דורשת עדיין propose_directions + choose_direction.",
+      "status": "code"
      }
     }
    }
@@ -2885,6 +3468,14 @@
      "real": {
       "text": "מסירה אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     },
     "it": {
@@ -2921,6 +3512,14 @@
      "real": {
       "text": "מסירה אמיתית.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     }
    }
@@ -2947,7 +3546,7 @@
      "access": {
       "status": "measured",
       "chat_off": "כן (שרשרת מנכ\"לית ← שיווק ← מעצבת נלכדה).",
-      "chat_on": "כנ\"ל.",
+      "chat_on": "כנ\"ל + תמונת המקור המאומתת בהפקה ובתיקון (T11, נמדד).",
       "reduced_off": "-",
       "reduced_on": "-",
       "economy_off": "-",
@@ -2963,6 +3562,14 @@
      "real": {
       "text": "האם מודל אמיתי עוקב אחרי הניתוב.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (העברה), הפקה ותיקון (תמונת המקור, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -2981,7 +3588,7 @@
      "access": {
       "status": "measured",
       "chat_off": "כן (שרשרת מנכ\"לית ← שיווק ← מעצבת נלכדה).",
-      "chat_on": "כנ\"ל.",
+      "chat_on": "כנ\"ל + תמונת המקור המאומתת בהפקה ובתיקון (T11, נמדד).",
       "reduced_off": "-",
       "reduced_on": "-",
       "economy_off": "-",
@@ -2997,6 +3604,14 @@
      "real": {
       "text": "האם מודל אמיתי עוקב אחרי הניתוב.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (העברה), הפקה ותיקון (תמונת המקור, T11)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -3041,6 +3656,14 @@
      "real": {
       "text": "ניתוב אמיתי.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (העברה)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "עסק קיים: רק אחרי t5-designer-handoff.",
+      "status": "code"
      }
     },
     "it": {
@@ -3075,6 +3698,14 @@
      "real": {
       "text": "ניתוב אמיתי.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (העברה)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "עסק קיים: רק אחרי t5-designer-handoff.",
+      "status": "code"
      }
     }
    }
@@ -3120,6 +3751,14 @@
      "real": {
       "text": "איכות הקונספטים.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בחירה)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     },
     "it": {
@@ -3157,6 +3796,14 @@
      "real": {
       "text": "איכות הקונספטים.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "פתיחה (בחירה)",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.",
+      "status": "code"
      }
     }
    }
@@ -3202,6 +3849,14 @@
      "real": {
       "text": "מקרי כשל במבחן העיוור.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון, מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     },
     "it": {
@@ -3239,6 +3894,14 @@
      "real": {
       "text": "מקרי כשל במבחן העיוור.",
       "status": "unverified"
+     },
+     "stage": {
+      "text": "תיקון, מסירה",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     }
    }
@@ -3283,6 +3946,14 @@
      "real": {
       "text": "לא תלוי מודל.",
       "status": "code"
+     },
+     "stage": {
+      "text": "כל השלבים",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
+      "status": "code"
      }
     },
     "it": {
@@ -3318,6 +3989,14 @@
      },
      "real": {
       "text": "לא תלוי מודל.",
+      "status": "code"
+     },
+     "stage": {
+      "text": "כל השלבים",
+      "status": "code"
+     },
+     "blocked": {
+      "text": "אין.",
       "status": "code"
      }
     }

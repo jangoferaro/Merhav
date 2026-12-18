@@ -363,5 +363,78 @@ cap("C13", AREA_C, "הפרדה בין עסקים", {
   real: { text: "לא תלוי מודל.", status: C },
 });
 
+
+// ============================================================================================ T11 overlay
+// The owner's 7 columns (Owner decisions 3, item 3): promised, available, stage, what the designer receives, proven in
+// simulation, needs a real test, still blocked. "stage" and "blocked" are added here per capability; T11's fixes on the
+// owner-chat path (TAMAR_GUIDANCE=apply) are patched in. Evidence: docs/agents-audit/tamar/T11/RESULTS.md.
+const T11CAP = "scripts/tamar/capture.mts (CAPTURE_SEED=7, he+it, off+on, T11 tree; scenarios chat-owner-direct, chat-ceo-delegated, chat-price-profile, chat-price-said), T11 evidence/stages.json";
+const T11TEST = "server/profession/design/carry.test.ts";
+const OFFDEF = "TAMAR_GUIDANCE כבוי כברירת מחדל: כל מה שמסומן \"דלוק\" לא מגיע ללקוחות עד אישור הבעלים אחרי מבחן עיוור.";
+const T11 = {
+  P1: { stage: "כל השלבים: פתיחה, הפקה, ביקורת, תיקון, מסירה", blocked: OFFDEF },
+  P2: { stage: "אין שלב שלה: מנוע תבנית מחוץ לעבודת המודעה", blocked: "החלטת בעלים: האם קרוסלה היא יכולת שלה (T11 לא שינה)." },
+  P3: { stage: "הקמת העסק, מחוץ לעבודה שלה", blocked: "החלטת בעלים: האם הלוגו שלה (T11 לא שינה)." },
+  P4: { stage: "הפקה (פורמט אנכי)", blocked: "לא נלכד פריים אנכי במסלול הצ'אט." },
+  P5: { stage: "פתיחה (כלי), הפקה (תקציר בכרטיס העבודה, T11)", blocked: OFFDEF,
+    patch: { access: { chat_on: "כן: תקציר של ערכת המותג והשפה החזותית של העסק עצמו (עד 900 תווים) בכרטיס העבודה בהפקה, בשני המסלולים (T11, נמדד: MARKER-VL מגיע להפקה)." }, sim: { text: "נמדד בלכידה; בדיקה שהתקציר בנוי רק מרשומות העסק ומוגבל ל-900 תווים, בשני השווקים.", tests: [T11CAP, T11TEST], status: M } },
+    flags: ["fixed_on"] },
+  P6: { stage: "מסירה", blocked: "אין." },
+  P7: { stage: "הפקה (תכנון תמונה) ← אישור המנכ\"לית", blocked: "אין בקוד; לא נוסה עם ספק אמיתי." },
+  P8: { stage: "הפקה", blocked: "אין בקוד; ספק אמיתי לא נוסה." },
+  P9: { stage: "הפקה (כל רינדור)", blocked: "החלטת בעלים: ספירת העבודות שלה במכסה (T11 לא שינה)." },
+  P10: { stage: "הפקה (ההנחיה), תיקון (הסדר בכרטיס)", blocked: "כבוי: הסדר הישן נשאר. מבט עיוור לפני המבקר דורש קריאת מודל נוספת; לא נבנה.",
+    patch: { code: { text: "autoCritique מריץ את המבקר מיד אחרי הרינדור. T11 (דלוק): כרטיס ההפקה מתאר את הסדר האמיתי (אין קריאה ל-critique_design; המבקר רץ לבד), וכרטיס התיקון מציג רינדור, מקור, מדידות ובקשת מבט עצמי לפני הביקורת המלאה, בבקשה אחת, בלי קריאה נוספת." }, access: { chat_on: "כן, באותה בקשה: רינדור ← מקור ← מדידות ← המבט שלה ← הביקורת (T11, נמדד בשני השווקים ובשני המסלולים)." }, sim: { text: "סדר הטקסט בכרטיס התיקון נבדק; הלכידה מראה את ההנחיה בהפקה.", tests: [T11CAP, T11TEST, "server/profession/design/postfix.test.ts"], status: M } },
+    flags: ["fixed_on"], drop: ["unkept"] },
+  P11: { stage: "שחרור גרסאות", blocked: "מנגנון שדרוג לעסקים קיימים: בעבודה נפרדת (החלטות 3, סעיף 1)." },
+  B1: { stage: "פתיחה (בחירת רעיון)", blocked: OFFDEF },
+  B2: { stage: "הפקה, תיקון", blocked: OFFDEF },
+  B3: { stage: "הפקה, תיקון", blocked: OFFDEF },
+  B4: { stage: "הפקה (כרטיס מותג ותקציר המותג), תיקון (ניגודיות)", blocked: "אין כרטיס צבע כללי. " + OFFDEF,
+    patch: { access: { chat_on: "כרטיס brand_language כשיש שפה שמורה + פלטת המותג וכללי הצבע של העסק בתקציר המותג בהפקה (T11, נמדד)." } } },
+  B5: { stage: "פתיחה (use_photo), הפקה ותיקון (תמונת המקור בכרטיס, T11)", blocked: OFFDEF,
+    patch: { access: { chat_on: "ישיר: תמונת הבעלים מהבקשה (לא נשלחת פעמיים). דרך המנכ\"לית: תמונת המקור המאומתת בכרטיס ההפקה (0 ← 1 תמונות) ובתיקון אחרי הרינדור (1 ← 2). בפנייה שנייה בלי תמונה: המקור מגיע מהכרטיס (T11, נמדד)." }, sim: { text: "נמדד בלכידה בשני השווקים; תמונה של עסק אחר, תמונה שנוצרה או רינדור לא נחשבים תמונת בעלים (בדיקה).", tests: [T11CAP, T11TEST, "server/profession/design/design.test.ts"], status: M } },
+    flags: ["fixed_on"], drop: ["unreached"] },
+  B6: { stage: "תיקון", blocked: OFFDEF },
+  B7: { stage: "הפקה, תיקון", blocked: OFFDEF, patch: { access: { chat_on: "+ כרטיס first_piece/series + תקציר המותג של העסק בהפקה (T11)." } } },
+  B8: { stage: "הפקה (בלי תמונה בלבד)", blocked: "אין תחום רגש בבית הספר. " + OFFDEF },
+  B9: { stage: "פתיחה (בלי תמונה בלבד)", blocked: "missing_proof ו-intangible רדומים: אין אות מאומת." },
+  B10: { stage: "תיקון", blocked: OFFDEF, patch: { access: { chat_on: "הרינדור, תמונת המקור, המדידות והנחיית המבט העצמי, ורק אחריהם הביקורת המלאה (T11, נמדד)." } } },
+  B11: { stage: "הפקה, תיקון", blocked: "אין." },
+  B12: { stage: "כל רינדור (שער בלי מתג)", blocked: "אין." },
+  B13: { stage: "תיקון", blocked: OFFDEF },
+  B14: { stage: "בחירה, הפקה, תיקון", blocked: OFFDEF },
+  B15: { stage: "כל השלבים", blocked: "הניסוח האיטלקי ממתין לביקורת חיצונית. " + OFFDEF },
+  B16: { stage: "פתיחה (בריף), הפקה (עובדות)", blocked: "אין שדה מובנה לסוג העסק." },
+  B17: { stage: "הפקה, תיקון", blocked: OFFDEF, patch: { access: { chat_on: "תקציר השליפה + כרטיסים + יחידות + תמונת המקור + תקציר המותג בהפקה; רינדור + מקור + ביקורת מלאה בתיקון (T11, נמדד)." } } },
+  C1: { stage: "פתיחה, הפקה, תיקון", blocked: OFFDEF,
+    patch: { access: { chat_on: "דרך המנכ\"לית: תמונת הבעלים המאומתת מגיעה להפקה (1 תמונה) ולתיקון (רינדור + מקור). ישיר: לא נשלחת פעמיים (T11, נמדד)." }, sim: { text: "נמדד בלכידה בשני השווקים; בדיקת אימות התמונה (עסק אחר, נוצרה, רינדור).", tests: [T11CAP, T11TEST], status: M } },
+    flags: ["fixed_on"], drop: ["unreached"] },
+  C2: { stage: "הפקה", blocked: "אין." },
+  C3: { stage: "הפקה, תיקון (השוואה למקור, T11)", blocked: "אין בקוד." },
+  C4: { stage: "הפקה", blocked: "בתשלום: באישור בלבד." },
+  C5: { stage: "הפקה ← אישור", blocked: "לא נוסה עם ספק אמיתי." },
+  C6: { stage: "אחרי מסירה", blocked: "אין עיצוב פורמט שני; רק חיתוך." },
+  C7: { stage: "הפקה בעבודת adapt", blocked: "המחיר החדש חייב להיכנס לפרטי העסק (מסך הפרטים). מחיר שנאמר רק בצ'אט לא מפעיל את הכרטיס (בכוונה: בלי ניחוש מטקסט). למעצבת אין כלי לעדכן פרטים. עבודת adapt דורשת עדיין propose_directions + choose_direction.",
+    patch: { access: { chat_on: "מחיר ששונה בפרטי העסק: הכרטיס נשלח בהפקה של עבודת adapt בפנייה השנייה (נמדד, chat-price-profile, שני השווקים). מחיר שנאמר רק בצ'אט: רדום (chat-price-said)." }, sim: { text: "בדיקה בשני השווקים: יורה כשרק מחיר השתנה בפרטי העסק ובעבודת adapt; רדום כשהמחיר רק בדברי הבעלים; לא בעבודה חדשה. לכידה של הפנייה השנייה.", tests: [T11CAP, T11TEST], status: M }, real: { text: "האם היא משנה רק את המחיר.", status: U } },
+    flags: ["fixed_on"], drop: ["unreached"] },
+  C8: { stage: "מסירה", blocked: "אין." },
+  C9: { stage: "פתיחה (העברה), הפקה ותיקון (תמונת המקור, T11)", blocked: OFFDEF, patch: { access: { chat_on: "כנ\"ל + תמונת המקור המאומתת בהפקה ובתיקון (T11, נמדד)." } } },
+  C10: { stage: "פתיחה (העברה)", blocked: "עסק קיים: רק אחרי t5-designer-handoff." },
+  C11: { stage: "פתיחה (בחירה)", blocked: OFFDEF },
+  C12: { stage: "תיקון, מסירה", blocked: "אין." },
+  C13: { stage: "כל השלבים", blocked: "אין." },
+};
+for (const r of rows) {
+  const o = T11[r.id];
+  if (!o) throw new Error(`T11 overlay: no stage/blocked for ${r.id}`);
+  r.flags = [...r.flags.filter((f) => !(o.drop ?? []).includes(f)), ...(o.flags ?? [])];
+  for (const m of ["he", "it"]) {
+    r.markets[m] = merge(r.markets[m], o.patch ?? {});
+    r.markets[m].stage = { text: o.stage, status: C };
+    r.markets[m].blocked = { text: o.blocked, status: C };
+  }
+}
+
 export const ROWS = rows;
 export const AREAS = { promise: "הבטחות המוצר", professional: "תחומים מקצועיים", operational: "יכולות תפעוליות" };
