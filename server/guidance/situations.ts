@@ -5,7 +5,8 @@
  * result a tool computed. Never from the customer's words, a transcript, the model or any free text. A state we do
  * not know gives no rules.
  *
- * Priority on a customer channel: human handling > complaint / hand-off > cancellation > collections > customer
+ * Priority on a customer channel: human handling > payment dispute / unverified "I paid" claim (7D.17: nothing at
+ * all) > complaint / hand-off > cancellation > collections > customer
  * already decided > a plain conversation (7D.16 M2: the stage guide of stages.ts, whose lines the trusted gates
  * choose and the model applies after recognising the stage; the words never select a state, a price or a permission). Nothing promotional is ever selected on a customer channel: every customer
  * situation is a service / ops / decided one, and select.ts drops a promotional rule from those families.
@@ -209,6 +210,9 @@ export function customerState(ws: string, conversationId: string | undefined, ve
     }
   }
   const base = { policyChecked: true, blocked: false, salesSuppressed: optedOut === undefined ? undefined : optedOut };
+  // 7D.17 N6: a payment the customer disputes, or says they paid while the system still shows a balance, is a matter
+  // for a person and the payment review: the layer withholds everything (no rule, no tool note), like a person handling.
+  if (forms.length && paymentDispute(ws, forms)) return { ...unknown("payment_dispute"), policyChecked: true };
   if (conv.handoff_at) return { ...base, situation: "service.handoff", state: "handed_off" };
   if (forms.length) {
     const ph = forms.map(() => "?").join(",");
@@ -225,13 +229,15 @@ export function customerState(ws: string, conversationId: string | undefined, ve
   if (forms.length && openBalance(ws, forms)) return { ...base, situation: "operations.payment", state: "collections" };
   const upcoming = d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND conversation_id = ? AND status != 'cancelled' AND starts_at > ? LIMIT 1").get(ws, conversationId, Date.now());
   if (upcoming) return { ...base, situation: "sales.decided", state: "decided" };
-  return { ...base, situation: "inbox.direct", state: "direct", gates: directGates(ws, conversationId, forms, verifiedContact ? optedOut : false) };
+  // 7D.17 N6: an anonymous visitor (no verified contact) passes undefined: not "sales ok" (unknown -> neutral).
+  return { ...base, situation: "inbox.direct", state: "direct", gates: directGates(ws, conversationId, forms, verifiedContact ? optedOut : undefined) };
 }
 
 /**
  * 7D.16 M2: the gates of a plain customer conversation, from the business's own records only.
- *  - salesOk: a verified contact known not to have opted out, or no contact at all (an anonymous inbound visitor has
- *    no opt-out to honour). A failed opt-out lookup (undefined) is not ok: when unsure, neutral.
+ *  - salesOk: a verified contact known not to have opted out. 7D.17 N6: an anonymous visitor is no longer ok (nothing
+ *    is verified about them, the conversation may be a complaint); a failed opt-out lookup (undefined) is not ok either:
+ *    when unsure, neutral. (salesOk alone sends nothing: a sales line also needs a trusted stage, stages.ts.)
  *  - options / priced: the business's catalog (profile price list + active calendar services), not the customer's words.
  *  - returning: the VERIFIED contact's earlier conversations or past bookings, the latest at least RETURNING_DAYS ago.
  *    A customer who only says "I was here before" is not returning for the layer.
@@ -269,6 +275,21 @@ export function directGates(ws: string, conversationId: string, forms: string[],
     }
   }
   return g;
+}
+
+/** 7D.17 N6: the verified contact has a live request marked disputed, or a recorded "I paid" claim while a balance remains. */
+function paymentDispute(ws: string, forms: string[]): boolean {
+  try {
+    const rows = d2()
+      .prepare(`SELECT id, amount_minor, disputed, claim FROM biz_pay_requests WHERE workspace_id = ? AND cancelled = 0 AND (disputed = 1 OR claim <> '') AND customer_contact IN (${forms.map(() => "?").join(",")})`)
+      .all(ws, ...forms) as { id: string; amount_minor: number; disputed: number; claim: string }[];
+    if (!rows.length) return false;
+    const { totals } = require_payments();
+    return rows.some((r) => r.disputed === 1 || totals(r.id, r.amount_minor).balance > 0);
+  } catch {
+    // No payments table for this business yet: nothing disputed is known.
+    return false;
+  }
 }
 
 function openBalance(ws: string, forms: string[]): boolean {
