@@ -19,6 +19,7 @@ import { headroom } from "../economy/budget";
 import { route } from "../economy/routing";
 import type { TechFinding } from "./techCheck";
 import { workspaceLocale } from "../../locale";
+import { studioAdvice, withStudioAdvice } from "../../studio7d15/studioGuidance";
 
 export const ART_DIMENSIONS = ["originality", "composition", "hierarchy", "aesthetics", "relevance", "execution", "emotion", "commercial_clarity", "brand_fit", "memorability"] as const;
 export type ArtDimension = (typeof ART_DIMENSIONS)[number];
@@ -301,7 +302,7 @@ export async function blindCritique(
       throw new UserError("err.budgetLimit", undefined, 402);
     }
   }
-  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: feed ? "Describe this design." : "Describe this design. (Only picture 1 was available: say in feed that the feed size was not shown.)", images: feed ? [image, feed] : [image], effort: "medium", maxTokens: 4000, minTokens: 2000 });
+  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: withStudioAdvice(ws, "critic_blind", feed ? "Describe this design." : "Describe this design. (Only picture 1 was available: say in feed that the feed size was not shown.)"), images: feed ? [image, feed] : [image], effort: "medium", maxTokens: 4000, minTokens: 2000 });
   // The blind answer is stored before the critic is shown the brief (it cannot be rewritten by it).
   const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, null);
   const pro = !!(input.raw?.data?.length || input.facts || input.contact);
@@ -347,6 +348,8 @@ export async function blindCritique(
             input.preservation ? `Product preservation, measured by code:\n${input.preservation}` : "",
           ]
         : []),
+      // 7D.15 K2: a changed critic is its own experiment: STUDIO_CRITIC_GUIDANCE (default off; off = "" filtered out).
+      studioAdvice(ws, "critic_judge"),
     ]
       .filter(Boolean)
       .join("\n\n"),

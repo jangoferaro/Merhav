@@ -40,6 +40,8 @@ import { jobStatusMessage } from "./ownerMessage";
 import { FIX_TYPES } from "./blindCritic";
 import { FIX_TYPE_INFO, fixTypesOpen, fixTypesText } from "./fixTypes";
 import { headroom } from "../economy/budget";
+// 7D.15 K2: professional guidance, behind PROFESSIONAL_GUIDANCE (default off; off = every prompt byte-identical).
+import { studioAdvice } from "../../studio7d15/studioGuidance";
 
 const BRIEF = z.object({ sells: z.string(), audience: z.string(), goal: z.string(), stopper: z.string(), desire: z.string(), unique: z.string() });
 export const PlanOut = z.object({
@@ -177,6 +179,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
         deliveryText(delivery),
         photo ? "Picture 1 is the owner's photo." : mediaId ? "The owner's photo could not be shown to you: read it from the measurement that follows the plan, and say so." : "The owner gave no photo for this ad. Do not invent one and do not present any picture as the owner's photo or their real product. In every photo field write \"no photo\".",
         "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied. ask_before_spend: required true only when the owner's words ask to be asked before spending money; owner_words: those exact words, copied.",
+        ...[studioAdvice(ws, "plan", { hasPhoto: !!mediaId })].filter(Boolean),
       ].join("\n\n"),
     });
     note("plan", JSON.stringify(plan));
@@ -216,7 +219,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
         task: "creative",
         maxTokens: 12000,
         minTokens: 8000,
-        prompt: produceprompt(job, assetId, assessed, concepts, byName, round > 0, aiAsked),
+        prompt: [produceprompt(job, assetId, assessed, concepts, byName, round > 0, aiAsked), studioAdvice(ws, "produce", { hasPhoto: !!assetId, kind: job.kind })].filter(Boolean).join("\n\n"),
       });
       // 7D.10: the whole answer, the layer document included, is evidence (shortened only where it is displayed).
       note("produce", JSON.stringify(p));
@@ -397,6 +400,7 @@ export async function fixOnce(
       "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: the goals of this fix, one per line, each one checkable in the picture (what changes, where, and why); the critic checks each goal on the new render and compares it with this one.",
       fixTypesText(open),
       "Your fix will be measured by code (did every change land where you asked) and compared by the critic with this version, side by side. It is kept only if it is better; a fix that is not better is dropped and this version stays. If the piece needs a kind of fix that is not open, choose the open kind that helps most and say in rationale what it really needs; or fix_type none with empty changes if no open kind would make it better.",
+      studioAdvice(ws, "fix"),
     ]
       .filter(Boolean)
       .join("\n\n"),
