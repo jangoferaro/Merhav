@@ -162,3 +162,19 @@ Facts in the picture are judged by Tal against the facts. The code does no OCR.
 - **Anything about quality.**
 - The second-format path: the scripted model does not call `derive_formats`.
 - How the real model behaves in the failure cases.
+
+## 8. Italy (Giada): what the owner's architecture note adds
+
+The owner asked for a separate professional acceptance test for each market. This set covers Hebrew only.
+
+**The harness is already market-agnostic:**
+- `business.json` `market: "it"` installs the Italian team, with Giada.
+- The page, the lock and the reveal do not depend on the market.
+
+**What an Italian certification needs:**
+- Its own sealed set: new Italian businesses, Italian copy and Italian phone photos.
+- It must not use the accept5 Italian pair (Deposito Lieve, radice.12), FUORI ORARIO, or any 7D.3 Italian case, because all of them are exposed.
+- It must not be a translation of C1–C3. Cases are written for the local market.
+- Its own cost line: the same per-arm caps as section 3 of COST.md.
+
+That set is not written here.
