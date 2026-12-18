@@ -8,7 +8,8 @@ import { UserError } from "./errors";
 import { wsText } from "./locale";
 import { translate, type MessageKey, type Vars } from "../shared/i18n";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
-import { reserve, settle, release, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
+import { reserve, settle, release, holdUnknown, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
+import { classifySend, markClient, probedFetch, withSendProbe } from "./modules/economy/sendState";
 import { aheadUsd, closeInCode, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { route } from "./modules/economy/routing";
 import { meterRow } from "./modules/economy/metering";
@@ -17,7 +18,10 @@ import { draftStore, fixHint, pictureMemory, REPEATED_NOTE } from "./modules/eco
 let client: Anthropic | null = null;
 export function llm(): Anthropic {
   // Credentials come from ANTHROPIC_API_KEY (or an `ant auth login` profile).
-  if (!client) client = new Anthropic();
+  // 7D.16 M1: the same requests, through a fetch that records each attempt, so a failed call is known to have been
+  // sent or not (economy/sendState.ts). Nothing in a request changes.
+  if (!client) client = new Anthropic({ fetch: probedFetch });
+  markClient((client as unknown as { fetch?: unknown }).fetch === probedFetch);
   return client;
 }
 
@@ -172,25 +176,38 @@ export const isBudgetStop = (e: unknown) => e instanceof UserError && e.key === 
 const CLOSE_NOTE =
   "Budget note from the system: the money left for this task cannot pay another working step. No tool will run now. Write your closing answer to the owner: what is ready, what is a draft and what still needs doing. Never say something was done that was not.";
 
-/** Reserve the worst case, run the call, settle at the real cost (7D.4 budget control). */
-export async function budgeted<T>(ws: string, feature: string, model: string, estUsd: number, run: () => Promise<T>, usageOf: (t: T) => Usage): Promise<T> {
+/**
+ * Reserve the worst case, run the call, settle at the real cost (7D.4 budget control).
+ * 7D.16 M1: a failed call is closed by what happened to it (economy/sendState.ts): never sent or rejected by the
+ * provider: released ($0); sent with an unknown outcome: the worst case stays held (with the usage seen before the
+ * break, a lower bound, when `partial` gives one) until resolved. The request must be made inside `run`, so a refused
+ * reservation never lets it out.
+ */
+export async function budgeted<T>(ws: string, feature: string, model: string, estUsd: number, run: () => Promise<T>, usageOf: (t: T) => Usage, partial?: () => Usage | null | undefined): Promise<T> {
   const r = reserve({ ws, kind: "llm", what: feature, model, estUsd });
   if (!r.ok) {
     console.warn(`budget: ${ws} ${feature}: ${r.message}`);
     throw new UserError("err.budgetLimit", undefined, 402);
   }
+  const sent = withSendProbe(run);
   let out: T;
   try {
-    out = await run();
+    out = await sent.run;
   } catch (e) {
-    // An API error is not billed; anything else (a broken stream after the model wrote) may have been: worst case.
-    // 7D.15: a call that never left the server (no key / credentials) cannot be billed either: released.
-    if (e instanceof Anthropic.APIError) release(r.id, `api error ${e.status ?? ""}`);
-    else if (e instanceof Anthropic.AnthropicError && /authentication method|apiKey|authToken|credentials/i.test(e.message)) release(r.id, "not sent: no credentials");
-    else settle(r.id, estUsd, `failed try: ${(e as Error).message?.slice(0, 80)}`);
+    const c = classifySend(e, sent.probe);
+    if (c.outcome === "unknown") {
+      let seen: number | undefined;
+      try {
+        const u = partial?.();
+        if (u) seen = usageCost(model, u);
+      } catch {
+        seen = undefined;
+      }
+      holdUnknown(r.id, c.why, seen);
+    } else release(r.id, c.why, c.outcome);
     throw e;
   }
-  settle(r.id, usageCost(model, usageOf(out)));
+  settle(r.id, usageCost(model, usageOf(out)), "", { measured: Boolean(MODEL_PRICES[model]), sent: "completed" });
   return out;
 }
 
@@ -280,7 +297,10 @@ export async function generateStructured<T extends z.ZodType>(opts: {
 /** Extracts the plain text of a PDF so it can be stored in the business brain. */
 export async function pdfToText(workspaceId: string, base64: string): Promise<string> {
   const model = route("pdf").model;
-  const stream = llm().messages.stream({
+  // 7D.16 M1: the stream (which sends at once) is made inside the reservation, never before it.
+  let stream: ReturnType<Anthropic["messages"]["stream"]> | undefined;
+  const send = () => {
+    const s = llm().messages.stream({
     model,
     max_tokens: 64000,
     output_config: { effort: "low" },
@@ -297,10 +317,13 @@ export async function pdfToText(workspaceId: string, base64: string): Promise<st
       },
     ],
   });
-  stream.on("error", () => {});
+    stream = s;
+    s.on("error", () => {});
+    return s.finalMessage();
+  };
   // A PDF is read as page images plus text: about one token per 20 bytes of file is on the safe side.
   const est = worstCase(model, 0, 0, 64000) + ((base64.length * 0.75) / 20) * 5e-6;
-  const msg = await budgeted(workspaceId, "pdf", model, est, () => stream.finalMessage(), (m) => m.usage);
+  const msg = await budgeted(workspaceId, "pdf", model, est, send, (m) => m.usage, () => stream?.currentMessage?.usage);
   recordUsage(workspaceId, "pdf", msg.usage, model);
   return msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
 }
@@ -488,23 +511,30 @@ async function runToolLoopInner(opts: {
         i--;
         continue;
       }
-      const stream = llm().beta.messages.stream({
-        model,
-        max_tokens: maxTokens,
-        system,
-        messages,
-        tools: toolDefs.length ? toolDefs : undefined,
-        output_config: { effort: opts.effort ?? ENV.chatEffort },
-        cache_control: { type: "ephemeral" },
-        ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
-      });
-      if (!opts.finalTextOnly) stream.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
-      // finalMessage() below rejects with the same error; this listener only stops an unhandled 'error' event.
-      stream.on("error", () => {});
+      // 7D.16 M1: the stream sends as soon as it is made: it is made inside the reservation (budgeted), never before.
+      // The request is the same object, built the same way.
+      let stream: ReturnType<Anthropic["beta"]["messages"]["stream"]> | undefined;
+      const send = () => {
+        const s = llm().beta.messages.stream({
+          model,
+          max_tokens: maxTokens,
+          system,
+          messages,
+          tools: toolDefs.length ? toolDefs : undefined,
+          output_config: { effort: opts.effort ?? ENV.chatEffort },
+          cache_control: { type: "ephemeral" },
+          ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+        });
+        stream = s;
+        if (!opts.finalTextOnly) s.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
+        // finalMessage() below rejects with the same error; this listener only stops an unhandled 'error' event.
+        s.on("error", () => {});
+        return s.finalMessage();
+      };
 
       let message: Anthropic.Beta.BetaMessage;
       try {
-        message = await budgeted(opts.workspaceId, opts.feature, model, worstCase(model, inChars, inImages, maxTokens), () => stream.finalMessage(), (m) => m.usage);
+        message = await budgeted(opts.workspaceId, opts.feature, model, worstCase(model, inChars, inImages, maxTokens), send, (m) => m.usage, () => stream?.currentMessage?.usage);
         retries = 0;
       } catch (err) {
         if (isBudgetStop(err)) {
