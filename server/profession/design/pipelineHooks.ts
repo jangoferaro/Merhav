@@ -15,6 +15,7 @@ import { logTamar } from "./log";
 import type { AdJob } from "../../modules/design/adJob";
 import type { TechFinding } from "../../modules/design/techCheck";
 import type { ArtJudgement, BlindSeen } from "../../modules/design/blindCritic";
+import { postFixReview, postFixText, postFixLook, postFixLookOn, type PostFixReview, type LookResult } from "./postfix";
 
 const EMPTY: Block = { mode: "off", locale: "", text: "", cards: [], units: [], signals: [], pbMax: undefined };
 
@@ -45,12 +46,30 @@ export const OVERRULE_TEXT =
 
 // ------------------------------------------------------------------------------------------------ per-run state
 
-type Run = { measures: Map<string, Measures>; readingOrder: string[]; ownerSentence: string; selfVerdict: SelfVerdict | null; visualCheck: boolean | null };
+type Run = {
+  measures: Map<string, Measures>;
+  readingOrder: string[];
+  ownerSentence: string;
+  selfVerdict: SelfVerdict | null;
+  visualCheck: boolean | null;
+  /** T6: the measurement key of a piece's latest render (its fixes are measured as "<subject>#fix<n>"). */
+  latest: Map<string, string>;
+  /** T6: the post-fix review of a piece's latest fix (the existing re-critique, read in full; no call). */
+  reviews: Map<string, PostFixReview>;
+  /** T6: renders she was shown in one of her own calls (the fix call, or the post-fix look). */
+  seen: Set<string>;
+  /** T6: her own look at the post-fix render (TAMAR_POSTFIX_LOOK=apply), or why it did not happen. */
+  look: LookResult | null;
+};
 const RUNS = new Map<string, Run>();
 const runOf = (key: string): Run => {
-  if (!RUNS.has(key)) RUNS.set(key, { measures: new Map(), readingOrder: [], ownerSentence: "", selfVerdict: null, visualCheck: null });
+  if (!RUNS.has(key)) RUNS.set(key, { measures: new Map(), readingOrder: [], ownerSentence: "", selfVerdict: null, visualCheck: null, latest: new Map(), reviews: new Map(), seen: new Set(), look: null });
   return RUNS.get(key)!;
 };
+const baseOf = (subject: string) => subject.replace(/#fix\d+$/, "");
+/** The measurements of a piece's latest render (T2 read the first render's at every fix: stale after a fix). */
+const latestMeasures = (r: Run, subject: string) => r.measures.get(r.latest.get(subject) ?? subject) ?? null;
+const measuredOf = (m: Measures | null) => (m ? { blurKeepsOrder: m.blur.keepsOrder, smallestInfoPx: m.feedText.smallestInfo?.px ?? null, minText: m.feedText.techMin } : undefined);
 export const endRun = (key: string) => RUNS.delete(key);
 
 /** The decisions of this job so far, with their reasons (owner directive 2), read from the job's own records. */
@@ -139,6 +158,7 @@ export async function afterRender(ws: string, runKey: string, o: { made: string;
     const fmt = (["post", "portrait", "story", "reel_frame", "square", "landscape"].includes(o.format) ? o.format : "portrait") as never;
     const meas = await measureRender(fs.readFileSync(mediaPath(m)), { format: fmt, layers: layersOf(doc, typeSizesFrom(o.made)), intent: { focal, offer, brand } });
     r.measures.set(o.subject, meas);
+    r.latest.set(baseOf(o.subject), o.subject);
     return measuresText(meas);
   } catch (e) {
     return `not measured: ${(e as Error).message}`.slice(0, 200);
@@ -158,9 +178,12 @@ function lastRound(ws: string, subject: string): Last | null {
 export async function fixHook(ws: string, runKey: string, o: { subject: string; job: Pick<AdJob, "id" | "directionsId" | "method" | "brief"> | null; sees: boolean }): Promise<Block> {
   if (tamarMode(ws) === "off") return EMPTY;
   const last = lastRound(ws, o.subject) ?? { tech: [], blind: null, judgement: null };
-  const meas = runOf(runKey).measures.get(o.subject) ?? null;
-  const measured = meas ? { blurKeepsOrder: meas.blur.keepsOrder, smallestInfoPx: meas.feedText.smallestInfo?.px ?? null, minText: meas.feedText.techMin } : undefined;
+  const run = runOf(runKey);
+  const meas = latestMeasures(run, o.subject);
+  const measured = measuredOf(meas);
   const signals = reviseSignals({ ...last, blurKeepsOrder: meas?.blur.keepsOrder ?? null });
+  // T6: after an earlier fix, this call is her look at its actual result: the full post-fix review replaces the bare critique.
+  const rv = run.reviews.get(o.subject);
   return stageBlock(ws, {
     path: "pipeline",
     stage: "fix",
@@ -169,7 +192,7 @@ export async function fixHook(ws: string, runKey: string, o: { subject: string; 
     pbStage: "fix",
     extra: [
       decisionsText(ws, o.job),
-      fullCritique({ ...last, measured }),
+      rv ? postFixText(rv, measured) : fullCritique({ ...last, measured }),
       meas ? measuresText(meas) : "",
       o.sees ? SELF_LOOK : "You are not shown the render in this step: write self from the critique and the measurements, and say in where that you did not see it.",
       OVERRULE_TEXT,
@@ -184,14 +207,14 @@ export async function fixHook(ws: string, runKey: string, o: { subject: string; 
 export function afterFix(
   ws: string,
   runKey: string,
-  o: { subject: string; made: string; criticVerdict: string | null; fixOpen: boolean; f: { fix_type: string; changes_json: string; self?: z.infer<typeof SelfLook>; overrule?: unknown[] } }
+  o: { subject: string; made: string; criticVerdict: string | null; fixOpen: boolean; roundsLeft?: number; f: { fix_type: string; changes_json: string; self?: z.infer<typeof SelfLook>; overrule?: unknown[] } }
 ): { run: boolean; notes: [string, string][] } {
   if (tamarMode(ws) !== "apply") return { run: true, notes: [] };
   const r = runOf(runKey);
   const last = lastRound(ws, o.subject) ?? { tech: [], blind: null, judgement: null };
-  const meas = r.measures.get(o.subject);
-  const w = biggestWeakness({ ...last, measured: meas ? { blurKeepsOrder: meas.blur.keepsOrder, smallestInfoPx: meas.feedText.smallestInfo?.px ?? null, minText: meas.feedText.techMin } : undefined });
-  const code = decideAction({ level: w.level, roundsLeft: 1, fixOpen: o.fixOpen, newRoundPossible: false });
+  const meas = latestMeasures(r, o.subject);
+  const w = biggestWeakness({ ...last, measured: measuredOf(meas) });
+  const code = decideAction({ level: w.level, roundsLeft: o.roundsLeft ?? 1, fixOpen: o.fixOpen, newRoundPossible: false });
   const hers: Action = o.f.self?.action ?? "fix";
   const action = clampAction(hers, code.action);
   const verdict = clampVerdict(o.f.self?.verdict ?? "draft", o.criticVerdict);
@@ -217,6 +240,67 @@ export function afterFix(
   return { run, notes };
 }
 
+/**
+ * T6 (apply only): the pictures her next fix call adds after an earlier fix of this piece: the version before that
+ * fix and the owner's photo (her post-fix render is already Picture 1). None before the first fix.
+ */
+export async function reviewPictures(ws: string, runKey: string, subject: string, after: string): Promise<{ id: string; what: string; pic: { mime: "image/jpeg"; data: string } }[]> {
+  if (tamarMode(ws) !== "apply") return [];
+  const rv = runOf(runKey).reviews.get(subject);
+  if (!rv || rv.after !== after) return [];
+  const { designerPhoto } = await import("./advise");
+  const out: { id: string; what: string; pic: { mime: "image/jpeg"; data: string } }[] = [];
+  for (const [id, what] of [[rv.before, "the version before your last fix"], [rv.source, "the owner's original photo"]] as const) {
+    const p = id ? await designerPhoto(ws, id) : null;
+    if (p) out.push({ id: id!, what, pic: p as { mime: "image/jpeg"; data: string } });
+  }
+  return out;
+}
+
+/** T6: she was shown this render in one of her own calls (recorded after the call returned). */
+export function sawRender(ws: string, runKey: string, mediaId: string | null) {
+  if (tamarMode(ws) !== "apply" || !mediaId) return;
+  runOf(runKey).seen.add(mediaId);
+}
+
+/**
+ * T6, no new call: after a fix rendered, read the existing re-critique of the post-fix render in full (with its
+ * comparison to the version before and the owner's photo) and decide with the core's judgement. Apply only.
+ */
+export async function afterFixReview(ws: string, runKey: string, o: { subject: string; made: string; roundsLeft: number; fixOpen: boolean; jobId: string | null }): Promise<string> {
+  if (tamarMode(ws) !== "apply") return "";
+  const r = runOf(runKey);
+  const rv = await postFixReview(ws, { ...o, measured: measuredOf(latestMeasures(r, o.subject)) });
+  if (!rv) return "";
+  r.reviews.set(o.subject, rv);
+  const layer = designLocale(ws)!;
+  logTamar({ ws, locale: layer.locale, path: "pipeline", stage: "postfix_review", mode: "apply", signals: [rv.decision.level], cards: [], sent: [], sources: [], units: [], reason: `critiqued ${rv.critiqued}; outcome ${rv.outcome}; delivered ${rv.delivered}; ready ${rv.readyByCode}; decision ${rv.decision.action}`, pbMax: null, chars: 0 });
+  const { round: _round, ...shown } = rv;
+  return JSON.stringify(shown);
+}
+
+/**
+ * T6, the extra look (TAMAR_POSTFIX_LOOK=apply and TAMAR_GUIDANCE=apply only): when the last fix rendered and no
+ * call of hers has shown her that render, she looks at it now. Returns the notes for the record.
+ */
+export async function finalLook(ws: string, runKey: string, o: { subject: string; made: string; system: string }): Promise<[string, string][]> {
+  if (!postFixLookOn(ws)) return [];
+  const r = runOf(runKey);
+  const rv = r.reviews.get(o.subject);
+  const pic = /\(piece [^,]+, picture ([^,)\s]+)/.exec(o.made)?.[1] ?? null;
+  if (!rv || !pic || rv.after !== pic || r.seen.has(pic)) return [];
+  const meas = latestMeasures(r, o.subject);
+  const look = await postFixLook(ws, { rv, subject: o.subject, system: o.system, measured: measuredOf(meas), measuresText: meas ? measuresText(meas) : "" });
+  r.look = look;
+  if (look.ran) {
+    r.seen.add(pic);
+    r.selfVerdict = look.verdict;
+    if (look.look.owner_sentence.trim()) r.ownerSentence = look.look.owner_sentence.trim().slice(0, 400);
+    return [["postfix_look", JSON.stringify({ images: look.images, hers: look.look, kept: { action: look.action, verdict: look.verdict }, clamped: look.clamped, code: rv.decision })]];
+  }
+  return [["postfix_look_not_run", `${look.why}: ${look.detail}`]];
+}
+
 /** After the last version: the required visual check (owner directive 3). Unmet = not ready (the job's existing rule). */
 export function visualCheckUnmet(ws: string, runKey: string, finalOut: string, verdict: string): string[] {
   if (tamarMode(ws) !== "apply") return [];
@@ -226,12 +310,24 @@ export function visualCheckUnmet(ws: string, runKey: string, finalOut: string, v
   const critiqued = rendered && ["ready_for_owner", "fix_first", "rethink"].includes(verdict);
   const measured = r.measures.size > 0;
   if (!rendered) return [];
-  if (critiqued && measured) return [];
-  return [layer.locale === "it" ? "il controllo visivo della versione finale non è stato eseguito" : "הבדיקה החזותית של הגרסה הסופית לא בוצעה"];
+  const out: string[] = [];
+  if (!(critiqued && measured)) out.push(layer.locale === "it" ? "il controllo visivo della versione finale non è stato eseguito" : "הבדיקה החזותית של הגרסה הסופית לא בוצעה");
+  // T6: with her post-fix look switched on, it is part of the required visual check of a fixed piece.
+  if (postFixLookOn(ws) && r.reviews.size) {
+    const pic = /\(piece [^,]+, picture ([^,)\s]+)/.exec(finalOut)?.[1] ?? "";
+    if (!r.seen.has(pic)) out.push(r.look && !r.look.ran && r.look.why === "budget" ? layer.afterFix.lookBudget : layer.afterFix.lookError);
+    else if (r.look?.ran && r.look.verdict !== "ready" && r.reviews.get([...r.reviews.keys()].at(-1)!)?.readyByCode) out.push(layer.afterFix.lookWeaker);
+  }
+  return out;
 }
 
-/** Her one honest sentence for the owner when the piece is not ready (apply only). */
+/** Her one honest sentence for the owner when the piece is not ready (apply only), and the post-fix decision's line. */
 export function ownerSentence(ws: string, runKey: string): string {
   if (tamarMode(ws) !== "apply") return "";
-  return runOf(runKey).ownerSentence;
+  const r = runOf(runKey);
+  const layer = designLocale(ws)!;
+  const rv = [...r.reviews.values()].at(-1);
+  const action = r.look?.ran ? r.look.action : rv?.decision.action;
+  const line = rv && action && action !== "accept" ? layer.afterFix[action] : "";
+  return [line, r.ownerSentence].filter(Boolean).join("\n");
 }

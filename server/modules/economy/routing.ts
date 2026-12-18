@@ -93,6 +93,7 @@ export const ROUTES: Record<string, RouteDef> = {
   design_plan: { tier: "advanced", why: "the design plan (S3)" },
   design_produce: { tier: "advanced", why: "makes the piece (S3)" },
   design_fix: { tier: "advanced", why: "fixes the piece (S3)" },
+  design_postfix_look: { tier: "advanced", why: "the designer's own look at her post-fix render (T6; only with TAMAR_POSTFIX_LOOK=apply, default off)" },
   "film-direct": { tier: "advanced", why: "film director (studio lab)" },
   "film-adapt": { tier: "advanced", why: "film director (studio lab)" },
   "film-revise": { tier: "advanced", why: "film director (studio lab)" },

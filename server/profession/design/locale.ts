@@ -23,6 +23,13 @@ export type DesignLocale = LocaleLayer & {
   hebrewStems: boolean;
   /** Gate the 7D.7 pottery-line connotation words in her recall glossary (G6). */
   neutralGlossary: boolean;
+  /**
+   * T6: the owner-facing lines after a fix on the reduced path, in the market's own words (the decision and the
+   * reasons are the core's: postfix.ts). stop / restart / fix: what the post-fix review decided when the piece is not
+   * ready; look*: why the work stays a draft when the designer's own look at the final version (TAMAR_POSTFIX_LOOK)
+   * did not happen or did not approve it. Unmet lines follow the owner message's "what is left" prefix.
+   */
+  afterFix: { stop: string; restart: string; fix: string; lookBudget: string; lookError: string; lookWeaker: string };
 };
 
 export const LOCALES: Readonly<Record<string, DesignLocale>> = Object.freeze({ he: HE, it: IT });

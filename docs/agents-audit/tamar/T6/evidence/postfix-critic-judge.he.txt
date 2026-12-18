@@ -1,0 +1,48 @@
+The EXISTING re-critique of the post-fix render (critic_judge, comparison), unchanged by T6. Pictures: 53556 / 53526 / 17049 bytes (post-fix render, pre-fix render in a random A/B order, owner photo).
+
+Pictures 1 and 2 are two versions of the same ad: picture 1 is version A, picture 2 is version B. Nothing tells you which came first; do not assume either is better. Your blind description was of version A.
+
+The ten dimensions, topFixes, verdict, ad, commercial and forOwner are about version A. comparison is about both.
+
+What the designer set out to change (goals, a claim to check, not evidence):
+dry run: art fix
+the headline 20 px higher
+
+Measured by code on version A against what the designer asked (facts):
+Measured after the fix (code, on the render): 5 of 5 checks as asked.
+- ok w x: 500
+- ok w y: 60
+- ok w w: 520
+- ok w h: 200
+- ok w on the canvas: top-left 500,60
+
+Your blind description:
+{"businessGuess":"xxxxxxxxxxxx","offerSeen":"xxxxxxxxxxxx","audienceGuess":"xxxxxxxxxxxx","messageRead":"xxxxxxxxxxxx","attention":"xxxxxxxxxxxx","actionAsked":"xxxxxxxxxxxx","feeling":"xxxxxxxxxxxx","unclear":["xxxxxxxxxxxx"],"subject":"xxxxxxxxxxxx","readingOrder":["xxxxxxxxxxxx"],"textRead":["xxxxxxxxxxxx"],"composition":"xxxxxxxxxxxx","color":"xxxxxxxxxxxx","typography":"xxxxxxxxxxxx","mood":"xxxxxxxxxxxx","firstImpression":"xxxxxxxxxxxx","problemsSeen":["xxxxxxxxxxxx"],"feed":"xxxxxxxxxxxx"}
+
+Brief:
+Owner's request: תכיני לי מודעה לאינסטגרם לסדנה הזוגית. הנה תמונה מהסדנה של אתמול.
+Brief: sells placeholder (dry run); audience placeholder (dry run); goal placeholder (dry run); what stops a viewer placeholder (dry run); desire placeholder (dry run); unique unknown.
+Chosen concept: Art direction "Alpha". Idea: placeholder one: the object alone at dawn Composition: object low left, one word high right Typography: a heavy grotesque numeral Colour: red and white Materiality: matte paper grain Imagery: the owner's photo relit Feeling: trust and warmth · insight placeholder insight one about mornings · promise placeholder promise one for the reader · copy's role one short line names the promise
+
+Designer's rationale (a claim, not evidence):
+dry run: art fix
+the headline 20 px higher
+
+Last, forOwner: two short sentences for the business owner, in Hebrew, plain words, no design jargon: what works in this picture and the main thing still left. Promise nothing.
+
+Declared on purpose: nothing.
+
+Earlier pieces of this business: none to compare.
+
+Measured technical findings: none.
+
+Picture 3 is the owner's original photo (the raw material).
+
+The business's verified facts (the only ones an ad may state):
+- סדנת אובניים זוגית — 380 ₪ לזוג (3 שעות) [business details: services]
+
+Real contact channels:
+- Instagram DM / comments on the post (the publishing channel)
+
+Product preservation, measured by code:
+- photo: unchanged (0% of its pixels, edges 99%), checked with the same transforms replayed · from the photograph: light colour allowed (exposure). the product's pixels are as photographed (only the part inside the picture was checked)

@@ -1,0 +1,50 @@
+The extra look (design_postfix_look) as captured with the scripted model (placeholder critic answers: "xxxx" and "placeholder" are the fake model's, not wording of ours).
+Model claude-opus-5-5, max_tokens 4000, system 2769 chars (the designer's reduced-path system, unchanged).
+
+Picture 1: image/jpeg, <base64 12540 chars, 9405 bytes>
+Picture 2: image/jpeg, <base64 12616 chars, 9462 bytes>
+Picture 3: image/jpeg, <base64 8164 chars, 6123 bytes>
+
+----- prompt -----
+Picture 1: your render after the fix. Picture 2: the version before your fix. Picture 3: the owner's original photo.
+
+שיקול דעת של מעצבת לשלב הזה (כרטיסי החלטה; עובדות, הרשאות ובדיקות קודמים להם; אינם תבנית):
+- השווי את המקור ואת התיקון באותו גודל. בחרי את הגרסה שעונה טוב יותר על ההבטחה, גם אם זו המקורית. אם אף אחת לא הייתה מתפרסמת כפי שהיא, אמרי זאת וציייני את הדבר האחד שחסר. ניצחון על גרסה חלשה אינו אישור.
+
+מקורות מקצועיים שבחר הקוד לשלב הזה (בית הספר לעיצוב; עקרונות לשיפוט, לא מראה להעתקה):
+- [Visual hierarchy] One variable per level change: Differentiate levels mainly with size; add weight or color only when size alone is not enough. Do not make the secondary level bold, colored and uppercase-style all at once. Apply: Example token set: L1 = 122 px / 800 weight / brand color; L2 = 54 px / 500 / near-black; L3 = 36 px / 400 / 70% gray (still ≥ 4.5:1).
+
+THE RESULT OF YOUR LAST FIX (the critic's look at the actual post-fix render, compared with the version before it and with the owner's photo):
+
+Comparison: take_fix; next step the critic proposes: composition. dry run placeholder
+
+Before your fix: 5/10, publishable false. After your fix: 6/10, publishable true.
+
+Your goals, checked on the new render:
+- the headline 20 px higher: yes (placeholder)
+
+THE CRITIQUE, ordered by the biggest weakness first (code reads it as: none, nothing measured or judged against it).
+Verdict: ready_for_owner. Gap to the intent: xxxxxxxxxxxx
+Top fixes (the critic's order):
+- placeholder fix
+Commercial questions (weakest first):
+- restatesBrief: no, placeholder
+- stopsScroll: yes, placeholder
+- emotionOrDesire: yes, placeholder
+- ideaOwnedByBusiness: yes, placeholder
+- wantsToContact: yes, placeholder
+- studioWorthy: yes, placeholder
+Scores (lowest first):
+- originality 5/5: xxxxxxxxxxxx Fix: xxxxxxxxxxxx
+The one change the critic would make: xxxxxxxxxxxx
+The blind viewer (saw only the picture): offer seen "xxxxxxxxxxxx"; message "xxxxxxxxxxxx"; first attention "xxxxxxxxxxxx"; action asked "xxxxxxxxxxxx"; unclear: xxxxxxxxxxxx; at feed size: xxxxxxxxxxxx.
+
+The system delivers your fixed version (the fix (critic: take_fix; before 5/10, after 6/10)). Code's decision from this review: accept (the comparison chose the fix and the system's delivery rule proves it ready).
+
+Measured by code on your render (free, no model; numbers, not taste):
+- smallest text "w": 150px on the canvas, about 54.2px in a 390px phone feed (the format's check 28px: passes; the school's minimum 28px: passes)
+- focal element "photo": luminance difference with its surroundings 0.72; the highest-contrast spot of the picture is OUTSIDE it
+- blur test (about 14px on 1080): heaviest masses photo 0.613, w 0.017; no reading order was declared, so it cannot be checked
+- text covers 7% of the canvas
+
+Your own look at the ACTUAL result of your fix, before anything goes to the owner. Picture 1 is your render after the fix; Picture 2 is the version before your fix; the last picture is the owner's original photo (the raw material), when there is one. Look first, then read the review. seen_first: what a stranger sees first in Picture 1. offer_as_read: the offer as a stranger would read it. against_before: is Picture 1 better, the same or worse than Picture 2 as an ad (newer is not better for being newer). against_source: is the product as in the owner's photo (shape, colour, details), and is the photo's treatment right. weakness: the single biggest weakness of the version the system delivers, at the highest level that applies (material > a blocking check > the offer not understood > it does not stop > the idea is not owned > craft). action: accept (nothing material left; it can go to the owner), fix (one more targeted fix would make it good enough: name it in reason), restart (the weakness is the idea), or stop (not good enough, and no fix open here would make it so). look_verdict for the version delivered: ready, draft or not_good_enough; it can never be stronger than the critic's verdict and the system's delivery rule (code enforces it), and it can be weaker: your professional reason in reason. owner_sentence: one sentence for the owner in the business's language: what works, the one thing not good enough yet, and what would solve it.

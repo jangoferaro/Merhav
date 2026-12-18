@@ -34,7 +34,7 @@ import { allowance, spentThisMonth } from "../visual/spend";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
 import { photoForTeam } from "./concepts";
-import { designTools } from "./tools";
+import { designTools, MAX_ROUNDS_PER_PIECE } from "./tools";
 import { LAYER_HELP } from "./visualTools";
 import { jobStatusMessage } from "./ownerMessage";
 import { FIX_TYPES } from "./blindCritic";
@@ -327,18 +327,27 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
     }
 
     // 6. fixes
+    // T6 (apply only): fix rounds the piece can still render (the per-piece round cap: a first round and one fix).
+    let fixRenders = 0;
+    const roundsLeft = (k: number) => Math.max(0, Math.min(maxFixes - k, MAX_ROUNDS_PER_PIECE - 1 - fixRenders));
     for (let k = 0; k < maxFixes; k++) {
       const v = verdictOf(made);
       if (v === "ready_for_owner") break;
       if (v === "not_critiqued_budget") break;
-      const next = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId, ...(tOn ? { tamar: { runKey, job: getJob(ws, job!.id) } } : {}) });
+      const next = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId, ...(tOn ? { tamar: { runKey, job: getJob(ws, job!.id), roundsLeft: roundsLeft(k) } } : {}) });
       if (next === made) break; // no fix was run (none chosen, or a kind that needs a new round)
       made = next;
       if (tOn && rendered(made)) {
         const m = await T.afterRender(ws, runKey, { made, docJson: composedDocs, format: delivery.format, subject: `${subject}#fix${k + 1}` });
         if (m) note("measured_after_fix", m);
+        // T6 (apply only, no call): the existing re-critique of the post-fix render, read in full and decided on.
+        fixRenders++;
+        const rv = await T.afterFixReview(ws, runKey, { subject, made, roundsLeft: roundsLeft(k + 1), fixOpen: true, jobId: job!.id });
+        if (rv) note("post_fix_review", rv);
       }
     }
+    // T6 (TAMAR_POSTFIX_LOOK=apply only): her own look at the post-fix render when no call of hers has shown it to her.
+    if (tOn) for (const [k, v] of await T.finalLook(ws, runKey, { subject, made, system })) note(k, v);
     lastMade = made;
     return await end(null, "");
   } catch (e) {
@@ -365,7 +374,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
       unmet.push(u);
       note("requirement_unmet", "the visual check of the final version did not run: not ready");
     }
-    if (unmet.length) note("requirement_unmet", "the owner asked for an AI picture and the ad has none: not ready");
+    if (aiAsked && !aiMade.some((id) => composedDocs.includes(id))) note("requirement_unmet", "the owner asked for an AI picture and the ad has none: not ready");
     const st = j ? await jobStatusMessage(ws, { jobId: j.id, stopped: stoppedBy, close: true, costUsd: total, unmet }) : null;
     const done = j ? getJob(ws, j.id) : null;
     const status: PipelineResult["status"] = !st?.pieceId ? (stoppedBy ? "stopped" : "no_piece") : done?.status === "ready" ? "ready" : "not_ready";
@@ -391,12 +400,14 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
  */
 export async function fixOnce(
   ws: string,
-  o: { call: (name: string, args: unknown) => Promise<string>; note?: (step: string, out: string) => void; system: string; subject: string; made: string; format: string; request: string; directionsId?: string; tamar?: { runKey: string; job: AdJob | null } }
+  o: { call: (name: string, args: unknown) => Promise<string>; note?: (step: string, out: string) => void; system: string; subject: string; made: string; format: string; request: string; directionsId?: string; tamar?: { runKey: string; job: AdJob | null; /** fix calls left, this one included */ roundsLeft?: number } }
 ): Promise<string> {
   const isRendered = rendered(o.made);
   const layers = isRendered ? await o.call("read_layers", { subject: o.subject }) : "";
   const picId = /\(piece [^,]+, picture ([^,)\s]+)/.exec(o.made)?.[1];
   const pic = picId ? await (o.tamar ? designerPhoto(ws, picId) : photoForTeam(ws, picId)) : null;
+  // T6 (apply only): after an earlier fix, this call is her look at its result: also the version before it and the owner's photo.
+  const more = pic && o.tamar ? await T.reviewPictures(ws, o.tamar.runKey, o.subject, picId!) : [];
   // 7D.10 part 6: the kinds of fix open for this job (money left, approvals, keys), decided by code.
   const room = headroom(ws);
   const open = fixTypesOpen({ roomUsd: room?.usd ?? null, callUsd: 0.14, imageKey: !!process.env.OPENAI_API_KEY, imageApproved: allowance(ws) - spentThisMonth(ws) > 0, roundsLeft: 0 });
@@ -406,7 +417,7 @@ export async function fixOnce(
     const { critiquePairWorst } = await import("./blindCritic");
     const { worstCase } = await import("../../llm");
     const { route } = await import("../economy/routing");
-    const fixWorst = worstCase(route("design_fix").model, o.system.length + LAYER_HELP.length + Math.min(o.made.length, 9000) + layers.length + 3000, pic ? 1 : 0, 3000);
+    const fixWorst = worstCase(route("design_fix").model, o.system.length + LAYER_HELP.length + Math.min(o.made.length, 9000) + layers.length + 3000, (pic ? 1 : 0) + more.length, 3000);
     const pair = critiquePairWorst({ brief: o.request, rationale: "x".repeat(1200), raw: true, compare: { goals: "x".repeat(600), measured: "x".repeat(1200) } });
     if (room.usd < fixWorst + pair) {
       o.note?.("fix_not_run", `the money left ($${room.usd.toFixed(4)}) cannot pay the fix and its comparison (at least $${(fixWorst + pair).toFixed(4)}): a fix that cannot be judged is not paid for`);
@@ -419,13 +430,14 @@ export async function fixOnce(
     feature: "design_fix",
     schema: (fixT?.text ? T.extendFix(FixOut) : FixOut) as typeof FixOut,
     system: `${o.system}\n\n${LAYER_HELP}`,
-    images: pic ? [pic] : undefined,
+    images: pic ? [pic, ...more.map((m) => m.pic)] : undefined,
     effort: "high",
     task: "fix",
     maxTokens: 6000,
     minTokens: 3000,
     prompt: [
       pic ? "Picture 1 is your render, as the critic saw it." : "",
+      more.length ? more.map((m, i) => `Picture ${i + 2} is ${m.what}.`).join(" ") : "",
       `Your piece "${o.subject}" and what came back:\n${cap(o.made.replace(/⟦see:[^⟧]*⟧/g, ""), 9000)}`,
       layers ? `Its layers now:\n${layers}` : "It was not rendered: send the whole corrected document in doc_json and leave changes_json empty.",
       "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: the goals of this fix, one per line, each one checkable in the picture (what changes, where, and why); the critic checks each goal on the new render and compares it with this one.",
@@ -439,9 +451,10 @@ export async function fixOnce(
   });
   // 7D.10 part 7: the whole answer is kept as evidence (the display may shorten it, the record does not).
   o.note?.("fix", JSON.stringify(f));
+  if (o.tamar && pic) T.sawRender(ws, o.tamar.runKey, picId!);
   const kind = open.find((x) => x.type === f.fix_type);
   if (fixT?.text && o.tamar) {
-    const d = T.afterFix(ws, o.tamar.runKey, { subject: o.subject, made: o.made, criticVerdict: verdictOf(o.made), fixOpen: open.some((x) => x.open && FIX_TYPE_INFO[x.type]?.patch), f: f as never });
+    const d = T.afterFix(ws, o.tamar.runKey, { subject: o.subject, made: o.made, criticVerdict: verdictOf(o.made), fixOpen: open.some((x) => x.open && FIX_TYPE_INFO[x.type]?.patch), roundsLeft: o.tamar.roundsLeft, f: f as never });
     for (const [k, v] of d.notes) o.note?.(k, v);
     if (!d.run) return o.made;
   }

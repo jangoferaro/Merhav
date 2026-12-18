@@ -85,4 +85,12 @@ export const IT: DesignLocale = {
   ].join(" "),
   hebrewStems: false,
   neutralGlossary: false,
+  afterFix: {
+    stop: "Dopo la correzione il critico ha messo a confronto la nuova versione con la precedente e con la foto originale: l’annuncio non è ancora all’altezza. In questo lavoro non resta un altro giro di correzioni, quindi rimane una bozza.",
+    restart: "Dalla correzione è emerso che il problema sta nell’idea, non nell’esecuzione: per arrivare a un buon annuncio serve una nuova direzione.",
+    fix: "Dopo la correzione resta ancora una cosa da sistemare, ma in questo lavoro non c’è un altro giro di correzioni.",
+    lookBudget: "la designer non ha potuto rivedere di persona la versione finale, perché il budget di questo lavoro non bastava",
+    lookError: "la revisione della versione finale da parte della designer non si è conclusa",
+    lookWeaker: "la designer ha rivisto la versione finale e non l’ha approvata come pronta",
+  },
 };
