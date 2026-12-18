@@ -147,7 +147,7 @@ const REQUEST = IT ? "Mi prepari un annuncio per Instagram per il tagliando? Ecc
 const FOLLOW = IT ? "Cambia solo il prezzo a 49 €, il resto resta uguale." : "תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.";
 
 // ------------------------------------------------------------------------------------------------ recording
-type Rec = { n: number; api: "stream" | "structured"; who: string; kind: string; stage: string; model: string; maxTokens: number; system: unknown; systemChars: number; toolNames: string[]; toolChars: number; messages: unknown; messagesChars: number; images: number; imageBytes: number[] };
+type Rec = { n: number; api: "stream" | "structured"; who: string; kind: string; stage: string; model: string; maxTokens: number; system: unknown; systemChars: number; toolNames: string[]; toolChars: number; messages: unknown; messagesChars: number; images: number; imageBytes: number[]; outputSchema?: unknown };
 const recs: Rec[] = [];
 let toolDefsSaved = new Set<string>();
 const strip = (v: unknown): unknown => {
@@ -204,6 +204,8 @@ function record(api: Rec["api"], p: Record<string, unknown>, who: string, kind: 
     messagesChars: textOf(p.messages).length,
     images: ib.length,
     imageBytes: ib,
+    // T7: the structured answer's schema (its field descriptions reach the model too); absent in an agent turn.
+    ...(p.output_config ? { outputSchema: strip(p.output_config) } : {}),
   };
   recs.push(r);
   if (tools.length && !toolDefsSaved.has(who)) {
@@ -296,6 +298,8 @@ try {
     const mediaId = (saveUpload(ws, "owner photo", photo, { from: "owner" }) as { id: string }).id;
     const res = await runPipeline(ws, { request: REQUEST, mediaId, log: (s) => notes.push(`${s.step}: ${s.out.slice(0, 160).replace(/\n/g, " ")}`) });
     notes.push(`status ${res.status} stoppedBy ${res.stoppedBy} cost ${res.costUsd}`);
+    // T7: the owner's closing message, in full (written by code, in the business's language).
+    notes.push(`owner_message: ${res.message}`);
   }
   console.log(`OK ${SCEN}: ${recs.length} requests`);
 } catch (e) {
