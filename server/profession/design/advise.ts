@@ -60,7 +60,7 @@ export async function stageBlock(
   for (const e of o.extra ?? []) if (e) parts.push(e);
   const text = parts.join("\n\n");
   const pbMax = pb.sends ? Math.max(0, 2 - (mode === "apply" ? sel.items.length : 0)) : undefined;
-  logTamar({ ws, locale: layer.locale, path: o.path, stage: o.stage, mode, signals: sel.signals, cards: sel.items.map((c) => c.id), sent: mode === "apply" ? sel.items.map((c) => c.id) : [], sources: sel.items.flatMap(sourcesOf), units: units.map((u) => u.key), reason: `${sel.reason}${pb.sends ? `; prime-brains sends ${pb.ids.join("+")}, cards room ${cardRoom(true)}` : ""}`, pbMax: pbMax ?? null, chars: mode === "apply" ? text.length : 0 });
+  logTamar({ ws, locale: layer.locale, path: o.path, stage: o.stage, mode, signals: sel.signals, cards: sel.items.map((c) => c.id), sent: mode === "apply" ? sel.items.map((c) => c.id) : [], sources: [...sel.items.flatMap(sourcesOf), ...sel.folded.flatMap((f) => sourcesOf(CARDS.find((c) => c.id === f.id)!))], units: units.map((u) => u.key), reason: `${sel.reason}${pb.sends ? `; prime-brains sends ${pb.ids.join("+")}, cards room ${cardRoom(true)}` : ""}`, pbMax: pbMax ?? null, chars: mode === "apply" ? text.length : 0 });
   return { mode, locale: layer.locale, text: mode === "apply" ? text : "", cards: sel.items.map((c) => c.id), units: units.map((u) => u.key), signals: sel.signals, pbMax };
 }
 

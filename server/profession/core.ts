@@ -33,6 +33,12 @@ export type CoreCard = {
   priority: number;
   /** Why the card can never fire. A dormant card has no wording in any locale. */
   dormant?: string;
+  /**
+   * A folded card (T21): never sent on its own and never counted against the principle cap. When its own signal
+   * holds, its wording is appended to the first of these host cards (same stage) that the selector sent, or, if
+   * none of them was sent, to the last card of its stage that was sent. Its firing condition stays its own.
+   */
+  foldInto?: string[];
 };
 export type Core = { profession: string; signals: Record<string, CoreSignal>; cards: readonly CoreCard[] };
 
@@ -59,6 +65,13 @@ export function checkProfession(core: Core, layers: readonly LocaleLayer[]): str
     if (!s) out.push(`core: ${c.id} waits for unknown signal ${c.signal}`);
     else if (!s.source && !c.dormant) out.push(`core: ${c.id} waits for unverified signal ${c.signal} but is not dormant`);
   }
+  for (const c of core.cards)
+    for (const h of c.foldInto ?? []) {
+      const host = core.cards.find((x) => x.id === h);
+      if (!host) out.push(`core: ${c.id} folds into unknown card ${h}`);
+      else if (host.stage !== c.stage) out.push(`core: ${c.id} folds into ${h} of another stage`);
+      else if (host.dormant || host.foldInto?.length) out.push(`core: ${c.id} folds into ${h}, which is dormant or itself folded`);
+    }
   const live = core.cards.filter((c) => !c.dormant).map((c) => c.id);
   for (const L of layers) {
     for (const id of live) if (!L.cards[id]?.trim()) out.push(`${L.locale}: core card ${id} has no rendering`);

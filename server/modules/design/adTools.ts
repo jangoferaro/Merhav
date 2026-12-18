@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
-import { conceptStep, logConcept, TEAM_ROUNDS, chooseMethod, contextForJob, finishJob, getJob, jobCost, METHODS, openJob, PAID_METHODS, setPhoto, startJob, type Method } from "./adJob";
+import { carryDirection, conceptStep, logConcept, TEAM_ROUNDS, chooseMethod, contextForJob, finishJob, getJob, jobCost, METHODS, openJob, PAID_METHODS, setPhoto, startJob, type Method } from "./adJob";
 import { seeAsset } from "../visual/see";
 import { deliveryText, PLATFORMS, type Platform } from "./delivery";
 import { peerNames } from "./peers";
@@ -119,7 +119,12 @@ export function adTools(ws: string): ToolImpl[] {
         if (!j) return "No open job: start_ad_job first.";
         if (!j.photo && j.mediaId) return "Read the photo first (assess_photo): the concepts start from what is in it.";
         const step = conceptStep(j);
-        if (!step.askTeam) return `Not asked: ${step.why}.`;
+        if (!step.askTeam) {
+          // T21 (G083): a price-only change keeps the previous ad's direction (no model call); she chooses it.
+          const kept = carryDirection(ws, j);
+          if (kept) return `Not asked: ${step.why}. The previous ad's direction is on the table (${kept.directionsId}): 0. ${kept.direction.name}: ${kept.direction.idea}\nChoose it with choose_direction (index 0, its name, why it still fits), then change only the price.`;
+          return `Not asked: ${step.why}.`;
+        }
         // 7D.5-D: a second round carries the designer's written rejection of the first.
         const rejected = j.concepts.filter((c) => c.outcome === "rejected").at(-1);
         const question = rejected ? `${i.question}\n${peers.designer} rejected your previous concepts: ${rejected.reason}` : i.question;

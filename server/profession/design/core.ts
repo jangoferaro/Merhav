@@ -61,8 +61,8 @@ export const VERIFIED = new Set(Object.entries(SIGNALS).filter(([, v]) => v.sour
 
 export type Card = CoreCard & { stage: CardStage };
 
-const C = (stage: CardStage, signal: string, refs: string, pairs: string, domain: string, priority: number, dormant?: string): Card =>
-  Object.freeze({ id: `design.${stage}.${signal}`, stage, signal, refs: refs.split(" ").filter(Boolean), pairs: pairs.split(" ").filter(Boolean), domain, priority, ...(dormant ? { dormant } : {}) }) as Card;
+const C = (stage: CardStage, signal: string, refs: string, pairs: string, domain: string, priority: number, dormant?: string, foldInto?: string[]): Card =>
+  Object.freeze({ id: `design.${stage}.${signal}`, stage, signal, refs: refs.split(" ").filter(Boolean), pairs: pairs.split(" ").filter(Boolean), domain, priority, ...(dormant ? { dormant } : {}), ...(foldInto ? { foldInto: Object.freeze([...foldInto]) } : {}) }) as Card;
 
 export const CARDS: readonly Card[] = Object.freeze([
   // brief: Tamar's plan call
@@ -86,7 +86,11 @@ export const CARDS: readonly Card[] = Object.freeze([
   // 70 the stored brand language could never be sent under the cap of two. A verified, owner-stored rule set ranks
   // above the generic history reminder; it still yields to prices and to a weak photo.
   C("compose", "brand_language", "R28 M034", "", "color", 58),
-  C("compose", "new_work", "R29 D167", "P6 P11", "composition", 85),
+  // T21 (owner decisions 5, item 4; T17 G225): at 85 this card could never be sent next to the photo card and the
+  // history card under the cap of two. Folded, not promoted: its reading-order line now rides on the history card
+  // that every new job's compose request carries (first_piece or series: where the name sits in the reading order),
+  // and ONLY when new_work holds (an adaptation never gets it). The cap of two is unchanged.
+  C("compose", "new_work", "R29 D167", "P6 P11", "composition", 85, undefined, ["design.compose.first_piece", "design.compose.series"]),
   // revise: her fix call, after the measured check and the critic
   C("revise", "material", "R23 R28", "P15", "critique", 5),
   C("revise", "tech_block", "M044 C006", "P11", "technical", 10),

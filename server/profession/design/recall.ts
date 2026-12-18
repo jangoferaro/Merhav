@@ -24,12 +24,31 @@ export const LITERAL: Record<string, string> = {
   ceramica: "ceramics", argilla: "clay", laboratorio: "workshop", mani: "hands", coppia: "couple", regalo: "gift", calore: "warmth",
 };
 
+/**
+ * T21 (owner decisions 5, item 4): the needs the shared glossary had no word for, in BOTH languages with the same
+ * English terms (parallel), so Tamar and Giada reach the same school units for the same need. Kept here, on the
+ * recall path (apply only), not in the shared glossary: the glossary also feeds the concept team's reference search
+ * with the switch off, whose requests must stay byte-identical. Proof -> the school's proof / testimonial /
+ * credibility / claim units; competitors -> its competitor / distinctiveness / positioning / lookalike units.
+ */
+const PROOF = "proof testimonial testimonials credibility claim";
+const RIVALS = "competitor competitors distinctive distinctiveness positioning lookalike";
+export const NEED_TERMS: Record<string, string> = {
+  // Hebrew (a leading prefix letter is tried off by the glossary: מהמתחרים -> המתחרים, ההוכחה -> הוכחה)
+  הוכחה: PROOF, הוכחות: PROOF, להוכיח: PROOF, מוכח: PROOF, המלצה: PROOF, המלצות: PROOF, אמינות: PROOF, אמין: PROOF,
+  מתחרים: RIVALS, המתחרים: RIVALS, מתחרה: RIVALS, תחרות: RIVALS, בידול: RIVALS, להתבדל: RIVALS, להתבלט: RIVALS,
+  // Italian (itForms brings plurals to the singular: prove -> prova, concorrenti -> concorrente)
+  prova: PROOF, prove: PROOF, dimostrare: PROOF, dimostrazione: PROOF, testimonianza: PROOF, testimonianze: PROOF, credibilità: PROOF, credibile: PROOF,
+  concorrenti: RIVALS, concorrente: RIVALS, concorrenza: RIVALS, differenziarsi: RIVALS, distinguersi: RIVALS, distinguere: RIVALS, posizionamento: RIVALS,
+};
+const TERMS: Record<string, string> = { ...NEED_TERMS, ...LITERAL };
+
 export function recallOpts(ws: string): { forms?: (w: string) => string[]; override: Record<string, string> } | null {
   const L = designLocale(ws);
   if (!L) return null;
   // T17 (G259-G262): Italian morphology for Giada, as the Hebrew stems are for Tamar.
-  if (L.locale === "it") return { forms: itForms, override: LITERAL };
-  return { ...(L.hebrewStems ? { forms: heForms } : {}), override: LITERAL };
+  if (L.locale === "it") return { forms: itForms, override: TERMS };
+  return { ...(L.hebrewStems ? { forms: heForms } : {}), override: TERMS };
 }
 
 /** T17: the market's own handbook (Hebrew for Tamar, Italian for Giada), each reaching only its market. */
