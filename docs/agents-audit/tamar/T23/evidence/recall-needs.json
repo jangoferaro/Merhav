@@ -1,5 +1,5 @@
 {
- "root": "1d22f4d (this worktree)",
+ "root": "8880ce2 (this worktree)",
  "rows": [
   {
    "need": "price and offer hierarchy",
@@ -46,7 +46,7 @@
      "M044 Scegliere il formato · Formato pollice"
     ],
     "handbookLang": "Italian",
-    "chars": 8876
+    "chars": 8834
    }
   },
   {
@@ -89,7 +89,7 @@
      "C006 Leggibilità"
     ],
     "handbookLang": "Italian",
-    "chars": 5823
+    "chars": 5810
    }
   },
   {
@@ -100,7 +100,7 @@
      "צילום מוצר · Real product, real photo",
      "צילום מוצר · Source quality gate",
      "צילום לייפסטייל · Product present, not pasted",
-     "צילום לייפסטייל · Built-in copy space",
+     "צילום לייפסטייל · AI-still hygiene for people",
      "עריכה חזותית: תיקון, חיתוך ורטוש תמונות · Do not clip what matters",
      "עריכה חזותית: תיקון, חיתוך ורטוש תמונות · Crop for the format and the subject"
     ],
@@ -115,7 +115,7 @@
      "D130 צילום ועריכה · זווית הראייה של החפץ"
     ],
     "handbookLang": "Hebrew",
-    "chars": 9265
+    "chars": 9401
    },
    "it": {
     "query": "senza foto del prodotto, come mostrare una prova",
@@ -125,7 +125,7 @@
      "Editing visivo: correzione, ritaglio e ritocco · Do not clip what matters",
      "Editing visivo: correzione, ritaglio e ritocco · Crop for the format and the subject",
      "Fotografia lifestyle · Product present, not pasted",
-     "Sviluppo del concept visivo · The concept must be renderable"
+     "Fotografia lifestyle · AI-still hygiene for people"
     ],
     "refs": [
      "BUCK \"Dunkin' MUNCHKINS Holiday Campaign\"",
@@ -138,7 +138,7 @@
      "D025 Prova del servizio · Mostrare cosa resta fuori"
     ],
     "handbookLang": "Italian",
-    "chars": 9317
+    "chars": 9495
    }
   },
   {
@@ -187,7 +187,7 @@
      "D152 Struttura narrativa · Due percorsi, un incontro"
     ],
     "handbookLang": "Italian",
-    "chars": 9682
+    "chars": 9572
    }
   },
   {
@@ -236,7 +236,7 @@
      "M033 Il carattere del marchio · Una scelta sotto pressione"
     ],
     "handbookLang": "Italian",
-    "chars": 8872
+    "chars": 8843
    }
   },
   {
@@ -284,7 +284,7 @@
      "D130 Fotografia e montaggio · Il punto di vista dell’oggetto"
     ],
     "handbookLang": "Italian",
-    "chars": 9338
+    "chars": 9317
    }
   },
   {
@@ -327,39 +327,54 @@
      "M020 La concorrenza · L’aspettativa di base"
     ],
     "handbookLang": "Italian",
-    "chars": 8060
+    "chars": 8072
    }
   },
   {
    "need": "proof instead of superlatives",
    "he": {
     "query": "הוכחה במקום סופרלטיבים ומחמאות",
-    "school": [],
-    "refs": [],
+    "school": [
+     "פסיכולוגיה חזותית · Ethical persuasion",
+     "פסיכולוגיה חזותית · Check",
+     "עיצוב מודעות · Benefit, not feature",
+     "צילום לייפסטייל · AI-still hygiene for people",
+     "עיצוב מודעות · Failure",
+     "חומריות ומרקמים · Texture must be motivated by the business"
+    ],
+    "refs": [
+     "adam&eveDDB \"Mars (Temptations cat treats)\"",
+     "Cub Studio \"#TRUMPFACTS series\"",
+     "Uncommon \"The Ordinary (skincare)\""
+    ],
     "handbook": [
      "M021 הוכחה ואמינות · פועל במקום מחמאה",
      "M025 הוכחה ואמינות · הקול מהדלפק",
      "D026 הוכחת שירות · אחריות במועד מאוחר"
     ],
     "handbookLang": "Hebrew",
-    "chars": 1100
+    "chars": 7556
    },
    "it": {
     "query": "prove invece di superlativi e complimenti",
     "school": [
      "Fondamenti di graphic design · One message per frame",
      "Fondamenti di graphic design · Design for the real viewing size",
+     "Psicologia visiva · Ethical persuasion",
      "Fotografia di prodotto · Real product, real photo",
-     "Fotografia di prodotto · Source quality gate"
+     "Fotografia di prodotto · Source quality gate",
+     "Psicologia visiva · Check"
     ],
     "refs": [
-     "adam&eveDDB \"Mars (Temptations cat treats)\""
+     "adam&eveDDB \"Mars (Temptations cat treats)\"",
+     "Cub Studio \"#TRUMPFACTS series\"",
+     "Uncommon \"The Ordinary (skincare)\""
     ],
     "handbook": [
      "D018 Ruoli rovesciati · Il negozio si mette alla prova"
     ],
     "handbookLang": "Italian",
-    "chars": 4119
+    "chars": 7746
    }
   },
   {
@@ -405,7 +420,7 @@
      "D029 Prova del servizio · Aprire il conto"
     ],
     "handbookLang": "Italian",
-    "chars": 7209
+    "chars": 7218
    }
   },
   {
@@ -446,38 +461,53 @@
      "M013 Il luogo e il momento · Il calendario del quartiere"
     ],
     "handbookLang": "Italian",
-    "chars": 8529
+    "chars": 8525
    }
   },
   {
    "need": "standing apart from competitors",
    "he": {
     "query": "בידול מהמתחרים בענף",
-    "school": [],
-    "refs": [],
+    "school": [
+     "זהות חזותית ומיתוג · Positioning before visuals",
+     "זהות חזותית ומיתוג · Distinctive brand assets",
+     "עיצוב לוגו · Failure",
+     "יסודות העיצוב הגרפי · IBM logo (8-bar version) (Paul Rand, 1972)",
+     "קומפוזיציה · Empty space is a shape",
+     "פסיכולוגיה חזותית · Processing fluency builds trust"
+    ],
+    "refs": [
+     "Carla Palette \"Ké Gusto (Sicilian-style gelato and coffee café, Berlin)\"",
+     "Porto Rocha (Leo Porto, Felipe Rocha) \"Museu Nacional da República (Brasília)\"",
+     "DIA \"Squarespace brand refresh\""
+    ],
     "handbook": [
      "M017 התחרות · כותרת בלי חתימה"
     ],
     "handbookLang": "Hebrew",
-    "chars": 460
+    "chars": 7545
    },
    "it": {
     "query": "distinguersi dai concorrenti del settore",
     "school": [
-     "Teoria del colore · Value first, hue second",
-     "Teoria del colore · Palette roles and proportions",
+     "Identità visiva e branding · Positioning before visuals",
+     "Identità visiva e branding · Distinctive brand assets",
+     "Design del logo · Failure",
      "Design del logo · One idea, simply drawn",
-     "Design del logo · Scalability",
-     "Editing visivo: correzione, ritaglio e ritocco · Fix in order",
-     "Editing visivo: correzione, ritaglio e ritocco · Do not clip what matters"
+     "Sviluppo del concept visivo · Start from one sharp insight",
+     "Sviluppo del concept visivo · WWF panda logo (Sir Peter Scott (original design), 1961)"
     ],
-    "refs": [],
+    "refs": [
+     "Carla Palette \"Ké Gusto (Sicilian-style gelato and coffee café, Berlin)\"",
+     "Porto Rocha (Leo Porto, Felipe Rocha) \"Museu Nacional da República (Brasília)\"",
+     "DIA \"Squarespace brand refresh\""
+    ],
     "handbook": [
      "M017 La concorrenza · Un titolo senza firma",
      "M018 La concorrenza · Quello che mostrano tutti"
     ],
     "handbookLang": "Italian",
-    "chars": 4035
+    "chars": 8081
    }
   },
   {
@@ -526,7 +556,7 @@
      "D093 Tipografia e lettere · Scrittura fatta di materia"
     ],
     "handbookLang": "Italian",
-    "chars": 8501
+    "chars": 8368
    }
   },
   {
@@ -575,7 +605,7 @@
      "D172 Tempo e abitudini · L’orologio del pubblico"
     ],
     "handbookLang": "Italian",
-    "chars": 7363
+    "chars": 7270
    }
   },
   {
@@ -611,7 +641,7 @@
      "M023 Prova e credibilità · Un confronto onesto"
     ],
     "handbookLang": "Italian",
-    "chars": 2803
+    "chars": 2753
    }
   }
  ]
