@@ -77,7 +77,9 @@ describe("7D.8 the owner's closing message, written by code", () => {
     expect(st.pieceId).toBe(ids[1]);
     expect(st.text).toContain("המודעה מוכנה לאישורך.");
     expect(st.text).toContain("המבקר: הצילום חם והמחיר ברור.");
-    expect(st.text).toMatch(/עלות העבודה עד עכשיו: \$\d+\.\d\d\./);
+    // T9: the cost is returned for the record, never written to the owner (7D.16-M4: $ costs are the admin's only).
+    expect(st.text).not.toMatch(/\$|עלות/);
+    expect(typeof st.costUsd).toBe("number");
     expect(st.text).toContain("לא נשלח כלום");
     expect(J.getJob("he8", job.id)!.status).toBe("ready");
   });
@@ -110,7 +112,9 @@ describe("7D.8 the owner's closing message, written by code", () => {
     const st = (await M.jobStatusMessage("it8", { jobId: j.id, stopped: "error" }))!;
     expect(st.pieceId).toBeNull();
     expect(st.text).toContain("non è ancora stato creato nessun annuncio");
-    expect(st.text).toContain("un passaggio del lavoro non è riuscito");
+    // T9: impersonal (not "Mi sono fermato", masculine), and no $ cost to the owner.
+    expect(st.text).toContain("Il lavoro si è fermato perché un passaggio non è riuscito");
+    expect(st.text).not.toMatch(/Mi sono fermat|\$|Costo/);
     J.finishJob("it8", j.id);
   });
 });

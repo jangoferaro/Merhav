@@ -301,7 +301,7 @@ const STAGES: [string, string[], string[]][] = [
   ["revise, a blocking typography finding", ["revise"], ["tech_block", "typography"]],
 ];
 for (const [what, st, sig] of STAGES) {
-  const us = schoolUnits(st as never, sig, 2);
+  const us = schoolUnits(st as never, sig, 2, [], "it"); // T9: the Italian market, as advise.ts sends it
   push({ section: "I. Retrieval: school units chosen by code per stage", title: `${what} (signals ${sig.join(", ")})`, text: us.map((u) => `- ${u.text}`).join("\n") || "(none)", source: lineOf("server/profession/design/school.ts", "export const UNIT_FOR"), reach: ["owner chat and reduced/economy, at that stage"], switchState: "TAMAR_GUIDANCE=apply only (TAMAR_GUIDANCE_SCHOOL=off removes them)", wording: "English (the school is written in English; domain titles are English here)", note: `unit keys: ${us.map((u) => u.key).join("; ")}` });
 }
 // recall for typical Italian queries (the tool body: recallSchool + recallRefs, Italian locale, apply options)
@@ -313,7 +313,7 @@ const QUERIES: [string, string][] = [
 ];
 for (const [st, q] of QUERIES) {
   const school = recallSchool(q, 6, "it", { override: LITERAL });
-  const refs = recallRefs(q, 3, { tokens: { override: LITERAL } });
+  const refs = recallRefs(q, 3, { tokens: { override: LITERAL }, market: "it" }); // T9: as tools.ts asks
   const text = [
     school.length ? `Design school:\n${school.map((h) => `- [${h.title}, ${h.kind}] ${h.text}`).join("\n")}` : "Design school: nothing matched; try other words.",
     refs.length ? `References (learn the principle, never copy the look):\n${refs.map(refText).join("\n---\n")}` : "References: none matched.",

@@ -44,7 +44,6 @@ const T = {
     critic: "המבקר:",
     budget: "עצרתי כי התקציב של העבודה הזאת נגמר. כל מה שנוצר נשמר.",
     error: "עצרתי כי שלב בעבודה נכשל. כל מה שנוצר נשמר, ואפשר לבקש להמשיך.",
-    cost: (usd: string) => `עלות העבודה עד עכשיו: $${usd}.`,
     nothingSent: "לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
     left: "מה שנשאר:",
     noneReady: "אף אחת מהגרסאות לא מוכנה לפרסום. מוצגת הטובה מביניהן, כטיוטה.",
@@ -63,9 +62,10 @@ const T = {
     notCritiqued: "Non è ancora passato dalla revisione professionale.",
     fixes: (n: number) => `Il revisore ha chiesto ${n === 1 ? "una correzione" : `${n} correzioni`} prima che sia pronto.`,
     critic: "Il revisore:",
-    budget: "Mi sono fermato perché il budget di questo lavoro è finito. Tutto ciò che è stato creato è salvato.",
-    error: "Mi sono fermato perché un passaggio del lavoro non è riuscito. Tutto ciò che è stato creato è salvato e puoi chiedere di continuare.",
-    cost: (usd: string) => `Costo del lavoro finora: $${usd}.`,
+    // T9: impersonal, so it fits whoever speaks (the designer is Giada, a woman, unless the owner renamed her; the
+    // Hebrew "עצרתי" has no gender, the Italian "mi sono fermato" has).
+    budget: "Il lavoro si è fermato perché il suo budget è finito. Tutto ciò che è stato creato è salvato.",
+    error: "Il lavoro si è fermato perché un passaggio non è riuscito. Tutto ciò che è stato creato è salvato e puoi chiedere di continuare.",
     nothingSent: "Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
     left: "Cosa resta:",
     noneReady: "Nessuna delle versioni è pronta per la pubblicazione. Viene mostrata la migliore, come bozza.",
@@ -80,7 +80,8 @@ const T = {
 /** T5: the owner's line when meaningful text failed the readability gate (the piece stays a draft, still shown). */
 export const readabilityLine = (locale: "he" | "it", texts: string[]) => T[locale].unreadable(texts.slice(0, 3).map((x) => `"${x}"`).join(", "));
 
-export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: string | null; mediaId: string | null };
+/** costUsd: the job's cost for the record and the admin; never in `text` (7D.16-M4: dollar costs are the admin's only). */
+export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: string | null; mediaId: string | null; costUsd: number | null };
 
 /**
  * The owner's message for a job (the open one, or the one named). With close, an open job is closed on the best
@@ -119,8 +120,10 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
   // The caller may know the whole cost (the pipeline counts its first call, made before the job existed).
   // In the agent loop the job starts inside the designer's first step, so the job's own ledger misses that step:
   // there the cost is left out rather than said too low (showCost false).
-  const c = o.showCost === false ? null : (o.costUsd ?? jobCost(ws, j.id)?.total);
-  if (c != null) lines.push(t.cost(c.toFixed(2)));
+  // T9: the cost is returned, not written to the owner. This message is the owner's (in both markets), and the
+  // owner's decision 7D.16-M4 shows internal AI costs in dollars to the platform admin only (T7 I-6 found
+  // "Costo del lavoro finora: $0.58." in an Italian owner's chat; the Hebrew line said the same in dollars).
+  const c = o.showCost === false ? null : (o.costUsd ?? jobCost(ws, j.id)?.total ?? null);
   if (p) lines.push(t.nothingSent);
-  return { text: lines.join("\n"), jobId: j.id, ready: !!p?.ready, pieceId: p?.productionId ?? null, mediaId: p?.mediaId ?? null };
+  return { text: lines.join("\n"), jobId: j.id, ready: !!p?.ready, pieceId: p?.productionId ?? null, mediaId: p?.mediaId ?? null, costUsd: c };
 }

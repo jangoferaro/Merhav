@@ -5,6 +5,7 @@
  * Used behind TAMAR_GUIDANCE=apply: in the glossary lookup of her recall tool, and to search the studio handbook
  * (studio/refs/lab, written in Hebrew), which the design path never searched before.
  */
+import type { MarketScope } from "../core";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -71,6 +72,8 @@ function loadLab() {
  * The studio handbook items (methods, devices, critique checks; Hebrew) that best match a query, by stems.
  * At least two distinct query stems must match: one shared word is chance, not fit.
  */
+/** T9: the studio handbook is written in Hebrew for the Hebrew market: its market scope. */
+export const HANDBOOK_SCOPE: MarketScope = Object.freeze({ markets: ["he"] });
 export function recallHandbook(query: string, k = 3): { id: string; title: string; text: string; score: number }[] {
   const q = (normHe(query.toLocaleLowerCase()).match(/[a-z0-9א-ת]+/g) ?? []).filter((w) => w.length >= 2 && !STOP.has(w)).map(heForms);
   if (!q.length) return [];

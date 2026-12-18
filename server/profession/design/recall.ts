@@ -9,7 +9,8 @@
  *  - what was returned kept on the job (advise.ts rememberRecall) for the make and fix cards, and logged with its
  *    size (design_guidance_log, stage recall).
  */
-import { heForms, recallHandbook } from "./heb";
+import { heForms, recallHandbook, HANDBOOK_SCOPE } from "./heb";
+import { reachesMarket } from "../core";
 import { designLocale } from "./mode";
 import { logTamar } from "./log";
 import { rememberRecall } from "./advise";
@@ -31,7 +32,8 @@ export function recallOpts(ws: string): { forms?: (w: string) => string[]; overr
 export function afterRecall(ws: string, jobId: string | null, o: { query: string; school: { title: string; kind: string; text: string }[]; refs: { id: string; principle: string }[]; text: string }): string {
   const L = designLocale(ws);
   if (!L) return "";
-  const hb = L.hebrewStems ? recallHandbook(o.query, 3) : [];
+  // T9: the handbook reaches only its market (its scope), whatever the morphology switch says.
+  const hb = L.hebrewStems && reachesMarket(HANDBOOK_SCOPE, L.locale) ? recallHandbook(o.query, 3) : [];
   const section = hb.length ? `Studio handbook (Hebrew; methods and checks to judge by, not to copy):\n${hb.map((h) => `- ${h.id} ${h.title}: ${h.text}`).join("\n")}` : "";
   const items = [
     ...o.school.map((h) => ({ kind: "school" as const, key: h.title, text: h.text })),

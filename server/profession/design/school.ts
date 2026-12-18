@@ -7,8 +7,10 @@
  * These are reference units (like the result of recall_design_knowledge), not doctrine principles: N6's limit of
  * two principles per request is applied to the decision cards (select.ts), and the units have their own limit of
  * two. TAMAR_GUIDANCE_SCHOOL=off removes them (ablation).
+ * T9: a unit is sent in the market's version (its market spans resolved), and a unit tagged for another market is
+ * skipped, like any unit that does not exist: the next row of the table takes its place.
  */
-import { domains } from "../../modules/design/school";
+import { domains, forMarket, type Market } from "../../modules/design/school";
 import type { CardStage } from "./core";
 
 type Ref = { domain: string; kind: "principle" | "failure"; name: string };
@@ -51,19 +53,21 @@ export const UNIT_FOR: Record<CardStage, [string, Ref][]> = {
 };
 
 export type Unit = { key: string; text: string };
-function unitText(r: Ref): Unit | null {
+function unitText(r: Ref, market: Market): Unit | null {
   const d = domains().find((x) => x.key === r.domain);
   if (!d) return null;
   if (r.kind === "principle") {
-    const p = d.principles.find((x) => x.name === r.name);
-    return p ? { key: `${r.domain}/${r.name}`, text: `[${d.title.en}] ${p.name}: ${p.rule} Apply: ${p.apply}` } : null;
+    const raw = d.principles.find((x) => x.name === r.name);
+    const p = raw && forMarket(d, raw, market);
+    return p ? { key: `${r.domain}/${r.name}`, text: `[${d.title.en}] ${p.name}: ${p.rule}${p.apply ? ` Apply: ${p.apply}` : ""}` } : null;
   }
-  const f = d.failures.find((x) => x.failure === r.name);
+  const raw = d.failures.find((x) => x.failure === r.name);
+  const f = raw && forMarket(d, raw, market);
   return f ? { key: `${r.domain}/${r.name}`, text: `[${d.title.en}, common failure] ${f.failure}: ${f.symptom} Fix: ${f.fix}` } : null;
 }
 
 /** Up to `max` units for these stages and signals, in table order, never the same unit twice. */
-export function schoolUnits(stages: CardStage[], signals: string[], max = 2, exclude: string[] = []): Unit[] {
+export function schoolUnits(stages: CardStage[], signals: string[], max = 2, exclude: string[] = [], market: Market = "he"): Unit[] {
   if (process.env.TAMAR_GUIDANCE_SCHOOL === "off") return [];
   const have = new Set([...signals, "new_work", "*"]);
   const out: Unit[] = [];
@@ -72,7 +76,7 @@ export function schoolUnits(stages: CardStage[], signals: string[], max = 2, exc
     for (const [sig, ref] of UNIT_FOR[st]) {
       if (out.length >= max) return out;
       if (!have.has(sig)) continue;
-      const u = unitText(ref);
+      const u = unitText(ref, market);
       if (!u || seen.has(u.key)) continue;
       seen.add(u.key);
       out.push(u);

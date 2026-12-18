@@ -9,19 +9,28 @@ import { join } from "node:path";
 import { z } from "zod";
 import { tokens } from "../studio/refbank.js";
 import { queryTokens } from "./glossary";
+import { localizeText, reachesMarket, type MarketScope } from "../../profession/core";
 
 const t = z.string().trim().min(3);
+/**
+ * T9: market scope (server/profession/core.ts). A domain or a unit may name the markets it reaches (`markets`), and a
+ * unit may mark spans that belong to some markets only (`variants`). Untagged = shared by every market.
+ */
+const markets = z.array(z.enum(["he", "it"])).min(1).optional();
+const variants = z.array(z.object({ span: z.string().min(2), he: z.string().optional(), it: z.string().optional() }).strict()).min(1).optional();
+const scoped = { markets, variants };
 export const Domain = z.object({
   id: z.string().regex(/^\d{2}$/),
   key: z.string().regex(/^[a-z0-9_]+$/),
   title: z.object({ en: t, he: t, it: t }),
   summary: t,
-  principles: z.array(z.object({ name: t, rule: t, why: t, apply: t })).min(4),
-  examples: z.array(z.object({ work: t, creator: t, year: z.number().int().nullable().optional(), shows: t, certainty: z.enum(["high", "medium"]) })).min(2),
+  principles: z.array(z.object({ name: t, rule: t, why: t, apply: t, ...scoped })).min(4),
+  examples: z.array(z.object({ work: t, creator: t, year: z.number().int().nullable().optional(), shows: t, certainty: z.enum(["high", "medium"]), ...scoped })).min(2),
   exercises: z.array(z.object({ task: t, success: t })).min(2),
-  failures: z.array(z.object({ failure: t, symptom: t, fix: t })).min(3),
-  assessment: z.array(z.object({ criterion: t, pass: t, fail: t, machine: z.boolean() })).min(3),
+  failures: z.array(z.object({ failure: t, symptom: t, fix: t, ...scoped })).min(3),
+  assessment: z.array(z.object({ criterion: t, pass: t, fail: t, machine: z.boolean(), ...scoped })).min(3),
   tags: z.array(z.string().min(2)).min(4),
+  markets,
 });
 export type Domain = z.infer<typeof Domain>;
 
@@ -63,13 +72,41 @@ export function missingDomains() {
 }
 
 export type SchoolHit = { domain: string; title: string; kind: "principle" | "failure" | "assessment" | "example"; text: string; score: number };
+export type Market = "he" | "it";
+
+/** A unit as one market reads it, or null when the unit (or its domain) does not reach that market. */
+export function forMarket<T extends MarketScope>(d: { markets?: readonly string[] }, unit: T, market: Market): T | null {
+  if (!reachesMarket(d, market) || !reachesMarket(unit, market)) return null;
+  if (!unit.variants?.length) return unit;
+  const out: Record<string, unknown> = { ...unit };
+  for (const [k, v] of Object.entries(unit)) if (typeof v === "string") out[k] = localizeText(v, unit.variants, market);
+  return out as T;
+}
+
+/** Every retrievable unit of the school with its scope and its text in each market (for the market audit). */
+export function schoolPieces() {
+  const out: { id: string; scope: MarketScope; text: (m: string) => string; fields: string[] }[] = [];
+  for (const d of domains())
+    for (const kind of ["principles", "failures", "assessment", "examples"] as const)
+      (d[kind] as (MarketScope & Record<string, unknown>)[]).forEach((u, i) => {
+        const fields = Object.values(u).filter((x): x is string => typeof x === "string");
+        out.push({
+          id: `${d.key}/${kind}/${i}`,
+          scope: { markets: d.markets && u.markets ? d.markets.filter((m) => u.markets!.includes(m)) : (u.markets ?? d.markets), variants: u.variants },
+          text: (m) => fields.map((f) => localizeText(f, u.variants, m)).join(" "),
+          fields,
+        });
+      });
+  return out;
+}
 
 /** The units that best match a query: principles, failures and checks, each with the domain it came from. */
-export function recallSchool(query: string, k = 6, locale: "he" | "it" = "he", opts?: Parameters<typeof queryTokens>[1]): SchoolHit[] {
+export function recallSchool(query: string, k = 6, locale: Market = "he", opts?: Parameters<typeof queryTokens>[1]): SchoolHit[] {
   const q = queryTokens(query, opts);
   if (!q.size) return [];
   const hits: SchoolHit[] = [];
   for (const d of domains()) {
+    if (!reachesMarket(d, locale)) continue;
     const head = tokens([d.key.replace(/_/g, " "), d.title.en, d.title.he, d.title.it, ...d.tags].join(" "));
     let base = 0;
     for (const w of q) if (head.has(w)) base += 3;
@@ -80,10 +117,12 @@ export function recallSchool(query: string, k = 6, locale: "he" | "it" = "he", o
       for (const w of q) if (words.has(w)) s++;
       if (s > 0) hits.push({ domain: d.key, title, kind, text, score: s });
     };
-    for (const p of d.principles) add("principle", `${p.name}: ${p.rule} Why: ${p.why} Apply: ${p.apply}`);
-    for (const f of d.failures) add("failure", `Failure: ${f.failure}. Shows as: ${f.symptom}. Fix: ${f.fix}`);
-    for (const a of d.assessment) add("assessment", `Check: ${a.criterion}. Pass: ${a.pass}. Fail: ${a.fail}`);
-    for (const e of d.examples) add("example", `${e.work} (${e.creator}${e.year ? `, ${e.year}` : ""}): ${e.shows}`);
+    // T9: a unit is read in this market's version, and a unit that does not reach this market is never scored.
+    const L = <U extends MarketScope>(u: U) => forMarket(d, u, locale);
+    for (const p of d.principles.map(L)) if (p) add("principle", `${p.name}: ${p.rule} Why: ${p.why}${p.apply ? ` Apply: ${p.apply}` : ""}`);
+    for (const f of d.failures.map(L)) if (f) add("failure", `Failure: ${f.failure}. Shows as: ${f.symptom}. Fix: ${f.fix}`);
+    for (const a of d.assessment.map(L)) if (a) add("assessment", `Check: ${a.criterion}. Pass: ${a.pass}. Fail: ${a.fail}`);
+    for (const e of d.examples.map(L)) if (e) add("example", `${e.work} (${e.creator}${e.year ? `, ${e.year}` : ""}): ${e.shows}`);
   }
   // Best first; at most two units from one domain, so an answer is not one domain repeated.
   hits.sort((a, b) => b.score - a.score);

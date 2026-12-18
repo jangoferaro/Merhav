@@ -246,7 +246,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const P = tamarApply(ws) ? await import("../../profession/design/recall") : null;
         const tok = P?.recallOpts(ws) ?? undefined;
         const school = recallSchool(query, 6, locale, tok);
-        const refs = recallRefs(query, 3, tok ? { tokens: tok } : {});
+        // T9: only what reaches this business's market, in that market's version (school above, references here).
+        const refs = recallRefs(query, 3, { ...(tok ? { tokens: tok } : {}), market: locale });
         // 7D.5: in an ad job, what was retrieved is kept on the job (a direction that applies one names it).
         const open = openJob(ws);
         if (open && refs.length) {
@@ -362,8 +363,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     {
       name: "render_still",
       description:
-        `Render your design of a still (post 1080x1080, portrait 1080x1350, story or reel key frame 1080x1920) from your own HTML/CSS body: the market's fonts and direction are set, these open-licence families are embedded when your CSS names them: ${familiesText()}. The network is off, the business's own photos are used as src="media:<id>". ` +
-        "It is measured (overflow, overlaps, contrast over the real background, Hebrew RTL, safe zones, resolution, logo, prices) and saved as a DRAFT piece for the owner. A fix is a new round with the same subject: before and after are both kept.",
+        `Render your design of a still (post 1080x1080, portrait 1080x1350, story or reel key frame 1080x1920) from your own HTML/CSS body: the market's fonts and direction are set, these open-licence families are embedded when your CSS names them: ${familiesText(locale)}. The network is off, the business's own photos are used as src="media:<id>". ` +
+        `It is measured (overflow, overlaps, contrast over the real background, ${locale === "he" ? "Hebrew RTL" : "reading order of price and time ranges"}, safe zones, resolution, logo, prices) and saved as a DRAFT piece for the owner. A fix is a new round with the same subject: before and after are both kept.`,
       schema: z.object({ format: z.enum(["post", "portrait", "story", "reel_frame"]), subject: z.string().min(3).max(120), request: z.string().min(3).max(1000), html: z.string().min(20).max(120_000), rationale: z.string().min(10).max(2000), directions_id: z.string().optional() }),
       inputSchema: {
         type: "object",
@@ -471,7 +472,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       description: "What your tools can and cannot do right now, honestly (ready / not connected / not available / costs money).",
       schema: z.object({}),
       inputSchema: { type: "object", properties: {} },
-      run: async () => toolboxText(),
+      run: async () => toolboxText(locale),
     },
     ...visualTools(ws, maker, quota),
     ...adTools(ws),

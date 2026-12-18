@@ -35,7 +35,7 @@ import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
 import { photoForTeam } from "./concepts";
 import { designTools } from "./tools";
-import { LAYER_HELP } from "./visualTools";
+import { LAYER_HELP, layerHelp } from "./visualTools";
 import { jobStatusMessage } from "./ownerMessage";
 import { FIX_TYPES } from "./blindCritic";
 import { FIX_TYPE_INFO, fixTypesOpen, fixTypesText } from "./fixTypes";
@@ -46,6 +46,7 @@ import * as T from "../../profession/design/pipelineHooks";
 import { structuredSystem, designerPhoto } from "../../profession/design/advise";
 import { tamarMode } from "../../profession/design/mode";
 import { inPipeline } from "../../profession/design/chat";
+import { catalogPerson, peerNames } from "./peers";
 
 const BRIEF = z.object({ sells: z.string(), audience: z.string(), goal: z.string(), stopper: z.string(), desire: z.string(), unique: z.string() });
 export const PlanOut = z.object({
@@ -102,7 +103,7 @@ const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` 
 export function designerSystem(ws: string): string {
   const a = listAgents(ws).find((x) => x.catalog_key === "designer");
   const he = workspaceLocale(ws) !== "it";
-  const name = a?.name ?? (he ? "תמר" : "Tamar");
+  const name = a?.name ?? catalogPerson(workspaceLocale(ws), "designer");
   const learned = learningsFor(ws, ["owner_pref", "brand_pref", "craft"] as never);
   const lang = visualLanguageText(ws);
   return [
@@ -175,6 +176,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
   try {
     // 1. plan
     const planT = await T.planHook(ws, !!mediaId);
+    const peers = peerNames(ws); // T9: the concept team as this business has it
     const plan = await generateStructured({
       workspaceId: ws,
       feature: "design_plan",
@@ -189,7 +191,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
         `The owner asked: ${input.request}`,
         deliveryText(delivery),
         photo ? "Picture 1 is the owner's photo." : mediaId ? "The owner's photo could not be shown to you: read it from the measurement that follows the plan, and say so." : "The owner gave no photo for this ad. Do not invent one and do not present any picture as the owner's photo or their real product. In every photo field write \"no photo\".",
-        "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied. ask_before_spend: required true only when the owner's words ask to be asked before spending money; owner_words: those exact words, copied.",
+        `Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to ${peers.creative} (the idea) and ${peers.copywriter} (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied. ask_before_spend: required true only when the owner's words ask to be asked before spending money; owner_words: those exact words, copied.`,
         ...[studioAdvice(ws, "plan", { hasPhoto: !!mediaId }, tOn ? { maxRules: planT.pbMax } : undefined), planT.text].filter(Boolean),
       ].join("\n\n"),
     });
@@ -225,7 +227,7 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
         workspaceId: ws,
         feature: "design_produce",
         schema: (produceT.text ? T.extendProduce(ProduceOut) : ProduceOut) as typeof ProduceOut,
-        system: `${system}\n\n${LAYER_HELP}`,
+        system: `${system}\n\n${layerHelp(workspaceLocale(ws))}`,
         images: photo ? [photo] : undefined,
         effort: "high",
         task: "creative",
@@ -418,7 +420,7 @@ export async function fixOnce(
     workspaceId: ws,
     feature: "design_fix",
     schema: (fixT?.text ? T.extendFix(FixOut) : FixOut) as typeof FixOut,
-    system: `${o.system}\n\n${LAYER_HELP}`,
+    system: `${o.system}\n\n${layerHelp(workspaceLocale(ws))}`,
     images: pic ? [pic] : undefined,
     effort: "high",
     task: "fix",

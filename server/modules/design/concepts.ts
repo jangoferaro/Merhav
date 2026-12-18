@@ -16,12 +16,13 @@ import { z } from "zod";
 import { generateStructured } from "../../llm";
 import { db } from "../../db";
 import { DesignDirection, conceptProblems, directionProblems, saveDirections } from "./directions";
-import { allRefs, type DesignRef } from "./library";
+import { refsFor, type DesignRef } from "./library";
 import { queryTokens } from "./glossary";
 import { tokens } from "../studio/refbank.js";
 import type { AdJob } from "./adJob";
 import fs from "node:fs";
 import { listAgents } from "../agents";
+import { catalogPerson } from "./peers";
 import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { learningsFor, learningsText } from "./learnings";
@@ -81,12 +82,14 @@ export const MIN_FACETS = 2;
  * References for a job, by facet. Industry is never a filter (a bakery may learn from an airline), it adds to the
  * score. Returns at most k, each with the facets that matched; nothing when nothing reaches the floor.
  */
-export function retrieveRefs(q: Partial<Record<Facet, string>>, k = 4, o: { medium?: Medium; min?: number } = {}): { ref: DesignRef; hit: Retrieved }[] {
+export function retrieveRefs(q: Partial<Record<Facet, string>>, k = 4, o: { medium?: Medium; min?: number; market?: string } = {}): { ref: DesignRef; hit: Retrieved }[] {
   const per = new Map<string, { ref: DesignRef; sum: number; facets: { facet: Facet; s: number }[] }>();
+  // T9: with a market, only the references that reach it, each in that market's version.
+  const refs = refsFor(o.market);
   for (const [facet, text] of Object.entries(q) as [Facet, string][]) {
     const qt = keep(queryTokens(text ?? ""));
     if (!qt.size || !FIELDS[facet]) continue;
-    for (const r of allRefs()) {
+    for (const r of refs) {
       if (r.status !== "analysed") continue;
       const body = tokens(FIELDS[facet](r));
       let sc = 0;
@@ -155,8 +158,9 @@ const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` 
 /** The business's own creative lead and copywriter, as installed (and as the owner changed them); the built-in roles where the team has none. */
 export function conceptMembers(ws: string): TeamMember[] {
   const agents = listAgents(ws);
-  const he = workspaceLocale(ws) !== "it";
-  const fallback = { creative: he ? "אלון" : "Alon", copywriter: he ? "עדי" : "Adi" } as const;
+  // T9: the market's catalogue person (Alon/Adi in Hebrew, Luca/Noemi in Italian), never another market's.
+  const loc = workspaceLocale(ws);
+  const fallback = { creative: catalogPerson(loc, "creative"), copywriter: catalogPerson(loc, "copywriter") } as const;
   return (["creative", "copywriter"] as const).map((role) => {
     const a = agents.find((x) => x.catalog_key === role);
     return a
@@ -225,7 +229,7 @@ export function jobQuery(ws: string, j: AdJob, facets: Partial<Record<Facet, str
 export async function conceptTeam(ws: string, j: AdJob, question: string, facets: Partial<Record<Exclude<Facet, "brief">, string>> = {}): Promise<{ ok: true; id: string; shown: DesignDirection[] } | { ok: false; problems: string[] }> {
   const b = j.brief;
   // 7D.7: retrieval by every facet of the job, in the delivery's medium, with a floor (nothing rather than noise).
-  const hits = retrieveRefs(jobQuery(ws, j, facets), 4, { medium: deliveryMedium(j.delivery?.format, j.delivery?.platform) });
+  const hits = retrieveRefs(jobQuery(ws, j, facets), 4, { medium: deliveryMedium(j.delivery?.format, j.delivery?.platform), market: workspaceLocale(ws) === "it" ? "it" : "he" });
   const { refsForModel } = await import("./refVisuals");
   const given = await refsForModel(hits.map((h) => h.ref));
   recordRetrieved(ws, j.id, hits.map((h) => { const p = given.passed.find((x) => x.id === h.hit.id); return { ...h.hit, passedAs: p?.as ?? "text", passedChars: p?.chars ?? 0 }; }));

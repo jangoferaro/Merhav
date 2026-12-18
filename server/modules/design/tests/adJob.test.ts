@@ -119,7 +119,8 @@ describe("photo to ad, the designer's own job", () => {
     // 7D.5-D: a new ad starts with the concept step: Tamar's own concepts wait for the team (Alon and Adi).
     expect(await run(tools, "propose_directions", { brief: "loaf ad", directions: DIRECTIONS })).toMatch(/a new ad starts with the concept step: ask_concept_team first/);
     const team = await run(tools, "ask_concept_team", { question: "what makes a neighbour order ahead for Friday?" });
-    expect(team).toMatch(/Concepts from Alon and Adi saved \((dd_[^)]+)\)/);
+    // T9: the result names this business's own team (installed Hebrew team: אלון and עדי), never a fixed text.
+    expect(team).toMatch(/Concepts from אלון and עדי saved \((dd_[^)]+)\)/);
     const teamId = team.match(/\((dd_[^)]+)\)/)![1];
     // Concepts on the table are not a choice: the method waits for one to be chosen, or for a written rejection.
     expect(await run(tools, "choose_method", { methods: ["local_processing"], reason: "the loaf is good as photographed, relit locally" })).toMatch(/no concept was chosen yet/);

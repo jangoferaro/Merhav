@@ -22,6 +22,7 @@ import { z } from "zod";
 import type { ToolImpl } from "../../llm";
 import type { DesignFormat } from "./techCheck";
 import { seeAsset } from "../visual/see";
+import { workspaceLocale } from "../../locale";
 
 export const VISUAL_TOOL_CATALOG = [
   { tool: "use_photo", when: "the owner sent or has a photo that fits", input: "media id", output: "asset id", cost: "free", limits: "this business's photos only", failure: "not found", recovery: "ask the owner for the photo", permission: "design" },
@@ -48,7 +49,22 @@ Readability (blocks "ready"): meaningful text must read at 28px or more on a 108
 Variable fonts: Fraunces Var (wght, opsz 9-144, SOFT, WONK), Inter Var (wght, opsz), Heebo Var, Rubik Var (Hebrew, wght), Noto Serif Hebrew Var (wght, wdth 62.5-100), plus the static families of render_still.
 A protected layer (the real product) may be placed, scaled and shadowed; never recoloured, filtered, blended or cut.`;
 
+/**
+ * T9: the layer help as one market reads it. Hebrew: LAYER_HELP, unchanged. A Latin-script market (Italian): the
+ * sentence on Hebrew bidi (with its shekel example) and the "(Hebrew, wght)" note are replaced by their Latin
+ * equivalents (T7 I-4: Giada's compose_layers carried "420 ₪").
+ */
+const LATIN_HELP: [string, string][] = [
+  ['Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").', 'Write prices and times exactly as they are to be read, in the business\'s own convention (\"420 €\", \"10:00-13:00\"); the check reads a reversed range as a fault.'],
+  ["Rubik Var (Hebrew, wght)", "Rubik Var (wght)"],
+];
+export function layerHelp(locale: string): string {
+  if (locale === "he") return LAYER_HELP;
+  return LATIN_HELP.reduce((s, [a, b]) => s.split(a).join(b), LAYER_HELP);
+}
+
 export function visualTools(ws: string, maker: string, quota: { take(subject: string): string | null; done?(subject: string, tech: import("./techCheck").TechFinding[]): void; refund?(subject: string): void }): ToolImpl[] {
+  const he = workspaceLocale(ws) !== "it"; // T9: the market of the texts below
   type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string; probe?: import("../visual/layers").Probe; mediaId?: string };
   /** The last document of each piece in this task, so a fix can be a patch (7D.4 token saving). */
   const lastDoc = new Map<string, ComposeIn>();
@@ -209,7 +225,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
     },
     {
       name: "compose_layers",
-      description: `Build and render the design from layers, then check it: technical (overflow, contrast over the real pixels, Hebrew direction and bidi of prices and times, fonts loaded, offers), and the real product unchanged. Saved as a DRAFT piece for the owner (nothing is sent). Free, 1-3 s. Counts toward the render limits like render_still. Then run critique_design on the picture.\n${LAYER_HELP}`,
+      description: `Build and render the design from layers, then check it: technical (overflow, contrast over the real pixels, ${he ? "Hebrew direction and bidi of prices and times" : "price and time ranges read in order"}, fonts loaded, offers), and the real product unchanged. Saved as a DRAFT piece for the owner (nothing is sent). Free, 1-3 s. Counts toward the render limits like render_still. Then run critique_design on the picture.\n${layerHelp(he ? "he" : "it")}`,
       schema: z.object({ format: z.enum(["post", "portrait", "story", "reel_frame"]), subject: z.string().min(3).max(120), request: z.string().min(3).max(1000), rationale: z.string().min(10).max(2000), doc: z.record(z.string(), z.unknown()), directions_id: z.string().optional() }),
       inputSchema: {
         type: "object",

@@ -13,7 +13,14 @@
         "name": "Texture must be motivated by the business",
         "rule": "Add a texture only if you can name the real material it references (kraft bag, menu card, plaster wall, linen, risograph print). If you cannot name it, ship it flat.",
         "why": "Unmotivated grain reads as a trendy filter and cheapens clean brands; motivated texture adds tactile credibility (handmade, local, crafted).",
-        "apply": "Before rendering, write one line in the design notes: 'texture = X because Y'. For a pasta shop in Bologna use warm uncoated-paper grain; for a dental clinic in Haifa skip texture and use clean tints instead."
+        "apply": "Before rendering, write one line in the design notes: 'texture = X because Y'. For a pasta shop in Bologna use warm uncoated-paper grain; for a dental clinic in Haifa skip texture and use clean tints instead.",
+        "variants": [
+          {
+            "span": "a dental clinic in Haifa",
+            "he": "a dental clinic in Haifa",
+            "it": "a dental clinic"
+          }
+        ]
       },
       {
         "name": "Grain is subtle and scale-correct",
@@ -25,7 +32,13 @@
         "name": "Texture never sits on top of small text",
         "rule": "Keep texture behind or around type, or mask it out from text areas; text smaller than about 40px on a 1080 canvas must sit on a clean area.",
         "why": "Noise behind thin strokes reduces effective contrast and breaks letter edges, especially Hebrew letters with thin horizontals and niqqud marks.",
-        "apply": "Use CSS mask-image with a radial or rectangular gradient to fade the texture layer under the text block, or put the text on a solid panel. Measure contrast against the darkest and lightest texture pixels in the text box, not the average."
+        "apply": "Use CSS mask-image with a radial or rectangular gradient to fade the texture layer under the text block, or put the text on a solid panel. Measure contrast against the darkest and lightest texture pixels in the text box, not the average.",
+        "variants": [
+          {
+            "span": ", especially Hebrew letters with thin horizontals and niqqud marks",
+            "he": ", especially Hebrew letters with thin horizontals and niqqud marks"
+          }
+        ]
       },
       {
         "name": "One material per composition",
@@ -104,7 +117,13 @@
       {
         "failure": "Grain fighting type",
         "symptom": "Small text looks fuzzy or speckled; niqqud marks lost in noise.",
-        "fix": "Mask texture out of the text area or put text on a clean panel; reduce texture opacity under 0.1."
+        "fix": "Mask texture out of the text area or put text on a clean panel; reduce texture opacity under 0.1.",
+        "variants": [
+          {
+            "span": "; niqqud marks lost in noise",
+            "he": "; niqqud marks lost in noise"
+          }
+        ]
       },
       {
         "failure": "Banding on large gradients",
@@ -209,13 +228,26 @@
         "name": "Integrate type and image deliberately",
         "rule": "Either give type its own clear zone, or make type part of the drawing (lettering, signage inside the scene); never float small text over busy illustrated detail.",
         "why": "Illustrations are full of edges; text placed on them loses contrast and hierarchy.",
-        "apply": "On a 1080x1080 post, reserve at least 30-40% of the canvas as a calm zone for the headline, and for Hebrew place it at the right/top start of the reading path."
+        "apply": "On a 1080x1080 post, reserve at least 30-40% of the canvas as a calm zone for the headline, and for Hebrew place it at the right/top start of the reading path.",
+        "variants": [
+          {
+            "span": ", and for Hebrew place it at the right/top start of the reading path",
+            "he": ", and for Hebrew place it at the right/top start of the reading path"
+          }
+        ]
       },
       {
         "name": "Cultural and local accuracy",
         "rule": "Objects, gestures, food, dress and holidays must be correct for Israel or Italy: e.g. Hanukkah menorah has 8 branches plus the shamash (9 lights), not a 7-branch Temple menorah; Italian coffee culture means espresso cups, not takeaway buckets.",
         "why": "Local audiences notice wrong details immediately and read them as foreign or careless.",
-        "apply": "Before drawing a cultural object, write its defining features in the notes (count, shape, color) and verify the SVG against them."
+        "apply": "Before drawing a cultural object, write its defining features in the notes (count, shape, color) and verify the SVG against them.",
+        "variants": [
+          {
+            "span": "correct for Israel or Italy: e.g. Hanukkah menorah has 8 branches plus the shamash (9 lights), not a 7-branch Temple menorah; Italian coffee culture means espresso cups, not takeaway buckets.",
+            "he": "correct for Israel: e.g. Hanukkah menorah has 8 branches plus the shamash (9 lights), not a 7-branch Temple menorah.",
+            "it": "correct for Italy: e.g. Italian coffee culture means espresso cups, not takeaway buckets."
+          }
+        ]
       },
       {
         "name": "AI raster illustration is raw material, not final art",
@@ -368,7 +400,13 @@
         "name": "Timing that people can read",
         "rule": "Hold any text on screen long enough to read twice at a relaxed pace: roughly 1 second base + about 0.3-0.4 seconds per word, never under 1.5 seconds for a short line; entrances 300-600ms, exits faster than entrances (200-400ms).",
         "why": "Social viewers often watch muted and distracted; text that leaves before it is read is wasted, and slow entrances waste the first seconds.",
-        "apply": "Compute holds from word counts in the script; build a timeline table (element, in, hold, out) before animating. Hebrew word counts work the same, but count prefixed words (ו־, ה־, ב־) as single words."
+        "apply": "Compute holds from word counts in the script; build a timeline table (element, in, hold, out) before animating. Hebrew word counts work the same, but count prefixed words (ו־, ה־, ב־) as single words.",
+        "variants": [
+          {
+            "span": " Hebrew word counts work the same, but count prefixed words (ו־, ה־, ב־) as single words.",
+            "he": " Hebrew word counts work the same, but count prefixed words (ו־, ה־, ב־) as single words."
+          }
+        ]
       },
       {
         "name": "Hook in the first second",
@@ -380,13 +418,30 @@
         "name": "One leading motion at a time",
         "rule": "At any moment there should be one primary movement the eye follows; secondary motions are smaller, slower or delayed (stagger 50-120ms between related items).",
         "why": "Simultaneous unrelated motion splits attention and reads as chaos; staggering creates a reading order.",
-        "apply": "In the timeline table give each beat one 'lead' element. Stagger list items or words; for Hebrew, stagger right-to-left so motion follows reading direction."
+        "apply": "In the timeline table give each beat one 'lead' element. Stagger list items or words; for Hebrew, stagger right-to-left so motion follows reading direction.",
+        "variants": [
+          {
+            "span": "; for Hebrew, stagger right-to-left so motion follows reading direction",
+            "he": "; for Hebrew, stagger right-to-left so motion follows reading direction"
+          }
+        ]
       },
       {
         "name": "Motion follows reading direction and spatial logic",
         "rule": "In Hebrew (RTL) layouts, sequential reveals and wipes run right to left and 'next' moves leftward; in Italian/Latin layouts left to right. Elements exit in the direction consistent with the narrative flow.",
         "why": "Motion against reading direction feels like going backward and adds friction.",
-        "apply": "Parameterize direction from the layout's dir attribute (dir=rtl flips translateX signs and wipe origins)."
+        "apply": "Parameterize direction from the layout's dir attribute (dir=rtl flips translateX signs and wipe origins).",
+        "variants": [
+          {
+            "span": "In Hebrew (RTL) layouts, sequential reveals and wipes run right to left and 'next' moves leftward; in Italian/Latin layouts left to right.",
+            "he": "In Hebrew (RTL) layouts, sequential reveals and wipes run right to left and 'next' moves leftward.",
+            "it": "In Italian/Latin layouts, sequential reveals and wipes run left to right."
+          },
+          {
+            "span": " (dir=rtl flips translateX signs and wipe origins)",
+            "he": " (dir=rtl flips translateX signs and wipe origins)"
+          }
+        ]
       },
       {
         "name": "Respect platform safe zones and loops",
@@ -504,7 +559,13 @@
         "criterion": "Motion quality",
         "pass": "Eased moves, one lead motion per beat, direction matches reading order.",
         "fail": "Linear robotic moves, competing motions, or RTL content revealed LTR.",
-        "machine": false
+        "machine": false,
+        "variants": [
+          {
+            "span": ", or RTL content revealed LTR",
+            "he": ", or RTL content revealed LTR"
+          }
+        ]
       },
       {
         "criterion": "First frame as cover",
@@ -549,13 +610,28 @@
         "name": "Animate by meaning units",
         "rule": "Split text into phrases or words, not letters, unless the letter-level effect has a specific purpose (a single short word, a logo).",
         "why": "People read in word shapes; letter-by-letter reveals slow reading and, in Hebrew, highlight letters in an order that feels unnatural.",
-        "apply": "Segment the script into phrase beats of 1-4 words. Wrap each word in a span; for letter effects use Intl.Segmenter with granularity 'grapheme' so Hebrew niqqud and other combining marks stay attached to their base letters."
+        "apply": "Segment the script into phrase beats of 1-4 words. Wrap each word in a span; for letter effects use Intl.Segmenter with granularity 'grapheme' so Hebrew niqqud and other combining marks stay attached to their base letters.",
+        "variants": [
+          {
+            "span": "slow reading and, in Hebrew, highlight letters in an order that feels unnatural",
+            "he": "slow reading and, in Hebrew, highlight letters in an order that feels unnatural",
+            "it": "slow reading"
+          },
+          {
+            "span": "so Hebrew niqqud and other combining marks",
+            "he": "so Hebrew niqqud and other combining marks",
+            "it": "so combining marks"
+          }
+        ]
       },
       {
         "name": "Never break Hebrew shaping and bidi",
         "rule": "When splitting Hebrew into spans, keep dir=rtl on the container, keep final letter forms as authored (ם ן ץ ף ך at word end), keep numbers and Latin runs as single units, and never split a Latin brand name or a number across animated pieces.",
         "why": "Splitting into inline-block spans can isolate characters from the bidi algorithm, flipping the order of mixed runs such as prices (₪49.90) or dates.",
-        "apply": "Wrap Latin and numeric runs in a span with dir=ltr and unicode-bidi: isolate (or bdi); verify by rendering a static frame of the final state and comparing it with the plain text rendered without spans."
+        "apply": "Wrap Latin and numeric runs in a span with dir=ltr and unicode-bidi: isolate (or bdi); verify by rendering a static frame of the final state and comparing it with the plain text rendered without spans.",
+        "markets": [
+          "he"
+        ]
       },
       {
         "name": "Motion expresses the word",
@@ -567,13 +643,27 @@
         "name": "Hierarchy through scale, weight and time",
         "rule": "Emphasized words get more size, weight or screen time (hold +0.3-0.5s), not just more motion; keep at most one emphasized word per beat.",
         "why": "When everything is emphasized nothing is; timing is a hierarchy tool unique to motion.",
-        "apply": "In a 1080x1920 frame, normal beat words around 90-130px, emphasis words 160-260px, within the safe zone; fit long Hebrew words by reducing size, not by breaking them."
+        "apply": "In a 1080x1920 frame, normal beat words around 90-130px, emphasis words 160-260px, within the safe zone; fit long Hebrew words by reducing size, not by breaking them.",
+        "variants": [
+          {
+            "span": "fit long Hebrew words",
+            "he": "fit long Hebrew words",
+            "it": "fit long words"
+          }
+        ]
       },
       {
         "name": "Mask reveals beat fades",
         "rule": "Prefer clip-path/mask reveals and position moves with strong ease-out over plain opacity fades for text entrances; keep any blur short (under about 150ms).",
         "why": "Mask reveals keep letters crisp and feel designed; long fades and motion blur keep text semi-transparent and unreadable for longer.",
-        "apply": "Use clip-path: inset() animated from the reading-start edge (right edge for Hebrew, left for Latin), or translateY from below inside an overflow:hidden line box."
+        "apply": "Use clip-path: inset() animated from the reading-start edge (right edge for Hebrew, left for Latin), or translateY from below inside an overflow:hidden line box.",
+        "variants": [
+          {
+            "span": "(right edge for Hebrew, left for Latin)",
+            "he": "(right edge for Hebrew, left for Latin)",
+            "it": "(the left edge for Latin)"
+          }
+        ]
       },
       {
         "name": "Rhythm and sync",
@@ -585,7 +675,14 @@
         "name": "Typeface choice for motion",
         "rule": "Use typefaces with sturdy strokes and open counters for moving text; avoid hairline weights, ultra-condensed cuts and display faces with fine details below about 6px stroke at final size.",
         "why": "Moving text is read in less time and suffers from compression; thin strokes shimmer and disappear in H.264.",
-        "apply": "For Hebrew choose medium to black weights of sturdy sans families (e.g. Heebo, Rubik, Assistant are available as open fonts); check stroke thickness in the rendered frame."
+        "apply": "For Hebrew choose medium to black weights of sturdy sans families (e.g. Heebo, Rubik, Assistant are available as open fonts); check stroke thickness in the rendered frame.",
+        "variants": [
+          {
+            "span": "For Hebrew choose medium to black weights of sturdy sans families (e.g. Heebo, Rubik, Assistant are available as open fonts); check",
+            "he": "For Hebrew choose medium to black weights of sturdy sans families (e.g. Heebo, Rubik, Assistant are available as open fonts); check",
+            "it": "Choose medium to black weights of sturdy sans families; check"
+          }
+        ]
       }
     ],
     "examples": [
@@ -636,12 +733,18 @@
       {
         "failure": "Bidi scramble",
         "symptom": "Price or phone number reversed or moved to the wrong side mid-animation.",
-        "fix": "Isolate LTR runs with bdi/unicode-bidi: isolate; do not split numbers; compare to static reference."
+        "fix": "Isolate LTR runs with bdi/unicode-bidi: isolate; do not split numbers; compare to static reference.",
+        "markets": [
+          "he"
+        ]
       },
       {
         "failure": "Detached niqqud",
         "symptom": "Vowel points float or attach to wrong letters during letter animations.",
-        "fix": "Segment by grapheme cluster, not by code point."
+        "fix": "Segment by grapheme cluster, not by code point.",
+        "markets": [
+          "he"
+        ]
       },
       {
         "failure": "Letter soup",
@@ -664,7 +767,13 @@
         "criterion": "Text integrity",
         "pass": "Final frame's text content and order match the source string rendered statically (including bidi runs).",
         "fail": "Any reordered, missing or split run.",
-        "machine": true
+        "machine": true,
+        "variants": [
+          {
+            "span": " (including bidi runs)",
+            "he": " (including bidi runs)"
+          }
+        ]
       },
       {
         "criterion": "Reading time",
@@ -676,7 +785,14 @@
         "criterion": "Direction",
         "pass": "Reveals start at the reading-start edge for the script.",
         "fail": "Hebrew revealed from left or vice versa without reason.",
-        "machine": false
+        "machine": false,
+        "variants": [
+          {
+            "span": "Hebrew revealed from left or vice versa without reason.",
+            "he": "Hebrew revealed from left or vice versa without reason.",
+            "it": "Text revealed against its reading direction without reason."
+          }
+        ]
       },
       {
         "criterion": "Expressiveness",
@@ -743,7 +859,14 @@
         "name": "Retouch removes distractions, not reality",
         "rule": "Allowed: dust, crumbs, stray cables, temporary blemishes, sensor spots, a distracting sign in the background. Not allowed: changing the size, color or ingredients of the product, adding food that was not on the plate, changing a venue's view, reshaping bodies.",
         "why": "Customers compare the post with what they receive; misleading edits damage trust and can breach consumer-protection rules in Israel and Italy.",
-        "apply": "Log every retouch with location and reason in the design notes; if a requested change alters the product, flag it to the human."
+        "apply": "Log every retouch with location and reason in the design notes; if a requested change alters the product, flag it to the human.",
+        "variants": [
+          {
+            "span": "in Israel and Italy",
+            "he": "in Israel",
+            "it": "in Italy"
+          }
+        ]
       },
       {
         "name": "Consistent look across the feed",
@@ -1069,7 +1192,13 @@
         "name": "Type as material, message as text",
         "rule": "Decorative cut-out letters can be collage material, but the actual message (offer, date, address, price) must be set in real, clean type with full contrast.",
         "why": "Ransom-note lettering for key info harms readability and accessibility, and the client's practical details must be read correctly.",
-        "apply": "Use expressive fragments for one or two words; set the info block in the brand typeface on a solid paper panel; for Hebrew keep the info block RTL-aligned."
+        "apply": "Use expressive fragments for one or two words; set the info block in the brand typeface on a solid paper panel; for Hebrew keep the info block RTL-aligned.",
+        "variants": [
+          {
+            "span": "; for Hebrew keep the info block RTL-aligned",
+            "he": "; for Hebrew keep the info block RTL-aligned"
+          }
+        ]
       },
       {
         "name": "Source rights",
@@ -1398,7 +1527,18 @@
         "name": "Minimum type sizes at native resolution",
         "rule": "On a 1080-wide canvas, headlines generally 80-140px, secondary text at least about 36-40px, and nothing below about 28px; a phone displays the canvas at roughly one third size.",
         "why": "28px on canvas becomes about 10px on screen, the practical floor; smaller text is unreadable, especially Hebrew with niqqud or light weights.",
-        "apply": "Lint the HTML for font-size below 28px; for Hebrew prefer regular-to-bold weights for anything under 48px."
+        "apply": "Lint the HTML for font-size below 28px; for Hebrew prefer regular-to-bold weights for anything under 48px.",
+        "variants": [
+          {
+            "span": ", especially Hebrew with niqqud or light weights",
+            "he": ", especially Hebrew with niqqud or light weights",
+            "it": ", especially in light weights"
+          },
+          {
+            "span": "; for Hebrew prefer regular-to-bold weights for anything under 48px",
+            "he": "; for Hebrew prefer regular-to-bold weights for anything under 48px"
+          }
+        ]
       },
       {
         "name": "Series system, not one-offs",
@@ -1410,13 +1550,35 @@
         "name": "Carousel narrative",
         "rule": "Slide 1 is a hook with a promise; middle slides deliver one point each; the last slide gives a clear call to action. Use continuous elements across slide edges to invite swiping, and keep a visible slide logic (numbers or progress).",
         "why": "Carousels are read as sequences; a weak first slide gets no swipes, and no CTA wastes the attention.",
-        "apply": "Render carousels as one wide canvas (N x 1080 wide) and slice, so cross-edge elements align perfectly; for Hebrew the swipe order still goes left on screen in most apps, so test how continuity reads in RTL."
+        "apply": "Render carousels as one wide canvas (N x 1080 wide) and slice, so cross-edge elements align perfectly; for Hebrew the swipe order still goes left on screen in most apps, so test how continuity reads in RTL.",
+        "variants": [
+          {
+            "span": "; for Hebrew the swipe order still goes left on screen in most apps, so test how continuity reads in RTL",
+            "he": "; for Hebrew the swipe order still goes left on screen in most apps, so test how continuity reads in RTL"
+          }
+        ]
       },
       {
         "name": "Practical info is accurate and bidi-safe",
         "rule": "Prices, dates, times, phone numbers and addresses are exactly as given, formatted for the locale (Israel: ₪ and DD.MM or DD/MM; Italy: € with comma decimals, e.g. 4,50 €) and rendered in the correct order in RTL.",
         "why": "A wrong or reversed phone number or price is the most damaging error a small-business post can have.",
-        "apply": "Copy info from the brief verbatim; isolate LTR runs in Hebrew text with bdi or unicode-bidi: isolate; compare rendered strings to the source."
+        "apply": "Copy info from the brief verbatim; isolate LTR runs in Hebrew text with bdi or unicode-bidi: isolate; compare rendered strings to the source.",
+        "variants": [
+          {
+            "span": "Practical info is accurate and bidi-safe",
+            "he": "Practical info is accurate and bidi-safe",
+            "it": "Practical info is accurate"
+          },
+          {
+            "span": "(Israel: ₪ and DD.MM or DD/MM; Italy: € with comma decimals, e.g. 4,50 €) and rendered in the correct order in RTL.",
+            "he": "(Israel: ₪ and DD.MM or DD/MM) and rendered in the correct order in RTL.",
+            "it": "(Italy: € with comma decimals, e.g. 4,50 €)."
+          },
+          {
+            "span": "; isolate LTR runs in Hebrew text with bdi or unicode-bidi: isolate",
+            "he": "; isolate LTR runs in Hebrew text with bdi or unicode-bidi: isolate"
+          }
+        ]
       }
     ],
     "examples": [
@@ -1479,7 +1641,10 @@
       {
         "failure": "Reversed numbers",
         "symptom": "Phone/price digits or symbols in wrong order in Hebrew posts.",
-        "fix": "Isolate LTR runs; compare rendered vs source."
+        "fix": "Isolate LTR runs; compare rendered vs source.",
+        "markets": [
+          "he"
+        ]
       }
     ],
     "assessment": [
@@ -1564,7 +1729,14 @@
         "name": "Color: RGB to CMYK honestly",
         "rule": "Design within colors that survive CMYK (avoid very saturated RGB greens, blues and oranges that fall outside the gamut), keep total ink coverage under about 300% for coated stock (lower for uncoated), and specify spot (Pantone) colors when exact brand color matters.",
         "why": "Out-of-gamut colors print dull; excessive ink causes drying problems and set-off; brand colors drift between printers without a spot reference.",
-        "apply": "State in the delivery notes that the PDF is RGB and needs conversion to the printer's profile (e.g. FOGRA39/FOGRA51 coated in Europe/Israel) unless converted in a prepress tool such as Ghostscript; preview with a soft-proof if available; list brand Pantone references."
+        "apply": "State in the delivery notes that the PDF is RGB and needs conversion to the printer's profile (e.g. FOGRA39/FOGRA51 coated in Europe/Israel) unless converted in a prepress tool such as Ghostscript; preview with a soft-proof if available; list brand Pantone references.",
+        "variants": [
+          {
+            "span": "in Europe/Israel",
+            "he": "in Europe/Israel",
+            "it": "in Europe"
+          }
+        ]
       },
       {
         "name": "Black handling",
@@ -1576,13 +1748,39 @@
         "name": "Typography for paper",
         "rule": "Body text on menus and flyers about 9-12pt, captions not below about 7pt, leading about 120-145% of size, line length about 45-75 characters for Latin text; Hebrew body text usually needs a slightly larger size than Latin at the same point size because of its smaller apparent x-height-equivalent.",
         "why": "Paper is read at 30-40cm; these ranges are established book and editorial practice.",
-        "apply": "Use CSS pt or mm units in print layouts; for bilingual menus set Hebrew optically matched to Latin (often 5-15% larger); check the longest line length in characters."
+        "apply": "Use CSS pt or mm units in print layouts; for bilingual menus set Hebrew optically matched to Latin (often 5-15% larger); check the longest line length in characters.",
+        "variants": [
+          {
+            "span": "; Hebrew body text usually needs a slightly larger size than Latin at the same point size because of its smaller apparent x-height-equivalent",
+            "he": "; Hebrew body text usually needs a slightly larger size than Latin at the same point size because of its smaller apparent x-height-equivalent"
+          },
+          {
+            "span": "; for bilingual menus set Hebrew optically matched to Latin (often 5-15% larger)",
+            "he": "; for bilingual menus set Hebrew optically matched to Latin (often 5-15% larger)"
+          }
+        ]
       },
       {
         "name": "Folds, binding and reading direction",
         "rule": "For folded or bound Hebrew pieces the cover is on the right-hand side and pages turn leftward (binding on the right); panel order in trifolds must be planned for the fold direction; roll folds need the inner panel about 2-3mm narrower.",
         "why": "Wrong imposition makes Hebrew menus open backward; equal-width roll-fold panels buckle.",
-        "apply": "Draw a folding dummy schematic in the notes listing which panel is front, back, inside; mirror the panel order for Hebrew."
+        "apply": "Draw a folding dummy schematic in the notes listing which panel is front, back, inside; mirror the panel order for Hebrew.",
+        "variants": [
+          {
+            "span": "For folded or bound Hebrew pieces the cover is on the right-hand side and pages turn leftward (binding on the right); panel",
+            "he": "For folded or bound Hebrew pieces the cover is on the right-hand side and pages turn leftward (binding on the right); panel",
+            "it": "Panel"
+          },
+          {
+            "span": "Wrong imposition makes Hebrew menus open backward; equal-width",
+            "he": "Wrong imposition makes Hebrew menus open backward; equal-width",
+            "it": "Equal-width"
+          },
+          {
+            "span": "; mirror the panel order for Hebrew",
+            "he": "; mirror the panel order for Hebrew"
+          }
+        ]
       },
       {
         "name": "Deliverable checklist",
@@ -1659,12 +1857,21 @@
       {
         "failure": "Backward Hebrew booklet",
         "symptom": "Cover on the left, pages in wrong order.",
-        "fix": "Right-side binding imposition for Hebrew."
+        "fix": "Right-side binding imposition for Hebrew.",
+        "markets": [
+          "he"
+        ]
       },
       {
         "failure": "Missing fonts",
         "symptom": "Printer substitutes fonts; Hebrew falls back to a default face.",
-        "fix": "Embed fonts; check with pdffonts."
+        "fix": "Embed fonts; check with pdffonts.",
+        "variants": [
+          {
+            "span": "; Hebrew falls back to a default face",
+            "he": "; Hebrew falls back to a default face"
+          }
+        ]
       }
     ],
     "assessment": [
@@ -1737,7 +1944,13 @@
         "name": "Contrast ratios from WCAG",
         "rule": "Text contrast at least 4.5:1, or 3:1 for large text (at least 24px regular or about 18.66px bold in CSS terms); meaningful non-text graphics (icons, chart lines, input borders) at least 3:1 against adjacent colors.",
         "why": "These are the WCAG 2.x AA thresholds, the most widely adopted accessibility standard; Israel's accessibility regulations reference WCAG-based standards for web content.",
-        "apply": "Compute contrast with the WCAG relative luminance formula for every text layer against its worst-case background pixel; on 1080 social canvases aim well above minimum because phones show the canvas at about one third size."
+        "apply": "Compute contrast with the WCAG relative luminance formula for every text layer against its worst-case background pixel; on 1080 social canvases aim well above minimum because phones show the canvas at about one third size.",
+        "variants": [
+          {
+            "span": "; Israel's accessibility regulations reference WCAG-based standards for web content",
+            "he": "; Israel's accessibility regulations reference WCAG-based standards for web content"
+          }
+        ]
       },
       {
         "name": "Do not rely on color alone",
@@ -1749,7 +1962,14 @@
         "name": "Readable type settings",
         "rule": "Use sturdy weights for small text, avoid light/thin weights below about 48px on social canvases, avoid all-caps for long Latin text, keep line length about 45-75 characters and line-height about 1.4-1.6 for body text, left-align Latin and right-align Hebrew body text (no justified text in narrow columns).",
         "why": "Thin strokes vanish on small screens; justification creates rivers; long lines and tight leading cause re-reading, especially for dyslexic readers.",
-        "apply": "Lint CSS: font-weight >= 400 under 48px, text-align not justify on columns under about 40 characters, line-height >= 1.3."
+        "apply": "Lint CSS: font-weight >= 400 under 48px, text-align not justify on columns under about 40 characters, line-height >= 1.3.",
+        "variants": [
+          {
+            "span": "left-align Latin and right-align Hebrew body text",
+            "he": "left-align Latin and right-align Hebrew body text",
+            "it": "left-align body text"
+          }
+        ]
       },
       {
         "name": "Text in images needs a text equivalent",
@@ -1767,13 +1987,22 @@
         "name": "Captions for any speech",
         "rule": "Any video with speech must have burned-in or uploaded captions; burned captions at least about 40-48px on 1080x1920, high contrast with a backing box or strong outline, 1-2 lines, inside the safe zone.",
         "why": "Many viewers watch muted, and deaf or hard-of-hearing viewers rely on captions.",
-        "apply": "Render captions as HTML text over frames; Hebrew captions RTL with correct punctuation placement; max about 35-42 characters per line."
+        "apply": "Render captions as HTML text over frames; Hebrew captions RTL with correct punctuation placement; max about 35-42 characters per line.",
+        "variants": [
+          {
+            "span": "Hebrew captions RTL with correct punctuation placement; ",
+            "he": "Hebrew captions RTL with correct punctuation placement; "
+          }
+        ]
       },
       {
         "name": "Hebrew and bilingual readability specifics",
         "rule": "Hebrew without niqqud is the norm for adult readers; add niqqud only where meaning is ambiguous or for children/learners, and then increase line-height (about 1.6+) so marks do not collide. Do not set Hebrew in faux italic or with wide letter-spacing on body text.",
         "why": "Niqqud needs vertical room; synthetic slanting distorts Hebrew letterforms that have no italic tradition; tracking breaks word shapes.",
-        "apply": "Check niqqud clearance at the rendered size; use weight or color for emphasis instead of italics."
+        "apply": "Check niqqud clearance at the rendered size; use weight or color for emphasis instead of italics.",
+        "markets": [
+          "he"
+        ]
       }
     ],
     "examples": [
@@ -1836,7 +2065,10 @@
       {
         "failure": "Faux italic Hebrew",
         "symptom": "Slanted Hebrew that looks distorted.",
-        "fix": "Emphasize with weight or color."
+        "fix": "Emphasize with weight or color.",
+        "markets": [
+          "he"
+        ]
       }
     ],
     "assessment": [
@@ -1914,19 +2146,36 @@
         "name": "Know the Italian tradition",
         "rule": "Italian design history includes Futurist typography and advertising (Depero), corporate design culture at Olivetti (graphic work by Giovanni Pintori and others), Bob Noorda and Massimo Vignelli's signage and identity work (including Milan Metro signage), and strong Italian poster and editorial traditions.",
         "why": "Italian clients and audiences recognize these references; they offer credible local vocabulary for Italian businesses.",
-        "apply": "For an Italian client wanting heritage, consider mid-century Italian corporate clarity or Futurist energy, chosen by brand personality."
+        "apply": "For an Italian client wanting heritage, consider mid-century Italian corporate clarity or Futurist energy, chosen by brand personality.",
+        "markets": [
+          "it"
+        ]
       },
       {
         "name": "Know the Israeli tradition",
         "rule": "Israeli graphic design history includes the Shamir brothers (state emblem, stamps and banknotes), Bezalel-school roots, Hebrew type design (e.g. Frank-Rühl by Rafael Frank, Hadassah by Henri Friedlaender, Narkis by Zvi Narkiss) and a strong poster tradition.",
         "why": "Hebrew type and Israeli visual heritage give local clients authentic references; knowing typeface origins prevents misuse (e.g. Frank-Rühl reads as classic newspaper/book text).",
-        "apply": "When selecting Hebrew typefaces, know their lineage and associations: classic serif-like Frank-Rühl for tradition, modern sans families for contemporary brands."
+        "apply": "When selecting Hebrew typefaces, know their lineage and associations: classic serif-like Frank-Rühl for tradition, modern sans families for contemporary brands.",
+        "markets": [
+          "he"
+        ]
       },
       {
         "name": "Avoid loaded and offensive references",
         "rule": "Check historical styles for political or traumatic associations before use: e.g. Fraktur/blackletter and certain 1930s propaganda aesthetics carry strong associations with Nazi Germany for Israeli and Italian audiences; Fascist-era Italian monumental imagery is also loaded.",
         "why": "These associations can deeply offend customers and damage a business.",
-        "apply": "Flag any blackletter, totalitarian propaganda pastiche or military iconography for human review; prefer neutral alternatives."
+        "apply": "Flag any blackletter, totalitarian propaganda pastiche or military iconography for human review; prefer neutral alternatives.",
+        "variants": [
+          {
+            "span": "for Israeli and Italian audiences",
+            "he": "for Israeli audiences",
+            "it": "for Italian audiences"
+          },
+          {
+            "span": "; Fascist-era Italian monumental imagery is also loaded",
+            "it": "; Fascist-era Italian monumental imagery is also loaded"
+          }
+        ]
       },
       {
         "name": "Date your references precisely",
@@ -1941,7 +2190,11 @@
         "creator": "Bob Noorda",
         "year": 1964,
         "shows": "Systematic, legible wayfinding with a continuous band and consistent typography: Italian modernist clarity.",
-        "certainty": "high"
+        "certainty": "high",
+        "markets": [
+          "he",
+          "it"
+        ]
       },
       {
         "work": "New York City Subway map",
@@ -1955,7 +2208,10 @@
         "creator": "Gabriel and Maxim Shamir",
         "year": 1949,
         "shows": "Israeli national visual identity built from historical symbols (menorah, olive branches) in a clean graphic form.",
-        "certainty": "high"
+        "certainty": "high",
+        "markets": [
+          "he"
+        ]
       },
       {
         "work": "Die neue Typographie (book)",
@@ -1969,7 +2225,13 @@
         "creator": "Walter Gropius (founder)",
         "year": 1919,
         "shows": "Integration of art, craft and industry, geometric form and functional typography; also relevant to Tel Aviv's 'White City' modernist architecture.",
-        "certainty": "high"
+        "certainty": "high",
+        "variants": [
+          {
+            "span": "; also relevant to Tel Aviv's 'White City' modernist architecture",
+            "he": "; also relevant to Tel Aviv's 'White City' modernist architecture"
+          }
+        ]
       }
     ],
     "exercises": [
@@ -2000,7 +2262,14 @@
       {
         "failure": "Loaded reference",
         "symptom": "Blackletter on a Jewish holiday post or fascist-era aesthetics for an Italian brand.",
-        "fix": "Remove; choose neutral reference; flag for review."
+        "fix": "Remove; choose neutral reference; flag for review.",
+        "variants": [
+          {
+            "span": "Blackletter on a Jewish holiday post or fascist-era aesthetics for an Italian brand.",
+            "he": "Blackletter on a Jewish holiday post.",
+            "it": "Blackletter or fascist-era aesthetics for an Italian brand."
+          }
+        ]
       },
       {
         "failure": "Mislabeling",
@@ -2082,7 +2351,14 @@
         "name": "Local codes matter more than global trends",
         "rule": "Know local visual codes: in Israel, direct informal tone, heavy use of Hebrew wordplay, holiday cycle (Rosh Hashana, Hanukkah, Passover, Independence Day) and summer/army/after-army life stages; in Italy, regional identity, food and craft heritage, design-literate audiences, and the holiday cycle (Natale, Pasqua, Ferragosto).",
         "why": "A global trend executed without local codes feels imported; local relevance builds connection.",
-        "apply": "Maintain a calendar per country; adapt trend formats to local references and language rather than translating English trend content."
+        "apply": "Maintain a calendar per country; adapt trend formats to local references and language rather than translating English trend content.",
+        "variants": [
+          {
+            "span": "in Israel, direct informal tone, heavy use of Hebrew wordplay, holiday cycle (Rosh Hashana, Hanukkah, Passover, Independence Day) and summer/army/after-army life stages; in Italy, regional identity, food and craft heritage, design-literate audiences, and the holiday cycle (Natale, Pasqua, Ferragosto).",
+            "he": "in Israel, direct informal tone, heavy use of Hebrew wordplay, holiday cycle (Rosh Hashana, Hanukkah, Passover, Independence Day) and summer/army/after-army life stages.",
+            "it": "in Italy, regional identity, food and craft heritage, design-literate audiences, and the holiday cycle (Natale, Pasqua, Ferragosto)."
+          }
+        ]
       },
       {
         "name": "Meme and trend use with care",
@@ -2154,7 +2430,14 @@
       {
         "failure": "Imported trend",
         "symptom": "English-language trend translated literally into Hebrew/Italian.",
-        "fix": "Adapt to local language play and references."
+        "fix": "Adapt to local language play and references.",
+        "variants": [
+          {
+            "span": "into Hebrew/Italian",
+            "he": "into Hebrew",
+            "it": "into Italian"
+          }
+        ]
       },
       {
         "failure": "Rights violation",
@@ -2235,7 +2518,14 @@
         "name": "Systematic artifact inspection",
         "rule": "Inspect every generated image at 100% for: hands and fingers (count, joints), faces and eyes (symmetry, teeth), text and pseudo-letters (signs, labels, packaging), logos and brand marks (real or imitation), object geometry (cutlery, bicycle frames, chair legs, glass reflections), physics (shadows, reflections, liquids), repeated patterns and background melts, and cultural accuracy (Hebrew letters are often gibberish).",
         "why": "These are the most frequent failure modes of current image models, and viewers spot them quickly; a single six-fingered hand discredits the whole post.",
-        "apply": "Run a checklist per image; crop out, mask, retouch or regenerate failures; remove all generated text and replace with real type."
+        "apply": "Run a checklist per image; crop out, mask, retouch or regenerate failures; remove all generated text and replace with real type.",
+        "variants": [
+          {
+            "span": " (Hebrew letters are often gibberish)",
+            "he": " (Hebrew letters are often gibberish)",
+            "it": " (generated lettering is often gibberish)"
+          }
+        ]
       },
       {
         "name": "Rights, licensing and likeness",
@@ -2247,7 +2537,13 @@
         "name": "Disclosure where it matters",
         "rule": "Disclose AI generation when an image could reasonably be taken as a real photo of people, places or events, and follow platform labeling rules (Meta, TikTok and YouTube have AI-content labels) and applicable law (the EU AI Act sets transparency obligations for synthetic content).",
         "why": "Disclosure protects the client from deception claims and platform penalties; Italian clients fall under EU rules.",
-        "apply": "Add a note to the delivery recommending the platform's AI label for photorealistic AI images; keep a log of which assets are AI-generated, with model and date."
+        "apply": "Add a note to the delivery recommending the platform's AI label for photorealistic AI images; keep a log of which assets are AI-generated, with model and date.",
+        "variants": [
+          {
+            "span": "; Italian clients fall under EU rules",
+            "it": "; Italian clients fall under EU rules"
+          }
+        ]
       },
       {
         "name": "Consistency limits",
@@ -2315,7 +2611,14 @@
       {
         "failure": "Artifacts shipped",
         "symptom": "Extra fingers, melted cutlery, gibberish Hebrew on a sign.",
-        "fix": "Checklist inspection, mask/retouch or regenerate, replace text."
+        "fix": "Checklist inspection, mask/retouch or regenerate, replace text.",
+        "variants": [
+          {
+            "span": "gibberish Hebrew on a sign",
+            "he": "gibberish Hebrew on a sign",
+            "it": "gibberish lettering on a sign"
+          }
+        ]
       },
       {
         "failure": "AI typography",
@@ -2572,7 +2875,14 @@
         "name": "Describe before judging",
         "rule": "First describe objectively what is in the design: format, elements, hierarchy order (what is seen 1st, 2nd, 3rd), type, colors, image content, text content. Only then interpret and evaluate.",
         "why": "Judging first leads to vague opinions and missed facts; description surfaces what the design actually does, versus what was intended.",
-        "apply": "Write a 'Describe' section: '1080x1350 post; first read: product photo top 60%; second: headline 110px Hebrew bold; third: price ₪39 in accent color; logo bottom-left 60px.'"
+        "apply": "Write a 'Describe' section: '1080x1350 post; first read: product photo top 60%; second: headline 110px Hebrew bold; third: price ₪39 in accent color; logo bottom-left 60px.'",
+        "variants": [
+          {
+            "span": "headline 110px Hebrew bold; third: price ₪39 in accent color; logo bottom-left 60px",
+            "he": "headline 110px Hebrew bold; third: price ₪39 in accent color; logo bottom-left 60px",
+            "it": "headline 110px bold; third: the price in accent color; logo bottom-right 60px"
+          }
+        ]
       },
       {
         "name": "Judge against the brief's goal",
@@ -2590,7 +2900,13 @@
         "name": "Separate technical from artistic",
         "rule": "Split findings into technical (objectively checkable: contrast, safe zones, sizes, bidi order, typos, resolution, bleed, artifacts) and artistic (subjective but argued: concept strength, mood, composition balance, originality, brand fit).",
         "why": "Technical issues are pass/fail and must be fixed; artistic ones need reasoning and may be debated. Mixing them muddles priorities.",
-        "apply": "Two lists; technical items with machine checks where possible; artistic items with reasoning tied to the brief."
+        "apply": "Two lists; technical items with machine checks where possible; artistic items with reasoning tied to the brief.",
+        "variants": [
+          {
+            "span": "bidi order, ",
+            "he": "bidi order, "
+          }
+        ]
       },
       {
         "name": "Prioritize by severity",

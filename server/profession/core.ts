@@ -45,6 +45,8 @@ export type LocaleLayer = {
   /** Signals only this market has, with their verified structured source. */
   localSignals: Record<string, CoreSignal>;
   local: readonly LocalCard[];
+  /** What identifies knowledge as local to this market (see market scope below). */
+  markers?: MarketMarkers;
 };
 
 export function checkProfession(core: Core, layers: readonly LocaleLayer[]): string[] {
@@ -85,4 +87,71 @@ export function render(core: Core, layer: LocaleLayer): Rendered[] {
     ...core.cards.filter((c) => !c.dormant && layer.cards[c.id]).map((c) => ({ ...c, text: layer.cards[c.id], local: false })),
     ...layer.local.map((c) => ({ ...c, local: true })),
   ];
+}
+
+// ------------------------------------------------------------------------------------------------ market scope (T9)
+/**
+ * Market scope of a piece of shared knowledge (a school unit, a reference, a handbook entry), for every profession.
+ * The knowledge base is written once; each piece carries structured tags that say which markets it reaches:
+ *  - `markets`: absent = not market-specific (reaches every market). A list = it reaches only those markets. A list
+ *    naming every market = reviewed and shared on purpose (its mentions of one market are facts, e.g. a work's origin).
+ *  - `variants`: a span of the text that belongs to some markets only. A market named in the variant gets its own
+ *    text in place of the span; a market not named gets the span removed. The rest of the text is shared.
+ * A locale layer declares `markers` (what identifies knowledge as local to that market): `hard` markers (its script,
+ * its currency, its phone prefix, its direction attributes) may never reach another market, tagged or not; `soft`
+ * markers (its name, its language's name) reach another market only in a piece reviewed as shared.
+ * auditKnowledge() is the guard a profession's test runs over its whole knowledge base; retrieval calls
+ * reachesMarket() and localizeText() on every piece before scoring it, so a market never even matches on text that is
+ * not its own.
+ */
+export type MarketVariant = { span: string } & Partial<Record<string, string>>;
+export type MarketScope = { markets?: readonly string[]; variants?: readonly MarketVariant[] };
+export type MarketMarkers = { hard: RegExp; soft: RegExp };
+
+export const reachesMarket = (s: MarketScope | undefined, market: string): boolean => !s?.markets?.length || s.markets.includes(market);
+
+/** The text as one market reads it: every variant span replaced by that market's text, or removed. */
+export function localizeText(text: string, variants: readonly MarketVariant[] | undefined, market: string): string {
+  if (!variants?.length) return text;
+  let out = text;
+  for (const v of variants) if (out.includes(v.span)) out = out.split(v.span).join(v[market] ?? "");
+  // Tidy only what a removal can leave behind (a double space, a space before punctuation, a leading separator).
+  return out === text ? text : out.replace(/ {2,}/g, " ").replace(/ ([,.;:)])/g, "$1").replace(/^[\s;,]+/, "").trim();
+}
+
+/** Markers of other markets found in a text one market is about to receive (empty = clean). */
+export function marketLeaks(text: string, market: string, markers: Readonly<Record<string, MarketMarkers | undefined>>, o: { reviewedShared?: boolean } = {}): string[] {
+  const out: string[] = [];
+  for (const [m, mk] of Object.entries(markers)) {
+    if (m === market || !mk) continue;
+    const g = (r: RegExp) => new RegExp(r.source, r.flags.includes("g") ? r.flags : `${r.flags}g`);
+    for (const x of text.match(g(mk.hard)) ?? []) out.push(`${m}:hard:${x}`);
+    if (!o.reviewedShared) for (const x of text.match(g(mk.soft)) ?? []) out.push(`${m}:soft:${x}`);
+  }
+  return [...new Set(out)];
+}
+
+export type ScopedPiece = { id: string; scope: MarketScope | undefined; text: (market: string) => string; fields?: string[] };
+/**
+ * The knowledge-base guard: for every market, every piece that reaches it is read in that market's version and must
+ * carry no other market's hard markers, and no soft markers unless the piece is reviewed as shared. Variants must
+ * name known markets and spans that exist.
+ */
+export function auditKnowledge(pieces: readonly ScopedPiece[], markers: Readonly<Record<string, MarketMarkers | undefined>>): string[] {
+  const markets = Object.keys(markers);
+  const out: string[] = [];
+  for (const p of pieces) {
+    for (const m of p.scope?.markets ?? []) if (!markets.includes(m)) out.push(`${p.id}: unknown market ${m}`);
+    const reviewedShared = !!p.scope?.markets && markets.every((m) => p.scope!.markets!.includes(m));
+    for (const v of p.scope?.variants ?? []) {
+      for (const k of Object.keys(v)) if (k !== "span" && !markets.includes(k)) out.push(`${p.id}: variant for unknown market ${k}`);
+      if (p.fields && !p.fields.some((f) => f.includes(v.span))) out.push(`${p.id}: variant span not found: "${v.span.slice(0, 60)}"`);
+    }
+    for (const m of markets) {
+      if (!reachesMarket(p.scope, m)) continue;
+      const leaks = marketLeaks(p.text(m), m, markers, { reviewedShared });
+      if (leaks.length) out.push(`${p.id} -> ${m}: ${leaks.join(", ")}`);
+    }
+  }
+  return out;
 }

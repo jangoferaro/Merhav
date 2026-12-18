@@ -15,6 +15,7 @@ import { db } from "../../db";
 import { CARDS, sourcesOf, type CardStage } from "./core";
 import { selectCards, cardRoom } from "./select";
 import { schoolUnits, type Unit } from "./school";
+import type { Market } from "../../modules/design/school";
 import { logTamar } from "./log";
 import { tamarMode, designLocale, type TamarMode } from "./mode";
 import { biggestWeakness, styleWordTest, type ConceptLike, type RoundState } from "./judgment";
@@ -50,7 +51,7 @@ export async function stageBlock(
   const pb = await primeBrains(ws, o.pbStage ?? null, o.pbState ?? {});
   // Prime Brains keeps its first rule; a card citing it is not sent next to it.
   const sel = selectCards({ locale: layer.locale, stages: o.cardStages, signals: o.signals, remaining: cardRoom(pb.sends), excludePb: pb.ids.slice(0, 1) });
-  const units: Unit[] = schoolUnits(o.unitStages ?? o.cardStages, sel.signals, 2, o.excludeUnits);
+  const units: Unit[] = schoolUnits(o.unitStages ?? o.cardStages, sel.signals, 2, o.excludeUnits, layer.locale as Market);
   const parts: string[] = [];
   if (sel.items.length) parts.push(`${layer.heads.cards}\n${sel.items.map((c) => `- ${c.text}`).join("\n")}`);
   if (units.length) parts.push(`${layer.heads.units}\n${units.map((u) => `- ${u.text}`).join("\n")}`);

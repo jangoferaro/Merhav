@@ -17,6 +17,7 @@
  * into this business's learnings, kept apart: the owner's taste, the brand, a professional-quality fault
  * (a hypothesis to verify, never a general rule from one business) and what is still unsure.
  */
+import { peerNames } from "./peers";
 import sharp from "sharp";
 import fs from "node:fs";
 import { db, newId, now } from "../../db";
@@ -267,7 +268,10 @@ export function conceptStep(j: AdJob): { askTeam: boolean; writeOwn: boolean; wh
   const lastTeam = team.at(-1);
   const rejected = j.concepts.filter((c) => c.outcome === "rejected");
   const lastRejection = rejected.at(-1);
-  if (!team.length) return { askTeam: true, writeOwn: false, why: "a new ad starts with the concept step: ask_concept_team first (Alon and Adi, one combined call)" };
+  if (!team.length) {
+    const p = peerNames(j.workspaceId);
+    return { askTeam: true, writeOwn: false, why: `a new ad starts with the concept step: ask_concept_team first (${p.creative} and ${p.copywriter}, one combined call)` };
+  }
   if (lastTeam!.outcome === "failed") return { askTeam: false, writeOwn: true, why: "the team's concepts did not pass the checks: write them yourself" };
   if (j.directionsId) return { askTeam: false, writeOwn: false, why: "concepts are on the table: choose one (choose_direction, with why) or reject them (reject_concepts, with why)" };
   if (lastRejection?.next === "ask_team_again" && team.length < TEAM_ROUNDS) return { askTeam: true, writeOwn: false, why: "you asked the team again: ask_concept_team (your rejection reason goes with it)" };

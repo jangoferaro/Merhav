@@ -67,6 +67,12 @@ export const HE: DesignLocale = {
     "השווי את המקור ואת התיקון באותו גודל. בחרי את הגרסה שעונה טוב יותר על ההבטחה, גם אם זו המקורית. אם אף אחת לא הייתה מתפרסמת כפי שהיא, אמרי זאת וציייני את הדבר האחד שחסר. ניצחון על גרסה חלשה אינו אישור.",
 
   },
+  markers: {
+    // Never outside Israel: the script, the shekel, the phone prefix, the direction and language attributes.
+    hard: /[\u0590-\u05FF]|₪|\+972|dir\s*=\s*["']?rtl|lang\s*=\s*["']?he\b/,
+    // Only in knowledge reviewed as shared: the market, the language, right-to-left and bidi practice.
+    soft: /\b(?:Israel\w*|Hebrew|RTL|bidi|niqqud|shekels?|NIS|Tel Aviv|Haifa|Jerusalem|Ramat Gan|Herzliya|Jaffa)\b/i,
+  },
   localSignals: {
     mixed_script: { source: "characters only: Latin letters in the business name or in a service name (a Hebrew line that carries a Latin name)", stages: ["compose"] },
   },

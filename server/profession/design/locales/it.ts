@@ -11,7 +11,7 @@
  * handbook is written in Hebrew, so there is nothing Italian to search), and any Italian-only signal: none of the
  * candidates has a verified structured source today, so `local` is empty rather than guessed.
  */
-import { FAMILIES } from "../../../modules/design/fonts";
+import { familiesText } from "../../../modules/design/fonts";
 import type { DesignLocale } from "../locale";
 
 export const IT: DesignLocale = {
@@ -70,13 +70,19 @@ export const IT: DesignLocale = {
     "design.revise.compare":
       "Confronta originale e correzione alla stessa misura. Scegli la versione che mantiene meglio la promessa, anche se è l’originale. Se nessuna delle due uscirebbe così com’è, dillo e indica l’unica cosa che manca. Battere una versione debole non è un’approvazione.",
   },
+  markers: {
+    // Never outside Italy (for this product's markets): the euro sign.
+    hard: /€/,
+    // Only in knowledge reviewed as shared: the market, the language and its number conventions.
+    soft: /\b(?:Ital(?:y|ia|ian|ians|iano|iana|iani|iane)|euros?)\b/i,
+  },
   localSignals: {},
   local: [],
   detect: () => [],
+  // T9: Latin-first families by use, the Hebrew-first ones last, described for Latin (T7 I-3: the list used to put
+  // 19 Hebrew families first and cut "Hebrew" out of their notes).
   fontsText: () =>
-    `Families the engine can set for Italian (all carry the full Latin set with accented capitals; open licence; prices, terms and the action in a family you can read at feed size): ${Object.entries(FAMILIES)
-      .map(([k, v]) => `${k} (${v.note.replace(/\s*\bHebrew\/Latin\b|\s*\bHebrew\b/g, "").replace(/^\s+/, "")})`)
-      .join("; ")}.`,
+    `Families the engine can set for Italian, by use (open licence; every one carries the Latin set with accented capitals; prices, terms and the action in a family you can read at feed size). ${familiesText("it")}.`,
   craft: [
     "Si legge da sinistra in alto; l’invito all’azione chiude in basso.",
     "Prezzi con la virgola decimale e il punto delle migliaia; € e prezzo esattamente come nei dati dell’attività, con la stessa convenzione in tutto l’annuncio.",

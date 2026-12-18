@@ -15,6 +15,8 @@
  */
 import { stageBlock, ideaTestText, SELF_LOOK, fullCritique, recalled } from "./advise";
 import { tamarMode, designLocale } from "./mode";
+import { LOCALES } from "./locale";
+import { marketLeaks } from "../core";
 import { briefSignals, produceSignals, reviseSignals, photoWeakFrom } from "./signals";
 import { measureRender, measuresText } from "./measure";
 import type { ConceptLike } from "./judgment";
@@ -32,6 +34,12 @@ export const clearChatNotes = () => said.clear();
 const CHAT_OVERRULE =
   "Independent judgement: you may reject the team's concepts or copy, or a principle given to you, when it is wrong for THIS brief, but only with a professional reason (what in this brief, photo or fact makes it wrong) AND a worthy alternative you then make. reject_concepts carries both: the reason, and in next whether the team tries again or you write your own.";
 
+/** The team's concepts were just offered and are the ones on the table (the job's concept log, newest entry). */
+export function teamConceptsOnTable(j: Pick<AdJob, "concepts" | "directionsId">): boolean {
+  const last = j.concepts.at(-1);
+  return !!j.directionsId && last?.source === "team" && last.outcome === "offered" && last.directionsId === j.directionsId;
+}
+
 async function noteFor(ws: string, tool: string, out: string): Promise<string> {
   if (inPipeline.has(ws)) return "";
   const { openJob } = await import("../../modules/design/adJob");
@@ -44,7 +52,9 @@ async function noteFor(ws: string, tool: string, out: string): Promise<string> {
     return (await stageBlock(ws, { path: "chat", stage: "open:brief", cardStages: ["brief"], signals: briefSignals({ hasPhoto: !!j.mediaId }) })).text;
   }
   if (tool === "ask_concept_team") {
-    if (!/^Concepts from Alon and Adi saved/.test(out) || !j.directionsId) return "";
+    // T9: the job's own record says the team's concepts are on the table (structured), not the result's wording:
+    // the result names the business's own team, so a text match would silently switch this note off.
+    if (!teamConceptsOnTable(j)) return "";
     const turnKey = `${key}:${j.directionsId}`;
     if (said.has(turnKey)) return "";
     said.add(turnKey);
@@ -79,8 +89,20 @@ export function withChatNotes(ws: string, list: ToolImpl[]): ToolImpl[] {
   );
 }
 
-function digest(ws: string, j: AdJob): string {
+/**
+ * T9: what reaches this market from the recall record. Retrieval already filters by market; this also drops a record
+ * kept before that filter existed (or written by any other path) whose text carries another market's markers.
+ */
+function recalledHere(ws: string, j: AdJob) {
+  const layer = designLocale(ws);
   const items = recalled(ws, j);
+  if (!layer) return items;
+  const markers = Object.fromEntries(Object.entries(LOCALES).map(([k, L]) => [k, L.markers]));
+  return items.filter((i) => !marketLeaks(`${i.key} ${i.text}`, layer.locale, markers).some((x) => x.includes(":hard:")));
+}
+
+function digest(ws: string, j: AdJob): string {
+  const items = recalledHere(ws, j);
   if (!items.length) return "";
   // Compact: at most 6 items, 220 characters each (the full text is one recall away).
   const lines = items.slice(0, 6).map((i) => `- ${i.key}: ${i.text.length > 220 ? `${i.text.slice(0, 219)}…` : i.text}`);
@@ -102,7 +124,7 @@ export async function chatCard(ws: string, j: AdJob, stage: "open" | "make" | "f
   if (tamarMode(ws) === "off" || stage === "open") return "";
   const layer = designLocale(ws)!;
   const dig = digest(ws, j);
-  const exclude = recalled(ws, j).map((i) => i.key);
+  const exclude = recalledHere(ws, j).map((i) => i.key);
   if (stage === "make") {
     let photoWeak = false;
     if (j.photo?.assetId) {
