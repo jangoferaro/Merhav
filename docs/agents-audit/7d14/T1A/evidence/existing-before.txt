@@ -1,0 +1,73 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6c87c7a6d1e6be36
+
+(node:3821) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/review7d14T1A/existingBusinesses.test.ts (6 tests | 3 failed) 1941ms
+   × existing businesses after the upgrade: no agent is paused without the owner's decision > he Starter with 31 agents from the old trial: all 31 still active after a turn and the nightly check 254ms
+     → expected 8 to be 31 // Object.is equality
+   × existing businesses after the upgrade: no agent is paused without the owner's decision > it Free with 31 agents: all still active; only the owner's explicit choice applies the allowance 219ms
+     → expected 2 to be 31 // Object.is equality
+   ✓ existing businesses after the upgrade: no agent is paused without the owner's decision > a business created after the upgrade gets the plan's allowance as built in 7D.13-P 323ms
+   × existing Free businesses keep answering customers on WhatsApp / e-mail as before > it Free (existing): a customer's e-mail is still answered by the AI 364ms
+     → expected 0 to be greater than 0
+   ✓ existing Free businesses keep answering customers on WhatsApp / e-mail as before > he Free created after the upgrade: WhatsApp goes to the owner (P's rule for new businesses) 441ms
+   ✓ existing staff get no approval right from the upgrade > he1 / it1: no grant row, staff may approve nothing, the owner everything 338ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/review7d14T1A/existingBusinesses.test.ts > existing businesses after the upgrade: no agent is paused without the owner's decision > he Starter with 31 agents from the old trial: all 31 still active after a turn and the nightly check
+AssertionError: expected 8 to be 31 // Object.is equality
+
+- Expected
++ Received
+
+- 31
++ 8
+
+ ❯ server/review7d14T1A/existingBusinesses.test.ts:80:37
+     78|     await dueEntitlements();
+     79|     enforceAgentLimit("he1");
+     80|     expect(activeAgentCount("he1")).toBe(31);
+       |                                     ^
+     81|     const s = agentLimitState("he1");
+     82|     expect(s).toMatchObject({ limit: 8, active: 31, total: 31, paused:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  server/review7d14T1A/existingBusinesses.test.ts > existing businesses after the upgrade: no agent is paused without the owner's decision > it Free with 31 agents: all still active; only the owner's explicit choice applies the allowance
+AssertionError: expected 2 to be 31 // Object.is equality
+
+- Expected
++ Received
+
+- 31
++ 2
+
+ ❯ server/review7d14T1A/existingBusinesses.test.ts:95:37
+     93|   it("it Free with 31 agents: all still active; only the owner's expli…
+     94|     await dueEntitlements();
+     95|     expect(activeAgentCount("it1")).toBe(31);
+       |                                     ^
+     96|     const keep = listAgents("it1").slice(0, 2).map((a) => a.id);
+     97|     chooseActiveAgents("it1", keep);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  server/review7d14T1A/existingBusinesses.test.ts > existing Free businesses keep answering customers on WhatsApp / e-mail as before > it Free (existing): a customer's e-mail is still answered by the AI
+AssertionError: expected 0 to be greater than 0
+ ❯ server/review7d14T1A/existingBusinesses.test.ts:117:26
+    115|     const conv = findOrCreateConversation("it1", desk("it1").id, "agen…
+    116|     await runAgentTurn({ agent: desk("it1"), channel: "email", history…
+    117|     expect(calls.length).toBeGreaterThan(0);
+       |                          ^
+    118|     expect((db().prepare("SELECT mode FROM conversations WHERE id = ?"…
+    119|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  10:26:16
+   Duration  3.48s (transform 975ms, setup 0ms, collect 1.33s, tests 1.94s, environment 0ms, prepare 35ms)
+

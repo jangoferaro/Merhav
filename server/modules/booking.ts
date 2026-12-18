@@ -127,6 +127,9 @@ export type BookingInput = {
   seats?: number;
 };
 
+/** 7D.13-B decision 3 (7D.14-T1A: on every customer entry point): more places at once are arranged with the team. */
+export const MAX_CUSTOMER_SEATS = 4;
+
 /** Books a slot if it is still free (checked inside a transaction, so two people can't take it). */
 export function createBooking(workspaceId: string, input: BookingInput, opts: { at?: number; ignoreRules?: boolean; needsConfirm?: boolean } = {}) {
   const zone = tz(workspaceId);
@@ -232,7 +235,21 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
   if (!b) throw new UserError("err.notFound", undefined, 404);
   // 7D.12: the same event twice (a retried tool call, two clicks) changes nothing and sends nothing again.
   if (b.status === status) return getBooking(workspaceId, id)!;
-  db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+  const ACTIVE = ["confirmed", "pending"];
+  if (!ACTIVE.includes(b.status) && ACTIVE.includes(status)) {
+    // 7D.14-T1A: a cancelled / no-show / completed booking made active again takes its time back only if it
+    // is still free (its staff member, room, the class's seats), checked inside the write lock like a move.
+    tx(db(), () => {
+      if (!stillFree(workspaceId, b)) throw new UserError("err.slotTaken", undefined, 409);
+      try {
+        // Its reminder was withdrawn with the cancellation: prepared again (the outbox key keeps it to one).
+        db().prepare("UPDATE bookings SET status = ?, reminder_at = NULL WHERE id = ?").run(status, id);
+      } catch (e) {
+        if (/UNIQUE constraint failed: bookings/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
+        throw e;
+      }
+    }, "IMMEDIATE");
+  } else db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
   // No longer happening: what still waits to go out about it (the reminder, a confirmation) is withdrawn.
   if (status === "cancelled" || status === "no_show") withdrawMessages(workspaceId, `booking:${id}@`, `the booking was ${status === "cancelled" ? "cancelled" : "marked no-show"}`);
   // F14: what happened to the customer's confirmation comes back with the booking (the page shows it).
@@ -262,6 +279,24 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
     await offerFreedTime(workspaceId, b, settings.enabled && settings.waitlist !== false, settings.minNoticeHours).catch((e) => console.error("waitlist offer:", (e as Error).message));
   }
   return { ...getBooking(workspaceId, id)!, ...(customerNotice ? { customerNotice } : {}) };
+}
+
+/** 7D.14-T1A: is a booking's own time (staff member, room, seats) still free of every other booking? */
+function stillFree(workspaceId: string, b: Booking) {
+  if (proMode(workspaceId) && b.staff_id) {
+    const { settings } = getBookingSettings(workspaceId);
+    const svcs = b.service_id ? [b.service_id] : b.service.split(" + ");
+    let plan: ReturnType<typeof planFor>;
+    try {
+      plan = planFor(workspaceId, svcs, settings);
+    } catch {
+      return false; // the service is gone: book again
+    }
+    plan.minutes = Math.round((b.ends_at - b.starts_at) / 60000);
+    return Boolean(assign(bookingContext(workspaceId, settings, b.starts_at, b.ends_at, b.id), plan, b.starts_at, { staffId: b.staff_id, seats: b.seats || 1 }));
+  }
+  // The business's one calendar (or an old booking with no staff member, which blocks everyone).
+  return !busyBetween(workspaceId, b.starts_at, b.ends_at, b.id).length;
 }
 
 /** Upcoming confirmed bookings of a customer, found by phone or e-mail. */
@@ -577,7 +612,7 @@ export function bookingTools(workspaceId: string, conversationId?: string, custo
           const offered = bookableServices(workspaceId);
           const match = offered.find((x) => x.name.trim().toLowerCase() === i.service.trim().toLowerCase());
           if (offered.length && !match) return `Not booked: choose one of the business's services: ${offered.map((x) => x.name).join(", ")}.`;
-          if ((i.seats ?? 1) > 4) return "Not booked: more than 4 places at once is arranged with the team. Offer to have the team call back.";
+          if ((i.seats ?? 1) > MAX_CUSTOMER_SEATS) return "Not booked: more than 4 places at once is arranged with the team. Offer to have the team call back.";
           if (offered.length && i.add_services?.some((n) => !offered.some((x) => x.name.trim().toLowerCase() === n.trim().toLowerCase()))) return `Not booked: choose the services from the business's list: ${offered.map((x) => x.name).join(", ")}.`;
           i = { ...i, service: match?.name ?? noLinks(i.service, 60), notes: i.notes ? noLinks(i.notes, 300) : i.notes };
         }

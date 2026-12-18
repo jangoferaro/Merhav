@@ -660,6 +660,15 @@ export function upgradeTables(d: DB) {
   addColumnIfMissing(d, "agents", "denied_tools", "TEXT NOT NULL DEFAULT '[]'");
   // 7D.13-P: '' = active; 'plan' = paused because the plan includes fewer active agents (comes back by
   // itself when there is room again); 'owner' = the owner paused it. Paused agents are kept, never deleted.
+  // 7D.14-T1A: a database from before 7D.13-P (the production version) has no paused column. Its businesses
+  // keep the service they had until the owner decides (owner's rule: no existing agent is switched off and
+  // no existing business's service changes without an explicit decision): no agent is paused by the plan
+  // (agents_plan_hold, cleared by the owner's own choice of active agents) and customer WhatsApp / e-mail
+  // stay answered on Free (channels_plan_hold). Businesses created after the upgrade get the plan as built.
+  const beforeP = !(d.prepare("PRAGMA table_info(agents)").all() as { name: string }[]).some((c) => c.name === "paused");
+  addColumnIfMissing(d, "workspaces", "agents_plan_hold", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing(d, "workspaces", "channels_plan_hold", "INTEGER NOT NULL DEFAULT 0");
+  if (beforeP) d.exec("UPDATE workspaces SET agents_plan_hold = 1, channels_plan_hold = 1");
   addColumnIfMissing(d, "agents", "paused", "TEXT NOT NULL DEFAULT ''");
   // The agent allowance last seen (agentLimit.ts): agents paused by the plan come back only when it grows.
   addColumnIfMissing(d, "workspaces", "agents_limit_seen", "INTEGER");

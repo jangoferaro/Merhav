@@ -595,7 +595,9 @@ async function runTurn(opts: {
   // promises them only from Starter, so on Free the message goes to the owner, not to the AI.
   // 7D.14-T6: only once the owner decided it (productDecisions.ts free_channel_handoff, off by default):
   // until then the AI answers these channels on Free, as in production.
-  const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel] && decisionOn(ws, "free_channel_handoff");
+  const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel] && decisionOn(ws, "free_channel_handoff") &&
+    // 7D.14-T1A: not for a business that existed before (upgraded from production): it keeps its service.
+    !(db().prepare("SELECT channels_plan_hold AS h FROM workspaces WHERE id = ?").get(ws) as { h: number } | undefined)?.h;
   if (offPlan || !agentActive(ws, opts.agent.id)) {
     if (customer && opts.conversationId) {
       const { handOff } = await import("./handoff");

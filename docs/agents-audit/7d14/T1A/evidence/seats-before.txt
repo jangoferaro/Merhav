@@ -1,0 +1,56 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6c87c7a6d1e6be36
+
+(node:7659) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | server/review7d14T1A/publicSeats.routes.test.ts > public page: places in a class
+[mail not configured] to=he@t1a.test subject=אימות כתובת המייל ב-BEESNESS.ai
+שלום o,
+
+כדי לאשר שהכתובת הזאת שלך, היכנסו לקישור (תקף ל-3 ימים):
+http://127.0.0.1:35719/api/auth/verify/8ja4PYOg34E0hoW0cBami53FTkXwXJZJVMxo2GXgOgs
+
+אם לא נרשמתם, אפשר להתעלם מההודעה.
+
+stdout | server/review7d14T1A/publicSeats.routes.test.ts > public page: places in a class
+[mail not configured] to=it@t1a.test subject=Conferma il tuo indirizzo email su AIGENTI.it
+Ciao o,
+
+per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
+http://127.0.0.1:35719/api/auth/verify/dS4eGDAcfYhhxmEHb1PR-VWejsr7o2-V40KrcITNYnU
+
+Se non hai creato tu questo account, ignora questo messaggio.
+
+ ❯ server/review7d14T1A/publicSeats.routes.test.ts (2 tests | 2 failed) 144ms
+   × public page: places in a class > he: 10 places in one anonymous request are refused; 2 are booked 13ms
+     → expected 200 to be 400 // Object.is equality
+   × public page: places in a class > it: 10 places in one anonymous request are refused; 2 are booked 6ms
+     → expected 200 to be 400 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/review7d14T1A/publicSeats.routes.test.ts > public page: places in a class > he: 10 places in one anonymous request are refused; 2 are booked
+ FAIL  server/review7d14T1A/publicSeats.routes.test.ts > public page: places in a class > it: 10 places in one anonymous request are refused; 2 are booked
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ server/review7d14T1A/publicSeats.routes.test.ts:47:26
+     45|       const body = { service: "Yoga", date: day, time: "10:00", custom…
+     46|       const big = await call("anon", `/api/public/booking/${tok[who]}`…
+     47|       expect(big.status).toBe(400);
+       |                          ^
+     48|       const ws = (db().prepare("SELECT m.workspace_id AS id FROM membe…
+     49|       expect((db().prepare("SELECT count(*) AS n FROM bookings WHERE w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  10:28:25
+   Duration  2.72s (transform 1.48s, setup 0ms, collect 2.38s, tests 144ms, environment 0ms, prepare 37ms)
+
