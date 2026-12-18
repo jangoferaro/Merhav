@@ -291,7 +291,11 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
         // and on to whoever delegated to this agent (Maya -> head -> specialist). Same business only.
         const { withAgentRun, recordAction, resultsBlock } = await import("../actionResults");
         const task = await ownerPhotosForDesigner(agent.workspace_id, s, input.task);
-        const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
+        // T22, behind TAMAR_GUIDANCE=apply (off: nothing below runs and the answer is as before): the piece the designer
+        // delivered goes back up with the answer, from the records (design/handback.ts), on up the chain.
+        const H = (await import("../profession/design/mode")).tamarApply(agent.workspace_id) ? await import("./design/handback") : null;
+        const t0 = H?.startClock() ?? 0;
+        const run = () => withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
           runAgentTurn({
             agent: s,
             channel: "web",
@@ -310,8 +314,18 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
             },
           })
         );
+        const { value: { value: res, results }, items } = H
+          ? await H.collectHandbacks(agent.workspace_id, async () => {
+              const r = await run();
+              if (s.catalog_key === "designer") {
+                const h = await H.deliveredPiece(agent.workspace_id, s.id, t0);
+                if (h) H.noteHandback(agent.workspace_id, h);
+              }
+              return r;
+            })
+          : { value: await run(), items: [] };
         onEvent?.({ type: "agent_done", agentId: s.id, ok: true, preview: res.text.slice(0, 300) });
-        return (res.text || "(no answer)") + resultsBlock(results);
+        return (res.text || "(no answer)") + resultsBlock(results) + (H ? H.handbackBlock(items) : "");
       } catch (err) {
         onEvent?.({ type: "agent_done", agentId: s.id, ok: false, preview: (err as Error).message.slice(0, 200) });
         throw err;
@@ -686,6 +700,11 @@ async function runTurn(opts: {
     agentKey: opts.agent.catalog_key,
   });
   if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent, taint));
+  // T22, apply only (off: the tool list is as before): the CEO and the CMO can look at the piece the designer delivered.
+  if (specialists.length && !customer && (await import("../profession/design/mode")).tamarApply(ws)) {
+    const H = await import("./design/handback");
+    if (await H.managesDesigner(ws, opts.agent.id)) tools.push(H.viewPieceTool(ws));
+  }
   if (!customer && !opts.peer) {
     const peers = peersOf(ws, opts.agent);
     if (peers.length) tools.push(peerTool(opts.agent, peers, opts.onEvent, taint));
