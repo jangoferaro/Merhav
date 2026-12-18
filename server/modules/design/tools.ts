@@ -32,6 +32,8 @@ import { toolboxText } from "./toolbox";
 import { ownerWords } from "./ownerWords";
 import { fontsFor, familiesText } from "./fonts";
 import { adTools } from "./adTools";
+import { systemTamarMode } from "../../profession/design/mode";
+import { withChatNotes } from "../../profession/design/chat";
 import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from "./adJob";
 
 /**
@@ -239,8 +241,12 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       schema: z.object({ query: z.string().min(2).max(300) }),
       inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
       run: async ({ query }: { query: string }) => {
-        const school = recallSchool(query, 6, locale);
-        const refs = recallRefs(query, 3);
+        // The design profession (TAMAR_GUIDANCE=apply): stems, literal brief words, the handbook, a kept record.
+        const { tamarApply } = await import("../../profession/design/mode");
+        const P = tamarApply(ws) ? await import("../../profession/design/recall") : null;
+        const tok = P?.recallOpts(ws) ?? undefined;
+        const school = recallSchool(query, 6, locale, tok);
+        const refs = recallRefs(query, 3, tok ? { tokens: tok } : {});
         // 7D.5: in an ad job, what was retrieved is kept on the job (a direction that applies one names it).
         const open = openJob(ws);
         if (open && refs.length) {
@@ -248,11 +254,16 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
           recordRetrieved(ws, open.id, refs.map((r) => ({ id: r.id, facet: "brief" as const, score: 0, principle: r.principle.slice(0, 240), industry: r.industries.join(", ") || r.area, evidence: r.evidence })));
         }
         const own = learningsText(learningsFor(ws).slice(0, 12));
-        return [
+        const parts = [
           school.length ? `Design school:\n${school.map((h) => `- [${h.title}, ${h.kind}] ${h.text}`).join("\n")}` : "Design school: nothing matched; try other words.",
           refs.length ? `References (learn the principle, never copy the look):\n${refs.map(refText).join("\n---\n")}` : "References: none matched.",
           own ? `This business's learnings:\n${own}` : "This business's learnings: none yet.",
-        ].join("\n\n");
+        ];
+        if (P) {
+          const extra = P.afterRecall(ws, open?.id ?? null, { query, school, refs, text: parts.join("\n\n") });
+          if (extra) parts.splice(2, 0, extra);
+        }
+        return parts.join("\n\n");
       },
     },
     {
@@ -465,7 +476,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     ...visualTools(ws, maker, quota),
     ...adTools(ws),
   ] as unknown as ToolImpl[];
-  return autoCritique(ws, list);
+  // The design profession's chat notes (TAMAR_GUIDANCE; off: the list as it was).
+  return systemTamarMode() === "off" ? autoCritique(ws, list) : withChatNotes(ws, autoCritique(ws, list));
 }
 
 /** On unless DESIGN_AUTO_CRITIQUE=0. */

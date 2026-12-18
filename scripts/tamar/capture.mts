@@ -58,6 +58,18 @@ if (!flag("scenario")) {
 // ------------------------------------------------------------------------------------------------ one scenario
 const SCEN = flag("scenario")!;
 const OUT = path.resolve(flag("out")!);
+// T2: CAPTURE_SEED=<n> makes the product's random choices (the concept shuffle, ids) repeatable, so two captures of
+// different code can be compared request by request.
+if (process.env.CAPTURE_SEED) {
+  let a = Number(process.env.CAPTURE_SEED) >>> 0;
+  Math.random = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 fs.mkdirSync(OUT, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || "/tmp", `tamar-${SCEN}-`));
 
@@ -108,9 +120,15 @@ export const MARK = {
   memory: "MARKER-MEMORY: the owner wants every ad to name the price per couple",
 };
 const ws = `ws_t1_${SCEN.replace(/[^a-z0-9]/gi, "").slice(0, 24)}`;
+// T2: CAPTURE_LOCALE=it captures the Italian market (Giada) with a synthetic Italian business (a bicycle workshop);
+// the Hebrew business is T1's, unchanged.
+const IT = process.env.CAPTURE_LOCALE === "it";
+const BIZ = IT
+  ? { name: "Officina di esempio", description: "Piccola officina di biciclette: riparazioni, tagliandi e montaggi su misura", locale: "it", services: [{ name: "Tagliando completo bici", price: "45 €", duration: "1 ora", notes: "" }] }
+  : { name: "סטודיו לדוגמה", description: "סדנת קדרות קטנה: חוגי אובניים למבוגרים ולזוגות, וכלים בעבודת יד", locale: "he", services: [{ name: "סדנת אובניים זוגית", price: "380 ₪ לזוג", duration: "3 שעות", notes: "" }] };
 db()
   .prepare("INSERT INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',?,?)")
-  .run(ws, "סטודיו לדוגמה", "סדנת קדרות קטנה: חוגי אובניים למבוגרים ולזוגות, וכלים בעבודת יד", "he", Date.now(), JSON.stringify({ services: [{ name: "סדנת אובניים זוגית", price: "380 ₪ לזוג", duration: "3 שעות", notes: "" }], hours: "", address: "" }));
+  .run(ws, BIZ.name, BIZ.description, BIZ.locale, Date.now(), JSON.stringify({ services: BIZ.services, hours: "", address: "" }));
 installTeam(ws);
 presetDelivery(ws, { platform: "instagram_feed" as never, format: "portrait" as never });
 B.setCap("business_month", ws, Number(process.env.CAP ?? "2"), "T1 capture");
@@ -125,7 +143,8 @@ const nameToKey = new Map(agents.map((a) => [a.name, a.catalog_key ?? ""]));
 // A placeholder photo: a generated brown shape on beige, not a real photo of anyone.
 const photoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500"><rect width="100%" height="100%" fill="#d9cbb5"/><ellipse cx="600" cy="900" rx="300" ry="200" fill="#8a5a3c"/><rect x="380" y="620" width="440" height="300" rx="60" fill="#a26a46"/></svg>`;
 const photo = (await sharp(Buffer.from(photoSvg)).jpeg().toBuffer()).toString("base64");
-const REQUEST = "תכיני לי מודעה לאינסטגרם לסדנה הזוגית. הנה תמונה מהסדנה של אתמול.";
+const REQUEST = IT ? "Mi prepari un annuncio per Instagram per il tagliando? Ecco una foto dell'officina di ieri." : "תכיני לי מודעה לאינסטגרם לסדנה הזוגית. הנה תמונה מהסדנה של אתמול.";
+const FOLLOW = IT ? "Cambia solo il prezzo a 49 €, il resto resta uguale." : "תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.";
 
 // ------------------------------------------------------------------------------------------------ recording
 type Rec = { n: number; api: "stream" | "structured"; who: string; kind: string; stage: string; model: string; maxTokens: number; system: unknown; systemChars: number; toolNames: string[]; toolChars: number; messages: unknown; messagesChars: number; images: number; imageBytes: number[] };
@@ -216,10 +235,10 @@ const ownerPhotoId = () => /media:([A-Za-z0-9_-]{8,})/.exec(JSON.stringify(recs.
 function tamarPlan(p: Record<string, unknown>): unknown[] {
   const j = openJob(ws);
   const dirs = j?.directionsId ? getDirections(ws, j.directionsId) : null;
-  const brief = { sells: "סדנת אובניים זוגית", audience: "זוגות", goal: "הרשמה לסדנה", stopper: "unknown", desire: "unknown", unique: "unknown" };
+  const brief = IT ? { sells: "Tagliando completo bici", audience: "ciclisti in città", goal: "prenotazione del tagliando", stopper: "unknown", desire: "unknown", unique: "unknown" } : { sells: "סדנת אובניים זוגית", audience: "זוגות", goal: "הרשמה לסדנה", stopper: "unknown", desire: "unknown", unique: "unknown" };
   const alon = agents.find((a) => a.catalog_key === "creative")!.name;
   const plan: (() => unknown[])[] = [
-    () => [use("recall_design_knowledge", { query: "handmade ceramics workshop couples gift hands" })],
+    () => [use("recall_design_knowledge", { query: IT ? "officina biciclette tagliando prezzo" : "handmade ceramics workshop couples gift hands" })],
     () => [use("brand_visual_language", { action: "get" })],
     () => [use("start_ad_job", { kind: "new", request: REQUEST, media_id: ownerPhotoId(), platform: "instagram_feed", ...brief })],
     () => [use("use_photo", { media_id: ownerPhotoId() })],
@@ -228,7 +247,7 @@ function tamarPlan(p: Record<string, unknown>): unknown[] {
     () => [use("ask_concept_team", { question: "dry run: three concepts for the couples workshop ad from this photo" })],
     () => [use("choose_direction", { directions_id: j?.directionsId ?? "", index: 0, name: dirs?.directions[0]?.name ?? "", reason: "dry run: the first, to walk the path" })],
     () => [use("choose_method", { methods: ["local_processing", "creative_typography"], reason: "dry run: free methods only, to walk the path" })],
-    () => [use("compose_layers", { format: "portrait", subject: "workshop ad", request: REQUEST, rationale: "dry run placeholder rationale", directions_id: j?.directionsId, doc: { background: "#1c120c", layers: [{ id: "photo", kind: "image", assetId: j?.photo?.assetId ?? "", x: 0, y: 300, w: 1080, h: 1050, fit: "cover", protected: true }, { id: "w", kind: "text", lang: "he", text: "ניסוי", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }] } })],
+    () => [use("compose_layers", { format: "portrait", subject: "workshop ad", request: REQUEST, rationale: "dry run placeholder rationale", directions_id: j?.directionsId, doc: { background: "#1c120c", layers: [{ id: "photo", kind: "image", assetId: j?.photo?.assetId ?? "", x: 0, y: 300, w: 1080, h: 1050, fit: "cover", protected: true }, { id: "w", kind: "text", lang: IT ? "it" : "he", text: IT ? "Prova" : "ניסוי", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }] } })],
     () => [use("revise_layers", { subject: "workshop ad", rationale: "dry run: the headline 20 px higher", changes: [{ set: { id: "w", fill: "#f6e3b8", box: [500, 60, 520, 200] } }], fix_type: "composition" })],
     () => [use("finish_ad_job", { piece_id: getJob(ws, j?.id ?? "")?.selected || j?.pieces.at(-1) || "", summary: "dry run: finished with the last piece, to walk the path" })],
     () => say("(dry run) done"),
@@ -268,7 +287,7 @@ try {
       notes.push(`turn 1: ${r1.text.slice(0, 300)}`);
       // The follow-up: a price-only change in the same conversation (history kept as the product keeps it).
       mode = "reply";
-      const r2 = await runAgentTurn({ agent: tamar, channel: "web", history: r1.appended, userText: "תשני רק את המחיר ל-400 ₪ לזוג, שאר המודעה נשארת.", byOwner: true });
+      const r2 = await runAgentTurn({ agent: tamar, channel: "web", history: r1.appended, userText: FOLLOW, byOwner: true });
       notes.push(`turn 2: ${r2.text.slice(0, 200)}`);
     }
   } else {

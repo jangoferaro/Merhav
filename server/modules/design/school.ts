@@ -65,8 +65,8 @@ export function missingDomains() {
 export type SchoolHit = { domain: string; title: string; kind: "principle" | "failure" | "assessment" | "example"; text: string; score: number };
 
 /** The units that best match a query: principles, failures and checks, each with the domain it came from. */
-export function recallSchool(query: string, k = 6, locale: "he" | "it" = "he"): SchoolHit[] {
-  const q = queryTokens(query);
+export function recallSchool(query: string, k = 6, locale: "he" | "it" = "he", opts?: Parameters<typeof queryTokens>[1]): SchoolHit[] {
+  const q = queryTokens(query, opts);
   if (!q.size) return [];
   const hits: SchoolHit[] = [];
   for (const d of domains()) {

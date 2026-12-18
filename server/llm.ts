@@ -657,7 +657,10 @@ async function runToolLoopInner(opts: {
           const req = opts.history.at(-1);
           const reqContent = typeof req?.content === "string" ? [{ type: "text" as const, text: req.content }] : [...((req?.content as unknown[]) ?? [])];
           messages.length = 0;
-          messages.push(...opts.history.slice(0, -1), { role: "user", content: [...reqContent, { type: "text", text: card }] as Exclude<MessageParam["content"], undefined> } as MessageParam);
+          // A card may mark a picture to SEE (the design profession's fix card, behind TAMAR_GUIDANCE): resolved like
+          // a tool's marks; a card without marks is sent exactly as before.
+          const seenCard = /⟦see:/.test(card) ? await (await import("./modules/visual/see")).resolveSeen(opts.workspaceId, card) : null;
+          messages.push(...opts.history.slice(0, -1), { role: "user", content: [...reqContent, { type: "text", text: seenCard ? seenCard.text : card }, ...(seenCard?.images ?? [])] as Exclude<MessageParam["content"], undefined> } as MessageParam);
           // A new conversation: its measured size, its pictures and its drafts start again.
           seen = null;
           pictures = pictureMemory();
