@@ -12,13 +12,14 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("@anthropic-ai/sdk", async () => await import("../regression-agents/fakeSdk"));
+import type { Biz } from "./harness";
 const H = await import("./harness");
 const { use, say, MARKETS, business, evidence } = H;
 
 beforeAll(H.startServer);
 afterAll(H.stopServer);
 
-const n = (B: H.Biz, k: string) => B.agent(k).name;
+const n = (B: Biz, k: string) => B.agent(k).name;
 
 describe.each(MARKETS)("scenario 9 an agent catches another agent's mistake, within its authority (%s)", (mk) => {
   it("(a) duplicate booking: the routine reports (cannot cancel after reading customer data); the owner's go cancels exactly the duplicate", async () => {

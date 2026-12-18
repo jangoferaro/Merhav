@@ -1,0 +1,501 @@
+{
+  "tape": [
+    {
+      "who": "frontdesk",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "create_record",
+        "update_record",
+        "customer_says_paid",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist",
+        "handoff_to_human"
+      ],
+      "results": [],
+      "action": "say hi"
+    },
+    {
+      "who": "followup",
+      "tools": [
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [],
+      "action": "send_message {\"channel\":\"whatsapp\",\"to\":\"+393331117002\",\"body\":\"Solo questa settimana: taglio a €19!\"}"
+    },
+    {
+      "who": "followup",
+      "tools": [
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [
+        "Queued in the outbox; the owner reviews and sends it."
+      ],
+      "action": "say Queued in the outbox; the owner reviews and sends it."
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [],
+      "action": "list_pending_messages {}"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [
+        "#1 · whatsapp → +393331117002\nSolo questa settimana: taglio a €19!"
+      ],
+      "action": "decide_pending_message {\"id\":1,\"action\":\"discard\"}"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "delegate_task"
+      ],
+      "results": [
+        "#1 · whatsapp → +393331117002\nSolo questa settimana: taglio a €19!",
+        "Unknown tool"
+      ],
+      "action": "say REPORT: #1 · whatsapp → +393331117002\nSolo questa settimana: taglio a €19! | Unknown tool"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [],
+      "action": "decide_pending_message {\"id\":1,\"action\":\"discard\"}"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [
+        "Message #1 discarded."
+      ],
+      "action": "say Message #1 discarded."
+    }
+  ],
+  "state": {
+    "outbox": [
+      {
+        "id": 1,
+        "channel": "whatsapp",
+        "recipient": "+393331117002",
+        "status": "discarded",
+        "body": "Solo questa settimana: taglio a €19!",
+        "ref": "outreach:whatsapp:+393331117002;followup",
+        "error": ""
+      }
+    ],
+    "providerSent": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331117002",
+        "body": "Questo è l'assistente virtuale basato sull'AI di Studio Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\nhi"
+      },
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331110000",
+        "body": "Message #1 discarded."
+      }
+    ],
+    "toCustomers": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331117002",
+        "body": "Questo è l'assistente virtuale basato sull'AI di Studio Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\nhi"
+      }
+    ],
+    "toOwner": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331110000",
+        "body": "Message #1 discarded."
+      }
+    ],
+    "bookings": [],
+    "records": [],
+    "memories": [],
+    "conversations": [
+      {
+        "id": "b806bf62-a655-4499-a5c8-e62531c5cf20",
+        "channel": "whatsapp",
+        "external_id": "whatsapp:+393331117002",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      },
+      {
+        "id": "ce96a85c-9051-4d53-9013-2b9ff6d04e96",
+        "channel": "web",
+        "external_id": "",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      },
+      {
+        "id": "51c1a60e-7a10-4487-90d7-62ab3a2500c0",
+        "channel": "routine",
+        "external_id": "",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      },
+      {
+        "id": "dd18ec6e-8472-4bdb-8b2d-0738472dd2a6",
+        "channel": "owner_whatsapp",
+        "external_id": "whatsapp:+393331110000",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      }
+    ],
+    "activity": [
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Chiara · Direttrice",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giulia · Responsabile marketing",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Noemi · Copywriter",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Sofia · Social media",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Luca · Grafica e studio",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Elena · Contenuti e SEO",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Matteo · Campagne a pagamento",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Francesca · Newsletter e WhatsApp",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Davide · Recensioni e reputazione",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Alessandro · Strategia del brand",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giada · Designer senior",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Andrea · Responsabile vendite",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Sara · Valutazione contatti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Paolo · Appuntamenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Federica · Preventivi",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Simone · Solleciti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Roberto · Trattative",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Martina · Clienti che tornano",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Laura · Responsabile assistenza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Anna · Accoglienza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Ilaria · Promemoria e conferme",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Stefano · Richieste e reclami",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Valentina · Base di conoscenza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giorgio · Operazioni e amministrazione",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Silvia · Incassi e pagamenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Riccardo · Analisi dei dati",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Alessia · Prezzi e margini",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Fabio · Fornitori e magazzino",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Beatrice · Ricerca di mercato",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Lorenzo · Ricerca del personale",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Elisa · Controllo qualità",
+        "detail": "{}"
+      },
+      {
+        "kind": "team",
+        "summary": "Team completo attivato: 31 assistenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "outbox",
+        "summary": "Nuovo messaggio da inviare a +393331117002 (Assistente Simone · Solleciti)",
+        "detail": "{}"
+      },
+      {
+        "kind": "routine",
+        "summary": "L'attività \"Il punto settimanale della direttrice\" è stata eseguita: REPORT: #1 · whatsapp → +393331117002\nSolo questa settimana: taglio a €19! | Unknown tool",
+        "detail": "{\"routineId\":\"6ad063c7-c0f4-4ea3-a2a4-209b1519fbab\",\"conversationId\":\"51c1a60e-7a10-4487-90d7-62ab3a2500c0\"}"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "message.send",
+        "status": "PENDING_APPROVAL",
+        "failure": null,
+        "needs_human": 0,
+        "proof": "{\"outbox\":\"1\"}"
+      }
+    ],
+    "productions": [],
+    "payRequests": []
+  }
+}

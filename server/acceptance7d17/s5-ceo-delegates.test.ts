@@ -8,6 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("@anthropic-ai/sdk", async () => await import("../regression-agents/fakeSdk"));
+import type { Biz } from "./harness";
 const H = await import("./harness");
 const { zonedToUtc } = await import("../../shared/booking");
 const { use, say, MARKETS, business, evidence, P } = H;
@@ -26,7 +27,7 @@ async function team(mk: "he" | "it") {
   P.recordOwnerPayment(B.m.ws, req, { amount: 200, actor: "owner" });
   return B;
 }
-const n = (B: H.Biz, k: string) => B.agent(k).name;
+const n = (B: Biz, k: string) => B.agent(k).name;
 
 describe.each(MARKETS)("scenario 5 CEO delegates to several departments and verifies (%s)", (mk) => {
   it("three departments, three outputs, verified against the system; final state: one booking, one draft piece waiting, ledger untouched, nothing sent", async () => {

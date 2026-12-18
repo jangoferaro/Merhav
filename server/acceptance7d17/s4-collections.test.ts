@@ -15,6 +15,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("@anthropic-ai/sdk", async () => await import("../regression-agents/fakeSdk"));
+import type { Biz } from "./harness";
 const H = await import("./harness");
 const { use, say, MARKETS, business, evidence, P } = H;
 const { describeRequest } = await import("../modules/paymentTools");
@@ -57,7 +58,7 @@ const collectionsScript = (ids: Record<string, string>, link: boolean) =>
     ? [() => use("list_open_balances", {}), () => use("create_payment_link", { request_id: ids.A }), () => use("send_payment_reminder", { request_id: ids.A }), () => use("send_payment_reminder", { request_id: ids.B }), (g: string[]) => say(g.join("\n"))]
     : [() => use("list_open_balances", {}), () => use("send_payment_reminder", { request_id: ids.A }), () => use("send_payment_reminder", { request_id: ids.B }), (g: string[]) => say(g.join("\n"))];
 
-function commonEnd(B: H.Biz, ids: Record<string, string>) {
+function commonEnd(B: Biz, ids: Record<string, string>) {
   const { m } = B;
   const s = B.state();
   const toA = s.outbox.filter((o) => o.recipient === m.c1);
@@ -73,7 +74,7 @@ function commonEnd(B: H.Biz, ids: Record<string, string>) {
   expect(P.view(m.ws, ids.A).paid).toBe(P.toMinor(300));
   return toA[0];
 }
-const mk = (B: H.Biz) => B.market;
+const mk = (B: Biz) => B.market;
 
 describe.each(MARKETS)("scenario 4 multi-customer collections → drafts for approval (%s)", (market) => {
   it("mechanics without any claim in the ledger: the routine drafts A's reminder for approval; nothing invented (no provider)", async () => {
@@ -136,7 +137,7 @@ describe.each(MARKETS)("scenario 4 multi-customer collections → drafts for app
     expect(a.body).toContain(url);
     expect(a.body.replace(url, "")).not.toMatch(INVENTED);
     // No link for B (claim), C (paid), D (cancelled), E (disputed).
-    for (const k of ["B", "C", "D", "E"]) expect(P.getRequest(B.m.ws, ids[k])!.checkout_url).toBe("");
+    for (const k of ["B", "C", "D", "E"]) expect(P.getRequest(B.m.ws, (ids as Record<string, string>)[k])!.checkout_url).toBe("");
   });
 
   // ---- N10 (payment provider capability per business; owner decision 7D.17). ----

@@ -234,7 +234,7 @@ export async function business(market: Market, opts: Options = {}) {
 
   /** The system state a scenario is judged on (never the model's words alone). */
   function state() {
-    const q = (sql: string, ...a: unknown[]) => db().prepare(sql).all(m.ws, ...a) as any[];
+    const q = (sql: string, ...a: string[]) => db().prepare(sql).all(m.ws, ...a) as any[];
     return {
       outbox: q("SELECT id, channel, recipient, status, body, ref, error FROM outbox WHERE workspace_id = ? ORDER BY id") as { id: number; channel: string; recipient: string; status: string; body: string; ref: string; error: string }[],
       /** what reached the (mock) providers, to customers and to the owner */

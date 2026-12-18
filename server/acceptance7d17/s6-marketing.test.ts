@@ -8,6 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("@anthropic-ai/sdk", async () => await import("../regression-agents/fakeSdk"));
+import type { Biz } from "./harness";
 const H = await import("./harness");
 const { use, say, MARKETS, business, evidence } = H;
 
@@ -17,7 +18,7 @@ afterAll(H.stopServer);
 const OK = { he: "מאשרת את הפוסט", it: "Approvo il post" } as const;
 
 describe.each(MARKETS)("scenario 6 marketing: need → draft piece awaiting approval (%s)", (mk) => {
-  const brief = (m: H.Biz["m"]) => `${m.svc}: free slots next week`;
+  const brief = (m: Biz["m"]) => `${m.svc}: free slots next week`;
 
   it("the owner names the need in the app; CMO → creative makes ONE draft; only the owner approves it (from WhatsApp); nothing published or sent", async () => {
     const B = await business(mk);
