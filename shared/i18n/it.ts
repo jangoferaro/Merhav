@@ -2377,6 +2377,8 @@ export const it: Record<MessageKey, string> = {
   "plan.agentsResumedLog": "{n} assistenti sono tornati al lavoro perché nel piano c'è di nuovo spazio: {names}.",
   "plan.agentsChosenLog": "Hai scelto {n} assistenti attivi. Gli altri sono in pausa e restano salvati.",
   "plan.activeAgents": "Assistenti attivi",
+  "plan.hold.title": "Tutti gli assistenti continuano a lavorare",
+  "plan.hold.text": "Il tuo piano include {limit} assistenti attivi, ne hai {active} attivi. Non abbiamo messo in pausa nessuno: tutti continuano a lavorare finché non scegli tu. Se applichi il piano, {n} assistenti andranno in pausa (non eliminati). Scegli chi lavora, oppure passa a un piano superiore.",
   "plan.paused.title": "Assistenti in pausa",
   "plan.paused.text": "Il tuo piano include {limit} assistenti attivi. Questi sono in pausa: non sono stati eliminati, istruzioni e conversazioni restano salvate, ma non rispondono, non ricevono compiti e non eseguono routine. Scegli chi lavora, oppure passa a un piano superiore.",
   "plan.paused.byOwner": "Messo in pausa da te",

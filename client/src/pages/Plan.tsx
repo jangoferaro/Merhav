@@ -25,7 +25,15 @@ type Data = {
   agentsActive?: AgentsActive;
 };
 
-type AgentsActive = { limit: number | null; active: number; total: number; paused: { id: string; name: string; by: "plan" | "owner" }[] };
+type AgentsActive = {
+  limit: number | null;
+  active: number;
+  total: number;
+  paused: { id: string; name: string; by: "plan" | "owner" }[];
+  /** 7D.14-T1A: an existing business keeps every agent working until the owner chooses (a preview of the plan). */
+  hold?: boolean;
+  wouldPause?: { id: string; name: string }[];
+};
 
 /**
  * 7D.13-P: agents over the plan's allowance are paused, not deleted. The owner sees which, and picks who
@@ -36,7 +44,8 @@ function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () =
   const [picking, setPicking] = useState<{ id: string; name: string }[] | null>(null);
   const [keep, setKeep] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  if (!state.paused.length) return null;
+  const held = Boolean(state.hold && state.wouldPause?.length);
+  if (!state.paused.length && !held) return null;
   const limit = state.limit;
   const run = async (f: () => Promise<unknown>) => {
     setError(null);
@@ -61,8 +70,9 @@ function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () =
   };
   return (
     <Card className="mb-6 space-y-3 border-amber-300 p-5">
-      <h3 className="font-semibold">{t("plan.paused.title")}</h3>
-      <p className="text-sm text-slate-600">{t("plan.paused.text", { limit: limit === null ? t("plan.unlimited") : num(limit) })}</p>
+      <h3 className="font-semibold">{t(held && !state.paused.length ? "plan.hold.title" : "plan.paused.title")}</h3>
+      {held && <p className="text-sm text-slate-600">{t("plan.hold.text", { limit: limit === null ? t("plan.unlimited") : num(limit), active: num(state.active), n: num(state.wouldPause!.length) })}</p>}
+      {state.paused.length > 0 && <p className="text-sm text-slate-600">{t("plan.paused.text", { limit: limit === null ? t("plan.unlimited") : num(limit) })}</p>}
       {!picking && (
         <ul className="space-y-1.5 text-sm">
           {state.paused.map((a) => (
