@@ -38,8 +38,8 @@ export const loadRequests = (file = REQUESTS_FILE) => JSON.parse(fs.readFileSync
 // ---------------------------------------------------------------------------------------------------------------
 /** The only paid calibration of characters to tokens for this product's requests: 7D.5 run 01 first call. */
 export const CHARS_PER_TOKEN = n(2.05, "measured", "docs/agents-audit/7d5/D/REPORT.md:23-28 and scripts/studio-lab/phase7d5d/simulate.mts:33-37: the designer's first call billed 19,952 tokens for 5,182 system + 32,107 tool characters + request/photo (paid run 7D.5-01)");
-export const CHARS_PER_TOKEN_E = n(2.5, "estimated", "the 7D.13 forecast and llm.ts runToolLoop reservations (llm.ts:392) read 2.5 characters a token");
-export const THINKING_PER_CALL = { customer: n(400, "estimated", "no paid measurement of a customer turn exists (7d12/STATUS.md:47 'cost per task measured only for the designer'); effort is medium (env.ts:14 CHAT_EFFORT default, llm.ts:449)"), phone: n(120, "estimated", "phone runs at effort low (agents.ts:820)"), team: n(900, "estimated", "owner requests at effort medium with 49 tools"), routine: n(700, "estimated", "routines at effort medium") };
+export const CHARS_PER_TOKEN_E = n(2.5, "estimated", "the 7D.13 forecast and llm.ts runToolLoop reservations (llm.ts:427) read 2.5 characters a token");
+export const THINKING_PER_CALL = { customer: n(400, "estimated", "no paid measurement of a customer turn exists (7d12/STATUS.md:47 'cost per task measured only for the designer'); effort is medium (env.ts:14 CHAT_EFFORT default, llm.ts:449)"), phone: n(120, "estimated", "phone runs at effort low (agents.ts:800)"), team: n(900, "estimated", "owner requests at effort medium with 49 tools"), routine: n(700, "estimated", "routines at effort medium") };
 export const VISIBLE_OUT = { reply: n(150, "estimated", "a short customer reply in he/it (the fake answers in requests.json are 25-75 characters; a real one is ~150-400 characters)"), toolCall: n(60, "estimated", "a tool_use block's input (check_availability / book_appointment) ~120-200 characters") };
 /** Share of customer messages that arrive while the previous call's cache (5 minutes) is still warm. */
 export const WARM_SHARE = n(0.5, "estimated", "no traffic data: half the customers answer within 5 minutes");
@@ -105,14 +105,14 @@ export function decomposeE(profileId: Profile["id"] = "busy") {
 // ---------------------------------------------------------------------------------------------------------------
 // 2. Is "busy" inside the plan? The allowances the code enforces
 // ---------------------------------------------------------------------------------------------------------------
-/** Phone replies per 3-minute call (E's assumption); each reply is an agent turn counted as an AI reply (agents.ts:840, plans.ts:86-89). */
+/** Phone replies per 3-minute call (E's assumption); each reply is an agent turn counted as an AI reply (agents.ts:806, plans.ts:86-89). */
 export const PHONE_REPLIES_PER_CALL = n(9, "estimated", "forecast.ts phone_call: ~9 replies a 3-minute call");
 export function allowanceCheck(p: Profile) {
   const L = PLANS[p.plan];
   const u = p.units;
   // aiReplies counts every agent turn on a customer channel, the phone included (each spoken reply is a turn).
   const aiReplies = (u.customer_turn ?? 0) + (u.phone_call ?? 0) * PHONE_REPLIES_PER_CALL.v;
-  // teamTasks counts the owner's requests and the routines (TEAM_TASK_KINDS, shared/plans.ts:46; scheduler.ts:26 runs a routine as a depth-0 turn, agents.ts:613 refuses it past the allowance).
+  // teamTasks counts the owner's requests and the routines (TEAM_TASK_KINDS, shared/plans.ts:46; scheduler.ts:26 runs a routine as a depth-0 turn, agents.ts:606 refuses it past the allowance).
   const teamTasks = (u.team_request ?? 0) + (u.routine_daily ?? 0) + (u.routine_weekly ?? 0);
   const media = (u.designed_ad ?? 0) + p.services.aiImages;
   const row = (used: number, allowed: number) => ({ used: Math.round(used * 10) / 10, allowed, share: used / allowed, blockedByProduct: Math.max(0, Math.round((used - allowed) * 10) / 10) });
@@ -407,7 +407,7 @@ export function casesForBudget(budget: number, perCase: number, largestCall = 0.
 // ---------------------------------------------------------------------------------------------------------------
 // 7. The bridge from $424.46 to a corrected figure for the same "busy" business
 // ---------------------------------------------------------------------------------------------------------------
-/** E's units cut to what the product lets through (aiReplies, teamTasks): the product refuses the rest (agents.ts:613-626). */
+/** E's units cut to what the product lets through (aiReplies, teamTasks): the product refuses the rest (agents.ts:606-618). */
 export function cappedUnits(p: Profile) {
   const L = PLANS[p.plan];
   const u = { ...p.units };
@@ -461,4 +461,64 @@ export function breakdownByGroup(units: Record<string, number>, rows: UnitRow[],
     byModel[l.model] = (byModel[l.model] ?? 0) + l.usd;
   }
   return { total: m.modelUsd, byGroup, byModel, lines: m.lines };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 8. The graded paid-experiment plan (prepared, not run): expected cost and cap from the rebuilt unit costs
+// ---------------------------------------------------------------------------------------------------------------
+/** E's cap rule (defs.ts costPlan): 1.5 x expected + the largest single call's worst case, rounded up to 10 cents. */
+export const capOf = (expected: number, largestCall: number) => Math.ceil((expected * 1.5 + largestCall) * 10) / 10;
+/** One rubric judgement (Opus, ~4K in / 1K out) and one blind pair (both orders, E's size). */
+export const JUDGE_ONE = usdOf("opus", { input_tokens: 4000, output_tokens: 1000 });
+export const JUDGE_PAIR = 2 * usdOf("opus", { input_tokens: 3000, output_tokens: 800 });
+export function experimentPlan(req: Record<Market, MarketReq>) {
+  const u = Object.fromEntries(rebuiltUnits(req).map((r) => [r.id, r.usd]));
+  const turnsPerConv = req.he.conversation.length;
+  const convo = (m: Model) => turnsPerConv * u.customer_turn[m];
+  const a = {
+    id: "A",
+    title: "minimal routing validation and token calibration",
+    parts: [
+      { what: "the measured 6-message booking conversation, he + it, on Opus 5.5", calls: 2 * 11, usd: 2 * convo("opus") },
+      { what: "the same on Sonnet 5.5 (the route's named candidate)", calls: 2 * 11, usd: 2 * convo("sonnet") },
+      { what: "the same on Haiku 5.5 (E1's candidate)", calls: 2 * 11, usd: 2 * convo("haiku") },
+    ],
+    largestCall: 0.1,
+  };
+  const b = {
+    id: "B",
+    title: "professional acceptance test of the core agents (current product, Opus), rubric-judged",
+    parts: [
+      { what: "front desk: 6 scenario types (missing info, hesitant, angry, changes the decision, another agent's mistake, needs another department) x he/it, 3 turns each", calls: 12 * 3 * 1.83, usd: 12 * 3 * u.customer_turn.opus },
+      { what: "CEO for the owner: 4 requests x he/it (one cross-department, one with feedback from last week, one approval, one missing data)", calls: 8 * 5, usd: 8 * u.team_request.opus },
+      { what: "routines: lead follow-up + weekly CEO brief, he/it", calls: 2 * (3 + 10), usd: 2 * (u.routine_daily.opus + u.routine_weekly.opus) },
+      { what: "phone receptionist, text-simulated: 3 calls x he/it, ~4 replies each", calls: 6 * 4 * 1.2, usd: (6 * 4 * u.phone_call.opus) / PHONE_REPLIES_PER_CALL.v },
+      { what: "rubric judge (Opus), one judgement a case", calls: 12 + 8 + 4 + 6, usd: 30 * JUDGE_ONE },
+    ],
+    largestCall: 0.3,
+  };
+  const c = {
+    id: "C",
+    title: "the five frozen studio businesses (accept5-real.mts, unchanged)",
+    parts: [{ what: "5 businesses x one delivered piece (designer + critic, 7D.3 measured, 7D.4 savings in)", calls: 5 * 9, usd: 5 * u.designed_ad.opus }, { what: "AI pictures if a business's spend request is approved (unverified $0.20 each; at most 1 business asks)", calls: 1, usd: 0.2 }],
+    largestCall: 0.5,
+    fixedCap: 7.5,
+  };
+  const d = {
+    id: "D",
+    title: "a full business day with the real model, he + it",
+    parts: [
+      { what: "owner sets up and runs the day with the CEO: 3 requests a market", calls: 2 * 3 * 5, usd: 2 * 3 * u.team_request.opus },
+      { what: "5 customer WhatsApp conversations of 6 messages a market (bookings, questions, a cancellation)", calls: 2 * 5 * 11, usd: 2 * 5 * convo("opus") },
+      { what: "2 phone calls a market", calls: 2 * 2 * 11, usd: 2 * 2 * u.phone_call.opus },
+      { what: "1 daily + 1 weekly routine a market", calls: 2 * 13, usd: 2 * (u.routine_daily.opus + u.routine_weekly.opus) },
+      { what: "1 designed ad + the morning brief a market", calls: 2 * 10, usd: 2 * (u.designed_ad.opus + u.morning_brief.opus) },
+    ],
+    largestCall: 0.7,
+  };
+  return [a, b, c, d].map((e) => {
+    const expected = e.parts.reduce((s, p) => s + p.usd, 0);
+    const calls = Math.round(e.parts.reduce((s, p) => s + p.calls, 0));
+    return { ...e, calls, expected, cap: "fixedCap" in e ? (e as { fixedCap: number }).fixedCap : capOf(expected, e.largestCall) };
+  });
 }

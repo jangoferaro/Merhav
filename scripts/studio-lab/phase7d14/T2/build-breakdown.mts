@@ -113,6 +113,7 @@ const budgets = [1, 2, 3, 6].map((b) => ({ budget: b, casesE: X.casesForBudget(b
 p("Cases a budget buys (E's cap rule): " + budgets.map((b) => `$${b.budget}: ${b.casesE} (E sizes) / ${b.casesRebuilt} (rebuilt)`).join("; "));
 const ns = [5, 10, 15, 25, 40, 60, 100];
 p("95% upper bound on a failure rate with 0 failures seen: " + ns.map((k) => `n=${k}: ${pct(X.upper95(0, k))}`).join(", "));
+for (const x of X.experimentPlan(req)) p(`Experiment ${x.id} (${x.title}): ${x.calls} calls, expected ${$(x.expected)}, cap ${$(x.cap)}`);
 p("... with 1 failure seen: " + ns.map((k) => `n=${k}: ${pct(X.upper95(1, k))}`).join(", "));
 
 const out = {
@@ -130,7 +131,7 @@ const out = {
   scenarios: sc,
   marginCeilings: ceil,
   businessBusyRealistic: busyRealistic,
-  experiments: { e1: e1, e1Rebuilt: e1r, budgets, upper95: Object.fromEntries(ns.map((k) => [k, { zeroFail: X.upper95(0, k), oneFail: X.upper95(1, k) }])) },
+  experiments: { plan: X.experimentPlan(req), e1: e1, e1Rebuilt: e1r, budgets, upper95: Object.fromEntries(ns.map((k) => [k, { zeroFail: X.upper95(0, k), oneFail: X.upper95(1, k) }])) },
 };
 const file = path.resolve(import.meta.dirname, "../../../../docs/agents-audit/7d14/T2/breakdown.json");
 fs.writeFileSync(file, JSON.stringify(out, null, 2));

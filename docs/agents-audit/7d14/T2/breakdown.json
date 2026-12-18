@@ -18,7 +18,7 @@
     "CHARS_PER_TOKEN_E": {
       "v": 2.5,
       "tag": "estimated",
-      "source": "the 7D.13 forecast and llm.ts runToolLoop reservations (llm.ts:392) read 2.5 characters a token"
+      "source": "the 7D.13 forecast and llm.ts runToolLoop reservations (llm.ts:427) read 2.5 characters a token"
     },
     "THINKING_PER_CALL": {
       "customer": {
@@ -29,7 +29,7 @@
       "phone": {
         "v": 120,
         "tag": "estimated",
-        "source": "phone runs at effort low (agents.ts:820)"
+        "source": "phone runs at effort low (agents.ts:800)"
       },
       "team": {
         "v": 900,
@@ -2226,6 +2226,124 @@
     ]
   },
   "experiments": {
+    "plan": [
+      {
+        "id": "A",
+        "title": "minimal routing validation and token calibration",
+        "parts": [
+          {
+            "what": "the measured 6-message booking conversation, he + it, on Opus 5.5",
+            "calls": 22,
+            "usd": 0.582032
+          },
+          {
+            "what": "the same on Sonnet 5.5 (the route's named candidate)",
+            "calls": 22,
+            "usd": 0.291016
+          },
+          {
+            "what": "the same on Haiku 5.5 (E1's candidate)",
+            "calls": 22,
+            "usd": 0.015195724999999998
+          }
+        ],
+        "largestCall": 0.1,
+        "calls": 66,
+        "expected": 0.888243725,
+        "cap": 1.5
+      },
+      {
+        "id": "B",
+        "title": "professional acceptance test of the core agents (current product, Opus), rubric-judged",
+        "parts": [
+          {
+            "what": "front desk: 6 scenario types (missing info, hesitant, angry, changes the decision, another agent's mistake, needs another department) x he/it, 3 turns each",
+            "calls": 65.88,
+            "usd": 1.746096
+          },
+          {
+            "what": "CEO for the owner: 4 requests x he/it (one cross-department, one with feedback from last week, one approval, one missing data)",
+            "calls": 40,
+            "usd": 2.0472547642276426
+          },
+          {
+            "what": "routines: lead follow-up + weekly CEO brief, he/it",
+            "calls": 26,
+            "usd": 0.8629495609756098
+          },
+          {
+            "what": "phone receptionist, text-simulated: 3 calls x he/it, ~4 replies each",
+            "calls": 28.799999999999997,
+            "usd": 0.2701165268292683
+          },
+          {
+            "what": "rubric judge (Opus), one judgement a case",
+            "calls": 30,
+            "usd": 1.0799999999999998
+          }
+        ],
+        "largestCall": 0.3,
+        "calls": 191,
+        "expected": 6.006416852032521,
+        "cap": 9.4
+      },
+      {
+        "id": "C",
+        "title": "the five frozen studio businesses (accept5-real.mts, unchanged)",
+        "parts": [
+          {
+            "what": "5 businesses x one delivered piece (designer + critic, 7D.3 measured, 7D.4 savings in)",
+            "calls": 45,
+            "usd": 3.435025
+          },
+          {
+            "what": "AI pictures if a business's spend request is approved (unverified $0.20 each; at most 1 business asks)",
+            "calls": 1,
+            "usd": 0.2
+          }
+        ],
+        "largestCall": 0.5,
+        "fixedCap": 7.5,
+        "calls": 46,
+        "expected": 3.635025,
+        "cap": 7.5
+      },
+      {
+        "id": "D",
+        "title": "a full business day with the real model, he + it",
+        "parts": [
+          {
+            "what": "owner sets up and runs the day with the CEO: 3 requests a market",
+            "calls": 30,
+            "usd": 1.535441073170732
+          },
+          {
+            "what": "5 customer WhatsApp conversations of 6 messages a market (bookings, questions, a cancellation)",
+            "calls": 110,
+            "usd": 2.91016
+          },
+          {
+            "what": "2 phone calls a market",
+            "calls": 44,
+            "usd": 0.40517479024390246
+          },
+          {
+            "what": "1 daily + 1 weekly routine a market",
+            "calls": 26,
+            "usd": 0.8629495609756098
+          },
+          {
+            "what": "1 designed ad + the morning brief a market",
+            "calls": 20,
+            "usd": 1.4412099999999999
+          }
+        ],
+        "largestCall": 0.7,
+        "calls": 230,
+        "expected": 7.154935424390244,
+        "cap": 11.5
+      }
+    ],
     "e1": {
       "cases": 25,
       "customerTurnOpus": 0.09,

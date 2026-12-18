@@ -83,6 +83,10 @@ describe("7D.14 T2 economics", () => {
     expect(E1.expectedUsd).toBeCloseTo(d.expected, 6);
     expect(X.upper95(0, 25)).toBeCloseTo(1 - 0.05 ** (1 / 25), 4);
     expect(X.upper95(0, 5)).toBeCloseTo(0.451, 3);
+    for (const e of X.experimentPlan(req)) {
+      expect(e.expected).toBeCloseTo(e.parts.reduce((s, p) => s + p.usd, 0), 9);
+      expect(e.cap).toBeGreaterThanOrEqual(e.expected * 1.5);
+    }
   });
 
   it("breakdown.json is what the code computes now (rebuild it with build-breakdown.mts)", () => {
