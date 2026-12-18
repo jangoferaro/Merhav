@@ -20,6 +20,7 @@ import { db } from "../../db";
 import { FORMAT_SPECS, type DesignFormat } from "./techCheck";
 import { readabilityBlocks } from "./readability";
 import { parseProfile, type Profile } from "../../../shared/profile";
+import { effectiveJudgement as gate, NOT_PUBLISHABLE_NOTE } from "./blindCritic";
 
 export const PLATFORMS = {
   instagram_feed: { format: "portrait", aspect: "4:5", note: "Instagram feed: 4:5 portrait shows largest in the feed" },
@@ -235,6 +236,8 @@ export type Version = {
   /** 7D.10: what the comparison after a fix said about this version (it covers both: the original and the fix). */
   /** T5: texts that failed the readability gate on this version (only when there are some). */
   readability?: string[];
+  /** T18 (apply only): the critic said ready but answered that it cannot be published as it is (read as fix_first). */
+  unpublishable?: true;
   compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; material: string[]; otherMediaId: string; why: string };
 };
 
@@ -248,7 +251,10 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     const mediaId = (JSON.parse(p.media) as string[])[0] ?? "";
     const row = db().prepare("SELECT subject, round, tech, judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? ORDER BY round DESC LIMIT 1").get(ws, mediaId) as { subject: string; round: number; tech: string; judgement: string | null } | undefined;
     const tech = (row ? (JSON.parse(row.tech) as { severity: string }[]) : []).some((f) => f.severity === "block") || p.status === "needs_changes" ? "blocked" : "passed";
-    const j = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number>; dimensions?: { score: number | null }[] }) : null;
+    const stored = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number>; dimensions?: { score: number | null }[]; ad?: { publishable?: boolean }; intentGap?: string }) : null;
+    // T18 (apply only): a round stored as ready_for_owner whose own answer says "not publishable" is read as fix_first.
+    const j = stored?.verdict ? (gate(ws, stored as never) as typeof stored) : stored;
+    const unpublishable = !!(j && stored && j.verdict !== stored.verdict) || !!(j?.verdict === "fix_first" && j.intentGap?.includes(NOT_PUBLISHABLE_NOTE));
     const art: Version["art"] = !j?.verdict ? "not_critiqued" : j.verdict === "ready_for_owner" ? "passed" : (j.verdict as "fix_first" | "rethink");
     // 7D.10: the mean of the critic's ten dimensions (it read a "scores" field the critic never writes, so every
     // version had no score and the rank fell back to the verdict alone).
@@ -261,7 +267,7 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     if (owner[id] === "approve") states.push("approved_for_publish");
     if (owner[id] === "reject") states.push("rejected");
     const unread = row ? readabilityBlocks(JSON.parse(row.tech) as { check: string; detail: string; severity: string }[]) : [];
-    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states, ...(unread.length ? { readability: unread } : {}) });
+    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states, ...(unread.length ? { readability: unread } : {}), ...(unpublishable ? { unpublishable: true as const } : {}) });
   }
   // 7D.10: the comparison after a fix is stored with the fix's critique; it speaks about both versions.
   for (const v of out) {
@@ -330,12 +336,12 @@ export function chooseVersion(vs: Version[]): Choice | null {
     }
     const ready = readyOf(pick) && !inconsistent && !flaws(pick).length && (c.outcome === "take_fix" || c.outcome === "keep_original" || c.outcome === "fix_new_problems");
     const role = pick === fix ? "the fix" : "the version before the fix";
-    const why = `${role} (${basis}; before ${orig.compared.score10}/10, after ${fix.compared.score10}/10)${ready ? "" : "; no version is proven ready"}`;
+    const why = `${role} (${basis}; before ${orig.compared.score10}/10, after ${fix.compared.score10}/10)${pick.unpublishable ? "; the critic answered that it cannot be published as it is" : ""}${ready ? "" : "; no version is proven ready"}`;
     return { productionId: pick.productionId, ready, why, outcome: c.outcome, next: c.next, inconsistent };
   }
   const best = [...vs].sort((a, b) => rank(b) - rank(a) || a.round - b.round)[0];
   const ready = readyOf(best) && !(best.art === "not_critiqued");
-  return { productionId: best.productionId, ready, why: ready ? "passed the technical check and the critic" : best.tech === "blocked" ? "it still has blocking technical findings" : best.art === "not_critiqued" ? "not critiqued" : `the critic said ${best.art}` };
+  return { productionId: best.productionId, ready, why: ready ? "passed the technical check and the critic" : best.tech === "blocked" ? "it still has blocking technical findings" : best.art === "not_critiqued" ? "not critiqued" : best.unpublishable ? "the critic answered that it cannot be published as it is" : `the critic said ${best.art}` };
 }
 
 /**
@@ -360,7 +366,7 @@ export function judgeSelection(vs: Version[], chosen: string): { ok: true; ready
     return { ok: false, why: `piece ${b.productionId} (round ${b.round}) is better on evidence (technical ${b.tech}, critic ${b.art}) than ${chosen} (technical ${me.tech}, critic ${me.art}): deliver it, or fix ${chosen} first` };
   }
   if (me.tech === "blocked") return { ok: true, ready: false, why: "it still has blocking technical findings" };
-  if (me.art === "fix_first" || me.art === "rethink") return { ok: true, ready: false, why: `the critic said ${me.art}` };
+  if (me.art === "fix_first" || me.art === "rethink") return { ok: true, ready: false, why: me.unpublishable ? "the critic answered that it cannot be published as it is" : `the critic said ${me.art}` };
   // 7D.8: a version the critic has not seen, in a job whose critic did look at an earlier version, is not proven
   // ready (a fix after "fix_first" that could not be critiqued again is a draft, said plainly).
   if (me.art === "not_critiqued" && vs.some((v) => v.art !== "not_critiqued")) return { ok: true, ready: false, why: "this version was not critiqued after the fix" };

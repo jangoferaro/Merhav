@@ -90,7 +90,7 @@ describe("7D.8 the owner's closing message, written by code", () => {
     expect(st.ready).toBe(false);
     expect(st.text).toContain("המודעה עדיין לא מוכנה: זו טיוטה.");
     expect(st.text).toContain("המבקר ביקש 2 תיקונים");
-    expect(st.text).toContain("התקציב של העבודה הזאת נגמר");
+    expect(st.text).toContain("התקציב שנשאר לא מספיק לשלב הבא");
     const done = J.getJob("he8", job.id)!;
     expect(done.status).toBe("not_ready");
     expect(done.selection.why).toMatch(/closed by the system when the job's money ran out/);
@@ -111,10 +111,10 @@ describe("7D.8 the owner's closing message, written by code", () => {
     const j = J.startJob("it8", { request: "un post", mediaId: m.id, brief: { sells: "s", audience: "a", goal: "g", stopper: "x", desire: "d", unique: "u" } });
     const st = (await M.jobStatusMessage("it8", { jobId: j.id, stopped: "error" }))!;
     expect(st.pieceId).toBeNull();
-    expect(st.text).toContain("non è ancora stato creato nessun annuncio");
-    // T9: impersonal (not "Mi sono fermato", masculine), and no $ cost to the owner.
-    expect(st.text).toContain("Il lavoro si è fermato perché un passaggio non è riuscito");
-    expect(st.text).not.toMatch(/Mi sono fermat|\$|Costo/);
+    expect(st.text).toContain("Per ora non ho creato alcun annuncio per questo progetto.");
+    // T9: impersonal (not "Mi sono fermato", masculine), and no $ cost to the owner. T18 (G272): no promise to resume.
+    expect(st.text).toContain("Non è stato possibile completare un passaggio. Il lavoro si è interrotto.");
+    expect(st.text).not.toMatch(/Mi sono fermat|riuscit[ao]|\$|Costo|salvat|riprendere/);
     J.finishJob("it8", j.id);
   });
 });
@@ -194,7 +194,7 @@ describe("7D.8 the pipeline", () => {
     const r = await P.runPipeline("pipe8", { request: "פוסט לסדנה", mediaId: m.id });
     expect(r.stoppedBy).toBe("error");
     expect(r.jobId).not.toBeNull();
-    expect(r.message).toContain("שלב בעבודה נכשל");
+    expect(r.message).toContain("לא ניתן היה להשלים שלב בעבודה");
     // Nothing was made, so nothing is delivered: the job stays open to be continued (never marked ready).
     expect(J.getJob("pipe8", r.jobId!)!.status).toBe("open");
     expect(J.getJob("pipe8", r.jobId!)!.pieces).toEqual([]);
