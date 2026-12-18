@@ -306,7 +306,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         const had = P.findGenerated(ws, s.data);
         if (had) return `Already made for this business with the same brief: asset ${had.final.id} (original ${had.raw.id}). Use it: no new picture, no cost. For other formats run derive_formats on it.`;
         const est = P.estimate({ quality: s.data.quality, size: size.request, promptChars: prompt.length });
-        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
+        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first, spec: s.data });
         return `Brief:\n${prompt}\nSize asked: ${size.request} → ${size.final.w}x${size.final.h}. Up to $${est.usd} (${est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run make_ai_image with it" : "awaiting the owner's approval. Tell the owner what it is for and what it costs, with this request id: the owner approves it in the main chat (picture_spend), and the approval comes back to you as a task; meanwhile do not substitute a weaker picture without saying so"}.`;
       },
     },
@@ -352,7 +352,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         const $ = await import("../visual/spend");
         try {
           const p = await P.planEdit(ws, i.spec);
-          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
+          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first, spec: p.e });
           return `Edit plan: ${p.e.kind} at ${p.size}, ${p.e.quality} quality. Up to $${p.est.usd} (${p.est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run edit_ai_image with it and the same spec" : "awaiting the owner's approval. Tell the owner what it is for and what it costs, with this request id: the owner approves it in the main chat (picture_spend), and the approval comes back to you as a task"}.`;
         } catch (e) {
           return `Not planned: ${(e as Error).message}.`;

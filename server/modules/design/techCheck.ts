@@ -88,9 +88,14 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
   // needs blocks "ready"; decorative marks are honoured only for text that is not price, terms, brand or CTA.
   for (const f of readability(ins.runs, { formatW: spec.w, formatH: spec.h, k, brandName: opts.brandName, lowContrast: opts.intent?.lowContrast, textBehind: opts.intent?.textBehind, dense: opts.intent?.dense, roles: opts.intent?.roles })) out.push({ check: f.check, detail: f.detail, severity: f.severity });
   // Different text blocks on top of each other (runs of one element wrap and may touch: not counted).
+  // T14: nor are runs of one text layer. The engine isolates every Latin word, number and price in its own element
+  // (bidi), and a run that wraps is measured by the box around both its lines, which then "covers" the isolated
+  // word on the next line (a false block on a correctly set Hebrew line such as "הזמנות ב-WhatsApp או ב-Instagram").
+  // The browser lays out one layer's text itself; crowded lines inside it are the line-spacing check's (readability).
   for (let i = 0; i < ins.runs.length; i++)
     for (let j = i + 1; j < ins.runs.length; j++) {
       const a = ins.runs[i], b = ins.runs[j];
+      if (a.layer && a.layer === b.layer) continue;
       if (a.el !== b.el && meets(a.ink ?? a.flat ?? a.box, b.ink ?? b.flat ?? b.box)) out.push({ check: "overlap", detail: `${q(a.text)} and ${q(b.text)} overlap`, severity: "block" });
     }
   // 7D.11: separate text blocks too close to each other (by type size, role and the size the ad is seen at).

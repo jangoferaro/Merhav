@@ -251,6 +251,29 @@ describe("AI pictures: shot spec, sizes, money, provider", () => {
     $.decideSpend(ws, req.id, true, "owner");
     await expect(P.generate(ws, spec, req.id)).rejects.toThrow(/above the approved/);
   });
+  it("T14: makes only the picture the owner approved (another brief on the same request is refused, with the approved spec)", async () => {
+    let calls = 0;
+    const png = await photo(1024, 1536);
+    P.setProvider({ name: "fake", generate: async () => (calls++, { png, usage: { output_tokens: 1000, input_tokens: 300, input_tokens_details: { text_tokens: 300, image_tokens: 0 } } }), edit: async () => { throw new Error("no"); } });
+    const ws = "ws_money_t14";
+    const planned = P.ShotSpec.parse(spec);
+    const req = $.requestSpend(ws, "generate", 0.25, "food picture for the box post", { spec: planned });
+    $.decideSpend(ws, req.id, true, "owner");
+    // A cheaper, different picture within the approved amount: refused before any money or call.
+    const other = { ...spec, subject: "a beach at sunset, nothing to do with the approved post" };
+    const no = await P.generate(ws, other, req.id).catch((e: Error) => e.message);
+    expect(no).toMatch(/approved for another picture/);
+    expect(no).toContain(JSON.stringify(planned).slice(0, 60));
+    expect(calls).toBe(0);
+    expect($.requests(ws)[0].status).toBe("approved"); // still usable for the approved picture
+    const r = await P.generate(ws, spec, req.id);
+    expect(calls).toBe(1);
+    expect(r.raw.provider?.prompt).toMatch(/carrots/);
+    // A request written before T14 (no spec stored) keeps working as before.
+    const old = $.requestSpend(ws, "generate", 0.25, "older request");
+    $.decideSpend(ws, old.id, true, "owner");
+    await expect(P.generate(ws, other, old.id)).resolves.toBeTruthy();
+  });
   it("approves inside the owner's monthly allowance only", () => {
     const ws = "ws_allow";
     $.setAllowance(ws, 0.5, "owner");

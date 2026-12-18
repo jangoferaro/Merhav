@@ -311,7 +311,7 @@ export async function generate(ws: string, specIn: unknown, spendId: string): Pr
   const est = estimate({ quality: spec.quality, size: size.request, promptChars: prompt.length, model });
   const hold = holdBudget(ws, spendId, est.usd, "ai-image", model);
   try {
-    reserve(ws, spendId, est.usd);
+    reserve(ws, spendId, est.usd, spec);
   } catch (e) {
     B.release(hold, "not approved");
     throw e;
@@ -468,7 +468,7 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
   const fit = async (b: Buffer) => sharp(b).resize(rw, rh, { fit: "fill" }).png().toBuffer();
   const hold = holdBudget(ws, spendId, est.usd, "ai-edit", model);
   try {
-    reserve(ws, spendId, est.usd);
+    reserve(ws, spendId, est.usd, e);
   } catch (e) {
     B.release(hold, "not approved");
     throw e;

@@ -11,7 +11,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { ENV } from "../../env";
 
-export type SpendRequest = { id: string; ws: string; action: "generate" | "edit"; estimateUsd: number; summary: string; status: "awaiting_approval" | "approved" | "declined" | "reserved" | "settled"; costUsd?: number; at: string; by?: string };
+/**
+ * T14: `spec` is the brief the request was planned for (the checked shot or edit spec). The owner approves THAT
+ * picture: reserve() refuses another spec on the same request. Requests written before T14 have none (not checked).
+ */
+export type SpendRequest = { id: string; ws: string; action: "generate" | "edit"; estimateUsd: number; summary: string; status: "awaiting_approval" | "approved" | "declined" | "reserved" | "settled"; costUsd?: number; at: string; by?: string; spec?: unknown };
 
 const file = (ws: string) => {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(ws)) throw new Error("bad workspace id");
@@ -69,12 +73,12 @@ export function setAllowance(ws: string, monthlyUsd: number, by: string) {
 }
 
 /** Ask for money for one picture. Approved at once only inside the owner's allowance. */
-export function requestSpend(ws: string, action: SpendRequest["action"], estimateUsd: number, summary: string, o: { askFirst?: boolean } = {}): SpendRequest {
+export function requestSpend(ws: string, action: SpendRequest["action"], estimateUsd: number, summary: string, o: { askFirst?: boolean; spec?: unknown } = {}): SpendRequest {
   if (!(estimateUsd > 0 && estimateUsd < 50)) throw new Error("estimate out of range");
   const id = crypto.randomBytes(8).toString("hex");
   // 7D.12: an owner who said to be asked before any spend is asked, even inside the standing allowance.
   const auto = !o.askFirst && spentThisMonth(ws) + estimateUsd <= allowance(ws);
-  const r: SpendRequest = { id, ws, action, estimateUsd: Math.round(estimateUsd * 10000) / 10000, summary: summary.slice(0, 300), status: auto ? "approved" : "awaiting_approval", at: new Date().toISOString(), by: auto ? "allowance" : undefined };
+  const r: SpendRequest = { id, ws, action, estimateUsd: Math.round(estimateUsd * 10000) / 10000, summary: summary.slice(0, 300), status: auto ? "approved" : "awaiting_approval", at: new Date().toISOString(), by: auto ? "allowance" : undefined, ...(o.spec !== undefined ? { spec: o.spec } : {}) };
   append(ws, r);
   return r;
 }
@@ -87,11 +91,17 @@ export function decideSpend(ws: string, id: string, approve: boolean, by: string
   append(ws, { id, status: approve ? "approved" : "declined", by });
 }
 
-/** Just before the paid call: the approved request becomes a reservation (single use). */
-export function reserve(ws: string, id: string, maxUsd: number) {
+/**
+ * Just before the paid call: the approved request becomes a reservation (single use).
+ * T14: with the spec of this call, a request planned for another brief is refused (the owner approved that picture,
+ * not any picture up to its amount). The refusal carries the approved spec, so the planned picture can be made.
+ */
+export function reserve(ws: string, id: string, maxUsd: number, spec?: unknown) {
   const r = requests(ws).find((x) => x.id === id);
   if (!r) throw new Error("no such spend request");
   if (r.status !== "approved") throw new Error(`spend request is ${r.status}, not approved`);
+  if (r.spec !== undefined && spec !== undefined && JSON.stringify(r.spec) !== JSON.stringify(spec))
+    throw new Error(`spend request ${id} was approved for another picture (${r.summary}). Make the approved one with exactly this spec: ${JSON.stringify(r.spec).slice(0, 1500)}; or plan the new picture and ask the owner again`);
   if (maxUsd > r.estimateUsd * 1.0001) throw new Error(`this call may cost up to $${maxUsd.toFixed(4)}, above the approved $${r.estimateUsd}`);
   append(ws, { id, status: "reserved" });
 }
