@@ -290,13 +290,13 @@ describe("fonts, shared tool texts, the stop message and the cost line, per mark
   it("the owner's closing message: impersonal in Italian, and no dollar cost to any owner", async () => {
     const j = J.startJob("it_m", { request: "un post", mediaId: "", brief: { sells: "s", audience: "a", goal: "g", stopper: "s", desire: "d", unique: "u" } });
     const st = (await jobStatusMessage("it_m", { jobId: j.id, stopped: "budget", costUsd: 0.58 }))!;
-    expect(st.text).toContain("Il lavoro si è fermato perché il suo budget è finito.");
+    expect(st.text).toContain("Il budget disponibile non basta per il prossimo passaggio. Il lavoro è in pausa.");
     expect(st.text).not.toMatch(/Mi sono fermat|\$|0\.58|0,58/);
     expect(st.costUsd).toBe(0.58);
     J.finishJob("it_m", j.id);
     const h = J.startJob("he_m", { request: "פוסט", mediaId: "", brief: { sells: "s", audience: "a", goal: "g", stopper: "s", desire: "d", unique: "u" } });
     const sh = (await jobStatusMessage("he_m", { jobId: h.id, stopped: "budget", costUsd: 0.58 }))!;
-    expect(sh.text).toContain("עצרתי כי התקציב של העבודה הזאת נגמר.");
+    expect(sh.text).toContain("התקציב שנשאר לא מספיק לשלב הבא. העבודה מושהית.");
     expect(sh.text).not.toMatch(/\$|0\.58/);
     J.finishJob("he_m", h.id);
   });

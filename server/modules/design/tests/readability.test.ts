@@ -118,8 +118,10 @@ describe("T5 readability gate", () => {
 
   it("the owner is told in their own language why the piece stays a draft", async () => {
     const { readabilityLine } = await import("../ownerMessage");
-    expect(readabilityLine("he", ["89 ₪"])).toBe('טקסט חשוב בה לא ייקרא טוב בטלפון (קטן מדי, דק מדי או חלש מול הרקע): "89 ₪". לכן היא נשארת טיוטה, ועדיין אפשר לראות אותה.');
-    expect(readabilityLine("it", ["Prenota al banco"])).toMatch(/^Un testo importante non si legge bene sul telefono .*"Prenota al banco"\. Per questo resta una bozza, che puoi comunque vedere\.$/);
+    // T18 (G267/G281): one formula for one text or several.
+    expect(readabilityLine("he", ["89 ₪"])).toBe('בטלפון קשה לקרוא את "89 ₪". אפשר לראות את המודעה, אבל היא נשארת טיוטה.');
+    expect(readabilityLine("it", ["Prenota al banco"])).toBe("Sul telefono si fa fatica a leggere «Prenota al banco». Puoi vedere l’annuncio, ma resta in bozza.");
+    expect(readabilityLine("it", ["Prenota al banco", "45 €"])).toBe("Sul telefono si fa fatica a leggere «Prenota al banco» e «45\u00a0€». Puoi vedere l’annuncio, ma resta in bozza.");
   });
 
   it("autofix raises meaningful text to the 32px target when it fits, to the 28px minimum when it does not, and reports what is left", { timeout: 120_000 }, async () => {

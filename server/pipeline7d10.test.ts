@@ -79,7 +79,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const st = (await M.jobStatusMessage("h10", { jobId: job.id, close: true }))!;
     expect(st.pieceId).toBe(ids[0]);
     expect(st.ready).toBe(false);
-    expect(st.text).toContain("התיקון לא שיפר את המודעה");
+    expect(st.text).toContain("מוצגת הגרסה הקודמת: ההשוואה לא הראתה שיפור.");
     expect(st.text).toContain("הצעד הבא המומלץ: כתיבה מחדש של הטקסט.");
   });
   it("take_fix with evidence (publishable, meets the requirements, its own verdict ready): ready", async () => {
@@ -87,7 +87,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const st = (await M.jobStatusMessage("h10", { jobId: job.id, close: true }))!;
     expect(st.pieceId).toBe(ids[1]);
     expect(st.ready).toBe(true);
-    expect(st.text).toContain("התיקון שיפר את המודעה");
+    expect(st.text).toContain("ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת.");
     expect(st.text).toContain("המודעה מוכנה לאישורך.");
   });
   it("take_fix that is not publishable: the fix is shown, never as ready", async () => {
@@ -101,7 +101,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const st = (await M.jobStatusMessage("h10", { jobId: job.id, close: true }))!;
     expect(st.pieceId).toBe(ids[1]);
     expect(st.ready).toBe(false);
-    expect(st.text).toContain("אף אחת מהגרסאות לא מוכנה לפרסום");
+    expect(st.text).toContain("אף גרסה לא מוכנה לפרסום. מוצגת הגרסה שנבחרה, כטיוטה.");
     expect(st.text).not.toContain("מוכנה לאישורך");
   });
   it("7D.11: a material defect is never hidden by a better score (the brand crowded in the fix)", async () => {
@@ -142,7 +142,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const { job } = await fixed("i10", { outcome: "idea_fails", before: 3, after: 3 });
     const st = (await M.jobStatusMessage("i10", { jobId: job.id, close: true }))!;
     expect(st.ready).toBe(false);
-    expect(st.text).toContain("l'idea stessa non funziona");
+    expect(st.text).toContain("Il revisore consiglia di ripartire da un’idea diversa.");
   });
   it("a version's score is the mean of the critic's dimensions (it was always empty before)", async () => {
     const { ids } = await fixed("h10", { outcome: "keep_original", before: 7, after: 6 });

@@ -230,7 +230,8 @@ export function afterFix(
   const notes: [string, string][] = [
     [
       "self_look",
-      JSON.stringify({ code: { level: w.level, why: w.why, action: code.action, reason: code.why }, hers: o.f.self ?? null, action, verdict, verdict_clamped: !!o.f.self && o.f.self.verdict !== verdict, variables: vars, overrule: o.f.overrule ?? [] }),
+      // T18 (G199/G201): her look was written in the same request that carried the critique: it is guided, not blind.
+      JSON.stringify({ code: { level: w.level, why: w.why, action: code.action, reason: code.why }, hers: o.f.self ?? null, action, verdict, verdict_clamped: !!o.f.self && o.f.self.verdict !== verdict, variables: vars, overrule: o.f.overrule ?? [], independence: "guided: the critique was in the same request" }),
     ],
   ];
   if (vars.length > 1 && w.level !== "tech_block") notes.push(["fix_variables", `the fix touches ${vars.join(", ")}: more than one variable at once (recorded, not refused)`]);
@@ -296,7 +297,7 @@ export async function finalLook(ws: string, runKey: string, o: { subject: string
     r.seen.add(pic);
     r.selfVerdict = look.verdict;
     if (look.look.owner_sentence.trim()) r.ownerSentence = look.look.owner_sentence.trim().slice(0, 400);
-    return [["postfix_look", JSON.stringify({ images: look.images, hers: look.look, kept: { action: look.action, verdict: look.verdict }, clamped: look.clamped, code: rv.decision })]];
+    return [["postfix_look", JSON.stringify({ images: look.images, hers: look.look, kept: { action: look.action, verdict: look.verdict }, clamped: look.clamped, code: rv.decision, independence: "guided: the full post-fix review was in the same request" })]];
   }
   return [["postfix_look_not_run", `${look.why}: ${look.detail}`]];
 }

@@ -520,6 +520,14 @@ export function autoCritique(ws: string, list: ToolImpl[]): ToolImpl[] {
           if (!isBudgetStop(e)) throw e;
           return `${out}\n\nCRITIQUE: not run. The money left for this job cannot pay the critic; the render is saved as an uncritiqued draft.`;
         }
+        // T18 (G149/G150, apply only): the render's own text no longer asks her to run the critic it already ran, and the
+        // critique carries its id, round and picture, so every later statement can be tied to this exact version.
+        const { tamarApply } = await import("../../profession/design/mode");
+        if (tamarApply(ws)) {
+          const r = rounds(ws, i.subject).filter((x) => x.mediaId === m[1] && x.judgement).at(-1);
+          const shown = out.replace(/ Then run critique_design on picture \S+; for a fix/, " The system already sent this picture to the critic (its critique is below; do not ask for it again); for a fix").replace("This is your render: look at it yourself before asking the critic.", "This is your render.");
+          return `${shown}\n\nCRITIQUE${r ? ` ${r.id} (round ${r.round}, picture ${m[1]})` : ` of picture ${m[1]}`}, run by the system on this render, no call of yours was needed:\n${c}\nNext: if the verdict is fix_first, send only the changes with revise_layers (it is critiqued again the same way); if ready_for_owner, finish the job.`;
+        }
         return `${out}\n\nCRITIQUE (run by the system on this render, no call of yours was needed):\n${c}\nNext: if the verdict is fix_first, send only the changes with revise_layers (it is critiqued again the same way); if ready_for_owner, finish the job.`;
       },
     } as ToolImpl;
