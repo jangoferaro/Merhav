@@ -26,6 +26,7 @@ import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
+import { studioAdvice } from "../../studio7d15/studioGuidance";
 
 export type Facet = "brief" | "principle" | "emotion" | "composition" | "execution" | "industry" | "goal" | "materials" | "visual";
 export type Retrieved = { id: string; facet: Facet; score: number; principle: string; industry: string; evidence: string; /** 7D.7: the facets that matched and the medium the reference was made in. */ facets?: Facet[]; medium?: Medium; /** 7D.5-D: what reached the model: text only, or text and a licensed thumbnail. */ passedAs?: "text" | "text+thumbnail"; passedChars?: number };
@@ -241,6 +242,8 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
     hits.length
       ? `References (principles to learn from: composition, light, idea, type, visual language; never a look to copy${hits.some((h) => h.hit.medium === "motion") ? "; a reference marked motion was made to move: take its principle, not its movement" : ""}):\n${given.text}${hits.map((h) => `\n(${h.ref.id}: ${h.hit.medium}, fits on ${h.hit.facets?.join(", ")})`).join("")}`
       : "References: none fits this job well enough; work without one.",
+    // 7D.15 K2: professional guidance for Alon and Adi, behind PROFESSIONAL_GUIDANCE (default off: "" and filtered out).
+    studioAdvice(ws, "concepts", { hasPhoto: !!j.mediaId, kind: j.kind }),
   ]
     .filter(Boolean)
     .join("\n\n");
