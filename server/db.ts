@@ -632,6 +632,8 @@ function approvalTables(d: DB) {
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS approval_audit_ws ON approval_audit(workspace_id, id);`);
+  // 7D.14-T6: per-business overrides of pending product decisions (productDecisions.ts), set by the platform admin.
+  d.exec("CREATE TABLE IF NOT EXISTS product_decisions (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, key TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('on','off')), set_by TEXT NOT NULL, set_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, key))");
   // Opt-outs of marketing by people not on the broadcast list (a lead, an e-mail contact), by phone or e-mail.
   d.exec("CREATE TABLE IF NOT EXISTS marketing_optouts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, contact TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (workspace_id, contact))");
   // What a held WhatsApp message part is for: the held rest of a marketing message waits only while consent stands.

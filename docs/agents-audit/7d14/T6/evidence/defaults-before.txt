@@ -1,0 +1,461 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a7b912be703b78e28
+
+(node:3223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/decisions7d14/defaults.test.ts (18 tests | 13 failed) 1558ms
+   × default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > no agent is paused: not by the plan page, not by the nightly step, not by a turn 94ms
+     → expected { paused: [ …(23) ], resumed: [] } to deeply equal { paused: [], resumed: [] }
+   × default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > every agent still works: a team task, delegation, a routine 119ms
+     → expected false to be true // Object.is equality
+   × default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > an agent the owner pauses comes back whenever the owner resumes it; pausing does not free a place 74ms
+     → הגעתם למגבלת המסלול (8). אפשר לשדרג בעמוד "מסלול".
+   × default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > the owner's own choice of who works is kept as the owner's (no plan pause that later undoes it) 75ms
+     → expected false to be true // Object.is equality
+   × default (no decision): it1 on free after a 31-agent trial keeps production behaviour > no agent is paused: not by the plan page, not by the nightly step, not by a turn 75ms
+     → expected { paused: [ …(29) ], resumed: [] } to deeply equal { paused: [], resumed: [] }
+   × default (no decision): it1 on free after a 31-agent trial keeps production behaviour > every agent still works: a team task, delegation, a routine 92ms
+     → expected 'err.agentPaused' not to be 'err.agentPaused' // Object.is equality
+   × default (no decision): it1 on free after a 31-agent trial keeps production behaviour > an agent the owner pauses comes back whenever the owner resumes it; pausing does not free a place 75ms
+     → הגעתם למגבלת המסלול (2). אפשר לשדרג בעמוד "מסלול".
+   × default (no decision): it1 on free after a 31-agent trial keeps production behaviour > the owner's own choice of who works is kept as the owner's (no plan pause that later undoes it) 73ms
+     → הגעתם למגבלת המסלול (2). אפשר לשדרג בעמוד "מסלול".
+   × default (no decision): Free plan customer channels are answered as in production > he Free: a customer's WhatsApp is answered by the AI (not handed to the owner) 122ms
+     → expected 0 to be greater than 0
+   × default (no decision): Free plan customer channels are answered as in production > it Free: a customer's e-mail is answered by the AI 77ms
+     → expected 0 to be greater than 0
+   × switched on: the 7D.13 behaviour, system-wide or for one business > one business switched on by the admin: only it is paused; the other keeps production behaviour; audited 78ms
+     → expected { Object (limit, active, ...) } to match object { active: 31, paused: [] }
+(2 matching properties omitted from actual)
+   × switched on: the 7D.13 behaviour, system-wide or for one business > system on, one business explicitly off: that business is not paused 79ms
+     → expected 2 to be 31 // Object.is equality
+   × switched on: the 7D.13 behaviour, system-wide or for one business > switched back off: agents the plan paused come back; agents the owner paused stay paused 101ms
+     → expected 7 to be 30 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > no agent is paused: not by the plan page, not by the nightly step, not by a turn
+AssertionError: expected { paused: [ …(23) ], resumed: [] } to deeply equal { paused: [], resumed: [] }
+
+- Expected
++ Received
+
+  Object {
+-   "paused": Array [],
++   "paused": Array [
++     "ed1ace43-b69d-457a-a26d-1ac328ecafd9",
++     "a5f6f19e-d843-4c88-b1a9-717af2e79362",
++     "dda1098d-97ea-4caa-aaa4-5653ff28df78",
++     "e0617ea6-e261-4320-ac10-179ce2c15057",
++     "3ab76872-3f41-40c6-9b72-905f32a9ed81",
++     "e5f16dfc-a4df-4b2a-a529-c02090505f89",
++     "fdb3dd95-f5e5-49aa-9dc7-1b12cfbf9d06",
++     "12ff7b45-b2f3-4f35-8a17-6756922c472d",
++     "512a683b-02d4-436d-871f-25f9385145e9",
++     "ba757c9d-23d1-4acb-9618-3e6d694c07b1",
++     "00c41eea-635a-414c-b7df-b96189856313",
++     "37486c66-ad8e-46ca-88f0-c14ac40f677e",
++     "6d0b4cce-f4f6-4a3c-9d01-cf7da950688b",
++     "0c4cbf8c-401b-4d5b-a430-35ec1ddc79b7",
++     "0fe6df8e-59a7-4b24-97f4-f36bcc2dce49",
++     "b7a9d025-afa7-42ca-a69d-22fd20129cc7",
++     "7f1df160-6021-4a6e-9922-da016363c201",
++     "c2fae710-77ea-494e-b0ad-196df5a01395",
++     "0986e58b-07f0-4179-ad95-29eb75e773cc",
++     "32afa159-2e44-4b35-bb84-e461b68397f3",
++     "4a1ab6a1-3d05-4956-96a4-6f13e71a2ad4",
++     "56a63c82-6fbc-432f-89a2-93e37b5bf1bb",
++     "dcbc6b8d-b3d0-4dc1-8d83-edaceca63903",
++   ],
+    "resumed": Array [],
+  }
+
+ ❯ server/decisions7d14/defaults.test.ts:67:35
+     65|   it("no agent is paused: not by the plan page, not by the nightly ste…
+     66|     endTrial(ws, plan);
+     67|     expect(enforceAgentLimit(ws)).toEqual({ paused: [], resumed: [] });
+       |                                   ^
+     68|     await dueEntitlements();
+     69|     const s = agentLimitState(ws);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > every agent still works: a team task, delegation, a routine
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/decisions7d14/defaults.test.ts:83:52
+     81|       expect((e as { key?: string }).key).not.toBe("err.agentPaused");
+     82|     });
+     83|     expect(listAgents(ws).every((a) => !a.paused)).toBe(true);
+       |                                                    ^
+     84|     const heads = listAgents(ws).filter((a) => specialistsOf(ws, a.id)…
+     85|     expect(heads.length).toBeGreaterThan(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > an agent the owner pauses comes back whenever the owner resumes it; pausing does not free a place
+Error: הגעתם למגבלת המסלול (8). אפשר לשדרג בעמוד "מסלול".
+ ❯ resumeAgent server/modules/agentLimit.ts:128:72
+    126|   if (r.paused) {
+    127|     const limit = agentLimit(ws);
+    128|     if (!isUnlimited(limit) && activeAgentCount(ws) + 1 > limit) throw…
+       |                                                                        ^
+    129|     db().prepare("UPDATE agents SET paused = '' WHERE id = ? AND works…
+    130|   }
+ ❯ server/decisions7d14/defaults.test.ts:106:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): he1 on starter after a 31-agent trial keeps production behaviour > the owner's own choice of who works is kept as the owner's (no plan pause that later undoes it)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/decisions7d14/defaults.test.ts:115:63
+    113|     const keep = listAgents(ws).slice(0, 3).map((a) => a.id);
+    114|     chooseActiveAgents(ws, keep);
+    115|     expect(pausedRows(ws).every((p) => p.paused === "owner")).toBe(tru…
+       |                                                               ^
+    116|     enforceAgentLimit(ws);
+    117|     expect(agentLimitState(ws).active).toBe(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): it1 on free after a 31-agent trial keeps production behaviour > no agent is paused: not by the plan page, not by the nightly step, not by a turn
+AssertionError: expected { paused: [ …(29) ], resumed: [] } to deeply equal { paused: [], resumed: [] }
+
+- Expected
++ Received
+
+  Object {
+-   "paused": Array [],
++   "paused": Array [
++     "4800d22e-344c-4fa1-ba1c-46609470821a",
++     "15831477-bba0-4fff-8180-926a69e68a53",
++     "c0886bf3-3733-4b4f-bbed-f8880490b305",
++     "d27ac7c0-e622-4c31-8f64-9401b1eb2faf",
++     "2bbf155d-2588-4280-b5d3-f4c014862376",
++     "37ea8b31-ef08-4745-87a0-e374c3251679",
++     "bba9f24a-f990-439e-968c-d8fdf4fe0362",
++     "2ded7173-f220-459f-a172-448d3193db9b",
++     "3958471b-6ed0-48be-9f6b-2299c1467c09",
++     "b9e3e2bf-e257-40e9-a491-71bff445b3d7",
++     "15fda98b-9e2a-4e90-bfed-4a590b4ce2c7",
++     "4812afc3-416c-42d2-a6f2-7f226f046001",
++     "5805cf1f-555a-45b0-95c3-cec7876c53cc",
++     "a7b36ce2-82a3-4ee3-bd4d-58a24fda920e",
++     "c6bf3311-c5ae-4699-b908-a3165a440a8e",
++     "c7cae987-d690-4a92-81b4-b0aa39c8c7ad",
++     "3b42a5ab-e6cc-4ed7-b0e0-6e8899dfcd3a",
++     "d9f7a870-afac-4c17-9ced-7a131080c856",
++     "f4deca54-b5ca-410b-8d80-cc3888f315ec",
++     "2d5194af-7318-47ee-95a4-25f9b7d1b6f3",
++     "33dd3243-66fe-4e95-8e1c-3b511949ff27",
++     "3fe6bf8e-353a-4b73-89ce-3595f817e150",
++     "c4afabc3-2a38-4571-8b8f-521cb8cfff3b",
++     "32b92493-74c9-4633-bf0e-29a74557a3c0",
++     "472adf05-954b-47ce-a2e0-8528ccdbf2c9",
++     "6a1159e3-3023-4a53-8460-d4e16909fee9",
++     "946b226b-85ab-484b-b8c5-d83f15ea86ab",
++     "fb0c99bc-ebb5-488f-b92b-58c31c7a56f9",
++     "ff9f7347-8884-4c91-865d-ba016c77b13a",
++   ],
+    "resumed": Array [],
+  }
+
+ ❯ server/decisions7d14/defaults.test.ts:67:35
+     65|   it("no agent is paused: not by the plan page, not by the nightly ste…
+     66|     endTrial(ws, plan);
+     67|     expect(enforceAgentLimit(ws)).toEqual({ paused: [], resumed: [] });
+       |                                   ^
+     68|     await dueEntitlements();
+     69|     const s = agentLimitState(ws);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): it1 on free after a 31-agent trial keeps production behaviour > every agent still works: a team task, delegation, a routine
+AssertionError: expected 'err.agentPaused' not to be 'err.agentPaused' // Object.is equality
+ ❯ server/decisions7d14/defaults.test.ts:81:47
+     79|     await runAgentTurn({ agent: getAgent(ws, spec.id)!, channel: "web"…
+     80|       // Free has no team allowance for some kinds; what matters is th…
+     81|       expect((e as { key?: string }).key).not.toBe("err.agentPaused");
+       |                                               ^
+     82|     });
+     83|     expect(listAgents(ws).every((a) => !a.paused)).toBe(true);
+ ❯ server/decisions7d14/defaults.test.ts:79:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): it1 on free after a 31-agent trial keeps production behaviour > an agent the owner pauses comes back whenever the owner resumes it; pausing does not free a place
+Error: הגעתם למגבלת המסלול (2). אפשר לשדרג בעמוד "מסלול".
+ ❯ resumeAgent server/modules/agentLimit.ts:128:72
+    126|   if (r.paused) {
+    127|     const limit = agentLimit(ws);
+    128|     if (!isUnlimited(limit) && activeAgentCount(ws) + 1 > limit) throw…
+       |                                                                        ^
+    129|     db().prepare("UPDATE agents SET paused = '' WHERE id = ? AND works…
+    130|   }
+ ❯ server/decisions7d14/defaults.test.ts:106:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): it1 on free after a 31-agent trial keeps production behaviour > the owner's own choice of who works is kept as the owner's (no plan pause that later undoes it)
+Error: הגעתם למגבלת המסלול (2). אפשר לשדרג בעמוד "מסלול".
+ ❯ chooseActiveAgents server/modules/agentLimit.ts:101:59
+     99|   const ids = new Set(all.map((a) => a.id));
+    100|   const wanted = [...new Set(keep)].filter((id) => ids.has(id));
+    101|   if (!isUnlimited(limit) && wanted.length > limit) throw new UserErro…
+       |                                                           ^
+    102|   const keepSet = new Set(wanted);
+    103|   db().exec("BEGIN");
+ ❯ server/decisions7d14/defaults.test.ts:114:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): Free plan customer channels are answered as in production > he Free: a customer's WhatsApp is answered by the AI (not handed to the owner)
+AssertionError: expected 0 to be greater than 0
+ ❯ server/decisions7d14/defaults.test.ts:126:26
+    124|     const conv = findOrCreateConversation("he1", desk("he1").id, "agen…
+    125|     await runAgentTurn({ agent: desk("he1"), channel: "whatsapp", hist…
+    126|     expect(calls.length).toBeGreaterThan(0);
+       |                          ^
+    127|     expect((db().prepare("SELECT mode FROM conversations WHERE id = ?"…
+    128|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > default (no decision): Free plan customer channels are answered as in production > it Free: a customer's e-mail is answered by the AI
+AssertionError: expected 0 to be greater than 0
+ ❯ server/decisions7d14/defaults.test.ts:133:26
+    131|     const conv = findOrCreateConversation("it1", desk("it1").id, "agen…
+    132|     await runAgentTurn({ agent: desk("it1"), channel: "email", history…
+    133|     expect(calls.length).toBeGreaterThan(0);
+       |                          ^
+    134|   });
+    135| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > switched on: the 7D.13 behaviour, system-wide or for one business > one business switched on by the admin: only it is paused; the other keeps production behaviour; audited
+AssertionError: expected { Object (limit, active, ...) } to match object { active: 31, paused: [] }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  Object {
+-   "active": 31,
+-   "paused": Array [],
++   "active": 2,
++   "paused": Array [
++     Object {
++       "by": "plan",
++       "id": "002e4071-62a2-4354-95e6-9f8c5f9f5e28",
++       "name": "Sofia · Social media",
++     },
++     Object {
++       "by": "plan",
++       "id": "81792e7c-9ef0-4898-82b7-e78f86333d03",
++       "name": "Noemi · Copywriter",
++     },
++     Object {
++       "by": "plan",
++       "id": "c253fd7e-61c5-4b99-a789-c4bbde7eabb8",
++       "name": "Giulia · Responsabile marketing",
++     },
++     Object {
++       "by": "plan",
++       "id": "19ae819f-5bb0-4e09-8b40-6a31810bbba6",
++       "name": "Elena · Contenuti e SEO",
++     },
++     Object {
++       "by": "plan",
++       "id": "35a48785-0d70-4022-8536-36e2f263b6bf",
++       "name": "Luca · Grafica e studio",
++     },
++     Object {
++       "by": "plan",
++       "id": "823d8238-aa74-4435-b308-0538b51ac7b9",
++       "name": "Matteo · Campagne a pagamento",
++     },
++     Object {
++       "by": "plan",
++       "id": "93de07ed-57bb-4c18-806c-fdf3e72206e8",
++       "name": "Francesca · Newsletter e WhatsApp",
++     },
++     Object {
++       "by": "plan",
++       "id": "a0c5bfc3-9753-4282-b13a-48d0c771d92b",
++       "name": "Alessandro · Strategia del brand",
++     },
++     Object {
++       "by": "plan",
++       "id": "b692f834-7e82-423a-ae30-74e9f592a243",
++       "name": "Davide · Recensioni e reputazione",
++     },
++     Object {
++       "by": "plan",
++       "id": "761ddbd0-ad52-493c-b9a0-3328c42125f2",
++       "name": "Giada · Designer senior",
++     },
++     Object {
++       "by": "plan",
++       "id": "4e477d34-0646-4d60-8a58-ea8a8f86f4d8",
++       "name": "Paolo · Appuntamenti",
++     },
++     Object {
++       "by": "plan",
++       "id": "4f198022-fed1-4024-a75b-27ceb39abb05",
++       "name": "Andrea · Responsabile vendite",
++     },
++     Object {
++       "by": "plan",
++       "id": "802cb4bf-fa59-43b9-9cc0-5af2f61282fb",
++       "name": "Sara · Valutazione contatti",
++     },
++     Object {
++       "by": "plan",
++       "id": "03528dae-4221-4dc8-a2db-9cb07d4a9f28",
++       "name": "Federica · Preventivi",
++     },
++     Object {
++       "by": "plan",
++       "id": "0ce27fb7-3bd3-4230-ad71-ca604ed695a8",
++       "name": "Simone · Solleciti",
++     },
++     Object {
++       "by": "plan",
++       "id": "21ab2482-4d0b-4cb9-b91b-a8c9f1a03b3c",
++       "name": "Roberto · Trattative",
++     },
++     Object {
++       "by": "plan",
++       "id": "25f97c13-7545-48c8-944a-d867a195e382",
++       "name": "Martina · Clienti che tornano",
++     },
++     Object {
++       "by": "plan",
++       "id": "0ae63484-927b-4c98-a740-96a21c554403",
++       "name": "Stefano · Richieste e reclami",
++     },
++     Object {
++       "by": "plan",
++       "id": "5b7d02a7-db93-47b1-9aab-d2cdbf41248f",
++       "name": "Ilaria · Promemoria e conferme",
++     },
++     Object {
++       "by": "plan",
++       "id": "ac63edd7-fa92-46c9-901f-4cd268298e82",
++       "name": "Laura · Responsabile assistenza",
++     },
++     Object {
++       "by": "plan",
++       "id": "5183b674-6fc6-4bd8-8350-1227fe22c1b6",
++       "name": "Giorgio · Operazioni e amministrazione",
++     },
++     Object {
++       "by": "plan",
++       "id": "533bd3f1-b814-4531-bd9b-3712015220ce",
++       "name": "Valentina · Base di conoscenza",
++     },
++     Object {
++       "by": "plan",
++       "id": "792ccbd9-c537-4168-ad59-eb18dec0b859",
++       "name": "Riccardo · Analisi dei dati",
++     },
++     Object {
++       "by": "plan",
++       "id": "e81aecef-a78e-4c2c-ad9a-9a13ac3306e2",
++       "name": "Silvia · Incassi e pagamenti",
++     },
++     Object {
++       "by": "plan",
++       "id": "98d9ac24-24d8-4a64-887b-193ff07935bd",
++       "name": "Fabio · Fornitori e magazzino",
++     },
++     Object {
++       "by": "plan",
++       "id": "d7a7f473-1351-4b1c-b495-991fded204cd",
++       "name": "Alessia · Prezzi e margini",
++     },
++     Object {
++       "by": "plan",
++       "id": "dbaa0fe5-1345-4255-81ea-e145d63acda2",
++       "name": "Beatrice · Ricerca di mercato",
++     },
++     Object {
++       "by": "plan",
++       "id": "38df7cf4-7cc5-48c7-b859-209f5c7ffb21",
++       "name": "Elisa · Controllo qualità",
++     },
++     Object {
++       "by": "plan",
++       "id": "b7819e1c-8b07-49a7-a38d-b57e52b3dd59",
++       "name": "Lorenzo · Ricerca del personale",
++     },
++   ],
+  }
+
+ ❯ server/decisions7d14/defaults.test.ts:152:36
+    150|     setBusinessDecision("he1", "pause_over_allowance", "on", "admin@ex…
+    151|     expect(agentLimitState("he1")).toMatchObject({ active: 8, total: 3…
+    152|     expect(agentLimitState("it1")).toMatchObject({ active: 31, paused:…
+       |                                    ^
+    153|     const log = db().prepare("SELECT summary, detail FROM activity WHE…
+    154|     expect(log).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > switched on: the 7D.13 behaviour, system-wide or for one business > system on, one business explicitly off: that business is not paused
+AssertionError: expected 2 to be 31 // Object.is equality
+
+- Expected
++ Received
+
+- 31
++ 2
+
+ ❯ server/decisions7d14/defaults.test.ts:164:43
+    162|     setBusinessDecision("it1", "pause_over_allowance", "off", "admin@e…
+    163|     expect(agentLimitState("he1").active).toBe(8);
+    164|     expect(agentLimitState("it1").active).toBe(31);
+       |                                           ^
+    165|   });
+    166| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  server/decisions7d14/defaults.test.ts > switched on: the 7D.13 behaviour, system-wide or for one business > switched back off: agents the plan paused come back; agents the owner paused stay paused
+AssertionError: expected 7 to be 30 // Object.is equality
+
+- Expected
++ Received
+
+- 30
++ 7
+
+ ❯ server/decisions7d14/defaults.test.ts:175:22
+    173|     delete process.env.DECISION_PAUSE_OVER_ALLOWANCE;
+    174|     const s = agentLimitState("he1");
+    175|     expect(s.active).toBe(30);
+       |                      ^
+    176|     expect(s.paused).toEqual([{ id: mine.id, name: mine.name, by: "own…
+    177|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 5 passed (18)
+   Start at  10:25:44
+   Duration  3.14s (transform 1.04s, setup 0ms, collect 1.37s, tests 1.56s, environment 0ms, prepare 43ms)
+

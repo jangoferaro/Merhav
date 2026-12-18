@@ -2,7 +2,7 @@
  * 7D.13-R2: an agent the owner paused stays paused until the owner resumes it, also when the owner
  * later picks which agents stay active on a smaller plan, and the business then upgrades.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@anthropic-ai/sdk", async () => await import("../regression-agents/fakeSdk"));
 const { db, openDb, setDb, now } = await import("../db");
 const { ENV } = await import("../env");
@@ -18,11 +18,17 @@ function business(id: string, locale: "he" | "it") {
 const setPlan = (id: string, plan: string) => db().prepare("UPDATE workspaces SET plan = ?, trial_ends_at = ? WHERE id = ?").run(plan, now() - DAY, id);
 const pausedBy = (ws: string, id: string) => (db().prepare("SELECT paused FROM agents WHERE id = ?").get(id) as { paused: string }).paused;
 
+// 7D.14-T6: this file tests the 7D.13 behaviour itself, which is now behind the owner's decision switches
+// (productDecisions.ts, off by default; the default is tested in decisions7d14/defaults.test.ts).
 beforeEach(() => {
+  process.env.DECISION_PAUSE_OVER_ALLOWANCE = "on";
   Object.assign(ENV, { publicUrl: "https://app.example", adminEmails: [] });
   setDb(openDb(":memory:"));
   business("he1", "he");
   business("it1", "it");
+});
+afterEach(() => {
+  delete process.env.DECISION_PAUSE_OVER_ALLOWANCE;
 });
 
 describe.each([["he1"], ["it1"]])("owner-paused agent and the owner's choice (%s)", (ws) => {

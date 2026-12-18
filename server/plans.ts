@@ -4,6 +4,7 @@ import { UserError } from "./errors";
 import { effectivePlan, FREE_KINDS, PLANS, TEAM_TASK_KINDS, isUnlimited, type PlanKey, type PlanLimits } from "../shared/plans";
 import { BASE_RECORDINGS } from "../shared/addons";
 import { addonState } from "./modules/addons";
+import { countedAgents } from "./productDecisions";
 
 /**
  * The plan in force, with its add-ons: each one adds to the limit it is about (phone minutes,
@@ -130,7 +131,7 @@ export function countAiReply(workspaceId: string, kind: string) {
 }
 
 const COUNTS = {
-  // 7D.13-P: the allowance is about active agents; paused ones are kept and don't count (modules/agentLimit.ts).
+  // 7D.13-P: with the pause decision on, only active agents count (productDecisions.countedAgents decides).
   agents: "SELECT count(*) AS n FROM agents WHERE workspace_id = ? AND paused = ''",
   apps: "SELECT count(*) AS n FROM apps WHERE workspace_id = ?",
   docs: "SELECT count(*) AS n FROM docs WHERE workspace_id = ?",
@@ -163,7 +164,7 @@ export function usageCounts(workspaceId: string) {
     aiReplies: aiRepliesThisMonth(workspaceId),
     teamTasks: teamTasksThisMonth(workspaceId),
     phoneMinutes: phoneMinutesThisMonth(workspaceId),
-    agents: c(COUNTS.agents),
+    agents: countedAgents(workspaceId),
     apps: c(COUNTS.apps),
     docs: c(COUNTS.docs),
     media: mediaThisMonth(workspaceId),
@@ -175,7 +176,8 @@ export function usageCounts(workspaceId: string) {
 export function assertRoom(workspaceId: string, what: keyof typeof COUNTS, adding = 1) {
   const limit = workspacePlan(workspaceId).limits[what];
   if (isUnlimited(limit)) return;
-  const n = (db().prepare(COUNTS[what]).get(workspaceId) as { n: number }).n;
+  // 7D.14-T6: agents count as production did (every agent) unless the pause decision is on (active only).
+  const n = what === "agents" ? countedAgents(workspaceId) : (db().prepare(COUNTS[what]).get(workspaceId) as { n: number }).n;
   if (n + adding > limit) throw new UserError("err.planLimit", { what, limit }, 402);
 }
 

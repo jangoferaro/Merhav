@@ -3,6 +3,7 @@ import { UserError } from "../errors";
 import { workspacePlan } from "../plans";
 import { isUnlimited } from "../../shared/plans";
 import { wsText } from "../locale";
+import { countedAgents, decisionOn } from "../productDecisions";
 
 /**
  * 7D.13-P: the plan's agent allowance is about ACTIVE agents, and it is kept here, in one place, for every
@@ -44,6 +45,19 @@ export function enforceAgentLimit(ws: string): { paused: string[]; resumed: stri
   const all = rows(ws);
   const active = all.filter((a) => !a.paused);
   const out = { paused: [] as string[], resumed: [] as string[] };
+  // 7D.14-T6: pausing over the allowance waits for the owner's explicit decision (productDecisions.ts,
+  // pause_over_allowance, off by default). Off = production: no agent is paused by the plan; any the plan
+  // paused while it was on come back. Agents the owner paused stay paused.
+  if (!decisionOn(ws, "pause_over_allowance")) {
+    const back = all.filter((a) => a.paused === "plan");
+    if (back.length) {
+      db().prepare("UPDATE agents SET paused = '' WHERE workspace_id = ? AND paused = 'plan'").run(ws);
+      out.resumed = back.map((a) => a.id);
+      logActivity(ws, "plan", wsText(ws, "plan.agentsResumedLog", { n: back.length, names: back.map((a) => a.name).join(", ") }), { resumed: out.resumed, decision: "pause_over_allowance:off" });
+    }
+    db().prepare("UPDATE workspaces SET agents_limit_seen = NULL WHERE id = ? AND agents_limit_seen IS NOT NULL").run(ws);
+    return out;
+  }
   if (!isUnlimited(limit) && active.length > limit) {
     const extra = priority(active).slice(limit);
     const set = db().prepare("UPDATE agents SET paused = 'plan' WHERE id = ? AND workspace_id = ? AND paused = ''");
@@ -98,11 +112,14 @@ export function chooseActiveAgents(ws: string, keep: string[]) {
   const all = rows(ws);
   const ids = new Set(all.map((a) => a.id));
   const wanted = [...new Set(keep)].filter((id) => ids.has(id));
-  if (!isUnlimited(limit) && wanted.length > limit) throw new UserError("err.planLimit", { what: "agents", limit }, 402);
+  // 7D.14-T6: without the pause decision the plan pauses nobody, so the owner's choice is the owner's own
+  // pause (kept until the owner resumes), and it is never capped below what already works.
+  const byPlan = decisionOn(ws, "pause_over_allowance");
+  if (byPlan && !isUnlimited(limit) && wanted.length > limit) throw new UserError("err.planLimit", { what: "agents", limit }, 402);
   const keepSet = new Set(wanted);
   db().exec("BEGIN");
   try {
-    for (const a of all) db().prepare("UPDATE agents SET paused = ? WHERE id = ? AND workspace_id = ?").run(keepSet.has(a.id) ? "" : a.paused === "owner" ? "owner" : "plan", a.id, ws);
+    for (const a of all) db().prepare("UPDATE agents SET paused = ? WHERE id = ? AND workspace_id = ?").run(keepSet.has(a.id) ? "" : a.paused === "owner" || !byPlan ? "owner" : "plan", a.id, ws);
     db().exec("COMMIT");
   } catch (e) {
     db().exec("ROLLBACK");
@@ -125,7 +142,9 @@ export function resumeAgent(ws: string, agentId: string) {
   if (!r) throw new UserError("err.notFound", undefined, 404);
   if (r.paused) {
     const limit = agentLimit(ws);
-    if (!isUnlimited(limit) && activeAgentCount(ws) + 1 > limit) throw new UserError("err.planLimit", { what: "agents", limit }, 402);
+    // 7D.14-T6: without the pause decision every agent already counts against the allowance (production),
+    // so bringing one back adds nothing: always allowed.
+    if (decisionOn(ws, "pause_over_allowance") && !isUnlimited(limit) && countedAgents(ws) + 1 > limit) throw new UserError("err.planLimit", { what: "agents", limit }, 402);
     db().prepare("UPDATE agents SET paused = '' WHERE id = ? AND workspace_id = ?").run(agentId, ws);
   }
   return agentLimitState(ws);

@@ -7,7 +7,7 @@
  * who works; room again (an upgrade) brings back what the plan paused, not what the owner paused.
  * Level: code-proof (real installers, real turn entry, real scheduler routine; no model is reached).
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@anthropic-ai/sdk", async () => await import("../regression-agents/fakeSdk"));
 const { setBrain, calls } = await import("../regression-agents/fakeSdk");
 const { db, openDb, setDb, newId, now } = await import("../db");
@@ -30,13 +30,21 @@ const count = (id: string) => (db().prepare("SELECT count(*) AS n FROM agents WH
 const paused = (id: string) => db().prepare("SELECT id, paused FROM agents WHERE workspace_id = ? AND paused <> ''").all(id) as { id: string; paused: string }[];
 const agentAt = (ws: string, key: string) => db().prepare("SELECT id FROM agents WHERE workspace_id = ? AND catalog_key = ?").get(ws, key) as { id: string };
 
+// 7D.14-T6: this file tests the 7D.13 behaviour itself, which is now behind the owner's decision switches
+// (productDecisions.ts, off by default; the default is tested in decisions7d14/defaults.test.ts).
 beforeEach(() => {
+  process.env.DECISION_PAUSE_OVER_ALLOWANCE = "on";
+  process.env.DECISION_FREE_CHANNEL_HANDOFF = "on";
   Object.assign(ENV, { publicUrl: "https://app.example", adminEmails: [] });
   setDb(openDb(":memory:"));
   calls.length = 0;
   setBrain(() => ({ stop_reason: "end_turn", content: [{ type: "text", text: "ok" }] }));
   business("he1", "he");
   business("it1", "it");
+});
+afterEach(() => {
+  delete process.env.DECISION_PAUSE_OVER_ALLOWANCE;
+  delete process.env.DECISION_FREE_CHANNEL_HANDOFF;
 });
 
 describe("he: the trial's team, then Starter (8 active agents)", () => {
