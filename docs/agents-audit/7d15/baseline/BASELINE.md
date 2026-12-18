@@ -1,0 +1,13 @@
+# 7D.15 baseline (before the Prime Brains layer)
+
+- Code: commit 8c83927 (7D.14 integrated: T1A, T1B, T2, T3, T4, T6). Local tag `7d15-baseline` is set on the
+  commit that also holds this file and the refreshed studio freeze.
+- Agents, instructions, tools, routing: `agent-requests.json` = sha256 of every request the product assembles for
+  all agents × channels in he and it (captured with a fake model by server/economy7d14/requests.test.ts; identical
+  to the 7D.14 T3 capture, which the test re-checks). Any change with the knowledge layer OFF must keep them identical.
+- Studio: the five frozen briefs and the studio fingerprint (scripts/studio-lab/phase7d4ad/freeze.json) are kept.
+- Sealed blind cases: `../sealed/blind-cases.ts` (copy of scripts/studio-lab/phase7d14/T4/blind/cases.ts; 12 cases
+  per market). Hashes in `SHA256SUMS`. They may be used ONLY by the blind A/B run itself. They must not be read for
+  writing, tuning or mapping rules, and no case-specific solution may be written. A test checks the hashes.
+- Source package: `../source/prime-brains-v1/` exactly as received (zip sha256 in SHA256SUMS). Its own 133 tests pass
+  (`node --test test.mjs`). trace.json is for us only and is never sent to a model.

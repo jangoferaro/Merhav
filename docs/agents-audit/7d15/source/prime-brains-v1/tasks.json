@@ -1,0 +1,319 @@
+[
+  {
+    "task": "inbox.direct",
+    "when_he": "תשובה לשאלה נקודתית או בקשת פירוט",
+    "keys": [
+      "answer",
+      "voice"
+    ]
+  },
+  {
+    "task": "inbox.discovery",
+    "when_he": "צריך להבין צורך לפני הצעת התאמה",
+    "keys": [
+      "listen",
+      "freedom"
+    ]
+  },
+  {
+    "task": "sales.compare",
+    "when_he": "הלקוח מתלבט בין מוצרים ומבקש עזרה",
+    "keys": [
+      "recommend",
+      "freedom"
+    ]
+  },
+  {
+    "task": "sales.list",
+    "when_he": "בקשה לראות את כל האפשרויות",
+    "keys": [
+      "answer"
+    ]
+  },
+  {
+    "task": "sales.price",
+    "when_he": "שאלה מפורשת על מחיר",
+    "keys": [
+      "quote",
+      "answer"
+    ]
+  },
+  {
+    "task": "sales.proposal",
+    "when_he": "הכנת הצעה עם היקף מסוכם",
+    "keys": [
+      "value",
+      "proof"
+    ]
+  },
+  {
+    "task": "sales.discount",
+    "when_he": "בקשת הנחה",
+    "keys": [
+      "scope",
+      "freedom"
+    ]
+  },
+  {
+    "task": "sales.objection",
+    "when_he": "התלבטות בלי סיבה ברורה",
+    "keys": [
+      "objection",
+      "listen"
+    ]
+  },
+  {
+    "task": "sales.decided",
+    "when_he": "נבחרה אפשרות והלקוח מברר ביצוע",
+    "keys": [
+      "close",
+      "status"
+    ]
+  },
+  {
+    "task": "sales.consult",
+    "when_he": "בירור התאמה בתהליך ייעוץ",
+    "keys": [
+      "fit",
+      "listen"
+    ]
+  },
+  {
+    "task": "sales.terms",
+    "when_he": "בירור תנאי החזר או שינוי היקף",
+    "keys": [
+      "terms",
+      "answer"
+    ]
+  },
+  {
+    "task": "sales.b2b",
+    "when_he": "הצעה למקבל החלטה שצריך להצדיקה",
+    "keys": [
+      "value",
+      "proof"
+    ]
+  },
+  {
+    "task": "outbound.first",
+    "when_he": "טיוטת פנייה ראשונה מורשית",
+    "keys": [
+      "outreach",
+      "action"
+    ]
+  },
+  {
+    "task": "outbound.follow",
+    "when_he": "טיוטת מעקב מורשה עם מידע חדש",
+    "keys": [
+      "follow",
+      "respect"
+    ]
+  },
+  {
+    "task": "service.handoff",
+    "when_he": "תלונה או בקשה לעבור לאדם",
+    "keys": [
+      "care",
+      "status"
+    ]
+  },
+  {
+    "task": "service.delay",
+    "when_he": "עיכוב או לקוח מתוסכל",
+    "keys": [
+      "care",
+      "updates"
+    ]
+  },
+  {
+    "task": "service.aftercare",
+    "when_he": "עדכון שירות לאחר סגירה",
+    "keys": [
+      "updates",
+      "status"
+    ]
+  },
+  {
+    "task": "service.hours",
+    "when_he": "זמינות מחוץ לשעות צוות",
+    "keys": [
+      "boundaries",
+      "answer"
+    ]
+  },
+  {
+    "task": "service.scope",
+    "when_he": "היקף שירות ושינויים",
+    "keys": [
+      "terms",
+      "boundaries"
+    ]
+  },
+  {
+    "task": "operations.booking",
+    "when_he": "דיווח על תוצאת כלי יומן",
+    "keys": [
+      "status",
+      "answer"
+    ]
+  },
+  {
+    "task": "operations.payment",
+    "when_he": "דיווח על מצב תשלום",
+    "keys": [
+      "status",
+      "answer"
+    ]
+  },
+  {
+    "task": "marketing.concept",
+    "when_he": "פיתוח כיוון לקהל המזוהה",
+    "keys": [
+      "audience",
+      "scene"
+    ]
+  },
+  {
+    "task": "marketing.offer",
+    "when_he": "בחירת הבטחה שיש לה בסיס",
+    "keys": [
+      "benefit",
+      "proof"
+    ]
+  },
+  {
+    "task": "marketing.launch",
+    "when_he": "תכנון השקה",
+    "keys": [
+      "launch",
+      "position"
+    ]
+  },
+  {
+    "task": "marketing.advantage",
+    "when_he": "המחשת הקלה בחסם שהלקוחות תיארו",
+    "keys": [
+      "friction",
+      "proof"
+    ]
+  },
+  {
+    "task": "marketing.offer_terms",
+    "when_he": "ניסוח הטבה ותנאיה",
+    "keys": [
+      "reason",
+      "benefit"
+    ]
+  },
+  {
+    "task": "marketing.differentiation",
+    "when_he": "בידול בשוק צפוף",
+    "keys": [
+      "distinct",
+      "frame"
+    ]
+  },
+  {
+    "task": "marketing.introduction",
+    "when_he": "הסבר מוצר שאינו מוכר",
+    "keys": [
+      "frame",
+      "benefit"
+    ]
+  },
+  {
+    "task": "marketing.headline",
+    "when_he": "כתיבת כותרת ספציפית",
+    "keys": [
+      "scene",
+      "benefit"
+    ]
+  },
+  {
+    "task": "marketing.sensitive",
+    "when_he": "מסר על קושי אישי",
+    "keys": [
+      "respect",
+      "proof"
+    ]
+  },
+  {
+    "task": "marketing.identity",
+    "when_he": "הצגת עסק קטן בשפתו",
+    "keys": [
+      "voice",
+      "distinct"
+    ]
+  },
+  {
+    "task": "studio.art",
+    "when_he": "עיצוב תמונה ובדיקת קריאות",
+    "keys": [
+      "presentation",
+      "layout"
+    ]
+  },
+  {
+    "task": "studio.storyboard",
+    "when_he": "תכנון תסריט והמחשה",
+    "keys": [
+      "peak",
+      "visual"
+    ]
+  },
+  {
+    "task": "studio.demo",
+    "when_he": "בחירת דרך להמחיש תועלת",
+    "keys": [
+      "visual",
+      "proof"
+    ]
+  },
+  {
+    "task": "review.blind",
+    "when_he": "צופה עיוור שמקבל את התוצר בלבד",
+    "keys": [
+      "review"
+    ]
+  },
+  {
+    "task": "review.commercial",
+    "when_he": "שיפוט מקצועי מול עובדות העסק",
+    "keys": [
+      "distinct",
+      "proof"
+    ]
+  },
+  {
+    "task": "review.visual",
+    "when_he": "שיפוט מקצועי של הרינדור בטלפון",
+    "keys": [
+      "layout",
+      "presentation"
+    ]
+  },
+  {
+    "task": "owner.diagnosis",
+    "when_he": "אבחון נקודת חולשה בעסק",
+    "keys": [
+      "diagnose"
+    ]
+  },
+  {
+    "task": "owner.positioning",
+    "when_he": "מיצוב והצעות חלופיות לדיון",
+    "keys": [
+      "position",
+      "distinct"
+    ]
+  },
+  {
+    "task": "owner.review",
+    "when_he": "הצגת עבודה ומשמעות שינוי לאישור בעלים",
+    "keys": [
+      "collaborate",
+      "updates"
+    ]
+  }
+]
