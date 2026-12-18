@@ -1,0 +1,10 @@
+{
+  "followup": {
+    "id": 1,
+    "recipient": "+972521230001",
+    "body": "רצינו לבדוק אם ראית את ההצעה",
+    "status": "pending",
+    "error": "",
+    "ref": "outreach:whatsapp:+972521230001;"
+  }
+}

@@ -14,6 +14,8 @@ import { chromium, type Browser } from "playwright-core";
 import { inspectPage, fontCss } from "../studio/render";
 import { techCheck, FORMAT_SPECS, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
 import { fontsFor } from "./fonts";
+import { roleOf, ROLE_GAP, TOUCH_CSS, FEED_CSS_WIDTH } from "../visual/textSpacing";
+import { db } from "../../db";
 import type { Profile } from "../../../shared/profile";
 import type { LayerDocT, LayerT } from "../visual/layers";
 import type { Inspection, InspectRun, Box } from "../studio/render";
@@ -165,7 +167,16 @@ export function relativeGroupChildren(doc: LayerDocT): string[] {
  * A pass is kept only if it lowers the blocking findings (or the warnings, at equal blocks); it stops when
  * a pass changes nothing, does not improve, or brings back the same findings.
  */
-export async function fixDoc(ws: string, input: LayerDocT, format: DesignFormat, opts: { profile?: Profile; ownerText?: string; ink?: string; rounds?: number } = {}): Promise<DocFix> {
+/** The business's name (the brand on the ad), for telling the brand apart from other text. */
+export function brandNameOf(ws: string): string | undefined {
+  try {
+    return (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name?: string } | undefined)?.name || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function fixDoc(ws: string, input: LayerDocT, format: DesignFormat, opts: { profile?: Profile; ownerText?: string; ink?: string; rounds?: number; brandName?: string } = {}): Promise<DocFix> {
   const { compile } = await import("../visual/layers");
   const spec = FORMAT_SPECS[format];
   const W = input.width, H = input.height, k = W / spec.w, m = spec.margin * k, minT = spec.minText * k;
@@ -175,7 +186,7 @@ export async function fixDoc(ws: string, input: LayerDocT, format: DesignFormat,
   walk(doc.layers, (l) => { if (l.kind === "text") orig.set(l.id, l.size); });
   const measureDoc = async (d: LayerDocT) => {
     const ins = await inspectPage(compile(ws, d).html, W, H);
-    return { ins, tech: techCheck(ins, { w: W, h: H }, format, { profile: opts.profile, intent: d.intent, ownerText: opts.ownerText }) };
+    return { ins, tech: techCheck(ins, { w: W, h: H }, format, { profile: opts.profile, intent: d.intent, ownerText: opts.ownerText, brandName: opts.brandName ?? brandNameOf(ws) }) };
   };
   let cur = await measureDoc(doc);
   const rounds: FixRound[] = [];
@@ -315,13 +326,26 @@ function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number
   }
   // Overlap between two text blocks: move the lower one down, else the upper one up, else make the
   // larger type smaller (within its floor).
+  // The same room the spacing check asks for (textSpacing): a pair that overlaps, or sits one above the
+  // other closer than reads as separate in a phone feed, is moved apart to that room. Lockups are left alone.
   const meetsBoxes = (a: (typeof texts)[number], b: (typeof texts)[number]) => meetsBox(a.ink, b.ink);
+  const touchingPx = TOUCH_CSS * (c.W / FEED_CSS_WIDTH);
+  const locked = (a: string, b: string) => (intent.lockups ?? []).some((g) => g.includes(a) && g.includes(b));
+  const roomFor = (a: (typeof texts)[number], b: (typeof texts)[number]) => {
+    const ra = roleOf({ id: a.l.id, text: a.l.text ?? "", size: a.l.size, ink: a.ink }), rb = roleOf({ id: b.l.id, text: b.l.text ?? "", size: b.l.size, ink: b.ink });
+    return Math.max((ra !== rb || ra !== "message" ? ROLE_GAP.separate : ROLE_GAP.message) * Math.min(a.l.size, b.l.size), touchingPx);
+  };
+  const tooClose = (a: (typeof texts)[number], b: (typeof texts)[number]) => {
+    const w = Math.min(a.ink.x1, b.ink.x1) - Math.max(a.ink.x0, b.ink.x0);
+    const gap = Math.max(a.ink.y0, b.ink.y0) - Math.min(a.ink.y1, b.ink.y1);
+    return w > 1 && gap >= 0 && gap < touchingPx && !locked(a.l.id, b.l.id);
+  };
   for (let i = 0; i < texts.length; i++)
     for (let j = i + 1; j < texts.length; j++) {
       const a = texts[i], b = texts[j];
-      if (a.parent !== b.parent || !meetsBoxes(a, b)) continue;
+      if (a.parent !== b.parent || !(meetsBoxes(a, b) || tooClose(a, b))) continue;
       const [up, low] = a.ink.y0 <= b.ink.y0 ? [a, b] : [b, a];
-      const shift = Math.ceil(up.ink.y1 - low.ink.y0 + 8 * (c.W / 1080));
+      const shift = Math.ceil(up.ink.y1 - low.ink.y0 + Math.max(8 * (c.W / 1080), locked(a.l.id, b.l.id) ? 0 : roomFor(a, b)));
       const bottom = up.parent ? up.parent.h : c.H - c.m;
       const top = up.parent ? 0 : c.m;
       const big = up.l.size >= low.l.size ? up : low;

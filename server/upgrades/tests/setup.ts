@@ -19,10 +19,17 @@ export function fresh(plan = "business") {
     .run(plan, plan);
 }
 
-/** DEMO v2: a professional improvement, a new paid tool (waits for the owner), a free tool, a greeting change. */
+/**
+ * DEMO next version (test-only, marked demo, release id "demo-next"): a professional improvement, a new
+ * paid tool (waits for the owner), a free tool, a greeting change. 7D.13-P: each demo version is registered
+ * on top of the NEWEST real version of its kind (latestVersion + 1), never as "version 2", so real releases
+ * of copywriter, social, frontdesk and seo can ship; tests read the demo's versions from the returned
+ * targets (DEMO_TARGETS). The text markers ("[v2 הדגמה]", "(v2 demo)") are only labels of the demo.
+ */
+export const DEMO_TARGETS: Record<string, number> = {};
 export function registerDemoV2(): Release {
   const meta = { date: "2026-12-14", dependsOn: [], compat: { schema: 1, markets: ["he", "it"] as ("he" | "it")[] }, reversible: true, demo: true, promptChanges: ["DEMO"] };
-  registerVersion("copywriter", {
+  DEMO_TARGETS.copywriter = registerVersion("copywriter", {
     ...meta,
     kind: "professional",
     summary: "DEMO: headline method, and research on the web",
@@ -32,7 +39,7 @@ export function registerDemoV2(): Release {
     risk: "medium",
     patch: (c, l) => ({ ...c, instructions: `${c.instructions}\n${l === "he" ? "[v2 הדגמה] כתבו שלוש כותרות ובחרו את החזקה." : "[v2 demo] Scrivi tre titoli e scegli il più forte."}`, tools: [...c.tools, "web_search"] }),
   });
-  registerVersion("social", {
+  DEMO_TARGETS.social = registerVersion("social", {
     ...meta,
     kind: "tool",
     summary: "DEMO: reads the business records",
@@ -42,7 +49,7 @@ export function registerDemoV2(): Release {
     risk: "low",
     patch: (c) => ({ ...c, tools: [...c.tools, "read_data"] }),
   });
-  registerVersion("frontdesk", {
+  DEMO_TARGETS.frontdesk = registerVersion("frontdesk", {
     ...meta,
     kind: "instructions",
     summary: "DEMO: warmer greeting",
@@ -52,7 +59,7 @@ export function registerDemoV2(): Release {
     risk: "low",
     patch: (c, l) => ({ ...c, greeting: l === "he" ? "היי, כאן הקבלה. איך אפשר לעזור? (v2 הדגמה)" : "Ciao, sono l'accoglienza. Come posso aiutarti? (v2 demo)" }),
   });
-  registerVersion("seo", {
+  DEMO_TARGETS.seo = registerVersion("seo", {
     ...meta,
     kind: "bugfix",
     summary: "DEMO: no longer publishes to the blog by itself",
@@ -62,7 +69,7 @@ export function registerDemoV2(): Release {
     risk: "low",
     patch: (c) => ({ ...c, tools: c.tools.filter((t) => t !== "blog") }),
   });
-  return { id: "demo-2", targets: { copywriter: 2, social: 2, frontdesk: 2, seo: 2 } };
+  return { id: "demo-next", targets: { ...DEMO_TARGETS } };
 }
 
 /** A business made before versioning: its agents carry no key, no version and no base. */

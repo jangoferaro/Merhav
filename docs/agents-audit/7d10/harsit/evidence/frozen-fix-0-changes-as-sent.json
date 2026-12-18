@@ -1,0 +1,273 @@
+[
+  {
+    "set": {
+      "id": "bandfade",
+      "box": [
+        0,
+        900,
+        1080,
+        450
+      ],
+      "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "stops": [
+          {
+            "color": "rgba(42,23,16,0)",
+            "at": 0
+          },
+          {
+            "color": "#2a1710",
+            "at": 0.14
+          },
+          {
+            "color": "#2a1710",
+            "at": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "add": {
+      "id": "lift",
+      "kind": "gradient",
+      "box": [
+        0,
+        110,
+        640,
+        320
+      ],
+      "gradient": {
+        "type": "radial",
+        "stops": [
+          {
+            "color": "rgba(196,118,78,0.55)",
+            "at": 0
+          },
+          {
+            "color": "rgba(196,118,78,0)",
+            "at": 1
+          }
+        ]
+      },
+      "blend": "soft-light"
+    },
+    "after": "shade"
+  },
+  {
+    "set": {
+      "id": "cup",
+      "box": [
+        600,
+        385,
+        270,
+        297
+      ],
+      "rotate": -7,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "effects": [
+        {
+          "type": "grain",
+          "amount": 0.35
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        200,
+        220
+      ],
+      "paths": [
+        {
+          "d": "M22,24 C40,12 150,9 178,21 C183,30 151,37 101,36 C55,37 25,32 22,24 Z",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M22,26 C25,70 30,120 36,158 C39,176 42,188 44,196 M178,24 C176,64 172,110 167,150 C163,172 159,186 156,196",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M44,196 C70,210 131,211 156,196",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M26,31 C30,95 37,160 48,192 M174,31 C171,92 165,158 152,193 M26,22 C60,14 140,13 172,20",
+          "fill": "transparent",
+          "stroke": "rgba(243,230,211,0.45)",
+          "strokeWidth": 2
+        }
+      ]
+    }
+  },
+  {
+    "set": {
+      "id": "bowl",
+      "box": [
+        180,
+        505,
+        330,
+        203
+      ],
+      "rotate": 6,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "effects": [
+        {
+          "type": "grain",
+          "amount": 0.35
+        }
+      ],
+      "viewBox": [
+        0,
+        0,
+        260,
+        160
+      ],
+      "paths": [
+        {
+          "d": "M10,40 C42,21 218,17 250,37 C247,50 201,57 130,56 C60,57 15,52 10,40 Z",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M10,42 C19,88 68,121 131,122 C191,121 239,93 250,39",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M100,120 L102,146 C121,151 141,150 160,146 L161,119",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M16,50 C31,93 81,116 133,117 C185,116 228,92 244,52 M18,35 C70,24 190,22 242,33",
+          "fill": "transparent",
+          "stroke": "rgba(243,230,211,0.45)",
+          "strokeWidth": 2
+        }
+      ]
+    }
+  },
+  {
+    "set": {
+      "id": "arrows",
+      "box": [
+        430,
+        365,
+        220,
+        430
+      ],
+      "opacity": 0.55
+    }
+  },
+  {
+    "set": {
+      "id": "label_cup",
+      "box": [
+        585,
+        735,
+        300,
+        80
+      ],
+      "fill": "#f3e6d3",
+      "stroke": {
+        "color": "#f3e6d3",
+        "width": 2
+      }
+    }
+  },
+  {
+    "set": {
+      "id": "label_bowl",
+      "box": [
+        185,
+        735,
+        320,
+        80
+      ],
+      "fill": "#f3e6d3",
+      "stroke": {
+        "color": "#f3e6d3",
+        "width": 2
+      }
+    }
+  },
+  {
+    "set": {
+      "id": "what",
+      "box": [
+        70,
+        945,
+        940,
+        52
+      ]
+    }
+  },
+  {
+    "set": {
+      "id": "how",
+      "box": [
+        70,
+        1005,
+        940,
+        104
+      ],
+      "size": 33,
+      "leading": 1.4,
+      "fill": "#f3e6d3"
+    }
+  },
+  {
+    "set": {
+      "id": "price",
+      "box": [
+        70,
+        1122,
+        940,
+        72
+      ]
+    }
+  },
+  {
+    "set": {
+      "id": "cta",
+      "box": [
+        70,
+        1224,
+        720,
+        56
+      ],
+      "size": 34,
+      "fill": "#f3e6d3"
+    }
+  },
+  {
+    "set": {
+      "id": "wordmark",
+      "box": [
+        790,
+        1220,
+        220,
+        60
+      ],
+      "size": 40,
+      "weight": 700,
+      "fill": "#f3e6d3"
+    }
+  }
+]

@@ -10,7 +10,7 @@ import { notifyOwner } from "./ownerline";
 import { ensureActionTable, recordAction } from "../actionResults";
 import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
-import { whatsappSender } from "../channels";
+import { marketingOptedOut, whatsappSender } from "../channels";
 
 /**
  * WhatsApp broadcasts (the "broadcast" add-on): a promotion, a holiday greeting or a reminder to the
@@ -34,7 +34,36 @@ export function setBroadcastFetch(f: typeof fetch) {
 const BATCH = 40;
 const POLL_EVERY = 2 * 60e3;
 
-export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|stop|unsubscribe|cancella|cancellami|rimuovi|rimuovimi|disiscrivi|disiscrivimi|basta)\s*[.!]?\s*$/i;
+export const OPT_OUT = /^\s*(הסר|הסרה|הסירו|להסרה|(?:הסר|הסירו|הסירי|תסיר|תסירו|תסירי)\s+אותי|stop|unsubscribe|cancella|cancellami|cancellatemi|rimuovi|rimuovimi|disiscrivi|disiscrivimi|annulla\s+iscrizione|basta)\s*[.!]*\s*$/i;
+
+/**
+ * 7D.13: someone who is not on the broadcast list but whom the team contacted (a lead who got a follow-up,
+ * a customer who got an offer) answers with the opt-out word: recorded too, by phone or e-mail, so no
+ * marketing message reaches them again (checked when queued and when sent: channels.marketingOptedOut).
+ * A stranger the business never wrote to is not recorded. Returns true when recorded now.
+ */
+/**
+ * 7D.13-R: the team wrote to this phone in any written form (052-123 4567, 0521234567, +972...): the
+ * outbox keeps the recipient as written, the reply comes from the international form.
+ */
+function wroteToPhone(ws: string, phone: string) {
+  if (!/^\+\d{8,15}$/.test(phone)) return false;
+  const tail = phone.slice(-7);
+  const rows = db()
+    .prepare("SELECT DISTINCT recipient FROM outbox WHERE workspace_id = ? AND channel = 'whatsapp' AND instr(replace(replace(replace(replace(recipient, ' ', ''), '-', ''), '(', ''), ')', ''), ?) > 0 LIMIT 50")
+    .all(ws, tail) as { recipient: string }[];
+  return rows.some((r) => normalizePhone(r.recipient.replace(/^whatsapp:/, ""), workspaceLocale(ws)) === phone);
+}
+
+export function recordMarketingOptOut(ws: string, contact: string, opts: { known?: boolean } = {}) {
+  const raw = contact.replace(/^whatsapp:/, "").trim();
+  const key = raw.includes("@") ? raw.toLowerCase() : normalizePhone(raw, workspaceLocale(ws));
+  const contacted = opts.known || db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND (recipient = ? OR lower(recipient) = ? OR recipient = ?) LIMIT 1").get(ws, key, key, raw) || wroteToPhone(ws, key);
+  if (!contacted) return false;
+  const r = db().prepare("INSERT INTO marketing_optouts (workspace_id, contact, at) VALUES (?,?,?) ON CONFLICT(workspace_id, contact) DO NOTHING").run(ws, key, now());
+  if (Number(r.changes)) logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.optOut"), {});
+  return true;
+}
 
 async function content<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetchImpl(`https://content.twilio.com/v1${path}`, {
@@ -276,6 +305,12 @@ export async function dueBroadcasts(at = now()) {
       }
     };
     for (const { phone } of to) {
+      // 7D.13: someone who opted out another way (withdrew a form's consent, answered STOP to the team,
+      // unsubscribed by e-mail) is taken off the list now, and gets nothing.
+      if (marketingOptedOut(ws, phone)) {
+        db().prepare("UPDATE broadcast_contacts SET opted_out_at = ? WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NULL").run(at, ws, phone);
+        continue;
+      }
       // The row is written before the send: a crash mid-send leaves 'unknown', never a second message.
       db().prepare("INSERT INTO broadcast_sends (broadcast_id, phone, sid, sent_at, state, tries) VALUES (?,?, '', ?, 'unknown', 1)").run(b.id, phone, at);
       await attempt(phone);
@@ -283,6 +318,7 @@ export async function dueBroadcasts(at = now()) {
     // One retry for sends Twilio refused, on a later run (not in the same minute).
     const again = db().prepare("SELECT phone FROM broadcast_sends WHERE broadcast_id = ? AND state = 'refused' AND tries < 2 AND sent_at < ? LIMIT ?").all(b.id, at - 60e3, Math.max(0, allowanceLeft(ws))) as { phone: string }[];
     for (const { phone } of again) {
+      if (marketingOptedOut(ws, phone)) continue;
       db().prepare("UPDATE broadcast_sends SET tries = tries + 1 WHERE broadcast_id = ? AND phone = ?").run(b.id, phone);
       await attempt(phone);
     }

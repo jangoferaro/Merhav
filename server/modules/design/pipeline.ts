@@ -29,13 +29,19 @@ import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { listAgents } from "../agents";
 import { buildDelivery, deliveryText, type Platform } from "./delivery";
-import { METHODS, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
+import { METHODS, PAID_METHODS, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
+import { allowance, spentThisMonth } from "../visual/spend";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
 import { photoForTeam } from "./concepts";
 import { designTools } from "./tools";
 import { LAYER_HELP } from "./visualTools";
 import { jobStatusMessage } from "./ownerMessage";
+import { FIX_TYPES } from "./blindCritic";
+import { FIX_TYPE_INFO, fixTypesOpen, fixTypesText } from "./fixTypes";
+import { headroom } from "../economy/budget";
+// 7D.15 K2: professional guidance, behind PROFESSIONAL_GUIDANCE (default off; off = every prompt byte-identical).
+import { studioAdvice } from "../../studio7d15/studioGuidance";
 
 const BRIEF = z.object({ sells: z.string(), audience: z.string(), goal: z.string(), stopper: z.string(), desire: z.string(), unique: z.string() });
 export const PlanOut = z.object({
@@ -44,7 +50,17 @@ export const PlanOut = z.object({
   photo: z.object({ composition: z.string(), light: z.string(), color_texture: z.string(), product_quality: z.string(), distractions: z.string(), commercial_potential: z.string(), improvements: z.string(), brand_fit: z.string() }),
   team_question: z.string(),
   refs: z.object({ principle: z.string(), emotion: z.string(), composition: z.string(), execution: z.string() }),
+  // 7D.12: the owner's words that ask for an AI-made picture, if any (code checks they are really the owner's words).
+  ai_picture: z.object({ required: z.boolean(), owner_words: z.string() }).default({ required: false, owner_words: "" }),
+  // 7D.12: the owner's words that ask to be asked before any spend, if any.
+  ask_before_spend: z.object({ required: z.boolean(), owner_words: z.string() }).default({ required: false, owner_words: "" }),
 });
+/** 7D.12: the planner's quote is the owner's only if it is in the request (spacing and case aside). */
+export function ownerAskedForAi(request: string, a: { required: boolean; owner_words: string }): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/["'`“”«»״׳]/g, "").replace(/\s+/g, " ").trim();
+  const w = norm(a.owner_words);
+  return a.required && w.length >= 3 && norm(request).includes(w);
+}
 export const ProduceOut = z.object({
   decision: z.enum(["choose", "reject"]),
   index: z.number().int(),
@@ -52,12 +68,16 @@ export const ProduceOut = z.object({
   reason: z.string(),
   methods: z.array(z.enum(METHODS)),
   method_reason: z.string(),
-  prep: z.array(z.object({ id: z.string(), tool: z.enum(["process_image", "cut_out"]), from: z.string(), args_json: z.string() })),
+  // 7D.11: a paid method needs these (choose_method refuses it without them: the reduced path ended with no ad).
+  paid_reason: z.string().default(""),
+  why_not_free: z.string().default(""),
+  alternatives: z.array(z.object({ option: z.string(), verdict: z.string() })).max(8).default([]),
+  prep: z.array(z.object({ id: z.string(), tool: z.enum(["process_image", "cut_out", "ai_image", "ai_edit"]), from: z.string(), args_json: z.string() })),
   subject: z.string(),
   rationale: z.string(),
   doc_json: z.string(),
 });
-export const FixOut = z.object({ rationale: z.string(), changes_json: z.string(), doc_json: z.string() });
+export const FixOut = z.object({ fix_type: z.enum(FIX_TYPES), rationale: z.string(), changes_json: z.string(), doc_json: z.string() });
 
 export type PipelineStep = { step: string; at: number; out: string };
 export type PipelineResult = {
@@ -107,7 +127,7 @@ export function fillAssets(text: string, ids: Record<string, string>): string {
   return text.replace(/\$([A-Za-z0-9_-]+)/g, (m, k: string) => ids[k] ?? m);
 }
 
-export async function runPipeline(ws: string, input: { request: string; mediaId: string; platform?: Platform; maker?: string; fixes?: number; log?: (s: PipelineStep) => void }): Promise<PipelineResult> {
+export async function runPipeline(ws: string, input: { request: string; mediaId?: string | null; askOwner?: (r: { requestId: string; summary: string; estimateUsd: number }) => Promise<boolean>; platform?: Platform; maker?: string; fixes?: number; log?: (s: PipelineStep) => void }): Promise<PipelineResult> {
   const t0 = now();
   const steps: PipelineStep[] = [];
   const tools = designTools(ws, input.maker ?? "designer");
@@ -131,7 +151,12 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
   };
   const system = designerSystem(ws);
   const delivery = buildDelivery(ws, { request: input.request, platform: input.platform });
-  const photo = await photoForTeam(ws, input.mediaId);
+  const mediaId = input.mediaId || "";
+  const photo = mediaId ? await photoForTeam(ws, mediaId) : null;
+  const aiMade: string[] = [];
+  let aiAsked = false;
+  let askFirst = false;
+  let composedDocs = "";
   let stoppedBy: "budget" | "error" | null = null;
   let job: AdJob | null = null;
   const maxFixes = input.fixes ?? Number(process.env.PIPELINE_FIXES ?? 1);
@@ -152,19 +177,28 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
       prompt: [
         `The owner asked: ${input.request}`,
         deliveryText(delivery),
-        photo ? "Picture 1 is the owner's photo." : "The owner's photo could not be shown to you: read it from the measurement that follows the plan, and say so.",
-        "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one.",
+        photo ? "Picture 1 is the owner's photo." : mediaId ? "The owner's photo could not be shown to you: read it from the measurement that follows the plan, and say so." : "The owner gave no photo for this ad. Do not invent one and do not present any picture as the owner's photo or their real product. In every photo field write \"no photo\".",
+        "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied. ask_before_spend: required true only when the owner's words ask to be asked before spending money; owner_words: those exact words, copied.",
+        ...[studioAdvice(ws, "plan", { hasPhoto: !!mediaId })].filter(Boolean),
       ].join("\n\n"),
     });
     note("plan", JSON.stringify(plan));
-    const started = await call("start_ad_job", { kind: plan.kind, request: input.request, media_id: input.mediaId, platform: delivery.platform, ...plan.brief });
+    const aiPic = plan.ai_picture ?? { required: false, owner_words: "" };
+    askFirst = ownerAskedForAi(input.request, plan.ask_before_spend ?? { required: false, owner_words: "" });
+    aiAsked = ownerAskedForAi(input.request, aiPic);
+    if (aiPic.required && !aiAsked) note("ai_picture_unverified", `the plan says the owner asked for an AI picture, but "${aiPic.owner_words.slice(0, 200)}" is not in the owner's words: not counted as a requirement`);
+    const started = await call("start_ad_job", { kind: plan.kind, request: input.request, ...(mediaId ? { media_id: mediaId } : {}), platform: delivery.platform, ...plan.brief });
     job = openJob(ws);
     if (!job) return await end("no_piece", started);
     codeClosedJobs.add(job.id);
-    const used = await call("use_photo", { media_id: input.mediaId });
-    const assetId = /Asset (\S+):/.exec(used)?.[1];
-    if (!assetId) return await end("no_piece", used);
-    const assessed = await call("assess_photo", { asset_id: assetId, ...plan.photo });
+    let assetId: string | null = null;
+    let assessed = "There is no owner photo for this ad (the owner gave none). Nothing may be presented as the owner's photo or their real product.";
+    if (mediaId) {
+      const used = await call("use_photo", { media_id: mediaId });
+      assetId = /Asset (\S+):/.exec(used)?.[1] ?? null;
+      if (!assetId) return await end("no_piece", used);
+      assessed = await call("assess_photo", { asset_id: assetId, ...plan.photo });
+    }
 
     // 2. concepts
     const ask = async (question: string) => call("ask_concept_team", { question, ...Object.fromEntries(Object.entries(plan.refs).filter(([, v]) => v.trim())) });
@@ -185,9 +219,10 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
         task: "creative",
         maxTokens: 12000,
         minTokens: 8000,
-        prompt: produceprompt(job, assetId, assessed, concepts, byName, round > 0),
+        prompt: [produceprompt(job, assetId, assessed, concepts, byName, round > 0, aiAsked), studioAdvice(ws, "produce", { hasPhoto: !!assetId, kind: job.kind })].filter(Boolean).join("\n\n"),
       });
-      note("produce", JSON.stringify({ ...p, doc_json: `${p.doc_json.length} chars` }));
+      // 7D.10: the whole answer, the layer document included, is evidence (shortened only where it is displayed).
+      note("produce", JSON.stringify(p));
       if (p.decision === "reject" && round === 0) {
         const r = await call("reject_concepts", { directions_id: job.directionsId, reason: p.reason, next: "ask_team_again" });
         if (/^Rejected/.test(r)) {
@@ -201,17 +236,74 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
       const byNameIdx = /that one is index (\d+)/.exec(chosen)?.[1];
       if (byNameIdx) chosen = await call("choose_direction", { directions_id: job.directionsId, index: Number(byNameIdx), name: p.name, reason: p.reason });
       if (!/^Chosen/.test(chosen)) return await end("no_piece", chosen);
-      const m = await call("choose_method", { methods: p.methods, reason: p.method_reason });
-      if (!/^Method recorded/.test(m)) return await end("no_piece", m);
-      const ids: Record<string, string> = { photo: assetId };
+      let paidAllowed = true;
+      const m = await call("choose_method", { methods: p.methods, reason: p.method_reason, paid_reason: p.paid_reason, why_not_free: p.why_not_free, alternatives: p.alternatives });
+      if (!/^Method recorded/.test(m)) {
+        // 7D.11: a method that cannot be recorded (a paid one without its reasons, a tool not usable here without
+        // alternatives weighed) no longer ends the job with nothing: the free part of her choice is made, and why is said.
+        // What can be recorded now: no paid method without its reasons, no method whose tool is not fully usable here
+        // (its prep steps still run: a cut-out by shape or colour still works when the model is missing).
+        const { toolStates } = await import("./studioStatus");
+        const states = await toolStates(ws);
+        const NEEDS: Partial<Record<string, string>> = { background_removal: "cut_out", ai_environment: "make_ai_image", ai_still_edit: "edit_ai_image" };
+        const usable = (x: string) => !NEEDS[x] || states.find((t) => t.tool === NEEDS[x])?.installed === true;
+        const free = p.methods.filter((x) => !PAID_METHODS.has(x) && usable(x));
+        const dropped = p.methods.filter((x) => !free.includes(x));
+        const again = free.length ? await call("choose_method", { methods: free, reason: `${p.method_reason} (recorded without ${dropped.join(", ")}: ${m.replace(/^Not recorded: /, "").slice(0, 240)})`, alternatives: p.alternatives }) : m;
+        note("method_narrowed", `${m}\n→ ${again}`);
+        paidAllowed = !dropped.some((x) => PAID_METHODS.has(x as never));
+        if (!/^Method recorded/.test(again)) return await end("no_piece", again);
+      }
+      const ids: Record<string, string> = assetId ? { photo: assetId } : {};
       for (const s of p.prep) {
         const args = json(fillAssets(s.args_json || "{}", ids)) as Record<string, unknown> | null;
         const from = ids[s.from.replace(/^\$/, "")] ?? s.from;
+        const key = s.id.replace(/^\$/, "");
+        if ((s.tool === "ai_image" || s.tool === "ai_edit") && !paidAllowed) {
+          // 7D.12: a paid method that could not be recorded is not made either (no picture paid behind a refusal).
+          note("ai_skipped", `${s.id}: not made: the paid method behind it was not recorded`);
+          if (ids[s.from.replace(/^\$/, "")]) ids[s.id.replace(/^\$/, "")] = ids[s.from.replace(/^\$/, "")];
+          continue;
+        }
+        if (s.tool === "ai_image" || s.tool === "ai_edit") {
+          // 7D.11: an AI picture or edit is planned (free), and made only when the owner's standing allowance
+          // approves its cost; otherwise its plan waits for the owner and the step stands in for its source.
+          const spec = ((args?.spec as Record<string, unknown>) ?? {}) as Record<string, unknown>;
+          const purpose = String(args?.purpose ?? "for this ad").slice(0, 300);
+          const edit = s.tool === "ai_edit";
+          const full = edit ? { sourceId: from, ...spec } : spec;
+          const plan = await call(edit ? "plan_ai_edit" : "plan_ai_image", { spec: full, purpose, ...(askFirst ? { owner_asks_first: true } : {}) });
+          const had = /Already made for this business with the same brief: asset (\S+) /.exec(plan)?.[1];
+          let req = /Spend request ([a-f0-9]{16}): approved/.exec(plan)?.[1];
+          // 7D.12: a request that waits is put to the owner when the caller can ask them now; only their answer approves it.
+          const waiting = /Spend request ([a-f0-9]{16}): awaiting/.exec(plan)?.[1];
+          if (!req && waiting && input.askOwner) {
+            const { requests, decideSpend } = await import("../visual/spend");
+            const r = requests(ws).find((x) => x.id === waiting);
+            const yes = r ? await input.askOwner({ requestId: waiting, summary: r.summary, estimateUsd: r.estimateUsd }) : false;
+            if (r) decideSpend(ws, waiting, yes, "owner");
+            note(yes ? "owner_approved_spend" : "owner_declined_spend", `${waiting}: ${r?.summary ?? ""} (up to $${r?.estimateUsd ?? "?"})`);
+            if (yes) req = waiting;
+          }
+          let made: string | undefined = had;
+          if (!made && req) {
+            const out = await call(edit ? "edit_ai_image" : "make_ai_image", { request_id: req, spec: full });
+            made = (edit ? /final (\S+)\./ : /sized (\S+) \(/).exec(out)?.[1];
+            if (!made) note("ai_not_made", out);
+          } else if (!made) note("ai_awaiting_owner", plan.slice(0, 1200));
+          if (made) aiMade.push(made);
+          // Without a source picture (no photo) a missing AI picture stands for nothing: the document must work without it.
+          const stand = made ?? (from && !from.startsWith("$") ? from : undefined);
+          if (stand) ids[key] = stand;
+          continue;
+        }
         const out = await call(s.tool, { ...(args ?? {}), asset_id: from });
         const id = s.tool === "cut_out" ? /Cut-out (\S+) \(/.exec(out)?.[1] : /Final asset (\S+) \(/.exec(out)?.[1];
-        if (id) ids[s.id.replace(/^\$/, "")] = id;
+        if (id) ids[key] = id;
       }
-      const doc = json(fillAssets(p.doc_json, ids));
+      const filled = fillAssets(p.doc_json, ids);
+      composedDocs += filled;
+      const doc = json(filled);
       made = await call("compose_layers", { format: delivery.format, subject: p.subject, request: input.request, rationale: p.rationale, doc: doc ?? {}, directions_id: job.directionsId });
       // A refused document gets one more chance below, as a fix with the whole document.
       subject = p.subject;
@@ -222,7 +314,9 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
       const v = verdictOf(made);
       if (v === "ready_for_owner") break;
       if (v === "not_critiqued_budget") break;
-      made = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId });
+      const next = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId });
+      if (next === made) break; // no fix was run (none chosen, or a kind that needs a new round)
+      made = next;
     }
     return await end(null, "");
   } catch (e) {
@@ -240,7 +334,10 @@ export async function runPipeline(ws: string, input: { request: string; mediaId:
     // Every call of this run, the plan included (it is made before the job exists).
     const rows = db().prepare("SELECT what, coalesce(cost_usd, est_usd) AS usd FROM budget_ledger WHERE workspace_id = ? AND at >= ? AND state != 'released' ORDER BY at").all(ws, t0) as { what: string; usd: number }[];
     const total = Math.round(rows.reduce((s, r) => s + r.usd, 0) * 1e6) / 1e6;
-    const st = j ? await jobStatusMessage(ws, { jobId: j.id, stopped: stoppedBy, close: true, costUsd: total }) : null;
+    // 7D.12: the owner asked for an AI picture: an ad without one does not meet the brief, whatever else it does.
+    const unmet = aiAsked && !aiMade.some((id) => composedDocs.includes(id)) ? [workspaceLocale(ws) === "it" ? "è stata chiesta un'immagine creata con l'AI e non è stata realizzata" : "התבקשה תמונה שנוצרה ב-AI והיא לא נוצרה"] : [];
+    if (unmet.length) note("requirement_unmet", "the owner asked for an AI picture and the ad has none: not ready");
+    const st = j ? await jobStatusMessage(ws, { jobId: j.id, stopped: stoppedBy, close: true, costUsd: total, unmet }) : null;
     const done = j ? getJob(ws, j.id) : null;
     const status: PipelineResult["status"] = !st?.pieceId ? (stoppedBy ? "stopped" : "no_piece") : done?.status === "ready" ? "ready" : "not_ready";
     return {
@@ -270,6 +367,22 @@ export async function fixOnce(
   const layers = isRendered ? await o.call("read_layers", { subject: o.subject }) : "";
   const picId = /\(piece [^,]+, picture ([^,)\s]+)/.exec(o.made)?.[1];
   const pic = picId ? await photoForTeam(ws, picId) : null;
+  // 7D.10 part 6: the kinds of fix open for this job (money left, approvals, keys), decided by code.
+  const room = headroom(ws);
+  const open = fixTypesOpen({ roomUsd: room?.usd ?? null, callUsd: 0.14, imageKey: !!process.env.OPENAI_API_KEY, imageApproved: allowance(ws) - spentThisMonth(ws) > 0, roundsLeft: 0 });
+  // 7D.10: a fix is paid for only if its comparison can be paid too. A fix nobody can judge cannot be kept as
+  // better (it is never delivered as ready), so its money is wasted: 7D.9 paid $0.13 for a fix it could not judge.
+  if (room && isRendered) {
+    const { critiquePairWorst } = await import("./blindCritic");
+    const { worstCase } = await import("../../llm");
+    const { route } = await import("../economy/routing");
+    const fixWorst = worstCase(route("design_fix").model, o.system.length + LAYER_HELP.length + Math.min(o.made.length, 9000) + layers.length + 3000, pic ? 1 : 0, 3000);
+    const pair = critiquePairWorst({ brief: o.request, rationale: "x".repeat(1200), raw: true, compare: { goals: "x".repeat(600), measured: "x".repeat(1200) } });
+    if (room.usd < fixWorst + pair) {
+      o.note?.("fix_not_run", `the money left ($${room.usd.toFixed(4)}) cannot pay the fix and its comparison (at least $${(fixWorst + pair).toFixed(4)}): a fix that cannot be judged is not paid for`);
+      return o.made;
+    }
+  }
   const f = await generateStructured({
     workspaceId: ws,
     feature: "design_fix",
@@ -284,15 +397,25 @@ export async function fixOnce(
       pic ? "Picture 1 is your render, as the critic saw it." : "",
       `Your piece "${o.subject}" and what came back:\n${cap(o.made.replace(/⟦see:[^⟧]*⟧/g, ""), 9000)}`,
       layers ? `Its layers now:\n${layers}` : "It was not rendered: send the whole corrected document in doc_json and leave changes_json empty.",
-      "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: what you changed and why.",
+      "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: the goals of this fix, one per line, each one checkable in the picture (what changes, where, and why); the critic checks each goal on the new render and compares it with this one.",
+      fixTypesText(open),
+      "Your fix will be measured by code (did every change land where you asked) and compared by the critic with this version, side by side. It is kept only if it is better; a fix that is not better is dropped and this version stays. If the piece needs a kind of fix that is not open, choose the open kind that helps most and say in rationale what it really needs; or fix_type none with empty changes if no open kind would make it better.",
+      studioAdvice(ws, "fix"),
     ]
       .filter(Boolean)
       .join("\n\n"),
   });
-  o.note?.("fix", JSON.stringify({ rationale: f.rationale, changes: f.changes_json.length, doc: f.doc_json.length }));
+  // 7D.10 part 7: the whole answer is kept as evidence (the display may shorten it, the record does not).
+  o.note?.("fix", JSON.stringify(f));
+  const kind = open.find((x) => x.type === f.fix_type);
+  if (f.fix_type === "none" || (kind && !kind.open) || (FIX_TYPE_INFO[f.fix_type] && !FIX_TYPE_INFO[f.fix_type].patch)) {
+    const why = f.fix_type === "none" ? "Tamar chose no fix: no open kind of fix would make it better" : `Tamar chose ${f.fix_type}, which is ${kind && !kind.open ? `not open (${kind.why})` : "a new production round"}: recorded and offered to the owner, not run`;
+    o.note?.("fix_not_run", `${why}. ${f.rationale}`);
+    return o.made;
+  }
   const changes = json(f.changes_json);
   return isRendered && Array.isArray(changes) && changes.length
-    ? o.call("revise_layers", { subject: o.subject, rationale: f.rationale, changes })
+    ? o.call("revise_layers", { subject: o.subject, rationale: f.rationale, changes, fix_type: f.fix_type })
     : o.call("compose_layers", { format: o.format, subject: o.subject, request: o.request, rationale: f.rationale, doc: json(f.doc_json) ?? {}, directions_id: o.directionsId });
 }
 
@@ -308,20 +431,34 @@ export function verdictOf(out: string): "ready_for_owner" | "fix_first" | "rethi
   return "not_critiqued";
 }
 
-function produceprompt(job: AdJob, assetId: string, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean): string {
+/** What an AI picture can do in this job now (key and the owner's allowance), said to the designer plainly. */
+function aiNow(job: AdJob): string {
+  if (!process.env.OPENAI_API_KEY) return "the picture service is not connected here: an AI step will not be made now";
+  try {
+    const left = allowance(job.workspaceId) - spentThisMonth(job.workspaceId);
+    return left > 0 ? `allowance left this month about $${left.toFixed(2)}` : "no allowance is set: an AI step will wait for the owner";
+  } catch {
+    return "allowance unknown: an AI step will wait for the owner";
+  }
+}
+
+function produceprompt(job: AdJob, assetId: string | null, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean, aiAsked = false): string {
   const d = (n: string) => byName.get(n)?.description ?? "";
   return [
     `The job: ${job.request}`,
     `Brief: sells ${job.brief.sells}; audience ${job.brief.audience}; goal ${job.brief.goal}; stopper ${job.brief.stopper}; desire ${job.brief.desire}; unique ${job.brief.unique}.`,
     job.delivery ? deliveryText(job.delivery) : "",
     `Every piece is ${job.delivery?.format ?? "portrait"} ${job.delivery?.width ?? 1080}x${job.delivery?.height ?? 1350}.`,
-    `The owner's photo is asset $photo (${assetId}). Your reading and the measurement:\n${cap(assessed.replace(/The photo again:[\s\S]*$/, ""), 2500)}`,
+    assetId
+      ? `The owner's photo is asset $photo (${assetId}). Your reading and the measurement:\n${cap(assessed.replace(/The photo again:[\s\S]*$/, ""), 2500)}`
+      : `${assessed} There is no $photo: build from what the tools make (an AI picture, illustration, vectors, textures, type, or a mix).`,
+    aiAsked ? "The owner asked for a picture made by AI: an ad without one does not meet the brief." : "",
     `The team's concepts:\n${cap(concepts.replace(/\nWeigh them yourself[\s\S]*$/, ""), 6000)}`,
     second
       ? "This is the team's second round: choose one (decision choose); a second rejection is not possible."
       : "As the art director: choose one concept (decision choose, its index and name as listed, and why it is right for this brief, not only safe), or reject them all in writing (decision reject, reason: what is wrong with them for this brief); the team then tries once more.",
-    `Then the method: ${METHODS.join(", ")} (one or more). Prefer the photo and free tools; paid methods need the owner's approval and are not made in this step. method_reason: why this way, for this photo and this idea.`,
-    `prep: the photo operations before composing, in order; each has an id you name (p1, p2...), tool, from ($photo or an earlier id) and args_json (the tool's arguments as JSON, without asset_id).\nprocess_image: ${d("process_image")}\ncut_out: ${d("cut_out")}`,
+    `Then the method: ${METHODS.join(", ")} (one or more), chosen for the result this brief needs: the photo, its processing, a cut-out, illustration, collage, type, an AI picture or edit, or a mix. A paid method is not better for costing more, and a free one is not better for being free. method_reason: why this way, for this photo and this idea. For a paid method also paid_reason (what it adds that the ad needs) and why_not_free; alternatives: the options you weighed (option and verdict), needed when a tool is not usable here.`,
+    `prep: the picture operations before composing, in order; each has an id you name (p1, p2...), tool, from ($photo or an earlier id) and args_json (the tool's arguments as JSON, without asset_id).\nprocess_image: ${d("process_image")}\ncut_out: ${d("cut_out")}\nai_image: a new AI picture (args_json {spec, purpose}; spec as plan_ai_image: ${cap(d("plan_ai_image"), 900)})\nai_edit: an AI edit of the step's source (args_json {spec, purpose}; spec as edit_ai_image: ${cap(d("edit_ai_image"), 600)})\nAn AI step is planned with its cost and made only if the owner's standing allowance approves it (${aiNow(job)}); if not, it waits for the owner and the step stands for its source picture, so build the layer document to work either way.`,
     "Then the layer document (doc_json, a JSON text): place the photo or your prepared assets by $photo / $p1 (they are replaced by the real ids); the owner's product stays real (protected:true on its layer). subject: a short name for the piece. rationale: why it looks like this (the critic reads it only after looking).",
   ]
     .filter(Boolean)

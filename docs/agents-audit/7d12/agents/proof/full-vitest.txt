@@ -1,0 +1,40 @@
+stdout | server/regression-abuse/resetFlood.test.ts > ABUSE-5 password-reset mail flood > one account gets a bounded number of reset mails, whatever the source addresses
+[mail not configured] to=victim@example.org subject=איפוס סיסמה בBEESNESS.ai
+שלום Mallory,
+
+לאיפוס הסיסמה היכנסו לקישור (תקף לשעה):
+http://127.0.0.1:43831/reset/jseMOQ-KX4lFly_dvJ720DkpFjZ03zTXKml0WBCHA5I
+
+אם לא ביקשתם איפוס, אפשר להתעלם מההודעה.
+
+ ✓ server/regression-abuse/resetFlood.test.ts (1 test) 273ms
+stdout | server/regression-abuse/resetFlood.test.ts > ABUSE-5 password-reset mail flood > one account gets a bounded number of reset mails, whatever the source addresses
+reset mails to one account in one hour: 3
+
+(node:6919) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/alerts.test.ts (2 tests) 3ms
+(node:6938) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/launch.test.ts (2 tests) 5ms
+(node:6961) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | server/evals/onceAtBoot.test.ts > precedence eval at boot > does nothing without the variable; does not run twice when a result exists
+[eval] precedence: a result already exists, not running again
+[eval] precedence: already running or stopped mid-way; not starting again
+
+ ✓ server/evals/onceAtBoot.test.ts (1 test) 8ms
+ ✓ server/leadCallback.it-holidays.test.ts (2 tests) 68ms
+ ✓ server/tighten.test.ts (1 test) 5ms
+ ✓ server/nativeDialogs.test.ts (1 test) 68ms
+ ✓ server/signature.test.ts (2 tests) 38ms
+(node:7062) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/artDirection.meaning.test.ts (2 tests) 3ms
+ ✓ server/companyMap.test.ts (1 test) 3ms
+
+ Test Files  214 passed (214)
+      Tests  1567 passed (1567)
+   Start at  23:42:35
+   Duration  125.24s (transform 10.37s, setup 0ms, collect 120.20s, tests 194.09s, environment 53ms, prepare 15.31s)
+

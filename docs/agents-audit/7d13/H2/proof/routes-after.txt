@@ -1,0 +1,2 @@
+ ✓ server/publicStays7d13H2.routes.test.ts (6 tests) 321ms
+      Tests  6 passed (6)

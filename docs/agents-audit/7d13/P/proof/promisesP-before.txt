@@ -1,0 +1,114 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-accf3c865ad3bcba5
+
+(node:31407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d13/promisesP.test.ts (6 tests | 6 failed) 427ms
+   × 7D.13-P seo: an article is a draft on the Blog page ('he1') > the article it writes reaches the Blog page as a draft, once per topic; nothing is published 120ms
+     → expected [] to deeply equal [ { status: 'draft' } ]
+   × 7D.13-P seo: an article is a draft on the Blog page ('he1') > its promise text says what it cannot do: Google profile texts are for the owner to post 54ms
+     → expected 'כתוב תוכן שעונה על מה שלקוחות של העסק…' to contain 'write_blog_post'
+   × 7D.13-P seo: an article is a draft on the Blog page ('it1') > the article it writes reaches the Blog page as a draft, once per topic; nothing is published 66ms
+     → expected [] to deeply equal [ { status: 'draft' } ]
+   × 7D.13-P seo: an article is a draft on the Blog page ('it1') > its promise text says what it cannot do: Google profile texts are for the owner to post 56ms
+     → expected 'Scrivi contenuti che rispondono a que…' to contain 'write_blog_post'
+   × 7D.13-P team front desk: the calendar's booking tools named in its text (he1) > its instructions name the services list, staff, one visit for several services, seats and the waiting list 65ms
+     → expected 'ענה ללקוחות בחום ובקצרה, רק מתוך המיד…' to contain 'check_availability'
+   × 7D.13-P team front desk: the calendar's booking tools named in its text (it1) > its instructions name the services list, staff, one visit for several services, seats and the waiting list 65ms
+     → expected 'Rispondi ai clienti con calore e in b…' to contain 'check_availability'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d13/promisesP.test.ts > 7D.13-P seo: an article is a draft on the Blog page ('he1') > the article it writes reaches the Blog page as a draft, once per topic; nothing is published
+ FAIL  server/agents7d13/promisesP.test.ts > 7D.13-P seo: an article is a draft on the Blog page ('it1') > the article it writes reaches the Blog page as a draft, once per topic; nothing is published
+AssertionError: expected [] to deeply equal [ { status: 'draft' } ]
+
+- Expected
++ Received
+
+- Array [
+-   Object {
+-     "status": "draft",
+-   },
+- ]
++ Array []
+
+ ❯ server/agents7d13/promisesP.test.ts:64:25
+     62|     const first = await askSeo(c.ws, c.topic);
+     63|     expect(first.offered).toContain("write_blog_post");
+     64|     expect(posts(c.ws)).toEqual([{ status: "draft" }]);
+       |                         ^
+     65|     // The same topic again (the CMO, a routine, a retry): the draft a…
+     66|     const again = await askSeo(c.ws, c.topic);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  server/agents7d13/promisesP.test.ts > 7D.13-P seo: an article is a draft on the Blog page ('he1') > its promise text says what it cannot do: Google profile texts are for the owner to post
+AssertionError: expected 'כתוב תוכן שעונה על מה שלקוחות של העסק…' to contain 'write_blog_post'
+
+Expected: "write_blog_post"
+Received: "כתוב תוכן שעונה על מה שלקוחות של העסק מחפשים בגוגל: מאמר קצר, עדכון לפרופיל העסק בגוגל, או שאלות ותשובות. אפשר לבדוק ברשת מה מחפשים בתחום ובאזור. שלב בטבעיות את השירות והעיר. החזר כותרת, תוכן, ורשימת ביטויי חיפוש שהטקסט מכוון אליהם."
+
+ ❯ server/agents7d13/promisesP.test.ts:75:28
+     73|   it("its promise text says what it cannot do: Google profile texts ar…
+     74|     const v = catalogContent("seo", c.ws === "he1" ? "he" : "it", late…
+     75|     expect(v.instructions).toContain("write_blog_post");
+       |                            ^
+     76|     expect(v.instructions).toContain("web_search");
+     77|     expect(v.instructions).toMatch(c.ws === "he1" ? /אין לך כלי שמפרסם…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  server/agents7d13/promisesP.test.ts > 7D.13-P seo: an article is a draft on the Blog page ('it1') > its promise text says what it cannot do: Google profile texts are for the owner to post
+AssertionError: expected 'Scrivi contenuti che rispondono a que…' to contain 'write_blog_post'
+
+Expected: "write_blog_post"
+Received: "Scrivi contenuti che rispondono a quello che i clienti dell'attività cercano su Google: un articolo breve, un aggiornamento per il profilo dell'attività su Google o domande e risposte. Puoi controllare sul web cosa si cerca nel settore e nella zona. Inserisci in modo naturale il servizio e la città. Restituisci titolo, testo ed elenco delle ricerche a cui il testo punta."
+
+ ❯ server/agents7d13/promisesP.test.ts:75:28
+     73|   it("its promise text says what it cannot do: Google profile texts ar…
+     74|     const v = catalogContent("seo", c.ws === "he1" ? "he" : "it", late…
+     75|     expect(v.instructions).toContain("write_blog_post");
+       |                            ^
+     76|     expect(v.instructions).toContain("web_search");
+     77|     expect(v.instructions).toMatch(c.ws === "he1" ? /אין לך כלי שמפרסם…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  server/agents7d13/promisesP.test.ts > 7D.13-P team front desk: the calendar's booking tools named in its text (he1) > its instructions name the services list, staff, one visit for several services, seats and the waiting list
+AssertionError: expected 'ענה ללקוחות בחום ובקצרה, רק מתוך המיד…' to contain 'check_availability'
+
+Expected: "check_availability"
+Received: "ענה ללקוחות בחום ובקצרה, רק מתוך המידע של העסק: שירותים, מחירים, שעות, מיקום ומדיניות. כשמישהו מתעניין, אסוף שם, טלפון ומה הוא צריך, ורשום פנייה. אם ההזמנה אונליין פעילה, הצע מועד פנוי וקבע אחרי שהלקוח בחר."
+
+ ❯ server/agents7d13/promisesP.test.ts:87:120
+     85|     installTeam(ws);
+     86|     const fd = getAgent(ws, agentByKey(ws, "frontdesk")!.id)!;
+     87|     for (const t of ["check_availability", "staff", "add_services", "s…
+       |                                                                                                                        ^
+     88|     // The same line the eight template front desks got in 7D.13-D2 (o…
+     89|     const tpl = catalogContent(ws === "he1" ? "industry.he-beauty.0" :…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  server/agents7d13/promisesP.test.ts > 7D.13-P team front desk: the calendar's booking tools named in its text (it1) > its instructions name the services list, staff, one visit for several services, seats and the waiting list
+AssertionError: expected 'Rispondi ai clienti con calore e in b…' to contain 'check_availability'
+
+Expected: "check_availability"
+Received: "Rispondi ai clienti con calore e in breve, solo con le informazioni dell'attività: servizi, prezzi, orari, dove si trova e regole. Quando qualcuno è interessato, chiedi nome, telefono e di cosa ha bisogno, e registra la richiesta. Se la prenotazione online è attiva, proponi un orario libero e fissalo dopo che il cliente ha scelto."
+
+ ❯ server/agents7d13/promisesP.test.ts:87:120
+     85|     installTeam(ws);
+     86|     const fd = getAgent(ws, agentByKey(ws, "frontdesk")!.id)!;
+     87|     for (const t of ["check_availability", "staff", "add_services", "s…
+       |                                                                                                                        ^
+     88|     // The same line the eight template front desks got in 7D.13-D2 (o…
+     89|     const tpl = catalogContent(ws === "he1" ? "industry.he-beauty.0" :…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  01:29:39
+   Duration  1.89s (transform 922ms, setup 0ms, collect 1.27s, tests 427ms, environment 0ms, prepare 36ms)
+

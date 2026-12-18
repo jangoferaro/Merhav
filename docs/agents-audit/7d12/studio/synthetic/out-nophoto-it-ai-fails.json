@@ -1,0 +1,137 @@
+{
+  "business": "nophoto-it",
+  "photo": false,
+  "aiAsked": true,
+  "allowanceUsd": 1,
+  "capUsd": 1,
+  "heavy": 1,
+  "ms": 150,
+  "error": "",
+  "status": "no_piece",
+  "stoppedBy": null,
+  "ready": false,
+  "fakePictures": 0,
+  "aiPath": [
+    "plan_ai_image: Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame cal",
+    "make_ai_image: Not made: dry run: the fake picture service failed on purpose.",
+    "ai_not_made: Not made: dry run: the fake picture service failed on purpose.",
+    "requirement_unmet: the owner asked for an AI picture and the ad has none: not ready"
+  ],
+  "costUsd": 0.39666,
+  "modelCalls": 4,
+  "calls": [
+    {
+      "kind": "plan",
+      "in": 3630,
+      "out": 2200,
+      "usd": 0.0585,
+      "basis": "calculated"
+    },
+    {
+      "kind": "concepts",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0.1176,
+      "basis": "measured (run 02) + photo"
+    },
+    {
+      "kind": "produce",
+      "in": 8700,
+      "out": 6061,
+      "usd": 0.156,
+      "basis": "output measured, input calculated"
+    },
+    {
+      "kind": "fix",
+      "in": 7000,
+      "out": 1500,
+      "usd": 0.058,
+      "basis": "calculated"
+    }
+  ],
+  "ledger": [
+    {
+      "what": "design_plan",
+      "usd": 0.05852
+    },
+    {
+      "what": "design_concepts",
+      "usd": 0.11762
+    },
+    {
+      "what": "design_produce",
+      "usd": 0.15602
+    },
+    {
+      "what": "ai-image",
+      "usd": 0.0065
+    },
+    {
+      "what": "design_fix",
+      "usd": 0.058
+    }
+  ],
+  "message": "In questo lavoro non è ancora stato creato nessun annuncio.\nCosa resta: è stata chiesta un'immagine creata con l'AI e non è stata realizzata\nCosto del lavoro finora: $0.40.",
+  "steps": [
+    {
+      "step": "plan",
+      "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_texture\":\"placeholder (dry run)\",\"product_quality\":\"placeholder (dry run)\",\"distractions\":\"none\",\"commerci"
+    },
+    {
+      "step": "start_ad_job",
+      "out": "Job aj_c7eea6dd-8a00-4f72-952c-fe583620f754 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Attività sintetica B. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (nev"
+    },
+    {
+      "step": "ask_concept_team",
+      "out": "Concepts from Alon and Adi saved (dd_67a2afac-fc0c-4ebb-9ed9-2272da67d5c4), in a shuffled order:\n0. Alpha\n   insight: placeholder insight one about mornings\n   need: placeholder need of the audience\n   promise: placeholder promise one for the reader\n   idea: placeholder one: the object alone at dawn\n   seen: the object alone in cold light\n   copy's role: one short line names the promise\n   feeling"
+    },
+    {
+      "step": "produce",
+      "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"ai_environment\",\"creative_typography\"],\"method_reason\":\"dry run: an AI picture behind type, to walk that path\",\"paid_reason\":\"dry run placeholder\",\"why_not_free\":\"dry run placeholder\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"ai_image\",\"from\":\"\",\"args_json\":\"{\\\"purpose\\\":\\\"dry run p"
+    },
+    {
+      "step": "choose_direction",
+      "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+    },
+    {
+      "step": "choose_method",
+      "out": "Not recorded: a paid method needs an artistic reason (paid_reason) and why the free methods (the photo itself, local processing, cut-out, a set built in code, type) would not reach it (why_not_free)."
+    },
+    {
+      "step": "choose_method",
+      "out": "Method recorded: creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+    },
+    {
+      "step": "method_narrowed",
+      "out": "Not recorded: a paid method needs an artistic reason (paid_reason) and why the free methods (the photo itself, local processing, cut-out, a set built in code, type) would not reach it (why_not_free).\n→ Method recorded: creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+    },
+    {
+      "step": "plan_ai_image",
+      "out": "Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame calm and uncluttered (type will be placed there later); nothing important there.\nNo text, no letters, no numbers, no logos, no watermarks, no signage, no frames.\nSize asked: 1024x1536 → 1080x1350. Up to "
+    },
+    {
+      "step": "make_ai_image",
+      "out": "Not made: dry run: the fake picture service failed on purpose."
+    },
+    {
+      "step": "ai_not_made",
+      "out": "Not made: dry run: the fake picture service failed on purpose."
+    },
+    {
+      "step": "compose_layers",
+      "out": "Not rendered (no round used): the document is not valid.\n- layers[0].assetId (image layer \"pic\"): \"assetId\": Invalid string: must match pattern /^[a-f0-9]{24}$/; received \"$p1\"\nA valid example:\n  image: {\"id\":\"photo\",\"kind\":\"image\",\"box\":[0,0,1080,1080],\"assetId\":\"<asset id from use_photo>\",\"fit\":\"cover\"}\nFix those fields and send it again."
+    },
+    {
+      "step": "fix",
+      "out": "{\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60,520,200]}}]\",\"doc_json\":\"\"}"
+    },
+    {
+      "step": "compose_layers",
+      "out": "Not rendered (no round used): the document is not valid.\n- layers: \"layers\" is required and missing (expected array, received undefined); received nothing (the field is missing)\nFix those fields and send it again."
+    },
+    {
+      "step": "requirement_unmet",
+      "out": "the owner asked for an AI picture and the ad has none: not ready"
+    }
+  ]
+}

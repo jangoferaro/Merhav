@@ -1,0 +1,12 @@
+5868dd66f9fa0439e85871e024ac436f7a74f63bfe856478e3e80da8dbf213fe  upload:28c85771-BEESNESS-Prime-Brains-v1.zip
+f0207681e160fd88dab1100b9a46ed86b189f68729074c246c9b8796412415dd  docs/agents-audit/7d15/source/prime-brains-v1/README.md
+b540eb4e3ad8390e2abb6517405e7bcf74a806677700922af0e4b376352b50e4  docs/agents-audit/7d15/source/prime-brains-v1/policy.json
+9044fd29f8ae592f4025fd713efa3a9cc87f377c6de1ad30d493b13e36b39efb  docs/agents-audit/7d15/source/prime-brains-v1/practice.json
+70e1d4e753cc0c254cb7d29017c9feb07d79710b5adc24c01169b72a1f5c8e9e  docs/agents-audit/7d15/source/prime-brains-v1/select.mjs
+2911437ba13421740c4855436e3cbabafa85b78730cc246588672a4583c9cc55  docs/agents-audit/7d15/source/prime-brains-v1/tasks.json
+82296a391a52e66f979123b8eaf5141b27543a4403d81da70014de7a95b8fb9b  docs/agents-audit/7d15/source/prime-brains-v1/test.mjs
+f8e6fbe59186d40711a42708bc97b92942084e28721fdb163987e589def82e03  docs/agents-audit/7d15/source/prime-brains-v1/trace.json
+03747634db25d569454d09a65d96df662179cc2d5c030262aff1933d9414f098  docs/agents-audit/7d15/sealed/blind-cases.ts
+03747634db25d569454d09a65d96df662179cc2d5c030262aff1933d9414f098  scripts/studio-lab/phase7d14/T4/blind/cases.ts
+bdfc8c2158b7752fb65d923af75df5c5f457c3c286695195d07cdcea491d54ea  scripts/studio-lab/phase7d14/T4/blind/harness.ts
+6d6872cf768c116aaaadfd537f693059975507ad5129c129c5ded6d5d44c151e  scripts/studio-lab/phase7d14/T4/blind/run.mts

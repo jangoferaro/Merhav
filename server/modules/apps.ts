@@ -1,3 +1,4 @@
+import { withdrawOutreach } from "../approvals";
 import { AppSpecSchema, normalizeSpec, validateRecord, type AppSpec, type Entity } from "../../shared/appSpec";
 import { db, newId, now, logActivity } from "../db";
 import { generateStructured } from "../llm";
@@ -122,11 +123,11 @@ export function findEntity(spec: AppSpec, ref: string): Entity | null {
   return spec.entities.find((e) => e.key === ref || e.name.toLowerCase() === r || e.singular.toLowerCase() === r) ?? null;
 }
 
-export type RecordRow = { id: string; entity: string; data: Record<string, unknown>; created_by: string; created_at: number; updated_at: number };
+export type RecordRow = { id: string; entity: string; data: Record<string, unknown>; created_by: string; created_at: number; updated_at: number; updated_by?: string };
 
 export function listRecords(appId: string, entity: string, opts: { search?: string; limit?: number } = {}): RecordRow[] {
   const rows = db()
-    .prepare("SELECT id, entity, data, created_by, created_at, updated_at FROM records WHERE app_id = ? AND entity = ? ORDER BY created_at DESC")
+    .prepare("SELECT id, entity, data, created_by, created_at, updated_at, updated_by FROM records WHERE app_id = ? AND entity = ? ORDER BY created_at DESC")
     .all(appId, entity) as (Omit<RecordRow, "data"> & { data: string })[];
   let out = rows.map((r) => ({ ...r, data: JSON.parse(r.data) as Record<string, unknown> }));
   if (opts.search) {
@@ -141,12 +142,21 @@ export function createRecord(
   appId: string,
   entity: Entity,
   input: Record<string, unknown>,
-  createdBy = "user"
+  createdBy = "user",
+  opts: { dedupeMs?: number } = {}
 ) {
   const v = validateRecord(entity, input, { locale: workspaceLocale(workspaceId) });
   if (!v.ok) throw new ValidationError(v.errors);
-  const id = newId();
   const t = now();
+  // 7D.12: the very same submission again (a double click, a resend, a retried tool call) from the same
+  // source a moment later is the same record, never a second lead.
+  if (opts.dedupeMs) {
+    const same = db()
+      .prepare("SELECT id, data, created_by, created_at, updated_at FROM records WHERE workspace_id = ? AND app_id = ? AND entity = ? AND created_by = ? AND data = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1")
+      .get(workspaceId, appId, entity.key, createdBy, JSON.stringify(v.data), t - opts.dedupeMs) as { id: string; data: string; created_by: string; created_at: number; updated_at: number } | undefined;
+    if (same) return { id: same.id, entity: entity.key, data: JSON.parse(same.data) as Record<string, unknown>, created_by: same.created_by, created_at: same.created_at, updated_at: same.updated_at, duplicate: true as const };
+  }
+  const id = newId();
   db()
     .prepare("INSERT INTO records (id, app_id, workspace_id, entity, data, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)")
     .run(id, appId, workspaceId, entity.key, JSON.stringify(v.data), createdBy, t, t);
@@ -158,7 +168,16 @@ export function createRecord(
   return { id, entity: entity.key, data: v.data, created_by: createdBy, created_at: t, updated_at: t };
 }
 
-export function updateRecord(workspaceId: string, recordId: string, input: Record<string, unknown>, by = "user") {
+/**
+ * Who changes a record's data, by kind (records.updated_by): "user" (the owner or staff in the app), "agent"
+ * (a team agent; its turn can't write after outside text), "customer" (an agent in a customer conversation),
+ * "api" (an API key, REST or MCP, and agent turns it started). 7D.13-S.
+ */
+export type EditSource = "user" | "agent" | "customer" | "api";
+/** Edits that keep a record the business's own (not outside text). */
+export const TRUSTED_EDIT = new Set(["", "user", "agent"]);
+
+export function updateRecord(workspaceId: string, recordId: string, input: Record<string, unknown>, by = "user", source: EditSource = by === "user" ? "user" : "agent") {
   const row = db().prepare("SELECT * FROM records WHERE id = ? AND workspace_id = ?").get(recordId, workspaceId) as
     | { app_id: string; entity: string; data: string }
     | undefined;
@@ -168,11 +187,25 @@ export function updateRecord(workspaceId: string, recordId: string, input: Recor
   if (!entity) throw new UserError("err.entityGone");
   const v = validateRecord(entity, input, { partial: true, locale: workspaceLocale(workspaceId) });
   if (!v.ok) throw new ValidationError(v.errors);
-  const merged = { ...JSON.parse(row.data), ...v.data };
-  db().prepare("UPDATE records SET data = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(merged), now(), recordId);
+  const before = JSON.parse(row.data) as Record<string, unknown>;
+  const merged = { ...before, ...v.data };
+  db().prepare("UPDATE records SET data = ?, updated_at = ?, updated_by = ? WHERE id = ? AND workspace_id = ?").run(JSON.stringify(merged), now(), source, recordId, workspaceId);
+  // 7D.13: a lead or quote that is settled (accepted, rejected, closed, lost) needs no more chasing: the
+  // follow-ups and quote messages the team drafted to that person and that still wait are withdrawn.
+  const statusKey = entity.boardField || (entity.fields.some((f) => f.key === "status") ? "status" : "");
+  const next = statusKey ? String(merged[statusKey] ?? "") : "";
+  if (next && next !== String(before[statusKey] ?? "") && SETTLED.test(next)) {
+    for (const f of entity.fields.filter((x) => x.type === "phone" || x.type === "email")) {
+      const contact = String(merged[f.key] ?? "").trim();
+      if (contact) withdrawOutreach(workspaceId, contact, `the ${entity.singular} is now "${next}"`);
+    }
+  }
   if (by !== "user") logActivity(workspaceId, "record", wsText(workspaceId, "activity.recordUpdated", { singular: entity.singular, by }), { recordId });
   return { id: recordId, entity: row.entity, data: merged };
 }
+
+/** Status words that settle a lead or a quote (he, it, en). */
+const SETTLED = /(נדח|אושר|נסגר|סגור|בוטל|לא רלוונטי|rifiutat|accettat|acquisit|pers[oa]\b|chius|annullat|rejected|accepted|declined|closed|lost|won|cancel)/i;
 
 export function deleteRecord(workspaceId: string, recordId: string) {
   db().prepare("DELETE FROM records WHERE id = ? AND workspace_id = ?").run(recordId, workspaceId);

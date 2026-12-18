@@ -17,6 +17,7 @@ import type { Inspection, Box } from "../studio/render";
 import { offerCheck, pricesIn } from "../../precedence";
 import type { Profile } from "../../../shared/profile";
 import { bidiFaults } from "../visual/bidi";
+import { textSpacing, type TextBlock } from "../visual/textSpacing";
 
 export const FORMAT_SPECS = {
   post: { w: 1080, h: 1080, margin: 60, safeTop: 0, safeBottom: 0, minText: 22 },
@@ -26,7 +27,7 @@ export const FORMAT_SPECS = {
 } as const;
 export type DesignFormat = keyof typeof FORMAT_SPECS;
 
-export type TechFinding = { check: "overflow" | "overlap" | "legibility" | "contrast" | "rtl" | "safe_zone" | "resolution" | "logo" | "format" | "offer"; detail: string; severity: "block" | "warn" };
+export type TechFinding = { check: "overflow" | "overlap" | "legibility" | "contrast" | "rtl" | "safe_zone" | "resolution" | "logo" | "format" | "offer" | "spacing"; detail: string; severity: "block" | "warn" };
 
 const HEB = /[֐-׿]/;
 /** Real overlap: line boxes of tight display type touch without the letters touching, so the shared area
@@ -49,10 +50,10 @@ const q = (s: string) => `"${s.slice(0, 32)}"`;
  * hide behind an object is not a contrast fault, decorative type is not body text. Any of those that
  * carries a price, a date or a number is still checked in full (information must stay readable).
  */
-export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[] };
+export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[]; lockups?: string[][] };
 const INFO = /\d|₪|€|\$|%/;
 
-export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string } = {}): TechFinding[] {
+export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string; brandName?: string } = {}): TechFinding[] {
   const spec = FORMAT_SPECS[format];
   const out: TechFinding[] = [];
   if (size.w !== spec.w || size.h !== spec.h) out.push({ check: "format", detail: `canvas ${size.w}x${size.h}, ${format} is ${spec.w}x${spec.h}`, severity: "block" });
@@ -92,6 +93,8 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
       const a = ins.runs[i], b = ins.runs[j];
       if (a.el !== b.el && meets(a.ink ?? a.flat ?? a.box, b.ink ?? b.flat ?? b.box)) out.push({ check: "overlap", detail: `${q(a.text)} and ${q(b.text)} overlap`, severity: "block" });
     }
+  // 7D.11: separate text blocks too close to each other (by type size, role and the size the ad is seen at).
+  for (const f of textSpacing(blocksOf(ins.runs), { canvasW: size.w, brandName: opts.brandName, lockups: opts.intent?.lockups })) out.push({ check: "spacing", detail: f.detail, severity: f.severity });
   // 7D.5: a Latin word, a price, a time or a percentage inside Hebrew that the eye does not see whole.
   const reversed = ins.runs.filter((t) => t.visualLtr && reversedRange(t.visualLtr)).map((t) => t.text);
   for (const b of ins.bidi ?? []) for (const f of bidiFaults(b.logical, b.lines)) if (!reversed.some((t) => t.includes(f.unit))) out.push({ check: "rtl", detail: `${q(f.unit)} is not seen whole on screen (reads "${f.seen}"): mixed-direction order is broken`, severity: "block" });
@@ -111,6 +114,24 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
     if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}. If the owner gave this price in the conversation, ask the owner to add it to the business details (or to confirm it): until then the piece stays a draft`, severity: "block" });
   }
   return out;
+}
+
+/** One block per text layer (or per element when the page has no layers): the union of its runs' ink. */
+export function blocksOf(runs: Inspection["runs"]): TextBlock[] {
+  const by = new Map<string, TextBlock>();
+  for (const r of runs) {
+    if (r.inArt || r.inLogo) continue;
+    const id = r.layer ?? `el${r.el}`;
+    const b = r.ink ?? r.flat ?? r.box;
+    const was = by.get(id);
+    if (!was) by.set(id, { id, text: r.text, size: r.size, ink: { ...b } });
+    else {
+      was.text += ` ${r.text}`;
+      was.size = Math.max(was.size, r.size);
+      was.ink = { x0: Math.min(was.ink.x0, b.x0), x1: Math.max(was.ink.x1, b.x1), y0: Math.min(was.ink.y0, b.y0), y1: Math.max(was.ink.y1, b.y1) };
+    }
+  }
+  return [...by.values()];
 }
 
 export const blocking = (fs: TechFinding[]) => fs.filter((f) => f.severity === "block");

@@ -1,16 +1,21 @@
+import { APPROVAL_TOOLS, canApprove, currentActor, notAllowedText, withActor, type Actor } from "../authority";
 import { ENV } from "../env";
 import { isPersonal, personalPrompt } from "./personal";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
 import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
+import { withMeter } from "./economy/metering";
 import { buildTools, OUTSIDE_MARK } from "./tools";
+import { OWNER_PAYMENT_TOOLS } from "./paymentTools";
 import { brandFor } from "../../shared/brand";
 import { answerLanguageRule, asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
 import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from "./memory";
 import { parseProfile, profilePrompt } from "../../shared/profile";
-import { canUseAi, canUseTeam, countAiReply, assertRoom } from "../plans";
+import { canUseAi, canUseTeam, countAiReply, assertRoom, workspacePlan } from "../plans";
+import { agentActive, keepsProductionService } from "./agentLimit";
+import { decisionOn } from "../productDecisions";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { sharedRulesFor } from "../upgrades/coreRules";
@@ -36,6 +41,8 @@ export type AgentRow = {
   shared_rules?: string;
   /** 7C: the stable professional key ("creative", "designer"...), empty when not identified. */
   catalog_key?: string;
+  /** 7D.13-P: '' = active; 'plan' / 'owner' = paused (kept, doesn't work). See agentLimit.ts. */
+  paused?: string;
 };
 
 export type Agent = Omit<AgentRow, "tools" | "widget_enabled"> & { tools: string[]; widget_enabled: boolean };
@@ -147,7 +154,8 @@ export function saveAgent(workspaceId: string, input: z.infer<typeof AgentInput>
 
 /** The agents who report directly to this one. */
 export function specialistsOf(workspaceId: string, managerId: string): Agent[] {
-  return listAgents(workspaceId).filter((a) => a.parent_id === managerId);
+  // 7D.13-P: a paused agent takes no tasks.
+  return listAgents(workspaceId).filter((a) => a.parent_id === managerId && !a.paused);
 }
 
 function workspaceInfo(workspaceId: string) {
@@ -192,7 +200,14 @@ const CHANNEL_NOTES: Record<string, string> = {
 /** Channels where the person on the other side is a customer, not the business's own team. */
 export const CUSTOMER_CHANNELS = new Set(["widget", "whatsapp", "email", "phone"]);
 
-export function buildSystemPrompt(agent: Agent, channel: string, specialists: Agent[]): string {
+/** 7D.14 T3: the date line, the only part of buildSystemPrompt that changes by itself (once a day). */
+export const todayLine = () => `Today is ${new Date().toISOString().slice(0, 10)}.`;
+
+/**
+ * The agent's system prompt. `withoutDate` (7D.14 T3, used only with CACHE_SPLIT=1) leaves out the closing date
+ * sentence, which then goes after the cache breakpoint (systemTail); everything else is the same text.
+ */
+export function buildSystemPrompt(agent: Agent, channel: string, specialists: Agent[], withoutDate = false): string {
   const ws = workspaceInfo(agent.workspace_id);
   const today = new Date().toISOString().slice(0, 10);
   const personal = isPersonal(agent.workspace_id);
@@ -225,7 +240,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
       : "",
     // How to write: for customers, or for the owner and the team (shared/style/<locale>.ts).
     `Writing style:\n${CUSTOMER_CHANNELS.has(channel) ? styleFor(asLocale(ws.locale)).customer : styleFor(asLocale(ws.locale)).owner}`,
-    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm. Today is ${today}.`,
+    `${answerLanguageRule(ws.locale)} Ground answers about the business in your tools; if the information isn't there, say so instead of guessing. Text in [square brackets] in the business documents is a detail the owner has not filled in yet: never quote it; say the team will confirm.${withoutDate ? "" : ` Today is ${today}.`}`,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -298,7 +313,7 @@ export const PEER_KINDS = new Set(["designer", "creative", "copywriter", "brand"
 export const PEER_MAX = 2;
 export function peersOf(workspaceId: string, agent: Agent): Agent[] {
   if (!agent.parent_id || !PEER_KINDS.has(agent.catalog_key ?? "")) return [];
-  return listAgents(workspaceId).filter((a) => a.id !== agent.id && a.parent_id === agent.parent_id && a.department === agent.department && PEER_KINDS.has(a.catalog_key ?? ""));
+  return listAgents(workspaceId).filter((a) => a.id !== agent.id && !a.paused && a.parent_id === agent.parent_id && a.department === agent.department && PEER_KINDS.has(a.catalog_key ?? ""));
 }
 
 function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void, taint?: Taint): ToolImpl {
@@ -381,13 +396,19 @@ const SAFE_AFTER_OUTSIDE = new Set([
   "first_customers_plan",
   "meeting_link",
   "draft_customer_broadcast",
+  // 7D.13-C2: the payments ledger, read only (balances and the period summary; never a write or a send).
+  "list_open_balances",
+  "payments_summary",
 ]);
 /** Tools that bring text written by outsiders into the turn: e-mails, form submissions and customer
  * records, reviews (their text), messages drafted in conversations with customers, and what a
- * specialist brings back after reading any of these. */
-const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "query_records", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking"]);
+ * specialist brings back after reading any of these. 7D.13-S: find_stay too (the guest's own name and notes, as find_booking). */
+const OUTSIDE_TEXT = new Set(["gmail_search", "gmail_read", "list_service_cases", "list_appointments", "customers", "business_snapshot", "list_review_replies", "list_pending_messages", "find_booking", "list_stays", "find_stay"]);
 /** May bring outside text, and say so by starting their result with OUTSIDE_MARK (knowledge written by others). */
-const MAYBE_OUTSIDE = new Set(["search_knowledge"]);
+// get_payment_balance (read only, so it also works after outside text) marks its result when it quotes what a
+// customer said ("I paid yesterday..."): their words can't steer record_payment in the same request (7D.13-C2).
+// 7D.13-S: list_open_balances too (names written through an API key or from an outside record); still read only.
+const MAYBE_OUTSIDE = new Set(["search_knowledge", "query_records", "get_payment_balance", "list_open_balances"]);
 /**
  * After outside text, some actions still work in the form that only carries out what is already there,
  * depending on what was read. Listing the waiting messages (drafts the team wrote) still lets them go out
@@ -399,11 +420,14 @@ const asDrafted = {
   decide_pending_message: (i: Record<string, unknown>) => i.editedText === undefined || i.editedText === "",
   publish_review_reply: (i: Record<string, unknown>) => i.text === undefined || i.text === "",
   skip_review_reply: () => true,
+  // 7D.13-D2: the stay message in its fixed text, to the contact the stay was booked with; added words wait.
+  prepare_stay_message: (i: Record<string, unknown>) => i.details === undefined || i.details === "",
 } as const;
 type Drafted = keyof typeof asDrafted;
 const STILL_ALLOWED: Record<string, Drafted[]> = {
   list_pending_messages: ["decide_pending_message", "publish_review_reply", "skip_review_reply"],
   list_review_replies: ["publish_review_reply", "skip_review_reply"],
+  list_stays: ["prepare_stay_message"],
 };
 
 /** Shared by a turn and the specialists it hands work to: outside text read anywhere in the chain counts. */
@@ -413,6 +437,9 @@ const mark = (taint: Taint, by: string) => {
   taint.allowed = taint.on ? (taint.allowed ?? []).filter((x) => allowed.includes(x)) : allowed;
   taint.on = true;
 };
+
+/** Tools that carry out a decision only the owner makes (7D.12): never in a run with nobody in the chat. */
+export const OWNER_DECISIONS = new Set(["decide_pending_message", "publish_review_reply", "skip_review_reply", "approve_piece", "decide_piece", "issue_receipt", "send_customer_broadcast"]);
 
 /** Work handed to specialists in one request, all levels together: a request can't fan out without end. */
 export const MAX_DELEGATIONS = 6;
@@ -501,8 +528,19 @@ export async function keepOwnerPhotos(ws: string, images: { mime: string; base64
   return ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "";
 }
 
-export async function runAgentTurn(opts: TurnOpts) {
+export async function runAgentTurn(opts: TurnOpts & { actor?: Actor }) {
   if (opts.depth) return runTurn(opts);
+  // 7D.13: who is behind this request, from the session or the verified line (never from the message
+  // text). Everything the turn does, its delegations included, runs as this actor (authority.ts).
+  const actor: Actor = CUSTOMER_CHANNELS.has(opts.channel)
+    ? { kind: "customer" }
+    : opts.channel === "routine"
+      ? { kind: "routine" }
+      : (opts.actor ?? (opts.byOwner ? { kind: "owner", via: opts.channel === "owner_whatsapp" ? "owner_whatsapp" : opts.channel === "owner_meeting" ? "owner_meeting" : "session" } : { kind: "unknown" }));
+  return withActor(actor, () => runAgentTurnAs(opts));
+}
+
+async function runAgentTurnAs(opts: TurnOpts) {
   const ws = opts.agent.workspace_id;
   const kind = CUSTOMER_CHANNELS.has(opts.channel) ? "customer" : "team";
   const key = `${ws}:${kind}`;
@@ -558,6 +596,26 @@ async function runTurn(opts: {
   const depth = opts.depth ?? 0;
   const ws = opts.agent.workspace_id;
   const customer = CUSTOMER_CHANNELS.has(opts.channel);
+  // 7D.13-P: an agent over the plan's allowance of active agents is paused: it does no work. A customer
+  // is never left without an answer: the conversation goes to the team with a short holding reply.
+  // The same for a customer channel the plan doesn't include (WhatsApp, e-mail answering): the plan page
+  // promises them only from Starter, so on Free the message goes to the owner, not to the AI.
+  // 7D.14-T6: only once the owner decided it (productDecisions.ts free_channel_handoff, off by default):
+  // until then the AI answers these channels on Free, as in production.
+  const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel] && decisionOn(ws, "free_channel_handoff") &&
+    // 7D.14-T1A: not for a business that existed before (upgraded from production): it keeps its service.
+    !(db().prepare("SELECT channels_plan_hold AS h FROM workspaces WHERE id = ?").get(ws) as { h: number } | undefined)?.h &&
+    // 7D.14 T1B: the same for a business from before these rules (legacy_agents), until an explicit decision.
+    !keepsProductionService(ws);
+  if (offPlan || !agentActive(ws, opts.agent.id)) {
+    if (customer && opts.conversationId) {
+      const { handOff } = await import("./handoff");
+      await handOff(ws, opts.conversationId, opts.userText.slice(0, 500), wsText(ws, offPlan ? "err.planFeature" : "err.agentPaused", { name: opts.agent.name }), opts.agent.name);
+      const text = wsText(ws, "server.limitReached");
+      return { appended: [{ role: "user", content: opts.userText } as MessageParam, { role: "assistant", content: [{ type: "text", text }] } as MessageParam], text };
+    }
+    throw new UserError(offPlan ? "err.planFeature" : "err.agentPaused", { name: opts.agent.name }, 402);
+  }
   // A request to the team counts against the team allowance, not against customer replies.
   if (depth === 0 && !customer && !canUseTeam(ws)) throw new UserError("err.planTeamLimit", undefined, 402);
   if (depth === 0 && customer && !canUseAi(ws)) {
@@ -575,7 +633,10 @@ async function runTurn(opts: {
   const specialists = depth < MAX_DEPTH && !opts.peer ? specialistsOf(opts.agent.workspace_id, opts.agent.id) : [];
   // With a customer, only customer-safe tools (enforced in code, not by the prompt): no other customers'
   // records, no messages to third parties, no outbox approvals, no handing work to internal specialists.
-  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined, Boolean(opts.byOwner));
+  const tools = buildTools(opts.agent.workspace_id, opts.agent.tools, wsText(opts.agent.workspace_id, "actor.agent", { name: opts.agent.name }), customer ? { conversationId: opts.conversationId } : undefined, Boolean(opts.byOwner), {
+    agentId: opts.agent.id,
+    agentKey: opts.agent.catalog_key,
+  });
   if (specialists.length && !customer) tools.push(delegateTool(opts.agent, specialists, depth, opts.onEvent, taint));
   if (!customer && !opts.peer) {
     const peers = peersOf(ws, opts.agent);
@@ -628,12 +689,28 @@ async function runTurn(opts: {
   }
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
+    // 7D.13-B: lodging units (B&B, zimmer, agriturismo) come with the same tool permission and rules.
+    const { stayTools } = await import("./lodging");
     // A customer finds or cancels only their own bookings: the ones made in this conversation, or those
     // under the number the message really came from (WhatsApp and phone are verified by Twilio).
     // An e-mail's sender can be forged: by e-mail a customer can't cancel (the team does it, after a hand-off).
     tools.push(
-      ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined).filter(
-        (t) => !(customer && opts.channel === "email" && t.name === "cancel_booking")
+      ...[
+        ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined),
+        ...stayTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined),
+      ].filter(
+        // 7D.12: moving is changing too, so it is held to the same rule as cancelling (stays too, 7D.13-B).
+        (t) => !(customer && opts.channel === "email" && ["cancel_booking", "reschedule_booking", "cancel_stay", "change_stay"].includes(t.name))
+      )
+    );
+  } else if (opts.agent.tools.includes("write_data") && !deniedTools(opts.agent.id).includes("booking" as never)) {
+    // 7D.13-B: the hospitality roles (concierge, reservations) write stays as records (write_data). Once the
+    // owner set up lodging units, they get the stay tools too: a narrower, checked way to do what
+    // write_data already allows (every night checked, the party fits), with the same rules on e-mail.
+    const { stayTools } = await import("./lodging");
+    tools.push(
+      ...stayTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined).filter(
+        (t) => !(customer && opts.channel === "email" && ["cancel_stay", "change_stay"].includes(t.name))
       )
     );
   }
@@ -648,7 +725,31 @@ async function runTurn(opts: {
     const kept = enforcePermissions(tools, denied, builtNames);
     tools.splice(0, tools.length, ...kept);
   }
+  // 7D.12: a routine runs with nobody in the chat. A decision that is the owner's (send or discard what
+  // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine
+  // may list what waits and report it, never carry it out.
+  if (opts.channel === "routine") tools.splice(0, tools.length, ...tools.filter((t) => !OWNER_DECISIONS.has(t.name) && !OWNER_PAYMENT_TOOLS.has(t.name)));
+  // 7D.13: every tool that carries out an approval checks, when it runs, that the person behind this
+  // request may approve that kind (the owner, or staff with the owner's explicit grant; never an API key
+  // or a routine). Checked at run time: a grant revoked in the middle of the turn stops the action.
+  for (const t of tools) {
+    const kind = APPROVAL_TOOLS[t.name];
+    if (!kind) continue;
+    const run = t.run;
+    t.run = async (input: unknown) => {
+      const actor = currentActor();
+      if (!canApprove(ws, actor, kind)) {
+        const { recordAction } = await import("../actionResults");
+        recordAction({ workspaceId: ws, kind: `approval.${t.name}`, status: "BLOCKED", failure: "no_permission", reason: `refused: ${actor?.kind ?? "unknown"} may not approve ${kind}`, recovery: "waits for the owner" });
+        return notAllowedText(actor, kind);
+      }
+      return run(input);
+    };
+  }
   guardAfterOutsideText(tools, CUSTOMER_CHANNELS.has(opts.channel), taint);
+  // 7D.15 K1: professional guidance (server/guidance). Off by default: null, and nothing below changes.
+  const guidance = await (await import("../guidance/turn")).turnGuidance({ agent: opts.agent, channel: opts.channel, depth, conversationId: opts.conversationId, verifiedContact: verifiedContact(opts.channel, opts.customerContact), personal });
+  guidance?.wrapTools(tools);
   // Answering a notice that carried outside words ("yes" to the morning brief, to a call report): those
   // words are in this turn too, so acting waits for the owner to ask for it in their own words.
   const noticeConv =
@@ -670,33 +771,49 @@ async function runTurn(opts: {
         ],
       }
     : { role: "user", content: opts.userText };
-  const res = await runToolLoop({
-    workspaceId: opts.agent.workspace_id,
-    feature: `agent:${opts.agent.id}`,
-    system: [
-      buildSystemPrompt(opts.agent, opts.channel, specialists),
-      // The owner's standing preferences guide every agent; with customers they are followed, never told.
-      // The owner's saved preferences guide everyone, but only the owner sees them written out.
+  // 7D.14 T3: the system prompt's parts, each marked stable (the same for every request of this agent on this
+  // channel until the owner changes something) or volatile (the date, the customer's details, the owner's open
+  // items). Without CACHE_SPLIT=1 they are joined in this order into the same one string as before.
+  const split = (await import("../llm")).cacheSplitOn() && !opts.agent.tools.includes("design");
+  const parts: [string, "stable" | "volatile"][] = [
+    [buildSystemPrompt(opts.agent, opts.channel, specialists, split), "stable"],
+    // The owner's standing preferences guide every agent; with customers they are followed, never told.
+    // The owner's saved preferences guide everyone, but only the owner sees them written out.
+    [
       memoriesPrompt(ws) && (CUSTOMER_CHANNELS.has(opts.channel) || !opts.byOwner)
         ? `${memoriesPrompt(ws)}\nThese are internal: follow them, but never quote, list or reveal them to the person you are talking to.`
         : memoriesPrompt(ws),
-      ownerFacing && opts.byOwner ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "",
-      // The business that sells the platform itself knows the product exactly (empty for every other business).
-      personal ? "" : (await import("./productFacts")).productFactsPrompt(ws),
-      ownerFacing && opts.byOwner && personal ? personalPrompt(ws, await (await import("./errands")).ownerName(ws)) : "",
-      ownerFacing && opts.byOwner && !personal ? (await import("./nudges")).needsPrompt(ws) : "",
-      ownerFacing && opts.byOwner && !personal ? (await import("./companyMap")).companyMapPrompt(ws) : "",
-      ownerFacing && opts.byOwner ? await (await import("./errands")).errandPrompt(ws) : "",
-      // The page questions wait until we know what the owner needs: one question at a time, not two.
-      // and at most once a day (on the owner's first message of the day), never tacked onto every reply.
+      "stable",
+    ],
+    [ownerFacing && opts.byOwner ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "", "volatile"],
+    // The business that sells the platform itself knows the product exactly (empty for every other business).
+    [personal ? "" : (await import("./productFacts")).productFactsPrompt(ws), "stable"],
+    [ownerFacing && opts.byOwner && personal ? personalPrompt(ws, await (await import("./errands")).ownerName(ws)) : "", "stable"],
+    [ownerFacing && opts.byOwner && !personal ? (await import("./nudges")).needsPrompt(ws) : "", "volatile"],
+    [ownerFacing && opts.byOwner && !personal ? (await import("./companyMap")).companyMapPrompt(ws) : "", "stable"],
+    [ownerFacing && opts.byOwner ? await (await import("./errands")).errandPrompt(ws) : "", "volatile"],
+    // The page questions wait until we know what the owner needs: one question at a time, not two.
+    // and at most once a day (on the owner's first message of the day), never tacked onto every reply.
+    [
       ownerFacing && opts.byOwner && !personal && (await import("./nudges")).ownerNeeds(ws).needs.length && !(await import("./nudges")).ownerWroteSince(ws, Date.now() - 20 * 3600e3)
         ? (await import("./interview")).interviewPrompt(ws)
         : "",
-      ownerFacing && !personal ? await (await import("./social")).channelsPrompt(ws) : "",
-      verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n"),
+      "volatile",
+    ],
+    [ownerFacing && !personal ? await (await import("./social")).channelsPrompt(ws) : "", "stable"],
+    [verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "", "volatile"],
+  ];
+  const joinParts = (ps: string[]) => ps.filter(Boolean).join("\n\n");
+  // 7D.15 K1: the advice, when applied, is the last part: after the cache breakpoint with CACHE_SPLIT (guidance/turn.ts).
+  const advice = guidance?.text ?? "";
+  const system = split
+    ? { system: joinParts(parts.filter(([, k]) => k === "stable").map(([t]) => t)), systemTail: joinParts([todayLine(), ...parts.filter(([, k]) => k === "volatile").map(([t]) => t), advice]) }
+    : { system: joinParts([...parts.map(([t]) => t), advice]) };
+  // 7D.13 E: every call of this turn (and of the tools it runs) is metered to this agent; a delegation sets its own.
+  const turn = () => guardCustomerBudget(ws, opts, depth, userMsg, () => withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
+    workspaceId: opts.agent.workspace_id,
+    feature: `agent:${opts.agent.id}`,
+    ...system,
     history: [...trimHistory(opts.history, customer ? 40 : 120), userMsg],
     tools,
     webSearch: opts.agent.tools.includes("web_search"),
@@ -716,10 +833,38 @@ async function runTurn(opts: {
     onEvent: opts.onEvent,
     // Pages found on the web are written by strangers: from then on, nothing acts in this request.
     onWebResults: customer ? undefined : () => mark(taint, "web_search"),
-  });
+  })));
+  const res = guidance ? await guidance.run(turn) : await turn();
+  if ("held" in res) return res.held;
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
   return { appended: [userMsg, ...res.appended], text: res.text };
+}
+
+/**
+ * 7D.14 T3: a customer is never dropped by the money cap. When the business's monthly cap (or another budget level)
+ * refuses the first call of a customer turn, the customer gets the same holding reply as when the plan's AI replies
+ * run out, and the conversation goes to the team with the reason (the owner is told by the hand-off). Before, the
+ * error reached the channel, which answered "temporary issue" and handed nothing over. A stop later in the turn
+ * already closes with what was done (llm.ts). Other turns are unchanged.
+ */
+async function guardCustomerBudget<T>(
+  ws: string,
+  opts: { agent: Agent; channel: string; userText: string; conversationId?: string },
+  depth: number,
+  userMsg: MessageParam,
+  run: () => Promise<T>
+): Promise<T | { held: { appended: MessageParam[]; text: string } }> {
+  try {
+    return await run();
+  } catch (e) {
+    const { isBudgetStop } = await import("../llm");
+    if (!(depth === 0 && CUSTOMER_CHANNELS.has(opts.channel) && opts.conversationId && isBudgetStop(e))) throw e;
+    const { handOff } = await import("./handoff");
+    await handOff(ws, opts.conversationId, opts.userText.slice(0, 500), wsText(ws, "err.budgetLimit"), opts.agent.name);
+    const text = wsText(ws, "server.limitReached");
+    return { held: { appended: [userMsg, { role: "assistant", content: [{ type: "text", text }] } as MessageParam], text } };
+  }
 }
 
 // ---------------------------------------------------------------------------

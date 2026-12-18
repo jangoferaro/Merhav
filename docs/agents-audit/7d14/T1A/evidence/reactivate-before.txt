@@ -1,0 +1,152 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6c87c7a6d1e6be36
+
+(node:6277) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/review7d14T1A/bookingReactivate.test.ts (6 tests | 6 failed) 492ms
+   × re-activating a booking whose time was given away (he1) > one calendar: cancelled 10:00 (60 min), someone books 10:15; confirming the old one again is refused 128ms
+     → promise resolved "{ …(21) }" instead of rejecting
+   × re-activating a booking whose time was given away (he1) > staff: a no-show marked by mistake can be undone while the time is still free; not once it was given away 86ms
+     → promise resolved "{ …(21) }" instead of rejecting
+   × re-activating a booking whose time was given away (he1) > class: a cancelled seat does not come back over the class's capacity 67ms
+     → promise resolved "{ …(21) }" instead of rejecting
+   × re-activating a booking whose time was given away (it1) > one calendar: cancelled 10:00 (60 min), someone books 10:15; confirming the old one again is refused 68ms
+     → promise resolved "{ …(21) }" instead of rejecting
+   × re-activating a booking whose time was given away (it1) > staff: a no-show marked by mistake can be undone while the time is still free; not once it was given away 74ms
+     → promise resolved "{ …(21) }" instead of rejecting
+   × re-activating a booking whose time was given away (it1) > class: a cancelled seat does not come back over the class's capacity 69ms
+     → promise resolved "{ …(21) }" instead of rejecting
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > re-activating a booking whose time was given away (he1) > one calendar: cancelled 10:00 (60 min), someone books 10:15; confirming the old one again is refused
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > re-activating a booking whose time was given away (it1) > one calendar: cancelled 10:00 (60 min), someone books 10:15; confirming the old one again is refused
+AssertionError: promise resolved "{ …(21) }" instead of rejecting
+
+- Expected
++ Received
+
+- [Error: rejected promise]
++ Object {
++   "conversation_id": null,
++   "created_at": 1799564400000,
++   "customer_name": "Demo A",
++   "email": "",
++   "ends_at": 1799744400000,
++   "google_event_id": null,
++   "id": "0a018efc-4ec7-4340-b489-e8f600f76ab8",
++   "notes": "",
++   "phone": "+972521110001",
++   "reminder_at": null,
++   "resource": "",
++   "review_asked_at": null,
++   "room_id": "",
++   "seats": 1,
++   "service": "",
++   "service_id": "",
++   "source": "manual",
++   "staff_id": "",
++   "starts_at": 1799740800000,
++   "status": "confirmed",
++   "workspace_id": "he1",
++ }
+
+ ❯ server/review7d14T1A/bookingReactivate.test.ts:40:65
+     38|     await booking.setBookingStatus(ws, a.id, "cancelled");
+     39|     booking.createBooking(ws, { service: "", date: DAY, time: "10:15",…
+     40|     await expect(booking.setBookingStatus(ws, a.id, "confirmed")).reje…
+       |                                                                 ^
+     41|     expect(overlapping(activeOf(ws))).toBe(false);
+     42|     expect(booking.getBooking(ws, a.id)!.status).toBe("cancelled");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > re-activating a booking whose time was given away (he1) > staff: a no-show marked by mistake can be undone while the time is still free; not once it was given away
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > re-activating a booking whose time was given away (it1) > staff: a no-show marked by mistake can be undone while the time is still free; not once it was given away
+AssertionError: promise resolved "{ …(21) }" instead of rejecting
+
+- Expected
++ Received
+
+- [Error: rejected promise]
++ Object {
++   "conversation_id": null,
++   "created_at": 1799564400000,
++   "customer_name": "Demo A",
++   "email": "",
++   "ends_at": 1799743500000,
++   "google_event_id": null,
++   "id": "379fb50f-1576-421c-805e-3f65e15af892",
++   "notes": "",
++   "phone": "+972521110001",
++   "reminder_at": null,
++   "resource": "staff:cea40e4d-8dae-477e-b994-874a8cca7a1b",
++   "review_asked_at": null,
++   "room_id": "",
++   "seats": 1,
++   "service": "Cut",
++   "service_id": "493497bd-92b0-4c36-98b1-a8e7208c519b",
++   "source": "manual",
++   "staff_id": "cea40e4d-8dae-477e-b994-874a8cca7a1b",
++   "starts_at": 1799740800000,
++   "status": "confirmed",
++   "workspace_id": "he1",
++ }
+
+ ❯ server/review7d14T1A/bookingReactivate.test.ts:54:65
+     52|     await booking.setBookingStatus(ws, a.id, "cancelled");
+     53|     booking.createBooking(ws, { service: "Cut", date: DAY, time: "10:3…
+     54|     await expect(booking.setBookingStatus(ws, a.id, "confirmed")).reje…
+       |                                                                 ^
+     55|     expect(overlapping(activeOf(ws))).toBe(false);
+     56|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > re-activating a booking whose time was given away (he1) > class: a cancelled seat does not come back over the class's capacity
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > re-activating a booking whose time was given away (it1) > class: a cancelled seat does not come back over the class's capacity
+AssertionError: promise resolved "{ …(21) }" instead of rejecting
+
+- Expected
++ Received
+
+- [Error: rejected promise]
++ Object {
++   "conversation_id": null,
++   "created_at": 1799564400000,
++   "customer_name": "Demo A",
++   "email": "",
++   "ends_at": 1799748000000,
++   "google_event_id": null,
++   "id": "01c2f32b-4b02-4a4b-ab52-3bdce62818ea",
++   "notes": "",
++   "phone": "+972521110001",
++   "reminder_at": null,
++   "resource": "seat:01c2f32b-4b02-4a4b-ab52-3bdce62818ea",
++   "review_asked_at": null,
++   "room_id": "",
++   "seats": 1,
++   "service": "Yoga",
++   "service_id": "40aa4b64-21c8-409c-ac50-052c99ec3edc",
++   "source": "manual",
++   "staff_id": "93478a23-b597-49f1-97e4-a2e96d9840cf",
++   "starts_at": 1799744400000,
++   "status": "confirmed",
++   "workspace_id": "he1",
++ }
+
+ ❯ server/review7d14T1A/bookingReactivate.test.ts:64:65
+     62|     await booking.setBookingStatus(ws, a.id, "cancelled");
+     63|     booking.createBooking(ws, { service: "Yoga", date: DAY, time: "11:…
+     64|     await expect(booking.setBookingStatus(ws, a.id, "confirmed")).reje…
+       |                                                                 ^
+     65|     expect(activeOf(ws).reduce((n, b) => n + b.seats, 0)).toBe(2);
+     66|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  10:27:45
+   Duration  1.21s (transform 402ms, setup 0ms, collect 536ms, tests 492ms, environment 0ms, prepare 34ms)
+

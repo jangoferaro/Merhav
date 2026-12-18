@@ -1,0 +1,576 @@
+{
+ "inbox.direct:he": {
+  "ids": [
+   "answer",
+   "voice"
+  ],
+  "chars": 327,
+  "estTokens_2_5": 131,
+  "toolNoteCharsNoPreamble": 202
+ },
+ "inbox.direct:it": {
+  "ids": [
+   "answer",
+   "voice"
+  ],
+  "chars": 399,
+  "estTokens_2_5": 160,
+  "toolNoteCharsNoPreamble": 238
+ },
+ "service.handoff:he": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "chars": 339,
+  "estTokens_2_5": 136,
+  "toolNoteCharsNoPreamble": 214
+ },
+ "service.handoff:it": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "chars": 474,
+  "estTokens_2_5": 190,
+  "toolNoteCharsNoPreamble": 313
+ },
+ "service.cancellation:he": {
+  "ids": [
+   "status",
+   "terms"
+  ],
+  "chars": 337,
+  "estTokens_2_5": 135,
+  "toolNoteCharsNoPreamble": 212
+ },
+ "service.cancellation:it": {
+  "ids": [
+   "status",
+   "terms"
+  ],
+  "chars": 480,
+  "estTokens_2_5": 192,
+  "toolNoteCharsNoPreamble": 319
+ },
+ "operations.payment:he": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 325,
+  "estTokens_2_5": 130,
+  "toolNoteCharsNoPreamble": 200
+ },
+ "operations.payment:it": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 415,
+  "estTokens_2_5": 166,
+  "toolNoteCharsNoPreamble": 254
+ },
+ "sales.decided:he": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "chars": 330,
+  "estTokens_2_5": 132,
+  "toolNoteCharsNoPreamble": 205
+ },
+ "sales.decided:it": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "chars": 437,
+  "estTokens_2_5": 175,
+  "toolNoteCharsNoPreamble": 276
+ },
+ "operations.booking:he": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 325,
+  "estTokens_2_5": 130,
+  "toolNoteCharsNoPreamble": 200
+ },
+ "operations.booking:it": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 415,
+  "estTokens_2_5": 166,
+  "toolNoteCharsNoPreamble": 254
+ },
+ "owner.ceo:he": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "chars": 349,
+  "estTokens_2_5": 140,
+  "toolNoteCharsNoPreamble": 224
+ },
+ "owner.ceo:it": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "chars": 485,
+  "estTokens_2_5": 194,
+  "toolNoteCharsNoPreamble": 324
+ },
+ "owner.diagnosis:he": {
+  "ids": [
+   "diagnose"
+  ],
+  "chars": 238,
+  "estTokens_2_5": 96,
+  "toolNoteCharsNoPreamble": 113
+ },
+ "owner.diagnosis:it": {
+  "ids": [
+   "diagnose"
+  ],
+  "chars": 323,
+  "estTokens_2_5": 130,
+  "toolNoteCharsNoPreamble": 162
+ },
+ "operations.lead:he": {
+  "ids": [
+   "diagnose",
+   "status"
+  ],
+  "chars": 336,
+  "estTokens_2_5": 135,
+  "toolNoteCharsNoPreamble": 211
+ },
+ "operations.lead:it": {
+  "ids": [
+   "diagnose",
+   "status"
+  ],
+  "chars": 476,
+  "estTokens_2_5": 191,
+  "toolNoteCharsNoPreamble": 315
+ },
+ "pricing.review:he": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "chars": 349,
+  "estTokens_2_5": 140,
+  "toolNoteCharsNoPreamble": 224
+ },
+ "pricing.review:it": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "chars": 485,
+  "estTokens_2_5": 194,
+  "toolNoteCharsNoPreamble": 324
+ },
+ "research.market:he": {
+  "ids": [
+   "diagnose",
+   "proof"
+  ],
+  "chars": 351,
+  "estTokens_2_5": 141,
+  "toolNoteCharsNoPreamble": 226
+ },
+ "research.market:it": {
+  "ids": [
+   "diagnose",
+   "proof"
+  ],
+  "chars": 494,
+  "estTokens_2_5": 198,
+  "toolNoteCharsNoPreamble": 333
+ },
+ "marketing.strategy:he": {
+  "ids": [
+   "audience",
+   "proof"
+  ],
+  "chars": 338,
+  "estTokens_2_5": 136,
+  "toolNoteCharsNoPreamble": 213
+ },
+ "marketing.strategy:it": {
+  "ids": [
+   "audience",
+   "proof"
+  ],
+  "chars": 479,
+  "estTokens_2_5": 192,
+  "toolNoteCharsNoPreamble": 318
+ },
+ "marketing.offer:he": {
+  "ids": [
+   "benefit",
+   "proof"
+  ],
+  "chars": 339,
+  "estTokens_2_5": 136,
+  "toolNoteCharsNoPreamble": 214
+ },
+ "marketing.offer:it": {
+  "ids": [
+   "benefit",
+   "proof"
+  ],
+  "chars": 458,
+  "estTokens_2_5": 184,
+  "toolNoteCharsNoPreamble": 297
+ },
+ "marketing.concept:he": {
+  "ids": [
+   "audience",
+   "scene"
+  ],
+  "chars": 321,
+  "estTokens_2_5": 129,
+  "toolNoteCharsNoPreamble": 196
+ },
+ "marketing.concept:it": {
+  "ids": [
+   "audience",
+   "scene"
+  ],
+  "chars": 432,
+  "estTokens_2_5": 173,
+  "toolNoteCharsNoPreamble": 271
+ },
+ "marketing.article:he": {
+  "ids": [
+   "answer",
+   "proof"
+  ],
+  "chars": 340,
+  "estTokens_2_5": 136,
+  "toolNoteCharsNoPreamble": 215
+ },
+ "marketing.article:it": {
+  "ids": [
+   "answer",
+   "proof"
+  ],
+  "chars": 433,
+  "estTokens_2_5": 174,
+  "toolNoteCharsNoPreamble": 272
+ },
+ "marketing.campaign:he": {
+  "ids": [
+   "launch",
+   "audience"
+  ],
+  "chars": 335,
+  "estTokens_2_5": 134,
+  "toolNoteCharsNoPreamble": 210
+ },
+ "marketing.campaign:it": {
+  "ids": [
+   "launch",
+   "audience"
+  ],
+  "chars": 480,
+  "estTokens_2_5": 192,
+  "toolNoteCharsNoPreamble": 319
+ },
+ "marketing.offer_terms:he": {
+  "ids": [
+   "reason",
+   "benefit"
+  ],
+  "chars": 326,
+  "estTokens_2_5": 131,
+  "toolNoteCharsNoPreamble": 201
+ },
+ "marketing.offer_terms:it": {
+  "ids": [
+   "reason",
+   "benefit"
+  ],
+  "chars": 419,
+  "estTokens_2_5": 168,
+  "toolNoteCharsNoPreamble": 258
+ },
+ "marketing.identity:he": {
+  "ids": [
+   "voice",
+   "distinct"
+  ],
+  "chars": 341,
+  "estTokens_2_5": 137,
+  "toolNoteCharsNoPreamble": 216
+ },
+ "marketing.identity:it": {
+  "ids": [
+   "voice",
+   "distinct"
+  ],
+  "chars": 440,
+  "estTokens_2_5": 176,
+  "toolNoteCharsNoPreamble": 279
+ },
+ "reputation.reply:he": {
+  "ids": [
+   "care",
+   "voice"
+  ],
+  "chars": 341,
+  "estTokens_2_5": 137,
+  "toolNoteCharsNoPreamble": 216
+ },
+ "reputation.reply:it": {
+  "ids": [
+   "care",
+   "voice"
+  ],
+  "chars": 458,
+  "estTokens_2_5": 184,
+  "toolNoteCharsNoPreamble": 297
+ },
+ "review.quality:he": {
+  "ids": [
+   "proof",
+   "respect"
+  ],
+  "chars": 335,
+  "estTokens_2_5": 134,
+  "toolNoteCharsNoPreamble": 210
+ },
+ "review.quality:it": {
+  "ids": [
+   "proof",
+   "respect"
+  ],
+  "chars": 470,
+  "estTokens_2_5": 188,
+  "toolNoteCharsNoPreamble": 309
+ },
+ "sales.lead_review:he": {
+  "ids": [
+   "listen",
+   "scope"
+  ],
+  "chars": 327,
+  "estTokens_2_5": 131,
+  "toolNoteCharsNoPreamble": 202
+ },
+ "sales.lead_review:it": {
+  "ids": [
+   "listen",
+   "scope"
+  ],
+  "chars": 430,
+  "estTokens_2_5": 172,
+  "toolNoteCharsNoPreamble": 269
+ },
+ "sales.consult:he": {
+  "ids": [
+   "fit",
+   "listen"
+  ],
+  "chars": 323,
+  "estTokens_2_5": 130,
+  "toolNoteCharsNoPreamble": 198
+ },
+ "sales.consult:it": {
+  "ids": [
+   "fit",
+   "listen"
+  ],
+  "chars": 431,
+  "estTokens_2_5": 173,
+  "toolNoteCharsNoPreamble": 270
+ },
+ "sales.setter:he": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "chars": 330,
+  "estTokens_2_5": 132,
+  "toolNoteCharsNoPreamble": 205
+ },
+ "sales.setter:it": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "chars": 437,
+  "estTokens_2_5": 175,
+  "toolNoteCharsNoPreamble": 276
+ },
+ "sales.proposal:he": {
+  "ids": [
+   "value",
+   "proof"
+  ],
+  "chars": 336,
+  "estTokens_2_5": 135,
+  "toolNoteCharsNoPreamble": 211
+ },
+ "sales.proposal:it": {
+  "ids": [
+   "value",
+   "proof"
+  ],
+  "chars": 468,
+  "estTokens_2_5": 188,
+  "toolNoteCharsNoPreamble": 307
+ },
+ "sales.objection:he": {
+  "ids": [
+   "objection",
+   "listen"
+  ],
+  "chars": 310,
+  "estTokens_2_5": 124,
+  "toolNoteCharsNoPreamble": 185
+ },
+ "sales.objection:it": {
+  "ids": [
+   "objection",
+   "listen"
+  ],
+  "chars": 391,
+  "estTokens_2_5": 157,
+  "toolNoteCharsNoPreamble": 230
+ },
+ "outbound.follow:he": {
+  "ids": [
+   "follow",
+   "respect"
+  ],
+  "chars": 326,
+  "estTokens_2_5": 131,
+  "toolNoteCharsNoPreamble": 201
+ },
+ "outbound.follow:it": {
+  "ids": [
+   "follow",
+   "respect"
+  ],
+  "chars": 455,
+  "estTokens_2_5": 182,
+  "toolNoteCharsNoPreamble": 294
+ },
+ "outbound.first:he": {
+  "ids": [
+   "outreach",
+   "action"
+  ],
+  "chars": 332,
+  "estTokens_2_5": 133,
+  "toolNoteCharsNoPreamble": 207
+ },
+ "outbound.first:it": {
+  "ids": [
+   "outreach",
+   "action"
+  ],
+  "chars": 472,
+  "estTokens_2_5": 189,
+  "toolNoteCharsNoPreamble": 311
+ },
+ "service.delay:he": {
+  "ids": [
+   "care",
+   "updates"
+  ],
+  "chars": 352,
+  "estTokens_2_5": 141,
+  "toolNoteCharsNoPreamble": 227
+ },
+ "service.delay:it": {
+  "ids": [
+   "care",
+   "updates"
+  ],
+  "chars": 465,
+  "estTokens_2_5": 186,
+  "toolNoteCharsNoPreamble": 304
+ },
+ "service.care:he": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "chars": 339,
+  "estTokens_2_5": 136,
+  "toolNoteCharsNoPreamble": 214
+ },
+ "service.care:it": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "chars": 474,
+  "estTokens_2_5": 190,
+  "toolNoteCharsNoPreamble": 313
+ },
+ "service.knowledge:he": {
+  "ids": [
+   "answer",
+   "boundaries"
+  ],
+  "chars": 329,
+  "estTokens_2_5": 132,
+  "toolNoteCharsNoPreamble": 204
+ },
+ "service.knowledge:it": {
+  "ids": [
+   "answer",
+   "boundaries"
+  ],
+  "chars": 414,
+  "estTokens_2_5": 166,
+  "toolNoteCharsNoPreamble": 253
+ },
+ "service.reminder:he": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 325,
+  "estTokens_2_5": 130,
+  "toolNoteCharsNoPreamble": 200
+ },
+ "service.reminder:it": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 415,
+  "estTokens_2_5": 166,
+  "toolNoteCharsNoPreamble": 254
+ },
+ "operations.collections:he": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 325,
+  "estTokens_2_5": 130,
+  "toolNoteCharsNoPreamble": 200
+ },
+ "operations.collections:it": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "chars": 415,
+  "estTokens_2_5": 166,
+  "toolNoteCharsNoPreamble": 254
+ }
+}

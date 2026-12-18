@@ -1,0 +1,16 @@
+{
+  "agentTools": [
+    "read_data",
+    "booking",
+    "messaging",
+    "approvals"
+  ],
+  "outputs": [
+    "tools: list_apps,query_records,send_message,list_pending_messages,check_availability,book_appointment,find_booking,cancel_booking,reschedule_booking,join_waitlist",
+    "Not done: approving this is the business owner's decision, and this request came through an API key (an automation), which never approves. Leave it waiting for the owner and say so; do not try another way.",
+    "tools: list_apps,query_records,send_message,list_pending_messages,decide_pending_message,check_availability,book_appointment,find_booking,cancel_booking,reschedule_booking,join_waitlist",
+    "Not done: approving this is the business owner's decision, and the team member asking has no permission from the owner to approve messages. Leave it waiting for the owner and say so; do not try another way.",
+    "tools: list_apps,query_records,send_message,list_pending_messages,decide_pending_message,check_availability,book_appointment,find_booking,cancel_booking,reschedule_booking,join_waitlist"
+  ],
+  "sent": []
+}

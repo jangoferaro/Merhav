@@ -1,0 +1,9 @@
+{
+  "afterReply": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Fatto: non riceverai più questi messaggi.",
+      "template": false
+    }
+  ]
+}

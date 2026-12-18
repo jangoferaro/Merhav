@@ -1,0 +1,1285 @@
+{
+ "install": {
+  "he": {
+   "salon": {
+    "steps": [
+     {
+      "n": "register",
+      "status": 200,
+      "ms": 77
+     },
+     {
+      "n": "onboarding/finish",
+      "status": 200,
+      "ms": 7
+     },
+     {
+      "n": "onboarding/finish status",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "aiteam/install",
+      "status": 200,
+      "ms": 31
+     },
+     {
+      "n": "template install",
+      "status": 200,
+      "ms": 8
+     },
+     {
+      "n": "aiteam",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "agents",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "settings",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "staff",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "staff",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "service",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "service",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "setup",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "calendar",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payments",
+      "status": 200,
+      "ms": 1
+     },
+     {
+      "n": "payment request",
+      "status": 201,
+      "ms": 2
+     },
+     {
+      "n": "payment partial",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payment link",
+      "status": 409,
+      "ms": 1
+     },
+     {
+      "n": "public booking info",
+      "status": 200,
+      "ms": 1
+     }
+    ],
+    "onboarding": {
+     "status": "failed",
+     "stage": "reading",
+     "tell": "",
+     "failed": true
+    },
+    "agentCount": 33,
+    "teamInstall": "{\"ceo\":\"e8b4caed-a9db-4c23-bd08-81c5a9ad37f1\",\"agents\":31}",
+    "setup": {
+     "staff": 2,
+     "services": 2,
+     "units": 0,
+     "pro": true
+    },
+    "payCurrency": "ILS",
+    "payReq": {
+     "id": "bpr_e1dbd294-bff9-40e0-9dad-4c0f980292ed",
+     "status": "requested",
+     "currency": "ILS"
+    },
+    "linkNoProvider": "409 {\"error\":\"No payment provider is connected for this business: the owner records ",
+    "public": {
+     "staff": 2,
+     "services": 2,
+     "locale": "he"
+    }
+   },
+   "bnb": {
+    "steps": [
+     {
+      "n": "register",
+      "status": 200,
+      "ms": 31
+     },
+     {
+      "n": "onboarding/finish",
+      "status": 200,
+      "ms": 5
+     },
+     {
+      "n": "onboarding/finish status",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "aiteam/install",
+      "status": 200,
+      "ms": 44
+     },
+     {
+      "n": "template install",
+      "status": 200,
+      "ms": 17
+     },
+     {
+      "n": "aiteam",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "agents",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "settings",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "unit",
+      "status": 200,
+      "ms": 5
+     },
+     {
+      "n": "unit",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "setup",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "calendar",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "payments",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payment request",
+      "status": 201,
+      "ms": 3
+     },
+     {
+      "n": "payment partial",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "payment link",
+      "status": 409,
+      "ms": 2
+     },
+     {
+      "n": "public booking info",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "stay",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "stay overlap",
+      "status": 409,
+      "ms": 2
+     }
+    ],
+    "onboarding": {
+     "status": "failed",
+     "stage": "reading",
+     "tell": "",
+     "failed": true
+    },
+    "agentCount": 34,
+    "teamInstall": "{\"ceo\":\"707ce46e-aede-46ad-a476-618f53238a99\",\"agents\":31}",
+    "setup": {
+     "staff": 0,
+     "services": 0,
+     "units": 2,
+     "pro": false
+    },
+    "payCurrency": "ILS",
+    "payReq": {
+     "id": "bpr_6d6f9c76-2059-44ef-9d9f-c857dc5e9ac3",
+     "status": "requested",
+     "currency": "ILS"
+    },
+    "linkNoProvider": "409 {\"error\":\"No payment provider is connected for this business: the owner records ",
+    "public": {
+     "staff": 0,
+     "services": 0,
+     "locale": "he"
+    },
+    "stay": 200,
+    "stayOverlap": 409
+   },
+   "freelancer": {
+    "steps": [
+     {
+      "n": "register",
+      "status": 200,
+      "ms": 36
+     },
+     {
+      "n": "onboarding/finish",
+      "status": 200,
+      "ms": 5
+     },
+     {
+      "n": "onboarding/finish status",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "aiteam/install",
+      "status": 200,
+      "ms": 35
+     },
+     {
+      "n": "template install",
+      "status": 200,
+      "ms": 9
+     },
+     {
+      "n": "aiteam",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "agents",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "settings",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "service",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "setup",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "calendar",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payments",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payment request",
+      "status": 201,
+      "ms": 3
+     },
+     {
+      "n": "payment partial",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "payment link",
+      "status": 409,
+      "ms": 2
+     },
+     {
+      "n": "public booking info",
+      "status": 200,
+      "ms": 2
+     }
+    ],
+    "onboarding": {
+     "status": "failed",
+     "stage": "reading",
+     "tell": "",
+     "failed": true
+    },
+    "agentCount": 33,
+    "teamInstall": "{\"ceo\":\"c8f874e3-570e-4c85-9c13-5918e1d39b55\",\"agents\":31}",
+    "setup": {
+     "staff": 0,
+     "services": 1,
+     "units": 0,
+     "pro": true
+    },
+    "payCurrency": "ILS",
+    "payReq": {
+     "id": "bpr_7cae1698-a9d0-4416-8087-d9ecda429f9e",
+     "status": "requested",
+     "currency": "ILS"
+    },
+    "linkNoProvider": "409 {\"error\":\"No payment provider is connected for this business: the owner records ",
+    "public": {
+     "staff": 0,
+     "services": 1,
+     "locale": "he"
+    }
+   }
+  },
+  "it": {
+   "salon": {
+    "steps": [
+     {
+      "n": "register",
+      "status": 200,
+      "ms": 86
+     },
+     {
+      "n": "onboarding/finish",
+      "status": 200,
+      "ms": 5
+     },
+     {
+      "n": "onboarding/finish status",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "aiteam/install",
+      "status": 200,
+      "ms": 33
+     },
+     {
+      "n": "template install",
+      "status": 200,
+      "ms": 10
+     },
+     {
+      "n": "aiteam",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "agents",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "settings",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "staff",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "staff",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "service",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "service",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "setup",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "calendar",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payments",
+      "status": 200,
+      "ms": 1
+     },
+     {
+      "n": "payment request",
+      "status": 201,
+      "ms": 3
+     },
+     {
+      "n": "payment partial",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payment link",
+      "status": 409,
+      "ms": 1
+     },
+     {
+      "n": "public booking info",
+      "status": 200,
+      "ms": 1
+     }
+    ],
+    "onboarding": {
+     "status": "failed",
+     "stage": "reading",
+     "tell": "",
+     "failed": true
+    },
+    "agentCount": 33,
+    "teamInstall": "{\"ceo\":\"08a973b2-ccb6-44c7-a882-d17350d9b4ac\",\"agents\":31}",
+    "setup": {
+     "staff": 2,
+     "services": 2,
+     "units": 0,
+     "pro": true
+    },
+    "payCurrency": "EUR",
+    "payReq": {
+     "id": "bpr_7753962d-b366-4bb5-89c9-4272a9768c84",
+     "status": "requested",
+     "currency": "EUR"
+    },
+    "linkNoProvider": "409 {\"error\":\"No payment provider is connected for this business: the owner records ",
+    "public": {
+     "staff": 2,
+     "services": 2,
+     "locale": "it"
+    }
+   },
+   "bnb": {
+    "steps": [
+     {
+      "n": "register",
+      "status": 200,
+      "ms": 32
+     },
+     {
+      "n": "onboarding/finish",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "onboarding/finish status",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "aiteam/install",
+      "status": 200,
+      "ms": 28
+     },
+     {
+      "n": "template install",
+      "status": 200,
+      "ms": 10
+     },
+     {
+      "n": "aiteam",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "agents",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "settings",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "unit",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "unit",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "setup",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "calendar",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payments",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payment request",
+      "status": 201,
+      "ms": 2
+     },
+     {
+      "n": "payment partial",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payment link",
+      "status": 409,
+      "ms": 2
+     },
+     {
+      "n": "public booking info",
+      "status": 200,
+      "ms": 1
+     },
+     {
+      "n": "stay",
+      "status": 200,
+      "ms": 4
+     },
+     {
+      "n": "stay overlap",
+      "status": 409,
+      "ms": 2
+     }
+    ],
+    "onboarding": {
+     "status": "failed",
+     "stage": "reading",
+     "tell": "",
+     "failed": true
+    },
+    "agentCount": 34,
+    "teamInstall": "{\"ceo\":\"3b6af584-f68a-4ee0-8beb-1f3fa7a719f9\",\"agents\":31}",
+    "setup": {
+     "staff": 0,
+     "services": 0,
+     "units": 2,
+     "pro": false
+    },
+    "payCurrency": "EUR",
+    "payReq": {
+     "id": "bpr_1fe81347-a4af-48ca-a017-8c813984063f",
+     "status": "requested",
+     "currency": "EUR"
+    },
+    "linkNoProvider": "409 {\"error\":\"No payment provider is connected for this business: the owner records ",
+    "public": {
+     "staff": 0,
+     "services": 0,
+     "locale": "it"
+    },
+    "stay": 200,
+    "stayOverlap": 409
+   },
+   "freelancer": {
+    "steps": [
+     {
+      "n": "register",
+      "status": 200,
+      "ms": 33
+     },
+     {
+      "n": "onboarding/finish",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "onboarding/finish status",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "aiteam/install",
+      "status": 200,
+      "ms": 32
+     },
+     {
+      "n": "template install",
+      "status": 200,
+      "ms": 12
+     },
+     {
+      "n": "aiteam",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "agents",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "settings",
+      "status": 200,
+      "ms": 3
+     },
+     {
+      "n": "service",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "setup",
+      "status": 200,
+      "ms": 1
+     },
+     {
+      "n": "calendar",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payments",
+      "status": 200,
+      "ms": 1
+     },
+     {
+      "n": "payment request",
+      "status": 201,
+      "ms": 3
+     },
+     {
+      "n": "payment partial",
+      "status": 200,
+      "ms": 2
+     },
+     {
+      "n": "payment link",
+      "status": 409,
+      "ms": 1
+     },
+     {
+      "n": "public booking info",
+      "status": 200,
+      "ms": 1
+     }
+    ],
+    "onboarding": {
+     "status": "failed",
+     "stage": "reading",
+     "tell": "",
+     "failed": true
+    },
+    "agentCount": 33,
+    "teamInstall": "{\"ceo\":\"5eaeee3e-3368-4af1-9c01-e7a8bb49d3b6\",\"agents\":31}",
+    "setup": {
+     "staff": 0,
+     "services": 1,
+     "units": 0,
+     "pro": true
+    },
+    "payCurrency": "EUR",
+    "payReq": {
+     "id": "bpr_d068e0d9-3b8c-403f-a131-275b04f109de",
+     "status": "requested",
+     "currency": "EUR"
+    },
+    "linkNoProvider": "409 {\"error\":\"No payment provider is connected for this business: the owner records ",
+    "public": {
+     "staff": 0,
+     "services": 1,
+     "locale": "it"
+    }
+   }
+  }
+ },
+ "load": {
+  "he": {
+   "date": "2026-12-21",
+   "public50_sameStaffSameSlot": {
+    "statuses": {
+     "200": 1,
+     "409": 49
+    },
+    "p50": 211,
+    "p95": 341,
+    "max": 351,
+    "wins": 1,
+    "sampleRefusal": "השעה הזו כבר לא פנויה. בחרו שעה אחרת."
+   },
+   "public50_anyStaffSameSlot(expect2)": {
+    "statuses": {
+     "200": 2,
+     "409": 48
+    },
+    "p50": 282,
+    "p95": 506,
+    "max": 528,
+    "wins": 2,
+    "sampleRefusal": "השעה הזו כבר לא פנויה. בחרו שעה אחרת."
+   },
+   "public50_freelancerSameSlot": {
+    "statuses": {
+     "200": 1,
+     "409": 49
+    },
+    "p50": 155,
+    "p95": 283,
+    "max": 292,
+    "wins": 1,
+    "sampleRefusal": "השעה הזו כבר לא פנויה. בחרו שעה אחרת."
+   },
+   "owner50_sameStaffSameSlot": {
+    "statuses": {
+     "200": 1,
+     "409": 49
+    },
+    "p50": 89,
+    "p95": 141,
+    "max": 142,
+    "wins": 1,
+    "sampleRefusal": "השעה הזו כבר לא פנויה. בחרו שעה אחרת."
+   },
+   "webhook50_sameEvent": {
+    "statuses": {
+     "200": 50
+    },
+    "p50": 23,
+    "p95": 41,
+    "max": 45,
+    "states": {
+     "applied": 1,
+     "duplicate": 49
+    }
+   },
+   "webhook20_samePaymentDifferentEventIds": {
+    "statuses": {
+     "200": 20
+    },
+    "p50": 22,
+    "p95": 29,
+    "max": 29,
+    "states": {
+     "applied": 1,
+     "duplicate": 19
+    }
+   },
+   "webhook10_badSignature": {
+    "statuses": {
+     "401": 10
+    },
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "ledgerAfter": [
+    {
+     "p": "pay_load_1",
+     "n": 1,
+     "s": 5000
+    },
+    {
+     "p": "pay_load_1_2",
+     "n": 1,
+     "s": 5000
+    },
+    {
+     "p": "pay_load_2",
+     "n": 1,
+     "s": 5000
+    },
+    {
+     "p": "pay_load_2_2",
+     "n": 1,
+     "s": 5000
+    }
+   ],
+   "overlappingActiveBookings": 0
+  },
+  "it": {
+   "date": "2026-12-21",
+   "public50_sameStaffSameSlot": {
+    "statuses": {
+     "200": 1,
+     "409": 49
+    },
+    "p50": 223,
+    "p95": 360,
+    "max": 372,
+    "wins": 1,
+    "sampleRefusal": "Questo orario non è più disponibile. Scegline un altro."
+   },
+   "public50_anyStaffSameSlot(expect2)": {
+    "statuses": {
+     "200": 2,
+     "409": 48
+    },
+    "p50": 304,
+    "p95": 563,
+    "max": 584,
+    "wins": 2,
+    "sampleRefusal": "Questo orario non è più disponibile. Scegline un altro."
+   },
+   "public50_freelancerSameSlot": {
+    "statuses": {
+     "200": 1,
+     "409": 49
+    },
+    "p50": 151,
+    "p95": 289,
+    "max": 300,
+    "wins": 1,
+    "sampleRefusal": "Questo orario non è più disponibile. Scegline un altro."
+   },
+   "owner50_sameStaffSameSlot": {
+    "statuses": {
+     "200": 1,
+     "409": 49
+    },
+    "p50": 58,
+    "p95": 90,
+    "max": 93,
+    "wins": 1,
+    "sampleRefusal": "Questo orario non è più disponibile. Scegline un altro."
+   },
+   "webhook50_sameEvent": {
+    "statuses": {
+     "200": 50
+    },
+    "p50": 22,
+    "p95": 37,
+    "max": 37,
+    "states": {
+     "applied": 1,
+     "duplicate": 49
+    }
+   },
+   "webhook20_samePaymentDifferentEventIds": {
+    "statuses": {
+     "200": 20
+    },
+    "p50": 15,
+    "p95": 24,
+    "max": 24,
+    "states": {
+     "applied": 1,
+     "duplicate": 19
+    }
+   },
+   "webhook10_badSignature": {
+    "statuses": {
+     "401": 10
+    },
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "ledgerAfter": [
+    {
+     "p": "pay_load_1_2",
+     "n": 1,
+     "s": 5000
+    },
+    {
+     "p": "pay_load_2_2",
+     "n": 1,
+     "s": 5000
+    }
+   ],
+   "overlappingActiveBookings": 0
+  },
+  "he_stays_classes": {
+   "stays30_sameNights": {
+    "statuses": {
+     "200": 1,
+     "409": 29
+    },
+    "p50": 51,
+    "p95": 65,
+    "max": 66,
+    "wins": 1,
+    "refusal": "השעה הזו כבר לא פנויה. בחרו שעה אחרת."
+   },
+   "class12_capacity3": {
+    "statuses": {
+     "200": 3,
+     "409": 9
+    },
+    "p50": 76,
+    "p95": 127,
+    "max": 127,
+    "wins": 3,
+    "refusal": "השעה הזו כבר לא פנויה. בחרו שעה אחרת."
+   }
+  },
+  "it_stays_classes": {
+   "stays30_sameNights": {
+    "statuses": {
+     "200": 1,
+     "409": 29
+    },
+    "p50": 40,
+    "p95": 53,
+    "max": 55,
+    "wins": 1,
+    "refusal": "Questo orario non è più disponibile. Scegline un altro."
+   },
+   "class12_capacity3": {
+    "statuses": {
+     "200": 3,
+     "409": 9
+    },
+    "p50": 81,
+    "p95": 137,
+    "max": 137,
+    "wins": 3,
+    "refusal": "Questo orario non è più disponibile. Scegline un altro."
+   }
+  },
+  "twoServerProcessesOneDb_and_outOfOrderWebhook": {
+   "twoProcesses60": {
+    "3103:409": 30,
+    "3101:200": 1,
+    "3101:409": 29
+   },
+   "wins": 1,
+   "p95": 417,
+   "outOfOrder": {
+    "refundFirst": "parked",
+    "thenPayment": "applied",
+    "status": "paid",
+    "paid": 30000,
+    "refunded": 10000,
+    "balance": 0
+   }
+  }
+ },
+ "crash": [
+  {
+   "round": 1,
+   "killAfterMs": 300,
+   "inFlightOutcome": {
+    "200": 20,
+    "409": 12,
+    "conn": 22
+   },
+   "afterKill": {
+    "integrity": "ok",
+    "overlappingBookings": 0,
+    "bookingsWithoutTimes": 0,
+    "stays": 5,
+    "staysWithWrongNights": 0,
+    "orphanNights": 0,
+    "appliedEventsWithoutEntry": 0,
+    "entriesWithoutEvent": 0,
+    "duplicatePaymentEntries": 0,
+    "outbox": {},
+    "requestStatuses": {
+     "overpaid": 1,
+     "partially_paid": 4
+    }
+   },
+   "replay": {
+    "200:duplicate": 10,
+    "200:applied": 20
+   },
+   "afterRestart": {
+    "integrity": "ok",
+    "overlappingBookings": 0,
+    "bookingsWithoutTimes": 0,
+    "stays": 5,
+    "staysWithWrongNights": 0,
+    "orphanNights": 0,
+    "appliedEventsWithoutEntry": 0,
+    "entriesWithoutEvent": 0,
+    "duplicatePaymentEntries": 0,
+    "outbox": {},
+    "requestStatuses": {
+     "overpaid": 1,
+     "partially_paid": 4
+    }
+   },
+   "calendarAfterRestart": 200
+  },
+  {
+   "round": 2,
+   "killAfterMs": 650,
+   "inFlightOutcome": {
+    "200": 64,
+    "409": 100,
+    "conn": 19
+   },
+   "afterKill": {
+    "integrity": "ok",
+    "overlappingBookings": 0,
+    "bookingsWithoutTimes": 0,
+    "stays": 5,
+    "staysWithWrongNights": 0,
+    "orphanNights": 0,
+    "appliedEventsWithoutEntry": 0,
+    "entriesWithoutEvent": 0,
+    "duplicatePaymentEntries": 0,
+    "outbox": {},
+    "requestStatuses": {
+     "overpaid": 1,
+     "partially_paid": 4
+    }
+   },
+   "replay": {
+    "200:duplicate": 30
+   },
+   "afterRestart": {
+    "integrity": "ok",
+    "overlappingBookings": 0,
+    "bookingsWithoutTimes": 0,
+    "stays": 5,
+    "staysWithWrongNights": 0,
+    "orphanNights": 0,
+    "appliedEventsWithoutEntry": 0,
+    "entriesWithoutEvent": 0,
+    "duplicatePaymentEntries": 0,
+    "outbox": {},
+    "requestStatuses": {
+     "overpaid": 1,
+     "partially_paid": 4
+    }
+   },
+   "calendarAfterRestart": 200
+  },
+  {
+   "round": 3,
+   "killAfterMs": 1000,
+   "inFlightOutcome": {
+    "200": 77,
+    "409": 120,
+    "conn": 22
+   },
+   "afterKill": {
+    "integrity": "ok",
+    "overlappingBookings": 0,
+    "bookingsWithoutTimes": 0,
+    "stays": 7,
+    "staysWithWrongNights": 0,
+    "orphanNights": 0,
+    "appliedEventsWithoutEntry": 0,
+    "entriesWithoutEvent": 0,
+    "duplicatePaymentEntries": 0,
+    "outbox": {},
+    "requestStatuses": {
+     "overpaid": 1,
+     "partially_paid": 4
+    }
+   },
+   "replay": {
+    "200:duplicate": 30
+   },
+   "afterRestart": {
+    "integrity": "ok",
+    "overlappingBookings": 0,
+    "bookingsWithoutTimes": 0,
+    "stays": 7,
+    "staysWithWrongNights": 0,
+    "orphanNights": 0,
+    "appliedEventsWithoutEntry": 0,
+    "entriesWithoutEvent": 0,
+    "duplicatePaymentEntries": 0,
+    "outbox": {},
+    "requestStatuses": {
+     "overpaid": 1,
+     "partially_paid": 4
+    }
+   },
+   "calendarAfterRestart": 200
+  }
+ ],
+ "upgrade_from_b2ab6f9": {
+  "tables": "no table lost or shrunk; 7 new tables (booking_staff, booking_rooms, booking_services, booking_timeoff, lodging_units, stays, stay_nights)",
+  "http": {
+   "he": {
+    "sessionStillValid": true,
+    "bookingsKept": true,
+    "bookingCount": 5,
+    "recordsKept": true,
+    "agentCount": "33 -> 33",
+    "renamedAgentKept": true,
+    "oldSlot": "2026-12-18 10:00",
+    "oldSlotOfferedToStaff": false,
+    "oldBookingBlocks": {
+     "publicStaff": 409,
+     "publicAnyone": 409,
+     "ownerOtherStaff": 409
+    },
+    "twoStaffSameNewSlot": [
+     200,
+     200
+    ],
+    "paymentsScreen": 200,
+    "paymentForOldBooking": 201,
+    "proModeAfterSetup": true
+   },
+   "it": {
+    "sessionStillValid": true,
+    "bookingsKept": true,
+    "bookingCount": 5,
+    "recordsKept": true,
+    "agentCount": "33 -> 33",
+    "renamedAgentKept": true,
+    "oldSlot": "2026-12-18 10:00",
+    "oldSlotOfferedToStaff": false,
+    "oldBookingBlocks": {
+     "publicStaff": 409,
+     "publicAnyone": 409,
+     "ownerOtherStaff": 409
+    },
+    "twoStaffSameNewSlot": [
+     200,
+     200
+    ],
+    "paymentsScreen": 200,
+    "paymentForOldBooking": 201,
+    "proModeAfterSetup": true
+   }
+  },
+  "agentRelease": {
+   "he": {
+    "מספרה ותיקה": {
+     "plan": {
+      "agents": 9,
+      "needsHuman": true,
+      "blocked": [],
+      "conflicts": [
+       "reputation: instructions"
+      ],
+      "kept": [
+       "reminders: tools:messaging",
+       "collections: name"
+      ]
+     },
+     "apply": {
+      "status": "applied",
+      "upgraded": 9,
+      "adopted": 0,
+      "conflicts": 1,
+      "grantsWaiting": 0,
+      "migrated": 0
+     },
+     "kept": {
+      "collectionsName": "סיון · הגבייה של נעמה",
+      "reputationOwnerLine": true,
+      "remindersNoMessaging": true,
+      "versions": {
+       "reputation": 2,
+       "kb": 2,
+       "quality": 2,
+       "email": 2,
+       "reminders": 2,
+       "collections": 2,
+       "cxo": 2,
+       "care": 2,
+       "retention": 2
+      }
+     },
+     "rollback": {
+      "restored": 9,
+      "removed": 0,
+      "blocked": [],
+      "restoredExactly": true
+     },
+     "reapply": "applied",
+     "again": "nothing_to_do"
+    }
+   },
+   "it": {
+    "Salone storico": {
+     "plan": {
+      "agents": 9,
+      "needsHuman": true,
+      "blocked": [],
+      "conflicts": [
+       "reputation: instructions"
+      ],
+      "kept": [
+       "reminders: tools:messaging",
+       "collections: name"
+      ]
+     },
+     "apply": {
+      "status": "applied",
+      "upgraded": 9,
+      "adopted": 0,
+      "conflicts": 1,
+      "grantsWaiting": 0,
+      "migrated": 0
+     },
+     "kept": {
+      "collectionsName": "Sara · incassi di Anna",
+      "reputationOwnerLine": true,
+      "remindersNoMessaging": true,
+      "versions": {
+       "reputation": 2,
+       "kb": 2,
+       "quality": 2,
+       "email": 2,
+       "reminders": 2,
+       "collections": 2,
+       "cxo": 2,
+       "care": 2,
+       "retention": 2
+      }
+     },
+     "rollback": {
+      "restored": 9,
+      "removed": 0,
+      "blocked": [],
+      "restoredExactly": true
+     },
+     "reapply": "applied",
+     "again": "nothing_to_do"
+    }
+   }
+  },
+  "codeRollback_oldCodeOnNewDb": {
+   "calendar": 200,
+   "newBooking": 200,
+   "clashWithNewStaffBooking": 409,
+   "agents": 200,
+   "paymentsRoute": 404
+  }
+ }
+}

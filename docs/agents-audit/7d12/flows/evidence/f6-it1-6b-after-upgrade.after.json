@@ -1,0 +1,641 @@
+{
+  "upgrade": {
+    "status": "applied",
+    "runId": "f6",
+    "upgraded": 4,
+    "adopted": 0,
+    "added": 0,
+    "conflicts": 1,
+    "grantsWaiting": 1,
+    "migrated": 0,
+    "routines": 0,
+    "plan": {
+      "workspaceId": "it1",
+      "locale": "it",
+      "releaseId": "demo-2",
+      "identified": [
+        {
+          "agentId": "056e574c-d8ed-4050-8a72-ce9329d74169",
+          "name": "Davide · Recensioni e reputazione",
+          "key": "reputation",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "0975d3b1-7ac0-4051-b2aa-5488b496f2d7",
+          "name": "Silvia · Incassi e pagamenti",
+          "key": "collections",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "18f5ed90-47d3-4ad9-ab46-9deef369982f",
+          "name": "Chiara · Direttrice",
+          "key": "ceo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "1c2d7e66-1b2a-4fd0-ad99-5615bdf7830e",
+          "name": "Beatrice · Ricerca di mercato",
+          "key": "research",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "2b5548d6-368f-4c72-9dfc-f97c297ad377",
+          "name": "Matteo · Campagne a pagamento",
+          "key": "ads",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "456a1755-0a47-4539-8a77-49305768bdb0",
+          "name": "Stefano · Richieste e reclami",
+          "key": "care",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "4e5987d4-9c83-4883-beab-dc6348b8f18b",
+          "name": "Luca · Grafica e studio",
+          "key": "creative",
+          "version": 2,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "51a75686-36dd-4f93-bdb0-08d7979a525f",
+          "name": "Mine",
+          "key": "copywriter",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "55a6fd0a-f09b-45f6-96ee-af4bc4419fb9",
+          "name": "Roberto · Trattative",
+          "key": "closer",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "5a87348d-d776-4e76-8cef-efe97ec59070",
+          "name": "Alessandro · Strategia del brand",
+          "key": "brand",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "5c1d6062-bf98-4115-a9c3-2b78865e84c1",
+          "name": "Elena · Contenuti e SEO",
+          "key": "seo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "5dbacfb7-ed2c-4795-b6bc-e7adae0db81b",
+          "name": "Lorenzo · Ricerca del personale",
+          "key": "hr",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "6cf53c2f-404f-43f9-a69d-8040b7ff04f3",
+          "name": "Francesca · Newsletter e WhatsApp",
+          "key": "email",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "993fa142-1488-44ca-85da-975578c76f02",
+          "name": "Federica · Preventivi",
+          "key": "proposals",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "9f2cc00f-b6b7-493f-82e2-39c4c3c8b413",
+          "name": "Fabio · Fornitori e magazzino",
+          "key": "suppliers",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "a1908b5a-ce7b-42d2-8897-6d7ccdf04421",
+          "name": "Sofia · Social media",
+          "key": "social",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "a9334780-6e36-4358-b328-f38d7c9e2576",
+          "name": "Andrea · Responsabile vendite",
+          "key": "cso",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "a96a3796-3340-41c8-bd95-837e1c3a906f",
+          "name": "Giorgio · Operazioni e amministrazione",
+          "key": "coo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "b27a9040-b900-4b81-bc44-71c892213d03",
+          "name": "Martina · Clienti che tornano",
+          "key": "retention",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "bd0dc91f-c3ce-4da0-94b1-fb4478904047",
+          "name": "Ilaria · Promemoria e conferme",
+          "key": "reminders",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "c28ab5bc-bd45-461a-bca8-ebef49608b36",
+          "name": "Sara · Valutazione contatti",
+          "key": "qualifier",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "cca6aeff-2ee6-436e-b68c-d7ce2bddcb44",
+          "name": "Valentina · Base di conoscenza",
+          "key": "kb",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "ce62b9d9-9a7d-4b8a-8746-b383331166d7",
+          "name": "Simone · Solleciti",
+          "key": "followup",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "d6b71347-5246-4659-b75d-37613a59ac70",
+          "name": "Giada · Designer senior",
+          "key": "designer",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "dad8a09e-dcce-46c7-bdae-d5802db96d3e",
+          "name": "Alessia · Prezzi e margini",
+          "key": "pricing",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "daf7032c-a1c4-46a3-bbe8-a84970c4c9e7",
+          "name": "Elisa · Controllo qualità",
+          "key": "quality",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "e84a3d41-8a38-47c8-b4da-f415fbbc0407",
+          "name": "Giulia · Responsabile marketing",
+          "key": "cmo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "ec26516d-8e87-4459-a365-4881b1067726",
+          "name": "Riccardo · Analisi dei dati",
+          "key": "analyst",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "f8d29933-a720-4fce-b393-24b121ab6731",
+          "name": "Laura · Responsabile assistenza",
+          "key": "cxo",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "fa826227-b450-4629-9f4a-3a237efd8a04",
+          "name": "Paolo · Appuntamenti",
+          "key": "setter",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        },
+        {
+          "agentId": "fbc1351c-1480-4c3e-a3ce-fa46e0a66e65",
+          "name": "Anna · Accoglienza",
+          "key": "frontdesk",
+          "version": 1,
+          "evidence": "recorded",
+          "by": [
+            "catalog_key"
+          ],
+          "candidates": [],
+          "custom": false
+        }
+      ],
+      "unidentified": [],
+      "agents": [
+        {
+          "agentId": "51a75686-36dd-4f93-bdb0-08d7979a525f",
+          "key": "copywriter",
+          "name": "Mine",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "keep_owner"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "conflict",
+              "reason": "both_changed"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "unchanged"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            },
+            {
+              "field": "tools",
+              "action": "owner_removed_kept_out",
+              "tool": "knowledge"
+            },
+            {
+              "field": "tools",
+              "action": "grant_waits",
+              "tool": "web_search"
+            }
+          ],
+          "changes": [],
+          "kept": [
+            "name",
+            "tools:knowledge"
+          ],
+          "conflicts": [
+            "instructions"
+          ],
+          "grantsWaiting": [
+            "web_search"
+          ],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "headline_method"
+          ],
+          "risk": "medium"
+        },
+        {
+          "agentId": "5c1d6062-bf98-4115-a9c3-2b78865e84c1",
+          "key": "seo",
+          "name": "Elena · Contenuti e SEO",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "unchanged"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "unchanged"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "unchanged"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            },
+            {
+              "field": "tools",
+              "action": "tool_removed",
+              "tool": "blog"
+            }
+          ],
+          "changes": [],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [
+            "blog"
+          ],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        },
+        {
+          "agentId": "a1908b5a-ce7b-42d2-8897-6d7ccdf04421",
+          "key": "social",
+          "name": "Sofia · Social media",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "unchanged"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "unchanged"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "unchanged"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            },
+            {
+              "field": "tools",
+              "action": "take_new"
+            }
+          ],
+          "changes": [
+            "tools"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [
+            "reads_records"
+          ],
+          "risk": "low"
+        },
+        {
+          "agentId": "fbc1351c-1480-4c3e-a3ce-fa46e0a66e65",
+          "key": "frontdesk",
+          "name": "Anna · Accoglienza",
+          "from": 1,
+          "to": 2,
+          "adopt": false,
+          "evidence": "recorded",
+          "decisions": [
+            {
+              "field": "name",
+              "action": "unchanged"
+            },
+            {
+              "field": "description",
+              "action": "unchanged"
+            },
+            {
+              "field": "instructions",
+              "action": "unchanged"
+            },
+            {
+              "field": "rules",
+              "action": "unchanged"
+            },
+            {
+              "field": "greeting",
+              "action": "take_new"
+            },
+            {
+              "field": "avatar",
+              "action": "unchanged"
+            }
+          ],
+          "changes": [
+            "greeting"
+          ],
+          "kept": [],
+          "conflicts": [],
+          "grantsWaiting": [],
+          "toolsRemoved": [],
+          "capabilitiesAdded": [],
+          "risk": "low"
+        }
+      ],
+      "adds": [],
+      "frontDesk": {
+        "agents": [
+          {
+            "id": "fbc1351c-1480-4c3e-a3ce-fa46e0a66e65",
+            "name": "Anna · Accoglienza",
+            "key": "frontdesk",
+            "conversations": 0
+          }
+        ],
+        "answering": "fbc1351c-1480-4c3e-a3ce-fa46e0a66e65",
+        "pinned": null,
+        "issue": false
+      },
+      "blocked": [],
+      "migrations": [
+        {
+          "id": "shared-rules-runtime",
+          "summary": "Shared team rules move from each agent's copy to one versioned source read at run time",
+          "changes": 0
+        },
+        {
+          "id": "legacy-names",
+          "summary": "Old agent names and wording, only on agents identified by content",
+          "changes": 0
+        },
+        {
+          "id": "routines-adopt",
+          "summary": "Routines of identified agents record their catalog kind when their text is exactly the catalog's",
+          "changes": 0
+        }
+      ],
+      "routines": [],
+      "needsHuman": true
+    }
+  },
+  "agent": {
+    "name": "Mine",
+    "tools": [],
+    "denied": [
+      "knowledge"
+    ]
+  }
+}

@@ -84,7 +84,9 @@ export function lineage(ws: string, id: string, seen = new Set<string>()): Asset
 export function listAssets(ws: string): AssetMeta[] {
   return fs
     .readdirSync(dir(ws))
-    .filter((f) => f.endsWith(".json"))
+    // 7D.11: the folder also holds the business's own records (_allowance.json): they are not assets. Reading one as an
+    // asset crashed every AI picture plan of a business whose owner had set a monthly allowance.
+    .filter((f) => f.endsWith(".json") && !f.startsWith("_"))
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir(ws), f), "utf8")) as AssetMeta)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }

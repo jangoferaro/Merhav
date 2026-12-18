@@ -19,6 +19,7 @@ import { headroom } from "../economy/budget";
 import { route } from "../economy/routing";
 import type { TechFinding } from "./techCheck";
 import { workspaceLocale } from "../../locale";
+import { studioAdvice, withStudioAdvice } from "../../studio7d15/studioGuidance";
 
 export const ART_DIMENSIONS = ["originality", "composition", "hierarchy", "aesthetics", "relevance", "execution", "emotion", "commercial_clarity", "brand_fit", "memorability"] as const;
 export type ArtDimension = (typeof ART_DIMENSIONS)[number];
@@ -46,6 +47,33 @@ export const BlindSeen = z.object({
   feed: z.string().optional(),
 });
 export type BlindSeen = z.infer<typeof BlindSeen>;
+
+/**
+ * 7D.10 part 5: after a fix, the professional critic sees BOTH versions (in a random order, as A and B, without
+ * being told which is newer), the fix's goals and what code measured, and says which to keep. The decision is
+ * one of these, and code checks it against the critic's own scores before anything is delivered.
+ */
+export const OUTCOMES = ["keep_original", "take_fix", "neither_ready", "partial_improvement", "fix_new_problems", "idea_fails"] as const;
+/** 7D.10 part 6: the kinds of next step a fix can be (each has its own cost and permission: see fixTypes.ts). */
+export const FIX_TYPES = ["technical", "typography", "composition", "copy_rewrite", "visual_language", "back_to_team", "method_change", "ai_edit", "reject_restart", "none"] as const;
+/**
+ * 7D.11: defects that make a version unfit whatever its score (a mean of good marks must not hide one of these).
+ * facts: a wrong price, date, place or claim; brand: the brand missing, misspelt, unreadable or against its visual
+ * language; commercial: the offer or the action unclear or missing; product: the product distorted or misshown;
+ * legibility: words that matter cannot be read at feed size.
+ */
+export const MATERIAL = ["facts", "brand", "commercial", "product", "legibility"] as const;
+export const Comparison = z.object({
+  versions: z.array(z.object({ label: z.enum(["A", "B"]), score: z.number().min(1).max(10), meetsRequirements: z.boolean(), publishable: z.boolean(), strengths: z.string(), problems: z.string(), material: z.array(z.object({ kind: z.enum(MATERIAL), what: z.string() })).max(6).default([]) })).max(2),
+  goals: z.array(z.object({ goal: z.string(), met: z.enum(["yes", "partly", "no"]), evidence: z.string() })).max(12),
+  newProblems: z.array(z.string()).max(8),
+  outcome: z.enum(OUTCOMES),
+  next: z.enum(FIX_TYPES),
+  why: z.string(),
+});
+export type Comparison = z.infer<typeof Comparison>;
+/** The comparison with its labels resolved by code (which picture was the original, which the fix). */
+export type ResolvedComparison = Comparison & { originalMediaId: string; fixMediaId: string; originalLabel: "A" | "B"; fixLabel: "A" | "B" };
 
 export const ArtJudgement = z.object({
   dimensions: z.array(z.object({ dimension: z.enum(ART_DIMENSIONS), score: z.number().int().min(1).max(5).nullable(), evidence: z.string(), fix: z.string() })),
@@ -92,8 +120,11 @@ export const ArtJudgement = z.object({
   // 7D.8: two plain sentences for the business owner, in the owner's language, so the job's closing message can be
   // written by code from the critique (no model call is needed to tell the owner where the piece stands).
   forOwner: z.string().optional(),
+  // 7D.10: only after a fix; see Comparison.
+  comparison: Comparison.optional(),
 });
-export type ArtJudgement = z.infer<typeof ArtJudgement>;
+/** As stored: what the critic wrote, plus (after a fix) the comparison with its labels resolved by code. */
+export type ArtJudgement = z.infer<typeof ArtJudgement> & { resolved?: ResolvedComparison };
 
 export type Picture = { mime: "image/png" | "image/jpeg"; data: Buffer };
 export type Critique = { status: "not_seen"; reason: string } | { status: "critiqued"; id: string; round: number; blind: BlindSeen; judgement: ArtJudgement; dropped: ArtDimension[] };
@@ -108,6 +139,8 @@ const JUDGE_SYSTEM =
   "Then answer as an ad (ad): is there an idea, or only a layout (idea); does it provoke a reaction, and which (reaction); does the product look desirable (desirable); does it look professional (professional); does it fit the brand (brandFit); is it too close to this business's earlier work, using the measured similarity when given (tooSimilar); could it be published as it is (publishable); and the single change that would improve it most (oneChange). " +
   "Then the commercial questions (commercial), each yes / partly / no with what in the picture shows it: would a person scrolling a feed stop for it (stopsScroll: judge at feed size); does it raise an emotion or a desire, not only inform (emotionOrDesire); is there an idea that belongs to THIS business, that a competitor could not run as it is (ideaOwnedByBusiness); does it make the viewer want to get in touch (wantsToContact); would the owner pay a professional studio for this piece (studioWorthy); and is its idea only the brief's facts said again, the offer restated with no added tension or twist (restatesBrief: yes means it only restates). A clean, correct layout with the facts is 'partly' at most on studioWorthy.";
 
+const COMPARE_SYSTEM =
+  " You are also comparing two versions of one ad (A and B). In comparison: for each version a score from 1 to 10 as a finished ad, whether it meets the brief's requirements, whether it could be published as it is, its strengths and its problems; for each goal the designer set, whether the change was achieved in the picture (yes / partly / no) with the visible evidence (use the measured facts); new problems that one version has and the other does not; material: for each version, every defect that makes it unfit whatever its score (facts: a wrong price, date, place or claim; brand: the brand missing, misspelt, unreadable, crowded by other text or against its visual language; commercial: the offer or the action unclear or missing; product: the product distorted or misshown; legibility: words that matter cannot be read at phone-feed size), empty when there is none; a version with one is not publishable; then the outcome: keep_original or take_fix (name them by what the goals say was changed, never by order), neither_ready (no version can be published), partial_improvement (better in part, still not ready), fix_new_problems (the change made new problems that outweigh what it fixed), idea_fails (the idea itself does not work, whatever the execution). next: the most useful next step (technical, typography, composition, copy_rewrite, visual_language, back_to_team, method_change, ai_edit, reject_restart, none). A newer version is not better because it is newer.";
 const PRO_SYSTEM =
   " You are also the professional critic: you are given the brief, the owner's original photo (the raw material, picture 2), the business's verified facts and its real contact channels. Judge in professional (facts first, then hypotheses apart): the photo's treatment against the raw photo (crop, light, colour, cut-out edges); whether the product is preserved (shape, proportions, details, colour: say what changed); brand fit; the quality of the idea; credibility (every price, offer and claim must match the verified facts). " +
   "Contact: an ad published on a platform can be answered there (a message, a comment, a reply): do NOT fault an ad for having no phone number or link when the publishing channel carries the action. Never ask to add a phone number, address or link that is not among the real contact channels. " +
@@ -228,6 +261,14 @@ export function critiquePolicy(ws: string, subject: string, mediaId: string, tec
   return { run: true };
 }
 
+/** The least the two calls of one critique can cost (both, or neither runs). 7D.10: a comparison reads one picture more. */
+export function critiquePairWorst(o: { brief: string; rationale: string; raw: boolean; feed?: boolean; compare?: { goals: string; measured: string } }) {
+  return (
+    worstCase(route("design_critic_blind").model, BLIND_SYSTEM.length + 40, o.feed === false ? 1 : 2, 2000) +
+    worstCase(route("design_critic_judge").model, JUDGE_SYSTEM.length + PRO_SYSTEM.length + 3000 + o.brief.length + o.rationale.length + (o.compare ? COMPARE_SYSTEM.length + o.compare.goals.length + o.compare.measured.length : 0), (o.raw ? 2 : 1) + (o.compare ? 1 : 0), o.compare ? 4000 : 3000)
+  );
+}
+
 export async function blindCritique(
   ws: string,
   input: {
@@ -244,6 +285,8 @@ export async function blindCritique(
     facts?: string[];
     contact?: string[];
     preservation?: string;
+    /** 7D.10: the version before the fix, the fix's goals and what code measured (the blind viewer never gets it). */
+    compare?: { before: Picture; beforeMediaId: string; goals: string; measured: string; flip?: boolean };
   }
 ): Promise<Critique> {
   if (!input.picture || !input.picture.data?.length) return { status: "not_seen", reason: "no picture was given: the critic only judges what it has seen" };
@@ -253,29 +296,43 @@ export async function blindCritique(
   // (a blind description paid for, then a judge refused, is money spent on nothing: seen in the Harsit dry run).
   const room = headroom(ws);
   if (room) {
-    const pair =
-      worstCase(route("design_critic_blind").model, BLIND_SYSTEM.length + 40, feed ? 2 : 1, 2000) +
-      worstCase(route("design_critic_judge").model, JUDGE_SYSTEM.length + PRO_SYSTEM.length + 3000 + input.brief.length + input.rationale.length, input.raw?.data?.length ? 2 : 1, 3000);
+    const pair = critiquePairWorst({ brief: input.brief, rationale: input.rationale, raw: !!input.raw?.data?.length, feed: !!feed, compare: input.compare ? { goals: input.compare.goals, measured: input.compare.measured } : undefined });
     if (room.usd < pair) {
       console.warn(`budget: ${ws} critique: $${room.usd.toFixed(4)} left, the pair needs $${pair.toFixed(4)}`);
       throw new UserError("err.budgetLimit", undefined, 402);
     }
   }
-  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: feed ? "Describe this design." : "Describe this design. (Only picture 1 was available: say in feed that the feed size was not shown.)", images: feed ? [image, feed] : [image], effort: "medium", maxTokens: 4000, minTokens: 2000 });
+  const blind = await generateStructured({ workspaceId: ws, feature: "design_critic_blind", schema: BlindSeen, system: BLIND_SYSTEM, prompt: withStudioAdvice(ws, "critic_blind", feed ? "Describe this design." : "Describe this design. (Only picture 1 was available: say in feed that the feed size was not shown.)"), images: feed ? [image, feed] : [image], effort: "medium", maxTokens: 4000, minTokens: 2000 });
   // The blind answer is stored before the critic is shown the brief (it cannot be rewritten by it).
   const { id, round } = recordRound(ws, input.subject, input.mediaId, input.tech, blind, null);
   const pro = !!(input.raw?.data?.length || input.facts || input.contact);
   const rawImage = input.raw?.data?.length ? { mime: input.raw.mime, data: input.raw.data.toString("base64") } : null;
+  // 7D.10: the two versions in a random order (flip decides), named only A and B.
+  const cmp = input.compare;
+  const flip = cmp ? (cmp.flip ?? Math.random() < 0.5) : false;
+  const beforeImage = cmp ? { mime: cmp.before.mime, data: cmp.before.data.toString("base64") } : null;
+  const fixLabel: "A" | "B" = flip ? "A" : "B";
+  const origLabel: "A" | "B" = flip ? "B" : "A";
+  const pair = cmp ? (flip ? [image, beforeImage!] : [beforeImage!, image]) : [image];
+  const images = rawImage ? [...pair, rawImage] : pair;
   const raw = await generateStructured({
     workspaceId: ws,
     feature: "design_critic_judge",
     schema: ArtJudgement,
-    system: JUDGE_SYSTEM + (pro ? PRO_SYSTEM : ""),
-    images: rawImage ? [image, rawImage] : [image],
+    system: JUDGE_SYSTEM + (pro ? PRO_SYSTEM : "") + (cmp ? COMPARE_SYSTEM : ""),
+    images,
     effort: "medium",
-    maxTokens: 6000,
-    minTokens: 3000,
+    maxTokens: cmp ? 8000 : 6000,
+    minTokens: cmp ? 4000 : 3000,
     prompt: [
+      ...(cmp
+        ? [
+            `Pictures 1 and 2 are two versions of the same ad: picture 1 is version A, picture 2 is version B. Nothing tells you which came first; do not assume either is better. Your blind description was of version ${fixLabel}.`,
+            `The ten dimensions, topFixes, verdict, ad, commercial and forOwner are about version ${fixLabel}. comparison is about both.`,
+            `What the designer set out to change (goals, a claim to check, not evidence):\n${cmp.goals.slice(0, 2500)}`,
+            `Measured by code on version ${fixLabel} against what the designer asked (facts):\n${cmp.measured.slice(0, 2500)}`,
+          ]
+        : []),
       `Your blind description:\n${JSON.stringify(blind)}`,
       `Brief:\n${input.brief.slice(0, 3000)}`,
       `Designer's rationale (a claim, not evidence):\n${input.rationale.slice(0, 2000)}`,
@@ -285,12 +342,14 @@ export async function blindCritique(
       input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",
       ...(pro
         ? [
-            rawImage ? "Picture 1 is the final ad. Picture 2 is the owner's original photo (the raw material)." : "The owner's original photo was not available: say so where it matters.",
+            rawImage ? (cmp ? `Picture 3 is the owner's original photo (the raw material).` : "Picture 1 is the final ad. Picture 2 is the owner's original photo (the raw material).") : "The owner's original photo was not available: say so where it matters.",
             `The business's verified facts (the only ones an ad may state):\n${input.facts?.length ? input.facts.map((f) => `- ${f}`).join("\n") : "- none given"}`,
             `Real contact channels:\n${input.contact?.length ? input.contact.map((c) => `- ${c}`).join("\n") : "- none given"}`,
             input.preservation ? `Product preservation, measured by code:\n${input.preservation}` : "",
           ]
         : []),
+      // 7D.15 K2: a changed critic is its own experiment: STUDIO_CRITIC_GUIDANCE (default off; off = "" filtered out).
+      studioAdvice(ws, "critic_judge"),
     ]
       .filter(Boolean)
       .join("\n\n"),
@@ -300,6 +359,9 @@ export async function blindCritique(
   if (guarded.removed.length) guarded.judgement.intentGap += ` [removed fixes that asked for a contact the business does not have: ${guarded.removed.join(" | ")}]`;
   const gated = commercialGate(guarded.judgement);
   const { judgement, dropped } = { judgement: gated, dropped: checked.dropped };
+  // A comparison counts only with both versions judged (an incomplete one is kept as written, not used).
+  if (!cmp) delete judgement.comparison;
+  if (cmp && judgement.comparison && new Set(judgement.comparison.versions.map((v) => v.label)).size === 2) judgement.resolved = { ...judgement.comparison, originalMediaId: cmp.beforeMediaId, fixMediaId: input.mediaId, originalLabel: origLabel, fixLabel };
   db().prepare("UPDATE design_critiques SET judgement = ? WHERE id = ?").run(JSON.stringify(judgement), id);
   return { status: "critiqued", id, round, blind, judgement, dropped };
 }

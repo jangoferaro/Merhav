@@ -1,0 +1,18 @@
+{
+  "toolResult": "Message #1 sent.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Quote: boiler repair 650",
+      "status": "sent",
+      "error": ""
+    }
+  ],
+  "providerSent": [
+    {
+      "to": "whatsapp:+393331230001",
+      "body": "Quote: boiler repair 650"
+    }
+  ]
+}

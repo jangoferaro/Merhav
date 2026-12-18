@@ -12,9 +12,26 @@ export async function runRoutine(id: string): Promise<string> {
   db().prepare("UPDATE routines SET last_run_at = ?, next_run_at = ? WHERE id = ?").run(now(), now() + r.every_minutes * 60e3, id);
   const agent = getAgent(r.workspace_id, r.agent_id);
   if (!agent) return "agent missing";
+  // 7D.13-P: a paused agent (over the plan's active agents) runs no routine; the routine stays as it is.
+  const { agentActive } = await import("./modules/agentLimit");
+  if (!agentActive(r.workspace_id, agent.id)) {
+    const msg = wsText(r.workspace_id, "err.agentPaused", { name: agent.name });
+    logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineFailed", { name: r.name, error: msg }), { routineId: id, paused: true }, agent.id);
+    return msg;
+  }
+  // 7D.14 T3 (ROUTINE_PRECHECK=1 only): nothing at all to work on (checked in code) → no paid run, the reason logged.
+  const { routinePrecheckOn, routineSkip } = await import("./modules/economy/routinePrecheck");
+  const skip = routinePrecheckOn() ? routineSkip(r.workspace_id, agent.catalog_key ?? "") : null;
+  if (skip) {
+    const why = wsText(r.workspace_id, `routine.skip.${skip}`);
+    logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineSkipped", { name: r.name, why }), { routineId: id, skipped: skip }, agent.id);
+    return why;
+  }
   try {
     const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", wsText(r.workspace_id, "activity.routineTitle", { name: r.name }));
-    const res = await runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt });
+    // 7D.13 E: the routine's calls are metered under its name as the task type.
+    const { withMeter } = await import("./modules/economy/metering");
+    const res = await withMeter({ taskType: `routine:${r.name}` }, () => runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt }));
     appendMessages(convId, res.appended);
     logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineRan", { name: r.name, text: res.text.slice(0, 200) }), { routineId: id, conversationId: convId }, agent.id);
     return res.text;

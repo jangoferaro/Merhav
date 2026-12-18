@@ -1,0 +1,10 @@
+{
+  "followup": {
+    "id": 1,
+    "recipient": "+393331230001",
+    "body": "Volevamo sapere se hai visto il preventivo",
+    "status": "discarded",
+    "error": "the person wrote in after this follow-up was drafted",
+    "ref": "outreach:whatsapp:+393331230001;followup"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "agentToolOutput": [
+    "Queued in the outbox; the owner reviews and sends it."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+972521230001",
+      "body": "היי דנה, תזכורת לתור שלך במספרת הדגמה מחר, 2026-12-17 בשעה 02:26 (תספורת). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b1-he1@1797467175927"
+    },
+    {
+      "id": 2,
+      "recipient": "+972521230001",
+      "body": "היי דנה, תזכורת לתור שלך מחר. נא לאשר הגעה 🙏",
+      "status": "pending",
+      "error": "",
+      "ref": "outreach:whatsapp:+972521230001;"
+    }
+  ]
+}

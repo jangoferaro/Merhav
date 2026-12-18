@@ -1,0 +1,62 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6c87c7a6d1e6be36
+
+(node:8463) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/review7d14T1A/grantsSurviveRemoval.test.ts (4 tests | 4 failed) 266ms
+   × grants after the account take-back (he1) > a member let in (and granted) by the earlier registrant starts with no grant when invited again 71ms
+     → expected true to be false // Object.is equality
+   × grants after the account take-back (he1) > an account that leaves a business it was let into before its address was proven loses its grants there 69ms
+     → expected true to be false // Object.is equality
+   × grants after the account take-back (it1) > a member let in (and granted) by the earlier registrant starts with no grant when invited again 65ms
+     → expected true to be false // Object.is equality
+   × grants after the account take-back (it1) > an account that leaves a business it was let into before its address was proven loses its grants there 60ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/review7d14T1A/grantsSurviveRemoval.test.ts > grants after the account take-back (he1) > a member let in (and granted) by the earlier registrant starts with no grant when invited again
+ FAIL  server/review7d14T1A/grantsSurviveRemoval.test.ts > grants after the account take-back (it1) > a member let in (and granted) by the earlier registrant starts with no grant when invited again
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ server/review7d14T1A/grantsSurviveRemoval.test.ts:36:124
+     34|     // The real owner invites the same person again (team.ts invite ac…
+     35|     member(ws, `${ws}-staff`, "member");
+     36|     for (const k of ["messages", "bookings"] as const) expect(canAppro…
+       |                                                                                                                            ^
+     37|   });
+     38| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/review7d14T1A/grantsSurviveRemoval.test.ts > grants after the account take-back (he1) > an account that leaves a business it was let into before its address was proven loses its grants there
+ FAIL  server/review7d14T1A/grantsSurviveRemoval.test.ts > grants after the account take-back (it1) > an account that leaves a business it was let into before its address was proven loses its grants there
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ server/review7d14T1A/grantsSurviveRemoval.test.ts:45:82
+     43|     expect(db().prepare("SELECT 1 FROM members WHERE workspace_id = ? …
+     44|     member(ws, `${ws}-staff`, "member");
+     45|     expect(canApprove(ws, { kind: "staff", userId: `${ws}-staff` }, "m…
+       |                                                                                  ^
+     46|   });
+     47| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  10:29:29
+   Duration  708ms (transform 229ms, setup 0ms, collect 273ms, tests 266ms, environment 0ms, prepare 30ms)
+

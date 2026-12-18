@@ -1,0 +1,22 @@
+{
+  "toolResults": [
+    "Queued in the outbox; the owner reviews and sends it.",
+    "Queued in the outbox; the owner reviews and sends it."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+972521230001",
+      "body": "Demo follow-up 1",
+      "status": "pending",
+      "error": ""
+    },
+    {
+      "id": 2,
+      "recipient": "052-1230001",
+      "body": "Demo follow-up 2",
+      "status": "pending",
+      "error": ""
+    }
+  ]
+}

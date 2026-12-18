@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-acbc6a02d9ee27d58
+
+(node:15222) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/security7d13S/taint.test.ts (8 tests) 973ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  01:15:11
+   Duration  7.49s (transform 3.69s, setup 0ms, collect 5.95s, tests 973ms, environment 0ms, prepare 138ms)
+

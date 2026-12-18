@@ -1,0 +1,9 @@
+{
+  "changedFiles": [
+    "server/modules/design/concepts.ts",
+    "server/modules/design/pipeline.ts",
+    "server/modules/design/blindCritic.ts"
+  ],
+  "designerPromptAndToolsSame": true,
+  "modelSame": true
+}

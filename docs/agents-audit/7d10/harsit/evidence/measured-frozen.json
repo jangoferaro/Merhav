@@ -1,0 +1,378 @@
+{
+  "label": "frozen",
+  "applied": 23,
+  "notApplied": 30,
+  "checks": [
+    {
+      "layer": "bandfade",
+      "what": "x",
+      "asked": "0",
+      "drawn": "0",
+      "ok": true
+    },
+    {
+      "layer": "bandfade",
+      "what": "y",
+      "asked": "900",
+      "drawn": "820",
+      "ok": false
+    },
+    {
+      "layer": "bandfade",
+      "what": "w",
+      "asked": "1080",
+      "drawn": "1080",
+      "ok": true
+    },
+    {
+      "layer": "bandfade",
+      "what": "h",
+      "asked": "450",
+      "drawn": "530",
+      "ok": false
+    },
+    {
+      "layer": "lift",
+      "what": "added",
+      "asked": "added",
+      "drawn": "in the document",
+      "ok": true
+    },
+    {
+      "layer": "cup",
+      "what": "x",
+      "asked": "600",
+      "drawn": "610",
+      "ok": false
+    },
+    {
+      "layer": "cup",
+      "what": "y",
+      "asked": "385",
+      "drawn": "380",
+      "ok": false
+    },
+    {
+      "layer": "cup",
+      "what": "w",
+      "asked": "270",
+      "drawn": "250",
+      "ok": false
+    },
+    {
+      "layer": "cup",
+      "what": "h",
+      "asked": "297",
+      "drawn": "275",
+      "ok": false
+    },
+    {
+      "layer": "cup",
+      "what": "rotate",
+      "asked": "-7",
+      "drawn": "-7",
+      "ok": true
+    },
+    {
+      "layer": "cup",
+      "what": "effects",
+      "asked": "grain",
+      "drawn": "grain",
+      "ok": true
+    },
+    {
+      "layer": "bowl",
+      "what": "x",
+      "asked": "180",
+      "drawn": "195",
+      "ok": false
+    },
+    {
+      "layer": "bowl",
+      "what": "y",
+      "asked": "505",
+      "drawn": "470",
+      "ok": false
+    },
+    {
+      "layer": "bowl",
+      "what": "w",
+      "asked": "330",
+      "drawn": "310",
+      "ok": false
+    },
+    {
+      "layer": "bowl",
+      "what": "h",
+      "asked": "203",
+      "drawn": "190",
+      "ok": false
+    },
+    {
+      "layer": "bowl",
+      "what": "rotate",
+      "asked": "6",
+      "drawn": "6",
+      "ok": true
+    },
+    {
+      "layer": "bowl",
+      "what": "effects",
+      "asked": "grain",
+      "drawn": "grain",
+      "ok": true
+    },
+    {
+      "layer": "arrows",
+      "what": "x",
+      "asked": "430",
+      "drawn": "440",
+      "ok": false
+    },
+    {
+      "layer": "arrows",
+      "what": "y",
+      "asked": "365",
+      "drawn": "340",
+      "ok": false
+    },
+    {
+      "layer": "arrows",
+      "what": "w",
+      "asked": "220",
+      "drawn": "220",
+      "ok": true
+    },
+    {
+      "layer": "arrows",
+      "what": "h",
+      "asked": "430",
+      "drawn": "420",
+      "ok": false
+    },
+    {
+      "layer": "arrows",
+      "what": "opacity",
+      "asked": "0.55",
+      "drawn": "0.55",
+      "ok": true
+    },
+    {
+      "layer": "label_cup",
+      "what": "x",
+      "asked": "585",
+      "drawn": "580",
+      "ok": false
+    },
+    {
+      "layer": "label_cup",
+      "what": "y",
+      "asked": "735",
+      "drawn": "690",
+      "ok": false
+    },
+    {
+      "layer": "label_cup",
+      "what": "w",
+      "asked": "300",
+      "drawn": "310",
+      "ok": false
+    },
+    {
+      "layer": "label_cup",
+      "what": "h",
+      "asked": "80",
+      "drawn": "80",
+      "ok": true
+    },
+    {
+      "layer": "label_bowl",
+      "what": "x",
+      "asked": "185",
+      "drawn": "190",
+      "ok": false
+    },
+    {
+      "layer": "label_bowl",
+      "what": "y",
+      "asked": "735",
+      "drawn": "690",
+      "ok": false
+    },
+    {
+      "layer": "label_bowl",
+      "what": "w",
+      "asked": "320",
+      "drawn": "320",
+      "ok": true
+    },
+    {
+      "layer": "label_bowl",
+      "what": "h",
+      "asked": "80",
+      "drawn": "80",
+      "ok": true
+    },
+    {
+      "layer": "what",
+      "what": "x",
+      "asked": "70",
+      "drawn": "70",
+      "ok": true
+    },
+    {
+      "layer": "what",
+      "what": "y",
+      "asked": "945",
+      "drawn": "975",
+      "ok": false
+    },
+    {
+      "layer": "what",
+      "what": "w",
+      "asked": "940",
+      "drawn": "940",
+      "ok": true
+    },
+    {
+      "layer": "what",
+      "what": "h",
+      "asked": "52",
+      "drawn": "52",
+      "ok": true
+    },
+    {
+      "layer": "how",
+      "what": "x",
+      "asked": "70",
+      "drawn": "70",
+      "ok": true
+    },
+    {
+      "layer": "how",
+      "what": "y",
+      "asked": "1005",
+      "drawn": "1035",
+      "ok": false
+    },
+    {
+      "layer": "how",
+      "what": "w",
+      "asked": "940",
+      "drawn": "940",
+      "ok": true
+    },
+    {
+      "layer": "how",
+      "what": "h",
+      "asked": "104",
+      "drawn": "100",
+      "ok": false
+    },
+    {
+      "layer": "how",
+      "what": "type size",
+      "asked": "33px",
+      "drawn": "not measured",
+      "ok": false
+    },
+    {
+      "layer": "price",
+      "what": "x",
+      "asked": "70",
+      "drawn": "70",
+      "ok": true
+    },
+    {
+      "layer": "price",
+      "what": "y",
+      "asked": "1122",
+      "drawn": "1150",
+      "ok": false
+    },
+    {
+      "layer": "price",
+      "what": "w",
+      "asked": "940",
+      "drawn": "940",
+      "ok": true
+    },
+    {
+      "layer": "price",
+      "what": "h",
+      "asked": "72",
+      "drawn": "72",
+      "ok": true
+    },
+    {
+      "layer": "cta",
+      "what": "x",
+      "asked": "70",
+      "drawn": "70",
+      "ok": true
+    },
+    {
+      "layer": "cta",
+      "what": "y",
+      "asked": "1224",
+      "drawn": "1250",
+      "ok": false
+    },
+    {
+      "layer": "cta",
+      "what": "w",
+      "asked": "720",
+      "drawn": "700",
+      "ok": false
+    },
+    {
+      "layer": "cta",
+      "what": "h",
+      "asked": "56",
+      "drawn": "50",
+      "ok": false
+    },
+    {
+      "layer": "cta",
+      "what": "type size",
+      "asked": "34px",
+      "drawn": "not measured",
+      "ok": false
+    },
+    {
+      "layer": "wordmark",
+      "what": "x",
+      "asked": "790",
+      "drawn": "790",
+      "ok": true
+    },
+    {
+      "layer": "wordmark",
+      "what": "y",
+      "asked": "1220",
+      "drawn": "1250",
+      "ok": false
+    },
+    {
+      "layer": "wordmark",
+      "what": "w",
+      "asked": "220",
+      "drawn": "220",
+      "ok": true
+    },
+    {
+      "layer": "wordmark",
+      "what": "h",
+      "asked": "60",
+      "drawn": "50",
+      "ok": false
+    },
+    {
+      "layer": "wordmark",
+      "what": "type size",
+      "asked": "40px",
+      "drawn": "not measured",
+      "ok": false
+    }
+  ]
+}

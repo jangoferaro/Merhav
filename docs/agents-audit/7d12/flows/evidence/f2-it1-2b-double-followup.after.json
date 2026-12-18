@@ -1,0 +1,15 @@
+{
+  "toolResults": [
+    "Queued in the outbox; the owner reviews and sends it.",
+    "Not queued: message #1 to this person already waits for the owner's approval:\nDemo follow-up 1\nDo not contact them twice. If this new text should go instead, call send_message again with replaces: 1."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Demo follow-up 1",
+      "status": "pending",
+      "error": ""
+    }
+  ]
+}

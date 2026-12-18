@@ -19,6 +19,16 @@ function lapse(ws: string, what: string, lapsed: boolean) {
 }
 
 export async function dueEntitlements() {
+  // 7D.13-P: a plan that now includes fewer active agents (trial ended, downgrade): the extra agents are
+  // paused (kept, never deleted) and the owner sees which on the plan page; room again brings them back.
+  const { enforceAgentLimit } = await import("./agentLimit");
+  for (const { workspace_id: ws } of db().prepare("SELECT DISTINCT workspace_id FROM agents").all() as { workspace_id: string }[]) {
+    try {
+      enforceAgentLimit(ws);
+    } catch (e) {
+      console.error("entitlements agents:", (e as Error).message);
+    }
+  }
   for (const { workspace_id: ws } of db().prepare("SELECT workspace_id FROM phone_numbers").all() as { workspace_id: string }[]) {
     if (!lapse(ws, "phone", workspacePlan(ws).limits.phoneMinutes <= 0)) continue;
     try {

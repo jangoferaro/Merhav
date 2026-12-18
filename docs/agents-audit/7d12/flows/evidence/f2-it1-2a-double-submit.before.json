@@ -1,0 +1,19 @@
+{
+  "request": {
+    "full_name": "Cliente Demo",
+    "phone": "333 1230001",
+    "city": "Bologna",
+    "problem": "Perdita dal boiler",
+    "urgency": "Questa settimana"
+  },
+  "records": [
+    {
+      "id": "08f1a421-9179-4d12-9ba6-04fafd12a947",
+      "data": "{\"full_name\":\"Cliente Demo\",\"phone\":\"+393331230001\",\"city\":\"Bologna\",\"problem\":\"Perdita dal boiler\",\"urgency\":\"Questa settimana\",\"status\":\"Nuova\"}"
+    },
+    {
+      "id": "e9c4a0bd-84f3-4d9a-a013-2138c476a99d",
+      "data": "{\"full_name\":\"Cliente Demo\",\"phone\":\"+393331230001\",\"city\":\"Bologna\",\"problem\":\"Perdita dal boiler\",\"urgency\":\"Questa settimana\",\"status\":\"Nuova\"}"
+    }
+  ]
+}

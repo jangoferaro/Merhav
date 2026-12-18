@@ -1,0 +1,14 @@
+{
+  "rollback": {
+    "restored": 4,
+    "removed": 0,
+    "blocked": []
+  },
+  "agent": {
+    "name": "Mine",
+    "tools": [],
+    "denied": [
+      "knowledge"
+    ]
+  }
+}

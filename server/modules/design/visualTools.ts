@@ -43,15 +43,15 @@ const FORMATS: Record<DesignFormat, { w: number; h: number }> = { post: { w: 108
 export const LAYER_HELP = `A layer document: {width,height,background,layers:[...],intent,caption,defaults}. Write short: box:[x,y,w,h] instead of x,y,w,h; defaults:{text:{lang,family,fill,...},shape:{...}} applies to every layer of that kind that does not set the field. Layers draw in order (later on top). Every layer: id, x,y,w,h (px, may go outside the canvas), rotate, anchor{x,y 0..1}, scale, flip, opacity, blend (normal multiply screen overlay soft-light hard-light color-burn color-dodge difference exclusion luminosity color saturation hue darken lighten), mask{shape rect|ellipse|path, inset[4%], radius, d, assetId (alpha/luminance), fade{angle,from,to}, invert}, effects[], protected, motion{role, depth 0..1, options[]}.
 Coordinates: x,y,w,h are pixels on the canvas, [0,0] top-left. Inside a group, a child's x,y are measured from the group's own top-left corner (a group at [560,28] with a child at [0,0] draws the child at 560,28); the group's rotate/scale turn all its children around the group's anchor. A mask's inset and fade are % of its own layer; a mask assetId is stretched over the layer's box. Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").\nKinds: image{assetId, fit cover|contain|fill|none, focal{x,y %}} · text{text ("\\n" = your line break) or runs[{text,family,weight,size,italic,color,tracking,axes,case,baseline}], lang he|it|en, family, size, weight, italic, axes{wght,wdth,opsz,SOFT,WONK}, tracking (em), leading, align start|center|end|justify, valign, case, wrap balance|pretty|manual|normal, fit none|width|box (fills the box with the real font), hanging, fill (colour | gradient | {assetId} = photo inside the letters), stroke{color,width}, path{d,startOffset} (text on a path), glyphs[{i,dx,dy,rotate,scale,color}] (lettering)} · shape{shape rect|ellipse|path|line, d, fill (colour|gradient), stroke, radius} · vector{viewBox [minX,minY,w,h], paths[{d,fill,stroke,strokeWidth}]} (a colour may be "none") · gradient{gradient{type linear|radial|conic, angle, at, stops[{color,at}]}} · texture{texture noise|paper|halftone|grid|lines|risograph|canvas, color, amount, scale, seed} · group{children[], clip}.
 Effects: contact_shadow, cast_shadow (needs a cut-out), drop_shadow, reflection, directional_light, light_bounce, dof, glow, grain, paper, print{halftone|misregister}, glass, metallic{gold|silver|copper|chrome|bronze}, adjust.
-Intent (declare what is on purpose, so the check reads it as a choice, not a fault): noHeadline, noCta (the action goes in the caption), oneWord, typeOnly, fullBleed, breaksFrame[layer ids], textBehind[text layer ids hidden by an object], lowContrast[decorative text ids], dense. Prices, dates and numbers are always checked in full.
+Intent (declare what is on purpose, so the check reads it as a choice, not a fault): noHeadline, noCta (the action goes in the caption), oneWord, typeOnly, fullBleed, breaksFrame[layer ids], textBehind[text layer ids hidden by an object], lowContrast[decorative text ids], lockups[[text ids set tight on purpose as one unit]], dense. Separate text blocks (brand, price, call to action, headline) are measured for the room between them. Prices, dates and numbers are always checked in full.
 Variable fonts: Fraunces Var (wght, opsz 9-144, SOFT, WONK), Inter Var (wght, opsz), Heebo Var, Rubik Var (Hebrew, wght), Noto Serif Hebrew Var (wght, wdth 62.5-100), plus the static families of render_still.
 A protected layer (the real product) may be placed, scaled and shadowed; never recoloured, filtered, blended or cut.`;
 
 export function visualTools(ws: string, maker: string, quota: { take(subject: string): string | null; done?(subject: string, tech: import("./techCheck").TechFinding[]): void; refund?(subject: string): void }): ToolImpl[] {
-  type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string };
+  type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string; probe?: import("../visual/layers").Probe; mediaId?: string };
   /** The last document of each piece in this task, so a fix can be a patch (7D.4 token saving). */
   const lastDoc = new Map<string, ComposeIn>();
-  const renderDoc = async (i: ComposeIn): Promise<string> => {
+  const renderDoc = async (i: ComposeIn, fix?: { before: ComposeIn; changes: import("../visual/layers").LayerChangeT[]; fixType?: string }): Promise<string> => {
     const L = await import("../visual/layers");
     const { repairAndParse, explainIssues } = await import("../visual/docRepair");
     const size = FORMATS[i.format];
@@ -90,13 +90,24 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const composed = await L.compose(ws, doc, i.subject);
       saveLayerDraft(ws, null);
       // The fixed document is the one a later revise_layers patches.
-      lastDoc.set(i.subject.trim().toLocaleLowerCase(), { ...i, doc: doc as unknown as Record<string, unknown> });
+      const kept: ComposeIn = { ...i, doc: doc as unknown as Record<string, unknown>, probe: composed.probe };
+      lastDoc.set(i.subject.trim().toLocaleLowerCase(), kept);
       const { inspectPage } = await import("../studio/render");
       const ins = fixedIns ?? (await inspectPage(L.compile(ws, doc).html, size.w, size.h));
       const extra = composed.problems.map((p) => ({ check: p.includes("protected") ? ("resolution" as const) : ("rtl" as const), detail: p, severity: "block" as const }));
       const { renderStill } = await import("./tools");
       const r = await renderStill(ws, maker, { format: i.format, html: "", subject: i.subject, request: i.request, rationale: i.rationale, directionsId: i.directions_id }, { ins, tech: extra, intent: doc.intent, autofixed: fixed });
       if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
+      kept.mediaId = r.mediaId;
+      // 7D.10 part 3: a fix is measured against what it asked, on the render, before anyone judges it.
+      let measured = "";
+      if (fix) {
+        const { verifyChanges, recordFix } = await import("../visual/verifyFix");
+        const report = verifyChanges({ before: L.LayerDoc.parse(fix.before.doc), beforeProbe: fix.before.probe, changes: fix.changes, after: doc, afterProbe: composed.probe, notes: composed.notes, autofixed: fixed, brandName: (await import("./autofix")).brandNameOf(ws) });
+        if (fix.before.mediaId) recordFix(ws, { subject: i.subject, beforeMediaId: fix.before.mediaId, afterMediaId: r.mediaId, rationale: i.rationale, fixType: fix.fixType, report });
+        measured = `\n${report.text}`;
+      }
+      const drawNotes = composed.notes.length ? `\nNot drawn (the engine cannot, said plainly): ${composed.notes.join("; ")}.` : "";
       quota.done?.(i.subject, r.tech);
       const findings = r.tech.length ? r.tech.map((f) => `- [${f.severity}] ${f.check}: ${f.detail}`).join("\n") : "none";
       const { preservationText, rememberPreservation } = await import("../visual/preserve");
@@ -105,7 +116,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const fit = composed.probe.layers.filter((l) => l.text).map((l) => `${l.id} ${Math.round(l.text!.size)}px ${l.text!.lines} line(s)${l.text!.overflow ? " OVERFLOWS its box" : ""}${l.text!.loaded ? "" : " FONT NOT LOADED"}`).join("; ");
       const fixedNote = fixed.length ? `\nFixed in code before measuring${stopped} (not a design round; your next patch applies to this fixed document): ${fixed.join("; ")}.` : "";
       const state = r.row.status === "in_review" ? "Draft waiting for the owner's approval; nothing was sent." : "Blocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round).";
-      return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${fixedNote}${pres}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.${seeAsset(composed.asset.id)}`;
+      return `Rendered ${i.format} in ${composed.ms} ms (piece ${r.row.id}, picture ${r.mediaId}, layered asset ${composed.asset.id}). Type as set: ${fit || "none"}.${fixedNote}${pres}${measured}${drawNotes}\nTechnical findings:\n${findings}\n${state} Then run critique_design on picture ${r.mediaId}; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.${seeAsset(composed.asset.id)}`;
     } catch (e) {
       quota.refund?.(i.subject);
       return `Not rendered (no round used): the engine failed: ${(e as Error).message}. Nothing was made; fix what it names (or try again) with the same subject.`;
@@ -240,9 +251,9 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       name: "revise_layers",
       description:
         "Fix a piece you composed in this task by sending only what changes, not the whole document again (much cheaper): set{id,...fields} changes fields of a layer, remove 'id', add{layer} with after 'id' (null = at the bottom), move 'id' after 'id' (null = bottom), doc{background,intent,caption}. Renders the new round with the same subject (before and after are both kept) and the same checks. Counts toward the render limits.",
-      schema: z.object({ subject: z.string().min(3).max(120), rationale: z.string().min(5).max(2000), changes: z.array(z.record(z.string(), z.unknown())).min(1).max(40) }),
+      schema: z.object({ subject: z.string().min(3).max(120), rationale: z.string().min(5).max(2000), changes: z.array(z.record(z.string(), z.unknown())).min(1).max(40), fix_type: z.string().max(40).optional() }),
       inputSchema: { type: "object", properties: { subject: { type: "string" }, rationale: { type: "string", description: "What the fix changes and why" }, changes: { type: "array", items: { type: "object" } } }, required: ["subject", "rationale", "changes"] },
-      run: async (i: { subject: string; rationale: string; changes: Record<string, unknown>[] }) => {
+      run: async (i: { subject: string; rationale: string; changes: Record<string, unknown>[]; fix_type?: string }) => {
         const last = lastDoc.get(i.subject.trim().toLocaleLowerCase());
         if (!last) return `Nothing to revise: "${i.subject}" was not composed with compose_layers in this task. Compose it first.`;
         const L = await import("../visual/layers");
@@ -259,16 +270,16 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
           if (!again.ok) return `Not revised (no round used): after the changes the document is not valid.\n${explainIssues(again.issues, again.doc)}`;
         }
         if (problems.length) return `Not revised: ${problems.join("; ")}. Layer ids: ${JSON.stringify(((last.doc.layers as { id: string }[]) ?? []).map((l) => l.id))}.`;
-        return renderDoc({ ...last, doc, rationale: i.rationale });
+        return renderDoc({ ...last, doc, rationale: i.rationale, probe: undefined, mediaId: undefined }, { before: last, changes: checked.map((c) => c.data!), fixType: i.fix_type });
       },
     },
     {
       name: "plan_ai_image",
       description:
         "Brief an AI picture as a photographer or illustrator would, and ask the owner for its cost. Kinds: product, food, lifestyle, architecture, fashion, conceptual, still_life, macro, cinematic, art_illustration, editorial_illustration, hand_illustration, texture, background, collage, isolated_object, concept_art, surreal. Spec: subject, environment, angle, distance, lens, lighting, palette, materiality, depthOfField, mood, composition, textFree[{zone,share}] (where your type will go), format, brand{colors,avoid,notes}, transparent, quality. The model never writes text or logos: you set them in compose_layers. Returns the brief, the estimate and the request (usually awaiting the owner's approval). Free to plan.",
-      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300) }),
-      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the picture is for, in the owner's terms" } }, required: ["spec", "purpose"] },
-      run: async (i: { spec: Record<string, unknown>; purpose: string }) => {
+      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300), owner_asks_first: z.boolean().optional() }),
+      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the picture is for, in the owner's terms" }, owner_asks_first: { type: "boolean", description: "true when the owner said to be asked before any spend: the request then waits for them even inside their allowance" } }, required: ["spec", "purpose"] },
+      run: async (i: { spec: Record<string, unknown>; purpose: string; owner_asks_first?: boolean }) => {
         const P = await import("../visual/provider");
         const $ = await import("../visual/spend");
         const s = P.ShotSpec.safeParse(i.spec);
@@ -278,7 +289,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         const had = P.findGenerated(ws, s.data);
         if (had) return `Already made for this business with the same brief: asset ${had.final.id} (original ${had.raw.id}). Use it: no new picture, no cost. For other formats run derive_formats on it.`;
         const est = P.estimate({ quality: s.data.quality, size: size.request, promptChars: prompt.length });
-        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`);
+        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
         return `Brief:\n${prompt}\nSize asked: ${size.request} → ${size.final.w}x${size.final.h}. Up to $${est.usd} (${est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run make_ai_image with it" : "awaiting the owner's approval. Tell the owner what it is for and what it costs; meanwhile do not substitute a weaker picture without saying so"}.`;
       },
     },
@@ -317,14 +328,14 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       name: "plan_ai_edit",
       description:
         "Plan an AI edit (the same spec as edit_ai_image) and ask the owner for its real cost: the estimate counts the input pictures, so it is higher than a new picture of the same size. Free to plan. Returns the estimate and the spend request (usually awaiting the owner's approval); then edit_ai_image with that request id and the same spec.",
-      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300) }),
-      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the edit is for, in the owner's terms" } }, required: ["spec", "purpose"] },
-      run: async (i: { spec: Record<string, unknown>; purpose: string }) => {
+      schema: z.object({ spec: z.record(z.string(), z.unknown()), purpose: z.string().min(5).max(300), owner_asks_first: z.boolean().optional() }),
+      inputSchema: { type: "object", properties: { spec: { type: "object" }, purpose: { type: "string", description: "What the edit is for, in the owner's terms" }, owner_asks_first: { type: "boolean", description: "true when the owner said to be asked before any spend: the request then waits for them even inside their allowance" } }, required: ["spec", "purpose"] },
+      run: async (i: { spec: Record<string, unknown>; purpose: string; owner_asks_first?: boolean }) => {
         const P = await import("../visual/provider");
         const $ = await import("../visual/spend");
         try {
           const p = await P.planEdit(ws, i.spec);
-          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`);
+          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
           return `Edit plan: ${p.e.kind} at ${p.size}, ${p.e.quality} quality. Up to $${p.est.usd} (${p.est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run edit_ai_image with it and the same spec" : "awaiting the owner's approval. Tell the owner what it is for and what it costs"}.`;
         } catch (e) {
           return `Not planned: ${(e as Error).message}.`;

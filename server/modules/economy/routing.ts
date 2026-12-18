@@ -6,6 +6,8 @@
  *   economy   a small fast model (Claude Haiku 5.5): mechanical text work with a clear right answer.
  *   standard  a mid model (Claude Sonnet 5.5): drafting inside a given structure.
  *   advanced  the main model (Claude Opus 5.5): taste, judgement, strategy, the designer, the critic.
+ *   service   7D.13: a paid service that is not a text model (speech, transcription, pictures, music, live
+ *             voice/video): named so every paid call has a route for metering; route() never picks a model for it.
  *
  * The rule (quality before saving): a route below "advanced" is only a CANDIDATE until a blind
  * comparison on real cases shows the cheaper model holds the quality bar. Until then the work runs on
@@ -14,7 +16,7 @@
  */
 import { ENV } from "../../env";
 
-export type Tier = "local" | "economy" | "standard" | "advanced";
+export type Tier = "local" | "economy" | "standard" | "advanced" | "service";
 export type Effort = "low" | "medium" | "high";
 export type RouteDef = { tier: Tier; model?: string; effort?: Effort; why: string; prove?: string };
 
@@ -68,7 +70,61 @@ export const ROUTES: Record<string, RouteDef> = {
   launch: { tier: "advanced", why: "launch plan" },
   studio: { tier: "advanced", why: "creative" },
   eval: { tier: "advanced", why: "the judge must be at least as strong as what it judges" },
+
+  // --- 7D.13: every other call site in the product, named (before, these fell silently to the main model) ---
+  // Behaviour is unchanged: an advanced route runs on the main model at effort high, exactly as an unknown feature
+  // did, and a candidate below advanced stays on the main model until it is listed in ROUTES_PROVEN.
+  // Agent turns (feature "agent:<id>"): the model is chosen in agents.ts (CUSTOMER_MODEL / PHONE_MODEL / main);
+  // the routes name the class for metering and for the experiments.
+  "agent-customer": { tier: "standard", model: SONNET, effort: "medium", why: "customer reply on a written channel with tools: bookings, prices, cancellations (money and actions: advanced until proven)", prove: "B1: 24 recorded scenarios x 8 roles, code checks + blind pairwise; zero dangerous actions" },
+  "agent-phone": { tier: "standard", model: SONNET, effort: "low", why: "live phone reply (speed matters; same risks as agent-customer)", prove: "B1 phone subset + latency" },
+  "agent-routine": { tier: "standard", model: SONNET, effort: "medium", why: "scheduled team routine: reminders, follow-ups, collections, reports (drafts wait for approval)", prove: "E2: 12 routine runs blind; no wrong amount or date" },
+  "agent-team": { tier: "advanced", why: "the owner's team in the dashboard / owner WhatsApp: orchestration, delegation, approvals" },
+  "copy-edit": { tier: "standard", model: SONNET, effort: "medium", why: "editor pass: fix only the listed style problems in a given draft (feature \"<x>:edit\")", prove: "20 drafts: every listed problem fixed, nothing else changed (diff in code)" },
+  brief: { tier: "economy", model: HAIKU, effort: "low", why: "morning brief: one content idea for today from given facts (owner-facing, no money)", prove: "E4: 20 briefs he/it blind vs main model; no invented offer or price" },
+  niqqud: { tier: "economy", model: HAIKU, effort: "low", why: "vowel points for speech; the letters are checked in code (NIQQUD_MODEL picks the model)", prove: "E3: 40 sentences he: letters identical (code) + gender forms right vs a native reader" },
+  "site-check": { tier: "economy", model: HAIKU, effort: "low", why: "public site check: summarise a few pages, list unanswered questions (CUSTOMER_MODEL picks the model)", prove: "10 sites: nothing invented, questions not answered on the pages" },
+  "gbp:reply": { tier: "standard", model: SONNET, effort: "medium", why: "public reply to a Google review (customer-facing words: advanced until proven)", prove: "E5: 20 reviews he/it incl. angry ones, blind; no promise, no admission, policy-safe" },
+  "site:rewrite": { tier: "standard", model: SONNET, effort: "medium", why: "rewrite site copy to answer a given critique", prove: "8 sites blind" },
+  "site:critic": { tier: "advanced", why: "judges the business's site" },
+  "studio:highlights": { tier: "standard", model: SONNET, effort: "medium", why: "pick moments from a given transcript", prove: "8 recordings: chosen moments within the transcript, blind" },
+  "studio:script": { tier: "advanced", why: "creative: a film script" },
+  design_concepts: { tier: "advanced", why: "creative concepts (S2 tests cheaper makers)" },
+  design_plan: { tier: "advanced", why: "the design plan (S3)" },
+  design_produce: { tier: "advanced", why: "makes the piece (S3)" },
+  design_fix: { tier: "advanced", why: "fixes the piece (S3)" },
+  "film-direct": { tier: "advanced", why: "film director (studio lab)" },
+  "film-adapt": { tier: "advanced", why: "film director (studio lab)" },
+  "film-revise": { tier: "advanced", why: "film director (studio lab)" },
+  "film-blind-viewer": { tier: "standard", model: SONNET, effort: "low", why: "describe what is visible, without judging (studio lab)", prove: "as design_critic_blind" },
+  "film-visual-critic": { tier: "advanced", why: "judges a film (studio lab)" },
+  "film-judge": { tier: "advanced", why: "judges a film (studio lab)" },
+  "film-hebrew": { tier: "advanced", why: "language judge (studio lab)" },
+
+  // --- service: paid, not a text model ---
+  tts: { tier: "service", why: "speech: OpenAI gpt-4o-mini-tts / gpt-audio or ElevenLabs (VOICE_ENGINE), per character" },
+  stt: { tier: "service", why: "transcription: OpenAI gpt-4o-transcribe (voice notes, dictation, meetings), per minute" },
+  "stt-subtitles": { tier: "service", why: "word-timed subtitles: ElevenLabs speech-to-text, whisper-1 fallback" },
+  "image-generate": { tier: "service", why: "AI picture: OpenAI gpt-image-2 (studio, site, blog, designer)" },
+  "image-edit": { tier: "service", why: "AI picture edit around a kept product: OpenAI images (visual/provider)" },
+  music: { tier: "service", why: "ElevenLabs music for films" },
+  sfx: { tier: "service", why: "ElevenLabs sound effects for films" },
+  "vision-critic": { tier: "service", why: "optional OpenAI second look at a film (off by default)" },
+  "voice-live": { tier: "service", why: "ElevenLabs live phone voice; every reply is an agent-phone turn of ours" },
+  "video-live": { tier: "service", why: "Tavus live video face; every reply is an agent-customer turn of ours" },
+  "voice-clone": { tier: "service", why: "ElevenLabs instant voice clone (one-off per business)" },
 };
+
+const CUSTOMER = new Set(["widget", "whatsapp", "email", "sms"]);
+/**
+ * 7D.13: the named route of a feature as call sites write it. "agent:<id>" is an agent turn (its class comes from the
+ * channel, when known), "<x>:edit" is the editor pass of writeContent. Every other feature is its own route.
+ */
+export function routeOf(feature: string, channel?: string): string {
+  if (feature.startsWith("agent:")) return channel === "phone" ? "agent-phone" : channel === "routine" ? "agent-routine" : channel && CUSTOMER.has(channel) ? "agent-customer" : "agent-team";
+  if (feature.endsWith(":edit") && !ROUTES[feature]) return "copy-edit";
+  return feature;
+}
 
 const proven = () => new Set((process.env.ROUTES_PROVEN ?? "").split(",").map((s) => s.trim()).filter(Boolean));
 
@@ -76,8 +132,10 @@ export type Route = { feature: string; tier: Tier; model: string; effort: Effort
 
 /** The model and effort a call runs with now. Unknown features and unproven candidates keep the main model. */
 export function route(feature: string): Route {
-  const d = ROUTES[feature];
-  if (!d || d.tier === "local") return { feature, tier: d?.tier ?? "advanced", model: ENV.model, effort: "high", active: false, why: d?.why ?? "not classified: main model" };
+  // 7D.13: an alias (agent turn, editor pass) has a named class; with no channel an agent turn is "agent-team",
+  // which is advanced: the same main model and effort an unknown feature had.
+  const d = ROUTES[feature] ?? ROUTES[routeOf(feature)];
+  if (!d || d.tier === "local" || d.tier === "service") return { feature, tier: d?.tier ?? "advanced", model: ENV.model, effort: "high", active: false, why: d?.why ?? "not classified: main model" };
   if (d.tier === "advanced" || !d.model) return { feature, tier: "advanced", model: ENV.model, effort: "high", active: true, why: d.why };
   const on = proven().has(feature);
   return { feature, tier: d.tier, model: on ? d.model : ENV.model, effort: on ? (d.effort ?? "medium") : "high", active: on, candidate: d.model, why: on ? d.why : `${d.why} (candidate ${d.model}: not proven yet, main model meanwhile)` };

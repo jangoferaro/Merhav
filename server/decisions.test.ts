@@ -9,7 +9,7 @@ import { ENV } from "./env";
 import { installTeam } from "./modules/team";
 import { getAgent, saveAgent } from "./modules/agents";
 import { applyUpgrade } from "./upgrades/engine";
-import { fresh, registerDemoV2, agentByKey, makeLegacy } from "./upgrades/tests/setup";
+import { DEMO_TARGETS, fresh, registerDemoV2, agentByKey, makeLegacy } from "./upgrades/tests/setup";
 import { catalogContent } from "./upgrades/catalog";
 import { decide, decisionsEnabled, listDecisions, parseWhatsAppReply, renderWhatsApp } from "./decisions";
 
@@ -102,7 +102,7 @@ for (const ws of ["he1", "it1"] as const) {
       const news = listDecisions(ws).find((d) => d.kind === "news" && /קרוסלות|caroselli/.test(d.title))!;
       expect(decide(ws, news.key, "decline").ok).toBe(true);
       expect((db().prepare("SELECT catalog_version v FROM agents WHERE id = ?").get(alonId) as { v: number }).v).toBeLessThan(2);
-      expect(agentByKey(ws, "social")!.catalog_version).toBe(2); // the others keep their upgrade
+      expect(agentByKey(ws, "social")!.catalog_version).toBe(DEMO_TARGETS.social); // the others keep their upgrade
     });
 
     it("WhatsApp: the same items as text, and short replies map to decisions; nothing is sent", () => {

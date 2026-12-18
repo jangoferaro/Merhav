@@ -28,8 +28,9 @@ import {
 } from "../auth";
 import { passwordProblem } from "../../shared/password";
 import { h, isOwnerUser, ownerOnly, ws } from "./util";
-import { channelsStatus, sendOutboxItem } from "../channels";
-import { getApprovals, saveApprovals } from "../approvals";
+import { channelsStatus } from "../channels";
+import { approveOutboxItem, decideOutboxItem, getApprovals, saveApprovals } from "../approvals";
+import { actorFromRequest } from "../authority";
 import { isPaused, pausedAt, setPaused } from "../modules/pause";
 import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
@@ -142,7 +143,9 @@ core.get(
     if (!site) touchSession(res, auth);
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
     const workspace = db().prepare("SELECT id, name, kind, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
-    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && isOwnerUser(Object.assign(req, { auth })) } }); // the decisions are the owner's only
+    const owner = isOwnerUser(Object.assign(req, { auth }));
+    // The decisions and the business's money are the owner's only (the APIs refuse staff too; 7D.13-C2 hides the menu item).
+    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && owner, payments: owner }, isOwner: owner }); // isOwner: 7D.13-H (calendar set-up controls)
   })
 );
 
@@ -268,11 +271,8 @@ core.patch(
   requireAuth,
   h((req, res) => {
     const input = z.object({ status: z.enum(["pending", "sent", "discarded", "failed"]), body: z.string().optional() }).parse(req.body);
-    // What already went out (or is going out) stays as it was: it can't be reopened, rewritten and sent again.
-    db()
-      .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ? AND coalesce(status, 'pending') NOT IN ('sent','sending')")
-      .run(input.status, input.body ?? null, Number(req.params.id), ws(req));
-    res.json({ ok: true });
+    // 7D.13: deciding about a waiting message is the owner's (or a granted staff member's), never an API key's.
+    res.json(decideOutboxItem(ws(req), Number(req.params.id), actorFromRequest(req), input.status, input.body));
   })
 );
 
@@ -282,7 +282,7 @@ core.post(
   requireAuth,
   h(async (req, res) => {
     const { body } = z.object({ body: z.string().min(1).max(5000).optional() }).parse(req.body ?? {});
-    res.json(await sendOutboxItem(ws(req), Number(req.params.id), body));
+    res.json(await approveOutboxItem(ws(req), Number(req.params.id), actorFromRequest(req), body));
   })
 );
 
@@ -428,7 +428,7 @@ core.post(
     if (!canUseTeam(ws(req))) return res.status(402).json({ error: tr(req, "err.planTeamLimit") });
     if (!rateLimit(`stt:${ws(req)}`, 60, 3600e3) || !rateLimit(`stt-day:${ws(req)}`, voicePerDay(ws(req)), 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { transcribe } = await import("../modules/transcribe");
-    res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req))) });
+    res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req)), ws(req)) });
   })
 );
 
@@ -647,6 +647,20 @@ core.get(
   requireAdmin,
   h(async (_req, res) => res.json((await import("../modules/adminStats")).adminStats()))
 );
+// 7D.13 E: model cost per business, agent and task type for a month (UTC), measured vs estimated. Admin: every
+// business; the owner: their own business only.
+const costMonth = (q: unknown) => (typeof q === "string" && /^\d{4}-\d{2}$/.test(q) ? q : new Date().toISOString().slice(0, 7));
+core.get(
+  "/admin/costs",
+  requireAdmin,
+  h(async (req, res) => res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month) })))
+);
+core.get(
+  "/costs",
+  requireAuth,
+  ownerOnly,
+  h(async (req, res) => res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month), ws: ws(req) })))
+);
 // The other market's numbers on the same admin page: each server asks the other with a shared secret
 // (ADMIN_PEER_URL, ADMIN_PEER_TOKEN, the same token on both). Only the numbers and business names cross, no e-mails or customer data.
 const peerToken = () => {
@@ -679,6 +693,17 @@ core.get(
   h(async (req, res) => {
     if (!peerAuthorized(req)) return res.status(401).end();
     res.json((await import("../modules/adminStats")).adminStats());
+  })
+);
+// 7D.14-T6: read only. What each pending product decision would change for each business (or ?ws=one).
+core.get(
+  "/admin/decisions/preview",
+  requireAdmin,
+  h(async (req, res) => {
+    const p = await import("../decisionPreview");
+    const one = typeof req.query.ws === "string" ? req.query.ws : "";
+    if (one && !db().prepare("SELECT 1 FROM workspaces WHERE id = ?").get(one)) return res.status(404).json({ error: "not found" });
+    res.json(one ? p.previewBusiness(one) : p.previewAll());
   })
 );
 // Platform admin: our own test accounts (addresses @example.com), which skew the numbers.

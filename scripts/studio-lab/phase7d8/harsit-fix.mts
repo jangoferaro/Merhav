@@ -61,8 +61,8 @@ const { jobStatusMessage } = await import("../../../server/modules/design/ownerM
 const { llm, PRICE } = await import("../../../server/llm");
 const B = await import("../../../server/modules/economy/budget");
 
-let scripted: { kind: string; usage: Record<string, number>; usd: number }[] = [];
-if (DRY) scripted = (await import("./scripted8")).installScripted8(llm(), HEAVY, PRICE);
+let scripted: { kind: string; usage: Record<string, number>; usd: number; images: number }[] = [];
+if (DRY) scripted = (await import("./scripted8")).installScripted8(llm(), HEAVY, PRICE, { outcome: flag("outcome", "keep_original") });
 else {
   const { installSpendGuard } = await import("../../../server/evals/spendGuard");
   installSpendGuard(llm(), { capUsd: CAP, ledgerFile: path.join(OUT, "ledger.jsonl"), price: { input: PRICE.input, output: PRICE.output, cacheRead: PRICE.cacheRead, cacheWrite: PRICE.cacheWrite }, maxOutputTokens: 16000, label: "harsit-fix", charsPerToken: 2, inputAtCacheWrite: true });
@@ -86,7 +86,8 @@ const call = async (n: string, input: unknown) => {
   const t = tools.find((x) => x.name === n)!;
   const p = t.schema.safeParse(input);
   const out = p.success ? await t.run(p.data) : `Not run: ${p.error?.message.slice(0, 300)}`;
-  log.push({ step: n, input, out: out.replace(/⟦see:[^⟧]*⟧/g, "").slice(0, 4000), at: new Date().toISOString() });
+  // 7D.10: the record keeps the whole output (7D.9 cut it at 4,000 characters, mid-critique); only the console line is short.
+  log.push({ step: n, input, out: out.replace(/⟦see:[^⟧]*⟧/g, ""), at: new Date().toISOString() });
   console.log(`${n}: ${out.split("\n")[0].slice(0, 150)}`);
   return out;
 };
@@ -157,7 +158,11 @@ if (files.length >= 2) {
     .png()
     .toFile(path.join(OUT, "side-by-side.png"));
 }
-const critiques = db().prepare("SELECT round, media_id, blind IS NOT NULL AS blind, judgement FROM design_critiques WHERE workspace_id = ? ORDER BY round").all(ws) as { round: number; media_id: string; blind: number; judgement: string | null }[];
+const critiques = db().prepare("SELECT round, media_id, blind, judgement FROM design_critiques WHERE workspace_id = ? ORDER BY round").all(ws) as { round: number; media_id: string; blind: string | null; judgement: string | null }[];
+const { versionsOf, chooseVersion } = await import("../../../server/modules/design/delivery");
+const { fixesOf } = await import("../../../server/modules/visual/verifyFix");
+const finalJob = getJob(ws, j.id)!;
+const choice = chooseVersion(await versionsOf(ws, finalJob.pieces));
 const ledger = db().prepare("SELECT what, state, est_usd, cost_usd FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws);
 fs.writeFileSync(
   path.join(OUT, "result.json"),
@@ -170,7 +175,13 @@ fs.writeFileSync(
       spentUsd: Math.round(spentNow() * 1e4) / 1e4,
       message: st?.text,
       status: getJob(ws, j.id)?.status,
-      critiques: critiques.map((c) => ({ round: c.round, media: c.media_id, blind: !!c.blind, verdict: c.judgement ? JSON.parse(c.judgement).verdict : null })),
+      critiques: critiques.map((c) => ({ round: c.round, media: c.media_id, blind: !!c.blind, verdict: c.judgement ? JSON.parse(c.judgement).verdict : null, compared: c.judgement ? !!JSON.parse(c.judgement).resolved : false })),
+      // 7D.10: everything the critics wrote, whole (the evidence), and what code measured and chose.
+      critiquesFull: critiques.map((c) => ({ round: c.round, media: c.media_id, blind: c.blind ? JSON.parse(c.blind) : null, judgement: c.judgement ? JSON.parse(c.judgement) : null })),
+      fixes: subject ? fixesOf(ws, subject) : [],
+      choice,
+      delivered: { pieceId: finalJob.selected, status: finalJob.status, why: finalJob.selection?.why ?? null },
+      env: { STUDIO_TRACK: process.env.STUDIO_TRACK ?? null, PIPELINE_FIXES: process.env.PIPELINE_FIXES ?? null, CRITIQUES_PER_PIECE: process.env.CRITIQUES_PER_PIECE ?? null },
       ledger,
       scripted,
       files: files.map((f) => path.basename(f)),

@@ -1,0 +1,10 @@
+{
+  "followup": {
+    "id": 1,
+    "recipient": "+972521230001",
+    "body": "רק מוודאים לגבי הצעת המחיר ששלחנו",
+    "status": "discarded",
+    "error": "the הצעת מחיר is now \"נדחתה\"",
+    "ref": "outreach:whatsapp:+972521230001;"
+  }
+}

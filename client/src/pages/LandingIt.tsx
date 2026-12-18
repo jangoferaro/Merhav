@@ -42,12 +42,12 @@ const RESULTS = [
   {
     icon: BellRing,
     title: "Meno appuntamenti mancati",
-    text: "Gli appuntamenti finiscono nella tua agenda. Il giorno prima ogni cliente riceve il promemoria con orario, indirizzo e cosa portare, e chi non ha ancora deciso riceve un messaggio di ricontatto. Che sia una lezione, un allenamento, un taglio o un soggiorno.",
+    text: "Gli appuntamenti finiscono nella tua agenda. Il giorno prima ogni cliente riceve il promemoria con giorno, ora e servizio, e per chi non ha ancora deciso il team prepara un messaggio di ricontatto, che approvi tu. Che sia una lezione, un allenamento, un taglio o un soggiorno.",
   },
   {
     icon: Star,
     title: "Più recensioni",
-    text: "Dopo il servizio ogni cliente riceve un grazie personale con il link per lasciare una recensione su Google. A tutti, senza incentivi. E le risposte alle recensioni te le prepara l'assistente.",
+    text: "Con il modulo Recensioni, dopo il servizio ogni cliente riceve un grazie personale con il link per lasciare una recensione su Google. A tutti, senza incentivi. E con il profilo Google collegato, le risposte alle recensioni te le prepara l'assistente.",
   },
 ] as const;
 
@@ -58,7 +58,7 @@ const STEPS = [
 ] as const;
 
 const POINTS = [
-  { icon: ThumbsUp, title: "Decidi sempre tu", text: "L'assistente non conferma appuntamenti e non promette prezzi da solo. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti." },
+  { icon: ThumbsUp, title: "Decidi sempre tu", text: "L'assistente non promette prezzi o sconti che non hai deciso. I messaggi che il team scrive di sua iniziativa ti aspettano come bozza: li approvi, li modifichi o li scarti. Gli appuntamenti si confermano subito, oppure aspettano il tuo ok se lo scegli." },
   { icon: MessageCircle, title: "Sito ed email, presto WhatsApp", text: "Le domande arrivano da dove vogliono i clienti. Tu le trovi tutte in un posto solo, con lo storico di ogni cliente. Quando serve una persona, la conversazione passa a te con un riepilogo." },
   { icon: Sparkles, title: "Post, storie e video per i social", text: "Scrivi l'argomento, AIGENTI.it prepara testi, immagini create da zero e brevi video per Instagram, Facebook e TikTok. Tu scarichi e pubblichi." },
   { icon: ClipboardList, title: "Risponde solo con quello che sai tu", text: "L'assistente usa solo le informazioni che gli hai dato. Se non sa, non inventa: lo dice e registra la richiesta per te." },
@@ -88,7 +88,7 @@ const DAY = [
 
 /** Safety and control: each card describes how the product behaves today. */
 const CONTROL = [
-  { icon: UserRoundCheck, title: "Niente parte senza il tuo ok", text: "All'inizio ogni messaggio ai clienti, ogni appuntamento e ogni promemoria aspetta te. Puoi lasciar partire da sole le cose, un tipo alla volta, solo quando sei pronto. E con un solo tasto fermi tutto e le risposte tornano a te." },
+  { icon: UserRoundCheck, title: "Decidi tu cosa parte da solo", text: "Chi ti scrive riceve subito una risposta, solo con le informazioni dell'attività. I messaggi che il team scrive di sua iniziativa e i promemoria aspettano te; gli appuntamenti si confermano subito o aspettano il tuo ok, come preferisci. Puoi lasciar partire da sole le cose, un tipo alla volta, solo quando sei pronto. E con un solo tasto fermi tutto e le risposte tornano a te." },
   { icon: ScrollText, title: "Le tue regole vengono prima", text: "Scrivi per ogni assistente cosa non deve fare o dire, e lo rispetta in ogni conversazione. Uno sconto che non hai deciso non viene offerto." },
   { icon: BookOpen, title: "Non inventa", text: "Le risposte vengono dal profilo e dai documenti dell'attività. Quando la risposta non c'è, la conversazione passa a te con un breve riepilogo." },
   { icon: Mail, title: "La tua email resta tua", text: "In Gmail il team riassume e prepara bozze. Non invia mai un'email al posto tuo." },
@@ -102,11 +102,11 @@ const FAQ = [
   { q: "Va bene per la mia attività?", a: "Sì, se hai clienti che ti scrivono, prenotano o chiedono prezzi: lezioni private, palestre, saloni, B&B, ristoranti, artigiani, studi professionali, negozi. Scegli un modello o descrivi la tua attività con parole tue." },
   { q: "Devo saper usare il computer?", a: "No. Se sai usare WhatsApp sai usare AIGENTI.it. Ti facciamo le domande giuste e il resto lo prepara l'assistente." },
   { q: "Devo cambiare i programmi che uso già?", a: "No, lavora accanto. Agenda, gestionale, Booking.com o il tuo channel manager restano dove sono. AIGENTI.it risponde ai clienti, raccoglie le richieste e ti prepara i messaggi." },
-  { q: "Manda messaggi senza il mio ok?", a: "No. Ogni messaggio ai clienti ti aspetta come bozza: lo approvi, lo modifichi o lo scarti. Solo se lo scegli tu, alcune risposte possono partire da sole." },
+  { q: "Manda messaggi senza il mio ok?", a: "Risponde subito a chi ti scrive, solo con le informazioni che gli hai dato, e ogni conversazione resta salvata per te. I messaggi che il team scrive di sua iniziativa e i promemoria ti aspettano come bozza: li approvi, li modifichi o li scarti. Solo se lo scegli tu, possono partire da soli." },
   { q: "E se l'assistente non sa rispondere?", a: "Lo dice al cliente, registra la richiesta e avvisa te. Non inventa: risponde solo con le informazioni che gli hai dato." },
   { q: "Posso parlare con il team a voce?", a: "Sì. Nell'ufficio dal vivo parli con il team e ti risponde anche a voce. I vocali su WhatsApp a Chiara, la direttrice del team, sono in arrivo." },
   { q: "Si collega alla mia agenda e alla mia email?", a: "Sì, con Google. L'agenda: gli orari occupati non vengono offerti ai clienti e ogni appuntamento finisce nel tuo calendario. Gmail, se vuoi: il team legge, riassume e prepara bozze di risposta, ma non invia mai email al posto tuo." },
-  { q: "Quanto costa?", a: `Provi tutto gratis per ${TRIAL_DAYS} giorni, senza carta di credito. Poi scegli il piano adatto alla tua attività, oppure resti sul piano gratuito.` },
+  { q: "Quanto costa?", a: `Provi gratis per ${TRIAL_DAYS} giorni tutto quello che include il piano Pro, senza carta di credito. Poi scegli il piano adatto alla tua attività, oppure resti sul piano gratuito.` },
 ] as const;
 
 export default function LandingIt() {
@@ -211,9 +211,9 @@ export default function LandingIt() {
 
       <section className="bg-crema/50 py-20">
         <div className="mx-auto max-w-5xl px-6">
-          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">30 assistenti, una direttrice. E tu li vedi lavorare.</h2>
+          <h2 data-reveal className="text-center text-3xl font-extrabold text-nero md:text-4xl">31 assistenti, una direttrice. E tu li vedi lavorare.</h2>
           <p data-reveal className="mx-auto mt-4 max-w-2xl text-center text-nero/80">
-            Chiara, la direttrice, guida 4 reparti: marketing, vendite, assistenza e amministrazione, ognuno con i suoi specialisti. Tu parli con Chiara, lei distribuisce il lavoro, e nell'ufficio dal vivo vedi chi sta facendo cosa. Tutto quello che va ai clienti aspetta il tuo ok.
+            Chiara, la direttrice, guida 4 reparti: marketing, vendite, assistenza e amministrazione, ognuno con i suoi specialisti. Tu parli con Chiara, lei distribuisce il lavoro, e nell'ufficio dal vivo vedi chi sta facendo cosa. I messaggi che il team scrive di sua iniziativa aspettano il tuo ok. Il team completo lavora nella prova gratuita e nei piani Pro e Business; con Starter scegli 8 assistenti attivi.
           </p>
           <div data-reveal className="mt-12">
             <TeamFlow />

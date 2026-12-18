@@ -6,6 +6,7 @@ import { db, logActivity } from "../db";
 import { ENV } from "../env";
 import { ipBucket, rateLimit, requireAdmin, requireAuth } from "../auth";
 import { workspacePlan, usageCounts } from "../plans";
+import { agentLimitState } from "../modules/agentLimit";
 import { BUSINESS_PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
 import { isPersonal } from "../modules/personal";
 import { workspaceLocale, tr, wsText } from "../locale";
@@ -43,9 +44,12 @@ billing.get(
   requireAuth,
   h((req, res) => {
     const w = ws(req);
+    // 7D.13-P: who is active within the plan and who is paused (kept, not deleted); first, so usage counts it.
+    const agentsActive = agentLimitState(w);
     res.json({
       ...workspacePlan(w),
       usage: usageCounts(w),
+      agentsActive,
       // A personal account sees only its own plan; a business never sees it.
       plans: (isPersonal(w) ? (["personal"] as const) : BUSINESS_PLAN_KEYS).map((k) => ({ key: k, price: PRICES[workspaceLocale(w)][k], limits: PLANS[k] })),
       onlinePayment: stripeReady() || cardcomReady() || growReady(),

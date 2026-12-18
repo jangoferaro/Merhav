@@ -38,8 +38,11 @@ describe.each(["he1", "it1"] as const)("%s", (ws) => {
 
   it("existing business with two front desks: the dry run says so; the upgrade keeps who answers today and asks a person", () => {
     // The old set-up order: the whole team (with its front desk), then the template (with its receptionist).
+    // 7D.13-P: installing that way no longer makes a second desk, so the old state is rebuilt by hand.
     installTeam(ws);
+    db().prepare("UPDATE agents SET widget_enabled = 0 WHERE workspace_id = ? AND catalog_key = 'frontdesk'").run(ws);
     installTemplate(ws, T[ws]);
+    db().prepare("UPDATE agents SET widget_enabled = 1 WHERE workspace_id = ? AND catalog_key = 'frontdesk'").run(ws);
     makeLegacy(ws);
     db().prepare("DELETE FROM agent_conflicts").run();
     const desks = widgetAgents(ws);
@@ -68,12 +71,15 @@ describe.each(["he1", "it1"] as const)("%s", (ws) => {
     expect(db().prepare("SELECT count(*) AS n FROM agent_conflicts WHERE workspace_id = ? AND field = 'front_desk' AND status = 'open'").get(ws)).toEqual({ n: 0 });
   });
 
-  it("a template added later to a business that already has a front desk: the current one keeps answering, the owner is asked", () => {
+  it("a template added later to a business that already has a front desk: the current one keeps answering, and no second desk is made", () => {
+    // 7D.13-P (QA: two front desks after team + template): the template's receptionist role maps onto the
+    // desk already answering; its routines go to it, its documents join the business's knowledge.
     installTeam(ws);
     const before = frontDeskOf(ws)!.id;
     installTemplate(ws, T[ws]);
     expect(frontDeskOf(ws)!.id).toBe(before);
-    expect(db().prepare("SELECT reason FROM agent_conflicts WHERE workspace_id = ? AND field = 'front_desk'").get(ws)).toEqual({ reason: "template_receptionist_added" });
+    expect(widgetAgents(ws).map((d) => d.id)).toEqual([before]);
+    expect(db().prepare("SELECT 1 FROM agents WHERE workspace_id = ? AND catalog_key = ?").get(ws, `industry.${T[ws]}.0`)).toBeUndefined();
   });
 
   it("a front desk of another business cannot be chosen", () => {

@@ -1,0 +1,667 @@
+{
+  "version": 1,
+  "width": 1080,
+  "height": 1350,
+  "background": "#2a1710",
+  "layers": [
+    {
+      "id": "clay",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 1350,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "image",
+      "assetId": "1db0e1bc1def674c4ad95884",
+      "fit": "cover",
+      "focal": {
+        "x": 50,
+        "y": 50
+      }
+    },
+    {
+      "id": "shade",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 1000,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "gradient",
+      "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "at": {
+          "x": 50,
+          "y": 50
+        },
+        "stops": [
+          {
+            "color": "rgba(40,18,8,0.62)",
+            "at": 0
+          },
+          {
+            "color": "rgba(40,18,8,0.38)",
+            "at": 0.45
+          },
+          {
+            "color": "rgba(40,18,8,0.30)",
+            "at": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "lift",
+      "x": 0,
+      "y": 110,
+      "w": 640,
+      "h": 320,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "soft-light",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "gradient",
+      "gradient": {
+        "type": "radial",
+        "angle": 180,
+        "at": {
+          "x": 50,
+          "y": 50
+        },
+        "stops": [
+          {
+            "color": "rgba(196,118,78,0.55)",
+            "at": 0
+          },
+          {
+            "color": "rgba(196,118,78,0)",
+            "at": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "bandfade",
+      "x": 0,
+      "y": 820,
+      "w": 1080,
+      "h": 530,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "gradient",
+      "gradient": {
+        "type": "linear",
+        "angle": 180,
+        "at": {
+          "x": 50,
+          "y": 50
+        },
+        "stops": [
+          {
+            "color": "rgba(42,23,16,0)",
+            "at": 0
+          },
+          {
+            "color": "#2a1710",
+            "at": 0.14
+          },
+          {
+            "color": "#2a1710",
+            "at": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "headline",
+      "x": 70,
+      "y": 70,
+      "w": 940,
+      "h": 230,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "text": "כלי קטן.\nבשבילך. בשבילי.",
+      "lang": "he",
+      "family": "Rubik",
+      "size": 92,
+      "weight": 500,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0,
+      "leading": 1.15,
+      "align": "start",
+      "valign": "top",
+      "case": "none",
+      "wrap": "manual",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f6ead8"
+    },
+    {
+      "id": "cup",
+      "x": 610,
+      "y": 380,
+      "w": 250,
+      "h": 275,
+      "rotate": -7,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [
+        {
+          "type": "grain",
+          "amount": 0.35,
+          "scale": 1,
+          "seed": 3
+        }
+      ],
+      "protected": false,
+      "hidden": false,
+      "kind": "vector",
+      "viewBox": [
+        0,
+        0,
+        200,
+        220
+      ],
+      "paths": [
+        {
+          "d": "M22,24 C40,12 150,9 178,21 C183,30 151,37 101,36 C55,37 25,32 22,24 Z",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M22,26 C25,70 30,120 36,158 C39,176 42,188 44,196 M178,24 C176,64 172,110 167,150 C163,172 159,186 156,196",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M44,196 C70,210 131,211 156,196",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M26,31 C30,95 37,160 48,192 M174,31 C171,92 165,158 152,193 M26,22 C60,14 140,13 172,20",
+          "fill": "transparent",
+          "stroke": "rgba(243,230,211,0.45)",
+          "strokeWidth": 2
+        }
+      ],
+      "preserve": "meet"
+    },
+    {
+      "id": "bowl",
+      "x": 195,
+      "y": 470,
+      "w": 310,
+      "h": 190,
+      "rotate": 6,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [
+        {
+          "type": "grain",
+          "amount": 0.35,
+          "scale": 1,
+          "seed": 3
+        }
+      ],
+      "protected": false,
+      "hidden": false,
+      "kind": "vector",
+      "viewBox": [
+        0,
+        0,
+        260,
+        160
+      ],
+      "paths": [
+        {
+          "d": "M10,40 C42,21 218,17 250,37 C247,50 201,57 130,56 C60,57 15,52 10,40 Z",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M10,42 C19,88 68,121 131,122 C191,121 239,93 250,39",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M100,120 L102,146 C121,151 141,150 160,146 L161,119",
+          "fill": "transparent",
+          "stroke": "#f3e6d3",
+          "strokeWidth": 4
+        },
+        {
+          "d": "M16,50 C31,93 81,116 133,117 C185,116 228,92 244,52 M18,35 C70,24 190,22 242,33",
+          "fill": "transparent",
+          "stroke": "rgba(243,230,211,0.45)",
+          "strokeWidth": 2
+        }
+      ],
+      "preserve": "meet"
+    },
+    {
+      "id": "arrows",
+      "x": 440,
+      "y": 340,
+      "w": 220,
+      "h": 420,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 0.55,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "vector",
+      "viewBox": [
+        0,
+        0,
+        220,
+        420
+      ],
+      "paths": [
+        {
+          "d": "M190 60 C 140 10, 70 15, 35 70",
+          "fill": "transparent",
+          "stroke": "#f6ead8",
+          "strokeWidth": 3.5
+        },
+        {
+          "d": "M30 50 L 35 72 L 56 64",
+          "fill": "transparent",
+          "stroke": "#f6ead8",
+          "strokeWidth": 3.5
+        },
+        {
+          "d": "M35 360 C 80 410, 150 405, 185 350",
+          "fill": "transparent",
+          "stroke": "#f6ead8",
+          "strokeWidth": 3.5
+        },
+        {
+          "d": "M190 372 L 185 349 L 164 356",
+          "fill": "transparent",
+          "stroke": "#f6ead8",
+          "strokeWidth": 3.5
+        }
+      ],
+      "preserve": "meet"
+    },
+    {
+      "id": "label_cup",
+      "x": 580,
+      "y": 690,
+      "w": 310,
+      "h": 80,
+      "rotate": -5,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "text": "בשבילך",
+      "lang": "he",
+      "family": "Gveret Levin",
+      "size": 64,
+      "weight": 400,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0,
+      "leading": 1.1,
+      "align": "center",
+      "valign": "top",
+      "case": "none",
+      "wrap": "balance",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f3e6d3",
+      "stroke": {
+        "color": "#f3e6d3",
+        "width": 2
+      }
+    },
+    {
+      "id": "label_bowl",
+      "x": 190,
+      "y": 690,
+      "w": 320,
+      "h": 80,
+      "rotate": 5,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "text": "בשבילי",
+      "lang": "he",
+      "family": "Gveret Levin",
+      "size": 64,
+      "weight": 400,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0,
+      "leading": 1.1,
+      "align": "center",
+      "valign": "top",
+      "case": "none",
+      "wrap": "balance",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f3e6d3",
+      "stroke": {
+        "color": "#f3e6d3",
+        "width": 2
+      }
+    },
+    {
+      "id": "what",
+      "x": 70,
+      "y": 975,
+      "w": 940,
+      "h": 52,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "text": "סדנה פרטית לשניים ביפו · שעתיים",
+      "lang": "he",
+      "family": "Heebo",
+      "size": 40,
+      "weight": 700,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0,
+      "leading": 1.1,
+      "align": "start",
+      "valign": "top",
+      "case": "none",
+      "wrap": "balance",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f6ead8"
+    },
+    {
+      "id": "how",
+      "x": 70,
+      "y": 1035,
+      "w": 940,
+      "h": 100,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "text": "גם אם מעולם לא נגעתם בחימר. כל אחד מכין בידיים כלי קטן לשני, אנחנו מזגגים ושורפים, ואתם אוספים כעבור כשלושה שבועות.",
+      "lang": "he",
+      "family": "Heebo",
+      "size": 33,
+      "weight": 400,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0,
+      "leading": 1.4,
+      "align": "start",
+      "valign": "top",
+      "case": "none",
+      "wrap": "balance",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f3e6d3"
+    },
+    {
+      "id": "price",
+      "x": 70,
+      "y": 1150,
+      "w": 940,
+      "h": 72,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "runs": [
+        {
+          "text": "420 ₪ לשניכם",
+          "family": "Rubik",
+          "weight": 600,
+          "size": 60
+        },
+        {
+          "text": "  · כולל חומרים ושריפה",
+          "family": "Heebo",
+          "weight": 400,
+          "size": 30
+        }
+      ],
+      "lang": "he",
+      "family": "Heebo",
+      "size": 60,
+      "weight": 400,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0,
+      "leading": 1.1,
+      "align": "start",
+      "valign": "bottom",
+      "case": "none",
+      "wrap": "balance",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f6ead8"
+    },
+    {
+      "id": "cta",
+      "x": 70,
+      "y": 1250,
+      "w": 700,
+      "h": 50,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "text": "כתבו לנו בהודעה פרטית לתיאום מועד ←",
+      "lang": "he",
+      "family": "Heebo",
+      "size": 34,
+      "weight": 500,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0,
+      "leading": 1.1,
+      "align": "start",
+      "valign": "top",
+      "case": "none",
+      "wrap": "balance",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f3e6d3"
+    },
+    {
+      "id": "wordmark",
+      "x": 790,
+      "y": 1250,
+      "w": 220,
+      "h": 50,
+      "rotate": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "scale": 1,
+      "flip": "none",
+      "opacity": 1,
+      "blend": "normal",
+      "effects": [],
+      "protected": false,
+      "hidden": false,
+      "kind": "text",
+      "text": "חרסית",
+      "lang": "he",
+      "family": "Rubik",
+      "size": 40,
+      "weight": 700,
+      "italic": false,
+      "opticalSizing": "auto",
+      "kerning": "normal",
+      "ligatures": "normal",
+      "tracking": 0.04,
+      "leading": 1.1,
+      "align": "end",
+      "valign": "top",
+      "case": "none",
+      "wrap": "balance",
+      "fit": "none",
+      "hanging": false,
+      "fill": "#f3e6d3"
+    }
+  ],
+  "intent": {
+    "noHeadline": false,
+    "noCta": false,
+    "oneWord": false,
+    "typeOnly": false,
+    "fullBleed": false,
+    "breaksFrame": [],
+    "textBehind": [],
+    "lowContrast": [],
+    "dense": false,
+    "covers": []
+  },
+  "caption": "שעתיים בסטודיו ביפו, רק שניכם. כל אחד מכין בידיים כלי קטן בשביל השני, ואנחנו מזגגים ושורפים. אחרי כשלושה שבועות אתם אוספים אותם מוכנים.\nלא צריך שום ניסיון, גם אם מעולם לא נגעתם בחימר.\n420 ₪ לשניכם, כולל חומרים ושריפה.\nכתבו לנו בהודעה פרטית ונתאם מועד 🤍\n#קרמיקה #סדנתקרמיקה #יפו #סדנהזוגית #מתנהבעבודתיד #חרסית"
+}

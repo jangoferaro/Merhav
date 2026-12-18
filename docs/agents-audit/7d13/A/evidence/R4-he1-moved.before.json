@@ -1,0 +1,23 @@
+{
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+972521230001",
+      "body": "היי דנה, תזכורת לתור שלך מחר. נא לאשר הגעה 🙏",
+      "status": "pending",
+      "error": "",
+      "ref": "outreach:whatsapp:+972521230001;"
+    },
+    {
+      "id": 2,
+      "recipient": "+972521230001",
+      "body": "היי דנה, תזכורת לתור שלך במספרת הדגמה מחר, 2026-12-17 בשעה 04:26 (תספורת). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b4-he1@1797474360000"
+    }
+  ],
+  "agentToolOutput": [
+    "Not queued: message #1 to this person already waits for the owner's approval:\nהיי דנה, תזכורת לתור שלך מחר. נא לאשר הגעה 🙏\nDo not contact them twice. If this new text should go instead, call send_message again with replaces: 1."
+  ]
+}

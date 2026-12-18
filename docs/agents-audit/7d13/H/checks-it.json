@@ -1,0 +1,328 @@
+[
+ {
+  "extra": [
+   "it-mobile-calendar-salon-setup.png 60KB",
+   "it-mobile-calendar-salon-units.png 38KB"
+  ],
+  "file": "it-mobile-calendar-salon.png",
+  "kb": 58,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Staff, servizi e sale",
+   "Staff",
+   "aria-label=Membro dello staff"
+  ],
+  "money": [
+   "35 €",
+   "70 €"
+  ],
+  "title": "AIGENTI.it",
+  "focus": [
+   "BUTTON:Menu",
+   "BUTTON:Indietro",
+   "BUTTON:Nuovo appuntamento",
+   "BUTTON:Segna come completat"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [
+   "it-mobile-calendar-bnb-setup.png 55KB",
+   "it-mobile-calendar-bnb-units.png 56KB"
+  ],
+  "file": "it-mobile-calendar-bnb.png",
+  "kb": 64,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Staff, servizi e sale",
+   "Staff",
+   "aria-label=Membro dello staff"
+  ],
+  "money": [],
+  "title": "AIGENTI.it",
+  "focus": [
+   "BUTTON:Menu",
+   "BUTTON:Indietro",
+   "BUTTON:Inviami di nuovo il ",
+   "BUTTON:Nuovo appuntamento"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-mobile-payments.png",
+  "kb": 57,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [],
+  "money": [
+   "200,00 €",
+   "50,00 €",
+   "0,00 €",
+   "0,00 €",
+   "50,00 €",
+   "250,00 €"
+  ],
+  "title": "AIGENTI.it",
+  "focus": [
+   "BUTTON:Menu",
+   "BUTTON:Indietro",
+   "INPUT:Cliente",
+   "INPUT:Telefono o e-mail"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-mobile-office.png",
+  "kb": 58,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Scrivi a Chiara cosa ti serve e guarda il team che ci lavora",
+   "Guida tutto il team: capisce cosa serve al titolare, divide ",
+   "Quando scrivi a Chiara, qui vedi ogni compito che passa nel "
+  ],
+  "money": [],
+  "title": "AIGENTI.it",
+  "focus": [
+   "BUTTON:Menu",
+   "BUTTON:Indietro",
+   "BUTTON:Leggi le risposte ad",
+   "BUTTON:Preparami un piano m"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-mobile-agents.png",
+  "kb": 63,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Team di assistenti",
+   " Crea un team da una descrizione",
+   "placeholder=Per esempio: un team che risponde ai clienti sul s",
+   "aria-label=Per esempio: un team che risponde ai clienti sul s",
+   "Crea il mio team",
+   "Guida tutto il team: capisce cosa serve al titolare, divide "
+  ],
+  "money": [],
+  "title": "AIGENTI.it",
+  "focus": [
+   "BUTTON:Menu",
+   "BUTTON:Indietro",
+   "BUTTON:Da un modello",
+   "BUTTON:Assistente vuoto"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-mobile-public-booking.png",
+  "kb": 59,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [
+   "offscreen BUTTON: sab 19 dic",
+   "offscreen BUTTON: dom 20 dic",
+   "offscreen BUTTON: lun 21 dic",
+   "offscreen BUTTON: mar 22 dic",
+   "offscreen BUTTON: mer 23 dic",
+   "offscreen BUTTON: gio 24 dic",
+   "offscreen BUTTON: ven 25 dic",
+   "offscreen BUTTON: sab 26 dic",
+   "offscreen BUTTON: dom 27 dic",
+   "offscreen BUTTON: lun 28 dic"
+  ],
+  "leaks": [],
+  "money": [
+   "35 €",
+   "70 €"
+  ],
+  "title": "Prenota · Salone Giulia",
+  "focus": [
+   "BUTTON:Taglio · 35 €",
+   "BUTTON:Colore · 70 €",
+   "BUTTON:Corso trecce",
+   "BUTTON:Chiunque sia libero"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [
+   "it-desktop-calendar-salon-setup.png 165KB",
+   "it-desktop-calendar-salon-units.png 121KB"
+  ],
+  "file": "it-desktop-calendar-salon.png",
+  "kb": 273,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Team di assistenti",
+   "Staff, servizi e sale",
+   "Staff",
+   "aria-label=Membro dello staff"
+  ],
+  "money": [
+   "35 €",
+   "70 €"
+  ],
+  "title": "AIGENTI.it",
+  "focus": [
+   "A:Panoramica",
+   "A:L'ufficio dal vivo",
+   "A:Primi clienti",
+   "A:Profilo attività"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [
+   "it-desktop-calendar-bnb-setup.png 135KB",
+   "it-desktop-calendar-bnb-units.png 143KB"
+  ],
+  "file": "it-desktop-calendar-bnb.png",
+  "kb": 208,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Team di assistenti",
+   "Staff, servizi e sale",
+   "Staff",
+   "aria-label=Membro dello staff"
+  ],
+  "money": [],
+  "title": "AIGENTI.it",
+  "focus": [
+   "A:Panoramica",
+   "A:L'ufficio dal vivo",
+   "A:Primi clienti",
+   "A:Profilo attività"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-desktop-payments.png",
+  "kb": 124,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Team di assistenti"
+  ],
+  "money": [
+   "200,00 €",
+   "50,00 €",
+   "0,00 €",
+   "0,00 €",
+   "50,00 €",
+   "250,00 €"
+  ],
+  "title": "AIGENTI.it",
+  "focus": [
+   "A:Panoramica",
+   "A:L'ufficio dal vivo",
+   "A:Primi clienti",
+   "A:Profilo attività"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-desktop-office.png",
+  "kb": 231,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Team di assistenti",
+   "Scrivi a Chiara cosa ti serve e guarda il team che ci lavora",
+   "Guida tutto il team: capisce cosa serve al titolare, divide ",
+   "Quando scrivi a Chiara, qui vedi ogni compito che passa nel "
+  ],
+  "money": [],
+  "title": "AIGENTI.it",
+  "focus": [
+   "A:Panoramica",
+   "A:L'ufficio dal vivo",
+   "A:Primi clienti",
+   "A:Profilo attività"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-desktop-agents.png",
+  "kb": 213,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [],
+  "leaks": [
+   "Team di assistenti",
+   " Crea un team da una descrizione",
+   "placeholder=Per esempio: un team che risponde ai clienti sul s",
+   "aria-label=Per esempio: un team che risponde ai clienti sul s",
+   "Crea il mio team",
+   "Guida tutto il team: capisce cosa serve al titolare, divide "
+  ],
+  "money": [],
+  "title": "AIGENTI.it",
+  "focus": [
+   "A:Panoramica",
+   "A:L'ufficio dal vivo",
+   "A:Primi clienti",
+   "A:Profilo attività"
+  ],
+  "errors": []
+ },
+ {
+  "extra": [],
+  "file": "it-desktop-public-booking.png",
+  "kb": 129,
+  "dir": "ltr",
+  "lang": "it",
+  "docOverflow": 0,
+  "clipped": [
+   "offscreen BUTTON: ven 25 dic",
+   "offscreen BUTTON: sab 26 dic",
+   "offscreen BUTTON: dom 27 dic",
+   "offscreen BUTTON: lun 28 dic",
+   "offscreen BUTTON: mar 29 dic"
+  ],
+  "leaks": [],
+  "money": [
+   "35 €",
+   "70 €"
+  ],
+  "title": "Prenota · Salone Giulia",
+  "focus": [
+   "BUTTON:Taglio · 35 €",
+   "BUTTON:Colore · 70 €",
+   "BUTTON:Corso trecce",
+   "BUTTON:Chiunque sia libero"
+  ],
+  "errors": []
+ }
+]

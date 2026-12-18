@@ -1,0 +1,41 @@
+{
+  "teamReply": {
+    "delivered": "stored"
+  },
+  "retried": 1,
+  "actions": [
+    {
+      "id": "59cc018a-a5cf-4799-9546-8a27e25d9525",
+      "workspaceId": "it1",
+      "kind": "handoff.notify",
+      "agentId": null,
+      "delegatedBy": null,
+      "status": "SUCCESS",
+      "delivery": "accepted",
+      "proof": {
+        "conversation": "c1-it1",
+        "via": "whatsapp"
+      },
+      "failure": null,
+      "reason": "no e-mail or WhatsApp reached the owner",
+      "recovery": "the conversation waits in the inbox (needs a person); the notice is retried",
+      "next": "",
+      "needsHuman": false,
+      "at": 1797377654139,
+      "updatedAt": 1797377654139
+    }
+  ],
+  "ownerNotes": [
+    {
+      "ws": "it1",
+      "text": "Un cliente ti aspetta in chat: complaint\nhttps://app.example/inbox/c1-it1"
+    }
+  ],
+  "thread": [
+    {
+      "from": "team",
+      "text": "Buongiorno, sono Dana del team. Controllo l'addebito.",
+      "at": 1797377654139
+    }
+  ]
+}

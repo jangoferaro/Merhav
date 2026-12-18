@@ -1,0 +1,1439 @@
+[
+  {
+    "kind": "plan",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "2427 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 6000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "new",
+                  "adapt"
+                ]
+              },
+              "brief": {
+                "type": "object",
+                "properties": {
+                  "sells": {
+                    "type": "string"
+                  },
+                  "audience": {
+                    "type": "string"
+                  },
+                  "goal": {
+                    "type": "string"
+                  },
+                  "stopper": {
+                    "type": "string"
+                  },
+                  "desire": {
+                    "type": "string"
+                  },
+                  "unique": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "sells",
+                  "audience",
+                  "goal",
+                  "stopper",
+                  "desire",
+                  "unique"
+                ]
+              },
+              "photo": {
+                "type": "object",
+                "properties": {
+                  "composition": {
+                    "type": "string"
+                  },
+                  "light": {
+                    "type": "string"
+                  },
+                  "color_texture": {
+                    "type": "string"
+                  },
+                  "product_quality": {
+                    "type": "string"
+                  },
+                  "distractions": {
+                    "type": "string"
+                  },
+                  "commercial_potential": {
+                    "type": "string"
+                  },
+                  "improvements": {
+                    "type": "string"
+                  },
+                  "brand_fit": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "composition",
+                  "light",
+                  "color_texture",
+                  "product_quality",
+                  "distractions",
+                  "commercial_potential",
+                  "improvements",
+                  "brand_fit"
+                ]
+              },
+              "team_question": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "object",
+                "properties": {
+                  "principle": {
+                    "type": "string"
+                  },
+                  "emotion": {
+                    "type": "string"
+                  },
+                  "composition": {
+                    "type": "string"
+                  },
+                  "execution": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "principle",
+                  "emotion",
+                  "composition",
+                  "execution"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "brief",
+              "photo",
+              "team_question",
+              "refs"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "medium"
+    }
+  },
+  {
+    "kind": "concepts",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "3256 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 9000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "$defs": {
+              "__schema0": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "{minLength: 2, maxLength: 60}"
+                  },
+                  "idea": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "composition": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "typography": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "color": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "materiality": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "imagery": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "emotion": {
+                    "type": "string",
+                    "description": "{minLength: 3, maxLength: 200}"
+                  },
+                  "pros": {
+                    "type": "string",
+                    "description": "{minLength: 5, maxLength: 400}"
+                  },
+                  "cons": {
+                    "type": "string",
+                    "description": "{minLength: 5, maxLength: 400}"
+                  },
+                  "cost": {
+                    "enum": [
+                      "free",
+                      "paid"
+                    ]
+                  },
+                  "concept": {
+                    "type": "object",
+                    "properties": {
+                      "insight": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "need": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "promise": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "seen": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "copyRole": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "execution": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "costEstimate": {
+                        "type": "string",
+                        "description": "{minLength: 2, maxLength: 200}"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "insight",
+                      "need",
+                      "promise",
+                      "seen",
+                      "copyRole",
+                      "execution",
+                      "costEstimate"
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "principleApplied": {
+                            "type": "string",
+                            "description": "{minLength: 10, maxLength: 300}"
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "principleApplied"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "idea",
+                  "composition",
+                  "typography",
+                  "color",
+                  "materiality",
+                  "imagery",
+                  "emotion",
+                  "pros",
+                  "cons",
+                  "cost",
+                  "concept",
+                  "reference"
+                ]
+              },
+              "__schema1": {
+                "type": "string",
+                "description": "{minLength: 12, maxLength: 600}"
+              }
+            },
+            "type": "object",
+            "properties": {
+              "concepts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "description": "{maxItems: 3, minItems: 3}"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "concepts"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "medium"
+    }
+  },
+  {
+    "kind": "produce",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "5694 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 12000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "$defs": {
+              "__schema0": {
+                "type": "object",
+                "properties": {
+                  "option": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "option",
+                  "verdict"
+                ]
+              }
+            },
+            "type": "object",
+            "properties": {
+              "decision": {
+                "enum": [
+                  "choose",
+                  "reject"
+                ]
+              },
+              "index": {
+                "type": "integer",
+                "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+              },
+              "name": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "methods": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "original_photo",
+                    "local_processing",
+                    "background_removal",
+                    "code_environment",
+                    "ai_environment",
+                    "ai_still_edit",
+                    "photo_with_illustration",
+                    "creative_typography",
+                    "collage"
+                  ]
+                }
+              },
+              "method_reason": {
+                "type": "string"
+              },
+              "paid_reason": {
+                "type": "string",
+                "description": "{default: \"\"}"
+              },
+              "why_not_free": {
+                "type": "string",
+                "description": "{default: \"\"}"
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "description": "{default: [], maxItems: 8}"
+              },
+              "prep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "enum": [
+                        "process_image",
+                        "cut_out",
+                        "ai_image",
+                        "ai_edit"
+                      ]
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "args_json": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "tool",
+                    "from",
+                    "args_json"
+                  ]
+                }
+              },
+              "subject": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "doc_json": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "decision",
+              "index",
+              "name",
+              "reason",
+              "methods",
+              "method_reason",
+              "paid_reason",
+              "why_not_free",
+              "alternatives",
+              "prep",
+              "subject",
+              "rationale",
+              "doc_json"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "high"
+    }
+  },
+  {
+    "kind": "plan",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "2422 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 6000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "new",
+                  "adapt"
+                ]
+              },
+              "brief": {
+                "type": "object",
+                "properties": {
+                  "sells": {
+                    "type": "string"
+                  },
+                  "audience": {
+                    "type": "string"
+                  },
+                  "goal": {
+                    "type": "string"
+                  },
+                  "stopper": {
+                    "type": "string"
+                  },
+                  "desire": {
+                    "type": "string"
+                  },
+                  "unique": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "sells",
+                  "audience",
+                  "goal",
+                  "stopper",
+                  "desire",
+                  "unique"
+                ]
+              },
+              "photo": {
+                "type": "object",
+                "properties": {
+                  "composition": {
+                    "type": "string"
+                  },
+                  "light": {
+                    "type": "string"
+                  },
+                  "color_texture": {
+                    "type": "string"
+                  },
+                  "product_quality": {
+                    "type": "string"
+                  },
+                  "distractions": {
+                    "type": "string"
+                  },
+                  "commercial_potential": {
+                    "type": "string"
+                  },
+                  "improvements": {
+                    "type": "string"
+                  },
+                  "brand_fit": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "composition",
+                  "light",
+                  "color_texture",
+                  "product_quality",
+                  "distractions",
+                  "commercial_potential",
+                  "improvements",
+                  "brand_fit"
+                ]
+              },
+              "team_question": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "object",
+                "properties": {
+                  "principle": {
+                    "type": "string"
+                  },
+                  "emotion": {
+                    "type": "string"
+                  },
+                  "composition": {
+                    "type": "string"
+                  },
+                  "execution": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "principle",
+                  "emotion",
+                  "composition",
+                  "execution"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "brief",
+              "photo",
+              "team_question",
+              "refs"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "medium"
+    }
+  },
+  {
+    "kind": "concepts",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "3251 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 9000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "$defs": {
+              "__schema0": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "{minLength: 2, maxLength: 60}"
+                  },
+                  "idea": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "composition": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "typography": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "color": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "materiality": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "imagery": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "emotion": {
+                    "type": "string",
+                    "description": "{minLength: 3, maxLength: 200}"
+                  },
+                  "pros": {
+                    "type": "string",
+                    "description": "{minLength: 5, maxLength: 400}"
+                  },
+                  "cons": {
+                    "type": "string",
+                    "description": "{minLength: 5, maxLength: 400}"
+                  },
+                  "cost": {
+                    "enum": [
+                      "free",
+                      "paid"
+                    ]
+                  },
+                  "concept": {
+                    "type": "object",
+                    "properties": {
+                      "insight": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "need": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "promise": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "seen": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "copyRole": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "execution": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "costEstimate": {
+                        "type": "string",
+                        "description": "{minLength: 2, maxLength: 200}"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "insight",
+                      "need",
+                      "promise",
+                      "seen",
+                      "copyRole",
+                      "execution",
+                      "costEstimate"
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "principleApplied": {
+                            "type": "string",
+                            "description": "{minLength: 10, maxLength: 300}"
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "principleApplied"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "idea",
+                  "composition",
+                  "typography",
+                  "color",
+                  "materiality",
+                  "imagery",
+                  "emotion",
+                  "pros",
+                  "cons",
+                  "cost",
+                  "concept",
+                  "reference"
+                ]
+              },
+              "__schema1": {
+                "type": "string",
+                "description": "{minLength: 12, maxLength: 600}"
+              }
+            },
+            "type": "object",
+            "properties": {
+              "concepts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "description": "{maxItems: 3, minItems: 3}"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "concepts"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "medium"
+    }
+  },
+  {
+    "kind": "produce",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "5689 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 12000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "$defs": {
+              "__schema0": {
+                "type": "object",
+                "properties": {
+                  "option": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "option",
+                  "verdict"
+                ]
+              }
+            },
+            "type": "object",
+            "properties": {
+              "decision": {
+                "enum": [
+                  "choose",
+                  "reject"
+                ]
+              },
+              "index": {
+                "type": "integer",
+                "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+              },
+              "name": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "methods": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "original_photo",
+                    "local_processing",
+                    "background_removal",
+                    "code_environment",
+                    "ai_environment",
+                    "ai_still_edit",
+                    "photo_with_illustration",
+                    "creative_typography",
+                    "collage"
+                  ]
+                }
+              },
+              "method_reason": {
+                "type": "string"
+              },
+              "paid_reason": {
+                "type": "string",
+                "description": "{default: \"\"}"
+              },
+              "why_not_free": {
+                "type": "string",
+                "description": "{default: \"\"}"
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "description": "{default: [], maxItems: 8}"
+              },
+              "prep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "enum": [
+                        "process_image",
+                        "cut_out",
+                        "ai_image",
+                        "ai_edit"
+                      ]
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "args_json": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "tool",
+                    "from",
+                    "args_json"
+                  ]
+                }
+              },
+              "subject": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "doc_json": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "decision",
+              "index",
+              "name",
+              "reason",
+              "methods",
+              "method_reason",
+              "paid_reason",
+              "why_not_free",
+              "alternatives",
+              "prep",
+              "subject",
+              "rationale",
+              "doc_json"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "high"
+    }
+  },
+  {
+    "kind": "plan",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "2962 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 6000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "new",
+                  "adapt"
+                ]
+              },
+              "brief": {
+                "type": "object",
+                "properties": {
+                  "sells": {
+                    "type": "string"
+                  },
+                  "audience": {
+                    "type": "string"
+                  },
+                  "goal": {
+                    "type": "string"
+                  },
+                  "stopper": {
+                    "type": "string"
+                  },
+                  "desire": {
+                    "type": "string"
+                  },
+                  "unique": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "sells",
+                  "audience",
+                  "goal",
+                  "stopper",
+                  "desire",
+                  "unique"
+                ]
+              },
+              "photo": {
+                "type": "object",
+                "properties": {
+                  "composition": {
+                    "type": "string"
+                  },
+                  "light": {
+                    "type": "string"
+                  },
+                  "color_texture": {
+                    "type": "string"
+                  },
+                  "product_quality": {
+                    "type": "string"
+                  },
+                  "distractions": {
+                    "type": "string"
+                  },
+                  "commercial_potential": {
+                    "type": "string"
+                  },
+                  "improvements": {
+                    "type": "string"
+                  },
+                  "brand_fit": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "composition",
+                  "light",
+                  "color_texture",
+                  "product_quality",
+                  "distractions",
+                  "commercial_potential",
+                  "improvements",
+                  "brand_fit"
+                ]
+              },
+              "team_question": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "object",
+                "properties": {
+                  "principle": {
+                    "type": "string"
+                  },
+                  "emotion": {
+                    "type": "string"
+                  },
+                  "composition": {
+                    "type": "string"
+                  },
+                  "execution": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "principle",
+                  "emotion",
+                  "composition",
+                  "execution"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "brief",
+              "photo",
+              "team_question",
+              "refs"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "medium"
+    }
+  },
+  {
+    "kind": "concepts",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "3684 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 9000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "$defs": {
+              "__schema0": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "{minLength: 2, maxLength: 60}"
+                  },
+                  "idea": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "composition": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "typography": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "color": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "materiality": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "imagery": {
+                    "$ref": "#/$defs/__schema1"
+                  },
+                  "emotion": {
+                    "type": "string",
+                    "description": "{minLength: 3, maxLength: 200}"
+                  },
+                  "pros": {
+                    "type": "string",
+                    "description": "{minLength: 5, maxLength: 400}"
+                  },
+                  "cons": {
+                    "type": "string",
+                    "description": "{minLength: 5, maxLength: 400}"
+                  },
+                  "cost": {
+                    "enum": [
+                      "free",
+                      "paid"
+                    ]
+                  },
+                  "concept": {
+                    "type": "object",
+                    "properties": {
+                      "insight": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "need": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "promise": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "seen": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "copyRole": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "execution": {
+                        "$ref": "#/$defs/__schema1"
+                      },
+                      "costEstimate": {
+                        "type": "string",
+                        "description": "{minLength: 2, maxLength: 200}"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "insight",
+                      "need",
+                      "promise",
+                      "seen",
+                      "copyRole",
+                      "execution",
+                      "costEstimate"
+                    ]
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "principleApplied": {
+                            "type": "string",
+                            "description": "{minLength: 10, maxLength: 300}"
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "principleApplied"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "idea",
+                  "composition",
+                  "typography",
+                  "color",
+                  "materiality",
+                  "imagery",
+                  "emotion",
+                  "pros",
+                  "cons",
+                  "cost",
+                  "concept",
+                  "reference"
+                ]
+              },
+              "__schema1": {
+                "type": "string",
+                "description": "{minLength: 12, maxLength: 600}"
+              }
+            },
+            "type": "object",
+            "properties": {
+              "concepts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "description": "{maxItems: 3, minItems: 3}"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "concepts"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "medium"
+    }
+  },
+  {
+    "kind": "produce",
+    "candidate": "luna",
+    "body": {
+      "model": "gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "6229 chars"
+        },
+        {
+          "role": "user",
+          "content": [
+            "image_url(high)",
+            "text"
+          ]
+        }
+      ],
+      "max_completion_tokens": 12000,
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "answer",
+          "schema": {
+            "$defs": {
+              "__schema0": {
+                "type": "object",
+                "properties": {
+                  "option": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "option",
+                  "verdict"
+                ]
+              }
+            },
+            "type": "object",
+            "properties": {
+              "decision": {
+                "enum": [
+                  "choose",
+                  "reject"
+                ]
+              },
+              "index": {
+                "type": "integer",
+                "description": "{minimum: -9007199254740991, maximum: 9007199254740991}"
+              },
+              "name": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "methods": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "original_photo",
+                    "local_processing",
+                    "background_removal",
+                    "code_environment",
+                    "ai_environment",
+                    "ai_still_edit",
+                    "photo_with_illustration",
+                    "creative_typography",
+                    "collage"
+                  ]
+                }
+              },
+              "method_reason": {
+                "type": "string"
+              },
+              "paid_reason": {
+                "type": "string",
+                "description": "{default: \"\"}"
+              },
+              "why_not_free": {
+                "type": "string",
+                "description": "{default: \"\"}"
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "description": "{default: [], maxItems: 8}"
+              },
+              "prep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "tool": {
+                      "enum": [
+                        "process_image",
+                        "cut_out",
+                        "ai_image",
+                        "ai_edit"
+                      ]
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "args_json": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "tool",
+                    "from",
+                    "args_json"
+                  ]
+                }
+              },
+              "subject": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "doc_json": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "decision",
+              "index",
+              "name",
+              "reason",
+              "methods",
+              "method_reason",
+              "paid_reason",
+              "why_not_free",
+              "alternatives",
+              "prep",
+              "subject",
+              "rationale",
+              "doc_json"
+            ]
+          },
+          "strict": true
+        }
+      },
+      "reasoning_effort": "high"
+    }
+  }
+]

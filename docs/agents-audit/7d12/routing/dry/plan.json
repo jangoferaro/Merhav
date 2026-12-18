@@ -1,0 +1,195 @@
+{
+  "corrected7d11": {
+    "S1": {
+      "before": 1.209,
+      "now": 1.209
+    },
+    "S2": {
+      "before": 0.6244,
+      "now": 0.6244
+    },
+    "S3": {
+      "before": 3.6546,
+      "now": 3.6546
+    }
+  },
+  "studio": {
+    "A1": {
+      "stage": "S1",
+      "rows": [
+        {
+          "candidate": "opus",
+          "expected": 0.6457,
+          "worst": 0.9686
+        },
+        {
+          "candidate": "sonnet",
+          "expected": 0.3692,
+          "worst": 0.5537
+        },
+        {
+          "candidate": "haiku",
+          "expected": 0.0185,
+          "worst": 0.0277
+        },
+        {
+          "candidate": "luna",
+          "expected": 0.0185,
+          "worst": 0.0277
+        },
+        {
+          "candidate": "mini",
+          "expected": 0.1571,
+          "worst": 0.2357
+        }
+      ],
+      "expected": 1.209,
+      "worst": 1.8134
+    },
+    "A2": {
+      "stage": "S2",
+      "rows": [
+        {
+          "candidate": "opus",
+          "expected": 0.3529,
+          "worst": 0.5293
+        },
+        {
+          "candidate": "sonnet",
+          "expected": 0.1764,
+          "worst": 0.2646
+        },
+        {
+          "candidate": "haiku",
+          "expected": 0.0088,
+          "worst": 0.0132
+        },
+        {
+          "candidate": "luna",
+          "expected": 0.0088,
+          "worst": 0.0132
+        },
+        {
+          "candidate": "mini",
+          "expected": 0.0775,
+          "worst": 0.1163
+        }
+      ],
+      "expected": 0.6244,
+      "worst": 0.9366
+    },
+    "A12": {
+      "expected": 1.83,
+      "worst": 2.75,
+      "capUsd": 3.1
+    },
+    "A3": {
+      "stage": "S3",
+      "makers": [
+        "opus",
+        "sonnet",
+        "luna"
+      ],
+      "businesses": 3,
+      "fixes": 1,
+      "critic": "opus",
+      "rows": [
+        {
+          "maker": "opus",
+          "perAd": 0.5979,
+          "making": 0.3902,
+          "judging": 0.2077,
+          "expected": 1.7937,
+          "worst": 2.6905
+        },
+        {
+          "maker": "sonnet",
+          "perAd": 0.4028,
+          "making": 0.1951,
+          "judging": 0.2077,
+          "expected": 1.2084,
+          "worst": 1.8127
+        },
+        {
+          "maker": "luna",
+          "perAd": 0.2175,
+          "making": 0.0098,
+          "judging": 0.2077,
+          "expected": 0.6525,
+          "worst": 0.9787
+        }
+      ],
+      "expected": 3.6546,
+      "worst": 5.4819,
+      "capUsd": 5.8
+    },
+    "A3min": {
+      "stage": "S3",
+      "makers": [
+        "opus",
+        "sonnet"
+      ],
+      "businesses": 3,
+      "fixes": 1,
+      "critic": "opus",
+      "rows": [
+        {
+          "maker": "opus",
+          "perAd": 0.5979,
+          "making": 0.3902,
+          "judging": 0.2077,
+          "expected": 1.7937,
+          "worst": 2.6905
+        },
+        {
+          "maker": "sonnet",
+          "perAd": 0.4028,
+          "making": 0.1951,
+          "judging": 0.2077,
+          "expected": 1.2084,
+          "worst": 1.8127
+        }
+      ],
+      "expected": 3.0021,
+      "worst": 4.5032,
+      "capUsd": 4.9
+    }
+  },
+  "agents": {
+    "B1": {
+      "stage": "B1 customer roles: Haiku vs Opus",
+      "scenarios": 24,
+      "rows": [
+        {
+          "candidate": "opus",
+          "perTurn": 0.09,
+          "expected": 2.16
+        },
+        {
+          "candidate": "haiku",
+          "perTurn": 0.0023,
+          "expected": 0.054
+        }
+      ],
+      "judge": 1.056,
+      "expected": 3.27,
+      "worst": 4.905,
+      "capUsd": 5.2
+    },
+    "B2": {
+      "stage": "B2 only roles Haiku failed: Sonnet",
+      "scenarios": 24,
+      "rows": [
+        {
+          "candidate": "sonnet",
+          "perTurn": 0.045,
+          "expected": 1.08
+        }
+      ],
+      "judge": 1.056,
+      "expected": 2.136,
+      "worst": 3.204,
+      "capUsd": 3.5
+    }
+  }
+}

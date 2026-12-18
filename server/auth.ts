@@ -1,3 +1,4 @@
+import { actorFromRequest, withActor } from "./authority";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import crypto from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
@@ -197,7 +198,9 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   if (!auth) return res.status(401).json({ error: tr(req, "err.loginRequired") });
   req.auth = auth;
   touchSession(res, auth);
-  next();
+  // 7D.13-S: everything the request does runs as its caller (authority.ts): an API key's REST call only
+  // prepares, like its MCP calls (a message it causes waits for the owner, whatever the rule says).
+  withActor(actorFromRequest(req), next);
 }
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {

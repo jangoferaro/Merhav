@@ -1,0 +1,1275 @@
+{
+  "profiles": [
+    {
+      "today": {
+        "profile": "small",
+        "plan": "starter",
+        "scenario": "today",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 240,
+            "model": "opus",
+            "unitUsd": 0.09,
+            "usd": 21.599999999999998
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 0,
+            "model": "opus",
+            "unitUsd": 0.216,
+            "usd": 0
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 5.1000000000000005
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "opus",
+            "unitUsd": 0.16,
+            "usd": 9.6
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 0,
+            "model": "opus",
+            "unitUsd": 0.36,
+            "usd": 0
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.0336,
+            "usd": 1.008
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 10,
+            "model": "opus",
+            "unitUsd": 0.0236,
+            "usd": 0.236
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 12,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 0.8879999999999999
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 4,
+            "model": "opus",
+            "unitUsd": 0.687005,
+            "usd": 2.74802
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 2,
+            "model": "opus",
+            "unitUsd": 0.136,
+            "usd": 0.272
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 4,
+            "model": "opus",
+            "unitUsd": 0.03,
+            "usd": 0.12
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 1,
+            "model": "opus",
+            "unitUsd": 0.038,
+            "usd": 0.038
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 0,
+            "model": "opus",
+            "unitUsd": 0.098,
+            "usd": 0
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "opus",
+            "unitUsd": 0.0132,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 41.610019999999984,
+        "servicesUsd": 1.52,
+        "revenueUsd": 40.951713747645954,
+        "marginModel": -0.016075182015841127,
+        "marginAll": -0.05319206580162361
+      },
+      "proven": {
+        "profile": "small",
+        "plan": "starter",
+        "scenario": "proven",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 240,
+            "model": "sonnet",
+            "unitUsd": 0.045,
+            "usd": 10.799999999999999
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 0,
+            "model": "sonnet",
+            "unitUsd": 0.108,
+            "usd": 0
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 5.1000000000000005
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "sonnet",
+            "unitUsd": 0.08,
+            "usd": 4.8
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 0,
+            "model": "sonnet",
+            "unitUsd": 0.18,
+            "usd": 0
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00084,
+            "usd": 0.0252
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 10,
+            "model": "haiku",
+            "unitUsd": 0.00059,
+            "usd": 0.005900000000000001
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 12,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 0.8879999999999999
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.48765349999999996,
+            "usd": 1.9506139999999998
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 2,
+            "model": "sonnet",
+            "unitUsd": 0.068,
+            "usd": 0.136
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.015,
+            "usd": 0.06
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 1,
+            "model": "sonnet",
+            "unitUsd": 0.019,
+            "usd": 0.019
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 0,
+            "model": "sonnet",
+            "unitUsd": 0.049,
+            "usd": 0
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "haiku",
+            "unitUsd": 0.00033,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 23.784714,
+        "servicesUsd": 1.52,
+        "revenueUsd": 40.951713747645954,
+        "marginModel": 0.41920100959469053,
+        "marginAll": 0.38208412580890827
+      },
+      "aggressive": {
+        "profile": "small",
+        "plan": "starter",
+        "scenario": "aggressive",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 240,
+            "model": "haiku",
+            "unitUsd": 0.00225,
+            "usd": 0.5399999999999999
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 0,
+            "model": "haiku",
+            "unitUsd": 0.0054,
+            "usd": 0
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 5.1000000000000005
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "sonnet",
+            "unitUsd": 0.08,
+            "usd": 4.8
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 0,
+            "model": "sonnet",
+            "unitUsd": 0.18,
+            "usd": 0
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00084,
+            "usd": 0.0252
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 10,
+            "model": "haiku",
+            "unitUsd": 0.00059,
+            "usd": 0.005900000000000001
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 12,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 0.8879999999999999
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.48765349999999996,
+            "usd": 1.9506139999999998
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 2,
+            "model": "sonnet",
+            "unitUsd": 0.068,
+            "usd": 0.136
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.015,
+            "usd": 0.06
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 1,
+            "model": "sonnet",
+            "unitUsd": 0.019,
+            "usd": 0.019
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 0,
+            "model": "sonnet",
+            "unitUsd": 0.049,
+            "usd": 0
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "haiku",
+            "unitUsd": 0.00033,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 13.524714000000001,
+        "servicesUsd": 1.52,
+        "revenueUsd": 40.951713747645954,
+        "marginModel": 0.6697399751487214,
+        "marginAll": 0.632623091362939
+      }
+    },
+    {
+      "today": {
+        "profile": "medium",
+        "plan": "pro",
+        "scenario": "today",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 900,
+            "model": "opus",
+            "unitUsd": 0.09,
+            "usd": 81
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 20,
+            "model": "opus",
+            "unitUsd": 0.216,
+            "usd": 4.32
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 80,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 13.600000000000001
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "opus",
+            "unitUsd": 0.16,
+            "usd": 9.6
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 17.2,
+            "model": "opus",
+            "unitUsd": 0.36,
+            "usd": 6.191999999999999
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.0336,
+            "usd": 1.008
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.0236,
+            "usd": 0.708
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 20,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 1.48
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 12,
+            "model": "opus",
+            "unitUsd": 0.687005,
+            "usd": 8.24406
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 4,
+            "model": "opus",
+            "unitUsd": 0.136,
+            "usd": 0.544
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 10,
+            "model": "opus",
+            "unitUsd": 0.03,
+            "usd": 0.3
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 4,
+            "model": "opus",
+            "unitUsd": 0.038,
+            "usd": 0.152
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 4,
+            "model": "opus",
+            "unitUsd": 0.098,
+            "usd": 0.392
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "opus",
+            "unitUsd": 0.0132,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 127.54005999999997,
+        "servicesUsd": 10.719999999999999,
+        "revenueUsd": 95.0232768361582,
+        "marginModel": -0.34219808289613196,
+        "marginAll": -0.4550125464352468
+      },
+      "proven": {
+        "profile": "medium",
+        "plan": "pro",
+        "scenario": "proven",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 900,
+            "model": "sonnet",
+            "unitUsd": 0.045,
+            "usd": 40.5
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 20,
+            "model": "sonnet",
+            "unitUsd": 0.108,
+            "usd": 2.16
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 80,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 13.600000000000001
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "sonnet",
+            "unitUsd": 0.08,
+            "usd": 4.8
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 17.2,
+            "model": "sonnet",
+            "unitUsd": 0.18,
+            "usd": 3.0959999999999996
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00084,
+            "usd": 0.0252
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00059,
+            "usd": 0.0177
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 20,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 1.48
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 12,
+            "model": "sonnet",
+            "unitUsd": 0.48765349999999996,
+            "usd": 5.8518419999999995
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.068,
+            "usd": 0.272
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 10,
+            "model": "sonnet",
+            "unitUsd": 0.015,
+            "usd": 0.15
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.019,
+            "usd": 0.076
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.049,
+            "usd": 0.196
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "haiku",
+            "unitUsd": 0.00033,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 72.224742,
+        "servicesUsd": 10.719999999999999,
+        "revenueUsd": 95.0232768361582,
+        "marginModel": 0.23992579076669884,
+        "marginAll": 0.1271113272275839
+      },
+      "aggressive": {
+        "profile": "medium",
+        "plan": "pro",
+        "scenario": "aggressive",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 900,
+            "model": "haiku",
+            "unitUsd": 0.00225,
+            "usd": 2.025
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 20,
+            "model": "haiku",
+            "unitUsd": 0.0054,
+            "usd": 0.10800000000000001
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 80,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 13.600000000000001
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "sonnet",
+            "unitUsd": 0.08,
+            "usd": 4.8
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 17.2,
+            "model": "sonnet",
+            "unitUsd": 0.18,
+            "usd": 3.0959999999999996
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00084,
+            "usd": 0.0252
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00059,
+            "usd": 0.0177
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 20,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 1.48
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 12,
+            "model": "sonnet",
+            "unitUsd": 0.48765349999999996,
+            "usd": 5.8518419999999995
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.068,
+            "usd": 0.272
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 10,
+            "model": "sonnet",
+            "unitUsd": 0.015,
+            "usd": 0.15
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.019,
+            "usd": 0.076
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 4,
+            "model": "sonnet",
+            "unitUsd": 0.049,
+            "usd": 0.196
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "haiku",
+            "unitUsd": 0.00033,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 31.697742,
+        "servicesUsd": 10.719999999999999,
+        "revenueUsd": 95.0232768361582,
+        "marginModel": 0.666421291125814,
+        "marginAll": 0.553606827586699
+      }
+    },
+    {
+      "today": {
+        "profile": "busy",
+        "plan": "business",
+        "scenario": "today",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 3600,
+            "model": "opus",
+            "unitUsd": 0.09,
+            "usd": 324
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 65,
+            "model": "opus",
+            "unitUsd": 0.216,
+            "usd": 14.04
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 200,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 34
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "opus",
+            "unitUsd": 0.16,
+            "usd": 9.6
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 17.2,
+            "model": "opus",
+            "unitUsd": 0.36,
+            "usd": 6.191999999999999
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.0336,
+            "usd": 1.008
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 60,
+            "model": "opus",
+            "unitUsd": 0.0236,
+            "usd": 1.416
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 40,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 2.96
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 40,
+            "model": "opus",
+            "unitUsd": 0.687005,
+            "usd": 27.4802
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 8,
+            "model": "opus",
+            "unitUsd": 0.136,
+            "usd": 1.088
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 30,
+            "model": "opus",
+            "unitUsd": 0.03,
+            "usd": 0.8999999999999999
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 8,
+            "model": "opus",
+            "unitUsd": 0.038,
+            "usd": 0.304
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 15,
+            "model": "opus",
+            "unitUsd": 0.098,
+            "usd": 1.47
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "opus",
+            "unitUsd": 0.0132,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 424.45820000000003,
+        "servicesUsd": 36.4,
+        "revenueUsd": 219.15962335216574,
+        "marginModel": -0.9367536479013827,
+        "marginAll": -1.1028426356594476
+      },
+      "proven": {
+        "profile": "busy",
+        "plan": "business",
+        "scenario": "proven",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 3600,
+            "model": "sonnet",
+            "unitUsd": 0.045,
+            "usd": 162
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 65,
+            "model": "sonnet",
+            "unitUsd": 0.108,
+            "usd": 7.02
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 200,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 34
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "sonnet",
+            "unitUsd": 0.08,
+            "usd": 4.8
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 17.2,
+            "model": "sonnet",
+            "unitUsd": 0.18,
+            "usd": 3.0959999999999996
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00084,
+            "usd": 0.0252
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 60,
+            "model": "haiku",
+            "unitUsd": 0.00059,
+            "usd": 0.0354
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 40,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 2.96
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 40,
+            "model": "sonnet",
+            "unitUsd": 0.48765349999999996,
+            "usd": 19.50614
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 8,
+            "model": "sonnet",
+            "unitUsd": 0.068,
+            "usd": 0.544
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 30,
+            "model": "sonnet",
+            "unitUsd": 0.015,
+            "usd": 0.44999999999999996
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 8,
+            "model": "sonnet",
+            "unitUsd": 0.019,
+            "usd": 0.152
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 15,
+            "model": "sonnet",
+            "unitUsd": 0.049,
+            "usd": 0.735
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "haiku",
+            "unitUsd": 0.00033,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 235.32374000000004,
+        "servicesUsd": 36.4,
+        "revenueUsd": 219.15962335216574,
+        "marginModel": -0.07375499373742,
+        "marginAll": -0.23984398149548491
+      },
+      "aggressive": {
+        "profile": "busy",
+        "plan": "business",
+        "scenario": "aggressive",
+        "cache": false,
+        "lines": [
+          {
+            "id": "customer_turn",
+            "route": "agent-customer",
+            "units": 3600,
+            "model": "haiku",
+            "unitUsd": 0.00225,
+            "usd": 8.1
+          },
+          {
+            "id": "phone_call",
+            "route": "agent-phone",
+            "units": 65,
+            "model": "haiku",
+            "unitUsd": 0.0054,
+            "usd": 0.35100000000000003
+          },
+          {
+            "id": "team_request",
+            "route": "agent-team",
+            "units": 200,
+            "model": "opus",
+            "unitUsd": 0.17,
+            "usd": 34
+          },
+          {
+            "id": "routine_daily",
+            "route": "agent-routine",
+            "units": 60,
+            "model": "sonnet",
+            "unitUsd": 0.08,
+            "usd": 4.8
+          },
+          {
+            "id": "routine_weekly",
+            "route": "agent-routine",
+            "units": 17.2,
+            "model": "sonnet",
+            "unitUsd": 0.18,
+            "usd": 3.0959999999999996
+          },
+          {
+            "id": "morning_brief",
+            "route": "brief",
+            "units": 30,
+            "model": "haiku",
+            "unitUsd": 0.00084,
+            "usd": 0.0252
+          },
+          {
+            "id": "owner_wa_tighten",
+            "route": "wa-tighten",
+            "units": 60,
+            "model": "haiku",
+            "unitUsd": 0.00059,
+            "usd": 0.0354
+          },
+          {
+            "id": "studio_post",
+            "route": "studio",
+            "units": 40,
+            "model": "opus",
+            "unitUsd": 0.074,
+            "usd": 2.96
+          },
+          {
+            "id": "designed_ad",
+            "route": "agent-team",
+            "units": 40,
+            "model": "sonnet",
+            "unitUsd": 0.48765349999999996,
+            "usd": 19.50614
+          },
+          {
+            "id": "blog",
+            "route": "blog",
+            "units": 8,
+            "model": "sonnet",
+            "unitUsd": 0.068,
+            "usd": 0.544
+          },
+          {
+            "id": "review_reply",
+            "route": "gbp:reply",
+            "units": 30,
+            "model": "sonnet",
+            "unitUsd": 0.015,
+            "usd": 0.44999999999999996
+          },
+          {
+            "id": "broadcast",
+            "route": "broadcast-draft",
+            "units": 8,
+            "model": "sonnet",
+            "unitUsd": 0.019,
+            "usd": 0.152
+          },
+          {
+            "id": "meeting",
+            "route": "meeting-summary",
+            "units": 15,
+            "model": "sonnet",
+            "unitUsd": 0.049,
+            "usd": 0.735
+          },
+          {
+            "id": "niqqud",
+            "route": "niqqud",
+            "units": 0,
+            "model": "haiku",
+            "unitUsd": 0.00033,
+            "usd": 0
+          }
+        ],
+        "modelUsd": 74.75474,
+        "servicesUsd": 36.4,
+        "revenueUsd": 219.15962335216574,
+        "marginModel": 0.658902772068205,
+        "marginAll": 0.49281378431014
+      }
+    }
+  ],
+  "fleet": [
+    {
+      "today": {
+        "businesses": 100,
+        "scenario": "today",
+        "cache": false,
+        "modelUsd": 12911.2761,
+        "servicesUsd": 997.1999999999999,
+        "revenueUsd": 8660.79472693032,
+        "marginModel": -0.49077267237993905,
+        "marginAll": -0.6059122215138375
+      },
+      "proven": {
+        "businesses": 100,
+        "scenario": "proven",
+        "cache": false,
+        "modelUsd": 7246.957770000001,
+        "servicesUsd": 997.1999999999999,
+        "revenueUsd": 8660.79472693032,
+        "marginModel": 0.16324563755495347,
+        "marginAll": 0.04810608842105524
+      },
+      "aggressive": {
+        "businesses": 100,
+        "scenario": "aggressive",
+        "cache": false,
+        "modelUsd": 2906.9777700000004,
+        "servicesUsd": 997.1999999999999,
+        "revenueUsd": 8660.79472693032,
+        "marginModel": 0.6643520760328271,
+        "marginAll": 0.549212526898929
+      }
+    },
+    {
+      "today": {
+        "businesses": 1000,
+        "scenario": "today",
+        "cache": false,
+        "modelUsd": 129112.76099999997,
+        "servicesUsd": 9972,
+        "revenueUsd": 86607.9472693032,
+        "marginModel": -0.49077267237993905,
+        "marginAll": -0.6059122215138371
+      },
+      "proven": {
+        "businesses": 1000,
+        "scenario": "proven",
+        "cache": false,
+        "modelUsd": 72469.57770000002,
+        "servicesUsd": 9972,
+        "revenueUsd": 86607.9472693032,
+        "marginModel": 0.16324563755495325,
+        "marginAll": 0.048106088421055127
+      },
+      "aggressive": {
+        "businesses": 1000,
+        "scenario": "aggressive",
+        "cache": false,
+        "modelUsd": 29069.777700000002,
+        "servicesUsd": 9972,
+        "revenueUsd": 86607.9472693032,
+        "marginModel": 0.6643520760328271,
+        "marginAll": 0.5492125268989289
+      }
+    },
+    {
+      "today": {
+        "businesses": 10000,
+        "scenario": "today",
+        "cache": false,
+        "modelUsd": 1291127.6099999999,
+        "servicesUsd": 99720,
+        "revenueUsd": 866079.4726930321,
+        "marginModel": -0.49077267237993905,
+        "marginAll": -0.6059122215138371
+      },
+      "proven": {
+        "businesses": 10000,
+        "scenario": "proven",
+        "cache": false,
+        "modelUsd": 724695.777,
+        "servicesUsd": 99720,
+        "revenueUsd": 866079.4726930321,
+        "marginModel": 0.1632456375549537,
+        "marginAll": 0.04810608842105546
+      },
+      "aggressive": {
+        "businesses": 10000,
+        "scenario": "aggressive",
+        "cache": false,
+        "modelUsd": 290697.777,
+        "servicesUsd": 99720,
+        "revenueUsd": 866079.4726930321,
+        "marginModel": 0.6643520760328272,
+        "marginAll": 0.549212526898929
+      }
+    }
+  ],
+  "savings": [
+    {
+      "route": "agent-customer",
+      "usdPerMonth": 43875
+    },
+    {
+      "route": "agent-routine",
+      "usdPerMonth": 6348
+    },
+    {
+      "route": "design_critic_blind (+ designer effort)",
+      "usdPerMonth": 2432.0883000000003
+    },
+    {
+      "route": "agent-phone",
+      "usdPerMonth": 1809
+    },
+    {
+      "route": "brief",
+      "usdPerMonth": 982.7999999999998
+    },
+    {
+      "route": "wa-tighten",
+      "usdPerMonth": 563.745
+    },
+    {
+      "route": "blog",
+      "usdPerMonth": 244.8
+    },
+    {
+      "route": "meeting-summary",
+      "usdPerMonth": 178.85000000000002
+    },
+    {
+      "route": "gbp:reply",
+      "usdPerMonth": 150
+    },
+    {
+      "route": "broadcast-draft",
+      "usdPerMonth": 58.89999999999999
+    }
+  ]
+}

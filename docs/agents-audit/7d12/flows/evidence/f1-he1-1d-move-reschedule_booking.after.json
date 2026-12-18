@@ -1,0 +1,21 @@
+{
+  "rescheduleTool": true,
+  "toolResult": "Moved: id 31f9a8c7-acf0-4a1c-a1ad-45882cc7bb91, לק ג'ל, now 2027-01-12 12:00. The old time is released and nothing will be sent about it.",
+  "active": [
+    {
+      "id": "31f9a8c7-acf0-4a1c-a1ad-45882cc7bb91",
+      "starts_at": 1799748000000,
+      "status": "confirmed"
+    }
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "channel": "whatsapp",
+      "recipient": "+972521110001",
+      "body": "היי Demo A, תזכורת לתור שלך במספרת הדגמה מחר, 2027-01-12 בשעה 10:00 (לק ג'ל). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+      "status": "discarded"
+    }
+  ],
+  "providerSent": []
+}

@@ -26,6 +26,7 @@ import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
+import { studioAdvice } from "../../studio7d15/studioGuidance";
 
 export type Facet = "brief" | "principle" | "emotion" | "composition" | "execution" | "industry" | "goal" | "materials" | "visual";
 export type Retrieved = { id: string; facet: Facet; score: number; principle: string; industry: string; evidence: string; /** 7D.7: the facets that matched and the medium the reference was made in. */ facets?: Facet[]; medium?: Medium; /** 7D.5-D: what reached the model: text only, or text and a licensed thumbnail. */ passedAs?: "text" | "text+thumbnail"; passedChars?: number };
@@ -234,13 +235,15 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
   const prompt = [
     `The owner asked: ${j.request}`,
     `Brief (the designer's reading; "unknown" means not known): sells ${b.sells}; audience ${b.audience}; goal ${b.goal}; what stops a viewer ${b.stopper}; what makes them want it ${b.desire}; unique ${b.unique}.`,
-    photo ? "Picture 1 is the owner's photo, small. Look at it yourselves: the designer's reading below is hers." : "",
+    photo ? "Picture 1 is the owner's photo, small. Look at it yourselves: the designer's reading below is hers." : !j.mediaId ? "The owner gave no photo for this ad: no idea may rely on the owner's photo or show a picture as their real product." : "",
     j.photo ? `The owner's photo, as the designer read it: composition ${j.photo.composition}; light ${j.photo.light}; product ${j.photo.productQuality}; distractions ${j.photo.distractions}; commercial potential ${j.photo.commercialPotential}.` : "",
     d ? `Delivery: ${d.platform}, ${d.format} ${d.width}x${d.height}, ${d.language}. Verified facts: ${d.facts.join("; ") || "none"}. Real contact: ${d.business.contact.join("; ") || "none"}.` : "",
     `The designer asks: ${question}`,
     hits.length
       ? `References (principles to learn from: composition, light, idea, type, visual language; never a look to copy${hits.some((h) => h.hit.medium === "motion") ? "; a reference marked motion was made to move: take its principle, not its movement" : ""}):\n${given.text}${hits.map((h) => `\n(${h.ref.id}: ${h.hit.medium}, fits on ${h.hit.facets?.join(", ")})`).join("")}`
       : "References: none fits this job well enough; work without one.",
+    // 7D.15 K2: professional guidance for Alon and Adi, behind PROFESSIONAL_GUIDANCE (default off: "" and filtered out).
+    studioAdvice(ws, "concepts", { hasPhoto: !!j.mediaId, kind: j.kind }),
   ]
     .filter(Boolean)
     .join("\n\n");

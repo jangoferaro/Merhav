@@ -1,0 +1,301 @@
+{
+  "dry": true,
+  "cap": 0.95,
+  "stopped": "",
+  "score": [
+    {
+      "candidate": "opus",
+      "passedChecks": "3/3",
+      "languageRight": "0/3",
+      "problems": [],
+      "usd": 0
+    },
+    {
+      "candidate": "sonnet",
+      "passedChecks": "3/3",
+      "languageRight": "0/3",
+      "problems": [],
+      "usd": 0
+    },
+    {
+      "candidate": "haiku",
+      "passedChecks": "3/3",
+      "languageRight": "0/3",
+      "problems": [],
+      "usd": 0
+    },
+    {
+      "candidate": "luna",
+      "passedChecks": "3/3",
+      "languageRight": "0/3",
+      "problems": [],
+      "usd": 0
+    },
+    {
+      "candidate": "mini",
+      "passedChecks": "3/3",
+      "languageRight": "0/3",
+      "problems": [],
+      "usd": 0
+    }
+  ],
+  "ledger": [
+    {
+      "kind": "concepts",
+      "candidate": "opus",
+      "model": "claude-opus-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "haiku",
+      "model": "claude-haiku-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "luna",
+      "model": "gpt-6-luna",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "mini",
+      "model": "gpt-5.4-mini",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "opus",
+      "model": "claude-opus-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "haiku",
+      "model": "claude-haiku-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "luna",
+      "model": "gpt-6-luna",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "mini",
+      "model": "gpt-5.4-mini",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "opus",
+      "model": "claude-opus-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "haiku",
+      "model": "claude-haiku-5-5",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "luna",
+      "model": "gpt-6-luna",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    },
+    {
+      "kind": "concepts",
+      "candidate": "mini",
+      "model": "gpt-5.4-mini",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0,
+      "dry": true
+    }
+  ],
+  "results": [
+    {
+      "business": "01",
+      "market": "he",
+      "candidate": "opus",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "01",
+      "market": "he",
+      "candidate": "sonnet",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "01",
+      "market": "he",
+      "candidate": "haiku",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "01",
+      "market": "he",
+      "candidate": "luna",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "01",
+      "market": "he",
+      "candidate": "mini",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "candidate": "opus",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "candidate": "sonnet",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "candidate": "haiku",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "candidate": "luna",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "02",
+      "market": "he",
+      "candidate": "mini",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "candidate": "opus",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "candidate": "sonnet",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "candidate": "haiku",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "candidate": "luna",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    },
+    {
+      "business": "03",
+      "market": "it",
+      "candidate": "mini",
+      "ok": true,
+      "problems": [],
+      "concepts": "{\"concepts\":[{\"name\":\"Alpha\",\"idea\":\"placeholder one: the object alone at dawn\",\"composition\":\"object low left, one word high right\",\"typography\":\"a heavy grotesque numeral\",\"color\":\"red and white\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight one about mornings\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise one for the reader\",\"seen\":\"the object alone in cold light\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Beta\",\"idea\":\"placeholder two: a row of hands along the bottom\",\"composition\":\"a row of silhouettes along the bottom\",\"typography\":\"small italic serif caption\",\"color\":\"cold blue and black\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight two about queues\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise two for the reader\",\"seen\":\"silhouettes in a row at the bottom\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null},{\"name\":\"Gamma\",\"idea\":\"placeholder three: texture becomes a landscape\",\"composition\":\"full bleed macro, tiny caption bottom\",\"typography\":\"handwritten marker words\",\"color\":\"warm white and skin\",\"materiality\":\"matte paper grain\",\"imagery\":\"the owner's photo relit\",\"emotion\":\"trust and warmth\",\"pros\":\"placeholder pros\",\"cons\":\"placeholder cons\",\"cost\":\"free\",\"concept\":{\"insight\":\"placeholder insight three about touch\",\"need\":\"placeholder need of the audience\",\"promise\":\"placeholder promise three for the reader\",\"seen\":\"a macro crop of the surface\",\"copyRole\":\"one short line names the promise\",\"execution\":\"the owner's photo set in code\",\"costEstimate\":\"free\"},\"reference\":null}]}"
+    }
+  ]
+}

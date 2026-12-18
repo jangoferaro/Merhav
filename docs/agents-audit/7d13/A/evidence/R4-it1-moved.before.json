@@ -1,0 +1,23 @@
+{
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento di domani. Confermi?",
+      "status": "pending",
+      "error": "",
+      "ref": "outreach:whatsapp:+393331230001;"
+    },
+    {
+      "id": 2,
+      "recipient": "+393331230001",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento da Salone Demo domani, 2026-12-17 alle 03:26 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b4-it1@1797474360000"
+    }
+  ],
+  "agentToolOutput": [
+    "Not queued: message #1 to this person already waits for the owner's approval:\nCiao Giulia, ti ricordiamo l'appuntamento di domani. Confermi?\nDo not contact them twice. If this new text should go instead, call send_message again with replaces: 1."
+  ]
+}

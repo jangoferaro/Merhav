@@ -1,11 +1,14 @@
 import { z } from "zod";
 import type { ToolImpl } from "../llm";
 import { searchKnowledge } from "./brain";
-import { createRecord, describeApps, findApp, findEntity, listRecords, updateRecord } from "./apps";
+import { createRecord, describeApps, findApp, findEntity, listRecords, TRUSTED_EDIT, updateRecord } from "./apps";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
-import { queueMessageDetailed } from "../approvals";
+import { approveOutboxItem, bookingRef, decideOutboxItem, FOLLOWUP_TAG, outreachRef, queueMessageDetailed, reminderKey } from "../approvals";
+import { canApprove, currentActor, notAllowedText, type Actor } from "../authority";
 import type { ToolKey as ToolKeyShared } from "../../shared/tools";
+import { normalizePhone } from "../../shared/phone";
+import { TEMPLATES } from "../../shared/templates";
 import { productionTools } from "./studio/productionTools";
 import { designTools } from "./design/tools";
 import { visualTools } from "./design/visualTools";
@@ -13,6 +16,8 @@ import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument }
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
+import { customerPaymentTool, moneyMessageCheck, paymentTools } from "./paymentTools";
+import { stayTeamTools } from "./lodging";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -57,7 +62,55 @@ function ownRecord(conversationId: string, recordId: string) {
 /** A tool result that starts with this carries text written by outsiders (see guardAfterOutsideText). */
 export const OUTSIDE_MARK = "\u2063outside\u2063";
 
-export function buildTools(workspaceId: string, keys: string[], actor: string, customer?: { conversationId?: string }, byOwner = false): ToolImpl[] {
+/** Agents whose messages are marketing by their job, whatever the model writes (7D.12). */
+export const MARKETING_SENDERS = new Set(["email", "retention"]);
+
+/** 7D.13: agents whose own messages to a person are follow-ups by their job (checking in, chasing). */
+export const FOLLOWUP_SENDERS = new Set(["followup", "closer", "retention", "email", "collections"]);
+
+/**
+ * 7D.13: industry-template specialists that write to customers (their routines prepare follow-ups,
+ * reminders, payment and renewal notices): what they write on their own is a follow-up; those whose job
+ * includes appointment reminders prepare THE reminder of a booking (one per booking, as the system's).
+ */
+const TEMPLATE_SENDERS = new Set<string>();
+const TEMPLATE_REMINDERS = new Set<string>();
+for (const t of TEMPLATES)
+  t.agents.forEach((a, i) => {
+    if (a.role !== "specialist" || !a.tools.includes("messaging")) return;
+    const key = `industry.${t.key}.${i}`;
+    TEMPLATE_SENDERS.add(key);
+    if (/תזכור|promemoria/i.test(`${a.name} ${a.description}`)) TEMPLATE_REMINDERS.add(key);
+  });
+const isFollowupSender = (key: string) => FOLLOWUP_SENDERS.has(key) || TEMPLATE_SENDERS.has(key);
+const isReminderSender = (key: string) => key === "reminders" || TEMPLATE_REMINDERS.has(key);
+
+/**
+ * 7D.13: the booking a message is about: the id the agent gave (it must be this person's active booking),
+ * or, for a reminder, the person's next active booking in the next two days. null: not about a booking.
+ */
+function bookingAbout(workspaceId: string, channel: string, to: string, bookingId: string | undefined, reminder: boolean): { id: string; starts_at: number } | null | "mismatch" {
+  const contact = channel === "whatsapp" ? normalizePhone(to.replace(/^whatsapp:/, ""), workspaceLocale(workspaceId)) : to.trim().toLowerCase();
+  const mine = (b: { phone: string; email: string }) => (channel === "whatsapp" ? normalizePhone(b.phone || "", workspaceLocale(workspaceId)) === contact : (b.email || "").toLowerCase() === contact);
+  if (bookingId) {
+    const b = db().prepare("SELECT id, starts_at, phone, email, status FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingId, workspaceId) as { id: string; starts_at: number; phone: string; email: string; status: string } | undefined;
+    return b && ["confirmed", "pending"].includes(b.status) && mine(b) ? b : "mismatch";
+  }
+  if (!reminder) return null;
+  const next = (db()
+    .prepare("SELECT id, starts_at, phone, email FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at > ? AND starts_at < ? ORDER BY starts_at")
+    .all(workspaceId, now(), now() + 2 * 864e5) as { id: string; starts_at: number; phone: string; email: string }[]).find(mine);
+  return next ?? null;
+}
+
+export function buildTools(
+  workspaceId: string,
+  keys: string[],
+  actor: string,
+  customer?: { conversationId?: string },
+  byOwner = false,
+  who: { agentId?: string; agentKey?: string | null } = {}
+): ToolImpl[] {
   const tools: ToolImpl[] = [];
   const has = (k: ToolKey) => keys.includes(k) && (!customer || CUSTOMER_SAFE.has(k));
 
@@ -97,7 +150,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
     tools.push(
       tool({
         name: "query_records",
-        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON.",
+        description: "Read records of one entity in an app. Optional free-text filter. Returns JSON: total (all records of the entity), matching (records that fit the filter), returned (records listed), truncated (the list was cut: count with matching, not with the list).",
         schema: z.object({ app: z.string(), entity: z.string(), search: z.string().optional(), limit: z.number().int().optional() }),
         inputSchema: {
           type: "object",
@@ -114,9 +167,70 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           if (!a) throw new Error(`No app "${app}". Call list_apps.`);
           const e = findEntity(a.spec, entity);
           if (!e) throw new Error(`No entity "${entity}" in ${a.name}.`);
-          const rows = listRecords(a.id, e.key, { search, limit: Math.min(limit ?? 50, 200) });
-          const total = listRecords(a.id, e.key).length;
-          return JSON.stringify({ total, returned: rows.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+          // 7D.12: counts are what agents report to the owner. `total` is every record of the entity,
+          // `matching` the records that fit the filter, `truncated` whether the list below was cut.
+          const all = listRecords(a.id, e.key, { search });
+          const rows = all.slice(0, Math.min(limit ?? 50, 200));
+          const total = search ? listRecords(a.id, e.key).length : all.length;
+          // 7D.13: the business's own records (entered by the owner or staff in the app) are not outside text;
+          // a record from a public form, an import, the API or a customer conversation is (marked).
+          // 7D.13-S: and a record of the business's own that a customer conversation or an API key edited since is outside again.
+          const outside = rows.some((r) => r.created_by !== "user" || !TRUSTED_EDIT.has(r.updated_by ?? ""));
+          return (outside ? OUTSIDE_MARK : "") + JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+        },
+      })
+    );
+  }
+  if (!customer && has("read_data")) {
+    // 7D.13-D: the back office reads the service cases (hand-offs, closed conversations) and the consent on
+    // record. Read only, never in a customer conversation.
+    tools.push(
+      tool({
+        name: "list_service_cases",
+        description:
+          "Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off, whether the owner was really notified (owner_notified false: the notice failed, so nobody has it yet) and who wrote last. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name).",
+        schema: z.object({ state: z.enum(["open", "closed_unanswered", "all"]).optional(), contact: z.string().max(200).optional(), days: z.number().int().optional() }),
+        inputSchema: {
+          type: "object",
+          properties: {
+            state: { type: "string", enum: ["open", "closed_unanswered", "all"], description: "default all" },
+            contact: { type: "string", description: "only this customer's cases" },
+            days: { type: "integer", description: "how far back, default 30" },
+          },
+        },
+        run: async (input) => {
+          const { listServiceCases } = await import("./serviceCases");
+          const cases = listServiceCases(workspaceId, input);
+          return JSON.stringify({ count: cases.length, cases });
+        },
+      }),
+      tool({
+        name: "list_appointments",
+        description:
+          "Read the business's appointments between two local dates (YYYY-MM-DD, at most 92 days): date, time, length, service, customer and contact, status (confirmed, pending, completed, cancelled...), reminder_prepared (the system already prepared the day-before reminder: do not prepare another) and review_asked (a review request already went: do not ask again). status 'active' leaves out cancelled ones. Read only: to book, move or cancel use the booking tools.",
+        schema: z.object({ from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), status: z.enum(["active", "all"]).optional() }),
+        inputSchema: {
+          type: "object",
+          properties: { from_date: { type: "string" }, to_date: { type: "string", description: "default: from_date" }, status: { type: "string", enum: ["active", "all"], description: "default all" } },
+          required: ["from_date"],
+        },
+        run: async (input) => {
+          const { listAppointments } = await import("./serviceCases");
+          const list = listAppointments(workspaceId, input);
+          return JSON.stringify({ count: list.length, appointments: list });
+        },
+      }),
+      tool({
+        name: "check_marketing_consent",
+        description:
+          "Check what the business has on record about marketing consent for up to 100 contacts (phones or e-mails): opted_out (asked to stop: never send marketing), consent_recorded (a form consent or the owner's consented contact list), no_consent_recorded (nothing on record: do not assume consent). Read only; the send path enforces the opt-out by itself.",
+        schema: z.object({ contacts: z.array(z.string().min(1).max(200)).min(1).max(100) }),
+        inputSchema: { type: "object", properties: { contacts: { type: "array", items: { type: "string" } } }, required: ["contacts"] },
+        run: async ({ contacts }) => {
+          const { marketingConsentStatus } = await import("./serviceCases");
+          const rows = contacts.map((c) => ({ contact: c, consent: marketingConsentStatus(workspaceId, c) }));
+          const n = (s: string) => rows.filter((r) => r.consent === s).length;
+          return JSON.stringify({ checked: rows.length, opted_out: n("opted_out"), consent_recorded: n("consent_recorded"), no_consent_recorded: n("no_consent_recorded"), contacts: rows });
         },
       })
     );
@@ -143,7 +257,10 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             const board = e.fields.find((f) => f.key === e.boardField);
             if (board?.options?.length) data = { ...data, [board.key]: board.options[0] };
           }
-          const rec = createRecord(workspaceId, a.id, e, data, actor);
+          // 7D.13-B: a stay on one of the business's lodging units never takes a night that is already held.
+          const clash = (await import("./lodging")).recordStayConflict(workspaceId, a.id, e, data);
+          if (clash) throw new Error(`Not saved: ${clash} Use check_stay_availability for free units or other dates.`);
+          const rec = createRecord(workspaceId, a.id, e, data, actor, customer ? { dedupeMs: 10 * 60e3 } : undefined);
           if (customer?.conversationId) db().prepare("INSERT OR IGNORE INTO conversation_records (conversation_id, record_id) VALUES (?,?)").run(customer.conversationId, rec.id);
           return JSON.stringify({ created: rec.id, data: rec.data });
         },
@@ -168,7 +285,16 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             const board = app ? (JSON.parse(app.spec) as { entities: { key: string; boardField?: string }[] }).entities.find((e) => e.key === r!.entity)?.boardField : "";
             if (board && board in data) data = Object.fromEntries(Object.entries(data).filter(([k]) => k !== board));
           }
-          return JSON.stringify(updateRecord(workspaceId, record_id, data, actor));
+          // 7D.13-B: moving or extending a stay record checks every night of its new dates.
+          const cur = db().prepare("SELECT app_id, entity, data FROM records WHERE id = ? AND workspace_id = ?").get(record_id, workspaceId) as { app_id: string; entity: string; data: string } | undefined;
+          const curApp = cur ? findApp(workspaceId, cur.app_id) : null;
+          const curEntity = curApp ? findEntity(curApp.spec, cur!.entity) : null;
+          if (cur && curEntity) {
+            const clash = (await import("./lodging")).recordStayConflict(workspaceId, cur.app_id, curEntity, { ...JSON.parse(cur.data), ...data }, record_id);
+            if (clash) throw new Error(`Not saved: ${clash}`);
+          }
+          // 7D.13-S: who edits, by kind: a customer conversation or an API key make the record outside text again.
+          return JSON.stringify(updateRecord(workspaceId, record_id, data, actor, customer ? "customer" : currentActor()?.kind === "api_key" ? "api" : "agent"));
         },
       })
     );
@@ -179,12 +305,15 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
       tool({
         name: "send_message",
         description:
-          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text.",
+          "Queue a message to a customer or the team by email or WhatsApp. It goes to the outbox, where the business reviews and sends it. Write the full final text. purpose: 'marketing' for offers, newsletters, invitations to come back or review requests; 'service' for an answer about the person's own booking, payment or request.",
         schema: z.object({
           channel: z.enum(["email", "whatsapp"]),
           to: z.string().min(3),
           subject: z.string().optional(),
           body: z.string().min(1),
+          purpose: z.enum(["marketing", "service"]).optional(),
+          replaces: z.number().int().optional(),
+          booking_id: z.string().max(80).optional(),
         }),
         inputSchema: {
           type: "object",
@@ -193,17 +322,59 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
             to: { type: "string", description: "email address or phone number" },
             subject: { type: "string" },
             body: { type: "string" },
+            purpose: { type: "string", enum: ["marketing", "service"] },
+            replaces: { type: "integer", description: "only to rewrite a message that still waits for this person: its outbox number; the old one is discarded" },
+            booking_id: { type: "string", description: "when the message is about one of the person's bookings (a reminder, a change): its id, so the message is withdrawn if the booking moves or is cancelled" },
           },
           required: ["channel", "to", "body"],
         },
-        run: async ({ channel, to, subject, body }) => {
-          const result = await queueMessageDetailed(workspaceId, "messages", { channel, recipient: to, subject, body });
+        run: async ({ channel, to, subject, body, purpose, replaces, booking_id }) => {
+          // 7D.12: the marketing agents' messages are marketing whatever the model says; an opt-out stops them.
+          // 7D.13: money to a customer with a payment request is written by the ledger, not by the model.
+          const money = moneyMessageCheck(workspaceId, channel, to, body);
+          if (money) return money;
+          const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
+          // 7D.13: a message about a booking is tied to it (withdrawn when it moves or is cancelled). The
+          // reminders agent's messages are about the person's next booking even when the model gives no id,
+          // and are that booking's one reminder: never a second one next to the system's.
+          // A review request or an offer (marketing) is never a booking's reminder.
+          const reminderSender = isReminderSender(who.agentKey ?? "") && kind !== "marketing";
+          const about = bookingAbout(workspaceId, channel, to, booking_id, reminderSender);
+          if (about === "mismatch") return "Not queued: that booking is not this person's (or it is no longer active). Check the booking id with find_booking.";
+          const isReminder = Boolean(about) && reminderSender;
+          // 7D.12: one waiting message per person. A second one (a duplicate lead, a retried task, two
+          // agents) is not queued: the same person is never contacted twice for one approval round.
+          const person = outreachRef(workspaceId, channel, to);
+          // 7D.13: what a follow-up agent writes on its own (checking in, chasing a quote or a payment), or a
+          // marketing message, is a follow-up: withdrawn when the person writes in. An answer is not.
+          const followup = isFollowupSender(who.agentKey ?? "") || kind === "marketing";
+          const ref = about ? bookingRef(about) : person + (followup ? FOLLOWUP_TAG : "");
+          const waiting = db()
+            .prepare("SELECT id, body FROM outbox WHERE workspace_id = ? AND status = 'pending' AND (substr(ref, 1, length(?)) = ? OR ref = ?) ORDER BY id")
+            .all(workspaceId, person, person, ref) as { id: number; body: string }[];
+          const keep = waiting.filter((w) => w.id !== replaces && !(about && !isReminder));
+          if (keep.length && !isReminder)
+            return `Not queued: message #${keep[0].id} to this person already waits for the owner's approval:\n${keep[0].body}\nDo not contact them twice. If this new text should go instead, call send_message again with replaces: ${keep[0].id}.`;
+          if (isReminder && replaces) db().prepare("UPDATE outbox SET status = 'discarded', error = 'replaced by a newer draft' WHERE id = ? AND workspace_id = ? AND status = 'pending' AND dedupe_key = ?").run(replaces, workspaceId, reminderKey(about as { id: string; starts_at: number }));
+          // Sent to this person by an agent in the last day: a second contact waits for the owner, even when messages go out on their own.
+          const recent = db().prepare("SELECT 1 FROM outbox WHERE workspace_id = ? AND ref = ? AND status = 'sent' AND sent_at > ? LIMIT 1").get(workspaceId, ref, now() - 864e5);
+          // 7D.13: an API key (an automation) only prepares drafts: what it writes waits for the owner whatever the rule says.
+          const draftOnly = currentActor()?.kind === "api_key";
+          const result = await queueMessageDetailed(workspaceId, "messages", { agentId: who.agentId ?? null, channel, recipient: to, subject, body, purpose: kind, ref, hold: Boolean(recent) || draftOnly, dedupeKey: isReminder ? reminderKey(about as { id: string; starts_at: number }) : undefined });
+          if (result.state === "duplicate")
+            return `Not queued: this booking already has its reminder for this time (message #${result.id}); the customer gets one reminder. Nothing more to do for this booking.`;
+          if (result.optedOut)
+            return `Not queued: ${to} asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.`;
+          // The replaced draft is discarded only once the new one is really queued.
+          if (replaces && waiting.some((w) => w.id === replaces)) db().prepare("UPDATE outbox SET status = 'discarded', error = 'replaced by a newer draft' WHERE id = ? AND workspace_id = ? AND status = 'pending'").run(replaces, workspaceId);
           logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.outboxNew", { to, actor }));
           return result.state === "sent"
             ? "Sent (handed to the provider; delivery is not confirmed yet)."
             : result.state === "failed"
               ? `Not sent: ${result.reason ?? "the send failed"}. It is in the outbox marked as failed (#${result.id}); the owner can fix it and send again, or discard it. Tell the owner; do not say it was sent.`
-              : "Queued in the outbox; the owner reviews and sends it.";
+              : recent
+                ? "Queued in the outbox for the owner's approval: this person already got a message from the team in the last day, so a second contact is the owner's call."
+                : "Queued in the outbox; the owner reviews and sends it.";
         },
       })
     );
@@ -341,6 +512,7 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
         run: async ({ topic }) => {
           const { writePost } = await import("./blog");
           const p = await writePost(workspaceId, topic);
+          if (p.duplicate) return `This topic was already written: draft article (id ${p.id}) "${p.title}", status ${p.status}. Not written again; use it.`;
           return `Draft article saved (id ${p.id}): "${p.title}".${p.coverError ? ` It is without a cover photo (the photo could not be made: ${p.coverError}); say so to the owner.` : ""} Excerpt: ${p.excerpt}\nThe owner publishes it from the Blog page.`;
         },
       })
@@ -378,15 +550,23 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
           required: ["id", "action"],
         },
         run: async ({ id, action, editedText }) => {
-          const row = db().prepare("SELECT status FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string } | undefined;
+          // 7D.13: only who may approve messages (the owner, or staff with the owner's grant), checked now.
+          const actor: Actor = currentActor() ?? (byOwner ? { kind: "owner" } : { kind: "unknown" });
+          if (!canApprove(workspaceId, actor, "messages")) return notAllowedText(actor, "messages");
+          const row = db().prepare("SELECT status, body FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string; body: string } | undefined;
           if (!row || !["pending", "failed"].includes(row.status)) return `Message #${id} is not waiting for approval.`;
+          // 7D.12: the owner's "send" covers the text they saw. A changed text is saved, not sent: the
+          // owner sees the new version and says send again (an approval never carries a different price).
+          if (action === "send" && editedText !== undefined && editedText.trim() !== row.body.trim()) {
+            db().prepare("UPDATE outbox SET body = ?, status = 'pending', error = '' WHERE id = ? AND workspace_id = ? AND status IN ('pending','failed')").run(editedText.trim(), id, workspaceId);
+            return `Not sent yet: message #${id} now has the changed text, which the owner has not seen. Show the owner the exact new text and send it (without editedText) only after they confirm this version:\n${editedText.trim()}`;
+          }
           if (action === "discard") {
-            db().prepare("UPDATE outbox SET status = 'discarded' WHERE id = ?").run(id);
+            decideOutboxItem(workspaceId, id, actor, "discarded");
             return `Message #${id} discarded.`;
           }
-          const { sendOutboxItem } = await import("../channels");
           try {
-            await sendOutboxItem(workspaceId, id, editedText);
+            await approveOutboxItem(workspaceId, id, actor, editedText);
             return `Message #${id} sent.`;
           } catch (e) {
             return `Message #${id} could not be sent: ${(e as Error).message}`;
@@ -398,6 +578,16 @@ export function buildTools(workspaceId: string, keys: string[], actor: string, c
   // Receipts and invoices: never in a customer conversation. The owner's team lead (the agent that
   // handles approvals) gets it too, so "send Dana a receipt for 250 cash" just works on WhatsApp.
   if (!customer && byOwner && (keys.includes("invoices") || keys.includes("approvals"))) tools.push(...invoiceTools(workspaceId));
+  // 7D.13: the business's money (payments.ts). Never with a customer. Recording money is the owner's own
+  // conversation only (not staff, not an API key, not a routine); reading, requests and reminders follow
+  // the agent's read/write/messaging permissions.
+  if (customer?.conversationId && has("write_data")) tools.push(customerPaymentTool(workspaceId, customer.conversationId));
+  if (!customer) {
+    const can = { read: has("read_data"), write: has("write_data"), message: has("messaging"), owner: byOwner && (keys.includes("approvals") || keys.includes("invoices")) };
+    if (can.read || can.write || can.message || can.owner) tools.push(...paymentTools(workspaceId, can, { actor, agentId: who.agentId ?? null }));
+  }
+  // 7D.13-D2: lodging units set up: the team reads the stays and prepares the messages bound to one stay.
+  if (!customer && (has("read_data") || has("messaging"))) tools.push(...stayTeamTools(workspaceId, { read: has("read_data"), message: has("messaging") }, who.agentId ?? null));
   // Google review replies: the owner says "publish" (or their own words) on WhatsApp.
   if (!customer && byOwner && keys.includes("approvals") && hasAddon(workspaceId, "reviews") && gbpConnected(workspaceId)) tools.push(...reviewTools(workspaceId));
   return tools;

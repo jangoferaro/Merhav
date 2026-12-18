@@ -1,0 +1,61 @@
+{
+  "toolResults": [
+    "Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox and the notice will be retried. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. If they have not given a phone number or e-mail, ask for one.",
+    "Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox and the notice will be retried. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. If they have not given a phone number or e-mail, ask for one."
+  ],
+  "actions": [
+    {
+      "id": "96655d06-cc3e-474a-80f2-88403744c305",
+      "workspaceId": "he1",
+      "kind": "handoff.notify",
+      "agentId": null,
+      "delegatedBy": null,
+      "status": "FAILED",
+      "delivery": "none",
+      "proof": {
+        "conversation": "c1-he1"
+      },
+      "failure": "not_connected",
+      "reason": "no e-mail or WhatsApp reached the owner",
+      "recovery": "the conversation waits in the inbox (needs a person); the notice is retried",
+      "next": "retry the notice",
+      "needsHuman": true,
+      "at": 1797377653808,
+      "updatedAt": 1797377653808
+    },
+    {
+      "id": "57e49298-c092-4e1f-b826-991b1c650123",
+      "workspaceId": "he1",
+      "kind": "handoff.notify",
+      "agentId": null,
+      "delegatedBy": null,
+      "status": "FAILED",
+      "delivery": "none",
+      "proof": {
+        "conversation": "c1-he1"
+      },
+      "failure": "not_connected",
+      "reason": "no e-mail or WhatsApp reached the owner",
+      "recovery": "the conversation waits in the inbox (needs a person); the notice is retried",
+      "next": "retry the notice",
+      "needsHuman": true,
+      "at": 1797377653806,
+      "updatedAt": 1797377653806
+    }
+  ],
+  "inbox": [
+    {
+      "id": "c1-he1",
+      "channel": "widget",
+      "external_id": "visitor-1",
+      "title": "",
+      "mode": "human",
+      "handoff_summary": "double charge\nDemo Customer 1 asks again",
+      "handoff_at": 1797377653807,
+      "updated_at": 1797377653804,
+      "agent_name": null,
+      "preview": "אני רוצה לדבר עם נציג, חויבתי פעמיים",
+      "waiting": true
+    }
+  ]
+}

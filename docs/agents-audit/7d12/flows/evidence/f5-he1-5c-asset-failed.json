@@ -1,0 +1,10 @@
+{
+  "productions": [
+    {
+      "id": "pr_aad8892f-5bbf-44ed-abd0-8f39df7a560f",
+      "status": "failed",
+      "review": "{\"error\":\"render engine unavailable (mock)\"}"
+    }
+  ],
+  "toolResultSeenByModel": "[{\"role\":\"user\",\"content\":\"post\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"p1\",\"name\":\"produce_piece\",\"input\":{\"request\":\"תספורת 220 ₪\",\"format\":\"post\",\"concept\":\"demo\"}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"p1\",\"is_error\":true,\"content\":\"render engine unavailable (mock)\"}]}]"
+}

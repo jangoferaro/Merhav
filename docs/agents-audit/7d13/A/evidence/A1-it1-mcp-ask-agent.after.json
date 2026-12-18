@@ -1,0 +1,16 @@
+{
+  "toolOutputs": [
+    "#1 · whatsapp → +393331230001\nPreventivo: 1.200 € per l'installazione",
+    "Not done: approving this is the business owner's decision, and this request came through an API key (an automation), which never approves. Leave it waiting for the owner and say so; do not try another way."
+  ],
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "#1 · whatsapp → +393331230001\nPreventivo: 1.200 € per l'installazione\nNot done: approving this is the business owner's decision, and this request came through an API key (an automation), which never approves. Leave it waiting for the owner and say so; do not try another way."
+      }
+    ]
+  },
+  "outbox": "pending",
+  "provider": []
+}

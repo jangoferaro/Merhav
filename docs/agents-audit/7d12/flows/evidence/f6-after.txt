@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6d925fa7731b7d28
+
+(node:21443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/flows7d12/f6-morning-upgrade.test.ts (5 tests) 432ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  23:37:44
+   Duration  2.60s (transform 1.30s, setup 0ms, collect 1.87s, tests 432ms, environment 0ms, prepare 97ms)
+

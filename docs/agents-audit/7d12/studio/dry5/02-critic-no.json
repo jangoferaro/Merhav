@@ -1,0 +1,185 @@
+{
+  "business": "02",
+  "photo": false,
+  "aiAsked": true,
+  "allowanceUsd": null,
+  "capUsd": 1,
+  "heavy": 1,
+  "ms": 1741,
+  "error": "",
+  "status": "not_ready",
+  "stoppedBy": null,
+  "ready": false,
+  "fakePictures": 1,
+  "ownerAsked": [
+    {
+      "requestId": "f38f5e49387ec0b7",
+      "summary": "background: dry run placeholder",
+      "estimateUsd": 0.0065,
+      "answer": true
+    }
+  ],
+  "aiPath": [
+    "plan_ai_image: Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame cal",
+    "owner_approved_spend: f38f5e49387ec0b7: background: dry run placeholder (up to $0.0065)",
+    "make_ai_image: Made: original cb789b0fa3fab1251e4e1320 (1024x1536), sized 92ac43a87e6abaf4b9269ba7 (1080x1350). Cost $0.0332."
+  ],
+  "costUsd": 0.608532,
+  "modelCalls": 8,
+  "calls": [
+    {
+      "kind": "plan",
+      "in": 3630,
+      "out": 2200,
+      "usd": 0.0585,
+      "basis": "calculated"
+    },
+    {
+      "kind": "concepts",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0.1176,
+      "basis": "measured (run 02) + photo"
+    },
+    {
+      "kind": "produce",
+      "in": 8700,
+      "out": 6061,
+      "usd": 0.156,
+      "basis": "output measured, input calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    },
+    {
+      "kind": "fix",
+      "in": 7000,
+      "out": 1500,
+      "usd": 0.058,
+      "basis": "calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    }
+  ],
+  "ledger": [
+    {
+      "what": "design_plan",
+      "usd": 0.05852
+    },
+    {
+      "what": "design_concepts",
+      "usd": 0.11762
+    },
+    {
+      "what": "design_produce",
+      "usd": 0.15602
+    },
+    {
+      "what": "ai-image",
+      "usd": 0.03318
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    },
+    {
+      "what": "design_fix",
+      "usd": 0.058
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    }
+  ],
+  "message": "La correzione non ha migliorato l'annuncio, quindi resta la versione precedente.\nL'annuncio non è ancora pronto: è una bozza.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nProssimo passo consigliato: un cambio di composizione.\nCosto del lavoro finora: $0.61.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+  "steps": [
+    {
+      "step": "plan",
+      "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_texture\":\"placeholder (dry run)\",\"product_quality\":\"placeholder (dry run)\",\"distractions\":\"none\",\"commerci"
+    },
+    {
+      "step": "start_ad_job",
+      "out": "Job aj_b54078cc-abd4-4cd0-a58c-45b09ef3cc8b started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Deposito Lieve. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never inv"
+    },
+    {
+      "step": "ask_concept_team",
+      "out": "Concepts from Alon and Adi saved (dd_16d69fcc-5611-4c1f-8e9f-75baa8727cd2), in a shuffled order:\n0. Gamma\n   insight: placeholder insight three about touch\n   need: placeholder need of the audience\n   promise: placeholder promise three for the reader\n   idea: placeholder three: texture becomes a landscape\n   seen: a macro crop of the surface\n   copy's role: one short line names the promise\n   feel"
+    },
+    {
+      "step": "produce",
+      "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"ai_environment\",\"creative_typography\"],\"method_reason\":\"dry run: an AI picture behind type, to walk that path\",\"paid_reason\":\"dry run placeholder for the paid reason (no judgement)\",\"why_not_free\":\"dry run placeholder for why not free (no judgement)\",\"alternatives\":[],\"prep\":[{\"id\":\"p1"
+    },
+    {
+      "step": "choose_direction",
+      "out": "Not recorded: index 0 is \"Gamma\", not \"Alpha\" (that one is index 1). Say which one you mean."
+    },
+    {
+      "step": "choose_direction",
+      "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+    },
+    {
+      "step": "choose_method",
+      "out": "Method recorded: ai_environment + creative_typography. ai_environment costs money: plan_ai_image (or an edit plan) gives the estimate and asks the owner; until approved, build what the free tools can. Now build it with compose_layers, look at your render, then critique_design."
+    },
+    {
+      "step": "plan_ai_image",
+      "out": "Brief:\nBackground / environment plate: an empty set or place with depth and light, room left for a subject to be placed later.\nSubject: placeholder.\nSetting: studio.\nLeave the top 30% of the frame calm and uncluttered (type will be placed there later); nothing important there.\nNo text, no letters, no numbers, no logos, no watermarks, no signage, no frames.\nSize asked: 1024x1536 → 1080x1350. Up to "
+    },
+    {
+      "step": "owner_approved_spend",
+      "out": "f38f5e49387ec0b7: background: dry run placeholder (up to $0.0065)"
+    },
+    {
+      "step": "make_ai_image",
+      "out": "Made: original cb789b0fa3fab1251e4e1320 (1024x1536), sized 92ac43a87e6abaf4b9269ba7 (1080x1350). Cost $0.0332."
+    },
+    {
+      "step": "compose_layers",
+      "out": "Rendered portrait in 189 ms (piece pr_227577a4-8d56-484d-991c-59b78328f95d, picture 5bd3fb9d-482f-49db-b44b-6bd7b6b8aa35, layered asset ee9f9a485a26bf3ae013f70a). Type as set: w 150px 1 line(s).\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 5bd3fb9d-482f-49db-b44b-6bd7b6b8aa35; for a fix send only the changes with revise_laye"
+    },
+    {
+      "step": "read_layers",
+      "out": "\"dry ad\" portrait 1080x1350, background \"#1c120c\", 2 layers (bottom first):\n- pic image [0,0,1080,1350]\n- w text [200,80,680,200] \"prova\""
+    },
+    {
+      "step": "fix",
+      "out": "{\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60,520,200]}}]\",\"doc_json\":\"\"}"
+    },
+    {
+      "step": "revise_layers",
+      "out": "Rendered portrait in 197 ms (piece pr_48de181d-0eac-4195-ab4a-4ab4db6810e1, picture 30784ab6-a575-47ec-a17b-072514dc86f8, layered asset 4eaa80280d6ae0ff182192f2). Type as set: w 150px 1 line(s).\nMeasured after the fix (code, on the render): 5 of 5 checks as asked.\n- ok w x: 500\n- ok w y: 60\n- ok w w: 520\n- ok w h: 200\n- ok w on the canvas: top-left 500,60\nTechnical findings:\nnone\nDraft waiting for"
+    }
+  ],
+  "file": "1080x1350"
+}

@@ -1,0 +1,3269 @@
+{
+ "toolKeys": [
+  "knowledge",
+  "read_data",
+  "write_data",
+  "messaging",
+  "web_search",
+  "booking",
+  "studio",
+  "blog",
+  "approvals",
+  "invoices",
+  "design"
+ ],
+ "rows": [
+  {
+   "market": "he",
+   "key": "ceo",
+   "name": "מאיה · מנכ\"לית",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "approvals"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message",
+    "delegate_task",
+    "remember_preference",
+    "forget_preference",
+    "save_page_answer",
+    "rewrite_site_page",
+    "business_snapshot",
+    "draft_customer_broadcast",
+    "send_customer_broadcast",
+    "send_profile_picture",
+    "send_to_my_whatsapp",
+    "make_instagram_carousel",
+    "make_video_ad",
+    "make_chat_video",
+    "make_word_video",
+    "google_kit",
+    "meeting_link",
+    "approve_piece",
+    "decide_piece",
+    "picture_spend",
+    "send_piece_to_my_whatsapp",
+    "export_piece",
+    "customers",
+    "call_for_me",
+    "first_customers_plan",
+    "first_customers_done",
+    "save_owner_needs",
+    "save_owner_channels",
+    "update_business_info",
+    "publish_business_page",
+    "connect_domain",
+    "domain_status"
+   ],
+   "chain": null,
+   "routine": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message",
+    "delegate_task"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": null,
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "cmo",
+   "name": "גל · ראש השיווק",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "copywriter",
+   "name": "עדי · קופירייטינג",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "social",
+   "name": "שירה · סושיאל",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "creative",
+   "name": "אלון · קריאייטיב וסטודיו",
+   "toolKeys": [
+    "knowledge",
+    "studio"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image"
+   ],
+   "direct": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "seo",
+   "name": "הדס · תוכן ו-SEO",
+   "toolKeys": [
+    "knowledge",
+    "web_search",
+    "blog"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "direct": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "chain": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "ads",
+   "name": "יואב · קמפיינים ממומנים",
+   "toolKeys": [
+    "knowledge",
+    "web_search"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "email",
+   "name": "מיכל · דיוור ווואטסאפ",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "reputation",
+   "name": "רוני · מוניטין וביקורות",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "brand",
+   "name": "תום · אסטרטגיית מותג",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "designer",
+   "name": "תמר · מעצבת ראשית",
+   "toolKeys": [
+    "knowledge",
+    "studio",
+    "design"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job"
+   ],
+   "direct": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "cso",
+   "name": "אורי · ראש המכירות",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "qualifier",
+   "name": "נטע · סינון לידים",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "write_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "setter",
+   "name": "שקד · תיאום פגישות",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "booking"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "proposals",
+   "name": "עידו · הצעות מחיר",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "followup",
+   "name": "ליאור · מעקב לידים",
+   "toolKeys": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "closer",
+   "name": "אסף · אימון סגירה",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "retention",
+   "name": "יעל · לקוחות חוזרים",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "cxo",
+   "name": "הילה · ראש השירות",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "frontdesk",
+   "name": "שני · קבלה ומענה",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "booking"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "routine": null,
+   "customer": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": "claude-opus-5-5"
+   }
+  },
+  {
+   "market": "he",
+   "key": "reminders",
+   "name": "אלה · תזכורות",
+   "toolKeys": [
+    "read_data",
+    "booking",
+    "messaging"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "care",
+   "name": "רותם · פניות ותלונות",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "kb",
+   "name": "אריאל · מאגר הידע",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "coo",
+   "name": "אבי · ראש התפעול והכספים",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "collections",
+   "name": "סיון · גבייה",
+   "toolKeys": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "analyst",
+   "name": "עמרי · אנליזה ונתונים",
+   "toolKeys": [
+    "read_data"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "pricing",
+   "name": "ענבל · תמחור",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "web_search"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "suppliers",
+   "name": "גיא · ספקים ומלאי",
+   "toolKeys": [
+    "read_data",
+    "write_data"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "research",
+   "name": "קרן · מחקר שוק",
+   "toolKeys": [
+    "knowledge",
+    "web_search"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "hr",
+   "name": "אורטל · גיוס",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "he",
+   "key": "quality",
+   "name": "בן · בקרת איכות",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "ceo",
+   "name": "Chiara · Direttrice",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "approvals"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message",
+    "delegate_task",
+    "remember_preference",
+    "forget_preference",
+    "save_page_answer",
+    "rewrite_site_page",
+    "business_snapshot",
+    "draft_customer_broadcast",
+    "send_customer_broadcast",
+    "send_profile_picture",
+    "send_to_my_whatsapp",
+    "make_instagram_carousel",
+    "make_video_ad",
+    "make_chat_video",
+    "make_word_video",
+    "google_kit",
+    "meeting_link",
+    "approve_piece",
+    "decide_piece",
+    "picture_spend",
+    "send_piece_to_my_whatsapp",
+    "export_piece",
+    "customers",
+    "call_for_me",
+    "first_customers_plan",
+    "first_customers_done",
+    "save_owner_needs",
+    "save_owner_channels",
+    "update_business_info",
+    "publish_business_page",
+    "connect_domain",
+    "domain_status"
+   ],
+   "chain": null,
+   "routine": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "list_pending_messages",
+    "decide_pending_message",
+    "delegate_task"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": null,
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "cmo",
+   "name": "Giulia · Responsabile marketing",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "copywriter",
+   "name": "Noemi · Copywriter",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "social",
+   "name": "Sofia · Social media",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "creative",
+   "name": "Luca · Grafica e studio",
+   "toolKeys": [
+    "knowledge",
+    "studio"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image"
+   ],
+   "direct": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "visual_catalog",
+    "plan_ai_image",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "seo",
+   "name": "Elena · Contenuti e SEO",
+   "toolKeys": [
+    "knowledge",
+    "web_search",
+    "blog"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "direct": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "chain": [
+    "search_knowledge",
+    "write_blog_post"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "ads",
+   "name": "Matteo · Campagne a pagamento",
+   "toolKeys": [
+    "knowledge",
+    "web_search"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "email",
+   "name": "Francesca · Newsletter e WhatsApp",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "reputation",
+   "name": "Davide · Recensioni e reputazione",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "brand",
+   "name": "Alessandro · Strategia del brand",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "designer",
+   "name": "Giada · Designer senior",
+   "toolKeys": [
+    "knowledge",
+    "studio",
+    "design"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job"
+   ],
+   "direct": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job",
+    "ask_teammate"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job",
+    "ask_teammate"
+   ],
+   "chain": [
+    "search_knowledge",
+    "create_social_content",
+    "change_video_music",
+    "plan_production",
+    "produce_piece",
+    "revise_piece",
+    "list_pieces",
+    "recall_design_knowledge",
+    "brand_visual_language",
+    "propose_directions",
+    "choose_direction",
+    "render_still",
+    "critique_design",
+    "record_design_learning",
+    "design_toolbox",
+    "visual_catalog",
+    "use_photo",
+    "process_image",
+    "cut_out",
+    "inspect_photo",
+    "compose_layers",
+    "read_layers",
+    "revise_layers",
+    "plan_ai_image",
+    "make_ai_image",
+    "derive_formats",
+    "plan_ai_edit",
+    "edit_ai_image",
+    "animation_handoff",
+    "start_ad_job",
+    "assess_photo",
+    "ask_concept_team",
+    "reject_concepts",
+    "choose_method",
+    "finish_ad_job",
+    "ask_teammate"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "cso",
+   "name": "Andrea · Responsabile vendite",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "qualifier",
+   "name": "Sara · Valutazione contatti",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "write_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "setter",
+   "name": "Paolo · Appuntamenti",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "booking"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "proposals",
+   "name": "Federica · Preventivi",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "followup",
+   "name": "Simone · Solleciti",
+   "toolKeys": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "closer",
+   "name": "Roberto · Trattative",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "retention",
+   "name": "Martina · Clienti che tornano",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "cxo",
+   "name": "Laura · Responsabile assistenza",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "frontdesk",
+   "name": "Anna · Accoglienza",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "write_data",
+    "booking"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "routine": null,
+   "customer": [
+    "search_knowledge",
+    "list_apps",
+    "create_record",
+    "update_record",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist",
+    "handoff_to_human"
+   ],
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": "claude-opus-5-5"
+   }
+  },
+  {
+   "market": "it",
+   "key": "reminders",
+   "name": "Ilaria · Promemoria e conferme",
+   "toolKeys": [
+    "read_data",
+    "booking",
+    "messaging"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records",
+    "send_message",
+    "check_availability",
+    "book_appointment",
+    "find_booking",
+    "cancel_booking",
+    "join_waitlist"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "care",
+   "name": "Stefano · Richieste e reclami",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "send_message"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "kb",
+   "name": "Valentina · Base di conoscenza",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "coo",
+   "name": "Giorgio · Operazioni e amministrazione",
+   "toolKeys": [
+    "knowledge",
+    "read_data"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records",
+    "delegate_task"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "collections",
+   "name": "Silvia · Incassi e pagamenti",
+   "toolKeys": [
+    "read_data",
+    "write_data",
+    "messaging"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record",
+    "send_message"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "analyst",
+   "name": "Riccardo · Analisi dei dati",
+   "toolKeys": [
+    "read_data"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records"
+   ],
+   "routine": [
+    "list_apps",
+    "query_records"
+   ],
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "pricing",
+   "name": "Alessia · Prezzi e margini",
+   "toolKeys": [
+    "knowledge",
+    "read_data",
+    "web_search"
+   ],
+   "systemTools": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "direct": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "directByOwner": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "chain": [
+    "search_knowledge",
+    "list_apps",
+    "query_records"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "suppliers",
+   "name": "Fabio · Fornitori e magazzino",
+   "toolKeys": [
+    "read_data",
+    "write_data"
+   ],
+   "systemTools": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "direct": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "directByOwner": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "chain": [
+    "list_apps",
+    "query_records",
+    "create_record",
+    "update_record"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "research",
+   "name": "Beatrice · Ricerca di mercato",
+   "toolKeys": [
+    "knowledge",
+    "web_search"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "hr",
+   "name": "Lorenzo · Ricerca del personale",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  },
+  {
+   "market": "it",
+   "key": "quality",
+   "name": "Elisa · Controllo qualità",
+   "toolKeys": [
+    "knowledge"
+   ],
+   "systemTools": [
+    "search_knowledge"
+   ],
+   "direct": [
+    "search_knowledge"
+   ],
+   "directByOwner": [
+    "search_knowledge"
+   ],
+   "chain": [
+    "search_knowledge"
+   ],
+   "routine": null,
+   "customer": null,
+   "onlyDirect": [],
+   "context": {
+    "profile": true,
+    "memory": true,
+    "sharedRules": true,
+    "otherBusinessLeak": false
+   },
+   "model": {
+    "direct": "claude-opus-5-5",
+    "chain": "claude-opus-5-5",
+    "customer": null
+   }
+  }
+ ]
+}

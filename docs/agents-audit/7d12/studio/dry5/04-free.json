@@ -1,0 +1,170 @@
+{
+  "business": "04",
+  "photo": true,
+  "aiAsked": false,
+  "allowanceUsd": null,
+  "capUsd": 1,
+  "heavy": 1,
+  "ms": 90450,
+  "error": "",
+  "status": "ready",
+  "stoppedBy": null,
+  "ready": true,
+  "fakePictures": 0,
+  "ownerAsked": [],
+  "aiPath": [],
+  "costUsd": 0.575352,
+  "modelCalls": 8,
+  "calls": [
+    {
+      "kind": "plan",
+      "in": 3630,
+      "out": 2200,
+      "usd": 0.0585,
+      "basis": "calculated"
+    },
+    {
+      "kind": "concepts",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0.1176,
+      "basis": "measured (run 02) + photo"
+    },
+    {
+      "kind": "produce",
+      "in": 8700,
+      "out": 6061,
+      "usd": 0.156,
+      "basis": "output measured, input calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    },
+    {
+      "kind": "fix",
+      "in": 7000,
+      "out": 1500,
+      "usd": 0.058,
+      "basis": "calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    }
+  ],
+  "ledger": [
+    {
+      "what": "design_plan",
+      "usd": 0.05852
+    },
+    {
+      "what": "design_concepts",
+      "usd": 0.11762
+    },
+    {
+      "what": "design_produce",
+      "usd": 0.15602
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    },
+    {
+      "what": "design_fix",
+      "usd": 0.058
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    }
+  ],
+  "message": "La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.\nL'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nCosto del lavoro finora: $0.58.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+  "steps": [
+    {
+      "step": "plan",
+      "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_texture\":\"placeholder (dry run)\",\"product_quality\":\"placeholder (dry run)\",\"distractions\":\"none\",\"commerci"
+    },
+    {
+      "step": "start_ad_job",
+      "out": "Job aj_df4eb19c-5337-4ba5-9f66-4d8fa8a37449 started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: radice.12. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never invent a"
+    },
+    {
+      "step": "use_photo",
+      "out": "Asset 8de77461cf235a6ded0ea94a: 4080x3060 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:8de77461cf235a6ded0ea94a⟧"
+    },
+    {
+      "step": "assess_photo",
+      "out": "Reading saved. Measured: 4080x3060, usable as it is.\n- size: good, 4080x3060\n- sharpness: good, sharp\n- exposure: good, balanced (average 130/255)\n- colour: good, no strong cast\n- noise: good, clean\nNext: the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, in ONE call). Then weigh their concepts and choose one with your reason, or reject them in writing. T"
+    },
+    {
+      "step": "ask_concept_team",
+      "out": "Concepts from Alon and Adi saved (dd_0113a16b-d766-4254-a6cb-25dc9e1e54d0), in a shuffled order:\n0. Beta\n   insight: placeholder insight two about queues\n   need: placeholder need of the audience\n   promise: placeholder promise two for the reader\n   idea: placeholder two: a row of hands along the bottom\n   seen: silhouettes in a row at the bottom\n   copy's role: one short line names the promise\n  "
+    },
+    {
+      "step": "produce",
+      "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"local_processing\",\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[{\"id\":\"p1\",\"tool\":\"process_image\",\"from\":\"$photo\",\"args_json\":\"{\\\"steps\\\":[{\\\"op\\\":\\\"exposure\\\",\\\"params\\\":{\\\"ev\\\":0.15}}"
+    },
+    {
+      "step": "choose_direction",
+      "out": "Not recorded: index 0 is \"Beta\", not \"Alpha\" (that one is index 1). Say which one you mean."
+    },
+    {
+      "step": "choose_direction",
+      "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+    },
+    {
+      "step": "choose_method",
+      "out": "Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+    },
+    {
+      "step": "process_image",
+      "out": "Done in 738 ms: exposure → 11222a6e8a0baf50559a8524. Final asset 11222a6e8a0baf50559a8524 (4080x3060). Compare it with the photo you started from.⟦see:asset:11222a6e8a0baf50559a8524⟧"
+    },
+    {
+      "step": "compose_layers",
+      "out": "Rendered portrait in 40268 ms (piece pr_9bf17f58-d947-4d74-9680-384bfddb6e70, picture 4860e7c5-d689-468b-8ea1-7fec7b97bfbd, layered asset 992fb7eaa8224e1574ba2111). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms replayed · from the photograph: light colour allowed (exposure). the product's pixels are as photographe"
+    },
+    {
+      "step": "read_layers",
+      "out": "\"dry ad\" portrait 1080x1350, background \"#1c120c\", 2 layers (bottom first):\n- photo image [0,300,1080,1050] protected\n- w text [500,80,520,200] \"ניסוי\""
+    },
+    {
+      "step": "fix",
+      "out": "{\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60,520,200]}}]\",\"doc_json\":\"\"}"
+    },
+    {
+      "step": "revise_layers",
+      "out": "Rendered portrait in 37668 ms (piece pr_b33910cd-c4a2-4665-827a-17a5267977d5, picture bf5aab9b-def9-4312-a0bb-eaafbee016d3, layered asset 2a33d46535284b8013dcf8f7). Type as set: w 150px 1 line(s).\nProduct check:\n- photo: unchanged (0% of its pixels, edges 100%), checked with the same transforms replayed · from the photograph: light colour allowed (exposure). the product's pixels are as photographe"
+    }
+  ],
+  "file": "1080x1350"
+}

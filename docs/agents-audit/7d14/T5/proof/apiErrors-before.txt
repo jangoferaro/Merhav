@@ -1,0 +1,62 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a758c053823e54ba8
+
+ ❯ client/src/lib/apiErrors.test.ts (4 tests | 2 failed) 16ms
+   × api() failures > no connection: the offline sentence (the browser's TypeError is not shown) 10ms
+     → expected TypeError: Failed to fetch to match object { …(2) }
+   × api() failures > a proxy's 502 page (server down): 'the server is not answering', not 'error 502' 4ms
+     → expected Error: שגיאה 502 { status: 502, …(1) } to match object { …(2) }
+(1 matching property omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  client/src/lib/apiErrors.test.ts > api() failures > no connection: the offline sentence (the browser's TypeError is not shown)
+AssertionError: expected TypeError: Failed to fetch to match object { …(2) }
+
+- Expected
++ Received
+
+- Object {
+-   "message": "אין חיבור לאינטרנט כרגע. מה שהקלדתם נשמר במסך: בדקו את החיבור ונסו שוב.",
+-   "status": 0,
+- }
++ [TypeError: Failed to fetch]
+
+ ❯ client/src/lib/apiErrors.test.ts:11:5
+      9|   it("no connection: the offline sentence (the browser's TypeError is …
+     10|     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Fa…
+     11|     await expect(api("/api/payments", { body: {} })).rejects.toMatchOb…
+       |     ^
+     12|   });
+     13|   it("a proxy's 502 page (server down): 'the server is not answering',…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  client/src/lib/apiErrors.test.ts > api() failures > a proxy's 502 page (server down): 'the server is not answering', not 'error 502'
+AssertionError: expected Error: שגיאה 502 { status: 502, …(1) } to match object { …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+- Object {
+-   "message": "השרת לא עונה כרגע. מה שהקלדתם נשמר במסך: נסו שוב בעוד דקה.",
++ ApiError {
+    "status": 502,
+  }
+
+ ❯ client/src/lib/apiErrors.test.ts:15:5
+     13|   it("a proxy's 502 page (server down): 'the server is not answering',…
+     14|     vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>Bad G…
+     15|     await expect(api("/api/payments", { body: {} })).rejects.toMatchOb…
+       |     ^
+     16|   });
+     17|   it("the server's own refusal is kept as written", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  10:33:06
+   Duration  911ms (transform 430ms, setup 0ms, collect 538ms, tests 16ms, environment 0ms, prepare 64ms)
+

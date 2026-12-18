@@ -1,0 +1,21 @@
+{
+  "rescheduleTool": false,
+  "toolResult": "Booked: id bdad8430-2a88-4c5c-a5d7-e7bd30d178e0, Semipermanente, 2027-01-12 12:00, Demo A. | Cancelled. Tell the customer, and offer to book another time.",
+  "active": [
+    {
+      "id": "bdad8430-2a88-4c5c-a5d7-e7bd30d178e0",
+      "starts_at": 1799751600000,
+      "status": "confirmed"
+    }
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "channel": "whatsapp",
+      "recipient": "+393331110001",
+      "body": "Ciao Demo A, ti ricordiamo l'appuntamento da Salone Demo domani, 2027-01-12 alle 10:00 (Semipermanente). Se devi cambiarlo, rispondi pure a questo messaggio.",
+      "status": "discarded"
+    }
+  ],
+  "providerSent": []
+}

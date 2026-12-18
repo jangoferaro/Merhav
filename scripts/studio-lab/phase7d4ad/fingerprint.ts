@@ -50,6 +50,15 @@ export const FROZEN = {
     "server/modules/design/ownerMessage.ts",
     "scripts/studio-lab/phase7d8/harsit-fix.mts",
     "scripts/studio-lab/phase7d9/run02",
+    // 7D.10: the kinds of fix, the scripted model of the dry run, the strict readiness rule
+    "server/modules/design/fixTypes.ts",
+    "scripts/studio-lab/phase7d8/scripted8.ts",
+    "scripts/studio-lab/phase7d10/readinessRule.ts",
+    // 7D.11: the model-routing experiment (stages, router, runners) stays as tested until it runs
+    "scripts/studio-lab/phase7d11/routing",
+    // 7D.12: the dry runner of the acceptance test (a business with or without a photo, fake picture service)
+    "scripts/studio-lab/phase7d12/studio-dry.mts",
+    "scripts/studio-lab/phase7d12/convert-brief.mts",
   ],
   visual: ["server/modules/visual"],
   knowledge: ["server/modules/design/school.ts", "server/modules/design/library.ts", "server/modules/design/school", "server/modules/design/refs"],
@@ -90,7 +99,8 @@ export async function fingerprint(root = process.cwd()) {
       name: a.name,
       version: (a as { catalog_version?: number }).catalog_version ?? null,
       tools: offered.map((t) => t.name),
-      systemSha256: sha(buildSystemPrompt(a, "web", [])),
+      // 7D.13: the prompt says what day it is; the date is not part of what was frozen (it broke the check every day).
+      systemSha256: sha(buildSystemPrompt(a, "web", []).replace(/Today is \d{4}-\d{2}-\d{2}\./g, "Today is <date>.")),
       toolsSha256: sha(JSON.stringify(offered)),
     };
   }

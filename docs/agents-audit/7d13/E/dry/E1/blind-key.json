@@ -1,0 +1,102 @@
+{
+  "qualifier-a": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "qualifier-b": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "qualifier-c": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "qualifier-d": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "qualifier-e": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "setter-a": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "setter-b": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "setter-c": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "setter-d": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "setter-e": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "frontdesk-a": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "frontdesk-b": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "frontdesk-c": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "frontdesk-d": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "frontdesk-e": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "care-a": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "care-b": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "care-c": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "care-d": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "care-e": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "kb-a": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "kb-b": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "kb-c": {
+    "A": "claude-haiku-5-5",
+    "B": "claude-opus-5-5"
+  },
+  "kb-d": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  },
+  "kb-e": {
+    "A": "claude-opus-5-5",
+    "B": "claude-haiku-5-5"
+  }
+}

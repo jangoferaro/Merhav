@@ -1,0 +1,43 @@
+{
+  "events": [
+    {
+      "type": "payment.succeeded",
+      "state": "applied"
+    },
+    {
+      "type": "refund.succeeded",
+      "state": "applied"
+    },
+    {
+      "type": "payment.failed",
+      "state": "ignored"
+    },
+    {
+      "type": "payment.succeeded",
+      "state": "duplicate"
+    }
+  ],
+  "history": [
+    {
+      "action": "requested",
+      "state": "requested",
+      "detail": "‏500 ‏₪ Demo",
+      "actor": "",
+      "at": 1797381299870
+    },
+    {
+      "action": "payment",
+      "state": "confirmed by the provider",
+      "detail": "‏500 ‏₪ (mock pay_A)",
+      "actor": "mock",
+      "at": 1797381299871
+    },
+    {
+      "action": "refund",
+      "state": "confirmed by the provider",
+      "detail": "‏100 ‏₪",
+      "actor": "mock",
+      "at": 1797381299872
+    }
+  ]
+}

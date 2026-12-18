@@ -1,0 +1,52 @@
+[
+  {
+    "id": "01",
+    "name": "מיתר שני",
+    "market": "IL",
+    "language": "he",
+    "photo": "photo.jpg",
+    "facts": 3,
+    "factsLost": 0,
+    "briefSame": true
+  },
+  {
+    "id": "02",
+    "name": "Deposito Lieve",
+    "market": "IT",
+    "language": "it",
+    "photo": null,
+    "facts": 3,
+    "factsLost": 0,
+    "briefSame": true
+  },
+  {
+    "id": "03",
+    "name": "סיבוב ראשון",
+    "market": "IL",
+    "language": "he",
+    "photo": null,
+    "facts": 3,
+    "factsLost": 0,
+    "briefSame": true
+  },
+  {
+    "id": "04",
+    "name": "radice.12",
+    "market": "IT",
+    "language": "it",
+    "photo": "photo.jpg",
+    "facts": 4,
+    "factsLost": 0,
+    "briefSame": true
+  },
+  {
+    "id": "05",
+    "name": "עוד סיבוב",
+    "market": "IL",
+    "language": "he",
+    "photo": null,
+    "facts": 3,
+    "factsLost": 0,
+    "briefSame": true
+  }
+]

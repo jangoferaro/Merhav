@@ -1,0 +1,61 @@
+{
+  "states": [
+    "requested",
+    "failed",
+    "sent",
+    "partially_paid",
+    "paid",
+    "refunded"
+  ],
+  "history": [
+    {
+      "action": "requested",
+      "state": "requested",
+      "detail": "500 € Demo",
+      "actor": "",
+      "at": 1797381302683
+    },
+    {
+      "action": "link",
+      "state": "failed",
+      "detail": "mock provider: unavailable (nothing created)",
+      "actor": "",
+      "at": 1797381302684
+    },
+    {
+      "action": "link",
+      "state": "created",
+      "detail": "https://pay.mock.invalid/mock_link_1",
+      "actor": "",
+      "at": 1797381302685
+    },
+    {
+      "action": "reminder",
+      "state": "sent",
+      "detail": "handed to the provider (delivery not confirmed)",
+      "actor": "",
+      "at": 1797381302685
+    },
+    {
+      "action": "payment",
+      "state": "recorded",
+      "detail": "300 € by the owner",
+      "actor": "owner",
+      "at": 1797381302685
+    },
+    {
+      "action": "payment",
+      "state": "recorded",
+      "detail": "200 € by the owner",
+      "actor": "owner",
+      "at": 1797381302686
+    },
+    {
+      "action": "refund",
+      "state": "recorded",
+      "detail": "500 € by the owner",
+      "actor": "owner",
+      "at": 1797381302686
+    }
+  ]
+}

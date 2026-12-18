@@ -1,0 +1,1573 @@
+{
+  "assign": {
+    "frontdesk": "haiku",
+    "setter": "sonnet",
+    "qualifier": "haiku",
+    "care": "sonnet",
+    "kb": "haiku",
+    "reminders": "haiku",
+    "collections": "sonnet",
+    "followup": "sonnet",
+    "analyst": "sonnet",
+    "proposals": "sonnet"
+  },
+  "prices": [
+    {
+      "id": "opus",
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "inUsd": 4,
+      "outUsd": 20,
+      "cachedInUsd": 0.2,
+      "cacheWriteUsd": 5,
+      "contextIn": 1000000,
+      "maxOut": 128000,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "sources": [
+        "https://platform.claude.com/docs/en/about-claude/pricing"
+      ]
+    },
+    {
+      "id": "sonnet",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "inUsd": 2,
+      "outUsd": 10,
+      "cachedInUsd": 0.1,
+      "cacheWriteUsd": 2.5,
+      "contextIn": 1000000,
+      "maxOut": 128000,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "high",
+      "sources": [
+        "https://platform.claude.com/docs/en/about-claude/pricing"
+      ]
+    },
+    {
+      "id": "haiku",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "inUsd": 0.1,
+      "outUsd": 0.5,
+      "cachedInUsd": 0.01,
+      "cacheWriteUsd": 0.125,
+      "longOver": 100000,
+      "long": {
+        "inUsd": 0.5,
+        "outUsd": 2.5,
+        "cachedInUsd": 0.05,
+        "cacheWriteUsd": 0.625
+      },
+      "contextIn": 1000000,
+      "maxOut": 128000,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "defaultEffort": "medium",
+      "sources": [
+        "https://platform.claude.com/docs/en/about-claude/pricing"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "frontdesk",
+      "channel": "widget",
+      "what": "customer service, booking question",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 9523,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0272",
+        "sonnet": "0.0114-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "frontdesk",
+      "channel": "whatsapp",
+      "what": "cancellation",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 9549,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0273",
+        "sonnet": "0.0115-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "frontdesk",
+      "channel": "phone",
+      "what": "phone booking (live)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 9,
+      "effort": "low",
+      "inputChars": 12363,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0201-0.0258",
+        "sonnet": "0.0101-0.0129",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "setter",
+      "channel": "widget",
+      "what": "booking a meeting",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 7933,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0211-0.0247",
+        "sonnet": "0.0105-0.0123",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "qualifier",
+      "channel": "widget",
+      "what": "lead qualification",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 4,
+      "effort": "medium",
+      "inputChars": 6729,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0197-0.0228",
+        "sonnet": "0.0098-0.0114",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "care",
+      "channel": "email",
+      "what": "complaint / billing service",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 5287,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0200-0.0225",
+        "sonnet": "0.0100-0.0112",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "kb",
+      "channel": "widget",
+      "what": "knowledge answer",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 5334,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0141-0.0165",
+        "sonnet": "0.0070-0.0083",
+        "haiku": "0.0004-0.0004"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "reminders",
+      "channel": "team",
+      "what": "routine: reminders",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 8,
+      "effort": "medium",
+      "inputChars": 7334,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0384-0.0417",
+        "sonnet": "0.0192-0.0209",
+        "haiku": "0.0010-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "collections",
+      "channel": "team",
+      "what": "routine: collections",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 5449,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0362-0.0387",
+        "sonnet": "0.0181-0.0194",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "followup",
+      "channel": "team",
+      "what": "routine: lead follow-up",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 5501,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0363-0.0388",
+        "sonnet": "0.0181-0.0194",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "proposals",
+      "channel": "team",
+      "what": "quote",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 3,
+      "effort": "medium",
+      "inputChars": 4597,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0553-0.0574",
+        "sonnet": "0.0276-0.0287",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "analyst",
+      "channel": "team",
+      "what": "routine: weekly report",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 2,
+      "effort": "medium",
+      "inputChars": 4328,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0549-0.0569",
+        "sonnet": "0.0275-0.0285",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "today",
+      "role": "ceo",
+      "channel": "team",
+      "what": "owner chat (manager)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 6524,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0375-0.0404",
+        "sonnet": "0.0187-0.0202",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "frontdesk",
+      "channel": "widget",
+      "what": "customer service, booking question",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 9523,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0272",
+        "sonnet": "0.0114-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "frontdesk",
+      "channel": "whatsapp",
+      "what": "cancellation",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 9549,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0273",
+        "sonnet": "0.0115-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "frontdesk",
+      "channel": "phone",
+      "what": "phone booking (live)",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "low",
+      "inputChars": 12363,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0201-0.0258",
+        "sonnet": "0.0101-0.0129",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "setter",
+      "channel": "widget",
+      "what": "booking a meeting",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 7933,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0211-0.0247",
+        "sonnet": "0.0105-0.0123",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "qualifier",
+      "channel": "widget",
+      "what": "lead qualification",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 4,
+      "effort": "medium",
+      "inputChars": 6729,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0197-0.0228",
+        "sonnet": "0.0098-0.0114",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "care",
+      "channel": "email",
+      "what": "complaint / billing service",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 5287,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0200-0.0225",
+        "sonnet": "0.0100-0.0112",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "kb",
+      "channel": "widget",
+      "what": "knowledge answer",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 5334,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0141-0.0165",
+        "sonnet": "0.0070-0.0083",
+        "haiku": "0.0004-0.0004"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "reminders",
+      "channel": "team",
+      "what": "routine: reminders",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 8,
+      "effort": "medium",
+      "inputChars": 7334,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0384-0.0417",
+        "sonnet": "0.0192-0.0209",
+        "haiku": "0.0010-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "collections",
+      "channel": "team",
+      "what": "routine: collections",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 5449,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0362-0.0387",
+        "sonnet": "0.0181-0.0194",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "followup",
+      "channel": "team",
+      "what": "routine: lead follow-up",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 5501,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0363-0.0388",
+        "sonnet": "0.0181-0.0194",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "proposals",
+      "channel": "team",
+      "what": "quote",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 3,
+      "effort": "medium",
+      "inputChars": 4597,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0553-0.0574",
+        "sonnet": "0.0276-0.0287",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "analyst",
+      "channel": "team",
+      "what": "routine: weekly report",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 2,
+      "effort": "medium",
+      "inputChars": 4328,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0549-0.0569",
+        "sonnet": "0.0275-0.0285",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "customer_lever",
+      "role": "ceo",
+      "channel": "team",
+      "what": "owner chat (manager)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 6524,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0375-0.0404",
+        "sonnet": "0.0187-0.0202",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "frontdesk",
+      "channel": "widget",
+      "what": "customer service, booking question",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 9523,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0272",
+        "sonnet": "0.0114-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "frontdesk",
+      "channel": "whatsapp",
+      "what": "cancellation",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 9549,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0273",
+        "sonnet": "0.0115-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "frontdesk",
+      "channel": "phone",
+      "what": "phone booking (live)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "low",
+      "inputChars": 12363,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0201-0.0258",
+        "sonnet": "0.0101-0.0129",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "setter",
+      "channel": "widget",
+      "what": "booking a meeting",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 7933,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0211-0.0247",
+        "sonnet": "0.0105-0.0123",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "qualifier",
+      "channel": "widget",
+      "what": "lead qualification",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 4,
+      "effort": "medium",
+      "inputChars": 6729,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0197-0.0228",
+        "sonnet": "0.0098-0.0114",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "care",
+      "channel": "email",
+      "what": "complaint / billing service",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 5287,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0200-0.0225",
+        "sonnet": "0.0100-0.0112",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "kb",
+      "channel": "widget",
+      "what": "knowledge answer",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 5334,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0141-0.0165",
+        "sonnet": "0.0070-0.0083",
+        "haiku": "0.0004-0.0004"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "reminders",
+      "channel": "team",
+      "what": "routine: reminders",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 8,
+      "effort": "medium",
+      "inputChars": 7334,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0384-0.0417",
+        "sonnet": "0.0192-0.0209",
+        "haiku": "0.0010-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "collections",
+      "channel": "team",
+      "what": "routine: collections",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 5449,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0362-0.0387",
+        "sonnet": "0.0181-0.0194",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "followup",
+      "channel": "team",
+      "what": "routine: lead follow-up",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 5501,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0363-0.0388",
+        "sonnet": "0.0181-0.0194",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "proposals",
+      "channel": "team",
+      "what": "quote",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 3,
+      "effort": "medium",
+      "inputChars": 4597,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0553-0.0574",
+        "sonnet": "0.0276-0.0287",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "analyst",
+      "channel": "team",
+      "what": "routine: weekly report",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 2,
+      "effort": "medium",
+      "inputChars": 4328,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0549-0.0569",
+        "sonnet": "0.0275-0.0285",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "he",
+      "mode": "per_role",
+      "role": "ceo",
+      "channel": "team",
+      "what": "owner chat (manager)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 6524,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0375-0.0404",
+        "sonnet": "0.0187-0.0202",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "frontdesk",
+      "channel": "widget",
+      "what": "customer service, booking question",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 11247,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0249-0.0300",
+        "sonnet": "0.0124-0.0150",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "frontdesk",
+      "channel": "whatsapp",
+      "what": "cancellation",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 11269,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0249-0.0300",
+        "sonnet": "0.0124-0.0150",
+        "haiku": "0.0006-0.0008"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "frontdesk",
+      "channel": "phone",
+      "what": "phone booking (live)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 9,
+      "effort": "low",
+      "inputChars": 14087,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0221-0.0285",
+        "sonnet": "0.0111-0.0143",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "setter",
+      "channel": "widget",
+      "what": "booking a meeting",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 9543,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0273",
+        "sonnet": "0.0115-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "qualifier",
+      "channel": "widget",
+      "what": "lead qualification",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 4,
+      "effort": "medium",
+      "inputChars": 8373,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0216-0.0254",
+        "sonnet": "0.0108-0.0127",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "care",
+      "channel": "email",
+      "what": "complaint / billing service",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 6958,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0220-0.0251",
+        "sonnet": "0.0110-0.0126",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "kb",
+      "channel": "widget",
+      "what": "knowledge answer",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 7009,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0160-0.0192",
+        "sonnet": "0.0080-0.0096",
+        "haiku": "0.0004-0.0005"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "reminders",
+      "channel": "team",
+      "what": "routine: reminders",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 8,
+      "effort": "medium",
+      "inputChars": 7999,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0391-0.0428",
+        "sonnet": "0.0196-0.0214",
+        "haiku": "0.0010-0.0011"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "collections",
+      "channel": "team",
+      "what": "routine: collections",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 6105,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0370-0.0398",
+        "sonnet": "0.0185-0.0199",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "followup",
+      "channel": "team",
+      "what": "routine: lead follow-up",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 6200,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0371-0.0399",
+        "sonnet": "0.0185-0.0200",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "proposals",
+      "channel": "team",
+      "what": "quote",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 3,
+      "effort": "medium",
+      "inputChars": 5257,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0560-0.0584",
+        "sonnet": "0.0280-0.0292",
+        "haiku": "0.0014-0.0015"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "analyst",
+      "channel": "team",
+      "what": "routine: weekly report",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 2,
+      "effort": "medium",
+      "inputChars": 4970,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0557-0.0580",
+        "sonnet": "0.0278-0.0290",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "today",
+      "role": "ceo",
+      "channel": "team",
+      "what": "owner chat (manager)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 7544,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0386-0.0421",
+        "sonnet": "0.0193-0.0210",
+        "haiku": "0.0010-0.0011"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "frontdesk",
+      "channel": "widget",
+      "what": "customer service, booking question",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 11247,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0249-0.0300",
+        "sonnet": "0.0124-0.0150",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "frontdesk",
+      "channel": "whatsapp",
+      "what": "cancellation",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 11269,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0249-0.0300",
+        "sonnet": "0.0124-0.0150",
+        "haiku": "0.0006-0.0008"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "frontdesk",
+      "channel": "phone",
+      "what": "phone booking (live)",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "low",
+      "inputChars": 14087,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0221-0.0285",
+        "sonnet": "0.0111-0.0143",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "setter",
+      "channel": "widget",
+      "what": "booking a meeting",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 9543,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0273",
+        "sonnet": "0.0115-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "qualifier",
+      "channel": "widget",
+      "what": "lead qualification",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 4,
+      "effort": "medium",
+      "inputChars": 8373,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0216-0.0254",
+        "sonnet": "0.0108-0.0127",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "care",
+      "channel": "email",
+      "what": "complaint / billing service",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 6958,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0220-0.0251",
+        "sonnet": "0.0110-0.0126",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "kb",
+      "channel": "widget",
+      "what": "knowledge answer",
+      "calls": 1,
+      "askedModel": "claude-haiku-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 7009,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0160-0.0192",
+        "sonnet": "0.0080-0.0096",
+        "haiku": "0.0004-0.0005"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "reminders",
+      "channel": "team",
+      "what": "routine: reminders",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 8,
+      "effort": "medium",
+      "inputChars": 7999,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0391-0.0428",
+        "sonnet": "0.0196-0.0214",
+        "haiku": "0.0010-0.0011"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "collections",
+      "channel": "team",
+      "what": "routine: collections",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 6105,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0370-0.0398",
+        "sonnet": "0.0185-0.0199",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "followup",
+      "channel": "team",
+      "what": "routine: lead follow-up",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 6200,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0371-0.0399",
+        "sonnet": "0.0185-0.0200",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "proposals",
+      "channel": "team",
+      "what": "quote",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 3,
+      "effort": "medium",
+      "inputChars": 5257,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0560-0.0584",
+        "sonnet": "0.0280-0.0292",
+        "haiku": "0.0014-0.0015"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "analyst",
+      "channel": "team",
+      "what": "routine: weekly report",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 2,
+      "effort": "medium",
+      "inputChars": 4970,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0557-0.0580",
+        "sonnet": "0.0278-0.0290",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "customer_lever",
+      "role": "ceo",
+      "channel": "team",
+      "what": "owner chat (manager)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 7544,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0386-0.0421",
+        "sonnet": "0.0193-0.0210",
+        "haiku": "0.0010-0.0011"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "frontdesk",
+      "channel": "widget",
+      "what": "customer service, booking question",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 11247,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0249-0.0300",
+        "sonnet": "0.0124-0.0150",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "frontdesk",
+      "channel": "whatsapp",
+      "what": "cancellation",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "medium",
+      "inputChars": 11269,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0249-0.0300",
+        "sonnet": "0.0124-0.0150",
+        "haiku": "0.0006-0.0008"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "frontdesk",
+      "channel": "phone",
+      "what": "phone booking (live)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 9,
+      "effort": "low",
+      "inputChars": 14087,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0221-0.0285",
+        "sonnet": "0.0111-0.0143",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "setter",
+      "channel": "widget",
+      "what": "booking a meeting",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 9543,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0229-0.0273",
+        "sonnet": "0.0115-0.0136",
+        "haiku": "0.0006-0.0007"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "qualifier",
+      "channel": "widget",
+      "what": "lead qualification",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 4,
+      "effort": "medium",
+      "inputChars": 8373,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0216-0.0254",
+        "sonnet": "0.0108-0.0127",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "care",
+      "channel": "email",
+      "what": "complaint / billing service",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 6958,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0220-0.0251",
+        "sonnet": "0.0110-0.0126",
+        "haiku": "0.0005-0.0006"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "kb",
+      "channel": "widget",
+      "what": "knowledge answer",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 1,
+      "effort": "medium",
+      "inputChars": 7009,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0160-0.0192",
+        "sonnet": "0.0080-0.0096",
+        "haiku": "0.0004-0.0005"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "reminders",
+      "channel": "team",
+      "what": "routine: reminders",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-haiku-5-5",
+      "tools": 8,
+      "effort": "medium",
+      "inputChars": 7999,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0391-0.0428",
+        "sonnet": "0.0196-0.0214",
+        "haiku": "0.0010-0.0011"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "collections",
+      "channel": "team",
+      "what": "routine: collections",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 6105,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0370-0.0398",
+        "sonnet": "0.0185-0.0199",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "followup",
+      "channel": "team",
+      "what": "routine: lead follow-up",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 5,
+      "effort": "medium",
+      "inputChars": 6200,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0371-0.0399",
+        "sonnet": "0.0185-0.0200",
+        "haiku": "0.0009-0.0010"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "proposals",
+      "channel": "team",
+      "what": "quote",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 3,
+      "effort": "medium",
+      "inputChars": 5257,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0560-0.0584",
+        "sonnet": "0.0280-0.0292",
+        "haiku": "0.0014-0.0015"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "analyst",
+      "channel": "team",
+      "what": "routine: weekly report",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-sonnet-5-5",
+      "tools": 2,
+      "effort": "medium",
+      "inputChars": 4970,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0557-0.0580",
+        "sonnet": "0.0278-0.0290",
+        "haiku": "0.0014-0.0014"
+      }
+    },
+    {
+      "market": "it",
+      "mode": "per_role",
+      "role": "ceo",
+      "channel": "team",
+      "what": "owner chat (manager)",
+      "calls": 1,
+      "askedModel": "claude-opus-5-5",
+      "sentModel": "claude-opus-5-5",
+      "tools": 6,
+      "effort": "medium",
+      "inputChars": 7544,
+      "error": "",
+      "perTurnUsd": {
+        "opus": "0.0386-0.0421",
+        "sonnet": "0.0193-0.0210",
+        "haiku": "0.0010-0.0011"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "toolResult": "Not sent yet: message #1 now has the changed text, which the owner has not seen. Show the owner the exact new text and send it (without editedText) only after they confirm this version:\nQuote: boiler repair 650",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Quote: boiler repair 650",
+      "status": "pending",
+      "error": ""
+    }
+  ],
+  "providerSent": []
+}

@@ -1,0 +1,81 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-accf3c865ad3bcba5
+
+(node:11810) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/plans7d13/templateDuplicate.test.ts (6 tests | 6 failed) 419ms
+   × 7D.13-P one agent per role when a template joins (he1, he-beauty) > team, then the template: still one front desk, owner's edits kept, routines on the existing desk 83ms
+     → expected [ …(2) ] to deeply equal [ Array(1) ]
+   × 7D.13-P one agent per role when a template joins (he1, he-beauty) > the same template twice: no second copy of any role 74ms
+     → UNIQUE constraint failed: agents.workspace_id, agents.catalog_key
+   × 7D.13-P one agent per role when a template joins (he1, he-beauty) > plan room counts only the agents really created: a Starter business with room for them installs 57ms
+     → expected 7 to be greater than 8
+   × 7D.13-P one agent per role when a template joins (it1, it-fitness) > team, then the template: still one front desk, owner's edits kept, routines on the existing desk 69ms
+     → expected [ …(2) ] to deeply equal [ Array(1) ]
+   × 7D.13-P one agent per role when a template joins (it1, it-fitness) > the same template twice: no second copy of any role 82ms
+     → UNIQUE constraint failed: agents.workspace_id, agents.catalog_key
+   × 7D.13-P one agent per role when a template joins (it1, it-fitness) > plan room counts only the agents really created: a Starter business with room for them installs 54ms
+     → expected 7 to be greater than 8
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/plans7d13/templateDuplicate.test.ts > 7D.13-P one agent per role when a template joins (he1, he-beauty) > team, then the template: still one front desk, owner's edits kept, routines on the existing desk
+ FAIL  server/plans7d13/templateDuplicate.test.ts > 7D.13-P one agent per role when a template joins (it1, it-fitness) > team, then the template: still one front desk, owner's edits kept, routines on the existing desk
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  Array [
+    Object {
+      "id": "16931be9-5180-46f2-b96f-5909464ee15b",
+    },
++   Object {
++     "id": "18cd41b0-e8b6-41a7-b7e6-9400df45a6cf",
++   },
+  ]
+
+ ❯ server/plans7d13/templateDuplicate.test.ts:33:23
+     31|     const t = getTemplate(tpl)!;
+     32|     const res = installTemplate(ws, tpl);
+     33|     expect(desks(ws)).toEqual([{ id: fd.id }]);
+       |                       ^
+     34|     expect(count(ws)).toBe(before + t.agents.length - 1);
+     35|     const after = getAgent(ws, fd.id)!;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  server/plans7d13/templateDuplicate.test.ts > 7D.13-P one agent per role when a template joins (he1, he-beauty) > the same template twice: no second copy of any role
+ FAIL  server/plans7d13/templateDuplicate.test.ts > 7D.13-P one agent per role when a template joins (it1, it-fitness) > the same template twice: no second copy of any role
+Error: UNIQUE constraint failed: agents.workspace_id, agents.catalog_key
+ ❯ Module.recordInstalled server/upgrades/install.ts:16:126
+     14|   // Team members read the shared rules at run time (coreRules.ts); te…
+     15|   const shared = catalogEntry(key)?.layer === "team" ? "runtime" : "in…
+     16|   db().prepare("UPDATE agents SET catalog_key = ?, catalog_version = ?…
+       |                                                                                                                              ^
+     17|   db()
+     18|     .prepare(
+ ❯ server/modules/templates.ts:74:13
+ ❯ Module.installTemplate server/modules/templates.ts:72:12
+ ❯ server/plans7d13/templateDuplicate.test.ts:48:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  server/plans7d13/templateDuplicate.test.ts > 7D.13-P one agent per role when a template joins (he1, he-beauty) > plan room counts only the agents really created: a Starter business with room for them installs
+ FAIL  server/plans7d13/templateDuplicate.test.ts > 7D.13-P one agent per role when a template joins (it1, it-fitness) > plan room counts only the agents really created: a Starter business with room for them installs
+AssertionError: expected 7 to be greater than 8
+ ❯ server/plans7d13/templateDuplicate.test.ts:59:33
+     57|     for (let i = 0; i < 4; i++) saveAgent(ws, { name: `a${i}`, role: "…
+     58|     const t = getTemplate(tpl)!;
+     59|     expect(5 + t.agents.length).toBeGreaterThan(8);
+       |                                 ^
+     60|     expect(5 + t.agents.length - 1).toBeLessThanOrEqual(8);
+     61|     installTemplate(ws, tpl);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  01:46:06
+   Duration  2.07s (transform 1.00s, setup 0ms, collect 1.46s, tests 419ms, environment 0ms, prepare 42ms)
+

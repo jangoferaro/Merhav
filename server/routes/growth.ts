@@ -1,3 +1,4 @@
+import { actorFromRequest, assertCanApprove } from "../authority";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
@@ -86,6 +87,8 @@ growth.post(
     const input = z
       .object({ mediaId: z.string().max(60), caption: z.string().max(2200), targets: z.array(z.enum(["instagram", "facebook", "google"])).min(1), at: z.number().int().optional() })
       .parse(req.body);
+    // 7D.13: publishing in the business's name is the owner's approval (or a staff member's with the owner's grant).
+    assertCanApprove(ws(req), actorFromRequest(req), "studio", `publish ${input.mediaId}`);
     res.json(await publish(ws(req), input));
   })
 );

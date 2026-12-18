@@ -1,0 +1,23 @@
+{
+  "agentToolOutput": [
+    "Queued in the outbox; the owner reviews and sends it."
+  ],
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "+393331230001",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento da Salone Demo domani, 2026-12-17 alle 01:26 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
+      "status": "pending",
+      "error": "",
+      "ref": "booking:b1-it1@1797467175927"
+    },
+    {
+      "id": 2,
+      "recipient": "+393331230001",
+      "body": "Ciao Giulia, ti ricordiamo l'appuntamento di domani. Confermi?",
+      "status": "pending",
+      "error": "",
+      "ref": "outreach:whatsapp:+393331230001;"
+    }
+  ]
+}

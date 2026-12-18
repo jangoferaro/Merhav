@@ -1,0 +1,110 @@
+[
+ {
+  "market": "it",
+  "vp": "mobile",
+  "biz": "bnb",
+  "dir": "ltr",
+  "overflow": 0,
+  "slotOrder": "left-to-right",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "text": "Prenota\n\nB&B Il Glicine\n\nScegli il giorno\nmer 16 dic\ngio 17 dic\nven 18 dic\nsab 19 dic\ndom 20 dic\nlun 21 dic\nmar 22 dic\nmer 23 dic\ngio 24 dic\nven 25 dic\nsab 26 dic\ndom 27 dic\nlun 28 dic\nmar 29 dic\nScegli l'orario\n09:00\n09:30\n10:00\n10:30\n11:00\n11:30\n12:00\n12:30\n13:00\n13:30\n14:00\n14:30\n15:00\n15:30\n16:0",
+  "errors": []
+ },
+ {
+  "market": "it",
+  "vp": "mobile",
+  "biz": "agri",
+  "dir": "ltr",
+  "overflow": 0,
+  "slotOrder": "left-to-right",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "text": "Prenota\n\nAgriturismo La Quercia\n\nScegli il servizio\nCena in fattoria · 40 €\nScegli il giorno\nmer 16 dic\ngio 17 dic\nven 18 dic\nsab 19 dic\ndom 20 dic\nlun 21 dic\nmar 22 dic\nmer 23 dic\ngio 24 dic\nven 25 dic\nsab 26 dic\ndom 27 dic\nlun 28 dic\nmar 29 dic\nScegli l'orario\n09:00\n09:30\n10:00\n10:30\n11:00\n11:30\n1",
+  "errors": []
+ },
+ {
+  "market": "it",
+  "vp": "mobile",
+  "biz": "salon",
+  "dir": "ltr",
+  "overflow": 0,
+  "slotOrder": "left-to-right",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "text": "Prenota\n\nSalone Giulia\n\nScegli il servizio\nTaglio · 35 €\nScegli il giorno\nmer 16 dic\ngio 17 dic\nven 18 dic\nsab 19 dic\ndom 20 dic\nlun 21 dic\nmar 22 dic\nmer 23 dic\ngio 24 dic\nven 25 dic\nsab 26 dic\ndom 27 dic\nlun 28 dic\nmar 29 dic\nScegli l'orario\n09:00\n09:30\n10:00\n10:30\n11:00\n11:30\n12:00\n12:30\n13:00\n13",
+  "errors": []
+ },
+ {
+  "market": "it",
+  "vp": "desktop",
+  "biz": "bnb",
+  "dir": "ltr",
+  "overflow": 0,
+  "slotOrder": "left-to-right",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "text": "Prenota\n\nB&B Il Glicine\n\nScegli il giorno\nmer 16 dic\ngio 17 dic\nven 18 dic\nsab 19 dic\ndom 20 dic\nlun 21 dic\nmar 22 dic\nmer 23 dic\ngio 24 dic\nven 25 dic\nsab 26 dic\ndom 27 dic\nlun 28 dic\nmar 29 dic\nScegli l'orario\n09:00\n09:30\n10:00\n10:30\n11:00\n11:30\n12:00\n12:30\n13:00\n13:30\n14:00\n14:30\n15:00\n15:30\n16:0",
+  "errors": []
+ },
+ {
+  "market": "it",
+  "vp": "desktop",
+  "biz": "agri",
+  "dir": "ltr",
+  "overflow": 0,
+  "slotOrder": "left-to-right",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "text": "Prenota\n\nAgriturismo La Quercia\n\nScegli il servizio\nCena in fattoria · 40 €\nScegli il giorno\nmer 16 dic\ngio 17 dic\nven 18 dic\nsab 19 dic\ndom 20 dic\nlun 21 dic\nmar 22 dic\nmer 23 dic\ngio 24 dic\nven 25 dic\nsab 26 dic\ndom 27 dic\nlun 28 dic\nmar 29 dic\nScegli l'orario\n09:00\n09:30\n10:00\n10:30\n11:00\n11:30\n1",
+  "errors": []
+ },
+ {
+  "market": "it",
+  "vp": "desktop",
+  "biz": "salon",
+  "dir": "ltr",
+  "overflow": 0,
+  "slotOrder": "left-to-right",
+  "firstSlots": [
+   "09:00",
+   "09:30",
+   "10:00",
+   "10:30"
+  ],
+  "hasStayForm": false,
+  "hasHourly": true,
+  "text": "Prenota\n\nSalone Giulia\n\nScegli il servizio\nTaglio · 35 €\nScegli il giorno\nmer 16 dic\ngio 17 dic\nven 18 dic\nsab 19 dic\ndom 20 dic\nlun 21 dic\nmar 22 dic\nmer 23 dic\ngio 24 dic\nven 25 dic\nsab 26 dic\ndom 27 dic\nlun 28 dic\nmar 29 dic\nScegli l'orario\n09:00\n09:30\n10:00\n10:30\n11:00\n11:30\n12:00\n12:30\n13:00\n13",
+  "errors": []
+ }
+]

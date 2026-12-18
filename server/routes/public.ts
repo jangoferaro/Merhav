@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { sniffImage } from "../modules/studio";
 import { isOwner, teamLead } from "../modules/ownerline";
+import { withdrawFollowups } from "../approvals";
 import express, { Router } from "express";
 import { z } from "zod";
 import { db, now, newId, logActivity } from "../db";
@@ -77,7 +78,9 @@ pub.post(
     // Visitors can't set the internal status: new submissions start at its first stage.
     const board = entity.fields.find((f) => f.key === entity.boardField);
     if (board) data[board.key] = board.options[0];
-    const rec = createRecord(app.workspace_id, app.id, entity, data, "public_form");
+    // 7D.12: the same form sent again a moment later is the same lead (not created or announced twice);
+    // a consent answer given with it is still kept as proof, on that one record.
+    const rec = createRecord(app.workspace_id, app.id, entity, data, "public_form", { dedupeMs: 10 * 60e3 });
     // Proof of consent, only when the box was actually shown (it is off unless the owner turned it on).
     if (workspacePrivacy(app.workspace_id).marketing_consent)
       recordConsent({
@@ -90,7 +93,7 @@ pub.post(
         ip: req.ip,
         userAgent: req.get("user-agent"),
       });
-    logActivity(app.workspace_id, "form", wsText(app.workspace_id, "activity.formReceived", { singular: entity.singular, app: app.name }), { appId: app.id, id: rec.id });
+    if (!("duplicate" in rec)) logActivity(app.workspace_id, "form", wsText(app.workspace_id, "activity.formReceived", { singular: entity.singular, app: app.name }), { appId: app.id, id: rec.id });
     res.json({ ok: true });
   })
 );
@@ -367,7 +370,7 @@ export function resumeWhatsApp(at = now()) {
   return n;
 }
 
-async function answerWhatsApp(
+export async function answerWhatsApp(
   agent: NonNullable<ReturnType<typeof getAgentByToken>>,
   from: string,
   to: string | undefined,
@@ -382,17 +385,24 @@ async function answerWhatsApp(
   // A short "ok" that only fetched those messages needs no answer of its own.
   // Blue ticks, and "typing…" while the answer is written.
   if (params.MessageSid) void markReadTyping(String(params.MessageSid));
+  // 7D.13: a customer wrote in: follow-ups the team drafted before they wrote are out of date.
+  const customer = !isOwner(ws, from);
+  if (customer) withdrawFollowups(ws, "whatsapp", from.replace(/^whatsapp:/, ""), "the person wrote in after this follow-up was drafted");
+  // "הסרה" / "STOP" after a broadcast: off the list at once, with a short confirmation. 7D.13: recorded
+  // first (before what waited for their reply is delivered), and also for a lead or customer the team
+  // wrote to who is not on the broadcast list.
+  let optedOut = false;
+  if (body && !Number(params.NumMedia)) {
+    const { handleOptOut, recordMarketingOptOut, OPT_OUT } = await import("../modules/broadcast");
+    optedOut = handleOptOut(ws, from, body) || (customer && OPT_OUT.test(body) && recordMarketingOptOut(ws, from));
+  }
   if (to) {
     noteInbound(from, to);
     const delivered = await deliverPending(from, to).catch((e) => (console.error("whatsapp pending:", (e as Error).message), 0));
     // A tap on the template's button ("לקרוא את ההודעה") only fetches the waiting message.
-    if (delivered && !Number(params.NumMedia) && (body.trim().length <= 12 || params.ButtonPayload)) return;
+    if (delivered && !optedOut && !Number(params.NumMedia) && (body.trim().length <= 12 || params.ButtonPayload)) return;
   }
-  // "הסרה" / "STOP" after a broadcast: off the list at once, with a short confirmation.
-  if (body && !Number(params.NumMedia)) {
-    const { handleOptOut } = await import("../modules/broadcast");
-    if (handleOptOut(ws, from, body)) return send(wsText(ws, "broadcast.optedOut"));
-  }
+  if (optedOut) return send(wsText(ws, "broadcast.optedOut"));
   // Voice notes are transcribed (and answered by voice too); photos go to the model as images.
   const images: { mime: string; base64: string }[] = [];
   let spoke = false;
@@ -400,11 +410,14 @@ async function answerWhatsApp(
   if (media?.kind === "audio") {
     try {
       const { transcribe } = await import("../modules/transcribe");
-      const heard = await transcribe(media.data, media.mime, workspaceLocale(ws));
+      const heard = await transcribe(media.data, media.mime, workspaceLocale(ws), ws);
       body = [body, wsText(ws, "server.voiceNote", { text: heard })].filter(Boolean).join("\n");
       spoke = true;
     } catch (e) {
       console.error("voice note:", (e as Error).message);
+      // 7D.13 F: the transcription model was shut down and no successor is set. Say so, never silence.
+      const { ModelRetiredError } = await import("../modules/continuity/retirements");
+      if (e instanceof ModelRetiredError && !body) return send(wsText(ws, "server.voiceNoteUnavailable"));
     }
   } else if (media?.kind === "image") {
     images.push({ mime: media.mime, base64: media.data.toString("base64") });
@@ -543,6 +556,17 @@ pub.post(
     if (key.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(key), Buffer.from(expected))) return res.status(403).json({ error: "forbidden" });
     const { from, subject, text } = z.object({ from: z.string().min(3), subject: z.string().default(""), text: z.string().min(1).max(50000) }).parse(req.body);
     if (!rateLimit(`mail:${from}`, 30, 3600e3)) return res.status(429).json({ error: "rate limited" });
+    // 7D.13: they wrote in: follow-ups drafted before are out of date.
+    withdrawFollowups(agent.workspace_id, "email", from, "the person wrote in after this follow-up was drafted");
+    // 7D.13: "unsubscribe" / "הסרה" / "cancellami" (the subject or the first line): no more marketing e-mails.
+    {
+      const { OPT_OUT, recordMarketingOptOut } = await import("../modules/broadcast");
+      const first = text.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+      if (OPT_OUT.test(subject.replace(/^\s*(re|r|aw|sv|תגובה)\s*:\s*/i, "")) || OPT_OUT.test(first)) {
+        recordMarketingOptOut(agent.workspace_id, from, { known: true });
+        return res.json({ reply: null, optedOut: true });
+      }
+    }
     const convId = findOrCreateConversation(agent.workspace_id, agent.id, "agent", "email", from.toLowerCase(), subject);
     const reply = await serial(convId, async () => {
       if (conversationMode(convId) !== "ai") {

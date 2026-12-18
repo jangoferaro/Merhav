@@ -1,0 +1,164 @@
+{
+  "business": "02",
+  "photo": false,
+  "aiAsked": true,
+  "allowanceUsd": null,
+  "capUsd": 1,
+  "heavy": 1,
+  "ms": 1555,
+  "error": "",
+  "status": "not_ready",
+  "stoppedBy": null,
+  "ready": false,
+  "fakePictures": 0,
+  "ownerAsked": [],
+  "aiPath": [
+    "requirement_unmet: the owner asked for an AI picture and the ad has none: not ready"
+  ],
+  "costUsd": 0.575352,
+  "modelCalls": 8,
+  "calls": [
+    {
+      "kind": "plan",
+      "in": 3630,
+      "out": 2200,
+      "usd": 0.0585,
+      "basis": "calculated"
+    },
+    {
+      "kind": "concepts",
+      "in": 4190,
+      "out": 5043,
+      "usd": 0.1176,
+      "basis": "measured (run 02) + photo"
+    },
+    {
+      "kind": "produce",
+      "in": 8700,
+      "out": 6061,
+      "usd": 0.156,
+      "basis": "output measured, input calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    },
+    {
+      "kind": "fix",
+      "in": 7000,
+      "out": 1500,
+      "usd": 0.058,
+      "basis": "calculated"
+    },
+    {
+      "kind": "blind",
+      "in": 2654,
+      "out": 1338,
+      "usd": 0.0374,
+      "basis": "measured (7D.4)"
+    },
+    {
+      "kind": "judge",
+      "in": 4540,
+      "out": 1853,
+      "usd": 0.0552,
+      "basis": "measured (7D.4) + forOwner"
+    }
+  ],
+  "ledger": [
+    {
+      "what": "design_plan",
+      "usd": 0.05852
+    },
+    {
+      "what": "design_concepts",
+      "usd": 0.11762
+    },
+    {
+      "what": "design_produce",
+      "usd": 0.15602
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    },
+    {
+      "what": "design_fix",
+      "usd": 0.058
+    },
+    {
+      "what": "design_critic_blind",
+      "usd": 0.037376
+    },
+    {
+      "what": "design_critic_judge",
+      "usd": 0.05522
+    }
+  ],
+  "message": "La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.\nL'annuncio non è ancora pronto: è una bozza.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nProssimo passo consigliato: un cambio di composizione.\nCosa resta: è stata chiesta un'immagine creata con l'AI e non è stata realizzata\nCosto del lavoro finora: $0.58.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+  "steps": [
+    {
+      "step": "plan",
+      "out": "{\"kind\":\"new\",\"brief\":{\"sells\":\"placeholder (dry run)\",\"audience\":\"placeholder (dry run)\",\"goal\":\"placeholder (dry run)\",\"stopper\":\"placeholder (dry run)\",\"desire\":\"placeholder (dry run)\",\"unique\":\"unknown\"},\"photo\":{\"composition\":\"placeholder (dry run)\",\"light\":\"placeholder (dry run)\",\"color_texture\":\"placeholder (dry run)\",\"product_quality\":\"placeholder (dry run)\",\"distractions\":\"none\",\"commerci"
+    },
+    {
+      "step": "start_ad_job",
+      "out": "Job aj_9f452a5a-5f17-4ca9-82f2-5ddd93db60ec started.\nNot known: unique. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.\n\nDelivery: instagram_feed · portrait 1080x1350 (4:5) · it (ltr) · format fixed by the order.\nBusiness: Deposito Lieve. Contact that really exists: Instagram DM / comments on the post (the publishing channel) (never inv"
+    },
+    {
+      "step": "ask_concept_team",
+      "out": "Concepts from Alon and Adi saved (dd_c2993c6a-9cfd-40d5-b6b0-19ae712813ee), in a shuffled order:\n0. Gamma\n   insight: placeholder insight three about touch\n   need: placeholder need of the audience\n   promise: placeholder promise three for the reader\n   idea: placeholder three: texture becomes a landscape\n   seen: a macro crop of the surface\n   copy's role: one short line names the promise\n   feel"
+    },
+    {
+      "step": "produce",
+      "out": "{\"decision\":\"choose\",\"index\":0,\"name\":\"Alpha\",\"reason\":\"dry run: the first concept, to walk the path\",\"methods\":[\"creative_typography\"],\"method_reason\":\"dry run: free methods only, to walk the path\",\"paid_reason\":\"\",\"why_not_free\":\"\",\"alternatives\":[],\"prep\":[],\"subject\":\"dry ad\",\"rationale\":\"dry run placeholder\",\"doc_json\":\"{\\\"background\\\":\\\"#1c120c\\\",\\\"layers\\\":[{\\\"id\\\":\\\"w\\\",\\\"kind\\\":\\\"text\\\",\\"
+    },
+    {
+      "step": "choose_direction",
+      "out": "Not recorded: index 0 is \"Gamma\", not \"Alpha\" (that one is index 2). Say which one you mean."
+    },
+    {
+      "step": "choose_direction",
+      "out": "Chosen \"Alpha\". Next: choose_method (how to make it from this photo), then build it."
+    },
+    {
+      "step": "choose_method",
+      "out": "Method recorded: creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design."
+    },
+    {
+      "step": "compose_layers",
+      "out": "Rendered portrait in 182 ms (piece pr_d1a57635-1f25-480a-a79e-9c75f7fae543, picture 355aa18c-79df-43fc-8974-f0bbea36eabe, layered asset 2d2bd368d2a23ebee38edd0c). Type as set: w 150px 1 line(s).\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 355aa18c-79df-43fc-8974-f0bbea36eabe; for a fix send only the changes with revise_laye"
+    },
+    {
+      "step": "read_layers",
+      "out": "\"dry ad\" portrait 1080x1350, background \"#1c120c\", 1 layers (bottom first):\n- w text [200,80,680,200] \"prova\""
+    },
+    {
+      "step": "fix",
+      "out": "{\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60,520,200]}}]\",\"doc_json\":\"\"}"
+    },
+    {
+      "step": "revise_layers",
+      "out": "Rendered portrait in 174 ms (piece pr_a2b0a2a7-c800-4723-9e6d-0d47d3720976, picture 2236eb51-455d-443b-b338-5fe0e74ad1cc, layered asset a43de76e5f3ed19e6af64edb). Type as set: w 150px 1 line(s).\nMeasured after the fix (code, on the render): 5 of 5 checks as asked.\n- ok w x: 500\n- ok w y: 60\n- ok w w: 520\n- ok w h: 200\n- ok w on the canvas: top-left 500,60\nTechnical findings:\nnone\nDraft waiting for"
+    },
+    {
+      "step": "requirement_unmet",
+      "out": "the owner asked for an AI picture and the ad has none: not ready"
+    }
+  ],
+  "file": "1080x1350"
+}

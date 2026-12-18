@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pdb } from "./payments";
 import { db, now, logActivity } from "../db";
 import { generateStructured } from "../llm";
 import { workspaceLocale, wsText } from "../locale";
@@ -45,7 +46,11 @@ export function briefNumbers(workspaceId: string) {
     newRecords: n("SELECT count(*) AS n FROM records WHERE workspace_id = ? AND created_at > ? AND created_by != 'user'", since),
     // Failed sends wait for the owner too (fix and resend, or discard): never hidden from the count.
     toApprove: n("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed')"),
+    // 7D.12: booking requests waiting for the owner's confirmation wait for the owner too.
+    bookingRequests: n("SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status = 'pending' AND starts_at > ?", now()),
     todayBookings,
+    // 7D.13: a customer said they paid and nobody checked it: only the owner can confirm (payments.ts).
+    paymentClaims: (pdb().prepare("SELECT count(*) AS n FROM biz_pay_requests WHERE workspace_id = ? AND claim <> '' AND cancelled = 0").get(workspaceId) as { n: number }).n,
     lapsedRegulars: lapsedRegulars(workspaceId).map((c) => c.name || c.phone),
   };
 }
@@ -80,7 +85,8 @@ const Idea = z.object({
   why: z.string().describe("why it fits now, in a few words"),
 });
 
-async function contentIdea(workspaceId: string) {
+/** 7D.13 E: exported for the brief experiment (E3); the product calls it from composeBrief only. */
+export async function contentIdea(workspaceId: string) {
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const recent = (db().prepare("SELECT title FROM media WHERE workspace_id = ? AND kind IN ('image','video') ORDER BY created_at DESC LIMIT 8").all(workspaceId) as { title: string }[]).map((r) => r.title);
@@ -102,7 +108,7 @@ export async function composeBrief(workspaceId: string) {
   // Before the first customers there is nothing to report: only the step of the plan the owner chose.
   const early = !hasCustomers(workspaceId);
   // A quiet day is one line, not a list of zeros.
-  const quiet = !x.conversations && !x.newRecords && !x.waitingForYou && !x.toApprove && !x.todayBookings.length;
+  const quiet = !x.conversations && !x.newRecords && !x.waitingForYou && !x.toApprove && !x.bookingRequests && !x.paymentClaims && !x.todayBookings.length;
   if (isPaused(workspaceId)) lines.push(wsText(workspaceId, "pause.briefNote"));
   if (early) {
     /* nothing yet */
@@ -111,6 +117,8 @@ export async function composeBrief(workspaceId: string) {
   if (x.newRecords) lines.push(wsText(workspaceId, "brief.newRecords", { n: x.newRecords }));
   if (x.waitingForYou) lines.push(wsText(workspaceId, "brief.waitingForYou", { n: x.waitingForYou }));
   if (x.toApprove) lines.push(wsText(workspaceId, "brief.toApprove", { n: x.toApprove }));
+  if (x.bookingRequests) lines.push(wsText(workspaceId, "brief.bookingRequests", { n: x.bookingRequests }));
+  if (x.paymentClaims) lines.push(wsText(workspaceId, "brief.paymentClaims", { n: x.paymentClaims }));
   // Regulars who stopped coming: once a week (Sunday in Israel, Monday in Italy), not every morning.
   if (x.lapsedRegulars.length && localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0))
     lines.push(

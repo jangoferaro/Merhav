@@ -1,0 +1,9 @@
+{
+  "queued": 1,
+  "outbox": [
+    {
+      "recipient": "marta@example.test",
+      "status": "pending"
+    }
+  ]
+}

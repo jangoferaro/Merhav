@@ -1,0 +1,120 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6d925fa7731b7d28
+
+(node:3815) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/flows7d12/f1-booking.test.ts > flow 1 booking journey (he1) > 1g the calendar sync fails: the booking is kept, the failure is recorded for a retry, the agent does not call it certain
+google busy refresh: mock calendar down
+
+stderr | server/flows7d12/f1-booking.test.ts > flow 1 booking journey (it1) > 1g the calendar sync fails: the booking is kept, the failure is recorded for a retry, the agent does not call it certain
+google busy refresh: mock calendar down
+
+ ❯ server/flows7d12/f1-booking.test.ts (16 tests | 4 failed) 1124ms
+   × flow 1 booking journey (he1) > 1d reminder prepared, then the customer moves to 12:00: only 12:00 is active and nothing is left for 10:00 79ms
+     → a reminder for the old time is still waiting in the outbox (the owner could approve it): expected [ Array(1) ] to deeply equal []
+   × flow 1 booking journey (he1) > 1e then cancels (twice): no active booking, no pending reminder, no review request 63ms
+     → one 'created' and one 'cancelled' line, not a cancel per retry: expected 3 to be 2 // Object.is equality
+   × flow 1 booking journey (it1) > 1d reminder prepared, then the customer moves to 12:00: only 12:00 is active and nothing is left for 10:00 66ms
+     → a reminder for the old time is still waiting in the outbox (the owner could approve it): expected [ Array(1) ] to deeply equal []
+   × flow 1 booking journey (it1) > 1e then cancels (twice): no active booking, no pending reminder, no review request 55ms
+     → one 'created' and one 'cancelled' line, not a cancel per retry: expected 3 to be 2 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/flows7d12/f1-booking.test.ts > flow 1 booking journey (he1) > 1d reminder prepared, then the customer moves to 12:00: only 12:00 is active and nothing is left for 10:00
+AssertionError: a reminder for the old time is still waiting in the outbox (the owner could approve it): expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "היי Demo A, תזכורת לתור שלך במספרת הדגמה מחר, 2027-01-12 בשעה 10:00 (לק ג'ל). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
++     "channel": "whatsapp",
++     "id": 1,
++     "recipient": "+972521110001",
++     "status": "pending",
++   },
++ ]
+
+ ❯ server/flows7d12/f1-booking.test.ts:125:110
+    123|     const stale = outbox(ws).filter((o) => o.status === "pending" && o…
+    124|     evidence(`f1-${ws}-1d-move`, { rescheduleTool: Boolean(resched), t…
+    125|     expect(stale, "a reminder for the old time is still waiting in the…
+       |                                                                                                              ^
+    126|     // A reminder for the new time: at most one.
+    127|     await booking.prepareReminders();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/flows7d12/f1-booking.test.ts > flow 1 booking journey (he1) > 1e then cancels (twice): no active booking, no pending reminder, no review request
+AssertionError: one 'created' and one 'cancelled' line, not a cancel per retry: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ server/flows7d12/f1-booking.test.ts:145:86
+    143|     expect(active(ws)).toEqual([]);
+    144|     const acts = db().prepare("SELECT count(*) AS n FROM activity WHER…
+    145|     expect(acts.n, "one 'created' and one 'cancelled' line, not a canc…
+       |                                                                                      ^
+    146|     expect(outbox(ws).filter((o) => o.status === "pending"), "the remi…
+    147|     // After the time: no review request for a visit that never happen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  server/flows7d12/f1-booking.test.ts > flow 1 booking journey (it1) > 1d reminder prepared, then the customer moves to 12:00: only 12:00 is active and nothing is left for 10:00
+AssertionError: a reminder for the old time is still waiting in the outbox (the owner could approve it): expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "body": "Ciao Demo A, ti ricordiamo l'appuntamento da Salone Demo domani, 2027-01-12 alle 10:00 (Semipermanente). Se devi cambiarlo, rispondi pure a questo messaggio.",
++     "channel": "whatsapp",
++     "id": 1,
++     "recipient": "+393331110001",
++     "status": "pending",
++   },
++ ]
+
+ ❯ server/flows7d12/f1-booking.test.ts:125:110
+    123|     const stale = outbox(ws).filter((o) => o.status === "pending" && o…
+    124|     evidence(`f1-${ws}-1d-move`, { rescheduleTool: Boolean(resched), t…
+    125|     expect(stale, "a reminder for the old time is still waiting in the…
+       |                                                                                                              ^
+    126|     // A reminder for the new time: at most one.
+    127|     await booking.prepareReminders();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  server/flows7d12/f1-booking.test.ts > flow 1 booking journey (it1) > 1e then cancels (twice): no active booking, no pending reminder, no review request
+AssertionError: one 'created' and one 'cancelled' line, not a cancel per retry: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ server/flows7d12/f1-booking.test.ts:145:86
+    143|     expect(active(ws)).toEqual([]);
+    144|     const acts = db().prepare("SELECT count(*) AS n FROM activity WHER…
+    145|     expect(acts.n, "one 'created' and one 'cancelled' line, not a canc…
+       |                                                                                      ^
+    146|     expect(outbox(ws).filter((o) => o.status === "pending"), "the remi…
+    147|     // After the time: no review request for a visit that never happen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 12 passed (16)
+   Start at  23:30:31
+   Duration  2.68s (transform 906ms, setup 0ms, collect 1.33s, tests 1.12s, environment 0ms, prepare 50ms)
+

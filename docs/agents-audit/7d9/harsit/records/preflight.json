@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "at": "2026-12-15T20:50:18.488Z",
+  "memLimitMb": 2000,
+  "checks": [
+    {
+      "check": "freeze",
+      "ok": true,
+      "central": true,
+      "detail": "sha256 ba829fb31248fc7f665a3c2478daa5e78a95aa6d18acd88419960836c933a5f0 = freeze",
+      "ms": 1131
+    },
+    {
+      "check": "sam_installed",
+      "ok": true,
+      "central": true,
+      "detail": "runtime loads, pinned files verified (sha256), studio status: SAM 2.1 tiny installed (box + keep/remove points); colour key and shapes always",
+      "ms": 207
+    },
+    {
+      "check": "sam_pot_cutout",
+      "ok": true,
+      "central": true,
+      "detail": "ok, edges acceptable, coverage 0.286, 3796 ms, peak 1194 MB",
+      "ms": 3853
+    },
+    {
+      "check": "memory",
+      "ok": true,
+      "central": true,
+      "detail": "limit 2000 MB, SAM peak 1194 MB (60%)",
+      "ms": 0
+    },
+    {
+      "check": "render_autofix",
+      "ok": true,
+      "central": true,
+      "detail": "rendered 1080x1350; fixed in code: h: 72→54px to fit its box (floor 54px keeps the hierarchy); h: moved inside the 60px margin (x 640→590); s: type raised to the 22px minimum (was 16px); blocks left 0; clean",
+      "ms": 1152
+    },
+    {
+      "check": "alon_adi_wired",
+      "ok": true,
+      "central": true,
+      "detail": "תמר · מעצבת ראשית: ask_concept_team and the ad-job tools are offered (35 tools)",
+      "ms": 44
+    },
+    {
+      "check": "references",
+      "ok": true,
+      "central": true,
+      "detail": "4 retrieved: builders-club-baidu-domestic-materiality (composition), giant-ant-cnn-pink-one-dolly-dream (emotion), mvsm-flyknit-single-thread (emotion), tigrelab-penhaligon-ai-stills-collage (brief)",
+      "ms": 24
+    },
+    {
+      "check": "critic_split",
+      "ok": true,
+      "central": true,
+      "detail": "blind viewer: final only; judge: final + raw photo + verified facts + contact channels + measured product check; contact guard on",
+      "ms": 2
+    },
+    {
+      "check": "order_4x5",
+      "ok": true,
+      "central": true,
+      "detail": "order preset {\"platform\":\"instagram_feed\",\"format\":\"portrait\"} → 1080x1350 (4:5), locked by order",
+      "ms": 2
+    },
+    {
+      "check": "budget_reserve",
+      "ok": true,
+      "central": true,
+      "detail": "cap $1.10 seen as headroom; creative step allowed 12000 tokens; with $0.05 left: refused (the remaining $0.0500 is kept for the critique and the final answer ($0.2000); this creative step would leave too little for them)",
+      "ms": 8
+    },
+    {
+      "check": "budget_replay",
+      "ok": true,
+      "central": true,
+      "detail": "replayed 9 real calls ($0.6141); the turn closed with an answer; no reservation open; every reservation ≥ its real worst case",
+      "ms": 22
+    },
+    {
+      "check": "track_professional",
+      "ok": true,
+      "central": true,
+      "detail": "customer path: 2 critiques a piece; professional track: 1; 39 model routes identical with and without the track; rendering waits for a chosen concept and a method",
+      "ms": 1
+    }
+  ]
+}

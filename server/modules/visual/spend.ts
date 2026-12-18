@@ -69,10 +69,11 @@ export function setAllowance(ws: string, monthlyUsd: number, by: string) {
 }
 
 /** Ask for money for one picture. Approved at once only inside the owner's allowance. */
-export function requestSpend(ws: string, action: SpendRequest["action"], estimateUsd: number, summary: string): SpendRequest {
+export function requestSpend(ws: string, action: SpendRequest["action"], estimateUsd: number, summary: string, o: { askFirst?: boolean } = {}): SpendRequest {
   if (!(estimateUsd > 0 && estimateUsd < 50)) throw new Error("estimate out of range");
   const id = crypto.randomBytes(8).toString("hex");
-  const auto = spentThisMonth(ws) + estimateUsd <= allowance(ws);
+  // 7D.12: an owner who said to be asked before any spend is asked, even inside the standing allowance.
+  const auto = !o.askFirst && spentThisMonth(ws) + estimateUsd <= allowance(ws);
   const r: SpendRequest = { id, ws, action, estimateUsd: Math.round(estimateUsd * 10000) / 10000, summary: summary.slice(0, 300), status: auto ? "approved" : "awaiting_approval", at: new Date().toISOString(), by: auto ? "allowance" : undefined };
   append(ws, r);
   return r;

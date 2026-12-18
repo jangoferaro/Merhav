@@ -14,7 +14,7 @@ import { installTeam } from "../../modules/team";
 import { buildSystemPrompt, getAgent } from "../../modules/agents";
 import { TEAM_HE } from "../../../shared/team/he";
 import { TEAM_IT } from "../../../shared/team/it";
-import { registerRoutineVersion } from "../catalog";
+import { latestRoutineVersion, registerRoutineVersion } from "../catalog";
 import { registerSharedRules, sharedRulesFor } from "../coreRules";
 import { applyUpgrade, approveGrant, planUpgrade, rollbackUpgrade } from "../engine";
 import { acquireLease, createRollout, getRollout, LEASE_MS, releaseLease } from "../rollout";
@@ -160,43 +160,44 @@ describe("7D.1 routine versions", () => {
     fresh();
     installTeam("he1");
     const r = db().prepare("SELECT * FROM routines WHERE workspace_id='he1' AND catalog_key = 'ceo#0'").get() as { id: string; prompt: string; every_minutes: number; enabled: number; catalog_version: number };
-    expect(r.catalog_version).toBe(1);
+    expect(r.catalog_version).toBe(latestRoutineVersion("ceo#0"));
     return r;
   }
 
   it("a new task text arrives; on/off and the schedule stay the owner's; a new schedule is only proposed", () => {
     const r = setup();
     db().prepare("UPDATE routines SET enabled = 1, every_minutes = 4320 WHERE id = ?").run(r.id); // the owner's choices
-    registerRoutineVersion("ceo#0", { date: "2026-12-15", summary: "DEMO", addsCost: false, demo: true, patch: (c) => ({ ...c, prompt: `${c.prompt} [v2]`, every_minutes: 1440 }) });
-    const res = applyUpgrade("he1", { id: "r2", targets: {}, routines: { "ceo#0": 2 } }, { runId: "r2" });
+    // 7D.13-P: the demo is the routine's NEXT version (whatever the newest real one is), not "version 2".
+    const v = registerRoutineVersion("ceo#0", { date: "2026-12-15", summary: "DEMO", addsCost: false, demo: true, patch: (c) => ({ ...c, prompt: `${c.prompt} [v2]`, every_minutes: 1440 }) });
+    const res = applyUpgrade("he1", { id: "r2", targets: {}, routines: { "ceo#0": v } }, { runId: "r2" });
     expect(res.routines).toBe(1);
     const after = db().prepare("SELECT prompt, enabled, every_minutes, catalog_version FROM routines WHERE id = ?").get(r.id);
-    expect(after).toEqual({ prompt: `${r.prompt} [v2]`, enabled: 1, every_minutes: 4320, catalog_version: 2 });
+    expect(after).toEqual({ prompt: `${r.prompt} [v2]`, enabled: 1, every_minutes: 4320, catalog_version: v });
     expect(db().prepare("SELECT reason FROM agent_conflicts WHERE field = 'routine.every_minutes'").get()).toEqual({ reason: "schedule_proposed:1440" });
     rollbackUpgrade("he1", "r2");
-    expect(db().prepare("SELECT prompt, enabled, every_minutes, catalog_version FROM routines WHERE id = ?").get(r.id)).toEqual({ prompt: r.prompt, enabled: 1, every_minutes: 4320, catalog_version: 1 });
+    expect(db().prepare("SELECT prompt, enabled, every_minutes, catalog_version FROM routines WHERE id = ?").get(r.id)).toEqual({ prompt: r.prompt, enabled: 1, every_minutes: 4320, catalog_version: v - 1 });
   });
 
   it("a task text the owner edited is kept and reviewed; a paused routine stays paused", () => {
     const r = setup();
     db().prepare("UPDATE routines SET prompt = 'שלי' WHERE id = ?").run(r.id);
-    registerRoutineVersion("ceo#0", { date: "2026-12-15", summary: "DEMO", addsCost: false, demo: true, patch: (c) => ({ ...c, prompt: `${c.prompt} [v2]` }) });
-    applyUpgrade("he1", { id: "r2", targets: {}, routines: { "ceo#0": 2 } }, { runId: "r2" });
+    const v = registerRoutineVersion("ceo#0", { date: "2026-12-15", summary: "DEMO", addsCost: false, demo: true, patch: (c) => ({ ...c, prompt: `${c.prompt} [v2]` }) });
+    applyUpgrade("he1", { id: "r2", targets: {}, routines: { "ceo#0": v } }, { runId: "r2" });
     expect(db().prepare("SELECT prompt, enabled FROM routines WHERE id = ?").get(r.id)).toEqual({ prompt: "שלי", enabled: 0 });
     expect(db().prepare("SELECT 1 FROM agent_conflicts WHERE field = 'routine.prompt'").get()).toBeTruthy();
   });
 
   it("a version that costs more waits for the owner's yes; the yes applies it and nothing else", () => {
     const r = setup();
-    registerRoutineVersion("ceo#0", { date: "2026-12-15", summary: "DEMO: web research every week", addsCost: true, demo: true, patch: (c) => ({ ...c, prompt: `${c.prompt} [paid]` }) });
+    const v = registerRoutineVersion("ceo#0", { date: "2026-12-15", summary: "DEMO: web research every week", addsCost: true, demo: true, patch: (c) => ({ ...c, prompt: `${c.prompt} [paid]` }) });
     const snap = snapshotBusiness("he1");
-    applyUpgrade("he1", { id: "r2", targets: {}, routines: { "ceo#0": 2 } }, { runId: "r2" });
+    applyUpgrade("he1", { id: "r2", targets: {}, routines: { "ceo#0": v } }, { runId: "r2" });
     expect(snapshotBusiness("he1")).toBe(snap);
     const g = db().prepare("SELECT agent_id, tool, status FROM agent_grants WHERE tool LIKE 'routine:%'").get() as { agent_id: string; tool: string; status: string };
     expect(g).toMatchObject({ tool: "routine:ceo#0", status: "waiting" });
     expect(approveGrant("he1", g.agent_id, g.tool)).toBe(true);
     const after = db().prepare("SELECT prompt, enabled, catalog_version FROM routines WHERE id = ?").get(r.id);
-    expect(after).toEqual({ prompt: `${r.prompt} [paid]`, enabled: 0, catalog_version: 2 });
+    expect(after).toEqual({ prompt: `${r.prompt} [paid]`, enabled: 0, catalog_version: v });
     // The agent's tools did not gain a "routine:" entry.
     expect((db().prepare("SELECT tools FROM agents WHERE id = ?").get(g.agent_id) as { tools: string }).tools).not.toContain("routine:");
   });

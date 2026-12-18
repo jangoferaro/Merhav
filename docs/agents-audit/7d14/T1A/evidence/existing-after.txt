@@ -1,0 +1,14 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6c87c7a6d1e6be36
+
+(node:4779) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/review7d14T1A/existingBusinesses.test.ts (6 tests) 1922ms
+   ✓ existing businesses after the upgrade: no agent is paused without the owner's decision > a business created after the upgrade gets the plan's allowance as built in 7D.13-P 579ms
+   ✓ existing Free businesses keep answering customers on WhatsApp / e-mail as before > it Free (existing): a customer's e-mail is still answered by the AI 319ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  10:26:45
+   Duration  3.45s (transform 1.01s, setup 0ms, collect 1.31s, tests 1.92s, environment 0ms, prepare 40ms)
+

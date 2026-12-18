@@ -17,6 +17,7 @@
 import { db, logActivity, newId, now, tx } from "../db";
 import { ENV } from "../env";
 import { workspacePlan } from "../plans";
+import { countedAgents } from "../productDecisions";
 import { wsText } from "../locale";
 import type { Locale } from "../../shared/locale";
 import { catalogContent, catalogEntry, catalogRoutines, isSensitiveTool, routineContent, routineVersions, type AgentContent, type RoutineContent, type Risk } from "./catalog";
@@ -120,7 +121,8 @@ function storedBase(agentId: string): { base: Base; version: number } | null {
 }
 
 function agentCount(ws: string) {
-  return (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ?").get(ws) as { n: number }).n;
+  // 7D.13-P / 7D.14-T6: room in the plan, counted as the pause decision says (productDecisions.ts).
+  return countedAgents(ws);
 }
 
 function riskOf(key: string, from: number, to: number): Risk {

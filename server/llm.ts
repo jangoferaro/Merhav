@@ -11,6 +11,7 @@ import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import { reserve, settle, release, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
 import { aheadUsd, closeInCode, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { route } from "./modules/economy/routing";
+import { meterRow } from "./modules/economy/metering";
 import { draftStore, fixHint, pictureMemory, REPEATED_NOTE } from "./modules/economy/loopSavings";
 
 let client: Anthropic | null = null;
@@ -31,12 +32,34 @@ type Usage = {
   cache_read_input_tokens?: number | null;
   cache_creation_input_tokens?: number | null;
   server_tool_use?: { web_search_requests?: number | null } | null;
+  /** Per attempt (API): with a refusal fallback, the declined attempt and the fallback attempt, each with its model. */
+  iterations?: ({ type: string; model?: string | null } & Omit<Usage, "iterations" | "server_tool_use">)[] | null;
 };
 
+/**
+ * 7D.14 T1B: the attempts a response was billed for. With a refusal fallback the API bills the declined attempt and the
+ * fallback attempt, each at its own model's price; the top-level usage covers only the attempt that produced the message.
+ * Without a fallback, the top-level usage is the whole call (server tool-loop iterations are already summed into it).
+ */
+function attempts(model: string, u: Usage): { model: string; usage: Usage }[] {
+  const it = u.iterations ?? [];
+  if (!it.some((e) => e.type === "fallback_message")) return [{ model, usage: u }];
+  const billed = it.filter((e) => e.type === "message" || e.type === "fallback_message");
+  // Web searches are reported once, at the top level: counted with the attempt that produced the message.
+  return billed.map((e, i) => ({ model: e.model || model, usage: { ...e, server_tool_use: i === billed.length - 1 ? u.server_tool_use : null } }));
+}
+
 export function recordUsage(workspaceId: string, feature: string, usage: Usage, model: string = ENV.model) {
+  // 7D.14 T1B: one row per billed attempt (a refusal fallback has two); otherwise one row, as before.
+  for (const a of attempts(model, usage)) recordAttempt(workspaceId, feature, a.usage, a.model);
+}
+
+function recordAttempt(workspaceId: string, feature: string, usage: Usage, model: string) {
+  // 7D.13 E: the same row, plus who it worked for (metering scope), its route, its cost and the cost's basis.
+  const m = meterRow(feature, currentScope().task ?? "");
   db()
     .prepare(
-      "INSERT INTO usage (workspace_id, feature, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, web_searches, created_at) VALUES (?,?,?,?,?,?,?,?,?)"
+      "INSERT INTO usage (workspace_id, feature, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, web_searches, created_at, agent_id, agent_key, channel, task, task_type, route, cost_usd, basis) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
     )
     .run(
       workspaceId,
@@ -47,7 +70,15 @@ export function recordUsage(workspaceId: string, feature: string, usage: Usage, 
       usage.cache_read_input_tokens ?? 0,
       usage.cache_creation_input_tokens ?? 0,
       usage.server_tool_use?.web_search_requests ?? 0,
-      now()
+      now(),
+      m.agent_id,
+      m.agent_key,
+      m.channel,
+      m.task,
+      m.task_type,
+      m.route,
+      usageCost(model, usage),
+      MODEL_PRICES[model] ? "measured" : "estimated_price"
     );
 }
 
@@ -62,6 +93,9 @@ const MODEL_PRICES: Record<string, { input: number; output: number; cacheRead: n
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  // 7D.14 T1B: the refusal-fallback targets (never requested by us; billed when the API falls back to them).
+  "claude-opus-5": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
+  "claude-opus-4-8": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
 };
 
 export const costOf = (u: { model?: string | null; input: number; output: number; cacheRead: number; cacheWrite: number; searches: number }) => {
@@ -75,7 +109,9 @@ export function worstCase(model: string, inputChars: number, images: number, max
   const inTok = Math.ceil(inputChars / 2.5) + images * 1600; // Hebrew is token-heavy: 2.5 characters a token is on the safe side
   return (inTok * p.cacheWrite + maxTokens * p.output) / 1e6;
 }
-const usageCost = (model: string, u: Usage) =>
+const usageCost = (model: string, u: Usage): number =>
+  u.iterations?.some((e) => e.type === "fallback_message") ? attempts(model, u).reduce((sum, a) => sum + attemptCost(a.model, a.usage), 0) : attemptCost(model, u);
+const attemptCost = (model: string, u: Usage) =>
   costOf({ model, input: u.input_tokens ?? 0, output: u.output_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0, searches: u.server_tool_use?.web_search_requests ?? 0 });
 
 /** Characters of a conversation as the model reads them (pictures and files counted apart, not as base64). */
@@ -148,7 +184,9 @@ export async function budgeted<T>(ws: string, feature: string, model: string, es
     out = await run();
   } catch (e) {
     // An API error is not billed; anything else (a broken stream after the model wrote) may have been: worst case.
+    // 7D.15: a call that never left the server (no key / credentials) cannot be billed either: released.
     if (e instanceof Anthropic.APIError) release(r.id, `api error ${e.status ?? ""}`);
+    else if (e instanceof Anthropic.AnthropicError && /authentication method|apiKey|authToken|credentials/i.test(e.message)) release(r.id, "not sent: no credentials");
     else settle(r.id, estUsd, `failed try: ${(e as Error).message?.slice(0, 80)}`);
     throw e;
   }
@@ -295,10 +333,29 @@ export async function runToolLoop(opts: Parameters<typeof runToolLoopInner>[0]):
   return withBudgetScope({ task: `t_${newId()}` }, () => runToolLoopInner(opts));
 }
 
+/**
+ * 7D.14 T3: the system prompt in two blocks, so its stable part is cached on its own. With CACHE_SPLIT=1 and a
+ * systemTail given, the request's system is [stable part + cache breakpoint, tail]: tools and the stable part form a
+ * prefix every conversation of this agent on this channel shares (render order tools → system → messages), while what
+ * changes (today's date, the customer's details, the owner's open items) comes after the breakpoint. The top-level
+ * automatic breakpoint still caches the growing conversation (2 of the 4 breakpoints). Without the flag the request is
+ * byte-identical to before (the two parts joined as one string). CACHE_SPLIT_TTL=1h asks the 1-hour cache for the
+ * stable part (2x write instead of 1.25x; pays off only for quiet agents, see docs/agents-audit/7d14/T3).
+ */
+export const cacheSplitOn = () => process.env.CACHE_SPLIT === "1";
+export function systemParam(system: string, tail?: string): string | Anthropic.Beta.BetaTextBlockParam[] {
+  if (tail === undefined) return system;
+  if (!cacheSplitOn()) return [system, tail].filter(Boolean).join("\n\n");
+  const ttl = process.env.CACHE_SPLIT_TTL === "1h" ? ({ type: "ephemeral", ttl: "1h" } as const) : ({ type: "ephemeral" } as const);
+  return [{ type: "text", text: system, cache_control: ttl }, ...(tail ? [{ type: "text" as const, text: tail }] : [])];
+}
+
 async function runToolLoopInner(opts: {
   workspaceId: string;
   feature: string;
   system: string;
+  /** 7D.14 T3: the part of the system prompt that changes between requests (see systemParam). */
+  systemTail?: string;
   history: MessageParam[];
   tools: ToolImpl[];
   webSearch?: boolean;
@@ -346,6 +403,8 @@ async function runToolLoopInner(opts: {
   // so a reservation could be below what a cache miss would bill. Now the tool definitions are counted, and once a
   // call was billed its measured input and output are the floor of the next one, plus what was added since.
   const toolChars = JSON.stringify(toolDefs).length;
+  const system = systemParam(opts.system, opts.systemTail);
+  const systemChars = opts.system.length + (opts.systemTail ? opts.systemTail.length + 2 : 0);
   let stageKey = opts.stages?.key() ?? "";
   const restarts: { stage: string; atStep: number; cardChars: number; tools: number }[] = [];
   // 7D.5-D: refused inputs are kept as drafts (a fix re-sends only the failing fields); a picture already shown is not sent again.
@@ -411,7 +470,7 @@ async function runToolLoopInner(opts: {
   try {
     for (let i = 0; i < max; i++) {
       const model = opts.model ?? route(opts.feature).model;
-      const rawChars = opts.system.length + toolChars + messagesChars(messages);
+      const rawChars = systemChars + toolChars + messagesChars(messages);
       const rawImages = messagesImages(messages);
       const byChars = Math.ceil(rawChars / 2.5) + rawImages * 1600;
       const byUsage = seen ? seen.tokens + Math.ceil(Math.max(0, rawChars - seen.chars) / 2.5) + Math.max(0, rawImages - seen.images) * 1600 : 0;
@@ -432,7 +491,7 @@ async function runToolLoopInner(opts: {
       const stream = llm().beta.messages.stream({
         model,
         max_tokens: maxTokens,
-        system: opts.system,
+        system,
         messages,
         tools: toolDefs.length ? toolDefs : undefined,
         output_config: { effort: opts.effort ?? ENV.chatEffort },
@@ -466,7 +525,7 @@ async function runToolLoopInner(opts: {
         const u = message.usage;
         const read = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
         const next = [...messages, { role: "assistant" as const, content: message.content }];
-        seen = { tokens: read + (u.output_tokens ?? 0), chars: opts.system.length + toolChars + messagesChars(next), images: messagesImages(next) };
+        seen = { tokens: read + (u.output_tokens ?? 0), chars: systemChars + toolChars + messagesChars(next), images: messagesImages(next) };
       }
       if (message.content.some((b) => b.type === "web_search_tool_result")) opts.onWebResults?.();
 

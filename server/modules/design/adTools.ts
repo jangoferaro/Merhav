@@ -17,20 +17,23 @@ export function adTools(ws: string): ToolImpl[] {
       name: "start_ad_job",
       description:
         "Start an ad from the owner's photo. Write down what you understood: what the business sells here (sells), for whom (audience), the business goal (goal), what will make a viewer stop scrolling (stopper), what will make them want it (desire), what is unique to this business (unique). Write \"unknown\" for anything the owner did not say and you cannot find in the business's profile: never invent it; ask the owner if it matters. Returns this owner's earlier decisions and this business's learnings to work from. Free.",
-      schema: z.object({ kind: z.enum(["new", "adapt"]).optional(), request: z.string().min(3).max(2000), media_id: z.string().min(4).max(64), platform: z.enum(Object.keys(PLATFORMS) as [Platform, ...Platform[]]).optional(), ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, z.string().min(1).max(400)])) }),
+      schema: z.object({ kind: z.enum(["new", "adapt"]).optional(), request: z.string().min(3).max(2000), media_id: z.string().min(4).max(64).optional(), platform: z.enum(Object.keys(PLATFORMS) as [Platform, ...Platform[]]).optional(), ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, z.string().min(1).max(400)])) }),
       inputSchema: {
         type: "object",
-        properties: { kind: { type: "string", enum: ["new", "adapt"], description: "new: a new campaign or a new original ad (it starts with the concept step: Alon and Adi). adapt: a price change, another size, a text fix, or an existing campaign adapted (no new concept). Default new." }, request: { type: "string", description: "What the owner asked, in their words" }, media_id: { type: "string", description: "The owner's photo" }, platform: { type: "string", enum: Object.keys(PLATFORMS), description: "Where it will be published, when the owner said so (else read from their words; Instagram feed by default)" }, ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, { type: "string" }])) },
-        required: ["request", "media_id", ...BRIEF_KEYS],
+        properties: { kind: { type: "string", enum: ["new", "adapt"], description: "new: a new campaign or a new original ad (it starts with the concept step: Alon and Adi). adapt: a price change, another size, a text fix, or an existing campaign adapted (no new concept). Default new." }, request: { type: "string", description: "What the owner asked, in their words" }, media_id: { type: "string", description: "The owner's photo (leave it out when the owner gave no photo: never use another picture as theirs)" }, platform: { type: "string", enum: Object.keys(PLATFORMS), description: "Where it will be published, when the owner said so (else read from their words; Instagram feed by default)" }, ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, { type: "string" }])) },
+        required: ["request", ...BRIEF_KEYS],
       },
       run: async (i: Record<string, string>) => {
         const { getMedia } = await import("../studio");
-        const m = getMedia(ws, i.media_id);
-        if (!m || !/^image\//.test(m.mime)) return "Not started: that photo is not among this business's photos. Ask the owner to send it.";
-        const j = startJob(ws, { kind: i.kind === "adapt" ? "adapt" : "new", request: i.request, mediaId: i.media_id, platform: i.platform as Platform | undefined, brief: Object.fromEntries(BRIEF_KEYS.map((k) => [k, i[k]])) as never });
+        // 7D.12: a job may start without a photo (the owner gave none); a photo named must be one of theirs.
+        if (i.media_id) {
+          const m = getMedia(ws, i.media_id);
+          if (!m || !/^image\//.test(m.mime)) return "Not started: that photo is not among this business's photos. Ask the owner to send it.";
+        }
+        const j = startJob(ws, { kind: i.kind === "adapt" ? "adapt" : "new", request: i.request, mediaId: i.media_id ?? "", platform: i.platform as Platform | undefined, brief: Object.fromEntries(BRIEF_KEYS.map((k) => [k, i[k]])) as never });
         const ask = j.brief.unknowns.length ? `\nNot known: ${j.brief.unknowns.join(", ")}. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.` : "";
         const { studioStatus } = await import("./studioStatus");
-        return `Job ${j.id} started.${ask}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}\n\nNext: use_photo on ${i.media_id}, look at it, then assess_photo.`;
+        return `Job ${j.id} started.${ask}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}\n\n${i.media_id ? `Next: use_photo on ${i.media_id}, look at it, then assess_photo.` : "There is no owner photo for this job: nothing may be presented as the owner's photo or their real product. Next: ask_concept_team."}`;
       },
     },
     {
@@ -94,7 +97,7 @@ export function adTools(ws: string): ToolImpl[] {
       run: async (i: { question: string; principle?: string; emotion?: string; composition?: string; execution?: string }) => {
         const j = openJob(ws);
         if (!j) return "No open job: start_ad_job first.";
-        if (!j.photo) return "Read the photo first (assess_photo): the concepts start from what is in it.";
+        if (!j.photo && j.mediaId) return "Read the photo first (assess_photo): the concepts start from what is in it.";
         const step = conceptStep(j);
         if (!step.askTeam) return `Not asked: ${step.why}.`;
         // 7D.5-D: a second round carries the designer's written rejection of the first.

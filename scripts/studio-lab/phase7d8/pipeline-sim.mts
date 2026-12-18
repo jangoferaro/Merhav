@@ -33,7 +33,21 @@ const { presetDelivery } = await import("../../../server/modules/design/adJob");
 const { runPipeline } = await import("../../../server/modules/design/pipeline");
 
 const { installScripted8, SIZE } = await import("./scripted8");
-const calls = installScripted8(llm(), HEAVY, PRICE);
+// 7D.11: SIM_METHOD=paid scripts Tamar choosing an AI picture (a paid method) for the background, to walk that path.
+const paid = process.env.SIM_METHOD === "paid" || process.env.SIM_METHOD === "paid_name_only";
+const nameOnly = process.env.SIM_METHOD === "paid_name_only";
+const calls = installScripted8(llm(), HEAVY, PRICE, {
+  produce: paid
+    ? (a) => ({
+        ...a,
+        methods: ["ai_environment", "background_removal", "creative_typography"],
+        method_reason: "dry run: a painted studio set behind the real product, then type",
+        paid_reason: "dry run: the photo's background is a cluttered table; a quiet set makes the product read",
+        why_not_free: "dry run: local processing cannot replace a busy background, and a flat colour looks cheap here",
+        prep: nameOnly ? a.prep : [{ id: "p1", tool: "ai_image", from: "$photo", args_json: JSON.stringify({ purpose: "a quiet set behind the product", spec: { kind: "background", subject: "a warm ceramic studio wall", environment: "studio", format: "portrait", quality: "low", textFree: [{ zone: "top", share: 30 }] } }) }],
+      })
+    : undefined,
+});
 
 const b = JSON.parse(fs.readFileSync(path.join(inDir, "business.json"), "utf8")) as { market: string; name: string; about?: string; delivery?: { platform?: string; format?: string } } & Record<string, unknown>;
 const { market, name, about, delivery, ...profile } = b;
@@ -42,6 +56,8 @@ db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, 
 if (!listAgents(ws).length) installTeam(ws);
 presetDelivery(ws, { platform: (delivery?.platform ?? "instagram_feed") as never, format: (delivery?.format ?? "portrait") as never });
 B.setCap("business_month", ws, CAP, "simulation");
+// 7D.11: SIM_ALLOWANCE=<usd> sets the owner's monthly picture allowance (an AI step is then approved and tried).
+if (process.env.SIM_ALLOWANCE) (await import("../../../server/modules/visual/spend")).setAllowance(ws, Number(process.env.SIM_ALLOWANCE), "simulation");
 const { saveUpload } = await import("../../../server/modules/studio");
 const media = saveUpload(ws, "owner photo", fs.readFileSync(path.join(inDir, "photo.jpg")).toString("base64"));
 const request = fs.readFileSync(path.join(inDir, "brief.txt"), "utf8").trim();

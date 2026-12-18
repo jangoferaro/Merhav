@@ -243,7 +243,8 @@ export default function Welcome() {
     <main className="flex min-h-dvh flex-col bg-[#F7F3EA] text-slate-900">
       <header className="flex items-center justify-between px-5 py-3 md:py-4">
         <Logo className="text-2xl" />
-        {step < QUESTIONS.length && (
+        {/* 7D.14-T5: also when the build failed, so the owner is never stuck on this page with only "retry". */}
+        {(step < QUESTIONS.length || (!!error && !busy)) && (
           <button type="button" onClick={skipAll} className="text-sm text-slate-500 underline-offset-4 hover:underline">{t("welcome.later")}</button>
         )}
       </header>
@@ -428,6 +429,8 @@ export default function Welcome() {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); next(); } }}
           className="w-full resize-none rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-lg outline-none focus:border-[#213E32]" />
       )}
+      {/* 7D.14-T5: a refused answer (e.g. a phone number the server can't read) says why; it used to do nothing. */}
+      {error && <p role="alert" className="text-center text-base text-red-700">{error}</p>}
       <div className="flex items-center gap-3">
         <button type="submit" disabled={busy || !text.trim()} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#213E32] py-4 text-xl font-bold text-white disabled:opacity-40">
           {busy ? <Loader2 className="size-6 animate-spin" /> : <>{t("welcome.next")} <ArrowLeft className="size-5 ltr:rotate-180" /></>}

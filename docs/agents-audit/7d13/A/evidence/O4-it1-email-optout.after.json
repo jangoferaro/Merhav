@@ -1,0 +1,14 @@
+{
+  "optedOut": true,
+  "queued": "Not queued: giulia@example.test asked not to receive marketing messages from the business. Leave them out and tell the owner; do not try another channel.",
+  "outbox": [
+    {
+      "id": 1,
+      "recipient": "giulia@example.test",
+      "body": "Saldi d'inverno",
+      "status": "discarded",
+      "error": "the person wrote in after this follow-up was drafted",
+      "purpose": "marketing"
+    }
+  ]
+}

@@ -94,14 +94,14 @@ describe("7D.8 the owner's closing message, written by code", () => {
     expect(done.selection.why).toMatch(/closed by the system when the job's money ran out/);
   });
 
-  it("an uncritiqued fix after fix_first is shown, never as ready (also by finish_ad_job's own check)", async () => {
+  it("an uncritiqued fix after fix_first is never ready, and (7D.10) never shown over the critiqued version", async () => {
     const { job, ids } = await jobWith("he8", [{ verdict: "fix_first" }, {}]);
     const vs = await D.versionsOf("he8", ids);
     expect(D.judgeSelection(vs, ids[1])).toEqual({ ok: true, ready: false, why: "this version was not critiqued after the fix" });
     const st = (await M.jobStatusMessage("he8", { jobId: job.id, close: true }))!;
-    expect(st.pieceId).toBe(ids[1]);
+    // 7D.9 delivered the unseen fix (rank gave "not critiqued" 20 over "fix_first" 10). Unseen is not evidence.
+    expect(st.pieceId).toBe(ids[0]);
     expect(st.ready).toBe(false);
-    expect(st.text).toContain("עוד לא עברה ביקורת");
   });
 
   it("no piece: says so, in Italian too, and a failed step is named as such", async () => {

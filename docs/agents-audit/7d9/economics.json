@@ -1,0 +1,123 @@
+{
+  "perCall": {
+    "plan": 0.0585,
+    "concepts": 0.1176,
+    "produce": 0.156,
+    "critiquePair": 0.0926,
+    "fix": 0.058
+  },
+  "assumptions": {
+    "approval": 0.8,
+    "aiShare": 0.25,
+    "fixShare": 1,
+    "rejectedAttemptIsRedoneInFull": true
+  },
+  "kinds": {
+    "original_attempt": {
+      "usd": 0.5753,
+      "basis": "calculated: plan + team + produce + critique + fix + re-critique"
+    },
+    "original_approved": {
+      "usd": 0.7191,
+      "basis": "calculated / approval 80% (estimate)"
+    },
+    "original_approved_with_ai_share": {
+      "usd": 0.7785,
+      "basis": "calculated, AI picture in 25% of attempts (estimate)"
+    },
+    "content_change_attempt": {
+      "usd": 0.2291,
+      "basis": "estimate (not run): no team call, half the document, one critique"
+    },
+    "content_change_approved": {
+      "usd": 0.2864,
+      "basis": "estimate"
+    },
+    "format_adaptation": {
+      "usd": 0,
+      "basis": "measured: local code, no model call"
+    },
+    "reuse": {
+      "usd": 0,
+      "basis": "measured: no model call"
+    },
+    "ai_image_each": {
+      "usd": 0.19,
+      "basis": "calculated"
+    }
+  },
+  "reconcile7d8": {
+    "userCheck": "0.58 / 0.8 x 100 = 72.50",
+    "exactAttempt": 0.5753,
+    "exact100NoAi": 71.9125,
+    "aiAdded7d8": 4.75,
+    "total7d8": 76.6625,
+    "corrected7d9": 77.85
+  },
+  "mixes": {
+    "all_original": {
+      "original": 100,
+      "content": 0,
+      "format": 0,
+      "reuse": 0,
+      "note": "every piece a new idea (a new business, or one that only wants new ideas)",
+      "per100NoAi": 71.9125,
+      "per100WithAi": 77.85,
+      "perPieceWithAi": 0.7785,
+      "monthly": {
+        "10": 7.785,
+        "30": 23.355,
+        "60": 46.71,
+        "100": 77.85
+      }
+    },
+    "half_original": {
+      "original": 50,
+      "content": 20,
+      "format": 20,
+      "reuse": 10,
+      "note": "",
+      "per100NoAi": 41.6837,
+      "per100WithAi": 44.6525,
+      "perPieceWithAi": 0.4465,
+      "monthly": {
+        "10": 4.4652,
+        "30": 13.3957,
+        "60": 26.7915,
+        "100": 44.6525
+      }
+    },
+    "third_original": {
+      "original": 33,
+      "content": 27,
+      "format": 27,
+      "reuse": 13,
+      "note": "",
+      "per100NoAi": 31.4633,
+      "per100WithAi": 33.4226,
+      "perPieceWithAi": 0.3342,
+      "monthly": {
+        "10": 3.3423,
+        "30": 10.0268,
+        "60": 20.0536,
+        "100": 33.4226
+      }
+    },
+    "fifth_original": {
+      "original": 20,
+      "content": 20,
+      "format": 40,
+      "reuse": 20,
+      "note": "the 7D.8 mix (1 new, 1 change, 2 sizes, 1 reuse); not every customer",
+      "per100NoAi": 20.11,
+      "per100WithAi": 21.2975,
+      "perPieceWithAi": 0.213,
+      "monthly": {
+        "10": 2.1298,
+        "30": 6.3893,
+        "60": 12.7785,
+        "100": 21.2975
+      }
+    }
+  }
+}

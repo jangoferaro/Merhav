@@ -4,6 +4,7 @@ import { utcToZoned } from "../../shared/booking";
 import { parseProfile, safeLink } from "../../shared/profile";
 import { workspaceLocale, wsText } from "../locale";
 import { queueMessage } from "../approvals";
+import { listServiceCases } from "./serviceCases";
 import { hasAddon } from "./addons";
 import { draftReviewReply, gbpChosen, gbpConnected, gbpReply, gbpReviewLink, gbpReviews } from "./gbp";
 import { notifyOwner } from "./ownerline";
@@ -50,6 +51,9 @@ export async function dueReviewRequests(at = now()) {
     if (!hasAddon(b.workspace_id, "reviews")) continue;
     const hour = Number(utcToZoned(at, zone(b.workspace_id)).time.slice(0, 2));
     if (hour < 9 || hour >= 20) continue; // tried again on a later run, inside the window
+    // 7D.13: never ask for a review while the customer has an open complaint (a case with a person, or closed
+    // with their message unanswered); not marked, so a later run inside the window asks once the case is over.
+    if ([b.phone, b.email].some((c) => c && listServiceCases(b.workspace_id, { state: "open", contact: c }).length)) continue;
     if (!links.has(b.workspace_id)) links.set(b.workspace_id, await reviewLink(b.workspace_id));
     const link = links.get(b.workspace_id)!;
     // Marked first, so a slow send never asks twice; a business with no link yet just skips.
@@ -65,6 +69,8 @@ export async function dueReviewRequests(at = now()) {
       recipient: b.phone || b.email,
       subject: channel === "email" ? wsText(b.workspace_id, "reviews.askSubject", { business: b.business }) : "",
       body: wsText(b.workspace_id, "reviews.askText", { name: b.customer_name.split(" ")[0], business: b.business, link }),
+      // 7D.13: an invitation (a review, a come-back) is marketing: never to someone who opted out.
+      purpose: "marketing",
     });
     sent++;
   }

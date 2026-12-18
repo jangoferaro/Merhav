@@ -44,7 +44,8 @@ export function speakable(text: string, locale = "he") {
     .slice(0, 3800);
 }
 
-export type VoiceEngine = "openai-tts" | "openai-audio" | "elevenlabs";
+import { planSpeech, type SpeechProvider, type VoiceEngine } from "./continuity/speech";
+export type { VoiceEngine };
 export type VoiceChoice = {
   engine?: VoiceEngine;
   voice?: string;
@@ -70,6 +71,8 @@ const LANG: Record<string, string> = { he: "Hebrew (Israel)", it: "Italian (Ital
  *  - openai-audio: OpenAI's conversational audio model reading the text (more natural prosody, a bit slower);
  *  - elevenlabs: ElevenLabs (ELEVENLABS_API_KEY), a library or cloned voice id.
  * Defaults come from VOICE_ENGINE / OPENAI_TTS_VOICE / ELEVENLABS_VOICE_ID.
+ * 7D.13 F: which engine and model is decided by continuity/speech.ts (a shut-down model is never
+ * called: its configured successor, else VOICE_FALLBACK_ENGINE, else a clear error).
  */
 export async function speak(text: string, locale: Locale, choice: VoiceChoice = {}): Promise<Buffer> {
   // The business's own voice (the "voiceClone" add-on), unless a voice was chosen explicitly.
@@ -77,58 +80,102 @@ export async function speak(text: string, locale: Locale, choice: VoiceChoice = 
     const own = (await import("./voiceClone")).ownVoice(choice.workspaceId);
     if (own) choice = { ...choice, engine: "elevenlabs", voice: own };
   }
-  let input = speakable(text, locale);
-  if (!input) throw new UserError("err.invalidInput");
-  const engine = choice.engine ?? ((process.env.VOICE_ENGINE as VoiceEngine) || "openai-tts");
-  // ElevenLabs' native Hebrew voices read plain text correctly from context, and stumble over niqqud
-  // (owner's blind test): vocalize only for the OpenAI engines.
-  if (locale === "he" && engine !== "elevenlabs" && choice.niqqud !== false) {
-    const { addNiqqud } = await import("./niqqud");
-    input = await addNiqqud(input, { workspaceId: choice.workspaceId, context: choice.context });
+  const plain = speakable(text, locale);
+  if (!plain) throw new UserError("err.invalidInput");
+  // As before: anything but the two other engines is the speech endpoint.
+  const asked = choice.engine ?? process.env.VOICE_ENGINE;
+  const engine: VoiceEngine = asked === "elevenlabs" || asked === "openai-audio" ? asked : "openai-tts";
+  const steps = planSpeech(engine, { elevenModel: choice.model });
+  let vocalized: string | null = null;
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    // ElevenLabs' native Hebrew voices read plain text correctly from context, and stumble over niqqud
+    // (owner's blind test): vocalize only for the OpenAI engines.
+    let input = plain;
+    if (locale === "he" && step.engine !== "elevenlabs" && choice.niqqud !== false) {
+      if (vocalized === null) {
+        const { addNiqqud } = await import("./niqqud");
+        vocalized = await addNiqqud(plain, { workspaceId: choice.workspaceId, context: choice.context });
+      }
+      input = vocalized;
+    }
+    // A voice is engine-specific: an OpenAI voice name means nothing to ElevenLabs and the reverse.
+    const voice = step.engine === engine ? choice.voice : undefined;
+    try {
+      const audio = await PROVIDERS[step.engine](choice).synthesize(input, step.model, locale, voice);
+      // 7D.13 E: the speech is metered (an estimate from its characters; see economy/serviceMeter.ts).
+      (await import("./economy/serviceMeter")).recordService({ ws: choice.workspaceId, route: "tts", model: step.model, units: input.length });
+      return audio;
+    } catch (e) {
+      if (i === steps.length - 1) throw e;
+      console.error(`voice: ${step.engine} (${step.model}) failed, trying ${steps[i + 1].engine}: ${(e as Error).message}`);
+    }
   }
-  if (engine === "elevenlabs") return elevenlabs(input, locale, choice);
+  throw new UserError("err.invalidInput"); // unreachable: planSpeech returns at least one step
+}
+
+const openaiBase = () => (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+const openaiKey = () => {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new UserError("err.transcribeNotConfigured");
-  const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  const voice = choice.voice && (OPENAI_VOICES as readonly string[]).includes(choice.voice) ? choice.voice : process.env.OPENAI_TTS_VOICE || "coral";
-  if (engine === "openai-audio") {
-    const res = await fetch(`${base}/chat/completions`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.OPENAI_AUDIO_MODEL || "gpt-audio",
-        modalities: ["text", "audio"],
-        audio: { voice, format: "mp3" },
-        messages: [
-          {
-            role: "system",
-            content: `You are a voice actor. Read the user's text aloud exactly as written, word for word, in natural native ${LANG[locale] ?? LANG.he}, as if you are saying it yourself to a customer on the phone right now (talking, not reading). Do not add, drop or change any word, and do not answer it. ${ACCENT[locale] ?? ""}`,
-          },
-          { role: "user", content: input },
-        ],
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
-    const j = (await res.json().catch(() => ({}))) as { choices?: { message?: { audio?: { data?: string } } }[]; error?: { message?: string } };
-    const data = j.choices?.[0]?.message?.audio?.data;
-    if (!res.ok || !data) throw new UserError("err.transcribeFailed", { reason: `audio ${res.status} ${j.error?.message ?? ""}`.trim() }, 502);
-    return Buffer.from(data, "base64");
-  }
-  const res = await fetch(`${base}/audio/speech`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      model: process.env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts",
-      voice,
-      input,
-      instructions: ACCENT[locale] ?? ACCENT.he,
-      response_format: "mp3",
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
-  if (!res.ok) throw new UserError("err.transcribeFailed", { reason: `TTS HTTP ${res.status}` }, 502);
-  return Buffer.from(await res.arrayBuffer());
-}
+  return key;
+};
+const openaiVoice = (v?: string) => (v && (OPENAI_VOICES as readonly string[]).includes(v) ? v : process.env.OPENAI_TTS_VOICE || "coral");
+
+/** The three speech providers behind one interface (continuity/speech.ts). All return MP3. */
+const PROVIDERS: Record<VoiceEngine, (choice: VoiceChoice) => SpeechProvider> = {
+  "openai-tts": () => ({
+    engine: "openai-tts",
+    async synthesize(input, model, locale, voice) {
+      const key = openaiKey();
+      const res = await fetch(`${openaiBase()}/audio/speech`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          model,
+          voice: openaiVoice(voice),
+          input,
+          instructions: ACCENT[locale as Locale] ?? ACCENT.he,
+          response_format: "mp3",
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (!res.ok) throw new UserError("err.transcribeFailed", { reason: `TTS HTTP ${res.status}` }, 502);
+      return Buffer.from(await res.arrayBuffer());
+    },
+  }),
+  "openai-audio": () => ({
+    engine: "openai-audio",
+    async synthesize(input, model, locale, voice) {
+      const key = openaiKey();
+      const res = await fetch(`${openaiBase()}/chat/completions`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          model,
+          modalities: ["text", "audio"],
+          audio: { voice: openaiVoice(voice), format: "mp3" },
+          messages: [
+            {
+              role: "system",
+              content: `You are a voice actor. Read the user's text aloud exactly as written, word for word, in natural native ${LANG[locale] ?? LANG.he}, as if you are saying it yourself to a customer on the phone right now (talking, not reading). Do not add, drop or change any word, and do not answer it. ${ACCENT[locale as Locale] ?? ""}`,
+            },
+            { role: "user", content: input },
+          ],
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      const j = (await res.json().catch(() => ({}))) as { choices?: { message?: { audio?: { data?: string } } }[]; error?: { message?: string } };
+      const data = j.choices?.[0]?.message?.audio?.data;
+      if (!res.ok || !data) throw new UserError("err.transcribeFailed", { reason: `audio ${res.status} ${j.error?.message ?? ""}`.trim() }, 502);
+      return Buffer.from(data, "base64");
+    },
+  }),
+  elevenlabs: (choice) => ({
+    engine: "elevenlabs",
+    synthesize: (input, model, locale, voice) => elevenlabs(input, locale as Locale, { ...choice, voice, model }),
+  }),
+};
 
 async function elevenlabs(input: string, locale: Locale, choice: VoiceChoice) {
   const key = process.env.ELEVENLABS_API_KEY;

@@ -1,0 +1,9 @@
+{
+  "decide": "Rejected: post pr_039a8f62-8a23-4a03-8e8f-a78cfc9230e8: rejected, 1 file(s). The reason is kept for this business (the owner's taste).",
+  "after": [
+    "Not approved: a rejected piece cannot be approved.",
+    "Not sent: only an approved piece can be sent. Ask the owner to approve it first.",
+    "Not exported: only an approved piece is exported."
+  ],
+  "status": "rejected"
+}

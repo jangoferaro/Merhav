@@ -8,7 +8,7 @@ import { db } from "../../db";
 import { installTeam } from "../../modules/team";
 import { installTemplate } from "../../modules/templates";
 import { advanceRollout, bucketOf, createRollout, getRollout, pauseRollout, resumeRollout, rollbackRollout, runStage } from "../rollout";
-import { fresh, makeLegacy, registerDemoV2, snapshotBusiness } from "./setup";
+import { DEMO_TARGETS, fresh, makeLegacy, registerDemoV2, snapshotBusiness } from "./setup";
 
 function many(n: number) {
   for (let i = 0; i < n; i++) {
@@ -43,7 +43,7 @@ describe("staged rollout", () => {
     ]);
     const s1 = await runStage(ro);
     expect(s1.applied).toBe(1);
-    expect(versions("copywriter").filter((v) => v.catalog_version === 2).map((v) => v.workspace_id)).toEqual(["he-000"]);
+    expect(versions("copywriter").filter((v) => v.catalog_version === DEMO_TARGETS.copywriter).map((v) => v.workspace_id)).toEqual(["he-000"]);
     advanceRollout(ro);
     expect((await runStage(ro)).applied).toBe(2);
     advanceRollout(ro);
@@ -52,7 +52,7 @@ describe("staged rollout", () => {
     expect(pct.applied).toBe(inTen.length);
     advanceRollout(ro);
     await runStage(ro);
-    expect(versions("copywriter").filter((v) => v.workspace_id.startsWith("it-")).every((v) => v.catalog_version === 2)).toBe(true);
+    expect(versions("copywriter").filter((v) => v.workspace_id.startsWith("it-")).every((v) => v.catalog_version === DEMO_TARGETS.copywriter)).toBe(true);
     advanceRollout(ro);
     await runStage(ro);
     advanceRollout(ro);
@@ -60,7 +60,7 @@ describe("staged rollout", () => {
     advanceRollout(ro);
     await runStage(ro);
     expect(advanceRollout(ro)!.status).toBe("done");
-    expect(versions("copywriter").every((v) => v.catalog_version === 2)).toBe(true);
+    expect(versions("copywriter").every((v) => v.catalog_version === DEMO_TARGETS.copywriter)).toBe(true);
     expect(upgradedRows()).toBe(20 * 4); // 4 kinds per business, each exactly once
   });
 
@@ -88,7 +88,7 @@ describe("staged rollout", () => {
     await Promise.all([runStage(a), runStage(b)]);
     expect(upgradedRows()).toBe(12 * 4);
     expect(db().prepare("SELECT count(*) AS n FROM agents").get()).toEqual(db().prepare("SELECT count(*) AS n FROM agents").get());
-    expect(versions("copywriter").every((v) => v.catalog_version === 2)).toBe(true);
+    expect(versions("copywriter").every((v) => v.catalog_version === DEMO_TARGETS.copywriter)).toBe(true);
   });
 
   it("rollback of the whole rollout brings every business back", async () => {
