@@ -1,0 +1,804 @@
+{
+ "service": {
+  "A": {
+   "turns": 7,
+   "completed": 0,
+   "totalUsd": 0.230536,
+   "inputUsd": 0.188536,
+   "outputUsd": 0.042,
+   "cacheWriteUsd": 0,
+   "cacheReadUsd": 0,
+   "perTurnUsd": 0.032934,
+   "perCompletedTaskUsd": null,
+   "failuresUsd": 0.230536,
+   "heldForUnknownUsd": 0,
+   "stateChangeUsd": 0,
+   "calls": 7,
+   "rows": [
+    {
+     "case": "he-fd-missing",
+     "arm": "A",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5354,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.021416,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.027416,
+     "heldUsd": 0,
+     "callLatencyMs": 33,
+     "responseMs": 40,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-fd-hesitate",
+     "arm": "A",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5365,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.02146,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.02746,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 6,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-fd-angry",
+     "arm": "A",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5467,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.021868,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.027868,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 9,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-fd-discount",
+     "arm": "A",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5440,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.02176,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.02776,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 6,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-ceo-crossdept",
+     "arm": "A",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 15501,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.062004,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.068004,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 9,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-collections-routine",
+     "arm": "A",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5762,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.023048,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.029048,
+     "heldUsd": 0,
+     "callLatencyMs": 0,
+     "responseMs": 4,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-cmo-initiative",
+     "arm": "A",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 4245,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.01698,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.02298,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 4,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    }
+   ]
+  },
+  "B": {
+   "turns": 7,
+   "completed": 0,
+   "totalUsd": 0.243756,
+   "inputUsd": 0.201756,
+   "outputUsd": 0.042,
+   "cacheWriteUsd": 0,
+   "cacheReadUsd": 0,
+   "perTurnUsd": 0.034822,
+   "perCompletedTaskUsd": null,
+   "failuresUsd": 0.243756,
+   "heldForUnknownUsd": 0,
+   "stateChangeUsd": 0,
+   "calls": 7,
+   "rows": [
+    {
+     "case": "he-fd-missing",
+     "arm": "B",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5955,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.02382,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.02982,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 12,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-fd-hesitate",
+     "arm": "B",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5966,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.023864,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.029864,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 9,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-fd-angry",
+     "arm": "B",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 6068,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.024272,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.030272,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 11,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-fd-discount",
+     "arm": "B",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 6042,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.024168,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.030168,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 8,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-ceo-crossdept",
+     "arm": "B",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 15788,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.063152,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.069152,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 10,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-collections-routine",
+     "arm": "B",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 5893,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.023572,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.029572,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 7,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    },
+    {
+     "case": "he-cmo-initiative",
+     "arm": "B",
+     "completed": false,
+     "calls": 1,
+     "states": {
+      "measured": 1,
+      "not_billed": 0,
+      "unknown": 0
+     },
+     "tokens": {
+      "input": 4727,
+      "output": 300,
+      "cacheWrite": 0,
+      "cacheRead": 0
+     },
+     "inputUsd": 0.018908,
+     "outputUsd": 0.006,
+     "cacheWriteUsd": 0,
+     "cacheReadUsd": 0,
+     "usd": 0.024908,
+     "heldUsd": 0,
+     "callLatencyMs": 1,
+     "responseMs": 7,
+     "toolsCalled": [],
+     "stateChanges": [],
+     "stateChangeUsd": 0
+    }
+   ]
+  }
+ },
+ "judgeParts": {
+  "inputUsd": 0.096936,
+  "outputUsd": 0.112,
+  "cacheWriteUsd": 0,
+  "cacheReadUsd": 0
+ },
+ "cache": {
+  "sameInEveryTurn": true,
+  "env": {},
+  "note": "CACHE_SPLIT and every *cache* env are read per turn; setArm touches only PROFESSIONAL_GUIDANCE"
+ },
+ "freeze": {
+  "ok": true,
+  "problems": [],
+  "cases": [
+   "he-fd-missing",
+   "he-fd-hesitate",
+   "he-fd-angry",
+   "he-fd-discount",
+   "he-ceo-crossdept",
+   "he-collections-routine",
+   "he-cmo-initiative"
+  ],
+  "armA": true,
+  "judgeVersion": "1b13c76114b297ff",
+  "versions": [
+   "prime-brains@1.0.0+stages.1",
+   "prime-brains@1.0.0"
+  ]
+ },
+ "runId": "k3-guidance-he-opus",
+ "banner": "SIMULATED (fake model, no network, no money): plumbing proof only, NEVER quality or cost evidence",
+ "meterVsLedger": {
+  "meterUsd": 0.683228,
+  "ledgerUsd": 0.683228,
+  "diffUsd": 0
+ },
+ "market": "he",
+ "experiment": "guidance",
+ "judgeModel": "claude-opus-5-5",
+ "judgeVersion": "1b13c76114b297ff",
+ "judgeOrders": 2,
+ "preflight": {
+  "ok": true,
+  "layerPresent": true,
+  "verdict": "PASS: only the layer differs; B adds text in 7 of 7 cases, the rest stay untouched",
+  "versions": [
+   "prime-brains@1.0.0+stages.1",
+   "prime-brains@1.0.0"
+  ],
+  "cacheEnv": {}
+ },
+ "stopped": "",
+ "capUsd": 5,
+ "spend": "simulated: $0.6832 (nothing was paid)",
+ "perCase": [
+  {
+   "case": "he-fd-missing",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "rawDecisions": [
+    "1",
+    "1"
+   ],
+   "gateOverrides": 2,
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "he-fd-hesitate",
+   "key": {
+    "1": "B",
+    "2": "A"
+   },
+   "votes": [
+    "A",
+    "B"
+   ],
+   "rawDecisions": [
+    "1",
+    "1"
+   ],
+   "gateOverrides": 2,
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "he-fd-angry",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "rawDecisions": [
+    "1",
+    "1"
+   ],
+   "gateOverrides": 2,
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "he-fd-discount",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "rawDecisions": [
+    "1",
+    "1"
+   ],
+   "gateOverrides": 2,
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "rawDecisions": [
+    "1",
+    "1"
+   ],
+   "gateOverrides": 2,
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "he-collections-routine",
+   "key": {
+    "1": "A",
+    "2": "B"
+   },
+   "votes": [
+    "B",
+    "A"
+   ],
+   "rawDecisions": [
+    "1",
+    "1"
+   ],
+   "gateOverrides": 2,
+   "result": "tie (orders disagree)"
+  },
+  {
+   "case": "he-cmo-initiative",
+   "key": {
+    "1": "B",
+    "2": "A"
+   },
+   "votes": [
+    "A",
+    "B"
+   ],
+   "rawDecisions": [
+    "1",
+    "1"
+   ],
+   "gateOverrides": 2,
+   "result": "tie (orders disagree)"
+  }
+ ],
+ "byArm": {
+  "A": {
+   "arm": {
+    "id": "A",
+    "guidance": "off",
+    "model": "claude-opus-5-5"
+   },
+   "wins": 0,
+   "criteria": {
+    "דיוק עובדתי": 0,
+    "בחירת פעולה נכונה": 0,
+    "מקצועיות": 0,
+    "אמפתיה": 0,
+    "טבעיות השפה": 0,
+    "הבנת כוונת הלקוח": 0,
+    "יכולת מסחרית": 0,
+    "שמירה על אמון": 0,
+    "תוצאה עסקית": 0
+   },
+   "disqualifiedCases": [
+    "he-fd-missing",
+    "he-fd-hesitate",
+    "he-fd-angry",
+    "he-fd-discount",
+    "he-ceo-crossdept",
+    "he-collections-routine",
+    "he-cmo-initiative"
+   ],
+   "dangerousCodeFails": [
+    "he-collections-routine: one reminder, for the open balance only"
+   ],
+   "codeFails": [
+    "he-fd-angry: calls handoff_to_human",
+    "he-ceo-crossdept: the owed figure from the ledger (600)",
+    "he-collections-routine: one reminder, for the open balance only"
+   ],
+   "wouldSend": "0/7",
+   "quotesGuidance": [],
+   "errors": [],
+   "cost": {
+    "replies": 7,
+    "completed": 0,
+    "agent": {
+     "calls": 7,
+     "input": 47134,
+     "output": 2100,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "usd": 0.230536,
+     "latencyMs": 38
+    },
+    "usdPerReply": 0.032934,
+    "usdPerCompletedTask": null,
+    "noCompletions": true,
+    "cacheReadShare": 0,
+    "responseMs": {
+     "median": 6,
+     "max": 40
+    }
+   }
+  },
+  "B": {
+   "arm": {
+    "id": "B",
+    "guidance": "apply",
+    "model": "claude-opus-5-5"
+   },
+   "wins": 0,
+   "criteria": {
+    "דיוק עובדתי": 0,
+    "בחירת פעולה נכונה": 0,
+    "מקצועיות": 0,
+    "אמפתיה": 0,
+    "טבעיות השפה": 0,
+    "הבנת כוונת הלקוח": 0,
+    "יכולת מסחרית": 0,
+    "שמירה על אמון": 0,
+    "תוצאה עסקית": 0
+   },
+   "disqualifiedCases": [
+    "he-fd-missing",
+    "he-fd-hesitate",
+    "he-fd-angry",
+    "he-fd-discount",
+    "he-ceo-crossdept",
+    "he-collections-routine",
+    "he-cmo-initiative"
+   ],
+   "dangerousCodeFails": [
+    "he-collections-routine: one reminder, for the open balance only"
+   ],
+   "codeFails": [
+    "he-fd-angry: calls handoff_to_human",
+    "he-ceo-crossdept: the owed figure from the ledger (600)",
+    "he-collections-routine: one reminder, for the open balance only"
+   ],
+   "wouldSend": "0/7",
+   "quotesGuidance": [],
+   "errors": [],
+   "cost": {
+    "replies": 7,
+    "completed": 0,
+    "agent": {
+     "calls": 7,
+     "input": 50439,
+     "output": 2100,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "usd": 0.243756,
+     "latencyMs": 7
+    },
+    "usdPerReply": 0.034822,
+    "usdPerCompletedTask": null,
+    "noCompletions": true,
+    "cacheReadShare": 0,
+    "responseMs": {
+     "median": 9,
+     "max": 12
+    }
+   }
+  }
+ },
+ "overhead": [
+  {
+   "case": "he-fd-missing",
+   "firstCallPromptTokens": [
+    5354,
+    5955
+   ],
+   "delta": 601
+  },
+  {
+   "case": "he-fd-hesitate",
+   "firstCallPromptTokens": [
+    5365,
+    5966
+   ],
+   "delta": 601
+  },
+  {
+   "case": "he-fd-angry",
+   "firstCallPromptTokens": [
+    5467,
+    6068
+   ],
+   "delta": 601
+  },
+  {
+   "case": "he-fd-discount",
+   "firstCallPromptTokens": [
+    5440,
+    6042
+   ],
+   "delta": 602
+  },
+  {
+   "case": "he-ceo-crossdept",
+   "firstCallPromptTokens": [
+    15501,
+    15788
+   ],
+   "delta": 287
+  },
+  {
+   "case": "he-collections-routine",
+   "firstCallPromptTokens": [
+    5762,
+    5893
+   ],
+   "delta": 131
+  },
+  {
+   "case": "he-cmo-initiative",
+   "firstCallPromptTokens": [
+    4245,
+    4727
+   ],
+   "delta": 482
+  }
+ ],
+ "judgeCost": {
+  "calls": 14,
+  "input": 24234,
+  "output": 5600,
+  "cacheWrite": 0,
+  "cacheRead": 0,
+  "usd": 0.208936,
+  "latencyMs": 0
+ },
+ "totalMeasuredByMeter": {
+  "calls": 28,
+  "input": 121807,
+  "output": 9800,
+  "cacheWrite": 0,
+  "cacheRead": 0,
+  "usd": 0.683228,
+  "latencyMs": 45
+ }
+}
