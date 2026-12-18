@@ -31,6 +31,30 @@ function priority(all: Row[]): Row[] {
 
 export const agentLimit = (ws: string) => workspacePlan(ws).limits.agents;
 
+/**
+ * 7D.14 T1B: a business that existed before these rules (workspaces.legacy_agents, set by the migration in db.ts)
+ * keeps the service it had until an explicit decision (applyCurrentPlanRules): up to the agents it had then, the plan
+ * pauses none of them, and the customer channels it was answered on stay answered. Adding agents still needs room in
+ * the plan (as before). NULL: a business made since, under the rules above.
+ */
+const legacyAgents = (ws: string) => (db().prepare("SELECT legacy_agents AS n FROM workspaces WHERE id = ?").get(ws) as { n: number | null } | undefined)?.n ?? null;
+export const keepsProductionService = (ws: string) => legacyAgents(ws) !== null;
+/** How many agents may stay active before the plan pauses any: the plan's allowance, or what a legacy business had. */
+function pauseLimit(ws: string) {
+  const limit = agentLimit(ws);
+  const kept = legacyAgents(ws);
+  return isUnlimited(limit) || kept === null ? limit : Math.max(limit, kept);
+}
+
+/** The explicit decision: from now on this business follows the current plan rules (logged). */
+export function applyCurrentPlanRules(ws: string, by: string) {
+  const kept = legacyAgents(ws);
+  if (kept === null) return false;
+  db().prepare("UPDATE workspaces SET legacy_agents = NULL WHERE id = ?").run(ws);
+  logActivity(ws, "plan", wsText(ws, "plan.rulesApplied"), { keptAtUpgrade: kept, by });
+  return true;
+}
+
 export function activeAgentCount(ws: string) {
   return (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ? AND paused = ''").get(ws) as { n: number }).n;
 }
@@ -40,7 +64,7 @@ export function activeAgentCount(ws: string) {
  * room, brings back agents the plan had paused. Returns what changed. Cheap: called before a turn runs.
  */
 export function enforceAgentLimit(ws: string): { paused: string[]; resumed: string[] } {
-  const limit = agentLimit(ws);
+  const limit = pauseLimit(ws);
   const all = rows(ws);
   const active = all.filter((a) => !a.paused);
   const out = { paused: [] as string[], resumed: [] as string[] };
@@ -82,6 +106,8 @@ export function agentLimitState(ws: string) {
   const all = rows(ws);
   return {
     limit: isUnlimited(limit) ? null : limit,
+    /** 7D.14 T1B: agents a business from before these rules keeps active whatever the plan (null: none). */
+    keptAtUpgrade: legacyAgents(ws),
     active: all.filter((a) => !a.paused).length,
     total: all.length,
     paused: priority(all.filter((a) => a.paused)).map((a) => ({ id: a.id, name: a.name, by: a.paused as "plan" | "owner" })),
@@ -124,7 +150,7 @@ export function resumeAgent(ws: string, agentId: string) {
   const r = db().prepare("SELECT paused FROM agents WHERE id = ? AND workspace_id = ?").get(agentId, ws) as { paused: string } | undefined;
   if (!r) throw new UserError("err.notFound", undefined, 404);
   if (r.paused) {
-    const limit = agentLimit(ws);
+    const limit = pauseLimit(ws);
     if (!isUnlimited(limit) && activeAgentCount(ws) + 1 > limit) throw new UserError("err.planLimit", { what: "agents", limit }, 402);
     db().prepare("UPDATE agents SET paused = '' WHERE id = ? AND workspace_id = ?").run(agentId, ws);
   }

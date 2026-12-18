@@ -1,0 +1,113 @@
+
+ RUN  v2.1.9 <repo>
+
+(node:9209) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/upgrade7d14T1B/legacyService.test.ts (6 tests | 6 failed) 1744ms
+   × a business from production keeps its agents until an explicit decision > the migration marks only businesses from before 7D.13-P, with the agents they had; a new business is not marked 245ms
+     → no such column: legacy_agents
+   × a business from production keeps its agents until an explicit decision > he: Starter after the trial (8 < 31): no agent paused by the nightly step, a turn's check or the plan page 229ms
+     → expected false to be true // Object.is equality
+   × a business from production keeps its agents until an explicit decision > it: Free after the trial: still no agent paused, and a routine/team turn is not refused for being over the allowance 324ms
+     → expected 29 to be +0 // Object.is equality
+   × a business from production keeps its agents until an explicit decision > he Free: a customer's WhatsApp is still answered by the AI (as in production), not handed to the owner 400ms
+     → expected 0 to be greater than 0
+   × a business from production keeps its agents until an explicit decision > adding agents still needs room in the plan; the owner's pause and resume work up to what the business had 277ms
+     → הגעתם למגבלת המסלול (8). אפשר לשדרג בעמוד "מסלול".
+   × a business from production keeps its agents until an explicit decision > the explicit decision applies the current plan rules (7D.13-P) from then on, logged 267ms
+     → applyCurrentPlanRules is not a function
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/upgrade7d14T1B/legacyService.test.ts > a business from production keeps its agents until an explicit decision > the migration marks only businesses from before 7D.13-P, with the agents they had; a new business is not marked
+Error: no such column: legacy_agents
+ ❯ server/upgrade7d14T1B/legacyService.test.ts:62:17
+     60|     const file = productionLikeDb();
+     61|     setDb(openDb(file));
+     62|     expect(db().prepare("SELECT id, legacy_agents FROM workspaces ORDE…
+       |                 ^
+     63|       { id: "old-he", legacy_agents: count("old-he") },
+     64|       { id: "old-it", legacy_agents: count("old-it") },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  server/upgrade7d14T1B/legacyService.test.ts > a business from production keeps its agents until an explicit decision > he: Starter after the trial (8 < 31): no agent paused by the nightly step, a turn's check or the plan page
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/upgrade7d14T1B/legacyService.test.ts:79:79
+     77|     await dueEntitlements();
+     78|     enforceAgentLimit("old-he");
+     79|     for (const a of listAgents("old-he")) expect(agentActive("old-he",…
+       |                                                                               ^
+     80|     const st = agentLimitState("old-he");
+     81|     expect(st.paused).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  server/upgrade7d14T1B/legacyService.test.ts > a business from production keeps its agents until an explicit decision > it: Free after the trial: still no agent paused, and a routine/team turn is not refused for being over the allowance
+AssertionError: expected 29 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 29
+
+ ❯ server/upgrade7d14T1B/legacyService.test.ts:91:30
+     89|     setPlan("old-it", "free");
+     90|     await dueEntitlements();
+     91|     expect(paused("old-it")).toBe(0);
+       |                              ^
+     92|     const desk = listAgents("old-it").find((a) => a.widget_enabled)!;
+     93|     const chat = findOrCreateConversation("old-it", desk.id, "agent", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  server/upgrade7d14T1B/legacyService.test.ts > a business from production keeps its agents until an explicit decision > he Free: a customer's WhatsApp is still answered by the AI (as in production), not handed to the owner
+AssertionError: expected 0 to be greater than 0
+ ❯ server/upgrade7d14T1B/legacyService.test.ts:104:26
+    102|     const conv = findOrCreateConversation("old-he", desk.id, "agent", …
+    103|     await runAgentTurn({ agent: desk, channel: "whatsapp", history: []…
+    104|     expect(calls.length).toBeGreaterThan(0);
+       |                          ^
+    105|     expect((db().prepare("SELECT mode FROM conversations WHERE id = ?"…
+    106|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  server/upgrade7d14T1B/legacyService.test.ts > a business from production keeps its agents until an explicit decision > adding agents still needs room in the plan; the owner's pause and resume work up to what the business had
+Error: הגעתם למגבלת המסלול (8). אפשר לשדרג בעמוד "מסלול".
+ ❯ resumeAgent server/modules/agentLimit.ts:128:72
+    126|   if (r.paused) {
+    127|     const limit = agentLimit(ws);
+    128|     if (!isUnlimited(limit) && activeAgentCount(ws) + 1 > limit) throw…
+       |                                                                        ^
+    129|     db().prepare("UPDATE agents SET paused = '' WHERE id = ? AND works…
+    130|   }
+ ❯ server/upgrade7d14T1B/legacyService.test.ts:115:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  server/upgrade7d14T1B/legacyService.test.ts > a business from production keeps its agents until an explicit decision > the explicit decision applies the current plan rules (7D.13-P) from then on, logged
+TypeError: applyCurrentPlanRules is not a function
+ ❯ server/upgrade7d14T1B/legacyService.test.ts:123:5
+    121|     setPlan("old-he", "starter");
+    122|     expect(paused("old-he")).toBe(0);
+    123|     applyCurrentPlanRules("old-he", "admin@example.com");
+       |     ^
+    124|     expect(keepsProductionService("old-he")).toBe(false);
+    125|     enforceAgentLimit("old-he");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  10:30:10
+   Duration  5.12s (transform 2.02s, setup 0ms, collect 2.75s, tests 1.74s, environment 0ms, prepare 155ms)
+

@@ -14,7 +14,7 @@ import { styleFor } from "../../shared/style";
 import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from "./memory";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { canUseAi, canUseTeam, countAiReply, assertRoom, workspacePlan } from "../plans";
-import { agentActive } from "./agentLimit";
+import { agentActive, keepsProductionService } from "./agentLimit";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { sharedRulesFor } from "../upgrades/coreRules";
@@ -592,7 +592,8 @@ async function runTurn(opts: {
   // is never left without an answer: the conversation goes to the team with a short holding reply.
   // The same for a customer channel the plan doesn't include (WhatsApp, e-mail answering): the plan page
   // promises them only from Starter, so on Free the message goes to the owner, not to the AI.
-  const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel];
+  // 7D.14 T1B: a business from before these rules keeps the channels it was answered on until an explicit decision.
+  const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel] && !keepsProductionService(ws);
   if (offPlan || !agentActive(ws, opts.agent.id)) {
     if (customer && opts.conversationId) {
       const { handOff } = await import("./handoff");

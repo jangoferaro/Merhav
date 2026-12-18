@@ -1,0 +1,201 @@
+
+ RUN  v2.1.9 <repo>
+
+(node:8283) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/upgrade7d14T1B/prodUpgrade.test.ts (20 tests | 4 failed) 721ms
+   × upgrade from production d6903c8 (he) > no existing agent is paused by what runs after the upgrade (nightly plan step, a turn's check, the plan page) 20ms
+     → salon 7bfda90d-b9da-4ffe-856a-05086a105522: expected false to be true // Object.is equality
+   × upgrade from production d6903c8 (he) > through the real routes: owner and staff sign in; the plan page shows nobody paused; agents, routines, calendar, activity are the old ones 102ms
+     → salon: expected [ { …(3) }, { …(3) }, { …(3) }, …(21) ] to deeply equal []
+   × upgrade from production d6903c8 (it) > no existing agent is paused by what runs after the upgrade (nightly plan step, a turn's check, the plan page) 16ms
+     → salon 6d41959e-5b85-4315-a9c3-4a273a2d0d34: expected false to be true // Object.is equality
+   × upgrade from production d6903c8 (it) > through the real routes: owner and staff sign in; the plan page shows nobody paused; agents, routines, calendar, activity are the old ones 72ms
+     → salon: expected [ { …(3) }, { …(3) }, { …(3) }, …(21) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/upgrade7d14T1B/prodUpgrade.test.ts > upgrade from production d6903c8 (he) > no existing agent is paused by what runs after the upgrade (nightly plan step, a turn's check, the plan page)
+AssertionError: salon 7bfda90d-b9da-4ffe-856a-05086a105522: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/upgrade7d14T1B/prodUpgrade.test.ts:147:77
+    145|       const ids = (db().prepare("SELECT id FROM agents WHERE workspace…
+    146|       expect(ids.length, b.key).toBe(b.agentCount);
+    147|       for (const id of ids) expect(agentActive(b.ws, id), `${b.key} ${…
+       |                                                                             ^
+    148|     }
+    149|     expect(db().prepare("SELECT count(*) AS n FROM agents WHERE paused…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/upgrade7d14T1B/prodUpgrade.test.ts > upgrade from production d6903c8 (he) > through the real routes: owner and staff sign in; the plan page shows nobody paused; agents, routines, calendar, activity are the old ones
+ FAIL  server/upgrade7d14T1B/prodUpgrade.test.ts > upgrade from production d6903c8 (it) > through the real routes: owner and staff sign in; the plan page shows nobody paused; agents, routines, calendar, activity are the old ones
+AssertionError: salon: expected [ { …(3) }, { …(3) }, { …(3) }, …(21) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   Object {
++     "by": "plan",
++     "id": "7bfda90d-b9da-4ffe-856a-05086a105522",
++     "name": "סיון · של נעמה",
++   },
++   Object {
++     "by": "plan",
++     "id": "e4b10c15-799b-40dc-aed9-fddf2e98ad99",
++     "name": "אלון · קריאייטיב וסטודיו",
++   },
++   Object {
++     "by": "plan",
++     "id": "59ceb0da-695d-4f5b-ac34-54e6e8c140e6",
++     "name": "הדס · תוכן ו-SEO",
++   },
++   Object {
++     "by": "plan",
++     "id": "302f070f-f94c-44fa-bdd4-a00ddf7a3130",
++     "name": "יואב · קמפיינים ממומנים",
++   },
++   Object {
++     "by": "plan",
++     "id": "4cae50f9-755f-419c-a54e-6b7bc24e2baf",
++     "name": "מיכל · דיוור ווואטסאפ",
++   },
++   Object {
++     "by": "plan",
++     "id": "a7a567f0-2d85-4a67-86e5-062cbbba4432",
++     "name": "רוני · מוניטין וביקורות",
++   },
++   Object {
++     "by": "plan",
++     "id": "8180e098-7523-4d3f-ad9a-5012e0e7f3ad",
++     "name": "תום · אסטרטגיית מותג",
++   },
++   Object {
++     "by": "plan",
++     "id": "aadd4027-e583-4b60-8b63-9eb6f287b467",
++     "name": "נטע · סינון לידים",
++   },
++   Object {
++     "by": "plan",
++     "id": "b2b76ba9-7510-4999-951d-a7a59442a8d7",
++     "name": "שקד · תיאום פגישות",
++   },
++   Object {
++     "by": "plan",
++     "id": "44b4aa58-bcab-49fc-941c-05be5d0b8885",
++     "name": "עידו · הצעות מחיר",
++   },
++   Object {
++     "by": "plan",
++     "id": "f04ce4b5-c576-419b-8f4c-fe2fd47298f5",
++     "name": "ליאור · מעקב לידים",
++   },
++   Object {
++     "by": "plan",
++     "id": "27d100f4-a22b-4966-9a7a-47dfbb0401e7",
++     "name": "יעל · לקוחות חוזרים",
++   },
++   Object {
++     "by": "plan",
++     "id": "feb387ce-c087-40b5-81a7-f2dfeda67ca7",
++     "name": "אסף · אימון סגירה",
++   },
++   Object {
++     "by": "plan",
++     "id": "0b0b01bb-0d21-465f-bd67-bdd86c0621f3",
++     "name": "רותם · פניות ותלונות",
++   },
++   Object {
++     "by": "plan",
++     "id": "177ce3bd-5cd1-4700-beee-ba5b4c27a2f8",
++     "name": "אלה · תזכורות",
++   },
++   Object {
++     "by": "plan",
++     "id": "e45e6e03-dc01-4c7c-96c6-cc6ab9a6518e",
++     "name": "אריאל · מאגר הידע",
++   },
++   Object {
++     "by": "plan",
++     "id": "d196b910-82ca-4524-b171-4dc1e1e89ac2",
++     "name": "סיון · גבייה",
++   },
++   Object {
++     "by": "plan",
++     "id": "4acc2762-07c1-473d-8652-147628130452",
++     "name": "עמרי · אנליזה ונתונים",
++   },
++   Object {
++     "by": "plan",
++     "id": "b7d731c6-e669-4e3f-8aa1-e0425544fe8c",
++     "name": "ענבל · תמחור",
++   },
++   Object {
++     "by": "plan",
++     "id": "88d7098a-8e69-47cf-a919-eb0facc44ec0",
++     "name": "גיא · ספקים ומלאי",
++   },
++   Object {
++     "by": "plan",
++     "id": "ce811301-f050-4e30-bc96-3f09d7671f3f",
++     "name": "קרן · מחקר שוק",
++   },
++   Object {
++     "by": "plan",
++     "id": "314e7d8c-b426-4316-ac3c-4872612b0db8",
++     "name": "בן · בקרת איכות",
++   },
++   Object {
++     "by": "plan",
++     "id": "3f7575fb-d5bb-4ff3-942c-5ff96e316c06",
++     "name": "אורטל · גיוס",
++   },
++   Object {
++     "by": "plan",
++     "id": "c1d34704-4380-4c36-b4b9-a6ebc75df371",
++     "name": "תזכורות וביקורות",
++   },
++ ]
+
+ ❯ server/upgrade7d14T1B/prodUpgrade.test.ts:160:38
+    158|       const lim = await call(owner, "/api/agents-limit");
+    159|       expect(lim.status).toBe(200);
+    160|       expect(lim.json.paused, b.key).toEqual([]);
+       |                                      ^
+    161|       const agents = await call(owner, "/api/agents");
+    162|       const list = Array.isArray(agents.json) ? agents.json : agents.j…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  server/upgrade7d14T1B/prodUpgrade.test.ts > upgrade from production d6903c8 (it) > no existing agent is paused by what runs after the upgrade (nightly plan step, a turn's check, the plan page)
+AssertionError: salon 6d41959e-5b85-4315-a9c3-4a273a2d0d34: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/upgrade7d14T1B/prodUpgrade.test.ts:147:77
+    145|       const ids = (db().prepare("SELECT id FROM agents WHERE workspace…
+    146|       expect(ids.length, b.key).toBe(b.agentCount);
+    147|       for (const id of ids) expect(agentActive(b.ws, id), `${b.key} ${…
+       |                                                                             ^
+    148|     }
+    149|     expect(db().prepare("SELECT count(*) AS n FROM agents WHERE paused…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 16 passed (20)
+   Start at  10:29:17
+   Duration  3.81s (transform 1.86s, setup 0ms, collect 2.86s, tests 721ms, environment 0ms, prepare 40ms)
+

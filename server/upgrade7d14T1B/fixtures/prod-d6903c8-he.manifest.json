@@ -1,0 +1,208 @@
+{
+ "market": "he",
+ "builtAt": 1797589558577,
+ "prodCommit": "d6903c8",
+ "businesses": [
+  {
+   "key": "salon",
+   "ws": "63efd53f-eb89-4922-ae24-739054c8eb46",
+   "ownerEmail": "salon-he-owner@example.com",
+   "staff": [
+    {
+     "email": "salon-he-staff0@example.com",
+     "role": "owner",
+     "userId": "af086c67-0bbd-432a-8868-f87f21d17342"
+    },
+    {
+     "email": "salon-he-staff1@example.com",
+     "role": "member",
+     "userId": "b15c0a68-cbde-438b-9a9e-1db69b6aa2ab"
+    }
+   ],
+   "plan": "starter",
+   "bookings": [
+    "fb77989a-923b-4af5-bef4-db86d637265f",
+    "c2a620d1-0dea-4bf0-8f4b-f01003d4c72d",
+    "3646beec-b0c2-409d-81a8-0d496987d4e5",
+    "fe547544-6327-4360-bde8-3f12d46c801a",
+    "past-salon-11",
+    "past-salon-12",
+    "past-salon-13",
+    "past-salon-14"
+   ],
+   "agentCount": 32,
+   "edits": {
+    "renamed": "7bfda90d-b9da-4ffe-856a-05086a105522",
+    "ownLine": "59ceb0da-695d-4f5b-ac34-54e6e8c140e6",
+    "toolsCut": {
+     "id": "4cae50f9-755f-419c-a54e-6b7bc24e2baf",
+     "tools": [
+      "knowledge",
+      "read_data"
+     ]
+    }
+   }
+  },
+  {
+   "key": "studio",
+   "ws": "9ea87d76-7c53-448c-84c8-da5a2bf602a7",
+   "ownerEmail": "studio-he-owner@example.com",
+   "staff": [
+    {
+     "email": "studio-he-staff0@example.com",
+     "role": "member",
+     "userId": "cce1bd5f-e33d-4e6d-9105-f4a1e4e8facd"
+    }
+   ],
+   "plan": "pro",
+   "bookings": [
+    "205bab14-e7c2-4b7d-b12e-11c4da806afd",
+    "d3e7d043-755e-4052-81dd-e96ac7f4f760",
+    "0c5d5b88-ab99-4880-b198-9d7dd51bee0a",
+    "3ffbbd79-05e2-49a2-80bb-a7ec5ae41aed",
+    "past-studio-11",
+    "past-studio-12",
+    "past-studio-13",
+    "past-studio-14"
+   ],
+   "agentCount": 2
+  },
+  {
+   "key": "trial",
+   "ws": "0ecf2600-3fe2-4815-a2b9-b09bccdb0938",
+   "ownerEmail": "trial-he-owner@example.com",
+   "staff": [],
+   "plan": "trial",
+   "bookings": [
+    "71183c3e-359f-4545-b964-c375df2b5dfc",
+    "4cb9d8dc-c7cc-4f53-a736-984bd27b90f1",
+    "a0a42c18-0540-4e96-89b3-573c53018141",
+    "5b498aec-d76b-472a-bc5a-1735c8a1cc34",
+    "past-trial-11",
+    "past-trial-12",
+    "past-trial-13",
+    "past-trial-14"
+   ],
+   "agentCount": 30,
+   "edits": {
+    "renamed": "927b24ea-4451-4423-add0-00803166809a",
+    "ownLine": "e6a9952c-8234-45e3-90ec-1b3a18c894b5",
+    "toolsCut": {
+     "id": "3cf53b58-9e09-4598-ac57-c24713347757",
+     "tools": [
+      "knowledge",
+      "read_data"
+     ]
+    }
+   }
+  },
+  {
+   "key": "free",
+   "ws": "43f79963-7724-4275-94c1-b221796aeb00",
+   "ownerEmail": "free-he-owner@example.com",
+   "staff": [],
+   "plan": "free",
+   "bookings": [
+    "0e2a4bb9-0b17-41f0-8fb3-417f73734f34",
+    "54dfa95c-478f-4a1f-8358-bfe4164e0aca",
+    "06d14c45-9fc3-4408-9b61-f31925236558",
+    "4425922a-b7f9-4b0a-a187-efe70271d03a",
+    "past-free-11",
+    "past-free-12",
+    "past-free-13",
+    "past-free-14"
+   ],
+   "agentCount": 4
+  }
+ ],
+ "counts": {
+  "users": 7,
+  "workspaces": 4,
+  "members": 7,
+  "sessions": 7,
+  "api_keys": 0,
+  "docs": 11,
+  "chunks": 11,
+  "apps": 3,
+  "app_versions": 3,
+  "records": 9,
+  "agents": 68,
+  "conversations": 8,
+  "messages": 16,
+  "activity": 131,
+  "outbox": 8,
+  "routines": 22,
+  "password_resets": 0,
+  "invites": 3,
+  "usage": 32,
+  "consents": 0,
+  "booking_settings": 4,
+  "bookings": 32,
+  "billing_checkouts": 0,
+  "subscriptions": 2,
+  "videos": 0,
+  "video_clips": 0,
+  "phone_numbers": 0,
+  "addon_subscriptions": 0,
+  "invoice_accounts": 0,
+  "invoice_docs": 0,
+  "site_imports": 0,
+  "review_drafts": 0,
+  "review_poll": 0,
+  "site_translations": 0,
+  "lead_callbacks": 0,
+  "broadcast_contacts": 8,
+  "broadcasts": 0,
+  "broadcast_sends": 0,
+  "own_number_requests": 0,
+  "voice_clones": 0,
+  "video_personas": 0,
+  "video_calls": 0,
+  "twin_replicas": 0,
+  "twin_videos": 0,
+  "meeting_personas": 0,
+  "google_kits": 0,
+  "errands": 0,
+  "owner_profiles": 0,
+  "music_tracks": 0,
+  "site_domains": 0,
+  "owner_phone_verified": 0,
+  "owner_line_codes": 0,
+  "trial_ledger": 0,
+  "entitlement_lapses": 0,
+  "media_deleted": 0,
+  "email_verify": 4,
+  "stripe_events": 0,
+  "trial_networks": 4,
+  "waitlist": 0,
+  "recalls": 0,
+  "onboarding_jobs": 0,
+  "owner_nudges": 0,
+  "do_not_call": 4,
+  "wa_answering": 0,
+  "meter_alerts": 0,
+  "wa_inbound": 0,
+  "wa_pending": 0,
+  "site_interviews": 0,
+  "conversation_records": 0,
+  "owner_phone_kept": 1,
+  "memories": 4,
+  "google_accounts": 0,
+  "google_oauth_state": 0,
+  "google_busy": 0,
+  "meta_accounts": 0,
+  "social_posts": 0,
+  "public_media": 0,
+  "gbp_location": 0,
+  "launch_plans": 0,
+  "settings_kv": 0,
+  "voice_agents": 0,
+  "phone_calls": 0,
+  "voice_clips": 0,
+  "alerts": 0,
+  "briefs": 0,
+  "media": 0,
+  "posts": 0,
+  "ai_replies": 0
+ }
+}
