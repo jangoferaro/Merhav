@@ -11,3 +11,10 @@
   writing, tuning or mapping rules, and no case-specific solution may be written. A test checks the hashes.
 - Source package: `../source/prime-brains-v1/` exactly as received (zip sha256 in SHA256SUMS). Its own 133 tests pass
   (`node --test test.mjs`). trace.json is for us only and is never sent to a model.
+
+## Studio regression before the knowledge layer (7D.15 integration of 7D.14)
+- 14 dry runs of the five frozen businesses (docs/agents-audit/7d12/studio/dry5/run.sh, scripted model, fake picture
+  service, no money): all 14 identical to 7D.12 in status, ready, cost, pictures, path and owner question (only the
+  random request ids differ). Log: studio-dry/run.log.
+- Refroze the studio fingerprint: 8a85bd9e268a (agent, tools, runtime groups changed by 7D.14 T1B/T3/T4 and the
+  7D.15 no-credentials budget fix; designer prompt/tools, visual, knowledge, critic unchanged). check-freeze matches.

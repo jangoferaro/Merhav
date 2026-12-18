@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-16T04:56:26.456Z",
-  "sha256": "14308a4fb2e16035a531c9618aeee39f3982e776800d314ec5de3b6cdc09aba4",
+  "takenAt": "2026-12-18T11:10:09.981Z",
+  "sha256": "8a85bd9e268adac36e9899b1919dad7dd3beb081f7449c03f636a534a0d41643",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -8,7 +8,7 @@
   "groups": {
     "agent": {
       "files": 7,
-      "sha256": "29c808115b91021cb22b101a097168a09b5e2809d64da98303706457140ea213"
+      "sha256": "ca0377bef778676c54fa2678efafa8f543ee4cfccdebb176a182a76d1773e3b8"
     },
     "tools": {
       "files": 36,
@@ -28,7 +28,7 @@
     },
     "runtime": {
       "files": 5,
-      "sha256": "5a60553bc1cfb4306605ecdac97f93a1c070d1e3de5eb02c2759c9a8bf84f595"
+      "sha256": "51c3e4250b17e028080f827280eb64b4a4959ff18002b9389164d4d51029f07c"
     }
   },
   "designer": {
@@ -123,7 +123,7 @@
     "shared/team/he.ts": "69f5cd8c0eb2ebdd6fa5d069cec3c7d76b1e591e68a45e1a6e4e6fe4f68865a4",
     "shared/team/it.ts": "3ac548481e55a4f096099ac36096ec00a5a54101ea1746b37d16a2f151b78ac3",
     "shared/team/types.ts": "8b4603b2f1e8b740ae1c2ec3a66c0f68dddf9a8be62c5267e41b269a66c44f20",
-    "server/modules/agents.ts": "650dd47bfbc3069fd2c5b2d562d3f0b829ecaac5fecac3853e8d5cc25cfd12a1",
+    "server/modules/agents.ts": "3fa173faaa1bc6c5fd9e7aea5f178c3f6bebab8d85c05bedc7138587a24cabcc",
     "server/upgrades/releases.ts": "51d7324efb1daebd7cb254ba5d0b2c67e48e510fde97ffeffbc8de9fe55e159d",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
@@ -186,7 +186,7 @@
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
     "server/modules/design/blindCritic.ts": "f74ada3d00d3a37c569b9529a5d693be7e3a1a8a678e9eadb95b29a9da206606",
     "server/modules/design/techCheck.ts": "d1a12092b5cc0c75190728619b64a446da78533b03d8ef3273be3d15c726921b",
-    "server/llm.ts": "297a4bb00cbff1a5e243a9a6f4476189d155459b36372f000cfbe6e68cf59108",
+    "server/llm.ts": "01d913d512ca0670bda1ee8417b3703612de2965ae4365c46554ba8bf57509ac",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",
     "server/modules/economy/budget.ts": "285503141d275421b8537fdf4550cd85e934c3300451e88d00672315901adba5",
     "server/modules/economy/outputBudget.ts": "439526a1e48eda4f4b4df904747f79b010b53cb6147abd95c8d20efc3e073369",

@@ -184,7 +184,9 @@ export async function budgeted<T>(ws: string, feature: string, model: string, es
     out = await run();
   } catch (e) {
     // An API error is not billed; anything else (a broken stream after the model wrote) may have been: worst case.
+    // 7D.15: a call that never left the server (no key / credentials) cannot be billed either: released.
     if (e instanceof Anthropic.APIError) release(r.id, `api error ${e.status ?? ""}`);
+    else if (e instanceof Anthropic.AnthropicError && /authentication method|apiKey|authToken|credentials/i.test(e.message)) release(r.id, "not sent: no credentials");
     else settle(r.id, estUsd, `failed try: ${(e as Error).message?.slice(0, 80)}`);
     throw e;
   }
