@@ -55,7 +55,7 @@ const confirmDlg = async (p: Page) => {
 const pageCheck = async (p: Page, name: string) => {
   const a = await audit(p, market);
   const shot = await run.shot(p, name, device === "desktop");
-  const bad = [!a.dirOk && `dir=${a.dir}`, a.overflow > 1 && `overflow ${a.overflow}px`, a.leaks.length && `english: ${a.leaks.join(" | ")}`, a.keys.length && `raw keys: ${a.keys.join(" | ")}`, a.offscreen.length && `offscreen: ${a.offscreen.join(" | ")}`].filter(Boolean);
+  const bad = [!a.dirOk && `dir=${a.dir}`, a.overflow > 1 && `overflow ${a.overflow}px`, a.leaks.length && `english: ${a.leaks.join(" | ")}`, a.keys.length && `raw keys: ${a.keys.join(" | ")}`, a.offscreen.length && `offscreen: ${a.offscreen.join(" | ")}`, a.squeezed.length && `squeezed: ${a.squeezed.join(" | ")}`].filter(Boolean);
   run.ok("screens", `${name}: direction, width, language`, bad.length === 0, bad.join("; "), shot);
 };
 const fetchJson = (p: Page, path: string, init?: { method?: string; body?: unknown }) =>
@@ -418,6 +418,7 @@ async function staffAndApprovals(browser: Browser, owner: Page, token: string) {
     await owner.reload();
     await settle(owner);
     expect(await owner.locator("li", { hasText: N.m1 }).first().getByLabel(t("team.approvals.kind.bookings")).isChecked(), "grant not kept after reload");
+    await owner.locator("li", { hasText: N.m1 }).first().scrollIntoViewIfNeeded();
     await run.shot(owner, "team-grants", false);
   });
   await step("staff", "a member cannot change who approves (approval rules are the owner's)", async () => {
@@ -588,10 +589,15 @@ async function agentsFlow(p: Page) {
     const dlg = p.locator("[role=alertdialog] [data-main]");
     if (await dlg.waitFor({ timeout: 2000 }).then(() => true, () => false)) await dlg.click();
     await p.getByRole("button", { name: t("agent.resume"), exact: true }).waitFor({ timeout: 5000 });
-    await run.shot(p, "agent-paused");
+    await pageCheck(p, "agent-paused");
     const after = ((await fetchJson(p, "/api/agents")).data as { id: string; paused?: string }[]).find((x) => x.id === a.id)!;
     expect(after.paused === "owner", `paused=${after.paused}`);
     return a.name;
+  });
+  await step("agents", "the agent's settings list its tools in the owner's language", async () => {
+    await p.getByRole("button", { name: t("agent.tab.settings"), exact: true }).click();
+    await p.waitForTimeout(800);
+    await pageCheck(p, "agent-settings");
   });
   await step("agents", "the agents list marks it paused; the plan page lists it with resume", async () => {
     await nav(p, "/agents");

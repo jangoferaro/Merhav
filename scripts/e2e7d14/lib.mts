@@ -76,6 +76,7 @@ export async function audit(page: Page, market: Market) {
       const leaks = new Set<string>();
       const keys = new Set<string>();
       const offscreen: string[] = [];
+      const squeezed: string[] = [];
       for (const el of Array.from(document.querySelectorAll("body *"))) {
         const cs = getComputedStyle(el);
         if (cs.display === "none" || cs.visibility === "hidden") continue;
@@ -89,10 +90,13 @@ export async function audit(page: Page, market: Market) {
           const v = el.getAttribute(a);
           if (v && EN.test(v)) leaks.add(`${a}=${v.slice(0, 50)}`);
         }
+        // A few words squeezed into a narrow column, one word per line (a phone layout problem).
+        const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+        if (own.length > 8 && own.includes(" ") && r.width < 90 && r.height > lh * 2.6 && cs.display !== "inline") squeezed.push(own.slice(0, 40));
         if (own && (r.right > innerWidth + 2 || r.left < -2) && cs.position !== "fixed" && !el.closest("[class*=overflow-x-auto],[class*=overflow-auto]")) offscreen.push(own.slice(0, 40));
       }
       const wantDir = market === "he" ? "rtl" : "ltr";
-      return { dir, dirOk: dir === wantDir, lang: document.documentElement.lang, overflow, leaks: [...leaks].slice(0, 12), keys: [...keys], offscreen: offscreen.slice(0, 8) };
+      return { dir, dirOk: dir === wantDir, lang: document.documentElement.lang, overflow, leaks: [...leaks].slice(0, 12), keys: [...keys], offscreen: offscreen.slice(0, 8), squeezed: squeezed.slice(0, 6) };
     },
     { src: ENGLISH.source, market }
   );

@@ -118,7 +118,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
         <ul className="mb-2 divide-y divide-slate-100 rounded-lg border border-slate-100 text-sm">
           {setup.services.filter((s) => s.active).map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
-              <span className="flex-1 font-medium">{s.name}</span>
+              <span className="min-w-[8rem] flex-1 font-medium">{s.name}</span>
               <span className="text-slate-500">{s.minutes} {t("setup.minutesShort")}{s.price && ` · ${priceLabel(info.intl, info.currency, s.price)}`}{s.capacity > 1 && ` · ${t("setup.seats", { n: s.capacity })}`}</span>
               {s.staff_ids.length > 0 && <span className="text-xs text-slate-400">{s.staff_ids.map(nameOf).join(", ")}</span>}
               {s.room_ids.length > 0 && <Badge>{s.room_ids.map(nameOf).join(", ")}</Badge>}

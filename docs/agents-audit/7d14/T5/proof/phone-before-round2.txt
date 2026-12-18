@@ -1,0 +1,120 @@
+PASS [he/android-small] screens · welcome: direction, width, language
+PASS [he/android-small] signup · register form creates the business
+PASS [he/android-small] signup · welcome questions: answer, skip, reach the phone question
+PASS [he/android-small] signup · a phone number the server can't read says why (was: nothing happened) · המספר abc 123 לא בפורמט בינלאומי (+972...). תקנו אותו ונסו שוב.
+PASS [he/android-small] signup · a valid number goes on; if building the business fails, the owner is not stuck (can go to the dashboard) · build failed (no AI key here); 'later' offered
+PASS [he/android-small] screens · dashboard: direction, width, language
+PASS [he/android-small] signup · 'later' leads to the dashboard
+PASS [he/android-small] agents · install the 31-agent team from the office · 31 agents
+PASS [he/android-small] screens · calendar-empty: direction, width, language
+PASS [he/android-small] calendar set-up · empty states before anything is set
+PASS [he/android-small] calendar set-up · turn online booking on and save
+PASS [he/android-small] calendar set-up · add two staff members
+PASS [he/android-small] calendar set-up · add a room
+PASS [he/android-small] calendar set-up · add a personal service (both staff) and a 3-seat class in the room · שיעור קבוצתי 60 דק' · 3 מקומות דנה, רוני אולם 1
+PASS [he/android-small] screens · calendar-setup: direction, width, language
+PASS [he/android-small] calendar set-up · add a lodging unit
+PASS [he/android-small] bookings · create a booking for a staff member · 10:00–10:45 לקוחה א · אימון אישי · דנה+972508258128 נקבע ידני הזזה הגיע לא הגיע ביטול
+PASS [he/android-small] bookings · a conflicting booking is refused with a clear message in the form · השעה הזו כבר לא פנויה. בחרו שעה אחרת.
+PASS [he/android-small] bookings · double-clicking save books one seat, not two
+PASS [he/android-small] bookings · move a booking to another time from the calendar · 12:00–12:45 לקוחה א · אימון אישי · דנה+972508258128 נקבע ידני הזזה הגיע לא הגיע ביטול
+PASS [he/android-small] bookings · moving onto a taken time says so and keeps the booking · refused: השעה הזו כבר לא פנויה. בחרו שעה אחרת.
+PASS [he/android-small] screens · calendar-bookings: direction, width, language
+PASS [he/android-small] bookings · cancel a booking (with a confirmation)
+PASS [he/android-small] approvals · owner sets 'bookings wait for my approval'
+PASS [he/android-small] public booking · a visitor books מבקרת אתר (online booking page) · הזמנה סטודיו נועה android-small קיבלנו את הבקשה! אימון אישי, יום א׳, 20 בדצמ׳ בשעה 09:00. השעה שמורה לך, ונאשר את התור בהקדם. מופעל על ידי BEESNESS.ai
+PASS [he/android-small] screens · public-booking: direction, width, language
+PASS [he/android-small] public booking · a visitor books מבקר שני (online booking page) · הזמנה סטודיו נועה android-small קיבלנו את הבקשה! אימון אישי, יום א׳, 20 בדצמ׳ בשעה 09:00. השעה שמורה לך, ונאשר את התור בהקדם. מופעל על ידי BEESNESS.ai
+PASS [he/android-small] screens · public-booking: direction, width, language
+PASS [he/android-small] approvals · the owner sees the visitors' requests as pending, with approve buttons
+PASS [he/android-small] staff · owner invites two staff members; each joins by the link
+PASS [he/android-small] staff · a new staff member has no approval permission until the owner grants it
+PASS [he/android-small] staff · owner grants 'booking requests' to one member (checkbox in Settings › Team)
+PASS [he/android-small] staff · a member cannot change who approves (approval rules are the owner's) · selects disabled for staff
+PASS [he/android-small] staff · the granted member approves a pending request from the calendar
+PASS [he/android-small] staff · a member without the permission sees no approve button (or a clear refusal) · no approve button
+PASS [he/android-small] staff · the server refuses the non-granted member too (not only hidden) · 403 אישור הפעולה הזו שמור לבעל העסק, או לעובד שבעל העסק נתן לו הרשאה מפורשת לכך. מפתח API לא יכול לאשר.
+PASS [he/android-small] staff · owner revokes the permission; the member loses the approve button
+PASS [he/android-small] staff · staff do not see the payments menu or owner set-up controls
+PASS [he/android-small] approvals · the owner approves the remaining request
+PASS [he/android-small] screens · payments-empty: direction, width, language
+PASS [he/android-small] payments · empty state before any request
+PASS [he/android-small] payments · create a request (₪300) by double-clicking: one request
+PASS [he/android-small] payments · partial payment by hand (double-clicked): balance shown in the business's currency · status partially_paid
+PASS [he/android-small] payments · refund part; paying more than the open balance is refused in place; pay the rest: status paid · over-payment refused: הסכום גדול מהיתרה הפתוחה. לא נרשם דבר.; then status paid, refunded 50
+PASS [he/android-small] payments · a typing mistake in the amount is refused in the owner's language · הסכום לא תקין: מספר חיובי, עד שתי ספרות אחרי הנקודה. 
+PASS [he/android-small] screens · payments: direction, width, language
+PASS [he/android-small] payments · the provider's signed webhook marks a request paid; the screen shows it · webhook 200 {"state":"applied","reason":""}, replay 200 {"state":"duplicate","reason":"event already applied"}; row: לקוח ב שולם יתרה ‏0.00 ‏₪ מתוך ‏80.00 ‏₪ · חבילת 10 אימונים
+FAIL [he/android-small] screens · agent-paused: direction, width, language · squeezed: גל · ראש השיווק | להחזיר לעבודה
+PASS [he/android-small] agents · owner pauses one agent from its page · גל · ראש השיווק
+FAIL [he/android-small] screens · agent-settings: direction, width, language · english: lists the messages waiting for the owner's approval and sends or disca | Receipts and invoices | issues a receipt or invoice in the business's own accounting system (M; squeezed: גל · ראש השי
+PASS [he/android-small] agents · the agent's settings list its tools in the owner's language
+FAIL [he/android-small] screens · agents: direction, width, language · squeezed: גל · ראש השיווק
+PASS [he/android-small] screens · plan: direction, width, language
+PASS [he/android-small] agents · the agents list marks it paused; the plan page lists it with resume
+PASS [he/android-small] agents · owner resumes it from its page
+PASS [he/android-small] errors · server unreachable (502 from the proxy): the owner reads a clear message, typing kept · השרת לא עונה כרגע. מה שהקלדתם נשמר במסך: נסו שוב בעוד דקה.
+PASS [he/android-small] errors · connection lost (offline): a clear message, no blank page · אין חיבור לאינטרנט כרגע. מה שהקלדתם נשמר במסך: בדקו את החיבור ונסו שוב.
+PASS [he/android-small] screens · outbox: direction, width, language
+PASS [he/android-small] screens · settings: direction, width, language
+PASS [he/android-small] run · no server errors (5xx) or page errors during the run (AI-only onboarding check excluded: no key here)
+PASS [it/android-small] screens · welcome: direction, width, language
+PASS [it/android-small] signup · register form creates the business
+PASS [it/android-small] signup · welcome questions: answer, skip, reach the phone question
+PASS [it/android-small] signup · a phone number the server can't read says why (was: nothing happened) · Il numero abc 123 non è in formato internazionale (+39...). Correggilo e riprova.
+PASS [it/android-small] signup · a valid number goes on; if building the business fails, the owner is not stuck (can go to the dashboard) · build failed (no AI key here); 'later' offered
+PASS [it/android-small] screens · dashboard: direction, width, language
+PASS [it/android-small] signup · 'later' leads to the dashboard
+PASS [it/android-small] agents · install the 31-agent team from the office · 31 agents
+PASS [it/android-small] screens · calendar-empty: direction, width, language
+PASS [it/android-small] calendar set-up · empty states before anything is set
+PASS [it/android-small] calendar set-up · turn online booking on and save
+PASS [it/android-small] calendar set-up · add two staff members
+PASS [it/android-small] calendar set-up · add a room
+PASS [it/android-small] calendar set-up · add a personal service (both staff) and a 3-seat class in the room · Lezione di gruppo 60 min · 3 posti Marta, Luca Sala 1
+FAIL [it/android-small] screens · calendar-setup: direction, width, language · squeezed: Lezione di gruppo
+PASS [it/android-small] calendar set-up · add a lodging unit
+PASS [it/android-small] bookings · create a booking for a staff member · 10:00–10:45 Cliente Uno · Personal training · Marta+393335557033 Confermato Manuale Sposta Segna come completato Segna come non presentato Annulla
+PASS [it/android-small] bookings · a conflicting booking is refused with a clear message in the form · Questo orario non è più disponibile. Scegline un altro.
+PASS [it/android-small] bookings · double-clicking save books one seat, not two
+PASS [it/android-small] bookings · move a booking to another time from the calendar · 12:00–12:45 Cliente Uno · Personal training · Marta+393335557033 Confermato Manuale Sposta Segna come completato Segna come non presentato Annulla
+PASS [it/android-small] bookings · moving onto a taken time says so and keeps the booking · refused: Questo orario non è più disponibile. Scegline un altro.
+FAIL [it/android-small] screens · calendar-bookings: direction, width, language · squeezed: Lezione di gruppo
+PASS [it/android-small] bookings · cancel a booking (with a confirmation)
+PASS [it/android-small] approvals · owner sets 'bookings wait for my approval'
+PASS [it/android-small] public booking · a visitor books Visitatrice (online booking page) · Prenota Studio Giulia android-small Richiesta ricevuta! Personal training, sab 19 dic alle 09:00. Ti teniamo l'orario e ti confermiamo a breve. Powered by AIGEN
+PASS [it/android-small] screens · public-booking: direction, width, language
+PASS [it/android-small] public booking · a visitor books Visitatore Due (online booking page) · Prenota Studio Giulia android-small Richiesta ricevuta! Personal training, sab 19 dic alle 09:00. Ti teniamo l'orario e ti confermiamo a breve. Powered by AIGEN
+PASS [it/android-small] screens · public-booking: direction, width, language
+PASS [it/android-small] approvals · the owner sees the visitors' requests as pending, with approve buttons
+PASS [it/android-small] staff · owner invites two staff members; each joins by the link
+PASS [it/android-small] staff · a new staff member has no approval permission until the owner grants it
+PASS [it/android-small] staff · owner grants 'booking requests' to one member (checkbox in Settings › Team)
+PASS [it/android-small] staff · a member cannot change who approves (approval rules are the owner's) · selects disabled for staff
+PASS [it/android-small] staff · the granted member approves a pending request from the calendar
+PASS [it/android-small] staff · a member without the permission sees no approve button (or a clear refusal) · no approve button
+PASS [it/android-small] staff · the server refuses the non-granted member too (not only hidden) · 403 Approvare questa azione spetta al titolare, o a un collaboratore a cui il titolare ha dato un permesso esplicito. Una chiave API non può approvare.
+PASS [it/android-small] staff · owner revokes the permission; the member loses the approve button
+PASS [it/android-small] staff · staff do not see the payments menu or owner set-up controls
+PASS [it/android-small] approvals · the owner approves the remaining request
+PASS [it/android-small] screens · payments-empty: direction, width, language
+PASS [it/android-small] payments · empty state before any request
+PASS [it/android-small] payments · create a request (€300) by double-clicking: one request
+PASS [it/android-small] payments · partial payment by hand (double-clicked): balance shown in the business's currency · status partially_paid
+PASS [it/android-small] payments · refund part; paying more than the open balance is refused in place; pay the rest: status paid · over-payment refused: L'importo supera il saldo ancora da pagare. Non è stato registrato nulla.; then status paid, refunded 50
+PASS [it/android-small] payments · a typing mistake in the amount is refused in the owner's language · Importo non valido: un numero positivo, al massimo due decimali. 
+PASS [it/android-small] screens · payments: direction, width, language
+PASS [it/android-small] payments · the provider's signed webhook marks a request paid; the screen shows it · webhook 200 {"state":"applied","reason":""}, replay 200 {"state":"duplicate","reason":"event already applied"}; row: Cliente Due Pagato Saldo 0,00 € su 80,00 € · Pacchetto 10 lezioni
+FAIL [it/android-small] screens · agent-paused: direction, width, language · offscreen: Rimetti al lavoro; squeezed: Rimetti al lavoro
+PASS [it/android-small] agents · owner pauses one agent from its page · Chiara · Direttrice
+FAIL [it/android-small] screens · agent-settings: direction, width, language · english: lists the messages waiting for the owner's approval and sends or disca | Receipts and invoices | issues a receipt or invoice in the business's own accounting system (M; offscreen: Rimetti al 
+PASS [it/android-small] agents · the agent's settings list its tools in the owner's language
+PASS [it/android-small] screens · agents: direction, width, language
+PASS [it/android-small] screens · plan: direction, width, language
+PASS [it/android-small] agents · the agents list marks it paused; the plan page lists it with resume
+PASS [it/android-small] agents · owner resumes it from its page
+PASS [it/android-small] errors · server unreachable (502 from the proxy): the owner reads a clear message, typing kept · Il server non risponde in questo momento. Quello che hai scritto resta sullo schermo: riprova tra un minuto.
+PASS [it/android-small] errors · connection lost (offline): a clear message, no blank page · Connessione assente. Quello che hai scritto resta sullo schermo: controlla la rete e riprova.
+PASS [it/android-small] screens · outbox: direction, width, language
+PASS [it/android-small] screens · settings: direction, width, language
+PASS [it/android-small] run · no server errors (5xx) or page errors during the run (AI-only onboarding check excluded: no key here)

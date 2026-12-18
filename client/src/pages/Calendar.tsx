@@ -83,7 +83,8 @@ export default function CalendarPage() {
                     {list.map((b) => (
                       <li key={b.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2 text-sm", b.status === "cancelled" && "opacity-50")}>
                         <span className="w-24 shrink-0 font-semibold tabular-nums">{time(b.starts_at)}–{time(b.ends_at)}</span>
-                        <span className="min-w-0 flex-1">
+                        {/* 7D.14-T5: at least ~9rem for the name on a phone (it was squeezed to a word per line); badges wrap below. */}
+                        <span className="min-w-[9rem] flex-1">
                           <span className="font-medium">{b.customer_name}</span>
                           {b.service && <span className="text-slate-500"> · {b.service}</span>}
                           {b.staff_id && setup && <span className="text-slate-500"> · {setup.staff.find((s) => s.id === b.staff_id)?.name}</span>}
