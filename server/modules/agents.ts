@@ -592,7 +592,10 @@ async function runTurn(opts: {
   // is never left without an answer: the conversation goes to the team with a short holding reply.
   // The same for a customer channel the plan doesn't include (WhatsApp, e-mail answering): the plan page
   // promises them only from Starter, so on Free the message goes to the owner, not to the AI.
-  const offPlan = depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel];
+  // 7D.14-T1A: not for a business that existed before (upgraded from production): it keeps its service.
+  const offPlan =
+    depth === 0 && customer && (opts.channel === "whatsapp" || opts.channel === "email") && !workspacePlan(ws).limits[opts.channel] &&
+    !(db().prepare("SELECT channels_plan_hold AS h FROM workspaces WHERE id = ?").get(ws) as { h: number } | undefined)?.h;
   if (offPlan || !agentActive(ws, opts.agent.id)) {
     if (customer && opts.conversationId) {
       const { handOff } = await import("./handoff");

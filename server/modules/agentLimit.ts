@@ -31,6 +31,12 @@ function priority(all: Row[]): Row[] {
 
 export const agentLimit = (ws: string) => workspacePlan(ws).limits.agents;
 
+/**
+ * 7D.14-T1A: a business that existed before this allowance was enforced (upgraded from the production
+ * version) keeps every agent it had working until the owner chooses who stays active (chooseActiveAgents).
+ */
+export const agentsOnHold = (ws: string) => Boolean((db().prepare("SELECT agents_plan_hold AS h FROM workspaces WHERE id = ?").get(ws) as { h: number } | undefined)?.h);
+
 export function activeAgentCount(ws: string) {
   return (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ? AND paused = ''").get(ws) as { n: number }).n;
 }
@@ -44,12 +50,14 @@ export function enforceAgentLimit(ws: string): { paused: string[]; resumed: stri
   const all = rows(ws);
   const active = all.filter((a) => !a.paused);
   const out = { paused: [] as string[], resumed: [] as string[] };
-  if (!isUnlimited(limit) && active.length > limit) {
+  if (!isUnlimited(limit) && active.length > limit && !agentsOnHold(ws)) {
     const extra = priority(active).slice(limit);
     const set = db().prepare("UPDATE agents SET paused = 'plan' WHERE id = ? AND workspace_id = ? AND paused = ''");
     for (const a of extra) set.run(a.id, ws);
     out.paused = extra.map((a) => a.id);
     logActivity(ws, "plan", wsText(ws, "plan.agentsPausedLog", { n: extra.length, limit, names: extra.map((a) => a.name).join(", ") }), { paused: out.paused, limit });
+  } else if (!isUnlimited(limit) && active.length > limit) {
+    // On hold (an existing business, see agentsOnHold): nothing is paused and nothing is logged.
   } else {
     // Back only when the allowance grew (an upgrade), not because the owner paused someone: that place
     // is the owner's to give (resumeAgent).
@@ -80,11 +88,16 @@ export function agentLimitState(ws: string) {
   enforceAgentLimit(ws);
   const limit = agentLimit(ws);
   const all = rows(ws);
+  const active = all.filter((a) => !a.paused);
+  const hold = agentsOnHold(ws);
   return {
     limit: isUnlimited(limit) ? null : limit,
-    active: all.filter((a) => !a.paused).length,
+    active: active.length,
     total: all.length,
     paused: priority(all.filter((a) => a.paused)).map((a) => ({ id: a.id, name: a.name, by: a.paused as "plan" | "owner" })),
+    // 7D.14-T1A: an existing business on hold: who the plan WOULD pause if the owner applied it (a preview only).
+    hold,
+    wouldPause: hold && !isUnlimited(limit) && active.length > limit ? priority(active).slice(limit).map((a) => ({ id: a.id, name: a.name })) : [],
   };
 }
 
@@ -103,6 +116,8 @@ export function chooseActiveAgents(ws: string, keep: string[]) {
   db().exec("BEGIN");
   try {
     for (const a of all) db().prepare("UPDATE agents SET paused = ? WHERE id = ? AND workspace_id = ?").run(keepSet.has(a.id) ? "" : a.paused === "owner" ? "owner" : "plan", a.id, ws);
+    // The owner's explicit choice: from now on the allowance is kept as for any business.
+    db().prepare("UPDATE workspaces SET agents_plan_hold = 0 WHERE id = ?").run(ws);
     db().exec("COMMIT");
   } catch (e) {
     db().exec("ROLLBACK");
