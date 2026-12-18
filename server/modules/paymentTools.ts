@@ -11,6 +11,7 @@
 import { z } from "zod";
 import type { ToolImpl } from "../llm";
 import * as P from "./payments";
+import * as C from "./payConnections";
 import { db, logActivity } from "../db";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
@@ -36,10 +37,30 @@ export function describeRequest(ws: string, id: string) {
     `status: ${v.status}${v.due_at ? ` · due ${P.localDate(ws, v.due_at)}${P.isOverdue(ws, v.due_at) && v.balance > 0 ? " (overdue)" : ""}` : ""}`,
     `amount ${m(v.amount_minor)} · paid ${m(v.paid)} · refunded ${m(v.refunded)} · credited ${m(v.credited)} · written off ${m(v.written_off)} · BALANCE ${m(Math.max(v.balance, 0))}${v.balance < 0 ? ` (overpaid by ${m(-v.balance)}: tell the owner)` : ""}`,
     v.claim ? `the customer SAYS they paid ("${v.claim}"): NOT verified, not counted; the owner checks it` : "",
-    v.checkout_state !== "none" ? `payment link: ${v.checkout_state}${v.checkout_url ? ` ${v.checkout_url}` : ""}${v.checkout_error ? ` (${v.checkout_error})` : ""}` : "",
+    evidenceLine(ws, id),
+    v.checkout_state !== "none"
+      ? `payment link: ${v.checkout_state}${v.checkout_url ? (P.liveCheckoutUrl(ws, v) ? ` ${v.checkout_url}` : " (no longer valid: the business's provider is not connected; never send it)") : ""}${v.checkout_error ? ` (${v.checkout_error})` : ""}`
+      : "",
     v.reminders.length ? `reminders: ${v.reminders.map((r) => `#${r.outbox_id} ${r.status}`).join(", ")}` : "",
   ];
   return lines.filter(Boolean).join("\n");
+}
+
+const STATE_WORDS: Record<P.Evidence["state"], string> = {
+  open_debt: "OPEN DEBT (nothing paid)",
+  partially_paid: "PARTIALLY PAID (the rest is still owed)",
+  paid: "PAID",
+  overpaid: "OVERPAID (tell the owner)",
+  disputed: "DISPUTED (no reminders, no chasing)",
+  cancelled: "CANCELLED",
+  closed: "CLOSED (credited / written off)",
+};
+/** 7D.17-N10: the payment states kept apart: provider-verified, owner-confirmed by hand, a customer's unverified claim. */
+export function evidenceLine(ws: string, id: string) {
+  const e = P.evidenceOf(ws, id);
+  const r = P.getRequest(ws, id)!;
+  const m = (n: number) => money(ws, n, r.currency);
+  return `evidence: verified by the payment provider ${m(e.provider_verified)} · confirmed by the owner by hand ${m(e.owner_confirmed)}${e.customer_claim ? " · customer's claim: UNVERIFIED (never counts as paid)" : ""} → ${STATE_WORDS[e.state]}`;
 }
 
 /**
@@ -88,15 +109,15 @@ export function paymentTools(
           const quoted = (ids: string[]) => (ids.some((x) => requestHasOutsideWords(ws, x)) ? OUTSIDE_MARK : "");
           if (request_id) {
             try {
-              return quoted([request_id]) + describeRequest(ws, request_id);
+              return quoted([request_id]) + C.capabilityLine(ws) + "\n" + describeRequest(ws, request_id);
             } catch (e) {
               return fail(e);
             }
           }
           if (!customer) return "Give request_id or customer.";
           const rows = P.listRequests(ws, { customer }).slice(0, 10);
-          if (!rows.length) return `No payment request for "${customer}". (Payments noted only in an app table are not here.)`;
-          return quoted(rows.map((r) => r.id)) + rows.map((r) => describeRequest(ws, r.id)).join("\n\n");
+          if (!rows.length) return `No payment request for "${customer}". (Payments noted only in an app table are not here.)\n${C.capabilityLine(ws)}`;
+          return quoted(rows.map((r) => r.id)) + C.capabilityLine(ws) + "\n" + rows.map((r) => describeRequest(ws, r.id)).join("\n\n");
         },
       }),
       tool({
@@ -106,11 +127,13 @@ export function paymentTools(
         inputSchema: { type: "object", properties: {} },
         run: async () => {
           const rows = P.listRequests(ws, { open: true });
-          if (!rows.length) return "No open balances in the payments ledger.";
+          if (!rows.length) return `No open balances in the payments ledger.\n${C.capabilityLine(ws)}`;
           const sum: Record<string, number> = {};
           for (const r of rows) sum[r.currency] = (sum[r.currency] ?? 0) + r.balance;
           return (
             (rows.some((r) => requestHasOutsideWords(ws, r.id)) ? OUTSIDE_MARK : "") +
+            C.capabilityLine(ws) +
+            "\n" +
             rows
               .map((r) => `${r.id} · ${r.customer_name} · balance ${money(ws, r.balance, r.currency)} of ${money(ws, r.amount_minor, r.currency)} · ${r.status}${r.due_at ? ` · due ${P.localDate(ws, r.due_at)}` : ""}${r.claim ? " · customer says paid (unverified)" : ""}`)
               .join("\n") + `\nTotal owed: ${Object.entries(sum).map(([c, n]) => money(ws, n, c)).join(", ")}`
@@ -133,7 +156,7 @@ export function paymentTools(
             ([c, b]) =>
               `${c}: collected ${money(ws, b.collected, c)} (provider ${money(ws, b.collected_provider, c)}, owner-recorded ${money(ws, b.collected_owner, c)}) · refunded ${money(ws, b.refunded, c)} · credited ${money(ws, b.credited, c)} · written off ${money(ws, b.written_off, c)} · STILL OWED now ${money(ws, b.outstanding, c)} in ${b.open_requests} request(s)${b.overdue ? `, ${money(ws, b.overdue, c)} overdue` : ""}`
           );
-          return [`Period ${P.localDate(ws, f)} – ${P.localDate(ws, t)} (end exclusive)`, ...(cur.length ? cur : ["no money recorded"]), `Sources: ${s.sources.join("; ")}`, `Missing / not included: ${s.missing.length ? s.missing.join("; ") : "nothing known"}`].join("\n");
+          return [C.capabilityLine(ws), `Period ${P.localDate(ws, f)} – ${P.localDate(ws, t)} (end exclusive)`, ...(cur.length ? cur : ["no money recorded"]), `Sources: ${s.sources.join("; ")}`, `Missing / not included: ${s.missing.length ? s.missing.join("; ") : "nothing known"}`].join("\n");
         },
       })
     );
@@ -173,7 +196,7 @@ export function paymentTools(
             const due = i.due_date ? String(i.due_date).trim() : "";
             if (due && !(/^\d{4}-\d{2}-\d{2}$/.test(due) && new Date(due + "T00:00:00Z").toISOString().slice(0, 10) === due)) return `Not created: due_date "${due}" is not a calendar date (YYYY-MM-DD).`;
             const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: due ? P.dueAtOf(ws, due) : 0, actor: who.actor + (currentActor()?.kind === "api_key" ? API_MARK : "") });
-            return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}`;
+            return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}\n${C.capabilityLine(ws)}`;
           } catch (e) {
             return fail(e);
           }
@@ -194,23 +217,10 @@ export function paymentTools(
           }
         },
       }),
-      tool({
-        name: "create_payment_link",
-        description: "Create the online payment link for a request (once per request: asking again returns the same link; a retry never makes a second charge). Needs a connected payment provider.",
-        schema: z.object({ request_id: z.string().max(80) }),
-        inputSchema: { type: "object", properties: idSchema, required: ["request_id"] },
-        run: async ({ request_id }) => {
-          try {
-            const l = await P.ensurePaymentLink(ws, request_id, who.actor);
-            return `${l.created ? "Payment link created" : "The request already has its payment link (not created again)"}: ${l.url}`;
-          } catch (e) {
-            if (e instanceof P.PaymentError) return fail(e);
-            const v = P.getRequest(ws, request_id);
-            return `Not confirmed: ${(e as Error).message}. Link state: ${v?.checkout_state}. A retry is safe (same key, no second charge); tell the owner if it keeps failing.`;
-          }
-        },
-      })
     );
+    // 7D.17-N10: only when the business's OWN provider is connected, available and allowed to make links.
+    const caps = C.capabilitiesOf(ws);
+    if (caps.caps.includes("links")) out.push(paymentLinkTool(ws, caps, who));
   }
   if (can.message) {
     out.push(
@@ -324,6 +334,25 @@ export function paymentTools(
     );
   }
   return out;
+}
+
+function paymentLinkTool(ws: string, caps: C.Capabilities, who: { actor: string }): ToolImpl {
+  return tool({
+    name: "create_payment_link",
+    description: `Create the online payment link for a request through the business's own ${caps.label} account (the money goes straight to the business, never through us). Once per request: asking again returns the same link; a retry never makes a second charge. The link asks for the current balance.${caps.caps.includes("deposits") ? " A deposit for an appointment: open a separate payment request for the deposit amount linked to the booking, then create its link." : " Deposits through the provider are not enabled: a deposit is recorded by the owner when it arrives."}`,
+    schema: z.object({ request_id: z.string().max(80) }),
+    inputSchema: { type: "object", properties: { request_id: { type: "string", description: "the payment request id (bpr_...)" } }, required: ["request_id"] },
+    run: async ({ request_id }) => {
+      try {
+        const l = await P.ensurePaymentLink(ws, request_id, who.actor);
+        return `${l.created ? "Payment link created" : "The request already has its payment link (not created again)"}: ${l.url}`;
+      } catch (e) {
+        if (e instanceof P.PaymentError) return fail(e);
+        const v = P.getRequest(ws, request_id);
+        return `Not confirmed: ${(e as Error).message}. Link state: ${v?.checkout_state}. A retry is safe (same key, no second charge); tell the owner if it keeps failing.`;
+      }
+    },
+  });
 }
 
 /**

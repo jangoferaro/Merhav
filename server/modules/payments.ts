@@ -28,6 +28,7 @@ import { workspaceLocale } from "../locale";
 import { recordAction } from "../actionResults";
 import { localeInfo } from "../../shared/locale";
 import { addDays, utcToZoned, zonedToUtc } from "../../shared/booking";
+import * as C from "./payConnections";
 
 export const CURRENCIES = ["ILS", "EUR", "USD"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -294,6 +295,37 @@ function settle(ws: string, id: string) {
   return { ...r, status, ...t };
 }
 
+/**
+ * 7D.17-N10: what the money on a request rests on, kept apart (owner, 7D.17 §4): paid as verified by the
+ * business's provider, paid as the owner confirmed by hand, what the customer only SAYS (never counted),
+ * and the resulting state: open debt, partially paid, paid, disputed, or closed.
+ */
+export type Evidence = {
+  provider_verified: number;
+  owner_confirmed: number;
+  refunded: number;
+  customer_claim: string;
+  state: "open_debt" | "partially_paid" | "paid" | "disputed" | "cancelled" | "closed" | "overpaid";
+};
+export function evidenceOf(ws: string, id: string): Evidence {
+  const r = mustGet(ws, id);
+  const rows = pdb().prepare("SELECT source, COALESCE(SUM(amount_minor),0) AS s FROM biz_pay_entries WHERE request_id = ? AND workspace_id = ? AND kind = 'payment' GROUP BY source").all(id, ws) as { source: string; s: number }[];
+  const by = (k: string) => rows.find((x) => x.source === k)?.s ?? 0;
+  const t = totals(id, r.amount_minor);
+  const state: Evidence["state"] = r.cancelled
+    ? "cancelled"
+    : r.disputed
+      ? "disputed"
+      : t.balance < 0
+        ? "overpaid"
+        : t.balance === 0
+          ? t.paid > 0 ? "paid" : "closed"
+          : t.paid - t.refunded > 0
+            ? "partially_paid"
+            : "open_debt";
+  return { provider_verified: by("provider"), owner_confirmed: by("owner"), refunded: t.refunded, customer_claim: r.claim, state };
+}
+
 // ---- requests --------------------------------------------------------------------------------
 
 export type NewRequest = {
@@ -459,23 +491,31 @@ export function dismissClaim(ws: string, id: string, actor = "", note = "") {
   return settle(ws, id);
 }
 
-// ---- provider (mock only) --------------------------------------------------------------------
+// ---- provider (the business's OWN connected provider; payConnections.ts) -----------------------
 
-export type ProviderLink = { ref: string; url: string };
-export interface BizPayProvider {
-  name: string;
-  createLink(input: { idempotencyKey: string; account: string; requestId: string; amountMinor: number; currency: string; description: string }): Promise<ProviderLink>;
-}
+export type ProviderLink = C.ProviderLink;
+/** 7D.17-N10: kept as the adapter shape (payConnections.PayAdapter); there is no process-wide provider any more. */
+export type BizPayProvider = C.PayAdapter;
 
 /**
  * A provider that only lives in this process: it remembers links by idempotency key, like a real one,
- * and can be told to fail before or after it creates the link. No network, no keys, no money.
+ * and can be told to fail before or after it creates the link, or to be unavailable. No network, no keys, no money.
  */
-export class MockPayProvider implements BizPayProvider {
+export class MockPayProvider implements C.PayAdapter {
   name = "mock";
-  links = new Map<string, ProviderLink & { amountMinor: number; currency: string }>();
+  label = "Mock provider";
+  caps: readonly C.PayCap[] = C.PAY_CAPS;
+  links = new Map<string, ProviderLink & { amountMinor: number; currency: string; account: string }>();
   calls = 0;
+  down = false;
   failNext: "" | "before" | "after" = "";
+  constructor(caps?: readonly C.PayCap[], name = "mock") {
+    if (caps) this.caps = caps;
+    this.name = name;
+  }
+  available() {
+    return !this.down;
+  }
   async createLink(i: { idempotencyKey: string; account: string; requestId: string; amountMinor: number; currency: string }) {
     this.calls++;
     const mode = this.failNext;
@@ -484,7 +524,7 @@ export class MockPayProvider implements BizPayProvider {
     let link = this.links.get(i.idempotencyKey);
     if (!link) {
       const ref = `mock_link_${this.links.size + 1}`;
-      link = { ref, url: `https://pay.mock.invalid/${ref}`, amountMinor: i.amountMinor, currency: i.currency };
+      link = { ref, url: `https://pay.mock.invalid/${ref}`, amountMinor: i.amountMinor, currency: i.currency, account: i.account };
       this.links.set(i.idempotencyKey, link);
     }
     if (mode === "after") throw new Error("mock provider: timeout after the request was sent");
@@ -492,37 +532,52 @@ export class MockPayProvider implements BizPayProvider {
   }
 }
 
-let provider: BizPayProvider | null = null;
-/** The connected provider for the businesses' payment links; tests set the mock. Default: none. */
-export function bizPayProvider(): BizPayProvider | null {
-  if (provider) return provider;
-  if (process.env.BIZ_PAY_PROVIDER === "mock") provider = new MockPayProvider();
-  return provider;
+let registered: C.PayAdapter | null = null;
+/**
+ * 7D.17-N10: the mock ADAPTER, when registered (tests, or BIZ_PAY_PROVIDER=mock outside production).
+ * Registering an adapter connects no business: each business connects its own account (payConnections).
+ */
+export function bizPayProvider(): C.PayAdapter | null {
+  if (registered) return registered;
+  if (process.env.BIZ_PAY_PROVIDER === "mock" && process.env.NODE_ENV !== "production") setBizPayProvider(new MockPayProvider());
+  return registered;
 }
-export const setBizPayProvider = (p: BizPayProvider | null) => (provider = p);
+export const setBizPayProvider = (p: C.PayAdapter | null) => {
+  if (registered) C.unregisterPayAdapter(registered.name);
+  registered = p;
+  if (p) C.registerPayAdapter(p);
+  return p;
+};
 
 /**
- * The payment link of a request, created once. A second call returns the same link; a retry after a
+ * The payment link of a request, created once, through the business's OWN connected provider account (the
+ * money goes to the business; never through ours). A second call returns the same link; a retry after a
  * failure sends the provider the same idempotency key, so the customer can never get two charges.
+ * 7D.17-N10: the link asks for what is still owed (the balance), not the full amount after a deposit.
  */
 export async function ensurePaymentLink(ws: string, id: string, actor = "") {
-  const p = bizPayProvider();
-  if (!p) throw new PaymentError("no_provider", "No payment provider is connected for this business: the owner records payments when they arrive (cash, transfer...).");
+  bizPayProvider();
   const r = mustGet(ws, id);
-  if (r.checkout_state === "created") return { url: r.checkout_url, created: false };
+  const target = C.linkTarget(ws);
+  if (r.checkout_state === "created" && liveCheckoutUrl(ws, r)) return { url: r.checkout_url, created: false };
+  if ("block" in target) throw new PaymentError("no_provider", target.block);
+  if (r.checkout_state === "created") throw new PaymentError("no_provider", `This request's link was made through ${r.checkout_provider}, which is no longer the business's connected provider: no link is offered.`);
+  const p = target.adapter;
   if (r.cancelled || r.disputed) throw new PaymentError("closed", `Request ${id} is ${r.cancelled ? "cancelled" : "disputed"}: no payment link.`);
-  if (totals(id, r.amount_minor).balance <= 0) throw new PaymentError("closed", `Request ${id} has nothing left to pay.`);
+  const balance = totals(id, r.amount_minor).balance;
+  if (balance <= 0) throw new PaymentError("closed", `Request ${id} has nothing left to pay.`);
   // Claimed before the provider call: two calls at once make one link.
   if (pdb().prepare("UPDATE biz_pay_requests SET checkout_state = 'creating', updated_at = ? WHERE id = ? AND (checkout_state IN ('none','failed','unknown') OR (checkout_state = 'creating' AND updated_at < ?))").run(now(), id, now() - 5 * 60e3).changes !== 1)
     throw new PaymentError("in_progress", "A payment link for this request is being created right now.");
   try {
-    const link = await p.createLink({ idempotencyKey: `bpr-link:${id}`, account: ws, requestId: id, amountMinor: r.amount_minor, currency: r.currency, description: r.description });
+    const link = await p.createLink!({ idempotencyKey: `bpr-link:${id}`, account: target.account, requestId: id, amountMinor: balance, currency: r.currency, description: r.description });
     pdb().prepare("UPDATE biz_pay_requests SET checkout_state = 'created', checkout_provider = ?, checkout_ref = ?, checkout_url = ?, checkout_error = '', updated_at = ? WHERE id = ?").run(p.name, link.ref, link.url, now(), id);
     log(ws, id, "link", "created", link.url, actor);
     settle(ws, id);
     return { url: link.url, created: true };
   } catch (e) {
     const msg = (e as Error).message.slice(0, 200);
+    C.noteConnectionError(ws, msg);
     // A timeout may have created it at the provider: "unknown", and the retry uses the same key.
     const state = /timeout|after/i.test(msg) ? "unknown" : "failed";
     pdb().prepare("UPDATE biz_pay_requests SET checkout_state = ?, checkout_error = ?, updated_at = ? WHERE id = ?").run(state, msg, now(), id);
@@ -531,6 +586,13 @@ export async function ensurePaymentLink(ws: string, id: string, actor = "") {
     settle(ws, id);
     throw e;
   }
+}
+
+/** 7D.17-N10: a request's link is offered to the customer only while its provider is still the business's connected, available one. */
+export function liveCheckoutUrl(ws: string, r: Pick<RequestRow, "checkout_url" | "checkout_state" | "checkout_provider">): string {
+  if (!r.checkout_url || r.checkout_state !== "created") return "";
+  const c = C.capabilitiesOf(ws);
+  return c.state === "active" && c.provider === r.checkout_provider && c.caps.includes("links") ? r.checkout_url : "";
 }
 
 export type ProviderEvent = {
@@ -704,14 +766,14 @@ export function renderReminder(ws: string, r: RequestRow, balance: number, note 
     ? [
         `Gentile ${r.customer_name},`,
         paidSome ? `grazie per il pagamento già ricevuto${what}. Resta da saldare: ${amount}.` : `le ricordiamo il pagamento di ${amount}${what}.`,
-        r.checkout_url ? `Può pagare qui: ${r.checkout_url}` : "",
+        liveCheckoutUrl(ws, r) ? `Può pagare qui: ${r.checkout_url}` : "",
         note,
         `Se ha già pagato, ci scusi e ce lo faccia sapere: lo verifichiamo. ${businessName(ws)}`,
       ]
     : [
         `שלום ${r.customer_name},`,
         paidSome ? `תודה על התשלום שכבר התקבל${what}. נותרה יתרה לתשלום: ${amount}.` : `תזכורת לתשלום של ${amount}${what}.`,
-        r.checkout_url ? `אפשר לשלם כאן: ${r.checkout_url}` : "",
+        liveCheckoutUrl(ws, r) ? `אפשר לשלם כאן: ${r.checkout_url}` : "",
         note,
         `אם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. ${businessName(ws)}`,
       ];
@@ -767,15 +829,19 @@ export function refreshReminders(ws: string, id: string) {
   if (!r) return;
   const t = totals(id, r.amount_minor);
   const waiting = pdb()
-    .prepare("SELECT o.id, o.ref, m.note FROM biz_pay_reminders m JOIN outbox o ON o.id = m.outbox_id WHERE m.request_id = ? AND m.workspace_id = ? AND o.status IN ('pending','failed')")
-    .all(id, ws) as { id: number; ref: string; note: string }[];
+    .prepare("SELECT o.id, o.ref, o.body, m.note FROM biz_pay_reminders m JOIN outbox o ON o.id = m.outbox_id WHERE m.request_id = ? AND m.workspace_id = ? AND o.status IN ('pending','failed')")
+    .all(id, ws) as { id: number; ref: string; body: string; note: string }[];
+  // 7D.17-N10: a waiting reminder that carries a payment link whose provider is no longer the business's
+  // connected one (disconnected / unavailable) is rewritten without it and waits for the owner again.
+  const deadLink = (body: string) => !!r.checkout_url && body.includes(r.checkout_url) && !liveCheckoutUrl(ws, r);
   const block = reminderBlock(r, t);
   for (const w of waiting) {
     if (block) {
       pdb().prepare("UPDATE outbox SET status = 'discarded', error = ? WHERE id = ? AND status IN ('pending','failed')").run(`payment reminder withdrawn: ${block}`.slice(0, 300), w.id);
       log(ws, id, "reminder", "withdrawn", `#${w.id}: ${block}`);
-    } else if (w.ref !== reminderRef(id, t.balance)) {
-      pdb().prepare("UPDATE outbox SET body = ?, ref = ?, error = ? WHERE id = ? AND status IN ('pending','failed')").run(renderReminder(ws, r, t.balance, w.note), reminderRef(id, t.balance), "amount updated to the current balance", w.id);
+    } else if (w.ref !== reminderRef(id, t.balance) || deadLink(w.body)) {
+      const why = w.ref !== reminderRef(id, t.balance) ? "amount updated to the current balance" : "payment link removed: the business's provider is no longer connected";
+      pdb().prepare("UPDATE outbox SET body = ?, ref = ?, error = ? WHERE id = ? AND status IN ('pending','failed')").run(renderReminder(ws, r, t.balance, w.note), reminderRef(id, t.balance), why, w.id);
       log(ws, id, "reminder", "rewritten", `#${w.id}: ${fmtMoney(ws, t.balance, r.currency)}`);
     }
   }
@@ -800,7 +866,21 @@ export function reminderAtSend(ws: string, ref: string): string {
     refreshReminders(ws, r.id);
     return `the balance changed to ${fmtMoney(ws, t.balance, r.currency)}: the reminder was rewritten and waits for approval again`;
   }
+  // 7D.17-N10: never send a link through a provider the business no longer has connected.
+  if (r.checkout_url && !liveCheckoutUrl(ws, r)) {
+    const o = pdb().prepare("SELECT body FROM outbox WHERE workspace_id = ? AND ref = ? ORDER BY id DESC LIMIT 1").get(ws, ref) as { body: string } | undefined;
+    if (o?.body.includes(r.checkout_url)) {
+      refreshReminders(ws, r.id);
+      return "the payment link in it is no longer valid (the business's provider is not connected): the reminder was rewritten without it and waits for approval again";
+    }
+  }
   return "";
+}
+
+/** 7D.17-N10: after the owner disconnects the provider: every waiting reminder is checked again. */
+export function refreshAllReminders(ws: string) {
+  const ids = pdb().prepare("SELECT DISTINCT request_id FROM biz_pay_reminders WHERE workspace_id = ?").all(ws) as { request_id: string }[];
+  for (const { request_id } of ids) refreshReminders(ws, request_id);
 }
 
 /** Called after a reminder was really handed to the provider. */
