@@ -55,6 +55,9 @@ describe("the checks (code only)", () => {
     expect(routineSkip(a, "analyst")).toBe("quietWeek"); // the lead is a month old: nothing new this week
     const b = await biz();
     booking(b, Date.now() + 20 * 3600e3, Date.now() - 30 * 864e5);
+    // Day-before reminders are on by default: code reminds the booking, the routine would only duplicate it.
+    expect(routineSkip(b, "reminders")).toBe("codeReminds");
+    db().prepare("INSERT INTO booking_settings (workspace_id, settings, public_token) VALUES (?,?,?)").run(b, JSON.stringify({ reminders: false }), `t${b}`);
     expect(routineSkip(b, "reminders")).toBeNull();
     expect(routineSkip(b, "followup")).toBe("noRecords");
     const c = await biz("it");

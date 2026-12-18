@@ -6,7 +6,8 @@
  *  - a check that cannot read its table (a table not created yet, any error) answers "run";
  *  - the checks look for the routine's raw material, never at whether the model "would" find something.
  *
- *   reminders    (tomorrow's reminders)  no booking and no stay starting in the next 48 hours, and no records at all
+ *   reminders    (tomorrow's reminders)  no stay arriving in the next 48 hours, no records at all, and no booking in
+ *                                        the next 48 hours unless code already reminds bookings (the default)
  *   followup     (lead follow-up)        no records at all (leads and offers live in the business's records)
  *   collections  (weekly collections)    no records at all and no payment request ever made
  *   analyst, ceo (weekly report / brief) nothing new in the last 7 days: no record, booking, stay, payment or message
@@ -15,7 +16,7 @@
  */
 import { db } from "../../db";
 
-export type SkipReason = "noRecords" | "noUpcoming" | "quietWeek";
+export type SkipReason = "noRecords" | "noUpcoming" | "codeReminds" | "quietWeek";
 
 const DAY = 864e5;
 
@@ -28,17 +29,28 @@ function any(sql: string, ...args: (string | number)[]): boolean {
   }
 }
 
+/** Day-before reminders on (the default): read without creating the settings row. Unreadable → false (the routine runs). */
+function codeRemindsBookings(ws: string): boolean {
+  try {
+    const row = db().prepare("SELECT settings FROM booking_settings WHERE workspace_id = ?").get(ws) as { settings: string } | undefined;
+    return row ? JSON.parse(row.settings).reminders !== false : true;
+  } catch {
+    return false;
+  }
+}
 const hasRecords = (ws: string) => any("SELECT 1 FROM records WHERE workspace_id = ? LIMIT 1", ws);
 const ymd = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 export function routineSkip(ws: string, agentKey: string, at: number = Date.now()): SkipReason | null {
   switch (agentKey) {
     case "reminders": {
+      // Bookings are reminded by code (booking.prepareReminders, every few minutes, one per booking) unless the owner
+      // turned day-before reminders off; then the routine's own drafts are the reminders, and it runs.
       const upcoming =
-        any("SELECT 1 FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ? LIMIT 1", ws, at, at + 2 * DAY) ||
+        (!codeRemindsBookings(ws) && any("SELECT 1 FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ? LIMIT 1", ws, at, at + 2 * DAY)) ||
         any("SELECT 1 FROM stays WHERE workspace_id = ? AND status <> 'cancelled' AND check_in BETWEEN ? AND ? LIMIT 1", ws, ymd(at), ymd(at + 2 * DAY));
-      if (upcoming) return null;
-      return hasRecords(ws) ? null : "noUpcoming";
+      if (upcoming || hasRecords(ws)) return null;
+      return any("SELECT 1 FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ? LIMIT 1", ws, at, at + 2 * DAY) ? "codeReminds" : "noUpcoming";
     }
     case "followup":
       return hasRecords(ws) ? null : "noRecords";

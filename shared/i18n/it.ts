@@ -1664,6 +1664,7 @@ export const it: Record<MessageKey, string> = {
   "activity.routineSkipped": "L'attività \"{name}\" questa volta non è partita, senza costi: {why}",
   "routine.skip.noRecords": "non ci sono ancora schede (contatti, preventivi o conti) su cui lavorare",
   "routine.skip.noUpcoming": "nessun appuntamento o arrivo nei prossimi due giorni",
+  "routine.skip.codeReminds": "i promemoria per i prossimi appuntamenti partono già in automatico dall'agenda",
   "routine.skip.quietWeek": "nell'ultima settimana non è cambiato nulla",
   "activity.versionRestored": "Ripristino della versione {n}",
   "actor.agent": "Assistente {name}",

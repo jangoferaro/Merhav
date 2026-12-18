@@ -1665,6 +1665,7 @@ export const he = {
   "activity.routineSkipped": "השגרה \"{name}\" לא הופעלה הפעם, בלי עלות: {why}",
   "routine.skip.noRecords": "אין עדיין רשומות (לידים, הצעות או חשבונות) לעבוד עליהן",
   "routine.skip.noUpcoming": "אין תורים או הגעות ביומיים הקרובים",
+  "routine.skip.codeReminds": "התזכורות לתורים הקרובים כבר יוצאות אוטומטית מהיומן",
   "routine.skip.quietWeek": "לא היה שום שינוי בעסק בשבוע האחרון",
   "activity.versionRestored": "שחזור גרסה {n}",
   "actor.agent": "סוכן {name}",
