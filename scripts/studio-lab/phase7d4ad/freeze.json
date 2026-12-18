@@ -1,6 +1,6 @@
 {
-  "takenAt": "2026-12-18T11:10:09.981Z",
-  "sha256": "8a85bd9e268adac36e9899b1919dad7dd3beb081f7449c03f636a534a0d41643",
+  "takenAt": "2026-12-18T11:32:10.230Z",
+  "sha256": "66e5309d506ba52e4ab9eec7dc82704541b8c39efd67d54a5de488edf7375229",
   "model": {
     "model": "claude-opus-5-5",
     "chatEffort": "medium"
@@ -8,11 +8,11 @@
   "groups": {
     "agent": {
       "files": 7,
-      "sha256": "ca0377bef778676c54fa2678efafa8f543ee4cfccdebb176a182a76d1773e3b8"
+      "sha256": "bbc3fda5eb630eda4b14290c922717e19eb57f1eb8c14b6a098a6aa980ccdc4b"
     },
     "tools": {
       "files": 36,
-      "sha256": "48ed156add323f0228abff33c79e0da10655d6c02e6021d45f78f1384f19de4b"
+      "sha256": "e1f711e7aaed382314f96984c7f9f664cf3cfd4653798fcb22506c5e2ddbb4ed"
     },
     "visual": {
       "files": 16,
@@ -24,7 +24,7 @@
     },
     "critic": {
       "files": 2,
-      "sha256": "dc7064d4ebb595359244b8a1db1c07f85501e61315e61587c9695e060a8b64e5"
+      "sha256": "788d5881e4c96c10bc71c5aa8a7f58a2d35bab64119921750060643029b8b75d"
     },
     "runtime": {
       "files": 5,
@@ -123,7 +123,7 @@
     "shared/team/he.ts": "69f5cd8c0eb2ebdd6fa5d069cec3c7d76b1e591e68a45e1a6e4e6fe4f68865a4",
     "shared/team/it.ts": "3ac548481e55a4f096099ac36096ec00a5a54101ea1746b37d16a2f151b78ac3",
     "shared/team/types.ts": "8b4603b2f1e8b740ae1c2ec3a66c0f68dddf9a8be62c5267e41b269a66c44f20",
-    "server/modules/agents.ts": "3fa173faaa1bc6c5fd9e7aea5f178c3f6bebab8d85c05bedc7138587a24cabcc",
+    "server/modules/agents.ts": "5157bc2bda39cee3193c5051e3f10c125b0aeca84057083deb97153c5b891e85",
     "server/upgrades/releases.ts": "51d7324efb1daebd7cb254ba5d0b2c67e48e510fde97ffeffbc8de9fe55e159d",
     "server/upgrades/catalog.ts": "0f1f024dc8b96f3e8a27526bf9bab864f4081409590b7c5dfb53f19f7660ebce",
     "server/upgrades/coreRules.ts": "42d0d6d0df937c7670d789c604ad6a5fa36d6726ff0f963de5b759aded62e474",
@@ -140,7 +140,7 @@
     "server/modules/design/autofix.ts": "f7554953f562c791aba8042ab481119650fad0974dec9e32928a90b71ffa92ec",
     "server/modules/design/ownerWords.ts": "521362a1b2c6407b6b26d24e230bffd8b2e5958a43497e4c695e12aaf0648577",
     "server/modules/design/delivery.ts": "8e82c8377b40ec37c503bc0a8aacdfeb15211c6e6d6518c6ee6ae63d166b4407",
-    "server/modules/design/concepts.ts": "17387d3535b4347fc412531ce651ccd0556531f4cda95f04f8a63a86e841bb0b",
+    "server/modules/design/concepts.ts": "47fa9da060f6eb27e3a6383b313be9137880a4610072345b23b9249e98084e5d",
     "server/modules/design/studioStatus.ts": "7a2a689cf7a6dec0e9f6e7d3c218a38a3489336fde77266446e242505c9b988f",
     "server/modules/tools.ts": "f1e786c75c39a89e2e85817e056e421163d590803a9c2f674586d5503d91c8e0",
     "server/modules/studio/render.ts": "fbb43bde9d20b4db2b42123320afe568a0cd88acc7a7a8c45a19739b435e19cf",
@@ -149,7 +149,7 @@
     "server/modules/design/adStages.ts": "f000af7ae8ce0ab9abf7d924d1c27336e5ad6cac7f7bacaf60e3c0baf0f8e5ff",
     "server/modules/design/refVisuals.ts": "f78b5489666db16562b8d9ec1d740266b8e6f2db290edf7248ed2f02a4e9e2af",
     "server/modules/economy/loopSavings.ts": "04e394608155b81576d5a60922b25831a4cbdc0bca461f594915a440f65811c9",
-    "server/modules/design/pipeline.ts": "31d6f8d1b82b7d976291481e365d6ad0889244859b7c062e2f4b7683494354e9",
+    "server/modules/design/pipeline.ts": "be3fe9f1d833acf11433f60390b8e7685fd741b4fde56b831519db7467251b8d",
     "server/modules/design/ownerMessage.ts": "fc1b92680c0dcb57c78f37450316b7c0a361ec5307380a9d09a95616f2f2625e",
     "scripts/studio-lab/phase7d8/harsit-fix.mts": "81fe0719503e914ae813a3ad937a09cac9e60ba03599f1cacf074abc105ff8cd",
     "scripts/studio-lab/phase7d9/run02/records.json": "0a893cf7a9b5a09ef60aab892f4bf7abfa4b43c28fdaa673a651d4a8ab52e8b6",
@@ -184,7 +184,7 @@
     "server/modules/design/school/domains-01-16.json": "359ad4913ef203548fd15a3bf05bb974cc735e75d67263724b1870925e9dc64d",
     "server/modules/design/school/domains-17-32.json": "507ed5e398d6cac956d54e0917bc77a98e46a0ec1dbb72a635bd383f77a0e63c",
     "server/modules/design/refs/research-7d2.json": "857bb7e34f392b7c3dcde987fb92c9d4b76daf30fbdef54c8dc7b965c9a32b7d",
-    "server/modules/design/blindCritic.ts": "f74ada3d00d3a37c569b9529a5d693be7e3a1a8a678e9eadb95b29a9da206606",
+    "server/modules/design/blindCritic.ts": "8534928df16e6f977262d3862e83371eec2a277449455fb55526849ddc15dc77",
     "server/modules/design/techCheck.ts": "d1a12092b5cc0c75190728619b64a446da78533b03d8ef3273be3d15c726921b",
     "server/llm.ts": "01d913d512ca0670bda1ee8417b3703612de2965ae4365c46554ba8bf57509ac",
     "server/env.ts": "df7c9689c09040a2e08ae9e704bdc7b06dc3504994982aabda2c991736ebe011",
