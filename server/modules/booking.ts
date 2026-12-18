@@ -242,7 +242,8 @@ export async function setBookingStatus(workspaceId: string, id: string, status: 
     tx(db(), () => {
       if (!stillFree(workspaceId, b)) throw new UserError("err.slotTaken", undefined, 409);
       try {
-        db().prepare("UPDATE bookings SET status = ? WHERE id = ?").run(status, id);
+        // Its reminder was withdrawn with the cancellation: prepared again (the outbox key keeps it to one).
+        db().prepare("UPDATE bookings SET status = ?, reminder_at = NULL WHERE id = ?").run(status, id);
       } catch (e) {
         if (/UNIQUE constraint failed: bookings/.test((e as Error).message)) throw new UserError("err.slotTaken", undefined, 409);
         throw e;

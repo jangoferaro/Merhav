@@ -65,3 +65,21 @@ describe.each(["he1", "it1"] as const)("re-activating a booking whose time was g
     expect(activeOf(ws).reduce((n, b) => n + b.seats, 0)).toBe(2);
   });
 });
+
+describe.each(["he1", "it1"] as const)("the reminder of a booking made active again (%s)", (ws) => {
+  it("cancelled after its reminder was prepared (withdrawn), confirmed again: one reminder is prepared again, never two", async () => {
+    booking.saveBookingSettings(ws, { ...booking.getBookingSettings(ws).settings, reminders: true });
+    const a = booking.createBooking(ws, { service: "", date: DAY, time: "10:00", customer_name: "Demo A", phone: "+972521110001", source: "manual" });
+    const run = () => booking.prepareReminders(at(ws, DAY, "10:00") - 24 * 3600e3);
+    await run();
+    const live = () => (db().prepare("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND ref LIKE ? AND status IN ('pending','sending','sent','failed')").get(ws, `booking:${a.id}@%`) as { n: number }).n;
+    expect(live()).toBe(1);
+    await booking.setBookingStatus(ws, a.id, "cancelled");
+    expect(live()).toBe(0);
+    await booking.setBookingStatus(ws, a.id, "confirmed");
+    await run();
+    expect(live()).toBe(1);
+    await run();
+    expect(live()).toBe(1);
+  });
+});

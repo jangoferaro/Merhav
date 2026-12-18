@@ -1,0 +1,38 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a6c87c7a6d1e6be36
+
+(node:16487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/review7d14T1A/bookingReactivate.test.ts (8 tests | 2 failed) 585ms
+   × the reminder of a booking made active again (he1) > cancelled after its reminder was prepared (withdrawn), confirmed again: one reminder is prepared again, never two 69ms
+     → expected +0 to be 1 // Object.is equality
+   × the reminder of a booking made active again (it1) > cancelled after its reminder was prepared (withdrawn), confirmed again: one reminder is prepared again, never two 68ms
+     → expected +0 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > the reminder of a booking made active again (he1) > cancelled after its reminder was prepared (withdrawn), confirmed again: one reminder is prepared again, never two
+ FAIL  server/review7d14T1A/bookingReactivate.test.ts > the reminder of a booking made active again (it1) > cancelled after its reminder was prepared (withdrawn), confirmed again: one reminder is prepared again, never two
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ server/review7d14T1A/bookingReactivate.test.ts:81:20
+     79|     await booking.setBookingStatus(ws, a.id, "confirmed");
+     80|     await run();
+     81|     expect(live()).toBe(1);
+       |                    ^
+     82|     await run();
+     83|     expect(live()).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  10:33:47
+   Duration  1.19s (transform 333ms, setup 0ms, collect 438ms, tests 585ms, environment 0ms, prepare 35ms)
+
