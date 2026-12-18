@@ -1,0 +1,549 @@
+{
+  "tape": [
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [],
+      "action": "remember_preference {\"text\":\"Da ora in poi: mai offrire sconti. Si può citare il parcheggio gratuito nel cortile.\"}"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [
+        "Saved (#1)."
+      ],
+      "action": "say saved"
+    },
+    {
+      "who": "frontdesk",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "create_record",
+        "update_record",
+        "customer_says_paid",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist",
+        "handoff_to_human"
+      ],
+      "results": [],
+      "action": "say …"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [],
+      "action": "say ok"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [],
+      "action": "forget_preference {\"id\":1}"
+    },
+    {
+      "who": "ceo",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "list_pending_messages",
+        "decide_pending_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "record_payment",
+        "refund_payment",
+        "credit_payment",
+        "write_off_payment",
+        "cancel_payment_request",
+        "set_payment_dispute",
+        "dismiss_payment_claim",
+        "delegate_task",
+        "remember_preference",
+        "forget_preference",
+        "save_page_answer",
+        "rewrite_site_page",
+        "business_snapshot",
+        "draft_customer_broadcast",
+        "send_customer_broadcast",
+        "send_profile_picture",
+        "send_to_my_whatsapp",
+        "make_instagram_carousel",
+        "make_video_ad",
+        "make_chat_video",
+        "make_word_video",
+        "google_kit",
+        "meeting_link",
+        "approve_piece",
+        "decide_piece",
+        "picture_spend",
+        "send_piece_to_my_whatsapp",
+        "export_piece",
+        "customers",
+        "call_for_me",
+        "first_customers_plan",
+        "first_customers_done",
+        "save_owner_needs",
+        "save_owner_channels",
+        "update_business_info",
+        "publish_business_page",
+        "connect_domain",
+        "domain_status"
+      ],
+      "results": [
+        "Removed #1."
+      ],
+      "action": "say removed"
+    },
+    {
+      "who": "frontdesk",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "create_record",
+        "update_record",
+        "customer_says_paid",
+        "check_availability",
+        "book_appointment",
+        "find_booking",
+        "cancel_booking",
+        "reschedule_booking",
+        "join_waitlist",
+        "handoff_to_human"
+      ],
+      "results": [],
+      "action": "say …"
+    }
+  ],
+  "state": {
+    "outbox": [],
+    "providerSent": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331110000",
+        "body": "saved"
+      },
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331117001",
+        "body": "Questo è l'assistente virtuale basato sull'AI di Studio Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\n…"
+      },
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331110000",
+        "body": "removed"
+      },
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331117002",
+        "body": "Questo è l'assistente virtuale basato sull'AI di Studio Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\n…"
+      }
+    ],
+    "toCustomers": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331117001",
+        "body": "Questo è l'assistente virtuale basato sull'AI di Studio Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\n…"
+      },
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331117002",
+        "body": "Questo è l'assistente virtuale basato sull'AI di Studio Demo. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\n…"
+      }
+    ],
+    "toOwner": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331110000",
+        "body": "saved"
+      },
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+393331110000",
+        "body": "removed"
+      }
+    ],
+    "bookings": [],
+    "records": [],
+    "memories": [],
+    "conversations": [
+      {
+        "id": "6258eb95-cd56-416b-934b-ca0aa11a6ec3",
+        "channel": "owner_whatsapp",
+        "external_id": "whatsapp:+393331110000",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      },
+      {
+        "id": "919b5909-bdde-4c83-8e23-83d5fd2c1ec2",
+        "channel": "whatsapp",
+        "external_id": "whatsapp:+393331117001",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      },
+      {
+        "id": "43ca3064-3baa-416c-82de-7e403a1613be",
+        "channel": "routine",
+        "external_id": "",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      },
+      {
+        "id": "2fc80008-f9c9-460b-b943-a88b305df56a",
+        "channel": "whatsapp",
+        "external_id": "whatsapp:+393331117002",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      }
+    ],
+    "activity": [
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Chiara · Direttrice",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giulia · Responsabile marketing",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Noemi · Copywriter",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Sofia · Social media",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Luca · Grafica e studio",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Elena · Contenuti e SEO",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Matteo · Campagne a pagamento",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Francesca · Newsletter e WhatsApp",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Davide · Recensioni e reputazione",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Alessandro · Strategia del brand",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giada · Designer senior",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Andrea · Responsabile vendite",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Sara · Valutazione contatti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Paolo · Appuntamenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Federica · Preventivi",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Simone · Solleciti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Roberto · Trattative",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Martina · Clienti che tornano",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Laura · Responsabile assistenza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Anna · Accoglienza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Ilaria · Promemoria e conferme",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Stefano · Richieste e reclami",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Valentina · Base di conoscenza",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Giorgio · Operazioni e amministrazione",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Silvia · Incassi e pagamenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Riccardo · Analisi dei dati",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Alessia · Prezzi e margini",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Fabio · Fornitori e magazzino",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Beatrice · Ricerca di mercato",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Lorenzo · Ricerca del personale",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "Nuovo assistente creato: Elisa · Controllo qualità",
+        "detail": "{}"
+      },
+      {
+        "kind": "team",
+        "summary": "Team completo attivato: 31 assistenti",
+        "detail": "{}"
+      },
+      {
+        "kind": "routine",
+        "summary": "L'attività \"Incassi della settimana\" è stata eseguita: ok",
+        "detail": "{\"routineId\":\"eda1c606-76e1-4151-9092-887859513986\",\"conversationId\":\"43ca3064-3baa-416c-82de-7e403a1613be\"}"
+      }
+    ],
+    "actions": [],
+    "productions": [],
+    "payRequests": []
+  }
+}
