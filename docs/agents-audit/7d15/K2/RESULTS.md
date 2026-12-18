@@ -164,8 +164,10 @@ Tested (scripted model, no money):
 - Existing studio tests unchanged and green, run together with the new file: pipeline7d8, concepts, creative7d7,
   studio7d13, server/modules/design/tests (8 files), economy7d14/requests (the agents' request hashes of the 7D.15
   baseline): 14 files, 115 tests pass (17 of them new). Package tests: 133 pass. `tsc` clean.
-- Dry regression off 14/14 identical; with `PROFESSIONAL_GUIDANCE=apply` see `dry5-apply.txt` (the scripted model
-  ignores the advice and its sizes are fixed, so this only shows every path still ends the same way).
+- Dry regression off 14/14 identical. With `PROFESSIONAL_GUIDANCE=apply` also 14/14 the same outcomes
+  (`dry5-apply.txt`, `dry5-apply-compare.txt`). The scripted model ignores the advice and its token sizes are fixed,
+  so this shows only that every path (owner yes/no/no answer, AI failure, free instead, critic no) still ends the
+  same way with the layer on. It is not a measurement of cost or quality.
 
 Not proven:
 - That any of this makes better ads. Only a blind real-model comparison can say (K3's harness; arms A and B differ
