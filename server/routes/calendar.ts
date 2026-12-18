@@ -10,6 +10,7 @@ import {
   createBooking,
   getBookingSettings,
   listBookings,
+  MAX_CUSTOMER_SEATS,
   moveBooking,
   saveBookingSettings,
   setBookingStatus,
@@ -266,6 +267,9 @@ calendar.post(
     if (!rateLimit(`book-ws:${w}`, Number(process.env.PUBLIC_BOOKINGS_PER_DAY) || 40, 864e5)) return res.status(429).json({ error: wsText(w, "server.tooManySubmissions") });
     const b = BookingBody.parse(req.body);
     if (!b.phone && !b.email) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
+    // 7D.14-T1A: a visitor takes at most as many places as the customer's agent may book (one request
+    // could fill a whole class); more is arranged with the team.
+    if ((b.seats ?? 1) > MAX_CUSTOMER_SEATS) return res.status(400).json({ error: wsText(w, "err.invalidInput") });
     const booking = createBooking(w, { ...b, source: "public" });
     res.json({ ok: true, id: booking.id, pending: booking.status === "pending" });
   })
