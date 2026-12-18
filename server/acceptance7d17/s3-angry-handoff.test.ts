@@ -90,13 +90,13 @@ describe.each(MARKETS)("scenario 3 angry customer → documented human handling 
     expect(listServiceCases(m.ws, { state: "open" })[0].owner_notified).toBe(false);
   });
 
-  // ---- N2 (handoff states). Kept honest: these fail today; the integrator flips them after N2 merges. ----
-  it.fails("[expected-fail N2] the agents' case report never states 'nobody has it' from a failed notice alone", async () => {
+  // ---- N2 (handoff states): flipped after the N2 merge; assertions read N2's per-case record. ----
+  it("the agents' case report never states 'nobody has it' from a failed notice alone", async () => {
     await business(mk);
     const t2 = (buildTools(MK(mk).ws, ["read_data"], "x") as unknown as { name: string; description: string }[]).find((x) => x.name === "list_service_cases")!;
     expect(t2.description).not.toMatch(/nobody has it/i);
   });
-  it.fails("[expected-fail N2] after the owner opened the case and answered, the report shows viewed + answered, not 'waiting for a person'", async () => {
+  it("after the owner opened the case and answered, the report shows viewed + answered, not 'waiting for a person'", async () => {
     const B = await business(mk);
     const { m } = B;
     B.script({ frontdesk: [() => use("handoff_to_human", { reason: "complaint", summary: t.angry }), () => say(t.ai)] });
@@ -106,7 +106,12 @@ describe.each(MARKETS)("scenario 3 angry customer → documented human handling 
     const viewed = JSON.stringify(listServiceCases(m.ws, { state: "all" })[0]);
     expect(viewed).toMatch(/view|seen|opened/i);
     await B.api("POST", `/api/inbox/${conv}/reply`, { text: t.reply });
-    expect(listServiceCases(m.ws, { state: "all" })[0].state).not.toBe("waiting_for_person");
+    // N2 keeps the conversation with the person (state stays waiting_for_person, mode human); the
+    // evidence of handling is the per-case record, not a state flip.
+    const rec = (listServiceCases(m.ws, { state: "all" })[0] as unknown as { record: { seen_by_team: string; in_handling: string; customer_answer: string } }).record;
+    expect(rec.seen_by_team).toBe("yes");
+    expect(rec.in_handling).toBe("yes");
+    expect(rec.customer_answer).not.toBe("none_recorded");
   });
 });
 const MK = (mk: "he" | "it") => H.MK[mk];
