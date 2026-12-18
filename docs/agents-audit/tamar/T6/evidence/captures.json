@@ -1,0 +1,4792 @@
+{
+ "base/he/chat-owner-direct": {
+  "what": "before T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 334,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 8771,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 9238,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 12008,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 12538,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 13761,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 15804,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 2405,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 17589,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 18032,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 5796,
+    "messagesChars": 2427,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     52227,
+     5784
+    ]
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2504,
+    "images": 2,
+    "imageBytes": [
+     52227,
+     17049
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 2841,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     52260,
+     5802
+    ]
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3280,
+    "images": 3,
+    "imageBytes": [
+     52260,
+     52227,
+     17049
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 5950,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     14118
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 6633,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     14118
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 25298,
+    "images": 2,
+    "imageBytes": [
+     14130,
+     14118
+    ]
+   }
+  ],
+  "steps": []
+ },
+ "base/he/pipeline-off": {
+  "what": "before T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1488,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6432,
+    "messagesChars": 7480,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6432,
+    "messagesChars": 4300,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4690 ms (piece pr_560b3180-59ae-49cb-9ccd-a1a6aa364336, picture 0fdd1ea4-eb7c-41c5-900d-9465cdf06cfa, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "base/he/pipeline-economy": {
+  "what": "before T6, all switches off",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1429,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1441,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6432,
+    "messagesChars": 7344,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6432,
+    "messagesChars": 4112,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4967 ms (piece pr_d49a31f3-d745-4a07-b1f6-f22cee026fa8, picture 569f3fc6-9dd0-4ba8-a4be-ce60025c705c, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "base/he/pipeline-cap-060": {
+  "what": "before T6, all switches off",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1488,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 10324,
+    "systemChars": 6432,
+    "messagesChars": 7480,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2744): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "base/it/chat-owner-direct": {
+  "what": "before T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 360,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 7204,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 7677,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 10535,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 11065,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 12288,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 14331,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 16116,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 16559,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6866,
+    "messagesChars": 2486,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     57555,
+     6675
+    ]
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2561,
+    "images": 2,
+    "imageBytes": [
+     57555,
+     17049
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 2900,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     57675,
+     6537
+    ]
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3337,
+    "images": 3,
+    "imageBytes": [
+     57675,
+     57555,
+     17049
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 6009,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     16356
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 6692,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     16356
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 23855,
+    "images": 2,
+    "imageBytes": [
+     16239,
+     16356
+    ]
+   }
+  ],
+  "steps": []
+ },
+ "base/it/pipeline-off": {
+  "what": "before T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1544,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6977,
+    "messagesChars": 7536,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6977,
+    "messagesChars": 4300,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4998 ms (piece pr_007265e0-a1ac-48fd-b6ea-68a05d4a82b8, picture 5f7a9444-b2e6-4d9c-b43d-44c73f633ed6, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "base/it/pipeline-economy": {
+  "what": "before T6, all switches off",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1485,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1465,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6977,
+    "messagesChars": 7400,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6977,
+    "messagesChars": 4112,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4756 ms (piece pr_44970f6d-0698-4ed4-bc59-4cc21263b16b, picture 42f6c8ed-0170-46ad-abf0-4855044db1a5, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "base/it/pipeline-cap-060": {
+  "what": "before T6, all switches off",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1544,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 10264,
+    "systemChars": 6977,
+    "messagesChars": 7536,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2755): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "off/he/chat-owner-direct": {
+  "what": "after T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 334,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 8771,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 9238,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 12008,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 12538,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 13761,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 15804,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 2405,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 17589,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 18032,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 5796,
+    "messagesChars": 2427,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     52227,
+     5784
+    ]
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2504,
+    "images": 2,
+    "imageBytes": [
+     52227,
+     17049
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 2841,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     52260,
+     5802
+    ]
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3280,
+    "images": 3,
+    "imageBytes": [
+     52260,
+     52227,
+     17049
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 5796,
+    "messagesChars": 5950,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     14118
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 6633,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     14118
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 5796,
+    "messagesChars": 25298,
+    "images": 2,
+    "imageBytes": [
+     14130,
+     14118
+    ]
+   }
+  ],
+  "steps": []
+ },
+ "off/he/pipeline-off": {
+  "what": "after T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1488,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6432,
+    "messagesChars": 7480,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6432,
+    "messagesChars": 4300,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4713 ms (piece pr_9e3a59f2-9125-4531-b37a-7298d4ab6a26, picture 0e4d913b-84d6-4cf1-8a9b-8ef1b06a295b, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "off/he/pipeline-economy": {
+  "what": "after T6, all switches off",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1429,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1441,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6432,
+    "messagesChars": 7344,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6432,
+    "messagesChars": 4112,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4259 ms (piece pr_eab62491-d76f-4b1a-8519-326844dc9f58, picture e0244f54-1cd2-4e04-936c-4225d746cf51, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "off/he/pipeline-cap-060": {
+  "what": "after T6, all switches off",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1488,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 10324,
+    "systemChars": 6432,
+    "messagesChars": 7480,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2744): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "off/it/chat-owner-direct": {
+  "what": "after T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 360,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 7204,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 7677,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 10535,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 11065,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 12288,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 14331,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 16116,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 16559,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6866,
+    "messagesChars": 2486,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     57555,
+     6675
+    ]
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2561,
+    "images": 2,
+    "imageBytes": [
+     57555,
+     17049
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 2900,
+    "images": 1,
+    "imageBytes": [
+     16776
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     57675,
+     6537
+    ]
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3337,
+    "images": 3,
+    "imageBytes": [
+     57675,
+     57555,
+     17049
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6866,
+    "messagesChars": 6009,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     16356
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 6692,
+    "images": 2,
+    "imageBytes": [
+     16776,
+     16356
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "model": "claude-opus-5-5",
+    "maxTokens": 16000,
+    "systemChars": 6866,
+    "messagesChars": 23855,
+    "images": 2,
+    "imageBytes": [
+     16239,
+     16356
+    ]
+   }
+  ],
+  "steps": []
+ },
+ "off/it/pipeline-off": {
+  "what": "after T6, all switches off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1544,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6977,
+    "messagesChars": 7536,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6977,
+    "messagesChars": 4300,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4307 ms (piece pr_b204a11b-eb75-486c-8825-2a420a922b2e, picture c8a7e3aa-8141-44fc-83a3-e5d090eba3b4, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "off/it/pipeline-economy": {
+  "what": "after T6, all switches off",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1485,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1465,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6977,
+    "messagesChars": 7400,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6977,
+    "messagesChars": 4112,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 3902 ms (piece pr_8fe2f878-97c8-45e7-98aa-1b2b30b31a3c, picture 7372b63f-3098-4386-9ce1-f1c430bc25b3, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "off/it/pipeline-cap-060": {
+  "what": "after T6, all switches off",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1544,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 10264,
+    "systemChars": 6977,
+    "messagesChars": 7536,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2755): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "lookonly/he/pipeline-off": {
+  "what": "after T6, TAMAR_POSTFIX_LOOK=apply alone (TAMAR_GUIDANCE off)",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1488,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6432,
+    "messagesChars": 7480,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6432,
+    "messagesChars": 4300,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4621 ms (piece pr_8547c543-c322-4950-8b0e-302cbcf39f8c, picture dfddd855-8a27-4e91-904f-ecdbadcd16f6, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "lookonly/he/pipeline-economy": {
+  "what": "after T6, TAMAR_POSTFIX_LOOK=apply alone (TAMAR_GUIDANCE off)",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2768,
+    "messagesChars": 1429,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1441,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6432,
+    "messagesChars": 7344,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6432,
+    "messagesChars": 4112,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4206 ms (piece pr_52d5b1ad-dcf8-48ef-9b9a-50280fc92414, picture 47f13db4-0e2d-4ac3-811e-d649d902557a, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "lookonly/it/pipeline-off": {
+  "what": "after T6, TAMAR_POSTFIX_LOOK=apply alone (TAMAR_GUIDANCE off)",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1544,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6977,
+    "messagesChars": 7536,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6977,
+    "messagesChars": 4300,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 5147 ms (piece pr_161080f7-610a-467e-be7d-e621121a661f, picture 7f6d0db5-2d9a-401b-bcbc-0ab459434bb4, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "lookonly/it/pipeline-economy": {
+  "what": "after T6, TAMAR_POSTFIX_LOOK=apply alone (TAMAR_GUIDANCE off)",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3313,
+    "messagesChars": 1485,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1465,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6977,
+    "messagesChars": 7400,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6977,
+    "messagesChars": 4112,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4869 ms (piece pr_cb4900f3-9f61-4b4a-a7b6-fa4c6e619a08, picture b9474512-a477-4255-ae27-3755cec1b0a4, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "base-apply/he/pipeline-off": {
+  "what": "before T6, TAMAR_GUIDANCE=apply",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6433,
+    "messagesChars": 7883,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4060 ms (piece pr_619e5014-be23-4767-8fce-f7c0f1a7e28f, picture 8aa275a5-631c-4846-b498-8d2d29b4ab77, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "base-apply/he/pipeline-economy": {
+  "what": "before T6, TAMAR_GUIDANCE=apply",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1441,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6433,
+    "messagesChars": 7883,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4577 ms (piece pr_164ea817-b8d8-4668-8476-2c6f39e04f98, picture e227091d-757f-4069-80e1-6da73463c945, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "base-apply/he/pipeline-cap-060": {
+  "what": "before T6, TAMAR_GUIDANCE=apply",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9967,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2744): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "base-apply/it/pipeline-off": {
+  "what": "before T6, TAMAR_GUIDANCE=apply",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6968,
+    "messagesChars": 7931,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 3945 ms (piece pr_298ab74f-d897-4c90-b5be-53ec5d3a27f4, picture 1d04866a-c614-44ca-befa-3d3f195196ce, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "base-apply/it/pipeline-economy": {
+  "what": "before T6, TAMAR_GUIDANCE=apply",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1465,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6968,
+    "messagesChars": 7931,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4135 ms (piece pr_b42ed2f8-859a-4845-aecc-fa6fa327a52a, picture 91e0bba9-888e-4438-953f-4fccaa0c5eb1, layered asset d5ed470d2bce17c0a742c9d",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "base-apply/it/pipeline-cap-060": {
+  "what": "before T6, TAMAR_GUIDANCE=apply",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9827,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2755): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "apply/he/pipeline-off": {
+  "what": "after T6, TAMAR_GUIDANCE=apply, TAMAR_POSTFIX_LOOK off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6433,
+    "messagesChars": 7883,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4529 ms (piece pr_e21818d3-cef9-4504-ba91-76b4818c3184, picture 6a4bd5ea-3e89-42d3-9a1b-ed430b31aa6c, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"6a4bd5ea-3e89-42d3-9a1b-ed430b31aa6c\",\"before\":\"5f0e4329-f7b7-468b-bd9b-e0d5c4247ae4\",\"source\":\"1be249d2-d41f-45ee-9b90-7500f56f6993\",\"critiqued\":true",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "apply/he/pipeline-economy": {
+  "what": "after T6, TAMAR_GUIDANCE=apply, TAMAR_POSTFIX_LOOK off",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1441,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6433,
+    "messagesChars": 7883,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4587 ms (piece pr_c9441353-7386-45e0-91ab-7f3a0d3a2880, picture 2cddac39-c6a0-4aed-96ce-ffff4d9094a2, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"2cddac39-c6a0-4aed-96ce-ffff4d9094a2\",\"before\":\"9a255ea9-8431-408b-ba53-2155f4a2574a\",\"source\":\"57391e95-11a3-4155-a6fe-6f93968d68b9\",\"critiqued\":true",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "apply/he/pipeline-cap-060": {
+  "what": "after T6, TAMAR_GUIDANCE=apply, TAMAR_POSTFIX_LOOK off",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9967,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2744): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "apply/it/pipeline-off": {
+  "what": "after T6, TAMAR_GUIDANCE=apply, TAMAR_POSTFIX_LOOK off",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6968,
+    "messagesChars": 7931,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4363 ms (piece pr_222e8563-fdc0-40e6-a797-c11098a82c08, picture 4619a3f5-5922-438f-8c85-c2cabce191ce, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"4619a3f5-5922-438f-8c85-c2cabce191ce\",\"before\":\"415047e7-e9a6-495d-9e9b-c46d01a89119\",\"source\":\"a1a86f90-125f-45c2-82bb-c0e8071097a9\",\"critiqued\":true",
+   "status ready stoppedBy null cost 0.575352"
+  ]
+ },
+ "apply/it/pipeline-economy": {
+  "what": "after T6, TAMAR_GUIDANCE=apply, TAMAR_POSTFIX_LOOK off",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1465,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6968,
+    "messagesChars": 7931,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 5037 ms (piece pr_190015e5-78d2-4b84-bc0f-eb392859392d, picture 59bc8ce2-a941-4043-8f1b-1e638ef8b66b, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"59bc8ce2-a941-4043-8f1b-1e638ef8b66b\",\"before\":\"9c426dce-9f65-4891-8b3c-7b5ba1473ded\",\"source\":\"bf655876-aa9c-47a7-8a72-b70a2f9a26fe\",\"critiqued\":true",
+   "status ready stoppedBy null cost 0.537976"
+  ]
+ },
+ "apply/it/pipeline-cap-060": {
+  "what": "after T6, TAMAR_GUIDANCE=apply, TAMAR_POSTFIX_LOOK off",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9827,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2755): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "look/he/pipeline-off": {
+  "what": "after T6, TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6433,
+    "messagesChars": 7883,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 2769,
+    "messagesChars": 4691,
+    "images": 3,
+    "imageBytes": [
+     9405,
+     9462,
+     6123
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4887 ms (piece pr_0e3e8b3e-d61e-4a83-8562-ce4b72417e03, picture ad2ca0cc-6a62-441c-9287-e69fb9e9b33b, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"ad2ca0cc-6a62-441c-9287-e69fb9e9b33b\",\"before\":\"8a96cec3-8685-4c22-b01c-5653f42fe38e\",\"source\":\"d5cf89bd-592e-43c2-9f37-b34848a3ca47\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"ad2ca0cc-6a62-441c-9287-e69fb9e9b33b\",\"8a96cec3-8685-4c22-b01c-5653f42fe38e\",\"d5cf89bd-592e-43c2-9f37-b34848a3ca47\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.583352"
+  ]
+ },
+ "look/he/pipeline-economy": {
+  "what": "after T6, TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1441,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6433,
+    "messagesChars": 7883,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3370,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 2769,
+    "messagesChars": 4691,
+    "images": 3,
+    "imageBytes": [
+     9405,
+     9462,
+     6123
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4238 ms (piece pr_4d1a3fb1-b898-464c-8158-badc7f672862, picture ef2af573-06dc-4792-8be6-746a35232e9d, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"ef2af573-06dc-4792-8be6-746a35232e9d\",\"before\":\"28317ab6-5ddf-482c-864e-abbadd0993fe\",\"source\":\"a1f20c26-0226-4780-a66a-f6333e16ce16\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"ef2af573-06dc-4792-8be6-746a35232e9d\",\"28317ab6-5ddf-482c-864e-abbadd0993fe\",\"a1f20c26-0226-4780-a66a-f6333e16ce16\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.545976"
+  ]
+ },
+ "look/he/pipeline-cap-060": {
+  "what": "after T6, TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 2769,
+    "messagesChars": 2528,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 3627,
+    "messagesChars": 1680,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9967,
+    "systemChars": 6433,
+    "messagesChars": 11066,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2566,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2744): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ },
+ "look/it/pipeline-off": {
+  "what": "after T6, TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply",
+  "env": {},
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6968,
+    "messagesChars": 7931,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 3304,
+    "messagesChars": 4852,
+    "images": 3,
+    "imageBytes": [
+     9405,
+     9462,
+     6123
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 6246 ms (piece pr_08aa0767-12a3-4b7c-adcd-a203ae8b9793, picture 117b9d92-9be8-4da8-9e24-eb889c1e7057, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"117b9d92-9be8-4da8-9e24-eb889c1e7057\",\"before\":\"422d6be9-ebc9-4ff7-b4e2-03659226f101\",\"source\":\"2ee2fe26-29f3-4ba2-8d5b-d2d891641b0a\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"117b9d92-9be8-4da8-9e24-eb889c1e7057\",\"422d6be9-ebc9-4ff7-b4e2-03659226f101\",\"2ee2fe26-29f3-4ba2-8d5b-d2d891641b0a\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.583352"
+  ]
+ },
+ "look/it/pipeline-economy": {
+  "what": "after T6, TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply",
+  "env": {
+   "STUDIO_TRACK": "professional",
+   "ROUTES_PROVEN": "design_critic_blind",
+   "CONCEPT_PHOTO": "0",
+   "PIPELINE_FIXES": "1"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1465,
+    "images": 0,
+    "imageBytes": []
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 12000,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 6968,
+    "messagesChars": 7931,
+    "images": 1,
+    "imageBytes": [
+     9462
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-sonnet-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53556,
+     5928
+    ]
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 4554,
+    "messagesChars": 3395,
+    "images": 3,
+    "imageBytes": [
+     53556,
+     53526,
+     17049
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 3304,
+    "messagesChars": 4852,
+    "images": 3,
+    "imageBytes": [
+     9405,
+     9462,
+     6123
+    ]
+   }
+  ],
+  "steps": [
+   "fix: {\"fix_type\":\"composition\",\"rationale\":\"dry run: art fix\\nthe headline 20 px higher\",\"changes_json\":\"[{\\\"set\\\":{\\\"id\\\":\\\"w\\\",\\\"fill\\\":\\\"#f6e3b8\\\",\\\"box\\\":[500,60",
+   "revise_layers: Rendered portrait in 4239 ms (piece pr_50c7ce72-28d9-4cbb-8026-a19844b33ecc, picture dae74f8b-7aca-4f8c-9255-7a20e944496f, layered asset d5ed470d2bce17c0a742c9d",
+   "post_fix_review: {\"after\":\"dae74f8b-7aca-4f8c-9255-7a20e944496f\",\"before\":\"5181ca40-5bf7-409c-a3d4-5700e5c579f5\",\"source\":\"f7f33a70-60dc-4d3e-b2c3-49271520fee5\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"dae74f8b-7aca-4f8c-9255-7a20e944496f\",\"5181ca40-5bf7-409c-a3d4-5700e5c579f5\",\"f7f33a70-60dc-4d3e-b2c3-49271520fee5\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.545976"
+  ]
+ },
+ "look/it/pipeline-cap-060": {
+  "what": "after T6, TAMAR_GUIDANCE=apply + TAMAR_POSTFIX_LOOK=apply",
+  "env": {
+   "CAP": "0.60"
+  },
+  "requests": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3304,
+    "messagesChars": 2775,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9000,
+    "systemChars": 4065,
+    "messagesChars": 1704,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "model": "claude-opus-5-5",
+    "maxTokens": 9827,
+    "systemChars": 6968,
+    "messagesChars": 11935,
+    "images": 1,
+    "imageBytes": [
+     6123
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "model": "claude-opus-5-5",
+    "maxTokens": 4000,
+    "systemChars": 895,
+    "messagesChars": 299,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     5919
+    ]
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "model": "claude-opus-5-5",
+    "maxTokens": 6000,
+    "systemChars": 3080,
+    "messagesChars": 2591,
+    "images": 2,
+    "imageBytes": [
+     53526,
+     17049
+    ]
+   }
+  ],
+  "steps": [
+   "fix_not_run: the money left ($0.1752) cannot pay the fix and its comparison (at least $0.2755): a fix that cannot be judged is not paid for",
+   "status not_ready stoppedBy null cost 0.424756"
+  ]
+ }
+}

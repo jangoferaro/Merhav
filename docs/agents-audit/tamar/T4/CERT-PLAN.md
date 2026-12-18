@@ -1,5 +1,7 @@
 # T4 · Tamar's certification test: the plan (prepared, not run)
 
+> **Superseded in parts by T8** (`docs/agents-audit/tamar/T8/`): the switch is now the real `TAMAR_GUIDANCE` (baseline `off`, candidate `apply`; the placeholder `on` was read as `off` by the product), the page shows outputs first and an eight-dimension form, facts only after a per-pair lock, and the plan's hard caps are enforced in code (`plan.json`, lab ledger). Runs need `--market`.
+
 **Kind of test.** A controlled blind comparison, run through the **owner's chat path**. Acceptance.md says a controlled comparison does not replace autonomous production in the owner's channel. This is the closest the lab can get:
 - the product's own route logic (`server/routes/agents.ts POST /agents/:id/chat`);
 - a fresh business per run with the real team installed;

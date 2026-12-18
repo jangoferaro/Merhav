@@ -208,3 +208,17 @@ Each changed key was diffed part by part against `4548a1e`: the same fake model 
 - The low-severity T7 items (I-7 to I-15) and the reviewer-pending Italian card wording are left to the external review.
 - **Tagging is a professional judgement.** It was made unit by unit; the reviewer may move a unit between shared and local. The audit enforces consistency, not taste.
 - Paid-picture spend requests still show the owner a $ estimate ("Up to $X"). That is the existing approval flow, outside 7D.16-M4's internal-cost rule, and it was not touched.
+
+## After merging T6 and T8 (`1b220e0`)
+
+- **One conflict, in `pipeline.ts` (the fix call).** Both sides were kept:
+  - T6's extra pictures (`images: [pic, ...more]`, `MAX_ROUNDS_PER_PIECE`);
+  - T9's `layerHelp(locale)`.
+  
+  T6's worst-case estimate still counts `LAYER_HELP.length`. The Hebrew text is the longer one, so the estimate stays conservative for Italian.
+- **T6's Italian owner lines (`afterFix` in `locales/it.ts`).**
+  - **Currency:** none. The `$` amounts in `postfix.ts` go only to the job's internal notes (`postfix_look_not_run`), not to the owner.
+  - **Gender:** none in the first person. The role is "la designer", which is the product's existing Italian convention (`upgrades/releases.ts`: "vanno alla designer senior") and matches the Hebrew "המעצבת". Left as written; noted for the external Italian review.
+- **[M] After the merge:**
+  - `npx tsc --noEmit -p .` is clean.
+  - 20 files and 255 tests pass: profession (incl. `postfix`, `markets`), `modules/design`, `tamarCertDry`, `tamarT1/reach`, `tamarT5`, `studio7d15`, `pipeline7d8`, `concepts`, and both request baselines (`requests`, `turns`, unchanged by the merge).

@@ -1,0 +1,23 @@
+{
+  "note": "T8 experiment plan, enforced by run-cert.mts in a real run (docs/agents-audit/tamar/T8/EXPERIMENT.he.md). Per market: which sealed cases each option may run and the HARD total the owner can approve for it. 'ceilingUsd' is the most a market can ever spend in this experiment, across every invocation (the lab ledger CERT_LEDGER adds up what each invocation reserved). The post-fix add-on has its own ceiling and its own ledger key. Changing this file changes the plan: it needs the owner's approval like the money itself.",
+  "markets": {
+    "he": {
+      "options": {
+        "minimal": { "comparison": "main", "cases": ["C1", "C2", "C3", "F3"], "capUsd": 10.5 },
+        "recommended": { "comparison": "main", "cases": ["C1", "C2", "C3", "F1", "F3", "F5"], "capUsd": 12.9 },
+        "reserve": { "comparison": "main", "cases": ["C2", "C3", "R1"], "capUsd": 3.0 },
+        "postfix": { "comparison": "postfix", "cases": ["C1", "C2", "C3"], "capUsd": 10.5 }
+      },
+      "ceilingUsd": { "main": 15.9, "postfix": 10.5 }
+    },
+    "it": {
+      "options": {
+        "minimal": { "comparison": "main", "cases": ["I1", "I2", "I3", "J3"], "capUsd": 10.5 },
+        "recommended": { "comparison": "main", "cases": ["I1", "I2", "I3", "J1", "J3", "J5"], "capUsd": 12.9 },
+        "reserve": { "comparison": "main", "cases": ["I2", "I3", "I4"], "capUsd": 3.0 },
+        "postfix": { "comparison": "postfix", "cases": ["I1", "I2", "I3"], "capUsd": 10.5 }
+      },
+      "ceilingUsd": { "main": 15.9, "postfix": 10.5 }
+    }
+  }
+}
