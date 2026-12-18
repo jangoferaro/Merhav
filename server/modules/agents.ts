@@ -798,7 +798,7 @@ async function runTurn(opts: {
     ? { system: joinParts(parts.filter(([, k]) => k === "stable").map(([t]) => t)), systemTail: joinParts([todayLine(), ...parts.filter(([, k]) => k === "volatile").map(([t]) => t)]) }
     : { system: joinParts(parts.map(([t]) => t)) };
   // 7D.13 E: every call of this turn (and of the tools it runs) is metered to this agent; a delegation sets its own.
-  const res = await withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
+  const res = await guardCustomerBudget(ws, opts, depth, userMsg, () => withMeter({ workspaceId: opts.agent.workspace_id, agentId: opts.agent.id, agentKey: opts.agent.catalog_key, channel: opts.channel }, async () => runToolLoop({
     workspaceId: opts.agent.workspace_id,
     feature: `agent:${opts.agent.id}`,
     ...system,
@@ -821,10 +821,37 @@ async function runTurn(opts: {
     onEvent: opts.onEvent,
     // Pages found on the web are written by strangers: from then on, nothing acts in this request.
     onWebResults: customer ? undefined : () => mark(taint, "web_search"),
-  }));
+  })));
+  if ("held" in res) return res.held;
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
   return { appended: [userMsg, ...res.appended], text: res.text };
+}
+
+/**
+ * 7D.14 T3: a customer is never dropped by the money cap. When the business's monthly cap (or another budget level)
+ * refuses the first call of a customer turn, the customer gets the same holding reply as when the plan's AI replies
+ * run out, and the conversation goes to the team with the reason (the owner is told by the hand-off). Before, the
+ * error reached the channel, which answered "temporary issue" and handed nothing over. A stop later in the turn
+ * already closes with what was done (llm.ts). Other turns are unchanged.
+ */
+async function guardCustomerBudget<T>(
+  ws: string,
+  opts: { agent: Agent; channel: string; userText: string; conversationId?: string },
+  depth: number,
+  userMsg: MessageParam,
+  run: () => Promise<T>
+): Promise<T | { held: { appended: MessageParam[]; text: string } }> {
+  try {
+    return await run();
+  } catch (e) {
+    const { isBudgetStop } = await import("../llm");
+    if (!(depth === 0 && CUSTOMER_CHANNELS.has(opts.channel) && opts.conversationId && isBudgetStop(e))) throw e;
+    const { handOff } = await import("./handoff");
+    await handOff(ws, opts.conversationId, opts.userText.slice(0, 500), wsText(ws, "err.budgetLimit"), opts.agent.name);
+    const text = wsText(ws, "server.limitReached");
+    return { held: { appended: [userMsg, { role: "assistant", content: [{ type: "text", text }] } as MessageParam], text } };
+  }
 }
 
 // ---------------------------------------------------------------------------
