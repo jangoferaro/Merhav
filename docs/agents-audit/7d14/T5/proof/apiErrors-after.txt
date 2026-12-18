@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a758c053823e54ba8
+
+ ✓ client/src/lib/apiErrors.test.ts (4 tests) 12ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  10:33:08
+   Duration  1.14s (transform 496ms, setup 0ms, collect 575ms, tests 12ms, environment 0ms, prepare 138ms)
+

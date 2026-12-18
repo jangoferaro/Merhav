@@ -208,6 +208,11 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
   const { t, info } = useI18n();
   const { me } = useAuth();
   const owner = me?.isOwner !== false;
+  // 7D.14-T5: confirming a stay request needs the owner or a "bookings" grant: the button only for them.
+  const [mayApprove, setMayApprove] = useState(owner);
+  useEffect(() => {
+    api<{ kinds: string[] }>("/api/team/my-approvals").then((r) => setMayApprove(r.kinds.includes("bookings"))).catch(() => {});
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [u, setU] = useState({ name: "", max_adults: "2", max_children: "0", pets: false, notes: "" });
   const units = setup.units.filter((x) => x.active);
@@ -262,7 +267,7 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
                 <span className="text-slate-500">{stayRange(info.intl, x.check_in, x.check_out)}</span>
                 <span className="text-xs text-slate-400">{t("setup.nights", { n: nightsBetween(x.check_in, x.check_out) })} · {x.adults} {t("setup.adults")}{x.children > 0 && ` · ${x.children} ${t("setup.children")}`}</span>
                 {x.status === "pending" && <Badge color="amber">{t("calendar.status.pending")}</Badge>}
-                {x.status === "pending" && <Button className="px-2 py-1 text-xs" onClick={() => run(() => api(`/api/calendar/stays/${x.id}`, { method: "PATCH", body: { status: "confirmed" } }))}>{t("calendar.confirm")}</Button>}
+                {x.status === "pending" && mayApprove && <Button className="px-2 py-1 text-xs" onClick={() => run(() => api(`/api/calendar/stays/${x.id}`, { method: "PATCH", body: { status: "confirmed" } }))}>{t("calendar.confirm")}</Button>}
                 <Button
                   variant="ghost"
                   className="px-2 py-1 text-xs text-red-600"
