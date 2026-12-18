@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 type Call = { feature: string; prompt: string; system: string };
@@ -37,7 +38,8 @@ const G = await import("./studioGuidance");
 const PO = await import("./policy");
 const sharp = (await import("sharp")).default;
 // The package's own reference selector, as received (the port must agree with it).
-const REF = (await import("../../docs/agents-audit/7d15/source/prime-brains-v1/select.mjs")) as { selectGuidance: (i: unknown) => { version: string; reason: string; ids: string[]; text: string } };
+const REF_URL = pathToFileURL(path.resolve("docs/agents-audit/7d15/source/prime-brains-v1/select.mjs")).href;
+const REF = (await import(/* @vite-ignore */ REF_URL)) as { selectGuidance: (i: unknown) => { version: string; reason: string; ids: string[]; text: string } };
 const policy = JSON.parse(fs.readFileSync("docs/agents-audit/7d15/source/prime-brains-v1/policy.json", "utf8")) as { rules: Record<string, { he: string; it: string }>; routes: Record<string, string[]> };
 
 const ENV_KEYS = ["PROFESSIONAL_GUIDANCE", "PROFESSIONAL_GUIDANCE_STUDIO", "PROFESSIONAL_GUIDANCE_STAGES", "PROFESSIONAL_GUIDANCE_WORKSPACES", "PROFESSIONAL_GUIDANCE_MAX_RULES", "PROFESSIONAL_GUIDANCE_STUDIO_QUESTIONS", "PROFESSIONAL_GUIDANCE_STUDIO_ROUTES", "STUDIO_CRITIC_GUIDANCE"];
@@ -329,5 +331,26 @@ describe("Tamar's agent loop (the owner talks to her directly, or the CEO hands 
     expect(on.call.system).toBe(off.call.system);
     expect(adv).toContain(R("audience", "he"));
     expect(adv).toContain(G.NINE_QUESTIONS.he[8]);
+  });
+});
+
+describe("principle records and the nine questions read from the frozen critic", () => {
+  it("every studio rule has its source, layer, roles, switch, when not to apply it and how to check it", async () => {
+    const { STUDIO_PRINCIPLES, NOT_TAKEN } = await import("./principles");
+    for (const p of STUDIO_PRINCIPLES) for (const k of ["source", "layer", "switch", "notWhen", "check"] as const) expect(p[k].length, `${p.id} ${k}`).toBeGreaterThan(5);
+    // Every rule a studio stage can select by default is recorded.
+    process.env.PROFESSIONAL_GUIDANCE = "apply";
+    process.env.STUDIO_CRITIC_GUIDANCE = "apply";
+    const used = new Set<string>();
+    for (const st of [{ hasPhoto: true, kind: "new" as const }, { hasPhoto: false, kind: "new" as const }]) for (const s of ["plan", "concepts", "produce", "fix", "critic_blind", "critic_judge"] as const) for (const id of G.selectForStage("he15", s, st).ids) used.add(id);
+    expect([...used].every((id) => STUDIO_PRINCIPLES.some((p) => p.id === id))).toBe(true);
+    expect(NOT_TAKEN.length).toBeGreaterThan(0);
+  });
+  it("answers only what the critic said; the rest is unmeasured, never guessed", async () => {
+    const { nineFromCritique } = await import("./principles");
+    const none = nineFromCritique(null, null);
+    expect(none.every((q) => q.answer === "unmeasured")).toBe(true);
+    const a = nineFromCritique({ audienceGuess: "couples", offerSeen: "none", actionAsked: "book" }, { commercial: { stopsScroll: { answer: "partly", why: "" }, emotionOrDesire: { answer: "yes", why: "" }, ideaOwnedByBusiness: { answer: "no", why: "" }, wantsToContact: { answer: "yes", why: "" }, studioWorthy: { answer: "partly", why: "" }, restatesBrief: { answer: "no", why: "" } } });
+    expect(a.map((q) => q.answer)).toEqual(["partly", "yes", "no", "unmeasured", "unmeasured", "no", "yes", "yes", "unmeasured"]);
   });
 });
