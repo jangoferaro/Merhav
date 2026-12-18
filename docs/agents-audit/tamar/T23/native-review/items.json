@@ -26,7 +26,7 @@
  ],
  "items": [
   {
-   "id": "G279",
+   "id": "G281",
    "group": "fine",
    "context": "Il lavoro è appena iniziato e non c’è ancora nessuna immagine.",
    "text": "Per ora in questo lavoro non c’è ancora nessun annuncio.",
@@ -35,7 +35,7 @@
    "origin": "closing message: none"
   },
   {
-   "id": "G280",
+   "id": "G282",
    "group": "fine",
    "context": "L’annuncio è stato controllato ed è pronto: il titolare deve solo approvarlo.",
    "text": "L’annuncio è pronto per la tua approvazione.",
@@ -44,7 +44,7 @@
    "origin": "closing message: ready"
   },
   {
-   "id": "G281",
+   "id": "G283",
    "group": "fine",
    "context": "L’annuncio esiste ma non è ancora pronto.",
    "text": "L’annuncio è ancora in bozza.",
@@ -53,7 +53,7 @@
    "origin": "closing message: draft"
   },
   {
-   "id": "G282",
+   "id": "G284",
    "group": "fine",
    "context": "C’è un problema tecnico nell’immagine.",
    "text": "Un problema tecnico impedisce di completare l’annuncio.",
@@ -62,7 +62,7 @@
    "origin": "closing message: blocked"
   },
   {
-   "id": "G284",
+   "id": "G286",
    "group": "fine",
    "context": "Nessuno ha ancora valutato l’annuncio.",
    "text": "Manca ancora la revisione professionale dell’annuncio.",
@@ -71,7 +71,7 @@
    "origin": "closing message: notCritiqued"
   },
   {
-   "id": "G286",
+   "id": "G288",
    "group": "fine",
    "context": "Prima del commento del revisore (il commento segue sulla stessa riga).",
    "text": "Il revisore:",
@@ -80,7 +80,7 @@
    "origin": "closing message: critic"
   },
   {
-   "id": "G287",
+   "id": "G289",
    "group": "fine",
    "context": "Il revisore ha giudicato l’annuncio non pubblicabile.",
    "text": "Secondo il revisore, così com’è non si può pubblicare.",
@@ -89,7 +89,7 @@
    "origin": "closing message: unpublishable"
   },
   {
-   "id": "G288",
+   "id": "G290",
    "group": "fine",
    "context": "I soldi previsti per questo lavoro sono finiti.",
    "text": "Il budget di questo lavoro non basta per il passaggio successivo, quindi il lavoro si è fermato.",
@@ -98,7 +98,7 @@
    "origin": "closing message: budget"
   },
   {
-   "id": "G289",
+   "id": "G291",
    "group": "fine",
    "context": "Un passaggio è fallito.",
    "text": "Un passaggio non è riuscito e il lavoro si è interrotto.",
@@ -107,7 +107,7 @@
    "origin": "closing message: error"
   },
   {
-   "id": "G290",
+   "id": "G292",
    "group": "fine",
    "context": "Dopo un arresto, quando esiste già qualcosa.",
    "text": "Ciò che è stato creato finora è salvato.",
@@ -116,7 +116,7 @@
    "origin": "closing message: saved"
   },
   {
-   "id": "G291",
+   "id": "G293",
    "group": "fine",
    "context": "Dopo un arresto, quando il lavoro è ancora aperto.",
    "text": "Il lavoro resta aperto: puoi chiedere di continuare.",
@@ -125,7 +125,7 @@
    "origin": "closing message: canContinue"
   },
   {
-   "id": "G292",
+   "id": "G294",
    "group": "fine",
    "context": "Alla fine, quando l’annuncio è pronto: che cosa può fare il titolare.",
    "text": "Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
@@ -134,7 +134,7 @@
    "origin": "closing message: nothingSent"
   },
   {
-   "id": "G293",
+   "id": "G295",
    "group": "fine",
    "context": "Alla fine, quando l’annuncio è ancora in bozza: che cosa può fare il titolare.",
    "text": "Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.",
@@ -143,7 +143,7 @@
    "origin": "closing message: nothingSentDraft"
   },
   {
-   "id": "G294",
+   "id": "G296",
    "group": "fine",
    "context": "Prima di un elenco di cose che mancano.",
    "text": "Cosa resta:",
@@ -152,7 +152,7 @@
    "origin": "closing message: left"
   },
   {
-   "id": "G295",
+   "id": "G297",
    "group": "fine",
    "context": "Sono state fatte due versioni e nessuna è pronta.",
    "text": "Nessuna versione è pronta per la pubblicazione. Ti mostro la versione selezionata, come bozza.",
@@ -161,7 +161,7 @@
    "origin": "closing message: noneReady"
   },
   {
-   "id": "G296",
+   "id": "G298",
    "group": "fine",
    "context": "È stata provata una correzione, ma la versione di prima era migliore.",
    "text": "Il confronto non ha confermato un miglioramento, quindi ti mostro la versione precedente.",
@@ -170,7 +170,7 @@
    "origin": "closing message: keptOriginal"
   },
   {
-   "id": "G297",
+   "id": "G299",
    "group": "fine",
    "context": "È stata provata una correzione ed è migliore.",
    "text": "Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.",
@@ -179,7 +179,7 @@
    "origin": "closing message: tookFix"
   },
   {
-   "id": "G298",
+   "id": "G300",
    "group": "fine",
    "context": "Il revisore pensa che l’idea stessa non funzioni.",
    "text": "Il revisore consiglia di ripartire da un’idea diversa.",
@@ -188,7 +188,7 @@
    "origin": "closing message: ideaFails"
   },
   {
-   "id": "G285",
+   "id": "G287",
    "group": "fine",
    "context": "Il revisore chiede correzioni prima di pubblicare (con una correzione e con tre).",
    "text": "Prima della pubblicazione il revisore ha richiesto una correzione.\nPrima della pubblicazione il revisore ha richiesto 3 correzioni.",
@@ -197,7 +197,7 @@
    "origin": "closing message: fixes (n=1, n=3)"
   },
   {
-   "id": "G299+G300",
+   "id": "G301+G302",
    "group": "fine",
    "context": "L’ultimo consiglio al titolare: una sola di queste frasi, secondo il caso.",
    "text": "Ti consiglio di risolvere il problema tecnico.\nTi consiglio di correggere la tipografia.\nTi consiglio di rivedere la composizione.\nTi consiglio di riscrivere il testo.\nTi consiglio di rivedere lo stile visivo.\nTi consiglio di chiedere una nuova proposta al team creativo.\nTi consiglio di cambiare metodo di produzione.\nTi consiglio di aggiungere o modificare un’immagine con l’AI, senza toccare il prodotto (a pagamento, solo con la tua approvazione).\nTi consiglio di ripartire da una nuova idea.",
@@ -206,7 +206,7 @@
    "origin": "closing message: nextLine(next[*])"
   },
   {
-   "id": "G302",
+   "id": "G304",
    "group": "fine",
    "context": "Alcune scritte sono troppo piccole da leggere sul telefono (con due scritte e con una).",
    "text": "Sul telefono si fa fatica a leggere «Prenota al banco» e «45 €». Puoi vedere l’annuncio, ma resta in bozza.\nSul telefono si fa fatica a leggere «Tagliando completo». Puoi vedere l’annuncio, ma resta in bozza.",
@@ -215,16 +215,16 @@
    "origin": "readabilityLine('it', ...)"
   },
   {
-   "id": "G303",
+   "id": "G305",
    "group": "fine",
    "context": "Dopo «Cosa resta:», quando il titolare aveva chiesto un’immagine creata con l’AI.",
    "text": "manca l’immagine che hai chiesto di creare con l’AI",
-   "source": "server/modules/design/pipeline.ts:373",
+   "source": "server/modules/design/pipeline.ts:378",
    "reader": "titolare",
    "origin": "unmet requirement: an AI picture was asked and not made"
   },
   {
-   "id": "G305",
+   "id": "G307",
    "group": "fine",
    "context": "Dopo «Cosa resta:», quando un controllo non è stato fatto.",
    "text": "il controllo visivo della versione finale non è stato eseguito",
@@ -233,16 +233,16 @@
    "origin": "unmet requirement: the visual check of the final version did not run"
   },
   {
-   "id": "G304",
+   "id": "G306",
    "group": "fine",
    "context": "Il lavoro finisce senza nessun annuncio.",
    "text": "Non è stato creato nessun annuncio.",
-   "source": "server/modules/design/pipeline.ts:388",
+   "source": "server/modules/design/pipeline.ts:393",
    "reader": "titolare",
    "origin": "pipeline end without a piece"
   },
   {
-   "id": "G306",
+   "id": "G308",
    "group": "fine",
    "context": "Un messaggio completo come arriva al titolare (esempio di prova: un’officina di biciclette inventata; la frase dopo «Il revisore:» è un segnaposto di prova).",
    "text": "Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.\nL’annuncio è pronto per la tua approvazione.\nIl revisore: (prova) Il prezzo si legge anche sul telefono.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
@@ -251,7 +251,7 @@
    "origin": "captured closing message (reduced, economy, reduced + PROFESSIONAL_GUIDANCE=apply)"
   },
   {
-   "id": "G307",
+   "id": "G309",
    "group": "fine",
    "context": "Un messaggio completo come arriva al titolare (esempio di prova: un’officina di biciclette inventata; la frase dopo «Il revisore:» è un segnaposto di prova).",
    "text": "Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.\nL’annuncio è ancora in bozza.\nSecondo il revisore, così com’è non si può pubblicare.\nIl revisore: (prova) Il prezzo si legge anche sul telefono.\nTi consiglio di rivedere la composizione.\nNon è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.\n\nDopo la correzione il critico ha messo a confronto la nuova versione con la precedente e con la foto originale: l’annuncio non è ancora all’altezza. In questo lavoro non resta un altro giro di correzioni, quindi rimane una bozza.",
@@ -332,7 +332,7 @@
    "origin": "siteEditor.brief.praise, siteEditor.brief.different"
   },
   {
-   "id": "G226",
+   "id": "G228",
    "group": "schede",
    "context": "All’inizio, quando l’attività non ha foto.",
    "text": "Non c’è una foto dell’attività: qualsiasi immagine generata sarà un’illustrazione, non una prova. Mostra un momento, una materia o un’idea, mai un risultato che l’attività non ha dimostrato. Se l’offerta vive dell’aspetto del prodotto, una foto ben definita batte qualsiasi disegno: scrivi nella domanda al team quale scatto manca. Se scegli l’illustrazione, che si veda che è un’illustrazione.",
@@ -341,7 +341,7 @@
    "origin": "design.brief.no_photo"
   },
   {
-   "id": "G227",
+   "id": "G229",
    "group": "schede",
    "context": "All’inizio di un annuncio nuovo.",
    "text": "Riassumi in una frase che cosa offre l’attività, a chi si rivolge e qual è l’unica azione che chiede al pubblico. Poi chiediti che cosa deve vedere chi guarda per crederci senza spiegazioni, e scegli tra i fatti verificati quello che fa da prova. Le scelte professionali sono tue; al titolare chiedi solo ciò che cambia la promessa.",
@@ -350,7 +350,7 @@
    "origin": "design.brief.new_work"
   },
   {
-   "id": "G228",
+   "id": "G230",
    "group": "schede",
    "context": "Quando le idee proposte si somigliano troppo.",
    "text": "Il controllo ha rilevato che le proposte si somigliano una volta eliminati gli aggettivi di stile. Cambiare font o colore non basta: cambia il punto di vista, il momento o il tipo di prova (chi guarda, quando, che cosa lo dimostra). Puoi rompere una convenzione della categoria, una sola, senza perdere l’ordine di lettura. Se non puoi rifiutarle, scegli la direzione la cui differenza si vede nell’immagine.",
@@ -359,7 +359,7 @@
    "origin": "design.choose.similar_routes"
   },
   {
-   "id": "G231",
+   "id": "G233",
    "group": "schede",
    "context": "Quando il titolare vuole cambiare solo il prezzo.",
    "text": "Cambia solo il prezzo: blocca idea, immagine, gerarchia e ogni altro fatto. Sostituisci la cifra verificata e risistema soltanto ciò che il cambio impone, come la lunghezza del numero e gli spazi. Verifica la valuta e l’unità di prezzo (a persona, all’ora o al pezzo). Controlla che non compaia più il vecchio prezzo.",
@@ -368,7 +368,7 @@
    "origin": "design.compose.price_only"
   },
   {
-   "id": "G234",
+   "id": "G236",
    "group": "schede",
    "context": "Quando l’annuncio mostra un prezzo.",
    "text": "Il prezzo è un fatto, non un ornamento: riportalo esattamente come nei dati dell’attività, con la valuta e l’unità di vendita, nello stesso formato in tutto l’annuncio. Se è il motivo principale per acquistare, mettilo in risalto e riduci gli elementi che gli fanno concorrenza. Se conta soprattutto l’esperienza, il prezzo può restare in secondo piano, ma deve comunque leggersi nel feed.",
@@ -377,7 +377,7 @@
    "origin": "design.compose.price_fact"
   },
   {
-   "id": "G233",
+   "id": "G235",
    "group": "schede",
    "context": "Quando ci sono tanti prezzi, come in un listino.",
    "text": "Ci sono più prezzi verificati. Aria e pochi elementi servono a un’offerta singola; quando si devono mostrare più voci vince un ordine fitto e leggibile, da listino fatto bene: griglia, gerarchia costante, prezzo accanto a ogni voce. Se nel feed le voci diventano illeggibili, metti in evidenza la principale e sposta le altre in didascalia solo se il brief lo consente. I prezzi e le condizioni obbligatorie restano leggibili; se non è possibile, scrivilo nella motivazione. Non rimpicciolire.",
@@ -386,7 +386,7 @@
    "origin": "design.compose.many_prices"
   },
   {
-   "id": "G237",
+   "id": "G239",
    "group": "schede",
    "context": "Per una storia verticale (Instagram, TikTok).",
    "text": "Nel formato verticale l’interfaccia del canale copre una parte dello schermo in alto e in basso. Mantieni l’offerta, le condizioni essenziali e l’invito all’azione nella zona sicura e lascia all’immagine i margini. Se il testo è troppo vicino al bordo, riposizionalo. Sposta in didascalia solo dettagli facoltativi.",
@@ -395,7 +395,7 @@
    "origin": "design.compose.vertical_format"
   },
   {
-   "id": "G238",
+   "id": "G240",
    "group": "schede",
    "context": "Il primo annuncio di questa attività.",
    "text": "È il primo annuncio di questa attività sottoposto a revisione nel sistema: non significa che il pubblico non la conosca. Fai in modo che il nome si legga al primo sguardo nel feed, senza rubare la scena all’offerta: dimensione secondaria, posizione fissa, contrasto netto. Nelle uscite successive valuta se il marchio resta riconoscibile anche come firma più discreta.",
@@ -404,7 +404,7 @@
    "origin": "design.compose.first_piece"
   },
   {
-   "id": "G242",
+   "id": "G244",
    "group": "schede",
    "context": "Quando c’è un errore importante da correggere.",
    "text": "È emerso un difetto sostanziale: un fatto, il prodotto, il marchio, l’offerta o la leggibilità. Dai la precedenza a quel difetto e rinvia i ritocchi estetici. Prima di proporre la versione corretta verifica di nuovo tutti i requisiti. Una versione con il prezzo sbagliato o il prodotto alterato non si consegna come pronta, per quanto sia più bella.",
@@ -413,7 +413,7 @@
    "origin": "design.revise.material"
   },
   {
-   "id": "G245",
+   "id": "G247",
    "group": "schede",
    "context": "Quando l’annuncio potrebbe essere di chiunque.",
    "text": "Il critico pensa che un concorrente potrebbe pubblicare lo stesso annuncio. Copri il nome e chiediti che cosa resta che appartiene solo a questa attività: un’abitudine, una condizione del servizio, una materia o un luogo tra i fatti verificati. Se non c’è, non inventarlo. Meglio la chiarezza di una finta raffinatezza; scrivi al titolare quale dettaglio manca.",
@@ -422,7 +422,7 @@
    "origin": "design.revise.not_owned"
   },
   {
-   "id": "G248",
+   "id": "G250",
    "group": "schede",
    "context": "Quando si confrontano due versioni.",
    "text": "Confronta originale e correzione alla stessa dimensione. Scegli quella che comunica meglio la promessa verificata, anche se è l’originale. Poi valuta a parte se è pronta per la pubblicazione. Se nessuna è pronta, dillo e indica la correzione prioritaria, senza tacere gli altri impedimenti. Battere una versione debole non è un’approvazione, e preferire una delle due non equivale all’approvazione del titolare.",
@@ -431,7 +431,7 @@
    "origin": "design.revise.compare"
   },
   {
-   "id": "G247",
+   "id": "G249",
    "group": "schede",
    "context": "Quando bisogna correggere le scritte.",
    "text": "In una correzione tipografica cambia una sola variabile: famiglia, peso, corpo o spaziatura. Riserva i caratteri calligrafici o decorativi a una sola riga espressiva di poche parole. Per prezzi e condizioni scegli caratteri ben leggibili. Il corsivo è una voce, non un modo per far risaltare un prezzo: la gerarchia si fa con peso e corpo. Se una riga non entra a corpo leggibile, accorciala o portala in didascalia.",

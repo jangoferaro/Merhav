@@ -25,10 +25,13 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
 const flag = (k: string) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-const RECALL = path.resolve(flag("recall") ?? "");
-const ITEMS = path.resolve(flag("items") ?? "");
+// Both inputs are files. Without the flags, path.resolve("") is the current directory, which exists, and reading it
+// failed with EISDIR (seen when run from the repo root with no arguments): check for a file, not for existence.
+const RECALL = flag("recall") ? path.resolve(flag("recall")!) : "";
+const ITEMS = flag("items") ? path.resolve(flag("items")!) : "";
+const isFile = (p: string) => !!p && fs.existsSync(p) && fs.statSync(p).isFile();
 const OUT = path.resolve(flag("out") ?? path.join(ROOT, "docs/agents-audit/tamar/T23"));
-if (!fs.existsSync(RECALL) || !fs.existsSync(ITEMS)) {
+if (!isFile(RECALL) || !isFile(ITEMS)) {
   console.error("--recall=<t17 recall json> and --items=<giada-review items.json> are required (see the header)");
   process.exit(1);
 }
@@ -62,12 +65,14 @@ for (const r of recall.rows) {
 
 const FIELD_IT: Record<string, string> = { family: "Famiglia", name: "Nome", question: "Domanda", steps: "Passi", output: "Risultato", example: "Esempio", action: "Azione", pitfall: "Trappola", fix: "Correzione" };
 const KIND_IT: Record<string, string> = { methods: "Metodo", devices: "Espediente", critique: "Controllo critico" };
-const MAX = 360; // ita.ts recallHandbookIt: the text Giada receives is cut at 360 characters
+// What Giada is shown of each item, read from the product code itself (ita.ts; since T21 cut by field, not at 360).
+const { itHandbookItems, SHOWN_MAX } = (await import(path.join(ROOT, "server/profession/design/ita.ts"))) as { itHandbookItems: () => { id: string; title: string; shown: string }[]; SHOWN_MAX: number };
+const SHOWN = new Map(itHandbookItems().map((x) => [x.id, x]));
 type WbItem = {
   id: string; kind: string; kindIt: string; family: string; name: string; fields: Record<string, string>; source: string;
   he: { id: string; family: string; name: string; fields: Record<string, string> };
   recall: { need: string; query: string; rank: number }[]; heRecall: string[];
-  reach: string; sentChars: number; cutAt: string | null;
+  reach: string; shown: string; sentChars: number; cutAt: string | null;
 };
 const wb: WbItem[] = [];
 for (const f of FILES) {
@@ -79,14 +84,18 @@ for (const f of FILES) {
     if (HE_RE.test(JSON.stringify(x))) throw new Error(`Hebrew script in Italian ${x.id}`);
     const fields = Object.fromEntries(Object.entries(x).filter(([k]) => k !== "id"));
     // The text as ita.ts loadLab builds it: every string field but the id, in file order, joined by spaces.
-    const sent = Object.values(fields).join(" ").replace(/\s+/g, " ");
+    const sh = SHOWN.get(x.id);
+    if (!sh) throw new Error(`ita.ts does not show ${x.id}`);
+    // As recall.ts afterRecall writes it: "- <id> <title>: <shown>". The own fields (not family and name) in full:
+    const own = Object.entries(fields).filter(([k]) => k !== "family" && k !== "name").map(([, v]) => v).join(" ").replace(/\s+/g, " ");
+    const sent = `${sh.title}: ${sh.shown}`;
     wb.push({
       id: x.id, kind: f, kindIt: KIND_IT[f], family: x.family ?? "Controlli critici", name: x.name, fields,
       source: `${LAB_IT}/${f}.json#${x.id}`,
       he: { id: h.id, family: h.family ?? "", name: h.name, fields: Object.fromEntries(Object.entries(h).filter(([k]) => k !== "id")) },
       recall: usedBy.get(x.id) ?? [], heRecall: heUsedBy.get(x.id) ?? [],
       reach: "TAMAR_GUIDANCE=apply only; Italian businesses only (IT_HANDBOOK_SCOPE); only inside the answer of the recall_design_knowledge tool, when it is among the 3 best stem matches (at least 2 distinct query stems)",
-      sentChars: sent.length, cutAt: sent.length > MAX ? sent.slice(MAX - 1, MAX + 59) : null,
+      shown: sent, sentChars: sent.length, cutAt: sh.shown === own ? null : own.slice(sh.shown.replace(/…$/, "").length),
     });
   });
 }
@@ -96,7 +105,7 @@ const WB_DIR = path.join(OUT, "workbook-review");
 fs.mkdirSync(WB_DIR, { recursive: true });
 fs.writeFileSync(path.join(WB_DIR, "items.json"), JSON.stringify({
   pack: "giada-workbook-review-v1", generated: "scripts/tamar/t23-review-packs.mts (local, no model, no network)", origine_sha256: ORIGIN,
-  counts: { methods: 50, devices: 200, critique: 10, returnedByTestNeeds: wb.filter((w) => w.recall.length).length, cutAt360: wb.filter((w) => w.cutAt).length },
+  counts: { methods: 50, devices: 200, critique: 10, returnedByTestNeeds: wb.filter((w) => w.recall.length).length, cutInShownText: wb.filter((w) => w.cutAt).length, shownMax: SHOWN_MAX },
   recallNeeds: recall.rows.map((r) => ({ need: r.need, it: r.it.query, he: r.he.query, itHandbook: r.it.handbook.map((h) => h.split(" ")[0]), heHandbook: r.he.handbook.map((h) => h.split(" ")[0]) })),
   items: wb,
 }, null, 1));
@@ -131,20 +140,19 @@ textarea{min-height:60px}
 </style></head><body>
 <header><h1>Giada · quaderno di lavoro (revisione professionale)</h1>
 <p>${wb.length} voci: 50 metodi, 200 espedienti, 10 controlli critici · origine ${ORIGIN.slice(0, 12)}</p>
-<div class="bar"><select id="f"><option value="">Tutte le voci</option><option value="used">Restituite dalle 14 ricerche di prova</option><option value="cut">Tagliate a 360 caratteri</option><option value="todo">Senza giudizio</option><option value="done">Con giudizio</option></select>
+<div class="bar"><select id="f"><option value="">Tutte le voci</option><option value="used">Restituite dalle 14 ricerche di prova</option><option value="cut">Con testo tagliato</option><option value="todo">Senza giudizio</option><option value="done">Con giudizio</option></select>
 <select id="fam"><option value="">Tutte le famiglie</option>${families.map((f) => `<option>${esc(f)}</option>`).join("")}</select>
 <input id="q" placeholder="Cerca…" size="10"><button id="x">Esporta commenti</button><button id="y">Esporta proposte</button></div>
 <p class="count" id="n"></p></header>
 <main>
-<div class="intro"><b>Come leggere.</b> Ogni voce del quaderno italiano (metodi, espedienti, controlli critici) è qui, tutta. Per ciascuna: l’identificativo stabile, la famiglia, il testo italiano, la voce ebraica parallela (stesso identificativo), le ricerche di prova che la restituiscono e come arriva a Giada. Il quaderno arriva a Giada solo con l’interruttore <i>TAMAR_GUIDANCE=apply</i>, solo per attività italiane, e solo dentro la risposta dello strumento di ricerca, quando la voce è tra le 3 più vicine alla domanda. Giada riceve al massimo i primi 360 caratteri (famiglia, nome e campi in ordine): la parte dopo il taglio è segnata in rosso.<br>
+<div class="intro"><b>Come leggere.</b> Ogni voce del quaderno italiano (metodi, espedienti, controlli critici) è qui, tutta. Per ciascuna: l’identificativo stabile, la famiglia, il testo italiano, la voce ebraica parallela (stesso identificativo), le ricerche di prova che la restituiscono e come arriva a Giada. Il quaderno arriva a Giada solo con l’interruttore <i>TAMAR_GUIDANCE=apply</i>, solo per attività italiane, e solo dentro la risposta dello strumento di ricerca, quando la voce è tra le 3 più vicine alla domanda. Giada riceve la famiglia e il nome come titolo, poi tutti gli altri campi interi (limite di sicurezza ${SHOWN_MAX} caratteri): se una parte venisse tagliata, sarebbe segnata in rosso.<br>
 Giudizio: <i>ok</i>, <i>da correggere</i> (piccola modifica), <i>da riscrivere</i>, <i>da eliminare</i>. Per una proposta di testo scegli il campo e scrivi il nuovo testo: il campo «prima» è compilato da solo. Tutto resta salvato in questo browser. Alla fine premi «Esporta commenti» (giada-review-comments.json) e «Esporta proposte» (giada-revisions.json) e invia i due file.<br>
 <b>English.</b> Every item of the Italian workbook. Verdict: ok / small fix / rewrite / remove; a proposed wording per field. Saved in this browser; export both files at the end. The Hebrew parallel is shown for reference only; judge the Italian on its own (it was written natively, not translated). The examples use fictional businesses only.</div>
 ${FILES.map((f) => `<h2>${esc(KIND_IT[f])} (${wb.filter((w) => w.kind === f).length})</h2>
 ${wb.filter((w) => w.kind === f).map((w) => {
   const fam = `${w.kindIt} · ${w.family}`;
   const dl = Object.entries(w.fields).filter(([k]) => k !== "family" && k !== "name").map(([k, v]) => `<dt>${FIELD_IT[k] ?? k}</dt><dd lang="it">${esc(v)}</dd>`).join("");
-  const sent = Object.values(w.fields).join(" ").replace(/\s+/g, " ");
-  const sentHtml = w.cutAt ? `${esc(sent.slice(0, MAX - 1))}<span class="cut">${esc(sent.slice(MAX - 1))}</span>` : esc(sent);
+  const sentHtml = w.cutAt ? `${esc(w.shown)} <span class="cut">[tagliato: ${esc(w.cutAt)}]</span>` : esc(w.shown);
   return `<details class="item" data-id="${w.id}" data-fam="${esc(fam)}" data-used="${w.recall.length ? 1 : 0}" data-cut="${w.cutAt ? 1 : 0}"><summary>${w.id} · ${esc(w.name)}<span class="v" id="v-${w.id}"></span><span class="s">${esc(fam)}${w.recall.length ? " · restituita da una ricerca di prova" : ""}</span></summary>
 <dl><dt>Famiglia</dt><dd>${esc(w.family)}</dd><dt>Nome</dt><dd>${esc(w.name)}</dd>${dl}</dl>
 <div class="meta"><b>Fonte:</b> ${esc(w.source)}<br>
@@ -152,7 +160,7 @@ ${wb.filter((w) => w.kind === f).map((w) => {
 <details><summary>testo ebraico (solo riferimento)</summary><div class="he" dir="rtl" lang="he">${Object.entries(w.he.fields).map(([, v]) => esc(v)).join("<br>")}</div></details>
 <b>Ricerche di prova che la restituiscono (T17, 14 bisogni):</b> ${w.recall.length ? w.recall.map((r) => `«${esc(r.query)}» (${esc(r.need)}, posizione ${r.rank})`).join("; ") : "nessuna"}${w.heRecall.length ? `<br><b>In ebraico, stesso id restituito per:</b> ${w.heRecall.map(esc).join("; ")}` : ""}<br>
 <b>Come arriva a Giada:</b> solo con TAMAR_GUIDANCE=apply, solo attività italiane, dentro la risposta di recall_design_knowledge (le 3 voci più vicine, almeno 2 radici in comune).<br>
-<b>Testo che Giada riceve (${w.sentChars} caratteri${w.cutAt ? `, tagliato a ${MAX}` : ""}):</b> ${sentHtml}</div>
+<b>Testo che Giada riceve (${w.sentChars} caratteri${w.cutAt ? ", tagliato" : ", completo"}):</b> ${sentHtml}</div>
 <div class="verdict">${["ok", "da correggere", "da riscrivere", "da eliminare"].map((v) => `<label><input type="radio" name="r-${w.id}" value="${v}"> ${v}</label>`).join("")}</div>
 <textarea placeholder="Commento…" data-c="${w.id}"></textarea>
 <select class="fld" data-f="${w.id}"><option value="">Proposta di testo: scegli il campo…</option>${Object.keys(w.fields).map((k) => `<option value="${k}">${FIELD_IT[k] ?? k}</option>`).join("")}<option value="*">Voce intera</option></select>
@@ -392,5 +400,5 @@ for (const f of [path.join(WB_DIR, "review.html"), path.join(WB_DIR, "items.json
   const bad = [/sk-[A-Za-z0-9]{10}/, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/, /\+?\d[\d ]{8,}\d/, /ANTHROPIC_API_KEY|OPENAI_API_KEY|Bearer /, /Harsit|Fuori Orario/i].find((re) => re.test(t));
   if (bad) throw new Error(`${path.basename(f)} matches ${bad}`);
 }
-console.log(`workbook ${wb.length} items (returned by test needs ${wb.filter((w) => w.recall.length).length}, cut at 360 ${wb.filter((w) => w.cutAt).length}); native ${native.length} items`, Object.fromEntries(GROUPS.map(([g]) => [g, native.filter((n) => n.group === g).length])));
+console.log(`workbook ${wb.length} items (returned by test needs ${wb.filter((w) => w.recall.length).length}, cut in what Giada is shown ${wb.filter((w) => w.cutAt).length}); native ${native.length} items`, Object.fromEntries(GROUPS.map(([g]) => [g, native.filter((n) => n.group === g).length])));
 process.exit(0);
