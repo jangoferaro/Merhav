@@ -1,5 +1,5 @@
 import { actorFromRequest } from "../authority";
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { db, newId, now } from "../db";
 import { requireAuth } from "../auth";
@@ -20,6 +20,7 @@ import { installTemplate, listTemplates } from "../modules/templates";
 import { installTeam, orgChart } from "../modules/team";
 import { assertRoom } from "../plans";
 import { agentLimitState, chooseActiveAgents, pauseAgent, resumeAgent } from "../modules/agentLimit";
+import { teamLead } from "../modules/ownerline";
 import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
@@ -38,7 +39,8 @@ agents.get(
   h((req, res) => {
     const a = getAgent(ws(req), req.params.id);
     if (!a) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json({ ...a, email_key: isOwnerUser(req) ? emailHookKey(a.id) : "" });
+    // 7D.16-M4: the page explains what stops before the team lead is paused, so it is told which agent she is.
+    res.json({ ...a, email_key: isOwnerUser(req) ? emailHookKey(a.id) : "", team_lead: teamLead(ws(req))?.id === a.id });
   })
 );
 
@@ -46,16 +48,35 @@ agents.post("/agents", ownerOnly, h((req, res) => res.json(saveAgent(ws(req), Ag
 
 // 7D.13-P: active agents within the plan. Paused agents are kept; the owner chooses who works.
 agents.get("/agents-limit", h((req, res) => res.json(agentLimitState(ws(req)))));
+/**
+ * 7D.16-M4, owner decision: "אפשר לבעל העסק להשהות את המנכ"לית לאחר הסבר ברור על ההשלכות ואישורו."
+ * The team lead answers the owner's WhatsApp and the owner's chat, and hands the owner's requests to the team:
+ * pausing her stops all of that, so the server asks for the owner's explicit confirmation (the word the screen
+ * sends after the owner read what stops and ticked "I understand"). Staff never reach this (ownerOnly).
+ */
+const LEAD_CONFIRM = "pause_team_lead";
+const leadConfirmNeeded = (req: Request, res: Response, leadId: string) => {
+  const lead = teamLead(ws(req));
+  if (!lead || lead.id !== leadId || (req.body as { confirm?: unknown } | undefined)?.confirm === LEAD_CONFIRM) return false;
+  res.status(409).json({ error: tr(req, "agent.lead.confirmNeeded", { name: lead.name }), code: "confirm_team_lead", lead: { id: lead.id, name: lead.name, widget_enabled: lead.widget_enabled } });
+  return true;
+};
 agents.post(
   "/agents-limit/choose",
   ownerOnly,
-  h((req, res) => res.json(chooseActiveAgents(ws(req), z.object({ keep: z.array(z.string()).max(500) }).parse(req.body).keep)))
+  h((req, res) => {
+    const { keep } = z.object({ keep: z.array(z.string()).max(500), confirm: z.string().max(40).optional() }).parse(req.body);
+    const lead = teamLead(ws(req));
+    if (lead && !lead.paused && !keep.includes(lead.id) && leadConfirmNeeded(req, res, lead.id)) return;
+    res.json(chooseActiveAgents(ws(req), keep));
+  })
 );
 agents.post(
   "/agents/:id/pause",
   ownerOnly,
   h((req, res) => {
     if (!getAgent(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (leadConfirmNeeded(req, res, req.params.id)) return;
     res.json(pauseAgent(ws(req), req.params.id));
   })
 );
