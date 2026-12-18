@@ -5,3 +5,4 @@
 - K2 merged: studio guidance behind PROFESSIONAL_GUIDANCE(_STUDIO) + STUDIO_CRITIC_GUIDANCE (separate), off = 14/14 identical; nine questions in concepts and production; adapter to swap to K1 selector. Refreeze pending until K1 is merged.
 - K1 merged: server/guidance (registry, local selection ≤2 rules, modes off/shadow/apply per task/agent/business, guidance_log, compareGuidance); off = 122/122 identical; 14 adopted, 12 adapted, 6 not wired, 5 to studio, 0 rejected. K3 tests need adapting to the real layer (sent back to K3).
 - Studio after K1+K2 merged (layer off): 14/14 identical to 7D.12; refroze.
+- K3 adapted and merged: preflight PASS 12 he + 12 it. Full suite: 2533 pass + 5 skipped; deleteAccount seeder fixed for T6 CHECK. Final report REPORT.he.md.
