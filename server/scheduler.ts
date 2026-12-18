@@ -19,6 +19,14 @@ export async function runRoutine(id: string): Promise<string> {
     logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineFailed", { name: r.name, error: msg }), { routineId: id, paused: true }, agent.id);
     return msg;
   }
+  // 7D.14 T3 (ROUTINE_PRECHECK=1 only): nothing at all to work on (checked in code) → no paid run, the reason logged.
+  const { routinePrecheckOn, routineSkip } = await import("./modules/economy/routinePrecheck");
+  const skip = routinePrecheckOn() ? routineSkip(r.workspace_id, agent.catalog_key ?? "") : null;
+  if (skip) {
+    const why = wsText(r.workspace_id, `routine.skip.${skip}`);
+    logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineSkipped", { name: r.name, why }), { routineId: id, skipped: skip }, agent.id);
+    return why;
+  }
   try {
     const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", wsText(r.workspace_id, "activity.routineTitle", { name: r.name }));
     // 7D.13 E: the routine's calls are metered under its name as the task type.

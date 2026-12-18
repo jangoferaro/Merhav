@@ -331,10 +331,29 @@ export async function runToolLoop(opts: Parameters<typeof runToolLoopInner>[0]):
   return withBudgetScope({ task: `t_${newId()}` }, () => runToolLoopInner(opts));
 }
 
+/**
+ * 7D.14 T3: the system prompt in two blocks, so its stable part is cached on its own. With CACHE_SPLIT=1 and a
+ * systemTail given, the request's system is [stable part + cache breakpoint, tail]: tools and the stable part form a
+ * prefix every conversation of this agent on this channel shares (render order tools → system → messages), while what
+ * changes (today's date, the customer's details, the owner's open items) comes after the breakpoint. The top-level
+ * automatic breakpoint still caches the growing conversation (2 of the 4 breakpoints). Without the flag the request is
+ * byte-identical to before (the two parts joined as one string). CACHE_SPLIT_TTL=1h asks the 1-hour cache for the
+ * stable part (2x write instead of 1.25x; pays off only for quiet agents, see docs/agents-audit/7d14/T3).
+ */
+export const cacheSplitOn = () => process.env.CACHE_SPLIT === "1";
+export function systemParam(system: string, tail?: string): string | Anthropic.Beta.BetaTextBlockParam[] {
+  if (tail === undefined) return system;
+  if (!cacheSplitOn()) return [system, tail].filter(Boolean).join("\n\n");
+  const ttl = process.env.CACHE_SPLIT_TTL === "1h" ? ({ type: "ephemeral", ttl: "1h" } as const) : ({ type: "ephemeral" } as const);
+  return [{ type: "text", text: system, cache_control: ttl }, ...(tail ? [{ type: "text" as const, text: tail }] : [])];
+}
+
 async function runToolLoopInner(opts: {
   workspaceId: string;
   feature: string;
   system: string;
+  /** 7D.14 T3: the part of the system prompt that changes between requests (see systemParam). */
+  systemTail?: string;
   history: MessageParam[];
   tools: ToolImpl[];
   webSearch?: boolean;
@@ -382,6 +401,8 @@ async function runToolLoopInner(opts: {
   // so a reservation could be below what a cache miss would bill. Now the tool definitions are counted, and once a
   // call was billed its measured input and output are the floor of the next one, plus what was added since.
   const toolChars = JSON.stringify(toolDefs).length;
+  const system = systemParam(opts.system, opts.systemTail);
+  const systemChars = opts.system.length + (opts.systemTail ? opts.systemTail.length + 2 : 0);
   let stageKey = opts.stages?.key() ?? "";
   const restarts: { stage: string; atStep: number; cardChars: number; tools: number }[] = [];
   // 7D.5-D: refused inputs are kept as drafts (a fix re-sends only the failing fields); a picture already shown is not sent again.
@@ -447,7 +468,7 @@ async function runToolLoopInner(opts: {
   try {
     for (let i = 0; i < max; i++) {
       const model = opts.model ?? route(opts.feature).model;
-      const rawChars = opts.system.length + toolChars + messagesChars(messages);
+      const rawChars = systemChars + toolChars + messagesChars(messages);
       const rawImages = messagesImages(messages);
       const byChars = Math.ceil(rawChars / 2.5) + rawImages * 1600;
       const byUsage = seen ? seen.tokens + Math.ceil(Math.max(0, rawChars - seen.chars) / 2.5) + Math.max(0, rawImages - seen.images) * 1600 : 0;
@@ -468,7 +489,7 @@ async function runToolLoopInner(opts: {
       const stream = llm().beta.messages.stream({
         model,
         max_tokens: maxTokens,
-        system: opts.system,
+        system,
         messages,
         tools: toolDefs.length ? toolDefs : undefined,
         output_config: { effort: opts.effort ?? ENV.chatEffort },
@@ -502,7 +523,7 @@ async function runToolLoopInner(opts: {
         const u = message.usage;
         const read = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
         const next = [...messages, { role: "assistant" as const, content: message.content }];
-        seen = { tokens: read + (u.output_tokens ?? 0), chars: opts.system.length + toolChars + messagesChars(next), images: messagesImages(next) };
+        seen = { tokens: read + (u.output_tokens ?? 0), chars: systemChars + toolChars + messagesChars(next), images: messagesImages(next) };
       }
       if (message.content.some((b) => b.type === "web_search_tool_result")) opts.onWebResults?.();
 
