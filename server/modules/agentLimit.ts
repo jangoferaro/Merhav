@@ -32,6 +32,17 @@ function priority(all: Row[]): Row[] {
 
 export const agentLimit = (ws: string) => workspacePlan(ws).limits.agents;
 
+/**
+ * 7D.14-T6: read only. Which active agents the plan would pause at this allowance if pause_over_allowance
+ * were on (the same order enforceAgentLimit uses). Changes nothing: for the decision preview.
+ */
+export function overAllowance(ws: string, limit = agentLimit(ws)): { keep: Row[]; pause: Row[] } {
+  const active = rows(ws).filter((a) => !a.paused);
+  if (isUnlimited(limit) || active.length <= limit) return { keep: priority(active), pause: [] };
+  const ordered = priority(active);
+  return { keep: ordered.slice(0, limit), pause: ordered.slice(limit) };
+}
+
 export function activeAgentCount(ws: string) {
   return (db().prepare("SELECT count(*) AS n FROM agents WHERE workspace_id = ? AND paused = ''").get(ws) as { n: number }).n;
 }

@@ -695,6 +695,17 @@ core.get(
     res.json((await import("../modules/adminStats")).adminStats());
   })
 );
+// 7D.14-T6: read only. What each pending product decision would change for each business (or ?ws=one).
+core.get(
+  "/admin/decisions/preview",
+  requireAdmin,
+  h(async (req, res) => {
+    const p = await import("../decisionPreview");
+    const one = typeof req.query.ws === "string" ? req.query.ws : "";
+    if (one && !db().prepare("SELECT 1 FROM workspaces WHERE id = ?").get(one)) return res.status(404).json({ error: "not found" });
+    res.json(one ? p.previewBusiness(one) : p.previewAll());
+  })
+);
 // Platform admin: our own test accounts (addresses @example.com), which skew the numbers.
 core.get(
   "/admin/test-accounts",
