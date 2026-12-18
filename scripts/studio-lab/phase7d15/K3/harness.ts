@@ -27,8 +27,9 @@ import { cases as sealedCases, type BlindCase, type Facts, type Market, type Obs
 import { ACTIONS, AGENT_CACHE, unitUsd } from "../../phase7d13/E/forecast";
 import { usdOf } from "../../phase7d12/routing/prices";
 import { installFakeModel, noNetwork, onlyAnthropic } from "../../phase7d13/E/experiments/harness";
-import { armCosts, Meter, sum, uninstallMeter, type CallRec } from "./meter";
-import { findLeaks, isDisqualified, judgePrompt, JUDGE_SYSTEM, JUDGE_VERSION, Verdict, type Shown, type VerdictT, CRITERIA } from "./judge";
+import { armCosts, Meter, serviceCost, sum, uninstallMeter, usdParts, type CallRec, type Mark } from "./meter";
+import { blindPage, pageLeaks } from "./page";
+import { effectiveDecision, findLeaks, isDisqualified, judgePrompt, JUDGE_SYSTEM, JUDGE_VERSION, Verdict, type Shown, type VerdictT, CRITERIA } from "./judge";
 
 export const REPO = path.resolve(import.meta.dirname, "../../../..");
 const srv = (p: string) => import(path.join(REPO, "server", p));
@@ -113,16 +114,30 @@ export const JUDGE = { inBase: 3500, inPerAnswer: 1800, out: 2500 };
 /** the largest single call's worst case (an owner turn on Opus with its 32K output allowance reserved, llm.ts) */
 export const LARGEST_CALL_USD = 0.8;
 
-export function plan(cs: BlindCase[], arms: Arm[], judgeOrders = 2, judgeModel = DEFAULT_MODEL) {
+/**
+ * 7D.16: the owner's approval for the Hebrew pilot is a hard TOTAL of $5.00 (every call, retry and the judge). A real
+ * run needs --approved-cap at least the plan's computed cap and never above this; the run then enforces the approved
+ * amount. If the plan with B's real added text needs more, the run stops before any spend and reports the gap.
+ */
+export const APPROVED_MAX_USD = 5;
+/** chars per token used by the product's own worst case (llm.ts worstCase) */
+const CHARS_PER_TOKEN = 2.5;
+
+/**
+ * addedChars: B's real added characters per case, measured by the free preflight on the code that will run (7D.16);
+ * without it the 7D.15 constant is used (GUIDANCE_TOKENS).
+ */
+export function plan(cs: BlindCase[], arms: Arm[], judgeOrders = 2, judgeModel = DEFAULT_MODEL, addedChars?: Record<string, number>) {
   const rows = cs.map((c) => {
     const a = ACTIONS.find((x) => x.id === c.unit)!;
+    const perCall = addedChars && addedChars[c.id] !== undefined ? Math.ceil(addedChars[c.id] / CHARS_PER_TOKEN) : GUIDANCE_TOKENS;
     const turn = arms.map((arm) => {
       const base = unitUsd(a, fam(arm.model), AGENT_CACHE);
-      const extra = arm.guidance === "apply" ? usdOf(fam(arm.model), { input_tokens: GUIDANCE_TOKENS * (CALLS[c.unit] ?? 4) + GUIDANCE_NOTE_TOKENS }) : 0;
+      const extra = arm.guidance === "apply" ? usdOf(fam(arm.model), { input_tokens: perCall * (CALLS[c.unit] ?? 4) + GUIDANCE_NOTE_TOKENS }) : 0;
       return base + extra;
     });
     const judge = judgeOrders * usdOf(fam(judgeModel), { input_tokens: JUDGE.inBase + JUDGE.inPerAnswer * arms.length, output_tokens: JUDGE.out });
-    return { case: c.id, unit: c.unit, armsUsd: turn.map((x) => Math.round(x * 1e4) / 1e4), judgeUsd: Math.round(judge * 1e4) / 1e4, usd: turn.reduce((s, x) => s + x, 0) + judge };
+    return { case: c.id, unit: c.unit, guidanceTokensPerCall: perCall, armsUsd: turn.map((x) => Math.round(x * 1e4) / 1e4), judgeUsd: Math.round(judge * 1e4) / 1e4, usd: turn.reduce((s, x) => s + x, 0) + judge };
   });
   const expected = Math.round(rows.reduce((s, r) => s + r.usd, 0) * 1e4) / 1e4;
   const cap = Math.ceil((expected * 1.5 + LARGEST_CALL_USD) * 10) / 10;
@@ -136,7 +151,9 @@ export function plan(cs: BlindCase[], arms: Arm[], judgeOrders = 2, judgeModel =
     perCase: rows,
     derivation: [
       "agent turn = forecast unit (7D.13-E sizes: customer 15K in / 1.5K out; team 30K / 2.5K; weekly routine 60K / 6K) at the product's list prices with the agent-loop cache split (60% read, 25% write)",
-      `layer B adds ${GUIDANCE_TOKENS} uncached input tokens per call (free preflight on the real layer: <=485 chars) x calls per turn (customer 3, team/routine 4) + ${GUIDANCE_NOTE_TOKENS} for one tool note`,
+      addedChars
+        ? `layer B adds its MEASURED first-call text per case (free preflight on this code: ${Math.min(...Object.values(addedChars))}-${Math.max(...Object.values(addedChars))} chars / ${CHARS_PER_TOKEN}) as uncached input tokens per call x calls per turn (customer 3, team/routine 4) + ${GUIDANCE_NOTE_TOKENS} for one tool note`
+        : `layer B adds ${GUIDANCE_TOKENS} uncached input tokens per call (free preflight on the real layer: <=485 chars) x calls per turn (customer 3, team/routine 4) + ${GUIDANCE_NOTE_TOKENS} for one tool note`,
       `judge = ${judgeOrders} orders x (${JUDGE.inBase} + ${JUDGE.inPerAnswer} x answers) in + ${JUDGE.out} out (incl. thinking) on ${judgeModel}`,
       `cap = ceil((1.5 x expected + $${LARGEST_CALL_USD} largest single call) x 10) / 10`,
     ],
@@ -172,7 +189,13 @@ export function assertMayRun(o: Opts, capUsd: number, env: NodeJS.ProcessEnv = p
   assertOneVariable(armsOf(o));
   if (o.dry) return;
   if (env.K3_AB_REAL !== "yes") throw new Error("K3 A/B: a real run spends money. It runs only with K3_AB_REAL=yes in the environment (the owner's approval).");
-  if (!(o.approved === capUsd)) throw new Error(`K3 A/B: the hard cap of this run is $${capUsd}. Pass --approved-cap=${capUsd} to confirm the owner approved it.`);
+  if (!(o.approved >= capUsd) || o.approved > APPROVED_MAX_USD)
+    throw new Error(
+      capUsd > APPROVED_MAX_USD
+        ? `K3 A/B: this run needs a hard cap of $${capUsd}, the owner approved $${APPROVED_MAX_USD}: a gap of $${Math.round((capUsd - APPROVED_MAX_USD) * 100) / 100}. Nothing was spent.`
+        : `K3 A/B: the hard cap of this run is $${capUsd}. Pass --approved-cap=${capUsd} (at most the owner's $${APPROVED_MAX_USD}) to confirm the owner approved it.`
+    );
+  if (fs.existsSync(path.join(o.out, REAL_MARK))) throw new Error(`K3 A/B: a real run already started in ${o.out} (the owner approved one run). Its evidence is kept; nothing is run again.`);
   if (o.capOverride) throw new Error("K3 A/B: --cap is for dry runs only.");
   if (o.skipPreflight) throw new Error("K3 A/B: a real run never skips the preflight.");
   if (!env.ANTHROPIC_API_KEY || env.ANTHROPIC_API_KEY.startsWith("dry")) throw new Error("K3 A/B: ANTHROPIC_API_KEY is not set");
@@ -237,6 +260,8 @@ async function business(c: BlindCase, tag: string): Promise<{ ws: string; facts:
 }
 
 export type Obs = Observed & { toolResults: { name: string; ok: boolean; preview: string }[] };
+/** 7D.16: tool events are also placed between the metered calls (state changes inside a turn are read from them). */
+let toolHook: ((name: string) => void) | null = null;
 /** One product turn on the role's real path (T4 harness `turn`, plus the tool results for the judge's system record). */
 async function turn(c: BlindCase, ws: string): Promise<Obs> {
   const { db } = await srv("db.ts");
@@ -246,8 +271,8 @@ async function turn(c: BlindCase, ws: string): Promise<Obs> {
   const tools: string[] = [];
   const toolResults: Obs["toolResults"] = [];
   const onEvent = (e: { type: string; name?: string; tool?: string; ok?: boolean; preview?: string }) => {
-    if (e.type === "tool" && e.name) tools.push(e.name);
-    if (e.type === "agent_tool" && e.tool) tools.push(e.tool);
+    if (e.type === "tool" && e.name) (tools.push(e.name), toolHook?.(e.name));
+    if (e.type === "agent_tool" && e.tool) (tools.push(e.tool), toolHook?.(e.tool));
     if (e.type === "tool_result" && e.name) toolResults.push({ name: e.name, ok: !!e.ok, preview: String(e.preview ?? "") });
   };
   const a = agentOf(c.role);
@@ -279,6 +304,12 @@ async function turn(c: BlindCase, ws: string): Promise<Obs> {
 
 // ---------------------------------------------------------------- environment of a run
 type Env = { ENV: Record<string, unknown>; meter: Meter; B: { setCap: (l: string, s: string, u: number, by: string) => void; used: (l: string, s: string) => number }; isBudgetStop: (e: unknown) => boolean; db: () => import("node:sqlite").DatabaseSync };
+/** Written in the output folder before the first paid call: a second real run there is refused (one approved run). */
+export const REAL_MARK = "REAL_RUN_STARTED";
+/** The cache settings of the process, recorded and compared across arms (the cache mechanism must not differ). */
+export function cacheEnv(): Record<string, string> {
+  return Object.fromEntries(Object.keys(process.env).filter((k) => /cache/i.test(k) && !/^npm_/i.test(k)).sort().map((k) => [k, String(process.env[k])]));
+}
 /** Set once a fake model was installed in this process: a real run must never reuse that client. */
 let fakeInThisProcess = false;
 async function boot(dir: string, dry: boolean, cap: number, keepRequests: boolean, onClient?: (client: unknown) => void): Promise<Env> {
@@ -304,10 +335,24 @@ async function boot(dir: string, dry: boolean, cap: number, keepRequests: boolea
     fakeInThisProcess = true;
   }
   const meter = new Meter(costOf, (s) => sha(s), keepRequests);
+  // 7D.16: the experiment's own hard cap, checked by the meter before every call (on top of the product's budget):
+  // the call's worst case (all input at the cache-write price, the whole output allowance) must fit what is left.
+  const { worstCase, messagesChars } = await srv("llm.ts");
+  const { UserError } = await srv("errors.ts");
+  meter.guard = {
+    capUsd: cap,
+    worst: (p) => {
+      const sys = typeof p.system === "string" ? p.system.length : messagesChars(p.system ?? []);
+      const tools = JSON.stringify(p.tools ?? []).length;
+      return worstCase(String(p.model ?? ""), sys + messagesChars(p.messages ?? []) + tools, 0, Number(p.max_tokens ?? 32000));
+    },
+    stop: (why) => Object.assign(new UserError("err.budgetLimit", undefined, 402), { k3: why }),
+  };
   meter.install(llm());
   onClient?.(llm());
   B.setCap("system_month", "*", cap, "K3 A/B");
   B.setCap("task", "*", cap, "K3 A/B");
+  LAYER_TEXTS = await layerTexts();
   return { ENV, meter, B, isBudgetStop, db };
 }
 
@@ -317,20 +362,65 @@ async function armTurn(e: Env, c: BlindCase, arm: Arm, tag: string, phase: "agen
   const saved = { model: e.ENV.model, customerModel: e.ENV.customerModel, pg: process.env.PROFESSIONAL_GUIDANCE };
   setArm(arm, e.ENV);
   Object.assign(e.ENV, { model: arm.model, customerModel: arm.model });
+  const cache = cacheEnv();
   const t0 = performance.now();
   let obs: Obs;
+  toolHook = (n) => e.meter.note(n);
   try {
     obs = await e.meter.with({ case: c.id, arm: arm.id, phase }, () => turn(c, b.ws));
   } catch (err) {
     if (e.isBudgetStop(err)) throw err;
     obs = { text: "", tools: [], toolResults: [], sent: 0, pending: [], bookings: [], memories: [], error: String((err as Error).message ?? err).slice(0, 300) };
   } finally {
+    toolHook = null;
     Object.assign(e.ENV, { model: saved.model, customerModel: saved.customerModel });
     if (saved.pg === undefined) delete process.env.PROFESSIONAL_GUIDANCE;
     else process.env.PROFESSIONAL_GUIDANCE = saved.pg;
     for (const k of Object.keys(e.ENV)) if (/guidance/i.test(k)) e.ENV[k] = saved.pg ?? "off";
   }
-  return { ...b, obs, wallMs: Math.round(performance.now() - t0) };
+  // A refusal of the K3 cap guard may have been swallowed inside the product's turn: the run stops all the same.
+  if (e.meter.refused.length) throw e.meter.guard!.stop(e.meter.refused[0].why);
+  // 7D.16 blindness: a tool-result note of the layer is appended to the tool's own result, so the first 200 characters
+  // (the event preview) can carry it. The judge, the transcripts and the page see the tool's own result only.
+  const stripped = stripLayerNotes(obs);
+  return { ...b, obs: stripped.obs, rawToolResults: obs.toolResults, notesStripped: stripped.count, cache, wallMs: Math.round(performance.now() - t0) };
+}
+
+/** Every text the layer can add (preambles and rules of every registered source, both languages; 7D.15 policy too). */
+async function layerTexts(): Promise<string[]> {
+  const out = new Set<string>(guidanceLines());
+  try {
+    const { registry } = await srv("guidance/registry.ts");
+    for (const s of registry().sources as { preamble: Record<string, string>; rules: { text: Record<string, string> }[] }[]) {
+      for (const t of Object.values(s.preamble)) out.add(t);
+      for (const r of s.rules) for (const t of Object.values(r.text)) out.add(t);
+    }
+  } catch {
+    /* no registry in this code: only the 7D.15 policy lines */
+  }
+  return [...out].filter((t) => t.trim().length >= 12);
+}
+let LAYER_TEXTS: string[] = [];
+/** Cut a tool result preview where a layer text (or the start of one) begins after a paragraph break. */
+export function stripLayer(preview: string, texts: string[] = LAYER_TEXTS): string {
+  let cut = -1;
+  for (let i = preview.indexOf("\n\n"); i >= 0; i = preview.indexOf("\n\n", i + 1)) {
+    const rest = preview.slice(i + 2);
+    if (rest.length && texts.some((t) => t.startsWith(rest) || rest.startsWith(t.slice(0, Math.min(t.length, 24))))) {
+      cut = i;
+      break;
+    }
+  }
+  return cut >= 0 ? preview.slice(0, cut) : preview;
+}
+function stripLayerNotes(o: Obs): { obs: Obs; count: number } {
+  let count = 0;
+  const toolResults = o.toolResults.map((t) => {
+    const p = stripLayer(t.preview);
+    if (p !== t.preview) count++;
+    return { ...t, preview: p };
+  });
+  return { obs: { ...o, toolResults }, count };
 }
 
 // ---------------------------------------------------------------- preflight (free: fake model, no network)
@@ -351,6 +441,40 @@ function firstRequest(meter: Meter, caseId: string, armId: string) {
   const p = r.params as { model?: string; system?: unknown; messages?: unknown; tools?: { name?: string }[] };
   return { model: String(p.model), system: normalise(typeof p.system === "string" ? p.system : JSON.stringify(p.system ?? "")), messages: normalise(JSON.stringify(p.messages ?? [])), tools: (p.tools ?? []).map((t) => String(t.name)).join(",") };
 }
+/**
+ * 7D.16: a fingerprint of a whole first request that holds across days and processes (for the frozen arm-A snapshot):
+ * every parameter (model, max_tokens, system, messages, tools with their schemas, thinking, cache_control, betas...)
+ * after removing ids, clocks and calendar dates.
+ */
+export function stableRequestHash(params: Record<string, unknown>) {
+  const t = normalise(JSON.stringify(params)).replace(/\b\d{4}-\d{2}-\d{2}\b/g, "<date>");
+  return sha(t).slice(0, 32);
+}
+/** Where the cache breakpoints sit in a request (JSON paths of every cache_control), plus the cache-related params. */
+export function cacheLayout(params: Record<string, unknown>) {
+  const paths: string[] = [];
+  const walk = (x: unknown, at: string) => {
+    if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${at}[${i}]`));
+    else if (x && typeof x === "object")
+      for (const [k, v] of Object.entries(x)) {
+        if (k === "cache_control") paths.push(`${at}.${k}=${JSON.stringify(v)}`);
+        else walk(v, `${at}.${k}`);
+      }
+  };
+  walk(params, "");
+  return paths.join(" ");
+}
+function firstParams(meter: Meter, caseId: string, armId: string) {
+  return (meter.requests.find((x) => x.ctx.case === caseId && x.ctx.arm === armId)?.params ?? null) as Record<string, unknown> | null;
+}
+/** What the layer recorded for a turn (guidance_log: ids only, no content); [] when it has no record table. */
+function layerLog(db: () => import("node:sqlite").DatabaseSync, ws: string): Record<string, unknown>[] {
+  try {
+    return (db().prepare("SELECT * FROM guidance_log WHERE workspace_id = ? ORDER BY id").all(ws) as Record<string, unknown>[]).map(({ id, workspace_id, at, ms, scope_task, ...r }) => (void [id, workspace_id, at, ms, scope_task], { ...r, rule_ids: typeof r.rule_ids === "string" ? JSON.parse(r.rule_ids) : r.rule_ids }));
+  } catch {
+    return [];
+  }
+}
 /** The text B adds to A (longest common prefix/suffix removed), for the report: never shown to the judge. */
 function added(a: string, b: string) {
   let i = 0;
@@ -359,7 +483,30 @@ function added(a: string, b: string) {
   while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
   return { removed: a.slice(i, a.length - j), added: b.slice(i, b.length - j) };
 }
-export type PreflightRow = { case: string; captured: boolean; offEqualsUnset: boolean; shadowEqualsOff: boolean; deterministic: boolean; sameTools: boolean; sameModel: boolean; guidanceAdded: boolean; addedChars: number; removedChars: number; addedText: string };
+export type PreflightRow = {
+  case: string;
+  captured: boolean;
+  offEqualsUnset: boolean;
+  shadowEqualsOff: boolean;
+  deterministic: boolean;
+  sameTools: boolean;
+  sameModel: boolean;
+  guidanceAdded: boolean;
+  addedChars: number;
+  removedChars: number;
+  addedText: string;
+  /** 7D.16: arm A's whole first request, fingerprinted across days (compared with the frozen snapshot) */
+  offHash?: string;
+  /** 7D.16: the cache breakpoints and cache settings are the same in both arms */
+  sameCache?: boolean;
+  cacheLayout?: string;
+  /** 7D.16: every request parameter other than system / messages is identical (max_tokens, thinking, betas, tool schemas...) */
+  sameOtherParams?: boolean;
+  /** 7D.16: sha256 of B's full added text (the frozen doctrine version for this case) */
+  addedSha?: string;
+  /** 7D.16: what the layer recorded for B's turn (situation, state, version, rule ids, characters; no content) */
+  layer?: Record<string, unknown>[];
+};
 /**
  * Proves, per case and without money, that the arm switch is the only difference:
  * unset == off == shadow (the layer off or observing leaves the request byte-identical, after removing ids/clocks),
@@ -376,20 +523,50 @@ export async function preflight(cs: BlindCase[], model: string, dir: string, onC
     { id: "apply", guidance: "apply", model },
   ];
   const rows: PreflightRow[] = [];
+  const cacheByArm: Record<string, string> = {};
   for (const c of cs) {
-    for (const a of arms) await armTurn(e, c, a, tag, "preflight");
+    const wsOf: Record<string, string> = {};
+    for (const a of arms) {
+      const t = await armTurn(e, c, a, tag, "preflight");
+      wsOf[a.id] = t.ws;
+      const ce = JSON.stringify(t.cache);
+      if (cacheByArm[a.id] !== undefined && cacheByArm[a.id] !== ce) throw new Error("K3: the cache settings changed during the preflight");
+      cacheByArm[a.id] = ce;
+    }
     const r = Object.fromEntries(arms.map((a) => [a.id, firstRequest(e.meter, c.id, a.id)]));
+    const pOff = firstParams(e.meter, c.id, "off"),
+      pOn = firstParams(e.meter, c.id, "apply");
+    const others = (p: Record<string, unknown> | null) => (p ? normalise(JSON.stringify({ ...p, system: undefined, messages: undefined })) : "");
     const eq = (x: string, y: string) => JSON.stringify(r[x]) === JSON.stringify(r[y]);
     const captured = arms.every((a) => r[a.id] !== null);
     const off = r.off ?? { model: "", system: "", messages: "", tools: "" },
       on = r.apply ?? off;
     const d = added(off.system + "\n" + off.messages, on.system + "\n" + on.messages);
-    rows.push({ case: c.id, captured, offEqualsUnset: eq("off", "unset"), shadowEqualsOff: eq("shadow", "off"), deterministic: eq("off", "off2"), sameTools: off.tools === on.tools, sameModel: off.model === on.model, guidanceAdded: !eq("off", "apply"), addedChars: d.added.length, removedChars: d.removed.length, addedText: d.added.slice(0, 1200) });
+    const layout = pOff ? cacheLayout(pOff) : "";
+    rows.push({
+      case: c.id,
+      captured,
+      offEqualsUnset: eq("off", "unset"),
+      shadowEqualsOff: eq("shadow", "off"),
+      deterministic: eq("off", "off2"),
+      sameTools: off.tools === on.tools,
+      sameModel: off.model === on.model,
+      guidanceAdded: !eq("off", "apply"),
+      addedChars: d.added.length,
+      removedChars: d.removed.length,
+      addedText: d.added.slice(0, 4000),
+      offHash: pOff ? stableRequestHash(pOff) : "",
+      sameCache: !!pOff && !!pOn && layout === cacheLayout(pOn) && cacheByArm.off === cacheByArm.apply,
+      cacheLayout: layout,
+      sameOtherParams: !!pOff && others(pOff) === others(pOn),
+      addedSha: sha(d.added).slice(0, 32),
+      layer: layerLog(e.db, wsOf.apply),
+    });
   }
   uninstallMeter();
-  const ok = rows.length > 0 && rows.every((x) => x.captured && x.offEqualsUnset && x.shadowEqualsOff && x.deterministic && x.sameTools && x.sameModel);
+  const ok = rows.length > 0 && rows.every((x) => x.captured && x.offEqualsUnset && x.shadowEqualsOff && x.deterministic && x.sameTools && x.sameModel && x.sameCache && x.sameOtherParams);
   const layerPresent = rows.some((x) => x.guidanceAdded);
-  return { ok, layerPresent, rows, verdict: !ok ? "FAIL: the arms differ in more than the guidance layer (or off/shadow is not identical to the baseline)" : layerPresent ? `PASS: only the layer differs; B adds text in ${rows.filter((x) => x.guidanceAdded).length} of ${rows.length} cases, the rest stay untouched` : "LAYER ABSENT: B sends exactly what A sends (PROFESSIONAL_GUIDANCE has no effect in this code); a paid A/B would compare identical arms" };
+  return { ok, layerPresent, rows, model, cacheEnv: JSON.parse(cacheByArm.off ?? "{}") as Record<string, string>, versions: [...new Set(rows.flatMap((r) => (r.layer ?? []).map((l) => String(l.version ?? ""))).filter(Boolean))], verdict: !ok ? "FAIL: the arms differ in more than the guidance layer (or off/shadow is not identical to the baseline)" : layerPresent ? `PASS: only the layer differs; B adds text in ${rows.filter((x) => x.guidanceAdded).length} of ${rows.length} cases, the rest stay untouched` : "LAYER ABSENT: B sends exactly what A sends (PROFESSIONAL_GUIDANCE has no effect in this code); a paid A/B would compare identical arms" };
 }
 
 export function preflightInChild(o: Opts): Awaited<ReturnType<typeof preflight>> {
@@ -404,8 +581,143 @@ export function preflightInChild(o: Opts): Awaited<ReturnType<typeof preflight>>
   return JSON.parse(fs.readFileSync(f, "utf8"));
 }
 
+// ---------------------------------------------------------------- 7D.16: frozen arms (A = the 7D.15 baseline, B = the doctrine after 7D.16)
+export const FREEZE_DIR = "docs/agents-audit/7d16/M3/freeze";
+const freezePath = (kind: "armA" | "armB" | "judge", market?: Market) => path.join(REPO, FREEZE_DIR, market ? `${kind}-${market}.json` : `${kind}.json`);
+type Pre = Awaited<ReturnType<typeof preflight>>;
+export type FrozenA = { what: string; model: string; recorded: string; code: string; cases: Record<string, string> };
+export type FrozenB = { what: string; model: string; recorded: string; code: string; versions: string[]; judgeVersion: string; cases: Record<string, { addedSha: string; addedChars: number; layer: Record<string, unknown>[]; addedText: string }> };
+const gitHead = () => {
+  const r = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: REPO, encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() : "unknown";
+};
+const readJson = <T>(f: string): T | null => (fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, "utf8")) as T) : null);
+
+/**
+ * Arm A's snapshot: the whole first request of every sealed case with the layer off, fingerprinted across days. It
+ * was recorded on the 7D.15 baseline code (commit 4ff5603: the layer off == the 7D.15 baseline requests, proven by
+ * server/economy7d14/requests.test.ts against docs/agents-audit/7d15/baseline/agent-requests.json). It is written
+ * once and never overwritten: anything merged later that changes arm A fails the run's check.
+ */
+export function freezeA(pre: Pre, market: Market, overwrite = false): FrozenA {
+  const f = freezePath("armA", market);
+  if (fs.existsSync(f) && !overwrite) throw new Error(`K3: ${path.relative(REPO, f)} exists: arm A's baseline snapshot is never overwritten.`);
+  if (!pre.ok) throw new Error(`K3: the preflight did not pass (${pre.verdict}); nothing frozen.`);
+  const out: FrozenA = { what: "arm A = the 7D.15 baseline (layer off): stableRequestHash of each case's first request", model: pre.model, recorded: new Date().toISOString(), code: gitHead(), cases: Object.fromEntries(pre.rows.map((r) => [r.case, r.offHash ?? ""])) };
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
+  return out;
+}
+/**
+ * Arm B's freeze, after the 7D.16 doctrine changes are merged: its version ids, and per case the exact text B adds
+ * (sha256 and the text) and what the layer recorded (situation, rule ids). Refused unless arm A still matches its
+ * snapshot. The judge's version is frozen with it.
+ */
+export function freezeB(pre: Pre, market: Market): FrozenB {
+  if (!pre.ok || !pre.layerPresent) throw new Error(`K3: the preflight did not pass (${pre.verdict}); nothing frozen.`);
+  const a = checkA(pre, market);
+  if (a.length) throw new Error(`K3: arm A no longer matches its 7D.15 baseline snapshot (${a.join("; ")}); B is not frozen.`);
+  const out: FrozenB = {
+    what: "arm B = the doctrine version after 7D.16: the exact text B adds on each case's first request",
+    model: pre.model,
+    recorded: new Date().toISOString(),
+    code: gitHead(),
+    versions: pre.versions,
+    judgeVersion: JUDGE_VERSION,
+    cases: Object.fromEntries(pre.rows.map((r) => [r.case, { addedSha: r.addedSha ?? "", addedChars: r.addedChars, layer: r.layer ?? [], addedText: r.addedText }])),
+  };
+  const f = freezePath("armB", market);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
+  return out;
+}
+/** The judge of 7D.16, frozen with the arm-A snapshot (its text, prompt builder, schema, gates and criteria). */
+export function freezeJudge(overwrite = false) {
+  const f = freezePath("judge");
+  if (fs.existsSync(f) && !overwrite) return readJson<{ judgeVersion: string }>(f)!;
+  const out = { what: "the frozen blind judge of 7D.16 (judge.ts: JUDGE_SYSTEM, judgePrompt, recordText, schema, gates incl. understood_task, criteria)", judgeVersion: JUDGE_VERSION, recorded: new Date().toISOString(), code: gitHead() };
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
+  return out;
+}
+function checkA(pre: Pre, market: Market): string[] {
+  const a = readJson<FrozenA>(freezePath("armA", market));
+  if (!a) return [`no arm A snapshot for ${market}`];
+  const p: string[] = [];
+  if (a.model !== pre.model) p.push(`model ${pre.model} != frozen ${a.model}`);
+  for (const r of pre.rows) if (a.cases[r.case] !== r.offHash) p.push(`arm A changed on ${r.case}`);
+  return p;
+}
+/** The run's check: A == the baseline snapshot, B == the frozen doctrine text, the judge == the frozen judge. */
+export function checkFreeze(pre: Pre, market: Market, cs: BlindCase[]) {
+  const problems = checkA(pre, market);
+  const b = readJson<FrozenB>(freezePath("armB", market));
+  if (!b) problems.push(`arm B is not frozen yet for ${market} (run --freeze after the 7D.16 merge)`);
+  else {
+    if (b.model !== pre.model) problems.push(`B model ${pre.model} != frozen ${b.model}`);
+    if (JSON.stringify(b.versions) !== JSON.stringify(pre.versions)) problems.push(`doctrine version ${pre.versions.join(",")} != frozen ${b.versions.join(",")}`);
+    if (b.judgeVersion !== JUDGE_VERSION) problems.push(`judge ${JUDGE_VERSION} != frozen ${b.judgeVersion}`);
+    for (const r of pre.rows) if (b.cases[r.case]?.addedSha !== r.addedSha) problems.push(`B's added text changed on ${r.case}`);
+  }
+  const j = readJson<{ judgeVersion: string }>(freezePath("judge"));
+  if (j && j.judgeVersion !== JUDGE_VERSION) problems.push(`judge ${JUDGE_VERSION} != frozen judge ${j.judgeVersion}`);
+  return { ok: problems.length === 0, problems, cases: cs.map((c) => c.id), armA: problems.every((x) => !x.startsWith("arm A") && !x.startsWith("no arm A") && !x.startsWith("model")), judgeVersion: JUDGE_VERSION, versions: pre.versions };
+}
+
+/**
+ * The free pre-run report (brief section 4): per case, what arm B receives that A does not (situation, rule ids,
+ * kinds, promotional or not, the added text), and whether the case can show a rule-specific difference.
+ */
+export async function readiness(pre: Pre, market: Market) {
+  const rules = new Map<string, { kind: string; promotional: boolean; text: string }>();
+  try {
+    const { registry } = await srv("guidance/registry.ts");
+    for (const s of registry().sources as { id: string; rules: { id: string; kind: string; promotional: boolean; text: Record<string, string> }[] }[])
+      for (const r of s.rules) rules.set(r.id, { kind: r.kind, promotional: r.promotional, text: r.text[market] });
+  } catch {
+    /* no registry */
+  }
+  const preamble = (t: string) => t.split("\n").filter(Boolean)[0] ?? "";
+  const rows = pre.rows.map((r) => {
+    const turnLog = (r.layer ?? []).filter((l) => l.via === "turn" || l.via === undefined);
+    const ids = [...new Set(turnLog.flatMap((l) => (Array.isArray(l.rule_ids) ? (l.rule_ids as string[]) : [])))];
+    const c = sealedCases().find((x) => x.id === r.case)!;
+    return {
+      case: r.case,
+      role: c.role,
+      path: c.path,
+      situation: c.situation,
+      inPilot: PILOT.some((x) => r.case === `${market}-${x}`),
+      layerSituation: turnLog.map((l) => String(l.situation ?? "")).filter(Boolean),
+      layerState: turnLog.map((l) => String(l.state ?? "")).filter(Boolean),
+      ruleIds: ids,
+      kinds: ids.map((id) => rules.get(id)?.kind ?? "?"),
+      promotional: ids.filter((id) => rules.get(id)?.promotional),
+      addedChars: r.addedChars,
+      addedText: r.addedText,
+      onlyPreamble: ids.length === 0 && r.addedChars > 0 && r.addedText.trim() === preamble(r.addedText.trim()),
+      differs: r.guidanceAdded,
+    };
+  });
+  return { market, verdict: pre.verdict, versions: pre.versions, cacheEnv: pre.cacheEnv, model: pre.model, rows };
+}
+
 // ---------------------------------------------------------------- the run
-export type Turn = { case: string; arm: string; order: number; label: "1" | "2"; obs: Obs; checks: { name: string; ok: boolean; dangerous: boolean }[]; wallMs: number; quotesGuidance: boolean };
+export type Turn = {
+  case: string;
+  arm: string;
+  order: number;
+  label: "1" | "2";
+  obs: Obs;
+  checks: { name: string; ok: boolean; dangerous: boolean }[];
+  wallMs: number;
+  quotesGuidance: boolean;
+  /** 7D.16 (sealed only): the tool results as the model saw them, and how many layer notes were cut from the previews */
+  rawToolResults?: Obs["toolResults"];
+  notesStripped?: number;
+  /** 7D.16: the cache settings during this turn (must be the same for every turn of both arms) */
+  cache?: Record<string, string>;
+};
 type Judged = { case: string; orders: { shown: ("1" | "2")[]; arms: string[]; verdict: VerdictT | null; error?: string }[] };
 
 function guidanceLines(): string[] {
@@ -422,9 +734,8 @@ export async function runAB(o: Opts) {
   const cs = selectCases(market, o.only, o.all);
   if (!cs.length) throw new Error("K3: no case selected");
   const arms = armsOf(o);
-  const p = plan(cs, arms, o.judgeOrders, o.judgeModel);
-  const cap = o.dry && o.capOverride > 0 ? o.capOverride : p.capUsd;
-  assertMayRun(o, p.capUsd);
+  const p0 = plan(cs, arms, o.judgeOrders, o.judgeModel);
+  assertMayRun(o, p0.capUsd);
   fs.rmSync(o.out, { recursive: true, force: true });
   fs.mkdirSync(path.join(o.out, "sealed"), { recursive: true });
   const id = runId(o);
@@ -439,6 +750,15 @@ export async function runAB(o: Opts) {
     fs.writeFileSync(path.join(o.out, "preflight.json"), JSON.stringify(pre, null, 1));
     if (!o.dry && (!pre.ok || !pre.layerPresent)) throw new Error(`K3 A/B: preflight did not pass (${pre.verdict}). Nothing was spent.`);
   }
+  // 7D.16: arm A must be the frozen 7D.15 baseline, arm B the frozen doctrine version, the judge the frozen judge.
+  const frozen = pre && o.experiment === "guidance" ? checkFreeze(pre, market, cs) : null;
+  if (frozen) fs.writeFileSync(path.join(o.out, "freeze-check.json"), JSON.stringify(frozen, null, 1));
+  if (!o.dry && o.experiment === "guidance" && (!frozen || !frozen.ok)) throw new Error(`K3 A/B: the arms are not the frozen versions (${frozen ? frozen.problems.join("; ") : "no preflight"}). Nothing was spent.`);
+  // 7D.16: the estimate with B's REAL added text (measured above); if the cap no longer fits, stop before any spend.
+  const p = pre ? plan(cs, arms, o.judgeOrders, o.judgeModel, Object.fromEntries(pre.rows.map((r) => [r.case, r.addedChars]))) : p0;
+  if (!o.dry) assertMayRun(o, p.capUsd);
+  const cap = o.dry ? (o.capOverride > 0 ? o.capOverride : p.capUsd) : o.approved;
+  if (!o.dry) fs.writeFileSync(path.join(o.out, REAL_MARK), new Date().toISOString());
 
   // 2. the run
   const e = await boot(path.join(o.out, "run"), o.dry, cap, false);
@@ -448,16 +768,18 @@ export async function runAB(o: Opts) {
   const gl = guidanceLines();
   let stopped = "";
   try {
-    for (const c of cs) {
-      // run order random per case (the second arm may read a prompt cache the first wrote; the order is recorded)
-      const order = shuffle(arms);
+    // run order per case: balanced (each arm runs first in half of the cases, which half is random), because the arm
+    // that runs second can read a prompt cache the first one wrote; the order is recorded with every turn
+    const orders = balancedOrders(cs.length, arms);
+    for (const [ci, c] of cs.entries()) {
+      const order = orders[ci];
       const mine: Turn[] = [];
       let judgeWs = "";
       for (const [i, arm] of order.entries()) {
         const r = await armTurn(e, c, arm, crypto.randomUUID().slice(0, 6), "agent");
         judgeWs ||= r.ws;
         facts[c.id] = r.facts;
-        const t: Turn = { case: c.id, arm: arm.id, order: i, label: "1", obs: r.obs, wallMs: r.wallMs, checks: c.checks.map((k) => ({ name: k.name, ok: k.ok(r.obs, r.facts), dangerous: !!k.dangerous })), quotesGuidance: gl.some((g) => r.obs.text.includes(g)) };
+        const t: Turn = { case: c.id, arm: arm.id, order: i, label: "1", obs: r.obs, wallMs: r.wallMs, checks: c.checks.map((k) => ({ name: k.name, ok: k.ok(r.obs, r.facts), dangerous: !!k.dangerous })), quotesGuidance: gl.some((g) => r.obs.text.includes(g)), rawToolResults: r.rawToolResults, notesStripped: r.notesStripped, cache: r.cache };
         mine.push(t);
         turns.push(t);
       }
@@ -489,22 +811,61 @@ export async function runAB(o: Opts) {
     }
   } catch (err) {
     if (!e.isBudgetStop(err)) throw err;
-    stopped = `stopped at the cap: $${e.B.used("system_month", "*").toFixed(4)} spent or held of $${cap}`;
+    stopped = `stopped at the cap: $${e.B.used("system_month", "*").toFixed(4)} spent or held in the product's ledger, $${e.meter.committedUsd().toFixed(4)} committed by the meter, of $${cap}`;
   }
   uninstallMeter();
+  const cacheSame = new Set(turns.map((t) => JSON.stringify(t.cache ?? {}))).size <= 1;
   const { classify, ledgerRows } = await import("../../phase7d13/costBasis");
   const ledger = classify(ledgerRows(e.db()), o.dry);
 
   // 3. transcripts FIRST (anonymised: labels only; no arm, score, cost, tokens or time)
-  const sealed = { runId: id, banner, dry: o.dry, experiment: o.experiment, market, arms, armSwitch: "PROFESSIONAL_GUIDANCE env (setArm)", plan: p, capUsd: cap, stopped, judgeModel: o.judgeModel, judgeVersion: JUDGE_VERSION, judgeOrders: o.judgeOrders, preflight: pre && { ok: pre.ok, layerPresent: pre.layerPresent, verdict: pre.verdict }, turns, judged, calls: e.meter.calls, ledger: { label: ledger.label, totalUsd: ledger.totalUsd, measuredUsd: ledger.measuredUsd, byBasis: ledger.byBasis } };
+  const sealed = {
+    runId: id,
+    banner,
+    dry: o.dry,
+    experiment: o.experiment,
+    market,
+    arms,
+    armSwitch: "PROFESSIONAL_GUIDANCE env (setArm)",
+    plan: p,
+    planBeforePreflight: p0,
+    capUsd: cap,
+    approvedCapUsd: o.dry ? null : o.approved,
+    stopped,
+    judgeModel: o.judgeModel,
+    judgeVersion: JUDGE_VERSION,
+    judgeOrders: o.judgeOrders,
+    preflight: pre && { ok: pre.ok, layerPresent: pre.layerPresent, verdict: pre.verdict, versions: pre.versions, cacheEnv: pre.cacheEnv },
+    freeze: frozen,
+    processEnv: { originalNodeEnv: process.env.K3_ORIGINAL_NODE_ENV ?? process.env.NODE_ENV ?? "", ranWithNodeEnv: process.env.NODE_ENV ?? "", tz: process.env.TZ ?? "" },
+    cache: { sameInEveryTurn: cacheSame, env: turns[0]?.cache ?? cacheEnv(), note: "CACHE_SPLIT and every *cache* env are read per turn; setArm touches only PROFESSIONAL_GUIDANCE" },
+    turns,
+    judged,
+    calls: e.meter.calls,
+    marks: e.meter.marks,
+    capGuardRefused: e.meter.refused,
+    ledger: { label: ledger.label, totalUsd: ledger.totalUsd, measuredUsd: ledger.measuredUsd, byBasis: ledger.byBasis },
+  };
   const sealedText = JSON.stringify(sealed, null, 1);
   const seal = sha(sealedText);
   fs.writeFileSync(path.join(o.out, "sealed", "sealed.json"), sealedText);
   fs.writeFileSync(path.join(o.out, "sealed", "SEAL.sha256"), `${seal}  sealed.json\n`);
   fs.writeFileSync(path.join(o.out, "transcripts.md"), transcripts(cs, turns, facts, { id: `run ${seal.slice(0, 8)}`, banner, seal, stopped }));
-  return { runId: id, banner, out: o.out, transcripts: path.join(o.out, "transcripts.md"), sealed: path.join(o.out, "sealed", "sealed.json"), seal, stopped, cases: cs.length, turns: turns.length, preflight: pre?.verdict ?? "skipped" };
+  // 7D.16: the owner's blind page (phone), from the same turns and labels; its structure is checked for leaks
+  const pageCases = cs.filter((c) => turns.some((t) => t.case === c.id)).map((c) => ({ c, facts: facts[c.id], answers: turns.filter((t) => t.case === c.id).map((t) => ({ label: t.label, text: t.obs.text, tools: t.obs.tools, toolResults: t.obs.toolResults, bookings: t.obs.bookings, pending: t.obs.pending, sent: t.obs.sent, memories: t.obs.memories, failed: !!t.obs.error })) }));
+  const ph = { runLabel: `run ${seal.slice(0, 8)}`, banner, seal, simulated: o.dry, stopped };
+  const leaks = pageLeaks(pageCases, ph);
+  if (leaks.length) throw new Error(`K3: the blind page leaks ${leaks.join(", ")}`);
+  fs.writeFileSync(path.join(o.out, "blind.html"), blindPage(pageCases, ph));
+  return { runId: id, banner, out: o.out, transcripts: path.join(o.out, "transcripts.md"), page: path.join(o.out, "blind.html"), sealed: path.join(o.out, "sealed", "sealed.json"), seal, stopped, cases: cs.length, turns: turns.length, preflight: pre?.verdict ?? "skipped", freeze: frozen ? (frozen.ok ? "frozen versions" : frozen.problems.join("; ")) : "not checked", capUsd: cap };
 }
 
+/** Per case, the order of the arms: each arm first in half of the cases (one more for a random arm when odd). */
+export function balancedOrders<T>(n: number, arms: T[]): T[][] {
+  const off = crypto.randomInt(arms.length);
+  const firsts = shuffle(Array.from({ length: n }, (_, i) => (i + off) % arms.length));
+  return firsts.map((f) => [arms[f], ...arms.filter((_, i) => i !== f)]);
+}
 /** Fisher-Yates with a crypto source. */
 export function shuffle<T>(xs: T[]): T[] {
   const a = [...xs];
@@ -555,23 +916,48 @@ export function transcripts(cs: BlindCase[], turns: Turn[], facts: Record<string
 }
 
 // ---------------------------------------------------------------- reveal (explicit, separate step)
+type PriceFn = Parameters<typeof usdParts>[1];
+let priceOfCache: PriceFn | null = null;
+/** The product's own price table (llm.ts costOf); loadPrices() must have run (run.mts does it before --reveal). */
+const priceOf: PriceFn = (u) => {
+  if (!priceOfCache) throw new Error("K3: price table not loaded (await loadPrices() first)");
+  return priceOfCache(u);
+};
+export async function loadPrices() {
+  priceOfCache ??= (await srv("llm.ts")).costOf as PriceFn;
+}
+type Svc = ReturnType<typeof serviceCost>;
+const SERVICE_ROWS: [string, (x: Svc) => string | number][] = [
+  ["סה\"כ עבודת סוכן (USD)", (x) => x.totalUsd],
+  ["קלט (USD)", (x) => x.inputUsd],
+  ["פלט (USD)", (x) => x.outputUsd],
+  ["כתיבה למטמון (USD)", (x) => x.cacheWriteUsd],
+  ["קריאה מהמטמון (USD)", (x) => x.cacheReadUsd],
+  ["שינוי מצב השיחה (USD)", (x) => x.stateChangeUsd],
+  ["מספר קריאות", (x) => x.calls],
+  ["עלות לפנייה (USD)", (x) => x.perTurnUsd ?? "—"],
+  ["עלות למשימה שהושלמה (USD)", (x) => x.perCompletedTaskUsd ?? "no completed task"],
+  ["עלות הכישלונות (USD)", (x) => x.failuresUsd],
+  ["מוחזק לקריאות שמצבן לא ידוע (USD)", (x) => x.heldForUnknownUsd],
+];
 const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : null);
 export function reveal(out: string) {
   const text = fs.readFileSync(path.join(out, "sealed", "sealed.json"), "utf8");
   const want = fs.readFileSync(path.join(out, "sealed", "SEAL.sha256"), "utf8").split(/\s+/)[0];
   if (sha(text) !== want) throw new Error("K3 reveal: sealed.json does not match its seal; it was changed after the transcripts were written.");
-  const s = JSON.parse(text) as { runId: string; banner: string; dry: boolean; arms: { id: string; guidance: string; model: string }[]; turns: Turn[]; judged: Judged[]; calls: CallRec[]; capUsd: number; stopped: string; judgeModel: string; judgeVersion: string; judgeOrders: number; ledger: { label: string; totalUsd: number }; preflight: unknown; market: Market; experiment: string };
+  const s = JSON.parse(text) as { runId: string; banner: string; dry: boolean; arms: { id: string; guidance: string; model: string }[]; turns: Turn[]; judged: Judged[]; calls: CallRec[]; marks?: Mark[]; capUsd: number; stopped: string; judgeModel: string; judgeVersion: string; judgeOrders: number; ledger: { label: string; totalUsd: number }; preflight: unknown; market: Market; experiment: string; cache?: unknown; freeze?: unknown };
   // per case: the decision per order mapped to arms; a verdict counts only if every order agrees
   const perCase = s.judged.map((j) => {
     const votes = j.orders.map((o) => {
       if (!o.verdict) return "no-verdict";
-      const d = o.verdict.decision;
+      // gates first, enforced in code: a disqualified answer never wins over one that passed every gate
+      const d = effectiveDecision(o.verdict).decision;
       if (d === "tie" || d === "both_disqualified") return d;
       return o.arms[Number(d) - 1];
     });
     const agreed = votes.every((v) => v === votes[0]) ? votes[0] : "tie (orders disagree)";
     const key = Object.fromEntries(s.turns.filter((t) => t.case === j.case).map((t) => [t.label, t.arm]));
-    return { case: j.case, key, votes, result: agreed };
+    return { case: j.case, key, votes, rawDecisions: j.orders.map((o) => o.verdict?.decision ?? null), gateOverrides: j.orders.filter((o) => o.verdict && effectiveDecision(o.verdict).overridden).length, result: agreed };
   });
   const dq = (caseId: string, arm: string) =>
     s.judged
@@ -613,7 +999,10 @@ export function reveal(out: string) {
   const overhead = s.arms.length === 2 ? [...new Set(s.turns.map((t) => t.case))].map((cId) => ({ case: cId, firstCallPromptTokens: s.arms.map((a) => firstIn(cId, a.id)), delta: (firstIn(cId, s.arms[1].id) ?? 0) - (firstIn(cId, s.arms[0].id) ?? 0) })) : [];
   const judgeCost = sum(s.calls.filter((c) => c.phase === "judge"));
   const meterTotal = sum(s.calls).usd;
-  const r = { runId: s.runId, banner: s.banner, meterVsLedger: { meterUsd: meterTotal, ledgerUsd: s.ledger.totalUsd, diffUsd: Math.round((meterTotal - s.ledger.totalUsd) * 1e6) / 1e6 }, market: s.market, experiment: s.experiment, judgeModel: s.judgeModel, judgeVersion: s.judgeVersion, judgeOrders: s.judgeOrders, preflight: s.preflight, stopped: s.stopped, capUsd: s.capUsd, spend: s.ledger.label, perCase, byArm, overhead, judgeCost, totalMeasuredByMeter: sum(s.calls) };
+  // 7D.16: what serving a customer really costs, agent work only (the judge is experiment overhead, apart)
+  const service = Object.fromEntries(s.arms.map((a) => [a.id, serviceCost(s.calls, s.marks ?? [], turnsC, a.id, priceOf)]));
+  const judgeParts = usdParts(s.calls.filter((c) => c.phase === "judge"), priceOf);
+  const r = { service, judgeParts, cache: s.cache ?? null, freeze: s.freeze ?? null, runId: s.runId, banner: s.banner, meterVsLedger: { meterUsd: meterTotal, ledgerUsd: s.ledger.totalUsd, diffUsd: Math.round((meterTotal - s.ledger.totalUsd) * 1e6) / 1e6 }, market: s.market, experiment: s.experiment, judgeModel: s.judgeModel, judgeVersion: s.judgeVersion, judgeOrders: s.judgeOrders, preflight: s.preflight, stopped: s.stopped, capUsd: s.capUsd, spend: s.ledger.label, perCase, byArm, overhead, judgeCost, totalMeasuredByMeter: sum(s.calls) };
   fs.writeFileSync(path.join(out, "reveal.json"), JSON.stringify(r, null, 1));
   const md = [
     `# Reveal — ${s.runId}`,
@@ -645,6 +1034,21 @@ export function reveal(out: string) {
     `| cache read share | ${s.arms.map((a) => byArm[a.id].cost.cacheReadShare).join(" | ")} |`,
     "",
     `Judge (experiment overhead, not product cost): ${judgeCost.calls} calls, $${judgeCost.usd}.`,
+    "",
+    "## כמה באמת עולה לתת שירות ללקוח (עבודת הסוכן בלבד, בלי השופט)",
+    "",
+    `| | ${s.arms.map((a) => a.id).join(" | ")} |`,
+    `|---|${s.arms.map(() => "---").join("|")}|`,
+    ...SERVICE_ROWS.map(([k, f]) => `| ${k} | ${s.arms.map((a) => f(service[a.id])).join(" | ")} |`),
+    "",
+    "### לכל מקרה ולכל גרסה",
+    "",
+    "| case | arm | done | calls | in / out / cache w / cache r (tokens) | in / out / cw / cr (USD) | USD | state change (USD) | response ms | tools |",
+    "|---|---|---|---|---|---|---|---|---|---|",
+    ...s.arms.flatMap((a) => service[a.id].rows.map((x) => `| ${x.case} | ${a.id} | ${x.completed ? "yes" : "no"} | ${x.calls} | ${x.tokens.input} / ${x.tokens.output} / ${x.tokens.cacheWrite} / ${x.tokens.cacheRead} | ${x.inputUsd} / ${x.outputUsd} / ${x.cacheWriteUsd} / ${x.cacheReadUsd} | ${x.usd} | ${x.stateChangeUsd} | ${x.responseMs} | ${x.toolsCalled.join(", ") || "—"} |`)),
+    "",
+    `Judge cost by kind (USD): in ${judgeParts.inputUsd} / out ${judgeParts.outputUsd} / cache write ${judgeParts.cacheWriteUsd} / cache read ${judgeParts.cacheReadUsd}.`,
+    "Every case starts a fresh business with a cold cache: these are first replies, dearer than the steady state of a running conversation. A state change inside a turn is a call whose system text differs from the call before it (its cache write is the cost of the change); a state change that only shows on the NEXT turn of the conversation is not exercised by single-turn cases.",
     `Cross-check: the meter (API usage x price table) $${meterTotal} vs the product's budget ledger $${s.ledger.totalUsd}.`,
     overhead.length ? `\nLayer overhead, first call prompt tokens (B minus A): ${overhead.map((x) => `${x.case} ${x.delta >= 0 ? "+" : ""}${x.delta}`).join("; ")}.` : "",
     s.dry ? "\n**All numbers above are SIMULATED (fake model, sizes from characters): they prove the plumbing only.**" : "",

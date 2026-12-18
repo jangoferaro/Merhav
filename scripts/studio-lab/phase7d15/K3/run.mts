@@ -5,12 +5,20 @@
  *   Dry run end to end (fake model, SIMULATED):               npx tsx .../run.mts <out> --dry [--market=it] [--cap=0.3]
  *   Real run (only with the owner's approval):                K3_AB_REAL=yes npx tsx .../run.mts <out> --approved-cap=<cap from --plan>
  *   Reveal (only after the owner read transcripts.md):        npx tsx .../run.mts <out> --reveal
+ *   7D.16 (free, fake model, no key):
+ *   Arm A snapshot, once, on the 7D.15 baseline code:          npx tsx .../run.mts <out> --freeze-a [--market=it]
+ *   Freeze arm B after the 7D.16 merge (A must still match):   npx tsx .../run.mts <out> --freeze [--market=it]
+ *   Pre-run report (which rules fire in B, per case):          npx tsx .../run.mts <out> --readiness [--market=it]
+ *   The lab's order ab15he-<n> calls exactly:                   K3_AB_REAL=yes tsx .../run.mts <dir>/run --market=he --approved-cap=5
+ *     (refused unless the keyless preflight passes, A == its snapshot, B == its freeze, the judge == its freeze, and
+ *      the plan with B's measured text fits $5; writes transcripts.md and blind.html before anything is revealed)
  *   Options: --market=he|it  --only=<id part,...>  --all (all 12 of the market)  --experiment=guidance|model
  *            --model=<id> (both arms)  --models=a,b (model experiment only)  --judge-model=<id>  --judge-orders=1|2
  */
+import "./envfix";
 import fs from "node:fs";
 import path from "node:path";
-import { armsOf, parseArgs, plan, preflight, reveal, runAB, selectCases } from "./harness";
+import { armsOf, freezeA, freezeB, freezeJudge, loadPrices, parseArgs, plan, preflight, readiness, reveal, runAB, selectCases } from "./harness";
 
 const o = parseArgs();
 if (process.argv.includes("--plan")) {
@@ -18,6 +26,7 @@ if (process.argv.includes("--plan")) {
   process.exit(0);
 }
 if (process.argv.includes("--reveal")) {
+  await loadPrices();
   const r = reveal(o.out);
   console.log(`${o.out}/REVEAL.md written (${r.banner})`);
   process.exit(0);
@@ -27,6 +36,22 @@ if (process.argv.includes("--preflight")) {
   fs.mkdirSync(o.out, { recursive: true });
   fs.writeFileSync(path.join(o.out, "preflight.json"), JSON.stringify(p, null, 1));
   console.log(JSON.stringify({ ok: p.ok, layerPresent: p.layerPresent, verdict: p.verdict, rows: p.rows.map(({ addedText, ...r }) => ({ ...r, addedText: addedText.slice(0, 160) })) }, null, 1));
+  process.exit(0);
+}
+if (process.argv.includes("--freeze-a") || process.argv.includes("--freeze") || process.argv.includes("--readiness")) {
+  // every sealed case of the market (a pilot case can be swapped later without a new snapshot)
+  const p = await preflight(selectCases(o.market, "", true), o.model, o.out);
+  fs.mkdirSync(o.out, { recursive: true });
+  fs.writeFileSync(path.join(o.out, "preflight.json"), JSON.stringify(p, null, 1));
+  if (process.argv.includes("--freeze-a")) console.log(JSON.stringify({ armA: freezeA(p, o.market), judge: freezeJudge() }, null, 1));
+  else if (process.argv.includes("--freeze")) {
+    const b = freezeB(p, o.market);
+    console.log(JSON.stringify({ versions: b.versions, judgeVersion: b.judgeVersion, cases: Object.fromEntries(Object.entries(b.cases).map(([k, v]) => [k, { addedChars: v.addedChars, addedSha: v.addedSha }])) }, null, 1));
+  } else {
+    const r = await readiness(p, o.market);
+    fs.writeFileSync(path.join(o.out, "readiness.json"), JSON.stringify(r, null, 1));
+    console.log(JSON.stringify({ verdict: r.verdict, versions: r.versions, cacheEnv: r.cacheEnv, rows: r.rows.map(({ addedText, ...x }) => ({ ...x, addedText: addedText.slice(0, 120) })) }, null, 1));
+  }
   process.exit(0);
 }
 const s = await runAB(o);
