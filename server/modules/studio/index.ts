@@ -51,7 +51,9 @@ export async function createImageFromScratch(workspaceId: string, description: s
   // The picture belongs to the brand: its colours lead the grading and the props, quietly.
   const pal = hasBrandKit(workspaceId) ? getBrandKit(workspaceId).palette : null;
   const tint = pal ? `\nColour direction: let the brand colours ${pal.primary} and ${pal.accent} appear naturally in the scene (clothes, walls, objects, light), subtle, never as a filter.` : "";
-  const png = await generateImage(description + tint, aspect, style);
+  // 7D.14 T1B: metered for this business also when the owner asks from the studio screen (no agent turn around it).
+  const { withMeter } = await import("../economy/metering");
+  const png = await withMeter({ workspaceId }, () => generateImage(description + tint, aspect, style));
   const m = saveUpload(workspaceId, description.replace(/\s+/g, " ").slice(0, 80), png.toString("base64"), { generated: true, aspect, prompt: description.slice(0, 2000) });
   logActivity(workspaceId, "studio", wsText(workspaceId, "activity.photoGenerated", { title: m.title.slice(0, 60) }), { id: m.id });
   return m;
