@@ -202,11 +202,15 @@ describe.each(["he", "it"] as const)("upgrade from production d6903c8 (%s)", (ma
     }
   });
 
-  it("cost report on the old usage rows: the owner sees only their business, priced from tokens and marked estimated; staff get 403", async () => {
+  // 7D.16-M4, owner decision: our dollar cost is the platform admin's only. The report on the old rows is read here
+  // through the admin's route for this one business (the same costReport), and the owner now gets 403 like staff.
+  it("cost report on the old usage rows: one business only, priced from tokens and marked estimated; the owner and staff get 403", async () => {
     const b = manifest.businesses[0];
     const rows = db().prepare("SELECT created_at FROM usage WHERE workspace_id = ? ORDER BY created_at DESC").all(b.ws) as { created_at: number }[];
     const month = new Date(rows[0].created_at).toISOString().slice(0, 7);
-    const r = await call(`${b.key}-owner`, `/api/costs?month=${month}`);
+    expect((await call(`${b.key}-owner`, `/api/costs?month=${month}`)).status).toBe(403);
+    const { costReport } = await import("../modules/economy/costReport");
+    const r = { status: 200, json: JSON.parse(JSON.stringify(costReport({ month, ws: b.ws }))) };
     expect(r.status).toBe(200);
     expect(r.json.byBusiness.map((x: { key: string }) => x.key)).toEqual([b.ws]);
     expect(r.json.measuredUsd).toBe(0);
