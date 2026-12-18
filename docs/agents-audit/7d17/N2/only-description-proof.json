@@ -1,0 +1,7 @@
+{
+ "n": 122,
+ "restored": 122,
+ "oldLen": 481,
+ "newLen": 1085,
+ "newDesc": "Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off and who wrote last. `record` holds only what the system has evidence for: request_saved (the case is in the team's inbox), owner_notice (sent = an e-mail or WhatsApp notice went out, not proof anyone read it; failed = no notice got through, owner_notified false; this does not mean nobody saw the case, the team sees it in the inbox), seen_by_team (yes = a person of the team opened it in the inbox), in_handling (yes = a person replied, closed it or gave it back; handled_by says which), customer_answer (the team's reply: sent, waiting_to_send, send_failed, in_chat; none_recorded = no reply here, the team may have answered another way). unknown means no evidence either way: never report it as happened or as not happened. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name)."
+}
