@@ -21,15 +21,18 @@ import { workspaceLocale } from "../locale";
 import { currentScope, withBudgetScope } from "../modules/economy/budget";
 import { disabledRules, effectiveMode, guidanceOff, logGuidance, logTime } from "./control";
 import { selectGuidance, type Mode } from "./select";
-import { NO_GATES, STAGES_VERSION, defaultLineRules, stageGuide } from "./stages";
+import { NO_GATES, STAGES_VERSION, stageGuide } from "./stages";
 import { CUSTOMER_CHANNELS, SITUATIONS, TOOL_SITUATION, customerState, preloadState, teamState, type TurnState } from "./situations";
 
 export type TurnGuidance = {
   mode: Mode;
   situation: string | null;
   state: string;
+  /** Rules selected in code. */
   ids: string[];
-  /** 7D.16 M2: the stage lines offered (ids, never content); empty without a stage guide. */
+  /** 7D.17 N6: rules whose text is actually in the request ([] in shadow or when nothing fits). */
+  sent: string[];
+  /** The stage line sent (7D.17: one, chosen in code; ids, never content); empty without a stage guide. */
   stages: string[];
   /** The advice to add to the system prompt ('' in shadow, or when nothing fits). */
   text: string;
@@ -67,20 +70,24 @@ export async function turnGuidance(o: {
   const disabled = disabledRules(ws);
   const guards = { policyChecked: st.policyChecked, blocked: st.blocked, salesSuppressed: st.salesSuppressed, contactPermitted: st.contactPermitted, followupDue: st.followupDue, usefulUpdate: st.usefulUpdate };
   const sel = selectGuidance({ mode, locale, situation: st.situation ? SITUATIONS[st.situation] ?? null : null, role, disabled, ...guards });
-  // 7D.16 M2: where the situation has stage lines (stages.ts), the trusted gates decide which lines may be offered and
-  // the model picks one for the stage it recognises; the guards above still decide whether anything is given at all.
+  // 7D.17 N6: where the situation has stage lines (stages.ts), ONE line is chosen in code from trusted state (the
+  // neutral first line unless a trusted stage says otherwise); the guards above still decide whether anything is given.
   const stage = sel.ids.length ? stageGuide({ situation: st.situation, locale, mode, gates: st.gates ?? NO_GATES, disabled }) : null;
   const ids = stage ? stage.ids : sel.ids;
   const text = stage ? stage.text : sel.text;
+  const sent = mode === "apply" && text ? ids : [];
   const scopeTask = currentScope().task || `t_${newId()}`;
-  const logId = logGuidance({ ws, agentKey: role, channel: o.channel, depth: o.depth, via: "turn", situation: st.situation ?? "", state: st.state, version: stage ? `${sel.version}+${STAGES_VERSION}` : sel.version, mode, reason: stage ? `stages:${stage.lines.join(",")}` : sel.reason, ids, chars: text.length, scopeTask });
-  // A tool-result note adds what is new; with a stage guide only its neutral line counts as given (the others are
-  // conditional), so a booking / payment result still carries its 'status' note.
-  const given = new Set(stage ? defaultLineRules(st.situation) : sel.ids);
+  const logId = logGuidance({ ws, agentKey: role, channel: o.channel, depth: o.depth, via: "turn", situation: st.situation ?? "", state: st.state, version: stage ? `${sel.version}+${STAGES_VERSION}` : sel.version, mode, reason: stage ? `stages:${stage.lines.join(",")}` : sel.reason, ids, sent, chars: text.length, scopeTask });
+  // A tool-result note adds only what this turn did not already carry (7D.17: the one line actually chosen).
+  const given = new Set(ids);
   const hadPreamble = text.length > 0;
+  // 7D.17 N6: a withheld state (a person handling, a payment dispute, no conversation, an unmapped role) gets no
+  // tool-result note either: the doctrine stays out of the whole turn.
+  const withheld = st.blocked || !st.situation;
   const noted = new Set<string>();
 
   const wrapTools = (tools: ToolImpl[]) => {
+    if (withheld) return;
     for (const t of tools) {
       const sitId = TOOL_SITUATION[t.name];
       if (!sitId) continue;
@@ -94,8 +101,9 @@ export async function turnGuidance(o: {
           // The tool computed its result; the product state is what it is. The note only shapes the wording.
           const s = selectGuidance({ mode: m, locale, situation: SITUATIONS[sitId], role, disabled, given, withPreamble: !hadPreamble, policyChecked: true, blocked: false, salesSuppressed: st.salesSuppressed });
           noted.add(sitId);
-          logGuidance({ ws, agentKey: role, channel: o.channel, depth: o.depth, via: "tool", situation: sitId, state: t.name, version: s.version, mode: m, reason: s.reason, ids: s.ids, chars: s.text.length, scopeTask });
-          if (m !== "apply" || !s.text || typeof out !== "string") return out;
+          const adds = m === "apply" && !!s.text && typeof out === "string";
+          logGuidance({ ws, agentKey: role, channel: o.channel, depth: o.depth, via: "tool", situation: sitId, state: t.name, version: s.version, mode: m, reason: s.reason, ids: s.ids, sent: adds ? s.ids : [], chars: adds ? s.text.length : 0, scopeTask });
+          if (!adds) return out;
           for (const id of s.ids) given.add(id);
           return `${out}\n\n${s.text}`;
         } catch (e) {
@@ -119,5 +127,5 @@ export async function turnGuidance(o: {
     }
   };
 
-  return { mode, situation: st.situation, state: st.state, ids, stages: stage?.lines ?? [], text: mode === "apply" ? text : "", wrapTools, run };
+  return { mode, situation: st.situation, state: st.state, ids, sent, stages: stage?.lines ?? [], text: mode === "apply" ? text : "", wrapTools, run };
 }

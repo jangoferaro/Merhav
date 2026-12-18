@@ -1,30 +1,38 @@
 /**
- * 7D.16 M2: conversation stages and task kinds, recognised by the agent itself inside the call it already makes.
+ * 7D.16 M2 -> 7D.17 N6: conversation stages and task kinds.
  *
- * Why this design (docs/agents-audit/7d16/M2/RESULTS.md §1):
- *  - The owner: understanding the customer's free text is allowed; using it as authority for permissions, identity,
- *    prices or actions is not; no paid model call only to pick a rule; no naive keyword matching; when unsure, neutral.
- *  - So the code does NOT classify the customer's words. It decides from trusted state only WHICH stage lines may be
- *    offered (gates below), and the model, which already reads the conversation, picks ONE line for the stage it
- *    recognises. Every line carries at most two package principles, so at most two are in effect; the first line is
- *    the neutral default and applies whenever the stage is unclear.
- *  - The guide depends on trusted state only, never on the message, so it is the same for every turn of a conversation
- *    while its state does not change: it keeps the conversation's cache (it sits at the end of the system / tail).
- *  - Complaint / hand-off, cancellation, open balance, a booking already made, a person handling the conversation and
- *    an unknown state keep their 7D.15 situation (no stage guide): nothing sales-like can be offered there.
+ * 7D.16 (stages.1) sent the WHOLE menu of a situation's stage lines and let the model pick one: each line had at most
+ * two principles, but the request carried the union of every line the gates allowed (front desk 8 principles, CEO 3,
+ * CMO 7), and an angry customer's first message got recommend / quote / close because no trusted complaint state
+ * exists at turn 1 (pilot, docs/agents-audit/7d16/pilot/RESULTS.he.md section 3). See docs/agents-audit/7d17/N6/.
  *
- * Rule texts are the package's, verbatim (registry). Only the stage labels, the header and the returning-customer
- * context line are product text, versioned here (STAGES_VERSION).
+ * 7D.17 (stages.2): exactly ONE line is sent per request, chosen IN CODE from trusted state only:
+ *  - the first line of every set is the neutral default (the situation's own two principles); it is what is sent
+ *    whenever the stage is not established by trusted state, i.e. "unknown state -> safe, neutral guidance";
+ *  - any other line is sent only when trusted server state establishes that stage (gates.stage === line id) AND its
+ *    own gate passes. Nothing in the product establishes a stage today, so those lines are kept (the rules stay in the
+ *    registry and the lines stay versioned here) but are dormant until a verified signal exists (owner decision);
+ *  - on a customer channel a line holding a sales / marketing / outbound or promotional principle additionally needs
+ *    salesOk = a VERIFIED contact known not to have opted out (an anonymous visitor is no longer "sales ok");
+ *  - the customer's words never select a line, a state, a price or a permission (no keyword matching, no model call).
+ * So at most two principles are sent per request by this guide (tested), plus the verified returning-customer context
+ * line (product text, no principle) when the verified history shows it.
+ *
+ * Rule texts are the package's, verbatim (registry). Only the stage labels, the headers (kept for the record, no longer
+ * emitted: with one line there is nothing to choose) and the returning-customer context line are product text,
+ * versioned here (STAGES_VERSION).
  */
 import { createHash } from "node:crypto";
-import { registry } from "./registry";
+import { registry, type Rule } from "./registry";
 import type { Locale, Mode } from "./select";
 
-export const STAGES_VERSION = "stages.1";
+export const STAGES_VERSION = "stages.2";
+/** How a line is chosen (part of the fingerprint): stages.1 = the menu, the model picks; stages.2 = one line, chosen in code from trusted state. */
+export const SELECTION = "stages.2: one line per request, chosen in code from trusted state (gates.stage), neutral first line otherwise; customer sales lines need a verified non-opted-out contact";
 
 type T = { he: string; it: string };
 export type StageGates = {
-  /** Sales talk may be offered: the verified contact is known not to have opted out, or there is no contact to opt out (anonymous inbound). */
+  /** Sales talk may be offered: a VERIFIED contact known not to have opted out (7D.17: an anonymous visitor is not). */
   salesOk: boolean;
   /** Active services in the business's own catalog (profile price list and calendar services). */
   options: number;
@@ -32,6 +40,11 @@ export type StageGates = {
   priced: number;
   /** Verified contact history shows earlier activity, the latest at least RETURNING_DAYS ago. */
   returning: boolean;
+  /**
+   * 7D.17: the stage established by TRUSTED server state (a line id), never by the customer's words or the model.
+   * Absent = unknown stage = the neutral first line. No product path sets it today (see the file header).
+   */
+  stage?: string;
 };
 export const NO_GATES: StageGates = { salesOk: false, options: 0, priced: 0, returning: false };
 export const RETURNING_DAYS = 30;
@@ -118,28 +131,40 @@ export const STAGE_SETS: Record<string, StageSet> = {
 
 export type StageGuide = { ids: string[]; lines: string[]; text: string };
 
-/** The stage guide of a situation for these trusted gates, or null when the situation has none. */
+/** A principle that sells, markets or reaches out (kind or promotional flag): never on a customer line without verified permission. */
+export const isSalesRule = (r: Pick<Rule, "kind" | "promotional">) => r.promotional || r.kind === "sales" || r.kind === "marketing" || r.kind === "outbound";
+
+/** Situations served on customer channels (the rest are team roles). */
+export const CUSTOMER_STAGE_SITUATIONS = new Set(["inbox.direct"]);
+
+/**
+ * The stage guide of a situation for these trusted gates, or null when the situation has none: ONE line (at most two
+ * principles), the neutral first line unless trusted state establishes another stage and its gate passes.
+ */
 export function stageGuide(o: { situation: string | null; locale: unknown; mode: Mode; gates: StageGates; disabled?: Set<string> }): StageGuide | null {
   const set = o.situation ? STAGE_SETS[o.situation] : undefined;
   if (!set || (o.mode !== "apply" && o.mode !== "shadow") || (o.locale !== "he" && o.locale !== "it")) return null;
   const src = registry().sources.find((s) => s.id === "prime-brains");
   if (!src) return null;
   const loc = o.locale as Locale;
+  const customer = CUSTOMER_STAGE_SITUATIONS.has(o.situation!);
   const live = (id: string) => {
     const r = src.rules.find((x) => x.id === id);
     return r && r.status === "active" && !o.disabled?.has(id) && !o.disabled?.has(`${src.id}:${id}`) ? r : undefined;
   };
-  const out: { id: string; rules: string[]; text: string }[] = [];
-  for (const l of set.lines) {
-    if (l.when && !l.when(o.gates)) continue;
-    const rules = l.rules.filter((id) => live(id)).slice(0, 2);
-    if (!rules.length) continue;
-    out.push({ id: l.id, rules, text: `- ${l.label[loc]}: ${rules.map((id) => live(id)!.text[loc]).join(" ")}` });
-  }
-  if (!out.length) return null;
-  const ids = [...new Set(out.flatMap((l) => l.rules))];
-  const lines = out.map((l) => l.id);
-  const parts = [src.preamble[loc], set.header[loc], ...out.map((l) => l.text)];
+  const allowed = (l: Line, isDefault: boolean) => {
+    if (!isDefault && (o.gates.stage === undefined || o.gates.stage !== l.id)) return false;
+    if (l.when && !l.when(o.gates)) return false;
+    // A customer line that sells needs a verified contact known not to have opted out, whatever the stage says.
+    if (customer && l.rules.some((id) => { const r = live(id); return r ? isSalesRule(r) : false; }) && !o.gates.salesOk) return false;
+    return true;
+  };
+  const chosen = set.lines.slice(1).find((l) => allowed(l, false)) ?? (allowed(set.lines[0], true) ? set.lines[0] : undefined);
+  if (!chosen) return null;
+  const ids = chosen.rules.filter((id) => live(id)).slice(0, 2);
+  if (!ids.length) return null;
+  const lines = [chosen.id];
+  const parts = [src.preamble[loc], ...ids.map((id) => live(id)!.text[loc])];
   if (set.returning && o.gates.returning) {
     parts.push(set.returning[loc]);
     lines.push("returning");
@@ -147,7 +172,7 @@ export function stageGuide(o: { situation: string | null; locale: unknown; mode:
   return { ids, lines, text: o.mode === "apply" ? parts.join("\n") : "" };
 }
 
-/** The default (neutral) line's rules: what a tool-result note treats as already given. */
+/** The default (neutral) line's rules. */
 export const defaultLineRules = (situation: string | null) => (situation && STAGE_SETS[situation] ? STAGE_SETS[situation].lines[0].rules : []);
 
 /**
@@ -160,6 +185,7 @@ export function doctrineVersion(situations: Record<string, { rules: string[] }>)
     source: src ? { id: src.id, version: src.version, preamble: src.preamble, rules: src.rules.map((r) => [r.id, r.status, r.text]) } : null,
     situations: Object.fromEntries(Object.entries(situations).map(([k, v]) => [k, v.rules])),
     stages: Object.fromEntries(Object.entries(STAGE_SETS).map(([k, v]) => [k, { header: v.header, returning: v.returning ?? null, lines: v.lines.map((l) => [l.id, l.label, l.rules, l.when ? String(l.when) : null]) }])),
+    selection: SELECTION,
   });
   const sha256 = createHash("sha256").update(body).digest("hex");
   return { id: `${src ? `${src.id}@${src.version}` : "none"}+${STAGES_VERSION}`, sha256 };

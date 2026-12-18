@@ -198,6 +198,8 @@ describe("switch", () => {
     const cmp = C.compareGuidance({ workspaceId: "w1" });
     expect(cmp.map((r) => `${r.mode}:${r.situation}:${r.turns}:${r.avgChars}`)).toEqual(["apply:marketing.offer:1:400", "shadow:marketing.offer:1:0"]);
     const cols = (db().prepare("PRAGMA table_info(guidance_log)").all() as { name: string }[]).map((c) => c.name).sort();
-    expect(cols).toEqual(["agent_key", "at", "channel", "chars", "depth", "id", "mode", "ms", "reason", "rule_ids", "scope_task", "situation", "state", "version", "via", "workspace_id"]);
+    // 7D.17 N6 (schema change on purpose): sent_ids, evidence and evidence_basis keep "selected", "sent" and "shown to
+    // be applied" apart. Still ids and states only, no content.
+    expect(cols).toEqual(["agent_key", "at", "channel", "chars", "depth", "evidence", "evidence_basis", "id", "mode", "ms", "reason", "rule_ids", "scope_task", "sent_ids", "situation", "state", "version", "via", "workspace_id"]);
   });
 });
