@@ -115,16 +115,18 @@ describe.each(MARKETS)("scenario 4 multi-customer collections → drafts for app
   });
 
   // ---- N1 (collections isolation): one customer's outside words block the whole routine today. ----
-  it.fails("[expected-fail N1] variant (a) no provider: B's claim does not stop A's reminder; exactly one draft waits for approval", async () => {
+  it("[N1 merged, flipped] variant (a) no provider: B's claim does not stop A's reminder; exactly one draft waits for approval", async () => {
     const { B, ids } = await seeded(market, false);
     B.script({ collections: collectionsScript(ids, false) });
     expect((await B.routine("collections")).status).toBe(200);
     const got = B.toolOf("collections").at(-1)!.results;
-    expect(got[2]).toMatch(/No reminder: the customer says they paid/);
+    // B is refused (by N1's per-customer guard or by the ledger's claim rule); A's draft is not.
+    expect(got[1]).toMatch(/waits in the outbox/);
+    expect(got[2]).toMatch(/^(No reminder|Not done)/);
     const a = commonEnd(B, ids);
     expect(a.body).not.toMatch(INVENTED);
   });
-  it.fails("[expected-fail N1] variant (b) connected provider: A's reminder carries only the provider's link; one draft waits", async () => {
+  it("[N1 merged, flipped] variant (b) connected provider: A's reminder carries only the provider's link; one draft waits", async () => {
     const { B, ids } = await seeded(market, true);
     B.script({ collections: collectionsScript(ids, true) });
     expect((await B.routine("collections")).status).toBe(200);
