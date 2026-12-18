@@ -471,3 +471,30 @@ export function moneyMessageCheck(ws: string, channel: string, to: string, body:
     ? `Not queued: this person has a payment request (${open.map((r) => r.id).join(", ")}). A message about what they owe goes with send_payment_reminder, which writes the amount from the current balance; don't write amounts yourself.`
     : `Not queued: this person's payment requests are settled or closed (${theirs.map((r) => `${r.id} ${r.status}`).join(", ")}). Don't ask them for money; check get_payment_balance and tell the owner if something looks wrong.`;
 }
+
+const PAY_URL = /(pay|checkout|paypal|satispay|stripe|meshulam|grow|cardcom|payplus|tranzila|sumup|nexi|revolut|bit\.ly)/i;
+const URLS = /https?:\/\/[^\s<>"')\]]+/gi;
+const IBAN = /[A-Z]{2}\d{2}[A-Z0-9]{11,30}/g;
+
+/**
+ * 7D.17-N10, every role that writes to people (owner, 7D.17 §3): a message may name only payment details the
+ * business really has: what the owner wrote in the business profile or the knowledge documents, and payment
+ * links made by the business's own connected provider (still connected). A payment link or IBAN found nowhere
+ * there is refused, so no agent (proposals, hospitality deposits, collections, follow-ups...) can invent one.
+ * "" when the message may go on.
+ */
+export function paymentDetailsCheck(ws: string, body: string): string {
+  const urls = (body.match(URLS) ?? []).map((u) => u.replace(/[.,;:!?]+$/, "")).filter((u) => PAY_URL.test(u));
+  const ibans = body.replace(/[ \u00a0-]/g, "").toUpperCase().match(IBAN) ?? [];
+  if (!urls.length && !ibans.length) return "";
+  const w = db().prepare("SELECT business_description, profile FROM workspaces WHERE id = ?").get(ws) as { business_description: string; profile: string } | undefined;
+  const docs = (db().prepare("SELECT content FROM docs WHERE workspace_id = ?").all(ws) as { content: string }[]).map((d) => d.content);
+  const live = (P.pdb().prepare("SELECT checkout_url, checkout_state, checkout_provider FROM biz_pay_requests WHERE workspace_id = ? AND checkout_url <> ''").all(ws) as Pick<P.RequestRow, "checkout_url" | "checkout_state" | "checkout_provider">[])
+    .map((r) => P.liveCheckoutUrl(ws, r))
+    .filter(Boolean);
+  const known = [w?.business_description ?? "", w?.profile ?? "", ...docs, ...live].join("\n");
+  const knownCompact = known.replace(/[ \u00a0-]/g, "").toUpperCase();
+  const invented = [...urls.filter((u) => !known.includes(u)), ...ibans.filter((i) => !knownCompact.includes(i))];
+  if (!invented.length) return "";
+  return `Not queued: it names payment details the business never set (${invented.join(", ")}). ${C.capabilityLine(ws)} Use only the payment methods in the business profile, or a link made with create_payment_link when it is available; otherwise say the business will send the payment details, and tell the owner.`;
+}

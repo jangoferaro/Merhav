@@ -11,6 +11,7 @@ const { freshDb } = await import("../silent7b/errands.setup");
 const { buildTools } = await import("../modules/tools");
 const P = await import("../modules/payments");
 const { sendOutboxItem } = await import("../channels");
+const { connectMock } = await import("./testConnect");
 
 type Tool = { name: string; run: (x: object) => Promise<string> };
 const tools = (ws: string, opts: { owner?: boolean; customer?: boolean; keys?: string[] } = {}) =>
@@ -37,6 +38,8 @@ beforeEach(() => {
   freshDb();
   P.setBizPayProvider(mock);
   mock.links.clear();
+  // 7D.17-N10: each business connects its OWN provider account (a registered adapter connects nobody).
+  connectMock(["he1", "it1"]);
   db().prepare("INSERT INTO users (id, email, name, password_hash, created_at, email_verified) VALUES ('u','o@x.co','o','h',0,1)").run();
   db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('he1','u','owner'), ('it1','u','owner')").run();
 });
@@ -195,7 +198,10 @@ describe("payment link: once per request", () => {
     P.setBizPayProvider(null);
     delete process.env.BIZ_PAY_PROVIDER;
     const id = req("it1", 50);
-    expect(await tool("it1", "create_payment_link").run({ request_id: id })).toMatch(/No payment provider/);
+    // 7D.17-N10: the adapter is gone (the business's provider is unavailable): the tool is not offered, and the
+    // ledger call says so plainly (was: the tool was offered and refused).
+    expect(tools("it1").map((t) => t.name)).not.toContain("create_payment_link");
+    await expect(P.ensurePaymentLink("it1", id)).rejects.toThrow(/not available right now/);
     P.setBizPayProvider(mock);
   });
 });

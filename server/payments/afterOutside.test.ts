@@ -16,6 +16,7 @@ const { freshDb } = await import("../silent7b/errands.setup");
 const { buildTools } = await import("../modules/tools");
 const { guardAfterOutsideText } = await import("../modules/agents");
 const P = await import("../modules/payments");
+const { connectMock } = await import("./testConnect");
 
 type Tool = { name: string; run: (x: object) => Promise<string> };
 const ownerTools = (ws: string, taint = { on: false }) => {
@@ -38,6 +39,8 @@ const CASES = [
 beforeEach(() => {
   freshDb();
   P.setBizPayProvider(new P.MockPayProvider());
+  // 7D.17-N10: each business connects its OWN provider account (a registered adapter connects nobody).
+  connectMock(["he1", "it1"]);
 });
 
 describe.each(CASES)("7D.13-C2 payment tools after outside text ($ws)", (c) => {

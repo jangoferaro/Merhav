@@ -4,12 +4,15 @@
  *  - /api/payments...: the signed-in OWNER only (staff and API keys get 403): the money is the owner's.
  *  - /api/pay-hooks/mock: a provider event, accepted only with a valid signature (BIZ_PAY_MOCK_SECRET);
  *    without the secret configured the hook does not exist (404).
+ *  - 7D.17-N10: the business connects ITS OWN provider account (/api/payments/connection, owner only); updates
+ *    come to /api/pay-hooks/c/:connection signed with that connection's own secret. We never collect money.
  */
 import express, { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
 import { h, ownerOnly, ws } from "./util";
 import * as P from "../modules/payments";
+import * as C from "../modules/payConnections";
 import { wsText } from "../locale";
 import { appPaymentsOutside, importAppPayments } from "../modules/paymentImport";
 
@@ -31,7 +34,67 @@ payments.get(
     const w = ws(req);
     // 7D.13-R: this month in the business's own calendar (a payment at 01:00 on the 1st is the new month's).
     const { from, to } = P.monthRange(w, Date.now());
-    res.json({ requests: P.listRequests(w), summary: P.periodSummary(w, from, to), provider: Boolean(P.bizPayProvider()), currency: P.defaultCurrency(w), app_payments: appPaymentsOutside(w) });
+    P.bizPayProvider();
+    const collection = C.capabilitiesOf(w);
+    res.json({
+      requests: P.listRequests(w),
+      summary: P.periodSummary(w, from, to),
+      // 7D.17-N10: true only when the business's OWN provider can make links now (was: any provider in the process).
+      provider: collection.caps.includes("links"),
+      collection: { ...collection, connectable: C.connectableAdapters() },
+      currency: P.defaultCurrency(w),
+      app_payments: appPaymentsOutside(w),
+    });
+  })
+);
+
+/** 7D.17-N10: the owner connects the business's own provider account (never card data, never our account). */
+const Connect = z.object({ provider: z.string().min(1).max(40), account_ref: z.string().min(1).max(120), granted: z.array(z.enum(C.PAY_CAPS)).max(C.PAY_CAPS.length).optional() });
+const connFail = (res: express.Response, e: unknown) => {
+  if (e instanceof C.PayConnectionError) return res.status(e.code === "unknown_provider" ? 404 : 409).json({ error: e.message, code: e.code });
+  throw e;
+};
+payments.post(
+  "/api/payments/connection",
+  requireAuth,
+  ownerOnly,
+  json,
+  h((req, res) => {
+    P.bizPayProvider();
+    try {
+      const r = C.connectPayProvider(ws(req), Connect.parse(req.body), actor(req));
+      res.status(201).json({ ...r, collection: C.capabilitiesOf(ws(req)) });
+    } catch (e) {
+      connFail(res, e);
+    }
+  })
+);
+payments.put(
+  "/api/payments/connection",
+  requireAuth,
+  ownerOnly,
+  json,
+  h((req, res) => {
+    try {
+      C.setGrantedCaps(ws(req), z.object({ granted: z.array(z.enum(C.PAY_CAPS)).max(C.PAY_CAPS.length) }).parse(req.body).granted);
+      res.json({ collection: C.capabilitiesOf(ws(req)) });
+    } catch (e) {
+      connFail(res, e);
+    }
+  })
+);
+payments.delete(
+  "/api/payments/connection",
+  requireAuth,
+  ownerOnly,
+  h((req, res) => {
+    try {
+      C.disconnectPayProvider(ws(req), actor(req));
+      P.refreshAllReminders(ws(req));
+      res.json({ collection: C.capabilitiesOf(ws(req)) });
+    } catch (e) {
+      connFail(res, e);
+    }
   })
 );
 
@@ -148,8 +211,32 @@ payments.post("/api/pay-hooks/mock", express.raw({ type: "*/*", limit: "64kb" })
   } catch {
     return res.status(400).json({ error: "bad json" });
   }
+  // 7D.17-N10: applied only for a business whose own mock connection is active and allows updates.
+  P.bizPayProvider();
+  const conn = typeof ev?.account === "string" ? C.activeConnection(ev.account) : undefined;
+  if (!conn || conn.provider !== "mock" || !(JSON.parse(conn.granted) as string[]).includes("updates")) return res.status(422).json({ state: "rejected", reason: "this business has no active mock provider connection that allows updates" });
   const r = P.ingestEvent("mock", ev);
   // Answered 200 for anything handled (applied, duplicate, parked, ignored) so the provider stops
   // retrying; a refused event is 422 and stays in biz_pay_events with why.
+  res.status(r.state === "rejected" ? 422 : 200).json(r);
+});
+
+/**
+ * 7D.17-N10: a provider update for ONE business connection: signed with that connection's own secret, for the
+ * account the business connected, while the connection is active. Event ids are kept per connection, so two
+ * businesses at the same provider can never collide (or be taken for a duplicate of each other).
+ */
+payments.post("/api/pay-hooks/c/:conn", express.raw({ type: "*/*", limit: "64kb" }), (req, res) => {
+  P.bizPayProvider();
+  const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "";
+  let ev: P.ProviderEvent;
+  try {
+    ev = JSON.parse(raw) as P.ProviderEvent;
+  } catch {
+    return res.status(400).json({ error: "bad json" });
+  }
+  const v = C.verifyConnectionHook(req.params.conn as string, raw, req.get("x-pay-signature") ?? undefined, String(ev?.account ?? ""));
+  if (!v.ok) return res.status(v.status).json({ state: "rejected", reason: v.reason });
+  const r = P.ingestEvent(v.conn.provider, { ...ev, id: `${v.conn.id}/${String(ev.id ?? "")}`, account: v.conn.workspace_id });
   res.status(r.state === "rejected" ? 422 : 200).json(r);
 });

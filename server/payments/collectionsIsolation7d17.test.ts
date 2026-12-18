@@ -240,8 +240,11 @@ describe.each(CASES)("7D.17-N1 collections routine, one customer's claim does no
     // Written through an API key: its own words were read -> refused.
     expect(out(10)).toMatch(/^Not done/);
     // No provider connected: no link is created or invented (owner's payments decision).
-    expect(out(11)).toMatch(/^Not done: No payment provider is connected/);
-    expect(out(12)).toMatch(/^Not done/);
+    // 7D.17-N10: the link tool is not even offered without the business's own connected provider (was: offered, then refused).
+    expect(out(11)).toBe("Unknown tool");
+    // 7D.17-N10: same (no provider: no link tool). The per-customer refusal of a link with a provider connected is
+    // re-proved in server/payments/providerCapabilities7d17.test.ts.
+    expect(out(12)).toBe("Unknown tool");
 
     const box = outbox(c.ws);
     expect(box.map((b) => b.recipient).sort()).toEqual([c.partial.phone, c.optedOut.phone].sort());

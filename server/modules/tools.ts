@@ -16,7 +16,7 @@ import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument }
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
-import { customerPaymentTool, moneyMessageCheck, paymentTools } from "./paymentTools";
+import { customerPaymentTool, moneyMessageCheck, paymentDetailsCheck, paymentTools } from "./paymentTools";
 import { stayTeamTools } from "./lodging";
 type ToolKey = ToolKeyShared;
 
@@ -333,6 +333,9 @@ export function buildTools(
           // 7D.13: money to a customer with a payment request is written by the ledger, not by the model.
           const money = moneyMessageCheck(workspaceId, channel, to, body);
           if (money) return money;
+          // 7D.17-N10: no invented payment link or IBAN (only what the owner set, or the business's own provider's live link).
+          const invented = paymentDetailsCheck(workspaceId, body);
+          if (invented) return invented;
           const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
           // 7D.13: a message about a booking is tied to it (withdrawn when it moves or is cancelled). The
           // reminders agent's messages are about the person's next booking even when the model gives no id,

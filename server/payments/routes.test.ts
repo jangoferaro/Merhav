@@ -12,6 +12,7 @@ import { createApp } from "../index";
 import * as P from "../modules/payments";
 import { forgetCustomer } from "../modules/forget";
 import { evidence } from "./evidence";
+const { connectMock } = await import("./testConnect");
 
 setDb(openDb(":memory:"));
 
@@ -38,6 +39,8 @@ describe("payments API and webhook", () => {
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     await call("owner", "/api/auth/register", { name: "o", email: "owner@pay.test", password: "tramonto-verde-42", workspaceName: "x", locale: "he" });
     wsId = (db().prepare("SELECT id FROM workspaces LIMIT 1").get() as { id: string }).id;
+    // 7D.17-N10: the business connects its OWN mock account; the mock hook applies only to such a business.
+    connectMock([wsId]);
     createUserWithMembership("staff@pay.test", "s", "tramonto-verde-43", wsId, "member");
     await call("staff", "/api/auth/login", { email: "staff@pay.test", password: "tramonto-verde-43" });
   });
