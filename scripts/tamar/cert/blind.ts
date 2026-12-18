@@ -278,7 +278,7 @@ export function pageLeaks(views: PairView[], h: Parameters<typeof blindPage>[1])
 }
 
 /** The product's own status sentences for the owner (ownerMessage.ts): the critic, the readability gate, readiness, cost. */
-export const STATUS_PHRASES = ["לא ייקרא טוב בטלפון", "נשארת טיוטה", "המבקר", "עלות העבודה", "עוד לא עברה ביקורת", "המודעה מוכנה", "non si legge bene sul telefono", "resta una bozza", "si fa fatica a leggere", "resta in bozza", "ancora in bozza", "Il revisore", "Costo del lavoro", "pronto per la tua approvazione", "revisione professionale"];
+export const STATUS_PHRASES = ["לא ייקרא טוב בטלפון", "נשארת טיוטה", "המבקר", "עלות העבודה", "עוד לא עברה ביקורת", "המודעה מוכנה", "non si legge bene sul telefono", "resta una bozza", "Il revisore", "Costo del lavoro", "pronto per la tua approvazione", "revisione professionale", "בטלפון קשה לקרוא", "si fa fatica a leggere", "resta in bozza", "ancora in bozza"];
 
 /**
  * The FULL page against what the runs know and the page must not show: run, job, piece and media ids, file names,

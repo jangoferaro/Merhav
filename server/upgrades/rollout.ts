@@ -59,7 +59,7 @@ function verticalsOf(workspaceId: string) {
 function concerns(workspaceId: string, release: Release) {
   const ids = identifyAgents(workspaceId);
   if (ids.some((i) => i.key && release.targets[i.key] && i.version < release.targets[i.key])) return true;
-  if (pendingMigrations(workspaceId).length) return true;
+  if (pendingMigrations(workspaceId, release.id).length) return true;
   if (release.routines && Object.keys(release.routines).length) {
     const rows = db().prepare("SELECT catalog_key, catalog_version FROM routines WHERE workspace_id = ? AND catalog_key != ''").all(workspaceId) as { catalog_key: string; catalog_version: number }[];
     if (rows.some((r) => (release.routines![r.catalog_key] ?? 0) > r.catalog_version)) return true;

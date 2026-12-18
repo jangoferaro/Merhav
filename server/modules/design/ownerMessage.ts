@@ -11,8 +11,9 @@ import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { finishJob, getJob, jobCost, openJob, type AdJob } from "./adJob";
 import type { ArtJudgement } from "./blindCritic";
+import { tamarApply } from "../../profession/design/mode";
 
-type Pick = { readability?: string[]; productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
+type Pick = { unpublishable?: boolean; readability?: string[]; productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
 
 /** The piece to show: the delivered one if the job was finished, else the best on evidence (as finish_ad_job ranks). */
 async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
@@ -24,55 +25,68 @@ async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
   const c = D.chooseVersion(vs)!;
   const delivered = j.selected ? vs.find((v) => v.productionId === j.selected) : undefined;
   const best = delivered ?? vs.find((v) => v.productionId === c.productionId)!;
-  const ready = delivered ? j.status === "ready" : c.ready;
+  // T18: a delivered version the critic called not publishable is not ready, even if it was delivered before the rule.
+  const ready = delivered ? j.status === "ready" && !delivered.unpublishable : c.ready;
   // The owner reads the critic's note on the version shown (the comparison is stored with the fix's critique).
   const media = best.compared?.role === "original" ? best.compared.otherMediaId : best.mediaId;
   const row = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC LIMIT 1").get(ws, media) as { judgement: string } | undefined;
   const judgement = row ? (JSON.parse(row.judgement) as ArtJudgement) : null;
-  return { readability: best.readability, productionId: best.productionId, mediaId: best.mediaId, ready, tech: best.tech, art: best.art, judgement, why: c.why, outcome: c.outcome, next: c.next, role: best.compared?.role };
+  return { unpublishable: !!best.unpublishable, readability: best.readability, productionId: best.productionId, mediaId: best.mediaId, ready, tech: best.tech, art: best.art, judgement, why: c.why, outcome: c.outcome, next: c.next, role: best.compared?.role };
 }
 
+// T18: the Italian lines follow the Giada review (G263-G281, giada-revisions.json), and the Hebrew lines where the
+// same point holds (G267 one formula for one or more texts; G271/G272 no promise the code has not verified; G275
+// "selected", not "the best"; G276/G277 a comparison line only for what the comparison showed). Rejected parts and why:
+// docs/agents-audit/tamar/T18/READY.md.
 const T = {
   he: {
     none: "עוד לא נוצרה מודעה בעבודה הזאת.",
     ready: "המודעה מוכנה לאישורך.",
     draft: "המודעה עדיין לא מוכנה: זו טיוטה.",
     blocked: "יש בה בעיה טכנית שעוד לא תוקנה.",
-    unreadable: (xs: string) => `טקסט חשוב בה לא ייקרא טוב בטלפון (קטן מדי, דק מדי או חלש מול הרקע): ${xs}. לכן היא נשארת טיוטה, ועדיין אפשר לראות אותה.`,
+    unreadable: (xs: string) => `בטלפון קשה לקרוא את ${xs}. אפשר לראות את המודעה, אבל היא נשארת טיוטה.`,
     notCritiqued: "היא עוד לא עברה ביקורת מקצועית.",
     fixes: (n: number) => `המבקר ביקש ${n === 1 ? "תיקון אחד" : `${n} תיקונים`} לפני שהיא מוכנה.`,
     critic: "המבקר:",
-    budget: "עצרתי כי התקציב של העבודה הזאת לא מספיק לשלב הבא. כל מה שנוצר עד עכשיו נשמר.",
-    error: "עצרתי כי שלב בעבודה נכשל. כל מה שנוצר עד עכשיו נשמר.",
-    errorOpen: "עצרתי כי שלב בעבודה נכשל. כל מה שנוצר נשמר, ואפשר לבקש להמשיך.",
+    // T18 (apply only): the critic's own "not publishable as it is" keeps the version a draft.
+    unpublishable: "לפי המבקר, במצבה הנוכחי אי אפשר לפרסם אותה.",
+    // T16 (G271/G272), merged with T18: the reason is said as the records show it (the budget stops a job when the
+    // money left cannot pay the next step); "saved" only when a piece exists (T18's condition); "you can ask to
+    // continue" only while the job is still open (T16, 7D.8: nothing was made, so the job was not closed).
+    budget: "עצרתי כי התקציב של העבודה הזאת לא מספיק לשלב הבא.",
+    error: "עצרתי כי שלב בעבודה נכשל.",
+    saved: "כל מה שנוצר עד עכשיו נשמר.",
+    canContinue: "העבודה עדיין פתוחה, ואפשר לבקש להמשיך.",
     nothingSent: "לא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+    // T18 (apply only): a draft is shown, not offered for approval to publish.
+    nothingSentDraft: "לא נשלח כלום. אפשר לראות אותה, לבקש תיקון או לדחות אותה. היא עוד לא מוכנה לאישור לפרסום.",
     left: "מה שנשאר:",
     noneReady: "אף אחת מהגרסאות לא מוכנה לפרסום. מוצגת הגרסה שנבחרה, כטיוטה.",
     keptOriginal: "ההשוואה לא הראתה שהתיקון שיפר את המודעה, ולכן מוצגת הגרסה שלפניו.",
-    tookFix: "התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.",
-    ideaFails: "לפי המבקר הרעיון עצמו לא עובד. כדאי להתחיל רעיון חדש.",
+    tookFix: "ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת.",
+    ideaFails: "המבקר ממליץ להתחיל מרעיון אחר.",
     next: { technical: "תיקון טכני", typography: "תיקון טיפוגרפיה", composition: "שינוי קומפוזיציה", copy_rewrite: "כתיבה מחדש של הטקסט", visual_language: "שינוי השפה החזותית", back_to_team: "חזרה לצוות הקריאייטיב", method_change: "שינוי שיטת העבודה", ai_edit: "עריכה בתמונת AI (בתשלום, באישורך)", reject_restart: "רעיון חדש מההתחלה", none: "" } as Record<string, string>,
     nextLine: (s: string) => `הצעד הבא המומלץ: ${s}.`,
+    quote: (xs: string[]) => xs.map((x) => `"${x}"`).join(", "),
   },
   it: {
-    none: "Per ora in questo lavoro non c'è ancora nessun annuncio.",
-    ready: "L'annuncio è pronto per la tua approvazione.",
+    none: "Per ora in questo lavoro non c’è ancora nessun annuncio.",
+    ready: "L’annuncio è pronto per la tua approvazione.",
     draft: "L’annuncio è ancora in bozza.",
     blocked: "Un problema tecnico impedisce di completare l’annuncio.",
     unreadable: (xs: string) => `Sul telefono si fa fatica a leggere ${xs}. Puoi vedere l’annuncio, ma resta in bozza.`,
     notCritiqued: "Manca ancora la revisione professionale dell’annuncio.",
     fixes: (n: number) => `Prima della pubblicazione il revisore ha richiesto ${n === 1 ? "una correzione" : `${n} correzioni`}.`,
     critic: "Il revisore:",
-    // T9: impersonal, so it fits whoever speaks (the designer is Giada, a woman, unless the owner renamed her; the
-    // Hebrew "עצרתי" has no gender, the Italian "mi sono fermato" has).
-    // T16 (G271/G272): the budget stops a job when the money left cannot pay the next step, not only when it is zero;
-    // "saved" stays because every render is saved as a draft piece when it is made (the job is then closed on it), and
-    // "you can ask to continue" only while the job is still open (nothing was made, so it was not closed: 7D.8); a job
-    // closed on its piece cannot be continued (both markets; the Hebrew open line is the one shipped before).
-    budget: "Il budget di questo lavoro non basta per il passaggio successivo, quindi il lavoro si è fermato. Ciò che è stato creato finora è salvato.",
-    error: "Un passaggio non è riuscito e il lavoro si è interrotto. Ciò che è stato creato finora è salvato.",
-    errorOpen: "Un passaggio non è riuscito e il lavoro si è interrotto. Il lavoro resta aperto: puoi chiedere di continuare.",
+    unpublishable: "Secondo il revisore, così com’è non si può pubblicare.",
+    // T9: impersonal, so it fits whoever speaks (the designer is Giada unless the owner renamed her). T18: G272's
+    // "Non sono riuscita" is gendered, so the impersonal form is kept. T16 (G271/G272): as in Hebrew above.
+    budget: "Il budget di questo lavoro non basta per il passaggio successivo, quindi il lavoro si è fermato.",
+    error: "Un passaggio non è riuscito e il lavoro si è interrotto.",
+    saved: "Ciò che è stato creato finora è salvato.",
+    canContinue: "Il lavoro resta aperto: puoi chiedere di continuare.",
     nothingSent: "Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+    nothingSentDraft: "Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.",
     left: "Cosa resta:",
     noneReady: "Nessuna versione è pronta per la pubblicazione. Ti mostro la versione selezionata, come bozza.",
     keptOriginal: "Il confronto non ha confermato un miglioramento, quindi ti mostro la versione precedente.",
@@ -80,22 +94,27 @@ const T = {
     ideaFails: "Il revisore consiglia di ripartire da un’idea diversa.",
     next: { technical: "risolvere il problema tecnico", typography: "correggere la tipografia", composition: "rivedere la composizione", copy_rewrite: "riscrivere il testo", visual_language: "rivedere lo stile visivo", back_to_team: "chiedere una nuova proposta al team creativo", method_change: "cambiare metodo di produzione", ai_edit: "aggiungere o modificare un’immagine con l’AI, senza toccare il prodotto (a pagamento, solo con la tua approvazione)", reject_restart: "ripartire da una nuova idea", none: "" } as Record<string, string>,
     nextLine: (s: string) => `Ti consiglio di ${s}.`,
+    // «...» once, "a e b" / "a, b e c"; a non-breaking space between an amount and the euro sign (G281).
+    quote: (xs: string[]) => {
+      const q = xs.map((x) => `«${x.replace(/(\d) €/g, "$1\u00a0€")}»`);
+      return q.length > 1 ? `${q.slice(0, -1).join(", ")} e ${q.at(-1)}` : (q[0] ?? "");
+    },
   },
 };
 
 /** T5: the owner's line when meaningful text failed the readability gate (the piece stays a draft, still shown). */
-export const readabilityLine = (locale: "he" | "it", texts: string[]) => {
-  const xs = texts.slice(0, 3);
-  // T16 (G267/G281): Italian quotes, and "e" before the last item; the Hebrew line is as before.
-  if (locale === "it") {
-    const q = xs.map((x) => `«${x}»`);
-    return T.it.unreadable(q.length > 1 ? `${q.slice(0, -1).join(", ")} e ${q[q.length - 1]}` : q.join(""));
-  }
-  return T[locale].unreadable(xs.map((x) => `"${x}"`).join(", "));
-};
+export const readabilityLine = (locale: "he" | "it", texts: string[]) => T[locale].unreadable(T[locale].quote(texts.slice(0, 3)));
+
+/**
+ * T18: the three states the owner can be in with a piece, kept apart (G151/G152): shown as a draft; ready for the
+ * owner to approve; approved for publishing (only the owner's own decision does that). With TAMAR_GUIDANCE=apply a
+ * draft is not offered for approval in the message; off, the actions are as before.
+ */
+export type OwnerState = "none" | "draft" | "ready_for_approval" | "approved_for_publish" | "rejected" | "fix_asked";
+export type OwnerAction = "view" | "approve" | "reject" | "ask_fix" | "send" | "export";
 
 /** costUsd: the job's cost for the record and the admin; never in `text` (7D.16-M4: dollar costs are the admin's only). */
-export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: string | null; mediaId: string | null; costUsd: number | null };
+export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: string | null; mediaId: string | null; costUsd: number | null; state: OwnerState; actions: OwnerAction[] };
 
 /**
  * The owner's message for a job (the open one, or the one named). With close, an open job is closed on the best
@@ -119,10 +138,13 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
     if (p.outcome === "idea_fails") lines.push(t.ideaFails);
     else if (p.outcome && !p.ready && (p.outcome === "neither_ready" || p.outcome === "partial_improvement")) lines.push(t.noneReady);
     else if (p.outcome && p.role === "original") lines.push(t.keptOriginal);
-    else if (p.outcome && p.role === "fix") lines.push(t.tookFix);
+    // T18 (G277): "the comparison showed an improvement" only when it did (take_fix); a fix shown for another
+    // reason (the version before it had a material defect) gets no comparison line.
+    else if (p.outcome === "take_fix" && p.role === "fix") lines.push(t.tookFix);
     if (!(p.outcome && !p.ready && lines.length && lines[lines.length - 1] === t.noneReady)) lines.push(p.ready ? t.ready : t.draft);
     if (p.tech === "blocked") lines.push(p.readability?.length ? readabilityLine(t === T.it ? "it" : "he", p.readability) : t.blocked);
     if (p.art === "not_critiqued") lines.push(t.notCritiqued);
+    if (p.unpublishable) lines.push(t.unpublishable);
     if (p.judgement?.forOwner?.trim()) lines.push(`${t.critic} ${p.judgement.forOwner.trim()}`);
     else if (!p.ready && p.judgement?.topFixes.length) lines.push(t.fixes(p.judgement.topFixes.length));
   }
@@ -130,7 +152,9 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
   if (o.unmet?.length) lines.push(`${t.left} ${o.unmet.join("; ")}`);
   if (o.left?.length) lines.push(`${t.left} ${o.left.join("; ")}`);
   if (o.stopped === "budget") lines.push(t.budget);
-  if (o.stopped === "error") lines.push(j.status === "open" ? t.errorOpen : t.error);
+  if (o.stopped === "error") lines.push(t.error);
+  if (o.stopped && p) lines.push(t.saved);
+  if (o.stopped === "error" && j.status === "open") lines.push(t.canContinue);
   // The caller may know the whole cost (the pipeline counts its first call, made before the job existed).
   // In the agent loop the job starts inside the designer's first step, so the job's own ledger misses that step:
   // there the cost is left out rather than said too low (showCost false).
@@ -138,6 +162,9 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
   // owner's decision 7D.16-M4 shows internal AI costs in dollars to the platform admin only (T7 I-6 found
   // "Costo del lavoro finora: $0.58." in an Italian owner's chat; the Hebrew line said the same in dollars).
   const c = o.showCost === false ? null : (o.costUsd ?? jobCost(ws, j.id)?.total ?? null);
-  if (p) lines.push(t.nothingSent);
-  return { text: lines.join("\n"), jobId: j.id, ready: !!p?.ready, pieceId: p?.productionId ?? null, mediaId: p?.mediaId ?? null, costUsd: c };
+  const apply = tamarApply(ws);
+  const state: OwnerState = !p ? "none" : j.status === "approved" ? "approved_for_publish" : j.status === "rejected" ? "rejected" : j.status === "fix_asked" ? "fix_asked" : p.ready ? "ready_for_approval" : "draft";
+  const actions: OwnerAction[] = !p ? [] : state === "approved_for_publish" ? ["view", "send", "export"] : state === "draft" && apply ? ["view", "ask_fix", "reject"] : ["view", "approve", "reject", "ask_fix"];
+  if (p) lines.push(state === "draft" && apply ? t.nothingSentDraft : t.nothingSent);
+  return { text: lines.join("\n"), jobId: j.id, ready: !!p?.ready, pieceId: p?.productionId ?? null, mediaId: p?.mediaId ?? null, costUsd: c, state, actions };
 }

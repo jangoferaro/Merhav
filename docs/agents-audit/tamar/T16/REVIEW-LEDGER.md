@@ -82,26 +82,40 @@ Totals (99 comments): {'no change': 20, 'partly': 20, 'rejected': 1, 'deferred':
 | G260 | (note) |  | deferred (T17) |  |  | Reference relevance: T17. |
 | G261 | (note) |  | deferred (T17) |  |  | T17. |
 | G262 | (note) |  | deferred (T17) |  |  | T17. |
-| G263 | da correggere | yes | partly |  | modules/design/ownerMessage.ts | Kept impersonal (T9: whoever speaks; may be the CEO): "Per ora in questo lavoro non c'è ancora nessun annuncio." |
+| G263 | da correggere | yes | partly |  | modules/design/ownerMessage.ts | Kept impersonal (T9: whoever speaks; may be the CEO): "Per ora in questo lavoro non c'è ancora nessun annuncio." Merge with T18: T16 kept ("lavoro", impersonal per T9; T18 had "non ho creato ... progetto"), with the typographic apostrophe; "ready": T18 kept (typographic apostrophe). |
 | G264 | ok |  | no change |  |  | ok; G151/G152 are T18. |
 | G265 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed. |
 | G266 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed. |
-| G267 | da riscrivere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed; readabilityLine joins the items with Italian quotes and "e" before the last; the empty list already uses a separate line (blocked). Hebrew line byte-identical. |
+| G267 | da riscrivere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed; readabilityLine joins the items with Italian quotes and "e" before the last; the empty list already uses a separate line (blocked). Hebrew line byte-identical. Merge with T18: T18's quote() kept (same output plus a non-breaking space before €, G281); the Hebrew readability line is T18's, byte-identical after the merge. |
 | G268 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed. |
 | G269 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed; n=0 never shown (the line needs topFixes.length). |
 | G270 | ok |  | no change |  |  | ok; the label is already omitted when the note is empty. |
-| G271 | da riscrivere | yes | partly | he+it | modules/design/ownerMessage.ts | Accuracy taken in both markets (the budget stops when the money left cannot pay the next step). "in pausa" not taken: the job is closed by the system, not paused. "Saved" kept: every render is saved as a draft piece when made. |
-| G272 | da riscrivere | yes | partly | he+it | modules/design/ownerMessage.ts | "Non sono riuscita" not taken (gendered first person; T9 keeps it impersonal). The resume promise now only when the job is really still open (nothing made, 7D.8); a closed job gets no "continue". Both markets (Hebrew open-job line is the shipped one). |
+| G271 | da riscrivere | yes | partly | he+it | modules/design/ownerMessage.ts | Accuracy taken in both markets (the budget stops when the money left cannot pay the next step). "in pausa" not taken: the job is closed by the system, not paused. "Saved" kept: every render is saved as a draft piece when made. Merge with T18: T16 wording kept for the reason (he+it; T18 had "paused", which the records do not show); T18's condition kept: "saved" is its own line, said only when a piece exists (wording T16's). |
+| G272 | da riscrivere | yes | partly | he+it | modules/design/ownerMessage.ts | "Non sono riuscita" not taken (gendered first person; T9 keeps it impersonal). The resume promise now only when the job is really still open (nothing made, 7D.8); a closed job gets no "continue". Both markets (Hebrew open-job line is the shipped one). Merge with T18: T16 wording kept (he+it); "you can ask to continue" is a separate line only while the job is still open (7D.8, nothing made); T18's "saved only with a piece" kept. |
 | G273 | ok |  | no change |  |  | ok; the available actions after a blocked/uncritiqued piece are T18's. |
 | G274 | ok |  | no change |  |  | ok. |
-| G275 | da correggere | yes | accepted | he+it | modules/design/ownerMessage.ts | As proposed ("selezionata", not "la migliore"); both markets. |
-| G276 | da riscrivere | yes | accepted | he+it | modules/design/ownerMessage.ts | Comparison did not confirm an improvement; both markets. |
-| G277 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed. |
+| G275 | da correggere | yes | accepted | he+it | modules/design/ownerMessage.ts | As proposed ("selezionata", not "la migliore"); both markets. Merge with T18: T16 wording kept (he+it). |
+| G276 | da riscrivere | yes | accepted | he+it | modules/design/ownerMessage.ts | Comparison did not confirm an improvement; both markets. Merge with T18: T16 wording kept (he+it); tookFix: he T18 kept ("the comparison showed an improvement", records-based), it T16 kept ("quindi", parallel to keptOriginal). |
+| G277 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed. Merge with T18: Hebrew ideaFails T18 kept (parallels the Italian); Italian identical in both. |
 | G278 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed. |
-| G279 | da riscrivere | yes | partly |  | modules/design/ownerMessage.ts | Infinitives taken (they follow "Ti consiglio di"). ai_edit: not "ritoccare la foto" (fixTypes.ts: "a paid AI picture or edit, never the product itself"): "aggiungere o modificare un'immagine con l'AI, senza toccare il prodotto". "gruppo creativo" -> "team creativo" (product term). "AI" kept (product term). |
+| G279 | da riscrivere | yes | partly |  | modules/design/ownerMessage.ts | Infinitives taken (they follow "Ti consiglio di"). ai_edit: not "ritoccare la foto" (fixTypes.ts: "a paid AI picture or edit, never the product itself"): "aggiungere o modificare un'immagine con l'AI, senza toccare il prodotto". "gruppo creativo" -> "team creativo" (product term). "AI" kept (product term). Merge with T18: T16 kept ("team creativo", ai_edit "senza toccare il prodotto"; T18 had "gruppo creativo", "ritoccare la foto con l'IA"). |
 | G280 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | As proposed; the line is already omitted for "none". |
-| G281 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | Derived from G267; rendered example regenerated. |
+| G281 | da correggere | yes | accepted |  | modules/design/ownerMessage.ts | Derived from G267; rendered example regenerated. Merge with T18: T18's quote() kept (adds the non-breaking space before €). |
 | G282 | da correggere | yes | partly |  | modules/design/pipeline.ts | Short form taken; "AI" kept (product term), "creare" (the owner asked for a created picture; ai_edit is a separate case). |
 | G283 | ok |  | no change |  |  | ok. |
 | G284 | ok |  | no change |  |  | ok. |
 | G285 | da correggere |  | accepted |  | scripts/tamar/capture.mts | Capture data: the scripted critic's note is Italian in the Italian capture; first line regenerated from G277. |
+
+## Merge with T18 (owner-message lines reworded by both)
+
+T18 owns the readiness logic (not-publishable overrides ready, the three owner states, critique ids): kept intact. One final wording per line:
+
+- G263: Merge with T18: T16 kept ("lavoro", impersonal per T9; T18 had "non ho creato ... progetto"), with the typographic apostrophe; "ready": T18 kept (typographic apostrophe).
+- G267: Merge with T18: T18's quote() kept (same output plus a non-breaking space before €, G281); the Hebrew readability line is T18's, byte-identical after the merge.
+- G271: Merge with T18: T16 wording kept for the reason (he+it; T18 had "paused", which the records do not show); T18's condition kept: "saved" is its own line, said only when a piece exists (wording T16's).
+- G272: Merge with T18: T16 wording kept (he+it); "you can ask to continue" is a separate line only while the job is still open (7D.8, nothing made); T18's "saved only with a piece" kept.
+- G275: Merge with T18: T16 wording kept (he+it).
+- G276: Merge with T18: T16 wording kept (he+it); tookFix: he T18 kept ("the comparison showed an improvement", records-based), it T16 kept ("quindi", parallel to keptOriginal).
+- G277: Merge with T18: Hebrew ideaFails T18 kept (parallels the Italian); Italian identical in both.
+- G279: Merge with T18: T16 kept ("team creativo", ai_edit "senza toccare il prodotto"; T18 had "gruppo creativo", "ritoccare la foto con l'IA").
+- G281: Merge with T18: T18's quote() kept (adds the non-breaking space before €).

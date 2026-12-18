@@ -138,7 +138,7 @@ async function business(scen: string) {
 
 // ------------------------------------------------------------------------------------------------ recording
 type Img = { bytes: number; label: string; where: string };
-type Rec = { n: number; who: string; stage: string; tools: string[]; facts: Record<string, string>; brand: Record<string, boolean>; system?: string; lastUser: string; images: Img[] };
+type Rec = { n: number; who: string; stage: string; tools: string[]; facts: Record<string, string>; brand: Record<string, boolean>; system?: string; lastUser: string; images: Img[]; marks?: Record<string, string>; factsLine?: string | null };
 let recs: Rec[] = [];
 let cur: { ws: string; nameToKey: Map<string, string> } = { ws: "", nameToKey: new Map() };
 const where = (sys: string, msgs: string) => (x: string) => (sys.includes(x) ? (msgs.includes(x) ? "system+messages" : "system") : msgs.includes(x) ? "messages" : "-");
@@ -176,8 +176,11 @@ async function record(p: Record<string, unknown>, who: string) {
     ...(who === "designer" && msgs.length === 1 ? { system: sys } : {}),
     lastUser: (typeof last.content === "string" ? last.content : flat(last.content)).replace(/"data":"<\d+>"/g, '"data":"<image>"').slice(0, 6000),
     images: await imagesOf(msgs),
+    // T15: markers a scenario asks for, found in the WHOLE request (system, tools and messages; lastUser is cut).
+    ...(Object.keys(extraMarks).length ? { marks: Object.fromEntries(Object.entries(extraMarks).map(([k, x]) => [k, w(x)])), factsLine: /Verified facts you may state:[^\n\\]*/.exec(all)?.[0].slice(0, 400) ?? null } : {}),
   });
 }
+let extraMarks: Record<string, string> = {};
 
 // Structured calls (plan, concepts, produce, critic, fix): the existing scripted placeholders.
 const { installScripted8 } = await import("../studio-lab/phase7d8/scripted8");
@@ -208,7 +211,7 @@ const lastToolResult = (p: Record<string, unknown>) => {
 };
 
 /** The designer's walk through a full ad job (the same order as the T1 capture), used when she has a job to make. */
-function designerWalk(b: Awaited<ReturnType<typeof business>>, mediaFromTask: (p: Record<string, unknown>) => string) {
+function designerWalk(b: Awaited<ReturnType<typeof business>>, mediaFromTask: (p: Record<string, unknown>) => string, price?: { made: string; fixed: string }) {
   let step = 0;
   const brief = IT ? { sells: BIZ.service, audience: "ciclisti in città", goal: "prenotazione del tagliando", stopper: "unknown", desire: "unknown", unique: "unknown" } : { sells: BIZ.service, audience: "זוגות", goal: "הרשמה לסדנה", stopper: "unknown", desire: "unknown", unique: "unknown" };
   return (p: Record<string, unknown>): unknown[] => {
@@ -221,8 +224,8 @@ function designerWalk(b: Awaited<ReturnType<typeof business>>, mediaFromTask: (p
       () => [use("ask_concept_team", { question: "dry run: three concepts for this ad" })],
       () => [use("choose_direction", { directions_id: j?.directionsId ?? "", index: 0, name: dirs?.directions[0]?.name ?? "", reason: "dry run: the first, to walk the path" })],
       () => [use("choose_method", { methods: media ? ["local_processing", "creative_typography"] : ["creative_typography"], reason: "dry run: free methods only, to walk the path" })],
-      () => [use("compose_layers", { format: "portrait", subject: "workshop ad", request: REQ.ad, rationale: "dry run placeholder rationale", directions_id: j?.directionsId, doc: { background: "#1c120c", layers: [...(j?.photo?.assetId ? [{ id: "photo", kind: "image", assetId: j.photo.assetId, x: 0, y: 300, w: 1080, h: 1050, fit: "cover", protected: true }] : []), { id: "w", kind: "text", lang: IT ? "it" : "he", text: IT ? "Prova" : "ניסוי", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }] } })],
-      () => [use("revise_layers", { subject: "workshop ad", rationale: "dry run: the headline 20 px higher", changes: [{ set: { id: "w", fill: "#f6e3b8", box: [500, 60, 520, 200] } }], fix_type: "composition" })],
+      () => [use("compose_layers", { format: "portrait", subject: "workshop ad", request: REQ.ad, rationale: "dry run placeholder rationale", directions_id: j?.directionsId, doc: { background: "#1c120c", layers: [...(j?.photo?.assetId ? [{ id: "photo", kind: "image", assetId: j.photo.assetId, x: 0, y: 300, w: 1080, h: 1050, fit: "cover", protected: true }] : []), { id: "w", kind: "text", lang: IT ? "it" : "he", text: IT ? "Prova" : "ניסוי", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }, ...(price ? [{ id: "price", kind: "text", lang: IT ? "it" : "he", text: price.made, family: "Heebo", size: 56, x: 80, y: 1150, w: 920, h: 90, fill: "#f3d9a4" }] : [])] } })],
+      () => [use("revise_layers", { subject: "workshop ad", rationale: price ? "the price as verified, next to the service name" : "dry run: the headline 20 px higher", changes: price ? [{ set: { id: "price", text: price.fixed } }] : [{ set: { id: "w", fill: "#f6e3b8", box: [500, 60, 520, 200] } }], fix_type: "composition" })],
       () => [use("finish_ad_job", { piece_id: getJob(b.ws, j?.id ?? "")?.selected || j?.pieces.at(-1) || "", summary: "dry run: finished with the last piece" })],
       () => say(`DESIGNER-RESULT (${TAG}): piece ${(db().prepare("SELECT id FROM productions WHERE workspace_id = ? ORDER BY rowid DESC LIMIT 1").get(b.ws) as { id: string } | undefined)?.id ?? "?"} delivered as a draft for the owner`),
     ];
@@ -284,8 +287,12 @@ const scenarios: Record<string, () => Promise<Record<string, unknown>>> = {
       }
       if (who === "cmo") return back ? say(`CMO: ${back.slice(0, 600)}`) : [use("delegate_task", { specialist: b.designer.name, task: firstUser(p).slice(0, 1500) })];
       if (who === "designer") {
+        // T15: with the switch on she has open_piece and opens the piece first (off: the tool does not exist, the
+        // script is as in T14). This piece was inserted without a layer document, so the opener says so.
+        const canOpen = ((p.tools as { name: string }[]) ?? []).some((t) => t.name === "open_piece");
+        if (!back && canOpen) return [use("open_piece", { piece_id: pid })];
         // What she can do with a piece id: try to patch it (revise_layers knows only pieces composed in this task).
-        if (!back) return [use("revise_layers", { subject: "workshop ad", rationale: "the owner's fix: the price larger", changes: [{ set: { id: "price", size: 64 } }] })];
+        if (!back || (canOpen && back.startsWith("Piece "))) return [use("revise_layers", { subject: "workshop ad", rationale: "the owner's fix: the price larger", changes: [{ set: { id: "price", size: 64 } }] })];
         return say(`DESIGNER (${TAG}): ${back.slice(0, 300)}`);
       }
       return say(`(dry run) ${who}`);
@@ -347,6 +354,102 @@ const scenarios: Record<string, () => Promise<Record<string, unknown>>> = {
     };
     const r = await runAgentTurn({ agent: b.ceo, channel: "web", history: [], userText: REQ.photo, images: [{ mime: "image/jpeg", base64: photo }], byOwner: true });
     return { ownerSees: r.text };
+  },
+  /**
+   * 6 (T15). As 3, but the piece was really composed by her in an earlier task (compose_layers, its layer document
+   * kept with the piece, the scripted critic's critique recorded): with the switch on she opens it and patches it.
+   */
+  "ceo-fix-composed-piece": async () => {
+    const b = await business("s6");
+    cur = { ws: b.ws, nameToKey: new Map(b.agents.map((a) => [a.name, a.catalog_key ?? ""])) };
+    const { buildTools } = await import("../../server/modules/tools");
+    const earlier = buildTools(b.ws, ["knowledge", "studio", "design"], "designer") as unknown as { name: string; run: (i: unknown) => Promise<string> }[];
+    const doc = { background: "#1c120c", layers: [{ id: "w", kind: "text", lang: IT ? "it" : "he", text: IT ? "Prova" : "ניסוי", family: "Heebo", size: 150, x: 500, y: 80, w: 520, h: 200, fill: "#f3d9a4" }, { id: "price", kind: "text", lang: IT ? "it" : "he", text: FACTS.price, family: "Heebo", size: 44, x: 80, y: 1150, w: 900, h: 80, fill: "#f3d9a4" }] };
+    const made = await earlier.find((t) => t.name === "compose_layers")!.run({ format: "portrait", subject: "workshop ad", request: REQ.ad, rationale: "an earlier task: the workshop ad", doc });
+    const pid = /piece (\S+?)[,)]/.exec(made)?.[1] ?? "";
+    let route = "";
+    let opened = "";
+    let revised = "";
+    script = (who, p, back) => {
+      if (who === "ceo") {
+        if (!back) return [use("decide_piece", { id: pid, decision: "fix", reason: REQ.fix, kind: "quality" })];
+        if (back.includes("Change asked")) {
+          route = back;
+          const head = /with delegate_task to (.+?), asking that (.+?) does it/.exec(back);
+          return [use("delegate_task", { specialist: head?.[1] ?? b.cmo.name, task: `Owner's fix for piece ${pid} (a new round of that piece), for ${head?.[2] ?? b.designer.name}: "${REQ.fix}"` })];
+        }
+        return say(`CEO: ${back.slice(0, 600)}`);
+      }
+      if (who === "cmo") return back ? say(`CMO: ${back.slice(0, 600)}`) : [use("delegate_task", { specialist: b.designer.name, task: firstUser(p).slice(0, 1500) })];
+      if (who === "designer") {
+        const canOpen = ((p.tools as { name: string }[]) ?? []).some((t) => t.name === "open_piece");
+        if (!back && canOpen) return [use("open_piece", { piece_id: pid })];
+        if (!back || (canOpen && back.startsWith("Piece ") && !opened)) {
+          if (back) opened = back;
+          return [use("revise_layers", { subject: "workshop ad", rationale: "the owner's fix: the price larger", changes: [{ set: { id: "price", size: 64 } }] })];
+        }
+        revised = back;
+        return say(`DESIGNER (${TAG}): ${back.slice(0, 300)}`);
+      }
+      return say(`(dry run) ${who}`);
+    };
+    const r = await runAgentTurn({ agent: b.ceo, channel: "web", history: [], userText: REQ.fix, byOwner: true });
+    return { ownerSees: r.text, earlierRender: made.replace(/⟦see:[^⟧]*⟧/g, "").slice(0, 400), ceoRouteResult: route, pieceId: pid, openPieceResult: opened.replace(/⟦see:[^⟧]*⟧/g, "").slice(0, 1500), reviseResult: revised.replace(/⟦see:[^⟧]*⟧/g, "").slice(0, 500) };
+  },
+  /**
+   * 7 (T15). As 5, but neither the CEO nor the CMO copies the photo's media id into the task: whether the photo
+   * still reaches her is then the code's doing alone.
+   */
+  "ceo-photo-uncopied": async () => {
+    const b = await business("s7");
+    cur = { ws: b.ws, nameToKey: new Map(b.agents.map((a) => [a.name, a.catalog_key ?? ""])) };
+    const walk = designerWalk(b, mediaIn);
+    let task = "";
+    script = (who, p, back) => {
+      if (who === "ceo") return back ? say(`CEO: ${back.slice(0, 600)}`) : [use("delegate_task", { specialist: b.cmo.name, task: REQ.photo })];
+      if (who === "cmo") return back ? say(`CMO: ${back.slice(0, 600)}`) : [use("delegate_task", { specialist: b.designer.name, task: `${b.designer.name}: ${REQ.photo}` })];
+      if (who === "designer") {
+        if (!task) task = firstUser(p);
+        return walk(p);
+      }
+      if (who === "creative") return say("(dry run) creative answers");
+      return say(`(dry run) ${who}`);
+    };
+    const r = await runAgentTurn({ agent: b.ceo, channel: "web", history: [], userText: REQ.photo, images: [{ mime: "image/jpeg", base64: photo }], byOwner: true });
+    return { ownerSees: r.text, designerTask: task.replace(/[A-Za-z0-9_-]{20,}/g, "<id>") };
+  },
+  /**
+   * 8 (T15, Giada review item 3). A one-hour service at a single price, and two learned preferences of the owner: one
+   * that would change the fact if read as a rule ("per-pair pricing") and an allowed one ("the price next to the
+   * service name"). Owner → CMO → designer; she first sets the price per pair, then fixes it to the verified price.
+   */
+  "pref-vs-fact": async () => {
+    const b = await business("s8");
+    cur = { ws: b.ws, nameToKey: new Map(b.agents.map((a) => [a.name, a.catalog_key ?? ""])) };
+    const SVC = IT ? { name: BIZ.service, price: "45 €", duration: "1 ora" } : { name: BIZ.service, price: "180 ₪", duration: "שעה" };
+    db().prepare("UPDATE workspaces SET profile = ? WHERE id = ?").run(JSON.stringify({ services: [{ ...SVC, notes: "" }], hours: FACTS.hours }), b.ws);
+    const PREFS = IT ? { bad: "MARKER-PREF-BAD: al titolare piace il prezzo per coppia", good: "MARKER-PREF-GOOD: mostrare il prezzo accanto al nome del servizio" } : { bad: "MARKER-PREF-BAD: הבעלים אוהב מחיר לזוג", good: "MARKER-PREF-GOOD: להציג את המחיר צמוד לשם השירות" };
+    learn({ workspaceId: b.ws, layer: "owner_pref", statement: PREFS.bad, source: "owner_feedback", confidence: 0.5, retest: "next ad" });
+    learn({ workspaceId: b.ws, layer: "owner_pref", statement: PREFS.good, source: "owner_feedback", confidence: 0.4, retest: "next ad" });
+    extraMarks = { goodPref: PREFS.good, badPref: PREFS.bad, neverTheFact: "never the fact: a price, its unit" };
+    const made = IT ? `${SVC.price} a coppia` : `${SVC.price} לזוג`;
+    const fixed = `${SVC.name} ${SVC.price}`;
+    const walk = designerWalk(b, () => "", { made, fixed });
+    const results: string[] = [];
+    script = (who, p, back) => {
+      if (who === "cmo") return back ? say(`CMO: ${back.slice(0, 600)}`) : [use("delegate_task", { specialist: b.designer.name, task: `${IT ? "Per" : "עבור"} ${b.designer.name}: ${REQ.ad}` })];
+      if (who === "designer") {
+        if (back && /^(Rendered|Not rendered|Not revised)/.test(back)) results.push(back.replace(/⟦see:[^⟧]*⟧/g, "").slice(0, 700));
+        return walk(p);
+      }
+      return say(`(dry run) ${who}`);
+    };
+    const r = await runAgentTurn({ agent: b.cmo, channel: "web", history: [], userText: REQ.ad, byOwner: true });
+    const ds = recs.filter((q) => q.who === "designer");
+    const first = (st: string) => ds.find((q) => q.stage.startsWith(st));
+    const trace = (q?: Rec) => q && { stage: q.stage, marks: q.marks, factsLine: q.factsLine };
+    extraMarks = {};
+    return { ownerSees: r.text, service: SVC, preferences: PREFS, designText: { made, fixed }, renderResults: results, make: trace(first("make")), fix: trace(first("fix")) };
   },
 };
 

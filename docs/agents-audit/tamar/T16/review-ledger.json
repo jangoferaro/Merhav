@@ -956,7 +956,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "Kept impersonal (T9: whoever speaks; may be the CEO): \"Per ora in questo lavoro non c'è ancora nessun annuncio.\"",
+   "reason": "Kept impersonal (T9: whoever speaks; may be the CEO): \"Per ora in questo lavoro non c'è ancora nessun annuncio.\" Merge with T18: T16 kept (\"lavoro\", impersonal per T9; T18 had \"non ho creato ... progetto\"), with the typographic apostrophe; \"ready\": T18 kept (typographic apostrophe).",
    "bothMarkets": false
   },
   {
@@ -1006,7 +1006,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "As proposed; readabilityLine joins the items with Italian quotes and \"e\" before the last; the empty list already uses a separate line (blocked). Hebrew line byte-identical.",
+   "reason": "As proposed; readabilityLine joins the items with Italian quotes and \"e\" before the last; the empty list already uses a separate line (blocked). Hebrew line byte-identical. Merge with T18: T18's quote() kept (same output plus a non-breaking space before €, G281); the Hebrew readability line is T18's, byte-identical after the merge.",
    "bothMarkets": false
   },
   {
@@ -1056,7 +1056,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "Accuracy taken in both markets (the budget stops when the money left cannot pay the next step). \"in pausa\" not taken: the job is closed by the system, not paused. \"Saved\" kept: every render is saved as a draft piece when made.",
+   "reason": "Accuracy taken in both markets (the budget stops when the money left cannot pay the next step). \"in pausa\" not taken: the job is closed by the system, not paused. \"Saved\" kept: every render is saved as a draft piece when made. Merge with T18: T16 wording kept for the reason (he+it; T18 had \"paused\", which the records do not show); T18's condition kept: \"saved\" is its own line, said only when a piece exists (wording T16's).",
    "bothMarkets": true
   },
   {
@@ -1069,7 +1069,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "\"Non sono riuscita\" not taken (gendered first person; T9 keeps it impersonal). The resume promise now only when the job is really still open (nothing made, 7D.8); a closed job gets no \"continue\". Both markets (Hebrew open-job line is the shipped one).",
+   "reason": "\"Non sono riuscita\" not taken (gendered first person; T9 keeps it impersonal). The resume promise now only when the job is really still open (nothing made, 7D.8); a closed job gets no \"continue\". Both markets (Hebrew open-job line is the shipped one). Merge with T18: T16 wording kept (he+it); \"you can ask to continue\" is a separate line only while the job is still open (7D.8, nothing made); T18's \"saved only with a piece\" kept.",
    "bothMarkets": true
   },
   {
@@ -1104,7 +1104,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "As proposed (\"selezionata\", not \"la migliore\"); both markets.",
+   "reason": "As proposed (\"selezionata\", not \"la migliore\"); both markets. Merge with T18: T16 wording kept (he+it).",
    "bothMarkets": true
   },
   {
@@ -1117,7 +1117,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "Comparison did not confirm an improvement; both markets.",
+   "reason": "Comparison did not confirm an improvement; both markets. Merge with T18: T16 wording kept (he+it); tookFix: he T18 kept (\"the comparison showed an improvement\", records-based), it T16 kept (\"quindi\", parallel to keptOriginal).",
    "bothMarkets": true
   },
   {
@@ -1130,7 +1130,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "As proposed.",
+   "reason": "As proposed. Merge with T18: Hebrew ideaFails T18 kept (parallels the Italian); Italian identical in both.",
    "bothMarkets": false
   },
   {
@@ -1156,7 +1156,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "Infinitives taken (they follow \"Ti consiglio di\"). ai_edit: not \"ritoccare la foto\" (fixTypes.ts: \"a paid AI picture or edit, never the product itself\"): \"aggiungere o modificare un'immagine con l'AI, senza toccare il prodotto\". \"gruppo creativo\" -> \"team creativo\" (product term). \"AI\" kept (product term).",
+   "reason": "Infinitives taken (they follow \"Ti consiglio di\"). ai_edit: not \"ritoccare la foto\" (fixTypes.ts: \"a paid AI picture or edit, never the product itself\"): \"aggiungere o modificare un'immagine con l'AI, senza toccare il prodotto\". \"gruppo creativo\" -> \"team creativo\" (product term). \"AI\" kept (product term). Merge with T18: T16 kept (\"team creativo\", ai_edit \"senza toccare il prodotto\"; T18 had \"gruppo creativo\", \"ritoccare la foto con l'IA\").",
    "bothMarkets": false
   },
   {
@@ -1182,7 +1182,7 @@
    "files": [
     "server/modules/design/ownerMessage.ts"
    ],
-   "reason": "Derived from G267; rendered example regenerated.",
+   "reason": "Derived from G267; rendered example regenerated. Merge with T18: T18's quote() kept (adds the non-breaking space before €).",
    "bothMarkets": false
   },
   {

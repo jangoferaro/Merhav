@@ -71,10 +71,13 @@ export const GRAMMAR_CLAUSES: Record<Locale, string> = {
 /**
  * The sentence every AI prompt uses to pick the answer language. `grammar`: "all" (version 1, as shipped: every
  * language's clause, in LOCALE_CODES order) or "market" (version 2: only the clause of the market's language).
+ * `also` (T19, used only with "market"): the languages of an explicit output target taken from structured state
+ * (the open ad job's delivery language), whose clauses are added after the market's own. For a Hebrew business with
+ * an Italian target the sentence is byte-identical to version 1.
  */
-export const answerLanguageRule = (l: unknown, grammar: "all" | "market" = "all") =>
+export const answerLanguageRule = (l: unknown, grammar: "all" | "market" = "all", also: readonly Locale[] = []) =>
   `Answer in the language the person writes in. If that is unclear, answer in ${languageName(l)}.` +
-  (grammar === "all" ? LOCALE_CODES.map((c) => GRAMMAR_CLAUSES[c]) : [GRAMMAR_CLAUSES[asLocale(l)]]).join("");
+  (grammar === "all" ? LOCALE_CODES.map((c) => GRAMMAR_CLAUSES[c]) : [asLocale(l), ...LOCALE_CODES.filter((c) => c !== asLocale(l) && also.includes(c))].map((c) => GRAMMAR_CLAUSES[c])).join("");
 
 /** Hostnames that belong to one market, so visitors who are not logged in see the right language. */
 export const MARKET_HOSTS: Record<string, Locale> = {

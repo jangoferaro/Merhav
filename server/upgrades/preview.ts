@@ -64,13 +64,13 @@ export function conflictLine(locale: Locale, agentName: string, field: MergedFie
     : `${who}: שיניתם בעצמכם את ${LABEL[field].he}. העדכון משנה את אותו מקום: הנוסח שלכם נשאר ולא נדרס. אתם מחליטים אם להוסיף את החדש.`;
 }
 
-function migrationDetails(workspaceId: string) {
+function migrationDetails(workspaceId: string, releaseId: string) {
   const d = db();
   const out: Preview["migrations"] = [];
   d.exec("SAVEPOINT preview_migrations");
   try {
     const locale = workspaceLocaleOf(workspaceId);
-    for (const m of pendingMigrations(workspaceId)) out.push({ id: m.id, summary: m.summary, changes: m.run(workspaceId, locale, identifyAgents(workspaceId)) });
+    for (const m of pendingMigrations(workspaceId, releaseId)) out.push({ id: m.id, summary: m.summary, changes: m.run(workspaceId, locale, identifyAgents(workspaceId)) });
   } finally {
     d.exec("ROLLBACK TO preview_migrations");
     d.exec("RELEASE preview_migrations");
@@ -98,7 +98,7 @@ export function previewUpgrade(workspaceId: string, release: Release): Preview {
     }
     return { agentId: a.agentId, key: a.key, name: a.name, from: a.from, to: a.to, adopt: a.adopt, changes, kept: a.kept, conflicts: a.conflicts as MergedField[], grantsWaiting: a.grantsWaiting, toolsRemoved: a.toolsRemoved };
   });
-  const migrations = migrationDetails(workspaceId);
+  const migrations = migrationDetails(workspaceId, release.id);
   const owner = agents.flatMap((a) => a.conflicts.map((f) => conflictLine(locale, a.name, f)));
   const code = (release.code ?? []).filter((c) => c.markets.includes(locale));
   const nothing =

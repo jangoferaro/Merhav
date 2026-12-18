@@ -148,13 +148,13 @@ export function presetDelivery(ws: string, spec: { platform?: Platform; format?:
   db().prepare("INSERT INTO ad_delivery_presets (workspace_id, spec, created_at) VALUES (?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET spec = excluded.spec, created_at = excluded.created_at").run(ws, JSON.stringify(spec), now());
 }
 
-export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat; kind?: JobKind }): AdJob {
+export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat; kind?: JobKind; language?: DeliverySpec["language"] }): AdJob {
   const unknowns = (Object.entries(i.brief) as [keyof AdBrief, string][]).filter(([, v]) => !v.trim() || UNKNOWN.test(v.trim())).map(([k]) => k);
   const brief: AdBrief = { ...i.brief, unknowns };
   const id = `aj_${newId()}`;
   const preset = db().prepare("SELECT spec FROM ad_delivery_presets WHERE workspace_id = ?").get(ws) as { spec: string } | undefined;
   const order = preset ? (JSON.parse(preset.spec) as { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) : {};
-  const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd });
+  const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd, ...(i.language ? { language: i.language } : {}) });
   db()
     .prepare("INSERT INTO ad_jobs (id, workspace_id, kind, status, request, media_id, brief, phases, delivery, created_at, updated_at) VALUES (?,?,?,'open',?,?,?,?,?,?,?)")
     .run(id, ws, i.kind === "adapt" ? "adapt" : "new", i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), JSON.stringify(delivery), now(), now());

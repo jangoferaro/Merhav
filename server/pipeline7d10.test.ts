@@ -87,7 +87,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const st = (await M.jobStatusMessage("h10", { jobId: job.id, close: true }))!;
     expect(st.pieceId).toBe(ids[1]);
     expect(st.ready).toBe(true);
-    expect(st.text).toContain("התיקון שיפר את המודעה");
+    expect(st.text).toContain("ההשוואה הראתה שיפור, ולכן מוצגת הגרסה המתוקנת.");
     expect(st.text).toContain("המודעה מוכנה לאישורך.");
   });
   it("take_fix that is not publishable: the fix is shown, never as ready", async () => {
@@ -101,7 +101,7 @@ describe("7D.10 the version shown is chosen professionally, not because it is ne
     const st = (await M.jobStatusMessage("h10", { jobId: job.id, close: true }))!;
     expect(st.pieceId).toBe(ids[1]);
     expect(st.ready).toBe(false);
-    expect(st.text).toContain("אף אחת מהגרסאות לא מוכנה לפרסום");
+    expect(st.text).toContain("אף אחת מהגרסאות לא מוכנה לפרסום. מוצגת הגרסה שנבחרה, כטיוטה.");
     expect(st.text).not.toContain("מוכנה לאישורך");
   });
   it("7D.11: a material defect is never hidden by a better score (the brand crowded in the fix)", async () => {

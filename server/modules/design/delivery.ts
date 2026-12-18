@@ -20,6 +20,9 @@ import { db } from "../../db";
 import { FORMAT_SPECS, type DesignFormat } from "./techCheck";
 import { readabilityBlocks } from "./readability";
 import { parseProfile, type Profile } from "../../../shared/profile";
+import { effectiveJudgement as gate, NOT_PUBLISHABLE_NOTE } from "./blindCritic";
+import { discountsIn } from "../../precedence";
+import { tamarApply } from "../../profession/design/mode";
 
 export const PLATFORMS = {
   instagram_feed: { format: "portrait", aspect: "4:5", note: "Instagram feed: 4:5 portrait shows largest in the feed" },
@@ -76,7 +79,26 @@ export type ContactChannel = {
 const WHATSAPP_WORDS = /whats\s?app|וואטסאפ|ווטסאפ|וואצאפ|ווצאפ|wa\.me/i;
 const PHONE_LIKE = /^\+?[\d\s\-()]{7,20}$/;
 
-export function contactChannels(p: Profile, platform: Platform, more: { about?: string; whatsappFrom?: string } = {}): ContactChannel[] {
+/**
+ * T15 (behind TAMAR_GUIDANCE=apply; off: none of this is read). Two structured fields the job card ignored:
+ *  bookingDetail  the owner's own "how to book" field (bookingInfo) holds exactly one phone-like number: that
+ *                 number, verbatim, is the channel's detail (WhatsApp when the same field names WhatsApp, else a
+ *                 phone), with source details_field. Never from the description, the FAQ or the chat; two numbers
+ *                 in the field are ambiguous and give no detail; a connected number or the phone field wins.
+ *  offers         the offer as the owner wrote it in the business details: a line of other policies, a service's
+ *                 notes or an FAQ answer that names a discount, read by the same code test the offer check
+ *                 (precedence.ts businessDiscounts / techCheck) already uses to accept a discount. Quoted, never
+ *                 rewritten or summarised; the line's field is named.
+ */
+export type FactsMore = { about?: string; whatsappFrom?: string; bookingDetail?: boolean; offers?: boolean };
+const NUMBER_TOKEN = /\+?\d[\d\s\-()]{5,18}\d/g;
+/** The one phone-like number in the owner's booking field, verbatim; null when there is none or more than one. */
+export function bookingNumber(bookingInfo: string): string | null {
+  const found = [...bookingInfo.matchAll(NUMBER_TOKEN)].map((m) => m[0].trim()).filter((t) => PHONE_LIKE.test(t) && (t.match(/\d/g) ?? []).length >= 7 && (t.match(/\d/g) ?? []).length <= 15);
+  return found.length === 1 ? found[0] : null;
+}
+
+export function contactChannels(p: Profile, platform: Platform, more: FactsMore = {}): ContactChannel[] {
   const out: ContactChannel[] = [];
   const phone = p.phone.trim();
   if (phone && PHONE_LIKE.test(phone)) out.push({ channel: "phone", exists: true, source: "details_field", verifiedDetail: phone, canSend: false });
@@ -87,8 +109,11 @@ export function contactChannels(p: Profile, platform: Platform, more: { about?: 
   // WhatsApp: a number connected to this business (its own line) is verified and can send; the owner's words alone
   // say the channel exists, nothing more (the phone field is not assumed to be the WhatsApp number).
   const wa = (more.whatsappFrom ?? "").replace(/^whatsapp:/, "").trim();
+  const booked = more.bookingDetail && !wa ? bookingNumber(p.bookingInfo) : null;
   if (wa) out.push({ channel: "whatsapp", exists: true, source: "connected_integration", verifiedDetail: wa, canSend: true });
+  else if (booked && WHATSAPP_WORDS.test(p.bookingInfo)) out.push({ channel: "whatsapp", exists: true, source: "details_field", verifiedDetail: booked, canSend: false });
   else {
+    if (booked && !out.some((c) => c.channel === "phone")) out.unshift({ channel: "phone", exists: true, source: "details_field", verifiedDetail: booked, canSend: false });
     const said = [more.about ?? "", p.bookingInfo, p.otherPolicies, p.escalation, ...p.faq.map((f) => f.a)].some((t) => WHATSAPP_WORDS.test(t));
     if (said) out.push({ channel: "whatsapp", exists: true, source: "owner_description", verifiedDetail: null, canSend: false });
   }
@@ -115,6 +140,7 @@ export function channelText(c: ContactChannel): string {
     case "facebook":
       return "Facebook messages / comments (the publishing channel)";
     case "whatsapp":
+      if (c.verifiedDetail && c.source === "details_field") return `WhatsApp ${c.verifiedDetail} (as the owner wrote it in the business details, how to book: copy it exactly)`;
       if (c.verifiedDetail) return `WhatsApp ${c.verifiedDetail} (connected: the business receives and answers there)`;
       if (c.source === "publishing_platform") return "a WhatsApp reply to the status (the publishing channel)";
       return "WhatsApp (the owner says in the business details that customers can write there; no WhatsApp contact detail is given: name the channel, write no digits)";
@@ -122,17 +148,30 @@ export function channelText(c: ContactChannel): string {
 }
 
 /** Verified facts and real contact channels, from the business details only. */
-export function businessFacts(p: Profile, platform: Platform, more: { about?: string; whatsappFrom?: string } = {}) {
+export function businessFacts(p: Profile, platform: Platform, more: FactsMore = {}) {
   const facts: string[] = [];
   for (const s of p.services) facts.push(`${s.name}${s.price ? ` — ${s.price}` : ""}${(s as { duration?: string }).duration ? ` (${(s as { duration?: string }).duration})` : ""} [business details: services]`);
   if (p.hours.trim()) facts.push(`hours: ${p.hours.trim()} [business details]`);
   if (p.address.trim()) facts.push(`address: ${p.address.trim()} [business details]`);
+  if (more.offers) facts.push(...offerFacts(p));
   const channels = contactChannels(p, platform, more);
   const contact = channels.map(channelText);
   const commitments: string[] = [];
   if (p.neverPromise.trim()) commitments.push(`never promise: ${p.neverPromise.trim()}`);
   if (p.cancellationPolicy.trim()) commitments.push(`cancellation: ${p.cancellationPolicy.trim().slice(0, 200)}`);
   return { facts, contact, channels, commitments };
+}
+
+/** T15: the offers the owner wrote in the business details (see FactsMore), quoted with their field; at most 3. */
+export function offerFacts(p: Profile): string[] {
+  const fields: [string, string][] = [["other policies", p.otherPolicies], ...p.services.map((s): [string, string] => [`services: ${s.name}`, s.notes]), ...p.faq.map((f): [string, string] => ["FAQ", f.a])];
+  const out: string[] = [];
+  for (const [field, text] of fields)
+    for (const part of (text ?? "").split(/\n|;\s|(?<=\D)\.\s/)) {
+      const t = part.replace(/\s+/g, " ").trim();
+      if (t && discountsIn(t).length && out.length < 3) out.push(`offer: ${t.length > 200 ? `${t.slice(0, 199)}…` : t} [business details: ${field}]`);
+    }
+  return out;
 }
 
 /** The platform from the owner's words, when they name one (else Instagram feed, the common case). */
@@ -153,7 +192,9 @@ export function formatFrom(text: string): DesignFormat | null {
   return null;
 }
 
-export function buildDelivery(ws: string, i: { request: string; platform?: Platform; format?: DesignFormat; orderFormat?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }): DeliverySpec {
+/** `language` (T19): an output language the owner explicitly asked for (the start_ad_job argument, offered only on
+ * the Hebrew language rule v3); absent, the business's language, as before. */
+export function buildDelivery(ws: string, i: { request: string; platform?: Platform; format?: DesignFormat; orderFormat?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null; language?: DeliverySpec["language"] }): DeliverySpec {
   const w = db().prepare("SELECT name, locale, profile, business_description, whatsapp_from FROM workspaces WHERE id = ?").get(ws) as { name: string; locale: string; profile: string; business_description: string | null; whatsapp_from: string | null };
   const fromText = platformFrom(i.request);
   const platform = i.platform ?? fromText.platform;
@@ -161,8 +202,10 @@ export function buildDelivery(ws: string, i: { request: string; platform?: Platf
   const format = i.orderFormat ?? ownerFormat ?? i.format ?? PLATFORMS[platform].format;
   const lockedBy: DeliverySpec["lockedBy"] = i.orderFormat ? "order" : ownerFormat || i.format ? "owner" : "platform_default";
   const spec = FORMAT_SPECS[format];
-  const language = w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he";
-  const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "" });
+  const language = i.language ?? (w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he");
+  // T15: the offer and the booking field's number, behind TAMAR_GUIDANCE=apply (off: the call is as it was).
+  const t15 = tamarApply(ws) ? { bookingDetail: true, offers: true } : {};
+  const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "", ...t15 });
   return {
     platform,
     format,
@@ -233,6 +276,8 @@ export type Version = {
   /** 7D.10: what the comparison after a fix said about this version (it covers both: the original and the fix). */
   /** T5: texts that failed the readability gate on this version (only when there are some). */
   readability?: string[];
+  /** T18 (apply only): the critic said ready but answered that it cannot be published as it is (read as fix_first). */
+  unpublishable?: true;
   compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; material: string[]; otherMediaId: string; why: string };
 };
 
@@ -246,7 +291,10 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     const mediaId = (JSON.parse(p.media) as string[])[0] ?? "";
     const row = db().prepare("SELECT subject, round, tech, judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? ORDER BY round DESC LIMIT 1").get(ws, mediaId) as { subject: string; round: number; tech: string; judgement: string | null } | undefined;
     const tech = (row ? (JSON.parse(row.tech) as { severity: string }[]) : []).some((f) => f.severity === "block") || p.status === "needs_changes" ? "blocked" : "passed";
-    const j = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number>; dimensions?: { score: number | null }[] }) : null;
+    const stored = row?.judgement ? (JSON.parse(row.judgement) as { verdict?: string; scores?: Record<string, number>; dimensions?: { score: number | null }[]; ad?: { publishable?: boolean }; intentGap?: string }) : null;
+    // T18 (apply only): a round stored as ready_for_owner whose own answer says "not publishable" is read as fix_first.
+    const j = stored?.verdict ? (gate(ws, stored as never) as typeof stored) : stored;
+    const unpublishable = !!(j && stored && j.verdict !== stored.verdict) || !!(j?.verdict === "fix_first" && j.intentGap?.includes(NOT_PUBLISHABLE_NOTE));
     const art: Version["art"] = !j?.verdict ? "not_critiqued" : j.verdict === "ready_for_owner" ? "passed" : (j.verdict as "fix_first" | "rethink");
     // 7D.10: the mean of the critic's ten dimensions (it read a "scores" field the critic never writes, so every
     // version had no score and the rank fell back to the verdict alone).
@@ -259,7 +307,7 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     if (owner[id] === "approve") states.push("approved_for_publish");
     if (owner[id] === "reject") states.push("rejected");
     const unread = row ? readabilityBlocks(JSON.parse(row.tech) as { check: string; detail: string; severity: string }[]) : [];
-    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states, ...(unread.length ? { readability: unread } : {}) });
+    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states, ...(unread.length ? { readability: unread } : {}), ...(unpublishable ? { unpublishable: true as const } : {}) });
   }
   // 7D.10: the comparison after a fix is stored with the fix's critique; it speaks about both versions.
   for (const v of out) {
@@ -328,12 +376,12 @@ export function chooseVersion(vs: Version[]): Choice | null {
     }
     const ready = readyOf(pick) && !inconsistent && !flaws(pick).length && (c.outcome === "take_fix" || c.outcome === "keep_original" || c.outcome === "fix_new_problems");
     const role = pick === fix ? "the fix" : "the version before the fix";
-    const why = `${role} (${basis}; before ${orig.compared.score10}/10, after ${fix.compared.score10}/10)${ready ? "" : "; no version is proven ready"}`;
+    const why = `${role} (${basis}; before ${orig.compared.score10}/10, after ${fix.compared.score10}/10)${pick.unpublishable ? "; the critic answered that it cannot be published as it is" : ""}${ready ? "" : "; no version is proven ready"}`;
     return { productionId: pick.productionId, ready, why, outcome: c.outcome, next: c.next, inconsistent };
   }
   const best = [...vs].sort((a, b) => rank(b) - rank(a) || a.round - b.round)[0];
   const ready = readyOf(best) && !(best.art === "not_critiqued");
-  return { productionId: best.productionId, ready, why: ready ? "passed the technical check and the critic" : best.tech === "blocked" ? "it still has blocking technical findings" : best.art === "not_critiqued" ? "not critiqued" : `the critic said ${best.art}` };
+  return { productionId: best.productionId, ready, why: ready ? "passed the technical check and the critic" : best.tech === "blocked" ? "it still has blocking technical findings" : best.art === "not_critiqued" ? "not critiqued" : best.unpublishable ? "the critic answered that it cannot be published as it is" : `the critic said ${best.art}` };
 }
 
 /**
@@ -358,7 +406,7 @@ export function judgeSelection(vs: Version[], chosen: string): { ok: true; ready
     return { ok: false, why: `piece ${b.productionId} (round ${b.round}) is better on evidence (technical ${b.tech}, critic ${b.art}) than ${chosen} (technical ${me.tech}, critic ${me.art}): deliver it, or fix ${chosen} first` };
   }
   if (me.tech === "blocked") return { ok: true, ready: false, why: "it still has blocking technical findings" };
-  if (me.art === "fix_first" || me.art === "rethink") return { ok: true, ready: false, why: `the critic said ${me.art}` };
+  if (me.art === "fix_first" || me.art === "rethink") return { ok: true, ready: false, why: me.unpublishable ? "the critic answered that it cannot be published as it is" : `the critic said ${me.art}` };
   // 7D.8: a version the critic has not seen, in a job whose critic did look at an earlier version, is not proven
   // ready (a fix after "fix_first" that could not be critiqued again is a draft, said plainly).
   if (me.art === "not_critiqued" && vs.some((v) => v.art !== "not_critiqued")) return { ok: true, ready: false, why: "this version was not critiqued after the fix" };

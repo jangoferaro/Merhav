@@ -118,10 +118,11 @@ describe("T5 readability gate", () => {
 
   it("the owner is told in their own language why the piece stays a draft", async () => {
     const { readabilityLine } = await import("../ownerMessage");
-    expect(readabilityLine("he", ["89 ₪"])).toBe('טקסט חשוב בה לא ייקרא טוב בטלפון (קטן מדי, דק מדי או חלש מול הרקע): "89 ₪". לכן היא נשארת טיוטה, ועדיין אפשר לראות אותה.');
+    // T18 (G267/G281): one formula for one text or several.
+    expect(readabilityLine("he", ["89 ₪"])).toBe('בטלפון קשה לקרוא את "89 ₪". אפשר לראות את המודעה, אבל היא נשארת טיוטה.');
     expect(readabilityLine("it", ["Prenota al banco"])).toBe("Sul telefono si fa fatica a leggere «Prenota al banco». Puoi vedere l’annuncio, ma resta in bozza.");
-    // T16 (Giada review G281): two items, Italian quotes and "e" before the last; the Hebrew line is as before.
-    expect(readabilityLine("it", ["Prenota al banco", "45 €"])).toBe("Sul telefono si fa fatica a leggere «Prenota al banco» e «45 €». Puoi vedere l’annuncio, ma resta in bozza.");
+    expect(readabilityLine("it", ["Prenota al banco", "45 €"])).toBe("Sul telefono si fa fatica a leggere «Prenota al banco» e «45\u00a0€». Puoi vedere l’annuncio, ma resta in bozza.");
+    // T16 (G281), kept after the T18 merge: at most three items, "e" before the last.
     expect(readabilityLine("it", ["a", "b", "c", "d"])).toBe("Sul telefono si fa fatica a leggere «a», «b» e «c». Puoi vedere l’annuncio, ma resta in bozza.");
   });
 

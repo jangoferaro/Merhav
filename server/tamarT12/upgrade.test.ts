@@ -251,7 +251,7 @@ describe("T12 upgrade of the designer track, in both markets", () => {
       // migrations it checked had nothing to do here, so they are not checked again; no business row moves.
       const { platform_migrations: pm, rollout_items: _ri, ...restAfter } = after[nw].all;
       expect(restAfter).toEqual(before[nw].all);
-      expect((JSON.parse(pm) as string[]).map((r) => JSON.parse(r).id).sort()).toEqual(MIGRATIONS.filter((x) => !x.markets || x.markets.includes(m)).map((x) => x.id).sort());
+      expect((JSON.parse(pm) as string[]).map((r) => JSON.parse(r).id).sort()).toEqual(MIGRATIONS.filter((x) => (!x.markets || x.markets.includes(m)) && !x.onlyIn).map((x) => x.id).sort()); // T19: a version not yet released rides only its own release
       expect(changedKeys(before[nw].req, after[nw].req)).toEqual([]);
 
       // Plain: the routing, the designer joined (studio waits), Italy's language rule.
