@@ -373,7 +373,17 @@ function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void
  * so they get no stored customer details and see only bookings made in the same conversation.
  */
 export function verifiedContact(channel: string, contact?: string) {
-  return contact && channel === "whatsapp" ? contact : undefined;
+  // 7D.17-N4: Twilio sends the WhatsApp sender as "whatsapp:+972…"; the bookings and records hold "+972…". With the
+  // prefix, a customer's own bookings were never found from WhatsApp (find, move, cancel saw only this conversation's).
+  return contact && channel === "whatsapp" ? contact.replace(/^whatsapp:/, "").trim() || undefined : undefined;
+}
+
+/**
+ * 7D.17-N4: the number the customer writes or calls from (WhatsApp sender, or a phone call's caller ID). Only the
+ * default contact for a new booking or waiting-list place they make in this conversation; never used to look up.
+ */
+export function channelPhone(channel: string, contact?: string) {
+  return contact && (channel === "whatsapp" || channel === "phone") ? contact.replace(/^whatsapp:/, "").trim() || undefined : undefined;
 }
 
 /**
@@ -696,7 +706,7 @@ async function runTurn(opts: {
     // An e-mail's sender can be forged: by e-mail a customer can't cancel (the team does it, after a hand-off).
     tools.push(
       ...[
-        ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined),
+        ...bookingTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact), channelPhone: channelPhone(opts.channel, opts.customerContact) } : undefined),
         ...stayTools(opts.agent.workspace_id, opts.conversationId, customer ? { verifiedContact: verifiedContact(opts.channel, opts.customerContact) } : undefined),
       ].filter(
         // 7D.12: moving is changing too, so it is held to the same rule as cancelling (stays too, 7D.13-B).
@@ -801,6 +811,13 @@ async function runTurn(opts: {
       "volatile",
     ],
     [ownerFacing && !personal ? await (await import("./social")).channelsPrompt(ws) : "", "stable"],
+    // 7D.17-N4: on WhatsApp the customer's number is known (the sender): said, so the desk does not ask for it again.
+    [
+      opts.channel === "whatsapp" && verifiedContact(opts.channel, opts.customerContact)
+        ? `The customer is writing from WhatsApp number ${verifiedContact(opts.channel, opts.customerContact)}: that is their phone number. Use it for a booking or a saved request, and don't ask for a phone number unless they want to give another one.`
+        : "",
+      "volatile",
+    ],
     [verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "", "volatile"],
   ];
   const joinParts = (ps: string[]) => ps.filter(Boolean).join("\n\n");

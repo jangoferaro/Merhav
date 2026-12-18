@@ -81,10 +81,12 @@ describe.each(["he1", "it1"] as const)("flow 1 booking journey (%s)", (ws) => {
     const r1 = await book.run(req);
     expect(r1).toMatch(/^Booked: id /);
     // The customer (or a retried tool call) confirms again: no second booking.
-    await expect(book.run(req)).rejects.toThrow();
+    // 7D.17-N4 (deliberate change): the repeat answers "Already booked" with the same id (before: a thrown "taken").
+    expect(await book.run(req)).toMatch(new RegExp(`^Already booked \\(nothing new was made\\): id ${r1.match(/id (\S+?),/)![1]},`));
     expect(active(ws)).toHaveLength(1);
     // Another customer, another conversation, wants 10:15 on the same calendar: refused, an alternative exists.
-    await expect(t(ws, "cB", "book_appointment").run({ ...req, time: "10:15", customer_name: "Demo B", phone: PHONE_B })).rejects.toThrow();
+    // 7D.17-N4 (deliberate change): refused with the nearest free times (before: a thrown error text).
+    expect(await t(ws, "cB", "book_appointment").run({ ...req, time: "10:15", customer_name: "Demo B", phone: PHONE_B })).toMatch(/^Not booked: .* is not free.*Nearest free times/);
     const alt = await t(ws, "cB", "check_availability").run({ from_date: DAY, days: 1, service: SERVICE[ws] });
     expect(alt).not.toMatch(new RegExp(`${DAY} (09:30|09:45|10:00|10:15|10:30)\\b`));
     expect(alt).toContain(`${DAY} 10:45`);
