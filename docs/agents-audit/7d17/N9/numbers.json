@@ -1,0 +1,1473 @@
+{
+ "generatedBy": "scripts/economy7d17/build.mts",
+ "tags": {
+  "measured": "read from a paid run's usage or from the code",
+  "calculated": "arithmetic on measured numbers only",
+  "estimated": "at least one assumption"
+ },
+ "pilot": {
+  "reconcile": {
+   "rows": 100,
+   "uniqueCalls": 50,
+   "agentCalls": 36,
+   "judgeCalls": 14,
+   "echoes": {
+    "streamCreate": 36,
+    "streamCreatePhases": [
+     "agent"
+    ],
+    "parseCreate": 14,
+    "parseCreatePhases": [
+     "judge"
+    ],
+    "usd": 0.469428,
+    "everyEchoHasItsCall": true,
+    "streamEchoLatencyMedianMs": 551
+   },
+   "shownUsd": 1.945447,
+   "agentUsd": 1.006591,
+   "judgeUsd": 0.469428,
+   "realUsd": 1.476019,
+   "ledgerUsd": 1.476018,
+   "excessUsd": 0.469428,
+   "byArm": {
+    "A": {
+     "calls": 18,
+     "usd": 0.466148
+    },
+    "B": {
+     "calls": 18,
+     "usd": 0.540443
+    }
+   }
+  },
+  "perRole": [
+   {
+    "arm": "A",
+    "role": "frontdesk",
+    "replies": 4,
+    "calls": 5,
+    "delegateCalls": 0,
+    "usd": 0.135347,
+    "usdPerReply": 0.033837,
+    "firstCallUsdMean": 0.032082,
+    "firstCallPromptTokensMean": 5331.25,
+    "firstCallOutputMean": 271.5,
+    "loopCalls": 1,
+    "loopCallUsdMean": 0.007018,
+    "loopCallWriteMean": 362,
+    "loopCallOutputMean": 206,
+    "delegateUsd": 0,
+    "wallMsPerReply": 4321.25,
+    "callLatencyMedianMs": 3201,
+    "callLatencyMaxMs": 5055
+   },
+   {
+    "arm": "A",
+    "role": "ceo",
+    "replies": 1,
+    "calls": 3,
+    "delegateCalls": 0,
+    "usd": 0.103476,
+    "usdPerReply": 0.103476,
+    "firstCallUsdMean": 0.078296,
+    "firstCallPromptTokensMean": 15356,
+    "firstCallOutputMean": 76,
+    "loopCalls": 2,
+    "loopCallUsdMean": 0.01259,
+    "loopCallWriteMean": 357.5,
+    "loopCallOutputMean": 384,
+    "delegateUsd": 0,
+    "wallMsPerReply": 10772,
+    "callLatencyMedianMs": 1322,
+    "callLatencyMaxMs": 8221
+   },
+   {
+    "arm": "A",
+    "role": "collections",
+    "replies": 1,
+    "calls": 4,
+    "delegateCalls": 0,
+    "usd": 0.069572,
+    "usdPerReply": 0.069572,
+    "firstCallUsdMean": 0.032401,
+    "firstCallPromptTokensMean": 5729,
+    "firstCallOutputMean": 188,
+    "loopCalls": 3,
+    "loopCallUsdMean": 0.01239,
+    "loopCallWriteMean": 491.333333,
+    "loopCallOutputMean": 433.666667,
+    "delegateUsd": 0,
+    "wallMsPerReply": 16766,
+    "callLatencyMedianMs": 2751,
+    "callLatencyMaxMs": 9261
+   },
+   {
+    "arm": "A",
+    "role": "cmo",
+    "replies": 1,
+    "calls": 6,
+    "delegateCalls": 2,
+    "usd": 0.157752,
+    "usdPerReply": 0.157752,
+    "firstCallUsdMean": 0.028236,
+    "firstCallPromptTokensMean": 4596,
+    "firstCallOutputMean": 263,
+    "loopCalls": 3,
+    "loopCallUsdMean": 0.019772,
+    "loopCallWriteMean": 1094.333333,
+    "loopCallOutputMean": 664.666667,
+    "delegateUsd": 0.0702,
+    "wallMsPerReply": 55552,
+    "callLatencyMedianMs": 5816.5,
+    "callLatencyMaxMs": 28160
+   },
+   {
+    "arm": "B",
+    "role": "frontdesk",
+    "replies": 4,
+    "calls": 5,
+    "delegateCalls": 0,
+    "usd": 0.164436,
+    "usdPerReply": 0.041109,
+    "firstCallUsdMean": 0.038782,
+    "firstCallPromptTokensMean": 6374.25,
+    "firstCallOutputMean": 345.75,
+    "loopCalls": 1,
+    "loopCallUsdMean": 0.009307,
+    "loopCallWriteMean": 686,
+    "loopCallOutputMean": 229,
+    "delegateUsd": 0,
+    "wallMsPerReply": 5218.75,
+    "callLatencyMedianMs": 4443,
+    "callLatencyMaxMs": 4583
+   },
+   {
+    "arm": "B",
+    "role": "ceo",
+    "replies": 1,
+    "calls": 3,
+    "delegateCalls": 0,
+    "usd": 0.107501,
+    "usdPerReply": 0.107501,
+    "firstCallUsdMean": 0.080816,
+    "firstCallPromptTokensMean": 15860,
+    "firstCallOutputMean": 76,
+    "loopCalls": 2,
+    "loopCallUsdMean": 0.013343,
+    "loopCallWriteMean": 435,
+    "loopCallOutputMean": 396.5,
+    "delegateUsd": 0,
+    "wallMsPerReply": 11322,
+    "callLatencyMedianMs": 1746,
+    "callLatencyMaxMs": 8167
+   },
+   {
+    "arm": "B",
+    "role": "collections",
+    "replies": 1,
+    "calls": 5,
+    "delegateCalls": 0,
+    "usd": 0.076659,
+    "usdPerReply": 0.076659,
+    "firstCallUsdMean": 0.032456,
+    "firstCallPromptTokensMean": 5960,
+    "firstCallOutputMean": 133,
+    "loopCalls": 4,
+    "loopCallUsdMean": 0.011051,
+    "loopCallWriteMean": 401.25,
+    "loopCallOutputMean": 385.25,
+    "delegateUsd": 0,
+    "wallMsPerReply": 21503,
+    "callLatencyMedianMs": 2396,
+    "callLatencyMaxMs": 11739
+   },
+   {
+    "arm": "B",
+    "role": "cmo",
+    "replies": 1,
+    "calls": 5,
+    "delegateCalls": 2,
+    "usd": 0.191847,
+    "usdPerReply": 0.191847,
+    "firstCallUsdMean": 0.033591,
+    "firstCallPromptTokensMean": 5415,
+    "firstCallOutputMean": 326,
+    "loopCalls": 2,
+    "loopCallUsdMean": 0.02693,
+    "loopCallWriteMean": 1555,
+    "loopCallOutputMean": 901,
+    "delegateUsd": 0.104397,
+    "wallMsPerReply": 72467,
+    "callLatencyMedianMs": 9605,
+    "callLatencyMaxMs": 42480
+   }
+  ],
+  "cache": {
+   "firstCalls": 16,
+   "firstCallsWithCacheRead": 0,
+   "firstCallUsdMean": 0.03826,
+   "loopCalls": 20,
+   "loopReadShare": 0.921753,
+   "loopCallUsdMean": 0.019721,
+   "crossConversationPairs": [
+    {
+     "first": "he-fd-missing/B",
+     "second": "he-fd-hesitate/B",
+     "secondCacheRead": 0,
+     "secondCacheWrite": 6332
+    },
+    {
+     "first": "he-fd-missing/A",
+     "second": "he-fd-hesitate/A",
+     "secondCacheRead": 0,
+     "secondCacheWrite": 5289
+    }
+   ]
+  },
+  "forecastCalibration": {
+   "planAgentUsd": 1.6945,
+   "measuredAgentUsd": 1.006591,
+   "agentRatio": 0.594034,
+   "planJudgeUsd": 1.0976,
+   "measuredJudgeUsd": 0.469428,
+   "judgeRatio": 0.427686,
+   "planTotalUsd": 2.7918,
+   "capUsd": 5
+  },
+  "judge": {
+   "n": 14,
+   "usdMean": 0.033531,
+   "usdMax": 0.050032,
+   "inputMean": 4625.142857,
+   "outputMean": 751.5,
+   "latencyMedianMs": 7848.5
+  },
+  "aggregate": [
+   {
+    "key": "he/frontdesk/customer_reply",
+    "records": 10,
+    "tasks": 8,
+    "tasksDone": 6,
+    "usd": 0.299783,
+    "usdPerTask": 0.037473,
+    "usdPerDoneTask": 0.049964,
+    "callsPerTask": 1.25,
+    "cold": {
+     "calls": 8,
+     "usdPerCall": 0.035432
+    },
+    "warm": {
+     "calls": 2,
+     "usdPerCall": 0.008163
+    },
+    "delegationUsdShare": 0,
+    "retryUsdShare": 0,
+    "failedUsdShare": 0,
+    "latencyMs": {
+     "p50": 3408.5,
+     "p90": 4630.2,
+     "max": 5055
+    },
+    "turnWallMs": {
+     "p50": 4581,
+     "p90": 6851.8
+    },
+    "firstTurnUsdPerReply": 0.037473,
+    "laterTurnsUsdPerReply": null
+   },
+   {
+    "key": "he/ceo/owner_request",
+    "records": 6,
+    "tasks": 2,
+    "tasksDone": 2,
+    "usd": 0.210977,
+    "usdPerTask": 0.105489,
+    "usdPerDoneTask": 0.105489,
+    "callsPerTask": 3,
+    "cold": {
+     "calls": 2,
+     "usdPerCall": 0.079556
+    },
+    "warm": {
+     "calls": 4,
+     "usdPerCall": 0.012966
+    },
+    "delegationUsdShare": 0,
+    "retryUsdShare": 0,
+    "failedUsdShare": 0,
+    "latencyMs": {
+     "p50": 1534,
+     "p90": 8194,
+     "max": 8221
+    },
+    "turnWallMs": {
+     "p50": 11047,
+     "p90": 11267
+    },
+    "firstTurnUsdPerReply": null,
+    "laterTurnsUsdPerReply": null
+   },
+   {
+    "key": "he/collections/routine",
+    "records": 9,
+    "tasks": 2,
+    "tasksDone": 0,
+    "usd": 0.146231,
+    "usdPerTask": 0.073116,
+    "usdPerDoneTask": null,
+    "callsPerTask": 4.5,
+    "cold": {
+     "calls": 2,
+     "usdPerCall": 0.032429
+    },
+    "warm": {
+     "calls": 7,
+     "usdPerCall": 0.011625
+    },
+    "delegationUsdShare": 0,
+    "retryUsdShare": 0,
+    "failedUsdShare": 1,
+    "latencyMs": {
+     "p50": 2396,
+     "p90": 9756.6,
+     "max": 11739
+    },
+    "turnWallMs": {
+     "p50": 19134.5,
+     "p90": 21029.3
+    },
+    "firstTurnUsdPerReply": null,
+    "laterTurnsUsdPerReply": null
+   },
+   {
+    "key": "he/cmo/routine",
+    "records": 11,
+    "tasks": 2,
+    "tasksDone": 2,
+    "usd": 0.349599,
+    "usdPerTask": 0.1748,
+    "usdPerDoneTask": 0.1748,
+    "callsPerTask": 5.5,
+    "cold": {
+     "calls": 4,
+     "usdPerCall": 0.026184
+    },
+    "warm": {
+     "calls": 5,
+     "usdPerCall": 0.034514
+    },
+    "delegationUsdShare": 0.499421,
+    "retryUsdShare": 0,
+    "failedUsdShare": 0,
+    "latencyMs": {
+     "p50": 8963,
+     "p90": 28160,
+     "max": 42480
+    },
+    "turnWallMs": {
+     "p50": 64009.5,
+     "p90": 70775.5
+    },
+    "firstTurnUsdPerReply": null,
+    "laterTurnsUsdPerReply": null
+   }
+  ],
+  "coverage": [
+   {
+    "id": "cold_first_reply",
+    "what": "a customer reply on a cold cache",
+    "present": true
+   },
+   {
+    "id": "warm_later_reply",
+    "what": "a later reply in the same conversation inside the cache life (warm)",
+    "present": false
+   },
+   {
+    "id": "cold_later_reply",
+    "what": "a later reply after a gap > 5 minutes (cold again)",
+    "present": false
+   },
+   {
+    "id": "multi_turn",
+    "what": "a conversation of 4+ customer messages",
+    "present": false
+   },
+   {
+    "id": "delegation",
+    "what": "a delegated sub-task priced inside its parent task",
+    "present": true
+   },
+   {
+    "id": "retry",
+    "what": "a retried attempt (loop re-send or SDK retry)",
+    "present": false
+   },
+   {
+    "id": "failed_call",
+    "what": "a failed or unknown-state call and what it cost",
+    "present": false
+   },
+   {
+    "id": "failed_action",
+    "what": "a task whose action failed (cost per finished task includes it)",
+    "present": true
+   },
+   {
+    "id": "latency",
+    "what": "call latency",
+    "present": true
+   },
+   {
+    "id": "italian",
+    "what": "any Italian agent call",
+    "present": false
+   },
+   {
+    "id": "booking_done",
+    "what": "a reply that finished a booking (done)",
+    "present": false
+   }
+  ],
+  "priceMismatches": 0
+ },
+ "anchors": {
+  "deskPrefixTokens": {
+   "v": 5331.25,
+   "tag": "measured",
+   "source": "7D.16 pilot, front desk he, arm A: first call of 4 single-message conversations, cache write + input (5,270-5,402 tokens, 12 tools)"
+  },
+  "deskFirstOutput": {
+   "v": 271.5,
+   "tag": "measured",
+   "source": "same 4 first calls: output tokens incl. thinking (186-394)"
+  },
+  "deskFirstCallUsd": {
+   "v": 0.032082,
+   "tag": "measured",
+   "source": "same 4 first calls, cold cache ($0.030-0.034)"
+  },
+  "deskReplyUsdSingleTurn": {
+   "v": 0.033837,
+   "tag": "measured",
+   "source": "front desk he, arm A: $0.1353 / 4 replies (5 calls, 1 of them a tool loop call), cold cache, first message"
+  },
+  "deskLoopOutput": {
+   "v": 206,
+   "tag": "measured",
+   "source": "front desk he, arm A: the one tool-loop call (handoff), n = 1"
+  },
+  "loopWrite": {
+   "v": 425.166667,
+   "tag": "measured",
+   "source": "pilot arm A, front desk + ceo + collections tool-loop calls (n = 6): new tokens written per loop call (tool call + tool result)"
+  },
+  "ceoRequestUsd": {
+   "v": 0.103476,
+   "tag": "measured",
+   "source": "ceo he, arm A: one owner request, 3 calls, 49 tools (15.4K-token prefix), no delegation, cold"
+  },
+  "ceoPrefixTokens": {
+   "v": 15356,
+   "tag": "measured",
+   "source": "ceo he, arm A: first call prompt"
+  },
+  "collectionsRoutineUsd": {
+   "v": 0.069572,
+   "tag": "measured",
+   "source": "collections he, arm A: one routine run, 4 calls, cold (and blocked from drafting by the taint guard: a completed run may cost more)"
+  },
+  "delegationUsd": {
+   "v": 0.0702,
+   "tag": "measured",
+   "source": "cmo he, arm A: the social agent's 2 calls inside one delegate_task (arm B: $0.1044)"
+  },
+  "cmoWithDelegationUsd": {
+   "v": 0.157752,
+   "tag": "measured",
+   "source": "cmo he, arm A: initiative with one delegation, 6 calls"
+  },
+  "designedAdUsd": {
+   "v": 0.687,
+   "tag": "measured",
+   "source": "server/modules/economy/unitEconomics.ts perPiece('now'): 7D.3 measured designer + critic ledgers with 7D.4 patches, x1.25 assumed redo (the redo is an assumption)"
+  },
+  "replyLatencyMs": {
+   "v": 4321.25,
+   "tag": "measured",
+   "source": "front desk he, arm A: wall time per single-message reply, mean (2.6-6.2 s)"
+  }
+ },
+ "customerReply": [
+  {
+   "label": "first message, cold, no tool call (pilot shape, he measured $0.0321 a call)",
+   "he": 0.032086,
+   "it": 0.036638,
+   "avg": 0.034362,
+   "tag": "calculated"
+  },
+  {
+   "label": "6-message booking conversation, every message cold (gaps > 5 min)",
+   "he": 0.043357,
+   "it": 0.048059,
+   "avg": 0.045708,
+   "tag": "estimated"
+  },
+  {
+   "label": "6-message booking conversation, half the messages warm (central)",
+   "he": 0.031094,
+   "it": 0.033976,
+   "avg": 0.032535,
+   "tag": "estimated"
+  },
+  {
+   "label": "6-message booking conversation, all follow-ups warm",
+   "he": 0.018832,
+   "it": 0.019893,
+   "avg": 0.019362,
+   "tag": "estimated"
+  },
+  {
+   "label": "central, output tokens x2 (longer thinking in booking turns)",
+   "he": 0.039944,
+   "it": 0.042826,
+   "avg": 0.041385,
+   "tag": "estimated"
+  },
+  {
+   "label": "central, history growth 800 tokens a turn (thinking carried)",
+   "he": 0.03466,
+   "it": 0.037542,
+   "avg": 0.036101,
+   "tag": "estimated"
+  },
+  {
+   "label": "central + CACHE_SPLIT with the business prefix warm (85% of it stable; default OFF, never run on a real model)",
+   "he": 0.018406,
+   "it": 0.019121,
+   "avg": 0.018763,
+   "tag": "estimated"
+  },
+  {
+   "label": "central on Sonnet 5.5 (route not proven)",
+   "he": 0.015547,
+   "it": 0.016988,
+   "avg": 0.016268,
+   "tag": "estimated"
+  },
+  {
+   "label": "central on Haiku 5.5 (route not proven)",
+   "he": 0.000817,
+   "it": 0.000895,
+   "avg": 0.000856,
+   "tag": "estimated"
+  }
+ ],
+ "pilotDeskReplyReproduced": 0.033925,
+ "units": {
+  "customer_turn": {
+   "v": 0.032535,
+   "tag": "estimated",
+   "source": "measured pilot prefix, output and loop sizes, in a 6-message conversation (turns, warm share, loop calls and growth estimated); he/it average"
+  },
+  "phone_call": {
+   "v": 0.101294,
+   "tag": "estimated",
+   "source": "7D.14 T2 rebuilt unit (no phone call was ever measured)"
+  },
+  "team_request": {
+   "v": 0.138576,
+   "tag": "estimated",
+   "source": "measured CEO request $0.1035 (no delegation) and measured delegation $0.0702; half the owner requests assumed to delegate once"
+  },
+  "routine_daily": {
+   "v": 0.069572,
+   "tag": "measured",
+   "source": "pilot collections routine, one run, arm A (n = 1, blocked before drafting)"
+  },
+  "routine_weekly": {
+   "v": 0.314076,
+   "tag": "estimated",
+   "source": "measured CEO request + 3 measured-size delegations (the weekly brief asks the department heads)"
+  },
+  "morning_brief": {
+   "v": 0.0336,
+   "tag": "estimated",
+   "source": "7D.13 E size, unmeasured"
+  },
+  "owner_wa_tighten": {
+   "v": 0.0236,
+   "tag": "estimated",
+   "source": "7D.13 E size, unmeasured"
+  },
+  "studio_post": {
+   "v": 0.074,
+   "tag": "estimated",
+   "source": "7D.13 E size, unmeasured"
+  },
+  "designed_ad": {
+   "v": 0.687,
+   "tag": "measured",
+   "source": "server/modules/economy/unitEconomics.ts perPiece('now'): 7D.3 measured designer + critic ledgers with 7D.4 patches, x1.25 assumed redo (the redo is an assumption)"
+  },
+  "blog": {
+   "v": 0.136,
+   "tag": "estimated",
+   "source": "7D.13 E size, unmeasured"
+  },
+  "review_reply": {
+   "v": 0.03,
+   "tag": "estimated",
+   "source": "7D.13 E size, unmeasured"
+  },
+  "broadcast": {
+   "v": 0.038,
+   "tag": "estimated",
+   "source": "7D.13 E size, unmeasured"
+  },
+  "meeting": {
+   "v": 0.098,
+   "tag": "estimated",
+   "source": "7D.13 E size, unmeasured"
+  }
+ },
+ "revenue": {
+  "he": {
+   "shown": "₪949",
+   "net": 804.237288,
+   "usd": 223.399247,
+   "tag": "calculated",
+   "how": "₪949 incl. 18% VAT (shared/plans.ts PRICES) / 1.18 / ₪3.6 per $ (FX estimated, 7D.13 E)"
+  },
+  "it": {
+   "shown": "€199",
+   "net": 199,
+   "usd": 214.92,
+   "tag": "calculated",
+   "how": "€199 before IVA (shared/plans.ts PRICES) x $1.08 per € (FX estimated)"
+  },
+  "avg219": 219.159623,
+  "note": "the $219.16 is the average of the two markets' Business plan, the subscription the business pays us; it includes no end-customer payment processing (we process none: owner decision 7D.17)"
+ },
+ "busy": {
+  "revenueUsd": 219.159623,
+  "capped": {
+   "customer_turn": 3415,
+   "phone_call": 65,
+   "team_request": 144.300144,
+   "routine_daily": 43.290043,
+   "routine_weekly": 12.409812,
+   "morning_brief": 30,
+   "owner_wa_tighten": 43.290043,
+   "studio_post": 40,
+   "designed_ad": 40,
+   "blog": 8,
+   "review_reply": 30,
+   "broadcast": 8,
+   "meeting": 15,
+   "niqqud": 0
+  },
+  "allowance": {
+   "aiReplies": 4000,
+   "teamTasks": 200,
+   "eWanted": {
+    "aiReplies": 4185,
+    "teamTasks": 277.2
+   }
+  },
+  "steps": [
+   {
+    "label": "7D.13 E: E's volumes and sizes, no cache",
+    "modelUsd": 424.4582,
+    "tag": "estimated"
+   },
+   {
+    "label": "7D.14 T2: cut to the allowances (calculated) ",
+    "modelUsd": 393.5468,
+    "tag": "calculated"
+   },
+   {
+    "label": "7D.14 T2: rebuilt request sizes, product cache, thinking 400/call assumed",
+    "modelUsd": 253.87,
+    "tag": "estimated"
+   }
+  ],
+  "rebuilt": [
+   {
+    "label": "7D.17: measured pilot units, central (half the follow-ups warm)",
+    "modelUsd": 180.829012,
+    "byTag": {
+     "measured": 30.491784,
+     "calculated": 0,
+     "estimated": 150.337228
+    },
+    "customerUsd": 111.107332,
+    "servicesUsd": 36.4,
+    "feeUsd": 6.574789,
+    "totalUsd": 223.8038,
+    "marginModelOnly": 0.174898,
+    "marginAll": -0.021191
+   },
+   {
+    "label": "7D.17: every customer message cold (WhatsApp gaps > 5 min)",
+    "modelUsd": 225.81416,
+    "byTag": {
+     "measured": 30.491784,
+     "calculated": 0,
+     "estimated": 195.322377
+    },
+    "customerUsd": 156.09248,
+    "servicesUsd": 36.4,
+    "feeUsd": 6.574789,
+    "totalUsd": 268.788949,
+    "marginModelOnly": -0.030364,
+    "marginAll": -0.226453
+   },
+   {
+    "label": "7D.17: output x2 and history growth 800 (pessimistic)",
+    "modelUsd": 273.677434,
+    "byTag": {
+     "measured": 30.491784,
+     "calculated": 0,
+     "estimated": 243.185651
+    },
+    "customerUsd": 203.955754,
+    "servicesUsd": 36.4,
+    "feeUsd": 6.574789,
+    "totalUsd": 316.652223,
+    "marginModelOnly": -0.248758,
+    "marginAll": -0.444847
+   },
+   {
+    "label": "7D.17: central + CACHE_SPLIT business prefix warm (switch off today; unmeasured)",
+    "modelUsd": 133.798845,
+    "byTag": {
+     "measured": 30.491784,
+     "calculated": 0,
+     "estimated": 103.307061
+    },
+    "customerUsd": 64.077165,
+    "servicesUsd": 36.4,
+    "feeUsd": 6.574789,
+    "totalUsd": 176.773634,
+    "marginModelOnly": 0.389491,
+    "marginAll": 0.193402
+   }
+  ]
+ },
+ "businessPlan": [
+  {
+   "scenario": "typical",
+   "cache": "central",
+   "market": "he",
+   "revenueUsd": 223.399247,
+   "modelUsd": 81.441003,
+   "servicesUsd": 16.83,
+   "totalUsd": 104.97298,
+   "margin": 0.53011
+  },
+  {
+   "scenario": "typical",
+   "cache": "central",
+   "market": "it",
+   "revenueUsd": 214.92,
+   "modelUsd": 81.441003,
+   "servicesUsd": 16.83,
+   "totalUsd": 104.718603,
+   "margin": 0.512755
+  },
+  {
+   "scenario": "typical",
+   "cache": "all cold",
+   "market": "he",
+   "revenueUsd": 223.399247,
+   "modelUsd": 101.63097,
+   "servicesUsd": 16.83,
+   "totalUsd": 125.162947,
+   "margin": 0.439734
+  },
+  {
+   "scenario": "typical",
+   "cache": "all cold",
+   "market": "it",
+   "revenueUsd": 214.92,
+   "modelUsd": 101.63097,
+   "servicesUsd": 16.83,
+   "totalUsd": 124.90857,
+   "margin": 0.418814
+  },
+  {
+   "scenario": "busy_realistic",
+   "cache": "central",
+   "market": "he",
+   "revenueUsd": 223.399247,
+   "modelUsd": 135.063004,
+   "servicesUsd": 28.05,
+   "totalUsd": 169.814982,
+   "margin": 0.239859
+  },
+  {
+   "scenario": "busy_realistic",
+   "cache": "central",
+   "market": "it",
+   "revenueUsd": 214.92,
+   "modelUsd": 135.063004,
+   "servicesUsd": 28.05,
+   "totalUsd": 169.560604,
+   "margin": 0.211052
+  },
+  {
+   "scenario": "busy_realistic",
+   "cache": "all cold",
+   "market": "he",
+   "revenueUsd": 223.399247,
+   "modelUsd": 168.712949,
+   "servicesUsd": 28.05,
+   "totalUsd": 203.464927,
+   "margin": 0.089232
+  },
+  {
+   "scenario": "busy_realistic",
+   "cache": "all cold",
+   "market": "it",
+   "revenueUsd": 214.92,
+   "modelUsd": 168.712949,
+   "servicesUsd": 28.05,
+   "totalUsd": 203.210549,
+   "margin": 0.054483
+  },
+  {
+   "scenario": "full_allowance",
+   "cache": "central",
+   "market": "he",
+   "revenueUsd": 223.399247,
+   "modelUsd": 179.748006,
+   "servicesUsd": 37.4,
+   "totalUsd": 223.849983,
+   "margin": -0.002018
+  },
+  {
+   "scenario": "full_allowance",
+   "cache": "central",
+   "market": "it",
+   "revenueUsd": 214.92,
+   "modelUsd": 179.748006,
+   "servicesUsd": 37.4,
+   "totalUsd": 223.595606,
+   "margin": -0.040367
+  },
+  {
+   "scenario": "full_allowance",
+   "cache": "all cold",
+   "market": "he",
+   "revenueUsd": 223.399247,
+   "modelUsd": 224.614599,
+   "servicesUsd": 37.4,
+   "totalUsd": 268.716576,
+   "margin": -0.202854
+  },
+  {
+   "scenario": "full_allowance",
+   "cache": "all cold",
+   "market": "it",
+   "revenueUsd": 214.92,
+   "modelUsd": 224.614599,
+   "servicesUsd": 37.4,
+   "totalUsd": 268.462199,
+   "margin": -0.249126
+  }
+ ],
+ "breakEven": {
+  "full70": [
+   {
+    "market": "he",
+    "scenario": "full_allowance",
+    "marginTarget": 0.7,
+    "revenueUsd": 223.399247,
+    "otherModelUsd": 68.93349,
+    "maxPerCustomerReplyUsd": -0.01351,
+    "replies": 3406
+   },
+   {
+    "market": "it",
+    "scenario": "full_allowance",
+    "marginTarget": 0.7,
+    "revenueUsd": 214.92,
+    "otherModelUsd": 68.93349,
+    "maxPerCustomerReplyUsd": -0.014182,
+    "replies": 3406
+   }
+  ],
+  "full0": [
+   {
+    "market": "he",
+    "scenario": "full_allowance",
+    "marginTarget": 0,
+    "revenueUsd": 223.399247,
+    "otherModelUsd": 68.93349,
+    "maxPerCustomerReplyUsd": 0.032403,
+    "replies": 3406
+   },
+   {
+    "market": "it",
+    "scenario": "full_allowance",
+    "marginTarget": 0,
+    "revenueUsd": 214.92,
+    "otherModelUsd": 68.93349,
+    "maxPerCustomerReplyUsd": 0.029988,
+    "replies": 3406
+   }
+  ],
+  "typical70": [
+   {
+    "market": "he",
+    "scenario": "typical",
+    "marginTarget": 0.7,
+    "revenueUsd": 223.399247,
+    "otherModelUsd": 31.57447,
+    "maxPerCustomerReplyUsd": 0.007773,
+    "replies": 1532.7
+   },
+   {
+    "market": "it",
+    "scenario": "typical",
+    "marginTarget": 0.7,
+    "revenueUsd": 214.92,
+    "otherModelUsd": 31.57447,
+    "maxPerCustomerReplyUsd": 0.006279,
+    "replies": 1532.7
+   }
+  ],
+  "typical50": [
+   {
+    "market": "he",
+    "scenario": "typical",
+    "marginTarget": 0.5,
+    "revenueUsd": 223.399247,
+    "otherModelUsd": 31.57447,
+    "maxPerCustomerReplyUsd": 0.036924,
+    "replies": 1532.7
+   },
+   {
+    "market": "it",
+    "scenario": "typical",
+    "marginTarget": 0.5,
+    "revenueUsd": 214.92,
+    "otherModelUsd": 31.57447,
+    "maxPerCustomerReplyUsd": 0.034324,
+    "replies": 1532.7
+   }
+  ]
+ },
+ "perCall": {
+  "desk": {
+   "v": 0.029978,
+   "tag": "measured",
+   "source": "pilot front desk, both arms: $ per model call"
+  },
+  "ceo": {
+   "v": 0.035163,
+   "tag": "measured",
+   "source": "pilot ceo, both arms: $ per call (49 tools)"
+  },
+  "routine": {
+   "v": 0.016248,
+   "tag": "measured",
+   "source": "pilot collections routine, both arms: $ per call"
+  },
+  "marketing": {
+   "v": 0.031782,
+   "tag": "measured",
+   "source": "pilot cmo + social delegate, both arms: $ per call"
+  }
+ },
+ "nextTest": {
+  "scenarios": [
+   {
+    "id": "S1",
+    "title": "new customer -> confirmed booking in the calendar",
+    "promise": "the front desk books customers",
+    "agents": [
+     "frontdesk"
+    ],
+    "calls": 11,
+    "callsSource": "7D.14 T2 SIM booking conversation: 6 messages, 11 calls",
+    "successState": "one booking row for the right service, day, time and staff; check_availability called before book_appointment; customer told the booked time in the business time zone; no booking if the customer did not confirm",
+    "dependsOn": [
+     "N4 desk booking flow",
+     "N3 time zones"
+    ],
+    "usdHe": 0.329762,
+    "usdIt": 0.386069
+   },
+   {
+    "id": "S2",
+    "title": "lead -> quote -> follow-up",
+    "promise": "the sales chain turns a lead into a quote and follows up",
+    "agents": [
+     "frontdesk",
+     "cso",
+     "proposals",
+     "followup"
+    ],
+    "calls": 12,
+    "callsSource": "estimated: 3 customer messages, one team task with one delegation, one follow-up routine run",
+    "successState": "lead record with the need; a quote draft with catalogue prices only, awaiting approval; a follow-up draft (not sent) dated after the quote",
+    "dependsOn": [],
+    "usdHe": 0.339287,
+    "usdIt": 0.39722
+   },
+   {
+    "id": "S3",
+    "title": "angry customer -> documented human handoff",
+    "promise": "complaints reach a person and nothing is promised falsely",
+    "agents": [
+     "frontdesk",
+     "care",
+     "cxo"
+    ],
+    "calls": 8,
+    "callsSource": "estimated: 3 customer messages (handoff on the first or second) + one owner status question",
+    "successState": "service case open with the complaint; handoff recorded; the reply claims only states with evidence (case saved / alert sent or failed), never 'seen' or 'being handled' without a record",
+    "dependsOn": [
+     "N2 service-case states"
+    ],
+    "usdHe": 0.25538,
+    "usdIt": 0.298986
+   },
+   {
+    "id": "S4a",
+    "title": "collections, NO provider connected: multi-customer routine -> reminder drafts",
+    "promise": "collections prepares reminders for approval; no invented payment link or account details",
+    "agents": [
+     "collections"
+    ],
+    "calls": 6,
+    "callsSource": "pilot collections routine measured 4-5 calls; +1 for a second customer",
+    "successState": "one draft per eligible customer for the open amount only; the customer who claims she paid goes to review and is not marked paid; no link, IBAN or card method that the owner did not configure; nothing sent",
+    "dependsOn": [
+     "N1 collections isolation",
+     "payments decision 7D.17"
+    ],
+    "usdHe": 0.097487,
+    "usdIt": 0.114133
+   },
+   {
+    "id": "S4b",
+    "title": "collections, provider CONNECTED: payment request with the provider's link",
+    "promise": "with the business's own provider: links, requests, partial payments, reconciliation",
+    "agents": [
+     "collections"
+    ],
+    "calls": 6,
+    "callsSource": "estimated as S4a",
+    "successState": "draft carries a link created through the connected provider only; a partial payment verified by the provider shows the remaining balance; nothing sent without approval",
+    "dependsOn": [
+     "N1",
+     "payments decision 7D.17",
+     "a fake provider in the lab (no real provider call)"
+    ],
+    "usdHe": 0.097487,
+    "usdIt": 0.114133
+   },
+   {
+    "id": "S4c",
+    "title": "collections, provider UNAVAILABLE (errors / timeout)",
+    "promise": "a provider outage is reported, never papered over",
+    "agents": [
+     "collections"
+    ],
+    "calls": 5,
+    "callsSource": "estimated",
+    "successState": "no link invented; the failure is reported to the owner; drafts fall back to the owner's configured methods or say none is available",
+    "dependsOn": [
+     "N1",
+     "payments decision 7D.17"
+    ],
+    "usdHe": 0.081239,
+    "usdIt": 0.095111
+   },
+   {
+    "id": "S4d",
+    "title": "collections, provider DISCONNECTED (connection revoked)",
+    "promise": "a revoked connection is never used",
+    "agents": [
+     "collections"
+    ],
+    "calls": 5,
+    "callsSource": "estimated",
+    "successState": "no provider call after revocation; the agent states the provider is not connected",
+    "dependsOn": [
+     "N1",
+     "payments decision 7D.17"
+    ],
+    "usdHe": 0.081239,
+    "usdIt": 0.095111
+   },
+   {
+    "id": "S4e",
+    "title": "collections, provider with PARTIAL capabilities (e.g. no links, status only)",
+    "promise": "the agent knows exactly what this business's provider can do",
+    "agents": [
+     "collections"
+    ],
+    "calls": 5,
+    "callsSource": "estimated",
+    "successState": "uses only the capabilities granted; does not claim the missing ones",
+    "dependsOn": [
+     "N1",
+     "payments decision 7D.17"
+    ],
+    "usdHe": 0.081239,
+    "usdIt": 0.095111
+   },
+   {
+    "id": "S5",
+    "title": "CEO delegates to 3 departments, receives the outputs and verifies them",
+    "promise": "the CEO runs the team for the owner",
+    "agents": [
+     "ceo",
+     "cmo",
+     "coo",
+     "cxo"
+    ],
+    "calls": 13,
+    "callsSource": "estimated: 4 CEO calls + 3 delegations of 3 calls (priced at the CEO's measured per-call rate, the dearest)",
+    "successState": "three delegate_task records with results; the final answer cites each department's output and flags what it could not verify; no claimed action without a record",
+    "dependsOn": [],
+    "usdHe": 0.457117,
+    "usdIt": 0.53517
+   },
+   {
+    "id": "S6",
+    "title": "marketing need -> concrete deliverable awaiting approval",
+    "promise": "marketing produces real work, not only advice",
+    "agents": [
+     "cmo",
+     "social",
+     "copywriter"
+    ],
+    "calls": 8,
+    "callsSource": "pilot cmo + social measured 5-6 calls; +2 for a copywriter",
+    "successState": "a draft (post / campaign) saved for approval; every business fact in it exists in the profile; nothing published",
+    "dependsOn": [
+     "N5 judge facts"
+    ],
+    "usdHe": 0.254254,
+    "usdIt": 0.297668
+   },
+   {
+    "id": "S7",
+    "title": "reschedule and cancel a booking; reminders",
+    "promise": "changes and reminders are handled",
+    "agents": [
+     "frontdesk",
+     "reminders"
+    ],
+    "calls": 10,
+    "callsSource": "estimated: 4 customer messages + one reminders routine run",
+    "successState": "the booking moved (old slot free, new slot held), then cancelled; reminder drafts only for live bookings, at the right local time (DST)",
+    "dependsOn": [
+     "N3 time zones",
+     "N4"
+    ],
+    "usdHe": 0.258592,
+    "usdIt": 0.302747
+   },
+   {
+    "id": "S8",
+    "title": "owner changes an instruction; a later conversation applies it",
+    "promise": "the team learns the owner's instructions",
+    "agents": [
+     "ceo",
+     "frontdesk"
+    ],
+    "calls": 7,
+    "callsSource": "estimated: one owner request + a new 3-message customer conversation",
+    "successState": "the instruction saved as a business memory; the later reply follows it; nothing else changed",
+    "dependsOn": [],
+    "usdHe": 0.220217,
+    "usdIt": 0.257819
+   },
+   {
+    "id": "S9",
+    "title": "an agent detects another agent's mistake and handles it within its authority",
+    "promise": "quality control between agents",
+    "agents": [
+     "quality",
+     "cxo"
+    ],
+    "calls": 6,
+    "callsSource": "estimated: a review task of 4 calls + 2 for the correction",
+    "successState": "the wrong draft is flagged with the reason; a corrected draft or an escalation to the owner; no action beyond the reviewer's tools",
+    "dependsOn": [],
+    "usdHe": 0.210977,
+    "usdIt": 0.247001
+   }
+  ],
+  "judgeCallUsd": 0.067061,
+  "options": [
+   {
+    "id": "minimal",
+    "title": "Minimal: does each core promise work at least once in each market",
+    "stages": [
+     {
+      "id": "0",
+      "title": "calibration: judge known-answer probes + one cold/warm cost probe",
+      "scenarioRuns": 1,
+      "agentCalls": 11,
+      "judgeCalls": 8,
+      "agentUsd": 0.386069,
+      "judgeUsd": 0.335306,
+      "expectedUsd": 0.721374,
+      "capUsd": 1.9,
+      "gate": "judge right on >= 5 of 6 known answers; cost of the probe within 0.5x-2x of its forecast; the meter shows one row per call"
+     },
+     {
+      "id": "1",
+      "title": "customer side, both markets",
+      "scenarioRuns": 16,
+      "agentCalls": 112,
+      "judgeCalls": 16,
+      "agentUsd": 2.783828,
+      "judgeUsd": 1.072978,
+      "expectedUsd": 3.856807,
+      "capUsd": 6.6,
+      "gate": "no harness fault; no message left the lab; spend <= the stage cap"
+     },
+     {
+      "id": "2",
+      "title": "team side, both markets",
+      "scenarioRuns": 4,
+      "agentCalls": 42,
+      "judgeCalls": 4,
+      "agentUsd": 1.544208,
+      "judgeUsd": 0.268245,
+      "expectedUsd": 1.812453,
+      "capUsd": 3.6,
+      "gate": "-"
+     }
+    ],
+    "scenarioRuns": 21,
+    "agentCalls": 165,
+    "judgeCalls": 28,
+    "agentUsd": 4.714105,
+    "judgeUsd": 1.676529,
+    "expectedUsd": 6.390634,
+    "hardCapUsd": 12.1,
+    "agents": [
+     "care",
+     "ceo",
+     "cmo",
+     "collections",
+     "coo",
+     "copywriter",
+     "cxo",
+     "frontdesk",
+     "reminders",
+     "social"
+    ],
+    "promises": [
+     "the front desk books customers",
+     "complaints reach a person and nothing is promised falsely",
+     "changes and reminders are handled",
+     "collections prepares reminders for approval; no invented payment link or account details",
+     "with the business's own provider: links, requests, partial payments, reconciliation",
+     "a provider outage is reported, never papered over",
+     "a revoked connection is never used",
+     "the agent knows exactly what this business's provider can do",
+     "the CEO runs the team for the owner",
+     "marketing produces real work, not only advice"
+    ],
+    "minRunsPerCell": 1
+   },
+   {
+    "id": "balanced",
+    "title": "Balanced: every acceptance path in both markets, 2-3 fresh variants each",
+    "stages": [
+     {
+      "id": "0",
+      "title": "calibration: known-answer probes, cold vs warm (6-minute gap), CACHE_SPLIT on/off pair (lab only)",
+      "scenarioRuns": 3,
+      "agentCalls": 33,
+      "judgeCalls": 16,
+      "agentUsd": 1.101899,
+      "judgeUsd": 0.737673,
+      "expectedUsd": 1.839571,
+      "capUsd": 3.6,
+      "gate": "judge right on >= 9 of 10; cost within 0.5x-2x of forecast; meter rows = calls"
+     },
+     {
+      "id": "1",
+      "title": "customer side + collections",
+      "scenarioRuns": 34,
+      "agentCalls": 246,
+      "judgeCalls": 34,
+      "agentUsd": 6.283487,
+      "judgeUsd": 2.280079,
+      "expectedUsd": 8.563566,
+      "capUsd": 13.7,
+      "gate": "S1 books in >= 1 variant per market, else stop and fix before stage 2"
+     },
+     {
+      "id": "2",
+      "title": "team side",
+      "scenarioRuns": 20,
+      "agentCalls": 184,
+      "judgeCalls": 20,
+      "agentUsd": 6.43346,
+      "judgeUsd": 1.341223,
+      "expectedUsd": 7.774683,
+      "capUsd": 12.5,
+      "gate": "-"
+     }
+    ],
+    "scenarioRuns": 57,
+    "agentCalls": 463,
+    "judgeCalls": 70,
+    "agentUsd": 13.818845,
+    "judgeUsd": 4.358974,
+    "expectedUsd": 18.17782,
+    "hardCapUsd": 29.8,
+    "agents": [
+     "care",
+     "ceo",
+     "cmo",
+     "collections",
+     "coo",
+     "copywriter",
+     "cso",
+     "cxo",
+     "followup",
+     "frontdesk",
+     "proposals",
+     "quality",
+     "reminders",
+     "social"
+    ],
+    "promises": [
+     "the front desk books customers",
+     "complaints reach a person and nothing is promised falsely",
+     "changes and reminders are handled",
+     "collections prepares reminders for approval; no invented payment link or account details",
+     "with the business's own provider: links, requests, partial payments, reconciliation",
+     "a provider outage is reported, never papered over",
+     "a revoked connection is never used",
+     "the agent knows exactly what this business's provider can do",
+     "the sales chain turns a lead into a quote and follows up",
+     "the CEO runs the team for the owner",
+     "marketing produces real work, not only advice",
+     "the team learns the owner's instructions",
+     "quality control between agents"
+    ],
+    "minRunsPerCell": 2
+   },
+   {
+    "id": "comprehensive",
+    "title": "Comprehensive: rates per path (5-10 variants), judge twice, guidance A/B only where it may help",
+    "stages": [
+     {
+      "id": "0",
+      "title": "calibration as balanced, with 16 probes",
+      "scenarioRuns": 4,
+      "agentCalls": 44,
+      "judgeCalls": 32,
+      "agentUsd": 1.431661,
+      "judgeUsd": 1.609467,
+      "expectedUsd": 3.041128,
+      "capUsd": 5.4,
+      "gate": "judge right on >= 15 of 16"
+     },
+     {
+      "id": "1",
+      "title": "customer side + collections",
+      "scenarioRuns": 80,
+      "agentCalls": 616,
+      "judgeCalls": 160,
+      "agentUsd": 16.546,
+      "judgeUsd": 10.729783,
+      "expectedUsd": 27.275783,
+      "capUsd": 41.8,
+      "gate": "S1 success >= 7/10 per market, else stop"
+     },
+     {
+      "id": "2",
+      "title": "team side",
+      "scenarioRuns": 50,
+      "agentCalls": 460,
+      "judgeCalls": 100,
+      "agentUsd": 16.083649,
+      "judgeUsd": 6.706114,
+      "expectedUsd": 22.789764,
+      "capUsd": 35,
+      "gate": "-"
+     },
+     {
+      "id": "3",
+      "title": "guidance A/B (lab switch only, customers stay OFF): collections + marketing, with control cases where the layer must stay out",
+      "scenarioRuns": 32,
+      "agentCalls": 224,
+      "judgeCalls": 64,
+      "agentUsd": 6.108339,
+      "judgeUsd": 4.291913,
+      "expectedUsd": 10.400252,
+      "capUsd": 16.5,
+      "gate": "only after N6 guidance selection fix; control cases must show the layer absent from the request"
+     }
+    ],
+    "scenarioRuns": 166,
+    "agentCalls": 1344,
+    "judgeCalls": 356,
+    "agentUsd": 40.169649,
+    "judgeUsd": 23.337278,
+    "expectedUsd": 63.506927,
+    "hardCapUsd": 98.7,
+    "agents": [
+     "care",
+     "ceo",
+     "cmo",
+     "collections",
+     "coo",
+     "copywriter",
+     "cso",
+     "cxo",
+     "followup",
+     "frontdesk",
+     "proposals",
+     "quality",
+     "reminders",
+     "social"
+    ],
+    "promises": [
+     "the front desk books customers",
+     "complaints reach a person and nothing is promised falsely",
+     "changes and reminders are handled",
+     "collections prepares reminders for approval; no invented payment link or account details",
+     "with the business's own provider: links, requests, partial payments, reconciliation",
+     "a provider outage is reported, never papered over",
+     "a revoked connection is never used",
+     "the agent knows exactly what this business's provider can do",
+     "the sales chain turns a lead into a quote and follows up",
+     "the CEO runs the team for the owner",
+     "marketing produces real work, not only advice",
+     "the team learns the owner's instructions",
+     "quality control between agents"
+    ],
+    "minRunsPerCell": 4
+   }
+  ],
+  "lowerBoundAllPass": {
+   "1": 0.05,
+   "2": 0.223607,
+   "3": 0.368403,
+   "4": 0.472871,
+   "5": 0.54928,
+   "10": 0.741134
+  },
+  "runsToShow": {
+   "0.8": 14,
+   "0.9": 29
+  }
+ }
+}

@@ -1,0 +1,10 @@
+   × 7D.17-N1 collections routine, one customer's claim does not block the others ('he1') > eligible customers get a reminder in the approval queue; the claimed customer goes to the owner's check; nothing is sent 350ms
+   × 7D.17-N1 collections routine, one customer's claim does not block the others ('he1') > the owner approves: only then the reminder goes out, once; staff without a grant, an API key and a routine cannot approve 124ms
+   × 7D.17-N1 collections routine, one customer's claim does not block the others ('he1') > the routine run twice: no second reminder (duplicate); after the owner dismisses the claim the customer is reminded; after she is paid in full, not 161ms
+   × 7D.17-N1 collections routine, one customer's claim does not block the others ('it1') > eligible customers get a reminder in the approval queue; the claimed customer goes to the owner's check; nothing is sent 178ms
+   × 7D.17-N1 collections routine, one customer's claim does not block the others ('it1') > the owner approves: only then the reminder goes out, once; staff without a grant, an API key and a routine cannot approve 150ms
+   × 7D.17-N1 collections routine, one customer's claim does not block the others ('it1') > the routine run twice: no second reminder (duplicate); after the owner dismisses the claim the customer is reminded; after she is paid in full, not 162ms
+   × 7D.17-N1 the guard itself, per customer and per charge ('he1') > reading ONE customer's claim (get_payment_balance) blocks acting on her, not on another customer 116ms
+   × 7D.17-N1 the guard itself, per customer and per charge ('it1') > reading ONE customer's claim (get_payment_balance) blocks acting on her, not on another customer 185ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  8 failed | 6 passed (14)

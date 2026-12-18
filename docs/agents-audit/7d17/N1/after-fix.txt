@@ -1,0 +1,4 @@
+ ✓ server/payments/collectionsIsolation7d17.test.ts (14 tests) 2827ms
+   ✓ 7D.17-N1 collections routine, one customer's claim does not block the others ('he1') > eligible customers get a reminder in the approval queue; the claimed customer goes to the owner's check; nothing is sent 439ms
+   ✓ 7D.17-N1 collections routine, one customer's claim does not block the others ('he1') > the routine run twice: no second reminder (duplicate); after the owner dismisses the claim the customer is reminded; after she is paid in full, not 355ms
+      Tests  14 passed (14)

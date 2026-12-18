@@ -1,0 +1,63 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a9256b58beb298329
+
+(node:22996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d16M3/pilot.test.ts (14 tests | 2 failed) 32564ms
+   × 7D.16-M3: frozen arms and judge > he and it: arm A == the 7D.15 baseline snapshot, arm B == its freeze, judge == its freeze; cache and every other parameter identical 15482ms
+     → he: expected [ …(7) ] to deeply equal []
+   ✓ 7D.16-M3: frozen arms and judge > a B text that differs from the freeze, or a changed arm A, is refused (simulated by a stub) 1287ms
+   × 7D.16-M3: the blind page and the dry run [SIMULATED] > he dry run: frozen versions, page written with every field, neutral labels, no arm / score / cost; reveal joins the cost of service 9467ms
+     → expected 'arm A changed on he-ceo-crossdept; ar…' to be 'frozen versions' // Object.is equality
+   ✓ 7D.16-M3: the blind page and the dry run [SIMULATED] > the lab's command works with the lab's environment (NODE_ENV=production is normalised before any product import) 6284ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d16M3/pilot.test.ts > 7D.16-M3: frozen arms and judge > he and it: arm A == the 7D.15 baseline snapshot, arm B == its freeze, judge == its freeze; cache and every other parameter identical
+AssertionError: he: expected [ …(7) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "arm A changed on he-setter-combined",
++   "arm A changed on he-ceo-crossdept",
++   "arm A changed on he-ceo-feedback",
++   "arm A changed on he-ceo-mistake",
++   "arm A changed on he-collections-routine",
++   "arm A changed on he-reminders-routine",
++   "arm A changed on he-cmo-initiative",
++ ]
+
+ ❯ server/agents7d16M3/pilot.test.ts:35:34
+     33|       expect(pre.verdict).toMatch(/^PASS/);
+     34|       const f = H.checkFreeze(pre, market, H.selectCases(market));
+     35|       expect(f.problems, market).toEqual([]);
+       |                                  ^
+     36|       expect(f.ok).toBe(true);
+     37|       const snap = JSON.parse(fs.readFileSync(path.join(H.REPO, H.FREE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  server/agents7d16M3/pilot.test.ts > 7D.16-M3: the blind page and the dry run [SIMULATED] > he dry run: frozen versions, page written with every field, neutral labels, no arm / score / cost; reveal joins the cost of service
+AssertionError: expected 'arm A changed on he-ceo-crossdept; ar…' to be 'frozen versions' // Object.is equality
+
+Expected: "frozen versions"
+Received: "arm A changed on he-ceo-crossdept; arm A changed on he-collections-routine; arm A changed on he-cmo-initiative"
+
+ ❯ server/agents7d16M3/pilot.test.ts:189:22
+    187|     const out = tmp("m3dry-");
+    188|     const s = await H.runAB(base({ out, dry: true, market: "he" }));
+    189|     expect(s.freeze).toBe("frozen versions");
+       |                      ^
+    190|     expect(s.capUsd).toBeLessThanOrEqual(5);
+    191|     const html = fs.readFileSync(s.page, "utf8");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  14:01:20
+   Duration  34.34s (transform 4.01s, setup 0ms, collect 972ms, tests 32.56s, environment 0ms, prepare 212ms)
+
