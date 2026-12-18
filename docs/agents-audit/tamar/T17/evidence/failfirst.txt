@@ -1,0 +1,35 @@
+   × T17 reach fixes, market he > 1. the new-work cards follow the job's kind: sent for a new job, not for an adaptation 8ms
+     → expected [ 'design.brief.new_work' ] to not include 'design.brief.new_work'
+   × T17 reach fixes, market he > 2. brand_language is reachable: a stored visual language outranks the generic history card 3ms
+     → expected [ 'design.compose.owner_photo', …(1) ] to deeply equal [ 'design.compose.owner_photo', …(1) ]
+   × T17 reach fixes, market it > 1. the new-work cards follow the job's kind: sent for a new job, not for an adaptation 1ms
+     → expected [ 'design.brief.new_work' ] to not include 'design.brief.new_work'
+   × T17 reach fixes, market it > 2. brand_language is reachable: a stored visual language outranks the generic history card 1ms
+     → expected [ 'design.compose.owner_photo', …(1) ] to deeply equal [ 'design.compose.owner_photo', …(1) ]
+   × T17 signal sources > 3. a weak colour cast measured by inspectPhoto is a weak photo 10ms
+     → expected false to be true // Object.is equality
+   × T17 signal sources > 4. Italian style words are recognised in their plural and feminine forms, as the Hebrew ones are 1ms
+     → expected false to be true // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/tamarT17/wiring.test.ts > T17 reach fixes, market he > 1. the new-work cards follow the job's kind: sent for a new job, not for an adaptation
+ FAIL  server/tamarT17/wiring.test.ts > T17 reach fixes, market it > 1. the new-work cards follow the job's kind: sent for a new job, not for an adaptation
+AssertionError: expected [ 'design.brief.new_work' ] to not include 'design.brief.new_work'
+ FAIL  server/tamarT17/wiring.test.ts > T17 reach fixes, market he > 2. brand_language is reachable: a stored visual language outranks the generic history card
+ FAIL  server/tamarT17/wiring.test.ts > T17 reach fixes, market it > 2. brand_language is reachable: a stored visual language outranks the generic history card
+AssertionError: expected [ 'design.compose.owner_photo', …(1) ] to deeply equal [ 'design.compose.owner_photo', …(1) ]
+ FAIL  server/tamarT17/wiring.test.ts > T17 signal sources > 3. a weak colour cast measured by inspectPhoto is a weak photo
+AssertionError: expected false to be true // Object.is equality
+ FAIL  server/tamarT17/wiring.test.ts > T17 signal sources > 4. Italian style words are recognised in their plural and feminine forms, as the Hebrew ones are
+AssertionError: expected false to be true // Object.is equality
+      Tests  6 failed (6)
+   × market he > a refused team call (one idea in different styles) carries the similar-routes card, in the market's words 30ms
+     → expected 'The team\'s concepts were not accepte…' to contain 'הקוד מצא שהכיוונים דומים אחרי שהוסרו …'
+   × market it > a refused team call (one idea in different styles) carries the similar-routes card, in the market's words 14ms
+     → expected 'The team\'s concepts were not accepte…' to contain 'Il codice ha trovato che le direzioni…'
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 'The team\'s concepts were not accepte…' to contain 'הקוד מצא שהכיוונים דומים אחרי שהוסרו …'
+AssertionError: expected 'The team\'s concepts were not accepte…' to contain 'Il codice ha trovato che le direzioni…'
+      Tests  2 failed (2)
+Error: Failed to load url ../profession/design/ita (resolved id: ../profession/design/ita) in /tmp/claude-0/s/753500139127/scratchpad/t17/base/server/tamarT17/recall.test.ts. Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests

@@ -17,7 +17,8 @@ const ORDER: CardStage[] = ["brief", "choose", "compose", "revise", "handoff"];
 export function selectCards(i: { locale: string; stages: CardStage[]; signals: string[]; remaining: number; excludePb?: string[] }): { items: DesignCard[]; reason: string; signals: string[] } {
   const verified = verifiedFor(i.locale);
   const signals = [...new Set(i.signals.filter((s) => verified.has(s)))];
-  const have = new Set([...signals, "new_work"]);
+  // T17: no implicit new_work: it is the job's kind, passed by the signal functions like every other signal.
+  const have = new Set(signals);
   if (!Number.isSafeInteger(i.remaining) || i.remaining < 1) return { items: [], reason: "no_capacity", signals };
   const ex = new Set(i.excludePb ?? []);
   const options = cardsFor(i.locale)
