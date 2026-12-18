@@ -1,0 +1,7221 @@
+{
+ "note": "LOCAL REPRODUCTION, scripted model: what text reaches which call. tokens = chars / 2.5 (estimate).",
+ "scenarios": {
+  "chat-ceo-delegated": [
+   {
+    "n": 0,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 12605,
+    "toolChars": 26859,
+    "tools": 49,
+    "messagesChars": 334,
+    "totalChars": 39798,
+    "estTokens": 15919,
+    "images": [
+     16776
+    ],
+    "found": {
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5841,
+    "toolChars": 5571,
+    "tools": 10,
+    "messagesChars": 159,
+    "totalChars": 11571,
+    "estTokens": 4628,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 168,
+    "totalChars": 40456,
+    "estTokens": 16182,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 8605,
+    "totalChars": 48893,
+    "estTokens": 19557,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 9072,
+    "totalChars": 49360,
+    "estTokens": 19744,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 11842,
+    "totalChars": 52130,
+    "estTokens": 20852,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 12387,
+    "totalChars": 52675,
+    "estTokens": 21070,
+    "images": [
+     9537
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 7,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 13610,
+    "totalChars": 53898,
+    "estTokens": 21559,
+    "images": [
+     9537
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 8,
+    "who": "creative",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 4945,
+    "toolChars": 7065,
+    "tools": 9,
+    "messagesChars": 84,
+    "totalChars": 12094,
+    "estTokens": 4838,
+    "images": [],
+    "found": {
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 13955,
+    "totalChars": 54243,
+    "estTokens": 21697,
+    "images": [
+     9537
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 10,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2405,
+    "totalChars": 6032,
+    "estTokens": 2413,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 11,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 15742,
+    "totalChars": 56030,
+    "estTokens": 22412,
+    "images": [
+     9537
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 12,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 16187,
+    "totalChars": 56475,
+    "estTokens": 22590,
+    "images": [
+     9537
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 2286,
+    "totalChars": 42574,
+    "estTokens": 17030,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2052
+     }
+    }
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52227,
+     5784
+    ],
+    "found": {}
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2504,
+    "totalChars": 5584,
+    "estTokens": 2234,
+    "images": [
+     52227,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 2700,
+    "totalChars": 42988,
+    "estTokens": 17195,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2457
+     }
+    }
+   },
+   {
+    "n": 17,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52260,
+     5802
+    ],
+    "found": {}
+   },
+   {
+    "n": 18,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 4554,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3280,
+    "totalChars": 7834,
+    "estTokens": 3134,
+    "images": [
+     52260,
+     52227,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 19,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 5809,
+    "totalChars": 46097,
+    "estTokens": 18439,
+    "images": [
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2457
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 20,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5900,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 6492,
+    "totalChars": 46780,
+    "estTokens": 18712,
+    "images": [
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2457
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 21,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5841,
+    "toolChars": 5571,
+    "tools": 10,
+    "messagesChars": 571,
+    "totalChars": 11983,
+    "estTokens": 4793,
+    "images": [],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 22,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 12605,
+    "toolChars": 26859,
+    "tools": 49,
+    "messagesChars": 742,
+    "totalChars": 40206,
+    "estTokens": 16082,
+    "images": [
+     16776
+    ],
+    "found": {
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   }
+  ],
+  "chat-guidance-apply": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 334,
+    "totalChars": 40518,
+    "estTokens": 16207,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 8771,
+    "totalChars": 48955,
+    "estTokens": 19582,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 9238,
+    "totalChars": 49422,
+    "estTokens": 19769,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 12008,
+    "totalChars": 52192,
+    "estTokens": 20877,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 12538,
+    "totalChars": 52722,
+    "estTokens": 21089,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 13761,
+    "totalChars": 53945,
+    "estTokens": 21578,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 15804,
+    "totalChars": 55988,
+    "estTokens": 22395,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3295,
+    "totalChars": 6922,
+    "estTokens": 2769,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "guidance.K1": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "guidance.K2": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "nineQuestions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 9
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 17589,
+    "totalChars": 57773,
+    "estTokens": 23109,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 18032,
+    "totalChars": 58216,
+    "estTokens": 23286,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 2436,
+    "totalChars": 42620,
+    "estTokens": 17048,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2061
+     }
+    }
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52227,
+     5784
+    ],
+    "found": {}
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2516,
+    "totalChars": 5596,
+    "estTokens": 2238,
+    "images": [
+     52227,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 2850,
+    "totalChars": 43034,
+    "estTokens": 17214,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2466
+     }
+    }
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52260,
+     5802
+    ],
+    "found": {}
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 4554,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3292,
+    "totalChars": 7846,
+    "estTokens": 3138,
+    "images": [
+     52260,
+     52227,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 5959,
+    "totalChars": 46143,
+    "estTokens": 18457,
+    "images": [
+     16776,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2466
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 6642,
+    "totalChars": 46826,
+    "estTokens": 18730,
+    "images": [
+     16776,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2466
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 25298,
+    "totalChars": 65482,
+    "estTokens": 26193,
+    "images": [
+     14130,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   }
+  ],
+  "chat-owner-direct": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 334,
+    "totalChars": 40518,
+    "estTokens": 16207,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 8771,
+    "totalChars": 48955,
+    "estTokens": 19582,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 9238,
+    "totalChars": 49422,
+    "estTokens": 19769,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 12008,
+    "totalChars": 52192,
+    "estTokens": 20877,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 12538,
+    "totalChars": 52722,
+    "estTokens": 21089,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 13761,
+    "totalChars": 53945,
+    "estTokens": 21578,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 15804,
+    "totalChars": 55988,
+    "estTokens": 22395,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2405,
+    "totalChars": 6032,
+    "estTokens": 2413,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 17589,
+    "totalChars": 57773,
+    "estTokens": 23109,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 18032,
+    "totalChars": 58216,
+    "estTokens": 23286,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 2436,
+    "totalChars": 42620,
+    "estTokens": 17048,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2061
+     }
+    }
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52227,
+     5784
+    ],
+    "found": {}
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2516,
+    "totalChars": 5596,
+    "estTokens": 2238,
+    "images": [
+     52227,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 2850,
+    "totalChars": 43034,
+    "estTokens": 17214,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2466
+     }
+    }
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52260,
+     5802
+    ],
+    "found": {}
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 4554,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3292,
+    "totalChars": 7846,
+    "estTokens": 3138,
+    "images": [
+     52227,
+     52260,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 5959,
+    "totalChars": 46143,
+    "estTokens": 18457,
+    "images": [
+     16776,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2466
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 6642,
+    "totalChars": 46826,
+    "estTokens": 18730,
+    "images": [
+     16776,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "jobCard": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1,
+      "blockChars": 2466
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 25298,
+    "totalChars": 65482,
+    "estTokens": 26193,
+    "images": [
+     14130,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   }
+  ],
+  "chat-stages-off": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 334,
+    "totalChars": 40518,
+    "estTokens": 16207,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 8771,
+    "totalChars": 48955,
+    "estTokens": 19582,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 9238,
+    "totalChars": 49422,
+    "estTokens": 19769,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 12008,
+    "totalChars": 52192,
+    "estTokens": 20877,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 12538,
+    "totalChars": 52722,
+    "estTokens": 21089,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 13761,
+    "totalChars": 53945,
+    "estTokens": 21578,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 15804,
+    "totalChars": 55988,
+    "estTokens": 22395,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2405,
+    "totalChars": 6032,
+    "estTokens": 2413,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 17589,
+    "totalChars": 57773,
+    "estTokens": 23109,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 18032,
+    "totalChars": 58216,
+    "estTokens": 23286,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 18503,
+    "totalChars": 58687,
+    "estTokens": 23475,
+    "images": [
+     16776
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52227,
+     5784
+    ],
+    "found": {}
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2516,
+    "totalChars": 5596,
+    "estTokens": 2238,
+    "images": [
+     52227,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 21419,
+    "totalChars": 61603,
+    "estTokens": 24641,
+    "images": [
+     16776,
+     14130
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     52260,
+     5802
+    ],
+    "found": {}
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 4554,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3292,
+    "totalChars": 7846,
+    "estTokens": 3138,
+    "images": [
+     52227,
+     52260,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 24528,
+    "totalChars": 64712,
+    "estTokens": 25885,
+    "images": [
+     16776,
+     14130,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 25211,
+    "totalChars": 65395,
+    "estTokens": 26158,
+    "images": [
+     16776,
+     14130,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 5796,
+    "toolChars": 34388,
+    "tools": 36,
+    "messagesChars": 25298,
+    "totalChars": 65482,
+    "estTokens": 26193,
+    "images": [
+     14130,
+     14118
+    ],
+    "found": {
+     "role.description": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "team.sharedRules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "school": {
+      "where": [
+       "messages"
+      ],
+      "hits": 7,
+      "blockChars": 3154
+     },
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 3
+     },
+     "studio.units": {
+      "where": [
+       "messages"
+      ],
+      "hits": 13
+     },
+     "learnings.business": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "toolbox": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "studioStatus": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "tools"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "ownerDecisions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   }
+  ],
+  "pipeline-cap-045": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 2768,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1488,
+    "totalChars": 4256,
+    "estTokens": 1702,
+    "images": [
+     6123
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1680,
+    "totalChars": 5307,
+    "estTokens": 2123,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   }
+  ],
+  "pipeline-cap-060": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 2768,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1488,
+    "totalChars": 4256,
+    "estTokens": 1702,
+    "images": [
+     6123
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1680,
+    "totalChars": 5307,
+    "estTokens": 2123,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 6035,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 7480,
+    "totalChars": 13515,
+    "estTokens": 5406,
+    "images": [
+     6123
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     53526,
+     5919
+    ],
+    "found": {}
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2566,
+    "totalChars": 5646,
+    "estTokens": 2258,
+    "images": [
+     53526,
+     17049
+    ],
+    "found": {}
+   }
+  ],
+  "pipeline-economy": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 2768,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1429,
+    "totalChars": 4197,
+    "estTokens": 1679,
+    "images": [],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1441,
+    "totalChars": 5068,
+    "estTokens": 2027,
+    "images": [],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 6035,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 7344,
+    "totalChars": 13379,
+    "estTokens": 5352,
+    "images": [],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-sonnet-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     53526,
+     5919
+    ],
+    "found": {}
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2566,
+    "totalChars": 5646,
+    "estTokens": 2258,
+    "images": [
+     53526,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 6035,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 4112,
+    "totalChars": 10147,
+    "estTokens": 4059,
+    "images": [],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-sonnet-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     53556,
+     5928
+    ],
+    "found": {}
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 4554,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3370,
+    "totalChars": 7924,
+    "estTokens": 3170,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "found": {}
+   }
+  ],
+  "pipeline-guidance-apply": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 2768,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1867,
+    "totalChars": 4635,
+    "estTokens": 1854,
+    "images": [
+     6123
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "guidance.K1": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "guidance.K2": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2570,
+    "totalChars": 6197,
+    "estTokens": 2479,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "guidance.K1": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "guidance.K2": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "nineQuestions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 9
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 6035,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 8393,
+    "totalChars": 14428,
+    "estTokens": 5771,
+    "images": [
+     6123
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "guidance.K1": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "guidance.K2": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "nineQuestions": {
+      "where": [
+       "messages"
+      ],
+      "hits": 9
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     53526,
+     5919
+    ],
+    "found": {}
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2566,
+    "totalChars": 5646,
+    "estTokens": 2258,
+    "images": [
+     53526,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 6035,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 4684,
+    "totalChars": 10719,
+    "estTokens": 4288,
+    "images": [
+     9462
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "guidance.K1": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "guidance.K2": {
+      "where": [
+       "messages"
+      ],
+      "hits": 2
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     53556,
+     5928
+    ],
+    "found": {}
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 4554,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3370,
+    "totalChars": 7924,
+    "estTokens": 3170,
+    "images": [
+     53526,
+     53556,
+     17049
+    ],
+    "found": {}
+   }
+  ],
+  "pipeline-off": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "model": "claude-opus-5-5",
+    "systemChars": 2768,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1488,
+    "totalChars": 4256,
+    "estTokens": 1702,
+    "images": [
+     6123
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 3627,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 1680,
+    "totalChars": 5307,
+    "estTokens": 2123,
+    "images": [
+     6123
+    ],
+    "found": {
+     "refs.library": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "model": "claude-opus-5-5",
+    "systemChars": 6035,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 7480,
+    "totalChars": 13515,
+    "estTokens": 5406,
+    "images": [
+     6123
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "delivery": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     53526,
+     5919
+    ],
+    "found": {}
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 3080,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 2566,
+    "totalChars": 5646,
+    "estTokens": 2258,
+    "images": [
+     53526,
+     17049
+    ],
+    "found": {}
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "model": "claude-opus-5-5",
+    "systemChars": 6035,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 4300,
+    "totalChars": 10335,
+    "estTokens": 4134,
+    "images": [
+     9462
+    ],
+    "found": {
+     "role.instructions": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "role.rules": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "learnings.business": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "visualLanguage": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "memory.owner": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "layerHelp": {
+      "where": [
+       "system"
+      ],
+      "hits": 1
+     },
+     "techCheck": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     },
+     "critique": {
+      "where": [
+       "messages"
+      ],
+      "hits": 1
+     }
+    }
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 895,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 299,
+    "totalChars": 1194,
+    "estTokens": 478,
+    "images": [
+     53556,
+     5928
+    ],
+    "found": {}
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "model": "claude-opus-5-5",
+    "systemChars": 4554,
+    "toolChars": 0,
+    "tools": 0,
+    "messagesChars": 3370,
+    "totalChars": 7924,
+    "estTokens": 3170,
+    "images": [
+     53526,
+     53556,
+     17049
+    ],
+    "found": {}
+   }
+  ]
+ },
+ "materials": [
+  {
+   "id": "role.description",
+   "what": "catalog description of the role",
+   "source": "shared/team/he.ts designer.description",
+   "probes": 1
+  },
+  {
+   "id": "role.instructions",
+   "what": "the role's working method (instructions)",
+   "source": "shared/team/he.ts designer.instructions",
+   "probes": 1
+  },
+  {
+   "id": "role.rules",
+   "what": "the role's own rules",
+   "source": "shared/team/he.ts designer.rules",
+   "probes": 1
+  },
+  {
+   "id": "team.sharedRules",
+   "what": "the team's shared rules (runtime)",
+   "source": "shared/team/he.ts sharedRules / upgrades/coreRules",
+   "probes": 1
+  },
+  {
+   "id": "school",
+   "what": "design school, 32 domains (principles, failures, checks, examples)",
+   "source": "server/modules/design/school/domains-*.json",
+   "probes": 666
+  },
+  {
+   "id": "refs.library",
+   "what": "analysed reference works (research-7d2 + 6C units)",
+   "source": "server/modules/design/refs/research-7d2.json, library.ts",
+   "probes": 78
+  },
+  {
+   "id": "refbank.seed",
+   "what": "studio reference bank cards",
+   "source": "server/modules/studio/refs/seed.json (refbank.ts)",
+   "probes": 109
+  },
+  {
+   "id": "studio.lab",
+   "what": "studio lab material (devices, hooks, methods, drills, critique, sources)",
+   "source": "server/modules/studio/refs/lab/*.json",
+   "probes": 1133
+  },
+  {
+   "id": "studio.units",
+   "what": "creative units",
+   "source": "server/modules/studio/refs/creative/units.json",
+   "probes": 400
+  },
+  {
+   "id": "studio.adAxes",
+   "what": "art-direction axes and hypotheses",
+   "source": "server/modules/studio/refs/ad/*.json (artDirection.ts)",
+   "probes": 69
+  },
+  {
+   "id": "artDirection.checks",
+   "what": "AD_CHECKS / MEANING_CHECKS",
+   "source": "server/modules/studio/artDirection.ts",
+   "probes": 9
+  },
+  {
+   "id": "guidance.K1",
+   "what": "Prime Brains doctrine (K1 turn layer)",
+   "source": "server/guidance/sources/prime-brains-v1.json",
+   "probes": 157
+  },
+  {
+   "id": "guidance.K2",
+   "what": "Prime Brains doctrine as the studio reads it (K2 stage advice)",
+   "source": "docs/agents-audit/7d15/source/prime-brains-v1/policy.json",
+   "probes": 74
+  },
+  {
+   "id": "nineQuestions",
+   "what": "the owner's nine questions",
+   "source": "server/studio7d15/studioGuidance.ts",
+   "probes": 9
+  },
+  {
+   "id": "learnings.business",
+   "what": "this business's learnings (marker)",
+   "source": "design_learnings rows",
+   "probes": 1
+  },
+  {
+   "id": "visualLanguage",
+   "what": "the brand's visual language (marker)",
+   "source": "visual language rows",
+   "probes": 1
+  },
+  {
+   "id": "memory.owner",
+   "what": "the owner's saved preferences (marker)",
+   "source": "memories rows",
+   "probes": 1
+  },
+  {
+   "id": "toolbox",
+   "what": "honest toolbox",
+   "source": "server/modules/design/toolbox.ts",
+   "probes": 1
+  },
+  {
+   "id": "studioStatus",
+   "what": "studio tool status",
+   "source": "server/modules/design/studioStatus.ts",
+   "probes": 1
+  },
+  {
+   "id": "delivery",
+   "what": "delivery spec and verified facts",
+   "source": "server/modules/design/delivery.ts",
+   "probes": 2
+  },
+  {
+   "id": "layerHelp",
+   "what": "layer document help",
+   "source": "server/modules/design/visualTools.ts LAYER_HELP",
+   "probes": 1
+  },
+  {
+   "id": "jobCard",
+   "what": "job card at a stage restart",
+   "source": "server/modules/design/adStages.ts",
+   "probes": 1
+  },
+  {
+   "id": "techCheck",
+   "what": "measured technical findings",
+   "source": "server/modules/design/techCheck.ts",
+   "probes": 1
+  },
+  {
+   "id": "critique",
+   "what": "critic output (blind + judge)",
+   "source": "server/modules/design/blindCritic.ts",
+   "probes": 1
+  },
+  {
+   "id": "ownerDecisions",
+   "what": "the owner's recent decisions",
+   "source": "adJob.ts contextForJob",
+   "probes": 1
+  }
+ ]
+}

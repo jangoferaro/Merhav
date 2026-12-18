@@ -1,0 +1,991 @@
+[
+ {
+  "name": "search_knowledge",
+  "description": "Search the business's own documents (policies, prices, FAQs, procedures, notes). Use short keyword queries; call several times with different words if the first search misses.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_apps",
+  "description": "List the business's apps, their entities, fields and record counts.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "query_records",
+  "description": "Read records of one entity in an app. Optional free-text filter. Returns JSON: total (all records of the entity), matching (records that fit the filter), returned (records listed), truncated (the list was cut: count with matching, not with the list).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "app": {
+     "type": "string",
+     "description": "app id or name"
+    },
+    "entity": {
+     "type": "string",
+     "description": "entity key or name"
+    },
+    "search": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer",
+     "description": "default 50"
+    }
+   },
+   "required": [
+    "app",
+    "entity"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_service_cases",
+  "description": "Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off and who wrote last. `record` holds only what the system has evidence for: request_saved (in the team's inbox); owner_notice (sent = a notice went out, not proof anyone read it; failed = none got through, owner_notified false, which does not mean nobody saw the case); seen_by_team (yes = a person opened it in the inbox); in_handling (yes = a person replied, closed it or gave it back: handled_by); customer_answer (the team's reply: sent, waiting_to_send, send_failed, in_chat; none_recorded = no reply here, maybe answered another way). unknown = no evidence either way: never report it as happened or as not happened. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string",
+     "enum": [
+      "open",
+      "closed_unanswered",
+      "all"
+     ],
+     "description": "default all"
+    },
+    "contact": {
+     "type": "string",
+     "description": "only this customer's cases"
+    },
+    "days": {
+     "type": "integer",
+     "description": "how far back, default 30"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_appointments",
+  "description": "Read the business's appointments between two local dates (YYYY-MM-DD, at most 92 days): date, time, length, service, customer and contact, status (confirmed, pending, completed, cancelled...), reminder_prepared (the system already prepared the day-before reminder: do not prepare another) and review_asked (a review request already went: do not ask again). status 'active' leaves out cancelled ones. Read only: to book, move or cancel use the booking tools.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "from_date": {
+     "type": "string"
+    },
+    "to_date": {
+     "type": "string",
+     "description": "default: from_date"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "active",
+      "all"
+     ],
+     "description": "default all"
+    }
+   },
+   "required": [
+    "from_date"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "check_marketing_consent",
+  "description": "Check what the business has on record about marketing consent for up to 100 contacts (phones or e-mails): opted_out (asked to stop: never send marketing), consent_recorded (a form consent or the owner's consented contact list), no_consent_recorded (nothing on record: do not assume consent). Read only; the send path enforces the opt-out by itself.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "contacts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "contacts"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_pending_messages",
+  "description": "List the messages to customers that are waiting for the owner's approval (id, channel, recipient, text).",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "decide_pending_message",
+  "description": "Act on one waiting message, ONLY after the owner clearly told you to in this conversation: send it (optionally with the owner's edited text) or discard it.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "send",
+      "discard"
+     ]
+    },
+    "editedText": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "action"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "get_payment_balance",
+  "description": "The exact state of a customer's payment request(s): amount, paid, refunded, credited, the current BALANCE, status, payment link and reminders. Give request_id, or a customer name / phone / e-mail. Use this before any reminder or answer about money: never quote an amount from memory or an old message.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "customer": {
+     "type": "string"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_open_balances",
+  "description": "Every payment request with money still owed: customer, balance, status, due date, whether a claim or a reminder waits. Totals per currency.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "payments_summary",
+  "description": "Money for a period, kept apart: collected (from the payment provider vs recorded by the owner), refunded, credited, written off, and what is still owed now; with the sources and what is missing from the numbers. Dates YYYY-MM-DD; default: this month.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string"
+    },
+    "to": {
+     "type": "string",
+     "description": "exclusive"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "record_payment",
+  "description": "Record money the business RECEIVED for a request (cash, transfer, card at the counter...), ONLY when the owner says it in this conversation. Not when a customer says so (that is note_payment_claim). Same currency as the request; not more than the balance.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "amount": {
+     "type": "number"
+    },
+    "currency": {
+     "type": "string",
+     "description": "must be the request's currency"
+    },
+    "method": {
+     "type": "string",
+     "description": "cash, transfer, card, bit, cheque..."
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request_id",
+    "amount"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "refund_payment",
+  "description": "Record a refund the owner gave back for a request, ONLY on the owner's word in this conversation. Not more than was collected.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "amount": {
+     "type": "number"
+    },
+    "currency": {
+     "type": "string",
+     "description": "must be the request's currency"
+    },
+    "method": {
+     "type": "string",
+     "description": "cash, transfer, card, bit, cheque..."
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request_id",
+    "amount"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "credit_payment",
+  "description": "A credit (credit note / discount after the fact) that lowers what the customer owes, ONLY on the owner's word in this conversation.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "amount": {
+     "type": "number"
+    },
+    "currency": {
+     "type": "string",
+     "description": "must be the request's currency"
+    },
+    "method": {
+     "type": "string",
+     "description": "cash, transfer, card, bit, cheque..."
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request_id",
+    "amount"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "write_off_payment",
+  "description": "Write off what is left of a request (the owner gives up on it), ONLY on the owner's word in this conversation.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "amount": {
+     "type": "number"
+    },
+    "currency": {
+     "type": "string",
+     "description": "must be the request's currency"
+    },
+    "method": {
+     "type": "string",
+     "description": "cash, transfer, card, bit, cheque..."
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request_id",
+    "amount"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "cancel_payment_request",
+  "description": "Cancel a payment request (nothing collected on it), ONLY on the owner's word. Its waiting reminders are withdrawn.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request_id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "set_payment_dispute",
+  "description": "Mark a request as disputed by the customer (no reminders while disputed), or close the dispute, ONLY on the owner's word.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "open": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request_id",
+    "open"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "dismiss_payment_claim",
+  "description": "The owner checked and the payment the customer claimed did NOT arrive: the claim is dropped and reminders may resume. ONLY on the owner's word.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string",
+     "description": "the payment request id (bpr_...)"
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request_id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "delegate_task",
+  "description": "Give a task to one of your specialists and get their result back. Write a complete, self-contained task description.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "specialist": {
+     "type": "string",
+     "enum": [
+      "גל · ראש השיווק",
+      "אורי · ראש המכירות",
+      "הילה · ראש השירות",
+      "אבי · ראש התפעול והכספים"
+     ]
+    },
+    "task": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "specialist",
+    "task"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "remember_preference",
+  "description": "Save a standing preference or fact the owner wants the whole team to keep in mind from now on (e.g. 'no posts on Saturday', 'always mention free parking'). Only when the owner states it as lasting.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "description": "The preference, as one clear sentence in the owner's language"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "forget_preference",
+  "description": "Remove a saved preference when the owner says it no longer applies. List them first with the ids shown in your instructions.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "save_page_answer",
+  "description": "Save the owner's answer to one of the page questions, in their own words (light cleanup only).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "question": {
+     "type": "string",
+     "enum": [
+      "story",
+      "praise",
+      "different",
+      "detail"
+     ]
+    },
+    "answer": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "question",
+    "answer"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "rewrite_site_page",
+  "description": "Rewrite the texts of the business page from the owner's answers and profile (photos stay). Only after the owner said yes.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "business_snapshot",
+  "description": "Real numbers on how the business is doing: the last 30 days against the 30 before (inquiries, bookings, after-hours inquiries the team caught, time saved), what is waiting for the owner now, today's bookings, and what is left of this month's plan. Use it before any insight or praise, and whenever the owner asks how things are going. Never quote a number you didn't get from a tool.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "draft_customer_broadcast",
+  "description": "Draft one WhatsApp message to the business's customer list (people who agreed to hear from it), for an occasion the owner named or you proposed. Returns the text only: nothing is sent. Show the owner the exact text and ask for a yes; send it with send_customer_broadcast only after they approve.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "occasion": {
+     "type": "string",
+     "description": "What the message is about, in the owner's words"
+    }
+   },
+   "required": [
+    "occasion"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "send_customer_broadcast",
+  "description": "Send an approved message to the business's customer list. ONLY after the owner replied yes to this exact text in this chat. WhatsApp checks marketing messages first, usually within a day; the team sends it once approved and tells the owner.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "description": "The exact text the owner approved"
+    },
+    "ownerApproved": {
+     "type": "boolean",
+     "description": "true only if the owner said yes to this exact text"
+    }
+   },
+   "required": [
+    "text",
+    "ownerApproved"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "send_profile_picture",
+  "description": "Make the business's profile picture (square, from its logo and brand colours) and send it to the owner's WhatsApp, ready for Instagram, Facebook or WhatsApp Business. Use it at once whenever you help them open an account: it is part of opening it, never a later step.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "send_to_my_whatsapp",
+  "description": "Send a finished picture or video from the content studio (by its id, e.g. from create_social_content) to the owner's own WhatsApp, so they can put it on their WhatsApp Status or forward it in one tap. Use it for businesses without Instagram, or when the owner asks for it on their phone.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "mediaId": {
+     "type": "string",
+     "description": "The content studio id of the picture or video"
+    }
+   },
+   "required": [
+    "mediaId"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "make_instagram_carousel",
+  "description": "Make an Instagram carousel (6-8 slides in the business's brand: colours, fonts, logo) with its caption, from a topic, an idea or an article's text, as a DRAFT for the owner's approval (nothing is sent until they say yes). Offer it for useful tips, a service explained, a list, or an article from the blog.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "What it's about, with the points to make (or the article's text)"
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "make_video_ad",
+  "description": "Make a short video ad (about 10 seconds, feed size, the brand's colours, fonts and sound), the way a top studio does: the brief is cracked first (the customer, their tension, the truth, the one promise), three ideas are judged and the strongest chosen, and the idea picks the format. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. This is the one to use whenever the owner wants a video, a reel or an ad; use make_chat_video or make_word_video only when they ask for that exact format.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "What the ad is for: the service, the moment, the goal, anything the owner said about it"
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "make_chat_video",
+  "description": "Make a short video ad (about 10 seconds, feed size, the brand's colours and fonts): a WhatsApp conversation in which a customer writes at an hour no one could answer, the business answers at once and books or sends what was asked, then two closing lines. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. Only when the owner asks for this exact format; otherwise make_video_ad chooses the format from the idea.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "What the conversation is about: the service, the moment, what the customer asks"
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "make_word_video",
+  "description": "Make a short, punchy video ad (about 9 seconds, feed size). First the brief is cracked (the customer, their tension, the truth, the one promise) and the strongest of three ideas chosen; then fast scenes, each one huge word in a move that carries the idea (struck out, made of a material, an object over it), cut on the beat with sound, then the brand and a closing line. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. Only when the owner asks for this exact format; otherwise make_video_ad chooses the format from the idea.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "What the film celebrates: the service, the feeling, the season"
+    }
+   },
+   "required": [
+    "topic"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "google_kit",
+  "description": "For a business with no Google Business Profile: prepare everything for opening one (name, category, description, hours, services, photos to take, first update) and get the link to the page where the owner copies it, with the steps. Google lets only the owner open and verify the profile; it takes them a few minutes with the kit.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "meeting_link",
+  "description": "The link to a face-to-face video meeting with you (the CEO), when the owner wants to sit down and go over the business (\"let's have a meeting\"). Returns the link to send, or why it isn't available.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "approve_piece",
+  "description": "Approve a piece exactly as it is, when the owner says so in this conversation (e.g. 'approve', 'looks good, go'). When the owner gave a reason, use decide_piece instead so the reason is kept.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "decide_piece",
+  "description": "The owner's decision on a piece, with the reason in their words: approve, reject, or fix (ask for a change). Ask why in one short question if they did not say. kind says what the reason is about: taste (what this owner likes), brand (how this brand looks), quality (a professional fault: a typo, unreadable text, a bad cut-out), unsure. The reason is kept and the designer works from it next time. For a fix, then pass the change to the designer.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "decision": {
+     "type": "string",
+     "enum": [
+      "approve",
+      "reject",
+      "fix"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "description": "The owner's reason, in their words"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "taste",
+      "brand",
+      "quality",
+      "unsure"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "decision",
+    "reason",
+    "kind"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "picture_spend",
+  "description": "The designer's requests for paid pictures (an AI picture or an AI edit): list them, or approve / decline one when the owner says so in this conversation, in their own words. Never approve on your own. Say what it is for and what it may cost before asking.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "list",
+      "approve",
+      "decline"
+     ]
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "send_piece_to_my_whatsapp",
+  "description": "Send an APPROVED piece to the owner's own WhatsApp (to post or forward). A piece that is not approved is not sent.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "export_piece",
+  "description": "Mark an approved piece as exported (its files ready to download from the content studio).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "customers",
+  "description": "The business's customers, from its own records (bookings, WhatsApp chats, phone calls, call-back requests, invoices, the customer list), one card per phone number. view=lapsed: regulars who stopped coming (nothing booked, overdue for their usual visit); view=loyal: the most frequent; view=new: first seen in the last 30 days; view=find: one customer by name or phone (query). Use it for any question about specific customers, and before suggesting to bring someone back. Only people on the customer list (onCustomerList true) may get a message from the business; for anyone else, offer the owner a short personal text to send from their own phone.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "view": {
+     "type": "string",
+     "enum": [
+      "lapsed",
+      "loyal",
+      "new",
+      "find"
+     ]
+    },
+    "query": {
+     "type": "string",
+     "description": "For view=find: a name or part of a phone number"
+    }
+   },
+   "required": [
+    "view"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "call_for_me",
+  "description": "Hand a phone call to נירית, the owner's personal assistant, who calls a business or office FOR THE OWNER (book a haircut, a garage, a clinic, ask a price, move an appointment). You never call yourself. Before this tool, check with the owner ONCE, in a short message (at most 3 lines): who and the number (the owner gives it; never guess one), what she'll do, and the limits or personal details only if they matter; then get a yes. Fill in what she should say yourself, from what you know about the business, instead of asking the owner for it. If the owner answers your check by adding or changing details and clearly still wants the call, that is a yes to the updated details: place the call, don't ask again. Personal details she can use (only those the owner saved in Settings): fullName, idNumber, birthDate, address, email, healthFund, carNumber, extra. She asks the owner on WhatsApp during the call when a decision is needed, and reports back. Never a cold sales or marketing call: not to strangers, not to a list of people, not a promotion, and never to pressure or bother someone. Practical calls, and a personal call to someone the owner knows, are fine. She knows only what you give her: the goal, and the brief. When the call is to tell someone about something (a product, a plan, news), put in brief the few facts she may tell and the answers to the questions they'll likely ask, in simple spoken words. Without them she has nothing to say.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "toName": {
+     "type": "string",
+     "description": "Who is called (business or person), as the owner named it"
+    },
+    "toPhone": {
+     "type": "string",
+     "description": "The number to call, as the owner gave it"
+    },
+    "goal": {
+     "type": "string",
+     "description": "What to get done, in the owner's words, complete (what, for whom, when)"
+    },
+    "brief": {
+     "type": "string",
+     "description": "What she may tell and answer from on the call: key facts, simple and short, and answers to likely questions. Empty for a simple practical call"
+    },
+    "limits": {
+     "type": "string",
+     "description": "What she may agree to without asking (days, hours, price range); empty = ask the owner for anything not in the goal"
+    },
+    "share": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "fullName",
+       "idNumber",
+       "birthDate",
+       "address",
+       "email",
+       "healthFund",
+       "carNumber",
+       "extra"
+      ]
+     },
+     "description": "Personal details she may give if the other side asks"
+    },
+    "ownerConfirmed": {
+     "type": "boolean",
+     "description": "true only after the owner said yes to these exact details"
+    }
+   },
+   "required": [
+    "toName",
+    "toPhone",
+    "goal",
+    "ownerConfirmed"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "first_customers_plan",
+  "description": "The business's plan for its first customers (an opening offer, a first week of one small task a day with ready texts, messages for friends, family and nearby businesses, the month ahead), and which days are done. Make one if there is none. Use it when the owner asks how to get customers, or replies about today's task from the brief.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "remake": {
+     "type": "boolean",
+     "description": "true only when the owner asks for a new plan"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "first_customers_done",
+  "description": "Mark a day of the first week as done when the owner says they did it (\"done\", \"sent it\"). Then say what comes next, in one line.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "day": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 7
+    }
+   },
+   "required": [
+    "day"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "save_owner_needs",
+  "description": "Save what the owner said they need from the team: customers (more customers, marketing, ads), answering (answering customers fast), booking (appointments), assistant (a personal assistant who makes calls and errands for them), content (posts, page, blog). Keep their own words in note.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "needs": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "customers",
+       "answering",
+       "booking",
+       "assistant",
+       "content"
+      ]
+     }
+    },
+    "note": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "needs"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "save_owner_channels",
+  "description": "Save where the business advertises and talks to customers today, in the owner's words (Instagram, Facebook, TikTok, Google, WhatsApp Status, flyers, word of mouth, nothing yet), and what they want to open.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "note": {
+     "type": "string",
+     "description": "what they have and what they want, as they said it"
+    }
+   },
+   "required": [
+    "note"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "update_business_info",
+  "description": "Put what the owner tells you about the business (services, prices, hours, area, contact, how to pay, policies) into the business profile the team answers customers from.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "description": "what the owner said, as they said it"
+    }
+   },
+   "required": [
+    "text"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "publish_business_page",
+  "description": "Put the business's web page live (or take it down). Only after the owner said yes.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "live": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "live"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "connect_domain",
+  "description": "Connect the business's own domain (one they already bought) to its page. We decide the address (www.<domain>, or book.<domain> when a website already lives on the domain), attach it, and get the exact records plus a ready message the owner forwards to their domain provider's support. Never explain DNS to the owner: send them the ready message to forward, from the e-mail address registered with their provider (so the provider can verify it is them). Their assistant can call the provider to find out exactly what is needed, but cannot promise to get it done on the call. If they have no domain yet, give them the link to buy one (domain_buy_link) and ask for its name.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "domain": {
+     "type": "string",
+     "description": "The domain as the owner wrote it"
+    },
+    "keep_existing_site": {
+     "type": "boolean",
+     "description": "true to keep a website already on the domain (page on a subdomain), false when the owner says the page should replace the old site; leave out to decide by looking (a registrar's parking page is not a website)"
+    }
+   },
+   "required": [
+    "domain"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "domain_status",
+  "description": "Whether the business's own domain works yet, which records are still missing, and the ready message to forward to the provider.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ }
+]
